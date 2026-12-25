@@ -982,8 +982,12 @@ void drawBarShape(
     case BarShape.stirrup:
       // A closed link: the four sides, and the two hooks that tie it at one
       // corner, each turned 135 degrees past the corner.
-      final lw = w * 0.55, lh = h * 0.72;
-      final bx = x + w * 0.06, by = y + h * 0.12;
+      // The cell's width, not a share of it: a link drawn at 55% of the cell
+      // read as a dash with a nick in it beside a straight bar that filled its
+      // cell, and the one column a fixer bends from has to be legible at the
+      // smallest size the sheet prints.
+      final lw = w * 0.86, lh = h * 0.72;
+      final bx = x + w * 0.02, by = y + h * 0.12;
       doc.rect(bx, by, lw, lh, layer: layer);
       doc.line(
         bx + lw * 0.55,
