@@ -2617,10 +2617,13 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     // the sweep makes, taken where the load is now.
     final reach = math.max(0.0, model.length - sweep.trainLengthM);
     final at = _trainAt.clamp(0.0, reach);
-    var atValue = 0.0;
-    for (var i = 0; i < (_axles < 1 ? 1 : _axles); i++) {
-      atValue += _axleKN * momentIl.at(at + i * _axleSpacing);
-    }
+    final atValue = trainResponseAt(
+      il: momentIl,
+      axles: _axles,
+      spacingM: _axleSpacing,
+      axleKN: _axleKN,
+      firstAxleAtM: at,
+    );
     return _card(p, [
       _arithBadge(p),
       _title(
@@ -2629,11 +2632,25 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
       const SizedBox(height: 4),
       Text(
-        trf(
-          'The trolley moves as one piece: the response at any position is the '
-          'sum of (axle load x the influence value there). Method: {0}.',
-          [sweep.method],
-        ),
+        // The sentence is in the reader's language, and every number sits
+        // beside its own name: the old line mixed Arabic prose into an English
+        // sentence and glued 50.0 kN to the axle count.
+        reach <= 1e-9
+            ? tr(
+                'The trolley is longer than the span: there is no position to sweep.',
+              )
+            : trf(
+                'The trolley moves as one piece: the response at any position is '
+                'the sum of (axle load x the influence value there). Method: '
+                'linear superposition: axle load {0} kN x {1} axles, {2} '
+                'positions, {3} m spacing.',
+                [
+                  fmt(_axleKN),
+                  '${_axles < 1 ? 1 : _axles}',
+                  '${sweep.positions.length}',
+                  fmt(_axleSpacing),
+                ],
+              ),
         style: TextStyle(color: p.textSecondary, fontSize: 10.5, height: 1.45),
       ),
       const SizedBox(height: 6),

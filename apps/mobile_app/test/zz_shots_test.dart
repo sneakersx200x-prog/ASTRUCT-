@@ -101,4 +101,19 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await shoot(t, 'zz_tools_frame_door', height: 2000);
   });
+
+  testWidgets('the trolley and the load cases, Arabic', (t) async {
+    AppState.instance.setLanguage('ar');
+    await t.pumpWidget(appFrame(const InfluenceScreen()));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('٣ بحور').first);
+    await t.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 8; i++) {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    await shoot(t, 'zz_trolley_ar', height: 2400);
+    AppState.instance.setLanguage('en');
+    await t.pump(const Duration(seconds: 2));
+  });
 }

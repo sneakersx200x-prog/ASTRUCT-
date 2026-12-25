@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/influence/beam_model.dart';
 import 'package:astruct/influence/beam_solver.dart';
 import 'package:astruct/influence/load_cases.dart';
+import 'package:astruct/l10n.dart';
 
 void main() {
   final twoSpan = BeamModel(
@@ -17,8 +18,8 @@ void main() {
     final e = buildEnvelope(twoSpan, dead: dead, live: live, stations: 40);
     expect(e.stable, isTrue, reason: e.error);
     expect(e.caseCount, 4);
-    expect(e.cases.first, 'دائم فقط');
-    expect(e.cases[1], 'دائم + حيّ كامل');
+    expect(e.cases.first, pickText('دائم فقط', 'dead only'));
+    expect(e.cases[1], pickText('دائم + حيّ كامل', 'dead + full live'));
   });
 
   test('the envelope bounds every case at every station', () {
@@ -67,7 +68,10 @@ void main() {
     final e = buildEnvelope(twoSpan, dead: dead, live: live, stations: 40);
     final atSupport = e.xs.indexWhere((x) => (x - 6).abs() < 1e-9);
     expect(atSupport, greaterThanOrEqualTo(0));
-    expect(e.minMCase[atSupport], 'دائم + حيّ كامل');
+    expect(
+      e.minMCase[atSupport],
+      pickText('دائم + حيّ كامل', 'dead + full live'),
+    );
     expect(e.minM[atSupport], closeTo(-45, 1e-6));
   });
 
@@ -84,12 +88,18 @@ void main() {
     );
     expect(e.stable, isTrue, reason: e.error);
     expect(e.caseCount, 2);
-    expect(e.cases, ['دائم فقط', 'دائم + حيّ كامل']);
+    expect(e.cases, [
+      pickText('دائم فقط', 'dead only'),
+      pickText('دائم + حيّ كامل', 'dead + full live'),
+    ]);
   });
 
   test('the worst sagging in a span comes from live on that span only', () {
     final e = buildEnvelope(twoSpan, dead: dead, live: live, stations: 60);
     final atMid = e.xs.indexWhere((x) => (x - 3).abs() < 1e-9);
-    expect(e.maxMCase[atMid], 'دائم + حيّ على البحر 1');
+    expect(
+      e.maxMCase[atMid],
+      pickText('دائم + حيّ على البحر 1', 'dead + live on span 1'),
+    );
   });
 }

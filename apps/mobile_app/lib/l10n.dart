@@ -20,6 +20,9 @@ const Map<String, String> _ar = {
   'Joint {0}: {1} kN in tension': 'العقدة {0}: {1} kN شد',
   'Support {0}: {1} kNm': 'الركيزة {0}: {1} kNm',
   'Restore the symmetric beam': 'رجّع الكمرة المتماثلة',
+  'The trolley moves as one piece: the response at any position is the sum of (axle load x the influence value there). Method: linear superposition: axle load {0} kN x {1} axles, {2} positions, {3} m spacing.': 'العربة بتمشي كوحدة واحدة: الاستجابة في أي موضع = مجموع (حمل المحور × قيمة خط التأثير عنده). الطريقة: تركيب خطي: حمل المحور {0} kN × {1} محور، {2} موضع، مسافة {3} م.',
+  'The trolley is longer than the span: there is no position to sweep.':
+      'العربة أطول من البحر: مفيش موضع للمسح.',
   '{0} tools. Every other screen in the app keeps the way in it already had from the home page.': '{0} أدوات. وأي شاشة تانية في التطبيق سايبالها طريقها اللي كان ليها من الرئيسية.',
   'direct stiffness': 'الصلابة المباشرة',
   'Joints and members, loads on both, N, Q, M and a member line':
