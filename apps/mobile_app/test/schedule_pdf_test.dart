@@ -10,6 +10,8 @@ import 'schedule_materials_fixture.dart';
 
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'report_position.dart';
+
 // The schedule sheet, in the set and on its own page: the rows must reach the
 // document, the total must be the sum of those rows, and the page must print.
 
@@ -42,6 +44,11 @@ void main() {
 
     final bytes = await set.build();
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    // The schedule is the sheet a fixer works from, and a bar schedule missing
+    // its last rows is missing steel. Presence in the text layer proves nothing:
+    // a page paints the overflow past its foot and the words are still in the
+    // file. Every word has to sit inside the page box.
+    expectWordsInsideThePage(bytes, what: 'the set with the bar schedule');
     final downloads = Directory('/downloads');
     if (downloads.existsSync()) {
       File('${downloads.path}/astruct-set-with-schedule.pdf')
