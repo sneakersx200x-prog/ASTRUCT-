@@ -82,7 +82,21 @@ List<(int, String)> dxfPairs(String text) {
   final p = dxfPairs(dxf);
   final texts = <DxfText>[];
   final lines = <DxfLine>[];
+  // A block is not the sheet. A dimension carries its measurement as a TEXT
+  // inside its own anonymous block, at block-local coordinates, so a reader
+  // that walks every TEXT in the file compares a dimension's number against a
+  // title block's Arabic word and reports an overlap that is not on the paper.
+  var inBlock = false;
   for (var i = 0; i < p.length; i++) {
+    if (p[i].$1 == 0 && p[i].$2.trim() == 'BLOCK') {
+      inBlock = true;
+      continue;
+    }
+    if (p[i].$1 == 0 && p[i].$2.trim() == 'ENDBLK') {
+      inBlock = false;
+      continue;
+    }
+    if (inBlock) continue;
     if (p[i].$1 != 0) continue;
     final type = p[i].$2;
     if (type == 'TEXT') {
