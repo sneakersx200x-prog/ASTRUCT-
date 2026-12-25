@@ -225,7 +225,24 @@ void main() {
     }
     expect(kx, isNotNull);
     expect(kx, closeTo(ky!, 1e-6), reason: 'one scale in both directions');
-    expect(kx, lessThanOrEqualTo(1.0), reason: 'the plan fits the sheet');
+    // The scale the plan is drawn at is the scale the plate says it is drawn
+    // at. It used to be checked against a fixed 1.0, which was the A3 sheet at
+    // 1:100; the plan is an A2 plate now and prints at 1:50, so a drawn
+    // millimetre is two sheet millimetres and the old limit called a correct
+    // plate wrong. Read the scale off the plate and hold the drawing to it.
+    final scaleText = texts
+        .map((t) => t.text)
+        .firstWhere(
+          (t) =>
+              t.contains('FOUNDATION PLAN') &&
+              RegExp(r'1:\d+').hasMatch(t),
+        );
+    final n = int.parse(RegExp(r'1:(\d+)').firstMatch(scaleText)!.group(1)!);
+    expect(
+      kx,
+      closeTo(100 / n, 1e-6),
+      reason: 'the plan is drawn at the scale it prints: "$scaleText"',
+    );
   });
 
   test('the foundation schedule comes from the footing engine', () {
