@@ -149,7 +149,8 @@ List<_Group> _toolGroups() => [
       ToolEntry(
         id: 'frame',
         title: 'Frame',
-        subtitle: 'Joints and members, loads on both, N, Q, M and a member line',
+        subtitle:
+            'Joints and members, loads on both, N, Q, M and a member line',
         glyph: GlyphKind.analysis,
         icon: Icons.grid_on,
         accent: 'other',
@@ -517,9 +518,7 @@ class _ToolsFooter extends StatelessWidget {
               trf(
                 '{0} tools. Every other screen in the app keeps the way in it '
                 'already had from the home page.',
-                [
-                  '${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}',
-                ],
+                ['${_toolGroups().fold<int>(0, (n, g) => n + g.entries.length)}'],
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',

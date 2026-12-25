@@ -474,11 +474,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               ),
             ),
           ),
-        Row(
-          children: [
-            const SizedBox.shrink(),
-          ],
-        ),
+        Row(children: [const SizedBox.shrink()]),
         const SizedBox(height: 6),
         _beamPanel(p, colors, model, section),
         _supportStrip(p),
@@ -530,7 +526,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ),
         ]),
         _card(p, [
-        _arithBadge(p),
+          _arithBadge(p),
           _title(p, tr('M - bending moment (kNm)')),
           const SizedBox(height: 4),
           SizedBox(
@@ -575,7 +571,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
         ]),
         _card(p, [
-        _arithBadge(p),
+          _arithBadge(p),
           _title(p, tr('Influence lines - a unit load travelling the span')),
           const SizedBox(height: 2),
           _slider(
@@ -835,7 +831,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         )
       else
         _card(p, [
-        _arithBadge(p),
+          _arithBadge(p),
           Row(
             children: [
               _title(p, tr('Free truss - joints and members')),
@@ -1115,7 +1111,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _reactionEqCard(p, base, solution),
         _memberTableCard(p, colors, base, path),
         _card(p, [
-        _arithBadge(p),
+          _arithBadge(p),
           _title(p, tr('Pick a member - its influence line')),
           const SizedBox(height: 6),
           Wrap(
@@ -2714,12 +2710,20 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             key: const ValueKey('trolley-chart'),
             behavior: HitTestBehavior.opaque,
             onTapDown: (d) => setState(() {
-              _trainAt =
-                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+              _trainAt = _metresAt(
+                d.localPosition.dx,
+                box.maxWidth,
+                model.length,
+                26.0,
+              );
             }),
             onHorizontalDragUpdate: (d) => setState(() {
-              _trainAt =
-                  _metresAt(d.localPosition.dx, box.maxWidth, model.length, 26.0);
+              _trainAt = _metresAt(
+                d.localPosition.dx,
+                box.maxWidth,
+                model.length,
+                26.0,
+              );
             }),
             child: CustomPaint(
               painter: InfluencePainter(
@@ -2856,10 +2860,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
               key: ValueKey('support-type-$i'),
               onTap: () => setState(() => _selectedSupport = i),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: _selectedSupport == i ? p.surfaceAlt : p.surface,
                   borderRadius: BorderRadius.circular(Radii.pill),
@@ -2889,10 +2890,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                 _selectedSupport = null;
               }),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: p.surface,
                   borderRadius: BorderRadius.circular(Radii.pill),
