@@ -286,16 +286,27 @@ class ReportShell {
                     child: pw.LayoutBuilder(
                       builder: (ctx, box) {
                         final left = (box?.maxHeight ?? 0) - 22;
-                        // If the tables ever grow until nothing is left for the
-                        // drawing, the sheet fails loudly instead of pushing words
-                        // off the page the way the footer once was pushed.
-                        if (left < 90) {
-                          throw StateError(
-                            'page content does not fit: '
-                            '${left.toStringAsFixed(0)} pt left for the '
-                            'drawing on the $documentTitle sheet',
-                          );
-                        }
+                        // There was a guard here: a StateError when fewer than
+                        // 90 pt were left for the drawing, meant to make a sheet
+                        // that had grown too tall fail loudly instead of pushing
+                        // words past the foot of the page.
+                        //
+                        // It never fired once. When the column above runs past
+                        // the page, pw.Expanded is given no space and this
+                        // builder is never called - so the branch that throws is
+                        // the branch that only runs when there is room. It was
+                        // proved dead by building a sheet of 120 rows with the
+                        // drawing switched on: doc.save() returned, and a plain
+                        // pw.Page whose build throws does reach the caller, so
+                        // the library was not swallowing anything.
+                        //
+                        // Any guard that measures at build time inside a
+                        // pw.Page is dead the same way, by construction rather
+                        // than by oversight. The page's real height is measured
+                        // on the paper: render it and read the words' boxes with
+                        // pdftotext -bbox, the way report_sheet_overflow_test
+                        // does. A sheet that cannot fit must be caught there,
+                        // not here.
                         return drawing(left);
                       },
                     ),
