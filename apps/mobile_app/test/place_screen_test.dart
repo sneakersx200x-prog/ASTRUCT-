@@ -25,6 +25,14 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/wind_screen.dart';
+import 'package:astruct/wind_project.dart';
+import 'package:astruct/wind_engine.dart';
+import 'package:astruct/seismic_engine.dart';
+import 'package:astruct/wind_tables.dart';
+import 'package:astruct/seismic_screen.dart';
+import 'package:astruct/seismic_project.dart';
+import 'package:astruct/climate_tables.dart';
+
 
 import 'app_frame.dart';
 
@@ -160,5 +168,55 @@ void main() {
     // the page that had no site until the place was picked.
     expect(find.textContaining('القاهرة'), findsWidgets);
     expect(find.textContaining('33 m/s'), findsWidgets);
+  });
+
+  testWidgets('a wind design follows the Place page when the governorate '
+      'changes under it', (tester) async {
+    // The design was first opened while the project's place was Aswan, and the
+    // wind page stored Aswan's site. The engineer then moved the project to
+    // Alexandria on the Place page. Before this, the wind page kept the site it
+    // was first given: the sheet carried a wind speed for a place he no longer
+    // had.
+    final p = project(governorate: 'الإسكندرية');
+    p.modules[kWindModule] = {
+      kWindInputKey: encodeWindPage(
+        const WindPage(inputs: WindInputs(site: WindSite.aswan)),
+      ),
+    };
+    AppState.instance.project = p;
+
+    tester.view.physicalSize = const Size(360, 4200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const WindScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final alexandria = WindSite.alexandria.labelIn(true);
+    final aswan = WindSite.aswan.labelIn(true);
+    expect(find.text(alexandria), findsWidgets);
+    expect(find.text(aswan), findsNothing);
+  });
+
+  testWidgets('a seismic design follows the Place page too', (tester) async {
+    final p = project(governorate: 'الإسكندرية');
+    p.modules[kSeismicModule] = {
+      kSeismicInputKey: encodeSeismicInput(
+        const SeismicInput(place: 'أسوان'),
+      ),
+    };
+    AppState.instance.project = p;
+
+    tester.view.physicalSize = const Size(360, 9000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const SeismicScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // The field prints the place with its zone beside it, so the assertion is
+    // on the place inside that line, not on the line being one word.
+    expect(find.textContaining('الإسكندرية'), findsWidgets);
+    expect(find.textContaining('أسوان'), findsNothing);
   });
 }
