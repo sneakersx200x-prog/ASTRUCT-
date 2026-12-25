@@ -257,4 +257,44 @@ void main() {
         .toList();
     expect(typed, isNot(contains('0.15')));
   });
+
+  test('an empty a_g box lets the zone table govern, and the note says so', () {
+    // This is what the screen's cleared box means: the engine takes the zone's
+    // value and prints it as the table's, not as a number the engineer typed.
+    // The first attempt at this test was refused by the engine's own gates -
+    // ductility, regularity in plan and regularity in elevation are inputs it
+    // will not compute without - so they are stated here rather than left to a
+    // default.
+    final report = SeismicActions.run(
+      const SeismicInput(
+        place: 'الإسكندرية',
+        spectralType: SpectralType.type1,
+        soil: SoilClass.c,
+        importance: ImportanceGroup.iii,
+        use: BuildingUse.residential,
+        system: StructuralSystem.momentFrames,
+        ductility: DuctilityLevel.adequate,
+        regularInPlan: true,
+        regularInElevation: true,
+        storeys: [
+          SeismicStorey(
+            heightM: 3,
+            deadKN: 1000,
+            liveKN: 200,
+            // d_e: the engine refuses to deliver a base shear without it,
+            // because theta is what says the structure is allowed at all.
+            elasticDriftM: 0.004,
+          ),
+        ],
+      ),
+    );
+    expect(report.refused, isFalse, reason: 'the input is complete');
+    final row = seismicZoneOf('الإسكندرية')!;
+    expect(report.values?.agG, row.agG);
+    expect(
+      report.notes.any((n) => n.contains('table (8-2-a)')),
+      isTrue,
+      reason: 'the sheet has to say the value is the table\'s',
+    );
+  });
 }

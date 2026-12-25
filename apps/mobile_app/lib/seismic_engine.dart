@@ -1302,6 +1302,16 @@ extension SeismicRun on SeismicActions {
           'a_g = ${_g(ag)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
           '· \u2066${entry.governorate}\u2069',
         );
+      } else if (ag != null) {
+        // A row that names one zone prints one value, and until now the sheet
+        // printed it with no line saying where it came from: a number with no
+        // source reads as a number somebody typed. The screen clears its own
+        // box when the place moves so that this path governs, and the line here
+        // is what makes that visible on the paper.
+        notes.add(
+          'a_g = ${_g(ag)} g · table (8-2-a) p.116 «${_zoneCell(entry.zone)}» '
+          '· \u2066${entry.governorate}\u2069',
+        );
       }
     }
     if (ag == null) {
