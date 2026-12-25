@@ -1801,6 +1801,10 @@ DxfDocument columnStoreySheet({
         spacingMm: g.stirrupMidMm,
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links, this storey',
+        // The link's own record: it is a closed stirrup, and the schedule's
+        // SHAPE column printed a straight cut bar for it on every storey
+        // sheet, which is a link a fixer cuts and cannot bend.
+        shape: BarShape.stirrup,
       ),
     );
   }

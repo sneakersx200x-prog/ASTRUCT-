@@ -86,7 +86,8 @@ class BarRow {
   /// number is not part of it - that is the whole point of a mark.
   String get _key =>
       '${_storey(mark)}|$purpose|${diaMm.toStringAsFixed(2)}|$count|'
-      '${spacingMm.toStringAsFixed(1)}|${lengthMm.toStringAsFixed(1)}';
+      '${spacingMm.toStringAsFixed(1)}|${lengthMm.toStringAsFixed(1)}|'
+      '${shape.name}';
 
   /// The storey band an element's mark names, when it names one: C1-G2 MAIN is
   /// in band G2, and a bar in G2 never merges with the same bar in G1.
@@ -118,6 +119,11 @@ class BarRow {
           spacingMm: held.spacingMm,
           lengthMm: held.lengthMm,
           purpose: held.purpose,
+          // The shape travels with the merged row. Rebuilt without it, every
+          // merged row fell back to a straight bar, and the schedule drew a
+          // link - a closed stirrup - as a cut bar on every sheet that merged
+          // two of them.
+          shape: held.shape,
           quantity: held.quantity + r.quantity,
         );
       }
