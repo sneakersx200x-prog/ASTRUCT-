@@ -369,10 +369,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       subtitle: tr('Influence lines / beams · trusses · frames'),
       // This page draws what the solver produced; it grades nothing.
       //
-      // The frame tab carries its own line and its own ARITHMETIC ONLY label
-      // on every row, so the sheet-wide barrier is not repeated there: a
-      // warning that appears twice is read once. Every other tab keeps it.
-      notice: _tab != 2,
+      // No sheet-wide barrier. Every card of numbers on this page carries
+      // either its own VERIFIED AGAINST block (the closed solution beside the
+      // engine) or the ARITHMETIC ONLY label, so the barrier at the foot said
+      // the same thing a second time and, worse, contradicted the cards that
+      // had just compared their numbers with a closed answer.
+      notice: false,
       tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
@@ -444,6 +446,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           }),
         ),
       _card(p, [
+        _arithBadge(p),
         Row(
           children: [
             _small(p, _patternName),
@@ -527,6 +530,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
             ),
         ]),
         _card(p, [
+        _arithBadge(p),
           _title(p, tr('M - bending moment (kNm)')),
           const SizedBox(height: 4),
           SizedBox(
@@ -571,6 +575,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
           ),
         ]),
         _card(p, [
+        _arithBadge(p),
           _title(p, tr('Influence lines - a unit load travelling the span')),
           const SizedBox(height: 2),
           _slider(
@@ -830,6 +835,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         )
       else
         _card(p, [
+        _arithBadge(p),
           Row(
             children: [
               _title(p, tr('Free truss - joints and members')),
@@ -1109,6 +1115,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         _reactionEqCard(p, base, solution),
         _memberTableCard(p, colors, base, path),
         _card(p, [
+        _arithBadge(p),
           _title(p, tr('Pick a member - its influence line')),
           const SizedBox(height: 6),
           Wrap(
@@ -2090,6 +2097,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     final iMax = env.xAtGlobalMaxM, iMin = env.xAtGlobalMinM;
     return [
       _card(p, [
+        _arithBadge(p),
         _title(p, tr('Load cases and the envelope')),
         Text(
           trf('Every span carries its dead and live load. Cases solved: {0}', [
@@ -2391,6 +2399,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
     );
 
     return _card(p, [
+      _arithBadge(p),
       _title(
         p,
         tr(
@@ -2617,6 +2626,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       atValue += _axleKN * momentIl.at(at + i * _axleSpacing);
     }
     return _card(p, [
+      _arithBadge(p),
       _title(
         p,
         trf('Axle train - the moment at the section {0} m', [fmt(_section)]),
@@ -2782,6 +2792,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       );
     }
     return _card(p, [
+      _arithBadge(p),
       _title(p, title),
       SizedBox(height: 150, child: chart),
       Wrap(
@@ -3202,6 +3213,33 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
       ),
     ]);
   }
+
+  /// The label every card of numbers carries: these are arithmetic, checked
+  /// against closed answers in the test, and no clause of the code decides
+  /// them. The sheet-wide barrier at the foot said it once for the page; a
+  /// label on the card says it where the number is read.
+  Widget _arithBadge(Palette p) => Align(
+    alignment: Alignment.centerLeft,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          border: Border.all(color: p.warning.withValues(alpha: 0.6)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          tr('ARITHMETIC ONLY'),
+          style: TextStyle(
+            color: p.warning,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _card(Palette p, List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 12),
