@@ -6,6 +6,14 @@
 // Every number here has a basis, and the screen is required to show it. The
 // sheet itself says the module is not code-verified; this file does not change
 // that, it only makes the same chain run outside Excel.
+//
+// A sentence this file hands to a screen is written in English here and in
+// Arabic in lib/l10n.dart under the same characters - a constant in this file,
+// its translation keyed by that constant's exact text. Not the Arabic in the
+// engine: an engine that carries the Arabic itself is one the English UI
+// cannot read, and the guard in test/engine_language_guard_test.dart counts
+// those. kSeismicCaseRefusal below is the pattern; copy it rather than write
+// the next refusal another way.
 
 import 'dart:math' as math;
 
@@ -104,6 +112,16 @@ class BraceCondition {
   final bool confirmed;
 }
 
+/// The sentence a seismic project with no seismic case is refused with.
+///
+/// The key the screen translates. It lives here as a constant so the engine and
+/// the dictionary cannot drift: `lib/l10n.dart` carries this exact string as
+/// its key, and a test fails if the two stop matching.
+const String kSeismicCaseRefusal =
+    'The project is seismic and the seismic case has not been computed for the '
+    'frame, so the column is not designed on gravity alone: the seismic moment '
+    'is what a column in a swaying building is designed for.';
+
 class ColumnsConfig {
   const ColumnsConfig({
     // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
@@ -182,9 +200,10 @@ class ColumnsConfig {
   /// applies it there.
   String? get seismicCaseRefusal {
     if (seismic != true || seismicCaseComputed == true) return null;
-    return 'المشروع زلزالي وحالة الزلازل مش محسوبة للإطار، فالعمود مش هيتصمم '
-        'على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى '
-        'بيتحرك أفقياً.';
+    // English in the engine, Arabic in the dictionary: a sentence an engine
+    // hands to a screen has to exist in the screen's language, and an engine
+    // that carries the Arabic itself is one the English UI cannot read.
+    return kSeismicCaseRefusal;
   }
 
   final double coverMm;
@@ -237,7 +256,7 @@ class ColumnsConfig {
     ),
     BraceCondition(
       code: '6-4-2 · ١',
-      clause: 'توزيع متماثل تقريباً في المسقط',
+      clause: 'توزيع متماثل تقريبا في المسقط',
       confirmed: braceSymmetric,
     ),
     BraceCondition(
@@ -247,7 +266,7 @@ class ColumnsConfig {
     ),
     BraceCondition(
       code: '6-4-2 · ٣',
-      clause: 'لا تغيّر فجائي في الجساءة على الارتفاع',
+      clause: 'لا تغير فجائي في الجساءة على الارتفاع',
       confirmed: braceNoSuddenStiffness,
     ),
     BraceCondition(
@@ -493,8 +512,8 @@ class ColumnLocation {
   final candidates = <(double, String)>[
     (barFactor * smallestBarMm, '${barFactor.toStringAsFixed(0)} d_b'),
     (24 * stirrupDiaMm, '24 d_s'),
-    (leastSideMm / 2, 'نصف أصغر بُعد'),
-    (150.0, '١٥٠ مم'),
+    (leastSideMm / 2, 'نصف أصغر بعد'),
+    (150.0, '150 مم'),
   ];
   var best = candidates.first;
   for (final c in candidates) {
@@ -560,6 +579,8 @@ class ColumnGroupResult {
     required this.publishedCarriesDemand,
     required this.axialAsMm2,
     required this.asMinMm2,
+    required this.asMinFloorMm2,
+    required this.asMinStrengthMm2,
     required this.asProvidedMm2,
     required this.barCount,
     required this.barsPerFaceB,
@@ -650,6 +671,15 @@ class ColumnGroupResult {
   final bool publishedCarriesDemand;
   final double axialAsMm2;
   final double asMinMm2;
+
+  /// The two limbs the minimum is the greater of, kept apart so a row can show
+  /// which one governed instead of printing a single number nobody can trace.
+  ///
+  /// [asMinFloorMm2] is the flat floor of cl 6-4-7-a: mu_active (0.60 %) of the
+  /// actual section. [asMinStrengthMm2] is the same clause's other limb - the
+  /// steel the design axial needs at mu (0.80 %, or 0.25 + 0.052 lambda when the
+  /// column is slender).
+  final double asMinFloorMm2, asMinStrengthMm2;
   final double asProvidedMm2;
   final int barCount;
   final int barsPerFaceB;
@@ -1045,10 +1075,13 @@ class ColumnsDesign {
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
-      final asMinTotalMm2 = math.max(
-        mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!)),
-        c.muActive * area,
-      );
+      final asMinStrengthMm2 =
+          mu *
+          pd *
+          1000 /
+          (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!));
+      final asMinFloorMm2 = c.muActive * area;
+      final asMinTotalMm2 = math.max(asMinStrengthMm2, asMinFloorMm2);
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
@@ -1285,6 +1318,8 @@ class ColumnsDesign {
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
           asMinMm2: asMinTotalMm2,
+          asMinFloorMm2: asMinFloorMm2,
+          asMinStrengthMm2: asMinStrengthMm2,
           asProvidedMm2: asProv,
           barCount: bx,
           barsPerFaceB: barsB,
@@ -1529,10 +1564,14 @@ ColumnsDesign modelColumnDesign(
   // Empty here means the design keeps the plane frame's moment, which is what
   // every screen gets today.
   final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
-  if (lateralCases.isNotEmpty) {
+  final fcuForFrame = config.fcu;
+  // No grade, no frame: the design below refuses by name on the missing grade,
+  // and a frame solved on the engine's own 30 would be a frame of another
+  // building whose moments look exactly like this one's.
+  if (lateralCases.isNotEmpty && fcuForFrame != null) {
     final e = frame3Envelope(
       model,
-      fcuMpa: config.fcu ?? 30,
+      fcuMpa: fcuForFrame,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: config.floorsPerGroup,
       fcuForBeams: config.fcu,

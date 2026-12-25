@@ -16,7 +16,7 @@ import 'package:astruct/design/module_nav.dart';
 // is not in the catalogue, not declared here, and not one of the documents that
 // is not a screen fails this test on the commit that adds it.
 
-/// The 34 modules, in the drawer's order, with the screen each one builds.
+/// The 35 modules, in the drawer's order, with the screen each one builds.
 ///
 /// Read against [kNavCatalogue] by position: the catalogue is the list the
 /// drawer, the modules page and this table all draw from.
@@ -40,8 +40,10 @@ const Map<String, String> kCatalogueScreens = {
   'ribbed': 'RibbedScreen',
   'panelled': 'PanelledScreen',
   'rigid-frame': 'PortalFrameScreen',
+  'project-data': 'ProjectDataScreen',
   'inputs': 'InputsScreen',
   'loads': 'LoadsScreen',
+  'place': 'ClimateScreen',
   'wind': 'WindScreen',
   'seismic': 'SeismicScreen',
   'building': 'BuildingScreen',
@@ -89,12 +91,18 @@ const Map<String, List<String>> kOpenedFrom = {
   'PlanEditorScreen': ['plan'],
   // من المشاريع: مشروع جديد
   'NewProjectScreen': ['projects'],
+  // من الإعدادات: سجل الأخطاء
+  'ErrorLogScreen': ['settings'],
   // من شاشة الأدوات
   'ForceLineScreen': ['tools'],
   // من شاشة الأدوات
   'FreeLineScreen': ['tools'],
   // من شاشة الحوائط: دليل الحوائط
   'WallGuideScreen': ['walls'],
+  // شريط أي شاشة: المساعد الهندسي، ومن الإعدادات
+  'AssistantScreen': ['SettingsScreen', 'beams', 'slabs', 'columns'],
+  // شريط أي شاشة: بلغ عن مشكلة، ومن الإعدادات
+  'FeedbackScreen': ['SettingsScreen', 'AssistantScreen', 'beams'],
 };
 
 /// The ends of the app that no tap reaches: the launch, the home screen itself,
@@ -105,6 +113,8 @@ const List<String> kRoots = ['StartScreen', 'DashboardScreen', 'ModulesPage'];
 /// drawn at 595 by 842 points and captured for print; it is a document.
 const Map<String, String> kNotAScreen = {
   'ReportPage': 'an A4 page drawn for print, not a screen',
+  'WindPage':
+      "the wind project's stored page of inputs - a data class, not a screen",
 };
 
 final _screenClass = RegExp(r'class\s+([A-Za-z0-9]+(?:Screen|Page))\b');
@@ -173,7 +183,7 @@ void main() {
     }
   });
 
-  test('the drawer and the modules page show the same 36 rows', () {
+  test('the drawer and the modules page show the same 37 rows', () {
     expect(
       kNavCatalogue.where((e) => e.built).length,
       kCatalogueScreens.length,

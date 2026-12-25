@@ -36,7 +36,7 @@ import 'torsion_engine.dart';
 const double columnLapMm = 1040;
 
 /// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
-/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك").
+/// printed 4-58, read at 4x on the 2025 copy ("مساويا 1,3 طول التماسك").
 ///
 /// L_d moves with the bar and with both grades, so all three are arguments: a
 /// splice computed on the app's own 30/400 is a splice for another building, and
@@ -157,6 +157,14 @@ class ClearSpacingRow {
   final double asPerMetreMm2;
 }
 
+/// A clear-spacing verdict in the page's language.
+///
+/// The sentence is built from two templates - the verdict and its numbers - so
+/// the Arabic page prints Arabic words with the numbers in their slots, instead
+/// of an English verdict carrying Arabic numbers inside it.
+String clearSpacingLineText(ClearSpacingCheck c) =>
+    trf(c.lineTemplate, <String>[trf(c.numbersTemplate, c.numberArgs)]);
+
 ({String note, BarScheduleRow? failRow}) clearSpacingVerdict({
   required String code,
   required String element,
@@ -186,7 +194,7 @@ class ClearSpacingRow {
       note: trf('{0}: {1} - {2}.', [
         sym(element),
         sym(worst.what),
-        sym(worst.check.line),
+        clearSpacingLineText(worst.check),
       ]),
       failRow: null,
     );
@@ -201,14 +209,14 @@ class ClearSpacingRow {
     note: trf('{0}: {1} - {2}.', [
       sym(element),
       sym(worst.what),
-      sym(worst.check.line),
+      clearSpacingLineText(worst.check),
     ]),
     failRow: BarScheduleRow.uncounted(
       mark: '$code-SP',
       role: 'clear spacing, cl. 7-3-3-1 ب',
       cannotCount: trf('{0} {1}. {2}', [
         sym(worst.what),
-        sym(worst.check.line),
+        clearSpacingLineText(worst.check),
         sym(way),
       ]),
     ),
@@ -290,7 +298,7 @@ ElementSchedule slabElementSchedule(
         );
   final verdict = clearSpacingVerdict(
     code: id.isEmpty ? 'S' : id,
-    element: 'the panel',
+    element: tr('the panel'),
     rows: spacingRows,
     moves: moves,
     dependent: 'the panel\'s flexure and its d',
@@ -323,8 +331,10 @@ ElementSchedule slabElementSchedule(
     ],
     notes: [
       verdict.note,
-      'The top marks are two strips, one at each support the bars serve, so the '
-          'count of a top row is the strip count times two.',
+      tr(
+        'The top marks are two strips, one at each support the bars serve, so '
+        'the count of a top row is the strip count times two.',
+      ),
     ],
   );
 }
@@ -735,7 +745,7 @@ ElementSchedule columnElementSchedule(
   }
   final verdict = clearSpacingVerdict(
     code: code,
-    element: 'the column',
+    element: tr('the column'),
     rows: rows,
     moves: moves,
     dependent: 'the column\'s capacity and its slenderness',
@@ -973,7 +983,7 @@ ElementSchedule footingElementSchedule(
         );
   final verdict = clearSpacingVerdict(
     code: f.code,
-    element: 'the footing',
+    element: tr('the footing'),
     rows: rows,
     moves: moves,
     dependent:
@@ -1228,7 +1238,7 @@ ElementSchedule footingsRefusedSchedule(
   String? reason,
 }) {
   final missing = [
-    if (config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
+    if (config.qAllow == null) 'قدرة التحمل من تقرير الجسات',
     if (config.fcu == null) 'رتبة الخرسانة f_cu',
     if (config.fy == null) 'رتبة الحديد f_y',
     if (config.serviceRatio == null) 'نسبة الأحمال الميتة إلى الحية',
@@ -1313,7 +1323,7 @@ ElementSchedule noCombinedFootingValuesSchedule(
         [
           sym(
             [
-              if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
+              if (i.qAllKnm2 == null) 'قدرة التحمل من تقرير الجسات',
               if (i.fcu == null) 'رتبة الخرسانة f_cu',
               if (i.fy == null) 'رتبة الحديد f_y',
             ].join(' · '),

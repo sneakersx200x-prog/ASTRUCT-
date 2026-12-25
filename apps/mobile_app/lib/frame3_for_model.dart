@@ -55,7 +55,11 @@ class ModelFrame3 {
 /// rotate, which is what a pad footing on soil is.
 ModelFrame3 frame3ForModel(
   BuildingModel model, {
-  double fcuMpa = 30,
+  // No default. E is 4700*sqrt(fcu), so a frame built on the engine's own 30
+  // has the wrong stiffness and hands every column a moment for another
+  // building - and it looks exactly like a result. The caller passes the
+  // project's grade or does not build the frame.
+  required double fcuMpa,
   double gRatio = 2.4,
   List<Frame3Load> loads = const [],
 
@@ -401,6 +405,7 @@ class LateralCase {
     required this.name,
     required this.axis,
     required this.storeyForcesKN,
+    this.storeyTorsionKNm = const [],
   }) : assert(axis == 'x' || axis == 'y', "axis is 'x' or 'y'");
 
   /// The name the envelope prints beside the moment it governs.
@@ -414,8 +419,31 @@ class LateralCase {
   /// list is the building's height, not the loads.
   final List<double> storeyForcesKN;
 
+  /// The torsional moment at each storey, in kNm about the vertical, when the
+  /// plan is eccentric. Empty is a case that carries none.
+  ///
+  /// The wind and the seismic modules both compute it - e times the storey
+  /// force, or the code's accidental eccentricity - and a frame that takes only
+  /// the central force is a frame that misses the push a corner column gets
+  /// when the building twists. It is applied as a force pair, not as a nodal
+  /// moment: the columns are connected at their tops by a slab that turns as a
+  /// rigid body, and the frame has no diaphragm constraint to say so.
+  final List<double> storeyTorsionKNm;
+
   bool get isSeismic => name.toLowerCase().contains('seismic');
 }
+
+/// How much of an uncracked wall's lateral stiffness a cracked wall keeps.
+///
+/// This is an assumption and it is named as one: no clause in the project's
+/// codes gives a factor for a wall's stiffness in a frame analysis, so a value
+/// here would be a clause invented. A half is the conservative first step - it
+/// takes the walls' share down, which moves the centre of rigidity back toward
+/// the columns and puts more of the torsion on them.
+///
+/// The day a clause is read into the register, this constant becomes that
+/// clause's number and the tests that use it say which.
+const double kWallCrackedStiffness = 0.5;
 
 /// The column moments over the cases that break the symmetry.
 ///
@@ -432,7 +460,11 @@ class LateralCase {
 /// than silently omitted.
 Frame3Envelope frame3Envelope(
   BuildingModel model, {
-  double fcuMpa = 30,
+  // Required, not defaulted: a concrete grade is the project's, and a frame
+  // solved on the engine's own 30 is a frame of another building whose numbers
+  // look exactly like real ones. A caller that has no grade does not have a
+  // frame, and it refuses by name before it gets here.
+  required double fcuMpa,
   double gRatio = 2.4,
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
@@ -445,6 +477,12 @@ Frame3Envelope frame3Envelope(
   /// them", and the envelope then names them missing rather than designing a
   /// column on gravity alone.
   List<LateralCase> lateralCases = const [],
+
+  /// How much of a wall's uncracked lateral stiffness it keeps when the centre
+  /// of rigidity is worked out. Defaults to [kWallCrackedStiffness]; a caller
+  /// that has read a clause passes that clause's factor instead, and a test
+  /// passes 1.0 to see the uncracked answer beside the cracked one.
+  double wallStiffnessFactor = kWallCrackedStiffness,
 }) {
   final spans = <(String, int)>[
     for (final l in model.beamLines)
@@ -465,6 +503,14 @@ Frame3Envelope frame3Envelope(
   );
 
   for (final c in lateralCases) {
+    if (c.storeyTorsionKNm.length > model.floors) {
+      throw ArgumentError.value(
+        c.name,
+        'lateralCases',
+        'a case carries torsion at ${c.storeyTorsionKNm.length} storeys and the '
+            'building has ${model.floors}',
+      );
+    }
     if (c.storeyForcesKN.length > model.floors) {
       throw ArgumentError.value(
         c.name,
@@ -486,14 +532,114 @@ Frame3Envelope frame3Envelope(
       final nodes = probe.nodeOf[level];
       if (nodes.isEmpty) continue;
       final share = c.storeyForcesKN[s] / nodes.length;
-      for (final n in nodes) {
-        out.add(
-          Frame3Load(
-            n,
-            fx: c.axis == 'x' ? share : 0,
-            fz: c.axis == 'y' ? share : 0,
-          ),
-        );
+      // The torsion turns the floor about its own centre of stiffness, which
+      // for a plan of equal columns is the centroid of the columns. The force
+      // on each column is the rotation's share: M times its lever arm over the
+      // sum of the squares of the arms, which is what makes the pair's moment
+      // come back to M and its net force come back to zero.
+      // Null, not zero: a storey the case does not list is a storey nobody
+      // gave a torque, and a torque of zero is a stated symmetric floor.
+      final torsion = s < c.storeyTorsionKNm.length
+          ? c.storeyTorsionKNm[s]
+          : null;
+      final arms = <double>[];
+      if (torsion != null && torsion != 0) {
+        // The lever of a rotation about the vertical: a turn displaces a point
+        // along Z in proportion to how far it is along X, and along X in
+        // proportion to how far it is along Z. The arm is therefore the
+        // coordinate along the wind, not across it - the other one gives a pair
+        // of forces that lean on each other instead of turning the floor.
+        //
+        // It is measured from the centre of rigidity, not from the geometric
+        // centre: a floor turns about the point its stiff elements hold, and a
+        // plan with unequal columns has that point away from the middle. Using
+        // the middle understates the torsion on the stiff side and overstates
+        // it on the flexible one.
+        final columns = model.columns;
+        final heights = model.storeyHeights;
+        final h = heights != null && heights.length >= level
+            ? heights[level - 1]
+            : model.storeyHeightM;
+        // Every element that resists a push in this direction, with the point
+        // it holds: the columns, then the walls that run along the push.
+        final holds = <(double position, double stiffness)>[];
+        for (final col in columns) {
+          final sideMm =
+              columnSideMmByCode?[columnSectionKey(
+                col.id,
+                s,
+                floorsPerGroup,
+              )] ??
+              model.columnSideM * 1000;
+          final sideM = sideMm / 1000;
+          // A column's lateral stiffness in one direction, fixed at both ends:
+          // 12 E I / h^3. The modulus cancels in the centre of rigidity, so
+          // only I/h^3 is needed.
+          holds.add((
+            c.axis == 'x' ? col.xM : col.yM,
+            (sideM * sideM * sideM * sideM) / (12.0 * h * h * h),
+          ));
+        }
+        for (final wall in model.walls ?? const <WallNode>[]) {
+          final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
+          // A wall resists only the push in its own plane: one running along X
+          // does nothing for a wind along Y, and counting it would put a stiff
+          // element where the building has none.
+          if (alongX != (c.axis == 'x')) continue;
+          final length = alongX
+              ? (wall.x1 - wall.x0).abs()
+              : (wall.y1 - wall.y0).abs();
+          if (length <= 0 || wall.thicknessM <= 0) continue;
+          final wallH = wall.heightM > 0 ? wall.heightM : h;
+          // In-plane bending of a wall: I = t L^3 / 12, and 12 E I / h^3 - on
+          // the cracked section, because a wall that has cracked is not the
+          // uncracked rectangle the drawing shows, and a torsion computed on
+          // the uncracked one is slightly on the wrong side: it hands the stiff
+          // side more of the push than it will take.
+          holds.add((
+            alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
+            wallStiffnessFactor *
+                wall.thicknessM *
+                length *
+                length *
+                length /
+                (wallH * wallH * wallH),
+          ));
+        }
+        final total = holds.fold(0.0, (a, e) => a + e.$2);
+        if (total <= 0) {
+          // Nothing resists this direction: there is no point the floor turns
+          // about, and a centre of zero would put the torsion somewhere real.
+          throw StateError(
+            '${c.name}: no element resists a push along ${c.axis} at storey '
+            '$level, so the floor has no centre of rigidity',
+          );
+        }
+        var centre = 0.0;
+        for (final e in holds) {
+          centre += e.$2 * e.$1;
+        }
+        centre = centre / total;
+        for (final col in columns) {
+          arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
+        }
+      }
+      final sumSq = arms.fold(0.0, (a, r) => a + r * r);
+      for (var k = 0; k < nodes.length; k++) {
+        final n = nodes[k];
+        var fx = c.axis == 'x' ? share : 0.0;
+        var fz = c.axis == 'y' ? share : 0.0;
+        if (torsion != null && torsion != 0 && sumSq > 0 && k < arms.length) {
+          // A push along x turned about the vertical gives a force along z, and
+          // the other way round. The sign is the arm's own.
+          final f = torsion * arms[k] / sumSq;
+          if (c.axis == 'x') {
+            fz += f;
+          } else {
+            fx += f;
+          }
+        }
+        out.add(Frame3Load(n, fx: fx, fz: fz));
       }
     }
     return out;

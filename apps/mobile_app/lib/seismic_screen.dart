@@ -24,6 +24,8 @@ import 'seismic_card.dart';
 import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 import 'seismic_project.dart';
+import 'climate_project.dart';
+import 'climate_tables.dart';
 import 'seismic_zones.dart';
 
 /// A section header's top to the top of its first field, in pixels. The
@@ -98,7 +100,21 @@ class _SeismicScreenState extends State<SeismicScreen> {
           AppState.instance.project?.modules[kSeismicModule]?[kSeismicInputKey]
               as String?,
         );
-    if (i == null) return;
+    if (i == null) {
+      // The place page answers the place when the engineer picks a governorate.
+      // Taken only where table (8-2-b) prints one row for it: a governorate the
+      // table prints several rows for is a choice inside it, and the page does
+      // not make that choice for him.
+      final climate = decodeClimateInput(
+        AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
+            as String?,
+      );
+      final g = governorateOf(climate?.governorate);
+      if (g != null && g.seismicIsOneRow) {
+        _place = g.seismicRows.first.city ?? g.seismicRows.first.governorate;
+      }
+      return;
+    }
     _place = i.place;
     _ag.text = i.agG == null ? '' : _plain(i.agG!);
     _type = i.spectralType;
@@ -2216,18 +2232,18 @@ class _VerticalRow extends StatelessWidget {
     // Arabic only and every equation sits on its own line, left to right.
     final sentence = switch (gate.caseName) {
       VerticalCase.acceleration =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها لكل المنشآت لأن العجلة '
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها لكل المنشآت لأن العجلة '
             'الرأسية أكبر من الحد.',
       VerticalCase.baseIsolated =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للمنشآت المعزولة زلزالياً.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للمنشآت المعزولة زلزاليا.',
       VerticalCase.prestressed =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكمرات سابقة الإجهاد.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للكمرات سابقة الإجهاد.',
       VerticalCase.beamCarryingColumn =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكمرات الحاملة للأعمدة.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للكمرات الحاملة للأعمدة.',
       VerticalCase.longSpan =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للعناصر ذات البحور الطويلة.',
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للعناصر ذات البحور الطويلة.',
       VerticalCase.cantilever =>
-        'المركبة الرأسية: مطبقة. البند (١) بيطلبها للكوابيل الطويلة، والرقم '
+        'المركبة الرأسية: مطبقة. البند (1) بيطلبها للكوابيل الطويلة، والرقم '
             'المطبوع للحد محتاج مراجعة.',
       null =>
         gate.applies == null
@@ -2244,7 +2260,7 @@ class _VerticalRow extends StatelessWidget {
         'جدول (8-5) ص.124',
       ),
       if (gate.caseName == VerticalCase.acceleration)
-        ('a_vg > 0.25g', 'البند (١) ص.145'),
+        ('a_vg > 0.25g', 'البند (1) ص.145'),
       if (vv != null)
         (
           'V_v = ${vv.toStringAsFixed(1)} kN  ·  T₁ = '
@@ -2257,7 +2273,7 @@ class _VerticalRow extends StatelessWidget {
       ),
       (
         'E(Fy) = ${values.baseShearKN.toStringAsFixed(1)} kN',
-        'الاتجاه التاني مأخوذ مساوياً للأول لأن المنشأ منتظم في المسقط، '
+        'الاتجاه التاني مأخوذ مساويا للأول لأن المنشأ منتظم في المسقط، '
             'وده افتراض الصفحة مش رقم من البند',
       ),
     ];
@@ -2294,7 +2310,7 @@ class _VerticalRow extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 3),
-          Text('التوليفات الثلاثة، البند (٢):', style: style),
+          Text('التوليفات الثلاثة، البند (2):', style: style),
           for (final c in combinations)
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),

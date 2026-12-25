@@ -20,6 +20,7 @@ import '../beams_screen.dart';
 import '../building_screen.dart';
 import '../cad_screen.dart';
 import '../charts_screen.dart';
+import '../climate_screen.dart';
 import '../column_screen.dart';
 import '../combined_footing_screen.dart';
 import '../footing_screen.dart';
@@ -52,6 +53,7 @@ import '../stairs_screen.dart';
 import '../tools_screen.dart';
 import '../walls_screen.dart';
 import '../wind_screen.dart';
+import '../design/project_data_screen.dart';
 import 'module_state.dart';
 import 'tokens.dart';
 
@@ -221,6 +223,17 @@ final List<NavEntry> kNavCatalogue = [
   ),
 
   // ------------------------------------------------------------- inputs ---
+  // First under the inputs, because it is the page the rest of them are
+  // read on: every number the project holds, each line a door to the
+  // screen that owns it.
+  NavEntry(
+    'project-data',
+    'Project data',
+    NavGroup.inputs,
+    ModuleInk.projectData,
+    (_) => const ProjectDataScreen(),
+    blurb: 'Every number the project holds, each line a door to its screen',
+  ),
   NavEntry(
     'inputs',
     'Inputs',
@@ -236,6 +249,14 @@ final List<NavEntry> kNavCatalogue = [
     ModuleInk.loads,
     (_) => const LoadsScreen(),
     blurb: 'Area loads, computed',
+  ),
+  NavEntry(
+    'place',
+    'The place',
+    NavGroup.inputs,
+    ModuleInk.place,
+    (_) => const ClimateScreen(),
+    blurb: 'The governorate to V, the zone and the temperature',
   ),
   NavEntry(
     'wind',

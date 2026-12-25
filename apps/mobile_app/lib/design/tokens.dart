@@ -636,6 +636,7 @@ abstract final class ModuleInk {
   }
 
   // The elements, in the order the drawer lists them.
+  static const place = Color(0xFFA9C7B4); // the ground under the building
   static const beams = Color(0xFF7CB0FF); // diagramMoment
   static const slabs = Color(0xFF9FE0F0); // rebar
   static const punching = Color(0xFFD96FAD); // diagramShear
@@ -651,6 +652,11 @@ abstract final class ModuleInk {
 
   // The inputs.
   static const inputs = Color(0xFF9C9C98); // label
+  /// The project's own data: the sheet every other screen reads from, so
+  /// its ink is the quietest of the group. It is a slate, not the label
+  /// grey beside it, so the row that opens everything is told from the
+  /// rows that open one thing.
+  static const projectData = Color(0xFF8FA3B0);
   static const loads = Color(0xFFE0A65C);
   static const wind = Color(0xFF8FC7C9);
   static const seismic = Color(0xFFD98F7A);
