@@ -120,11 +120,29 @@ class _SeismicScreenState extends State<SeismicScreen> {
     _place = i.place;
     // A stored row survives only while it is one the governorate the Place page
     // now holds prints.
+    var placeMoved = false;
     if (i.place == null || !placeBelongsToPlace(i.place!, climate)) {
       _place = fromPlace.place;
       _placeNote = fromPlace.note;
+      // The acceleration belongs to the place it was read for, so a place that
+      // moves takes the number with it. The box is cleared rather than filled
+      // with the table's value: a number in this field is the engineer's by
+      // definition - the engine lets a typed a_g win over the table - and
+      // writing the table's number into it would print the table's value as his
+      // reading. Empty means the zone table governs, and the sheet says so.
+      //
+      // The order of precedence, and it must not be inverted:
+      //   1. a place change through the Place page re-derives a_g from the zone
+      //      table, whatever the box held;
+      //   2. a manual entry made after that wins, and is recorded as his;
+      //   3. any later place change invalidates that entry and re-derives
+      //      again, because it no longer belongs to the place.
+      placeMoved = true;
     }
     _ag.text = i.agG == null ? '' : _plain(i.agG!);
+    // After the stored value is written, not before: the clear has to be the
+    // last word on the box or the old number is written straight back.
+    if (placeMoved) _ag.clear();
     _type = i.spectralType;
     _coast = i.nearMediterraneanCoast;
     _southOfSafaga = i.southOfSafagaWithin40Km;
@@ -294,7 +312,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
       builder: (_) => _PlaceSheet(selected: _place),
     );
     if (chosen == null) return;
-    _set(() => _place = chosen.isEmpty ? null : chosen);
+    _set(() {
+      _place = chosen.isEmpty ? null : chosen;
+      // A place chosen here is a place change like any other: the acceleration
+      // that was read for the old one does not travel with it (rule 3 above).
+      _ag.clear();
+    });
   }
 
   void _addStorey() => _set(() => _storeys.add(_StoreyEdit()));

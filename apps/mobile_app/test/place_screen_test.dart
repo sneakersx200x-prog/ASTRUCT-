@@ -31,6 +31,7 @@ import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/wind_tables.dart';
 import 'package:astruct/seismic_screen.dart';
 import 'package:astruct/seismic_project.dart';
+import 'package:astruct/seismic_zones.dart';
 import 'package:astruct/climate_tables.dart';
 
 
@@ -218,5 +219,42 @@ void main() {
     // on the place inside that line, not on the line being one word.
     expect(find.textContaining('الإسكندرية'), findsWidgets);
     expect(find.textContaining('أسوان'), findsNothing);
+    // And the acceleration did not travel with the place: the box is empty, so
+    // the zone table governs and the sheet prints its value as the table's, not
+    // as a number he typed for Aswan.
+    final ag = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .firstWhere((f) => f.controller?.text == '');
+    expect(ag.controller!.text, isEmpty);
+  });
+
+  testWidgets('a typed a_g does not outlive the place it was typed for', (
+    tester,
+  ) async {
+    // He typed 0.15 g for Aswan. Then the project moved to Alexandria on the
+    // Place page. The typed number belonged to Aswan, so the box is cleared and
+    // the zone table governs again: a sheet that says Alexandria and carries
+    // Aswan's acceleration is the same defect one field to the left.
+    final p = project(governorate: 'الإسكندرية');
+    p.modules[kSeismicModule] = {
+      kSeismicInputKey: encodeSeismicInput(
+        const SeismicInput(place: 'أسوان', agG: 0.15),
+      ),
+    };
+    AppState.instance.project = p;
+
+    tester.view.physicalSize = const Size(360, 9000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const SeismicScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.textContaining('الإسكندرية'), findsWidgets);
+    final typed = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .map((f) => f.controller?.text ?? '')
+        .toList();
+    expect(typed, isNot(contains('0.15')));
   });
 }
