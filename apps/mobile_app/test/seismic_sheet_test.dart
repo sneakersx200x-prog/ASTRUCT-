@@ -10,6 +10,8 @@ import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/seismic_project.dart';
 import 'package:astruct/report/doc_l10n.dart';
 
+import 'report_position.dart';
+
 // The seismic sheet: it leaves the phone.
 //
 // Two things are proved here, and the second is the one that matters. The set
@@ -117,6 +119,9 @@ void main() {
       final bytes = await doc.save();
       final file = File('/tmp/seismic-sheet.pdf')..writeAsBytesSync(bytes);
       expect(bytes.length, greaterThan(2000));
+      // The limits fell off the foot of this sheet once and the words were
+      // still in the file. Every text origin has to sit inside the page box.
+      expectWordsInsideThePage(bytes, what: 'the seismic sheet');
 
       final text = Process.runSync('pdftotext', [
         '-layout',
