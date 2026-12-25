@@ -90,6 +90,29 @@ class DrawingInk {
   static const double tCallout = 9.5;
   static const double tDim = 9.0;
 
+  /// The ink a drawing is drawn in when it is going onto paper.
+  ///
+  /// A sheet is white whatever the screen behind it is, and the palette a
+  /// drawing used to take was the ambient one: `SheetPalette.of` falls back to
+  /// the dark palette when no scope is above the widget, so a section placed on
+  /// a white page was drawn in near-white ink and printed as an empty box with
+  /// the shape of a drawing in it. A default is a decision made once for
+  /// everyone who forgets to decide, and that default was right for a screen
+  /// and wrong for paper.
+  ///
+  /// These are fixed values, not a tint of anything: the black, red and blue a
+  /// shop drawing prints in. A drawing that changes colour because someone
+  /// flipped a theme switch is a drawing that can go to a site unreadable.
+  static const DrawingInk paper = DrawingInk(
+    face: Color(0xFF11161C),
+    hatch: Color(0x3311161C),
+    mainBar: Color(0xFFC62828),
+    link: Color(0xFF1565C0),
+    cover: Color(0xFF37474F),
+    dim: Color(0xFF5C6672),
+    text: Color(0xFF11161C),
+  );
+
   static DrawingInk of(BuildContext context) {
     // The sheet the drawing sits on decides the ink, not the Material theme.
     // The two can disagree - the sheet palette is the app's own, and a widget

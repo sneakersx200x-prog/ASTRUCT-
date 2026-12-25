@@ -68,6 +68,10 @@ void main() {
                 thicknessMm: inputs.thickness,
                 coverMm: inputs.cover,
                 barDiaMm: inputs.barDiameter,
+                // A page is paper: the drawing takes the fixed paper ink, not
+                // the ambient palette. Without this the section on a white
+                // sheet was drawn in the dark theme's near-white.
+                paper: true,
               ),
             ),
           ),
@@ -103,6 +107,7 @@ void main() {
                 beamDepthMm: 600,
                 type: SlabSectionType.paneled,
                 verticalScale: 3.3,
+                paper: true,
               ),
             ),
           ),
