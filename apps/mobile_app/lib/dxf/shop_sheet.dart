@@ -224,7 +224,16 @@ class ShopSheet {
   /// actually has (drawingAreaFor) rather than the empty one.
   double get smallMm => 2.5 * scale;
 
-  double get margin => 5.0 * scale;
+  /// The frame's margin from the paper's edge, 6 mm on the printed sheet. It
+  /// was 5 on this branch, which is under the margin the plot keeps.
+  double get margin => 6.0 * scale;
+
+  /// The frame's margin at the foot, 9 mm. A printer holds more at the foot of
+  /// a sheet than at its sides, so the frame and everything standing on it -
+  /// the title block, the schedule's first row, the notes - start here rather
+  /// than at [margin]. The title block's own text used to hang under this line
+  /// and print clipped.
+  double get footMargin => 9.0 * scale;
   double get marginLeft => 20.0 * scale;
 
   /// The notes column down the right-hand edge: a defined zone, not a strip at
@@ -335,9 +344,9 @@ class ShopSheet {
     doc.rect(0, 0, w, h, layer: DxfLayers.title);
     doc.rect(
       marginLeft,
-      margin,
+      footMargin,
       w - marginLeft - margin,
-      h - 2 * margin,
+      h - margin - footMargin,
       layer: 'SHEET',
     );
 
@@ -353,7 +362,7 @@ class ShopSheet {
   void _titleBlock(DxfDocument doc) => drawTitleBlock(
     doc,
     x: w - margin - titleW,
-    y: margin,
+    y: footMargin,
     width: titleW,
     height: titleH,
     projectName: projectName,
@@ -379,11 +388,11 @@ class ShopSheet {
     // heading over an empty panel is a sheet saying the steel is missing.
     if (bars.isEmpty) return;
     final panelH = tableStripH(bars.length);
-    final top = margin + panelH;
-    final bottom = margin;
+    final top = footMargin + panelH;
+    final bottom = footMargin;
     final x0 = marginLeft;
     final width = (w - margin - titleW) - marginLeft;
-    doc.rect(x0, margin, width, panelH, layer: 'SHEET');
+    doc.rect(x0, footMargin, width, panelH, layer: 'SHEET');
     doc.text(
       'BAR SCHEDULE',
       x: x0 + smallMm * 1.2,
@@ -564,10 +573,14 @@ class ShopSheet {
     // strip's foot: placed from the foot the number's own box rose through the
     // rule and the plate read "TOTAL ON THIS SHEET" with a line struck through
     // it. A total nobody can read is a total a man recomputes by hand.
+    // The strip's last block can end at its own foot, and a total measured
+    // from that rule then hangs under the paper's margin: it is held above the
+    // foot of the strip as well as under the rule.
+    final totalY = math.max(lastRuleY - smallMm * 1.9, bottom + smallMm * 0.3);
     doc.text(
       'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
       x: x0 + width - smallMm * 1.2,
-      y: lastRuleY - smallMm * 1.9,
+      y: totalY,
       heightMm: smallMm,
       layer: DxfLayers.title,
       align: DxfAlign.right,
@@ -583,7 +596,7 @@ class ShopSheet {
   }) {
     final x0 = w - margin - notesW;
     final yTop = h - margin;
-    final y0 = margin + titleH + smallMm * 2;
+    final y0 = footMargin + titleH + smallMm * 2;
     // The panel is drawn last, round the lines it actually holds: a box that
     // runs to the title block over a hand's width of empty paper is a box that
     // says the notes are missing.

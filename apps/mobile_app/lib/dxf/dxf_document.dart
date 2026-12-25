@@ -595,8 +595,13 @@ class DxfDocument {
   /// The whole file as text. Callers write it as UTF-8 bytes: every non-ASCII
   /// character in this drawing is meant to be stored as itself.
   String toDxf() {
-    final b = _DxfBuilder(title);
-    b.header(layers: layers, extent: _extent());
+    final extent = _extent();
+    final paper = paperForExtent(
+      extent.maxX - extent.minX,
+      extent.maxY - extent.minY,
+    );
+    final b = _DxfBuilder(title, paper: paper, extent: extent);
+    b.header(layers: layers, extent: extent);
     b.classes();
     b.tables(layers: layers, dimensionBlocks: _dimensionBlocks());
     b.blocks(_dimensionBlocks());
@@ -737,12 +742,51 @@ class DxfDocument {
       entities.whereType<DxfDimension>().toList();
 }
 
+/// A standard sheet, in millimetres.
+typedef DxfPaper = ({String name, double widthMm, double heightMm});
+
+/// The papers a drawing may be plotted on, smallest first. A4 is the floor:
+/// nothing in this app draws on anything smaller, and a paper smaller than the
+/// drawing is a plot with its edge cut off.
+const List<DxfPaper> kDxfPapers = [
+  (name: 'A4', widthMm: 297, heightMm: 210),
+  (name: 'A3', widthMm: 420, heightMm: 297),
+  (name: 'A2', widthMm: 594, heightMm: 420),
+  (name: 'A1', widthMm: 841, heightMm: 594),
+  (name: 'A0', widthMm: 1189, heightMm: 841),
+];
+
+/// The paper a drawing of [widthMm] x [heightMm] at 1:[scale] has to be plotted
+/// on: the smallest standard sheet that holds it, in either orientation.
+///
+/// The Layout is derived from the drawing and not the other way round, because
+/// the other way round is how seven plates came to be drawn on A2 with a Layout
+/// that said A3: they opened in AutoCAD and printed with their right edge cut
+/// off, and nobody would have known until the printer. A drawing that grows
+/// past its sheet now takes the next paper with it.
+DxfPaper paperForExtent(double widthMm, double heightMm, {int scale = 100}) {
+  final needW = widthMm / scale;
+  final needH = heightMm / scale;
+  for (final p in kDxfPapers) {
+    final fits = (needW <= p.widthMm && needH <= p.heightMm) ||
+        (needW <= p.heightMm && needH <= p.widthMm);
+    if (fits) return p;
+  }
+  return kDxfPapers.last;
+}
+
 /// Writes the sections. Kept apart from the drawing so the drawing has no
 /// group codes in it and the group codes are all in one place.
 class _DxfBuilder {
-  _DxfBuilder(this.title);
+  _DxfBuilder(this.title, {required this.paper, required this.extent});
 
   final String title;
+
+  /// The sheet the Layout is set to, taken from the drawing's own size.
+  final DxfPaper paper;
+
+  /// The drawing's own box, so the viewport opens on it.
+  final ({double minX, double minY, double maxX, double maxY}) extent;
   final StringBuffer _out = StringBuffer();
 
   /// Handles are unique inside the file. They start above the small fixed
@@ -1410,7 +1454,58 @@ class _DxfBuilder {
         _entity(e, owner: _modelSpaceRecord);
       }
     }
+    _paperViewport();
     _g(0, 'ENDSEC');
+  }
+
+  /// The window on the paper through which the Layout shows the drawing.
+  ///
+  /// A Layout with no viewport is a blank sheet: a man opens the DXF, switches
+  /// to Layout1 to print, and gets white paper. The viewport covers the paper
+  /// it was given and looks at the drawing's own centre at the drawing's own
+  /// scale, so Plot needs no setting up.
+  void _paperViewport() {
+    final cx = paper.widthMm / 2, cy = paper.heightMm / 2;
+    final dx = (extent.minX + extent.maxX) / 2;
+    final dy = (extent.minY + extent.maxY) / 2;
+    final drawnH = extent.maxY - extent.minY;
+    final viewH = math.max(paper.heightMm * 100, drawnH);
+    _g(0, 'VIEWPORT');
+    _g(5, _h());
+    _g(330, _paperSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(67, 1);
+    _g(8, '0');
+    _g(100, 'AcDbViewport');
+    _p(10, cx, cy);
+    _d(40, paper.widthMm);
+    _d(41, paper.heightMm);
+    _g(68, 2);
+    _g(69, 3);
+    _p(12, dx, dy);
+    _p(13, 0, 0);
+    _p(14, 10, 10);
+    _p(15, 10, 10);
+    _p(16, 0, 0, 1);
+    _p(17, 0, 0);
+    _d(42, 50);
+    _d(43, 0);
+    _d(44, 0);
+    _d(45, viewH);
+    _d(50, 0);
+    _d(51, 0);
+    _g(72, 100);
+    _g(90, 0);
+    _g(1, '');
+    _g(281, 0);
+    _g(71, 0);
+    _g(74, 0);
+    _p(110, 0, 0);
+    _p(111, 1, 0);
+    _p(112, 0, 1);
+    _g(79, 0);
+    _d(146, 0);
+    _g(282, 0);
   }
 
   void _dimensionEntity(int i, DxfDimension dim) {
@@ -1643,14 +1738,14 @@ class _DxfBuilder {
     _g(330, _layoutDictionary);
     _g(100, 'AcDbPlotSettings');
     _g(1, '');
-    _g(4, 'A3');
+    _g(4, paper.name);
     _g(6, '');
     _d(40, 7.5);
     _d(41, 20);
     _d(42, 7.5);
     _d(43, 20);
-    _d(44, 420);
-    _d(45, 297);
+    _d(44, paper.widthMm);
+    _d(45, paper.heightMm);
     _d(46, 0);
     _d(47, 0);
     _d(48, 0);
@@ -1676,7 +1771,7 @@ class _DxfBuilder {
     _g(70, 1);
     _g(71, tabOrder);
     _p(10, 0, 0);
-    _p(11, 420, 297);
+    _p(11, paper.widthMm, paper.heightMm);
     _p(12, 0, 0);
     _d(32, 0);
     _d(14, 1e20);
@@ -1689,7 +1784,9 @@ class _DxfBuilder {
     _p(13, 0, 0);
     _p(16, 1, 0, 1);
     _p(17, 0, 1);
-    _g(76, 0);
+    // One viewport on the paper: the sheet itself. Without it the Layout opens
+    // as a blank page and Plot prints white.
+    _g(76, 1);
     _g(330, blockRecord);
   }
 

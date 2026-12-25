@@ -10,6 +10,7 @@
 import 'dart:math' as math;
 
 import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/dxf/text_metrics.dart';
 
 class DxfText {
   DxfText(
@@ -30,10 +31,11 @@ class DxfText {
   /// that reports overlaps that are not there.
   final int align;
 
-  // 0.7 per character, not 0.62: the sheets' own wrap uses this number, and a
-  // guard that under-measures a line calls a note that touches the next cell
-  // fine.
-  double get width => text.length * height * 0.7;
+  /// The width the line actually takes: Arial's own advances, read from the
+  /// font. The 0.7 em estimate this replaced measured a line of capitals 20%
+  /// wide and a line of "iii" 40% too wide, and a check that mis-measures a
+  /// line is a check that passes one hanging off the sheet.
+  double get width => arialTextWidth(text, height);
 
   /// The box, axis-aligned, in the drawing's own coordinates. A rotated text's
   /// box is its rotated corners' bounding box, which is the area it occupies.
@@ -142,6 +144,27 @@ bool boxesIntersect(
 /// problem the guard reports rather than something a reader has to notice.
 const frameL = 600.0, frameB = 900.0, frameR = 41400.0, frameT = 29100.0;
 
+/// The paper the file plots on, read from the Layout's own viewport: the paper
+/// size the file carries, in millimetres. Null when the file has no Layout.
+///
+/// The guard reads this instead of being told a size, because a size the test
+/// passes in is a size the plate has to agree with: an A2 plate checked against
+/// an A3 frame fails on every line past 414 mm, and an A3 plate checked against
+/// an A2 frame passes one that prints cropped.
+({double w, double h})? paperFromDxf(String dxf) {
+  final p = dxfPairs(dxf);
+  for (var i = 0; i < p.length; i++) {
+    if (p[i].$1 != 0 || p[i].$2.trim() != 'VIEWPORT') continue;
+    double w = 0, h = 0;
+    for (var j = i + 1; j < p.length && p[j].$1 != 0; j++) {
+      if (p[j].$1 == 40) w = double.tryParse(p[j].$2) ?? w;
+      if (p[j].$1 == 41) h = double.tryParse(p[j].$2) ?? h;
+    }
+    if (w > 0 && h > 0) return (w: w, h: h);
+  }
+  return null;
+}
+
 List<String> sheetProblems(
   String dxf, {
   String name = 'sheet',
@@ -152,13 +175,24 @@ List<String> sheetProblems(
   /// only - the checks it was always held to.
   bool printed = false,
 
-  /// The frame of the paper this sheet prints on. The default is A3 at 1:100;
-  /// an A2 sheet passes its own.
-  double left = frameL,
-  double bottom = frameB,
-  double right = frameR,
-  double top = frameT,
+  /// The frame of the paper this sheet prints on. The default is the paper the
+  /// file itself plots on, less the sheet's own margins; a caller passes its own
+  /// only to check a file against a frame it does not carry.
+  double? left,
+  double? bottom,
+  double? right,
+  double? top,
 }) {
+  // The frame is the file's own paper less the margins every plate keeps: 6 mm
+  // at the sides and the head, 9 mm at the foot. A file with no Layout has no
+  // paper, so the A3 constants stand for it.
+  final paper = paperFromDxf(dxf);
+  final paperR = paper == null ? frameR : paper.w * 100 - 600;
+  final paperT = paper == null ? frameT : paper.h * 100 - 600;
+  final fLeft = left ?? frameL;
+  final fBottom = bottom ?? frameB;
+  final fRight = right ?? paperR;
+  final fTop = top ?? paperT;
   final problems = <String>[];
   final doc = readDxf(dxf);
 
@@ -168,7 +202,7 @@ List<String> sheetProblems(
   for (final t in doc.texts) {
     final box = t.box;
     if (printed &&
-        (box.r > right || box.l < left || box.t > top || box.b < bottom)) {
+        (box.r > fRight || box.l < fLeft || box.t > fTop || box.b < fBottom)) {
       problems.add(
         '$name: "${t.text}" at (${t.x.round()},${t.y.round()}) '
         'runs past the frame (${box.l.round()}..${box.r.round()}, '
@@ -183,14 +217,14 @@ List<String> sheetProblems(
   }
   for (final ln in doc.lines) {
     if (printed &&
-        (ln.x1 < left ||
-            ln.x1 > right ||
-            ln.x2 < left ||
-            ln.x2 > right ||
-            ln.y1 < bottom ||
-            ln.y1 > top ||
-            ln.y2 < bottom ||
-            ln.y2 > top)) {
+        (ln.x1 < fLeft ||
+            ln.x1 > fRight ||
+            ln.x2 < fLeft ||
+            ln.x2 > fRight ||
+            ln.y1 < fBottom ||
+            ln.y1 > fTop ||
+            ln.y2 < fBottom ||
+            ln.y2 > fTop)) {
       problems.add(
         '$name: a ${ln.layer} line runs past the frame '
         '(${ln.x1.round()},${ln.y1.round()})-(${ln.x2.round()},${ln.y2.round()})',

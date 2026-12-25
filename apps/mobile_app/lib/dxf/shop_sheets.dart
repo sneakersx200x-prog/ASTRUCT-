@@ -352,7 +352,12 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   // dimension chain below and to the left. Centring the grid alone puts the
   // bubbles over the frame on a plan that fills its zone, so the grid is pulled
   // back inside the room its own annotations need.
-  const bubbleMm = 2600.0, chainMm = 3600.0;
+  // The bubbles stand 1.4 m of model above the grid's top line, and a model
+  // metre is [fit] sheet units wide, so the room they need is written in fit
+  // and not in a constant: a reserve fixed at 2.6 m of sheet put the row 63
+  // units past the A2 frame's top on a plan drawn at a large fit.
+  final bubbleMm = 1400 * fit + sheet.smallMm * 1.2;
+  final chainMm = 600 * fit + sheet.smallMm * 4;
   if (oy + totalY * fit + bubbleMm > area.y1) {
     oy = area.y1 - bubbleMm - totalY * fit;
   }
