@@ -1056,7 +1056,14 @@ class _DxfBuilder {
     _d(50, 0);
     _g(71, 0);
     _d(42, 120);
-    _g(3, 'txt');
+    // Arial, not txt.shx. The sheets carry Arabic - the project name, the
+    // schedule's headings, the notes - and an SHX font has no Arabic glyph at
+    // all: AutoCAD draws every one of those words as a box or a question mark,
+    // which is a sheet that opens and says nothing. A TrueType face carries
+    // both scripts, and AutoCAD shapes Arabic in a TEXT entity itself, so the
+    // file holds the word in its logical order and the drawing shows it joined
+    // and right to left.
+    _g(3, 'arial.ttf');
     _g(4, '');
     _g(0, 'ENDTAB');
 
