@@ -67,6 +67,14 @@ echo "tests-alone: ${#files[@]} file(s), each in its own process"
 failed=()
 for f in "${files[@]}"; do
   echo "== $f"
+  # A file whose tests are all golden runs nothing under this selector, and
+  # `flutter test` exits 1 on "no tests ran" - so a changed screenshot file
+  # failed the gate while proving nothing. Screen goldens are outside this gate
+  # by design (see the comment in preflight.sh); say so and move on.
+  if grep -q "@Tags(\['golden'\])" "$f" 2>/dev/null; then
+    echo "   skipped: golden-only file, runs in the golden step instead"
+    continue
+  fi
   if ! "$FLUTTER" test "$f" --exclude-tags "golden,live" --reporter compact; then
     failed+=("$f")
   fi
