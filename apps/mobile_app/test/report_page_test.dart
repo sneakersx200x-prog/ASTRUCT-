@@ -16,10 +16,16 @@ import 'package:astruct/slab_two_way.dart';
 // before it goes anywhere near him.
 
 Future<void> _fonts() async {
-  for (final n in ['Manrope', 'NotoSansArabic-Regular']) {
+  // The static instances, the ones pubspec registers, and not the variable
+  // `Manrope.ttf`. The variable file's wght axis defaults to 200 and the test
+  // engine does not apply fontWeight to it, so a TextPainter asking for Manrope
+  // got a face that drew the call-outs as empty boxes: a golden that could show
+  // where a label sat and never what it said. A drawing whose numbers cannot be
+  // read in the picture is a drawing nobody checked.
+  for (final n in ['Manrope-w400', 'Manrope-w600', 'NotoSansArabic-Regular']) {
     final f = File('assets/fonts/$n.ttf');
     if (!f.existsSync()) continue;
-    final l = FontLoader(n.startsWith('NotoSans') ? 'NotoSansArabic' : n);
+    final l = FontLoader(n.startsWith('NotoSans') ? 'NotoSansArabic' : 'Manrope');
     l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
     await l.load();
   }
@@ -72,6 +78,41 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/report_slab.png'),
+    );
+  });
+
+  testWidgets('the paneled section prints its notes at paper size', (t) async {
+    await _fonts();
+    t.view.physicalSize = const Size(595, 842);
+    t.view.devicePixelRatio = 1.0;
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Center(
+          child: RepaintBoundary(
+            child: SizedBox(
+              width: 520,
+              height: 200,
+              child: SlabSectionDrawing(
+                thicknessMm: 140,
+                coverMm: 20,
+                barDiaMm: 10,
+                spacingMm: 150,
+                spanMm: 6000,
+                beamWidthMm: 250,
+                beamDepthMm: 600,
+                type: SlabSectionType.paneled,
+                verticalScale: 3.3,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(RepaintBoundary).first,
+      matchesGoldenFile('goldens/slab_section_paneled.png'),
     );
   });
 }
