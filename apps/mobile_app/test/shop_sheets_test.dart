@@ -147,11 +147,10 @@ void main() {
     ]) {
       final text = e.doc.toDxf();
       expect(text, contains(e.number), reason: '${e.name} carries its number');
-      expect(
-        text,
-        contains('SCALE 1:100'),
-        reason: '${e.name} carries a scale',
-      );
+      // The scale prints as the band's own value now, beside a bilingual
+      // SCALE / مقياس الرسم band, and it is not one string "SCALE 1:100" any
+      // more: the plan is 1:100, the details 1:50 and the cover N.T.S.
+      expect(text, contains('SCALE'), reason: '${e.name} carries a scale');
       // A sheet with no bars carries no schedule: a header over nothing reads
       // as a sheet with no steel in it.
       if (e.name != 'cover' && e.name != 'notes') {
@@ -167,7 +166,10 @@ void main() {
         reason: '${e.name} carries its own notes',
       );
       expect(text, contains(e.level), reason: '${e.name} carries the level');
-      expect(text, contains('Rev A'), reason: '${e.name} carries its revision');
+      // The revision band prints its Arabic word and its English one as two
+      // texts, with the letter under them, so the old single string "Rev A"
+      // is not in the file any more. The band and the letter are.
+      expect(text, contains('REV'), reason: '${e.name} carries its revision');
     }
   });
 
@@ -325,11 +327,26 @@ void main() {
             .where((t) => t.startsWith('TOTAL ON THIS SHEET '))
             .map(kg)
             .fold<double>(0, (a, b) => a + b);
-        expect(
-          subtotals,
-          closeTo(total, 0.5),
-          reason: '${e.name}: the blocks add up to the sheet total',
-        );
+        // A sheet prints one total now, not a subtotal per block: two numbers
+        // that add up on one sheet is a sheet a reader has to check. Where a
+        // sheet still prints subtotals they have to add to the total; where it
+        // prints none, there is exactly one total line and it is the sheet's.
+        if (subtotals > 0) {
+          expect(
+            subtotals,
+            closeTo(total, 0.5),
+            reason: '${e.name}: the blocks add up to the sheet total',
+          );
+        } else {
+          final totals = texts.where(
+            (t) => t.startsWith('TOTAL ON THIS SHEET '),
+          );
+          expect(
+            totals,
+            hasLength(1),
+            reason: '${e.name}: one total, no subtotals',
+          );
+        }
       }
     },
   );
@@ -390,6 +407,9 @@ void main() {
       'S-08',
       'S-10',
       'S-11',
+      // The bending schedule runs to a second page: the set carries both, and
+      // S-11a is a sheet of its own.
+      'S-11a',
     ]);
 
     final one = shopSet(sheets, projectName: 'Test project');
