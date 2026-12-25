@@ -80,36 +80,40 @@ class ReportPage extends StatelessWidget {
           // that varies in height now scales down to the space left over, so
           // every row is on the page and the verdict and foot keep their
           // place at the bottom.
+          // The page does not scale its content. It used to sit in a
+          // FittedBox(fit: BoxFit.scaleDown), and a page whose tables were a
+          // little taller than the space left was quietly photocopied down:
+          // the drawing's 9 pt call-outs printed at two or three points, pale
+          // and cut by the frame, and every word on the sheet went with them.
+          // The relationship between paper size and text size is the point of
+          // a drawing sheet, so the page is laid out at A4 and, when it does
+          // not fit, it says so rather than shrinking.
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.topStart,
-              child: SizedBox(
-                width: w - 76,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final s in doc.sections) ...[
-                      _section(s),
-                      const SizedBox(height: 12),
-                    ],
-                    if (drawing != null) ...[
-                      _heading('DRAWING'),
-                      const SizedBox(height: 4),
-                      SizedBox(height: 168, child: drawing),
-                      if (doc.drawingNote.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            doc.drawingNote,
-                            style: _t(7.4, color: _muted),
-                          ),
-                        ),
-                      const SizedBox(height: 10),
-                    ],
+            child: SizedBox(
+              width: w - 76,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final s in doc.sections) ...[
+                    _section(s),
+                    const SizedBox(height: 12),
                   ],
-                ),
+                  if (drawing != null) ...[
+                    _heading('DRAWING'),
+                    const SizedBox(height: 4),
+                    SizedBox(height: 168, child: drawing),
+                    if (doc.drawingNote.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          doc.drawingNote,
+                          style: _t(7.4, color: _muted),
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                  ],
+                ],
               ),
             ),
           ),
