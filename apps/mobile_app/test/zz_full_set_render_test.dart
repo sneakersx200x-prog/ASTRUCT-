@@ -12,6 +12,8 @@ import 'package:astruct/report/doc_l10n.dart';
 
 import 'wall_fixture.dart';
 
+import 'report_position.dart';
+
 // The whole set as the app builds it, written where a person can open it: every
 // member, the wall sheets, the bar schedule and the punching page, so the cover
 // and the page numbers can be read against the set they index.
@@ -44,6 +46,11 @@ void main() {
     );
     final bytes = await set.build();
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    // The whole set on the paper: every member's sheet, the wall sheets, the bar
+    // schedule and the punching page. A page paints what runs past its foot
+    // outside the box and the words stay in the file, so the file being a PDF
+    // says nothing about the sheet.
+    expectWordsInsideThePage(bytes, what: 'the full set');
     final downloads = Directory('/downloads');
     if (downloads.existsSync()) {
       File('${downloads.path}/astruct-full-set.pdf').writeAsBytesSync(bytes);
