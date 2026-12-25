@@ -771,7 +771,10 @@ DxfDocument barBendingScheduleSheet({
   const blocks = 2;
   final blockW = (area.x1 - area.x0) / blocks;
   final perBlock = (entries.length / blocks).ceil();
-  final cols = [0.00, 0.26, 0.37, 0.45, 0.52, 0.60, 0.76, 0.88];
+  // SHAPE gets a column of its own: at 0.45 with the next column at 0.52 the
+  // pictogram had seven hundredths of a block, and the header read "SHAPE No"
+  // with the bar's own mark running into the count beside it.
+  final cols = [0.00, 0.26, 0.37, 0.45, 0.56, 0.63, 0.77, 0.88];
   final heads = ['MARK', 'SHEET', 'BAR', 'SHAPE', 'No', 'SPACING', 'CUT', 'kg'];
 
   void header(double x, double y) {
@@ -824,7 +827,18 @@ DxfDocument barBendingScheduleSheet({
         heightMm: small,
         layer: DxfLayers.text,
       );
-      drawBarShape(doc, r.shape, x: x + blockW * cols[3], y: y, h: rowH * 0.62);
+      // In the table's ink and the row's own height: on a four-hundred row
+      // schedule a red pictogram two thirds of a row high disappeared into the
+      // rules, and the SHAPE column read as empty on the one sheet a fixer
+      // bends from.
+      drawBarShape(
+        doc,
+        r.shape,
+        x: x + blockW * (cols[3] + 0.005),
+        y: y + rowH * 0.02,
+        h: rowH * 0.88,
+        layer: DxfLayers.text,
+      );
       doc.text(
         '${r.count}',
         x: x + blockW * cols[4],

@@ -190,7 +190,6 @@ class ShopSheet {
 
   /// How many notes the sheet was built with, so the strips below the drawing
   /// are sized for what they hold.
-  int _noteCount = 0;
 
   /// The paper this sheet prints on.
   final SheetPaper paper;
@@ -342,7 +341,6 @@ class ShopSheet {
       layer: 'SHEET',
     );
 
-    _noteCount = notes.length;
     _builtBars = bars.length;
     _builtNotes = notes.length;
     sheetBarRows[number] = bars;
@@ -421,6 +419,8 @@ class ShopSheet {
     // it, not merely the em box the old renderer drew.
     final rowH = smallMm * (notToScale ? 1.85 : 2.1);
 
+    // Where the last block's closing rule landed: the total is placed from it.
+    var lastRuleY = bottom + smallMm * 2;
     // The rows read across the sheet in blocks: the first block is the first
     // group of marks, the next beside it, each with its own heading and its own
     // subtotal, and the sheet's total under the last block.
@@ -491,10 +491,8 @@ class ShopSheet {
       // part of the heading.
       y -= rowH * 1.75;
 
-      var subtotal = 0.0;
       for (var i = from; i < to; i++) {
         final r = bars[i];
-        subtotal += r.weightKg;
         cell(r.printedMark, 0.01, size: smallMm);
         if (withSheet) {
           cell(
@@ -507,12 +505,17 @@ class ShopSheet {
         }
         // The bar's own shape, drawn at the row's height: a straight bar is a
         // line, a cranked one is the two legs and the slope between them.
+        // In the table's ink, not the bars' red: red on a shop drawing means
+        // the main steel, and a red pictogram in a column headed SHAPE reads as
+        // a mark of something wrong. Sized to the row, so a fixer can see the
+        // bend without a magnifier.
         drawBarShape(
           doc,
           r.shape,
           x: bx + blockW * (withSheet ? 0.255 : 0.20),
           y: y,
-          h: rowH * 0.55,
+          h: rowH * 0.62,
+          layer: DxfLayers.text,
         );
         cell(
           'phi ${r.diaMm.toStringAsFixed(0)}',
@@ -541,11 +544,12 @@ class ShopSheet {
         );
       }
       y -= rowH * 0.4;
+      lastRuleY = y + rowH * 0.40;
       doc.line(
         bx,
-        y + rowH * 0.40,
+        lastRuleY,
         bx + blockW * 0.995,
-        y + rowH * 0.40,
+        lastRuleY,
         layer: DxfLayers.concrete,
       );
       // No per-block subtotal: a set of numbers that adds up twice on one
@@ -555,10 +559,15 @@ class ShopSheet {
     final total = bars.fold<double>(0, (a, b) => a + b.weightKg);
     // One total. A single block's subtotal IS the sheet total, and printing the
     // same number twice in two places is how a reader comes to doubt both.
+    //
+    // Under the last block's rule, measured from the rule and not from the
+    // strip's foot: placed from the foot the number's own box rose through the
+    // rule and the plate read "TOTAL ON THIS SHEET" with a line struck through
+    // it. A total nobody can read is a total a man recomputes by hand.
     doc.text(
       'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
       x: x0 + width - smallMm * 1.2,
-      y: bottom + smallMm * 1.0,
+      y: lastRuleY - smallMm * 1.9,
       heightMm: smallMm,
       layer: DxfLayers.title,
       align: DxfAlign.right,
