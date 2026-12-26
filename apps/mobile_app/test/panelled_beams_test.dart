@@ -164,6 +164,7 @@ void main() {
   _method();
   _depthSuggestion();
   _slabSteel();
+  _continuous();
   _shakerTable();
 }
 
@@ -665,6 +666,61 @@ void _slabSteel() {
           fcu: 25,
           fy: 360,
         ),
+        isNull,
+      );
+    });
+  });
+}
+
+void _continuous() {
+  group('a beam over several bays', () {
+    // w = 20 kN/m on 10.0 m spans. The closed-form elastic results for equal
+    // spans under a uniform load are wL^2/8 at a support with two spans and
+    // wL^2/10 with three or more, and 9wL^2/128 sagging in a two-span beam.
+    // The solver has to land on those, because there is no coefficient table
+    // behind it to be wrong in a different way.
+    test('one bay is the simply supported wL^2/8', () {
+      final m = panelledContinuousMoments(
+        bays: 1,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxSaggingKNm, closeTo(250.0, 2.0));
+      expect(m.maxHoggingKNm, closeTo(0.0, 1.0));
+      expect(m.designMomentKNm, closeTo(250.0, 2.0));
+      expect(m.designShearKN, closeTo(100.0, 1.0));
+    });
+
+    test('two bays give wL^2/8 over the middle support', () {
+      final m = panelledContinuousMoments(
+        bays: 2,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxHoggingKNm, closeTo(-250.0, 2.0));
+      expect(m.maxSaggingKNm, closeTo(9 * 20.0 * 100 / 128, 2.0));
+      expect(m.designMomentKNm, closeTo(250.0, 2.0));
+    });
+
+    test('three bays give wL^2/10 at the interior support', () {
+      final m = panelledContinuousMoments(
+        bays: 3,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxHoggingKNm, closeTo(-200.0, 2.0));
+      expect(m.designMomentKNm, closeTo(200.0, 2.0));
+      expect(m.basis, contains('slide 4'));
+      expect(m.basis, contains('6-2-4'));
+    });
+
+    test('no bay and no load are not a beam', () {
+      expect(
+        panelledContinuousMoments(bays: 0, spanM: 10, lineLoadKNm: 20),
+        isNull,
+      );
+      expect(
+        panelledContinuousMoments(bays: 2, spanM: 10, lineLoadKNm: 0),
         isNull,
       );
     });

@@ -33,6 +33,7 @@ library;
 import 'dart:math' as math;
 
 import 'beam_engine.dart' show BeamMinSteel, beamAsMinMm2;
+import 'continuous_beam.dart';
 import 'slab_engine.dart' show flexureAs, maxOf2;
 
 /// Where the effective depth comes from, in words for the sheet.
@@ -987,4 +988,49 @@ double? panelledSlabAsMm2PerM({
     b: 1000,
   );
   return as.isFinite ? as : null;
+}
+
+/// The moments and the one-sided shear of a panelled beam that runs over
+/// [bays] equal bays, from the app's own elastic solution.
+///
+/// The lecture lists the continuous grid (slide 4) and prints no coefficients
+/// for it, and 6-2-4 p.6-16 is silent on continuity too. So nothing is taken
+/// from a coefficient table: the three-moment equation is solved on [bays]
+/// equal spans carrying the same line load, and the numbers come back from
+/// that solution. Two spans give wL^2/8 over the middle support and three give
+/// wL^2/10, which is what the elastic solution gives - the tests check that
+/// against the closed-form values, not against a remembered coefficient.
+///
+/// The panel's own deflection-shape reduction (RF) is not applied here: it
+/// belongs to the single panel's crossing geometry, and the lecture prints
+/// nothing for a continuous grid. A caller that wants it applies it itself and
+/// says so on the row.
+({
+  double maxSaggingKNm,
+  double maxHoggingKNm,
+  double designMomentKNm,
+  double designShearKN,
+  String basis,
+})?
+panelledContinuousMoments({
+  required int bays,
+  required double spanM,
+  required double lineLoadKNm,
+}) {
+  if (bays < 1 || !spanM.isFinite || !lineLoadKNm.isFinite) return null;
+  if (spanM <= 0 || lineLoadKNm <= 0) return null;
+  final solved = ContinuousBeam([
+    for (var i = 0; i < bays; i++)
+      BeamSpan(lengthM: spanM, wKnm: lineLoadKNm),
+  ]).solve();
+  return (
+    maxSaggingKNm: solved.maxSagging,
+    maxHoggingKNm: solved.maxHogging,
+    designMomentKNm: solved.designMoment,
+    designShearKN: solved.designShearOneSide,
+    basis:
+        'the app elastic solution of $bays equal spans (three-moment '
+        'equation, continuous_beam.dart). The lecture lists the continuous '
+        'grid on slide 4 and prints no coefficients; 6-2-4 p.6-16 is silent.',
+  );
 }
