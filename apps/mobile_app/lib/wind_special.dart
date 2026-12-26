@@ -24,6 +24,7 @@ import 'dart:math' as math;
 import 'wind_engine.dart';
 import 'wind_gates.dart';
 import 'wind_tables.dart';
+import 'l10n.dart';
 
 /// One line of a special case's card: a label and the value beside it.
 class WindLine {
@@ -209,7 +210,7 @@ WindCaseResult fenceDesign({
       refusals: [
         WindRefusal(
           code: 'K_ABOVE_TABLE',
-          what: 'k at the fence height ${h.toStringAsFixed(2)} m',
+          what: 'k at the fence height ${trf('{0} m', [h.toStringAsFixed(2)])}',
           why: 'table (7-3) stops at 240 m',
           clause: '7-5-3',
           page: '7-88',
@@ -235,7 +236,7 @@ WindCaseResult fenceDesign({
   );
   lines.add(
     WindLine(
-      'k at ${h.toStringAsFixed(2)} m',
+      'k at ${trf('{0} m', [h.toStringAsFixed(2)])}',
       k.toStringAsFixed(3),
       source: kReading.source,
     ),
@@ -246,14 +247,14 @@ WindCaseResult fenceDesign({
   lines.add(
     WindLine(
       'A = d x h',
-      '${area.toStringAsFixed(1)} m2',
+      '${trf('{0} m2', [area.toStringAsFixed(1)])}',
       source: '${d.toStringAsFixed(2)} x ${h.toStringAsFixed(2)}',
     ),
   );
   lines.add(
     WindLine(
       'F = C_f k q A',
-      '${force.toStringAsFixed(1)} kN',
+      '${trf('{0} kN', [force.toStringAsFixed(1)])}',
       source: 'Eq. (7-3), p. 7-85',
     ),
   );
@@ -488,7 +489,7 @@ WindCaseResult chimneyDesign({
       refusals: [
         WindRefusal(
           code: 'K_ABOVE_TABLE',
-          what: 'k at ${h.toStringAsFixed(2)} m',
+          what: 'k at ${trf('{0} m', [h.toStringAsFixed(2)])}',
           why: 'table (7-3) stops at 240 m',
           clause: '7-5-3',
           page: '7-88',
@@ -513,8 +514,8 @@ WindCaseResult chimneyDesign({
         "d'/d",
         ratio.toStringAsFixed(4),
         source:
-            "d' = ${i.protrusionDepthM!.toStringAsFixed(3)} m over "
-            'd = ${d.toStringAsFixed(3)} m',
+            "d' = ${trf('{0} m', [i.protrusionDepthM!.toStringAsFixed(3)])} over "
+            'd = ${trf('{0} m', [d.toStringAsFixed(3)])}',
       ),
     );
   }
@@ -530,7 +531,7 @@ WindCaseResult chimneyDesign({
   );
   lines.add(
     WindLine(
-      'k at ${h.toStringAsFixed(2)} m',
+      'k at ${trf('{0} m', [h.toStringAsFixed(2)])}',
       k.toStringAsFixed(3),
       source: kReading.source,
     ),
@@ -538,14 +539,14 @@ WindCaseResult chimneyDesign({
   lines.add(
     WindLine(
       'A = d x h',
-      '${area.toStringAsFixed(1)} m2',
+      '${trf('{0} m2', [area.toStringAsFixed(1)])}',
       source: '${d.toStringAsFixed(2)} x ${h.toStringAsFixed(2)}',
     ),
   );
   lines.add(
     WindLine(
       'F = C_f k q A',
-      '${force.toStringAsFixed(1)} kN',
+      '${trf('{0} kN', [force.toStringAsFixed(1)])}',
       source: 'Eq. (7-3), p. 7-85',
     ),
   );
@@ -576,7 +577,7 @@ WindCaseResult chimneyDesign({
       lines.add(
         WindLine(
           'net at phi = ${phi.toStringAsFixed(0)}, C_i = ${c.toStringAsFixed(2)}',
-          '${net.toStringAsFixed(3)} kN/m2',
+          '${trf('{0} kN/m', [net.toStringAsFixed(3)])}2',
           source: 'Eq. (7-1), (7-2) and the sign rule of p. 7-84',
           note: net >= 0 ? 'into the surface' : 'away from the surface',
         ),
@@ -716,7 +717,7 @@ WindCaseResult vaultDesign({
       refusals: [
         WindRefusal(
           code: 'K_ABOVE_TABLE',
-          what: 'k at ${heightM.toStringAsFixed(2)} m',
+          what: 'k at ${trf('{0} m', [heightM.toStringAsFixed(2)])}',
           why: 'table (7-3) stops at 240 m',
           clause: '7-5-3',
           page: '7-88',
@@ -788,7 +789,7 @@ WindCaseResult vaultDesign({
     lines.add(
       WindLine(
         entry.key,
-        '${net.toStringAsFixed(3)} kN/m2',
+        '${trf('{0} kN/m', [net.toStringAsFixed(3)])}2',
         source: 'C_e k q, the outside only; the inside is added by 7-1-3',
         note: net >= 0 ? 'pressure, into the surface' : 'suction, away from it',
       ),
@@ -998,7 +999,7 @@ WindCaseResult canopyDesign({
         WindRefusal(
           code: kReading == null ? 'K_ABOVE_TABLE' : 'CANOPY_OUT_OF_TABLE',
           what: kReading == null
-              ? 'k at ${heightM.toStringAsFixed(2)} m'
+              ? 'k at ${trf('{0} m', [heightM.toStringAsFixed(2)])}'
               : 'the canopy slope',
           why: kReading == null
               ? 'table (7-3) stops at 240 m'
@@ -1035,32 +1036,32 @@ WindCaseResult canopyDesign({
   lines.add(
     WindLine(
       'resultant position',
-      '${(aOverDValue * i.depthM!).toStringAsFixed(2)} m from the edge',
+      '${trf('{0} m', [(aOverDValue * i.depthM!).toStringAsFixed(2)])} from the edge',
       source: 'a/d x d, a quarter of the depth in from each edge',
     ),
   );
   lines.add(
     WindLine(
-      'k at ${heightM.toStringAsFixed(2)} m',
+      'k at ${trf('{0} m', [heightM.toStringAsFixed(2)])}',
       k.toStringAsFixed(3),
       source: kReading.source,
     ),
   );
   lines.add(
-    WindLine('A', '${area.toStringAsFixed(1)} m2', source: 'width x depth'),
+    WindLine('A', '${trf('{0} m2', [area.toStringAsFixed(1)])}', source: 'width x depth'),
   );
   lines.add(
     WindLine(
       'F normal to the surface',
-      '${normal.toStringAsFixed(1)} kN',
+      '${trf('{0} kN', [normal.toStringAsFixed(1)])}',
       source: 'C_f k q A, Eq. (7-3)',
     ),
   );
   lines.add(
     WindLine(
       'components',
-      '${vertical.toStringAsFixed(1)} kN vertical, '
-          '${horizontal.toStringAsFixed(1)} kN horizontal',
+      '${trf('{0} kN', [vertical.toStringAsFixed(1)])} vertical, '
+          '${trf('{0} kN', [horizontal.toStringAsFixed(1)])} horizontal',
       source: 'F cos(slope) and F sin(slope)',
       note:
           'the force is normal to the surface, so it is resolved before it '
@@ -1283,14 +1284,14 @@ WindCaseResult towerDesign({
   lines.add(
     WindLine(
       'A, the members',
-      '${area.toStringAsFixed(1)} m2',
+      '${trf('{0} m2', [area.toStringAsFixed(1)])}',
       source: 'the area of the members, not the enclosed area',
     ),
   );
   lines.add(
     WindLine(
       'F = C_f k q A',
-      '${force.toStringAsFixed(1)} kN',
+      '${trf('{0} kN', [force.toStringAsFixed(1)])}',
       source: 'Eq. (7-3), p. 7-85',
     ),
   );
@@ -1448,14 +1449,14 @@ WindCaseResult frameDesign({
   lines.add(
     WindLine(
       'A, the members',
-      '${area.toStringAsFixed(1)} m2',
+      '${trf('{0} m2', [area.toStringAsFixed(1)])}',
       source: 'the reference area',
     ),
   );
   lines.add(
     WindLine(
       'F = C_f k q A',
-      '${force.toStringAsFixed(1)} kN',
+      '${trf('{0} kN', [force.toStringAsFixed(1)])}',
       source: 'Eq. (7-3), p. 7-85',
     ),
   );

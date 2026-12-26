@@ -20,6 +20,7 @@ import 'wind_engine.dart';
 import 'wind_gates.dart';
 import 'wind_special.dart';
 import 'wind_tables.dart';
+import 'l10n.dart';
 
 /// One line of the wind page: a label, the value beside it, and where the value
 /// came from.
@@ -128,7 +129,7 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
   rows.add(
     WindRow(
       'q = 0.5 x 10^-3 rho V^2 C_t C_s',
-      '${path.qKnm2.toStringAsFixed(3)} kN/m2',
+      '${trf('{0} kN/m', [path.qKnm2.toStringAsFixed(3)])}2',
       source: '$windCode Eq. (7-4), p. 7-85, rho = 1.25',
     ),
   );
@@ -151,14 +152,14 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
   rows.add(
     WindRow(
       'A, the face the wind strikes',
-      '${path.exposedAreaM2.toStringAsFixed(1)} m2',
+      '${trf('{0} m2', [path.exposedAreaM2.toStringAsFixed(1)])}',
       source: 'the width across the wind times the height',
     ),
   );
   rows.add(
     WindRow(
       'Total force on the building',
-      '${path.totalForceKn.toStringAsFixed(1)} kN',
+      '${trf('{0} kN', [path.totalForceKn.toStringAsFixed(1)])}',
       source: '$windCode Eq. (7-1) on both external faces',
       note: path.cfNote,
     ),
@@ -168,7 +169,7 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
     rows.add(
       WindRow(
         s.surface.label,
-        '${s.governingNet.toStringAsFixed(3)} kN/m2, ${s.governingDirection}',
+        '${trf('{0} kN/m', [s.governingNet.toStringAsFixed(3)])}2, ${s.governingDirection}',
         source:
             'C_e ${s.ce.text}, C_i '
             '${s.ciValues.map((v) => v.toStringAsFixed(2)).join(' and ')}, '
