@@ -56,8 +56,8 @@ without a footer read is marked as not read rather than computed.
 | 8-7-3-5-1 | 143 | 168 | +25 | footer read | clause not re-read |
 | 8-7-3-5-2 | 145 | 170 | +25 | footer read | clause not re-read |
 | 8-7-4 | 146 | 171 | +25 | footer read | clause not re-read |
-| 8-8-2-2 | 150 | 175 | +25 | footer read | clause not re-read |
-| 8-8-2-4 | 151 | 176 | +25 | footer read | clause not re-read |
+| 8-8-2-2 | 150 and 151 | 175 and 176 | +25 | footer read | read 26 December: «٨-٨-٢-٢ إشتراطات المقاومة / Resistance Conditions» opens on printed 150 (item 1: the relations for all structural elements including connections, per 8-7-5-1), and its items 3 to 5 run on printed 151: 0.10 ≤ θ ≤ 0.20 takes the approximate 1/(1−θ) amplification, 0.20 < θ ≤ 0.30 requires a P-Δ analysis, and θ above 0.30 is not allowed. Headings printed on the pages |
+| 8-8-2-4 | not established | not rendered | - | - | **moved off 151 on 26 December**: printed 151 carries the θ items of 8-8-2-2 and then opens «٨-٨-٢-٣ إشتراطات المطاولة / Ductility Conditions», so 8-8-2-4 is not on that page. Its own page is not established here and the row keeps no claim until it is read |
 | 8-8-2-6 | 152 | 177 | +25 | footer read | clause not re-read |
 | 8-8-3-2 | 154 | 179 | +25 | footer read | clause not re-read |
 
