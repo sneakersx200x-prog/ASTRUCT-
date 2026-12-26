@@ -495,6 +495,15 @@ class PileCapDesign {
           'REVIEW | crack width not checked: the exposure section of '
           'this cap is not set (PileCapInput.crackSection, Table 4-11 of '
           'cl. 4-3-2-2). Set it; the mildest section is not assumed';
+    } else if (i.ecMpa == null) {
+      // The field's own comment says Ec is not defaulted to 4400 sqrt(fcu),
+      // and the call below defaulted it: the refusal it was written to make
+      // never happened, and a cap with no Ec printed "crack width 0.000 mm"
+      // with a PASS. The default is removed, not the field.
+      crackLine =
+          'REVIEW | crack width not checked: Ec is not entered, and the '
+          'cracked-section stress of [4-85] has no source without it '
+          '(PileCapInput.ecMpa). Enter it; 4400 sqrt(fcu) is not assumed';
     } else {
       try {
         final r = cw.crackCheckForRectangularSection(
@@ -507,7 +516,7 @@ class PileCapDesign {
           fcu: i.fcu!,
           fy: i.fy!,
           serviceMomentKnm: i.msXKnm!,
-          ecMpa: i.ecMpa ?? ec.ecMpa(i.fcu!),
+          ecMpa: i.ecMpa!,
         );
         wk = r.wkMm;
         crackRatio = wk / r.wMaxMm;
