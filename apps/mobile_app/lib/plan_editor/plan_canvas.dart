@@ -1226,16 +1226,20 @@ class PlanPainter extends CustomPainter {
         <({PlanLegendEntry e, TextPainter lead, TextPainter? detail})>[];
     var totalH = 6.0;
     var widest = 0.0;
+    // The key is read in the language the app is in: an Arabic sentence laid
+    // out in the Latin direction is measured as a different shape, and a shape
+    // that is too narrow is a sentence cut off on the drawing.
+    final dir = legendDirection();
     for (final e in entries) {
       final lead = TextPainter(
         text: TextSpan(text: tr(e.label), style: line(true)),
-        textDirection: TextDirection.ltr,
+        textDirection: dir,
       )..layout(maxWidth: textMax);
       TextPainter? detail;
       if (e.detail != null) {
         detail = TextPainter(
           text: TextSpan(text: tr(e.detail!), style: line(false)),
-          textDirection: TextDirection.ltr,
+          textDirection: dir,
         )..layout(maxWidth: textMax);
       }
       widest = math.max(widest, math.max(lead.width, detail?.width ?? 0));
@@ -1331,13 +1335,18 @@ class PlanPainter extends CustomPainter {
           canvas.drawLine(r.topLeft, r.bottomRight, paint);
           canvas.drawLine(r.topRight, r.bottomLeft, paint);
       }
-      row.lead.paint(canvas, Offset(textLeft, y));
+      // In Arabic the rows are read from the right, so the words line up on
+      // the panel's right edge and not on the symbol.
+      Offset at(TextPainter tp) => dir == TextDirection.rtl
+          ? Offset(textLeft + widest - tp.width, y)
+          : Offset(textLeft, y);
+      row.lead.paint(canvas, at(row.lead));
       var next = y + row.lead.height;
       if (row.detail != null) {
         // The sentence under the word: the same reading size, a quieter ink.
         // Hierarchy by ink, not by size - a sentence in Arabic under 9.5 is the
         // thing this key just stopped doing.
-        row.detail!.paint(canvas, Offset(textLeft, next));
+        row.detail!.paint(canvas, at(row.detail!));
         next += row.detail!.height;
       }
       y = next + 4;

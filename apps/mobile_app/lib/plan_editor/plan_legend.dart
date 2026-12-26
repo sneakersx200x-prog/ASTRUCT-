@@ -9,6 +9,9 @@
 // the screen and the paper cannot end up explaining the same drawing twice with
 // two different words.
 
+import 'dart:ui' show TextDirection;
+
+import '../l10n.dart' show isArabic;
 import 'plan_doc.dart';
 
 /// One line of the key.
@@ -85,3 +88,12 @@ List<PlanCount> planCounts(PlanDoc doc) => [
   // zero, and "10" for one hole is a wrong count printed as a right one.
   PlanCount(doc.openings.length, 'V'),
 ];
+
+/// The direction the key is read in.
+///
+/// A painter has no `BuildContext`, so it cannot ask the tree; it asks the app
+/// the same way every string on the screen does. Measuring an Arabic sentence
+/// in the Latin direction measures a different shape, and a shape that is too
+/// narrow is a sentence that gets cut on the drawing.
+TextDirection legendDirection() =>
+    isArabic ? TextDirection.rtl : TextDirection.ltr;
