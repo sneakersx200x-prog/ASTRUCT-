@@ -57,12 +57,19 @@ class AlphaSway {
     required this.value,
     required this.limit,
     required this.note,
+    this.computed = true,
   });
   final double value;
   final double limit;
   final String? note;
 
-  bool get within => value <= limit;
+  /// False when the inputs were missing and nothing was measured. The
+  /// not-computed branch answers value 0 against limit 0, and `0 <= 0` is true:
+  /// every screen that read [within] showed a pass for a condition that was
+  /// never computed.
+  final bool computed;
+
+  bool get within => computed && value <= limit;
 }
 
 AlphaSway alphaSway({
@@ -75,6 +82,7 @@ AlphaSway alphaSway({
     return const AlphaSway(
       value: 0,
       limit: 0,
+      computed: false,
       note:
           'not computed: the height, the load or the wall stiffness is '
           'missing',
@@ -197,8 +205,11 @@ class ColumnsConfig {
 
   /// What this config is missing, named one at a time.
   List<String> get missing => [
-    if (fcu == null) 'the concrete grade f_cu',
-    if (fy == null) 'the steel grade f_y',
+    // A grade of zero is not a grade: it used to pass this list and design a
+    // column on fcd = 0, where every capacity is zero and every check fails for
+    // a reason that has nothing to do with the column.
+    if (fcu == null || fcu! <= 0) 'the concrete grade f_cu',
+    if (fy == null || fy! <= 0) 'the steel grade f_y',
   ];
 
   /// The sentence a seismic project with no seismic case is refused with, or
@@ -475,6 +486,19 @@ class ColumnsConfig {
     firstStoreyFactor: firstStoreyFactor,
     floorFactor: floorFactor,
     fireHours: fireHours,
+    // The fields the copy used to drop. They are not the building's, so the
+    // copy has no business deciding them: a project that stated its columns
+    // seismic came back from here with `seismic = null`, took the ordinary
+    // tie spacing instead of the clause's confinement (cl 6-8-2-2-3), and
+    // stopped refusing a seismic project whose case was never computed. The
+    // stiffness factors are the project's too (ECP 201 cl 8-7-1), and a copy
+    // that resets them solves a frame the project did not describe.
+    sheetMoments: sheetMoments,
+    columnStiffnessFactor: columnStiffnessFactor,
+    beamStiffnessFactor: beamStiffnessFactor,
+    wallStiffnessFactor: wallStiffnessFactor,
+    seismic: seismic,
+    seismicCaseComputed: seismicCaseComputed,
   );
 }
 
@@ -1166,13 +1190,13 @@ class ColumnsDesign {
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
         // The moment here is the column's own member moment out of the frame,
-      // already distributed to the joint, so it is used whole. It used to be
-      // halved for every group but the last, and the halving was a second
-      // distribution on top of the frame's: on twelve of twenty-four rows the
-      // column was designed on half its moment. The sheet's half is kept
-      // beside it as [sheetShare] and printed on the comparison line, so a
-      // reader can still see where the sheet's number came from.
-      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
+        // already distributed to the joint, so it is used whole. It used to be
+        // halved for every group but the last, and the halving was a second
+        // distribution on top of the frame's: on twelve of twenty-four rows the
+        // column was designed on half its moment. The sheet's half is kept
+        // beside it as [sheetShare] and printed on the comparison line, so a
+        // reader can still see where the sheet's number came from.
+        final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
         final lam = c.effectiveLengthFactor * clear[i] * 1000;
         final own = groupMoment(i);
         if (own == null) continue;
@@ -1875,10 +1899,16 @@ ColumnsDesign modelColumnDesign(
       if (frame == null || support >= frame.columnTopMomentsKNm.length) {
         return const [];
       }
-      return [
-        for (final level in frame.momentByStoreyKNm)
-          support < level.length ? level[support].abs() : 0.0,
-      ];
+      final out = <double>[];
+      for (final level in frame.momentByStoreyKNm) {
+        // A storey row that does not reach this support is an analysis that did
+        // not cover this column. It used to answer 0.0, which is a column
+        // designed as if it carried no moment - the one number the whole chain
+        // exists to keep out. Empty means the column is refused by name below.
+        if (support >= level.length) return const [];
+        out.add(level[support].abs());
+      }
+      return out;
     }
 
     var xByStorey = momentsAt(xFrame, c.i);
@@ -1887,9 +1917,12 @@ ColumnsDesign modelColumnDesign(
     // it: the frame fixes the column base, and what the footing takes is that
     // end moment. The envelope above covers the tops of the storeys; the base
     // is one number per line, from the frame's own base moment.
-    double baseAt(LineFrameResult? frame, int support) {
+    // Null when the frame has no base moment for this support: a footing
+    // designed on a base moment of zero is a footing for a column pinned at its
+    // base, which is not the frame that was solved.
+    double? baseAt(LineFrameResult? frame, int support) {
       if (frame == null || support >= frame.columnBaseMomentsKNm.length) {
-        return 0.0;
+        return null;
       }
       return frame.columnBaseMomentsKNm[support].abs();
     }
@@ -1991,6 +2024,12 @@ ColumnsDesign modelColumnDesign(
       unanalysed.add('C${c.id}');
       continue;
     }
+    final mxBase = baseAt(xFrame, c.i);
+    final myBase = baseAt(yFrame, c.j);
+    if (mxBase == null || myBase == null) {
+      unanalysed.add('C${c.id}');
+      continue;
+    }
     locations.add(
       ColumnLocation(
         id: k + 1,
@@ -2009,8 +2048,8 @@ ColumnsDesign modelColumnDesign(
         serviceReactionKN: serviceAxial,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
-        mxBaseKNm: baseAt(xFrame, c.i),
-        myBaseKNm: baseAt(yFrame, c.j),
+        mxBaseKNm: mxBase,
+        myBaseKNm: myBase,
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
             'joint moment shared by the plane frame',
@@ -2062,22 +2101,34 @@ List<double> reactionEnvelope(BeamLine line, double wKnm) =>
 List<double> reactionEnvelopeWithLoads(BeamLine line, List<double> wBySpan) {
   final n = line.beams.length;
   if (n == 0) return const [0.0];
-  final best = List<double>.filled(n + 1, 0);
-  final cases = 1 << (n > 8 ? 8 : n);
-  for (var c = 0; c < cases; c++) {
+  // A continuous beam is linear in its span loads, so the reaction at a support
+  // is the sum of what each span alone puts there. The maximum over the
+  // patterns is therefore the sum of the positive parts, and the minimum the
+  // sum of the negative parts - one solve per span, exact, for any span count.
+  //
+  // It used to enumerate the patterns, and stop at 2^8: past eight spans every
+  // span from the ninth shared the eighth's bit, so those spans loaded and
+  // emptied together and the envelope was the maximum over a set of patterns
+  // the building does not have. A nine-span line could miss the largest
+  // reaction it can put on a column, and the number that came out was smaller
+  // than the truth, which is the direction that under-designs.
+  final up = List<double>.filled(n + 1, 0);
+  final down = List<double>.filled(n + 1, 0);
+  for (var i = 0; i < n; i++) {
+    final w = i < wBySpan.length ? wBySpan[i] : 0.0;
+    if (w == 0) continue;
     final spans = <BeamSpan>[
-      for (var i = 0; i < n; i++)
-        BeamSpan(
-          lengthM: line.beams[i].spanM,
-          wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1
-              ? (i < wBySpan.length ? wBySpan[i] : 0.0)
-              : 0.0,
-        ),
+      for (var j = 0; j < n; j++)
+        BeamSpan(lengthM: line.beams[j].spanM, wKnm: j == i ? w : 0.0),
     ];
     final r = ContinuousBeam(spans).solve().reactions;
-    for (var i = 0; i <= n; i++) {
-      best[i] = math.max(best[i], r[i].abs());
+    for (var k = 0; k <= n; k++) {
+      if (r[k] > 0) {
+        up[k] += r[k];
+      } else {
+        down[k] -= r[k];
+      }
     }
   }
-  return best;
+  return [for (var k = 0; k <= n; k++) math.max(up[k], down[k])];
 }
