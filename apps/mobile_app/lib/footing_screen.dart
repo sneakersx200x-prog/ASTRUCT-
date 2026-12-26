@@ -78,15 +78,13 @@ class _FootingScreenState extends State<FootingScreen> {
     // The word at the top is the family's, not the selected row's: a family
     // that is OPEN must not wear REVIEW over it, and one that holds a failure
     // must not wear a clean word because the row on screen passed.
-    // The service-to-factored ratio is computed from this project's loads, not
-    // carried as the constant the sheet gave on one project. Set before the
-    // design is read, so every row below uses it.
-    _project.setServiceRatio(serviceRatioFromAppState());
-    // And the grades: the engine designs on the project's f_cu and f_y, not on
-    // the 30/400 it used to carry. Missing means no design, and the strip above
-    // names which one is missing.
+    // The config is the project's: its grades and its dead/live split, written
+    // by the one function the chain and the seed call too. Written out here as
+    // setServiceRatio + setMaterials it was a second copy of the same rule, and
+    // two copies of a rule is how the footings came to design on a ratio this
+    // project's loads did not produce.
+    AppState.instance.syncFootingsConfig();
     final materials = materialsFromAppState();
-    _project.setMaterials(fcu: materials.fcu, fy: materials.fy);
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it

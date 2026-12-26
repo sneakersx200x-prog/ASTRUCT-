@@ -130,7 +130,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       context,
     ).push<Project>(appRoute<Project>((_) => NewProjectScreen(store: _store)));
     if (p == null) return;
-    AppState.instance.project = p;
+    // The same one function: a project opened from the list and a project made
+    // by the form are the same project, and only one of the two paths used to
+    // seed it.
+    await AppState.instance.openProject(p);
     await _refresh();
   }
 
@@ -201,11 +204,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // project whose file is gone reads a project that is not there, which is a
     // crash and not a message. It is cleared here, in the same step that removes
     // the file, and the app goes back to having no project open.
-    if (identical(p, AppState.instance.project)) {
-      AppState.instance.project = null;
-      AppState.instance.startedOnOpen = false;
-      AppState.instance.revision.value++;
-    }
+    // The open project may be the one just deleted, and `deleteProject` has
+    // already cleared it and bumped the revision: it is the one place that
+    // removes a project, and a screen that cleared it too was a second writer
+    // for the open project.
     await _refresh();
   }
 
