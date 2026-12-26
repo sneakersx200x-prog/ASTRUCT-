@@ -365,13 +365,11 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               onTapOutside: (_) => _commit(key, _edits[key]!.text),
             ),
           ),
-          SizedBox(
-            width: 44,
-            child: Text(
-              spec.$2,
-              style: MTypeSheet.of(context).unit,
-              textAlign: TextAlign.right,
-            ),
+          SheetUnit(
+            spec.$2,
+            style: MTypeSheet.of(context).unit,
+            textAlign: TextAlign.right,
+            leftPadding: 0,
           ),
         ],
       ),
@@ -427,13 +425,11 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               style: MTypeSheet.of(context).item,
             ),
           ),
-          SizedBox(
-            width: 44,
-            child: Text(
-              spec.$2,
-              style: MTypeSheet.of(context).unit,
-              textAlign: TextAlign.right,
-            ),
+          SheetUnit(
+            spec.$2,
+            style: MTypeSheet.of(context).unit,
+            textAlign: TextAlign.right,
+            leftPadding: 0,
           ),
         ],
       ),

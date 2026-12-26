@@ -39,67 +39,77 @@ class AppBottomBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            children: [
-              Expanded(
-                child: AppBottomBarItem(
-                  icon: Icons.home_rounded,
-                  label: tr('Home'),
-                  active: current == 'home',
-                  // The home screen is the first route: returning to it is
-                  // popping the stack, not pushing a second copy of the app.
-                  onTap: current == 'home'
-                      ? null
-                      : () => Navigator.of(context).popUntil((r) => r.isFirst),
+        // The bar's height is its content's, not a number: at 2.0 text the
+        // labels wrap to two lines and the 60 px box cut the second line off
+        // the bottom of the screen. 60 is the floor it falls back to at 1.0.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
+          // The five labels scale, but only so far: "Modules" at 2.0 is 74 px
+          // and the item is 72, so the word broke in the middle ("Module" and a
+          // lone "s" under it). A bar label is a signpost, not a paragraph -
+          // Flutter's own NavigationBar caps its labels the same way - so the
+          // cap is here, and the bar still grows if a label ever needs it.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.5,
+            child: Row(
+              children: [
+                Expanded(
+                  child: AppBottomBarItem(
+                    icon: Icons.home_rounded,
+                    label: tr('Home'),
+                    active: current == 'home',
+                    // The home screen is the first route: returning to it is
+                    // popping the stack, not pushing a second copy of the app.
+                    onTap: current == 'home'
+                        ? null
+                        : () =>
+                              Navigator.of(context).popUntil((r) => r.isFirst),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AppBottomBarItem(
-                  key: const ValueKey('bar-modules'),
-                  icon: Icons.apps,
-                  label: tr('Modules'),
-                  active: current == 'modules',
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(appRoute<void>((_) => const ModulesPage())),
+                Expanded(
+                  child: AppBottomBarItem(
+                    key: const ValueKey('bar-modules'),
+                    icon: Icons.apps,
+                    label: tr('Modules'),
+                    active: current == 'modules',
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => const ModulesPage())),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AppBottomBarItem(
-                  key: const ValueKey('bar-projects'),
-                  icon: Icons.folder_outlined,
-                  label: tr('Projects'),
-                  active: current == 'projects',
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(appRoute<void>((_) => const ProjectsScreen())),
+                Expanded(
+                  child: AppBottomBarItem(
+                    key: const ValueKey('bar-projects'),
+                    icon: Icons.folder_outlined,
+                    label: tr('Projects'),
+                    active: current == 'projects',
+                    onTap: () => Navigator.of(context)
+                        .push(appRoute<void>((_) => const ProjectsScreen())),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AppBottomBarItem(
-                  key: const ValueKey('bar-tools'),
-                  icon: Icons.build_outlined,
-                  label: tr('Tools'),
-                  active: current == 'tools',
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(appRoute<void>((_) => const ToolsScreen())),
+                Expanded(
+                  child: AppBottomBarItem(
+                    key: const ValueKey('bar-tools'),
+                    icon: Icons.build_outlined,
+                    label: tr('Tools'),
+                    active: current == 'tools',
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(appRoute<void>((_) => const ToolsScreen())),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AppBottomBarItem(
-                  key: const ValueKey('bar-settings'),
-                  icon: Icons.settings_outlined,
-                  label: tr('Settings'),
-                  active: current == 'settings',
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(appRoute<void>((_) => const SettingsScreen())),
+                Expanded(
+                  child: AppBottomBarItem(
+                    key: const ValueKey('bar-settings'),
+                    icon: Icons.settings_outlined,
+                    label: tr('Settings'),
+                    active: current == 'settings',
+                    onTap: () => Navigator.of(context)
+                        .push(appRoute<void>((_) => const SettingsScreen())),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -126,29 +136,34 @@ class AppBottomBarItem extends StatelessWidget {
     final color = active ? MColors.blue500 : const Color(0xFF7C8FA6);
     // An item with no screen behind it is a label, not a button: it is inert
     // and it does not swallow a tap that would otherwise do nothing.
-    final body = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 19, color: color),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            // The label is Arabic and this style named no family at all, so the
-            // bar fell to the platform face while every other Arabic word on
-            // the screen was set in the theme's. The theme's chain, in full.
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const [
-              'IBMPlexSansArabic',
-              'NotoSansMath',
-              'NotoSansArabic',
-            ],
-            fontSize: 9.5,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: color,
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 19, color: color),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              // The label is Arabic and this style named no family at all, so the
+              // bar fell to the platform face while every other Arabic word on
+              // the screen was set in the theme's. The theme's chain, in full.
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
+              fontSize: 9.5,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     if (onTap == null) return body;
     return GestureDetector(
