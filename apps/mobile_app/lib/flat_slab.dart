@@ -957,17 +957,30 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       // compare 0.78 with 543 - a pass between two numbers that are not the
       // same quantity.
       final ratio = punching.ratioConcentric;
+      // A reaction of zero is not a punching shear that passed: the ratio is
+      // 0/capacity = 0, and 0 <= 1 reads as a check. Nothing on the perimeter,
+      // nothing to compare.
+      final reactionEntered = input.columnReactionKn > 0;
       checks.add(
         FlatSlabCheck(
           name: 'punching',
-          state: ratio <= 1.0 ? FlatSlabState.pass : FlatSlabState.fail,
-          value: input.columnReactionKn,
-          limit: punching.capacityKn,
-          note: trf(
-            'the column reaction against the punching capacity of the perimeter '
-            'at d = {0} mm, through the punching engine the Punching screen uses',
-            [(dPanel > 0 ? dPanel : d).toStringAsFixed(0)],
-          ),
+          state: !reactionEntered
+              ? FlatSlabState.notComputed
+              : (ratio <= 1.0 ? FlatSlabState.pass : FlatSlabState.fail),
+          value: reactionEntered ? input.columnReactionKn : null,
+          limit: reactionEntered ? punching.capacityKn : null,
+          note: !reactionEntered
+              ? tr(
+                  'the column reaction is not entered, so there is no punching '
+                  'demand to compare with the capacity of the perimeter: a '
+                  'reaction of zero would read as a shear of zero and pass',
+                )
+              : trf(
+                  'the column reaction against the punching capacity of the '
+                  'perimeter at d = {0} mm, through the punching engine the '
+                  'Punching screen uses',
+                  [(dPanel > 0 ? dPanel : d).toStringAsFixed(0)],
+                ),
         ),
       );
     }

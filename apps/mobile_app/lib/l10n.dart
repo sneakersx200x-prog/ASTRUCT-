@@ -102,6 +102,8 @@ const Map<String, String> _ar = {
       'رتبة الخرسانة مش مدخلة، وقدرة الاختراق بتمشي مع الجذر التربيعي بتاعها',
   'the punching engine refused the section: the grade or the depth is missing':
       'محرك الاختراق رفض المقطع: الرتبة أو العمق ناقص',
+  'the column reaction is not entered, so there is no punching demand to compare with the capacity of the perimeter: a reaction of zero would read as a shear of zero and pass':
+      'رد فعل العمود مش مدخل، فمفيش قوة اختراق تتقارن بقدرة المحيط: رد فعل صفر كان هيتقري كقص صفر ويعدّي',
   'the column reaction against the punching capacity of the perimeter at d = {0} mm, through the punching engine the Punching screen uses':
       'رد فعل العمود مقابل قدرة الاختراق للمحيط عند d = {0} مم، من محرك الاختراق اللي شاشة الاختراق بتستخدمه',
   'the section is too thin for this moment: the flexure equation has no solution at d = {0} mm':

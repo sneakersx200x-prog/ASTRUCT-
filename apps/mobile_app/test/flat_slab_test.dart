@@ -440,4 +440,30 @@ void main() {
     expect(r.effectiveDepthMm, 0);
     expect(r.state, isNot(FlatSlabState.pass));
   });
+
+  test('a column that carries nothing has no punching verdict', () {
+    final r = flatSlabDesign(
+      FlatSlabInput(
+        spanXM: 6,
+        spanYM: 5,
+        thicknessMm: 200,
+        coverMm: 20,
+        barDiaMm: 12,
+        columnXmm: 400,
+        columnYmm: 400,
+        columnReactionKn: 0,
+        fcu: 30,
+        fy: 420,
+        panelsX: 3,
+        panelsY: 3,
+        liveLoadKnm2: 3,
+        deadLoadKnm2: 5,
+        adjacentSpanDiff: 0.05,
+      ),
+    );
+    final punching = r.checks.firstWhere((c) => c.name == 'punching');
+    expect(punching.state, FlatSlabState.notComputed);
+    expect(punching.value, isNull);
+    expect(punching.limit, isNull);
+  });
 }
