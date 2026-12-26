@@ -18,6 +18,7 @@ import 'frame_joint_checks.dart';
 import 'levels.dart';
 import 'ribbed_slab.dart';
 import 'seismic_engine.dart';
+import 'verdict_order.dart';
 import 'slab_deflection.dart';
 import 'stair_detailing.dart';
 import 'load_chain.dart';
@@ -371,3 +372,72 @@ List<BoardCheck> boardRowsFromStability(StabilityCheck check) => [
         : null,
   ),
 ];
+
+/// The twelve families' rows, in one list, in the order the board draws them:
+/// the ground the numbers come from first, then the elements, then the global
+/// checks.
+List<BoardCheck> boardRowsFor({
+  Iterable<AggregateCheck> aggregate = const [],
+  Iterable<ClearSpacingCheck> clearSpacing = const [],
+  Iterable<LevelCheck> levels = const [],
+  Iterable<ChainCheck> chain = const [],
+  Iterable<ColumnDimensionCheck> columns = const [],
+  Iterable<DeflectionCheck> deflections = const [],
+  Iterable<StairCheck> stairs = const [],
+  Iterable<FrameJointCheck> joints = const [],
+  Iterable<RibbedSpanCheck> ribbedSpans = const [],
+  Iterable<SeismicCheck> seismic = const [],
+  StabilityCheck? stability,
+  Iterable<CapCheck> cap = const [],
+}) => [
+  ...boardRowsFromLevels(levels),
+  ...boardRowsFromChain(chain),
+  ...boardRowsFromAggregate(aggregate),
+  ...boardRowsFromClearSpacing(clearSpacing),
+  ...boardRowsFromColumnDimensions(columns),
+  ...boardRowsFromDeflections(deflections),
+  ...boardRowsFromStairs(stairs),
+  ...boardRowsFromFrameJoints(joints),
+  ...boardRowsFromRibbedSpans(ribbedSpans),
+  ...boardRowsFromSeismic(seismic),
+  if (stability != null) ...boardRowsFromStability(stability),
+  ...boardRowsFromCap(cap),
+];
+
+/// One element's verdict from its board rows.
+///
+/// The reduction is `worstVerdict`'s, not a second one: each row is turned into
+/// the word that rule reads, and the rule decides. FAIL first, then REVIEW,
+/// then a row with no verdict at all, and a pass only when every row is a pass.
+///
+/// Two things the board must get right and this does:
+///
+///   * a row the element does not need is not in the set at all - it is not a
+///     pass and it is not a failure of the element;
+///   * an element with no checks at all is not a pass. An empty set would fall
+///     through `worstVerdict` to the pass line, and "nothing was checked" would
+///     read as "everything passed".
+String boardVerdict(
+  List<BoardCheck> rows, {
+  String passLine = 'OK: every check on this element passed',
+}) {
+  final words = <String>[
+    for (final r in rows)
+      if (r.state != BoardState.notApplicable)
+        switch (r.state) {
+          BoardState.ok => 'OK',
+          BoardState.fail =>
+            'FAIL: ${r.label}${r.reason == null ? '' : ' - ${r.reason}'}',
+          BoardState.review =>
+            'REVIEW: ${r.label}${r.reason == null ? '' : ' - ${r.reason}'}',
+          // No verdict at all: `worstVerdict` has the word for this, and it is
+          // not a pass.
+          BoardState.notComputed => '',
+          BoardState.notApplicable || null => 'OK',
+        },
+  ];
+  if (words.isEmpty) {
+    return 'REVIEW: this element has no checks, so nothing closes it';
+  }
+  return worstVerdict(words, passLine: passLine);
+}

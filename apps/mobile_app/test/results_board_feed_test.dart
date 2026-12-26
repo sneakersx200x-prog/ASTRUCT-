@@ -290,4 +290,59 @@ void main() {
     expect(rows[0].reason, contains('required'));
     expect(rows[1].state, BoardState.ok);
   });
+
+  test('the board is one list, and the verdict is worstVerdict\'s', () {
+    final rows = boardRowsFor(
+      levels: const [
+        LevelCheck(name: 'ground floor level', ok: true, detail: ''),
+      ],
+      aggregate: [_check(state: CheckState.fail)],
+      stairs: const [
+        StairCheck(
+          name: 'landing beam',
+          passes: true,
+          detail: 'no landing beam',
+          source: '',
+          notApplicable: true,
+        ),
+      ],
+    );
+    // One row per check the engines produced, and the not-applicable stair row
+    // is still drawn - it is only left out of the verdict.
+    expect(rows.length, 3);
+    final verdict = boardVerdict(rows);
+    // A failure beside a pass is a failure.
+    expect(verdict, startsWith('FAIL'));
+  });
+
+  test('an element with no checks is not a pass', () {
+    // Every row is a check the element does not need: the set the verdict reads
+    // is empty, and empty is not "everything passed".
+    final verdict = boardVerdict([
+      const BoardCheck(label: 'landing beam', state: BoardState.notApplicable),
+    ]);
+    expect(verdict, startsWith('REVIEW'));
+    expect(verdict, contains('no checks'));
+  });
+
+  test('a check with no verdict at all keeps the element open', () {
+    final verdict = boardVerdict([
+      const BoardCheck(label: 'aggregate size', state: BoardState.ok),
+      const BoardCheck(
+        label: 'clear spacing',
+        state: BoardState.notComputed,
+        reason: 'the cover is not entered',
+      ),
+    ]);
+    expect(verdict, startsWith('REVIEW'));
+    expect(verdict, isNot(startsWith('OK')));
+  });
+
+  test('an advisory row is a review, not a failure', () {
+    final verdict = boardVerdict([
+      const BoardCheck(label: 'hoop spacing', state: BoardState.review),
+      const BoardCheck(label: 'aggregate size', state: BoardState.ok),
+    ]);
+    expect(verdict, startsWith('REVIEW'));
+  });
 }
