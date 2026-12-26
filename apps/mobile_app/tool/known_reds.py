@@ -102,7 +102,17 @@ def load_golden_list(path=GOLDEN):
 
 
 def failures_from_json(path):
-    """[(file, test)] for every test that failed or errored, from the json log."""
+    """[(file, test)] for every test that failed or errored, from the json log.
+
+    The file comes from the `suite` event, never from the test's own url: a test
+    declared through a helper - every `testWidgets`, and every test written
+    through a local wrapper - is reported with the helper's url, so forty-five
+    widget tests arrived as `package:flutter_test/src/widget_tester.dart` and
+    sent a reader after a file that was never broken. The suite event names the
+    file the test was declared in, and it is the same key the reporter uses for
+    every test in it.
+    """
+    suites = {}
     tests = {}
     failed = []
     with open(path, encoding='utf-8') as f:
@@ -114,12 +124,17 @@ def failures_from_json(path):
                 ev = json.loads(line)
             except ValueError:
                 continue
-            if ev.get('type') == 'testStart':
+            kind = ev.get('type')
+            if kind == 'suite':
+                s = ev.get('suite') or {}
+                suites[s.get('id')] = s.get('path') or ''
+            elif kind == 'testStart':
                 t = ev.get('test') or {}
-                tests[t.get('id')] = (t.get('url') or '', t.get('name') or '')
-            elif ev.get('type') == 'testDone':
+                tests[t.get('id')] = (t.get('suiteID'), t.get('name') or '')
+            elif kind == 'testDone':
                 if ev.get('result') in ('failure', 'error'):
-                    url, name = tests.get(ev.get('testID'), ('', ''))
+                    suite_id, name = tests.get(ev.get('testID'), (None, ''))
+                    url = suites.get(suite_id, '')
                     file = url.split('/test/')[-1] if '/test/' in url else url
                     failed.append((file, name))
     return failed
