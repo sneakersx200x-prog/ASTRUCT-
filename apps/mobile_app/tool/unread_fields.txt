@@ -1,0 +1,56 @@
+# Fields of the engine result classes that no other file reads, with the reason.
+#
+# The rule: a number the engine computes has a reader, or it is written here
+# with why. test/engine_field_reader_test.dart reads this file: a field that has
+# no reader outside its own file and is not listed here is red, and a new field
+# is red until one of the two is true.
+#
+# kind=input   the field is an input the design was made with, carried so the
+#              report can print what was designed on. Not a result.
+# kind=display printed on a screen or a sheet only, and named so.
+# kind=dead    computed and read by nothing at all. To be shown or deleted.
+
+BeamDesign.flangeLimitMm           kind=input    the limit the design compared the flange against
+BeamDesign.hoggingOverrideKNm      kind=input    a moment the project overrode
+BeamDesign.maxDepthMm              kind=input    the depth ceiling of the search
+BeamDesign.mildSteel               kind=input    the mild-steel flag the section was chosen on
+BeamDesign.momentOverrideKNm       kind=input    a moment the project overrode
+BeamDesign.saggingOverrideKNm      kind=input    a moment the project overrode
+BeamDesign.seismicBeam             kind=input    whether the line is a seismic frame
+BeamDesign.shearOverrideKN        kind=input    a shear the project overrode
+BeamDesign.torsionLongBarMm        kind=input    the torsion bar diameter the design used
+BeamDesign.torsionWallMm           kind=input    the hollow wall the torsion was designed with
+BeamDesign.unbracedLengthMm        kind=input    the unbraced length the lateral check compared
+BeamResult.asBoundary              kind=display  the governing minimum-steel limb, in words
+BeamResult.asPrimeFloorPosMm2      kind=display  the compression-steel floor at the sagging face
+BeamResult.asvReq                  kind=display  the shear steel the section asks for
+BeamResult.compressionSteelFloorNote kind=display the sentence for the compression-steel floor
+BeamResult.doublyNote              kind=display  the sentence for the doubly reinforced section
+BeamResult.flangeSteelLine         kind=display  the transverse flange steel sentence
+BeamResult.linkBarLength           kind=display  the link's cut length
+BeamResult.muFlange48Knm           kind=display  the flange capacity of Eq 4-48
+BeamResult.muNeg                   kind=display  the hogging capacity beside the moment
+BeamResult.steelProvidedMm2        kind=display  the steel the bars provide, for the schedule
+PanelResult.waiverReason           kind=display  read by PanelResult.deflectionVerdict in the same file
+PanelResult.waiverRequiredMm       kind=display  printed in the thickness row
+TwoWayDesign.dLongMm               kind=display  the long direction's effective depth: read inside slab_two_way for that direction's steel, printed nowhere
+TwoWayDesign.mMinTop               kind=dead     the top-steel minimum: computed and read by nothing, to be shown or deleted
+ColumnGroupResult.computedBMm      kind=display  the size the demand asks for, printed beside the published one
+ColumnGroupResult.computedHMm      kind=display  the same, in the other direction
+ColumnGroupResult.requiredAreaMm2  kind=display  the area the axial asks for
+ColumnGroupResult.scCapXKNm        kind=display  the workbook cross-check, NOT VERIFIED, guarded by scap_label_guard_test
+ColumnGroupResult.scDeltaPct       kind=display  the cross-check's difference
+ColumnGroupResult.sizeIterated     kind=display  whether the size search iterated
+ColumnGroupResult.sizeSteps        kind=display  how many steps it took
+ColumnGroupResult.storeyLoadKN     kind=display  the storey load the group was designed on
+FootingResult.cantileverBM         kind=display  the cantilever in B, printed on the sheet
+FootingResult.cantileverLM         kind=display  the cantilever in L
+FootingResult.dowelEmbedAvailableDepthMm kind=display the embedment the dowel has
+FootingResult.eccentricityRatio    kind=display  e/L, printed beside the pressure
+FootingResult.exM                  kind=display  the eccentricity in B
+FootingResult.eyM                  kind=display  the eccentricity in L
+FootingResult.momentB              kind=display  the moment in B
+FootingResult.momentL              kind=display  the moment in L
+FootingResult.netAllowableSheet    kind=display  the sheet's own allowable, for the comparison
+FootingResult.steelGovernsB        kind=display  which limb set the steel in B
+FootingResult.steelGovernsL        kind=display  which limb set the steel in L

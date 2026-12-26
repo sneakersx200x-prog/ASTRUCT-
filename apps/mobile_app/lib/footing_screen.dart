@@ -356,8 +356,35 @@ class _FootingScreenState extends State<FootingScreen> {
 
   /// What one footing row claims. A row that passes its bearing check but
   /// whose model is not verified is OPEN, not CLEAN.
-  String _statusOf(FootingResult f) => f.utilisation > 1.0
-      ? 'FAIL: bearing utilisation ${f.utilisation.toStringAsFixed(3)} over 1.0'
+  // The status reads the checks the sheet computed, failure first. It read
+  // `utilisation` alone, so a footing that is not in full contact - the kern is
+  // out and a face is in tension - and a footing whose thickness is under the
+  // depth its own shear requires both came back with the bearing REVIEW
+  // sentence, while the row's own check sheet said FAIL. Same element, two
+  // answers, and the one on the strip travels.
+  String _statusOf(FootingResult f) {
+    if (f.utilisation > 1.0) {
+      return 'FAIL: bearing utilisation ${f.utilisation.toStringAsFixed(3)} '
+          'over 1.0';
+    }
+    if (!f.fullContact) {
+      return 'FAIL: the footing is not in full contact - the resultant falls '
+          'outside the kern, so one face is in tension (statics, not a clause)';
+    }
+    if (f.dRequired > 0 && f.thicknessMm < f.dRequired - 1e-9) {
+      return 'FAIL: the thickness ${f.thicknessMm.toStringAsFixed(0)} mm is '
+          'under the ${f.dRequired.toStringAsFixed(0)} mm the depth requires '
+          '(cl. 6-7-1 item 5, p.6-69): ${f.thicknessGoverns}';
+    }
+    if (f.asMinTotalMm2 > 0 && f.asB < f.asMinTotalMm2 - 1e-9) {
+      return 'FAIL: the tension steel ${f.asB.toStringAsFixed(0)} mm² is under '
+          'the minimum ${f.asMinTotalMm2.toStringAsFixed(0)} mm² '
+          '(cl. 6-7-1, p.6-69)';
+    }
+    return _bearingReview(f);
+  }
+
+  String _bearingReview(FootingResult f) =>
       // cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
       // this app has no settlement engine and no settlement input. The verdict
       // says so in words rather than staying silent: a bearing PASS with
@@ -369,9 +396,9 @@ class _FootingScreenState extends State<FootingScreen> {
       // verified is OPEN, not CLEAN. Settlement is a co-condition of bearing in
       // cl. 3-5-3 and this app has no settlement engine, so the row has not
       // passed - it has passed the half of the clause it can compute.
-      : 'REVIEW: bearing pressure only, and settlement is not checked: no '
-            'settlement engine, and the allowable entered carries the '
-            'report\'s own value';
+      'REVIEW: bearing pressure only, and settlement is not checked: no '
+      'settlement engine, and the allowable entered carries the report\'s own '
+      'value';
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
