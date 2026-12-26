@@ -171,6 +171,32 @@ class _PanelledScreenState extends State<PanelledScreen> {
               '$chosenName apply. 6-2-4 p.6-16 prints no such rule.';
   }
 
+  /// The moments of a beam running over the bays the engineer enters, or null
+  /// when there is one bay or no number: one bay is the panel this sheet
+  /// already designs.
+  ({
+    double maxSaggingKNm,
+    double maxHoggingKNm,
+    double designMomentKNm,
+    double designShearKN,
+    String basis,
+  })?
+  get _continuous {
+    final bays = _in('bays');
+    final w = _w;
+    final short = _in('shortSpanM');
+    final spacing = _in('b1SpacingM');
+    if (bays == null || bays < 2 || w == null || short == null) return null;
+    if (spacing == null) return null;
+    final shares = _shares().shares;
+    if (shares == null) return null;
+    return panelledContinuousMoments(
+      bays: bays.round(),
+      spanM: short,
+      lineLoadKNm: w * shares.alpha * spacing,
+    );
+  }
+
   /// The depth the lecture's L/16 gives for the short-direction beam, or null
   /// when its span is not entered.
   double? get _depthSuggestionMm {
@@ -509,6 +535,20 @@ class _PanelledScreenState extends State<PanelledScreen> {
           source: panelledSlabSteelBasis,
         ),
       ],
+      if (_continuous != null) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('OVER SEVERAL BAYS'), trailing: 'continuous_beam.dart'),
+        const SizedBox(height: 4),
+        SheetValue(
+          label: tr('Governing moment'),
+          value: _continuous!.designMomentKNm.toStringAsFixed(1),
+          unit: unitOf('kNm'),
+          source: _continuous!.basis,
+          note: isArabic
+              ? 'موجب ${_continuous!.maxSaggingKNm.toStringAsFixed(1)} وسالب ${_continuous!.maxHoggingKNm.toStringAsFixed(1)} عند الركيزة، والقص من ناحية واحدة ${_continuous!.designShearKN.toStringAsFixed(1)} kN. الكمرات اللي فوق مصممة على باكية واحدة. معامل التخفيف RF مش مطبّق: الكود والمحاضرة مابيوصفوش شكل الترخيم في شبكة مستمرة — لو عايزه، طبّقه إنت على الناتج.'
+              : 'sagging ${_continuous!.maxSaggingKNm.toStringAsFixed(1)} and hogging ${_continuous!.maxHoggingKNm.toStringAsFixed(1)} at the support, one-sided shear ${_continuous!.designShearKN.toStringAsFixed(1)} kN. The beams above are designed on one bay. The panel reduction RF is not applied: the code and the lecture describe no deflection shape for a continuous grid - if you want it, apply it to this result yourself.',
+        ),
+      ],
       const SizedBox(height: 10),
       for (final entry in [
         (tr('B1, short direction'), b1),
@@ -722,6 +762,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
           _num('Grid length m', 'totalBeamLengthM'),
           _num('Short span m', 'shortSpanM'),
           _num('Long span m', 'longSpanM'),
+          _num('Bays in the grid', 'bays'),
           _num('B1 spacing m', 'b1SpacingM'),
           _num('B2 spacing m', 'b2SpacingM'),
         ],
