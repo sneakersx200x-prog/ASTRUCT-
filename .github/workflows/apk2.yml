@@ -22,6 +22,52 @@ permissions:
   contents: read
 
 jobs:
+  # The whole suite is thirty minutes, and every push paid for it. This job
+  # answers the question a push actually asks - did I break what I touched -
+  # from the import graph: a test sees a file it imports, directly or through
+  # another import. It runs beside the full suite, not instead of it: the suite
+  # still decides whether an APK ships. This only makes the answer arrive in
+  # minutes instead of half an hour.
+  affected:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tool diffs the pushed range, so it needs the commit before it.
+          fetch-depth: 0
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: the tests this push can reach
+        run: |
+          set -euo pipefail
+          base="${{ github.event.before }}"
+          case "$base" in
+            ''|0000000000000000000000000000000000000000) base="HEAD~1" ;;
+          esac
+          python3 tool/affected_tests.py --base "$base" --head HEAD --json \
+            > build/affected.json
+          python3 -c "import json;d=json.load(open('build/affected.json'));print(d['why']);print(' '.join(d['tests']))" > build/affected.txt
+          head -1 build/affected.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          list=$(tail -1 build/affected.txt)
+          n=$(echo "$list" | wc -w)
+          echo "affected tests: $n of $(ls test/*_test.dart | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+          flutter test --reporter compact --timeout 90s $list
+
   # The goldens are the only guard that sees a screen move. The suite runs with
   # `--exclude-tags golden`, so a golden red never reached a number before: a
   # picture could go pale and the gate still read green. This job runs them on
