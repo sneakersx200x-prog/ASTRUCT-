@@ -166,7 +166,10 @@ class _PunchingScreenState extends State<PunchingScreen> {
 
   /// True when the grade is the thing that is missing, rather than one of the
   /// four dimensions.
-  bool get _noGrade => _config.fcu == null;
+  /// A grade typed as zero is not a grade: the capacity is q_cup ~ sqrt(f_cu),
+  /// so zero gives a capacity of zero and a ratio over it printed "Infinity" on
+  /// the sheet. Zero and absent are the same state here.
+  bool get _noGrade => (_config.fcu ?? 0) <= 0;
 
   /// Null until the four dimensions and the punching force are held: a design
   /// from half an input is not a design.
@@ -203,8 +206,10 @@ class _PunchingScreenState extends State<PunchingScreen> {
     // A row that clears q is OPEN, not CLEAN: it passed the check it ran, and
     // the model behind it still disclaims itself (C_CD is defined in neither
     // print, and the Eq 6-25 pairing is a REVIEW on his own page).
-    final state =
-        d?.state ?? (_noGrade ? PunchState.fail : PunchState.notComputed);
+    // A grade the project does not hold is not a punching failure: the capacity
+    // goes with sqrt(f_cu), so without the grade there is no capacity and no
+    // comparison. FAIL was printed in three places on this screen for it.
+    final state = d?.state ?? PunchState.notComputed;
     final family = state == PunchState.fail
         ? const FamilyVerdict(fail: 1, review: 0, open: 0, clean: 0, empty: 0)
         : (state == PunchState.pass
@@ -287,7 +292,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
       if (_noGrade) ...[
         _verdictBox(
           punchNoFcu,
-          state: PunchState.fail,
+          state: PunchState.notComputed,
           sub:
               'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
               'property of the concrete as much as of the column. Enter f_cu '
@@ -369,13 +374,26 @@ class _PunchingScreenState extends State<PunchingScreen> {
         _kv('b₀', _f(d.boMm, 0), 'mm', 'C275'),
         _kv('α', _f(d.alpha, 0), '', 'C276'),
         _kv('lambda_s', _f(d.lambdaS, 3), '', 'C277'),
-        _kv('qcup a', _f(d.qcupA, 3), 'N/mm²', 'C278'),
-        _kv('qcup b', _f(d.qcupB, 3), 'N/mm²', 'C279'),
-        _kv('qcup c', _f(d.qcupC, 3), 'N/mm²', 'C280'),
-        _kv('qcup used', _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
-        _kv('qup = Qup/(bo·d)', _f(d.qupConcentric, 3), 'N/mm²', 'C282'),
-        _kv('qup/qcup', _f(d.ratioConcentric, 3), '', 'C283'),
-        _kv(tr('capacity'), _f(d.capacityKn, 1), unitOf('kN'), 'C284'),
+        // Without the grade the three capacities are zero, and a ratio over a
+        // zero capacity printed "Infinity" on the sheet as if it were a number.
+        // A number that is not a number is not printed as one.
+        _kv('qcup a', _noGrade ? '—' : _f(d.qcupA, 3), 'N/mm²', 'C278'),
+        _kv('qcup b', _noGrade ? '—' : _f(d.qcupB, 3), 'N/mm²', 'C279'),
+        _kv('qcup c', _noGrade ? '—' : _f(d.qcupC, 3), 'N/mm²', 'C280'),
+        _kv('qcup used', _noGrade ? '—' : _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
+        _kv(
+          'qup = Qup/(bo·d)',
+          _noGrade ? '—' : _f(d.qupConcentric, 3),
+          'N/mm²',
+          'C282',
+        ),
+        _kv('qup/qcup', _noGrade ? '—' : _f(d.ratioConcentric, 3), '', 'C283'),
+        _kv(
+          tr('capacity'),
+          _noGrade ? '—' : _f(d.capacityKn, 1),
+          unitOf('kN'),
+          'C284',
+        ),
       ],
       const SizedBox(height: 10),
       SectionLabel(tr('MOMENT TRANSFER, SIMPLIFIED, EQ 6-25')),
@@ -383,15 +401,18 @@ class _PunchingScreenState extends State<PunchingScreen> {
       _field('M', _m, unitOf('kN·m'), 'M287'),
       if (d != null) ...[
         _kv('beta', _f(d.beta, 2), '', 'C290'),
-        _kv('q = Q·beta/(bo·d)', _f(d.qSimplified, 3), 'N/mm²', 'C291'),
-        _kv('q/qcup', _f(d.ratioSimplified, 3), '', 'C293'),
+        _kv(
+          'q = Q·beta/(bo·d)',
+          _noGrade ? '—' : _f(d.qSimplified, 3),
+          'N/mm²',
+          'C291',
+        ),
+        _kv('q/qcup', _noGrade ? '—' : _f(d.ratioSimplified, 3), '', 'C293'),
         _kv('Q max', _f(d.maxQKn, 1), unitOf('kN'), 'C294'),
       ],
       _verdictBox(
         _design?.verdict ?? punchMNotHeld,
-        state:
-            _design?.state ??
-            (_noGrade ? PunchState.fail : PunchState.notComputed),
+        state: _design?.state ?? PunchState.notComputed,
         sub: tr(
           'The exact method of 6-2-5-6 has its own tab, and it is the one that decides on an interior column.',
         ),
