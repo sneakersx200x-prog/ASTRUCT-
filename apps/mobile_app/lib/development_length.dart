@@ -174,7 +174,7 @@ double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
 /// while the bar schedules used 6 phi: two answers for one bend, and the stair's
 /// was tighter than the page allows on the bars it actually uses. At phi 12 the
 /// crank needs cover + phi + 6 phi = 109 mm, not the 80 that 4 phi gave.
-double bendDiameterFor({required double phiMm, double fy = 400}) =>
+double bendDiameterFor({required double phiMm, required double fy}) =>
     fy <= 240 ? 4 * phiMm : (phiMm >= 25 ? 8 * phiMm : 6 * phiMm);
 
 /// Table (4-9)'s multiple of φ for a deformed bar in tension at f_y 400, for a

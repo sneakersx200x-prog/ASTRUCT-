@@ -2019,7 +2019,14 @@ class StairDetailer {
     // percentage comes from slabMinPct, not from a copy of it here: the copy
     // this line used to hold said 0.0015 at every grade.
     final fivePhiEight = 5 * math.pi * 8 * 8 / 4;
-    final minPct = slabMinPct(base.fcu ?? 25, base.fy ?? 400);
+    // The grades are the project's: with none entered there is no percentage
+    // floor to read, and 25/400 were two grades this module invented for a
+    // project that had entered neither. Five 8 mm bars per metre is the guide's
+    // own floor and stands on its own; the code minimum is added only when it
+    // can be computed.
+    final fcu = base.fcu;
+    final fy = base.fy;
+    final minPct = (fcu == null || fy == null) ? 0.0 : slabMinPct(fcu, fy);
     final codeMin = minPct * 1000 * designT;
     final asDist = math.max(fivePhiEight, codeMin);
     // 8 mm distribution bars: the guide's distribution step (STAIR-13) names

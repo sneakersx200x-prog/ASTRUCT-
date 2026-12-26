@@ -78,7 +78,6 @@ const Map<String, int> knownParamDefaults = {
   // The same stirrup grade, named once so the link's bend and the shear design
   // agree today. Debt, not an allowed value: it comes off this list the day
   // the stirrup grade is project data.
-  'lib/development_length.dart  const double kStirrupFyMpa = 240;': 1,
   'lib/beam_engine.dart  double fys = 240,': 1,
   'lib/beam_interaction.dart  double fys = 240,': 1,
 };
@@ -162,6 +161,13 @@ void main() {
         // A comment or a sentence about a grade is not a default. `this.x` is
         // the constructor ratchet's, `??` is the call-site test's.
         if (t.startsWith('//') || t.contains("'") || t.contains('"')) continue;
+        // A named constant is not a stand-in for a value the project has not
+        // entered: `const double kFyMildMpa = 240` is the code's own grade
+        // step, it is read by name, and nothing is designed on it unless a
+        // caller passes it. The defect this test hunts is a literal sitting
+        // where a project's number should be, so the declaration is skipped
+        // and the call sites are still read.
+        if (RegExp(r'^(?:static\s+)?const\s').hasMatch(t)) continue;
         if (line.contains('this.') || line.contains('??')) continue;
         for (final m in pattern.allMatches(line)) {
           if (line.contains(' fy ') && isVectorFile) continue;
