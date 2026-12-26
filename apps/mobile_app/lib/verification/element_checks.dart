@@ -352,7 +352,8 @@ ElementVerification beamVerification(BeamDesign d) {
       noteEn:
           'The unbraced length against the limit of clause 6-3-1-7 on p.6-38, '
           'read as a ceiling. Not computed when the unbraced length is not '
-          'held: two numbers are what a verdict needs.',
+          'held: two numbers are what a verdict needs.'
+          '${d.unbracedNote.isEmpty ? '' : ' ${d.unbracedNote}'}',
     ),
     VerificationCheck(
       id: 'bearing',
@@ -471,6 +472,29 @@ ElementVerification beamVerification(BeamDesign d) {
           'its extent against the flange width.',
     ),
   );
+
+  // The flange conditions of cl 6-3-1-9 were computed on every T beam and
+  // shown nowhere. Each is a row with its own clause and its own verdict, so a
+  // condition that is not met is a row a reader can act on instead of a number
+  // the engine kept to itself.
+  for (var i = 0; i < d.flangeConditions.length; i++) {
+    final c = d.flangeConditions[i];
+    rows.add(
+      VerificationCheck(
+        id: 'flange_${i + 1}',
+        nameAr: 'شرط جناح القطاع T',
+        nameEn: 'T-section flange condition',
+        value: c.met == null ? '' : (c.met! ? 'met' : 'not met'),
+        limit: c.clause,
+        verdict: c.met == null
+            ? CheckVerdict.notComputed
+            : (c.met! ? CheckVerdict.pass : CheckVerdict.fail),
+        source: SourceRef.code(c.clause),
+        noteAr: c.text,
+        noteEn: c.text,
+      ),
+    );
+  }
 
   return ElementVerification(
     elementId: 'beams',

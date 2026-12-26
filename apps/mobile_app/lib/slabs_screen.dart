@@ -534,6 +534,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
         continuity: c.shortSide,
       );
       if (!r.thicknessOk) return '${p.id}: ${r.thicknessVerdict}';
+      if (!r.flexureOk) {
+        return '${p.id}: M+ ${r.mPos.toStringAsFixed(2)} kN.m/m over Mu,lim '
+            '${r.muLim.toStringAsFixed(2)} at t ${r.thickness.toStringAsFixed(0)} mm';
+      }
       if (!r.shearOk) {
         return '${p.id}: q ${r.q.toStringAsFixed(2)} MPa over q_cu '
             '${r.qcu.toStringAsFixed(2)} MPa in shear';
@@ -716,6 +720,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
     // The thickness verdict is the engine's own: cl. 6-2-1-2-1, L/30, L/35 or
     // L/40 by support condition and never under 80 mm.
     if (!r.thicknessOk) return ElementStatus.review;
+    // The panel's own flexure. The section is sized for its moment, but the
+    // thickness is the project's: a slab entered thinner than the moment needs
+    // comes back with mPos over muLim, and the row read WORKING on its shear
+    // alone. The two-way branch above has read flexureOk all along.
+    if (!r.flexureOk) return ElementStatus.review;
     return r.shearOk ? ElementStatus.working : ElementStatus.review;
   }
 
