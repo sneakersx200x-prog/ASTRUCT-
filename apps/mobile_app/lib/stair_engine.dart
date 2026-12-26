@@ -7,6 +7,8 @@
 // here invents a clause of its own.
 import 'dart:math' as math;
 
+import 'crack_width.dart' show ExposureSection;
+
 import 'cover_inputs.dart';
 
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
@@ -50,6 +52,20 @@ enum StairThicknessMode { auto, manual }
 /// three answers, and the check reads the answer.
 enum LandingSupport { notStated, beam, wall, slabOnly }
 
+/// The percentage item 1 of 6-2-1-2-3 (printed 6-6) prints for the steel in the
+/// main direction: 0.25% for mild steel, 0.15% up to f_cu = 30, 0.18% from
+/// f_cu = 40, and the straight line the page names between them.
+///
+/// It is one function because it had two copies: the saw-tooth schedule carried
+/// its own hardcoded 0.0015 and so asked for 0.15% at f_cu = 35, where the page
+/// asks for 0.165%. A second copy of a clause is a second answer to it.
+double slabMinPct(double fcu, double fy) {
+  if (fy <= 240) return 0.0025;
+  if (fcu <= 30) return 0.0015;
+  if (fcu >= 40) return 0.0018;
+  return 0.0015 + (fcu - 30) / 10 * 0.0003;
+}
+
 class StairInput {
   const StairInput({
     this.goingMm = 300,
@@ -83,8 +99,16 @@ class StairInput {
     this.dropMm,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
+    this.exposureSection,
+    this.lapLengthMm,
+    this.lapCentresMm,
     this.toothNoseMm,
     this.toothRiserMm,
+    // The share of the live load that is sustained, for the deflection
+    // calculation cl. 3-4-1 asks for when table 4-10 does not exempt the
+    // member. Null until the project states it: a share invented here would be
+    // a deflection nobody measured, and the row says which field it is missing.
+    this.liveSustainedShare,
   });
 
   final double goingMm, riserMm;
@@ -139,6 +163,17 @@ class StairInput {
     if (fy == null) 'the steel grade f_y',
     if (isSawTooth && !toothEntered)
       'the saw-tooth thickness at the nose t1 and at the riser t2',
+    // The geometry, not only the materials. A zero going made the slope a
+    // vertical line, the clear span zero and the moment zero, and the engine
+    // returned a section, a moment and a steel area as if it had designed a
+    // flight: a stair with no going is not a stair, and it is refused by name.
+    if (!(goingMm > 0)) 'the going',
+    if (!(riserMm > 0)) 'the riser',
+    if (goingsPerFlight <= 0) 'the number of goings in the flight',
+    if (!(thicknessMm > 0)) 'the waist thickness',
+    if (!(flightWidthM > 0)) 'the flight width',
+    if (!(barMm > 0)) 'the bar diameter',
+    if (bearingMm < 0) 'the bearing length',
   ];
 
   /// Whether a beam sits at the landing level under the landing edge. The
@@ -152,6 +187,21 @@ class StairInput {
   /// Auto or manual waist thickness.
   final StairThicknessMode thicknessMode;
 
+  /// The exposure section of table 4-11 on p.4-68, which sets the crack-width
+  /// limit w_max. It is a different classification from the cover class of
+  /// tables 2-1 to 2-3: the cover class decides the cover, this one decides the
+  /// crack limit, and the crack module refuses to read one across to the other.
+  /// Null means nobody has chosen it, and the crack row then names it rather
+  /// than assuming a section.
+  final ExposureSection? exposureSection;
+
+  /// A lap length in the flight, and the spacing between the centres of two
+  /// laps, in mm. Both null means the stair has no splices - every mark runs
+  /// from landing to landing - and the staggering row says NOT APPLICABLE
+  /// rather than passing on a lap that does not exist. When both are given the
+  /// row judges them against item ب of 4-2-5-4-1 on printed 4-57.
+  final double? lapLengthMm, lapCentresMm;
+
   /// A saw-tooth's own section: the thickness measured perpendicular to the
   /// slope at the nose (t1) and at the riser (t2).
   ///
@@ -164,6 +214,10 @@ class StairInput {
   /// Both are null until the engineer enters them. A saw-tooth with a zero or a
   /// missing t1 is refused by name, not designed on a number this module picked.
   final double? toothNoseMm, toothRiserMm;
+  /// The share of the live load that is sustained (0 to 1), or null when the
+  /// project has not stated it.
+  final double? liveSustainedShare;
+
 
   bool get isSawTooth => type == StairType.sawTooth;
 
@@ -206,8 +260,14 @@ class StairInput {
     bool clearDrop = false,
     StairType? type,
     StairThicknessMode? thicknessMode,
+    ExposureSection? exposureSection,
+    bool clearExposureSection = false,
+    double? lapLengthMm,
+    double? lapCentresMm,
     double? toothNoseMm,
     double? toothRiserMm,
+    double? liveSustainedShare,
+    bool clearLiveSustainedShare = false,
   }) => StairInput(
     goingMm: goingMm ?? this.goingMm,
     riserMm: riserMm ?? this.riserMm,
@@ -233,8 +293,16 @@ class StairInput {
     dropMm: clearDrop ? null : (dropMm ?? this.dropMm),
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
+    exposureSection: clearExposureSection
+        ? null
+        : (exposureSection ?? this.exposureSection),
+    lapLengthMm: lapLengthMm ?? this.lapLengthMm,
+    lapCentresMm: lapCentresMm ?? this.lapCentresMm,
     toothNoseMm: toothNoseMm ?? this.toothNoseMm,
     toothRiserMm: toothRiserMm ?? this.toothRiserMm,
+    liveSustainedShare: clearLiveSustainedShare
+        ? null
+        : (liveSustainedShare ?? this.liveSustainedShare),
   );
 
   Map<String, dynamic> toJson() => {
@@ -260,8 +328,12 @@ class StairInput {
     'dropMm': dropMm,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
+    'exposureSection': exposureSection?.name,
+    'lapLengthMm': lapLengthMm,
+    'lapCentresMm': lapCentresMm,
     'toothNoseMm': toothNoseMm,
     'toothRiserMm': toothRiserMm,
+    'liveSustainedShare': liveSustainedShare,
   };
 
   static StairInput fromJson(Map<String, dynamic> j) => StairInput(
@@ -309,6 +381,11 @@ class StairInput {
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,
     ),
+    exposureSection: ExposureSection.values
+        .where((e) => e.name == j['exposureSection'])
+        .firstOrNull,
+    lapLengthMm: (j['lapLengthMm'] as num?)?.toDouble(),
+    lapCentresMm: (j['lapCentresMm'] as num?)?.toDouble(),
     thicknessMode: StairThicknessMode.values.firstWhere(
       (e) => e.name == j['thicknessMode'],
       orElse: () => StairThicknessMode.auto,
@@ -318,6 +395,9 @@ class StairInput {
     // thicknesses, rather than designed on a zero.
     toothNoseMm: (j['toothNoseMm'] as num?)?.toDouble(),
     toothRiserMm: (j['toothRiserMm'] as num?)?.toDouble(),
+    // No fallback: a project saved before this field existed comes back with no
+    // share, and the deflection row says so instead of calculating on one.
+    liveSustainedShare: (j['liveSustainedShare'] as num?)?.toDouble(),
   );
 }
 
@@ -355,12 +435,15 @@ class StairResult {
     required this.momentDesignKnmPerM,
     required this.effectiveDepthMm,
     required this.asRequired,
+    required this.momentOverLimit,
+    required this.momentCapacityKnmPerM,
     required this.asMinPerMetreMm2,
     required this.asProvided,
     required this.spacingCalcMm,
     required this.spacingMm,
     required this.topMesh,
     required this.distribution,
+    required this.distributionGoverns,
     required this.goingM,
     required this.loadPerStepStripKnm,
     required this.momentPerStepKnm,
@@ -385,11 +468,11 @@ class StairResult {
     StairRestraint.cantilever =>
       'Lc / 10, reference p.27: practice, not a code clause',
     StairRestraint.continuousBothEnds =>
-      'span / 40, 6-2-1-2-1 item 2 (p.6-4) - a one-way slab clause applied to a stair; the book has no stairs clause',
+      'span / 40, 6-2-1-2-2 on printed 6-4',
     StairRestraint.continuousOneEnd =>
-      'span / 35, 6-2-1-2-1 item 2 (p.6-4) - a one-way slab clause applied to a stair; the book has no stairs clause',
+      'span / 35, 6-2-1-2-2 on printed 6-4',
     StairRestraint.simplySupported =>
-      'span / 30 for a simply supported slab, 6-2-1-2-1 item 2 (p.6-4) - a one-way slab clause applied to a stair; the book has no stairs clause',
+      'span / 30 for a simply supported slab, 6-2-1-2-2 on printed 6-4',
   };
 
   /// The waist thickness that was entered, which the check compares against.
@@ -409,8 +492,20 @@ class StairResult {
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
   final double asRequired, asMinPerMetreMm2, asProvided;
+
+  /// True when the design moment is past what the section can carry: the steel
+  /// area has no real solution there, and the section must be deepened.
+  final bool momentOverLimit;
+
+  /// The largest design moment the section carries, kN.m per metre.
+  final double momentCapacityKnmPerM;
   final double spacingCalcMm, spacingMm;
   final double topMesh, distribution, bottomAtSupports;
+
+  /// Which term of the distribution-steel formula governs, in words: the row
+  /// prints it, because a floor that is not named is a floor nobody knows was
+  /// applied.
+  final String distributionGoverns;
 
   /// The step-strip case: one going wide, one metre along the slope, steel and
   /// bars per step as the reference details it (pp.18-19).
@@ -499,6 +594,19 @@ class StairEngine {
               ? StairSpanBranch.lcPlusT
               : StairSpanBranch.oneOhFiveLc);
 
+    // 6-2-1-2-2 on printed 6-4 (PDF 195), under '6-2-1-2 one-way solid slabs':
+    // the thickness of a slab shall in no case be less than L/30 for a simply
+    // supported slab, L/35 continuous one side, L/40 continuous both sides, and
+    // not less than 80 mm for static loads or 120 mm for dynamic ones.
+    //
+    // The ratios are the app's own and always were; the CITATION was wrong. The
+    // row said 6-2-1-3-2, which is the TWO-WAY slab section on printed 6-7 and
+    // whose own minimum is a/35, a/40, a/45 (Eq [6-6a] to [6-6c]) - a different
+    // clause for a different slab. A flight is a one-way slab, so its rule is
+    // 6-2-1-2-2. Reading the two-way ratios across would have made every waist
+    // thinner than the one-way clause allows: at a 3.15 m span, 90 mm instead of
+    // 105. The cantilever is in neither clause and stays the reference's Lc/10
+    // (p.27, practice).
     final ratio = switch (i.restraint) {
       StairRestraint.simplySupported => 30.0,
       StairRestraint.continuousOneEnd => 35.0,
@@ -537,27 +645,65 @@ class StairEngine {
     final d = t - i.coverMm - i.barMm / 2;
     final fcd = i.fcu! / 1.5;
     final fyd = i.fy! / 1.15;
-    final asCalc =
-        fcd *
-        1000 *
-        (d -
-            math.sqrt(
-              math.max(0, d * d - 2 * mDesign * 1000000 / (fcd * 1000)),
-            )) /
-        fyd;
+    // The discriminant of the quadratic that solves for the steel area. When it
+    // goes negative the moment is past what the section can carry at all, and
+    // `max(0, ...)` used to clamp it to zero and hand back the steel of the
+    // balanced section as if the design had worked: a stair that cannot carry
+    // its moment came out looking designed. It is now a state of its own, and
+    // the sheet refuses it by name.
+    final disc = d * d - 2 * mDesign * 1000000 / (fcd * 1000);
+    final overLimit = disc < 0;
+    final momentCapacityKnmPerM = fcd * 1000 * d * d / 2 / 1000000;
+    final asCalc = fcd * 1000 * (d - math.sqrt(math.max(0, disc))) / fyd;
 
-    final pct = i.fy! <= 240
-        ? 0.0025
-        : (i.fcu! <= 30
-              ? 0.0015
-              : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
-    final asMinPerMetreMm2 = math.max(0.6 / i.fy! * 1000 * t, pct * 1000 * t);
+    final asMinPerMetreMm2 = math.max(
+      0.6 / i.fy! * 1000 * t,
+      slabMinPct(i.fcu!, i.fy!) * 1000 * t,
+    );
     final as = math.max(asCalc, asMinPerMetreMm2);
 
+    // The spacing is rounded DOWN to the 25 mm the bender works in, not up. A
+    // spacing rounded up is less steel than the section needs, and the row then
+    // compared the required area against itself and passed: 665.28 mm2/m asked
+    // for, 170 mm computed, 175 adopted, and 646.27 mm2/m actually placed. The
+    // bar area below is the area that spacing places, so every row that reads it
+    // - the steel check, the deflection, the schedule - reads steel that exists.
     final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
-    final spacing = math.min(200.0, (spacingCalc / 25).ceil() * 25.0);
+    final spacing = math.min(200.0, (spacingCalc / 25).floor() * 25.0);
+    final asPlaced = spacing <= 0
+        ? 0.0
+        : 1000 * (math.pi * i.barMm * i.barMm / 4) / spacing;
     final topMesh = t > 160 ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4) : 0.0;
-    final dist = math.max(0.2 * as, 4 * math.pi * i.barMm * i.barMm / 4);
+    // Distribution steel: the clause's floor is a COUNT, not an area. Item 7 of
+    // 6-2-1-3 on printed 6-6 (PDF 198) says not fewer than five bars per metre;
+    // this used to take four times the main bar's area, which is a different
+    // quantity - at phi 12 that is 452 mm2/m, about nine phi 8 bars a metre, and
+    // it happened to clear the clause without ever expressing it. The count is
+    // what the clause asks for, so it is what the formula now says, with the
+    // min-steel percentage of 6-2-1-2-3 kept beside it: five phi 8 bars is
+    // 251 mm2/m and a 200 mm slab needs 300, and the slab's own minimum governs
+    // there.
+    final distCountFloor = 5 * math.pi * 8 * 8 / 4;
+    final distPractice = 4 * math.pi * i.barMm * i.barMm / 4;
+    // Item 7 of 6-2-1-2-3 on printed 6-7 (PDF 198) is the clause that governs
+    // this steel, and it prints two terms: the area of the distribution bars
+    // perpendicular to the main steel is not less than a fifth of the main
+    // steel's area, and the fewest distribution bars that may be used is four a
+    // metre. The fifth is the clause, not practice - it was labelled practice
+    // here and is not. The five-bar floor is the module's own and is one bar
+    // stricter than the page; it stays, and it says so, because a floor that is
+    // not named is a floor nobody knows was applied.
+    final distTerms = <(String, double)>[
+      ('0.2 As, item 7 of 6-2-1-2-3 on printed 6-7', 0.2 * as),
+      ('the module floor of five bars a metre (item 7 prints four)',
+          distCountFloor),
+      ('the slab minimum of 6-2-1-2-3 item 1', asMinPerMetreMm2),
+      ('4 x the main bar area (module practice)', distPractice),
+    ];
+    final dist = distTerms.map((t) => t.$2).reduce(math.max);
+    // Which of the four terms governs, in the words the sheet prints. A floor
+    // that is not named is a floor nobody knows was applied.
+    final distGoverns = distTerms.firstWhere((t) => t.$2 == dist).$1;
 
     // The reference designs a step strip one metre wide and one going (S) long
     // along the slope, loaded over S, with the steel given per step and bars
@@ -598,12 +744,15 @@ class StairEngine {
       momentDesignKnmPerM: mDesign,
       effectiveDepthMm: d,
       asRequired: asCalc,
+      momentOverLimit: overLimit,
+      momentCapacityKnmPerM: momentCapacityKnmPerM,
       asMinPerMetreMm2: asMinPerMetreMm2,
-      asProvided: as,
+      asProvided: asPlaced,
       spacingCalcMm: spacingCalc,
       spacingMm: spacing,
       topMesh: topMesh,
       distribution: dist,
+      distributionGoverns: distGoverns,
       goingM: goingM,
       loadPerStepStripKnm: loadPerStepStripKnm,
       momentPerStepKnm: momentPerStepKnm,

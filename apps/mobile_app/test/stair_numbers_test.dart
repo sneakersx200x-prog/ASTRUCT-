@@ -42,6 +42,7 @@ final _elevCaption = RegExp(r'(\d+) RISERS OF (\d+) mm = (\d+\.\d\d) m');
 /// A level label: `+1.50`.
 final _level = RegExp(r'^\+(\d+\.\d\d)$');
 
+
 /// The printed terms of a cut line, added: '+ 692.5 + 2647.9 + 692.5 - bend
 /// 0.82' is the sum with the bend taken off.
 double _sumOfLine(String line) {
@@ -382,6 +383,7 @@ void main() {
       const StairSpaceInput(),
       const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
+    final s = d.space;
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     final landing = d.landingMm;
 

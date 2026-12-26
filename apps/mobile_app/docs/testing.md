@@ -64,18 +64,15 @@ The two lists are not meant to be equal - a file may hold both kinds - but a
 file in the second list and not the first is rule 3 broken, and a file in the
 first whose tests never reach `matchesGoldenFile` is rule 2 broken.
 
-## When the compiler exits unexpectedly, look at the memory
+## Where the aggregate frames stand (2026-12-26)
 
-`flutter test` printing `The Dart compiler exited unexpectedly` while
-`flutter analyze` is clean is not a code defect: the front-end compiler was
-killed. This box has 2 GB, and a `flutter_tester` left behind by an earlier run
-holds enough of it that the next compile dies. Measured on 26 Dec: one stale
-`flutter_tester` at 12 % of memory, `free` at zero, `stair_pdf_thickness_test`
-failing to load; killed it, 1.4 GB free, the same file green 3/3 with no code
-change.
+`aggregate_shots_test` is tagged golden and CI does not run it. Run here on the
+stair branch it reports 10 pixel diffs, 15% on the chooser frame. The visible
+difference is the app bar: the code draws two icons - a flag and a circled mark -
+that the recorded frame does not have. It is the same 10 diffs on `6493c970`,
+the commit before the stair session, so nothing in the stair work moved them.
 
-So: before calling a test red, check `free -m` and `ps aux --sort=-%mem`, and
-clear a stale `flutter_tester`. A test that never compiled is not a result.
-
-Do not write `pkill -f flutter_tester` in the same command as the test run: the
-pattern matches the shell's own command line and kills the run.
+Not added to `tool/known_reds.tsv`: that list is checked against the gate
+selection, which excludes the golden tag, so a golden line there is read as a
+test that passes now and the check fails. This paragraph is the record until
+someone decides whether the two icons belong in the recorded frame.

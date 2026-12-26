@@ -52,7 +52,14 @@ void main() {
 
   test('the default flight at 150 mm passes, and a thin one does not', () {
     expect(stair(thicknessMm: 150).thicknessPasses, isTrue);
+    // 100 mm fails, and it should: the one-way slab minimum is span/30
+    // (6-2-1-2-2 on printed 6-4), which is 83 mm for this flight, and 100 is
+    // above that - so what fails 100 is the same rule read at the right clause.
+    // (For a moment this test said 100 passes, on the two-way ratios of
+    // 6-2-1-3-2; that clause is a different slab and would have thinned every
+    // waist.)
     expect(stair(thicknessMm: 100).thicknessPasses, isFalse);
+    expect(stair(thicknessMm: 70).thicknessPasses, isFalse);
   });
 
   test('the dynamic floor reaches the check as 120 mm', () {

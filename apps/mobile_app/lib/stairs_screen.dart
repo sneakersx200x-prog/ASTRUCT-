@@ -13,11 +13,13 @@ import 'design/usage_guide.dart';
 import 'guide_steps.dart';
 import 'l10n.dart';
 import 'verification/element_checks.dart';
+import 'verification/verification_check.dart';
 import 'verification/verification_tab.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
 import 'report/stair_pdf.dart';
 import 'stair_detailing.dart';
+import 'crack_width.dart';
 import 'stair_engine.dart';
 import 'stair_space.dart';
 import 'stairs_project.dart';
@@ -79,23 +81,15 @@ class _StairsScreenState extends State<StairsScreen> {
       // A stair with no design is not a stair that passed: the space may fit
       // and the flight still not exist, because the project has not entered the
       // grade. The word at the top says which of the three it is.
+      // The word at the top is the verdict of the rows, not a count of flags: a
+      // row that was never computed is not a failure, and an element with a real
+      // failure is not merely "under review".
       stateWord: !l.fits
           ? 'DOES NOT FIT'
-          : (detail.refused
-                ? 'NOT DESIGNED'
-                // No stair check is a deflection check: the list holds the
-                // steel, the spacing, the anchorage, the bend fit, the
-                // cantilever projection, the waist and the comfort relation.
-                // A stair whose every check ran and passed has still not been
-                // checked for deflection, so it is PARTIAL and says which part.
-                : (detail.passes
-                      ? tr('PARTIAL · deflection not computed')
-                      : 'REVIEW')),
+          : (detail.refused ? 'NOT DESIGNED' : _verdictWord),
       stateColor: !l.fits
           ? MColors.fail
-          : (detail.refused
-                ? MColors.fail
-                : (detail.passes ? MColors.pass : MColors.review)),
+          : (detail.refused ? MColors.fail : _verdictColor),
       // One screen, not seven doors. The tabs were SPACE, DESIGN, STEEL,
       // DRAWINGS, INPUTS, GUIDE and CHECKS AND TESTS, and a reader who opened
       // the wrong one saw a number with nothing above it to explain it. The
@@ -202,8 +196,10 @@ class _StairsScreenState extends State<StairsScreen> {
                       'Not a code check: the 2025 print has no design clause for stairs',
                     ),
                     style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11.5,
-                      height: lineHeight(1.3),
+                      height: 1.3,
                       fontWeight: FontWeight.w700,
                       color: p.ink,
                     ),
@@ -348,7 +344,7 @@ class _StairsScreenState extends State<StairsScreen> {
         value: '${l.totalRisers}',
         source: l.risersPerFlight.isEmpty
             ? 'not arranged'
-            : trf('flight by flight: {0}', [l.risersPerFlight.join(' + ')]),
+            : 'flight by flight: ${l.risersPerFlight.join(' + ')}',
       ),
       SheetValue(
         label: 'Slope',
@@ -447,8 +443,10 @@ class _StairsScreenState extends State<StairsScreen> {
           Text(
             tr(l.verdict),
             style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 13,
-              height: lineHeight(1.5),
+              height: 1.5,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
             ),
@@ -461,8 +459,10 @@ class _StairsScreenState extends State<StairsScreen> {
                 child: Text(
                   '${tr(r.message)}\n${tr(r.rule.citation)}',
                   style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 11,
-                    height: lineHeight(1.45),
+                    height: 1.45,
                     color: tone,
                   ),
                 ),
@@ -498,7 +498,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 ),
                 Text(
                   isBuildingCode
-                      ? '${tr(rule.citation)} · ${tr('building code')}'
+                      ? '${rule.citation} · ${tr('building code')}'
                       : '${tr(rule.citation)} · '
                             '${isCode ? tr('code') : tr('practice')}',
                   style: TextStyle(
@@ -515,6 +515,8 @@ class _StairsScreenState extends State<StairsScreen> {
           Text(
             '${rule.value.toStringAsFixed(0)} ${rule.unit}',
             style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -541,7 +543,7 @@ class _StairsScreenState extends State<StairsScreen> {
       SheetValue(
         label: 'Load the heaviest flight puts on the beam',
         value: d.beamLoadKnm.toStringAsFixed(1),
-        unit: unitOf('kN/m'),
+        unit: 'kN/m',
         source:
             'half the factored load over the flight span, per metre of beam',
       ),
@@ -549,7 +551,7 @@ class _StairsScreenState extends State<StairsScreen> {
         SheetValue(
           label: 'Landing beam, designed',
           value: d.landingBeamDesign!.asMm2.toStringAsFixed(0),
-          unit: unitOf('mm2'),
+          unit: 'mm2',
           source:
               '${d.landingBeamDesign!.section}, load '
               '${d.landingBeamDesign!.loadKnm.toStringAsFixed(1)} kN/m, moment '
@@ -655,7 +657,7 @@ class _StairsScreenState extends State<StairsScreen> {
         // The unit column is 44 px wide on every sheet in the app: 'mm2/step'
         // ellipsised to 'mm2/...' and the row read as a truncated number. The
         // label already says per step, so the unit is the area alone.
-        unit: unitOf('mm2'),
+        unit: 'mm2',
         source:
             'S = going (${(r.goingM * 1000).round()} mm), 1.0 m = width; '
             'reference p.18-19',
@@ -740,11 +742,44 @@ class _StairsScreenState extends State<StairsScreen> {
   bool _siteTestsOpen = false;
 
   /// The checks the design made, and the site tests the code asks for.
+  /// Every check's own verdict, in the order the tab shows them.
+  List<CheckVerdict> get _verdicts => [
+    for (final c in stairVerification(_project.design, detail).checks) c.verdict,
+  ];
+
+  String get _verdictWord {
+    final v = _verdicts;
+    if (v.any((x) => x == CheckVerdict.fail)) return 'CHECKS FAIL';
+    if (v.any((x) => x != CheckVerdict.pass)) return 'REVIEW';
+    return 'CHECKS PASS';
+  }
+
+  Color get _verdictColor {
+    final v = _verdicts;
+    if (v.any((x) => x == CheckVerdict.fail)) return MColors.fail;
+    if (v.any((x) => x != CheckVerdict.pass)) return MColors.review;
+    return MColors.pass;
+  }
+
   List<Widget> _checksSection(BuildContext context) => [
+    // The tag is a word the reader has to be able to act on. ARITHMETIC ONLY
+    // on its own says nothing to a man on site: it reads as a warning with no
+    // instruction. This line says what it means and what stands behind it.
+    _note(
+      context,
+      tr(
+        'The tag on each check says what stands behind the number: '
+        'CODE-VERIFIED means the rule was read at its printed page, and '
+        'ARITHMETIC ONLY means the arithmetic is right while the basis is '
+        'measured on the slab clauses, because this edition has no stair '
+        'clause to measure it on.',
+      ),
+    ),
     VerificationTab(
       sheet: stairVerification(_project.design, detail),
       siteTestsOpen: _siteTestsOpen,
-      onToggleSiteTests: () => setState(() => _siteTestsOpen = !_siteTestsOpen),
+      onToggleSiteTests: () =>
+          setState(() => _siteTestsOpen = !_siteTestsOpen),
     ),
   ];
 
@@ -878,6 +913,8 @@ class _StairsScreenState extends State<StairsScreen> {
               Text(
                 m.mark,
                 style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: context.palette.ink,
@@ -953,7 +990,7 @@ class _StairsScreenState extends State<StairsScreen> {
             tr(m.source),
             style: TextStyle(
               fontSize: 9.5,
-              height: lineHeight(1.4),
+              height: 1.4,
               color: context.palette.muted,
             ),
           ),
@@ -972,6 +1009,8 @@ class _StairsScreenState extends State<StairsScreen> {
       Text(
         v,
         style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: context.palette.ink,
@@ -1020,9 +1059,11 @@ class _StairsScreenState extends State<StairsScreen> {
   Widget _coverRow(BuildContext context) {
     final f = coverInputsFromAppState().slab;
     final governing = f.governingCoverMm;
-    final fireText = f.fireApplies
+    // A fire rating that is not transcribed is not a zero-hour rating: the row
+    // says it is missing instead of printing "0 h".
+    final fireText = f.fireApplies && f.fireHours != null
         ? 'fire ${f.fireMinimumMm.toStringAsFixed(0)} '
-              '(${f.aggregate.label}, ${f.fireHours?.round() ?? '-'} h, ${f.tableName})'
+              '(${f.aggregate.label}, ${f.fireHours!.round()} h, ${f.tableName})'
         : 'fire not transcribed';
     // The durability value is the one read off the exposure table for this
     // member. Until it is entered it says so; it is never filled in from the
@@ -1081,8 +1122,39 @@ class _StairsScreenState extends State<StairsScreen> {
             ),
             style: TextStyle(
               fontSize: 9.5,
-              height: lineHeight(1.4),
+              height: 1.4,
               color: context.palette.muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            tr(
+              'Crack width: exposure section of table 4-11 (p.4-68). Section 1 '
+              'allows 0.30 mm, 2 allows 0.20, 3 allows 0.15 and 4 allows '
+              '0.10 mm. This is a different classification from the cover class '
+              'of tables 2-1 to 2-3: the cover class sets the cover, this one '
+              'sets the crack limit. Until one is chosen the crack check says so '
+              'instead of assuming a section.',
+            ),
+            style: TextStyle(
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
+          const SizedBox(height: 4),
+          SegmentedButton<ExposureSection?>(
+            segments: [
+              const ButtonSegment(value: null, label: Text('—')),
+              for (final e in ExposureSection.values)
+                ButtonSegment(value: e, label: Text('${e.index + 1}')),
+            ],
+            selected: {base.exposureSection},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => _setBase(
+              v.first == null
+                  ? base.copyWith(clearExposureSection: true)
+                  : base.copyWith(exposureSection: v.first),
             ),
           ),
         ],
@@ -1136,7 +1208,7 @@ class _StairsScreenState extends State<StairsScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              letterSpacing: track(0.6),
+              letterSpacing: 0.6,
               color: context.palette.ink,
             ),
           ),
@@ -1148,7 +1220,7 @@ class _StairsScreenState extends State<StairsScreen> {
             tr(v.note),
             style: TextStyle(
               fontSize: 9.5,
-              height: lineHeight(1.4),
+              height: 1.4,
               color: context.palette.muted,
             ),
           ),
@@ -1329,6 +1401,37 @@ class _StairsScreenState extends State<StairsScreen> {
         (v) => _setBase(base.copyWith(liveKnm2: v)),
         'kN/m2',
       ),
+      // The share of that live load that is sustained. It is what the
+      // deflection calculation multiplies by alpha, and the code does not
+      // choose it for the engineer: the field is empty until the project says,
+      // and the deflection row then says which field it is missing rather than
+      // calculating on a share nobody entered.
+      _numFieldOrBlank(
+        context,
+        'Sustained share of the live load',
+        base.liveSustainedShare == null ? null : base.liveSustainedShare! * 100,
+        (v) => _setBase(
+          v == null
+              ? base.copyWith(clearLiveSustainedShare: true)
+              : base.copyWith(liveSustainedShare: v / 100),
+        ),
+        '%',
+        hint: 'not stated',
+      ),
+      Padding(
+        padding: const EdgeInsets.only(left: 4, right: 4, bottom: 10),
+        child: Text(
+          tr(
+            'Common practice, not a clause: residential stairs usually 25 to 30 '
+            'per cent, commercial 30 to 40. The number is yours to set.',
+          ),
+          style: TextStyle(
+            fontSize: 10,
+            height: 1.5,
+            color: context.palette.mutedDeep,
+          ),
+        ),
+      ),
       _numField(
         context,
         'fcu',
@@ -1423,12 +1526,16 @@ class _StairsScreenState extends State<StairsScreen> {
                   ),
                 ),
               ],
-              selected: {
-                base.landingSupport == LandingSupport.notStated
-                    ? LandingSupport.beam
-                    : base.landingSupport,
-              },
-              emptySelectionAllowed: false,
+              // Nothing selected until the reader answers. It used to show
+              // Beam as if it were chosen while the project still said
+              // notStated, so the page displayed an answer the engine never
+              // got: the row said 'no support at the landing level is stated'
+              // under a control that showed Beam lit. A question with a lit
+              // answer is a question nobody answers.
+              selected: base.landingSupport == LandingSupport.notStated
+                  ? const <LandingSupport>{}
+                  : {base.landingSupport},
+              emptySelectionAllowed: true,
               onSelectionChanged: (v) => _setBase(
                 base.copyWith(
                   landingSupport: v.first,
@@ -1481,6 +1588,8 @@ class _StairsScreenState extends State<StairsScreen> {
                   '${(lengthMm / 1000).toStringAsFixed(2)} × '
                   '${(widthMm / 1000).toStringAsFixed(2)} m',
                   style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: context.palette.ink,
@@ -1524,10 +1633,80 @@ class _StairsScreenState extends State<StairsScreen> {
         text,
         style: TextStyle(
           fontSize: warn ? 10.5 : 10,
-          height: lineHeight(1.5),
+          height: 1.5,
           fontWeight: warn ? FontWeight.w700 : FontWeight.w400,
           color: warn ? MColors.review : context.palette.mutedDeep,
         ),
+      ),
+    );
+  }
+
+  /// A number the project may leave unstated. An empty box writes null, not a
+  /// zero: a zero here would be a claim that none of the live load is
+  /// sustained, which is a different statement from "nobody has said".
+  Widget _numFieldOrBlank(
+    BuildContext context,
+    String label,
+    double? value,
+    ValueChanged<double?> onSet,
+    String unit, {
+    String? hint,
+  }) {
+    final text = value == null
+        ? ''
+        : (value == value.roundToDouble()
+              ? value.toStringAsFixed(0)
+              : value.toString());
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr(label),
+              style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+            ),
+          ),
+          SizedBox(
+            width: 92,
+            child: TextFormField(
+              initialValue: text,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                color: context.palette.ink,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: hint == null ? null : tr(hint),
+                hintStyle: TextStyle(
+                  fontSize: 10,
+                  color: context.palette.mutedDeep,
+                ),
+              ),
+              onChanged: (v) {
+                if (v.trim().isEmpty) {
+                  onSet(null);
+                  return;
+                }
+                final parsed = parseNumber(v);
+                if (parsed != null) onSet(parsed);
+              },
+            ),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 46,
+            child: Text(
+              unit,
+              style: TextStyle(fontSize: 10, color: context.palette.mutedDeep),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1559,7 +1738,12 @@ class _StairsScreenState extends State<StairsScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: TextStyle(fontSize: 12, color: context.palette.ink),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                color: context.palette.ink,
+              ),
               decoration: const InputDecoration(isDense: true),
               // His keyboard is Arabic: the field reads Arabic-Indic digits as
               // numbers through the app's one parser.
@@ -1567,9 +1751,12 @@ class _StairsScreenState extends State<StairsScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          SheetUnit(
-            unit,
-            style: TextStyle(fontSize: 10, color: context.palette.muted),
+          SizedBox(
+            width: 44,
+            child: Text(
+              unit,
+              style: TextStyle(fontSize: 10, color: context.palette.muted),
+            ),
           ),
         ],
       ),

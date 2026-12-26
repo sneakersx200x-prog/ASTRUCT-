@@ -62,7 +62,13 @@ class StairsProject {
         )
       : StairCover.forStair(covers!);
 
-  StairSpaceResult get layout => StairSpaceSolver.solve(space);
+  /// The layout, with the drop at the bottom landing in the height the risers
+  /// are chosen from: the stair rises from the dropped landing to the floor
+  /// above, so that height is the floor to floor plus the drop.
+  StairSpaceResult get layout => StairSpaceSolver.solve(
+    space,
+    additionalRiseMm: base.dropMm ?? 0,
+  );
 
   /// The design, with the waist the design itself asks for when he has not
   /// typed one: a waist thinner than the minimum is not a design, it is a

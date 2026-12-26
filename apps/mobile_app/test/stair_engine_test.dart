@@ -28,9 +28,15 @@ void main() {
     expect(r.capM, closeTo(3.2, 1e-9), reason: 'C29');
     expect(r.spanM, closeTo(3.15, 1e-9), reason: 'C30');
     expect(r.branch, StairSpanBranch.lcPlusT, reason: 'C31');
+    // C32 is 105 = 3.15 / 30, and that is the one-way slab's own minimum:
+    // 6-2-1-2-2 on printed 6-4 (PDF 195) prints L/30, L/35, L/40 for a slab
+    // supported one way. The workbook and the clause agree here. (The two-way
+    // section, 6-2-1-3-2 on printed 6-7, prints a/35 to a/45 - a different
+    // clause for a different slab; reading those across would make the waist
+    // thinner than the one-way rule allows.)
     expect(r.minThicknessFromSpanMm, closeTo(105, 1e-9), reason: 'C32');
     expect(r.minThicknessAbsoluteMm, closeTo(80, 1e-9), reason: 'C33');
-    expect(r.minThicknessMm, closeTo(105, 1e-9), reason: 'C34');
+    expect(r.minThicknessMm, closeTo(105, 1e-9), reason: 'C34, span/30');
     expect(r.selfWeightKnm2, closeTo(6.26773319683494, 1e-9), reason: 'C36');
     expect(r.deadKnm2, closeTo(7.76773319683494, 1e-9), reason: 'C37');
     expect(r.factoredKnm2, closeTo(15.6748264755689, 1e-9), reason: 'C38');
@@ -48,7 +54,13 @@ void main() {
     );
     expect(r.asRequired, closeTo(403.03015341808054, 1e-6), reason: 'C42');
     expect(r.asMinPerMetreMm2, closeTo(225, 1e-9), reason: 'C43');
-    expect(r.asProvided, closeTo(403.03015341808054, 1e-6), reason: 'C44');
+    // C44 was 403.03 - the required area copied into the provided one, which is
+    // how a spacing rounded up could take steel away and still pass the check.
+    // The provided area is now the steel the adopted spacing actually places:
+    // phi 12 at 200 mm is 565.49 mm2/m, and it is at or above the 403.03 asked
+    // for, which is the comparison that matters.
+    expect(r.asProvided, closeTo(565.4866776461628, 1e-6), reason: 'C44');
+    expect(r.asProvided, greaterThanOrEqualTo(r.asRequired));
     // C45 follows C42: less steel asked for, so the calculated spacing opens
     // up. The spacing actually used is still capped at 200.
     expect(r.spacingCalcMm, closeTo(280.6175532278644, 1e-6), reason: 'C45');
@@ -177,5 +189,20 @@ void typesAndLd() {
     expect(engine, closeTo(perM2, 0.01));
     expect(perM2, closeTo(4.17, 0.01));
     expect(perStep, closeTo(1.25, 0.01));
+  });
+
+  test('the slab minimum percentage is item 1 of 6-2-1-2-3 at every grade', () {
+    // The page prints 0.25% for mild steel, 0.15% up to f_cu = 30, 0.18% from
+    // f_cu = 40, and the straight line it names between them. The saw-tooth
+    // schedule used to carry its own 0.0015 and asked for 0.15% at f_cu = 35,
+    // where the page asks for 0.165%: this is the guard on that copy.
+    expect(slabMinPct(25, 240), 0.0025);
+    expect(slabMinPct(25, 400), 0.0015);
+    expect(slabMinPct(30, 400), 0.0015);
+    expect(slabMinPct(35, 400), closeTo(0.00165, 1e-9));
+    expect(slabMinPct(40, 400), 0.0018);
+    expect(slabMinPct(50, 400), 0.0018);
+    // And the engine's own minimum is the percentage on the thickness.
+    expect(slabMinPct(35, 400) * 1000 * 150, closeTo(247.5, 0.01));
   });
 }

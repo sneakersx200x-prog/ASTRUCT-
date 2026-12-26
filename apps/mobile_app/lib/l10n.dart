@@ -18,6 +18,12 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Common practice, not a clause: residential stairs usually 25 to 30 per cent, '
+      'commercial 30 to 40. The number is yours to set.':
+      'ممارسة شائعة مش بند: السلم السكني عادةً ٢٥ لـ ٣٠ في المية، والإداري ٣٠ لـ ٤٠. '
+          'والرقم اختيارك.',
+  'Sustained share of the live load': 'نسبة الحمل الحي المستمر',
+  'CHECKS FAIL': 'فيه فحص فاشل',
   // Panelled beams: the panel load built from geometry, the slab, and the
   // method the live load picks.
   'THE PANEL LOAD': 'حمل الباكية',
@@ -4152,6 +4158,21 @@ String ltrIsolate(String text) => '\u2066$text\u2069';
 String pageRef(String page) {
   final digits = page.replaceFirst(RegExp(r'^p\.'), '');
   return isArabic ? ltrIsolate('ص.$digits') : page;
+}
+
+
+/// A sentence written twice, with slots, filled after the language is chosen.
+///
+/// This is [trf] for a sentence the dictionary cannot hold because the engine
+/// builds it - the two halves are written here, side by side, and the arguments
+/// are filled in after the choice, so the Arabic order is the Arabic sentence's
+/// own and not the English one's.
+String tpl(String en, String ar, List<String> args) {
+  var s = isArabic ? ar : en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
 }
 
 String trf(String en, List<String> args) {

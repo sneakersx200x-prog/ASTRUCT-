@@ -62,3 +62,128 @@ says «40 phi, cl. 4-2-5-1-ج p 4-51» and `bar_schedules.dart` says «4-2-5-3 i
 printed 4-54» - and both sit in the register's workbook group, which says the
 number came from a cell and not from a page. A page in a code comment is a claim
 by that file; it becomes a row here when the page is opened.
+
+## Chapter 4, operating limits: deflection (read 2026-12-26)
+
+The pages below were opened because 6-2-1-3-2 (printed 6-7) sends the reader to
+«الاشتراطات الواردة في البند (٣-٤)» and to «المعادلة ٤-٨٢» for the thickness that
+may skip a deflection calculation. Scans read at 220 dpi, cropped, Arabic text
+legible on every one.
+
+| البند | الصفحة | العنوان المطبوع | النص | ملاحظات |
+| --- | --- | --- | --- | --- |
+| 3-4-1-2 | ص.٤-٦٢ (PDF 142) | ٢-١-٣-٤ «زيادة مقدار الترخيم مع الزمن» | «α = ξ / (1 + 50 μ′)» — Eq[4-73]; μ′ نسبة تسليح الضغط عند منتصف البحر للكمرات وعند الركيزة للكوابيل والبلاطات المستمرة؛ ξ من شكل ٤-٣١: ٢٫٠٠ بعد خمس سنوات أو أكثر، ١٫٤٠ بعد ١٢ شهر، ١٫٢٠ بعد ٦ شهور، ١٫٠٠ بعد ٣ شهور | «قد يترتب على استخدام صلب التسليح ذو إجهادات أعلى من ٤٢٠ ن/مم٢ زيادة في قيمة الترخيم مع الزمن» |
+| 3-4-1-4 أ | ص.٤-٦٣ (PDF 143) | ٤-١-٣-٤ «الحدود المسموح بها للترخيم للكمرات والبلاطات» | الترخيم الكلي (كل الأحمال شاملة الحرارة والانكماش والزحف، مقاساً من منسوب الارتكاز): الكمرات والبلاطات ذات الاتجاه الواحد والاتجاهين **L/250** Eq[4-74]؛ الكوابيل **L/450** Eq[4-75] | لا يوجد في البند حد ٣٥٠ |
+| 3-4-1-4 ب | ص.٤-٦٣ | — | الترخيم اللحظي الناتج عن الأحمال الحية لعناصر غير إنشائية لا تتأثر بالترخيم: **L/360** Eq[4-76] | و Eq[4-77]: Δi = ΔD+L − ΔD |
+| 3-4-1-4 ج | ص.٤-٦٣ ← ٤-٦٤ (PDF 144) | — | الجزء الإضافي بعد تنفيذ التشطيبات للكمرات والبلاطات المحملة بعناصر **تتأثر** بالترخيم (مثل الواجهات الزجاجية): **L/480** Eq[4-78]؛ ولعناصر **لا تتأثر**: **L/240** Eq[4-79] | Eq[4-80] للجزء الإضافي: Δinc = [ΔD + ΔLs](α1 − α2) + [ΔL − ΔLs] |
+| جدول ٤-١٠ | ص.٤-٦٥ (PDF 145) | «نسبة البحر الخالص إلى العمق الكلي (t/h) لما لم يتم حساب الترخيم» | بلاطات مصمتة: بسيطة ٢٥، مستمرة من ناحية ٢٨، من جانبين ٣١، كابولي ١٠؛ بلاطات أعصاب وكمرات مدفونة ٢٠/٢٣/٢٤/٨؛ كمرات جائسة ١٢/١٤/١٦/٥ | تسري لصلب خضوع ٤٢٠ ن/مم²؛ لغيره تُقسم القيم على (٠٫٤٠ + f_y/700) Eq[4-81]؛ لا تسري إذا زاد البحر عن ٦ م أو الكابولي عن ٢ م |
+
+**Consequence for the stair.** The deemed-to-satisfy route for a flight is
+table 4-10 read on the effective depth (25 for a simply supported solid slab,
+28 one side continuous, 31 both), not the thickness minimum of 6-2-1-2-2, which
+is a structural minimum and not a deflection exemption. The two give different
+answers: a 3.15 m flight at t = 150 has d ≈ 125 and a ratio of 25.2, over the
+table's 25, while it is well above span/30 = 105. Where the table's ratio is
+exceeded the calculation of 3-4-1 is required, with L/250 [4-74] as the limit.
+
+## The Ec clause number, settled by a zoom (2026-12-26)
+
+Three readings of one heading stood in this repository: 2-3-3-1 (the register,
+11 December), 2-3-2-3 (read by the coordinator off PDF 51), and 2-3-2-3-1 (what
+this session first wrote into `lib/concrete_modulus.dart`). The page prints its
+numbers in the page's own direction, which is right to left, so the parts appear
+in the reverse of the order they are spoken.
+
+A 600 dpi crop of the two heading lines on printed 2-23 (PDF 51) prints, left to
+right, the glyphs **١ ٣ ٣ ٢** on the section line above «خواص التشكل والتغير
+البعدي للخرسانة», and **١ ٣ ٣ ٢** on the line beside «معايير المرونة». Read in
+the page's direction that is **2-3-3** and **2-3-3-1**, which is the register's
+number. The equation under «معايير المرونة» is `E_c = 4400 √f_cu`, Eq [2-1],
+E_c in N/mm².
+
+Cited from now on as `Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» 2-3-3-1` - the
+page and the words first, the clause number beside them.
+
+## The waiver the minimum-thickness clause itself states (read 2026-12-26)
+
+Printed 6-4 (PDF 195), item 1 of the minimum-thickness subsection of 6-2-1-2,
+reads in full:
+
+> «١. يحدد السمك الأدنى للبلاطات بحيث لا يتجاوز حد الترخيم طبقاً للاشتراطات
+> الواردة في البند (٣-٤)، كما يجوز الاستغناء عن حساب الترخيم إذا كان سمك البلاطة
+> في المباني العادية لا يقل عن القيم المعطاة في الجدول (٤-١٠).»
+
+So the clause that sets L/30, L/35, L/40 points at **table 4-10** for the waiver,
+and table 4-10's own caption is «نسبة البحر الخالص إلى العمق الكلي (t/h) لما لم
+يتم حساب الترخيم» - the ratio is clear span over the **total depth**, which is the
+thickness, not the effective depth. The two rules differ on a real flight: at the
+detailing screen's default space a 90 mm waist is above the 83 mm span/30 minimum
+and 27.8 against the table's 25.7, so the thickness rule exempts it and the table
+that the same clause names does not.
+
+The subsection is numbered 6-2-1-2-1 in the chapter 6 contents (minimum thickness,
+p.6-4); 6-2-1-2-2 is «عزوم الانحناء» and 6-2-1-2-3 is «التسليح» (p.6-6).
+
+## Shrinkage and temperature steel: which clause, and for what (read 2026-12-26)
+
+Three places print a shrinkage ratio, and only one of them is about a suspended
+slab:
+
+| البند | الصفحة | ما هو | النص |
+| --- | --- | --- | --- |
+| 6-2-1-2-3 item 1 | ص.٦-٦ (PDF 197) | الحد الأدنى لتسليح البلاطة في الاتجاه الرئيسي | «يجب ألا تقل نسبة التسليح في الاتجاه الرئيسي عن 0.6/f_y من مساحة القطاع الخرساني الفعلي (A_c) ولا يقل عن: ٠٫٢٥٪ في حالة الصلب الطري العادي، ٠٫١٥٪ (f_cu ≤ 30) و٠٫١٨٪ (f_cu ≥ 40) للصلب ذو النتوءات عالي المقاومة، وتؤخذ النسبة من العلاقة الخطية بين ٣٠ و٤٠» |
+| 6-2-1-2-3 item 7 | ص.٦-٧ (PDF 198) | تسليح التوزيع (الانكماش والحرارة في الاتجاه التاني) | «يجب ألا تقل مساحة مقطع أسياخ التوزيع العمودية على التسليح الرئيسي عن خُمس مساحة مقطع التسليح الرئيسي، وأقل عدد لأسياخ التوزيع يمكن استعمالها هو أربعة أسياخ في المتر» |
+| 6-7-1 item 3 | ص.٦-٦٩ وما بعدها (باب الأساسات) | القواعد واللبشة | تسليح الانكماش والحرارة ٠٫١٠٪ من مساحة القطاع، وألا يقل عن ٢٠٪ من التسليح الرئيسي في نفس المستوى |
+| 6-7-4-3 | ص.٦-٧٥ (PDF 266) | **البلاطات الخرسانية المرتكزة على التربة** (slabs on grade) | البند ٦-٧-٤ عنوانه «البلاطات الخرسانية المرتكزة على التربة»، و٦-٧-٤-٣ هو بند البلاطات المحتوية على تسليح للانكماش والحرارة |
+
+So for a flight - a suspended one-way solid slab under 6-2-1-2 - the steel in the
+second direction is item 7 of 6-2-1-2-3: a fifth of the main steel's area, not
+fewer than four bars a metre. The 0.10% figure belongs to foundations (6-7-1) and
+to slabs on grade (6-7-4), not to a flight, and the app already applies it to the
+footing.
+
+In `lib/stair_engine.dart` the distribution steel carries four terms and names the
+governing one. Two labels were wrong and are corrected: the fifth of the main
+steel was labelled "module practice" and it is the clause; and the five-bar floor
+was cited as "item 7 of 6-2-1-3", which is the two-way section. The floor stays at
+five, one bar above the page's four, and now says so.
+
+The saw-tooth schedule carried its own copy of the same percentage, hardcoded
+0.0015, and so asked for 0.15% at f_cu = 35 where the page asks for 0.165%. It
+now calls `slabMinPct` in `lib/stair_engine.dart`, the one copy, and its check
+prints the percentage it applied. A unit test holds the five points the page
+prints, and reverting the interpolation to the old hardcoded 0.0015 makes it
+fail (0.0015 against 0.00165), which is the proof the guard bites.
+
+Item 9 on the same page, read from the page image at 200 dpi: «يجب وضع شبكة
+علوية في البلاطات ذات سمك أكبر من ١٦٠ مم لا تقل عن ٢٠٪ من التسليح الرئيسي في كل
+اتجاه وبحد أدنى ٥ فاي ٨/م». Twenty per cent of the main steel, in each direction,
+with five phi 8 a metre as the floor. The decimal point in «٠٫٢٠٪» was a rendering
+artefact, not the page: `topMesh = t > 160 ? max(0.2 As, 5 phi 8/m) : 0` in
+`lib/stair_engine.dart` is the clause read correctly, and the question is closed.
+
+## The cl. 3-4-1 calculation, and the field it refuses without (2026-12-26)
+
+When table 4-10 does not exempt the member, the row now calculates instead of
+refusing outright. The missing input was the **sustained share of the live load**,
+which the code does not give and no stair carried. It is now a field on the stair
+screen ("Sustained share of the live load", %), empty until the project states it,
+saved with the project, with no fallback: an empty field is a refusal that names
+it, and a zero would be the claim that none of the live load is sustained.
+
+What the calculation prints, term by term: the service moment wL²/8 (wL²/2 for a
+cantilever) times cos(theta) for the cut normal to the slope; I_g = bt³/12;
+M_cr by Eq [4-71]; I_cr by transformed-section analysis (the code uses I_cr in
+Eq [4-70] and never defines it); I_e by Eq [4-70]; Ec = 4400 sqrt(f_cu) (Eq
+[2-1]); the immediate deflection under all loads and under the sustained part with
+the elastic coefficient 5/384 (1/8 for a cantilever, from analysis, not the code);
+alpha = xi/(1 + 50 mu') (Eq [4-73]) with xi = 2.00 and mu' = 0, which the row
+states because no compression steel is designed at mid-span; and the total
+delta = immediate + (alpha - 1) x sustained against L/250 (Eq [4-74]) or L/450
+(Eq [4-75]).
+
+Worked case, default space, waist 90 mm, f_cu 25, f_y 400, share 30%: span/h 27.7
+against 25.7 so the table does not exempt; w = 5.98 dead + 3.00 live; M_cr 4.0,
+M_a 6.0 kNm, I_cr 10.2e6, I_e 25.6e6 mm4; immediate 8.0 mm under all loads and
+6.1 mm under the sustained part; delta = 8.0 + 6.1 = 14.1 mm against 10.0 mm
+(L/250) - **FAIL**, and the flight at that waist is not one to build.

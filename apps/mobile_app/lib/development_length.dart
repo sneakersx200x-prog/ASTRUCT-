@@ -117,6 +117,49 @@ double ldFromEquation({
 
 /// The floor of item ج on 4-51: 35 φ or 400 mm for a plain bar with ridges,
 /// 40 φ or 300 mm for a deformed bar, whichever is greater.
+/// Which of the three rules sets L_d, and what each of them said.
+///
+/// L_d is the greater of the equation, table (4-9) and the floor of item ج on
+/// 4-51, and which one governs moves with the grade: at fcu 30 and 35 the floor
+/// of 40 phi governs, at 25 the table does. A row that prints only the total
+/// hides that, and the number is one a reader checks against his own page.
+({double equation, double? table, double minimum, double adopted, String governs})
+ldBreakdownMm({
+  required double phiMm,
+  required double fy,
+  required double fcu,
+  required BarEnd end,
+  BarSurface surface = BarSurface.deformed,
+  BarPosition position = BarPosition.other,
+  bool tension = true,
+}) {
+  final equation = ldFromEquation(
+    phiMm: phiMm,
+    fy: fy,
+    fcu: fcu,
+    alpha: alphaFor(end, tension: tension),
+    beta: betaFor(surface, tension: tension),
+    eta: etaFor(position, tension: tension),
+    gammaS: kGammaS,
+    gammaC: kGammaC,
+  );
+  final table = surface == BarSurface.deformed && tension
+      ? table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
+      : null;
+  final minimum = ldMinimumMm(phiMm: phiMm, surface: surface);
+  final adopted = math.max(math.max(equation, table ?? 0.0), minimum);
+  final governs = adopted == minimum
+      ? 'the floor of item ج'
+      : (table != null && adopted == table ? 'table 4-9' : 'Eq 4-66');
+  return (
+    equation: equation,
+    table: table,
+    minimum: minimum,
+    adopted: adopted,
+    governs: governs,
+  );
+}
+
 double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
     switch (surface) {
       BarSurface.plainWithRidges => math.max(35 * phiMm, 400),
@@ -156,22 +199,115 @@ double table49MultipleTension(double fcu) {
   return kTable49DeformedTension.last.$2;
 }
 
+/// Which of table (4-9)'s columns a grade reads, or null when the page prints no
+/// column for it. This is the one place that decides, so the three states cannot
+/// drift apart across the engines that call [developmentLengthMm].
+///
+/// The page is printed 4-53 (PDF 133) of the 2025 print. Its heading row carries
+/// three columns: 'f_y = 240 or 280, or 350' (mild steel, hooks required),
+/// 'f_y = 400 or 420' and 'f_y >= 500'. The note above the table sends any steel
+/// with f_y greater than 500 to Eq [4-66] instead of the table. So:
+///
+///   f_y <= 420        the '400 or 420' column, unscaled: one column for both
+///                     grades, so multiplying it by f_y / 400 or by 420 / 400 is
+///                     an invention and pushes the result under the printed
+///                     number for a grade the column already covers.
+///   420 < f_y <= 500  the 'f_y >= 500' column, used as a floor. The page prints
+///                     no column headed for that band, so this is conservative
+///                     on purpose: the column is tabulated for a higher grade
+///                     than the one in hand, and the alternative - the equation
+///                     alone - falls below it. At f_cu 45 a phi 12 straight bar
+///                     at 450 answers 535.8 mm from the equation against 600 mm
+///                     in the column, so the equation alone would anchor it 64 mm
+///                     short. No grade in the band is in the app's list today
+///                     (k_limits goes 420 -> 500), and the floor stays for the
+///                     day one is added: an unreachable branch that answers
+///                     short is a hidden branch.
+///   f_y > 500         no table at all, per the note: null.
+///
+/// A null is not a zero here: [table49LengthFor] returns null and the caller
+/// takes the equation's answer, which is what the page says to do.
+double? table49MultipleFor({required double fcu, required double fy}) {
+  if (fy > kTable49HighColumnFrom) return null;
+  // From 420 up to and including 500 the '>= 500' column is the floor: at 500 it
+  // is the page's own column, and between the two grades it is the conservative
+  // reading of a page that prints no column for them.
+  if (fy > kTable49LowColumnTo) return table49MultipleHighGrade(fcu);
+  return table49MultipleTension(fcu);
+}
+
+/// The top grade of table (4-9)'s 'f_y = 400 or 420' column, and the grade its
+/// 'f_y >= 500' column starts at. Both read at printed 4-53.
+const double kTable49LowColumnTo = 420;
+const double kTable49HighColumnFrom = 500;
+
+/// Table (4-9)'s 'f_y >= 500' column, deformed bars in tension, as the multiple
+/// of phi, keyed on f_cu. READ at printed 4-53 (PDF 133) on the 2025 print:
+/// 67 at 25, 65 at 30, 57 at 35, 53 at 40, 50 at 45 and above.
+///
+/// The page prints '--' in this column at f_cu 20, so there is no number to take
+/// there: [table49MultipleHighGrade] returns null below 25 and the equation
+/// governs, rather than borrowing the other column's 60.
+const List<(double, double)> kTable49HighGradeTension = [
+  (25, 67),
+  (30, 65),
+  (35, 57),
+  (40, 53),
+  (45, 50),
+];
+
+/// Table (4-9)'s 'f_y >= 500' column as a multiple of phi, or null where the
+/// page prints '--'. A grade between two tabulated ones takes the next lower
+/// grade's multiple, the larger of the two.
+double? table49MultipleHighGrade(double fcu) {
+  if (fcu < kTable49HighGradeTension.first.$1) return null;
+  if (fcu >= kTable49HighGradeTension.last.$1) {
+    return kTable49HighGradeTension.last.$2;
+  }
+  for (var i = 0; i < kTable49HighGradeTension.length - 1; i++) {
+    final (grade, multiple) = kTable49HighGradeTension[i];
+    final (nextGrade, _) = kTable49HighGradeTension[i + 1];
+    if (fcu >= grade && fcu < nextGrade) return multiple;
+  }
+  return kTable49HighGradeTension.last.$2;
+}
+
+/// Table (4-9) as a length for the column this grade reads, or null when the
+/// page has no column for it. The hook footnote ** applies to both columns: a
+/// hooked deformed bar takes 0.75 of the table.
+double? table49LengthFor({
+  required double phiMm,
+  required double fy,
+  required double fcu,
+  BarEnd end = BarEnd.straight,
+}) {
+  final multiple = table49MultipleFor(fcu: fcu, fy: fy);
+  if (multiple == null) return null;
+  return multiple * phiMm * (end == BarEnd.straight ? 1.0 : 0.75);
+}
+
 /// Table (4-9) as a length: the multiple of φ for this bar, with the table's own
-/// footnote on hooks (a hooked deformed bar takes 0.75 of the table), scaled off
-/// f_y 400 where the bar's steel differs. The table is the code's tabulation and
-/// Eq [4-66] lands under it at the low grades (59.5 against 60 at f_cu 20, 53.3
-/// against 55 at 25, 48.6 against 50 at 30), so the table is the floor and the
-/// equation can only add to it.
+/// footnote on hooks (a hooked deformed bar takes 0.75 of the table).
+///
+/// No f_y scaling. The table's own column is headed 'f_y = 400 or 420 N/mm2'
+/// - one column for both grades, printed at 4-53 - so the multiple is the same
+/// at 420 as at 400. This used to multiply by f_y / 400, which at 420 added 5%
+/// the page does not have: 472.5 mm instead of the table's 450 at f_cu 30, and
+/// 519.75 instead of 495 at 25. That error also moved which rule governs at
+/// f_cu 25 - it made the table govern at 520 when the equation's 503 is the
+/// larger of the three.
+///
+/// [fy] is still taken, because it picks the column: up to 420 the '400 or 420'
+/// column, at 500 the 'f_y >= 500' column, nothing above 500 where the page's
+/// note sends the bar to Eq [4-66]. [table49MultipleFor] decides, and 0.0 here
+/// only stands in for 'the page has no table value', never for a tabulated zero.
 double table49LengthMm({
   required double phiMm,
   required double fy,
   required double fcu,
   BarEnd end = BarEnd.straight,
 }) =>
-    table49MultipleTension(fcu) *
-    phiMm *
-    (end == BarEnd.straight ? 1.0 : 0.75) *
-    (fy / 400);
+    table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end) ?? 0.0;
 
 /// The development length a bar is actually given: the equation's answer, never
 /// below the surface's floor and never below the code's own table.
@@ -206,15 +342,16 @@ double developmentLengthMm({
     gammaS: gammaS,
     gammaC: gammaC,
   );
-  // Table (4-9) is tabulated for a deformed bar in tension only, at f_y 400 and
-  // 420 (the page's own column), and the page says above the table: for steel
-  // with f_y greater than 500, L_d is computed by Eq [4-66], not read off the
-  // table. So the table is a floor only up to that grade; above it the equation
-  // stands alone. For a plain bar the equation's beta is 1.00 against the
+  // Table (4-9) is tabulated for a deformed bar in tension only, in three
+  // columns: '400 or 420', '>= 500', and nothing at all above 500 (the note
+  // above the table sends that steel to Eq [4-66]). table49LengthFor picks the
+  // column from f_y and returns null where the page prints no number; a null
+  // here means the equation stands alone, which is the page's instruction and
+  // not a value of zero. For a plain bar the equation's beta is 1.00 against the
   // deformed 0.75, so the equation is already the larger of the two and the
   // table adds nothing.
-  final fromTable = surface == BarSurface.deformed && tension && fy <= 500
-      ? table49LengthMm(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
+  final fromTable = surface == BarSurface.deformed && tension
+      ? (table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end) ?? 0.0)
       : 0.0;
   return math.max(
     math.max(fromEq, fromTable),
@@ -238,6 +375,19 @@ double compressionLapMm({required double ldCompressionMm}) => ldCompressionMm;
 
 /// Item ه on 4-58: no lap splices at all in a member in axial tension.
 bool lapsPermitted({required bool axialTension}) => !axialTension;
+
+/// Item ب on 4-57, with fig (4-28-c): tension laps are staggered, and the
+/// distance between the centres of two laps is at least 1.3 times the lap
+/// length.
+///
+/// A different rule from item ج on 4-58, which is the lap length itself (1.3 Ld
+/// when the steel at the section is less than twice what is required, or when
+/// more than half of it is spliced there). One is how long a lap is, the other
+/// is where the laps sit relative to each other; a stair can satisfy ج and fail
+/// ب, and a row that said "covered by ج" would be saying the wrong one was
+/// checked.
+bool lapStaggerOk({required double lapMm, required double centresMm}) =>
+    centresMm + 1e-6 >= 1.3 * lapMm;
 
 /// Item أ on 4-57: the clear distance between the axes of any two spliced bars
 /// is not more than 150 mm or 20% of the lap length, whichever is less.
