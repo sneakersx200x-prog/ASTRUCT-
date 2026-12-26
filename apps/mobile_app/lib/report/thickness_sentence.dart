@@ -52,7 +52,7 @@ String thicknessSentence({
       // embedment the engine uses, not a development length the page states.
       return 'The adopted $adopted mm is set by the dowel anchorage, at '
           '${anchorageMm.toStringAsFixed(0)} mm, not by a depth check: $demands. '
-          'The 40 bar diameters are cl. 4-2-5-1-ج, p 4-51: a ribbed bar in '
+          'The 40 bar diameters are cl. 4-2-5-1-c, p 4-51: a ribbed bar in '
           'compression is not to be anchored in less than 40 phi or 300 mm, '
           'whichever is greater, and nothing shortens it - a hook takes no '
           'reduction in compression and the 4-66 route comes out shorter, so '

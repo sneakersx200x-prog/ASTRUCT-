@@ -841,7 +841,7 @@ BeamDesign designBeamLine(
       : inp.headroomM;
   if (fellBackToDoubly && !overran) {
     governing = gov(
-      'no singly reinforced section carries this moment under the {0} m headroom: the section leans on compression steel (cl ٤-٢-١-٢-٤-د)',
+      'no singly reinforced section carries this moment under the {0} m headroom: the section leans on compression steel (cl 4-2-1-2-4-d)',
       [inp.headroomM.toStringAsFixed(1)],
     );
   } else if (overran) {
@@ -898,7 +898,7 @@ BeamDesign designBeamLine(
     reliesOnCompressionSteel: reliesOnCompressionSteel,
     compressionSteelLine: !reliesOnCompressionSteel
         ? ''
-        : 'cl ٤-٢-١-٢-٤-د (printed p.4-8): this section leans on compression '
+        : 'cl 4-2-1-2-4-d (printed p.4-8): this section leans on compression '
               'steel - A\'s ${chosen.asPrimePos.toStringAsFixed(0)} mm2 at the '
               'sagging face against As ${chosen.asPos.toStringAsFixed(0)} mm2'
               '${chosen.asPrimeNegLeft > 0 || chosen.asPrimeNegRight > 0 ? ', and ${(chosen.asPrimeNegLeft > chosen.asPrimeNegRight ? chosen.asPrimeNegLeft : chosen.asPrimeNegRight).toStringAsFixed(0)} mm2 at the hogging face' : ''}'

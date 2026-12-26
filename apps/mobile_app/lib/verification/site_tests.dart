@@ -512,7 +512,7 @@ const String kSiteTestsScopeAr =
 const String kSiteTestsScopeEn =
     'These clauses apply to the pour, not to the element: the frequency is per '
     'pour day and per 50 m3, and it changes with a change of element or grade '
-    '(clause 8-2-ج). Acceptance (8-8) is a rule about a set of results and not '
+    '(clause 8-2-c). Acceptance (8-8) is a rule about a set of results and not '
     'about one element, so it sits here as something to satisfy on site, not as '
     'a verdict the element numbers produce. Cover has no number in chapter 9: '
     'the clause refers out to 3-3-4-3-b and tables 2-5 to 2-9. And welding and '
@@ -578,7 +578,7 @@ const String kChapter8PendingNoteEn =
     'bodies have not been read: a title is not a reading. One more rule before '
     'any number out of this chapter is used: in a TABLE title the letter is a '
     'SUFFIX - (8-2-a), (8-2-b) - and in a CLAUSE number the letter is a PREFIX - '
-    'ح-2-1-2-4. Converting one into the other without knowing which you are '
+    'h-2-1-2-4. Converting one into the other without knowing which you are '
     'looking at turns a letter into a level, and that is how (8-2-a) became a '
     'clause about definitions.';
 String kChapter8PendingNote() =>

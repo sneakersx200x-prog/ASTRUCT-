@@ -662,7 +662,7 @@ class CoverInputs {
   /// Note (أ) on p 2-41, carried as a requirement rather than accepted silently.
   String? meshRuleLine(CoverField f) => f.meshRuleTriggered
       ? '${f.label}: cover ${f.mm.toStringAsFixed(0)} mm is more than 40 mm outside the links, so '
-            'note (أ) applies: the cover may separate, and precautions are required, such as a plaster '
+            'note (a) applies: the cover may separate, and precautions are required, such as a plaster '
             'layer with a reduced cover or an added mesh 20 mm from the face'
       : null;
 

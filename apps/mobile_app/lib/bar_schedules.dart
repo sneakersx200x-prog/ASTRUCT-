@@ -140,7 +140,7 @@ ElementSchedule noAggregateSchedule(
       gap: GapKind.noProjectInput,
       cannotCount:
           'Not entered: the nominal maximum aggregate size (Inputs → Cover → '
-          'aggregate size). cl. 7-3-3-1 item ب asks for a clear gap of at least '
+          'aggregate size). cl. 7-3-3-1 item b asks for a clear gap of at least '
           'one and a half times the aggregate, and the aggregate is this '
           'project\'s own, so no bar is printed until it is entered. A row '
           'checked against a 20 mm default would be a row about another '
@@ -188,7 +188,7 @@ String clearSpacingLineText(ClearSpacingCheck c) =>
     return (
       note: trf(
         '{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 '
-        'item ب has no row to check.',
+        'item b has no row to check.',
         [sym(element)],
       ),
       failRow: null,
@@ -225,7 +225,7 @@ String clearSpacingLineText(ClearSpacingCheck c) =>
     ]),
     failRow: BarScheduleRow.uncounted(
       mark: '$code-SP',
-      role: 'clear spacing, cl. 7-3-3-1 ب',
+      role: 'clear spacing, cl. 7-3-3-1-b',
       cannotCount: trf('{0} {1}. {2}', [
         sym(worst.what),
         clearSpacingLineText(worst.check),
@@ -465,7 +465,7 @@ List<ElementSchedule> beamElementSchedules(
       final hookedNeed = 0.75 * ld + 0.3 * dEff;
       final hookedShort = hookedNeed - have;
       final rule =
-          '4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
+          '4-2-5-3 item a, printed 4-54: L_d + 0.30d = '
           '${need.toStringAsFixed(0)} mm past the critical section at the support face';
       return (
         cut: spanMm,
@@ -1222,7 +1222,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
             'the engine\'s own dowel count and length: the thickness less the cover and two '
             'bar diameters, plus the compression development length into the column '
             '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
-            'where 12 d gave 192). The 640 is the floor item ج of 4-2-5-1 sets on printed '
+            'where 12 d gave 192). The 640 is the floor item c of 4-2-5-1 sets on printed '
             '4-51, 40 φ, not a development length worked out for this bar',
       ),
     ],

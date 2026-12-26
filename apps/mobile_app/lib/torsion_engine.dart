@@ -567,7 +567,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
             'asks for, above it the steel is designed for the torsion shear. The '
             'minimum web steel is not cited to a clause number here: the number '
             'that stood here is not printed: 4-2-1-2 has lettered sub-clauses '
-            'only, and the item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses '
+            'only, and the item 4 on p.4-2 is 4-2-1-1-4 - design steel stresses '
             'must satisfy the cracking limit state of the cracking clause in '
             'chapter two, which it points at rather than states - so it says '
             'nothing about minimum steel and was removed rather than swapped '

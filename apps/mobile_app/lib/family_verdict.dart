@@ -234,7 +234,7 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
   if (g.steelOverMax) {
     return 'FAIL: the longitudinal steel ${g.steelPct.toStringAsFixed(2)} % is '
         'over the ${g.steelMaxPct.toStringAsFixed(2)} % ceiling for this '
-        'column\'s position (cl. 6-4-7-ب, p.6-55)';
+        'column\'s position (cl. 6-4-7-b, p.6-55)';
   }
   if (g.puKN <= 0 || g.bMm <= 0 || g.hMm <= 0) {
     return 'REVIEW: no demand or no size on this group, so nothing was '

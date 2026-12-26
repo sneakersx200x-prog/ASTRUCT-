@@ -425,7 +425,7 @@ ElementVerification beamVerification(BeamDesign d) {
           'وزيادة نسبية تحت μ_min. المحرك بياخد زيادة ٠٫٣٠ نقطة مئوية بدل '
           'الـ٣٠٪ النسبية، وهي أكبر هنا فحده مش أقل من حد الصفحة.',
       noteEn:
-          'Bottom steel against the minimum. 4-2-1-2-ح on p.4-10 has three '
+          'Bottom steel against the minimum. 4-2-1-2-h on p.4-10 has three '
           'parts: mu_min = 0.225 sqrt(f_cu)/f_y floored at 1.1/f_y times b·d, a '
           '30 % relative uplift on the computed ratio when it is below mu_min, '
           'and the 0.25 % / 0.15 % / 0.18 % floors on the actual section. The '
@@ -1929,7 +1929,7 @@ ElementVerification ribbedVerification(RibbedPanelDesign d) {
                   ? CheckVerdict.pass
                   : CheckVerdict.fail),
         source: const SourceRef.code(
-          '6-2-1-2-3 on p.6-6, note 1 of 4-2-1-2-ح on p.4-10',
+          '6-2-1-2-3 on p.6-6, note 1 of 4-2-1-2-h on p.4-10',
           page: '6-6, 4-10',
         ),
         noteAr:
@@ -1942,7 +1942,7 @@ ElementVerification ribbedVerification(RibbedPanelDesign d) {
         noteEn:
             'The ratios come from 6-2-1-2-3 on p.6-6, on the actual section, and '
             'a T or L section takes its minimum at the web width, note 1 of '
-            '4-2-1-2-ح on p.4-10 - which is what the engine computes on. The '
+            '4-2-1-2-h on p.4-10 - which is what the engine computes on. The '
             'words for web and flange are near-identical in a low-resolution '
             'scan; the reading was corrected at 600 dpi in '
             'docs/references/ecp203-readings.md, and the two words are the '
@@ -2069,7 +2069,7 @@ ElementVerification panelledVerification(
             'التسليح بتيجي من العزم بس، ومفيش مقارنة بـ μ_min. يعني ده نقص في '
             'التطبيق مش سكوت في الكود، والحالة «المحرك مابيفحصه» مش «نجح».',
         noteEn:
-            'The clause exists - 4-2-1-2-ح on p.4-10 - and the engine does not '
+            'The clause exists - 4-2-1-2-h on p.4-10 - and the engine does not '
             'apply it: the area comes from flexure alone, with nothing '
             'compared against mu_min. That is a gap in the app, not a silence '
             'in the code, and the state says so instead of reading as a pass.',

@@ -67,7 +67,7 @@ class ClearSpacingCheck {
   /// a verdict left in English is a line the reader has to translate himself.
   String get lineTemplate => pass
       ? 'PASS cl. 7-3-3-1 item ب: {0}'
-      : 'FAIL cl. 7-3-3-1 item ب: {0} - the bars as detailed cannot be '
+      : 'FAIL cl. 7-3-3-1 item b: {0} - the bars as detailed cannot be '
             'poured at this spacing';
 
   /// The numbers, in the words the row prints.
@@ -81,8 +81,8 @@ class ClearSpacingCheck {
   /// the reason. Never REVIEW: a requirement that could not be computed is the
   /// caller's to name, not a verdict to hide behind.
   String get line => pass
-      ? 'PASS cl. 7-3-3-1 item ب: $numbers'
-      : 'FAIL cl. 7-3-3-1 item ب: $numbers - the bars as detailed cannot be '
+      ? 'PASS cl. 7-3-3-1 item b: $numbers'
+      : 'FAIL cl. 7-3-3-1 item b: $numbers - the bars as detailed cannot be '
             'poured at this spacing';
 }
 

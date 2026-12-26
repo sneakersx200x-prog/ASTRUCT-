@@ -994,7 +994,7 @@ RibSteel? ribSteelFor({
     basis:
         'flexure: the app\'s flexureAs at b = the rib; minimum: the four-term '
         'floor of 6-2-1-2-3 on b·t, b = the rib width. The rib is the web and '
-        'the topping is the flange. The note under 4-2-1-2-ح item 1 p.4-10, a '
+        'the topping is the flange. The note under 4-2-1-2-h item 1 p.4-10, a '
         'T or L section\'s minimum taken on the web width, says the same and '
         'belongs to the beam clause; 6-2-1-2-3 carries no such note, so reading '
         'it as the flange here would take a beam\'s word to a slab and move a '

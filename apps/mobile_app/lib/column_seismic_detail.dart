@@ -493,14 +493,14 @@ ColumnSeismicDetail columnSeismicDetail({
         measured:
             's0 = ${_mm(s0.s0Mm)} mm, set by '
             '${_governorInEnglish(s0.governedBy)}, reached from cl 6-8-2-3-2 '
-            '(و); the row carries ${_mm(tieEndMm)} mm',
+            '(w); the row carries ${_mm(tieEndMm)} mm',
         source:
-            'cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87',
+            'cl 6-8-2-2-3 (a), p.6-84, reached from cl 6-8-2-3-2 (w), p.6-87',
         verdict: tieEndMm <= s0.s0Mm + 0.5
             ? ColumnSeismicVerdict.pass
             : ColumnSeismicVerdict.fail,
         note:
-            'item (و) on p.6-87 sends the column\'s tie requirements to the '
+            'item (w) on p.6-87 sends the column\'s tie requirements to the '
             'clause it numbers 6-8-2-3-2 - the page itself. The requirements '
             'it names are the ones printed in cl 6-8-2-2-3, so that is the '
             'rule this row is held to; the print\'s self-reference is '

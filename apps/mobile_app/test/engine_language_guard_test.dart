@@ -113,6 +113,39 @@ String _withoutPairs(String src, List<(int, int, String, String)> pairs) {
   return out.toString();
 }
 
+/// A string literal that is an English sentence carrying a clause reference in
+/// Arabic: `cl. 7-3-3-1 item ب`, `4-2-5-1-ج`, `6-3-1-6 (٢)`. The line prints on
+/// an English screen with a letter that belongs to the other language in it.
+///
+/// The pair check below only sees `pickText(ar, en)` arguments. These sentences
+/// are single literals in a file that has not been converted, so nothing looked
+/// at them: twelve clause references in English lines, and a rendered cap row
+/// that read `cl ٤-٢-٥-١-ج` on an English screen.
+final _latinSentence = RegExp(r"'([^'\n]*)'");
+final _interpolation = RegExp(r'\$\{.*\}');
+final _latinLetter = RegExp(r'[A-Za-z]');
+
+/// The single-quoted literals on one line that are English sentences with an
+/// Arabic character left in them. `${...}` is stripped first: the code inside an
+/// interpolation is not part of the sentence.
+List<String> _mixedSentences(String line) {
+  final out = <String>[];
+  for (final m in _latinSentence.allMatches(line)) {
+    final text = m.group(1)!;
+    final bare = text.replaceAll(_interpolation, '');
+    final latin = _latinLetter.allMatches(bare).length;
+    final arabic = _arabic.allMatches(bare).length;
+    final digits = _arabicDigit.allMatches(bare).length;
+    // A line that carries both languages on purpose, with '|' between them, is
+    // a different shape and not this one.
+    if (bare.contains('|')) continue;
+    if (latin >= 12 && arabic <= 4 && (arabic > 0 || digits > 0)) {
+      out.add(text);
+    }
+  }
+  return out;
+}
+
 void main() {
   test('every engine: no new Arabic sentence, and no broken English half', () {
     final engines = _engines();
@@ -140,6 +173,15 @@ void main() {
             '$path: $count Arabic sentences, the ceiling is $ceiling - a new '
             'sentence needs its English twin beside it, and the ceiling comes '
             'down when the file is converted',
+          );
+        }
+      }
+
+      for (final line in bare.split('\n')) {
+        for (final text in _mixedSentences(line)) {
+        problems.add(
+            '$path: an English sentence carries an Arabic clause reference - '
+            '${text.substring(0, text.length.clamp(0, 70))}',
           );
         }
       }

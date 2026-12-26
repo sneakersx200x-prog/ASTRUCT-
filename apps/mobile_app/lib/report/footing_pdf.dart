@@ -220,7 +220,7 @@ class FootingPdfReport {
         lang: lang,
         member: 'Footings, detail',
         subtitle:
-            'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
+            'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-c',
         projectName: projectName,
         revision: revision,
         date: date,
@@ -256,7 +256,7 @@ class FootingPdfReport {
       lang: lang,
       member: 'Footings, detail',
       subtitle:
-          'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
+          'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-c',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -404,7 +404,7 @@ class FootingPdfReport {
               'Dowel count',
               '${g.dowelCount}',
               'no.',
-              'from the column bars, cl 4-2-5-1-ج, p 4-51',
+              'from the column bars, cl 4-2-5-1-c, p 4-51',
               'ARITHMETIC',
             ),
             ReportShell.row(
@@ -419,7 +419,7 @@ class FootingPdfReport {
               // cl 6-7-1 sizes the footing, and neither may stand in for the
               // other. The floor governs; eq 4-66's own value is named beside
               // it so a reader who computes it finds it acknowledged.
-              '40 φ of cl 4-2-5-1-ج, p.4-51 governs; eq 4-66 (β 0.45 in '
+              '40 φ of cl 4-2-5-1-c, p.4-51 governs; eq 4-66 (β 0.45 in '
                   'compression, Table 4-8 p.4-53) gives '
                   '${_f(g.dowelCompressionMm, 0)} mm and only beats the floor '
                   'below about fcu 18. The footing gives '

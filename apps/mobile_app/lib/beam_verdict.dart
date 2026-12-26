@@ -166,7 +166,7 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
     return BeamVerdictResult(
       BeamVerdict.review,
       d.compressionSteelLine.isEmpty
-          ? 'this section leans on compression steel (cl ٤-٢-١-٢-٤-د, p.4-8)'
+          ? 'this section leans on compression steel (cl 4-2-1-2-4-d, p.4-8)'
           : d.compressionSteelLine,
     );
   }

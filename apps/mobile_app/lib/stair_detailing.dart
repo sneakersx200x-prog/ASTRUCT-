@@ -1474,7 +1474,7 @@ class StairDetailer {
             '${landing.toStringAsFixed(0)} mm of landing available, '
             '${ld.toStringAsFixed(0)} mm of Ld needed',
         source:
-            'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
+            'Eq 4-66 (4-50), minimum item c (4-51). gamma_s 1.15 · gamma_c 1.50 '
             '- ECP p.3-5, Eq 3-15',
         tag: StairTag.codeVerified,
       ),
@@ -1559,7 +1559,7 @@ class StairDetailer {
           source:
               'Eq 4-66 (4-50) with the 90 deg factor of table 4-7 (4-52), '
               'measured from the face of the beam at the drop; the minimum of '
-              'item ج (4-51) still applies',
+              'item c (4-51) still applies',
           tag: StairTag.codeVerified,
         ),
       );

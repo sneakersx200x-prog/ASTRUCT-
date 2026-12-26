@@ -781,8 +781,8 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Critical section, shear',
-            'the support face, cl 6-3-1-6 (٢), p.6-37. The half-depth case in '
-                'item (٣) - the reaction bearing at the section, fig 6-22 - is '
+            'the support face, cl 6-3-1-6 (2), p.6-37. The half-depth case in '
+                'item (3) - the reaction bearing at the section, fig 6-22 - is '
                 'not applied here, and what it would change has not been '
                 'computed.',
           ),
@@ -831,7 +831,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'Seismic frame geometry, cl 6-8-2-1 (ب), p.6-81',
+            'Seismic frame geometry, cl 6-8-2-1 (b), p.6-81',
             markClauses(
                   seismicFrameWidth(
                     beamWidthMm: d.widthMm,

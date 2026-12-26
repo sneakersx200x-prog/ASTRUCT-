@@ -58,7 +58,7 @@ FrameGeometry seismicFrameWidth({
       limitMm: 0,
       governingTerm: 'not computed',
       note:
-          'cl 6-8-2-1(ب) p.6-81: needs the beam width, the beam depth and the '
+          'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the '
           'column dimension perpendicular to the beam axis. One of them was not '
           'held, so no limit is printed rather than a limit with a guessed term '
           'in it.',
