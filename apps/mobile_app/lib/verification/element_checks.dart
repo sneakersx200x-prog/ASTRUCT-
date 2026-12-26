@@ -48,7 +48,7 @@ String _n(double v) => v.abs() >= 100
 /// missing, and what this row will check once that piece is read. Then a
 /// reader knows exactly how far the number in front of him goes.
 ///
-/// Keyed by '<element>/<row id>', the same ids the rows carry, so a renamed row
+/// Keyed by `<element>/<row id>`, the same ids the rows carry, so a renamed row
 /// loses its sentence loudly (the test asserts every key is on a row) instead
 /// of keeping a neighbour's.
 const Map<
@@ -657,7 +657,12 @@ const Map<String, ({String clause, String page})> kPileCapCheckSources = {
   'flexure_x': (clause: '4-1 on p.4-4', page: ''),
   'flexure_y': (clause: '4-1 on p.4-4', page: ''),
   'clear_spacing': (clause: '7-3-3-1 on p.7-6', page: ''),
-  'crack_width': (clause: '4-2-3-4 on p.4-70', page: ''),
+  // The crack clause is 4-3-2-2 «حالات حدود التشرخ» on p.4-66, with [4-83] to
+  // [4-85] on p.4-67, k2 and [4-86] on p.4-70, and the limits in Table 4-12 on
+  // p.4-69. It is not 4-2-3-4: that number is the redistribution of torsion
+  // moments on p.4-47, as tool/citations.txt records, so the old mapping sent a
+  // crack check to a torsion clause.
+  'crack_width': (clause: '4-3-2-2 on p.4-66, Table 4-12 on p.4-69', page: ''),
   'bearing': (clause: '4-2-4-1 on p.4-49', page: ''),
   'anchorage': (clause: '4-2-5-1 on p.4-50', page: ''),
   // The strut and node stress is not computed: the edition permits the model
@@ -829,7 +834,7 @@ ElementVerification footingVerification(FootingResult f) {
         '4-2-5-1, Eq 4-66, Table 4-9',
         page: '4-50 / 4-53',
       ),
-      noteAr: f.anchorageRoute,
+      noteAr: f.anchorageRouteAr,
       noteEn: f.anchorageRoute,
     ),
   ];

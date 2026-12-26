@@ -22,6 +22,7 @@ import '../stair_drawings.dart';
 import '../stair_space.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../app_identity.dart';
@@ -244,14 +245,13 @@ class StairPdfReport {
     final sheets0 = StairDrawing.sheets(detail);
     const detailRatio = 5;
     const cellTitleH = 20.0, cellPad = 12.0, cellTextRoom = 16.0;
-    const ptPerMm = 2.834645669;
     final dgeo = _geo(sheets0.detail);
     final detailNeedH =
-        dgeo.h / detailRatio * ptPerMm +
+        dgeo.h / detailRatio * kPtPerMm +
         cellTitleH +
         2 * cellPad +
         cellTextRoom;
-    final detailNeedW = dgeo.w / detailRatio * ptPerMm + 2 * cellPad + 20;
+    final detailNeedW = dgeo.w / detailRatio * kPtPerMm + 2 * cellPad + 20;
     final bottomH = math.min(bandH * 0.62, math.max(210.0, detailNeedH));
     final topH = bandH - bottomH;
     // The detail takes the width its own geometry needs at 1:5, up to a share
@@ -350,6 +350,12 @@ class StairPdfReport {
       footMarks: false,
     );
 
+    // The title block first, then the body: drawn last it sat over the table
+    // rows, and a block that covers the numbers is worse than one the numbers
+    // never reach.
+    if (includeTitleBlock) {
+      _titleBlock(canvas, font, sheetNumber, sheetCount, titleBlockH);
+    }
     _schedule(canvas, font, y(tableTop));
 
     // The two sentences that decide how this sheet may be read, above the title
@@ -378,14 +384,11 @@ class StairPdfReport {
         minPt,
         'Geometry limits: ${StairRules.buildingCode} (the building code, not '
         'ECP 203). Top steel over a support: the moment there is negative. '
-        'Ld = ${detail.ldMm.round()} mm.',
+        'L_d = ${detail.ldMm.round()} mm.',
         0,
         44,
       );
 
-    if (includeTitleBlock) {
-      _titleBlock(canvas, font, sheetNumber, sheetCount, titleBlockH);
-    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1024,7 +1027,7 @@ class StairPdfReport {
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
       'over a support is at the top face: the moment there is negative. '
-      'Landing bars: Ld = ${detail.ldMm.round()} mm straight, '
+      'Landing bars: L_d = ${detail.ldMm.round()} mm straight, '
       '${detail.ldHookedMm.round()} mm with a '
       '${detail.hookAngleDeg.round()} deg hook, '
       '${detail.availableMm.round()} mm available (bearing '

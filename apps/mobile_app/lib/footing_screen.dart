@@ -225,10 +225,8 @@ class _FootingScreenState extends State<FootingScreen> {
                   ],
                 ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.muted,
           ),
         ),
@@ -241,10 +239,8 @@ class _FootingScreenState extends State<FootingScreen> {
           'The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -315,10 +311,8 @@ class _FootingScreenState extends State<FootingScreen> {
                 ],
               ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: context.palette.inkSoft,
               ),
             ),
@@ -349,8 +343,6 @@ class _FootingScreenState extends State<FootingScreen> {
                 child: Text(
                   tr('Re-design every footing on the chain\'s load'),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: MColors.blue500,
@@ -413,8 +405,6 @@ class _FootingScreenState extends State<FootingScreen> {
                 f.code,
                 maxLines: 1,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -428,8 +418,6 @@ class _FootingScreenState extends State<FootingScreen> {
                   Text(
                     '${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
                       color: context.palette.inkSoft,
                     ),
@@ -442,10 +430,8 @@ class _FootingScreenState extends State<FootingScreen> {
                       f.netAllowable.toStringAsFixed(0),
                     ]),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 8.5,
-                      letterSpacing: 0.5,
+                      letterSpacing: track(0.5),
                       color: context.palette.mutedDeep,
                     ),
                   ),
@@ -466,8 +452,6 @@ class _FootingScreenState extends State<FootingScreen> {
                   return Text(
                     f.utilisation.toStringAsFixed(3),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: tone,
@@ -481,8 +465,6 @@ class _FootingScreenState extends State<FootingScreen> {
                     Text(
                       '${f.utilisation.toStringAsFixed(3)} @ ${f.puKN.toStringAsFixed(0)}',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 10,
                         color: context.palette.mutedDeep,
                       ),
@@ -490,8 +472,6 @@ class _FootingScreenState extends State<FootingScreen> {
                     Text(
                       '${atChain.toStringAsFixed(3)} @ ${chain.toStringAsFixed(0)}',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: atChain > 1.0 ? context.palette.fail : tone,
@@ -543,8 +523,6 @@ class _FootingScreenState extends State<FootingScreen> {
             child: Text(
               tr(label),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: _project.config.correctedCover == corrected
@@ -590,8 +568,6 @@ class _FootingScreenState extends State<FootingScreen> {
             child: Text(
               tr(label),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: _project.config.exposureClass == n
@@ -628,12 +604,7 @@ class _FootingScreenState extends State<FootingScreen> {
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11,
-                    color: context.palette.ink,
-                  ),
+                  style: TextStyle(fontSize: 11, color: context.palette.ink),
                 ),
               ),
               _numField(unit, value, onChanged),
@@ -642,10 +613,8 @@ class _FootingScreenState extends State<FootingScreen> {
           Text(
             '$cell · $drives',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: context.palette.muted,
             ),
           ),
@@ -673,12 +642,7 @@ class _FootingScreenState extends State<FootingScreen> {
           Expanded(
             child: Text(
               tr('Allowable bearing kN/m2'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11,
-                color: context.palette.ink,
-              ),
+              style: TextStyle(fontSize: 11, color: context.palette.ink),
             ),
           ),
           const SizedBox(width: 10),
@@ -694,12 +658,7 @@ class _FootingScreenState extends State<FootingScreen> {
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             tr('not entered: no footing is designed'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9,
-              color: context.palette.fail,
-            ),
+            style: TextStyle(fontSize: 9, color: context.palette.fail),
           ),
         ),
       const SizedBox(height: 8),
@@ -712,12 +671,7 @@ class _FootingScreenState extends State<FootingScreen> {
           Expanded(
             child: Text(
               tr('Founding depth m'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11,
-                color: context.palette.ink,
-              ),
+              style: TextStyle(fontSize: 11, color: context.palette.ink),
             ),
           ),
           const SizedBox(width: 10),
@@ -733,12 +687,7 @@ class _FootingScreenState extends State<FootingScreen> {
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             tr('not entered: no footing is designed'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9,
-              color: context.palette.fail,
-            ),
+            style: TextStyle(fontSize: 9, color: context.palette.fail),
           ),
         ),
       const SizedBox(height: 12),
@@ -766,10 +715,8 @@ class _FootingScreenState extends State<FootingScreen> {
                 'thinner.',
               ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -832,10 +779,8 @@ class _FootingScreenState extends State<FootingScreen> {
           'the engine is the calculation and this table is the input.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.muted,
         ),
       ),
@@ -896,10 +841,8 @@ class _FootingScreenState extends State<FootingScreen> {
           [_missingLabels.join(isArabic ? ' · ' : ', '), tr('INPUTS')],
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.ink,
         ),
       ),
@@ -956,12 +899,7 @@ class _FootingScreenState extends State<FootingScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   trf('suggested {0} mm', ['400']),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 10,
-                    color: context.palette.muted,
-                  ),
+                  style: TextStyle(fontSize: 10, color: context.palette.muted),
                 ),
               ),
           ],
@@ -979,10 +917,8 @@ class _FootingScreenState extends State<FootingScreen> {
                   'that governs is printed with the row that won.',
                 ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.muted,
           ),
         ),
@@ -1008,8 +944,6 @@ class _FootingScreenState extends State<FootingScreen> {
               Text(
                 c.code,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
@@ -1031,8 +965,6 @@ class _FootingScreenState extends State<FootingScreen> {
                   '${r.sizeLM.toStringAsFixed(2)} m  ·  '
                   't ${r.thicknessMm.toStringAsFixed(0)} mm',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10,
                     color: context.palette.inkSoft,
                   ),
@@ -1063,10 +995,8 @@ class _FootingScreenState extends State<FootingScreen> {
                   'this size is smaller than the real one.',
                 ),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 9.5,
-                  height: 1.35,
+                  height: lineHeight(1.35),
                   fontWeight: FontWeight.w700,
                   color: context.palette.review,
                 ),
@@ -1084,10 +1014,8 @@ class _FootingScreenState extends State<FootingScreen> {
                 'from the column design. Type over one and it becomes yours.',
               ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9,
-                height: 1.3,
+                height: lineHeight(1.3),
                 color: context.palette.muted,
               ),
             ),
@@ -1145,7 +1073,7 @@ class _FootingScreenState extends State<FootingScreen> {
                     ),
               style: TextStyle(
                 fontSize: 9.5,
-                height: 1.35,
+                height: lineHeight(1.35),
                 fontWeight: FontWeight.w700,
                 color: c.momentBelowFrame
                     ? context.palette.review
@@ -1190,12 +1118,7 @@ class _FootingScreenState extends State<FootingScreen> {
       child: TextFormField(
         initialValue: text,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: size,
-          color: context.palette.ink,
-        ),
+        style: TextStyle(fontSize: size, color: context.palette.ink),
         decoration: InputDecoration(
           labelText: label,
           isDense: true,
@@ -1216,6 +1139,10 @@ class _FootingScreenState extends State<FootingScreen> {
 
   List<Widget> _detail() {
     final f = _row;
+    // The levels the section sits at: the pad's top from its own thickness and
+    // the survey's datum, its bottom from the founding depth. A section that
+    // carries only dimensions leaves the site to work out where the pad is.
+    final levels = AppState.instance.levels;
     return [
       SectionLabel('SECTION', trailing: f.code),
       const SizedBox(height: 10),
@@ -1235,6 +1162,10 @@ class _FootingScreenState extends State<FootingScreen> {
           spacingBMm: f.spacingB,
           spacingLMm: f.spacingL,
           coverMm: design.config.coverMm,
+          // The section reads the levels itself, from the survey and from the
+          // thickness it draws: it cannot be handed a pair that disagrees with
+          // the t dimension beside them.
+          levels: levels,
         ),
       ),
       const SizedBox(height: 18),
@@ -1243,12 +1174,19 @@ class _FootingScreenState extends State<FootingScreen> {
       SheetValue(
         label: 'Axial  Pu',
         value: f.puKN.toStringAsFixed(1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Service load',
-        value: f.serviceKN.toStringAsFixed(1),
-        unit: 'kN',
+        // The source is printed, not just stored: a footing sized on the
+        // project's global ratio is not sized on its own service load, and its
+        // crack width is not checked on one either. The row says so where the
+        // number is, because a number with no source beside it reads as
+        // measured.
+        value: f.serviceFromChain
+            ? f.serviceKN.toStringAsFixed(1)
+            : '${f.serviceKN.toStringAsFixed(1)} (project ratio, not the chain)',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Size  B × L',
@@ -1317,12 +1255,12 @@ class _FootingScreenState extends State<FootingScreen> {
       SheetValue(
         label: 'Steel  As,B',
         value: f.asB.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
       ),
       SheetValue(
         label: 'Steel  As,L',
         value: f.asL.toStringAsFixed(0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
       ),
       SheetValue(label: 'Bars  B direction', value: '${f.barsB}'),
       SheetValue(label: 'Bars  L direction', value: '${f.barsL}'),
@@ -1369,10 +1307,8 @@ class _FootingScreenState extends State<FootingScreen> {
       Text(
         f.anchorageRoute,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 11,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: f.anchorageMm > f.dowelEmbedAvailableMm
               ? context.palette.review
               : context.palette.muted,
@@ -1481,8 +1417,6 @@ class _Reseeded extends StatelessWidget {
     title: Text(
       tr('Re-designed on the chain\'s load'),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: 14,
         fontWeight: FontWeight.w700,
         color: context.palette.ink,
@@ -1503,8 +1437,6 @@ class _Reseeded extends StatelessWidget {
                     child: Text(
                       c.code,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: context.palette.ink,
@@ -1515,8 +1447,6 @@ class _Reseeded extends StatelessWidget {
                     child: Text(
                       '${_size(c.oldB, c.oldL)} m  \u2192  ${_size(c.newB, c.newL)} m',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11,
                         color: c.newB != c.oldB || c.newL != c.oldL
                             ? MColors.blue500
@@ -1527,8 +1457,6 @@ class _Reseeded extends StatelessWidget {
                   Text(
                     't ${c.oldT.toStringAsFixed(0)} \u2192 ${c.newT.toStringAsFixed(0)}',
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 10,
                       color: c.newT != c.oldT
                           ? MColors.blue500

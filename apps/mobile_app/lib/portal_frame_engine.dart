@@ -35,14 +35,23 @@ import 'development_length.dart';
 import 'frame_joint_checks.dart';
 import 'frame_solver.dart';
 import 'seismic_engine.dart' show DuctilityLevel;
+import 'ec_modulus.dart';
 
 /// Which of the two joint types of 6-6-1 this frame is.
 ///
-/// Type (1): the frame is designed with no special ductility requirement and
-/// carries moments and shears from gravity and wind, not from earthquakes.
-/// Type (2): the frame is designed for special ductility and carries the
-/// earthquake moments and shears as well. The type is not a detail: it sets
-/// lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b].
+/// Type (1): the frame is designed with no special ductility requirement, and
+/// the joint's steel is detailed for the gravity moments this screen computes.
+/// Type (2): the frame is designed for special ductility and its joint carries
+/// the earthquake moments as well.
+///
+/// Neither case carries a lateral load yet: the input holds the dead and the
+/// live load on the beam and nothing else, so wind and earthquake actions reach
+/// the joint only as a ductility choice, never as a force. Until the wind case
+/// is fed in, no moment, thrust or bar on this screen comes from a horizontal
+/// load, and the seismic note under the board says so.
+///
+/// The type is not a detail: it sets lambda to 1.0 or 1.25 in Eqs [6-57a] and
+/// [6-57b].
 enum PortalJointType {
   type1('١', 1.00),
   type2('٢', 1.25);
@@ -82,6 +91,7 @@ class PortalFrameInput {
     this.coverMm = 50,
     this.deadKNm = 20,
     this.liveKNm = 10,
+    this.lateralKN = 0,
     this.base = PortalBase.fixed,
     this.jointType = PortalJointType.type1,
     this.confinement = PortalConfinement.fourFaces,
@@ -144,6 +154,20 @@ class PortalFrameInput {
 
   /// The load the frame carries, kN/m.
   double get totalKNm => deadKNm + liveKNm;
+
+  /// A horizontal force at the beam's level, in kN, positive along +x: the
+  /// seismic case's storey force, taken as one force on this frame.
+  final double lateralKN;
+
+  /// True when a horizontal action reaches this frame at all.
+  ///
+  /// The wind's wall pressure belongs here too, and it is not in yet: it is a
+  /// uniform load along the columns, the solver takes only a downward member
+  /// load and nodal forces, and a nodal force applied at a fixed base goes
+  /// straight into the ground instead of loading the frame - measured, the base
+  /// shear came back zero. The load needs a transverse member load in
+  /// `frame_solver.dart` before it can be applied honestly.
+  bool get hasLateral => lateralKN != 0;
 
   PortalFrameInput copyWith({
     double? spanM,
@@ -214,6 +238,7 @@ class PortalAnalysis {
     required this.spreadMm,
     required this.totalLoadKN,
     required this.totalReactionKN,
+    required this.baseShearKN,
     required this.eModulusKNm2,
   });
 
@@ -250,6 +275,12 @@ class PortalAnalysis {
   final double spreadMm;
 
   final double totalLoadKN, totalReactionKN;
+
+  /// The horizontal reaction at the two bases, kN: what a lateral case puts
+  /// into the ground. It equals the horizontal load applied, and the screen
+  /// prints it so a reader can check the wind or the seismic force is in the
+  /// solve and not only in the input.
+  final double baseShearKN;
 
   /// The concrete's modulus this solve used, kN/m2.
   final double eModulusKNm2;
@@ -625,7 +656,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
 PortalAnalysis analysePortalFrame(PortalFrameInput input) {
   final h = input.heightM;
   final l = input.spanM;
-  final eModulus = 4400 * math.sqrt(input.fcu) * 1000; // N/mm2 -> kN/m2
+  final eModulus = ecMpa(input.fcu) * 1000; // N/mm2 -> kN/m2
   final bw = input.beamWidthMm / 1000, bd = input.beamDepthMm / 1000;
   final cw = input.columnWidthMm / 1000, cd = input.columnDepthMm / 1000;
   final beamInertia = bw * bd * bd * bd / 12;
@@ -665,7 +696,17 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
     ),
   ];
 
-  final result = Frame(nodes: nodes, members: members).solve();
+  // A horizontal force at the beam's level is a nodal load, which this solver
+  // carries: it is the seismic case's storey force on this frame. The wind's
+  // uniform load along the columns is not applied here - see [hasLateral].
+  final lateralLoads = <FrameLoad>[
+    if (input.lateralKN != 0) FrameLoad(1, fx: input.lateralKN),
+  ];
+  final result = Frame(
+    nodes: nodes,
+    members: members,
+    loads: lateralLoads,
+  ).solve();
   final beamForces = result.memberEndForces[1];
   final leftColumn = result.memberEndForces[0];
 
@@ -721,6 +762,7 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
     spreadMm: spread,
     totalLoadKN: input.totalKNm * l,
     totalReactionKN: totalReaction,
+    baseShearKN: (leftBase[0] + rightBase[0]).abs(),
     eModulusKNm2: eModulus,
   );
 }

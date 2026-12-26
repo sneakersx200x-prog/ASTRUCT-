@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import 'sheet_scaffold.dart';
 import '../app_route.dart';
 import '../app_state.dart';
@@ -25,7 +27,6 @@ import '../loads_screen.dart';
 import '../seismic_screen.dart';
 import '../wind_screen.dart';
 import '../plan_screen.dart';
-import 'tokens.dart';
 import '../charts_screen.dart';
 import '../tools_screen.dart';
 import '../app_identity.dart';
@@ -312,10 +313,8 @@ class _HomePremiumState extends State<HomePremium> {
                       Text(
                         tr('MODULES'),
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 10.5,
-                          letterSpacing: 2.4,
+                          letterSpacing: track(2.4),
                           fontWeight: FontWeight.w700,
                           color: context.palette.muted,
                         ),
@@ -338,10 +337,8 @@ class _HomePremiumState extends State<HomePremium> {
                           '${kNavCatalogue.where((e) => e.state == ModuleState.built).length}',
                         ]),
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 10,
-                          letterSpacing: 1.4,
+                          letterSpacing: track(1.4),
                           fontWeight: FontWeight.w600,
                           color: context.palette.mutedDeep,
                         ),
@@ -533,12 +530,10 @@ class _Header extends StatelessWidget {
             Text(
               tr(kAppName),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
-                letterSpacing: -0.2,
+                letterSpacing: track(-0.2),
               ),
             ),
             const Spacer(),
@@ -557,10 +552,8 @@ class _Header extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 9.5,
-                      letterSpacing: 1.2,
+                      letterSpacing: track(1.2),
                       fontWeight: FontWeight.w600,
                       color: context.palette.muted,
                     ),
@@ -571,10 +564,8 @@ class _Header extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 9,
-                      letterSpacing: 0.6,
+                      letterSpacing: track(0.6),
                       fontWeight: FontWeight.w500,
                       color: context.palette.muted,
                     ),
@@ -681,10 +672,8 @@ class _ProjectCard extends StatelessWidget {
               Text(
                 tr('CURRENT PROJECT'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9.5,
-                  letterSpacing: 1.8,
+                  letterSpacing: track(1.8),
                   fontWeight: FontWeight.w700,
                   color: context.palette.muted,
                 ),
@@ -695,11 +684,9 @@ class _ProjectCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 26,
-                  height: 1.1,
-                  letterSpacing: -0.5,
+                  height: lineHeight(1.1),
+                  letterSpacing: track(-0.5),
                   fontWeight: FontWeight.w700,
                   color: context.palette.ink,
                 ),
@@ -722,8 +709,6 @@ class _ProjectCard extends StatelessWidget {
                         '${modified!.day.toString().padLeft(2, '0')}',
                   ]),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 9.5,
                     color: context.palette.mutedDeep,
                   ),
@@ -732,12 +717,7 @@ class _ProjectCard extends StatelessWidget {
               const SizedBox(height: 7),
               Text(
                 tr('Computed by the app, in the app'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  color: context.palette.muted,
-                ),
+                style: TextStyle(fontSize: 9.5, color: context.palette.muted),
               ),
               // Starting a project is the first thing the page offers, beside
               // the project it would start: it used to live behind the
@@ -804,8 +784,6 @@ class _HomeButton extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: filled ? p.ground : p.ink,
@@ -839,10 +817,8 @@ class _SettingsRow extends StatelessWidget {
             Text(
               tr('SETTINGS'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9.5,
-                letterSpacing: 1.6,
+                letterSpacing: track(1.6),
                 fontWeight: FontWeight.w700,
                 color: context.palette.muted,
               ),
@@ -854,8 +830,6 @@ class _SettingsRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9.5,
                   color: context.palette.mutedDeep,
                 ),
@@ -896,10 +870,8 @@ class _Chip extends StatelessWidget {
         Text(
           text,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 9,
-            letterSpacing: 0.9,
+            letterSpacing: track(0.9),
             fontWeight: FontWeight.w700,
             color: color,
           ),
@@ -1036,11 +1008,9 @@ class _Tile extends StatelessWidget {
             Text(
               tr(module.title),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 16,
-                height: 1.15,
-                letterSpacing: -0.2,
+                height: lineHeight(1.15),
+                letterSpacing: track(-0.2),
                 fontWeight: FontWeight.w700,
                 color: built ? context.palette.ink : context.palette.muted,
               ),
@@ -1050,10 +1020,8 @@ class _Tile extends StatelessWidget {
               tr(module.subtitle),
               maxLines: 2,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 10.5,
-                height: 1.35,
+                height: lineHeight(1.35),
                 color: built
                     ? const Color(0xFF9FB3C8)
                     : const Color(0xFF6F8298),
@@ -1063,10 +1031,8 @@ class _Tile extends StatelessWidget {
             Text(
               tr(module.status),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 8.5,
-                letterSpacing: 1.3,
+                letterSpacing: track(1.3),
                 fontWeight: FontWeight.w700,
                 color: module.statusColor.withValues(alpha: built ? 1 : 0.75),
               ),
@@ -1128,21 +1094,17 @@ class _Legend extends StatelessWidget {
               TextSpan(
                 text: '$word  ',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 8.5,
-                  letterSpacing: 1.2,
+                  letterSpacing: track(1.2),
                   fontWeight: FontWeight.w700,
                   color: c,
                 ),
               ),
               TextSpan(
                 text: meaning,
-                style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                style: TextStyle(
                   fontSize: 9.5,
-                  height: 1.35,
+                  height: lineHeight(1.35),
                   color: Color(0xFF9FB3C8),
                 ),
               ),
@@ -1238,8 +1200,6 @@ class _DesignPage extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 // 13.5, not 15: at 15 the longest single word in the row
                 // ('Aggregate') is wider than the slot it is given, and Flutter
                 // breaks a word it cannot fit. A word is the unit; the size is
@@ -1253,10 +1213,8 @@ class _DesignPage extends StatelessWidget {
             Text(
               subtitle,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9.5,
-                height: 1.35,
+                height: lineHeight(1.35),
                 color: context.palette.muted,
               ),
             ),

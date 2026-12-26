@@ -80,10 +80,9 @@ class SlabPanel3D extends StatelessWidget {
               ],
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.muted,
             ),
           ),
@@ -351,12 +350,7 @@ class Panel3DPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: label,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 9,
-          color: soft,
-        ),
+        style: TextStyle(fontSize: 9, color: soft),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

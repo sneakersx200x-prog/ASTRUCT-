@@ -463,10 +463,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
             'to take, change or throw away.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10.5,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: context.palette.inkSoft,
           ),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -502,7 +500,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       ),
       SheetField(
         label: tr('Live load'),
-        unit: 'kN/m²',
+        unit: unitOf('kN/m²'),
         source: tr('the loads screen holds the project value'),
         controller: _live,
         onChanged: (v) => _touch('live', v),
@@ -610,7 +608,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
           ),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
           ),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
@@ -628,10 +630,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ],
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 11,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: context.palette.mutedDeep,
           ),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -663,17 +663,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 _addMode
                     ? tr('TAP THE PLOT TO PLACE A COLUMN')
                     : tr('ADD A COLUMN BY HAND'),
-                style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                style: TextStyle(
                   fontSize: 9,
-                  letterSpacing: 1.0,
+                  letterSpacing: track(1.0),
                   fontWeight: FontWeight.w700,
                 ),
                 textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Text(
                 _placementNote != null
@@ -683,10 +681,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
                         '${_added.length}',
                       ]),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 9,
-                  height: 1.35,
+                  height: lineHeight(1.35),
                   color: _placementNote != null
                       ? context.palette.fail
                       : context.palette.mutedDeep,
@@ -722,10 +718,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ],
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.mutedDeep,
             ),
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -741,8 +735,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   p.distanceM.toStringAsFixed(2),
                 ]),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
                   color: MColors.review,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -792,8 +784,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
               child: Text(
                 tr('Send these pairs to the footings module'),
                 style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -801,17 +791,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             tr(
               'Written to the project as layout.combinedPairs. The footings module does not read it yet: that wiring '
               'is the next step, and until it is done this list is what it has to be given.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.mutedDeep,
             ),
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -906,10 +894,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
               minLines: 2,
               maxLines: 4,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 12,
-                height: 1.4,
+                height: lineHeight(1.4),
                 color: context.palette.ink,
               ),
               decoration: InputDecoration(
@@ -918,8 +904,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   'Corners, x,y; x,y; ... in metres, in order round the plot',
                 ),
                 labelStyle: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10,
                   color: context.palette.muted,
                 ),
@@ -960,8 +944,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               fontWeight: on ? FontWeight.w700 : FontWeight.w500,
               color: on ? context.palette.ink : context.palette.inkSoft,
@@ -987,25 +969,21 @@ class _LayoutScreenState extends State<LayoutScreen> {
           Text(
             tr('No grid is suggested until these are in:'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
             ),
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           for (final p in problems)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
                 '· ${tr(p)}',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
-                  height: 1.4,
+                  height: lineHeight(1.4),
                   color: context.palette.inkSoft,
                 ),
                 textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -1060,7 +1038,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   label,
                   style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 11,
                   ),
                 ),
@@ -1069,7 +1051,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 value,
                 style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1080,7 +1066,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
             note,
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9.5,
               height: 1.35,
             ),
@@ -1110,7 +1100,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
               overflow: TextOverflow.ellipsis,
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
               ),
             ),
             const SizedBox(height: 4),
@@ -1119,24 +1113,20 @@ class _LayoutScreenState extends State<LayoutScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 2),
             Text(
               source,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 7.5,
-                letterSpacing: 0.3,
+                letterSpacing: track(0.3),
                 color: context.palette.mutedDeep,
               ),
             ),
@@ -1157,12 +1147,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             'No column of this suggestion can be shown yet: the model carries '
             'no column at that position',
           ),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            color: context.palette.muted,
-          ),
+          style: TextStyle(fontSize: 9.5, color: context.palette.muted),
         ),
       );
     }
@@ -1185,8 +1170,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
           Text(
             trf('{0} · {1}', [c.id, tr(c.kind)]),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -1208,10 +1191,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ],
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.inkSoft,
             ),
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -1240,11 +1221,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 ),
                 child: Text(
                   tr('Take this column off'),
-                  style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(fontSize: 10),
                   textDirection: isArabic
                       ? TextDirection.rtl
                       : TextDirection.ltr,
@@ -1254,8 +1231,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
               Text(
                 tr('Its area goes to the columns around it.'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8.5,
                   color: context.palette.mutedDeep,
                 ),
@@ -1279,15 +1254,13 @@ class _LayoutScreenState extends State<LayoutScreen> {
             size: 13,
             color: w.severe ? context.palette.fail : context.palette.muted,
           ),
-          const SizedBox(width: 7),
+          SizedBox(width: 7),
           Expanded(
             child: Text(
               trf(w.template, w.args),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
-                height: 1.45,
+                height: lineHeight(1.45),
                 color: w.severe
                     ? context.palette.fail
                     : context.palette.inkSoft,
@@ -1319,11 +1292,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ? tr('Take this grid into the model')
               : tr('Take this grid into the model as its own columns'),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.4,
+            letterSpacing: track(0.4),
           ),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
@@ -1340,7 +1311,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
           tr('No grid yet: the inputs above are not complete.'),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
           ),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
@@ -1429,8 +1404,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   child: Text(
                     c.id,
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: c.id == _selected
@@ -1444,8 +1417,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   child: Text(
                     tr(c.kind),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 10,
                       color: context.palette.inkSoft,
                     ),
@@ -1491,7 +1462,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ),
           ),
         ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       Text(
         tr(
           'Areas are the Voronoi cell of each column clipped to the plot, so they add up to the plot area rather than '
@@ -1499,10 +1470,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
           'loads screen.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 10,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.mutedDeep,
         ),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -1511,17 +1480,13 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   TextStyle _head() => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
     fontSize: 8.5,
-    letterSpacing: 1.2,
+    letterSpacing: track(1.2),
     fontWeight: FontWeight.w700,
     color: context.palette.muted,
   );
 
   TextStyle _value() => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
     fontSize: 10.5,
     color: context.palette.ink,
     fontFeatures: const [FontFeature.tabularFigures()],
@@ -1536,7 +1501,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
           tr('No grid yet: the inputs above are not complete.'),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
           ),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         ),
@@ -1604,7 +1573,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ),
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               height: 1.45,
               color: MColors.review,
             ),
@@ -1624,8 +1597,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 child: Text(
                   '${t.angleDeg.toStringAsFixed(1)}°',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10.5,
                     color: context.palette.inkSoft,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -1636,8 +1607,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 child: Text(
                   trf('{0} columns', ['${t.columns}']),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10.5,
                     fontWeight: (t.angleDeg - s.angleDeg).abs() < 0.05
                         ? FontWeight.w700
@@ -1655,8 +1624,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
               Text(
                 '${t.longestBayM.toStringAsFixed(2)} m',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 9.5,
                   color: context.palette.muted,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -1665,7 +1632,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ],
           ),
         ),
-      const SizedBox(height: 6),
+      SizedBox(height: 6),
       Text(
         tr(
           'The grid direction is the one that needs the fewest columns after the spacing limit is applied, among the '
@@ -1673,17 +1640,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
           'choice can be argued with.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.mutedDeep,
         ),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
       const SizedBox(height: 16),
       SectionLabel(tr('WHY THIS GRID'), trailing: '${s.reasons.length}'),
-      const SizedBox(height: 10),
+      SizedBox(height: 10),
       for (final r in s.reasons) ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -1693,25 +1658,21 @@ class _LayoutScreenState extends State<LayoutScreen> {
               Text(
                 trf(r.template, r.args),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11,
-                  height: 1.5,
+                  height: lineHeight(1.5),
                   color: context.palette.ink,
                 ),
                 textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: 3),
               Text(
                 // The source line is a sentence like any other ('computed',
                 // 'engineering origin (geometry)'), so it goes through the
                 // dictionary; a clause or a page inside it stays Latin.
                 tr(r.source),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8.5,
-                  letterSpacing: 0.5,
+                  letterSpacing: track(0.5),
                   color: MColors.muted.withValues(alpha: 0.9),
                 ),
                 textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -1722,7 +1683,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       ],
       const SizedBox(height: 4),
       SectionLabel(tr('WHAT THIS MODULE DOES NOT DO'), trailing: null),
-      const SizedBox(height: 8),
+      SizedBox(height: 8),
       Text(
         tr(
           'It does not design a column, a beam, a footing or a slab, and it does not claim the layout is safe: it '
@@ -1731,10 +1692,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
           'which this app does not carry, so the live load is your number, not ours.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 10.5,
-          height: 1.5,
+          height: lineHeight(1.5),
           color: context.palette.inkSoft,
         ),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,

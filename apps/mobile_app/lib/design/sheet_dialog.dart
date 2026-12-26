@@ -7,8 +7,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import '../l10n.dart';
-import 'tokens.dart';
 
 class SheetDialog extends StatelessWidget {
   const SheetDialog({
@@ -90,8 +91,6 @@ class SheetDialog extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: context.palette.ink,
@@ -102,10 +101,8 @@ class SheetDialog extends StatelessWidget {
                         Text(
                           body,
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 12.5,
-                            height: 1.55,
+                            height: lineHeight(1.55),
                             color: context.palette.inkSoft,
                           ),
                         ),
@@ -128,8 +125,6 @@ class SheetDialog extends StatelessWidget {
                       child: Text(
                         cancelLabel,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 10.5,
                           letterSpacing: _labelSpacing,
                           fontWeight: FontWeight.w700,
@@ -159,8 +154,6 @@ class SheetDialog extends StatelessWidget {
                     child: Text(
                       confirmLabel,
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 10.5,
                         letterSpacing: _labelSpacing,
                         fontWeight: FontWeight.w700,

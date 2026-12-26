@@ -19,8 +19,8 @@ import 'panelled_beams.dart';
 // The engine's own numbers are the code's: the flange of 6-3-1-8 Eq [6-27a/b]
 // pp.6-38/39, the shear of Eq [4-24] p.4-17 with its ceiling Eq [4-27] p.4-18,
 // q_cu Eq [4-29] p.4-19 and the cracked q_cu Eq [4-30] p.4-20 the stirrups are
-// designed against, and d measured to the steel's level by Fig (4-3) p.4-3 with
-// 4-2-1-1 item 1 p.4-1.
+// designed against, and d's arithmetic is the sheet's own (panelledDepthBasis),
+// because the code defines the symbol and prints no formula for it.
 class PanelledScreen extends StatefulWidget {
   const PanelledScreen({super.key});
 
@@ -31,12 +31,35 @@ class PanelledScreen extends StatefulWidget {
 class _PanelledScreenState extends State<PanelledScreen> {
   int _tab = 0;
 
-  /// Which reference supplies the coefficients: the table first (the code
-  /// prints none, and the engineer's order puts Dr Shaker next), Grashoff as
-  /// the other option, marked PRACTICE.
-  String get _method =>
-      AppState.instance.project?.value<String>('panelled', 'sharesMethod') ??
-      'table';
+  /// What the engineer stored, or null when he has not chosen.
+  String? get _storedMethod => AppState.instance.project?.value<String>(
+    'panelled',
+    'sharesMethod',
+  );
+
+  /// What the lecture's rule picks for the live load entered, or null when
+  /// there is no live load to apply it to.
+  String? get _ruleMethod {
+    final live = _in('liveKnm2');
+    if (live == null) return null;
+    return panelledMethodFor(liveKnm2: live)?.method;
+  }
+
+  /// Which reference supplies the coefficients.
+  ///
+  /// The engineer's choice wins when he made one, the lecture's rule (slide 7:
+  /// at 5.0 kN/m2 or less the C.P. table, above it Grashoff) decides when he
+  /// did not, and without a live load the stored choice or the table stands.
+  /// Both methods are PRACTICE: 6-2-4 p.6-16 prints no coefficients.
+  String get _method => _storedMethod ?? _ruleMethod ?? 'table';
+
+  /// True when the engineer's choice is not the one the rule would make: the
+  /// row then says the method is his, and what the lecture says, so a screen
+  /// never overrides a reference without saying who did.
+  bool get _methodOverridden =>
+      _storedMethod != null &&
+      _ruleMethod != null &&
+      _storedMethod != _ruleMethod;
 
   ({PanelledShares? shares, String? refusal}) _shares() {
     final short = _in('shortSpanM');
@@ -61,9 +84,130 @@ class _PanelledScreenState extends State<PanelledScreen> {
     setState(() {});
   }
 
+  /// The panel load built from the panel's own geometry, when the fields it
+  /// needs are entered. Null means the build-up was not filled in - the
+  /// engineer typed W_av - not that the load is zero.
+  ({
+    double slabKnm2,
+    double beamKN,
+    double areaM2,
+    double averageKnm2,
+    String basis,
+  })?
+  get _average {
+    final covering = _in('coveringKnm2');
+    final live = _in('liveKnm2');
+    final length = _in('totalBeamLengthM');
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    final ts = _in('slabThicknessMm');
+    final width = _in('beamWidthMm');
+    final depth = _in('beamDepthMm');
+    if (covering == null ||
+        live == null ||
+        length == null ||
+        short == null ||
+        long == null ||
+        ts == null ||
+        width == null ||
+        depth == null) {
+      return null;
+    }
+    return panelledAverageLoad(
+      shortSpanM: short,
+      longSpanM: long,
+      slabThicknessMm: ts,
+      coveringKnm2: covering,
+      liveKnm2: live,
+      beamWidthMm: width,
+      beamDepthMm: depth,
+      totalBeamLengthM: length,
+    );
+  }
+
+  /// The load the beams are designed on: the build-up when it is filled in,
+  /// otherwise the number the engineer typed.
+  double? get _w => _average?.averageKnm2 ?? _in('wAverageKnm2');
+
+  /// The sentence under the method field: which number decided, who decided,
+  /// and what the lecture says when the two disagree.
+  String? _methodNote() {
+    final live = _in('liveKnm2');
+    final rule = _ruleMethod;
+    final ruleName = rule == 'grashoff'
+        ? (isArabic ? 'معادلات جراشوف' : 'the Grashoff formulas')
+        : (isArabic
+              ? 'جدول د. شاكر البهيري ص.١٧٨'
+              : "Dr Shaker El-Beheiry's table p.178");
+    final chosenName = _method == 'grashoff'
+        ? (isArabic ? 'معادلات جراشوف' : 'the Grashoff formulas')
+        : (isArabic
+              ? 'جدول د. شاكر البهيري ص.١٧٨'
+              : "Dr Shaker El-Beheiry's table p.178");
+    if (live == null) {
+      return isArabic
+          ? 'مفيش حمل حي متسجل، فالمعاملات هي اختيارك ($chosenName). '
+                'قاعدة المحاضرة (سلايد ٧) بتختار بالحمل الحي.'
+          : 'no live load is entered, so the coefficients are your choice '
+                '($chosenName). The lecture rule (slide 7) picks on the live '
+                'load.';
+    }
+    final value = live.toStringAsFixed(1);
+    if (_methodOverridden) {
+      return isArabic
+          ? 'اختيارك: $chosenName. والمحاضرة (سلايد ٧) بتقول $ruleName عند حمل حي '
+                '$value kN/m² (الحد ٥٫٠)، فإنت مخالفها بقرارك. 6-2-4 ص.٦-١٦ مابيطبعش القاعدة.'
+          : 'your choice: $chosenName. The lecture (slide 7) says $ruleName at '
+                'a live load of $value kN/m² against its 5.0, so this is your '
+                'departure from it. 6-2-4 p.6-16 prints no such rule.';
+    }
+    final side = _method == 'grashoff'
+        ? (isArabic ? 'أكبر من' : 'above')
+        : (isArabic ? 'عند أو أقل من' : 'at or under');
+    return isArabic
+        ? 'الحمل الحي $value kN/m² $side الحد ٥٫٠ بتاع المحاضرة سلايد ٧، فـ'
+              '$chosenName هي اللي بتشتغل. 6-2-4 ص.٦-١٦ مابيطبعش القاعدة.'
+        : 'the live load $value kN/m² is $side the 5.0 of lecture slide 7, so '
+              '$chosenName apply. 6-2-4 p.6-16 prints no such rule.';
+  }
+
+  /// The panel's area, computed from the two spans. It is not an input: a
+  /// typed area that disagrees with the spans is a second truth.
+  double? get _areaM2 {
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    if (short == null || long == null) return null;
+    return short * long;
+  }
+
+  /// The slab of the grid, when the fields it needs are there.
+  ({
+    double tsLowMm,
+    double tsHighMm,
+    double wsKnm2,
+    double dShortMm,
+    double dLongMm,
+    String basis,
+  })?
+  get _slab {
+    final covering = _in('coveringKnm2');
+    final live = _in('liveKnm2');
+    final short = _in('shortSpanM');
+    final ts = _in('slabThicknessMm');
+    if (covering == null || live == null || short == null || ts == null) {
+      return null;
+    }
+    return panelledSlabFor(
+      shortSpanM: short,
+      slabThicknessMm: ts,
+      coveringKnm2: covering,
+      liveKnm2: live,
+    );
+  }
+
   List<String> get _unset => [
     for (final entry in {
-      'W_av kN/m²': 'wAverageKnm2',
+      if (_average == null) 'W_av kN/m²': 'wAverageKnm2',
       'short span m': 'shortSpanM',
       'long span m': 'longSpanM',
       'B1 spacing m': 'b1SpacingM',
@@ -86,7 +230,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
 
   /// The share one direction takes, and the beam designed on it.
   PanelledBeamDesign? _beam({required bool shortDirection}) {
-    final w = _in('wAverageKnm2');
+    final w = _w;
     final short = _in('shortSpanM');
     final long = _in('longSpanM');
     final spacing = _in(shortDirection ? 'b1SpacingM' : 'b2SpacingM');
@@ -249,16 +393,33 @@ class _PanelledScreenState extends State<PanelledScreen> {
         value: shares == null
             ? tr('not set')
             : shares.spanRatio.toStringAsFixed(2),
-        source: shares?.basis ?? '',
-        note:
-            shares != null && (shares.spanRatio < 1.0 || shares.spanRatio > 1.5)
-            ? tr('outside the 1.0 to 1.5 the clause asks for')
-            : (_method == 'grashoff'
-                  ? tr('Grashoff, the option: alpha + beta = 1')
-                  : tr(
-                      'the table: alpha and beta multiply W_av, they do not '
-                      'add to one',
-                    )),
+        source: '6-2-4 p.6-16',
+        note: shares == null
+            ? null
+            : (shares.spanRatio < 1.0 || shares.spanRatio > 1.5
+                  ? (isArabic
+                        ? 'النسبة ${shares.spanRatio.toStringAsFixed(2)} خارج الحد ١٫٠ إلى ١٫٥ اللي بيطلبه 6-2-4 ص.٦-١٦'
+                        : 'the ratio ${shares.spanRatio.toStringAsFixed(2)} is outside the 1.0 to 1.5 that 6-2-4 p.6-16 asks for')
+                  : (isArabic
+                        ? 'النسبة ${shares.spanRatio.toStringAsFixed(2)} داخل الحد ١٫٠ إلى ١٫٥ بتاع 6-2-4 ص.٦-١٦'
+                        : 'the ratio ${shares.spanRatio.toStringAsFixed(2)} is inside the 1.0 to 1.5 of 6-2-4 p.6-16')),
+      ),
+      SheetValue(
+        label: tr('Panel area'),
+        value: _areaM2 == null ? tr('not set') : _areaM2!.toStringAsFixed(1),
+        unit: unitOf('m²'),
+        source: isArabic
+            ? 'المحاضرة سلايد ١ — مش بند'
+            : 'lecture slide 1 - not a clause',
+        note: _areaM2 == null
+            ? null
+            : (_areaM2! > 400
+                  ? (isArabic
+                        ? 'المساحة ${_areaM2!.toStringAsFixed(1)} m² فوق الحد ٤٠٠ m² اللي المحاضرة بتطبعه في سلايد ١'
+                        : 'the area ${_areaM2!.toStringAsFixed(1)} m² is over the 400 m² the lecture prints on slide 1')
+                  : (isArabic
+                        ? 'المساحة ${_areaM2!.toStringAsFixed(1)} m² تحت الحد ٤٠٠ m² بتاع سلايد ١'
+                        : 'the area ${_areaM2!.toStringAsFixed(1)} m² is under the 400 m² of slide 1')),
       ),
       SheetValue(
         label: tr('alpha, short direction'),
@@ -274,6 +435,64 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ? tr('alpha + beta = 1 by the formula, not by the code')
             : tr('multiplies W_av for the beams spanning the long way'),
       ),
+      if (_average != null) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('THE PANEL LOAD'), trailing: '3-2-1-1 p.3-2'),
+        const SizedBox(height: 4),
+        SheetValue(
+          label: tr('W_av, built from the panel'),
+          value: _average!.averageKnm2.toStringAsFixed(2),
+          unit: unitOf('kN/m²'),
+          source: _average!.basis,
+          note: isArabic
+              ? 'البلاطة ${_average!.slabKnm2.toStringAsFixed(2)} + وزن الشبكة ${_average!.beamKN.toStringAsFixed(1)} kN على ${_average!.areaM2.toStringAsFixed(1)} m²'
+              : 'the slab ${_average!.slabKnm2.toStringAsFixed(2)} + the grid ${_average!.beamKN.toStringAsFixed(1)} kN over ${_average!.areaM2.toStringAsFixed(1)} m²',
+        ),
+      ],
+      if (_slab != null) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('THE SLAB'), trailing: '4-3-1-3-2 · lecture 6-8'),
+        const SizedBox(height: 4),
+        SheetValue(
+          label: tr('Slab thickness'),
+          value: _in('slabThicknessMm')!.toStringAsFixed(0),
+          unit: 'mm',
+          source: '4-3-1-3-2 p.4-66',
+          note: isArabic
+              ? 'المحاضرة: من ${_slab!.tsLowMm.toStringAsFixed(0)} إلى ${_slab!.tsHighMm.toStringAsFixed(0)} mm (Ls/45 إلى Ls/35)'
+              : 'the lecture: ${_slab!.tsLowMm.toStringAsFixed(0)} to ${_slab!.tsHighMm.toStringAsFixed(0)} mm (Ls/45 to Ls/35)',
+        ),
+        SheetValue(
+          label: tr("Slab's own load ws"),
+          value: _slab!.wsKnm2.toStringAsFixed(2),
+          unit: unitOf('kN/m²'),
+          source: '3-2-1-1 p.3-2',
+        ),
+        SheetValue(
+          label: tr('d, short direction'),
+          value: _slab!.dShortMm.toStringAsFixed(0),
+          unit: 'mm',
+          source: isArabic
+              ? 'المحاضرة سلايد ٨ — مش بند'
+              : 'lecture slide 8 - not a clause',
+          note: 'ts - 20',
+        ),
+        SheetValue(
+          label: tr('d, long direction'),
+          value: _slab!.dLongMm.toStringAsFixed(0),
+          unit: 'mm',
+          source: isArabic
+              ? 'المحاضرة سلايد ٨ — مش بند'
+              : 'lecture slide 8 - not a clause',
+          note: 'ts - 30',
+        ),
+        SheetValue(
+          label: tr("Slab's main steel"),
+          value: panelledSlabSteelMm2PerM.toStringAsFixed(0),
+          unit: unitOf('mm²/m'),
+          source: panelledSlabSteelBasis,
+        ),
+      ],
       const SizedBox(height: 10),
       for (final entry in [
         (tr('B1, short direction'), b1),
@@ -289,18 +508,18 @@ class _PanelledScreenState extends State<PanelledScreen> {
           SheetValue(
             label: tr('Line load'),
             value: entry.$2!.lineLoadKNm.toStringAsFixed(2),
-            unit: 'kN/m',
+            unit: unitOf('kN/m'),
             note: tr('share × spacing × W_av'),
           ),
           SheetValue(
             label: tr('Moment wL²/8'),
             value: entry.$2!.momentKNm.toStringAsFixed(1),
-            unit: 'kNm',
+            unit: unitOf('kNm'),
           ),
           SheetValue(
             label: tr('after the sin theta reduction'),
             value: entry.$2!.designMomentKNm.toStringAsFixed(1),
-            unit: 'kNm',
+            unit: unitOf('kNm'),
             note:
                 'theta ${entry.$2!.angleDeg.toStringAsFixed(1)}°, '
                 'RF ${entry.$2!.reduction.toStringAsFixed(3)}',
@@ -316,15 +535,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
             label: tr('Effective depth d'),
             value: entry.$2!.effectiveDepthMm.toStringAsFixed(1),
             unit: 'mm',
-            source: 'Fig (4-3) p.4-3 with 4-2-1-1 item 1 p.4-1',
-            note:
-                '${tr('to the level of As, so the centre of the layers')} · '
+            source: panelledDepthBasis,
+            note: '${tr('to the level of As, so the centre of the layers')} · '
                 'phi ${entry.$2!.barMm.toStringAsFixed(0)}',
           ),
           SheetValue(
             label: tr('Steel As'),
             value: entry.$2!.asMm2.toStringAsFixed(0),
-            unit: 'mm²',
+            unit: unitOf('mm²'),
             source: '4-2-1-2-4-ج p.4-10',
             note:
                 '${entry.$2!.bars} · ${entry.$2!.layers} layer(s) · '
@@ -375,7 +593,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
           value:
               '${hangerSteelFor(b1.asMm2).low.toStringAsFixed(0)} – '
               '${hangerSteelFor(b1.asMm2).high.toStringAsFixed(0)}',
-          unit: 'mm²',
+          unit: unitOf('mm²'),
           source: hangerSteelFor(b1.asMm2).basis,
         ),
       ] else
@@ -443,12 +661,12 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 SheetValue(
                   label: tr('M at the edge, wL²/11'),
                   value: beam.momentEdgeKNm.toStringAsFixed(1),
-                  unit: 'kNm',
+                  unit: unitOf('kNm'),
                 ),
                 SheetValue(
                   label: tr('M inside, wL²/9'),
                   value: beam.momentInteriorKNm.toStringAsFixed(1),
-                  unit: 'kNm',
+                  unit: unitOf('kNm'),
                   note:
                       '${tr('designed for')} '
                       '${beam.designMomentKNm.toStringAsFixed(1)} kNm',
@@ -456,7 +674,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 SheetValue(
                   label: tr('Steel As'),
                   value: beam.asMm2.toStringAsFixed(0),
-                  unit: 'mm²',
+                  unit: unitOf('mm²'),
                   source:
                       'minimum 4-2-1-2-4-ج p.4-10: '
                       '${beam.asMinClauseMm2.toStringAsFixed(0)} mm2. '
@@ -483,6 +701,9 @@ class _PanelledScreenState extends State<PanelledScreen> {
         runSpacing: 10,
         children: [
           _num('W_av kN/m²', 'wAverageKnm2'),
+          _num('Covering kN/m²', 'coveringKnm2'),
+          _num('Live load kN/m²', 'liveKnm2'),
+          _num('Grid length m', 'totalBeamLengthM'),
           _num('Short span m', 'shortSpanM'),
           _num('Long span m', 'longSpanM'),
           _num('B1 spacing m', 'b1SpacingM'),
@@ -513,6 +734,17 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ),
         ],
       ),
+      if (_ruleMethod != null || _storedMethod != null) ...[
+        const SizedBox(height: 6),
+        SheetValue(
+          label: tr('Which method, and why'),
+          value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
+          source: _methodOverridden
+              ? (isArabic ? 'اختيار المستخدم' : "the user's choice")
+              : 'PRACTICE | lecture 2 slide 7',
+          note: _methodNote(),
+        ),
+      ],
       const SizedBox(height: 6),
       _block(
         isArabic
@@ -595,12 +827,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
             : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v'),
         // A stored value is not a hint: it is drawn in the sheet's own ink, so
         // an entered number cannot be mistaken for placeholder text.
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          color: context.palette.ink,
-          fontSize: 13,
-        ),
+        style: TextStyle(color: context.palette.ink, fontSize: 13),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: tr(label)),
         onChanged: (t) {
@@ -625,10 +852,8 @@ class _PanelledScreenState extends State<PanelledScreen> {
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11.5,
-          height: 1.5,
+          height: lineHeight(1.5),
           color: context.palette.ink,
         ),
       ),

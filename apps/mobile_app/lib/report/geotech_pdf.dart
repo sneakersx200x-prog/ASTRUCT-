@@ -10,6 +10,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../l10n.dart';
+
 import 'dart:convert';
 
 import '../app_state.dart';
@@ -204,11 +206,10 @@ class GeotechPdfReport {
     documentTitle: 'Foundation and piles',
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),
+    // Short on purpose, as above: a wrapped note costs the table a row.
     note:
-        'Every layer here is the borehole log as entered, in the order it was '
-        'entered, with the level the founding depth gives it. The capacity on '
-        'the first sheet is the sum of these layers; nothing on this page is a '
-        'design.',
+        'The log as entered, with the founding level. Sheet one\'s capacity is '
+        'their sum; nothing here is a design.',
     meta: [
       ('Hole', hole.id),
       ('Layers', '${hole.layers.length}'),
@@ -358,7 +359,7 @@ class GeotechPdfReport {
             lang,
             'End bearing',
             _f(pile.baseKN, 0),
-            'kN',
+            unitOf('kN'),
             'unit × area',
             'ARITHMETIC',
           ),
@@ -367,7 +368,7 @@ class GeotechPdfReport {
             lang,
             'Skin friction',
             _f(pile.skinKN, 0),
-            'kN',
+            unitOf('kN'),
             'sum over the layers',
             'PRACTICE',
           ),
@@ -376,7 +377,7 @@ class GeotechPdfReport {
             lang,
             'Ultimate',
             _f(pile.ultimateKN, 0),
-            'kN',
+            unitOf('kN'),
             'bearing + skin',
             'ARITHMETIC',
           ),
@@ -385,7 +386,7 @@ class GeotechPdfReport {
             lang,
             'Allowable',
             _f(pile.allowableKN, 0),
-            'kN',
+            unitOf('kN'),
             'ultimate ÷ ${_f(pile.safetyFactor, 1)}',
             'PRACTICE',
           ),
@@ -397,7 +398,7 @@ class GeotechPdfReport {
               lang,
               'Total load',
               _f(group.totalLoadKN, 0),
-              'kN',
+              unitOf('kN'),
               'input',
               'INPUT',
             ),
@@ -415,7 +416,7 @@ class GeotechPdfReport {
               lang,
               'Load per pile',
               _f(group.perPileKN, 0),
-              'kN',
+              unitOf('kN'),
               'load ÷ count',
               'ARITHMETIC',
             ),

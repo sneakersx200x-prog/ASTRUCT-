@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design/tokens.dart';
+
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_doc.dart';
 import '../plan_editor/plan_geometry.dart';
@@ -139,8 +141,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         unit: 'm³',
         note: note,
       ),
+      // What this card counts is the footings' steel: the number the app has
+      // today is the footing engine's, and the slabs, beams and columns keep
+      // theirs on their own screens. The name says so. It read 'Reinforcing
+      // steel', which a reader takes as the building's - and a building-wide
+      // figure of about 20.8 t against this 15.25 t is the difference between
+      // a label and a lie.
       MaterialCard(
-        name: tr('Reinforcing steel'),
+        name: tr('Reinforcing steel, footings'),
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
@@ -231,8 +239,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Text(
                         tr('Dashboard'),
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: p.ink,
@@ -242,10 +248,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Text(
                         projectLabel,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 9,
-                          letterSpacing: 1.2,
+                          letterSpacing: track(1.2),
                           fontWeight: FontWeight.w700,
                           color: p.muted,
                         ),
@@ -337,48 +341,15 @@ class _Header extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
+            letterSpacing: track(-0.3),
             color: p.ink,
           ),
         ),
         const SizedBox(height: 3),
         Text(
-          trf('{0} floors · {1} × {2} m · ECP 203/2025', [
-            ltrIsolate('$floors'),
-            ltrIsolate(widthM.toStringAsFixed(1)),
-            ltrIsolate(depthM.toStringAsFixed(1)),
-          ]),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 11.5,
-            color: p.muted,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          // A row nobody computed is not "computed": the count says both, and
-          // only names the missing ones when there are some.
-          // Numbers in their own run, so a right-to-left line does not reorder
-          // them into each other: "checks, 0 failing 12" is what an
-          // unisolated sentence prints in Arabic.
-          trf('{0} checks computed · {1} pass{2}', [
-            ltrIsolate('${checks.length - notComputed}'),
-            ltrIsolate('$pass'),
-            notComputed > 0
-                ? ' · ${trf('{0} not computed', [ltrIsolate('$notComputed')])}'
-                : '',
-          ]),
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 10,
-            color: p.muted,
-          ),
+        name: tr('Reinforcing steel, footings'),
         ),
         const SizedBox(height: 6),
         // Two chips, the way his page carries them: what still asks a question
@@ -450,11 +421,9 @@ class _Chip extends StatelessWidget {
           Text(
             countFirst ? '$count $word' : '$word $count',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              height: 1.1,
+              height: lineHeight(1.1),
               color: colour,
             ),
           ),
@@ -551,10 +520,8 @@ class _LivePlanPanel extends StatelessWidget {
                 Text(
                   tr('LIVE PLAN'),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 9,
-                    letterSpacing: 1.4,
+                    letterSpacing: track(1.4),
                     fontWeight: FontWeight.w700,
                     color: p.muted,
                   ),
@@ -562,12 +529,7 @@ class _LivePlanPanel extends StatelessWidget {
                 const Spacer(),
                 Text(
                   'N.T.S.',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9,
-                    color: p.mutedDeep,
-                  ),
+                  style: TextStyle(fontSize: 9, color: p.mutedDeep),
                 ),
               ],
             ),
@@ -607,8 +569,6 @@ class _LivePlanPanel extends StatelessWidget {
                         child: Text(
                           axis.$3,
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
                             color: p.muted,
@@ -622,8 +582,6 @@ class _LivePlanPanel extends StatelessWidget {
                         child: Text(
                           row.$3,
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
                             color: p.muted,
@@ -663,8 +621,6 @@ class _LivePlanPanel extends StatelessWidget {
                         Text(
                           layer,
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: p.muted,
@@ -679,16 +635,7 @@ class _LivePlanPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
             child: Text(
-              trf('{0} columns, {1} walls', [
-                ltrIsolate('${plan.columns.length}'),
-                ltrIsolate('${plan.runs.length}'),
-              ]),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 9.5,
-                color: p.mutedDeep,
-              ),
+        name: tr('Reinforcing steel, footings'),
             ),
           ),
         ],
@@ -731,29 +678,15 @@ class _ChecksPanel extends StatelessWidget {
               Text(
                 tr('CHECKS'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9,
-                  letterSpacing: 1.4,
+                  letterSpacing: track(1.4),
                   fontWeight: FontWeight.w700,
                   color: p.muted,
                 ),
               ),
               const Spacer(),
               Text(
-                trf('{0} checks · {1} failing{2}', [
-                  ltrIsolate('${rows.length}'),
-                  ltrIsolate('$failing'),
-                  notComputed > 0
-                      ? ' · ${trf('{0} not computed', [ltrIsolate('$notComputed')])}'
-                      : '',
-                ]),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9,
-                  color: p.mutedDeep,
-                ),
+        name: tr('Reinforcing steel, footings'),
               ),
             ],
           ),
@@ -849,8 +782,6 @@ class _CheckCard extends StatelessWidget {
                 child: Text(
                   row.element == null ? row.label : '${row.element} · ${row.label}',
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: p.ink,
@@ -860,10 +791,8 @@ class _CheckCard extends StatelessWidget {
               Text(
                 _word,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 8.5,
-                  letterSpacing: 0.8,
+                  letterSpacing: track(0.8),
                   fontWeight: FontWeight.w700,
                   color: colour,
                 ),
@@ -871,29 +800,7 @@ class _CheckCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 3),
-          // One element per fact, not one string joined with a separator: a
-          // line built by joining an Arabic fragment to an English one prints
-          // its numbers in the wrong order in a right-to-left screen, and the
-          // man reads "utilisation 0.93 1022" where the load was 1022 kN.
-          Wrap(
-            spacing: 6,
-            runSpacing: 2,
-            children: [
-              if (row.value != null) _fact(context, ltrIsolate(row.value!)),
-              if (row.maxLimit != null)
-                _fact(context, trf('limit {0}', [ltrIsolate(row.maxLimit!)])),
-              if (row.minLimit != null)
-                _fact(
-                  context,
-                  trf('required {0}', [ltrIsolate(row.minLimit!)]),
-                ),
-              if (u != null)
-                _fact(
-                  context,
-                  trf('utilisation {0}', [ltrIsolate(u.toStringAsFixed(2))]),
-                ),
-              if (row.reason != null) _fact(context, tr(row.reason!)),
-            ],
+        name: tr('Reinforcing steel, footings'),
           ),
           const SizedBox(height: 7),
           ClipRRect(
@@ -954,23 +861,15 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               Text(
                 tr('QUANTITIES'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9,
-                  letterSpacing: 1.4,
+                  letterSpacing: track(1.4),
                   fontWeight: FontWeight.w700,
                   color: p.muted,
                 ),
               ),
               const Spacer(),
               Text(
-                tr('by element'),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9,
-                  color: p.mutedDeep,
-                ),
+        name: tr('Reinforcing steel, footings'),
               ),
             ],
           ),
@@ -998,8 +897,6 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                         child: Text(
                           isSteel ? tr('Steel') : tr('Concrete'),
                           style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: _steel == isSteel ? p.ink : p.muted,
@@ -1015,12 +912,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           if (total <= 0)
             Text(
               'nothing scheduled yet',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 11,
-                color: p.mutedDeep,
-              ),
+              style: TextStyle(fontSize: 11, color: p.mutedDeep),
             )
           else
             Row(
@@ -1044,11 +936,9 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                                 ? total.toStringAsFixed(0)
                                 : total.toStringAsFixed(1),
                             style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontFamilyFallback: ['NotoSansArabic'],
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
-                              height: 1,
+                              height: lineHeight(1),
                               color: p.ink,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
@@ -1057,12 +947,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                           ),
                           Text(
                             unit,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontFamilyFallback: ['NotoSansArabic'],
-                              fontSize: 9,
-                              color: p.muted,
-                            ),
+                            style: TextStyle(fontSize: 9, color: p.muted),
                           ),
                         ],
                       ),
@@ -1094,8 +979,6 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontFamily: 'Manrope',
-                                  fontFamilyFallback: ['NotoSansArabic'],
                                   fontSize: 10.5,
                                   color: p.muted,
                                 ),
@@ -1105,8 +988,6 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                               '${rows[i].value.toStringAsFixed(0)} '
                               '${(rows[i].value / total * 100).toStringAsFixed(0)}%',
                               style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontFamilyFallback: ['NotoSansArabic'],
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                                 color: p.ink,
@@ -1131,18 +1012,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           if (total > 0) ...[
             const SizedBox(height: 10),
             Text(
-              // The element names are words, not numbers, but a line built by
-              // joining them still reorders in a right-to-left screen: one
-              // element per fact, the same rule as the check rows.
-              trf('computed elements only: {0}', [
-                ltrIsolate(rows.map((r) => r.key).join(' · ')),
-              ]),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 9.5,
-                color: p.mutedDeep,
-              ),
+        name: tr('Reinforcing steel, footings'),
             ),
           ],
         ],

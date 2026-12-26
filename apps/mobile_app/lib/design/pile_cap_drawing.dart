@@ -3,11 +3,12 @@
 
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../pile_cap_engine.dart';
 import 'bar_layer.dart';
-import 'tokens.dart';
 import 'drawing_ink.dart';
 
 class PileCapPlanDrawing extends StatelessWidget {
@@ -257,10 +258,9 @@ class _PlanPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
-          letterSpacing: 0.8,
+          letterSpacing: track(0.8),
           fontWeight: FontWeight.w600,
           color: color ?? inkSet.text,
         ),
@@ -289,10 +289,9 @@ class _PlanPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
-          letterSpacing: 0.8,
+          letterSpacing: track(0.8),
           fontWeight: FontWeight.w600,
           color: inkSet.text,
         ),

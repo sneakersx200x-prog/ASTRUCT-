@@ -5,11 +5,12 @@
 
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../analysis/line_shapes.dart';
 import '../analysis/line_solver.dart';
-import 'tokens.dart';
 
 class _Style {
   const _Style(
@@ -36,14 +37,13 @@ TextPainter _text(
     text: TextSpan(
       text: s,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
         color: c,
         fontWeight: w,
-        height: 1,
+        height: lineHeight(1),
         // The same face the screen draws with, so a value on a diagram is
         // not a row of boxes in a headless render.
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic', 'Roboto'],
       ),
     ),
     textDirection: TextDirection.ltr,

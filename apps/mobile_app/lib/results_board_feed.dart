@@ -174,18 +174,19 @@ List<BoardCheck> boardRowsFromChain(Iterable<ChainCheck> checks) => [
 ///
 /// The engine compares a least dimension against a required one, so the rule is
 /// a floor and the bar is the required share of what the column has.
-BoardCheck boardRowFromColumnDimension(ColumnDimensionCheck check) => BoardCheck(
-  label: 'column ${check.line} least dimension',
-  value: '${mmText(check.leastMm)} mm',
-  minLimit: '${mmText(check.requiredMm)} mm',
-  utilisation: check.requiredMm <= 0
-      ? null
-      : check.requiredMm / check.leastMm,
-  rule: BoardRule.floor,
-  providedValue: check.leastMm,
-  requiredValue: check.requiredMm,
-  state: check.pass ? BoardState.ok : BoardState.fail,
-);
+BoardCheck boardRowFromColumnDimension(ColumnDimensionCheck check) =>
+    BoardCheck(
+      label: 'column ${check.line} least dimension',
+      value: '${mmText(check.leastMm)} mm',
+      minLimit: '${mmText(check.requiredMm)} mm',
+      utilisation: check.requiredMm <= 0
+          ? null
+          : check.requiredMm / check.leastMm,
+      rule: BoardRule.floor,
+      providedValue: check.leastMm,
+      requiredValue: check.requiredMm,
+      state: check.pass ? BoardState.ok : BoardState.fail,
+    );
 
 List<BoardCheck> boardRowsFromColumnDimensions(
   Iterable<ColumnDimensionCheck> checks,
@@ -221,7 +222,9 @@ List<BoardCheck> boardRowsFromDeflections(Iterable<DeflectionCheck> checks) => [
 BoardCheck boardRowFromStair(StairCheck check) {
   final state = check.notApplicable
       ? BoardState.notApplicable
-      : (check.unverified ? BoardState.review : (check.passes ? BoardState.ok : BoardState.fail));
+      : (check.unverified
+            ? BoardState.review
+            : (check.passes ? BoardState.ok : BoardState.fail));
   return BoardCheck(
     label: check.name,
     value: check.value.isEmpty ? null : check.value,
@@ -245,7 +248,10 @@ List<BoardCheck> boardRowsFromStairs(Iterable<StairCheck> checks) => [
 /// is not a failed design), notAsked (the clause does not ask this of this
 /// member, which is not a pass), and notComputed with the note naming the
 /// missing input.
-BoardCheck boardRowFromFrameJoint(FrameJointCheck check, {bool arabic = false}) {
+BoardCheck boardRowFromFrameJoint(
+  FrameJointCheck check, {
+  bool arabic = false,
+}) {
   final state = switch (check.state) {
     FrameJointCheckState.passed => BoardState.ok,
     FrameJointCheckState.failed => BoardState.fail,
@@ -256,9 +262,8 @@ BoardCheck boardRowFromFrameJoint(FrameJointCheck check, {bool arabic = false}) 
   final value = check.value;
   final limit = check.limit;
   final unit = check.unit.isEmpty ? '' : ' ${check.unit}';
-  String? fmt(double? v) => v == null
-      ? null
-      : '${v.toStringAsFixed(check.decimals)}$unit';
+  String? fmt(double? v) =>
+      v == null ? null : '${v.toStringAsFixed(check.decimals)}$unit';
   return BoardCheck(
     label: check.textIn(arabic: arabic),
     value: fmt(value),
@@ -279,9 +284,7 @@ BoardCheck boardRowFromFrameJoint(FrameJointCheck check, {bool arabic = false}) 
 List<BoardCheck> boardRowsFromFrameJoints(
   Iterable<FrameJointCheck> checks, {
   bool arabic = false,
-}) => [
-  for (final c in checks) boardRowFromFrameJoint(c, arabic: arabic),
-];
+}) => [for (final c in checks) boardRowFromFrameJoint(c, arabic: arabic)];
 
 /// The ribbed panel's span, as a board row.
 ///
@@ -338,8 +341,8 @@ List<BoardCheck> boardRowsFromStability(StabilityCheck check) => [
     label: 'overturning factor',
     value: check.overturningFactor.toStringAsFixed(3),
     minLimit: check.requiredOverturning?.toStringAsFixed(3),
-    utilisation: check.requiredOverturning == null ||
-            check.requiredOverturning! <= 0
+    utilisation:
+        check.requiredOverturning == null || check.requiredOverturning! <= 0
         ? null
         : check.requiredOverturning! / check.overturningFactor,
     rule: BoardRule.floor,
@@ -358,8 +361,7 @@ List<BoardCheck> boardRowsFromStability(StabilityCheck check) => [
     label: 'sliding factor',
     value: check.slidingFactor.toStringAsFixed(3),
     minLimit: check.requiredSliding?.toStringAsFixed(3),
-    utilisation:
-        check.requiredSliding == null || check.requiredSliding! <= 0
+    utilisation: check.requiredSliding == null || check.requiredSliding! <= 0
         ? null
         : check.requiredSliding! / check.slidingFactor,
     rule: BoardRule.floor,

@@ -187,9 +187,11 @@ class _PunchingScreenState extends State<PunchingScreen> {
     ).design(_config);
   }
 
-  Color _tone(String v) => v.startsWith('⚠')
-      ? context.palette.fail
-      : (v.startsWith('✓') ? context.palette.pass : context.palette.review);
+  Color _tone(PunchState s) => switch (s) {
+    PunchState.fail => context.palette.fail,
+    PunchState.pass => context.palette.pass,
+    PunchState.review || PunchState.notComputed => context.palette.review,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -198,13 +200,14 @@ class _PunchingScreenState extends State<PunchingScreen> {
     // sheet has not been given, or the grade the capacity is computed in. The
     // second one used to be invisible, because the block designed on 30 MPa and
     // printed a capacity for a concrete nobody had entered.
-    final verdict = d?.verdict ?? (_noGrade ? punchNoFcu : punchMNotHeld);
     // A row that clears q is OPEN, not CLEAN: it passed the check it ran, and
     // the model behind it still disclaims itself (C_CD is defined in neither
     // print, and the Eq 6-25 pairing is a REVIEW on his own page).
-    final family = verdict.startsWith('⚠')
+    final state =
+        d?.state ?? (_noGrade ? PunchState.fail : PunchState.notComputed);
+    final family = state == PunchState.fail
         ? const FamilyVerdict(fail: 1, review: 0, open: 0, clean: 0, empty: 0)
-        : (verdict.startsWith('✓')
+        : (state == PunchState.pass
               ? const FamilyVerdict(
                   fail: 0,
                   review: 0,
@@ -239,8 +242,9 @@ class _PunchingScreenState extends State<PunchingScreen> {
     );
   }
 
-  Widget _verdictBox(String verdict, {String? sub}) {
-    final tone = _tone(verdict);
+  Widget _verdictBox(String verdict, {PunchState? state, String? sub}) {
+    final tone = _tone(state ?? PunchState.review);
+    final line = state == null ? verdict : '${punchStateWord(state)}: $verdict';
     return Container(
       margin: const EdgeInsets.only(top: 10, bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -253,12 +257,10 @@ class _PunchingScreenState extends State<PunchingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            verdict,
+            line,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               fontWeight: FontWeight.w700,
               color: tone,
             ),
@@ -269,10 +271,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
               child: Text(
                 sub,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 9,
-                  height: 1.35,
+                  height: lineHeight(1.35),
                   color: context.palette.muted,
                 ),
               ),
@@ -287,6 +287,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
       if (_noGrade) ...[
         _verdictBox(
           punchNoFcu,
+          state: PunchState.fail,
           sub:
               'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
               'property of the concrete as much as of the column. Enter f_cu '
@@ -326,8 +327,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
                   child: Text(
                     tr(t == 1 ? 'interior' : (t == 2 ? 'edge' : 'corner')),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                       color: _type == t ? MColors.blue500 : context.palette.ink,
@@ -342,26 +341,33 @@ class _PunchingScreenState extends State<PunchingScreen> {
       _field('a', _a, 'mm', 'C271'),
       _field('b', _b, 'mm', 'C272'),
       _field('d', _d, 'mm', 'C273'),
-      _field('Qup', _qup, 'kN', 'C274'),
+      _field('Qup', _qup, unitOf('kN'), 'C274'),
       if (_chainQup case final c?) ...[
-        _kv(tr('Qup from the chain'), _f(c.kn, 1), 'kN', '${c.code}, a floor'),
+        // The source column is a display parameter and prints as written: it
+        // was `C2, a floor` on the Arabic sheet beside two Arabic rows.
+        _kv(
+          tr('Qup from the chain'),
+          _f(c.kn, 1),
+          unitOf('kN'),
+          trf('{0}, a floor', [c.code]),
+        ),
         // The one direction that is unsafe: a number below what the building
         // carries checks a force the slab does not see. Above it is his call.
         if ((_num(_qup) ?? 0) > 0 && _num(_qup)! < c.kn - 0.05)
           _kv(
             tr('Qup is below the chain'),
             _f(_num(_qup)!, 1),
-            'kN',
-            '${c.code} carries ${_f(c.kn, 1)} a floor',
+            unitOf('kN'),
+            trf('{0} carries {1} a floor', [c.code, _f(c.kn, 1)]),
           ),
       ],
       const SizedBox(height: 10),
       SectionLabel(tr('CRITICAL PERIMETER AND CAPACITY, EQ 4-46')),
       if (d == null)
-        _kv('bo', '—', 'mm', 'C275')
+        _kv('b₀', '—', 'mm', 'C275')
       else ...[
-        _kv('bo', _f(d.boMm, 0), 'mm', 'C275'),
-        _kv('alpha', _f(d.alpha, 0), '', 'C276'),
+        _kv('b₀', _f(d.boMm, 0), 'mm', 'C275'),
+        _kv('α', _f(d.alpha, 0), '', 'C276'),
         _kv('lambda_s', _f(d.lambdaS, 3), '', 'C277'),
         _kv('qcup a', _f(d.qcupA, 3), 'N/mm²', 'C278'),
         _kv('qcup b', _f(d.qcupB, 3), 'N/mm²', 'C279'),
@@ -369,20 +375,23 @@ class _PunchingScreenState extends State<PunchingScreen> {
         _kv('qcup used', _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
         _kv('qup = Qup/(bo·d)', _f(d.qupConcentric, 3), 'N/mm²', 'C282'),
         _kv('qup/qcup', _f(d.ratioConcentric, 3), '', 'C283'),
-        _kv(tr('capacity'), _f(d.capacityKn, 1), 'kN', 'C284'),
+        _kv(tr('capacity'), _f(d.capacityKn, 1), unitOf('kN'), 'C284'),
       ],
       const SizedBox(height: 10),
       SectionLabel(tr('MOMENT TRANSFER, SIMPLIFIED, EQ 6-25')),
-      _field('Q', _q, 'kN', 'C287'),
-      _field('M', _m, 'kN·m', 'M287'),
+      _field('Q', _q, unitOf('kN'), 'C287'),
+      _field('M', _m, unitOf('kN·m'), 'M287'),
       if (d != null) ...[
         _kv('beta', _f(d.beta, 2), '', 'C290'),
         _kv('q = Q·beta/(bo·d)', _f(d.qSimplified, 3), 'N/mm²', 'C291'),
         _kv('q/qcup', _f(d.ratioSimplified, 3), '', 'C293'),
-        _kv('Q max', _f(d.maxQKn, 1), 'kN', 'C294'),
+        _kv('Q max', _f(d.maxQKn, 1), unitOf('kN'), 'C294'),
       ],
       _verdictBox(
         _design?.verdict ?? punchMNotHeld,
+        state:
+            _design?.state ??
+            (_noGrade ? PunchState.fail : PunchState.notComputed),
         sub: tr(
           'The exact method of 6-2-5-6 has its own tab, and it is the one that decides on an interior column.',
         ),
@@ -393,10 +402,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
           'The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -413,6 +420,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
       if (d == null || !d.exactActive) ...[
         _verdictBox(
           punchInteriorOnly,
+          state: PunchState.review,
           sub: tr(
             'The block stays blank on an edge or corner column, which is where his sheet leaves it.',
           ),
@@ -429,6 +437,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
         _kv('qcup used', _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
         _verdictBox(
           d.verdict,
+          state: d.state,
           sub: d.input.momentKnm == null
               ? tr(
                   'M is blank, so there is nothing to compare: the sheet refuses to pass this row.',
@@ -449,10 +458,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
         child: Text(
           punchExactNote,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: context.palette.review,
           ),
         ),
@@ -473,12 +480,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           width: 34,
           child: Text(
             label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 10, color: context.palette.muted),
           ),
         ),
         Expanded(
@@ -498,12 +500,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
                 decimal: true,
               ),
               cursorColor: context.palette.ink,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11,
-                color: context.palette.ink,
-              ),
+              style: TextStyle(fontSize: 11, color: context.palette.ink),
               // The field paints on the sheet's own ground, not on a white
               // Material surface: a white box on the navy sheet, with white
               // ink in it, is an input nobody can read.
@@ -528,12 +525,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
             padding: const EdgeInsets.only(left: 6),
             child: Text(
               unit,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 8.5,
-                color: context.palette.muted,
-              ),
+              style: TextStyle(fontSize: 8.5, color: context.palette.muted),
             ),
           ),
         ),
@@ -543,8 +535,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
             cell,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
               color: context.palette.muted.withValues(alpha: 0.8),
             ),
@@ -562,12 +552,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           flex: 4,
           child: Text(
             label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9.5,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 9.5, color: context.palette.muted),
           ),
         ),
         Expanded(
@@ -575,8 +560,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
           child: Text(
             value,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               color: context.palette.ink,
@@ -587,12 +570,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           width: 44,
           child: Text(
             unit,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 8.5,
-              color: context.palette.muted,
-            ),
+            style: TextStyle(fontSize: 8.5, color: context.palette.muted),
           ),
         ),
         SizedBox(
@@ -601,8 +579,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
             cell,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
               color: context.palette.muted.withValues(alpha: 0.8),
             ),

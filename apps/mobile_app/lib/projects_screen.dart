@@ -56,6 +56,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// Why the last rename did not go through, in words, until the next one does.
   String? _renameNote;
 
+  /// Whether the last read of the list failed. A load that fails is a state of
+  /// the screen with a way out of it, not a note beside a list that is not
+  /// there.
+  bool _loadFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -70,22 +75,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Future<void> _refresh() async {
     List<Project> list;
-    String? why;
+    var failed = false;
     try {
-      list = await _store.list();
+      list = await _store.list().timeout(AppState.storeTimeout);
     } catch (e) {
       // A load that fails must end in words, not in a spinner. A spinner that
       // never stops is a screen with no answer on it, and the reader has no
       // way to tell a slow disk from a broken app.
+      //
+      // The words are the screen's, not the exception's. `e.toString()` put a
+      // FileSystemException, its class name and its path in the middle of an
+      // Arabic sentence: a reader cannot act on it and it reads as a crash.
+      // The exception goes to the log, where the person who can act on it is.
       list = const [];
-      why = '$e';
+      failed = true;
+      debugPrint('projects: the list could not be read: $e');
     }
     if (!mounted) return;
     setState(() {
       _projects = list;
       _loaded = true;
-      if (why != null)
-        _renameNote = trf('the list could not be read: {0}', [why]);
+      _loadFailed = failed;
     });
   }
 
@@ -133,7 +143,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       initial: '${p.name} copy',
     );
     if (name == null || name.trim().isEmpty) return;
-    await _store.duplicate(p, name.trim());
+    await _store.duplicate(p, name.trim()).timeout(AppState.storeTimeout);
     await _refresh();
   }
 
@@ -195,20 +205,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         field: TextField(
           controller: c,
           autofocus: true,
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 14,
-            color: Colors.white,
-          ),
+          style: const TextStyle(fontSize: 14, color: Colors.white),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11,
-              color: Color(0xFF9FB3C8),
-            ),
+            labelStyle: const TextStyle(fontSize: 11, color: Color(0xFF9FB3C8)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
@@ -312,6 +312,33 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   /// The reason the last rename did not go through, on the page rather than in
   /// a log: a rename that silently does nothing reads as the app ignoring him.
+  /// The list could not be read: one sentence and the way back, and no
+  /// exception in the reader's face.
+  Widget _loadFailedBanner() => Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    decoration: BoxDecoration(
+      color: context.palette.review.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.45)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tr('We could not read the projects folder.'),
+          style: TextStyle(
+            fontSize: 11.5,
+            height: 1.4,
+            color: context.palette.review,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _button(tr('Try again'), _refresh),
+      ],
+    ),
+  );
+
   Widget _renameBanner() => Container(
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -323,10 +350,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     child: Text(
       trf('The name was not changed: {0}', [_renameNote!]),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: 11,
-        height: 1.4,
+        height: lineHeight(1.4),
         color: context.palette.review,
       ),
     ),
@@ -352,17 +377,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   List<Widget> _projectList() {
     if (!_loaded) {
-      return const [
-        SizedBox(
+      return [
+        const SizedBox(
           height: 80,
           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        ),
+        Center(
+          child: Text(
+            tr('Reading the projects folder…'),
+            style: TextStyle(
+              fontSize: 12,
+              color: Palette.of(Theme.of(context).brightness).textSecondary,
+            ),
+          ),
         ),
       ];
     }
     if (_projects.isEmpty) {
       return [
+        if (_loadFailed) _loadFailedBanner(),
         if (_renameNote != null) _renameBanner(),
-        SectionLabel('PROJECTS', trailing: 'none yet'),
+        SectionLabel(tr('PROJECTS'), trailing: tr('none yet')),
         Container(
           decoration: sheetCard(context.palette),
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
@@ -372,28 +407,24 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               Text(
                 tr('No projects yet'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: Palette.of(Theme.of(context).brightness).textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text(
                 tr(
                   'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
                 ),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 12.5,
-                  height: 1.5,
+                  height: lineHeight(1.5),
                   color: Palette.of(Theme.of(context).brightness).textSecondary,
                 ),
               ),
               const SizedBox(height: 16),
-              _button('CREATE A PROJECT', _newProject),
+              _button(tr('CREATE A PROJECT'), _newProject),
             ],
           ),
         ),
@@ -405,11 +436,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // card is light, and white on white hid every project name from him.
     final pal = Palette.of(Theme.of(context).brightness);
     return [
+      if (_loadFailed) _loadFailedBanner(),
       if (_renameNote != null) _renameBanner(),
-      // Making a project is the reason to be on this tab, so it is a button on
-      // the page and not only the word NEW in the top bar.
-      _button(tr('NEW PROJECT'), _newProject),
-      const SizedBox(height: 14),
+      // One create button on this tab, and it is the one under the list: on a
+      // phone the list grows past the fold and the thumb is at the bottom, so a
+      // button at the top is a button that walks away from the hand. The two
+      // read as one control repeated, which is how they were reported.
       // The count belongs in the label, not in the dim trailing note: at the
       // trailing position it was too faint to read on the dark card.
       SectionLabel(trf('PROJECTS · {0} saved', ['${_projects.length}'])),
@@ -433,8 +465,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: pal.textPrimary,
@@ -489,7 +519,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   ],
                 ),
                 if (p.hasDuplicate) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Text(
                     trf(
                       'Same numbers as {0}. That is one project saved twice, from '
@@ -498,25 +528,21 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       [p.duplicates.map((q) => q.name).join(', ')],
                     ),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11.5,
-                      height: 1.35,
+                      height: lineHeight(1.35),
                       color: MColors.review,
                     ),
                   ),
                 ],
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 // "no inputs yet" on every card is noise: a project with nothing
                 // in it already says so by having nothing under its name.
                 if (p.modules.isNotEmpty)
                   Text(
                     trf('inputs: {0}', [_modules(p)]),
                     style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11.5,
-                      height: 1.4,
+                      height: lineHeight(1.4),
                       color: pal.textSecondary,
                     ),
                   ),
@@ -528,11 +554,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       tr(
                         'saved on an older model: its numbers came from an engine that has changed',
                       ),
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                      style: TextStyle(
                         fontSize: 10.5,
-                        height: 1.35,
+                        height: lineHeight(1.35),
                         color: Color(0xFFFFB74D),
                       ),
                     ),
@@ -540,10 +564,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 Text(
                   trf('last saved {0}', [_when(p.modified)]),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10.5,
-                    letterSpacing: 0.4,
+                    letterSpacing: track(0.4),
                     color: pal.textSecondary,
                   ),
                 ),
@@ -576,7 +598,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       note: 'the workbook stays the reference for every number; a project is your copy of the inputs, not a replacement for it',
     ),
     SheetFixed(label: 'Where', value: 'app documents / ${_store.folderName}'),
-    const SectionLabel('WHY'),
+    SectionLabel('WHY'),
     Container(
       decoration: sheetCard(context.palette),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -585,10 +607,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 12.5,
-          height: 1.6,
+          height: lineHeight(1.6),
           color: Palette.of(Theme.of(context).brightness).textSecondary,
         ),
       ),
@@ -606,11 +626,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+        style: TextStyle(
           fontSize: 11.5,
-          letterSpacing: 1.4,
+          letterSpacing: track(1.4),
           fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
@@ -649,7 +667,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       style: TextButton.styleFrom(
         backgroundColor: bg,
         foregroundColor: fg,
-        minimumSize: const Size(48, 48),
+        minimumSize: Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         tapTargetSize: MaterialTapTargetSize.padded,
         shape: RoundedRectangleBorder(
@@ -660,10 +678,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
-          letterSpacing: 1.0,
+          letterSpacing: track(1.0),
           fontWeight: FontWeight.w700,
           color: fg,
         ),

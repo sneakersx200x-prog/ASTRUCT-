@@ -36,10 +36,8 @@ class SeismicNote extends StatelessWidget {
             child: Text(
               tr(text),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
-                height: 1.45,
+                height: lineHeight(1.45),
                 color: context.palette.review,
               ),
             ),

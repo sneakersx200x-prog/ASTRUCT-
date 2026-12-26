@@ -5,6 +5,8 @@ library;
 
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../design/system/tokens.dart';
@@ -172,7 +174,7 @@ class _FrameViewState extends State<FrameView> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
-              height: 1.4,
+              height: lineHeight(1.4),
             ),
           ),
           const SizedBox(height: 6),
@@ -283,7 +285,7 @@ class _FrameViewState extends State<FrameView> {
                   ? p.warning
                   : p.textSecondary,
               fontSize: 11,
-              height: 1.5,
+              height: lineHeight(1.5),
             ),
           ),
         ]),
@@ -311,7 +313,7 @@ class _FrameViewState extends State<FrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
-                height: 1.45,
+                height: lineHeight(1.45),
               ),
             ),
             const SizedBox(height: 6),
@@ -925,7 +927,7 @@ class _FrameViewState extends State<FrameView> {
     on: on,
     onTap: tap,
     palette: p,
-    ltr: label.contains('kN'),
+    ltr: label.contains(unitOf('kN')),
   );
 
   Widget _slider(
@@ -992,7 +994,7 @@ class _FrameBadge extends StatelessWidget {
             color: p.warning,
             fontSize: 9.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
+            letterSpacing: track(0.6),
           ),
         ),
       ),

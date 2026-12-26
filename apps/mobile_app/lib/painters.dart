@@ -31,11 +31,10 @@ abstract class _Base extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: MColors.dimension,
           fontSize: size,
-          height: 1,
-          fontFamily: 'Roboto',
-          fontFamilyFallback: const ['NotoSansArabic'],
+          height: lineHeight(1),
         ),
       ),
       textDirection: TextDirection.ltr,

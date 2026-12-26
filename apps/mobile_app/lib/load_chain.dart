@@ -29,6 +29,7 @@ import 'dart:math' as math;
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'load_model.dart';
+import 'l10n.dart';
 
 enum ChainKind { panel, beam, column, footing, pile, soil, selfWeight }
 
@@ -287,6 +288,23 @@ class LoadChain {
   }
 
   /// What arrives at [id]: the edges that end on it.
+  /// The chain's own base load at a column: the floors' share once per floor,
+  /// and the column's own weight once.
+  ///
+  /// The one expression for it. It was written out at each call site - in the
+  /// footing rows, in the chain screen's base row, in the add-footings action -
+  /// and a number that is written out three times is a number that will one day
+  /// be three numbers.
+  double baseLoadOf(String columnId) {
+    final perFloor = arrivingAt(columnId)
+        .where((l) => l.from != kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    final own = arrivingAt(columnId)
+        .where((l) => l.from == kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    return perFloor * floors + own;
+  }
+
   List<ChainLink> arrivingAt(String id) => [
     for (final l in links)
       if (l.to == id) l,
@@ -699,10 +717,20 @@ class LoadChain {
     /// The loads the areal figure is made of, so the screen can print the three
     /// lines separately instead of one total nobody can take apart.
     LoadModel? loads,
+
+    /// The areal load to run the chain on, when it is not the design one.
+    ///
+    /// One use: the service chain. The floor's weight on a panel is the only
+    /// part of this chain that carries factors - the beams' own weight and the
+    /// wall are at 1.0 already - so handing in the unfactored areal load gives
+    /// the unfactored load at every column, on the same links, by the same
+    /// path. A crack width is a service-load question, and a number derived by
+    /// dividing a factored one is a number nobody computed.
+    double? arealKnm2Override,
   }) {
     final xs = model.xLines, ys = model.yLines;
     final nx = model.xSpans.length, ny = model.ySpans.length;
-    final w = model.designLoadKnm2;
+    final w = arealKnm2Override ?? model.designLoadKnm2;
 
     // No design load: there is no chain to follow, so none is built. Every
     // stage says so, and a chain of zeros would carry the zero to the soil
@@ -842,16 +870,19 @@ class LoadChain {
         final shareYBeam = !twoWay
             ? (shortIsX ? strip : 0.0)
             : (shortIsX ? trapezoid : triangle);
+        // The basis is a sentence the reader meets beside the area, so it is
+        // translated where it is built: the screen cannot translate a string
+        // that already carries the number.
         final basisX = !twoWay
-            ? 'one-way strip ${_f(shareXBeam)} m2'
+            ? trf('one-way strip {0} m2', [_f(shareXBeam)])
             : (shortIsX
-                  ? '45 deg triangle ${_f(shareXBeam)} m2'
-                  : '45 deg trapezoid ${_f(shareXBeam)} m2');
+                  ? trf('45 deg triangle {0} m2', [_f(shareXBeam)])
+                  : trf('45 deg trapezoid {0} m2', [_f(shareXBeam)]));
         final basisY = !twoWay
-            ? 'one-way strip ${_f(shareYBeam)} m2'
+            ? trf('one-way strip {0} m2', [_f(shareYBeam)])
             : (shortIsX
-                  ? '45 deg trapezoid ${_f(shareYBeam)} m2'
-                  : '45 deg triangle ${_f(shareYBeam)} m2');
+                  ? trf('45 deg trapezoid {0} m2', [_f(shareYBeam)])
+                  : trf('45 deg triangle {0} m2', [_f(shareYBeam)]));
 
         // A hole takes its area out of every share in proportion, so the four
         // shares still add up to the panel's own net area. Stated in the basis
@@ -860,7 +891,7 @@ class LoadChain {
         final scale = area == 0 ? 0.0 : net / area;
         final holeNote = openings.isEmpty
             ? ''
-            : ' of ${_f(net)} m2 net, ${_f(area - net)} m2 opening';
+            : trf(' of {0} m2 net, {1} m2 opening', [_f(net), _f(area - net)]);
 
         void addPanelShare(String beam, double grossShare, String basis) {
           final areaShare = grossShare * scale;

@@ -378,12 +378,7 @@ class SourceBadge extends StatelessWidget {
     final colour = source.colour(context.palette);
     final text = Text(
       '${source.badge.split(' ').first} ${source.shortBadge}',
-      style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
-        fontSize: 8.5,
-        color: colour,
-      ),
+      style: TextStyle(fontSize: 8.5, color: colour),
     );
     if (onTap == null) return text;
     return InkWell(
@@ -407,10 +402,8 @@ class SourceLine extends StatelessWidget {
     final p = context.palette;
     final size = dense ? 10.0 : 10.5;
     final style = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: size,
-      height: 1.3,
+      height: lineHeight(1.3),
       color: source.colour(p),
     );
     // The badge is Arabic and the reference is not. Set as one paragraph, the

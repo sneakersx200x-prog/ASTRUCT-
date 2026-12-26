@@ -9,6 +9,8 @@
 // clause's third candidate value is not legible in our only copy of p 4-56.
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import '../eq/eq_node.dart';
 import '../pi_extension.dart';
 import 'eq_view.dart';
@@ -58,10 +60,8 @@ class PiExtensionRows extends StatelessWidget {
           Text(
             'ANCHORAGE PAST P.I.  \u00B7  cl. $kPiClauseRef, p $kPiClausePage',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
-              letterSpacing: 0.6,
+              letterSpacing: track(0.6),
               fontWeight: FontWeight.w700,
               color: muted,
             ),
@@ -99,10 +99,8 @@ class PiExtensionRows extends StatelessWidget {
             'two that are legible on our copy. The third value is not legible on '
             'p $kPiClausePage, so a pass here is provisional.',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: muted,
             ),
           ),
@@ -122,8 +120,6 @@ class PiExtensionRows extends StatelessWidget {
           child: Text(
             cell,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: ink,
@@ -135,8 +131,6 @@ class PiExtensionRows extends StatelessWidget {
             '${row.availableMm.toStringAsFixed(0)} mm '
             '${ok ? '\u2265' : '<'} ${required.toStringAsFixed(0)} mm',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12.5,
               fontFeatures: const [FontFeature.tabularFigures()],
               color: ink,
@@ -152,11 +146,9 @@ class PiExtensionRows extends StatelessWidget {
           child: Text(
             ok ? 'OK' : 'FAIL',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
+              letterSpacing: track(0.4),
               color: ok ? okColor : failColor,
             ),
           ),

@@ -255,8 +255,6 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             tr('No combined footing is designed: {0} missing.')
                 .replaceFirst('{0}', '${rows.length}'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               color: context.palette.ink,
@@ -272,10 +270,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                     child: Text(
                       '${r.what} — ${r.where}',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11,
-                        height: 1.4,
+                        height: lineHeight(1.4),
                         color: context.palette.ink,
                       ),
                     ),
@@ -296,10 +292,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
               'builds from, so nothing is drawn until these are entered.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -380,7 +374,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Sum of service loads',
         value: _f(d.sumServiceKn, 0),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Resultant from column 1',
@@ -406,12 +400,12 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Footing self weight',
         value: _f(d.selfWeightKn, 0),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Total service load',
         value: _f(d.totalServiceKn, 0),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'Overhang a1 / a2',
@@ -426,12 +420,12 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Pressure average',
         value: _f(d.qAvgKnm2, 1),
-        unit: 'kN/m²',
+        unit: unitOf('kN/m²'),
       ),
       SheetValue(
         label: 'Pressure max / min',
         value: '${_f(d.qMaxKnm2, 1)} / ${_f(d.qMinKnm2, 1)}',
-        unit: 'kN/m²',
+        unit: unitOf('kN/m²'),
       ),
       SheetValue(
         label: 'q max / q allowable',
@@ -479,17 +473,17 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Total ultimate load',
         value: _f(d.totalUltimateKn, 0),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'q ultimate max / min',
         value: '${_f(d.quMaxKnm2, 1)} / ${_f(d.quMinKnm2, 1)}',
-        unit: 'kN/m²',
+        unit: unitOf('kN/m²'),
       ),
       SheetValue(
         label: 'Strip load w',
         value: _f(d.stripLoadKnm, 1),
-        unit: 'kN/m',
+        unit: unitOf('kN/m'),
         note: 'the factored columns only, spread over the strip',
       ),
       const SizedBox(height: 16),
@@ -498,7 +492,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Governing shear V',
         value: _f(d.vGovernKn, 1),
-        unit: 'kN',
+        unit: unitOf('kN'),
         note: 'the largest of the four sections at d from the faces',
       ),
       SheetValue(
@@ -522,7 +516,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Punching load',
         value: _f(d.punchingLoadKn, 1),
-        unit: 'kN',
+        unit: unitOf('kN'),
       ),
       SheetValue(
         label: 'q_up / q_cup',
@@ -537,17 +531,17 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Largest sagging M',
         value: _f(d.maxSaggingKnm, 1),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       SheetValue(
         label: 'Largest hogging M',
         value: _f(d.maxHoggingKnm, 1),
-        unit: 'kN·m',
+        unit: unitOf('kN·m'),
       ),
       SheetValue(
         label: 'Bottom steel required',
         value: _f(d.asBottomRequiredMm2, 0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
         note:
             'minimum ${_f(d.asMinMm2, 0)} mm², strip minimum ${_f(d.stripMinMm2, 0)} mm²',
       ),
@@ -561,7 +555,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: 'Top steel required',
         value: _f(d.asTopRequiredMm2, 0),
-        unit: 'mm²',
+        unit: unitOf('mm²'),
         note:
             'from the hogging moment, d ${_f(d.topDepthMm, 0)} mm from the top face',
       ),
@@ -642,10 +636,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             'code\'s, not yours to set.',
           ),
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
-            height: 1.4,
+            height: lineHeight(1.4),
             color: context.palette.muted,
           ),
         ),
@@ -696,10 +688,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           'the engine is the calculation and this table is the input.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.45,
+          height: lineHeight(1.45),
           color: context.palette.muted,
         ),
       ),
@@ -747,9 +737,13 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             overflow: TextOverflow.ellipsis,
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9.5,
-              letterSpacing: 1.1,
+              letterSpacing: track(1.1),
               fontWeight: FontWeight.w700,
               color: p.mutedDeep,
             ),
@@ -768,7 +762,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                     maxLines: 1,
                     style: type.item.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 21,
                       fontWeight: FontWeight.w700,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -783,7 +781,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                   unit,
                   style: type.meta.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 10,
                     color: p.mutedDeep,
                   ),
@@ -798,7 +800,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             overflow: TextOverflow.ellipsis,
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 9.5,
               height: 1.25,
               color: p.mutedDeep,
@@ -852,7 +858,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
                   ),
             style: type.meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               color: p.mutedDeep,
             ),
           ),
@@ -875,10 +885,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
-            letterSpacing: 0.8,
+            letterSpacing: track(0.8),
             fontWeight: FontWeight.w700,
             color: context.palette.muted,
           ),
@@ -900,12 +908,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       child: TextFormField(
         initialValue: text,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 12,
-          color: context.palette.ink,
-        ),
+        style: TextStyle(fontSize: 12, color: context.palette.ink),
         decoration: InputDecoration(
           labelText: label,
           isDense: true,

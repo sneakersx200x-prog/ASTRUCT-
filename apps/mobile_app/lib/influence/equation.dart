@@ -8,6 +8,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 /// هل السلسلة فيها أي حرف أو ترقيم عربي؟ (U+0600–U+06FF) + علامات الترقيم العربية.
 ///
 /// سطر المعادلة لازم يبقى لاتيني بالكامل: رمز، أرقام، `+ − × ÷ = ( ) / . ,` ووحدات.
@@ -166,7 +168,7 @@ class EqText extends StatelessWidget {
           style: TextStyle(
             color: textColor,
             fontSize: fontSize,
-            height: 1.45,
+            height: lineHeight(1.45),
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -177,7 +179,7 @@ class EqText extends StatelessWidget {
             style: TextStyle(
               color: subtleColor,
               fontSize: fontSize - 0.5,
-              height: 1.35,
+              height: lineHeight(1.35),
             ),
           ),
       ],

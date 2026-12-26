@@ -178,6 +178,7 @@ class AggregateIsoPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: soft,
           fontSize: 10,
           // The app's own face, as `app_theme` sets for every other label.
@@ -186,8 +187,6 @@ class AggregateIsoPainter extends CustomPainter {
           // which draws one solid box per glyph - so `حبيبة 20 مم` was cut as
           // `حبيبة ▮ مم`, a size rendered as a box on a drawing that prints
           // sizes.
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.rtl,

@@ -55,6 +55,7 @@ class BeamDesignInputs {
     this.mildSteel,
     this.section,
     this.concreteModulusMpa,
+    this.sustainedLiveFraction,
     this.elementLabel = '',
   });
 
@@ -68,6 +69,12 @@ class BeamDesignInputs {
   /// Ec in N/mm2. The app has no source for it yet, so it is null and the crack
   /// check refuses by name instead of using 4400 sqrt(fcu).
   final double? concreteModulusMpa;
+
+  /// The share of the live load that is sustained, for the long-term
+  /// deflection. Null is the code's own position: it names "the permanent part
+  /// of the live loads" and prints no value for it, so it is the designer's and
+  /// the long-term term is not computed without it.
+  final double? sustainedLiveFraction;
 
   /// Which element this is, so a refusal names the beam to go and set rather
   /// than saying "exposure missing" somewhere on a building.
@@ -205,6 +212,10 @@ class BeamDesign {
     required this.dTopMm,
     required this.fireLine,
     required this.assumptions,
+    this.torsion,
+    this.sideBarsPerFace = 0,
+    this.sideBarDiaMm = 0,
+    this.sideBarSpacingMm = 0,
     required this.governing,
     this.governingKey = '',
     this.governingArgs = const [],
@@ -231,6 +242,8 @@ class BeamDesign {
     this.serviceMomentKNm = 0,
     this.serviceHoggingKNm = 0,
     this.crackLine = '',
+    this.deflectionLine = '',
+    this.deflectionComputed = false,
     this.asPrimePosMm2 = 0,
     this.asPrimeNegMm2 = 0,
     this.reliesOnCompressionSteel = false,
@@ -257,6 +270,12 @@ class BeamDesign {
   /// The crack check of cl. 4-3-2, or the reason it did not run.
   final String crackLine;
 
+  /// The deflection check, or the reason it did not run, and whether it ran.
+  /// A beam whose checks pass and whose deflection was never computed is
+  /// PARTIAL on the screen, and this is the flag that says so.
+  final String deflectionLine;
+  final bool deflectionComputed;
+
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
 
@@ -282,6 +301,23 @@ class BeamDesign {
 
   /// What the fire check says, in words, including when it was not evaluated.
   final String fireLine;
+
+  /// The torsion design of the section that was chosen, or null when this beam
+  /// carries no torque. It was computed for every candidate - a section that
+  /// cannot carry the torsion is dropped - and then thrown away at the return,
+  /// so the beam's own verdict could not read it and a line whose torsion was
+  /// refused came back PASS. The same object the candidate search judged, not a
+  /// second computation.
+  final TorsionDesign? torsion;
+
+  /// cl 6-3-1-9 (5) and (6): side-face bars on a deep beam, at 300 mm or
+  /// closer, of a diameter at least sqrt(S_b b / f_y). The engine computed all
+  /// three on every beam and no reader existed anywhere, so the drawing did not
+  /// show them and the bar list did not order them: a beam over 600 mm deep was
+  /// detailed without the bars its own clause asks for.
+  final int sideBarsPerFace;
+  final double sideBarDiaMm;
+  final double sideBarSpacingMm;
 
   /// Everything the design rests on that is not the code: stated, not implied.
   final List<String> assumptions;
@@ -390,6 +426,8 @@ BeamDesign designBeamLine(
   BeamDesignInputs inp, {
   double serviceMomentKNm = 0,
   double serviceHoggingKNm = 0,
+  String deflectionLine = '',
+  bool deflectionComputed = false,
 }) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
@@ -846,6 +884,12 @@ BeamDesign designBeamLine(
   }
 
   return BeamDesign(
+    torsion: chosen.torsion,
+    sideBarsPerFace: chosen.sideBarsPerFace,
+    sideBarDiaMm: chosen.sideBarDiaMm,
+    // The spacing is the engine's own 300 mm, cl 6-3-1-9 (5), and it is not a
+    // field on the result: the bar count above is what that spacing produced.
+    sideBarSpacingMm: chosen.sideBarsPerFace > 0 ? 300 : 0,
     review: chosen.review,
     asPrimePosMm2: chosen.asPrimePos,
     asPrimeNegMm2: chosen.asPrimeNegLeft > chosen.asPrimeNegRight
@@ -863,6 +907,8 @@ BeamDesign designBeamLine(
     serviceMomentKNm: serviceMomentKNm,
     serviceHoggingKNm: serviceHoggingKNm,
     crackLine: _crackRefusal(inp),
+    deflectionLine: deflectionLine,
+    deflectionComputed: deflectionComputed,
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
     // The area, not the moment. This line once passed the moment through as
@@ -1015,10 +1061,9 @@ String _crackRefusal(BeamDesignInputs inp) {
         '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for $who; '
         'the mildest section is not assumed';
   }
-  if (inp.concreteModulusMpa == null) {
-    return 'REVIEW | $who: crack width not checked. Ec is not set '
-        '(BeamDesignInputs.concreteModulusMpa, N/mm2). It has no source in the '
-        'app yet and is not defaulted';
-  }
+  // Ec is no longer a refusal: Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» gives it, and
+  // lib/ec_modulus.dart holds it once. A project can still override the field;
+  // what it cannot do any more is leave the check unrun for want of a number
+  // that has a page.
   return '';
 }

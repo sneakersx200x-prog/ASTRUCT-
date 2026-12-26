@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/panelled_screen.dart';
+
+import 'app_frame.dart';
 import 'package:astruct/project_store.dart';
 
 // The screen is pumped here, not only the engine: the sheet is what the
@@ -36,7 +38,10 @@ Future<void> _pump(WidgetTester tester, Map<String, Object?> fields) async {
   tester.view.physicalSize = const Size(1080, 4000);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(home: PanelledScreen()));
+  // The app frame, not a bare MaterialApp: a sheet screen reads its palette
+  // from a SheetScope and asserts without one, so a bare pump renders nothing
+  // and every finder reports a missing screen.
+  await tester.pumpWidget(appFrame(const PanelledScreen()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 60));
 }

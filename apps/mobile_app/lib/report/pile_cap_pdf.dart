@@ -12,6 +12,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../l10n.dart';
+
 import '../seismic_note_text.dart';
 
 import '../pile_cap_engine.dart';
@@ -153,7 +155,7 @@ class PileCapPdfReport {
             lang,
             'Pile capacity Qall',
             _f(d.i.pileCapacityKn, 0),
-            'kN',
+            unitOf('kN'),
             'from the geotechnical report, never derived here',
             'ARITHMETIC',
           ),
@@ -182,7 +184,7 @@ class PileCapPdfReport {
             lang,
             'Group capacity',
             _f(d.i.pileCapacityKn * d.i.pileCount, 0),
-            'kN',
+            unitOf('kN'),
             'n times Qall against Pu ${_f(d.i.puKn, 0)} kN',
             d.pilesWithinCapacity == null
                 ? 'REVIEW'
@@ -213,7 +215,7 @@ class PileCapPdfReport {
             lang,
             'Sum of squares',
             _f(d.sumDx2, 0),
-            'mm²',
+            unitOf('mm²'),
             'identical both ways, the group is symmetric',
             'ARITHMETIC',
           ),
@@ -222,7 +224,7 @@ class PileCapPdfReport {
             lang,
             'Q max / Q min',
             '${_f(d.pileLoadMaxKn, 1)} / ${_f(d.pileLoadMinKn, 1)}',
-            'kN',
+            unitOf('kN'),
             'rigid distribution, every pile equal',
             'ARITHMETIC',
           ),
@@ -267,7 +269,7 @@ class PileCapPdfReport {
             lang,
             'Q_up',
             _f(d.qUpColumn, 2),
-            'kN',
+            unitOf('kN'),
             'Pu less the piles inside the perimeter',
             'ARITHMETIC',
           ),
@@ -386,7 +388,7 @@ class PileCapPdfReport {
             lang,
             'Q at the governing section',
             _f(d.shearX, 0),
-            'kN',
+            unitOf('kN'),
             'three piles beyond the section',
             'ARITHMETIC',
           ),
@@ -466,7 +468,7 @@ class PileCapPdfReport {
             lang,
             'Moment at the face, x',
             _f(d.momentX, 0),
-            'kN·m',
+            unitOf('kN·m'),
             'pile reaction times the arm to the column face',
             'ARITHMETIC',
           ),
@@ -475,7 +477,7 @@ class PileCapPdfReport {
             lang,
             'Moment at the face, y',
             _f(d.momentY, 0),
-            'kN·m',
+            unitOf('kN·m'),
             'pile reaction times the arm to the column face',
             'ARITHMETIC',
           ),
@@ -484,7 +486,7 @@ class PileCapPdfReport {
             lang,
             'As required, x',
             _f(d.asX, 0),
-            'mm²',
+            unitOf('mm²'),
             'k ${_f(d.k, 1)} N/mm², d ${_f(d.flexureDepth, 0)} mm',
             'ARITHMETIC',
           ),
@@ -493,7 +495,7 @@ class PileCapPdfReport {
             lang,
             'As required, y',
             _f(d.asY, 0),
-            'mm²',
+            unitOf('mm²'),
             'M over fy 0.9 d',
             'ARITHMETIC',
           ),
@@ -502,7 +504,7 @@ class PileCapPdfReport {
             lang,
             'Mu,max, x',
             _f(d.muMaxX, 0),
-            'kN·m',
+            unitOf('kN·m'),
             'Rmax ${_f(d.rMax, 3)} from Table 4-1 at fy ${_f(d.i.fy!, 0)}',
             'ARITHMETIC',
           ),
@@ -511,7 +513,7 @@ class PileCapPdfReport {
             lang,
             'Mu,max, y',
             _f(d.muMaxY, 0),
-            'kN·m',
+            unitOf('kN·m'),
             'Rmax from Table 4-1 at fy',
             'ARITHMETIC',
           ),
@@ -557,7 +559,8 @@ class PileCapPdfReport {
             'Clear spacing',
             _f(d.spacingX - d.i.bottomBarMm, 1),
             'mm',
-            'the floor is the greater of the bar and 1.5 x the 20 mm aggregate, '
+            'the floor is the greater of the bar and 1.5 x the '
+                '${_f(d.i.maxAggregateMm!, 0)} mm aggregate, '
                 '${_f(d.i.bottomBarMm > 1.5 * d.i.maxAggregateMm! ? d.i.bottomBarMm : 1.5 * d.i.maxAggregateMm!, 0)} mm; no maximum applies',
             d.clearSpacingOk ? 'WITHIN' : 'REVIEW',
           ),
@@ -568,7 +571,7 @@ class PileCapPdfReport {
             lang,
             'Crack steel, x / y',
             '${_f(d.asCrackX, 0)} / ${_f(d.asCrackY, 0)}',
-            'mm²',
+            unitOf('mm²'),
             'x from the cracked section; both directions are computed and the cap is square',
             'ARITHMETIC',
           ),
@@ -577,7 +580,7 @@ class PileCapPdfReport {
             lang,
             'Governing requirement, x / y',
             '${_f(d.asRequiredX, 0)} / ${_f(d.asRequiredY, 0)}',
-            'mm²',
+            unitOf('mm²'),
             'the greater of the flexure and the crack requirement, each direction',
             'ARITHMETIC',
           ),
@@ -622,7 +625,7 @@ class PileCapPdfReport {
             lang,
             'Service moment',
             _f(d.momentService, 0),
-            'kN·m',
+            unitOf('kN·m'),
             'M over 1.4; the 1.4 is an assumption, not a code factor',
             'ARITHMETIC',
           ),
@@ -650,8 +653,10 @@ class PileCapPdfReport {
             'w_k / w_kmax',
             _f(d.crackRatio, 3),
             '',
-            'against Table 4-12, exposure class ${_f(d.i.exposureWmaxMm, 2)} mm',
-            d.crackOk ? 'WITHIN' : 'OVER',
+            'against Table 4-12, ${d.i.exposureWmaxMm == null ? 'no exposure section set, so no limit' : 'limit ${_f(d.i.exposureWmaxMm!, 2)} mm'}',
+            d.crackLine.isEmpty
+                ? (d.crackOk ? 'WITHIN' : 'OVER')
+                : (d.crackLine.startsWith('PASS') ? 'WITHIN' : 'NOT CHECKED'),
           ),
         ]),
         ReportShell.section(f, lang, 'DIAMETER LOOP', [
@@ -676,7 +681,7 @@ class PileCapPdfReport {
       drawing: (height) => pw.SizedBox(height: height),
       note:
           'The crack check is the tightest number on this sheet and it is what decides the bar size: '
-          'w_k ${_f(d.wk, 3)} mm against a ${_f(d.i.exposureWmaxMm, 2)} mm limit, a ratio of '
+          'w_k ${_f(d.wk, 3)} mm against a ${d.i.exposureWmaxMm == null ? 'limit that is not set' : '${_f(d.i.exposureWmaxMm!, 2)} mm limit'}, a ratio of '
           '${_f(d.crackRatio, 3)}. The loop above is the path to that number, not only its result: every '
           'diameter in the bar library, what the crack check and the flexure check ask of each, the bars and '
           'the spacing it lands on, its w_k, and whether it clears the clear-spacing floor and the '
@@ -738,7 +743,7 @@ class PileCapPdfReport {
             lang,
             'Tie force T',
             _f(d.tensionKn, 0),
-            'kN',
+            unitOf('kN'),
             'Q max over tan θ',
             'ARITHMETIC',
           ),
@@ -747,7 +752,7 @@ class PileCapPdfReport {
             lang,
             'Strut force C',
             _f(d.compressionKn, 0),
-            'kN',
+            unitOf('kN'),
             'Q max over sin θ',
             'ARITHMETIC',
           ),
@@ -769,7 +774,7 @@ class PileCapPdfReport {
             lang,
             'Bearing area',
             _f(d.bearingArea, 0),
-            'mm²',
+            unitOf('mm²'),
             'the column footprint',
             'ARITHMETIC',
           ),
@@ -787,7 +792,7 @@ class PileCapPdfReport {
             lang,
             'P bearing',
             _f(d.bearingCapacityKn, 0),
-            'kN',
+            unitOf('kN'),
             'cl 4-2-4-1; Pu ${_f(d.i.puKn, 0)} kN, ratio ${_f(d.bearingRatio, 3)}',
             d.bearingOk ? 'WITHIN' : 'OVER',
           ),

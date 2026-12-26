@@ -8,11 +8,15 @@
 // but no wall of his has ever been checked through them.
 
 import 'package:pdf/pdf.dart';
+
+import '../l10n.dart';
+
 import 'package:pdf/widgets.dart' as pw;
 
 import '../wall_engine.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'report_shell.dart';
 import '../verdict_order.dart';
 
@@ -128,7 +132,7 @@ class WallPdfReport {
             lang,
             'Areq',
             _f(w.areq, 1),
-            'mm²',
+            unitOf('mm²'),
             'Pu over 0.8 × 0.35 f_cu (1 − (kH/32t)²)',
             'ARITHMETIC ONLY',
           ),
@@ -137,7 +141,7 @@ class WallPdfReport {
             lang,
             'As,min / As,max',
             '${_f(w.asMinTotalMm2, 1)} / ${_f(w.asMax, 1)}',
-            'mm²',
+            unitOf('mm²'),
             '0.50 % of Areq, 4 % of Ac',
             'ARITHMETIC ONLY',
           ),
@@ -146,7 +150,7 @@ class WallPdfReport {
             lang,
             'Capacity',
             _f(w.capacityKn, 1),
-            'kN',
+            unitOf('kN'),
             'the same bracket, on Ac',
             'ARITHMETIC ONLY',
           ),
@@ -155,7 +159,7 @@ class WallPdfReport {
             lang,
             'Pu',
             _f(i.puKn, 1),
-            'kN',
+            unitOf('kN'),
             '',
             'ARITHMETIC ONLY',
           ),
@@ -194,7 +198,7 @@ class WallPdfReport {
             lang,
             'Md',
             _f(w.md, 1),
-            'kN·m',
+            unitOf('kN·m'),
             'the largest of M2, Mi + Madd, M1 + Madd/2 and Pu emin',
             'ARITHMETIC ONLY',
           ),
@@ -212,7 +216,7 @@ class WallPdfReport {
             lang,
             'As,prov / per face',
             '${_f(w.asProvided, 0)} / ${_f(w.asPerFace, 0)}',
-            'mm²',
+            unitOf('mm²'),
             'ρ % of Ac, split between the two faces',
             'ARITHMETIC ONLY',
           ),
@@ -221,7 +225,7 @@ class WallPdfReport {
             lang,
             'Mcap',
             _f(w.mCap, 1),
-            'kN·m',
+            unitOf('kN·m'),
             'Pb ${_f(w.pb, 1)} kN, Mcb ${_f(w.mcb, 1)} kN·m, P0 ${_f(w.p0, 1)} kN',
             'ARITHMETIC ONLY',
           ),
@@ -303,22 +307,17 @@ class WallPdfReport {
     );
   }
 
-  /// The smallest scale the elevation prints at: 1:160.
+  /// The height the elevation needs at [kWallSmallestScale]: the wall's height
+  /// at that scale plus the [kWallPad] above and below.
   ///
   /// Measured on the set, not assumed: the wall sheet leaves 129 pt for W1's
   /// drawing and 115 pt for W2's, which print a 3 m wall at 1:123 and 1:155.
   /// 1:50 (230 pt), 1:100 (145 pt) and 1:125 (128 pt) are all finer than this
   /// sheet ever gets, so a floor at any of them would refuse pages that print
   /// today. 1:160 is the coarsest it may print at, and the floor is 113.1 pt.
-  static const double smallestScale = 1 / 160;
-
-  /// The height the elevation needs at [smallestScale]: the wall's height at
-  /// that scale plus the 30 pt pad above and below.
   double get minDrawingHeight {
-    const ptPerMm = 2.834645669;
-    const pad = 30.0;
     final hMm = (wall.input.height ?? 3000);
-    return hMm * smallestScale * ptPerMm + 2 * pad;
+    return hMm * kWallSmallestScale * kPtPerMm + 2 * kWallPad;
   }
 
   /// The wall in elevation, drawn to its own proportions: the two faces, the
@@ -331,7 +330,7 @@ class WallPdfReport {
   ) {
     final l = w.input.length ?? 3000;
     final h = w.input.height ?? 3000;
-    const pad = 30.0;
+    const pad = kWallPad;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / l);
     final wPix = l * scale, hPix = h * scale;
     final ox = (size.x - wPix) / 2, oy = (size.y - hPix) / 2;

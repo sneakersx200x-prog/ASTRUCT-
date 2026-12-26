@@ -287,12 +287,7 @@ class _ContinuousPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(
-          color: colour,
-          fontSize: size,
-          fontFamily: 'Roboto',
-          fontFamilyFallback: const ['Manrope'],
-        ),
+        style: TextStyle(color: colour, fontSize: size),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -360,6 +355,7 @@ class BeamDiagramCard extends StatelessWidget {
                     Text(
                       name,
                       style: TextStyle(
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         color: context.palette.ink,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -368,6 +364,7 @@ class BeamDiagramCard extends StatelessWidget {
                     Text(
                       '$spans m',
                       style: TextStyle(
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         color: context.palette.muted,
                         fontSize: 11,
                       ),

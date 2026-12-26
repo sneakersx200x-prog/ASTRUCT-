@@ -33,12 +33,31 @@ import 'plan_outline.dart';
 import 'plan_layers.dart';
 import 'plan_members_panel.dart';
 import 'plan_to_model.dart';
+import '../dxf/dxf_document.dart' show dxfBytes;
+import '../dxf/dxf_export_button.dart';
+import '../dxf/plan_dxf.dart';
 
 /// Tracking in the app's own face. Arabic is a joined script: letter spacing
 /// pulls the joins apart and the word reads as broken letters, so the spacing a
 /// Latin label can carry is zero in Arabic. One function so every label on the
 /// sheet answers the same way.
 double planTracking(double latin) => isArabic ? 0 : latin;
+
+/// The sheet's family and its Arabic fallback, in one place.
+///
+/// These two lines were copied twenty-one times in this file, and one copy had
+/// lost the fallback - so the one label that is a number today would have been
+/// empty boxes the day someone translated it. A style that needs a different
+/// family is a style that should say why in a comment; nothing on this sheet
+/// does.
+TextStyle _manrope(TextStyle s) => s.copyWith(
+  fontFamily: 'Manrope',
+  fontFamilyFallback: const [
+    'IBMPlexSansArabic',
+    'NotoSansMath',
+    'NotoSansArabic',
+  ],
+);
 
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key, required this.initial, this.onChanged});
@@ -117,7 +136,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   double _camYaw = -20 * math.pi / 180;
   double _camPitch = Building3DPainter.defaultPitch;
   double _camZoom = 1;
-  final Offset _camPan = Offset.zero;
+  Offset _camPan = Offset.zero;
+
+  /// The zoom when the two fingers went down. A pinch reports its scale from
+  /// the start of the gesture, so multiplying by it every frame compounds:
+  /// two small pinches zoomed far more than one big one of the same size.
+  double _camZoomAtStart = 1;
   final GlobalKey _preview3dKey = GlobalKey();
 
   /// The list of what this screen does not do yet, opened by a tap: a screen
@@ -395,6 +419,154 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _commit(_doc.withStoreId(id, row.id));
   }
 
+  // ---- dragging a member ---------------------------------------------------
+  /// The drawing as it was when the finger went down, so a drag is one edit
+  /// from one starting point rather than an accumulation of frames that drifts.
+  PlanDoc? _dragBase;
+  Offset _dragFrom = Offset.zero;
+  String? _dragId;
+
+  /// The set being dragged, when the drag started on a picked member.
+  Set<String>? _dragSet;
+
+  void _dragBegin(String id, Offset model) {
+    // A drag that starts on one of the picked members moves all of them: the
+    // set is the thing the user picked, and moving one of it would silently
+    // unpick the rest.
+    if (_pickMany && _picked.contains(id)) _dragSet = Set<String>.of(_picked);
+    _dragBase = _doc;
+    _dragId = id;
+    _dragFrom = model;
+    _history.liveBegin();
+    // A set being dragged has no single picked member, so it has no corner
+    // handles: the handles correct one member, and the set is not one member.
+    setState(() => _selectedId = _dragSet == null ? id : null);
+  }
+
+  void _dragTo(Offset model) {
+    final base = _dragBase;
+    final id = _dragId;
+    if (base == null || id == null) return;
+    // The move is snapped, not the finger: a member lands on the grid the
+    // drawing is set out on, and an unsnapped drag puts a wall at 4.037 m.
+    final step = _snap.grid ? _snap.gridStepM : 0.05;
+    final raw = model - _dragFrom;
+    final delta = Offset(
+      (raw.dx / step).roundToDouble() * step,
+      (raw.dy / step).roundToDouble() * step,
+    );
+    final set = _dragSet;
+    final next = set != null ? base.moveMany(set, delta) : base.move(id, delta);
+    if (identical(next, _doc)) return;
+    _history.live(next);
+    widget.onChanged?.call(next);
+    setState(() {});
+  }
+
+  /// The members picked together, and whether picking several is armed.
+  ///
+  /// One member at a time is the drawing's everyday gesture, so picking many
+  /// is a mode the user turns on: a tap that adds to a set is a different
+  /// gesture from a tap that picks, and a drawing that guessed which one was
+  /// meant would pick the wrong member half the time.
+  final Set<String> _picked = <String>{};
+  bool _pickMany = false;
+
+  void _togglePickMany() {
+    setState(() {
+      _pickMany = !_pickMany;
+      _picked.clear();
+      if (_pickMany) {
+        _tool = PlanTool.select;
+        _selectedId = null;
+      }
+    });
+  }
+
+  void _togglePicked(String id) {
+    setState(() {
+      if (!_picked.remove(id)) _picked.add(id);
+    });
+  }
+
+  /// The end of a member picked up: the drawing is corrected at its corners.
+  ///
+  /// The base is the document as it was when the finger landed, so the point
+  /// follows the finger and not the frames before it: a drag that is summed
+  /// frame by frame drifts, and a corner that drifts is a corner the user did
+  /// not put there.
+  PlanDoc? _handleBase;
+  String? _handleId;
+  bool _handleIsStart = false;
+
+  void _handleBegin(String id, bool start, Offset model) {
+    _handleBase = _doc;
+    _handleId = id;
+    _handleIsStart = start;
+    _history.liveBegin();
+    setState(() => _selectedId = id);
+  }
+
+  void _handleTo(Offset model) {
+    final base = _handleBase;
+    final id = _handleId;
+    if (base == null || id == null) return;
+    // The corner lands on the grid the drawing is set out on, for the same
+    // reason a moved member does: a corner at 4.037 m is a corner nothing
+    // lines up with.
+    final step = _snap.grid ? _snap.gridStepM : 0.05;
+    final at = Offset(
+      (model.dx / step).roundToDouble() * step,
+      (model.dy / step).roundToDouble() * step,
+    );
+    final next = base.withEndpoint(id, start: _handleIsStart, at: at);
+    if (identical(next, _doc)) return;
+    _history.live(next);
+    widget.onChanged?.call(next);
+    setState(() {});
+  }
+
+  void _handleEnd() {
+    final id = _handleId;
+    _history.liveEnd();
+    _handleBase = null;
+    _handleId = null;
+    if (id == null) return;
+    _syncRun(id);
+    setState(() {});
+  }
+
+  void _dragEnd() {
+    final id = _dragId;
+    final set = _dragSet;
+    _history.liveEnd();
+    _dragBase = null;
+    _dragId = null;
+    _dragSet = null;
+    if (set != null) {
+      // Every member the drag moved is written to the project, so what the
+      // sheet shows and what the project holds are the same set in the same
+      // place.
+      for (final each in set) {
+        if (_doc.runById(each) != null) _syncRun(each);
+      }
+      setState(() {});
+      return;
+    }
+    if (id == null) return;
+    // What the drawing now says is what the project keeps: the same write a
+    // tap makes, so a dragged wall is as saved as a drawn one.
+    if (_doc.columnById(id) != null) {
+      _syncColumn(id);
+    } else if (_doc.openingById(id)?.storeIndex != null) {
+      final o = _doc.openingById(id)!;
+      _moveHole(o.storeIndex!, Offset.zero);
+    } else {
+      _syncRun(id);
+    }
+    setState(() {});
+  }
+
   void _moveSelection(Offset delta) {
     final id = _selectedId;
     if (id == null) return;
@@ -642,8 +814,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         _syncColumn(_selectedId!);
       case PlanTool.select:
         final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
+        if (_pickMany) {
+          if (h != null) _togglePicked(h.id);
+          return;
+        }
         setState(() => _selectedId = h?.id);
       case PlanTool.erase:
+        // With several picked, the eraser takes the picked ones: a tap that
+        // deleted one of five would leave four the user thought were gone.
+        if (_picked.isNotEmpty) {
+          _erasePicked();
+          return;
+        }
         final h = _sheetDoc.hitTest(p, tolM: 16 / _viewport.pxPerM);
         if (h == null) return;
         // A wall that carries a design is not deleted by a tap on a drawing:
@@ -672,6 +854,22 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         setState(() => _selectedId = null);
         _commit(_doc.remove(h.id));
     }
+  }
+
+  /// The picked members gone, as one edit: one tap of undo brings them back.
+  void _erasePicked() {
+    final ids = _picked.toList();
+    if (ids.isEmpty) return;
+    var next = _doc;
+    for (final id in ids) {
+      next = next.remove(id);
+    }
+    if (identical(next, _doc)) return;
+    setState(() {
+      _picked.clear();
+      _selectedId = null;
+    });
+    _commit(next);
   }
 
   void _chooseTool(PlanTool t) {
@@ -766,11 +964,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   /// A tap on the building picks the member it landed on: the direction a hand
   /// tries first, and the one this screen used to answer with nothing.
-  void _pick3d(Offset global) {
-    final rb = _preview3dKey.currentContext?.findRenderObject();
-    if (rb is! RenderBox || !rb.hasSize) return;
+  /// The preview's painter, with the camera in force. One definition, so a tap
+  /// and a drag hit the same picture.
+  Building3DPainter _previewPainter() {
     final p = SheetPalette.cad;
-    final painter = Building3DPainter(
+    return Building3DPainter(
       boxes: buildBuildingBoxes(_previewModel(), yaw: _camYaw),
       yaw: _camYaw,
       pitch: _camPitch,
@@ -780,6 +978,64 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       soft: p.muted,
       ground: p.ground,
     );
+  }
+
+  RenderBox? get _previewBox {
+    final rb = _preview3dKey.currentContext?.findRenderObject();
+    return rb is RenderBox && rb.hasSize ? rb : null;
+  }
+
+  /// Whether the finger that is down picked up a member.
+  bool _moving3d = false;
+
+  /// Where the finger went down, in the preview's own coordinates.
+  ///
+  /// A scale gesture starts when it is recognised, not when the finger lands:
+  /// by then the finger has already moved, and taking that point as the start
+  /// of the drag made the member jump by the first few pixels of every drag.
+  Offset? _press3d;
+
+  /// The plan point under a screen point, on the ground.
+  Offset? _planUnder(Offset global) {
+    final rb = _previewBox;
+    if (rb == null) return null;
+    return _previewPainter().planAt(rb.globalToLocal(global), rb.size);
+  }
+
+  void _scaleStart3d(ScaleStartDetails d) {
+    _camZoomAtStart = _camZoom;
+    _moving3d = false;
+    if (_tool != PlanTool.select) return;
+    final rb = _previewBox;
+    if (rb == null) return;
+    final painter = _previewPainter();
+    // The press point, not the point the finger has already reached: a scale
+    // gesture starts when it is recognised, which is a few pixels in.
+    final local = _press3d ?? rb.globalToLocal(d.focalPoint);
+    final at = painter.planAt(local, rb.size);
+    if (at == null) return;
+    final hit = painter.pick(local, rb.size);
+    // The box under the finger is often the floor plate, which is not a member.
+    // When it is, the plan's own hit test answers: the point on the ground under
+    // the finger, with the tolerance a tap already uses.
+    final id =
+        (hit == null ? null : _planIdOf(hit)) ??
+        _doc.hitTest(at, tolM: 0.5)?.id;
+    if (id == null) return;
+    _moving3d = true;
+    _dragBegin(id, at);
+  }
+
+  void _scaleEnd3d(ScaleEndDetails d) {
+    if (!_moving3d) return;
+    _moving3d = false;
+    _dragEnd();
+  }
+
+  void _pick3d(Offset global) {
+    final rb = _previewBox;
+    if (rb == null) return;
+    final painter = _previewPainter();
     final hit = painter.pick(rb.globalToLocal(global), rb.size);
     final id = hit == null ? null : _planIdOf(hit);
     setState(() => _selectedId = id);
@@ -1093,7 +1349,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border.all(color: p.fill.withValues(alpha: 0.22)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1108,59 +1364,102 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               // frame made the building reach past it and run under the caption
               // below, so the words sat on the roof.
               child: ClipRect(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) => _pick3d(d.globalPosition),
-                  onScaleUpdate: (d) => setState(() {
-                    // One finger turns the building; two fingers also zoom it.
-                    // The drawing is not touched: turning the camera is not
-                    // editing the plan.
-                    if (d.pointerCount >= 2) {
-                      _camZoom = (_camZoom * d.scale).clamp(0.4, 3.0);
-                    }
-                    final step = d.focalPointDelta;
-                    _camYaw += step.dx * 0.008;
-                    _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
-                  }),
-                  child: Stack(
-                    children: [
-                      Listener(
-                        onPointerSignal: (e) {
-                          if (e is PointerScrollEvent) {
-                            setState(() {
-                              _camZoom =
-                                  (_camZoom * (1 - e.scrollDelta.dy / 600))
-                                      .clamp(0.4, 3.0);
-                            });
-                          }
-                        },
-                        child: Building3D(
-                          key: _preview3dKey,
-                          model: _previewModel(),
-                          onlyFloor: AppState.instance.model.floors > 1
-                              ? _level
-                              : null,
-                          yaw: _camYaw,
-                          pitch: _camPitch,
-                          zoom: _camZoom,
-                          pan: _camPan,
-                          selected: _selectedBox(),
-                          ground: p.ground,
-                          soft: p.muted,
-                          ink: p.ink,
-                          labelStyle: const TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: ['NotoSansArabic'],
+                child: Listener(
+                  onPointerDown: (e) => _press3d = e.localPosition,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    // No double tap here: a tap already picks a member, and a
+                    // detector that waits to see whether a tap is the first half
+                    // of a double makes every pick late by the double-tap
+                    // timeout. The way home is a button, below.
+                    onTapUp: (d) => _pick3d(d.globalPosition),
+                    onScaleStart: _scaleStart3d,
+                    onScaleEnd: _scaleEnd3d,
+                    onScaleUpdate: (d) => setState(() {
+                      if (_moving3d) {
+                        // The finger is on a member: it moves the member, by the
+                        // plan distance under it, snapped like every other move.
+                        final at = _planUnder(d.focalPoint);
+                        if (at != null) _dragTo(at);
+                        return;
+                      }
+                      // One finger turns the building; two fingers zoom it and
+                      // move it under them. The drawing is not touched: turning
+                      // the camera is not editing the plan.
+                      if (d.pointerCount >= 2) {
+                        _camZoom = (_camZoomAtStart * d.scale).clamp(0.4, 3.0);
+                        // The pan is clamped to the frame: a building dragged
+                        // off its own preview is a picture of nothing, and the
+                        // way back is not obvious.
+                        _camPan = Offset(
+                          (_camPan.dx + d.focalPointDelta.dx).clamp(
+                            -400.0,
+                            400.0,
+                          ),
+                          (_camPan.dy + d.focalPointDelta.dy).clamp(
+                            -400.0,
+                            400.0,
+                          ),
+                        );
+                        return;
+                      }
+                      final step = d.focalPointDelta;
+                      _camYaw += step.dx * 0.008;
+                      _camPitch = (_camPitch + step.dy * 0.10).clamp(4.0, 88.0);
+                    }),
+                    child: Stack(
+                      children: [
+                        Listener(
+                          onPointerSignal: (e) {
+                            if (e is PointerScrollEvent) {
+                              setState(() {
+                                _camZoom =
+                                    (_camZoom * (1 - e.scrollDelta.dy / 600))
+                                        .clamp(0.4, 3.0);
+                              });
+                            }
+                          },
+                          child: Building3D(
+                            key: _preview3dKey,
+                            model: _previewModel(),
+                            onlyFloor: AppState.instance.model.floors > 1
+                                ? _level
+                                : null,
+                            yaw: _camYaw,
+                            pitch: _camPitch,
+                            zoom: _camZoom,
+                            pan: _camPan,
+                            selected: _selectedBox(),
+                            ground: p.ground,
+                            soft: p.muted,
+                            ink: p.ink,
+                            labelStyle: _manrope(const TextStyle()),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: 8,
-                        right: 8,
-                        top: 6,
-                        child: IgnorePointer(child: _massChip(p)),
-                      ),
-                    ],
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          top: 6,
+                          child: IgnorePointer(child: _massChip(p)),
+                        ),
+                        // A camera that can be moved needs a way home: one tap
+                        // puts the building back in the frame, facing the walls,
+                        // at the zoom it opened with.
+                        Positioned(
+                          right: 6,
+                          bottom: 6,
+                          child: _IconAction(
+                            icon: Icons.center_focus_strong_outlined,
+                            tooltip: tr('Reset the view'),
+                            onTap: () => setState(() {
+                              _camPan = Offset.zero;
+                              _camZoom = 1;
+                              _aimAtTheWalls();
+                            }),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1181,13 +1480,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       'The bays are the project\'s: these columns are not a grid, so the drawing sets the walls and not the bays',
                     ),
               maxLines: 2,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 8.5,
-                height: 1.3,
-                color: isGrid ? p.muted : MColors.review,
-              ),
+              // A caption under the picture is read, not measured: the sheet's
+              // reading size, not the drawing's.
+              style: MTypeSheet.forPalette(p).unit
+                  .copyWith(color: isGrid ? p.muted : MColors.review),
             ),
           ),
         ],
@@ -1202,21 +1498,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   Widget _massChip(SheetPalette p) => Container(
     padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(MRadiusDrawing.mark),
       color: p.ground.withValues(alpha: 0.82),
       border: Border.all(color: p.fill.withValues(alpha: 0.14)),
     ),
     child: Text(
       tr("THE BUILDING'S WALLS · project and sheet"),
       maxLines: 2,
-      style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
-        fontSize: 7,
-        height: 1.25,
-        letterSpacing: planTracking(0.3),
-        color: p.muted,
-      ),
+      // The one thing on the picture that is a sentence rather than a number:
+      // it says what the picture contains, so it is read for meaning and takes
+      // the reading size. The rule in tokens.dart allows small text only for a
+      // dimension, and this is not a dimension.
+      style: MTypeSheet.forPalette(p).unit.copyWith(color: p.muted),
     ),
   );
 
@@ -1238,13 +1531,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The bar sits on the sheet, and the sheet is black whatever
+                // theme the rest of the app is in. Its type comes from the
+                // sheet's palette for that reason: read from the app's, a light
+                // theme draws the title in the page's ink on a black bar, which
+                // is a title nobody can see.
                 Text(
                   tr('Plan'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).screen.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                  style: _manrope(
+                    MTypeSheet.forPalette(p).screen.copyWith(color: p.ink),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1257,9 +1554,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   child: Text(
                     tr('DRAWING SHEET'),
                     maxLines: 1,
-                    style: MTypeSheet.of(context).eyebrow.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                    style: _manrope(
+                      MTypeSheet.forPalette(p).eyebrow.copyWith(color: p.muted),
                     ),
                   ),
                 ),
@@ -1281,6 +1577,39 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             tooltip: tr('Members'),
             onTap: () => setState(() => _showMembers = !_showMembers),
           ),
+          // The sheet goes out as a drawing: the plan itself, in millimetres,
+          // with the walls at their thickness and the dimensions on it. It is
+          // the same button the member screens carry, so a drawing leaves the
+          // app the same way from every screen.
+          // The button is the app's own, so a drawing leaves from every screen
+          // the same way; the frame around it is this bar's, because a bare
+          // icon beside three framed ones reads as a disabled control.
+          Container(
+            width: 30,
+            height: 30,
+            margin: const EdgeInsets.only(right: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(
+                color: SheetPalette.cad.fill.withValues(alpha: 0.18),
+              ),
+            ),
+            child: ExportDxfButton(
+              member: 'Plan',
+              project: AppState.instance.projectName,
+              build: (name, isDemo) async => dxfBytes(
+                PlanDxf(
+                  doc: _doc,
+                  projectName: name,
+                  level: _level,
+                  revision: 'A',
+                  date: DateTime.now(),
+                  isDemo: isDemo,
+                  gridStepM: _snap.gridStepM,
+                ).build(),
+              ),
+            ),
+          ),
           _IconAction(
             icon: Icons.view_in_ar_outlined,
             tooltip: tr('3D'),
@@ -1289,8 +1618,6 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               _show3d = !_show3d;
             }),
           ),
-          const SizedBox(width: 4),
-          _levelStrip(p),
         ],
       ),
     );
@@ -1299,14 +1626,19 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The storeys: one chip per floor of the project, and the sheet shows the
   /// one that is lit. A drawing of a building is a drawing of one storey at a
   /// time; without this strip the sheet was a plan of no floor in particular.
+  int get _floors => AppState.instance.model.floors.clamp(1, 60);
+
   Widget _levelStrip(SheetPalette p) {
-    final floors = AppState.instance.model.floors.clamp(1, 60);
+    final floors = _floors;
+    // One storey is not a choice: the strip would offer the only floor there
+    // is.
+    if (floors <= 1) return const SizedBox.shrink();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < floors; i++)
           Padding(
-            padding: const EdgeInsets.only(left: 3),
+            padding: const EdgeInsets.only(right: 3),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() {
@@ -1317,7 +1649,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
                   color: i == _level
                       ? MColors.review
                       : p.fill.withValues(alpha: 0.05),
@@ -1329,9 +1661,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
                 child: Text(
                   'L${i + 1}',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 8.5,
+                  style: MTypeSheet.forPalette(p).eyebrow.copyWith(
                     letterSpacing: planTracking(0.4),
                     fontWeight: FontWeight.w800,
                     color: i == _level ? MColors.surfaceDeep : p.muted,
@@ -1357,6 +1687,53 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
+          // The storeys come first, in the row that has room: the sheet is a
+          // drawing of one floor, and the header had no width left for them on
+          // a narrow phone. A one-storey project has no floor to choose, so it
+          // shows nothing here.
+          _levelStrip(p),
+          if (_floors > 1)
+            Padding(
+              padding: const EdgeInsets.only(right: 6, left: 2),
+              child: Container(
+                width: 1,
+                height: 16,
+                color: p.fill.withValues(alpha: 0.14),
+              ),
+            ),
+          // Picking several members, and how many are picked: a mode with no
+          // count is a mode the user has to guess at.
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _togglePickMany,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  color: _pickMany
+                      ? MColors.review.withValues(alpha: 0.16)
+                      : p.fill.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: _pickMany
+                        ? MColors.review
+                        : p.fill.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Text(
+                  _picked.isEmpty
+                      ? tr('PICK')
+                      : trf('PICK {0}', ['${_picked.length}']),
+                  style: MTypeSheet.forPalette(p).eyebrow.copyWith(
+                    letterSpacing: planTracking(0.4),
+                    fontWeight: FontWeight.w800,
+                    color: _pickMany ? MColors.review : p.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
           for (final l in PlanLayer.values)
             Padding(
               padding: const EdgeInsets.only(right: 5),
@@ -1374,14 +1751,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       if (!_hidden.remove(l)) _hidden.add(l);
                     });
                   },
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(MRadius.sm),
                       border: Border.all(
                         color: selectedLayer == l
                             ? p.brand
@@ -1400,15 +1777,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         ],
                         Text(
                           tr(l.label),
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['NotoSansArabic'],
-                            fontSize: 7.2,
-                            letterSpacing: planTracking(0.9),
-                            fontWeight: FontWeight.w800,
-                            color: _hidden.contains(l)
-                                ? p.mutedDeep
-                                : p.inkSoft,
+                          style: _manrope(
+                            TextStyle(
+                              fontSize: MTypeDrawing.micro,
+                              letterSpacing: planTracking(0.9),
+                              fontWeight: FontWeight.w800,
+                              color: _hidden.contains(l)
+                                  ? p.mutedDeep
+                                  : p.inkSoft,
+                            ),
                           ),
                         ),
                       ],
@@ -1465,11 +1842,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: InkWell(
             onTap: () => _chooseTool(t),
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(MRadius.inside(MRadius.sm, 2)),
             child: Container(
               height: 42,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(
+                  MRadius.inside(MRadius.sm, 2),
+                ),
                 color: on
                     ? MColors.selection.withValues(alpha: 0.16)
                     : p.fill.withValues(alpha: 0.035),
@@ -1488,13 +1867,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   Text(
                     tr(label),
                     maxLines: 1,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 8,
-                      letterSpacing: planTracking(0.8),
-                      fontWeight: FontWeight.w700,
-                      color: on ? MColors.selection : p.muted,
+                    style: _manrope(
+                      TextStyle(
+                        fontSize: MTypeDrawing.note,
+                        letterSpacing: planTracking(0.8),
+                        fontWeight: FontWeight.w700,
+                        color: on ? MColors.selection : p.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -1530,11 +1909,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       padding: const EdgeInsets.only(right: 5),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             color: on
                 ? MColors.selection.withValues(alpha: 0.14)
                 : Colors.transparent,
@@ -1546,13 +1925,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           ),
           child: Text(
             tr(label),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 8,
-              letterSpacing: planTracking(0.9),
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-              color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
+            style: _manrope(
+              TextStyle(
+                fontSize: MTypeDrawing.note,
+                letterSpacing: planTracking(0.9),
+                fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                color: on ? MColors.selection : SheetPalette.cad.mutedDeep,
+              ),
             ),
           ),
         ),
@@ -1625,7 +2004,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(MRadius.md),
                 color: p.fill.withValues(alpha: 0.035),
                 border: Border.all(color: p.fill.withValues(alpha: 0.10)),
               ),
@@ -1641,12 +2020,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 cursor: _cursorRaw,
                 snap: _snapHit,
                 selectedId: _selectedId,
+                picked: _picked,
+                pickMany: _pickMany,
                 wallThicknessM: _wallThicknessM,
                 columnSizeM: _columnSizeM,
                 onViewport: _onViewport,
                 onCursor: _onCursor,
                 onPlace: _onPlace,
                 onSize: _onSize,
+                onDragBegin: _dragBegin,
+                onDragTo: _dragTo,
+                onDragEnd: _dragEnd,
+                onHandleBegin: _handleBegin,
+                onHandleTo: _handleTo,
+                onHandleEnd: _handleEnd,
               ),
             ),
           ),
@@ -1684,7 +2071,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(
+                      MRadius.inside(MRadius.md, 5),
+                    ),
                     color: SheetPalette.cad.ground.withValues(alpha: 0.75),
                     border: Border.all(
                       color: SheetPalette.cad.fill.withValues(alpha: 0.10),
@@ -1696,7 +2085,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     ),
                     style: MTypeSheet.of(context).meta.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 9,
                       height: 1.45,
                       letterSpacing: planTracking(0.2),
@@ -1782,7 +2175,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(MRadiusDrawing.mark),
                   // A chip that is on says so with a light ground, and its
                   // words are the screen's deepest ink: a near-white label on a
                   // near-white chip is a selected state nobody can read.
@@ -1797,15 +2190,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 ),
                 child: Text(
                   snap == null ? tr('FREE') : tr(snap.label),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 7.5,
-                    letterSpacing: planTracking(1),
-                    fontWeight: FontWeight.w800,
-                    color: (snap?.isSnap ?? false)
-                        ? MColors.surfaceDeep
-                        : p.mutedDeep,
+                  style: _manrope(
+                    TextStyle(
+                      fontSize: MTypeDrawing.dim,
+                      letterSpacing: planTracking(1),
+                      fontWeight: FontWeight.w800,
+                      color: (snap?.isSnap ?? false)
+                          ? MColors.surfaceDeep
+                          : p.mutedDeep,
+                    ),
                   ),
                 ),
               ),
@@ -1815,7 +2208,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   lengthText(segmentLength(anchor, cursor)),
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 15,
                   ),
                 ),
@@ -1824,7 +2221,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   'mm',
                   style: MTypeSheet.of(context).unit.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1832,7 +2233,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   '${angleText(segmentAngleDeg(anchor, cursor))}°',
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 13,
                     color: MColors.selection,
                   ),
@@ -1891,14 +2296,14 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               ] else if (sizeWord.isNotEmpty)
                 InkWell(
                   onTap: cycleSize,
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(MRadius.sm),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(MRadius.sm),
                       border: Border.all(color: p.fill.withValues(alpha: 0.14)),
                     ),
                     child: Text(
@@ -1907,13 +2312,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                         PlanTool.beam => tr('BEAM'),
                         _ => tr('COLUMN'),
                       }} $sizeWord',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 8,
-                        letterSpacing: planTracking(0.8),
-                        fontWeight: FontWeight.w700,
-                        color: p.inkSoft,
+                      style: _manrope(
+                        TextStyle(
+                          fontSize: MTypeDrawing.note,
+                          letterSpacing: planTracking(0.8),
+                          fontWeight: FontWeight.w700,
+                          color: p.inkSoft,
+                        ),
                       ),
                     ),
                   ),
@@ -1927,12 +2332,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 child: Text(
                   hint,
                   maxLines: 2,
-                  style: MTypeSheet.of(context).meta.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8.5,
+                  // The hint is a sentence ("Two taps draw a wall"), so it is
+                  // set at the reading size: at 8.5 the Arabic read as a smear
+                  // under the row above it, and this guard is what found it.
+                  style: MTypeSheet.of(context).unit.copyWith(
                     letterSpacing: planTracking(0.3),
-                    height: 1.35,
                     color: _note == null ? p.mutedDeep : p.review,
                   ),
                 ),
@@ -1962,21 +2366,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               _showMissing
                   ? tr(
                       'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · '
-                      'chained dimensions · properties · DXF and PDF out of this '
-                      'drawing',
+                      'chained dimensions · properties · PDF out of this drawing',
                     )
                   : tr(
                       'ALL DIMENSIONS IN mm · tap for what this screen does not '
                       'do yet',
                     ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: MTypeSheet.of(context).meta.copyWith(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 7.5,
+              // A sentence, not a dimension: 7.5 is the size for a number read
+              // against the paper, and this line is read for meaning. Measured:
+              // the same 9.5 line is 11.0 px in Latin and 13.0 px in Arabic, so
+              // at 7.5 the Arabic was both too small and set in a box measured
+              // for Latin.
+              maxLines: 2,
+              style: MTypeSheet.of(context).unit.copyWith(
                 letterSpacing: planTracking(0.2),
-                height: 1.2,
                 color: p.review.withValues(alpha: 0.95),
               ),
             ),
@@ -1999,13 +2402,13 @@ class _Readout extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 8,
-            letterSpacing: planTracking(1),
-            fontWeight: FontWeight.w700,
-            color: SheetPalette.cad.mutedDeep,
+          style: _manrope(
+            TextStyle(
+              fontSize: MTypeDrawing.note,
+              letterSpacing: planTracking(1),
+              fontWeight: FontWeight.w700,
+              color: SheetPalette.cad.mutedDeep,
+            ),
           ),
         ),
         const SizedBox(width: 3),
@@ -2016,7 +2419,11 @@ class _Readout extends StatelessWidget {
             maxLines: 1,
             style: MTypeSheet.of(context).value.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               fontSize: 12,
               color: SheetPalette.cad.inkSoft,
             ),
@@ -2039,20 +2446,17 @@ class _NoteAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(MRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(MRadius.sm),
           color: MColors.review.withValues(alpha: 0.12),
           border: Border.all(color: MColors.review.withValues(alpha: 0.55)),
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 8.5,
+          style: MTypeSheet.forPalette(SheetPalette.cad).eyebrow.copyWith(
             letterSpacing: planTracking(0.6),
             fontWeight: FontWeight.w800,
             color: MColors.review,
@@ -2073,11 +2477,11 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(MRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(MRadius.sm),
           color: filled ? MColors.selection : Colors.transparent,
           border: Border.all(
             color: filled
@@ -2087,10 +2491,7 @@ class _Pill extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 8.5,
+          style: MTypeSheet.forPalette(SheetPalette.cad).eyebrow.copyWith(
             letterSpacing: planTracking(1.1),
             fontWeight: FontWeight.w800,
             // The filled state is the app's near-white chip: its words are the
@@ -2117,13 +2518,13 @@ class _IconAction extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         child: Container(
           width: 30,
           height: 30,
           margin: const EdgeInsets.only(right: 4),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             border: Border.all(
               color: SheetPalette.cad.fill.withValues(alpha: on ? 0.18 : 0.07),
             ),
@@ -2157,12 +2558,12 @@ class _ZoomButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(MRadius.sm),
         child: Container(
           width: 30,
           height: 30,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(MRadius.sm),
             color: SheetPalette.cad.ground.withValues(alpha: 0.8),
             border: Border.all(
               color: SheetPalette.cad.fill.withValues(alpha: 0.14),

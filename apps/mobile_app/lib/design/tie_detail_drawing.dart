@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
 import 'drawing_ink.dart';
-import 'tokens.dart';
 import '../stirrup_detail.dart';
 
 // The tie as a detail, not a sentence: the section with the closed tie inside
@@ -361,10 +362,9 @@ class _TiePainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
-          letterSpacing: 0.3,
+          letterSpacing: track(0.3),
           fontWeight: FontWeight.w600,
           color: pal.inkSoft,
         ),
@@ -558,10 +558,9 @@ class _SpacingPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tDim,
-          letterSpacing: 0.2,
+          letterSpacing: track(0.2),
           fontWeight: FontWeight.w600,
           color: pal.inkSoft,
         ),

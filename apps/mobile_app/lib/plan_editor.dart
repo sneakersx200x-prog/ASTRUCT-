@@ -776,11 +776,10 @@ class PlanEditorPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: color,
           fontSize: 10,
           fontWeight: FontWeight.w600,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
         ),
       ),
       textDirection: TextDirection.ltr,

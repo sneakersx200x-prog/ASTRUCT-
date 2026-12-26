@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -138,12 +140,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
                 child: Text(
                   _making ? tr('Making the set…') : tr('MAKE THE FULL SET'),
-                  style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
+                    letterSpacing: track(0.6),
                   ),
                 ),
               ),
@@ -155,6 +155,31 @@ class _ReportsScreenState extends State<ReportsScreen> {
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
+                }
+                // A failed read is not an empty folder. Without this the
+                // screen said "no reports yet" over a directory it could not
+                // open, which is a wrong answer, not a missing one.
+                if (snap.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Text(
+                        t(
+                          'The reports folder could not be read. Try again; if '
+                              'it keeps failing, the app cannot reach its own '
+                              'storage.',
+                          'مجلد التقارير مقدرش يتقرا. جرّب تاني؛ ولو فضل يفشل، '
+                              'يبقى التطبيق مش واصل لتخزينه.',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: lineHeight(1.5),
+                          color: p.textSecondary,
+                        ),
+                      ),
+                    ),
+                  );
                 }
                 final files = snap.data ?? const <ReportFile>[];
                 if (files.isEmpty) {
@@ -168,10 +193,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
                           fontSize: 12.5,
-                          height: 1.5,
+                          height: lineHeight(1.5),
                           color: p.textSecondary,
                         ),
                       ),
@@ -191,21 +214,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         f.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 12.5,
-                          color: p.textPrimary,
-                        ),
+                        style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                       ),
                       subtitle: Text(
                         '${_date(f.modified)}   ·   ${_size(f.bytes)}',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 11,
-                          color: p.textSecondary,
-                        ),
+                        style: TextStyle(fontSize: 11, color: p.textSecondary),
                       ),
                       trailing: Icon(
                         Icons.ios_share,

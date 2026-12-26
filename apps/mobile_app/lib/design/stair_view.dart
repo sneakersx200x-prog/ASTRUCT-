@@ -7,9 +7,10 @@
 
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
 import '../stair_drawings.dart';
 
 class StairViewBox extends StatelessWidget {
@@ -260,10 +261,9 @@ class _StairViewPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: size,
-          height: 1.1,
+          height: lineHeight(1.1),
           color: color,
           fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
         ),

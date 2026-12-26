@@ -40,6 +40,7 @@ beam_design.dart	400.0	1	bare
 beam_design.dart	50	1	bare
 beam_design.dart	50.0	1	bare
 beam_design.dart	75	1	code:'cl 6-8-2-2-3: no seismic stirrup limits were computed for this row.';
+beam_design.dart	300	1	code:cl 6-3-1-9 (5): the side-face bar spacing on a web deeper than 750 mm, read on p.6-39 - the count above is what this spacing produced
 beam_engine.dart	0.0	3	bare
 beam_engine.dart	0.001	1	bare
 beam_engine.dart	0.003	1	code:cl 6-3-1-9 (2): top bars across the web at 0.30 per cent of the slab
@@ -323,6 +324,7 @@ load_chain_screen.dart	0.05	1	bare
 panelled_beams.dart	0.0	1	unresolved:'qU > qCuCracked ? qU - qCuCracked : 0.0' - no shear left over is zero
 panelled_beams.dart	90	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
 panelled_beams.dart	90.0	1	unresolved:'theta > 90 ? 90.0 : thetaRaw' - a quarter turn is the end of the range
+panelled_beams.dart	0.75	1	code:ECP 203 Eq (3-2): the combined case is the live load at 75 per cent of the dead or less, and it carries 1.50 on both; above it Eq (3-1) 1.40 dead and 1.60 live
 panelled_screen.dart	0.0	1	unresolved:'d.qU > lectureQ ? d.qU - lectureQ : 0.0' - no shear left over is zero
 panelled_screen.dart	1.0	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
 panelled_screen.dart	1.5	1	code:'span ratio 1.0 to 1.5, 6-2-4 p.6-16'
@@ -578,3 +580,4 @@ beam_engine.dart	0.42	3	code:table 4-4 / p.4-8: a row of the singly reinforced l
 beam_engine.dart	0.45	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
 beam_engine.dart	0.50	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
 beam_engine.dart	400	3	code:table 4-4 / p.4-8: a row of the singly reinforced limit.
+app_state.dart	5	3	code:the ceiling on the settling loop, a count of passes and not an engineering value.

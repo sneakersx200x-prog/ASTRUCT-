@@ -138,6 +138,7 @@ class ColumnsConfig {
     this.hGroundM = 3.5,
     this.hTypicalM = 3.0,
     this.beamMaxDepthMm = 700,
+    this.sheetMoments = false,
     this.brace = BraceState.unknown,
     this.braceWallsConcrete = false,
     this.braceSymmetric = false,
@@ -230,6 +231,13 @@ class ColumnsConfig {
   /// is not "unbraced", it is unknown - and unknown takes the tighter limit,
   /// because the tighter limit is the safe direction and the other one is not.
   final BraceState brace;
+
+  /// Reproduce the sheet's own arithmetic, which halves the joint moment for
+  /// every group but the last. Off by default: the frame already distributed
+  /// the moment to the joint, and halving it again is a second distribution
+  /// no clause asks for. On only for the parity tests, whose job is to show
+  /// that the sheet is still reproducible - not that its halving is right.
+  final bool sheetMoments;
 
   /// The five things cl 6-4-2 asks for before a building counts as braced: the
   /// concrete walls that carry every horizontal force, continuous through the
@@ -478,6 +486,7 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
+    this.serviceReactionKN,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -488,6 +497,13 @@ class ColumnLocation {
   final int id;
   final ColumnType type;
   final double reactionKN;
+
+  /// The same reaction with the loads before the factors, when the chain that
+  /// produced it carries them. Null until it does, and then every consumer that
+  /// needs a service axial - the footing's crack check, the pile cap's - refuses
+  /// by name rather than dividing this one by a ratio. The ratio was the
+  /// workbook's B9, a number for one site frozen to fifteen digits.
+  final double? serviceReactionKN;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
@@ -578,10 +594,14 @@ class ColumnGroupResult {
     required this.groupHeightM,
     required this.clearHeightM,
     required this.reactionKN,
+    required this.psKN,
     required this.storeyLoadKN,
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
+    this.mxSheetKNm = 0,
+    this.mySheetKNm = 0,
+    this.sheetHalved = false,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.mxBaseKNm = 0,
@@ -591,6 +611,7 @@ class ColumnGroupResult {
     required this.mEqXKNm,
     required this.mEqYKNm,
     required this.puKN,
+    this.servicePuKN,
     required this.lambda,
     required this.requiredAreaMm2,
     required this.computedBMm,
@@ -644,10 +665,39 @@ class ColumnGroupResult {
   final double groupHeightM;
   final double clearHeightM;
   final double reactionKN;
+
+  /// The axial this group carries before the factors.
+  ///
+  /// Same storeys, same factors on the floors' share, and the column's own
+  /// weight at 1.0 - a dead load is not factored at service. Zero means it was
+  /// not computed, and a crack check must say so rather than design on it.
+  /// The service axial, or null when the chain that produced the group did not
+  /// carry one. A caller that needs it refuses by name instead of dividing the
+  /// factored load by a ratio.
+  final double? psKN;
   final double storeyLoadKN;
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// The moment the design actually used. Equal to [mxKNm] unless the sheet's
+  /// halving was switched on for a parity run, which is the fact a test can
+  /// hold on to: if someone puts the halving back into the design path, this
+  /// stops equalling the frame's moment and the test says so.
+  double get designMxKNm => mxKNm * (sheetHalved ? 0.5 : 1.0);
+  double get designMyKNm => myKNm * (sheetHalved ? 0.5 : 1.0);
+
+  /// Whether the sheet's halving was in force for this row. False for a design
+  /// run, true for a parity run.
+  final bool sheetHalved;
+
+  /// The same moment halved the way the sheet halves it, for every group but
+  /// the last. The design does not use it - the frame already distributed the
+  /// moment to the joint, and halving again is a second distribution the code
+  /// does not ask for - but the sheet's number is printed beside the design's
+  /// so a reader comparing the two can see where they part and by how much.
+  final double mxSheetKNm;
+  final double mySheetKNm;
 
   /// The joint moment at each storey, bottom first, from the plane frame, so a
   /// group covering several floors shows what each floor gives.
@@ -669,6 +719,12 @@ class ColumnGroupResult {
   final double mEqXKNm;
   final double mEqYKNm;
   final double puKN;
+
+  /// The same group's axial with the loads before the factors, from the chain
+  /// that produced [puKN]. Null until the chain carries a service reaction, and
+  /// then the footing's service quantity comes from the project's ratio and
+  /// says so.
+  final double? servicePuKN;
   final double lambda;
   final double requiredAreaMm2;
   final double computedBMm;
@@ -863,6 +919,16 @@ class ColumnsDesign {
     final above = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
     final puBase = List<double>.filled(8, 0);
+    // The service side of the same four: the floors' share before the factors,
+    // and the column's own weight with none applied - a dead load is not
+    // factored at service, and a self weight at 1.4 in a service number is a
+    // number for a load the building does not carry.
+    // Null until the chain carries a service reaction for this location: the
+    // service axial is not derived from the factored one, because the ratio is
+    // not a constant.
+    final psStorey = List<double?>.filled(8, null);
+    final psSelf = List<double>.filled(8, 0);
+    final psBase = List<double?>.filled(8, null);
 
     for (var i = 0; i < ng; i++) {
       final g = i + 1;
@@ -884,6 +950,10 @@ class ColumnsDesign {
       storeyLoad[i] =
           loc.reactionKN *
           (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+      final psLine = loc.serviceReactionKN;
+      psStorey[i] = psLine == null
+          ? null
+          : psLine * (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
         q += selfEstimate[k];
@@ -898,6 +968,21 @@ class ColumnsDesign {
           height[i] *
           1.1;
       puBase[i] = storeyLoad[i] + q + selfEstimate[i];
+      // The same expression with the factors off the column's own weight, and
+      // with the columns above it summed the same way.
+      psSelf[i] =
+          c.concreteDensity *
+          math.max(requiredArea, c.minDimMm * c.minDimMm) /
+          1000000.0 *
+          height[i] *
+          1.1;
+      var psAbove = 0.0;
+      for (var k2 = i + 1; k2 < ng; k2++) {
+        psAbove += psSelf[k2];
+      }
+      psBase[i] = psStorey[i] == null
+          ? null
+          : psStorey[i]! + psAbove + psSelf[i];
     }
 
     final lambdaLimit = c.lambdaLimit;
@@ -979,7 +1064,14 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
       final own = groupMoment(i);
       if (own == null) return const [];
       final mx = own.mx;
@@ -1073,7 +1165,14 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        final share = i + 1 == ng ? 1.0 : 0.5;
+        // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
         final lam = c.effectiveLengthFactor * clear[i] * 1000;
         final own = groupMoment(i);
         if (own == null) continue;
@@ -1135,13 +1234,48 @@ class ColumnsDesign {
       }
     }
 
+    // The same stack with the loads before the factors: the service reaction
+    // the line handed this column, the same storey factors, and the weight of
+    // the section actually adopted at 1.0. Nothing here divides the factored
+    // load by a ratio - the two stacks differ in their loads and in nothing
+    // else, and the service axial is what the footing's crack check reads.
+    final servicePu = List<double>.filled(8, 0);
+    final hasService = loc.serviceReactionKN != null;
+    if (hasService) {
+      var runningService = 0.0;
+      for (var i = ng - 1; i >= 0; i--) {
+        final g = i + 1;
+        final j = (g - 1) * c.floorsPerGroup + 1;
+        final storeyService =
+            loc.serviceReactionKN! *
+            (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+        runningService += storeyService + c.concreteDensity * concrete[i];
+        servicePu[i] = runningService;
+      }
+    }
+
     final rows = <ColumnGroupResult>[];
     final barArea = math.pi * c.barDiaMm * c.barDiaMm / 4;
     final cb = c.blockFactor * c.balancedRatio;
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      // The moment here is the column's own member moment out of the frame,
+      // already distributed to the joint, so it is used whole. It used to be
+      // halved for every group but the last, and the halving was a second
+      // distribution on top of the frame's: on twelve of twenty-four rows the
+      // column was designed on half its moment. The sheet's half is kept
+      // beside it as [sheetShare] and printed on the comparison line, so a
+      // reader can still see where the sheet's number came from.
+      final share = c.sheetMoments ? (i + 1 == ng ? 1.0 : 0.5) : 1.0;
+      final sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final own = groupMoment(i);
       if (own == null) return const [];
       final mx = own.mx;
@@ -1385,9 +1519,13 @@ class ColumnsDesign {
           groupHeightM: height[i],
           clearHeightM: clear[i],
           reactionKN: loc.reactionKN,
+          psKN: psBase[i],
           storeyLoadKN: storeyLoad[i],
           momentFactor: factor,
           mxKNm: mx,
+          mxSheetKNm: mx * sheetShare,
+          mySheetKNm: my * sheetShare,
+          sheetHalved: c.sheetMoments && i + 1 != ng,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mxBaseKNm: loc.mxBaseKNm,
@@ -1398,6 +1536,7 @@ class ColumnsDesign {
           mEqYKNm: mEqY,
           myKNm: my,
           puKN: pu[i],
+          servicePuKN: hasService ? servicePu[i] : null,
           lambda: lambda,
           requiredAreaMm2: zReq[i],
           computedBMm: an[i],
@@ -1830,6 +1969,21 @@ ColumnsDesign modelColumnDesign(
     final fy = yDesign.$2.reactionFactor;
     final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
     final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
+    // The same two envelopes with the loads before the factors, off the same
+    // two beams. This is the service axial the footing's crack check needs; it
+    // is not the factored one over a ratio.
+    final xService = xDesign.$2.serviceSpanLoadsKNm;
+    final yService = yDesign.$2.serviceSpanLoadsKNm;
+    final exService = xService.isEmpty
+        ? const <double>[]
+        : reactionEnvelopeWithLoads(xDesign.$1, xService);
+    final eyService = yService.isEmpty
+        ? const <double>[]
+        : reactionEnvelopeWithLoads(yDesign.$1, yService);
+    final serviceAxial = (exService.length > c.i && eyService.length > c.j)
+        ? exService[c.i] * xDesign.$2.serviceReactionFactor +
+              eyService[c.j] * yDesign.$2.serviceReactionFactor
+        : null;
     if (c.i >= ex.length || c.j >= ey.length) {
       // The column's support index is outside the line it stands under: the
       // model and the line disagree, and a reaction read from the wrong index
@@ -1852,6 +2006,7 @@ ColumnsDesign modelColumnDesign(
         // still come from the frame, which is what tells you how the joint
         // shares.
         reactionKN: ex[c.i] * fx + ey[c.j] * fy,
+        serviceReactionKN: serviceAxial,
         mxByStoreyKNm: xByStorey,
         myByStoreyKNm: yByStorey,
         mxBaseKNm: baseAt(xFrame, c.i),
@@ -1871,12 +2026,40 @@ ColumnsDesign modelColumnDesign(
   );
 }
 
+/// The floor's own weight, before the factors: the slab's self weight, the
+/// finishes and partitions, and the live load, as they were entered.
+///
+/// Null while any of them is missing. A service load computed from part of the
+/// floor is a load for part of a building, and a crack width checked against it
+/// would be checked against nothing in particular.
+double? serviceArealKnm2(BuildingModel model) {
+  final l = model.loads;
+  final self = l.slabSelfKnm2;
+  final sdl = l.sdlKnm2;
+  final live = l.liveKnm2;
+  if (self == null || sdl == null || live == null) return null;
+  return self + sdl + live;
+}
+
 /// The largest support reaction any load pattern can put on each support of one
 /// beam line, at the line's design load: every combination of loaded and empty
 /// spans is solved and the maximum kept. A column carries the maximum that can
 /// arrive at it, which is why this, and not one all-spans-loaded case, is the
 /// axial envelope.
-List<double> reactionEnvelope(BeamLine line, double wKnm) {
+List<double> reactionEnvelope(BeamLine line, double wKnm) =>
+    reactionEnvelopeWithLoads(
+      line,
+      List<double>.filled(line.beams.length, wKnm),
+    );
+
+/// The same envelope with a load of its own on each span.
+///
+/// The service case is not one uniform load: the panel's own chain gives each
+/// span its value, and a service reaction read off a single mean would be a
+/// number for a line nobody has. The patterns are the same ones the factored
+/// envelope uses - each span loaded or empty - so the two envelopes differ in
+/// the loads and in nothing else.
+List<double> reactionEnvelopeWithLoads(BeamLine line, List<double> wBySpan) {
   final n = line.beams.length;
   if (n == 0) return const [0.0];
   final best = List<double>.filled(n + 1, 0);
@@ -1886,7 +2069,9 @@ List<double> reactionEnvelope(BeamLine line, double wKnm) {
       for (var i = 0; i < n; i++)
         BeamSpan(
           lengthM: line.beams[i].spanM,
-          wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? wKnm : 0.0,
+          wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1
+              ? (i < wBySpan.length ? wBySpan[i] : 0.0)
+              : 0.0,
         ),
     ];
     final r = ContinuousBeam(spans).solve().reactions;

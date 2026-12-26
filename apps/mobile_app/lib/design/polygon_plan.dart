@@ -6,6 +6,8 @@
 
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
@@ -296,10 +298,9 @@ class _PolygonPlanPainter extends CustomPainter {
       text: TextSpan(
         text: value,
         style: TextStyle(
-          fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9,
-          height: 1.0,
+          height: lineHeight(1.0),
           fontWeight: FontWeight.w500,
           color: _dim,
           fontFeatures: const [FontFeature.tabularFigures()],

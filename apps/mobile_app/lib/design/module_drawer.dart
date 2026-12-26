@@ -6,11 +6,12 @@
 // like every other one.
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import '../app_route.dart';
 import '../l10n.dart';
 import 'module_nav.dart';
 import 'modules_page.dart';
-import 'tokens.dart';
 
 /// A screen with the drawer over it.
 ///
@@ -102,11 +103,9 @@ class ModuleDrawerPanel extends StatelessWidget {
               Text(
                 'ASTRUCT',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+                  letterSpacing: track(0.4),
                   color: p.ink,
                 ),
               ),
@@ -119,10 +118,8 @@ class ModuleDrawerPanel extends StatelessWidget {
                 Text(
                   group.label(context),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 9,
-                    letterSpacing: 1.6,
+                    letterSpacing: track(1.6),
                     fontWeight: FontWeight.w700,
                     color: p.mutedDeep,
                   ),
@@ -170,8 +167,6 @@ class _ModulesRow extends StatelessWidget {
             Text(
               tr('Modules'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: p.ink,
@@ -224,8 +219,6 @@ class _DrawerRow extends StatelessWidget {
               child: Text(
                 tr(entry.title),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: built ? p.ink : p.mutedDeep,
@@ -236,10 +229,8 @@ class _DrawerRow extends StatelessWidget {
               Text(
                 tr('planned'),
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8,
-                  letterSpacing: 0.6,
+                  letterSpacing: track(0.6),
                   fontWeight: FontWeight.w700,
                   color: p.mutedDeep,
                 ),

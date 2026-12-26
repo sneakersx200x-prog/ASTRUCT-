@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../l10n.dart';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -8,6 +10,7 @@ import '../frame3_for_model.dart';
 import '../stiffness_note_text.dart';
 import 'report_fonts.dart';
 import 'drawing_palette.dart';
+import 'drawing_scales.dart';
 import 'doc_l10n.dart';
 import 'report_shell.dart';
 import '../slab_two_way.dart';
@@ -146,7 +149,7 @@ class ColumnPdfReport {
             lang,
             'Axial  Pu',
             g.puKN.toStringAsFixed(1),
-            'kN',
+            unitOf('kN'),
             'the beam line\'s reaction at this column',
             'HIS SHEET',
           ),
@@ -155,7 +158,7 @@ class ColumnPdfReport {
             lang,
             'Design moment  Md x / y',
             '${g.mdXKNm.toStringAsFixed(2)} / ${g.mdYKNm.toStringAsFixed(2)}',
-            'kN·m',
+            unitOf('kN·m'),
             'checked against these; each already carries his ${g.type.name} factor '
                 '${config.momentFactor(g.type).toStringAsFixed(2)}',
             'ARITHMETIC ONLY',
@@ -190,25 +193,25 @@ class ColumnPdfReport {
             lang,
             'Steel required  As, axial route',
             g.axialAsMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'from the axial demand',
             'HIS SHEET',
           ),
           ReportShell.row(
             f,
             lang,
-            'Steel minimum  As,min',
+            'the least steel As,min',
             g.asMinMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             'his own minimum rule',
             'HIS SHEET',
           ),
           ReportShell.row(
             f,
             lang,
-            'Steel provided  As',
+            'the steel provided As',
             g.asProvidedMm2.toStringAsFixed(0),
-            'mm²',
+            unitOf('mm²'),
             '${g.barLayout}, ratio ${g.steelPct.toStringAsFixed(2)} %; '
                 '${g.barsPerFaceB} bars on b, ${g.barsPerFaceH} on h',
             'HIS SHEET',
@@ -221,7 +224,7 @@ class ColumnPdfReport {
             lang,
             'Axial capacity  P cap',
             g.pCapKN.toStringAsFixed(1),
-            'kN',
+            unitOf('kN'),
             '',
             'HIS SHEET',
           ),
@@ -230,7 +233,7 @@ class ColumnPdfReport {
             lang,
             'Design axial  Pd',
             g.pdKN.toStringAsFixed(1),
-            'kN',
+            unitOf('kN'),
             'Pu raised for slenderness and the joint moments',
             'HIS SHEET',
           ),
@@ -248,7 +251,7 @@ class ColumnPdfReport {
             lang,
             'Equivalent moment  Meq x / y',
             '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}',
-            'kN·m',
+            unitOf('kN·m'),
             'the joint moments after the biaxial beta',
             'HIS SHEET',
           ),
@@ -257,7 +260,7 @@ class ColumnPdfReport {
             lang,
             'Moment capacity  Mx / My',
             '${g.mCapXKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}',
-            'kN·m',
+            unitOf('kN·m'),
             '',
             'HIS SHEET',
           ),
@@ -463,30 +466,25 @@ class ColumnPdfReport {
     );
   }
 
-  /// The smallest scale this sheet may print the section at. 1:25 is a shop
-  /// scale for a column section: the bar, the link and the cover are still
-  /// readable on paper at it.
-  static const double smallestScale = 1 / 25;
-
-  /// The height the drawing needs to print at [smallestScale]: the section's
-  /// larger dimension at that scale, plus the pad the drawing keeps above and
-  /// below it. The scale label sits inside that pad, so it takes no more.
+  /// The height the drawing needs to print at [kColumnSmallestScale]: the
+  /// section's larger dimension at that scale, plus the pad the drawing keeps
+  /// above and below it ([kColumnPad], the same constant `_section` subtracts
+  /// before it works out its scale). The scale label sits inside that pad, so
+  /// it takes no more.
   ///
   /// A 450 mm column at 1:25 is 51.0 pt, so its floor is 83.0 pt; a 500 mm one
   /// is 88.7 pt. The sheet with 87 pt for a 450 column therefore prints it at
   /// 1:23 and is inside its floor, where the shell's round 90 refused it.
   double get minDrawingHeight {
-    const pad = 16.0;
-    const ptPerMm = 2.834645669;
     final longest = group.bMm > group.hMm ? group.bMm : group.hMm;
-    return longest * smallestScale * ptPerMm + 2 * pad;
+    return longest * kColumnSmallestScale * kPtPerMm + 2 * kColumnPad;
   }
 
   /// The section to scale: concrete outline, stirrup, main bars, dimensions.
   void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
     final g = group;
     final b = g.bMm, h = g.hMm;
-    const pad = 16.0;
+    const pad = kColumnPad;
     final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
     final w = b * scale, d = h * scale;
     final ox = (size.x - w) / 2, oy = (size.y - d) / 2;

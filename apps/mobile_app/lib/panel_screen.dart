@@ -1,3 +1,20 @@
+// NOT VERIFIED - kept in the tree on purpose, and unreachable.
+//
+// This page was reachable from the slab screen's results card until 26 Dec
+// 2026. It is not a design: it shows the panel table and its own header tells
+// the reader not to use it for a final design. The button is gone, and
+// test/no_panel_route_test.dart fails if anything in lib/ imports this file or
+// names this class again.
+//
+// What it still needs before it can be a screen again, named here so whoever
+// builds it does not start from nothing:
+//   - the panel design: TwoWayDesign, per panel, with its moments and steel;
+//   - the crack check of cl. 4-3-2-2: TwoWayDesign.crackLine(), which refuses
+//     by name until the panel's exposure section and Ec are held;
+//   - the deflection: slab_deflection, whose long-term part needs the sustained
+//     share of the live load, which the code names and prints no value for.
+// Until those three are on it, it stays where it is: in the tree, out of the
+// navigation.
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
@@ -99,7 +116,7 @@ class _PanelScreenState extends State<PanelScreen> {
             style: TextStyle(
               color: context.palette.review,
               fontSize: 12,
-              height: 1.5,
+              height: lineHeight(1.5),
             ),
           ),
         ),
@@ -113,7 +130,7 @@ class _PanelScreenState extends State<PanelScreen> {
           style: TextStyle(
             color: context.palette.muted,
             fontSize: 11,
-            height: 1.6,
+            height: lineHeight(1.6),
           ),
         ),
       ],
@@ -244,7 +261,7 @@ class _PanelScreenState extends State<PanelScreen> {
                   style: TextStyle(
                     color: context.palette.review,
                     fontSize: 12,
-                    height: 1.4,
+                    height: lineHeight(1.4),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -255,6 +272,16 @@ class _PanelScreenState extends State<PanelScreen> {
                   color: r.thicknessOk
                       ? context.palette.pass
                       : context.palette.fail,
+                ),
+                _kv(
+                  'Deflection',
+                  r.deflectionVerdict.tag,
+                  r.deflectionLine,
+                  color: r.deflectionVerdict.tag == 'FAIL'
+                      ? context.palette.fail
+                      : (r.deflectionOk
+                            ? context.palette.pass
+                            : context.palette.review),
                 ),
               ],
             )
@@ -306,6 +333,18 @@ class _PanelScreenState extends State<PanelScreen> {
                   color: r.shearOk
                       ? context.palette.pass
                       : context.palette.fail,
+                ),
+                // The deflection was computed and never printed here: the same
+                // defect in another form. PARTIAL is its own word.
+                _kv(
+                  'Deflection',
+                  r.deflectionVerdict.tag,
+                  r.deflectionLine,
+                  color: r.deflectionVerdict.tag == 'FAIL'
+                      ? context.palette.fail
+                      : (r.deflectionOk
+                            ? context.palette.pass
+                            : context.palette.review),
                 ),
               ],
             ),

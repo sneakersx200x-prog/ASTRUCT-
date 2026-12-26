@@ -3,8 +3,11 @@
 
 import 'dart:math' as math;
 
+import '../design/tokens.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../levels.dart';
 import 'drawing_ink.dart';
 
 /// Which slab the section is of. The four types do not look the same in a cut,
@@ -52,6 +55,8 @@ class SlabSectionDrawing extends StatelessWidget {
     this.dropPanelWidthMm,
     this.columnWidthMm,
     this.verticalScale = 3.3,
+    this.levels,
+    this.storeyLevelM,
   });
 
   final double thicknessMm;
@@ -85,6 +90,14 @@ class SlabSectionDrawing extends StatelessWidget {
   /// which on a slab is a line.
   final double verticalScale;
 
+  /// The project's levels and the soffit of the storey this slab is on. A slab
+  /// repeats on every floor, so the level names the floor it belongs to.
+  final Levels? levels;
+
+  /// The storey's own level: the slab's top is poured there, and its soffit is
+  /// that level less the thickness drawn here.
+  final double? storeyLevelM;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
@@ -106,6 +119,8 @@ class SlabSectionDrawing extends StatelessWidget {
         dropW: dropPanelWidthMm,
         columnW: columnWidthMm,
         vScale: verticalScale,
+        levels: levels,
+        storeyLevelM: storeyLevelM,
       ),
       child: const SizedBox.expand(),
     );
@@ -130,6 +145,8 @@ class _SlabPainter extends CustomPainter {
     required this.flange,
     required this.dropW,
     required this.columnW,
+    this.levels,
+    this.storeyLevelM,
     required this.vScale,
   });
 
@@ -142,11 +159,18 @@ class _SlabPainter extends CustomPainter {
   final SlabSectionType type;
   final double? ribW, ribS, flange, dropW, columnW;
   final double vScale;
+  final Levels? levels;
+  final double? storeyLevelM;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
-    const left = 42.0, right = 30.0, top = 34.0, bottom = 62.0;
+    final topLevel = storeyLevelM;
+    final soffit = topLevel == null ? null : topLevel - t / 1000.0;
+    const left = 42.0;
+    // The level marks go beyond the right-hand dimension chain.
+    final right = topLevel == null ? 30.0 : 120.0;
+    const top = 34.0, bottom = 62.0;
     final k = vScale <= 0 ? 1.0 : vScale;
 
     // The horizontal scale comes from the span when the design has one, so the
@@ -187,6 +211,27 @@ class _SlabPainter extends CustomPainter {
 
     _hatchRect(canvas, plate, hatch);
     canvas.drawRect(plate, face);
+
+    // The slab's own levels, at the two faces the design pours.
+    if (levels != null) {
+      paintDatumLine(canvas, ink, levels, y: size.height - 14);
+      paintLevelMark(
+        canvas,
+        ink,
+        x: plate.right + 46,
+        y: plate.top,
+        levelM: topLevel,
+        textOnRight: true,
+      );
+      paintLevelMark(
+        canvas,
+        ink,
+        x: plate.right + 46,
+        y: plate.bottom,
+        levelM: soffit,
+        textOnRight: true,
+      );
+    }
 
     // The type's own shape, inside the plate's own outline.
     switch (type) {
@@ -465,10 +510,9 @@ class _SlabPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamily: 'Manrope',
         fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
-        letterSpacing: 0.8,
+        letterSpacing: track(0.8),
         fontWeight: FontWeight.w600,
         color: ink.text,
       ),
@@ -785,10 +829,9 @@ class _ColumnPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamily: 'Manrope',
         fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
-        letterSpacing: 0.4,
+        letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
         color: ink.text,
       ),

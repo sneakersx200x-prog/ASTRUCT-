@@ -4,6 +4,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import '../app_state.dart';
 import '../bar_schedule.dart';
 import '../beam_engine.dart';
@@ -278,7 +280,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
         ]),
@@ -316,7 +318,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
-                  height: 1.4,
+                  height: lineHeight(1.4),
                 ),
               ),
             ),
@@ -393,7 +395,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
-                height: 1.4,
+                height: lineHeight(1.4),
               ),
             ),
           ],
@@ -455,7 +457,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 10.5,
-                      height: 1.45,
+                      height: lineHeight(1.45),
                     ),
                   ),
                   Text(
@@ -491,7 +493,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
           const SizedBox(height: 6),
@@ -558,7 +560,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 10.5,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
           Text(
@@ -575,7 +577,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                   style: TextStyle(
                     color: p.textSecondary,
                     fontSize: 10,
-                    height: 1.4,
+                    height: lineHeight(1.4),
                   ),
                 ),
               ),
@@ -677,7 +679,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
         ]),
@@ -899,7 +901,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
-                height: 1.45,
+                height: lineHeight(1.45),
               ),
             ),
             EqText(
@@ -927,7 +929,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
-                height: 1.45,
+                height: lineHeight(1.45),
               ),
             ),
             const SizedBox(height: 4),
@@ -938,7 +940,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 subst:
                     '${aSt.sMm}×${aSt.y1Mm.toStringAsFixed(1)}×(30/1.5)/(400/1.15)',
                 result: aSt.base.toStringAsFixed(1),
-                unit: 'mm²',
+                unit: unitOf('mm²'),
                 source: tr('the base value before the coefficients'),
               ),
               textColor: p.textSecondary,
@@ -953,7 +955,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     '(${(aSt.agMm2 / aSt.akMm2).toStringAsFixed(3)} − 1), '
                     '0.1×${aSt.base.toStringAsFixed(1)})',
                 result: fmt(aSt.requiredMm2),
-                unit: 'mm²',
+                unit: unitOf('mm²'),
                 source: trf(
                   '{0} governs - the connection tie equation, page 282',
                   [aSt.governing],
@@ -976,7 +978,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               style: TextStyle(
                 color: aStShort ? p.warning : p.textPrimary,
                 fontSize: 10.5,
-                height: 1.45,
+                height: lineHeight(1.45),
               ),
             ),
             if (aStShort && aStProposal.simplest != null)
@@ -1009,7 +1011,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 style: TextStyle(
                   color: p.textPrimary,
                   fontSize: 10.5,
-                  height: 1.45,
+                  height: lineHeight(1.45),
                 ),
               ),
             EqText(
@@ -1044,7 +1046,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                       subst:
                           'max(${fmt(asFaceTopMm2)}, ${fmt(asFaceBottomMm2)})',
                       result: fmt(math.max(asFaceTopMm2, asFaceBottomMm2)),
-                      unit: 'mm²',
+                      unit: unitOf('mm²'),
                       source: tr(
                         'from the beam engine at the column face, not a new '
                         'calculation',
@@ -1066,7 +1068,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     style: TextStyle(
                       color: p.textSecondary,
                       fontSize: 10,
-                      height: 1.45,
+                      height: lineHeight(1.45),
                     ),
                   ),
                   EqText(
@@ -1076,7 +1078,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                       subst:
                           '${fmt(asProvidedMm2)}×${fmt(lambda)}×400/1.15/1000 − ${fmt(_qucolKN)}',
                       result: fmt(qujh.qUjhKN!),
-                      unit: 'kN',
+                      unit: unitOf('kN'),
                       source: tr('the connection steel equation, page 257'),
                     ),
                     textColor: p.textPrimary,
@@ -1092,7 +1094,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 formula: 'b_j·c2',
                 subst: '${area.widthMm.round()}×${area.depthMm.round()}',
                 result: '${area.ajMm2.round()}',
-                unit: 'mm²',
+                unit: unitOf('mm²'),
                 source: trf('governed by {0} - {1}', [
                   area.governing,
                   area.source,
@@ -1130,7 +1132,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                       formula: 'M_beam at column face',
                       subst: '',
                       result: fmt(monolithicResult.mEaveKNm.abs()),
-                      unit: 'kN·m',
+                      unit: unitOf('kN·m'),
                       source: tr(
                         'the beam moment at the column face, from the frame '
                         'analysis',
@@ -1147,7 +1149,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                     style: TextStyle(
                       color: p.textSecondary,
                       fontSize: 10,
-                      height: 1.45,
+                      height: lineHeight(1.45),
                     ),
                   ),
                   EqText(
@@ -1158,7 +1160,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                           '${fmt(lambda)}·(${fmt(monolithicResult.mEaveKNm.abs())}+0.00)/'
                           '${fmt(beamMm * 0.9 / 1000)} − ${fmt(_qucolKN)}',
                       result: fmt(demand.qBeamKN!),
-                      unit: 'kN',
+                      unit: unitOf('kN'),
                       source: trf('the elastic frame shear, not Q_ujh - {0}', [
                         demand.source,
                       ]),
@@ -1173,7 +1175,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                       subst:
                           '${fmt(kjUsed)}·${area.ajMm2.toStringAsFixed(0)}·√(30/1.5)',
                       result: check == null ? '—' : fmt(check.capacityKN),
-                      unit: 'kN',
+                      unit: unitOf('kN'),
                       source: check?.source ?? '',
                     ),
                     textColor: p.textPrimary,
@@ -1214,7 +1216,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                   style: TextStyle(
                     color: qujhPass ? p.textPrimary : p.warning,
                     fontSize: 10.5,
-                    height: 1.45,
+                    height: lineHeight(1.45),
                   ),
                 ),
               ),
@@ -1267,7 +1269,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                   style: TextStyle(
                     color: !check.pass ? p.warning : p.textPrimary,
                     fontSize: 10.5,
-                    height: 1.45,
+                    height: lineHeight(1.45),
                   ),
                 ),
               ),
@@ -1286,7 +1288,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               _qucolKN,
               0,
               400,
-              'kN',
+              unitOf('kN'),
               (v) => setState(() => _qucolKN = v),
             ),
             const SizedBox(height: 4),
@@ -1301,7 +1303,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10.5,
-                height: 1.45,
+                height: lineHeight(1.45),
               ),
             ),
             const SizedBox(height: 6),
@@ -1386,7 +1388,7 @@ class _HallFrameViewState extends State<HallFrameView> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 10.5,
-              height: 1.45,
+              height: lineHeight(1.45),
             ),
           ),
         ]),
@@ -1423,7 +1425,7 @@ class _HallFrameViewState extends State<HallFrameView> {
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
-                  height: 1.5,
+                  height: lineHeight(1.5),
                 ),
               ),
             ],
@@ -1548,10 +1550,8 @@ class _MissingGrades extends StatelessWidget {
           tr('The detail needs fcu and fy from the project'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 13,
-            height: 1.5,
+            height: lineHeight(1.5),
             color: palette.textSecondary,
           ),
         ),

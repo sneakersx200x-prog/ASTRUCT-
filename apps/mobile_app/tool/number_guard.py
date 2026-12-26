@@ -232,6 +232,40 @@ def literal_failures():
     return failures, rows, ledger
 
 
+def report_constant_failures():
+    """Every row of tool/report-constants.tsv must still name something.
+
+    The gate cannot see a named constant, so this file is the only record of
+    what the report's capacities and scales are and where they came from. A row
+    whose constant has been renamed or deleted is worse than no row: it reads as
+    coverage. This is the same check that caught the dead `90` row in the
+    literal ledger, applied to the file that holds the named ones.
+    """
+    path = os.path.join(APP, 'tool', 'report-constants.tsv')
+    if not os.path.exists(path):
+        return []
+    failures = []
+    for line in _read(path).splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        fields = line.split('\t')
+        if len(fields) < 3:
+            failures.append('tool/report-constants.tsv: a row with no name: %s'
+                            % line[:80])
+            continue
+        rel, name = fields[0], fields[1]
+        src = os.path.join(APP, 'lib', 'report', rel)
+        if not os.path.exists(src):
+            failures.append('tool/report-constants.tsv lists %s in %s, and the '
+                            'file is gone' % (name, rel))
+            continue
+        if name not in _read(src):
+            failures.append('tool/report-constants.tsv lists %s in %s, and the '
+                            'file no longer has it: a row that outlives its '
+                            'constant is a row nobody reads' % (name, rel))
+    return failures
+
+
 def write_literal_ledger():
     rows = literal_rows()
     old = literal_ledger()
@@ -577,4 +611,10 @@ def selftest():
 
 if __name__ == '__main__':
     import sys as _sys
-    _sys.exit(selftest() if '--selftest' in _sys.argv else 0)
+    if '--selftest' in _sys.argv:
+        _sys.exit(selftest())
+    if '--ledger' in _sys.argv:
+        # Rewrite tool/engineering-literals.tsv from the code. tree_regression
+        # uses this to check a generated file by regenerating it.
+        _sys.exit(write_literal_ledger() or 0)
+    _sys.exit(0)

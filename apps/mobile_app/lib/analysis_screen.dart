@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'design/tokens.dart';
+
 import 'analysis_for_model.dart';
 import 'app_state.dart';
 import 'project_reads.dart';
@@ -39,12 +41,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     TextStyle style(double size, FontWeight w, Color c) => TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: size,
       fontWeight: w,
       color: c,
-      height: 1.4,
+      height: lineHeight(1.4),
     );
     return SheetScaffold(
       title: tr('Frame analysis'),

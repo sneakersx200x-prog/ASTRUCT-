@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
 import 'influence/development_length.dart';
 import 'bar_schedules.dart';
+import 'design/storey_selector.dart';
 import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'flange_width.dart';
@@ -32,20 +35,31 @@ import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'report/beam_pdf.dart';
 import 'report/report_action.dart';
+import 'ec_modulus.dart' as ec;
 
 /// The line's verdict, in one vocabulary: the word the list screen shows and
 /// the reason the check gave, side by side.
 class BeamVerdictStrip extends StatelessWidget {
-  const BeamVerdictStrip({super.key, required this.verdict});
+  const BeamVerdictStrip({
+    super.key,
+    required this.verdict,
+    this.deflectionComputed = false,
+  });
 
   final BeamVerdictResult verdict;
+
+  /// Whether the engine computed this beam's deflection. False is PARTIAL, not
+  /// a pass: an absent check looks exactly like a passing one.
+  final bool deflectionComputed;
 
   @override
   Widget build(BuildContext context) {
     final status = beamElementStatus(
       verdict.verdict,
-      // Nothing computes a beam's deflection yet: see beamElementStatus.
-      deflectionComputed: false,
+      // The engine carries the flag and the reason: a beam whose deflection was
+      // not computed is PARTIAL, and the line beside the badge names the input
+      // that is missing.
+      deflectionComputed: deflectionComputed,
     );
     final c = status.colour(context);
     final chip = Container(
@@ -55,13 +69,15 @@ class BeamVerdictStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: c.withValues(alpha: 0.45)),
       ),
+      // The badge prints the status, not the verdict. The two disagreed: a beam
+      // whose deflection was never computed got a PARTIAL colour around a chip
+      // that said PASS, so a reader who reads the word and not the colour was
+      // told the element was closed.
       child: Text(
-        isArabic ? verdict.verdict.ar : verdict.verdict.en,
+        status.label(),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 10,
-          letterSpacing: 1.2,
+          letterSpacing: track(1.2),
           fontWeight: FontWeight.w700,
           color: c,
         ),
@@ -70,10 +86,8 @@ class BeamVerdictStrip extends StatelessWidget {
     final reason = Text(
       verdict.reason,
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: 11,
-        height: 1.35,
+        height: lineHeight(1.35),
         color: context.palette.muted,
       ),
     );
@@ -139,6 +153,11 @@ class _ReportButtonState extends State<_ReportButton> {
           inputs: widget.lineDesign.inputs,
           design: widget.lineDesign.design,
           review: widget.lineDesign.design.review,
+          redistributionNote: widget.lineDesign.redistributionNote,
+          redistributionFraction: widget.lineDesign.redistributionFraction,
+          elasticMomentKNm: widget.lineDesign.elasticMomentKNm,
+          elasticHoggingKNm: widget.lineDesign.elasticHoggingKNm,
+          elasticSaggingKNm: widget.lineDesign.elasticSaggingKNm,
           calls: drawnBeamCalls(
             beamElementSchedules(
               widget.model,
@@ -503,19 +522,17 @@ class BeamLineScreen extends StatelessWidget {
           ),
           Text(
             line.axis,
-            style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11,
-              color: Color(0xFF8CA0B8),
-            ),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF8CA0B8)),
           ),
           const SizedBox(height: 10),
           // The line's own verdict, from the same function the beams list uses.
           // A line that could not be designed must not open on a screen that
           // looks like it was, and a question the engineer has to answer is
           // said in the words of the check that asked it.
-          BeamVerdictStrip(verdict: beamVerdictOf(lineDesign)),
+          BeamVerdictStrip(
+            verdict: beamVerdictOf(lineDesign),
+            deflectionComputed: lineDesign.design.deflectionComputed,
+          ),
           const SizedBox(height: 10),
           BeamDiagramCard(
             name: 'Beam ${line.name}',
@@ -529,6 +546,8 @@ class BeamLineScreen extends StatelessWidget {
           // The section and the cage, from the rows this line's own schedule
           // chose: the same BarChoice list the bar table prints, so the picture
           // and the table cannot carry different bars.
+          const StoreySelector(),
+          const SizedBox(height: 8),
           Container(
             height: 300,
             decoration: BoxDecoration(
@@ -537,14 +556,28 @@ class BeamLineScreen extends StatelessWidget {
               border: Border.all(color: context.palette.hairline),
             ),
             padding: const EdgeInsets.all(6),
-            child: BeamSectionDrawing(
-              widthMm: d.widthMm,
-              depthMm: d.depthMm,
-              coverMm: lineDesign.inputs.coverMm,
-              stirrupDiaMm: d.stirrupBarMm,
-              stirrupSpacingMm: d.stirrupSpacingMm,
-              bottom: bottomLayout.counted ? bottomLayout : null,
-              top: topLayout.counted ? topLayout : null,
+            child: ValueListenableBuilder<int>(
+              valueListenable: AppState.instance.storey,
+              builder: (context, storey, _) {
+                // The beam is the same on every floor, so the section is drawn
+                // for the storey the engineer picked and carries that storey's
+                // soffit on the survey's datum.
+                final levels = AppState.instance.levels;
+                return BeamSectionDrawing(
+                  widthMm: d.widthMm,
+                  depthMm: d.depthMm,
+                  coverMm: lineDesign.inputs.coverMm,
+                  stirrupDiaMm: d.stirrupBarMm,
+                  stirrupSpacingMm: d.stirrupSpacingMm,
+                  bottom: bottomLayout.counted ? bottomLayout : null,
+                  top: topLayout.counted ? topLayout : null,
+                  levels: levels,
+                  // The storey's level, not the slab's soffit: the beam's top
+                  // is flush with the slab's top, and the section takes its
+                  // soffit from that level and its own depth.
+                  storeyLevelM: levels.storeyLevelM(storey),
+                );
+              },
             ),
           ),
           const SizedBox(height: 10),
@@ -570,7 +603,7 @@ class BeamLineScreen extends StatelessWidget {
               top: topLayout.counted ? topLayout : null,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             'Load on this line: ${lineDesign.slabLoadKNm.toStringAsFixed(1)} kN/m from the panels, '
             'plus ${lineDesign.wallKNm.toStringAsFixed(1)} kN/m of wall and '
@@ -578,10 +611,8 @@ class BeamLineScreen extends StatelessWidget {
             'so ${lineDesign.designLoadKNm.toStringAsFixed(1)} kN/m. The panel share is his own reduction '
             '(Beams column P), not a textbook spread',
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
@@ -596,8 +627,6 @@ class BeamLineScreen extends StatelessWidget {
             title: Text(
               tr('The shear and side-steel checks, as his sheet states them'),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: context.palette.muted,
@@ -609,10 +638,8 @@ class BeamLineScreen extends StatelessWidget {
                 child: Text(
                   kBeamShearNote,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 11,
-                    height: 1.45,
+                    height: lineHeight(1.45),
                     color: context.palette.muted,
                   ),
                 ),
@@ -622,10 +649,8 @@ class BeamLineScreen extends StatelessWidget {
                 child: Text(
                   kBeamShearNoteSource,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 10,
-                    letterSpacing: 0.4,
+                    letterSpacing: track(0.4),
                     color: context.palette.muted,
                   ),
                 ),
@@ -635,12 +660,7 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             '$spans m, continuous over ${line.beams.length + 1} supports',
-            style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              color: Color(0xFF9FB2C7),
-            ),
+            style: const TextStyle(fontSize: 11.5, color: Color(0xFF9FB2C7)),
           ),
           const SizedBox(height: 16),
           // Above the results, not beside them: a row the engine could not
@@ -652,11 +672,9 @@ class BeamLineScreen extends StatelessWidget {
           ],
           Text(
             tr('DESIGN'),
-            style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+            style: TextStyle(
               fontSize: 10,
-              letterSpacing: 2.0,
+              letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
               color: Color(0xFF8CA0B8),
             ),
@@ -858,12 +876,7 @@ class BeamLineScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 '* ${clauseFootnote(d.lateralLine + d.bearingLine + flangeWidths.clause)}',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  color: context.palette.muted,
-                ),
+                style: TextStyle(fontSize: 9.5, color: context.palette.muted),
               ),
             ),
           _line(
@@ -916,14 +929,12 @@ class BeamLineScreen extends StatelessWidget {
                 'His sheet marks this row as not yet checked, so this sheet claims no deflection '
                 'number either: the row is stated with its equations and left open',
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Text(
             tr('BARS'),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
+              letterSpacing: track(2.0),
               fontWeight: FontWeight.w700,
               color: Color(0xFF8CA0B8),
             ),
@@ -943,11 +954,7 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 10),
           const Text(
             'BAR SCHEDULE',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              color: Color(0xFF8CA0B8),
-            ),
+            style: TextStyle(color: Color(0xFF8CA0B8)),
           ),
           // The same table the slab, the column, the footing and the pile cap
           // print: one row per bar, six columns, one set of units.
@@ -960,7 +967,7 @@ class BeamLineScreen extends StatelessWidget {
             ScheduleBlock(schedule: schedule),
           const SizedBox(height: 6),
           const BeamBarShapes(),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             tr(
               'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that '
@@ -970,37 +977,31 @@ class BeamLineScreen extends StatelessWidget {
               'item e forbids it.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
-              height: 1.4,
+              height: lineHeight(1.4),
               color: context.palette.muted,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             tr(
               'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: Color(0xFF9FB2C7),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           for (final a in d.assumptions)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
                 '· $a',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 11,
-                  height: 1.4,
+                  height: lineHeight(1.4),
                   color: context.palette.muted,
                 ),
               ),
@@ -1022,23 +1023,13 @@ class BeamLineScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            r.label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11.5,
-              color: p.muted,
-            ),
-          ),
-          const SizedBox(height: 1),
+          Text(r.label, style: TextStyle(fontSize: 11.5, color: p.muted)),
+          SizedBox(height: 1),
           Text(
             r.value,
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.35,
+              height: lineHeight(1.35),
               color: p.ink,
             ),
           ),
@@ -1048,10 +1039,8 @@ class BeamLineScreen extends StatelessWidget {
               child: Text(
                 '${r.badge.isEmpty ? '' : '${r.badge}  ·  '}${r.source}',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
-                  height: 1.3,
+                  height: lineHeight(1.3),
                   color: colour,
                 ),
               ),
@@ -1062,10 +1051,8 @@ class BeamLineScreen extends StatelessWidget {
               child: Text(
                 r.note,
                 style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
-                  height: 1.3,
+                  height: lineHeight(1.3),
                   color: p.muted,
                 ),
               ),
@@ -1111,11 +1098,7 @@ class _SheetLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
-      fontSize: 11.5,
-    );
+    final style = TextStyle(fontSize: 11.5);
     final name = Text(label, style: style.copyWith(color: palette.muted));
     final reading = Text(value, style: style.copyWith(color: palette.ink));
     return Padding(
@@ -1155,7 +1138,7 @@ class BeamReviewBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    key: const Key('beam-review'),
+    key: Key('beam-review'),
     width: double.infinity,
     padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
     decoration: BoxDecoration(
@@ -1166,10 +1149,8 @@ class BeamReviewBlock extends StatelessWidget {
     child: Text(
       tr(review),
       style: TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: 10.5,
-        height: 1.45,
+        height: lineHeight(1.45),
         fontWeight: FontWeight.w700,
         color: context.palette.review,
       ),
@@ -1280,7 +1261,7 @@ class _SeismicControlState extends State<_SeismicControl> {
                   ),
             style: TextStyle(
               fontSize: 11.5,
-              height: 1.45,
+              height: lineHeight(1.45),
               color: context.palette.inkSoft,
             ),
           ),
@@ -1420,7 +1401,15 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
   // The steel the section was sized with, as bars of the project's diameter:
   // As is the number the design produced, so the count is read back from it
   // rather than taken from a schedule this card does not hold.
-  final area = 3.141592653589793 * inp.bottomBarMm * inp.bottomBarMm / 4;
+  // A bar of no diameter is not a bar: dividing by its area would be a
+  // division by zero, and Dart's Infinity.round() throws UnsupportedError,
+  // whose message says nothing about the diameter that caused it. So the
+  // refusal names the field, the way the other refusals on this card do.
+  if (inp.bottomBarMm <= 0) {
+    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
+        'The bottom bar diameter is zero, so there is no bar to count';
+  }
+  final area = math.pi * inp.bottomBarMm * inp.bottomBarMm / 4;
   final count = (d.asPosMm2 / area).round();
   if (count <= 0) {
     return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
@@ -1436,9 +1425,9 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
     fcu: inp.fcu,
     fy: inp.fy,
     serviceMomentKnm: d.serviceMomentKNm,
-    ecMpa: inp.concreteModulusMpa!,
+    ecMpa: inp.concreteModulusMpa ?? ec.ecMpa(inp.fcu),
   );
   return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
       'read back from As ${d.asPosMm2.toStringAsFixed(0)} mm2, at the service '
-      'moment above';
+      'moment above  ·  ${ec.ecSourceLine(overridden: inp.concreteModulusMpa != null)}';
 }

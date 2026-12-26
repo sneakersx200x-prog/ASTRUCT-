@@ -38,6 +38,7 @@ import 'design/tokens.dart';
 import 'design/usage_guide.dart';
 import 'design/value_row.dart';
 import 'family_verdict.dart';
+import 'seismic_note.dart';
 import 'frame_joint_checks.dart';
 import 'l10n.dart';
 import 'verification/element_checks.dart';
@@ -66,6 +67,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   final _columnC = TextEditingController(text: '500');
   final _dead = TextEditingController(text: '20');
   final _live = TextEditingController(text: '10');
+
+  /// How many frames resist a horizontal action in this direction. The seismic
+  /// case's storey force is the building's, and a frame that takes all of it
+  /// when four frames share it is designed for four times its force - wrong in
+  /// the unsafe direction as surely as taking too little.
+  final _frameCount = TextEditingController(text: '1');
 
   /// The two grades are the project's, not the frame's. The field shows what
   /// the project holds and starts empty when it holds nothing, so the screen
@@ -119,6 +126,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _columnC,
     _dead,
     _live,
+    _frameCount,
     _fcu,
     _fy,
     _cover,
@@ -191,6 +199,29 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     return out;
   }
 
+  /// The horizontal force this frame takes from the project's seismic case.
+  ///
+  /// The case is the building's, and the storey force it carries is the whole
+  /// storey's; a one-bay frame in a building of several takes its share, which
+  /// this screen does not know. So the force is applied whole and the screen
+  /// says so in words: a frame designed on a share nobody computed is a frame
+  /// whose seismic column was never checked.
+  int get _frames => _n(_frameCount.text, 1).round().clamp(1, 20);
+
+  double get _seismicTotalKN {
+    final cases = AppState.instance.lateralCasesForFrame;
+    if (cases.isEmpty) return 0;
+    final forces = cases.first.storeyForcesKN;
+    return forces.isEmpty ? 0 : forces.first;
+  }
+
+  /// This frame's share: the building's storey force over the frames that
+  /// resist it. Equal frames, so an equal share; frames of different stiffness
+  /// would take it in proportion to their stiffness, and that is not computed.
+  double get _seismicKN => _seismicTotalKN / _frames;
+
+  bool get _seismicApplied => _seismicKN != 0;
+
   PortalFrameInput get _input => PortalFrameInput(
     spanM: _n(_span.text, 6.0),
     heightM: _n(_height.text, 4.0),
@@ -200,6 +231,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     columnDepthMm: _n(_columnC.text, 500),
     deadKNm: _n(_dead.text, 20),
     liveKNm: _n(_live.text, 10),
+    lateralKN: _seismicKN,
     fcu: _n(_fcu.text, 0),
     fy: _n(_fy.text, 0),
     coverMm: _n(_cover.text, 50),
@@ -322,7 +354,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 0,
         max: 80,
         step: 1,
-        unit: 'kN/m',
+        unit: unitOf('kN/m'),
         onChanged: (_) => setState(() {}),
       ),
       ValueRow.field(
@@ -331,7 +363,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         min: 0,
         max: 60,
         step: 1,
-        unit: 'kN/m',
+        unit: unitOf('kN/m'),
+        onChanged: (_) => setState(() {}),
+      ),
+      ValueRow.field(
+        label: tr('Frames resisting sideways'),
+        controller: _frameCount,
+        min: 1,
+        max: 20,
+        step: 1,
         onChanged: (_) => setState(() {}),
       ),
       SectionLabel('MATERIALS', trailing: 'OWN ENGINE'),
@@ -491,10 +531,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       // clause that compares it, and the row in the schedule that counts what
       // it gives. The row there names this field; the field says what it feeds.
       _note(
-        tr(
-          'This number is what 6-8-2-2-3 (أ) compares, and what the schedule '
+        // The clause number is a slot: an Arabic letter inside an English key
+        // makes the key half-translated, and the dictionary guard cannot see it.
+        trf(
+          'This number is what {0} compares, and what the schedule '
           'counts the column stirrups from: leave it empty and that row has no '
           'number.',
+          ['6-8-2-2-3 (أ)'],
         ),
         context.palette.muted,
       ),
@@ -790,17 +833,25 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       _row(
         tr('Beam hogging, at the face'),
         d.analysis.beamEndMomentAtFaceKNm,
-        'kN.m',
+        unitOf('kN.m'),
       ),
       _row(
         tr('Beam sagging, midspan'),
         d.analysis.beamMidspanMomentKNm,
-        'kN.m',
+        unitOf('kN.m'),
       ),
-      _row(tr('Column moment, top'), d.analysis.columnTopMomentKNm, 'kN.m'),
-      _row(tr('Column moment, base'), d.analysis.columnBaseMomentKNm, 'kN.m'),
-      _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
-      _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
+      _row(
+        tr('Column moment, top'),
+        d.analysis.columnTopMomentKNm,
+        unitOf('kN.m'),
+      ),
+      _row(
+        tr('Column moment, base'),
+        d.analysis.columnBaseMomentKNm,
+        unitOf('kN.m'),
+      ),
+      _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, unitOf('kN')),
+      _row(tr('Column axial'), d.analysis.columnAxialKN, unitOf('kN')),
       _row(tr('Sway'), d.analysis.swayMm, 'mm'),
       _row(tr('Bay widening under the thrust'), d.analysis.spreadMm, 'mm'),
       SectionLabel('THE COLUMN', trailing: 'OWN ENGINE'),
@@ -808,12 +859,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       _row(
         tr('Moment it carries at this axial'),
         d.columnFix.momentCapacityKNm,
-        'kN.m',
+        unitOf('kN.m'),
       ),
       _row(
         tr('Axial it carries at this moment'),
         d.columnFix.axialCapacityAtDemandMomentKN,
-        'kN',
+        unitOf('kN'),
       ),
       _row(
         tr('One more bar a face gives'),
@@ -821,11 +872,11 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         '%',
       ),
       SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, p.6-66'),
-      _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
+      _row(tr('Q_ujh'), d.joint.qUjhKN, unitOf('kN')),
       _row(tr('b_j'), d.joint.bjMm, 'mm'),
-      _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm²'),
+      _row(tr('A_j = b_j c2'), d.joint.ajMm2, unitOf('mm²')),
       _row(tr('k_j, table 6-15'), d.joint.kj, ''),
-      _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
+      _row(tr('Q_ujmax'), d.joint.qUjmaxKN, unitOf('kN')),
       _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
       SectionLabel('THE HOOPS IN THE JOINT', trailing: 'OWN ENGINE'),
       _row(tr('Hoop diameter'), d.hoops.diaMm, 'mm'),
@@ -964,6 +1015,32 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         ],
       ),
       const SizedBox(height: 8),
+      // The same sentence, from the same constant, that the footing and pile
+      // cap screens carry - and only while it is true. Once the seismic force
+      // is in the solve, a line saying the seismic case is not checked is a lie
+      // of the kind this file spent the night correcting.
+      if (!_seismicApplied) const SeismicNote(),
+      if (_seismicApplied)
+        _note(
+          trf(
+            _frames == 1
+                ? 'Seismic case: {0} kN horizontal at the beam, base shear {1} '
+                      'kN, column utilisation {2}. The whole storey force is on '
+                      'this frame - change the frame count if more than one '
+                      'frame resists this direction.'
+                : 'Seismic case: {3} kN on the building, of which {0} kN on '
+                      'this frame (frames resisting sideways: {4}); base shear '
+                      '{1} kN, column utilisation {2}.',
+            [
+              _seismicKN.toStringAsFixed(1),
+              d.analysis.baseShearKN.toStringAsFixed(2),
+              d.columnUtilisation.toStringAsFixed(3),
+              _seismicTotalKN.toStringAsFixed(1),
+              '$_frames',
+            ],
+          ),
+          p.muted,
+        ),
       _note(_verdictAr(d), stateColour),
       _note(
         tr(
@@ -1468,10 +1545,6 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _ => key,
   };
 
-  static TextStyle _style(double size, Color colour) => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
-    fontSize: size,
-    color: colour,
-  );
+  static TextStyle _style(double size, Color colour) =>
+      TextStyle(fontSize: size, color: colour);
 }

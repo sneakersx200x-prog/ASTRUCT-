@@ -25,7 +25,11 @@ class SlabDrawing extends StatelessWidget {
   final double? coverMm;
 
   static const _family = 'Manrope';
-  static const _fallback = ['NotoSansArabic'];
+  static const _fallback = [
+    'IBMPlexSansArabic',
+    'NotoSansMath',
+    'NotoSansArabic',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +194,7 @@ class SlabDrawing extends StatelessWidget {
             fontFamily: _family,
             fontFamilyFallback: _fallback,
             fontSize: 9,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: p.muted,
           ),
         ),
@@ -208,7 +212,7 @@ class SlabDrawing extends StatelessWidget {
             fontFamily: _family,
             fontFamilyFallback: _fallback,
             fontSize: 9,
-            height: 1.45,
+            height: lineHeight(1.45),
             color: p.review,
           ),
         ),
@@ -333,8 +337,6 @@ class SlabPlanPainter extends CustomPainter {
             color: color ?? soft,
             fontSize: size,
             fontWeight: weight,
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
           ),
         ),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,

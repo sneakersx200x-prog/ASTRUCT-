@@ -11,8 +11,23 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
+
 import 'system/tokens.dart';
 
+/// Two palettes in one class, and that is the thing to know about it.
+///
+/// Everything down to [line] is the CONTENT palette - a pale page and a white
+/// card - and everything from [black] to [mutedSheet] is the SHEET palette,
+/// the black drawing ground. Neither is theme-aware: a value here is the same
+/// colour in both themes. They sit together while the screens are moved over
+/// one at a time, and nothing new should read a colour from here.
+///
+/// The theme-aware surface is `Palette.of(brightness)` in `system/tokens.dart`
+/// (`Palette.light` / `Palette.dark`), which is what `appTheme(b)` builds from,
+/// and `SheetPalette.dark|light|cad` for a drawing ground. A widget that needs
+/// to look right in both themes asks one of those, never this class - a card
+/// that painted [card] here was white in the dark theme.
 class MColors {
   const MColors._();
 
@@ -294,8 +309,27 @@ class SheetPalette {
   /// A widget drawn outside the app's own tree (a bare golden, a painter built
   /// by a unit test) has no scope above it and gets the dark palette, which is
   /// the app's default theme.
-  static SheetPalette of(BuildContext context) =>
-      SheetScope.maybeOf(context) ?? dark;
+  static SheetPalette of(BuildContext context) {
+    final scope = SheetScope.maybeOf(context);
+    // No scope is a bug in the caller, and it used to be a silent one.
+    //
+    // The fallback is [dark] whatever the page is drawn in, so a sheet built
+    // outside a [SheetScope] on a light page draws near-white ink on a white
+    // card: the text is there, the card is there, and nothing is readable. A
+    // golden of exactly that passed, because a golden does not know what it is
+    // supposed to look like. The app installs the scope once, above every
+    // screen (main.dart); a harness that pumps a sheet has to do the same, and
+    // this assert is how it finds out.
+    assert(
+      scope != null,
+      'SheetPalette.of found no SheetScope above this widget. The palette is '
+      'read from a SheetScope, not from the Material theme: without one this '
+      'falls back to the dark palette, and a sheet on a light page comes out '
+      'white on white. Wrap the tree in SheetScope(palette: ...) - test/'
+      'app_frame.dart has the helper the other tests use.',
+    );
+    return scope ?? dark;
+  }
 
   /// This sheet palette as the screen palette, for a block that sits inside a
   /// sheet. A widget that read the Material theme's brightness instead drew the
@@ -406,6 +440,15 @@ class SheetPalette {
 /// that inherited widget and is rebuilt in the new palette on the frame the
 /// reader taps. No widget reads the project setting to decide a colour: a
 /// process-wide global did, and its value then depended on when it was read.
+/// Publishes the sheet palette to everything below it.
+///
+/// It has to sit ABOVE the navigator, which means `MaterialApp.builder` (or the
+/// root's own builder), not `MaterialApp.home`. A scope wrapped around `home`
+/// is inside the navigator: the first screen finds it, and every screen pushed
+/// as a route is built by the navigator above it and finds nothing - which is
+/// a sheet with no palette, and now a failed assert. main.dart installs it in
+/// the builder for exactly this reason, and test/app_frame.dart does the same
+/// for a golden.
 class SheetScope extends InheritedWidget {
   const SheetScope({super.key, required this.palette, required super.child});
 
@@ -439,21 +482,34 @@ class MTypeOnNavy {
     fontSize: 22,
     fontWeight: FontWeight.w700,
     color: p.ink,
-    height: 1.2,
+    height: lineHeight(1.2),
   );
   TextStyle get body => TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: p.inkSoft,
-    height: 1.35,
+    height: lineHeight(1.35),
   );
   TextStyle get caption => TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: p.muted,
-    height: 1.3,
+    height: lineHeight(1.3),
   );
 }
+
+/// A tracking value, in the reader's language.
+///
+/// Tracking is a Latin device. On Arabic it separates the letters of a joined
+/// word, so an Arabic screen draws at zero.
+double track(double latin) => isArabic ? 0 : latin;
+
+/// A line box, in the reader's language.
+///
+/// Arabic sits on a deeper ascender and a deeper descender than Manrope: the
+/// Latin box plus 0.35, floored at 1.55 and capped at 1.75.
+double lineHeight(double latin) =>
+    isArabic ? (latin + 0.35).clamp(1.55, 1.75).toDouble() : latin;
 
 class MRadius {
   const MRadius._();
@@ -461,6 +517,65 @@ class MRadius {
   static const md = 14.0;
   static const lg = 18.0;
   static const xl = 24.0;
+
+  /// The corner of a chip that sits inside another one.
+  ///
+  /// Two nested corners read as concentric only when the inner one is the
+  /// outer one minus the padding between them; the same radius on both makes
+  /// the pair look like two rectangles stacked, and a hand-picked smaller
+  /// number is right for exactly one padding. So the gap decides it:
+  /// `inside(MRadius.md, 5)` is 9, and a chip that changes its padding changes
+  /// its corner with it instead of keeping a number that no longer fits.
+  static double inside(double parent, double padding) =>
+      (parent - padding).clamp(0.0, parent);
+}
+
+/// The corners of shapes drawn ON a drawing.
+///
+/// A chip drawn on the picture is part of the drawing, not part of the
+/// interface: it is sized against the paper it sits on, like the drawing's own
+/// text ([MTypeDrawing]). It keeps its own values for the same reason the
+/// drawing's text does - pulling these onto [MRadius] would make the drawing
+/// change shape the day someone restyles a button.
+abstract final class MRadiusDrawing {
+  const MRadiusDrawing._();
+
+  /// A tag drawn on the picture: what a mass is, what a line in the legend is.
+  static const mark = 4.0;
+}
+
+/// Arabic needs more room than Latin at the same size.
+///
+/// Measured on a 360 px screen: 9.5 Arabic is read without effort, 8.5 is read
+/// with difficulty, 7.5 is not read at all - the words are there and the eye
+/// cannot separate them, which reads as a garbled sentence rather than as small
+/// text. So a sentence in Arabic is never set below [MTypeSheet.unit] (9.5).
+/// Anything smaller is a dimension on a drawing ([MTypeDrawing]): a number and
+/// a unit, read against the paper, not a sentence read for meaning.
+///
+/// This is why the drawing's key and its caption are 9.5 while its dimensions
+/// are 7.5, even though both sit on the same sheet.
+///
+/// The sizes of text drawn ON a drawing, named instead of typed.
+///
+/// A drawing is read at arm's length and its labels are set against the paper,
+/// not against the interface: these are smaller than the sheet's own scale
+/// ([MTypeSheet], whose floor is 8.5) and they must stay that size. They are
+/// here so the reason is written down - a bare 7.2 in a screen is an invitation
+/// to round it up "so it shows", which is how a dimension ends up wider than
+/// the wall it measures.
+abstract final class MTypeDrawing {
+  /// A word on the drawing itself: what a chip is, a tag on a shape.
+  static const label = 7.0;
+
+  /// A dimension, a length, a count printed beside a shape.
+  static const dim = 7.5;
+
+  /// A line of prose on the drawing: the note under a picture, a caption.
+  static const note = 8.0;
+
+  /// The smallest step above [label]: a row of a list drawn over the sheet.
+  static const micro = 7.2;
 }
 
 class MSpace {
@@ -525,30 +640,44 @@ class MType {
 /// own size or weight; it takes one of these, so a section header looks the same
 /// on the beam screen and on the pile cap screen.
 class MTypeSheet {
-  const MTypeSheet._(this.p);
+  const MTypeSheet._(this.p, {this.arabic = false});
 
   /// The scale for the palette in force where [context] is drawn.
-  static MTypeSheet of(BuildContext context) =>
-      MTypeSheet._(SheetPalette.of(context));
+  ///
+  /// The Arabic flag comes from the tree's direction: the app root sets RTL
+  /// only for Arabic. It decides two things a Latin style cannot share:
+  /// Arabic is never letter-spaced, and it takes the taller line box.
+  static MTypeSheet of(BuildContext context) => MTypeSheet._(
+    SheetPalette.of(context),
+    arabic: Directionality.of(context) == TextDirection.rtl,
+  );
+
+  /// The scale for a palette the caller already holds.
+  ///
+  /// For a widget that builds its children from a [SheetPalette] rather than
+  /// from a context - a painter's panel, a table cell builder - so it still
+  /// reads the one scale instead of writing 9 and 0.3 of its own.
+  const MTypeSheet.forPalette(this.p, {this.arabic = false});
 
   final SheetPalette p;
+  final bool arabic;
 
   /// Level 1: the screen's name.
   TextStyle get screen => TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w700,
     color: p.ink,
-    height: 1.15,
-    letterSpacing: -0.2,
+    height: lineHeight(1.15),
+    letterSpacing: track(-0.2),
   );
 
   /// Level 2: a section inside the screen.
   TextStyle get section => TextStyle(
-    fontSize: 10.5,
+    fontSize: arabic ? 11.5 : 10.5,
     fontWeight: FontWeight.w700,
     color: p.inkSoft,
-    height: 1.2,
-    letterSpacing: 2.0,
+    height: arabic ? 1.7 : 1.2,
+    letterSpacing: arabic ? 0 : 2.0,
   );
 
   /// Level 3: an item's own name.
@@ -556,7 +685,7 @@ class MTypeSheet {
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: p.inkSoft,
-    height: 1.25,
+    height: lineHeight(1.25),
   );
 
   /// Level 4: a value. Tabular figures, so digits line up down a column, and the
@@ -565,7 +694,7 @@ class MTypeSheet {
     fontSize: 17,
     fontWeight: FontWeight.w700,
     color: p.ink,
-    height: 1.2,
+    height: lineHeight(1.2),
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
@@ -574,22 +703,22 @@ class MTypeSheet {
     fontSize: 9.5,
     fontWeight: FontWeight.w500,
     color: p.muted,
-    height: 1.2,
+    height: lineHeight(1.2),
   );
   TextStyle get meta => TextStyle(
-    fontSize: 8.5,
+    fontSize: arabic ? 9.5 : 8.5,
     fontWeight: FontWeight.w500,
     color: p.mutedDeep,
-    height: 1.2,
-    letterSpacing: 0.7,
+    height: arabic ? 1.65 : 1.2,
+    letterSpacing: arabic ? 0 : 0.7,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
   TextStyle get eyebrow => TextStyle(
-    fontSize: 8.5,
+    fontSize: arabic ? 9.5 : 8.5,
     fontWeight: FontWeight.w600,
     color: p.muted,
-    height: 1.2,
-    letterSpacing: 1.4,
+    height: arabic ? 1.65 : 1.2,
+    letterSpacing: arabic ? 0 : 1.4,
   );
 }
 

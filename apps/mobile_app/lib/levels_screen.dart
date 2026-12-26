@@ -295,7 +295,12 @@ class _LevelsScreenState extends State<LevelsScreen> {
                   : c.ok == null
                   ? context.palette.review
                   : context.palette.pass,
-              source: c.detail,
+              // The detail is one English sentence with an equation in it.
+              // In the screen's right-to-left paragraph the runs reorder and
+              // the working reads backwards, so the line is isolated left to
+              // right: the words and the numbers stay in the order they were
+              // written.
+              source: '\u2066${c.detail}\u2069',
             ),
         ],
         if (_tab == 1) ...[
@@ -493,10 +498,9 @@ class _SectionPainter extends CustomPainter {
       text: TextSpan(
         text: label,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: bold ? ink : muted,
           fontSize: 9,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
@@ -514,12 +518,7 @@ class _SectionPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(
-          color: color,
-          fontSize: size,
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-        ),
+        style: TextStyle(color: color, fontSize: size),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -579,7 +578,6 @@ class _FlatSite extends StatelessWidget {
                           ? 'The site is flat'
                           : 'The site is flat: tap to say so',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -594,7 +592,6 @@ class _FlatSite extends StatelessWidget {
                           : 'the fall of the ground is his: until he says, '
                                 'every level away from the reading is unknown',
                       style: TextStyle(
-                        fontFamily: 'Manrope',
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 9.5,
                         color: context.palette.muted,

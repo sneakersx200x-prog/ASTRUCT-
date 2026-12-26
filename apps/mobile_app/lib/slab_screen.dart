@@ -1,18 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/storey_selector.dart';
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
-import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
 import 'l10n.dart';
 import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'number_input.dart';
-import 'app_route.dart';
 
 // ---- solid slab -----------------------------------------------------------
 // The numbers are the slab engine's, which is rebuilt in the app and checked
@@ -227,7 +226,9 @@ class _SlabScreenState extends State<SlabScreen> {
     final i = _inputs;
     return [
       SectionLabel(tr('SECTION'), trailing: 'Slabs!I17'),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
+      const StoreySelector(),
+      const SizedBox(height: 8),
       // A drawing needs dimensions, and the honest dimensions of an invalid
       // input do not exist. The sketch used to be drawn at a substitute 140 mm
       // whatever was typed, so a floor with no thickness in it still had a
@@ -238,11 +239,23 @@ class _SlabScreenState extends State<SlabScreen> {
           height: 190,
           decoration: sheetCard(context.palette),
           padding: const EdgeInsets.all(6),
-          child: SlabSectionDrawing(
-            thicknessMm: i.thickness,
-            coverMm: i.cover,
-            barDiaMm: i.barDiameter,
-            spacingMm: null,
+          child: ValueListenableBuilder<int>(
+            valueListenable: AppState.instance.storey,
+            builder: (context, storey, _) {
+              // The slab is poured on the storey the engineer picked, so the
+              // section prints that storey's soffit on the survey's datum.
+              final levels = AppState.instance.levels;
+              return SlabSectionDrawing(
+                thicknessMm: i.thickness,
+                coverMm: i.cover,
+                barDiaMm: i.barDiameter,
+                spacingMm: null,
+                levels: levels,
+                // The slab's top is poured at the storey level; its soffit is
+                // that level less the thickness the drawing shows.
+                storeyLevelM: levels.storeyLevelM(storey),
+              );
+            },
           ),
         )
       else
@@ -255,10 +268,8 @@ class _SlabScreenState extends State<SlabScreen> {
               'No section is drawn until every input is a positive number: the thickness, fcu, fy and the bar diameter.',
             ),
             style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
-              height: 1.5,
+              height: lineHeight(1.5),
               color: context.palette.muted,
             ),
           ),
@@ -269,10 +280,8 @@ class _SlabScreenState extends State<SlabScreen> {
           'Spacing is not calculated on this screen, so the drawing shows the bars without one.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -334,10 +343,8 @@ class _SlabScreenState extends State<SlabScreen> {
           'These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
         ),
         style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
-          height: 1.4,
+          height: lineHeight(1.4),
           color: context.palette.muted,
         ),
       ),
@@ -361,42 +368,16 @@ class _SlabScreenState extends State<SlabScreen> {
           // because green is kept for the sheet saying pass itself.
           valueColor: r.value.startsWith('FAIL') ? context.palette.fail : null,
         ),
-      const SizedBox(height: 16),
-      SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: _inputs.isValid
-              ? () => Navigator.of(context).push(
-                  appRoute<void>(
-                    (_) => Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: PanelScreen(inputs: _inputs),
-                    ),
-                  ),
-                )
-              : null,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: context.palette.ink,
-            side: BorderSide(
-              color: context.palette.fill.withValues(alpha: 0.25),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: Text(
-            tr('Panel table'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 12,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
+      // The 'Panel table' button used to push the panel page, a page whose own
+      // header reads NOT VERIFIED - DO NOT USE FOR FINAL DESIGN. A button
+      // beside a result is an invitation to press it, and a screen that says
+      // do not use me is the app admitting it does not know.
+      //
+      // The panel's design is shown where it is real: the bar schedule, which
+      // carries the crack line. That page itself is kept, not deleted, with
+      // what it still needs named on it: the panel design, the crack check and
+      // the deflection. test/no_panel_route_test.dart fails if anything in lib/
+      // imports it or names it again.
     ];
   }
 }

@@ -2,7 +2,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
+import '../design/tokens.dart';
+
+import 'system/tokens.dart';
 
 class MCard extends StatelessWidget {
   const MCard({
@@ -17,12 +19,21 @@ class MCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The palette in force, not the light one.
+    //
+    // This card used to paint MColors.card and MColors.line, which are the
+    // content palette's white and pale grey, unconditionally. The app's
+    // default theme is dark, so the first screen to use a card would have got
+    // a white panel on a black page - the same defect the goldens once had -
+    // and nothing here would have said why. It had no callers at the time, so
+    // it was fixed before it could become one screen's private mystery.
+    final palette = Palette.of(Theme.of(context).brightness);
     final body = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: MColors.card,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(MRadius.lg),
-        border: Border.all(color: MColors.line),
+        border: Border.all(color: palette.border),
       ),
       child: child,
     );
@@ -164,7 +175,7 @@ class MStatusChip extends StatelessWidget {
                 color: fg,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
+                letterSpacing: track(0.4),
               ),
             ),
             const SizedBox(width: 8),

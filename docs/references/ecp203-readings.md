@@ -87,6 +87,7 @@ its own page.
 
 | clause | printed | PDF | offset |
 | --- | --- | --- | --- |
+| 2-3-3-1 | 2-23 | 51 | +28 |
 | 4-2-2-3 | 4-25 | 105 | +80 |
 | 4-3-1 | 4-60 | 140 | +80 |
 | 4-3-1-1-2 | 4-62 | 142 | +80 |
@@ -516,7 +517,12 @@ its sub-clause «٦-٢-١-٣-٢ السمك الأدنى»:
 
 > ◆ يحدد السمك الأدنى للبلاطات بحيث لا يتجاوز حد الترخيم طبقاً للاشتراطات الواردة فى
 > البند (٣-٤)، كما يجوز الاستغناء عن حساب الترخيم إذا كان سمك البلاطة فى المبانى
-> العادية لا يقل عن القيم المعطاة بالمعادلة ٤-٨٠.
+> العادية لا يقل عن القيم المعطاة بالمعادلة ٤-٨٢.
+
+**Correction, 26 Dec 2026:** this quote read «٤-٨٠» and the page prints **٤-٨٢** —
+read on p.6-7 at 600 dpi, where the line prints «المعادلة ٤-٨٢» (the digit is a ٢, not a
+٠, and it is the same [4-82] the exemption in 4-3-1-3-2 on p.4-66 points to). The number
+in the heading above was checked on the same pass and stands: 6-2-1-3-2, p.6-7 and p.6-8.
 > ◆ يشترط ألا يقل سمك البلاطات بأية حال عن الآتى:
 > للبلاطات بسيطة الارتكاز: t_min = a/35   Eq. [6-6a]
 > (p.6-8) للبلاطات المستمرة من ناحية واحدة: t_min = a/40   Eq. [6-6b]
@@ -642,7 +648,7 @@ agent who owns it.
 | البند | ص مطبوعة | الحالة | الناقص، بالكود |
 | --- | --- | --- | --- |
 | 4-2-2-3 | 4-25 | مطبّق | `punching_engine.dart` — المقاومة والسقف، و`pile_cap_engine.dart` للثقب في الهامات |
-| 4-3-1 | 4-60 و4-65 | جزء | **صفحة 4-65 اتقرأت ٢٦ ديسمبر**. جدول (4-10) مطبوع فيها، والقسمة على **Eq [4-81] = 0.40 + f_y/700** مطبوعة تحته بنصها — فالصيغة في `layout_engine.dart:1973` مطابقة للصفحة، والـREVIEW بقى على حالتين مش على الصيغة: (١) البند بيقول القسمة دي لحد f_y = 500؛ وفوق كده يحب حساب الترخيم بدقة — والتطبيق بيقسم على أي f_y. (٢) بند هـ: للقطاعات على شكل T تتعدل قيم (ب) بمعامل C من شكل (3-24) حسب نسبة عرض الجذع لعرض الشفة (٠٫٨٠ إلى ١٫٠٠) — ومش مطبق. الموضع: `layout_engine.dart:762` و`:1973` |
+| 4-3-1 | 4-60 و4-65 | جزء | **صفحة 4-65 اتقرأت ٢٦ ديسمبر**. جدول (4-10) مطبوع فيها، والقسمة على **Eq [4-81] = 0.40 + f_y/700** مطبوعة تحته بنصها — فالصيغة في `layout_engine.dart:1973` مطابقة للصفحة، والـREVIEW بقى على حالتين مش على الصيغة: (١) البند بيقول القسمة دي لحد f_y = 500؛ وفوق كده يحب حساب الترخيم بدقة — والتطبيق بيقسم على أي f_y. (٢) بند هـ: للقطاعات على شكل T تتعدل قيم (ب) بمعامل C من شكل (3-24) حسب نسبة عرض الجذع لعرض الشفة (٠٫٨٠ إلى ١٫٠٠) — ومش مطبق. الموضع: `layout_engine.dart:282` (وصف الجدول) و`:1973` (الصيغة) |
 | 4-3-1-1-2 | 4-62 | مطبّق | `beam_engine.dart` — حساب الترخيم اللحظي، و`slab_deflection.dart` للبلاطات |
 | 4-3-1-3-2 | 4-66 | مطبّق | `slab_deflection.dart` — معامل الزحف |
 | 6-8-2-1 | 6-81 | جزء | خصم ٠٫٨٥R مطبّق — `seismic_engine.dart` (الخصم عند ١٤٨٧)؛ شرطَي أ و ب (إزاحة محور الكمرة، وعرض الكمرة) مش في الكود |
@@ -1502,3 +1508,54 @@ PDF 110..113 = 4-30..4-33: column and footing reinforcement, figures 6-40/6-41, 
 PDF 118..121 = 4-38..4-41: bond and anchorage 4-2-6, development length, the 1.3 factor.
 PDF 134..137 = 4-54..4-57: development of flexural reinforcement 4-2-6-4 with Eq 4-60, lap splices 4-2-6-5, figures 4-62/4-63.
 Not found yet: the serviceability section and its crack-width limit; chapter 4 runs past 4-57. No crack limit is quoted from memory; the engine prints - until the clause is read.
+
+## The modulus of elasticity — Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (read 26 Dec 2026)
+
+**Clause 2-3-3-1.** Three earlier readings gave 2-3-2-1-3 and 2-3-2-3-1 because
+they read the parts against the page's direction; a zoomed read at 600 dpi gives
+2-3-3-1, which is what the December note recorded. The citation stays the page
+and the equation - they are the same for every reader - and the clause number is
+written beside them.
+
+**Page.** p.2-23, PDF 51, offset +28 across chapter two. The chapter title at
+the head of the page reads «الباب الثاني - مواد وخلطات الخرسانة», and the
+footer's two groups are ٢٣-٢.
+
+**As printed.** بند ٢-٣-٢-٣-١ «معايير المرونة»:
+
+> يُؤخذ معاير المرونة من العلاقة التقريبية التالية:
+> **E_c = 4400 √f_cu**   — Eq [2-1]
+
+and, in the same clause, ٢-٣-٢-٣-٢ «نسبة التشكل العرضي للخرسانة (نسبة بواسون ν)»:
+ν = 0.20 for uncracked concrete (Eq [2-2-a]) and ν = 0.00 for cracked concrete
+(Eq [2-2-b]).
+
+**What the app does with it.** `lib/ec_modulus.dart` computes `ecMpa` from this
+equation and the two Poisson ratios, which is what removed the footing's
+«Ec has no source» refusal. Before this row the clause was cited in three files
+and read in none.
+
+**How it was read.** Page image at 600 dpi from the print named above; the
+footer was checked against the chapter title rather than against the
+neighbouring page's number, which is the mistake this file records twice.
+
+## Chapter four, the crack-width pages: 4-66 to 4-70 (read 26 Dec 2026)
+
+The offset is +80 in this run and the footers are printed «<page>-٤», so the
+number on the right of the dash is the chapter. Read one page at a time against
+its own content, not against its neighbour's number: two of the five were first
+placed wrongly by reading the dash backwards, and one citation was reported
+wrong on that misreading before the pages were opened again.
+
+| printed | PDF | what is on it |
+| --- | --- | --- |
+| 4-66 | 146 | the crack-width section's own pages: ٢-٣-٤-٢-٣ «أسس اختيار العوامل التي تؤثر على التحكم في التشريخ» heading, and the run that 4-83 to 4-85 sit in |
+| 4-67 | 147 | **Eq [4-83]** w_k = beta s_rm eps_sm, **[4-84]** s_rm = 50 + 0.25 k1 k2 (phi/rho_r), **[4-85]** eps_srm = (sigma_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2) |
+| 4-68 | 148 | **جدول (11-4)** the four exposure classes and what each one covers; no numbered equation |
+| 4-69 | 149 | **جدول (12-4)** w_kmax = 0.30 / 0.20 / 0.15 / 0.10 for classes 1 to 4, and the definitions of phi, beta, beta1, beta2, k1 and k; no numbered equation |
+| 4-70 | 150 | **Eq [4-86]** k2 = (eps1 + eps2) / (2 eps1), with rho_r = As/Acef and the strain definitions under it; then 2. on intrinsic imposed deformation |
+
+**Two consequences for the code.** `element_checks.dart:661` cites [4-86] on
+p.4-70 and that is right - the equation is there, and it is the k2 the crack
+width reads. And the four w_kmax limits the crack check uses, 0.30 / 0.20 /
+0.15 / 0.10, are جدول (12-4) on p.4-69, not a table on p.4-70.

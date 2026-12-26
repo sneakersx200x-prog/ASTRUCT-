@@ -15,6 +15,8 @@
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../l10n.dart';
+
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../column_engine.dart';
@@ -354,7 +356,7 @@ class InputsPdfReport {
             lang,
             'Allowable bearing',
             footings.qAllow == null ? 'not entered' : _f(footings.qAllow!, 0),
-            'kN/m²',
+            unitOf('kN/m²'),
             'an input from the geotechnical report, never derived here',
             'ARITHMETIC',
           ),
@@ -363,7 +365,7 @@ class InputsPdfReport {
             lang,
             'Soil density',
             _f(footings.soilDensity, 0),
-            'kN/m³',
+            unitOf('kN/m³'),
             'used by the footing sheets for the overburden',
             'ARITHMETIC',
           ),
@@ -383,7 +385,7 @@ class InputsPdfReport {
             lang,
             'Concrete density',
             _f(footings.concreteDensity, 0),
-            'kN/m³',
+            unitOf('kN/m³'),
             'self weight in the footing and cap sheets',
             'ARITHMETIC',
           ),
@@ -488,13 +490,12 @@ class InputsPdfReport {
     ],
     showDrawing: false,
     drawing: (height) => pw.SizedBox(height: height),
+    // Short on purpose: this note is in the fixed block under a table that is
+    // already at its row cap. The fact a reader needs is the last sentence, so
+    // that is the one that stayed.
     note:
-        'Each line prints its own arithmetic and the parts add up to the total: '
-        'the slab figure is already factored, and the wall and the beam self '
-        'weight are each multiplied by the dead factor on the row itself. The '
-        'shear side is a different slab load, his Q, which reproduces the panel '
-        'shear and sizes the stirrups; printing it beside the moment load '
-        'without saying so is what made the two look like they should agree.',
+        'Each line\'s arithmetic adds up. Shear uses his Q, a different slab '
+        'load: it sizes the stirrups.',
   );
 
   pw.Page loadsPage(
@@ -528,8 +529,10 @@ class InputsPdfReport {
             lang,
             'Slab self weight',
             _fn(loads.slabSelfKnm2, 3),
-            'kN/m²',
-            'his Loads C27: 140 mm of concrete at 25',
+            unitOf('kN/m²'),
+            // A pointer, not a copy: the sheet's cell is the source, and a
+            // number restated here goes stale the moment he edits it.
+            'his Loads C27',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -537,7 +540,7 @@ class InputsPdfReport {
             lang,
             'Superimposed dead',
             _fn(loads.sdlKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'his Loads C25: flooring, soffit plaster, partitions',
             'ARITHMETIC',
           ),
@@ -546,7 +549,7 @@ class InputsPdfReport {
             lang,
             'Live',
             _fn(loads.liveKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'his Loads C30',
             'ARITHMETIC',
           ),
@@ -564,7 +567,7 @@ class InputsPdfReport {
             lang,
             'Factored areal load',
             _fn(loads.factoredKnm2, 3),
-            'kN/m²',
+            unitOf('kN/m²'),
             'dead and live, each with its factor; the figure the columns were sized on',
             'ARITHMETIC',
           ),
@@ -573,7 +576,7 @@ class InputsPdfReport {
             lang,
             'Wall line load',
             _f(loads.wallKnm, 3),
-            'kN/m',
+            unitOf('kN/m'),
             'his Loads C43: added, factored, to every exterior beam line',
             'ARITHMETIC',
           ),

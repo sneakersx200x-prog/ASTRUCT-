@@ -345,6 +345,11 @@ ElementSchedule slabElementSchedule(
         'The top marks are two strips, one at each support the bars serve, so '
         'the count of a top row is the strip count times two.',
       ),
+      // The crack check of cl. 4-3-2-2, on the service moments this panel now
+      // carries. It refuses by name until the panel's exposure section and Ec
+      // are held, which is the state of every slab today: the schedule says so
+      // instead of leaving the row silent.
+      d.crackLine(),
     ],
   );
 }
@@ -557,6 +562,31 @@ List<ElementSchedule> beamElementSchedules(
               );
             }(),
     );
+
+    // cl 6-3-1-9 (5) and (6): the side-face bars of a deep beam. The engine
+    // computed them and nothing printed them, so the bar list left them out
+    // and the drawing did not show them. A row that names the clause is better
+    // than a number nobody sees; the drawing is the next step.
+    if (d.sideBarsPerFace > 0 && d.sideBarDiaMm > 0) {
+      final perFace = d.sideBarsPerFace;
+      rows.add(
+        BarScheduleRow(
+          mark: '$code-SD1',
+          role: 'side face, ${perFace.toStringAsFixed(0)} per face at '
+              '${d.sideBarSpacingMm.toStringAsFixed(0)} mm centres',
+          diameterMm: d.sideBarDiaMm,
+          cutMm: spanMm,
+          count: (perFace * 2).round(),
+          spacingMm: d.sideBarSpacingMm,
+          shape: ScheduleShape.straight,
+          rule:
+              'cl 6-3-1-9 (5) and (6): side bars at 300 mm or closer, of a '
+              'diameter at least sqrt(S_b b / f_y) = '
+              '${d.sideBarDiaMm.toStringAsFixed(1)} mm; the count is what the '
+              'depth gives at that spacing, both faces',
+        ),
+      );
+    }
 
     final spacing = d.stirrupSpacingMm;
     // No spacing means no row used to be added at all, so a footing whose

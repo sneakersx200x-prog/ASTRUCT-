@@ -30,6 +30,7 @@ import 'wall_engine.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
 import 'project_store.dart';
+import 'timeouts.dart';
 
 // ---------------------------------------------------------------------------
 // The one project the app is working on. Screens read their starting values
@@ -38,6 +39,12 @@ import 'project_store.dart';
 // directly), the screens fall back to their built-in defaults and nothing is
 // written anywhere.
 // ---------------------------------------------------------------------------
+
+/// How close two axial loads have to be before they are the same load, in kN.
+/// A kilogram: a settled row differs from its chain by rounding, not by design,
+/// and a row rewritten on that difference never settles.
+const int kSettlePasses = 5;
+const double kLoadMatchKN = 0.001;
 
 class AppState {
   AppState._();
@@ -54,6 +61,19 @@ class AppState {
   /// changed from elsewhere listens to this, so it shows the stored number
   /// rather than rebuilding the whole app on every keystroke.
   final ValueNotifier<int> valueRevision = ValueNotifier<int>(0);
+
+  /// The storey the drawings are of, 1-based.
+  ///
+  /// A beam, a slab and a wall repeat on every floor, so a level on their
+  /// section has to name the floor it belongs to; this is the floor the
+  /// engineer is looking at. It is a view setting, not project data: it changes
+  /// nothing that is computed, only which storey's numbers are printed.
+  final ValueNotifier<int> storey = ValueNotifier<int>(1);
+
+  void setStorey(int s) {
+    final n = model.floors;
+    storey.value = s < 1 ? 1 : (s > n ? n : s);
+  }
   void _bump() => revision.value++;
 
   /// False when there is nowhere to write: a browser, or a device whose
@@ -70,6 +90,11 @@ class AppState {
   /// The last action that failed, in the same shape, for a screen to print
   /// beside the button that failed.
   String? lastActionError;
+
+  /// How long a store read is allowed to take before the screen gives up on
+  /// it. The number lives in `lib/timeouts.dart` with every other deadline;
+  /// this name is kept so the call sites read as the state's own rule.
+  static const Duration storeTimeout = kStoreTimeout;
 
   Future<void> ensureLoaded() async {
     // The app's own settings are read before anything else: the language and
@@ -91,11 +116,11 @@ class AppState {
   }
 
   Future<void> _load() async {
-    var projects = await store.list();
+    var projects = await store.list().timeout(storeTimeout);
     if (projects.isEmpty) {
       // No source stamp: a fresh project has no workbook behind it, and the
       // build and sha of his own file are his, not something to hand out.
-      project = await store.create('مشروع جديد');
+      project = await store.create('مشروع جديد').timeout(storeTimeout);
     } else {
       project = projects.first;
       store.setActive(projects.first);
@@ -127,13 +152,15 @@ class AppState {
     required double storeyHeightM,
   }) async {
     try {
-      final p = await store.createWithGeometry(
-        name: name,
-        xSpans: xSpans,
-        ySpans: ySpans,
-        floors: floors,
-        storeyHeightM: storeyHeightM,
-      );
+      final p = await store
+          .createWithGeometry(
+            name: name,
+            xSpans: xSpans,
+            ySpans: ySpans,
+            floors: floors,
+            storeyHeightM: storeyHeightM,
+          )
+          .timeout(storeTimeout);
       project = p;
       adoptStoredTheme();
       adoptStoredLanguage();
@@ -553,9 +580,17 @@ class AppState {
   int lastReseedPasses = 0;
   bool lastReseedSettled = false;
 
+  /// Whether two passes agree: the size, the thickness **and the load**.
+  ///
+  /// The load is in here because the loop is chain and design together, not the
+  /// chain alone. A pass can settle the sizes while the loads are still one
+  /// step behind them - the thickness is the column's length is its weight is
+  /// the load - and then the press after the press moves it again. Settled
+  /// means all four numbers agree, which is the only state where pressing again
+  /// changes nothing.
   static bool _sameSizes(
-    Map<String, (double, double, double)> a,
-    Map<String, (double, double, double)> b,
+    Map<String, (double, double, double, double)> a,
+    Map<String, (double, double, double, double)> b,
   ) {
     if (a.length != b.length) return false;
     for (final e in a.entries) {
@@ -564,6 +599,7 @@ class AppState {
       if ((e.value.$1 - other.$1).abs() > 1e-9) return false;
       if ((e.value.$2 - other.$2).abs() > 1e-9) return false;
       if ((e.value.$3 - other.$3).abs() > 1e-9) return false;
+      if ((e.value.$4 - other.$4).abs() > kLoadMatchKN) return false;
     }
     return true;
   }
@@ -594,6 +630,17 @@ class AppState {
     if (m.columns.isEmpty) return const [];
     if (loadsResult == null) return const [];
     final old = FootingsProject.shared;
+    // The sizes in the rows as they stand, not a fresh design of them: a
+    // project whose design is refused has no results, so the diff came back
+    // empty after twelve footings had been designed - the report said nothing
+    // happened on the one press where everything did.
+    // The footing's own size as the project stands, which is what the screen
+    // shows - not the column's b and h. A row has no size of its own; the size
+    // is the design's answer, so this is the design as it stands. Comparing a
+    // column width in mm against a footing width in m reported a change on
+    // every row of every press, so a settled project never read as settled.
+    // A project whose design refused has no results: the row is still reported,
+    // with no old size, which is the truth about it.
     final was = <String, (double, double, double)>{
       for (final r in old.design().results)
         r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
@@ -611,7 +658,7 @@ class AppState {
     // this button exists to close. It is iterated until the sizes stop moving,
     // and the loop is capped: a design that will not settle is a disagreement
     // the screen still prints, not a loop that never returns.
-    var previous = <String, (double, double, double)>{};
+    var previous = <String, (double, double, double, double)>{};
     var settled = false;
     var passes = 0;
     for (var pass = 0; pass < 6; pass++) {
@@ -630,10 +677,16 @@ class AppState {
         }
       }
       FootingsProject.shared = fresh;
+      // The config is synced to this project, not only carried. A carried
+      // config can hold what the project no longer says - no grades, no ratio -
+      // and then the design refuses inside this loop on every pass, which reads
+      // as "nothing to report" for twelve rows. `seedFootingsFromModel` has
+      // always done this; this loop did not.
+      syncFootingsConfig();
       passes = pass + 1;
-      final now = <String, (double, double, double)>{
+      final now = <String, (double, double, double, double)>{
         for (final r in fresh.design().results)
-          r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+          r.code: (r.sizeBM, r.sizeLM, r.thicknessMm, r.puKN),
       };
       if (previous.isNotEmpty && _sameSizes(previous, now)) {
         settled = true;
@@ -645,20 +698,21 @@ class AppState {
     lastReseedSettled = settled;
     saveFootings();
     final now = previous;
-    // Every row is reported, including the ones that had no size before: a
-    // project whose design refused had nothing in `was`, and this used to hand
-    // back an empty list - the button that had just designed twelve footings
-    // said it had done nothing.
+    // Every row is reported, and from the rows and not from the design: a
+    // project whose design refused has no results at all, and reporting those
+    // handed back an empty list - the button that had just rebuilt twelve rows
+    // said it had done nothing. A row that could not be sized is reported with
+    // no size, which is the truth about it.
     return [
-      for (final e in now.entries)
+      for (final row in FootingsProject.shared.columns)
         (
-          code: e.key,
-          oldB: was[e.key]?.$1 ?? 0,
-          oldL: was[e.key]?.$2 ?? 0,
-          oldT: was[e.key]?.$3 ?? 0,
-          newB: e.value.$1,
-          newL: e.value.$2,
-          newT: e.value.$3,
+          code: row.code,
+          oldB: was[row.code]?.$1 ?? 0,
+          oldL: was[row.code]?.$2 ?? 0,
+          oldT: was[row.code]?.$3 ?? 0,
+          newB: now[row.code]?.$1 ?? 0,
+          newL: now[row.code]?.$2 ?? 0,
+          newT: now[row.code]?.$3 ?? 0,
         ),
     ];
   }
@@ -701,7 +755,7 @@ class AppState {
     // about a project's loads: it was `links`, then `storeys` on another tree,
     // and either name can be empty for reasons that have nothing to do with
     // whether a footing has a load.
-    fresh.seededFromModel = fresh.columns.any((c) => c.puKN > 0);
+    fresh.seededFromModel = buildingChain.chainComputed;
     FootingsProject.shared = fresh;
     syncFootingsConfig();
   }
@@ -775,6 +829,50 @@ class AppState {
   /// it, and a screen that shows a slab's area shows the area of the storey it
   /// is looking at.
   LoadChain get loadChain {
+    final first = _buildChain();
+    // The footings' load is written here, at the one point every reader passes:
+    // a screen build must not write, and a founding depth or a grade that moves
+    // the column's length has to reach the footing without a button.
+    if (!syncFootingsLoads(first)) return first;
+    // A row moved, so the chain the design runs on is no longer the chain that
+    // was just built: the thickness of a footing is the length of a column and
+    // the weight of that column is the load. Built once more, so what this
+    // returns is the settled number and not the one before the write.
+    return _buildChain();
+  }
+
+  /// The same chain with no factors in it.
+  ///
+  /// A crack width is checked at service load, and a service load derived by
+  /// dividing a factored one is a number nobody computed. Every link is the
+  /// same link: only the floor's areal weight changes, because it is the only
+  /// part of the chain that carries factors.
+  LoadChain get serviceChain => _buildChain(service: true);
+
+  /// Writes the chain's own base load into every row that came from the model.
+  ///
+  /// A row he typed a load into is his: `loadFromChain` is false and the screen
+  /// prints his number beside the chain's. Returns whether anything moved.
+  bool syncFootingsLoads(LoadChain chain) {
+    var moved = false;
+    final service = serviceChain;
+    for (final row in FootingsProject.shared.columns) {
+      if (!row.loadFromChain) continue;
+      // The service load goes on every row, whether or not the factored one
+      // moved: it is the number the crack width is checked against, and it is
+      // the same path with the floor's weight before the factors.
+      final ps = service.baseLoadOf(row.code);
+      if (ps > 0) row.serviceKN = ps;
+      final base = chain.baseLoadOf(row.code);
+      if (base <= 0) continue;
+      if ((base - row.puKN).abs() <= kLoadMatchKN) continue;
+      row.puKN = base;
+      moved = true;
+    }
+    return moved;
+  }
+
+  LoadChain _buildChain({bool service = false}) {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.
@@ -815,6 +913,10 @@ class AppState {
         ? 0.0
         : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
     return LoadChain.build(
+      // The service chain runs on the floor's own weight before the factors.
+      // The beams and the walls are at 1.0 in this chain already, so this is
+      // the one number that has to change to make the whole chain unfactored.
+      arealKnm2Override: service ? loadsResult?.service : null,
       m,
       footings: footings,
       columnLengthsM: lengths,
@@ -835,6 +937,64 @@ class AppState {
   }
 
   BuildingChain get buildingChain {
+    final first = _buildBuildingChain();
+    // The footings' load is written here, at the one point every reader
+    // passes: a screen build must not write, and a founding depth or a grade
+    // that moves the column's length has to reach the footing without a button.
+    if (!syncFootingsLoadsFromBuilding(first)) return first;
+    // A row moved, so the chain the design runs on is no longer the chain that
+    // was just built: the thickness of a footing is the length of a column and
+    // the weight of that column is the load. Built once more, so what this
+    // returns is the settled number and not the one before the write.
+    return _buildBuildingChain();
+  }
+
+  /// Writes the building chain's own base load into every row that came from
+  /// the model. The same rule as [syncFootingsLoads], on the chain the screens
+  /// read: a row he typed a load into is his, and `loadFromChain` says which.
+  bool syncFootingsLoadsFromBuilding(BuildingChain chain) {
+    var moved = false;
+    for (final row in FootingsProject.shared.columns) {
+      if (!row.loadFromChain) continue;
+      final base = chain.baseLoadOf(row.code);
+      if (base <= 0) continue;
+      if ((base - row.puKN).abs() <= kLoadMatchKN) continue;
+      row.puKN = base;
+      moved = true;
+    }
+    return moved;
+  }
+
+  /// The settled chain: built, written into the rows, built again, until the
+  /// load stops moving.
+  ///
+  /// A footing's thickness is a column's length and a column's length is the
+  /// load, so one write moves the next number. The loop closes on the
+  /// difference, not on a pass count: a fixed number of passes is right for one
+  /// building and wrong for the next, and it hides a chain that never settles.
+  /// [kSettlePasses] is the ceiling, and a chain still moving at the ceiling is
+  /// reported as unsettled rather than printed as if it had closed.
+  BuildingChain settledBuildingChain() {
+    var chain = _buildBuildingChain();
+    lastSettlePasses = 0;
+    lastSettled = false;
+    for (var pass = 0; pass < kSettlePasses; pass++) {
+      if (!syncFootingsLoadsFromBuilding(chain)) {
+        lastSettlePasses = pass;
+        lastSettled = true;
+        return chain;
+      }
+      chain = _buildBuildingChain();
+      lastSettlePasses = pass + 1;
+    }
+    return chain;
+  }
+
+  /// How many passes the last settling loop took, and whether it closed.
+  int lastSettlePasses = 0;
+  bool lastSettled = true;
+
+  BuildingChain _buildBuildingChain() {
     // No design load: no footing is designed. A footing sized on a load the
     // project does not have is a footing for another building, and the chain
     // says the load is missing instead of starting from one.
@@ -1077,7 +1237,7 @@ class AppState {
     if (name.isEmpty) {
       throw StorageFailure('rename', '', 'the name is empty');
     }
-    final renamed = await store.rename(p, name);
+    final renamed = await store.rename(p, name).timeout(storeTimeout);
     if (identical(p, project)) {
       _bump();
     }
@@ -1092,7 +1252,7 @@ class AppState {
   /// existed, so the next screen to read it read a project with nothing behind
   /// it. The open project is cleared in the same call that removes the file.
   Future<void> deleteProject(Project p) async {
-    await store.delete(p);
+    await store.delete(p).timeout(storeTimeout);
     if (identical(p, project)) {
       project = null;
       startedOnOpen = false;
@@ -1176,7 +1336,7 @@ class AppState {
   Future<void> flush() async {
     final p = project;
     if (p == null) return;
-    await store.flush(p);
+    await store.flush(p).timeout(storeTimeout);
   }
 
   /// The interface language. Arabic is right to left and English is left to
@@ -1259,9 +1419,12 @@ class AppState {
   ///
   /// Seismic only, today: the seismic page saves its input and the module
   /// produces storey forces from it, so the case can be built without a
-  /// widget. Wind is not here because the wind screen keeps its inputs in
-  /// widget state and saves none of them - nothing below that screen can read
-  /// them, so a wind case built here would be a wind nobody entered.
+  /// widget. Wind is not in this list because the wind page saves its own page
+  /// under `kWindModule` / `kWindInputKey`, and a reader takes it from there
+  /// with `decodeWindPage` rather than through a lateral case. The sentence
+  /// that used to stand here said the wind page saved none of its inputs; that
+  /// stopped being true when it started writing the whole page on every change,
+  /// and the stale comment sent an agent looking for a feature that was there.
   List<LateralCase> get lateralCasesForFrame => seismicLateralCases(
     decodeSeismicInput(
       project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
@@ -1834,6 +1997,11 @@ ColumnsConfig columnsConfigFromAppState({
     // engine's 25 mm when the project states 30 is a column for another
     // building, and the tie it prints is not the tie the drawing shows.
     coverMm: cover.columnMm,
+    // The floor on the critical region for a column the seismic clause does not
+    // govern. cl 6-8-2 gives a number only for a seismic column (500 mm), so
+    // this one is the engineer's: 450 is where the app opens, and it is an
+    // input now, not a constant nobody could reach.
+    confineMinMm: AppState.instance.number('columns', 'confineMin', 450),
     // The fire period the project set, or null when it set none. The column's
     // fire cover row is read at a period; with no period the row claims
     // nothing, and the screen says so rather than checking against 2 h. The

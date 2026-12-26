@@ -21,6 +21,7 @@ import 'slab_panel_continuity.dart';
 import 'slab_schedule.dart';
 import 'ribbed_slab.dart' show effectiveSpanMm;
 import 'slab_deflection.dart';
+import 'slab_deflection_verdict.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
 import 'design/project_model.dart';
@@ -167,7 +168,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 tr('Thickness'),
                 style: MTypeSheet.of(context).item.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 11,
                 ),
               ),
@@ -192,7 +197,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 ),
                 style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                   fontSize: 14,
                 ),
                 decoration: InputDecoration(
@@ -213,7 +222,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
               ' mm',
               style: MTypeSheet.of(context).unit.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
               ),
             ),
             const SizedBox(width: 14),
@@ -227,7 +240,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           .replaceAll('{0}', sym(_wu!.toStringAsFixed(2))),
                 style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: const [
+                    'IBMPlexSansArabic',
+                    'NotoSansMath',
+                    'NotoSansArabic',
+                  ],
                 ),
               ),
             ),
@@ -271,10 +288,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     sym(_live?.toStringAsFixed(2) ?? '\u2014'),
                   ),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
-                height: 1.45,
+                height: lineHeight(1.45),
                 color: context.palette.ink,
               ),
             ),
@@ -295,7 +310,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
           ),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             height: 1.5,
           ),
         ),
@@ -564,10 +583,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
             child: Text(
               status.label(),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
-                letterSpacing: 1.1,
+                letterSpacing: track(1.1),
                 fontWeight: FontWeight.w700,
                 color: c,
               ),
@@ -578,10 +595,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
             child: Text(
               reason,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10.5,
-                height: 1.35,
+                height: lineHeight(1.35),
                 color: context.palette.muted,
               ),
             ),
@@ -624,7 +639,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
         fcu: _values.fcu!,
         fy: _values.fy!,
         asProvidedMm2: bar.providedMm2,
-        momentServiceKnm: tw.mPosShort * wService / _wu!,
+        // The panel's own service moment, from the engine: the same
+        // coefficients on w_dead + w_live, not the ultimate moment scaled by a
+        // ratio at the call site. The two agree on a panel whose routes agree,
+        // and where they disagree the engine's is the one that was computed.
+        momentServiceKnm: tw.serviceMPosShort,
         wDeadKnm2: loads.deadFloor,
         wLiveKnm2: loads.liveFloor,
         zeta: LoadDuration.fiveYearsOrMore.zeta,
@@ -663,6 +682,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
       // keep the panel PARTIAL below, through hasDeflectionPath, so the badge
       // can never claim more than the app checked.
       final defl = _deflection(p, thickness, tw);
+      // The engine's own verdict, not a second opinion written here: a panel
+      // outside the exemption whose deflection was never calculated is
+      // PARTIAL, and the badge must not read as a pass on its thickness.
+      final dv = tw.deflectionVerdict;
       final ok =
           tw.thicknessOk &&
           tw.flexureOk &&
@@ -670,13 +693,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
           // The instantaneous checks decide the design; the long-term part
           // that is not computed is a missing check, not a failed one, and it
           // is what keeps the panel PARTIAL below.
-          (defl == null || (defl.totalOk && defl.liveOk));
+          (defl == null || (defl.totalOk && defl.liveOk)) &&
+          dv.state != SlabDeflectionState.fails;
       return ElementStatus.forPanel(
         design: ok ? ElementStatus.working : ElementStatus.review,
         clauseApplies: tw.thicknessPath.clauseApplies,
         // The calculation is the check now: where it runs it decides, and
-        // where a value it needs is missing the panel stays PARTIAL.
-        hasDeflectionPath: defl != null && defl.longTermComputed,
+        // where a value it needs is missing the panel stays PARTIAL. An
+        // exemption that holds is a complete answer, not a missing one.
+        hasDeflectionPath:
+            dv.state == SlabDeflectionState.exempt ||
+            (defl != null && defl.longTermComputed),
       );
     }
     // One continuity for the panel, read once and used by the design and by
@@ -784,7 +811,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   sym('${kv.$1} ${kv.$2}'),
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     color: context.palette.ink,
                   ),
                 ),
@@ -795,7 +826,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
             source,
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
               color: tone,
             ),
           ),
@@ -822,7 +857,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
           '${p.id}  ${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m',
           style: MTypeSheet.of(context).value.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             fontSize: 13,
           ),
         ),
@@ -831,7 +870,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
           reason,
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             color: context.palette.fail,
           ),
         ),
@@ -893,7 +936,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
               '${p.id}  ${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m',
               style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 fontSize: 13,
               ),
             ),
@@ -904,7 +951,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
               ]),
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
                 color: context.palette.fail,
               ),
             ),
@@ -960,7 +1011,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     p.id,
                     style: MTypeSheet.of(context).value.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 13,
                     ),
                   ),
@@ -970,7 +1025,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     '${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       fontSize: 11,
                     ),
                   ),
@@ -979,7 +1038,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   sym('${p.areaM2.toStringAsFixed(1)} m²'),
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     fontSize: 14,
                   ),
                 ),
@@ -1002,7 +1065,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   ),
                   style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                     color: esShort.measured
                         ? context.palette.muted
                         : context.palette.review,
@@ -1041,7 +1108,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     sym(seg),
                     style: MTypeSheet.of(context).meta.copyWith(
                       fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
                       color: tw != null || r.applicable
                           ? context.palette.muted
                           : context.palette.review,
@@ -1148,7 +1219,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             line,
                             style: MTypeSheet.of(context).meta.copyWith(
                               fontFamily: 'Manrope',
-                              fontFamilyFallback: ['NotoSansArabic'],
+                              fontFamilyFallback: const [
+                                'IBMPlexSansArabic',
+                                'NotoSansMath',
+                                'NotoSansArabic',
+                              ],
                               fontSize: 10.5,
                               height: 1.35,
                               color: line.startsWith('FAIL')
@@ -1211,9 +1286,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²',
                       ),
                       const SizedBox(height: 8),
+                      // The verdict's own line, not a bare OK/REVIEW: a
+                      // panel that is PARTIAL has to say which condition the
+                      // exemption failed on, and a panel that is exempt has to
+                      // say it is one and under which clause.
                       _kv(
-                        'Deflection, L/t rule',
-                        'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}',
+                        'Deflection',
+                        'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionLine}',
                       ),
                       _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
                       _kv(
@@ -1236,7 +1315,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
                         _reviewText(tw),
                         style: MTypeSheet.of(context).meta.copyWith(
                           fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontFamilyFallback: const [
+                            'IBMPlexSansArabic',
+                            'NotoSansMath',
+                            'NotoSansArabic',
+                          ],
                           color: context.palette.review,
                           height: 1.45,
                         ),
@@ -1355,8 +1438,6 @@ class _SlabPanelListState extends State<SlabPanelList> {
             Text(
               tr(label),
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
@@ -1366,8 +1447,6 @@ class _SlabPanelListState extends State<SlabPanelList> {
             Text(
               source.labelWithNote,
               style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 11,
                 color: source.colour(context.palette),
               ),
@@ -1391,20 +1470,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 width: 150,
                 child: Text(
                   tr(k),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11,
-                    color: context.palette.muted,
-                  ),
+                  style: TextStyle(fontSize: 11, color: context.palette.muted),
                 ),
               ),
               Expanded(
                 child: Text(
                   sym(v),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: context.palette.ink,
@@ -1426,12 +1498,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               padding: const EdgeInsets.only(top: 1),
               child: Text(
                 '◇ NO SOURCE',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 8.5,
-                  color: context.palette.fail,
-                ),
+                style: TextStyle(fontSize: 8.5, color: context.palette.fail),
               ),
             ),
         ],

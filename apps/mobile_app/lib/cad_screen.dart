@@ -14,6 +14,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'design/tokens.dart';
+
 import 'app_state.dart';
 import 'design/sheet_body_scaffold.dart';
 import 'design/system/tokens.dart';
@@ -114,6 +116,30 @@ class _CadScreenState extends State<CadScreen> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          // The sheet set is read off the project. A read that failed must not
+          // print "the set has no sheets yet", which sends the reader to enter
+          // numbers he has already entered.
+          if (snap.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  t(
+                    'The sheet set could not be read. Try again; if it keeps '
+                        'failing, the project file is the thing to look at.',
+                    'طقم اللوحات مقدرش يتقرا. جرّب تاني؛ ولو فضل يفشل، '
+                        'فملف المشروع هو اللي محتاج نظرة.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: lineHeight(1.5),
+                    color: p.textSecondary,
+                  ),
+                ),
+              ),
+            );
+          }
           final sheets = snap.data ?? const <ShopSheetEntry>[];
           if (sheets.isEmpty) {
             return Center(
@@ -128,10 +154,8 @@ class _CadScreenState extends State<CadScreen> {
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 12.5,
-                    height: 1.5,
+                    height: lineHeight(1.5),
                     color: p.textSecondary,
                   ),
                 ),
@@ -157,12 +181,10 @@ class _CadScreenState extends State<CadScreen> {
                           : trf('EXPORT THE WHOLE SET  ({0} SHEETS)', [
                               '${sheets.length}',
                             ]),
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                        letterSpacing: track(0.6),
                       ),
                     ),
                   ),
@@ -180,10 +202,8 @@ class _CadScreenState extends State<CadScreen> {
                         'فالطباعة تطلع زي ما هي.',
                   ),
                   style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 11.5,
-                    height: 1.5,
+                    height: lineHeight(1.5),
                     color: p.textSecondary,
                   ),
                 ),
@@ -206,22 +226,12 @@ class _CadScreenState extends State<CadScreen> {
                             ),
                       title: Text(
                         '${s.number}   ${s.title}',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 12.5,
-                          color: p.textPrimary,
-                        ),
+                        style: TextStyle(fontSize: 12.5, color: p.textPrimary),
                       ),
                       subtitle: Text(
                         '$paper   ${t('1:100', '١:١٠٠')}   '
                         '${s.sheet.entities.length} ${t('items', 'عنصر')}',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 11,
-                          color: p.textSecondary,
-                        ),
+                        style: TextStyle(fontSize: 11, color: p.textSecondary),
                       ),
                       trailing: Icon(
                         Icons.ios_share,

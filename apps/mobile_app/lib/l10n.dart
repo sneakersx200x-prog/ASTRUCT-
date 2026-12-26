@@ -1,4 +1,5 @@
 import 'app_state.dart';
+import 'punching_engine.dart';
 
 // One dictionary, one function. Every visible string that is not an engineering
 // symbol goes through tr(); engineering symbols and units stay as they are,
@@ -17,6 +18,33 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // Panelled beams: the panel load built from geometry, the slab, and the
+  // method the live load picks.
+  'THE PANEL LOAD': 'حمل الباكية',
+  'THE SLAB': 'البلاطة',
+  'W_av, built from the panel': 'W_av من هندسة الباكية',
+  'Slab thickness': 'سمك البلاطة',
+  "Slab's own load ws": 'حمل البلاطة ws',
+  'd, short direction': 'العمق الفعال d في القصير',
+  'd, long direction': 'العمق الفعال d في الطويل',
+  "Slab's main steel": 'الحديد الرئيسي للبلاطة',
+  'Panel area': 'مساحة الباكية',
+  'Covering kN/m²': 'التشطيبات kN/m²',
+  'Live load kN/m²': 'الحمل الحي kN/m²',
+  'Grid length m': 'طول كمرات الشبكة m',
+  'Which method, and why': 'أنهي طريقة وليه',
+  'Reset the view': 'رجّع المنظر',
+  // The key's beam line, in two parts: the word, and the sentence under it.
+  'you drew it · the Beams screen designs it':
+      'إنت رسمتها · شاشة الكمرات هي اللي بتصممها',
+  // Two strings the plan screen asked for and the dictionary did not have, so
+  // they printed in English on an Arabic screen.
+  'the project could not be created: the drawing is still only here':
+      'المشروع ما اتعملش: الرسمة لسه هنا بس',
+  'More': 'المزيد',
+  'Designing the column groups...': 'بنجهّز مجموعات الأعمدة...',
+  'Qup from the chain': '\u2068Qup\u2069 من السلسلة',
+  'Qup is below the chain': '\u2068Qup\u2069 أقل من السلسلة',
   'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one length, and a lap in a member in axial tension is not offered at all, because p.4-58 item e forbids it.': 'أطوال الأسياخ بتحمل تماسك البند ٤-٢-٥-٣-أ (ص.٤-٥٤): Ld + ٠٫٣٠d عند كل طرف بيتوقف، وLd من المعادلتين [٤-٦٦] و[٤-٦٧] (ص.٤-٥٠، ص.٤-٥١) مع تخفيض نسبة As المطلوبة إلى As المقدمة في ص.٤-٥١ بند ز. مفيش تراكب مضاف: الكمرة دي متحمّلة في طول واحد، والتراكب في عنصر معرض لشد محوري مش مطروح خالص، لأن ص.٤-٥٨ بند هـ بيمنعه.',
   'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
   'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
@@ -131,6 +159,10 @@ const Map<String, String> _ar = {
   'Support {0} = {1} kN in tension': 'الركيزة {0} = {1} kN شد',
   'Support {0} is fixed and takes {1} kN in tension':
       'الركيزة {0} مثبتة وبتتحمل شد {1} kN',
+  'Frames resisting sideways': 'عدد الإطارات المقاومة في الاتجاه ده',
+  'Not checked against seismic actions: no seismic case reaches this calculation. This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'مش متحقق من أحمال الزلازل: مفيش حالة زلزالية وصلت للحساب ده. التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ احسب حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
+  'Seismic case: {0} kN horizontal at the beam, base shear {1} kN, column utilisation {2}. The whole storey force is on this frame - change the frame count if more than one frame resists this direction.': 'حالة زلازل: {0} kN أفقي على الكمرة، دفع القاعدة {1} kN، إجهاد العمود {2}. القوة كلها على الإطار ده — عدّل عدد الإطارات لو فيه أكتر من واحد مقاوم في الاتجاه ده.',
+  'Seismic case: {3} kN on the building, of which {0} kN on this frame (frames resisting sideways: {4}); base shear {1} kN, column utilisation {2}.': 'حالة زلازل: {3} kN على المبنى، منها {0} kN للإطار ده (عدد الإطارات المقاومة: {4})؛ دفع القاعدة {1} kN، إجهاد العمود {2}.',
   'M - bending moment (kNm)': 'M — عزم الانحناء (kNm)',
   'Q - shear force (kN)': 'Q — قوة القص (kN)',
   'Influence lines - a unit load travelling the span':
@@ -343,7 +375,7 @@ const Map<String, String> _ar = {
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
   'THE JOINT AND ITS STEEL': 'الوصلة وحديدها',
-  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'مقطع في الوصلة بمقياس واحد: سيخ العمود مكمّل جوه الكمرة، وحديد الكمرة العلوي عابر الوصلة، والكانات اللي البند بيحطها جواها، والغطا اللي كل واحد فيهم متثبت بيه. والأطوال اللي عليها أرقام المحرك.',
+  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'مقطع في الوصلة بمقياس واحد: سيخ العمود مكمّل جوه الكمرة، وحديد الكمرة العلوي عابر الوصلة، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم متثبت بيه. والأطوال اللي عليها أرقام المحرك.',
   'a face': 'في الوش',
   'The column bar is anchored straight through the joint: L_d {0} mm against {1} mm offered.':
       'سيخ العمود متمكّن مستقيم في الوصلة: Ld {0} مم مقابل {1} مم متاحة.',
@@ -351,7 +383,7 @@ const Map<String, String> _ar = {
   'in the joint': 'في الوصلة',
   'Longitudinal bars': 'حديد طولي',
   'Hoops and stirrups': 'كانات وأساور',
-  'Dimensions and cover': 'الأبعاد والغطا',
+  'Dimensions and cover': 'الأبعاد والغطاء',
   '6-8-2-2-3 · THE COLUMN AT THE JOINT':
       '\u20666-8-2-2-3\u2069 · العمود عند الوصلة',
   '6-8-2-3-2 · THE COLUMN AT THE JOINT':
@@ -446,9 +478,9 @@ const Map<String, String> _ar = {
   'fire period': 'زمن مقاومة الحريق',
   'slab thickness': 'سمك البلاطة',
   // The portal frame's joint note.
-  "The joint is the part of the column inside the beam's depth, 6-6 on printed 6-64. k_j is table (6-15) on printed 6-67, read on continuity and on the faces the beams surround - two separate questions, and the type (1) or (2) of 6-6-2 is a third: it sets lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b], never 1.5, which belongs to the shear walls of 6-8-3.": "الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، بند ⁦6-6⁩ على المطبوع ⁦6-64⁩. و\u2068k_j\u2069 جدول (⁦6-15⁩) على المطبوع ⁦6-67⁩، بيتقري على الاستمرارية وعلى الأوش اللي الكمرات بتحيطها - سؤالين منفصلين، ونوع (1) أو (2) بتاع ⁦6-6-2⁩ سؤال تالت: بيحدد \u2068lambda\u2069 ب1.0 أو 1.25 في المعادلتين [6-57a] و[6-57b]، ومش 1.5 اللي بتاعة حوائط القص في ⁦6-8-3⁩.",
+  "The joint is the part of the column inside the beam's depth, 6-6 on printed 6-64. k_j is table (6-15) on printed 6-67, read on continuity and on the faces the beams surround - two separate questions, and the type (1) or (2) of 6-6-2 is a third: it sets lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b], never 1.5, which belongs to the shear walls of 6-8-3.": "الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، بند ⁦6-6⁩ على المطبوع ⁦6-64⁩. و\u2068k_j\u2069 جدول (⁦6-15⁩) على المطبوع ⁦6-67⁩، بيتقري على الاستمرارية وعلى الأوش اللي الكمرات بتحيطها، سؤالين منفصلين، ونوع (1) أو (2) بتاع ⁦6-6-2⁩ سؤال تالت: بيحدد \u2068lambda\u2069 ب1.0 أو 1.25 في المعادلتين [6-57a] و[6-57b]، ومش 1.5 اللي بتاعة حوائط القص في ⁦6-8-3⁩.",
   // The portal frame's joint note.
-  "The cover is his workbook's 50 mm and the depth to the steel is one and a half bar diameters, so every thickness here is the thickness his own sheet prints. The corrected rule - Table 4-13 and one bar diameter - is the second chip, and it comes out thinner.": 'الغطاء 50 مم زي ورقته، والعمق للحديد سيخ ونصف، فكل سمك هنا هو السمك اللي ورقته بتطبعه. القاعدة المصححة - جدول 4-13 وسيخ واحد - هي الشريحة التانية، وبتطلع أنحف.',
+  "The cover is his workbook's 50 mm and the depth to the steel is one and a half bar diameters, so every thickness here is the thickness his own sheet prints. The corrected rule - Table 4-13 and one bar diameter - is the second chip, and it comes out thinner.": 'الغطاء 50 مم زي ورقته، والعمق للحديد سيخ ونصف، فكل سمك هنا هو السمك اللي ورقته بتطبعه. القاعدة المصححة، جدول 4-13 وسيخ واحد، هي الشريحة التانية، وبتطلع أنحف.',
   // Footings: the cover the screen prints, with its table and its page.
   'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the general column for beams, columns and footings, and never less than the largest bar. {2} governs.': 'الغطاء لقسم التعرض \u2068{0}\u2069: \u2068{1}\u2069 مم من جدول ⁦4-13⁩ ص ⁦4-72⁩، العمود العام للكمرات والأعمدة والقواعد، ومش أقل من أكبر سيخ. \u2068{2}\u2069 هو الحاكم.',
   // Stairs
@@ -472,14 +504,16 @@ const Map<String, String> _ar = {
   'Clear height over the flight is {0}, under the {1} the building code asks.': 'الارتفاع الصافي فوق القلبة \u2068{0}\u2069، أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء.',
   'The opening gives {0} of run and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 جري، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
   'The opening gives {0} of width and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 عرض، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
-  '{0} risers of {1} with a {2} going, 2R + T = {3}': '\u2068{0}\u2069 قائمة ب\u2068{1}\u2069 ونائمة \u2068{2}\u2069، و\u20682R + T\u2069 = \u2068{3}\u2069',
+  '{0} risers of {1} with a {2} going, {3}':
+      '\u2068{0}\u2069 قائمة ب\u2068{1}\u2069 ونائمة \u2068{2}\u2069، {3}',
   'one straight flight': 'قلبة واحدة مستقيمة',
   'two flights of {0} and {1} with a {2} half landing':
       'قلبتين \u2068{0}\u2069 و\u2068{1}\u2069 وبسطة وسطية \u2068{2}\u2069',
   'three flights of {0} with a {1} landing':
       'تلات قلبات \u2068{0}\u2069 وبسطة وسطية \u2068{1}\u2069',
   'an arrangement this app does not model': 'ترتيب التطبيق مش بيحسبه',
-  'Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.': 'يدخل: {0}، {1}، جوه \u2068{2}\u2069 × \u2068{3}\u2069 من فتحة \u2068{4}\u2069 × \u2068{5}\u2069.',
+  'Fits: {0}, {1}, inside {2} of the {3} opening.':
+      'يدخل: {0}، {1}، جوه {2} من فتحة {3}.',
   'Does not fit: {0}. {1}': 'مش بيدخل: {0}. {1}',
   'Does not fit: {0} needs more room than the opening gives.':
       'مش بيدخل: {0} محتاج مساحة أكتر من اللي الفتحة بتديها.',
@@ -812,7 +846,7 @@ const Map<String, String> _ar = {
   // audit caught them: every long sentence a screen translates is in here.
   'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.': 'العزوم من الحل المرن للخط ده: معادلة العزوم الثلاثة على بحوره، والركائز الطرفية مفصلية. القطاع بيتختار هنا من التطبيق من العزوم دي، بقوانين الانحناء والقص اللي في الشيت بتاعه.',
   'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.': 'سيب الخانة زي ما هي والقيمة بتاعة المحرك هي اللي تتحسب. اكتب فيها، وقيمتك تحل مكانها في الصف ده: المقاومة والحديد ونسبة الاستغلال بتتحسب على اللي كتبته.',
-  'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², carried from Loads!C34 and not computed here': 'غير متحقق منه - ما تستخدمهوش في تصميم نهائي\nwu = {0} kN/m²، منقول من Loads!C34 ومش محسوب هنا',
+  'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², carried from Loads!C34 and not computed here': 'غير متحقق منه، ما تستخدمهوش في تصميم نهائي\nwu = {0} kN/m²، منقول من Loads!C34 ومش محسوب هنا',
   'The coefficients from the tables: positive 8/10/12, negative 10/12, K_lim = 0.223232 (Loads!C17).': 'المعاملات من الجداول: موجب 8/10/12، سالب 10/12، حد المرونة \u2068K_lim\u2069 = 0.223232 (\u2068Loads!C17\u2069).',
   'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are the sections he set on this screen, and the beam width is his too; only the depth is the engine\'s. Turning the model changes nothing in it.': 'مرسوم كخرسانة: مربع لكل عمود، ومربع لكل كمرة، وبلاطة لكل دور، وكلهم متحطين بإحداثيات الموديل ومناسيبه. الكمرات {0} × {1} مم، أعمق قطاع طلعه محرك الكمرات سطر سطر من بحور الموديل وأحماله{2}. الأعمدة {3} مم والبلاطات {4} مم هي المقاسات اللي حددها على الشاشة، وعرض الكمرة كمان بتاعه؛ العمق وحده هو اللي بيحسبه المحرك. لف الموديل مش بيغير حاجة فيه.',
   'The language and the theme': 'اللغة والمظهر',
@@ -883,6 +917,7 @@ const Map<String, String> _ar = {
   // Projects
   'the inputs you keep, by name': 'المدخلات التي تحفظها، بالاسم',
   'CREATE A PROJECT': 'أنشئ مشروعا',
+  'none yet': 'لسه مفيش',
   'NEW PROJECT': 'مشروع جديد',
   'OPEN': 'افتح',
   'RENAME': 'إعادة تسمية',
@@ -925,7 +960,6 @@ const Map<String, String> _ar = {
   'Beam width': 'عرض الكمرة',
   'Column aggregate': 'ركام العمود',
   'Column least dimension': 'أصغر بعد للعمود',
-  'Slab thickness': 'سمك البلاطة',
   'FIRE VERDICT': 'نتيجة فحص الحريق',
   'Fire verdict': 'نتيجة فحص الحريق',
   'Fire period': 'مدة مقاومة الحريق',
@@ -981,9 +1015,9 @@ const Map<String, String> _ar = {
       'كل خط كمرات في الموديل، وتصميمه داخل التطبيق',
   'No file is needed for this list. The load is the panel reduction for the slab plus the wall and the beam\'s own weight, both factored; the analysis is a continuous beam over each line\'s own spans. Tap a line for its shear, moment and steel.': 'هذه القائمة لا تحتاج أي ملف. الحمل هو تحميل البلاطة على الكمرة زائد الحائط والوزن الذاتي للكمرة، وكلاهما مضروب في معامله؛ والتحليل كمرة مستمرة على بحور الخط نفسه. اضغط على أي خط لترى القص والعزم والتسليح.',
   'Design load': 'حمل التصميم',
+  'The sheet halves it for a group that is not the last: Mx {0}, My {1} kN·m - the design uses the whole moment.':
+      'الشيت بينصّف العزم لمجموعة مش الأخيرة: Mx {0}، My {1} كيلو نيوتن.متر — والتصميم بياخد العزم كامل.',
   'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²':
-      'بحور {0} م · حمل {1} kN/m · As {2} سفلي، {3} علوي مم²',
-  'spans {0} m  ·  load {1} kN/m  ·  As {2} bottom, {3} top mm²':
       'بحور {0} م  ·  حمل {1} kN/m  ·  As {2}\u00A0سفلي، {3}\u00A0علوي مم²',
   'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so':
       'لا قطاع يناسب ارتفاع {0} م: أقل قطاع يعمل يترك {1} م، والكارت يقول ذلك',
@@ -1020,7 +1054,7 @@ const Map<String, String> _ar = {
       'شيمته، للمقارنة فقط: Mx {0}، My {1} kN·m',
   'COLUMNS / STOREY GROUPS': 'الأعمدة / مجموعات الأدوار',
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN':
-      'غير متحقق منه - لا يستخدم في تصميم نهائي',
+      'غير متحقق منه، لا يستخدم في تصميم نهائي',
   'GROUPS': 'المجموعات',
   'DETAIL': 'التفصيل',
   'GOVERNING CHECK': 'الحاكم',
@@ -1036,8 +1070,8 @@ const Map<String, String> _ar = {
   'WHAT IT DECIDED': 'ما قرره',
   'YOUR SECTION AND LOAD': 'قطاعك وحملك',
   'THE DETAIL': 'التفصيل',
-  'Width  b': 'العرض b',
-  'Depth  h': 'العمق h',
+  'the width b': 'العرض b',
+  'the depth h': 'العمق h',
   'Axial  Pu': 'المحوري Pu',
   'Fire': 'الحريق',
 
@@ -1222,13 +1256,13 @@ const Map<String, String> _ar = {
   'His row for the same column and group, as his file prints it. The codes line up because both number the grid the same way, so this is the same column and the difference is the method. His sheet has no frame in it: on the solid-slab system it takes the edge column moment as the beam\'s simple-span wL squared over 8 straight through, and gives an interior column none at all, so this interior column\'s design moment is its minimum-eccentricity floor. This card takes the joint moment the plane frame shares with the column. Two methods, not two frames disagreeing.': 'صفه لنفس العمود والمجموعة، كما يطبعه ملفه. الأكواد تتطابق لأن كليهما يرقم الشبكة بالطريقة نفسها، فهذا هو العمود نفسه والفرق في الطريقة. ولا يوجد في شيمته إطار: في نظام البلاطات المصمتة يأخذ عزم عمود الحافة كعزم بحر بسيط wL²/8 مباشرة، ولا يعطي العمود الداخلي شيئا، فعزم التصميم لهذا العمود الداخلي هو حد اللامركزية الأدنى. وهذه البطاقة تأخذ عزم العقدة الذي يقاسمه الإطار المستوي للعمود. طريقتان، لا إطاران متناقضان.',
   'OVER 1.0': 'أعلى من 1.0',
   'UNDER 1.0': 'أقل من 1.0',
-  'Steel provided  As': 'الحديد المقدم  As',
-  'Steel minimum  As,min': 'الحديد الأدنى  As,min',
+  'the steel provided As': 'الحديد المقدم  As',
+  'the least steel As,min': 'الحديد الأدنى  As,min',
   'Section did not settle: the sizing iteration oscillated between two sizes on this group, and the larger of the two was taken. That is a guard, not a converged answer, and it is said here rather than hidden.': 'القطاع لم يستقر: تكرار التحجيم تذبذب بين مقاسين في هذه المجموعة، وأخذ الأكبر منهما. هذا تحوط لا جواب متقارب، ويقال هنا بدلا من إخفائه.',
   'Section raised to the group above: this group sized smaller on its own load and was lifted to the size of the group above it, because a column is not detailed smaller than the one over it.': 'رفع القطاع إلى المجموعة الأعلى: هذه المجموعة حجمت أصغر على حملها وحدها فرفعت إلى مقاس المجموعة التي فوقها، لأن العمود لا يفصل أصغر من الذي فوقه.',
   'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, and it is not presented as one.': 'المحوري هو الحمل المضخم Pd على قدرة المحوري، وهو النسبة التي تطبعها شيمته؛ وPd يحمل تضخيم النحافة، فلو قسم Pu على القدرة لقرأ أقل وخطأ. والانحناء هو الأكبر بين Mx على Mcap x وMy على Mcap y، وليس سطح تفاعل ثنائي المحاور، ولا يعرض كذلك.',
   '{0} · group {1}': '{0} · مجموعة {1}',
-  "Pu is the beam line's own support reaction at this column, the largest any load pattern puts there, times the beam's reaction correction factor. The joint moments below are the 3D frame's - one space frame for the whole building - and it is what says how each joint shares.": 'Pu هو رد فعل إسناد خط الكمرة عند هذا العمود، أكبر ما يضعه أي نمط أحمال هناك، مضروبا في معامل تصحيح رد الفعل للكمرة. وعزوم العقدة أدناه من الإطار ثلاثي الأبعاد - إطار فراغي واحد للمبنى كله - وهو ما يحدد كيف تتقاسم كل عقدة.',
+  "Pu is the beam line's own support reaction at this column, the largest any load pattern puts there, times the beam's reaction correction factor. The joint moments below are the 3D frame's - one space frame for the whole building - and it is what says how each joint shares.": 'Pu هو رد فعل إسناد خط الكمرة عند هذا العمود، أكبر ما يضعه أي نمط أحمال هناك، مضروبا في معامل تصحيح رد الفعل للكمرة. وعزوم العقدة أدناه من الإطار ثلاثي الأبعاد، إطار فراغي واحد للمبنى كله، وهو ما يحدد كيف تتقاسم كل عقدة.',
   'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / 1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, not the joint moment above.': 'عزم التصميم هو الأكبر بين حد اللامركزية الأدنى، max(max(0.05 b, 20) x Pd / 1000)، وعزم العقدة مضافا إليه حد الرتبة الثانية. والحديد وفحوص القدرة تستخدمه، لا عزم العقدة أعلاه.',
 
   // Home and slabs words
@@ -1467,7 +1501,6 @@ const Map<String, String> _ar = {
   'No file is needed for this list. The load is the panel reduction for the slab plus the ': 'هذه القائمة لا تحتاج ملفا. الحمل هو تخفيض البلاطة للبلاطة زائد ما يضيفه كل خط كمرة من وزنه وحمله.',
   'Every group is REVIEW for one reason, and it is the cover, not the section: ': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول ⁦2-28⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
   '{0} groups': 'المجموعات {0}',
-  'Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over ': 'أساس الإطار: إطار ثنائي الأبعاد في مستوى كل خط شبكة، بعزم قصور إجمالي، وقاعدة مثبتة، ومظروف على',
   'Published size  b × h': 'المقاس المنشور  b × h',
   'Demand at that size  Pd': 'الطلب عند هذا المقاس  Pd',
   'Capacity at that size  P cap': 'القدرة عند هذا المقاس  P cap',
@@ -1578,7 +1611,7 @@ const Map<String, String> _ar = {
   'DRAWING': 'الرسم',
   'The line is the frame solved at every position of a unit load, on the grade and the sections entered so far. The loads do not enter it: that is what an influence line is for.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، على الرتبة والقطاعات اللي اتكتبت لحد دلوقتي. والأحمال مش داخلة فيه: ده معنى خط التأثير.',
   'The line is the frame solved at every position of a unit load, so the axes are drawn and the ordinates are em dashes until the concrete grade fcu is entered - the grade is what gives the frame its stiffness. The loads do not enter it.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، فالمحاور مرسومة والرتب شرطات لحد ما رتبة الخرسانة fcu تتكتب — الرتبة هي اللي بتدي الإطار جساءته. والأحمال مش داخلة فيه.',
-  'This number is what 6-8-2-2-3 (أ) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي \u20686-8-2-2-3\u2069 (أ) بيقارن بيه، وهو اللي الجدول بيعدّ بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',
+  'This number is what {0} compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي \u2068{0}\u2069 بيقارن بيه، وهو اللي الجدول بيعدّ بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',
   'the column stirrup spacing is not entered: it is the «Column stirrup spacing» field on the inputs stage, and 6-8-2-2-3 (أ) is the clause that compares it': 'تباعد كانات العمود مش مدخل: هو حقل «تباعد كانات العمود» في شاشة المدخلات، والبند \u20686-8-2-2-3\u2069 (أ) هو اللي بيقارن بيه.',
   'FR-B1 is cut straight, and a straight end through this joint does not develop L_d: the joint offers {0} mm against {1} mm. A hook would add its own tail and bend to this cut, and this page does not compute that addition rather than guess it.': 'FR-B1 مقصوص مستقيم. والنهاية المستقيمة في الوصلة دي مش بتطوّر الطول المطلوب Ld. الوصلة بتدّي {0} مم مقابل {1} مم. والسنّارة بتضيف ذيلها وانحناءها على الطول ده، والصفحة دي مش بتحسب الإضافة دي بدل ما تخمّنها.',
   'How each cut is built: the beam runs over the span and into both joints, so its length is the span plus the column depth less two covers. The column runs from the base cover to the beam soffit and on through the joint to the underside of the top bars. A link is the perimeter inside the cover, plus two hook tails of 10 d - never under 75 mm - plus the two bends the table on printed 4-52 gives at that diameter. The terms under the marks are in metres, the same unit as the cut column, in the order they are added.': 'من أين جاء كل طول: الكمرة ماشية على البحر وداخلة الوصلتين، فطولها البحر زائد عمق العمود ناقص غطاءين. والعمود من غطاء القاعدة لوش الكمرة السفلي وبيكمل في الوصلة لحد تحت حديد الكمرة العلوي. والكانة محيطها من جوه الغطاء، زائد ذيلين 10Ø — مش أقل من 75 مم — زائد الانحناءتين اللي جدول 4-52 بيديهم عند القطر ده. والحدود اللي تحت العلامة بالمتر، نفس وحدة عمود القص، بترتيب جمعها.',
@@ -1610,6 +1643,24 @@ const Map<String, String> _ar = {
   'OVER LIMIT': 'تجاوز الحد',
   'NOT COMPUTED': 'غير محسوب',
   'NOT APPLICABLE': 'لا يسري',
+  // The CheckVerdict enum carries its own Arabic pair, but the screens that
+  // print a verdict through tr() read the English side, and this entry was
+  // missing while the enum's Arabic sat unused. A reader on the Arabic sheet
+  // saw "NOT CHECKED BY THE ENGINE" in English on a row that is the app's
+  // own gap, which is the one row that must not be hard to read.
+  'NOT CHECKED BY THE ENGINE': 'المحرك مابيفحصه',
+  'CODE SILENT': 'الكود ساكت',
+  // CheckEvidence carries the same three words the verification rows print,
+  // and none of them had a dictionary entry: the row's evidence column read
+  // CODE / CALCULATION / LABORATORY in English on the Arabic sheet.
+  'CODE': 'كود',
+  // The schedule page prints its notes as values, so a note is a key like
+  // any other: the slab panel's refusal was the one sentence the Arabic
+  // page could still print in English.
+  'REVIEW | slab panel: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not assumed':
+      'مراجعة | بلاطة: عرض الشرخ مش متحقق. قطاع التعرض مش متحدد (جدول ٤-١١ من بند ٤-٣-٢-٢)؛ وأخف قطاع مش مفترض.',
+  'CALCULATION': 'حساب',
+  'LABORATORY': 'معمل',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
@@ -2176,17 +2227,16 @@ const Map<String, String> _ar = {
   'The chain now gives {0} a load of {1} kN, and this footing was designed on {2} kN. {3} of {4} rows are designed on less than the chain gives them.': 'السلسلة بقت بتدي {0} حمل {1} كN، والقاعدة دي متصممة على {2} كN. {3} من {4} صفوف متصممة على أقل من اللي السلسلة بتديه.',
   'That is {0} kN/m on every exterior beam line, and the beams, the frame and the load chain all read this one number.': 'ده {0} كN/م على كل خط كمرة خارجي، والكمرات والإطار وسلسلة الأحمال كلهم بيقرأوا الرقم الواحد ده.',
   "On, the load chain carries every footing through this many piles at this capacity and shows each pile's share. Off, the footings bear on the soil directly.": 'لما يكون مفعل، سلسلة الأحمال بتعدي كل قاعدة على العدد ده من الخوازيق بالقدرة دي وبتعرض نصيب كل خازوق. ولما يكون مقفول، القواعد بتستند على التربة مباشرة.',
-  'BRACED OR NOT - cl 6-4-2': 'مقيد ولا غير مقيد - بند ⁦6-4-2⁩',
+  'BRACED OR NOT - cl 6-4-2': 'مقيد ولا غير مقيد، بند ⁦6-4-2⁩',
   'braced': 'مقيد',
   'not braced': 'غير مقيد',
   "The clause asks for these five. The code cannot check any of them from the model, so each is yours to confirm, and the wording is the clause's own. Until all five are confirmed the column is designed on the unbraced limits (the longer of the two).":
       'البند بيطلب الخمسة دول. الكود مش قادر يتحقق من ولا واحد فيهم من الموديل، '
       'فكل واحد تأكيدك انت، والنص هو نص البند نفسه. ولحد ما الخمسة يتأكدوا، '
       'العمود بيتصمم على حدود غير المقيد (الأطول).',
-  'no condition confirmed - unbraced limits':
-      'مفيش شرط متأكد - حدود غير المقيد',
+  'no condition confirmed - unbraced limits': 'مفيش شرط متأكد، حدود غير المقيد',
   'still open: {0}': 'لسه مفتوح: {0}',
-  'all five confirmed - braced limits': 'الخمسة متأكدين - حدود المقيد',
+  'all five confirmed - braced limits': 'الخمسة متأكدين، حدود المقيد',
   'Seismic frame? cl 6-8-2-2-2': 'إطار زلزالي؟ بند ⁦6-8-2-2-2⁩',
   'Seismic frame? cl 6-8-2-2-3': 'إطار زلزالي؟ بند ⁦6-8-2-2-3⁩',
   'Stated as seismic, and the rows carry it: cl 6-8-2-2-3, p.6-84 '
@@ -2560,7 +2610,7 @@ const Map<String, String> _ar = {
   'مش مدخلة: {0}. No cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.': 'مش مدخلة: ⁨{0}⁩. مفيش هامة خوازيق بتتجدول: قدرة التحمل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فهامة من غير رتبها مفيش حديد يتعد. تدخلهم من شاشة هامة الخوازيق.',
   'مش مدخلة: {0}. No combined footing is scheduled: its size comes from the soil report\'s bearing pressure and its steel from the two grades, and the project holds none of them for it yet.': 'مش مدخلة: ⁨{0}⁩. مفيش قاعدة مشتركة بتتجدول: مقاسها جاي من ضغط التحمل في تقرير الجسات وحديدها من الرتبتين، والمشروع لسه مش حامل ولا واحدة منهم.',
   'مش مدخلة: {0}.\nNo combined footing is designed. The bearing pressure is the soil report\'s and the project holds it once, on the footings screen; the two grades are the project\'s. A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until they are entered.': 'مش مدخلة: ⁨{0}⁩.\nمفيش قاعدة مشتركة متصممة. ضغط التحمل بتاع تقرير الجسات والمشروع حامله مرة واحدة على شاشة القواعد؛ والرتبتين بتوع المشروع. قاعدة متقاسة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش حاجة بتترسم لحد ما تدخلهم.',
-  'q allowable: entered by you — the soil report\'s value belongs here. f_cu, f_y: the project\'s. gamma_f 1.4, gamma_c 1.5: the code\'s, not yours to set.': 'ضغط التحمل المسموح: بتدخله إنت، وقيمة تقرير الجسات مكانها هنا. fcu و fy: بتوع المشروع. gamma_f 1.4 و gamma_c 1.5: بتوع الكود، مش من حقك تغيرها.',
+  'q allowable: entered by you — the soil report\'s value belongs here. f_cu, f_y: the project\'s. gamma_f 1.4, gamma_c 1.5: the code\'s, not yours to set.': 'ضغط التحمل المسموح: بتدخله إنت، وقيمة تقرير الجسات مكانها هنا. fcu و fy: بتوع المشروع. γf = 1.4 و γc = 1.5: بتوع الكود، مش من حقك تغيرها.',
   'مش مدخلة: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: ⁨{0}⁩.\nمفيش هامة خوازيق متصممة: قدرة التحمل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. تدخلهم من شاشة البلاطة مع fy، والفحوص تتملي.',
   // The tools section. Every label on it, because it is the one page whose
   // whole content is words: a card whose subtitle stayed English in an Arabic
@@ -2843,7 +2893,6 @@ const Map<String, String> _ar = {
   'Slab alone': 'بلاطة لوحدها',
   'The bay you marked in the plan': 'الباكية اللي علمتها على المسقط',
   'USE IT': 'استخدمه',
-  'THE SLAB': 'البلاطة',
   'no design load: a load is missing on the Loads screen':
       'مفيش حمل تصميم: فيه حمل ناقص في شاشة الأحمال',
   'No sheet: the project has not set {0}.': 'مفيش جدول: المشروع مش كاتب ⁨{0}⁩.',
@@ -2951,7 +3000,7 @@ const Map<String, String> _ar = {
   'Wall open': 'الحيطة مفتوحة',
   'Wall closed': 'الحيطة مقفولة',
   'nothing selected - tap any part to see it':
-      'مفيش حاجة مختارة - دوس على أي جزء تشوفه',
+      'مفيش حاجة مختارة، دوس على أي جزء تشوفه',
   'kN': 'kN',
   'kN/m': 'ك.ن/م',
   'thickness x density, from the model': 'السمك × الكثافة، من الموديل',
@@ -3082,13 +3131,151 @@ const Map<String, String> _ar = {
   'MID': 'منتصف',
   'PERP': 'عمودي',
   'ORTHO': 'قائم',
+  '6-2-1-3 item 4': '6-2-1-3 بند 4',
+  '6-2-1-3 item 7': '6-2-1-3 بند 7',
+  '6-2-1-3 item 5, placed at the top face': '6-2-1-3 بند 5، عند الوش العلوي',
+  '6-2-1-1-1 to 6-2-1-3': '6-2-1-1-1 إلى 6-2-1-3',
+  '6-2-1-1-1 to 6-2-1-3, on the cantilever moment':
+      '6-2-1-1-1 إلى 6-2-1-3، على عزم الكابولي',
+  'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3':
+      'تصميم بلاطة اتجاه واحد على بحر البسطة، 6-2-1-1-1 إلى 6-2-1-3',
+  'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7':
+      'معادلة 4-66 (4-50)؛ معامل الانحناء 0.75 من جدول 4-7',
+  'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7':
+      'خُمس الحديد الأساسي وأربع أسياخ في المتر، 6-2-1-3 بند 7',
+  'minimum steel, 6-2-1-3 item 6: the section needs it even where the moment does not':
+      'الحد الأدنى للحديد، 6-2-1-3 بند 6: القطاع محتاجه حتى لو العزم مش محتاجه',
+  'practice — no clause: a bar at the nosing to hold the arris':
+      'عارف — مفيش بند: سيخ عند النائمة يمسك الحرف',
+  'engineering judgement: the landing edge is a support, so the moment there is negative':
+      'تقدير هندسي: طرف البسطة ركيزة، فالعزم هناك سالب',
+  'reference p.27, S2 Cantilever: practice, not a code clause':
+      'مرجع ص.27، S2 كابولي: عارف، مش بند كود',
+  'the beam engine: designBeam, ECP 203 ch.4':
+      'محرك الكمرات: designBeam، الكود المصري 203 باب 4',
+  'the geometry of a saw-tooth soffit': 'هندسة سقف مسنن',
+  '2 phi 10 per step, reference p.187 (practice)':
+      'سيخان 10 لكل درجة، مرجع ص.187 (عارف)',
+  '5 phi 8 per metre, reference p.184 (practice); the greater of it and 0.0015 b t, 6-2-1-2-3': '5 أسياخ 8 في المتر، مرجع ص.184 (عارف)؛ الأكبر منه ومن 0.0015 b t، 6-2-1-2-3',
+  '0.0015 b t, 6-2-1-2-3; 5 phi 8/m is the reference\'s practice':
+      '0.0015 b t، 6-2-1-2-3؛ و5 أسياخ 8/م هي عارف المرجع',
+  'no drop is entered: the first flight starts at floor level. If it starts below, enter the depth and this row checks the vertical anchorage into it.': 'مفيش هبوط مدخل: أول قلبة بتبدأ عند منسوب الأرضية. لو بتبدأ تحته، ادخل العمق والسطر ده يفحص التماسك الرأسي جواه.',
+  'As/3 at the top face: engineering judgement for partial restraint, not a clause; L/4 each side, practice': 'As/3 عند الوش العلوي: تقدير هندسي لتقييد جزئي، مش بند؛ L/4 على كل جانب، عارف',
+  'As/3 at the top over the flight edge: engineering judgement for partial restraint, not a clause':
+      'As/3 عند الوش العلوي على طرف القلبة: تقدير هندسي لتقييد جزئي، مش بند',
+  'flight by flight: {0}': 'قلبة ورا قلبة: {0}',
+  'Riser': 'القائمة',
+  'Going': 'النائمة',
+  'Risers': 'القوائم',
+  'Slope': 'الميل',
+  'Half landing': 'بسطة نصف الدور',
+  'Clear height over the flight': 'الارتفاع الصافي فوق القلبة',
+  'Stair width': 'عرض السلم',
+  'Clear height': 'الارتفاع الصافي',
+  'FROM THE SPACE': 'من الفراغ',
+  'WHAT IT IS': 'إيه هو',
+  'WITH SOURCES': 'بمصادره',
+  'THE LIMITS IT WAS JUDGED BY': 'الحدود الحاكمة',
+  'ONE-WAY SLAB': 'بلاطة اتجاه واحد',
+  'ONE COMPUTED STAIR': 'سلم واحد محسوب',
+  'IN BAND': 'داخل المدى',
+  'from the storey height, under the code maximum':
+      'من ارتفاع الدور، تحت الحد الأقصى في الكود',
+  'from the riser through 2R + T': 'من القائمة على 2R + T',
+  'practice, band 600 to 640': 'العارف، بين 600 و640',
+  'from the riser and the going': 'من القائمة والنائمة',
+  'four goings, art. 100': 'أربع نائمات، بند 100',
+  'the storey less what hangs over it': 'الدور ناقص اللي بيتدلدل عليه',
+  'Riser, maximum': 'القائمة، الأقصى',
+  'Going, minimum': 'النائمة، الأدنى',
+  'Going, maximum': 'النائمة، الأقصى',
+  'Risers in a row': 'قوائم متتالية',
+  'Landing, in goings': 'البسطة، بالنائمات',
+  'Width, up to four units': 'العرض، لحد أربع وحدات',
+  'Width, over four units': 'العرض، فوق أربع وحدات',
+  'Comfort 2R + T, low': 'الراحة 2R + T، الأدنى',
+  'Comfort 2R + T, high': 'الراحة 2R + T، الأعلى',
+  'Egyptian Building Code 119/2008, art. 100': 'الكود المصري 119/2008، بند 100',
+  'Practice (2R + T), no code clause': 'العارف (2R + T)، مفيش بند',
+  'Practice (2R + 1), no code clause': 'العارف (2R + 1)، مفيش بند',
+  'Practice, upper bound on a going': 'العارف، حد أعلى للنائمة',
+  'Design moment M cos theta': 'عزم التصميم M cos θ',
+  'Load the heaviest flight puts on the beam':
+      'الحمل اللي أثقل قلبة بتحطه على الكمرة',
+  'Landing beam, designed': 'كمرة البسطة، متصممة',
+  'Steel per step': 'حديد الدرجة',
+  'Bars per step': 'أسياخ الدرجة',
+  'Self weight, the reference way': 'الوزن الذاتي بطريقة المرجع',
+  'The stair against the storey': 'السلم مقابل الدور',
+  'half the factored load over the flight span, per metre of beam':
+      'نص الحمل التصميمي على بحر القلبة، لكل متر كمرة',
+  '24 kN/m3 on the inclined waist plus half a rise':
+      '24 kN/m3 على السقف المائل زائد نص القائمة',
+  'self weight plus the finishes': 'الوزن الذاتي زائد التشطيبات',
+  'per step, not the S1 count across the width':
+      'لكل درجة، مش عدد S1 على العرض',
+  'accepted stair practice (ref. p.17); not a code clause':
+      'عارف مقبول في السلالم (مرجع ص.17)؛ مش بند كود',
+  't less the cover less half the bar': 'السُمك ناقص الغطاء ناقص نص السيخ',
+  'rectangular stress block, fcd = fcu/1.5':
+      'كتلة إجهاد مستطيلة، fcd = fcu/1.5',
+  '6-2-1-3 item 1': '6-2-1-3 بند 1',
+  'Cover, from the cover module': 'الغطاء، من موديول الغطاء',
+  't_av = t + 70: an approximation for a 140 mm going, not used here (it under-reads at 175)':
+      't_av = t + 70: تقريب لنائمة 140 مم، مش مستخدم هنا (بيقل عند 175)',
+  'OWN DESIGN': 'تصميم داخلي',
+  'one-way strip {0} m2': 'شريط اتجاه واحد {0} m2',
+  '45 deg triangle {0} m2': 'مثلث 45° {0} m2',
+  '45 deg trapezoid {0} m2': 'شبه منحرف 45° {0} m2',
+  ' of {0} m2 net, {1} m2 opening': ' من {0} m2 صافي، {1} m2 فتحة',
+  'The column\'s own weight': 'وزن العمود نفسه',
+  'its section x its whole length, counted once':
+      'مقطعه × طوله الكامل، محسوب مرة واحدة',
+  'the beam ends arriving here, their shares added':
+      'أطراف الكمرات اللي بتوصل هنا، بحصصها مجموعة',
+  'ITS OWN VALUE': 'قيمتها هي',
+  'MATCHES THE CHAIN': 'مطابقة للسلسلة',
+  'NO LOAD AT ALL': 'مفيش حمل خالص',
+  'NOT CHECKED': 'مش متفحص',
+  'in equals out': 'الداخل يساوي الخارج',
+  'every beam and column in the middle: what arrives also leaves, and each edge is counted once': 'كل كمرة وكل عمود في النص: اللي بيدخل بيخرج برضه، وكل وصلة بتتحسب مرة واحدة',
+  'every element that takes a load hands it on, and each edge has a next one':
+      'كل عنصر بياخد حمل بيسلّمه، وكل وصلة ليها اللي بعدها',
+  'nothing carries it: the load reaches no soil from here':
+      'مفيش حاجة بتكمّله: الحمل مش بيوصل تربة من هنا',
+  'nothing arrives, nothing leaves': 'مفيش داخل ومفيش خارج',
+  'nothing: this is where the load starts': 'ولا حاجة: هنا الحمل بيبدأ',
+  'no cut': 'مفيش قطع',
+  'no design load': 'مفيش حمل تصميمي',
+  'the Loads screen has a box empty, so there is no design load':
+      'في شاشة الأحمال خانة فاضية، فمفيش حمل تصميمي',
+  'the soil takes the floors plus the columns\' own weight; the slabs are the floors alone, so the gap is the columns': 'التربة بتاخد الأدوار زايد وزن الأعمدة نفسها؛ والبلاطات هي الأدوار لوحدها، فالفرق هو الأعمدة',
+  'every column, section x its own length x 25 kN/m3, counted once at the base':
+      'كل عمود، مقطعه × طوله × 25 kN/m3، محسوب مرة واحدة عند القاعدة',
+  'thickness {0}': 'سُمك {0}',
+  'Columns\' own weight, {0} columns': 'وزن الأعمدة نفسها، {0} عمود',
+  'every footing, {0} floors': 'كل قاعدة، {0} أدوار',
+  'slabs over {0} floors + columns\' weight, less what the soil and the columns with no footing take': 'البلاطات على {0} دور + وزن الأعمدة، ناقص اللي التربة والأعمدة اللي من غير قاعدة بياخدوه',
+  'the chain gives {0} kN; the footings screen shows no load for this column, so the two cannot be compared': 'السلسلة بتدي {0} kN؛ وشاشة القواعد مش بتعرض حمل للعمود ده، فالاتنين مش ينفع يتقارنوا',
+  'the chain gives {0} kN; the footings screen\'s own figure differs by {1} kN':
+      'السلسلة بتدي {0} kN؛ ورقم شاشة القواعد بيفرق بـ {1} kN',
+  '{0} via {1}': '{0} عبر {1}',
+  '{0} dead + {1} live': '{0} ميت + {1} حي',
+  'not computed: {0}': 'مش محسوب: {0}',
+  'Add a hole': 'ضيف فتحة',
+  'STOPS HERE': 'بيوقف هنا',
+  'NOT IN THE SOIL': 'مش في التربة',
+  'NONE': 'مفيش',
+  'MIDPOINT': 'منتصف',
+  'PERPENDICULAR': 'عمودي',
+  'ON WALL': 'على الحيطة',
   'FREE': 'حر',
   'DONE': 'تم',
   'Fit': 'ملء الشاشة',
   'Zoom in': 'تكبير',
   'Zoom out': 'تصغير',
   'DRAWING SHEET · METRES': 'لوحة الرسم · بالمتر',
-  'Two taps draw a wall.': 'ضغطتان ترسمان حيطة.',
+  'Two taps draw a wall.': 'ضغطتين بيرسموا حيطة.',
   'One tap places a column.': 'ضغطة واحدة تحط عمود.',
   'Tap a wall or a column to pick it.': 'اضغط حيطة أو عمود لتحديده.',
   'Tap what should go.': 'اضغط اللي عايز تشيله.',
@@ -3112,6 +3299,8 @@ const Map<String, String> _ar = {
   'Pick a member': 'اختر عنصر',
   'Nothing on the sheet yet': 'مفيش حاجة على الشيت لسه',
   'Try again': 'حاول تاني',
+  'Reading the projects folder…': 'بيتقرا مجلد المشاريع…',
+  'We could not read the projects folder.': 'مقدرناش نقرا مجلد المشاريع.',
   'closed outline': 'محيط مقفول',
   'Floor {0}': 'الدور {0}',
   'The storeys': 'الأدوار',
@@ -3186,8 +3375,8 @@ const Map<String, String> _ar = {
       'السطر الوحيد اللي بيخلّي المرحلة الأخيرة ناقصة',
   'the sum of the edges, not a copy of the line above':
       'مجموع الوصلات، مش نسخة من السطر اللي فوقه',
-  'BEAM above slab · you drew it: the Beams screen designs it':
-      'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
+  'you drew it: the Beams screen designs it':
+      'إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
   'The drawing, as it stands: the floor is the shape your walls close, and every column, beam and hole on this sheet is in it': 'الرسمة زي ما هي: الأرضية هي الشكل اللي حيطانك بتقفله، وكل عمود وكمرة وفتحة على الشيت دي جواها',
   'The drawing, as it stands: every wall, column, beam and hole on this sheet':
       'الرسمة زي ما هي: كل حيطة وعمود وكمرة وفتحة على الشيت دي',
@@ -3196,14 +3385,26 @@ const Map<String, String> _ar = {
   'ALL DIMENSIONS IN mm · tap for what this screen does not do yet':
       'كل الأبعاد بالمليمتر · اضغط تشوف اللي الشاشة دي لسه مش بتعمله',
   'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · DXF and PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · DXF و PDF من الرسمة دي',
+
+  'BEAM above slab · you drew it: the Beams screen designs it':
+      'كمرة فوق البلاطة · إنت رسمتها: شاشة الكمرات هي اللي بتصممها',
+  'ALL DIMENSIONS IN mm · NOT IN THIS BUILD: slabs · stairs · chained dimensions · properties · PDF out of this drawing': 'كل الأبعاد بالمليمتر · مش في البيلد ده: بلاطات · سلالم · أبعاد متسلسلة · خصائص · PDF من الرسمة دي',
+  'the frame holds one beam width, and the members you drew are {0} mm and {1} mm':
+      'الإطار شايل عرض كمرة واحد، واللي رسمته {0} مم و{1} مم',
+  'the frame now builds {0} mm beams, from the one you drew':
+      'الإطار بقى بيبني كمرات {0} مم، من اللي رسمته',
+  'saved: the drawing is now in the project {0}':
+      'اتحفظ: الرسمة بقت في المشروع {0}',
+  '{0} mm square': 'مربع {0} مم',
+  'PICK': 'متعدد',
+  'PICK {0}': 'متعدد {0}',
   'no project open: the wall is not saved yet':
       'مفيش مشروع مفتوح: الحيطة مش محفوظة',
   'no project open: the column is not saved yet':
       'مفيش مشروع مفتوح: العمود مش محفوظ',
   'no project open: the member is not saved yet':
       'مفيش مشروع مفتوح: العنصر مش محفوظ',
-  "THE BUILDING'S WALLS · project and sheet":
-      'حيطان المبنى · من المشروع والشيت',
+  "THE BUILDING'S WALLS · project and sheet": 'حوائط المبنى · المشروع والشيت',
   'walls': 'حيطة',
   'columns': 'عمود',
   'USE THE DRAWN COLUMNS': 'استخدم أعمدة الرسم',
@@ -3310,11 +3511,23 @@ const Map<String, String> _ar = {
   'per footing, {0} × {1} m': 'لكل قاعدة، {0} × {1} م',
   'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ٢-٢٨\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء مش القطاع: {0} مم متوفرة مقابل {1} مم اللي \u2068جدول 2-28\u2069 بيطلبها عند {2} ساعة. حساب كل قطاع بيعدي؛ الغطاء هو الناقص.',
   'Not stated': 'غير مذكور',
+  // The source column beside a row: the member and the floor its force is
+  // counted on.
+  '{0}, a floor': '{0}، الدور',
+  // The source column is a third of the sheet wide: the sentence it held
+  // wrapped the number onto its own line, so it says the two things it has.
+  // The number is the meaning: a row that prints the group and drops the load
+  // it carries says nothing. Shortened with a separator, never emptied.
+  '{0} carries {1} a floor': '{0} · {1}',
   'Column stirrup spacing': 'تباعد كانات العمود',
   'not asked': 'مش متسأل',
   'Design checks': 'التحقق من التصميم',
   'ECP 203 / 2025 · preliminary, not an execution approval':
       'الكود المصري 203 / 2025 · مبدئي، مش اعتماد تنفيذ',
+  'ECP 203 / 2025': 'الكود المصري 203 / 2025',
+  'preliminary, not an execution approval': 'مبدئي، مش اعتماد تنفيذ',
+  'Coverage': 'التغطية',
+  'no limit': 'من غير حد',
   'Review': 'مراجعة',
   'failures': 'راسب',
   'CHECK': 'البند',
@@ -3793,6 +4006,39 @@ const Map<String, String> _statusAr = {
 
 bool get isArabic => AppState.instance.language == 'ar';
 
+/// The word for a punching verdict's state, in the reader's language.
+String punchStateWord(PunchState state) => switch (state) {
+  PunchState.pass => tr('PASS'),
+  PunchState.fail => tr('FAIL'),
+  PunchState.review => tr('REVIEW'),
+  PunchState.notComputed => tr('NOT COMPUTED'),
+};
+
+/// A unit, in the reader's language: the symbol stays Latin, the unit is
+/// Arabic. Decided here once instead of at three hundred call sites.
+String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
+
+const Map<String, String> _units = {
+  'kN': 'ك.ن',
+  'kN/m': 'ك.ن/م',
+  'kN/m²': 'ك.ن/م²',
+  'kN/m³': 'ك.ن/م³',
+  'kN·m': 'ك.ن·م',
+  'kN.m': 'ك.ن·م',
+  'kNm': 'ك.ن·م',
+  'mm²': 'مم²',
+  'mm2': 'مم²',
+  'cm²': 'سم²',
+  'cm2': 'سم²',
+  'm²': 'م²',
+  'm³': 'م³',
+  'mm': 'مم',
+  'cm': 'سم',
+  'm': 'م',
+  'kg': 'كجم',
+  'ton': 'طن',
+};
+
 /// The string in the chosen language. English is the key, so a missing entry is
 /// the English text and never an empty line.
 /// The dictionary itself, read-only, so a test can prove that every long
@@ -3903,6 +4149,11 @@ String arName(String s) => s;
 /// A size pair, width × depth, as one left-to-right run: inside an Arabic
 /// sentence bidi would otherwise reverse the two numbers against each other and
 /// print 450 × 250 for a 250 × 450 section.
+/// A formula inside an Arabic sentence: `2R + T = 630 mm` is one
+/// left-to-right run, wrapped so bidi cannot split it at a line break and hang
+/// the "=" on the wrong side. A formula is read as one thing or not at all.
+String expr(String s) => isArabic ? '\u2066$s\u2069' : s;
+
 String sizePair(Object w, Object h) =>
     isArabic ? '\u2066$w × $h\u2069' : '$w × $h';
 

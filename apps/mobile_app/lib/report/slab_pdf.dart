@@ -1,4 +1,7 @@
 import 'package:pdf/pdf.dart';
+
+import '../l10n.dart';
+
 import 'package:pdf/widgets.dart' as pw;
 
 import '../slab_engine.dart';
@@ -164,7 +167,7 @@ class SlabPdfReport {
                   f,
                   'Design load w_u',
                   design.wuKnm2.toStringAsFixed(2),
-                  'kN/m²',
+                  unitOf('kN/m²'),
                   'the loads screen',
                   '',
                 ),
@@ -207,7 +210,7 @@ class SlabPdfReport {
                   f,
                   'M+ short, code route',
                   design.mPosShortCode.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'Eq 4-82 / Eq 6-8',
                   'CODE-VERIFIED',
                 ),
@@ -215,7 +218,7 @@ class SlabPdfReport {
                   f,
                   'M+ short, table route',
                   design.mPosShortTable.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'Table 6-1, cl 6-3-1-2, Eqs 6-7a/b/c and 6-8',
                   'CODE-VERIFIED',
                 ),
@@ -223,7 +226,7 @@ class SlabPdfReport {
                   f,
                   'M+ short, design',
                   design.mPosShort.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'the larger of the two routes',
                   '',
                 ),
@@ -231,7 +234,7 @@ class SlabPdfReport {
                   f,
                   'M+ long, design',
                   design.mPosLong.toStringAsFixed(2),
-                  'kN·m',
+                  unitOf('kN·m'),
                   'the larger of the two routes',
                   '',
                 ),
@@ -239,7 +242,7 @@ class SlabPdfReport {
                   f,
                   'M− short / long',
                   '${design.mNegShort.toStringAsFixed(2)} / ${design.mNegLong.toStringAsFixed(2)}',
-                  'kN·m',
+                  unitOf('kN·m'),
                   'the table route alone',
                   '',
                 ),
@@ -510,8 +513,8 @@ class SlabPdfReport {
           pw.Text(
             ReportShell.sayf(
               lang,
-              'Thickness {0} the required {1} mm; flexure {2}, shear {3}, '
-              'deflection {4} on the span/depth rule that set the thickness.{5}{6}',
+              'Thickness {0} the required {1} mm; flexure {2}, shear {3}; '
+              'deflection {4}.{5}{6}',
               [
                 ReportShell.say(
                   lang,
@@ -520,7 +523,9 @@ class SlabPdfReport {
                 design.thicknessRequired.toStringAsFixed(1),
                 ReportShell.say(lang, design.flexureOk ? 'passes' : 'fails'),
                 ReportShell.say(lang, design.shearOk ? 'passes' : 'fails'),
-                ReportShell.say(lang, design.deflectionOk ? 'passes' : 'fails'),
+                // PARTIAL is not "fails": a deflection that was never
+                // calculated is a missing check, and the sheet says which.
+                design.deflectionLine,
                 design.reviews.isEmpty
                     ? ''
                     : ' ${design.reviews.map((r) => ReportShell.sayf(lang, r.key, r.values)).join('; ')}',
