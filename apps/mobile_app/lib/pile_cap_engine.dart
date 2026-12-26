@@ -73,8 +73,11 @@ class PileCapInput {
   /// What this input is missing, named one at a time. Empty means a cap can be
   /// designed from it.
   List<String> get missing => [
-    if (fcu == null) 'the concrete grade f_cu',
-    if (fy == null) 'the steel grade f_y',
+    // A grade typed as zero is not a grade: the capacity goes with
+    // sqrt(f_cu), so zero makes every capacity zero and every ratio over it
+    // either 0 (which reads as a pass) or infinite (which reads as a fail).
+    if ((fcu ?? 0) <= 0) 'the concrete grade f_cu',
+    if ((fy ?? 0) <= 0) 'the steel grade f_y',
     if (maxAggregateMm == null) 'the nominal maximum aggregate size',
   ];
 

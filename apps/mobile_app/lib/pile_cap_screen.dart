@@ -89,8 +89,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ...coverReadinessFromAppState().unset,
         // The grades the cap is computed in: f_cu enters the capacity through
         // sqrt(fcu / gamma_c) and f_y the steel through 1/fy.
-        if (input.fcu == null) 'f_cu',
-        if (input.fy == null) 'f_y',
+        // Zero is the same state as absent: the capacity is q_cup ~ sqrt(f_cu),
+        // and a zero grade gave a ratio of 0 (a pass) or of infinity (a fail).
+        if ((input.fcu ?? 0) <= 0) 'f_cu',
+        if ((input.fy ?? 0) <= 0) 'f_y',
       ],
       title: 'Pile cap',
       subtitle: 'OWN DESIGN',
