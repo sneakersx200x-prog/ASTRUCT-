@@ -12,6 +12,7 @@ import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
+import 'circular_column_view.dart';
 import 'stiffness_note_text.dart';
 import 'column_reference.dart';
 import 'column_seismic_checklist.dart';
@@ -89,6 +90,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
   ColumnConvergence? _convergence;
   ColumnConvergence get convergence => _convergence ??= _converge();
   ColumnsDesign get design => convergence.design;
+
+  /// Which section the module designs: the rectangular column the screen has
+  /// always designed, or the round one. A type inside the module, not a screen
+  /// of its own in the drawer.
+  bool _circular = false;
 
   Timer? _settle;
 
@@ -279,6 +285,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
         const SizedBox(height: 6),
+        _typeRow(context),
         // A column the plan placed off the grid is in the model and drawn in the
         // 3D, and it is not designed here. Saying so is the difference between a
         // column that is waiting for a frame and a column that silently is not
@@ -306,9 +313,66 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           const SizedBox(height: 6),
         ],
-        ..._body(),
+        ...(_circular ? _circularBody() : _body()),
       ],
     );
+  }
+
+  /// The type the module designs. Two chips, and the section below them is the
+  /// one the reader picked.
+  Widget _typeRow(BuildContext context) {
+    Widget chip(String label, bool on, VoidCallback onTap) => Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: on
+                ? context.palette.brand.withValues(alpha: 0.14)
+                : context.palette.card,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: on ? context.palette.brand : context.palette.hairline,
+            ),
+          ),
+          child: Text(
+            tr(label),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+              color: on ? context.palette.brand : context.palette.inkSoft,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Row(
+      children: [
+        chip(
+          'rectangular',
+          !_circular,
+          () => setState(() => _circular = false),
+        ),
+        const SizedBox(width: 8),
+        chip('circular', _circular, () => setState(() => _circular = true)),
+      ],
+    );
+  }
+
+  /// The round column, designed on the load the governing rectangular row is
+  /// carrying: the type changes the section, not the building it stands in.
+  List<Widget> _circularBody() {
+    final g = design.groups.isEmpty ? null : design.groups.first;
+    return [
+      CircularColumnView(
+        seedDiameterMm: g == null ? null : (g.bMm > g.hMm ? g.bMm : g.hMm),
+        seedPuKn: g?.puKN,
+        seedMxKnm: g?.mdXKNm,
+        seedMyKnm: g?.mdYKNm,
+      ),
+    ];
   }
 
   /// The screen's content for the project that is actually loaded.
