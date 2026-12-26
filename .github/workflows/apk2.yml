@@ -227,12 +227,20 @@ jobs:
         # this a red gate was forty-five minutes and a guess - twice tonight.
         # Every `!! file :: test` line becomes an annotation named `known reds`.
         run: |
+          # The runner runs this file with `bash -e`, and `-e` kills the script
+          # on the first non-zero exit. known_reds exits 1 whenever there is a
+          # red, so `... ; rc=$?` never reached the line after it: the verdict
+          # was written into a file and thrown away, and every failing run for
+          # a night printed nothing at all. `|| rc=$?` is what keeps the script
+          # alive long enough to print its own reason.
           set -o pipefail
-          flutter test --reporter json --timeout 90s --concurrency=8 --exclude-tags "golden,live" > /tmp/suite.json || true
-          python3 tool/known_reds.py --from /tmp/suite.json --no-goldens > /tmp/verdict.txt 2>&1; rc=$?
-          cat /tmp/verdict.txt
+          mkdir -p build
+          flutter test --reporter json --timeout 90s --concurrency=8 --exclude-tags "golden,live" > build/suite.json || true
+          rc=0
+          python3 tool/known_reds.py --from build/suite.json --no-goldens > build/verdict.txt 2>&1 || rc=$?
+          cat build/verdict.txt
           if [ $rc -ne 0 ]; then
-            head -40 /tmp/verdict.txt | while IFS= read -r line; do
+            head -40 build/verdict.txt | while IFS= read -r line; do
               [ -z "$line" ] && continue
               # A '!! file :: test' line carries the very separator the command
               # parser reads, so the annotation never appeared and the gate's
@@ -242,6 +250,19 @@ jobs:
             done
             exit $rc
           fi
+
+      # The verdict and the reporter's own log, kept as an artifact: a run's
+      # log needs a token to read, and the file the gate wrote used to die with
+      # the runner. This is the record of why the gate said no.
+      - name: Keep the gate's evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-evidence
+          path: |
+            apps/mobile_app/build/verdict.txt
+            apps/mobile_app/build/suite.json
+          if-no-files-found: warn
 
       # A skipped suite is not a passed suite. The input exists for a preview
       # build, and it is refused outright on a release ref: an APK that says
