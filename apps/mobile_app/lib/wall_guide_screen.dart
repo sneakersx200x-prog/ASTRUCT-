@@ -20,6 +20,7 @@ import 'design/tokens.dart';
 import 'guide_steps.dart';
 import 'wall_guide.dart';
 import 'walls_engine.dart';
+import 'l10n.dart';
 
 const _statusAr = {
   WallStepStatus.missing: 'مفيش خانة',
@@ -186,8 +187,12 @@ class WallGuideScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _note(
-            'افتراضات الشيت — مش من الكود: صيغة العزم الثاني (8)، اختيار k من خانة واحدة (4)، '
-            'الغطاء 25 مم الثابت (13)، ودخول الطريقة المبسطة بلا تحقق (5).',
+            // One isolating run: the four sheet cell numbers in this sentence
+            // were reordering inside the Arabic line.
+            ltrRefs(
+              'افتراضات الشيت — مش من الكود: صيغة العزم الثاني (8)، اختيار k من خانة واحدة (4)، '
+              'الغطاء 25 مم الثابت (13)، ودخول الطريقة المبسطة بلا تحقق (5).',
+            ),
             g.tint(g.violet),
             g.violet,
             g.violet,

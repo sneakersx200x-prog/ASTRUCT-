@@ -37,6 +37,8 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 import 'cover_inputs.dart' show AggregateType;
 
 /// A size the engineer never entered is not a size that passed: the limit rows
@@ -620,23 +622,25 @@ class ExposureCondition {
   /// by a number they would have to already know.
   final String descriptionAr;
 
-  static const dry = ExposureCondition(
+  static final dry = ExposureCondition(
     id: 'dry',
-    labelAr: 'جفاف من 20 إلى 50٪',
+    labelAr: ltrRefs('جفاف من 20 إلى 50٪'),
     coverMm: kDryCoverMm,
-    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية من 20 إلى 50٪',
+    descriptionAr: ltrRefs(
+      'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية من 20 إلى 50٪',
+    ),
   );
 
-  static const moderateHumidity = ExposureCondition(
+  static final moderateHumidity = ExposureCondition(
     id: 'moderate',
-    labelAr: 'رطوبة معتدلة من 50 إلى 70٪',
+    labelAr: ltrRefs('رطوبة معتدلة من 50 إلى 70٪'),
     coverMm: kModerateHumidityCoverMm,
     descriptionAr: 'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
   );
 
   /// Only the rows read off the table are here. A row that is not in this list
   /// is not claimed: no condition is invented to fill it.
-  static const all = <ExposureCondition>[dry, moderateHumidity];
+  static final all = <ExposureCondition>[dry, moderateHumidity];
 
   static const String table = 'جدول 2-21';
 
@@ -655,7 +659,7 @@ class ExposureCondition {
 /// The condition the screen opens on: moderate humidity, which is what a
 /// residential building is. It is a default, not the engineer's choice, and the
 /// screen says so until they touch it.
-const ExposureCondition kDefaultExposureCondition =
+final ExposureCondition kDefaultExposureCondition =
     ExposureCondition.moderateHumidity;
 
 /// True: the ٣٥ and the ٢٥ are read off جدول 2-21 p.2-32 at 600 dpi.

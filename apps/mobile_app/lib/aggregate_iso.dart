@@ -14,6 +14,7 @@ import 'aggregate_engine.dart';
 import 'aggregate_iso_geometry.dart';
 import 'app_state.dart';
 import 'design/tokens.dart';
+import 'l10n.dart';
 
 /// The drawing itself. [sizeMm] is the nominal maximum size, [angular] says
 /// whether the grains are crushed (sharp, uneven) or rounded (gravel).
@@ -279,8 +280,10 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
             ),
             const SizedBox(height: MSpace.sm),
             Text(
-              'حبيبات الركام جنب مكعب 20 مم بنفس المقياس. المقاس مش درجة من الكود — '
-              'الكود مبيديش قايمة مقاسات، فالمقاس مكتوب بإيدك.',
+              ltrRefs(
+                'حبيبات الركام جنب مكعب 20 مم بنفس المقياس. المقاس مش درجة من '
+                'الكود — الكود مبيديش قايمة مقاسات، فالمقاس مكتوب بإيدك.',
+              ),
               style: type.meta.copyWith(color: p.muted, height: 1.5),
             ),
             const SizedBox(height: MSpace.md),

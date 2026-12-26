@@ -39,12 +39,7 @@ void main() {
     // A ratchet. The number is large because the guides hold their sentences
     // in data classes; the fix is one helper at the place each one is printed,
     // not a helper on every literal.
-    // 1467 -> 1481 on 26 Dec: the tree measured 1475 before this branch's own
-    // work and the branch added six more (the aggregate's exposure labels, the
-    // read-clauses line, two on the wall guide screen). The number is the debt
-    // as it stands, not a target: it goes down when a sentence is printed
-    // through a helper, and it does not go up.
-    const ceiling = 1481;
+    const ceiling = 1467;
     final total = hits.values.fold(0, (a, b) => a + b);
     expect(total, lessThanOrEqualTo(ceiling),
         reason: 'Arabic lines with numbers outside an isolating helper grew: '
