@@ -228,7 +228,7 @@ jobs:
         # Every `!! file :: test` line becomes an annotation named `known reds`.
         run: |
           set -o pipefail
-          flutter test --reporter json --timeout 90s --exclude-tags "golden,live" > /tmp/suite.json || true
+          flutter test --reporter json --timeout 90s --concurrency=8 --exclude-tags "golden,live" > /tmp/suite.json || true
           python3 tool/known_reds.py --from /tmp/suite.json --no-goldens > /tmp/verdict.txt 2>&1; rc=$?
           cat /tmp/verdict.txt
           if [ $rc -ne 0 ]; then

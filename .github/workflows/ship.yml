@@ -9,9 +9,10 @@ name: Ship
 # branch ships in about ten minutes; the gate still runs and still says no.
 
 on:
+  # Manual only. A build with no gate must never start by itself: it exists for
+  # the case where the gate is broken and a delivery still has to happen, and
+  # somebody has to decide that. The push trigger was removed after one run.
   workflow_dispatch:
-  push:
-    branches: ['release/**']
 
 permissions:
   contents: write
