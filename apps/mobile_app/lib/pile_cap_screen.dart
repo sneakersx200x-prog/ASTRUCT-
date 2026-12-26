@@ -571,8 +571,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
         ),
       ]),
       _inputCard(tr('CONCRETE AND STEEL'), [
-        _numField(tr('fcu N/mm²'), i.fcu ?? 0, (v) => _set(i.copyWith(fcu: v))),
-        _numField(tr('fy N/mm²'), i.fy ?? 0, (v) => _set(i.copyWith(fy: v))),
+        _numField(tr('fcu N/mm²'), i.fcu, (v) => _set(i.copyWith(fcu: v))),
+        _numField(tr('fy N/mm²'), i.fy, (v) => _set(i.copyWith(fy: v))),
         _numField(
           tr('bottom bar mm'),
           i.bottomBarMm,
@@ -582,7 +582,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         // the area 6-7-2-2-6 requires, and the field shows what it chose.
         _numField(
           tr('top bar mm'),
-          i.topBarMm ?? PileCapDesign.tryFrom(i)?.topBarMmChosen ?? 0,
+          i.topBarMm ?? PileCapDesign.tryFrom(i)?.topBarMmChosen,
           (v) => _set(i.copyWith(topBarMm: v)),
         ),
       ]),
@@ -616,15 +616,15 @@ class _PileCapScreenState extends State<PileCapScreen> {
         // The service load, beside the ultimate one. The allowable pile
         // capacity is a service value: without these the cap cannot compare
         // against it, and it says so instead of converting P_u.
-        _numField(tr('Ps kN'), i.psKn ?? 0, (v) => _set(i.copyWith(psKn: v))),
+        _numField(tr('Ps kN'), i.psKn, (v) => _set(i.copyWith(psKn: v))),
         _numField(
           tr('Msx kNm'),
-          i.msXKnm ?? 0,
+          i.msXKnm,
           (v) => _set(i.copyWith(msXKnm: v)),
         ),
         _numField(
           tr('Msy kNm'),
-          i.msYKnm ?? 0,
+          i.msYKnm,
           (v) => _set(i.copyWith(msYKnm: v)),
         ),
       ]),
@@ -785,8 +785,16 @@ class _PileCapScreenState extends State<PileCapScreen> {
     );
   }
 
-  Widget _numField(String label, double value, ValueChanged<double> onValue) {
-    final text = value == value.roundToDouble()
+  /// A field for a number, and the empty box where the number is not entered.
+  ///
+  /// The value is nullable because zero is a value on some of these rows and
+  /// the absence of a value on none of them: a box printing 0 for a grade
+  /// nobody typed reads as a grade of zero, and the reader cannot tell the two
+  /// apart once it is on the page.
+  Widget _numField(String label, double? value, ValueChanged<double> onValue) {
+    final text = value == null
+        ? ''
+        : value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
     return SizedBox(

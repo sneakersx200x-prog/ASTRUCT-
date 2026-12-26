@@ -1,13 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/crack_width.dart';
 import 'package:astruct/pile_cap_engine.dart';
 
 /// Every expectation here is a cell of his `كاب خوازيق Pile Cap` sheet.
 /// Nothing is rounded to make a check pass: where the app disagrees, the
 /// test fails and says by how much.
 void main() {
+  // The service moment is his own cell C185 (4885.714 kNm). Without it the
+  // cracking check is not run, and the steel it governs (C181: 4531 mm2/m)
+  // is not required - which is the honest answer to a cap with no service
+  // load, but not the cap his sheet designs.
   final d = PileCapDesign.tryFrom(
-    const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    const PileCapInput(
+      fcu: 30,
+      fy: 400,
+      maxAggregateMm: 20,
+      msXKnm: 4885.714,
+      crackSection: ExposureSection.second,
+    ),
   )!;
 
   test('inputs and depth reproduce his C7 to C25 and C77', () {

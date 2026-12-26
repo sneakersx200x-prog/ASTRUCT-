@@ -10,7 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules.dart';
+import 'package:astruct/crack_width.dart';
 import 'package:astruct/pile_cap_engine.dart';
+
+/// The sentence without its bidi controls, so a Latin name inside an Arabic
+/// sentence can be looked for.
+String _plain(String s) => s.replaceAll(RegExp(r'[\u200e\u200f\u2066-\u2069]'), '');
 
 void main() {
   group('the cap has no grade of its own', () {
@@ -47,11 +52,25 @@ void main() {
     });
 
     test('the steel grade the cap is given is the one it carries', () {
+      // His sheet's service moment (C185), so the cracking requirement is
+      // computed and the steel it governs is in the comparison.
       final d400 = PileCapDesign.tryFrom(
-        const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+        const PileCapInput(
+          fcu: 30,
+          fy: 400,
+          maxAggregateMm: 20,
+          msXKnm: 4885.714,
+          crackSection: ExposureSection.second,
+        ),
       )!;
       final d500 = PileCapDesign.tryFrom(
-        const PileCapInput(fcu: 30, fy: 500, maxAggregateMm: 20),
+        const PileCapInput(
+          fcu: 30,
+          fy: 500,
+          maxAggregateMm: 20,
+          msXKnm: 4885.714,
+          crackSection: ExposureSection.second,
+        ),
       )!;
       // At this geometry the required steel is the clause minimum in both
       // grades, so the bars do not move: a higher f_y is not exploited here,
@@ -72,11 +91,14 @@ void main() {
         final row = noPileCapGradesSchedule(const PileCapInput());
         expect(row.rows, hasLength(1));
         expect(row.rows.single.cannotCount, contains('مش مدخلة'));
-        expect(row.rows.single.cannotCount, contains('f_cu'));
+        // The token carries its own bidi isolate inside an Arabic sentence
+        // (the guard on this file asks for exactly that), so the comparison
+        // strips the controls before looking for the name.
+        expect(_plain(row.rows.single.cannotCount), contains('f_cu'));
         AppState.instance.setLanguage('en');
         final english = noPileCapGradesSchedule(const PileCapInput());
         expect(english.rows.single.cannotCount, contains('Not entered:'));
-        expect(english.rows.single.cannotCount, contains('f_cu'));
+        expect(_plain(english.rows.single.cannotCount), contains('f_cu'));
         AppState.instance.setLanguage('en');
       },
     );
