@@ -14,6 +14,8 @@ text layer, sha256 `865118a1b4e279848daee6a6c953b5032e8e087e853db06a2c9d78ffa14e
 The header on the chapter 8 pages reads «الكود المصرى لحساب الأحمال والقوى في
 الأعمال الإنشائية وأعمال المباني ٢٠١١» and «الباب الثامن».
 
+**Clause numbers are printed as headings, not in the margin.** A page that opens a clause prints its number beside the title (8-1-2 on printed 108); a page that continues one prints nothing. So a clause seen on a continuation page is identified by its content, and the row says so.
+
 **Two numbering systems, and both are in every row.** This book's footers print a
 page number that is not the PDF page: they differ by 25 in chapter 8 and by 24 in
 chapter 7. A file that says «p.120» and a file that says «PDF 145» are saying the
@@ -30,10 +32,11 @@ without a footer read is marked as not read rather than computed.
 
 | clause | page_printed | page_pdf | offset | footer | clause read on page_printed |
 | --- | --- | --- | --- | --- | --- |
-| 8-1-2 | 108 | 133 | +25 | footer read | clause not re-read |
+| 8-1-1 | 108 | 133 | +25 | footer read | read 26 December: «٨-١-١ عام / General» on the chapter's opening page, with its one item - the seismic loads of this chapter are design loads, and are reduced by 1.40 for allowable/working stress design |
+| 8-1-2 | 108 | 133 | +25 | footer read | read 26 December: «٨-١-٢ المجال والاعتبارات العامة / Scope & General Considerations» heading on the same page, opening with item 1 - the chapter's clauses apply to the design of new buildings and to modifications of existing ones |
 | 8-4-1 | 116 | 141 | +25 | footer read | clause not re-read |
 | 8-4-1-1 | 116 | 141 | +25 | footer read | clause not re-read |
-| 8-4-1-4 | 117 | 142 | +25 | footer read | page read 25 December: items ٢-٤, a_g as a coefficient times the design ground acceleration, the map figure (8-1) and table (8-2-b) for the zone, and the maximum a_g per zone. **The clause number is not printed in this scan's margin**, so the identification is by content, not by a number on the page |
+| 8-4-1-4 | 117 | 142 | +25 | footer read | page read 25 December: items ٢-٤, a_g as a coefficient times the design ground acceleration, the map figure (8-1) and table (8-2-b) for the zone, and the maximum a_g per zone. **The clause number is not printed on that page** - this scan prints numbers as headings, so a page that continues a clause carries none - and the identification is by content, not by a number |
 | 8-4-2-1-3 | 120 | 145 | +25 | footer read | heading 8-4-2-1 read on 120; this sub-clause not re-read |
 | 8-4-2-1-4 | 120 | 145 | +25 | footer read | heading 8-4-2-1 read on 120; this sub-clause not re-read |
 | 8-4-2-2 | 123 | 148 | +25 | footer read | clause not re-read |
