@@ -490,9 +490,14 @@ class _AggregateScreenState extends State<AggregateScreen> {
         const SizedBox(height: MSpace.lg),
         const SectionLabel('الحد الأدنى للتماسك — جدول 4-13'),
         Text(
-          'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول 4-11 والغطاء من '
-          'جدول 4-13 (p.4-72) بيدي 20/20 · 20/25 · 25/30 · 35/40 حسب fcu. '
-          'الغطاء = الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
+          // The four pairs had no key: 20/20 · 20/25 · 25/30 · 35/40 are two
+          // covers per exposure class, one for f_cu above 25 and one at or
+          // below it. A reader who is not told that cannot use the row.
+          'ده حد أدنى للتماسك، مش اختيار. القسم من جدول 4-11، والغطاء من '
+          'جدول 4-13 (p.4-72): لكل قسم من 1 لـ4 غطاءين — واحد لـ f_cu أكبر '
+          'من 25 وواحد لـ 25 أو أقل — وده اللي بيدي 20/20 · 20/25 · 25/30 · '
+          '35/40. والغطاء النهائي = الأكبر بين الحريق والبيئي والتماسك وأكبر '
+          'قطر سيخ.',
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
         ),
