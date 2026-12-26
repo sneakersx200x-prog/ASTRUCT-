@@ -331,12 +331,22 @@ class _CircularColumnViewState extends State<CircularColumnView> {
         for (final c in result.checks)
           _row(context, [
             tr(c.name),
-            c.value == null ? '—' : _num(c.value!),
-            c.limit == null ? '—' : _num(c.limit!),
+            _shown(c),
+            _shown(c, limit: true),
             tr(c.state.label),
           ], tone: _tone(context, c.state)),
       ],
     );
+  }
+
+  /// One row's value, with the unit it is in. The steel ratio is a ratio, and
+  /// printed as 0.010 beside a 0.006 floor a reader can take it for a
+  /// percentage: it prints as 1.01 % against 0.60 %.
+  String _shown(CircularCheck c, {bool limit = false}) {
+    final v = limit ? c.limit : c.value;
+    if (v == null) return '—';
+    if (c.name == 'steel ratio') return '${(v * 100).toStringAsFixed(2)} %';
+    return _num(v);
   }
 
   /// A value as a reader needs it: whole numbers for the millimetres, two

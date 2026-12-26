@@ -131,4 +131,41 @@ void main() {
     expect(check.limit, lessThan(250));
     expect(check.state, CircularState.fail);
   });
+
+  test('the direction is in the calculation: four bars answer differently at 45', () {
+    // A ring of eight bars 45 degrees apart is nearly isotropic, and at an axial
+    // near the squash load every bar is at yield whichever way it faces, so the
+    // twelve directions of the 600 mm section differ by a fraction of a per cent
+    // - which is the section, not the arithmetic. Four bars at 0, 90, 180 and
+    // 270 are not isotropic, and a section whose direction never entered the
+    // calculation would answer the same number for both.
+    final at0 = circularColumnDesign(column(bars: 4, pu: 300, mx: 100, my: 0))
+        .capacityKnm!;
+    final at45 = circularColumnDesign(
+      column(bars: 4, pu: 300, mx: 70.7106781, my: 70.7106781),
+    ).capacityKnm!;
+    expect(
+      at0,
+      greaterThan(at45 * 1.02),
+      reason:
+          'two bars on the bending axis at 0 degrees carry more than four bars '
+          'at 45 to it: $at0 against $at45',
+    );
+  });
+
+  test('four bars answer in a four-fold pattern, as the section is', () {
+    final result = circularColumnDesign(
+      column(bars: 4, pu: 300, mx: 100, my: 0),
+    );
+    final values = [
+      for (final d in result.directions) d.capacityKnm!.toStringAsFixed(2),
+    ];
+    // 0, 90, 180 and 270 are the directions the bars lie on.
+    expect(values[0], values[3]);
+    expect(values[3], values[6]);
+    expect(values[6], values[9]);
+    // And the four between them are the other number.
+    expect(values[1], values[2]);
+    expect(values[1], isNot(values[0]));
+  });
 }
