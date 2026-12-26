@@ -840,7 +840,8 @@ Frame3Envelope frame3Envelope(
         ),
       ),
   ];
-  final sharesOneStiffness = built.isNotEmpty &&
+  final sharesOneStiffness =
+      built.isNotEmpty &&
       built.every((b) => _sameStiffness(built.first.mf.frame, b.mf.frame));
   final results = sharesOneStiffness
       ? built.first.mf.frame.solveCases([

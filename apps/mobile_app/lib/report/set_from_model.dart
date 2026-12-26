@@ -61,12 +61,34 @@ SetPdfReport setForModel(
   CoverInputs covers = const CoverInputs(),
   List<String> movedOn = const [],
   SlabSettings slab = const SlabSettings(),
+
+  /// Where to record how long each stage of the set took, in milliseconds, when
+  /// a caller wants the cost of an export and not only its pages.
+  ///
+  /// Empty by default: an export nobody is measuring does not pay for a
+  /// stopwatch it never reads. The stages are the ones a user waits through -
+  /// the slabs, the columns, the beams, the bill, the sheets - and the test that
+  /// reads them, test/perf_set_export_test.dart, prints them on every run of
+  /// the suite rather than keeping the number on somebody's machine.
+  Map<String, int>? stageMs,
 }) {
+  // One clock for the whole set, each stage taking the milliseconds since the
+  // last mark. It is null when nobody asked, so the stages cost a null check.
+  final clock = stageMs == null ? null : (Stopwatch()..start());
+  var mark = 0;
+  void stage(String name) {
+    if (clock == null) return;
+    final now = clock.elapsedMilliseconds;
+    stageMs![name] = now - mark;
+    mark = now;
+  }
+
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
     final d = twoWayDesignFor(model, p, slab: slab);
     if (d != null) panels.add((id: p.id, design: d));
   }
+  stage('slabs');
   // The slab marks belong on the bar schedule too, and the panels are already
   // designed here, so the schedule reads the same designs the slab sheets print.
   final withSlabs = schedule == null
@@ -89,6 +111,7 @@ SetPdfReport setForModel(
     overrides: AppState.instance.columnOverrides,
     config: columnsConfig,
   );
+  stage('columns');
   final lines = model.beamLines;
   // A line with no design load is left out of the set, and the set says the
   // loads are not entered rather than printing a beam on a number nobody gave.
@@ -109,6 +132,7 @@ SetPdfReport setForModel(
         (name: line.name, design: d),
   ];
 
+  stage('beams');
   // The stair's detail once, so the two questions below - is there a stair, and
   // does it fit the room it has - are asked of the same object.
   final stairDetail = StairsProject.shared.detail;
@@ -142,7 +166,8 @@ SetPdfReport setForModel(
     beamLineCount: model.beamLines.length,
   );
 
-  return SetPdfReport(
+  stage('bill and footings');
+  final pdfSet = SetPdfReport(
     lang: lang,
     projectName: projectName,
     revision: revision,
@@ -720,6 +745,8 @@ SetPdfReport setForModel(
       ),
     ],
   );
+  stage('sheets');
+  return pdfSet;
 }
 
 /// The panel's two-way design, from the same engine call the slab screen makes.
