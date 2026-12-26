@@ -31,24 +31,35 @@ class PanelledScreen extends StatefulWidget {
 class _PanelledScreenState extends State<PanelledScreen> {
   int _tab = 0;
 
+  /// What the engineer stored, or null when he has not chosen.
+  String? get _storedMethod => AppState.instance.project?.value<String>(
+    'panelled',
+    'sharesMethod',
+  );
+
+  /// What the lecture's rule picks for the live load entered, or null when
+  /// there is no live load to apply it to.
+  String? get _ruleMethod {
+    final live = _in('liveKnm2');
+    if (live == null) return null;
+    return panelledMethodFor(liveKnm2: live)?.method;
+  }
+
   /// Which reference supplies the coefficients.
   ///
-  /// When the live load is entered the lecture's own rule decides (slide 7: at
-  /// 5.0 kN/m2 or less the C.P. table, above it Grashoff), and the line under
-  /// the field says which number it decided on. Without a live load the
-  /// engineer's choice stands, because a rule with no number to apply is not a
-  /// rule. Both methods are PRACTICE: 6-2-4 p.6-16 prints no coefficients.
-  String get _method {
-    final stored = AppState.instance.project?.value<String>(
-      'panelled',
-      'sharesMethod',
-    );
-    final live = _in('liveKnm2');
-    if (live != null) {
-      return panelledMethodFor(liveKnm2: live)?.method ?? stored ?? 'table';
-    }
-    return stored ?? 'table';
-  }
+  /// The engineer's choice wins when he made one, the lecture's rule (slide 7:
+  /// at 5.0 kN/m2 or less the C.P. table, above it Grashoff) decides when he
+  /// did not, and without a live load the stored choice or the table stands.
+  /// Both methods are PRACTICE: 6-2-4 p.6-16 prints no coefficients.
+  String get _method => _storedMethod ?? _ruleMethod ?? 'table';
+
+  /// True when the engineer's choice is not the one the rule would make: the
+  /// row then says the method is his, and what the lecture says, so a screen
+  /// never overrides a reference without saying who did.
+  bool get _methodOverridden =>
+      _storedMethod != null &&
+      _ruleMethod != null &&
+      _storedMethod != _ruleMethod;
 
   ({PanelledShares? shares, String? refusal}) _shares() {
     final short = _in('shortSpanM');
@@ -117,6 +128,48 @@ class _PanelledScreenState extends State<PanelledScreen> {
   /// The load the beams are designed on: the build-up when it is filled in,
   /// otherwise the number the engineer typed.
   double? get _w => _average?.averageKnm2 ?? _in('wAverageKnm2');
+
+  /// The sentence under the method field: which number decided, who decided,
+  /// and what the lecture says when the two disagree.
+  String? _methodNote() {
+    final live = _in('liveKnm2');
+    final rule = _ruleMethod;
+    final ruleName = rule == 'grashoff'
+        ? (isArabic ? 'معادلات جراشوف' : 'the Grashoff formulas')
+        : (isArabic
+              ? 'جدول د. شاكر البهيري ص.١٧٨'
+              : "Dr Shaker El-Beheiry's table p.178");
+    final chosenName = _method == 'grashoff'
+        ? (isArabic ? 'معادلات جراشوف' : 'the Grashoff formulas')
+        : (isArabic
+              ? 'جدول د. شاكر البهيري ص.١٧٨'
+              : "Dr Shaker El-Beheiry's table p.178");
+    if (live == null) {
+      return isArabic
+          ? 'مفيش حمل حي متسجل، فالمعاملات هي اختيارك ($chosenName). '
+                'قاعدة المحاضرة (سلايد ٧) بتختار بالحمل الحي.'
+          : 'no live load is entered, so the coefficients are your choice '
+                '($chosenName). The lecture rule (slide 7) picks on the live '
+                'load.';
+    }
+    final value = live.toStringAsFixed(1);
+    if (_methodOverridden) {
+      return isArabic
+          ? 'اختيارك: $chosenName. والمحاضرة (سلايد ٧) بتقول $ruleName عند حمل حي '
+                '$value kN/m² (الحد ٥٫٠)، فإنت مخالفها بقرارك. 6-2-4 ص.٦-١٦ مابيطبعش القاعدة.'
+          : 'your choice: $chosenName. The lecture (slide 7) says $ruleName at '
+                'a live load of $value kN/m² against its 5.0, so this is your '
+                'departure from it. 6-2-4 p.6-16 prints no such rule.';
+    }
+    final side = _method == 'grashoff'
+        ? (isArabic ? 'أكبر من' : 'above')
+        : (isArabic ? 'عند أو أقل من' : 'at or under');
+    return isArabic
+        ? 'الحمل الحي $value kN/m² $side الحد ٥٫٠ بتاع المحاضرة سلايد ٧، فـ'
+              '$chosenName هي اللي بتشتغل. 6-2-4 ص.٦-١٦ مابيطبعش القاعدة.'
+        : 'the live load $value kN/m² is $side the 5.0 of lecture slide 7, so '
+              '$chosenName apply. 6-2-4 p.6-16 prints no such rule.';
+  }
 
   /// The panel's area, computed from the two spans. It is not an input: a
   /// typed area that disagrees with the spans is a second truth.
@@ -681,23 +734,15 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ),
         ],
       ),
-      if (_in('liveKnm2') != null) ...[
+      if (_ruleMethod != null || _storedMethod != null) ...[
         const SizedBox(height: 6),
         SheetValue(
           label: tr('Which method, and why'),
           value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
-          source: 'PRACTICE | lecture 2 slide 7',
-          note: isArabic
-              ? 'الحمل الحي ${_in('liveKnm2')!.toStringAsFixed(1)} kN/m² '
-                    '${_method == 'grashoff' ? 'أكبر من' : 'عند أو أقل من'} '
-                    'الحد ٥٫٠ بتاع المحاضرة سلايد ٧، فـ'
-                    '${_method == 'grashoff' ? 'معادلات جراشوف' : 'جدول د. شاكر البهيري ص.١٧٨'} هي اللي بتشتغل. '
-                    '6-2-4 ص.٦-١٦ مابيطبعش القاعدة.'
-              : 'the live load ${_in('liveKnm2')!.toStringAsFixed(1)} kN/m² is '
-                    '${_method == 'grashoff' ? 'above' : 'at or under'} the 5.0 of '
-                    'lecture slide 7, so '
-                    '${_method == 'grashoff' ? 'the Grashoff formulas' : "Dr Shaker El-Beheiry's table p.178"} '
-                    'apply. 6-2-4 p.6-16 prints no such rule.',
+          source: _methodOverridden
+              ? (isArabic ? 'اختيار المستخدم' : "the user's choice")
+              : 'PRACTICE | lecture 2 slide 7',
+          note: _methodNote(),
         ),
       ],
       const SizedBox(height: 6),
