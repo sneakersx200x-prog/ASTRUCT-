@@ -177,7 +177,6 @@ const Map<String, String> _ar = {
   'Clear the selection': 'إلغاء التحديد',
   'Clear the added loads': 'امسح الأحمال المضافة',
   'selected': 'محدد',
-  'joint': 'عقدة',
   'member': 'عضو',
   'beams': 'كمرات',
   'trusses': 'جمالونات',
@@ -343,7 +342,6 @@ const Map<String, String> _ar = {
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
   'THE JOINT AND ITS STEEL': 'الوصلة وحديدها',
-  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'مقطع في الوصلة بمقياس واحد: سيخ العمود مكمّل جوه الكمرة، وحديد الكمرة العلوي عابر الوصلة، والكانات اللي البند بيحطها جواها، والغطا اللي كل واحد فيهم متثبت بيه. والأطوال اللي عليها أرقام المحرك.',
   'a face': 'في الوش',
   'The column bar is anchored straight through the joint: L_d {0} mm against {1} mm offered.':
       'سيخ العمود متمكّن مستقيم في الوصلة: Ld {0} مم مقابل {1} مم متاحة.',
@@ -370,15 +368,11 @@ const Map<String, String> _ar = {
   'Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.':
       'معادلة [⁦6-58⁩] مش متحققة: حل البند هو توسيع الوصلة، مش زيادة حديد.',
   'It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.': 'محتاجة A_j = {0} مم²، يعني b_j = {1} مم، واللي عند عمق العمود ده معناه كمرة بعرض {2} مم أو عمود بعمق {3} مم.',
-  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.':
-      'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، بند ⁦6-6⁩ في ص.⁦6-64⁩.',
   'INFLUENCE LINES': 'خطوط التأثير',
   'LOAD DISTRIBUTION': 'توزيع الأحمال',
   'A unit load walks the bay and the frame is solved at every position. The line is the answer per kN of live load at that place: its peak says where to put the live load, and its sign says whether that place helps or hurts.': 'حمل وحدة بيتحرك على البحر والإطار بيتحل عند كل موضع. الخط هو النتيجة لكل كيلونيوتن حي عند المكان ده: أعلى قيمة بتقول حط الحي فين، وإشارتها بتقول المكان ده بيساعد ولا بيضر.',
-  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار والحمل الدائم على البحر كله، والحيّ على البحر كله، وعلى النصف الشمال، وعلى النصف اليمين. حالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش نصين.',
   'Unit load at': 'حمل الوحدة عند',
   'The line there': 'قيمة الخط عند النقطة دي',
-  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الرسمة بقيم لكل kN من حمل الوحدة، مش معايَرة على 1.00: عند منتصف البحر الخط بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة من الطرفين و1.50 لكمرة بسيطة. الإطار بين الاتنين لأن وصلاته بتلف.',
   'Peak': 'أعلى قيمة',
   'Peak at': 'أعلى قيمة عند',
   'Lowest': 'أقل قيمة',
@@ -1446,9 +1440,7 @@ const Map<String, String> _ar = {
   'BARS': 'الأسياخ',
   'The name was not changed: {0}': 'الاسم ما اتغيرش: {0}',
   'another project already uses this name': 'في مشروع تاني بنفس الاسم',
-  'The cap is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.':
-      'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
+  'The cap is designed here, from these numbers. No workbook is opened: ': 'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
   'The footing is designed here, from these numbers. No workbook is opened: '
           'the engine is the calculation and this table is the input.':
       'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
@@ -1578,7 +1570,6 @@ const Map<String, String> _ar = {
   'DRAWING': 'الرسم',
   'The line is the frame solved at every position of a unit load, on the grade and the sections entered so far. The loads do not enter it: that is what an influence line is for.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، على الرتبة والقطاعات اللي اتكتبت لحد دلوقتي. والأحمال مش داخلة فيه: ده معنى خط التأثير.',
   'The line is the frame solved at every position of a unit load, so the axes are drawn and the ordinates are em dashes until the concrete grade fcu is entered - the grade is what gives the frame its stiffness. The loads do not enter it.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، فالمحاور مرسومة والرتب شرطات لحد ما رتبة الخرسانة fcu تتكتب — الرتبة هي اللي بتدي الإطار جساءته. والأحمال مش داخلة فيه.',
-  'This number is what 6-8-2-2-3 (أ) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي \u20686-8-2-2-3\u2069 (أ) بيقارن بيه، وهو اللي الجدول بيعدّ بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',
   'the column stirrup spacing is not entered: it is the «Column stirrup spacing» field on the inputs stage, and 6-8-2-2-3 (أ) is the clause that compares it': 'تباعد كانات العمود مش مدخل: هو حقل «تباعد كانات العمود» في شاشة المدخلات، والبند \u20686-8-2-2-3\u2069 (أ) هو اللي بيقارن بيه.',
   'FR-B1 is cut straight, and a straight end through this joint does not develop L_d: the joint offers {0} mm against {1} mm. A hook would add its own tail and bend to this cut, and this page does not compute that addition rather than guess it.': 'FR-B1 مقصوص مستقيم. والنهاية المستقيمة في الوصلة دي مش بتطوّر الطول المطلوب Ld. الوصلة بتدّي {0} مم مقابل {1} مم. والسنّارة بتضيف ذيلها وانحناءها على الطول ده، والصفحة دي مش بتحسب الإضافة دي بدل ما تخمّنها.',
   'How each cut is built: the beam runs over the span and into both joints, so its length is the span plus the column depth less two covers. The column runs from the base cover to the beam soffit and on through the joint to the underside of the top bars. A link is the perimeter inside the cover, plus two hook tails of 10 d - never under 75 mm - plus the two bends the table on printed 4-52 gives at that diameter. The terms under the marks are in metres, the same unit as the cut column, in the order they are added.': 'من أين جاء كل طول: الكمرة ماشية على البحر وداخلة الوصلتين، فطولها البحر زائد عمق العمود ناقص غطاءين. والعمود من غطاء القاعدة لوش الكمرة السفلي وبيكمل في الوصلة لحد تحت حديد الكمرة العلوي. والكانة محيطها من جوه الغطاء، زائد ذيلين 10Ø — مش أقل من 75 مم — زائد الانحناءتين اللي جدول 4-52 بيديهم عند القطر ده. والحدود اللي تحت العلامة بالمتر، نفس وحدة عمود القص، بترتيب جمعها.',
@@ -1600,7 +1591,6 @@ const Map<String, String> _ar = {
       'المحرك مبيرجعش تباعد كانات للكمرة دي، فمفيش عدد يتطبع',
   'the column stirrup spacing is not entered on this screen, so the column is tied at no spacing this page can cut to': 'تباعد كانات العمود مش مدخل على الشاشة، فالعمود متمربوطش بتباعد الصفحة دي تقدر تقص عليه',
   'Anchorage is not added to a length here: a bar ends where its joint ends, and the drawing above says whether that length develops L_d.': 'التثبيت مش مضاف على أي طول هنا: السيخ بينتهي عند نهاية وصلته، والرسمة فوق بتقول الطول ده بيطوّر Ld ولا لأ.',
-  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'صف لكل قرار خده المحرك. وأطوال القص مكتوبة تحت الجدول بحدودها واحد واحد: الطول اللي الراجل مش قادر يراجعه هو الطول اللي بيقصه غلط أربعين مرة.',
   'THE FRAME, SOLVED': 'حل الإطار',
   'Anchorage the joint offers': 'طول التثبيت المتاح في الوصلة',
   'CAP': 'القاعدة',
@@ -1608,7 +1598,6 @@ const Map<String, String> _ar = {
   'CHECKS PASS': 'الفحوص ناجحة',
   'WITHIN LIMIT': 'داخل الحد',
   'OVER LIMIT': 'تجاوز الحد',
-  'NOT COMPUTED': 'غير محسوب',
   'NOT APPLICABLE': 'لا يسري',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
   'SCHEDULE': 'الجدول',
@@ -2329,7 +2318,6 @@ const Map<String, String> _ar = {
       'كل بنود المطاولة دي مطبقة في النسخة دي.',
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',
   'Adequate': 'كافية',
-  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش درجة يطبعها الكود: صفوف الحديد فيه 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش صف بينهم. غيّر الدرجة من مواد المشروع.',
   'Set it above, 6-8-2-1: Ductility.':
       'تحدده من المدخلات فوق، بند 6-8-2-1: درجة المطاولة.',
   'Limited': 'محدودة',
@@ -3241,8 +3229,6 @@ const Map<String, String> _ar = {
       'في الشبكة فراغ: {0} من {1} تقاطع شايلين عمود',
   'Restore my grid': 'رجع بحوري',
   'from project materials': 'من درجات المشروع',
-  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والمحوري عليه شرطات لحد ما الدرجات والأحمال اللي فوق تبقى أرقام.',
-  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات مسماة وأعمدتها بتطبع شرطات لحد ما الدرجات والأحمال تتكتب.',
   'at mid-span, counted on': 'عند منتصف البحر، محسوب على',
   'e and S': 'e و S',
   'clear space e, and centres S = e + b':
@@ -3720,7 +3706,6 @@ const Map<String, String> _ar = {
   'by element': 'بالعنصر',
   '{0} floors · {1} × {2} m · ECP 203/2025': '{0} أدوار · {1} × {2} م · ECP 203/2025',
   '{0} columns, {1} walls': '{0} عمود، {1} حائط',
-  'NOT ASKED': 'مش مطلوب',
   '{0} of {1} check families feed this board{2}': '{0} من {1} عائلة فحص بتغذّي اللوحة{2}',
   'levels': 'المستويات',
   'chain': 'السلسلة',
@@ -3745,6 +3730,24 @@ const Map<String, String> _ar = {
   '{0} {1}: least column dimension {2} mm': '{0} {1}: أقل بُعد للعمود {2} مم',
   'environmental cover from {0} ({1}) - carbonation: the app prints the condition chosen for this element, not every row of the table.': 'الغطاء البيئي من {0} ({1}) — كربنة: التطبيق بيطبع الشرط البيئي المختار للعنصر ده، مش كل صفوف الجدول.',
   'the table\'s footnote: rust risk may be nil in some of these conditions, so this cover is a minimum and not an absolute. This table is for carbonation; chlorides have their own tables ({0}, {1}) and are not supported here.': 'حاشية الجدول: مخاطر الصدأ ممكن تكون معدومة في بعض الظروف دي، فالغطاء هنا حد أدنى مش مطلق. والجدول ده للكربنة؛ الكلوريدات ليها جداول تانية ({0}، {1}) ومش مدعومة في البرنامج.',
+  'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
+  'Group': 'المجموعة',
+  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
+  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع خلال الوصلة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محافظ عليه. والأطوال اللي عليها هي أطوال المحرك.',
+  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة بند بند تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
+  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
+  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
+  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الإحداثي على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
+  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار، والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
+  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
+  'This number is what 6-8-2-2-3 (أ) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
+  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
+  'THE EIGHT CHECKS': 'الفحوصات الثمانية',
+  '{0} of 8 computed': '{0} من 8 محسوب',
+  'cap': 'الكاب',
+  'joint': 'الوصلة',
+  'NOT ASKED': 'مش مطلوب',
+  'NOT COMPUTED': 'مش محسوب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -3777,18 +3780,13 @@ const Map<String, String> _statusAr = {
   // Added by this branch: the keys train does not carry. Everything else
   // in this file is train's wording, because a merge that keeps the older
   // entry looks successful and silently reverts a correction.
-  'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
-  'Group': 'المجموعة',
-  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
-  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع خلال الوصلة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محافظ عليه. والأطوال اللي عليها هي أطوال المحرك.',
-  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة بند بند تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
-  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
-  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
-  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الإحداثي على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
-  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار، والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
-  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
-  'This number is what 6-8-2-2-3 (أ) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
-  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
+  // The column card's two lines: the reason a column needs review, and the
+  // building the design is for. Both are read by the engineer before he trusts
+  // a size, so both are translated.
+
+  // Added by this branch: the keys train does not carry. Everything else
+  // in this file is train's wording, because a merge that keeps the older
+  // entry looks successful and silently reverts a correction.
 };
 
 bool get isArabic => AppState.instance.language == 'ar';

@@ -503,3 +503,61 @@ List<ElementBoard> groupBoard(List<BoardCheck> rows) {
   });
   return groups;
 }
+
+/// The eight families the dashboard's check card carries, in the order the
+/// screen reads them: what the ground carries, then the elements, then the
+/// frame, then the building as a whole.
+///
+/// Eight and not twelve: the levels and the chain are not limits (a level is a
+/// comparison, a chain is a balance), the ribbed panel has no limit at all -
+/// it only says whether the spans can exist - and stability is a check on the
+/// project, not on an element, so it belongs on the seismic screen.
+const List<String> kEightCheckFamilies = <String>[
+  'aggregate',
+  'clear spacing',
+  'column dimension',
+  'deflection',
+  'stair',
+  'cap',
+  'joint',
+  'seismic',
+];
+
+/// The field each family waits for, when the app has nothing to feed it.
+///
+/// A family with no rows prints one row that says «مش محسوب» and names this
+/// field. It never prints a zero, and it never prints a limit nobody read: a
+/// card that shows eight green rows because seven of them were never asked is
+/// the worst shape a check card can take.
+const Map<String, String> kEightCheckMissingField = <String, String>{
+  'aggregate': 'أقصى مقاس للركام وقطر السيخ',
+  'clear spacing': 'قطر السيخ والمقاس الأقصى للركام',
+  'column dimension': 'مدة مقاومة الحريق',
+  'deflection': 'بحر الكمرة وحد الترخيم',
+  'stair': 'عمق الكمرة اللي السلم معلّق منها',
+  'cap': 'أبعاد الكاب وعدد الخوازيق',
+  'joint': 'قطاع العمود والكمرة',
+  'seismic': 'وزن المبنى ومعامل المنطقة',
+};
+
+/// The eight rows of the dashboard's check card: one row per family that has
+/// checks, and one notComputed row for each family that has none.
+List<BoardCheck> eightCheckRows(Map<String, List<BoardCheck>> byFamily) {
+  final out = <BoardCheck>[];
+  for (final family in kEightCheckFamilies) {
+    final rows = byFamily[family] ?? const <BoardCheck>[];
+    if (rows.isEmpty) {
+      out.add(
+        BoardCheck(
+          label: family,
+          value: '—',
+          state: BoardState.notComputed,
+          reason: 'محتاج «${kEightCheckMissingField[family] ?? family}»',
+        ),
+      );
+    } else {
+      out.addAll(rows);
+    }
+  }
+  return out;
+}

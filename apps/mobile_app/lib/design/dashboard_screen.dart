@@ -25,6 +25,7 @@ class DashboardScreen extends StatefulWidget {
     required this.checks,
     this.boardFamilies = const [],
     this.boardConnected = const {},
+    this.eightChecks = const {},
     required this.plan,
     required this.projectLabel,
     required this.floors,
@@ -47,6 +48,11 @@ class DashboardScreen extends StatefulWidget {
   /// building with one kind of check in it.
   final List<String> boardFamilies;
   final Set<String> boardConnected;
+
+  /// The eight families' rows, keyed by family name. A family missing from the
+  /// map has no input in the app yet, and its row says which field it waits
+  /// for instead of printing a pass on a limit nobody read.
+  final Map<String, List<BoardCheck>> eightChecks;
 
   /// The project's own plan, drawn by the editor's painter.
   final PlanDoc plan;
@@ -279,6 +285,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           families: widget.boardFamilies,
                           connected: widget.boardConnected,
                         ),
+                      const SizedBox(height: 12),
+                      _EightCheckCard(byFamily: widget.eightChecks),
                     ],
                   ),
                 ),
@@ -1229,3 +1237,123 @@ Widget _materialCard(
   secondary: secondary,
   note: value == null ? (reason ?? 'needs an input') : null,
 );
+
+/// The eight families, one row each: what the ground carries, the elements,
+/// the frame, and the building as a whole.
+///
+/// A family the app cannot feed yet is not dropped from the card and it is not
+/// printed as a pass. It prints «مش محسوب» and the field it is waiting for, so
+/// the count at the top of the card is honest: eight families, and however many
+/// of them the app actually answered.
+class _EightCheckCard extends StatelessWidget {
+  const _EightCheckCard({required this.byFamily});
+
+  final Map<String, List<BoardCheck>> byFamily;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final rows = eightCheckRows(byFamily);
+    final computed =
+        rows.where((r) => r.state != BoardState.notComputed).length;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: p.hairline),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('THE EIGHT CHECKS'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 9,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: p.muted,
+                  ),
+                ),
+              ),
+              Text(
+                trf('{0} of 8 computed', [ltrIsolate('$computed')]),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 10,
+                  color: p.muted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final row in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          tr(row.label),
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontSize: 11.5,
+                            color: p.ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        switch (row.state) {
+                          BoardState.ok => tr('PASS'),
+                          BoardState.fail => tr('FAIL'),
+                          BoardState.review => tr('REVIEW'),
+                          BoardState.notApplicable => tr('NOT ASKED'),
+                          BoardState.notComputed => tr('NOT COMPUTED'),
+                          null => tr('NOT COMPUTED'),
+                        },
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: switch (row.state) {
+                            BoardState.ok => p.pass,
+                            BoardState.fail => p.fail,
+                            _ => p.muted,
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (row.reason != null && row.reason!.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        row.reason!,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontSize: 10,
+                          height: 1.4,
+                          color: p.muted,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -97,5 +97,14 @@ void main() {
       find.byType(DashboardScreen),
       matchesGoldenFile('goldens/dashboard_ar_board.png'),
     );
+
+    // The eight-check card sits under the element board: scroll to the end of
+    // the list and shoot what the man sees when he goes looking for it.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1600));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(DashboardScreen),
+      matchesGoldenFile('goldens/dashboard_ar_eight.png'),
+    );
   });
 }

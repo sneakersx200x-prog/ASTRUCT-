@@ -134,6 +134,7 @@ lib/report/slab_pdf.dart
 lib/report/thickness_sentence.dart
 lib/report/wall_pdf.dart
 lib/reports_screen.dart
+lib/results_board_feed.dart
 lib/ribbed_guide.dart
 lib/ribbed_screen.dart
 lib/ribbed_slab.dart
