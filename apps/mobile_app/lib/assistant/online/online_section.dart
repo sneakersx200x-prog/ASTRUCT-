@@ -56,10 +56,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
 
   Future<void> _load() async {
     try {
-      _deadline = Deadline<OnlineConfig>(
-        _store.load(),
-        AppState.storeTimeout,
-      );
+      _deadline = Deadline<OnlineConfig>(_store.load(), AppState.storeTimeout);
       final c = await _deadline!.future;
       if (!mounted) return;
       setState(() {

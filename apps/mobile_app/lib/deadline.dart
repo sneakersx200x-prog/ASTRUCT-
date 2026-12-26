@@ -19,9 +19,7 @@ class Deadline<T> {
     _timer = Timer(limit, () {
       if (_settled) return;
       _settled = true;
-      _completer.completeError(
-        TimeoutException('gave up after $limit', limit),
-      );
+      _completer.completeError(TimeoutException('gave up after $limit', limit));
     });
     future.then(
       (value) {

@@ -87,10 +87,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     List<Project> list;
     var failed = false;
     try {
-      _deadline = Deadline<List<Project>>(
-        _store.list(),
-        AppState.storeTimeout,
-      );
+      _deadline = Deadline<List<Project>>(_store.list(), AppState.storeTimeout);
       list = await _deadline!.future;
     } catch (e) {
       // A load that fails must end in words, not in a spinner. A spinner that

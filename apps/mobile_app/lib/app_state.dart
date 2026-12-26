@@ -74,6 +74,7 @@ class AppState {
     final n = model.floors;
     storey.value = s < 1 ? 1 : (s > n ? n : s);
   }
+
   void _bump() => revision.value++;
 
   /// False when there is nowhere to write: a browser, or a device whose
