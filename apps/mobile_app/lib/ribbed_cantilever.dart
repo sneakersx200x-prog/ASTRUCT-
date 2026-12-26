@@ -20,6 +20,7 @@
 ///     is a reading, and it is reported as one.
 library;
 
+import 'l10n.dart';
 import 'ribbed_slab.dart';
 
 /// The least bearing 6-2-2-4 p.6-15 allows a ribbed slab to sit on, in mm.
@@ -109,11 +110,16 @@ RibbedCantileverDesign? ribbedCantileverDesign({
 
   String? refusal;
   if (bearingMm != null && bearingMm < kRibbedCantileverBearingMm) {
-    refusal =
-        'The bearing is ${bearingMm.toStringAsFixed(0)} mm. 6-2-2-4 '
-        'p.6-15 asks for at least '
-        '${kRibbedCantileverBearingMm.toStringAsFixed(0)} mm, so the '
-        'cantilever is not designed on this one.';
+    refusal = tpl(
+      'The bearing is {0} mm. 6-2-2-4 p.6-15 asks for at least {1} mm, so the '
+          'cantilever is not designed on this one.',
+      'التحمل {0} mm. البند 6-2-2-4 صفحة 6-15 بيطلب مش أقل من {1} mm، '
+          'فالبروز مش مصمم على ده.',
+      [
+        bearingMm.toStringAsFixed(0),
+        kRibbedCantileverBearingMm.toStringAsFixed(0),
+      ],
+    );
   } else if (solidPartWidthMm == null) {
     refusal =
         'The solid part at the support is not entered. 6-2-2-4 p.6-15 '

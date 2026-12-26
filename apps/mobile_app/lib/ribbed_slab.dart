@@ -27,6 +27,7 @@
 import 'dart:math' as math;
 
 import 'development_length.dart';
+import 'l10n.dart';
 import 'slab_engine.dart';
 import 'slab_ribbed_two_way_tables.dart';
 
@@ -1363,10 +1364,16 @@ class RibbedPanelDesign {
   String get refusalReason {
     if (spanCheck != null && spanCheck!.impossible) return spanCheck!.caveat;
     if (bearingMm != null && bearingMm! < limits.bearingMm) {
-      return 'The bearing is ${bearingMm!.toStringAsFixed(0)} mm. 6-2-2-4 '
-          'p.6-15 asks for a bearing of at least '
-          '${limits.bearingMm.toStringAsFixed(0)} mm, so the panel is not '
-          'designed on this one.';
+      return tpl(
+        'The bearing is {0} mm. 6-2-2-4 p.6-15 asks for a bearing of at '
+            'least {1} mm, so the panel is not designed on this one.',
+        'التحمل {0} mm. البند 6-2-2-4 صفحة 6-15 بيطلب تحمل مش أقل من {1} mm، '
+            'فالبلاطة مش مصممة على ده.',
+        [
+          bearingMm!.toStringAsFixed(0),
+          limits.bearingMm.toStringAsFixed(0),
+        ],
+      );
     }
     if (rib != null && topping != null && transverse != null) return '';
     if (rib != null && topping != null && transverse == null) {
