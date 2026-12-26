@@ -4055,7 +4055,12 @@ const Map<String, String> translations = _ar;
 
 String tr(String en) {
   final s = _ar[en] ?? en;
-  if (!isArabic) return s;
+  // The English side is the key itself. This branch used to return `s` - the
+  // Arabic - so a screen set to English printed Arabic for every word in the
+  // dictionary, and only the words missing from it came out English. The app's
+  // own switch therefore changed nothing a reader could see, and three hundred
+  // widget tests that drive English labels found none of them.
+  if (!isArabic) return en;
   // A sentence with slots is isolated after the slots are filled: the isolate
   // would sit between the braces and the number and the fill would miss.
   return s.contains('{') ? s : ltrRefs(s);
