@@ -26,9 +26,7 @@ class StoreySelector extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(
               fontSize: 10,
               color: context.palette.muted,
             ),
@@ -60,8 +58,7 @@ class StoreySelector extends StatelessWidget {
                       ),
                       child: Text(
                         '$i',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
+                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
                           fontSize: 11,
                           fontWeight: i == current
                               ? FontWeight.w700

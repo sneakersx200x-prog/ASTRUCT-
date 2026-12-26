@@ -1229,13 +1229,13 @@ class PlanPainter extends CustomPainter {
     for (final e in entries) {
       final lead = TextPainter(
         text: TextSpan(text: tr(e.label), style: line(true)),
-        textDirection: TextDirection.ltr,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       )..layout(maxWidth: textMax);
       TextPainter? detail;
       if (e.detail != null) {
         detail = TextPainter(
           text: TextSpan(text: tr(e.detail!), style: line(false)),
-          textDirection: TextDirection.ltr,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         )..layout(maxWidth: textMax);
       }
       widest = math.max(widest, math.max(lead.width, detail?.width ?? 0));
