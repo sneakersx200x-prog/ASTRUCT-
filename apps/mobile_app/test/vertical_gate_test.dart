@@ -48,7 +48,8 @@ void main() {
       final over = SeismicActions.verticalGate(longestCantileverM: 6.0);
       expect(over.caseName, VerticalCase.cantilever);
       expect(over.applies, isTrue);
-      expect(over.reason, contains('٥٫٠'));
+      // Western digits on screen: the value reads 5.0, not ٥٫٠.
+      expect(over.reason, contains('5.0 م'));
       expect(over.reviewNumber, isFalse);
 
       final at = SeismicActions.verticalGate(longestCantileverM: 5.0);
