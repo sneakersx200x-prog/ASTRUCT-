@@ -72,6 +72,18 @@ double? parseNumber(String? raw) {
   return null;
 }
 
+/// One whole number, or null if what he typed is not one.
+///
+/// A field that counts something - storeys, floors, a number of bars - was read
+/// with `int.tryParse`, which rejects every digit an Arabic keyboard produces
+/// and falls back on its default: seven floors typed as ٧ became one. The text
+/// is read as a number and then made whole, so "٧" and "7.0" both give seven.
+int? parseInteger(String? raw) {
+  final v = parseNumber(raw);
+  if (v == null || !v.isFinite) return null;
+  return v.round();
+}
+
 /// A list of numbers from one field, split on anything that separates them in
 /// either script. Zeros and negatives are dropped: a span of zero is not a
 /// span, and the screens that call this treat the rest as the grid.

@@ -13,6 +13,7 @@ import '../design/tokens.dart';
 import '../drawing_units.dart';
 import '../l10n.dart';
 import 'plan_doc.dart';
+import '../number_input.dart';
 
 class PlanMembersPanel extends StatefulWidget {
   const PlanMembersPanel({
@@ -137,7 +138,11 @@ class _PlanMembersPanelState extends State<PlanMembersPanel> {
   void _submit(String raw) {
     final id = widget.selectedId;
     if (id == null) return;
-    final mm = double.tryParse(raw.replaceAll(RegExp(r'[^0-9.]'), ''));
+    // The unit is dropped, the digits are not: an Arabic keyboard types
+    // ٢٥٠, and stripping every non-ASCII byte would leave nothing to read.
+    final mm = parseNumber(
+      normalizeNumberText(raw).replaceAll(RegExp(r'[^0-9.]'), ''),
+    );
     if (mm == null || mm <= 0) {
       _seedField();
       return;

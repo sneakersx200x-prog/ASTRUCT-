@@ -23,6 +23,7 @@ import 'update/check_log.dart';
 import 'update/install_apk.dart';
 import 'update/release_check.dart';
 import 'update/release_manifest.dart';
+import 'number_input.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
@@ -561,7 +562,7 @@ class _AggregateSettingsState extends State<AggregateSettings> {
   }
 
   void _saveSize(String raw) {
-    final v = double.tryParse(raw.trim());
+    final v = parseNumber(raw);
     if (v == null || v <= 0) return;
     AppState.instance.touch('aggregate', 'nominalMaxMm', v);
     AppState.instance.touch('aggregate', 'sizeConfirmed', 'true');
@@ -919,7 +920,7 @@ class _MaterialsSettingsState extends State<MaterialsSettings> {
   void _bump() => AppState.instance.revision.value++;
 
   void _saveNumber(_NumField f, String raw) {
-    final x = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final x = parseNumber(raw);
     if (x == null || x.isNaN || x < 0 || x.isInfinite) return;
     final next = f.write(_v, x);
     setState(() => _v = next);

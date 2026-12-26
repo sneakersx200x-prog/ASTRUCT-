@@ -18,6 +18,7 @@ import 'design/tokens.dart';
 import 'geotech_engine.dart';
 import 'l10n.dart';
 import 'text/bidi.dart';
+import 'number_input.dart';
 
 /// A figure with its unit, or a range of them, set as one left-to-right run.
 ///
@@ -1904,7 +1905,7 @@ class _MiniNumState extends State<_MiniNum> {
                 borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
               ),
             ),
-            onChanged: (s) => widget.onChanged(double.tryParse(s.trim()) ?? 0),
+            onChanged: (s) => widget.onChanged(parseNumber(s) ?? 0),
           ),
         ),
       ],
@@ -1987,8 +1988,7 @@ class _NumFieldState extends State<_NumField> {
                   borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
                 ),
               ),
-              onChanged: (s) =>
-                  widget.onChanged(double.tryParse(s.trim()) ?? 0),
+              onChanged: (s) => widget.onChanged(parseNumber(s) ?? 0),
             ),
           ),
         ],

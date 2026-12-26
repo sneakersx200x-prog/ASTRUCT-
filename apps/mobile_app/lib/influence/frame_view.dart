@@ -18,6 +18,7 @@ import 'frame_painter.dart';
 import 'frame_solver.dart';
 import 'influence_line.dart';
 import 'influence_painters.dart';
+import '../number_input.dart';
 
 class _DraftMember {
   _DraftMember(this.i, this.j, this.b, this.h);
@@ -600,7 +601,7 @@ class _FrameViewState extends State<FrameView> {
               style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: const InputDecoration(isDense: true, suffixText: 'm'),
               onFieldSubmitted: (v) =>
-                  _setLength(_selectedMember!, double.tryParse(v) ?? length),
+                  _setLength(_selectedMember!, parseNumber(v) ?? length),
             ),
           ),
           const SizedBox(width: 14),
@@ -624,7 +625,7 @@ class _FrameViewState extends State<FrameView> {
               style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: const InputDecoration(isDense: true, suffixText: '°'),
               onFieldSubmitted: (v) =>
-                  _setAngle(_selectedMember!, double.tryParse(v) ?? angle),
+                  _setAngle(_selectedMember!, parseNumber(v) ?? angle),
             ),
           ),
         ],
