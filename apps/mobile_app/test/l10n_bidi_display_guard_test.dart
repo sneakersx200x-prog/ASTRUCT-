@@ -16,6 +16,11 @@ void main() {
     final arabic = RegExp(r'[\u0600-\u06FF]');
     final digit = RegExp(r'[0-9]');
     final literal = RegExp(r"'((?:[^'\\\n]|\\.)*)'");
+    // An escape is not a number: `\u2066` and `\u00A0` carry digits of their
+    // own, and a literal that isolates its number already has no digit left
+    // once the escapes are taken out. Counting them made the guard ask for a
+    // helper on sentences that already carry one.
+    final escape = RegExp(r'\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}');
     final routed = RegExp(
       r'(tr|trf|pickText|ltrIsolate|ltrRefs|pageRef)\(\s*$',
     );
@@ -28,7 +33,9 @@ void main() {
       var n = 0;
       for (final m in literal.allMatches(src)) {
         final s = m.group(1)!;
-        if (!arabic.hasMatch(s) || !digit.hasMatch(s)) continue;
+        if (!arabic.hasMatch(s) || !digit.hasMatch(s.replaceAll(escape, ''))) {
+          continue;
+        }
         final head = src.substring(m.start - 40 < 0 ? 0 : m.start - 40, m.start);
         if (routed.hasMatch(head)) continue;
         n++;
@@ -39,7 +46,7 @@ void main() {
     // A ratchet. The number is large because the guides hold their sentences
     // in data classes; the fix is one helper at the place each one is printed,
     // not a helper on every literal.
-    const ceiling = 1467;
+    const ceiling = 1459;
     final total = hits.values.fold(0, (a, b) => a + b);
     expect(total, lessThanOrEqualTo(ceiling),
         reason: 'Arabic lines with numbers outside an isolating helper grew: '
