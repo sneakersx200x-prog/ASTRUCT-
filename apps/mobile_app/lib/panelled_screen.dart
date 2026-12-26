@@ -171,6 +171,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
               '$chosenName apply. 6-2-4 p.6-16 prints no such rule.';
   }
 
+  /// The depth the lecture's L/16 gives for the short-direction beam, or null
+  /// when its span is not entered.
+  double? get _depthSuggestionMm {
+    final short = _in('shortSpanM');
+    if (short == null) return null;
+    return panelledBeamDepthSuggestionMm(spanM: short);
+  }
+
   /// The panel's area, computed from the two spans. It is not an input: a
   /// typed area that disagrees with the spans is a second truth.
   double? get _areaM2 {
@@ -771,6 +779,22 @@ class _PanelledScreenState extends State<PanelledScreen> {
           _num('fy', 'fy'),
         ],
       ),
+      if (_depthSuggestionMm != null) ...[
+        const SizedBox(height: 6),
+        SheetValue(
+          label: tr('Depth the lecture suggests'),
+          value: _depthSuggestionMm!.toStringAsFixed(0),
+          unit: 'mm',
+          source: isArabic
+              ? 'المحاضرة سلايد ٩ — L/16، PRACTICE، مش بند'
+              : 'lecture slide 9 - L/16, PRACTICE, not a clause',
+          note: isArabic
+              ? 'مقترح للبحر ${_in('shortSpanM')!.toStringAsFixed(1)} m (B1). '
+                    'البرنامج مابيغيّرش العمق اللي إنت كتبته.'
+              : 'offered for the ${_in('shortSpanM')!.toStringAsFixed(1)} m span '
+                    '(B1). The depth you entered is not changed.',
+        ),
+      ],
       const SizedBox(height: 12),
       SectionLabel(tr('THE PERIMETER BEAM'), trailing: 'PRACTICE | slide 21'),
       const SizedBox(height: 8),

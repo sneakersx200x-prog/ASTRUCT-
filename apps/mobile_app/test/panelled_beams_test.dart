@@ -162,6 +162,7 @@ void main() {
   _averageLoad();
   _slab();
   _method();
+  _depthSuggestion();
   _shakerTable();
 }
 
@@ -598,6 +599,24 @@ void _method() {
       expect(panelledMethodFor(liveKnm2: 5.0)!.method, 'table');
       expect(panelledMethodFor(liveKnm2: -1), isNull);
       expect(panelledMethodFor(liveKnm2: double.nan), isNull);
+    });
+  });
+}
+
+void _depthSuggestion() {
+  group('the depth the lecture suggests', () {
+    test('both worked examples come back as the lecture draws them', () {
+      // Slide 9: t = L/16. 10.5 m gives 656 and the lecture's own beam is 700;
+      // 9.0 m gives 562.5 and slide 51 takes 60 cm.
+      expect(panelledBeamDepthSuggestionMm(spanM: 10.5), 700);
+      expect(panelledBeamDepthSuggestionMm(spanM: 9.0), 600);
+      expect(panelledBeamDepthSuggestionMm(spanM: 12.0), 750);
+    });
+
+    test('a span that is not a number is not a depth', () {
+      expect(panelledBeamDepthSuggestionMm(spanM: 0), isNull);
+      expect(panelledBeamDepthSuggestionMm(spanM: -4), isNull);
+      expect(panelledBeamDepthSuggestionMm(spanM: double.nan), isNull);
     });
   });
 }

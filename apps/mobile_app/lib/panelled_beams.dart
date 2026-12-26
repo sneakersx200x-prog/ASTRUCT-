@@ -942,3 +942,16 @@ panelledMethodFor({required double liveKnm2}) {
               'Grashoff formulas apply. 6-2-4 p.6-16 prints no rule.',
   );
 }
+
+/// The beam depth the lecture suggests, in mm: the beam's own span over 16,
+/// rounded up to the next 50 mm.
+///
+/// Slide 9 prints t = L/16 and its third example takes 900/16 = 56.25 cm as
+/// 60 cm; the first example's 10.5 m beam is 700 mm, which is the same rule.
+/// 6-2-4 p.6-16 prints no depth for the grid, so this is PRACTICE: the sheet
+/// offers it beside the field and never replaces a depth the engineer entered.
+double? panelledBeamDepthSuggestionMm({required double spanM}) {
+  if (!spanM.isFinite || spanM <= 0) return null;
+  final raw = spanM * 1000 / 16;
+  return (raw / 50).ceilToDouble() * 50;
+}
