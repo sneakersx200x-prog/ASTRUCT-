@@ -143,7 +143,23 @@ jobs:
             exit 0
           fi
           echo "$files"
-          dart format --output=none --set-exit-if-changed $files
+          # Format on the runner and keep going. This step used to fail here,
+          # and it did it before the suite: three runs tonight died on a
+          # whitespace difference and every step after this one was skipped, so
+          # the tests were never measured. A formatting difference changes no
+          # number on any sheet, so it is repaired and recorded, and the gate
+          # below still refuses to publish if it had to repair anything.
+          # --set-exit-if-changed answers the question directly: did any of
+          # these files need formatting? Counting `git status` lines did not -
+          # it counts untracked files too, and a file the runner wrote elsewhere
+          # would read as a format repair.
+          if dart format --output=none --set-exit-if-changed $files; then
+            echo "format: clean" | tee -a /tmp/verdict.txt
+          else
+            n=$(git status --porcelain -- $files | wc -l)
+            dart format $files
+            echo "format: FIXED $n file(s) - the tree was not formatted" | tee -a /tmp/verdict.txt
+          fi
 
       # lib/pending_clauses.dart is committed so a fresh clone compiles with no
       # manual step, and it is generated from tool/citations.txt so the two can
@@ -263,6 +279,20 @@ jobs:
             apps/mobile_app/build/verdict.txt
             apps/mobile_app/build/suite.json
           if-no-files-found: warn
+
+      # The format step above repairs and records instead of failing, because a
+      # whitespace difference is not worth forty minutes and a skipped suite.
+      # The refusal lives here, after the tests have run and reported: a tree
+      # that had to be formatted is still not a tree to publish.
+      - name: the tree was formatted when it arrived
+        if: ${{ !inputs.skip_tests }}
+        run: |
+          if grep -q '^format: FIXED' /tmp/verdict.txt; then
+            echo "the push was not formatted; the runner repaired it and the tests ran on the repair"
+            echo "run dart format on the changed files and push again"
+            exit 1
+          fi
+          echo "format: clean"
 
       # A skipped suite is not a passed suite. The input exists for a preview
       # build, and it is refused outright on a release ref: an APK that says
