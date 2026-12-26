@@ -20,6 +20,12 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    # The workflow default is read. Creating a release needs write, and a job
+    # that asks for it explicitly is the only place in this file that gets it:
+    # the token in the publish step is this job's token, not the repository's
+    # default, so a 403 here would be a permissions line and not a mystery.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: apps/mobile_app
