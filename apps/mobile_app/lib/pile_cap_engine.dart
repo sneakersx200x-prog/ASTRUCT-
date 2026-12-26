@@ -76,6 +76,14 @@ class PileCapInput {
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
     if (maxAggregateMm == null) 'the nominal maximum aggregate size',
+    // A pile that has no position in the layout is a pile the distribution
+    // cannot place. The loads are then divided by the count while the
+    // coordinates come from the list, and the cap is designed on a share of
+    // Pu: 10 piles on the nine-position default carried 90 per cent of it.
+    // This is an input error, not a number to repair here.
+    if (pileCount != pileFractions.length)
+      'a position for every pile: $pileCount counted against '
+          '${pileFractions.length} in the layout',
   ];
 
   /// The column's position on the cap: 1 interior, 2 edge, 3 corner. It selects
@@ -268,6 +276,13 @@ class PileCapDesign {
     pileLoadMaxKn = pileQ.reduce(math.max);
     pileLoadMinKn = pileQ.reduce(math.min);
     sumQ = pileQ.reduce((a, b) => a + b);
+    // The distribution has to carry the load it was built from. The moments
+    // cancel over the layout, so the axial shares are the whole of it: a total
+    // that is not Pu is a cap designed on a fraction of its own load. This is
+    // the guard behind the count check in [PileCapInput.missing] - it closes
+    // every path that builds a distribution, not the one case that was found.
+    distributionBalanced =
+        (sumQ - i.puKn).abs() <= 1e-9 * math.max(1.0, i.puKn.abs());
 
     // The same distribution at the service load, built only from numbers the
     // engineer entered. A zero ultimate moment is a zero service moment at
@@ -572,9 +587,11 @@ class PileCapDesign {
     for (final dia in PileCapBarOption.diameters) {
       if (dia < input.bottomBarMm) continue;
       final d = PileCapDesign._(input.copyWith(bottomBarMm: dia));
+      if (!d.distributionBalanced) return null;
       if (d.bottomMatClearOk) return d;
     }
-    return PileCapDesign._(input);
+    final d = PileCapDesign._(input);
+    return d.distributionBalanced ? d : null;
   }
 
   final PileCapInput i;
@@ -583,6 +600,10 @@ class PileCapDesign {
   late final List<double> pileX, pileY, pileQ;
   late final double centroidX, centroidY, sumDx2, sumDy2;
   late final double pileLoadMaxKn, pileLoadMinKn, sumQ;
+
+  /// Whether the pile loads the distribution produced add up to Pu. False is
+  /// not a design: [tryFrom] refuses it.
+  late final bool distributionBalanced;
 
   /// The pile loads at the service load, null when the service load or the
   /// service moments were not entered.
