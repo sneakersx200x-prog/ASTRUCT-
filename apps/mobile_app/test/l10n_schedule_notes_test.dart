@@ -22,7 +22,11 @@ void main() {
   // Arabic dictionary and the result says nothing about what a reader sees.
   setUp(() {
     projectWithMaterials();
-    AppState.instance.project!.setValue('app', 'language', 'ar');
+    // setLanguage, not a value on the project: AppState.language returns the
+    // session's own choice first, so writing 'ar' into the project left
+    // `isArabic` false and this walk compared English sentences against the
+    // Arabic dictionary - the same defect the comment above describes.
+    AppState.instance.setLanguage('ar');
   });
 
   test('every sentence the schedule page can print has an Arabic key', () {
