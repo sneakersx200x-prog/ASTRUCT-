@@ -92,3 +92,14 @@ So: **a new file that holds a word the reader sees goes into both lists in the
 same commit that adds the file.** On 26 Dec two files landed without it
 (`ec_modulus.dart`, `slab_deflection_verdict.dart`) and the guard that was meant
 to watch them was not watching anything.
+
+## A sweep is not coverage; the guard is the coverage
+
+`1d21c6fb` took `fontFamily` off every `TextStyle` in lib - 122 files, +1310
+-2325 - and three files kept theirs: `storey_selector.dart`, `drawing_ink.dart`
+and `dashboard_screen.dart`. Nothing in that commit said so. The count said so,
+later, when `ui_text_style_from_scratch` named them one by one.
+
+So: after a change that touches many files at once, the number of files the
+sweep touched proves nothing. Run the guard that reads the rule and let the
+guard say whether the sweep was complete.
