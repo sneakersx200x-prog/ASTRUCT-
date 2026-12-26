@@ -272,7 +272,7 @@ ElementSchedule slabElementSchedule(
       ClearSpacingRow(
         what:
             '${r.mark}, ${r.role}, Ø${r.bar.diameter.toStringAsFixed(0)} at '
-            '${r.bar.spacingMm.toStringAsFixed(0)} mm',
+            '${trf('{0} mm', [r.bar.spacingMm.toStringAsFixed(0)])}',
         asPerMetreMm2: r.bar.providedMm2 > 0
             ? r.bar.providedMm2
             : 1000 * barAreaMm2(r.bar.diameter) / r.bar.spacingMm,
@@ -466,24 +466,24 @@ List<ElementSchedule> beamElementSchedules(
       final hookedShort = hookedNeed - have;
       final rule =
           '4-2-5-3 item a, printed 4-54: L_d + 0.30d = '
-          '${need.toStringAsFixed(0)} mm past the critical section at the support face';
+          '${trf('{0} mm', [need.toStringAsFixed(0)])} past the critical section at the support face';
       return (
         cut: spanMm,
         note: short > 0
             ? '$steel; the span. $rule, and the detail stops the bar at the axis with '
-                  '${have.toStringAsFixed(0)} mm, so it has to run a further '
-                  '${short.toStringAsFixed(0)} mm past the axis, ${need.toStringAsFixed(0)} mm '
+                  '${trf('{0} mm', [have.toStringAsFixed(0)])}, so it has to run a further '
+                  '${trf('{0} mm', [short.toStringAsFixed(0)])} past the axis, ${trf('{0} mm', [need.toStringAsFixed(0)])} '
                   'past the face in all. The L_d behind it is the multiple in the TRANSCRIBED '
                   'table 4-9, which takes eta only and neither alpha nor beta, so applying '
                   'those would shorten the number. A '
                   'hook does not close it: at alpha 0.75 the same rule '
-                  'needs ${hookedNeed.toStringAsFixed(0)} mm, still '
-                  '${hookedShort.toStringAsFixed(0)} mm more than the detail has. The strap of '
-                  '${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no longer '
+                  'needs ${trf('{0} mm', [hookedNeed.toStringAsFixed(0)])}, still '
+                  '${trf('{0} mm', [hookedShort.toStringAsFixed(0)])} more than the detail has. The strap of '
+                  '${trf('{0} mm', [strap.toStringAsFixed(0)])} from the bar\'s end to where it is no longer '
                   'required needs the moment diagram the app does not carry. REVIEW'
-            : '$steel; the span. $rule, and the bar has ${have.toStringAsFixed(0)} mm: clears it '
-                  'by ${(-short).toStringAsFixed(0)} mm. The strap of '
-                  '${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no longer '
+            : '$steel; the span. $rule, and the bar has ${trf('{0} mm', [have.toStringAsFixed(0)])}: clears it '
+                  'by ${trf('{0} mm', [(-short).toStringAsFixed(0)])}. The strap of '
+                  '${trf('{0} mm', [strap.toStringAsFixed(0)])} from the bar\'s end to where it is no longer '
                   'required needs the moment diagram the app does not carry: gap',
       );
     }
@@ -576,7 +576,7 @@ List<ElementSchedule> beamElementSchedules(
           mark: '$code-SD1',
           role:
               'side face, ${perFace.toStringAsFixed(0)} per face at '
-              '${d.sideBarSpacingMm.toStringAsFixed(0)} mm centres',
+              '${trf('{0} mm', [d.sideBarSpacingMm.toStringAsFixed(0)])} centres',
           diameterMm: d.sideBarDiaMm,
           cutMm: spanMm,
           count: (perFace * 2).round(),
@@ -585,7 +585,7 @@ List<ElementSchedule> beamElementSchedules(
           rule:
               'cl 6-3-1-9 (5) and (6): side bars at 300 mm or closer, of a '
               'diameter at least sqrt(S_b b / f_y) = '
-              '${d.sideBarDiaMm.toStringAsFixed(1)} mm; the count is what the '
+              '${trf('{0} mm', [d.sideBarDiaMm.toStringAsFixed(1)])}; the count is what the '
               'depth gives at that spacing, both faces',
         ),
       );
@@ -628,9 +628,9 @@ List<ElementSchedule> beamElementSchedules(
           shape: ScheduleShape.closedLink,
           rule:
               'the design\'s ${d.stirrupLegs.toStringAsFixed(0)} branches '
-              'T${d.stirrupBarMm.toStringAsFixed(0)} at ${spacing.toStringAsFixed(0)} mm: span over '
+              'T${d.stirrupBarMm.toStringAsFixed(0)} at ${trf('{0} mm', [spacing.toStringAsFixed(0)])}: span over '
               'spacing plus one gives $positions positions, times $perPosition link unit(s) a '
-              'position because a web of ${d.widthMm.toStringAsFixed(0)} mm carries '
+              'position because a web of ${trf('{0} mm', [d.widthMm.toStringAsFixed(0)])} carries '
               '${d.stirrupLegs.toStringAsFixed(0)} branches as closed links',
         ),
       );
@@ -762,7 +762,7 @@ ElementSchedule columnElementSchedule(
         ClearSpacingRow(
           what:
               '${face.label}, ${face.bars} Ø${g.barDiaMm.toStringAsFixed(0)} on a '
-              '${face.widthMm.toStringAsFixed(0)} mm face',
+              '${trf('{0} mm', [face.widthMm.toStringAsFixed(0)])} face',
           check: ClearSpacingCheck(
             clearMm: rowClearMm(
               widthMm: face.widthMm,
@@ -843,9 +843,9 @@ ElementSchedule _columnSchedule(
       shape: ScheduleShape.straight,
       rule:
           'the group\'s own bar count and diameter; the height plus the engine\'s '
-          '${g.groupHeightM.toStringAsFixed(2)} m height, no lap: the sheet computes no column '
+          '${trf('{0} m', [g.groupHeightM.toStringAsFixed(2)])} height, no lap: the sheet computes no column '
           'lap, its Lap column (J on Schedules) being a dash in all twelve column rows. The '
-          'engine\'s own mainKg adds ${columnLapMm.toStringAsFixed(0)} mm a bar from a quantity '
+          'engine\'s own mainKg adds ${trf('{0} mm', [columnLapMm.toStringAsFixed(0)])} a bar from a quantity '
           'expression, not a clause, so this row is under the engine by that much',
     ),
     BarScheduleRow(
@@ -908,7 +908,7 @@ ElementSchedule _columnSchedule(
       rule:
           'the quarter turn at each hook of the link, at the bend diameter the table on '
           'printed 4-52 gives, which the engine\'s stirrup length leaves out: '
-          '${(2 * hookBendMm(g.stirrupDiaMm)).toStringAsFixed(0)} mm a link. This row carries '
+          '${trf('{0} mm', [(2 * hookBendMm(g.stirrupDiaMm)).toStringAsFixed(0)])} a link. This row carries '
           'it so the steel is in the total; the engine is where the length is computed, so '
           'the gap is closed there, not here',
     ),
@@ -1007,7 +1007,7 @@ ElementSchedule footingElementSchedule(
         ClearSpacingRow(
           what:
               '${dir.label}, Ø${f.footingBarMm.toStringAsFixed(0)} at '
-              '${dir.spacingMm.toStringAsFixed(0)} mm',
+              '${trf('{0} mm', [dir.spacingMm.toStringAsFixed(0)])}',
           asPerMetreMm2: dir.asPerMetreMm2,
           check: ClearSpacingCheck(
             clearMm: meshClearMm(
@@ -1221,7 +1221,7 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
         rule:
             'the engine\'s own dowel count and length: the thickness less the cover and two '
             'bar diameters, plus the compression development length into the column '
-            '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
+            '(${trf('{0} mm', [dowelEmbedMm.toStringAsFixed(0)])} at φ${c.columnBarMm.toStringAsFixed(0)}, '
             'where 12 d gave 192). The 640 is the floor item c of 4-2-5-1 sets on printed '
             '4-51, 40 φ, not a development length worked out for this bar',
       ),
@@ -2294,9 +2294,9 @@ String _layoutNote(BeamBarLayout l) {
       ? 'one row of ${l.perRow}'
       : '${l.rows} rows of ${l.perRow}';
   final at =
-      'the ${l.stirrupMm.toStringAsFixed(0)} mm link leaves room for $rows, '
-      '${l.actualClearMm.toStringAsFixed(0)} mm clear in the fullest row against the '
-      '${l.requiredClearMm.toStringAsFixed(0)} mm cl. 7-3-3-1 asks for at a '
-      '${l.nominalMaxAggMm.toStringAsFixed(0)} mm aggregate';
+      'the ${trf('{0} mm', [l.stirrupMm.toStringAsFixed(0)])} link leaves room for $rows, '
+      '${trf('{0} mm', [l.actualClearMm.toStringAsFixed(0)])} clear in the fullest row against the '
+      '${trf('{0} mm', [l.requiredClearMm.toStringAsFixed(0)])} cl. 7-3-3-1 asks for at a '
+      '${trf('{0} mm', [l.nominalMaxAggMm.toStringAsFixed(0)])} aggregate';
   return l.escalated == null ? '$at.' : '$at. ${l.escalated}.';
 }

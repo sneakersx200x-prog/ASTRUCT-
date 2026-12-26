@@ -523,8 +523,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
         final tw = _twoWayDesign(p, thickness);
         if (tw == null) return '${p.id}: the two-way table row is not read';
         if (!tw.thicknessOk) {
-          return '${p.id}: ${thickness.toStringAsFixed(0)} mm is under the '
-              '${tw.thicknessRequired.toStringAsFixed(0)} mm Eq 4-82 asks for '
+          return '${p.id}: ${trf('{0} mm', [thickness.toStringAsFixed(0)])} is under the '
+              '${trf('{0} mm', [tw.thicknessRequired.toStringAsFixed(0)])} Eq 4-82 asks for '
               'this panel';
         }
         if (!tw.flexureOk) {
@@ -535,7 +535,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               '${tw.qcu.toStringAsFixed(2)} MPa in shear';
         }
         return '${p.id}: L/t ${tw.ltRatio.toStringAsFixed(1)} at '
-            '${thickness.toStringAsFixed(0)} mm';
+            '${trf('{0} mm', [thickness.toStringAsFixed(0)])}';
       }
       final wu = _wu;
       if (wu == null) {
@@ -861,7 +861,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${p.id}  ${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m',
+          '${p.id}  ${trf('{0} m', [sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))])}',
           style: MTypeSheet.of(context).value.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: const [
@@ -940,7 +940,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${p.id}  ${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m',
+              '${p.id}  ${trf('{0} m', [sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))])}',
               style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const [
@@ -1029,7 +1029,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 ),
                 Expanded(
                   child: Text(
-                    '${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
+                    '${trf('{0} m', [sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))])}  ·  $type',
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const [
@@ -1042,7 +1042,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   ),
                 ),
                 Text(
-                  sym('${p.areaM2.toStringAsFixed(1)} m²'),
+                  sym('${trf('{0} m²', [p.areaM2.toStringAsFixed(1)])}'),
                   style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const [
@@ -1065,7 +1065,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 child: Text(
                   sym(
                     esShort.measured
-                        ? 'L_eff ${esShort.m.toStringAsFixed(3)} m'
+                        ? 'L_eff ${trf('{0} m', [esShort.m.toStringAsFixed(3)])}'
                               ' · 6-2-1-1-1 p.6-3'
                         : 'الفتحة الصافية = ${short.toStringAsFixed(3)} م '
                               '(محور لمحور، عرض الأعمدة غير معروف)',
@@ -1093,17 +1093,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     in (tw != null
                         ? <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',
-                            't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
+                            't ${tw.thickness.toStringAsFixed(0)} vs ${trf('{0} mm', [tw.thicknessRequired.toStringAsFixed(0)])}',
                             'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
-                            'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m'
+                            'As ${tw.asPosShort.toStringAsFixed(0)} / ${trf('{0} mm²/m', [tw.asPosLong.toStringAsFixed(0)])}'
                                 '  ${_panelWord(p, thickness)}',
                           ]
                         : r.applicable
                         ? <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',
-                            'd ${(thickness - 25 - 6).toStringAsFixed(0)} mm',
-                            'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
-                            'As ${r.asPos.toStringAsFixed(0)} mm²/m',
+                            'd ${trf('{0} mm', [(thickness - 25 - 6).toStringAsFixed(0)])}',
+                            'M+ ${trf('{0} kN.m', [r.mPos.toStringAsFixed(1)])}',
+                            'As ${trf('{0} mm²/m', [r.asPos.toStringAsFixed(0)])}',
                             'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
                                 '  ${_panelWord(p, thickness)}',
                           ]
@@ -1140,8 +1140,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _kv('Span, short', '${short.toStringAsFixed(2)} m'),
-                    _kv('Span, long', '${long.toStringAsFixed(2)} m'),
+                    _kv('Span, short', '${trf('{0} m', [short.toStringAsFixed(2)])}'),
+                    _kv('Span, long', '${trf('{0} m', [long.toStringAsFixed(2)])}'),
                     // An empty field prints nothing in this slot: a zero here
                     // would read as a design value, and the row is already
                     // PARTIAL because there is nothing to design.
@@ -1149,7 +1149,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       'Thickness',
                       _enteredMm == null
                           ? ''
-                          : '${thickness.toStringAsFixed(0)} mm',
+                          : '${trf('{0} mm', [thickness.toStringAsFixed(0)])}',
                     ),
                     if (tw != null) ...[
                       // The deflection the panel was held to, when it was
@@ -1179,7 +1179,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                               _kv(
                                 'Deflection, after the finishes',
                                 defl.longTermComputed
-                                    ? '${defl.deltaIncrementalMm!.toStringAsFixed(2)} mm (Eq 4-80)'
+                                    ? '${trf('{0} mm', [defl.deltaIncrementalMm!.toStringAsFixed(2)])} (Eq 4-80)'
                                     : tr(
                                         'not computed: the sustained share of '
                                         'the live load is the designer\'s, and '
@@ -1199,7 +1199,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       ),
                       _kv(
                         'Thickness required / adopted',
-                        '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm',
+                        '${tw.thicknessRequired.toStringAsFixed(0)} / ${trf('{0} mm', [tw.thickness.toStringAsFixed(0)])}',
                       ),
                       _kv('beta_p, Eq 4-82', tw.betaP.toStringAsFixed(3)),
                       // Where beta_p came from: the continuous edges, their
@@ -1208,8 +1208,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       _kv(
                         'Continuous edges',
                         '${tw.continuousEdgeCount} · '
-                            '${tw.continuousEdgeM.toStringAsFixed(2)} m of '
-                            '${tw.perimeterM.toStringAsFixed(2)} m perimeter',
+                            '${trf('{0} m', [tw.continuousEdgeM.toStringAsFixed(2)])} of '
+                            '${trf('{0} m', [tw.perimeterM.toStringAsFixed(2)])} perimeter',
                       ),
                       // The clause's five conditions, each with its verdict and
                       // what it was held against. A thickness from Eq 4-82 is
@@ -1249,27 +1249,27 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       ),
                       _kv(
                         'M+ code route, short / long',
-                        '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m/m',
+                        '${tw.mPosShortCode.toStringAsFixed(2)} / ${trf('{0} kN', [tw.mPosLongCode.toStringAsFixed(2)])}.m/m',
                       ),
                       _kv(
                         'M+ table route, short / long',
-                        '${tw.mPosShortTable.toStringAsFixed(2)} / ${tw.mPosLongTable.toStringAsFixed(2)} kN.m/m',
+                        '${tw.mPosShortTable.toStringAsFixed(2)} / ${trf('{0} kN', [tw.mPosLongTable.toStringAsFixed(2)])}.m/m',
                       ),
                       _kv(
                         'M+ design, short / long',
-                        '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m/m',
+                        '${tw.mPosShort.toStringAsFixed(2)} / ${trf('{0} kN', [tw.mPosLong.toStringAsFixed(2)])}.m/m',
                       ),
                       _kv(
                         'M- design, short / long',
-                        '${tw.mNegShort.toStringAsFixed(2)} / ${tw.mNegLong.toStringAsFixed(2)} kN.m/m',
+                        '${tw.mNegShort.toStringAsFixed(2)} / ${trf('{0} kN', [tw.mNegLong.toStringAsFixed(2)])}.m/m',
                       ),
                       _kv(
                         'Steel, short direction',
-                        'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m',
+                        'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${trf('{0} mm²/m', [tw.asNegShort.toStringAsFixed(0)])}',
                       ),
                       _kv(
                         'Steel, long direction',
-                        'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m',
+                        'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${trf('{0} mm²/m', [tw.asNegLong.toStringAsFixed(0)])}',
                       ),
                       _kv(
                         'Bars, short direction',
@@ -1291,7 +1291,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       ),
                       _kv(
                         'Steel to order, from the schedule',
-                        '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '
+                        '${trf('{0} kg', [scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)])}  ·  '
                             '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²',
                       ),
                       const SizedBox(height: 8),
@@ -1303,7 +1303,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                         'Deflection',
                         'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionLine}',
                       ),
-                      _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
+                      _kv('Mu,lim', '${trf('{0} kN', [tw.muLim.toStringAsFixed(1)])}.m/m'),
                       _kv(
                         'Shear',
                         '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa',
@@ -1336,21 +1336,21 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     ] else if (r.applicable) ...[
                       _kv(
                         'Design moment, sagging',
-                        '${r.mPos.toStringAsFixed(2)} kN.m per metre',
+                        '${trf('{0} kN.m', [r.mPos.toStringAsFixed(2)])} per metre',
                       ),
                       _kv(
                         'Design moment, hogging',
-                        '${r.mNeg.toStringAsFixed(2)} kN.m per metre',
+                        '${trf('{0} kN.m', [r.mNeg.toStringAsFixed(2)])} per metre',
                       ),
                       _kv(
                         'Steel, sagging',
-                        '${r.asPos.toStringAsFixed(0)} mm²/m',
+                        '${trf('{0} mm²/m', [r.asPos.toStringAsFixed(0)])}',
                       ),
                       _kv(
                         'Steel, hogging',
-                        '${r.asNeg.toStringAsFixed(0)} mm²/m',
+                        '${trf('{0} mm²/m', [r.asNeg.toStringAsFixed(0)])}',
                       ),
-                      _kv('Mu,lim', '${r.muLim.toStringAsFixed(1)} kN.m'),
+                      _kv('Mu,lim', '${trf('{0} kN.m', [r.muLim.toStringAsFixed(1)])}'),
                       _kv(
                         'Shear',
                         '${r.q.toStringAsFixed(2)} against ${r.qcu.toStringAsFixed(2)} MPa',

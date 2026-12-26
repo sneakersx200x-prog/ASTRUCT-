@@ -307,7 +307,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
                   Text(
                     loadKnm2 == null
                         ? tr('not entered')
-                        : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
+                        : '${trf('{0} kN/m²', [loadKnm2!.toStringAsFixed(3)])}',
                     style: Type.value(p).copyWith(fontSize: 13),
                   ),
                 ],

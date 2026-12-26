@@ -605,10 +605,10 @@ class BeamLineScreen extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Load on this line: ${lineDesign.slabLoadKNm.toStringAsFixed(1)} kN/m from the panels, '
-            'plus ${lineDesign.wallKNm.toStringAsFixed(1)} kN/m of wall and '
-            '${lineDesign.selfWeightKNm.toStringAsFixed(1)} kN/m of the beam\'s own weight, both at 1.4, '
-            'so ${lineDesign.designLoadKNm.toStringAsFixed(1)} kN/m. The panel share is his own reduction '
+            'Load on this line: ${trf('{0} kN/m', [lineDesign.slabLoadKNm.toStringAsFixed(1)])} from the panels, '
+            'plus ${trf('{0} kN/m', [lineDesign.wallKNm.toStringAsFixed(1)])} of wall and '
+            '${trf('{0} kN/m', [lineDesign.selfWeightKNm.toStringAsFixed(1)])} of the beam\'s own weight, both at 1.4, '
+            'so ${trf('{0} kN/m', [lineDesign.designLoadKNm.toStringAsFixed(1)])}. The panel share is his own reduction '
             '(Beams column P), not a textbook spread',
             style: TextStyle(
               fontSize: 11,
@@ -684,13 +684,13 @@ class BeamLineScreen extends StatelessWidget {
             context.palette,
             'Section',
             d.depthMm > 0
-                ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
+                ? '${d.widthMm.toStringAsFixed(0)} x ${trf('{0} mm', [d.depthMm.toStringAsFixed(0)])}'
                 : 'not sized',
           ),
           _line(
             context.palette,
             'Design moment',
-            '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
+            '${trf('{0} kN.m', [d.muKNm.toStringAsFixed(1)])} against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
           ),
           // The unfactored moment beside the factored one, and the crack check
           // that runs on it. Both numbers come from the same beam: the second
@@ -700,8 +700,8 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Service moment',
-            'M+ ${d.serviceMomentKNm.toStringAsFixed(1)} kN.m  ·  '
-                'M- ${d.serviceHoggingKNm.toStringAsFixed(1)} kN.m, from the same '
+            'M+ ${trf('{0} kN.m', [d.serviceMomentKNm.toStringAsFixed(1)])}  ·  '
+                'M- ${trf('{0} kN.m', [d.serviceHoggingKNm.toStringAsFixed(1)])}, from the same '
                 'spans with the loads before the factors. The section above is '
                 'designed on the factored moments; the crack check runs on these',
           ),
@@ -716,15 +716,15 @@ class BeamLineScreen extends StatelessWidget {
               'Redistribution',
               '${(lineDesign.redistributionFraction * 100).toStringAsFixed(1)} % on the '
                   'interior supports  ·  the design moment is the redistributed one: '
-                  '${lineDesign.redistributedMomentKNm.toStringAsFixed(1)} kN.m, against '
-                  '${lineDesign.elasticMomentKNm.toStringAsFixed(1)} kN.m before it '
+                  '${trf('{0} kN.m', [lineDesign.redistributedMomentKNm.toStringAsFixed(1)])}, against '
+                  '${trf('{0} kN.m', [lineDesign.elasticMomentKNm.toStringAsFixed(1)])} before it '
                   '(${lineDesign.redistributedMomentKNm == lineDesign.elasticMomentKNm ? 'unchanged' : '${((lineDesign.redistributedMomentKNm - lineDesign.elasticMomentKNm) / lineDesign.elasticMomentKNm * 100).toStringAsFixed(1)} %'})',
             ),
             _line(
               context.palette,
               'Redistribution, hogging',
-              '${lineDesign.redistributedHoggingKNm.toStringAsFixed(1)} kN.m after, '
-                  '${lineDesign.elasticHoggingKNm.toStringAsFixed(1)} kN.m before',
+              '${trf('{0} kN.m', [lineDesign.redistributedHoggingKNm.toStringAsFixed(1)])} after, '
+                  '${trf('{0} kN.m', [lineDesign.elasticHoggingKNm.toStringAsFixed(1)])} before',
             ),
             if (lineDesign.redistributionCappedBySection)
               _line(
@@ -742,36 +742,36 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Steel, sagging',
-            '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
-                '${d.saggingKNm.toStringAsFixed(1)} kN.m'
-                '${lineDesign.redistributionApplied ? ', against ${lineDesign.elasticSaggingKNm.toStringAsFixed(1)} kN.m before it' : ', the elastic span moment'}'
-                ', at d ${d.dBottomMm.toStringAsFixed(0)} mm',
+            '${trf('{0} mm2', [d.asPosMm2.toStringAsFixed(0)])} for M+ '
+                '${trf('{0} kN.m', [d.saggingKNm.toStringAsFixed(1)])}'
+                '${lineDesign.redistributionApplied ? ', against ${trf('{0} kN.m', [lineDesign.elasticSaggingKNm.toStringAsFixed(1)])} before it' : ', the elastic span moment'}'
+                ', at d ${trf('{0} mm', [d.dBottomMm.toStringAsFixed(0)])}',
           ),
           _line(
             context.palette,
             'Steel, hogging',
             d.asNegMm2 < d.asMinMm2
-                ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs, and the moment '
-                      'requires ${d.asNegMm2.toStringAsFixed(0)} mm2 at d ${d.dTopMm.toStringAsFixed(0)} mm'
-                : '${d.asNegMm2.toStringAsFixed(0)} mm2 for M- ${d.hoggingKNm.toStringAsFixed(1)} kN.m '
-                      'at d ${d.dTopMm.toStringAsFixed(0)} mm',
+                ? '${trf('{0} mm2', [d.asMinMm2.toStringAsFixed(0)])}, As,min governs, and the moment '
+                      'requires ${trf('{0} mm2', [d.asNegMm2.toStringAsFixed(0)])} at d ${trf('{0} mm', [d.dTopMm.toStringAsFixed(0)])}'
+                : '${trf('{0} mm2', [d.asNegMm2.toStringAsFixed(0)])} for M- ${trf('{0} kN.m', [d.hoggingKNm.toStringAsFixed(1)])} '
+                      'at d ${trf('{0} mm', [d.dTopMm.toStringAsFixed(0)])}',
           ),
           _line(
             context.palette,
             'As,min',
-            '${d.asMinMm2.toStringAsFixed(0)} mm2',
+            '${trf('{0} mm2', [d.asMinMm2.toStringAsFixed(0)])}',
           ),
           _line(
             context.palette,
             'Shear, depth',
-            'd ${d.dBottomMm.toStringAsFixed(0)} mm at the bottom steel, which is '
-                'the depth the shear is checked at; the top steel is at d ${d.dTopMm.toStringAsFixed(0)} mm',
+            'd ${trf('{0} mm', [d.dBottomMm.toStringAsFixed(0)])} at the bottom steel, which is '
+                'the depth the shear is checked at; the top steel is at d ${trf('{0} mm', [d.dTopMm.toStringAsFixed(0)])}',
           ),
           _line(
             context.palette,
             'Shear',
-            '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
-                '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}',
+            '${trf('{0} kN', [d.shearKN.toStringAsFixed(0)])} at the face of a '
+                '${trf('{0} mm', [(d.columnWidthM * 1000).toStringAsFixed(0)])} column  ·  ${d.shearLine}',
           ),
           // The critical section is a choice, not a detail: cl 6-3-1-6, p.6-37
           // puts it at the support face (item ٢) and only moves it to half the
@@ -812,7 +812,7 @@ class BeamLineScreen extends StatelessWidget {
                   )
                 : d.stirrupLegs > 0
                 ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                      '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, sized for the shear above'
+                      '${trf('{0} mm', [d.stirrupSpacingMm.toStringAsFixed(0)])} centres, sized for the shear above'
                 : 'not sized',
           ),
           _line(
@@ -822,10 +822,10 @@ class BeamLineScreen extends StatelessWidget {
                 ? (d.stirrupSpacingMm.round() == d.stirrupMaxSpacingMm.round()
                       ? 'the minimum is ${d.stirrupLegs.toStringAsFixed(0)} legs '
                             'T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                            '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm and the design is the same, '
+                            '${trf('{0} mm', [d.stirrupMaxSpacingMm.toStringAsFixed(0)])} and the design is the same, '
                             'so the minimum governs nothing here'
                       : '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                            '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
+                            '${trf('{0} mm', [d.stirrupMaxSpacingMm.toStringAsFixed(0)])} centres is what the minimum shear '
                             'reinforcement would allow, and the design above is closer')
                 : 'not sized',
           ),
@@ -865,7 +865,7 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Headroom',
-            '${d.headroomM.toStringAsFixed(2)} m clear under the soffit',
+            '${trf('{0} m', [d.headroomM.toStringAsFixed(2)])} clear under the soffit',
           ),
           _line(context.palette, 'Depth set by', d.governing),
           if (clauseFootnote(
@@ -883,14 +883,14 @@ class BeamLineScreen extends StatelessWidget {
             context.palette,
             'Against his sheet',
             'his X1 prints Q = 95.61 kN at the support; this beam takes '
-                '${d.shearKN.toStringAsFixed(1)} kN at the face. The two differ, and no cause is claimed '
+                '${trf('{0} kN', [d.shearKN.toStringAsFixed(1)])} at the face. The two differ, and no cause is claimed '
                 'here: his frame is continuous into the columns and this one has pinned ends, but the size '
                 'of that effect has not been computed',
           ),
           _line(
             context.palette,
             'T-beam flange, design',
-            '${flangeWidths.designMm.toStringAsFixed(0)} mm, from his own '
+            '${trf('{0} mm', [flangeWidths.designMm.toStringAsFixed(0)])}, from his own '
                 'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
                 'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. The width is '
                 'MIN(spacing, b + 2 k1 t_s, b + k2 L), the effective flange width of clause '
@@ -902,7 +902,7 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Flange, b_e check',
-            '${flangeWidths.beMm.toStringAsFixed(0)} mm from '
+            '${trf('{0} mm', [flangeWidths.beMm.toStringAsFixed(0)])} from '
                 '${markClauses(flangeWidths.clause)}, '
                 'printed beside the design width because they are two different quantities. An edge '
                 'line has slab on one side only, so it is an L section and its limits are 6 ts and '
@@ -945,11 +945,11 @@ class BeamLineScreen extends StatelessWidget {
               context.palette,
               '${b.mark} ${b.position}',
               b.count == 0
-                  ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
-                  : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
-                        '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
+                  ? 'not laid out: no bar count up to 8 carries ${trf('{0} mm2', [b.requiredMm2.toStringAsFixed(0)])}'
+                  : '${b.label}  ·  ${trf('{0} mm2', [b.areaMm2.toStringAsFixed(0)])} against '
+                        '${b.requiredMm2.toStringAsFixed(0)}  ·  ${trf('{0} m', [b.lengthM.toStringAsFixed(2)])}  ·  '
                         '${b.lengthBasis.isEmpty ? '' : '${b.lengthBasis}  ·  '}'
-                        '${b.weightKg.toStringAsFixed(1)} kg',
+                        '${trf('{0} kg', [b.weightKg.toStringAsFixed(1)])}',
             ),
           const SizedBox(height: 10),
           const Text(
@@ -1428,6 +1428,6 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
     ecMpa: inp.concreteModulusMpa ?? ec.ecMpa(inp.fcu),
   );
   return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
-      'read back from As ${d.asPosMm2.toStringAsFixed(0)} mm2, at the service '
+      'read back from As ${trf('{0} mm2', [d.asPosMm2.toStringAsFixed(0)])}, at the service '
       'moment above  ·  ${ec.ecSourceLine(overridden: inp.concreteModulusMpa != null)}';
 }

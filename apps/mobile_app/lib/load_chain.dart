@@ -418,8 +418,8 @@ class LoadChain {
         // there, so a null here means the stage is not computed, not zero.
         notComputed: slabMissing,
         source:
-            '${_f(panelAreaM2)} m2 of net slab x '
-            '${w == null ? 'no design load' : '${w.toStringAsFixed(3)} kN/m2'}, '
+            '${trf('{0} m2', [_f(panelAreaM2)])} of net slab x '
+            '${w == null ? 'no design load' : '${trf('{0} kN/m', [w.toStringAsFixed(3)])}2'}, '
             'over $floors floors',
         kind: ChainSource.input,
       ),
@@ -634,7 +634,7 @@ class LoadChain {
           inKN: expected,
           outKN: outKN,
           note: e.kind == ChainKind.column
-              ? 'per floor ${_f(inKN)} kN over $floors floors'
+              ? 'per floor ${trf('{0} kN', [_f(inKN)])} over $floors floors'
               : '${leaving.length} edge${leaving.length == 1 ? '' : 's'} out',
         ),
       );
@@ -794,7 +794,7 @@ class LoadChain {
             kind: ChainKind.panel,
             label:
                 '$id  (${model.xSpans[i].toStringAsFixed(2)} x '
-                '${model.ySpans[j].toStringAsFixed(2)} m)',
+                '${trf('{0} m', [model.ySpans[j].toStringAsFixed(2)])})',
           ),
         );
       }
@@ -831,7 +831,7 @@ class LoadChain {
             kind: ChainKind.column,
             label:
                 '$id  (at ${xs[i].toStringAsFixed(2)}, '
-                '${ys[j].toStringAsFixed(2)} m)',
+                '${trf('{0} m', [ys[j].toStringAsFixed(2)])})',
           ),
         );
       }
@@ -953,8 +953,8 @@ class LoadChain {
             areaM2: 0,
             loadKN: own,
             basis:
-                '${_f(model.beamWidthM * 1000)} x ${_f(net * 1000)} mm net x '
-                '${_f(spanM)} m at ${_f(concreteKnm3)} kN/m3',
+                '${_f(model.beamWidthM * 1000)} x ${trf('{0} mm', [_f(net * 1000)])} net x '
+                '${trf('{0} m', [_f(spanM)])} at ${trf('{0} kN/m', [_f(concreteKnm3)])}3',
           ),
         );
       }
@@ -970,8 +970,8 @@ class LoadChain {
             areaM2: 0,
             loadKN: 0,
             basis: wallKnm2 <= 0
-                ? 'not counted: the wall weighs ${_f(wallKnm2)} kN/m2'
-                : 'not counted: the wall is ${_f(wallHeightM)} m high',
+                ? 'not counted: the wall weighs ${trf('{0} kN/m', [_f(wallKnm2)])}2'
+                : 'not counted: the wall is ${trf('{0} m', [_f(wallHeightM)])} high',
           ),
         );
       } else if (exterior) {
@@ -984,8 +984,8 @@ class LoadChain {
             areaM2: 0,
             loadKN: load,
             basis:
-                '${_f(wallKnm2)} kN/m2 over ${_f(wallHeightM)} m of wall x '
-                '${_f(spanM)} m, on an exterior line',
+                '${trf('{0} kN/m', [_f(wallKnm2)])}2 over ${trf('{0} m', [_f(wallHeightM)])} of wall x '
+                '${trf('{0} m', [_f(spanM)])}, on an exterior line',
           ),
         );
       }
@@ -1173,9 +1173,9 @@ class LoadChain {
             loadKN: kn,
             basis:
                 '${_f(model.columnSideM * 1000)} x '
-                '${_f(model.columnSideM * 1000)} mm over '
-                '${_f(columnLengthsM[column]!)} m at '
-                '${_f(concreteKnm3)} kN/m3',
+                '${trf('{0} mm', [_f(model.columnSideM * 1000)])} over '
+                '${trf('{0} m', [_f(columnLengthsM[column]!)])} at '
+                '${trf('{0} kN/m', [_f(concreteKnm3)])}3',
           ),
         );
       });
@@ -1193,7 +1193,7 @@ class LoadChain {
           kind: ChainKind.footing,
           label:
               '${f.code}  (${f.sizeBM.toStringAsFixed(2)} x '
-              '${f.sizeLM.toStringAsFixed(2)} m under ${f.columnId})',
+              '${trf('{0} m', [f.sizeLM.toStringAsFixed(2)])} under ${f.columnId})',
         ),
       );
       final perFloor = links
@@ -1207,8 +1207,8 @@ class LoadChain {
           areaM2: f.areaM2,
           loadKN: perFloor * model.floors + own,
           basis:
-              '${_f(perFloor)} kN per floor over ${model.floors} floors'
-              '${own > 0 ? " + ${_f(own)} kN of column" : ""}',
+              '${trf('{0} kN', [_f(perFloor)])} per floor over ${model.floors} floors'
+              '${own > 0 ? " + ${trf('{0} kN', [_f(own)])} of column" : ""}',
         ),
       );
     }
@@ -1233,7 +1233,7 @@ class LoadChain {
             id: id,
             kind: ChainKind.pile,
             label:
-                '${f.code} on $pilesPerFooting piles, ${_f(each)} kN each'
+                '${f.code} on $pilesPerFooting piles, ${trf('{0} kN', [_f(each)])} each'
                 '${pileCapacityKN == null ? " (no capacity given)" : ""}',
           ),
         );
@@ -1243,7 +1243,7 @@ class LoadChain {
             to: id,
             areaM2: 0,
             loadKN: load,
-            basis: '$pilesPerFooting piles, ${_f(each)} kN each',
+            basis: '$pilesPerFooting piles, ${trf('{0} kN', [_f(each)])} each',
           ),
         );
       }
@@ -1267,7 +1267,7 @@ class LoadChain {
             loadKN: load,
             basis:
                 'bearing pressure ${_f(load / (f.areaM2 == 0 ? 1 : f.areaM2))} '
-                'kN/m2 over ${_f(f.areaM2)} m2',
+                'kN/m2 over ${trf('{0} m2', [_f(f.areaM2)])}',
           ),
         );
       }

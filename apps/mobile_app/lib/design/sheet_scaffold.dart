@@ -1039,10 +1039,13 @@ class SheetUnit extends StatelessWidget {
             'NotoSansArabic',
           ],
         );
+    // The unit in the reader's language: a screen hands this widget the
+    // sheet's own symbol, and the dictionary is where kN becomes ك.ن.
+    final shown = unitOf(unit);
     return SizedBox(
       width: widthOf(
         context,
-        unit,
+        shown,
         effective,
         minWidth: minWidth,
         leftPadding: leftPadding,
@@ -1050,7 +1053,7 @@ class SheetUnit extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.only(left: leftPadding),
         child: Text(
-          unit,
+          shown,
           maxLines: 1,
           softWrap: false,
           textAlign: textAlign,
@@ -1112,7 +1115,11 @@ class SheetValue extends StatelessWidget {
     );
     final valueText = missing ? 'not read' : value;
     final Widget unitBox = SheetUnit(unit, style: unitStyle);
-    final double unitWidth = SheetUnit.widthOf(context, unit, unitStyle);
+    final double unitWidth = SheetUnit.widthOf(
+      context,
+      unitOf(unit),
+      unitStyle,
+    );
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
     // figures so digits line up down the column, the unit sits quieter than the
