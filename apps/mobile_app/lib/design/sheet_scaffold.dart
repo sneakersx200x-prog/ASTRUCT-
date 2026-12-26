@@ -1051,7 +1051,10 @@ class SheetUnit extends StatelessWidget {
         leftPadding: leftPadding,
       ),
       child: Padding(
-        padding: EdgeInsets.only(left: leftPadding),
+        // The padding is on the side the number is on, in the reader's own
+        // direction: a left padding put the unit hard against the number in a
+        // right-to-left row, and "\u0645\u00b22.500" reads as one token.
+        padding: EdgeInsetsDirectional.only(start: leftPadding),
         child: Text(
           shown,
           maxLines: 1,
