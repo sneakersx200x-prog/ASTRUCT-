@@ -117,7 +117,13 @@ void main() {
   // screen: a sentence that was never in a shot was never read by eye.
   testWidgets('empty, the type suggestion', (t) async {
     _empty();
-    await _shoot(t, 'agg_empty_type', scroll: 1100);
+    await _shoot(t, 'agg_empty_type', scroll: 1550);
+  });
+  // The suggestion line itself: it sat below every slice, and a sentence in no
+  // slice is a sentence nobody read.
+  testWidgets('empty, the suggestion line', (t) async {
+    _empty();
+    await _shoot(t, 'agg_empty_suggestion', scroll: 1900);
   });
   testWidgets('filled, top', (t) async {
     _filled();

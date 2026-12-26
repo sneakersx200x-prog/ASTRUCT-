@@ -443,8 +443,15 @@ class _AggregateScreenState extends State<AggregateScreen> {
           // screen does is print the one condition the project applies to this
           // element - `_condition`, chosen or defaulted - not every row of the
           // table beside it.
-          'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
-          'التطبيق بيطبع الشرط البيئي المختار للعنصر ده، مش كل صفوف الجدول.',
+          // What the table is for, and what it does not cover. The page prints
+          // a footnote - rust risk can be nil in some conditions - and points
+          // at two other tables for chlorides. A screen that prints the cover
+          // as an absolute minimum without them turns a footnote into a rule.
+          trf(
+            'environmental cover from {0} ({1}) - carbonation: the app prints '
+            'the condition chosen for this element, not every row of the table.',
+            [tr(ExposureCondition.table), ltrIsolate(ExposureCondition.page)],
+          ),
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
         ),
@@ -489,13 +496,32 @@ class _AggregateScreenState extends State<AggregateScreen> {
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
         ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            trf(
+              'the table\'s footnote: rust risk may be nil in some of these '
+              'conditions, so this cover is a minimum and not an absolute. '
+              'This table is for carbonation; chlorides have their own tables '
+              '({0}, {1}) and are not supported here.',
+              [ltrIsolate('22-2'), ltrIsolate('24-2')],
+            ),
+            style: MTypeSheet.of(context).meta.copyWith(
+              color: p.mutedDeep,
+              height: 1.5,
+            ),
+          ),
+        ),
         const SizedBox(height: MSpace.sm),
         Wrap(
           spacing: MSpace.sm,
           children: [
             for (var e = 1; e <= 4; e++)
               _Chip(
-                text: 'قسم ${'٠١٢٣٤'[e]}',
+                // Western digits everywhere: the chip used to pick an
+                // Arabic-Indic numeral out of a string, so the same screen
+                // printed ١ here and 1 in every other number.
+                text: trf('section {0}', [ltrIsolate('$e')]),
                 selected: e == _exposure,
                 onTap: () {
                   setState(() => _exposure = e);
@@ -647,9 +673,17 @@ class _AggregateScreenState extends State<AggregateScreen> {
                           .copyWith(color: p.inkSoft, height: 1.4),
                     ),
                     Text(
-                      '${ColumnDimensionCheck.table} عند '
-                      '${_fireHours == null ? 'مفيش مدة حريق' : '٠١٢٣٤٥٦٧٨٩'[_fireHours!.round().clamp(0, 9)]} ساعة — '
-                      '${ColumnDimensionCheck.page}',
+                      trf('{0} at {1} - {2}', [
+                        tr(ColumnDimensionCheck.table),
+                        _fireHours == null
+                            ? tr('no fire period')
+                            : trf('{0} hours', [
+                                ltrIsolate(
+                                  '${_fireHours!.round().clamp(0, 9)}',
+                                ),
+                              ]),
+                        ltrIsolate(ColumnDimensionCheck.page),
+                      ]),
                       style: MTypeSheet.of(context).meta
                           .copyWith(color: p.muted),
                     ),
@@ -771,7 +805,9 @@ class _KindCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isDefault ? '${kind.labelAr} (افتراضي)' : kind.labelAr,
+                    isDefault
+                        ? trf('{0} (default)', [tr(kind.labelAr)])
+                        : tr(kind.labelAr),
                     style: MTypeSheet.of(context).item.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 2),
@@ -782,9 +818,17 @@ class _KindCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     fire.columnMinLeastDimensionMm > 0
-                        ? '${fire.table} ${fire.page}: أقل بُعد للعمود '
-                              '${fire.columnMinLeastDimensionMm.toStringAsFixed(0)} مم'
-                        : '${fire.table} ${fire.page}',
+                        ? trf(
+                            '{0} {1}: least column dimension {2} mm',
+                            [
+                              tr(fire.table),
+                              ltrIsolate(fire.page),
+                              ltrIsolate(
+                                fire.columnMinLeastDimensionMm.toStringAsFixed(0),
+                              ),
+                            ],
+                          )
+                        : '${tr(fire.table)} ${ltrIsolate(fire.page)}',
                     style: MTypeSheet.of(context).meta
                         .copyWith(color: p.inkSoft),
                   ),

@@ -289,8 +289,16 @@ AggregateResult computeAggregate(AggregateInputs i) {
       limitMm: cap,
       clause: kAggregateClause,
       page: kAggregatePage,
-      state: i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail,
-      reason: i.nominalMaxMm <= cap
+      // A size of zero is a size nobody entered, and 0 <= 38 made it a pass:
+      // the row said «مطابق» about a number that was never given. The check is
+      // missing its input, and says so.
+      state: i.nominalMaxMm <= 0
+          ? CheckState.review
+          : (i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail),
+      missingInput: i.nominalMaxMm <= 0,
+      reason: i.nominalMaxMm <= 0
+          ? 'المقاس مش مدخل، فالحد الأقصى مش متقارن بحاجة'
+          : i.nominalMaxMm <= cap
           ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
                 '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
           : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
