@@ -961,7 +961,7 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       nameEn: 'Maximum soil pressure',
       value: allow == null ? '' : '${allow.toStringAsFixed(1)} kN/m²',
       limit: '${d.qMaxKnm2.toStringAsFixed(1)} kN/m²',
-      verdict: allow == null
+      verdict: allow == null || !d.pressuresComputed
           ? CheckVerdict.notComputed
           : (d.qMaxKnm2 <= allow ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-1 item 1', page: '6-69'),
@@ -978,7 +978,9 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       nameEn: 'Rigidity criterion',
       value: d.relativeStiffnessKr.toStringAsFixed(2),
       limit: '0.50',
-      verdict: d.rigid ? CheckVerdict.pass : CheckVerdict.review,
+      verdict: !d.pressuresComputed
+          ? CheckVerdict.notComputed
+          : (d.rigid ? CheckVerdict.pass : CheckVerdict.review),
       source: const SourceRef.code('6-7-3-1, 6-7-3-2', page: '6-73, 6-74'),
       // The 0.50 is the app's threshold: only the heading of 6-7-3 has been
       // read, so nothing here may present it as the clause's own number. The
@@ -1000,7 +1002,7 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       nameEn: 'Shear in the longitudinal direction',
       value: d.qcuNmm2.toStringAsFixed(2),
       limit: d.quLongitudinalNmm2.toStringAsFixed(2),
-      verdict: d.qcuNmm2 <= 0
+      verdict: d.qcuNmm2 <= 0 || d.shearRatioLongitudinal.isNaN
           ? CheckVerdict.notComputed
           : (d.shearRatioLongitudinal <= 1
                 ? CheckVerdict.pass
@@ -1018,7 +1020,7 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       nameEn: 'Shear in the transverse direction',
       value: d.qcuNmm2.toStringAsFixed(2),
       limit: d.quTransverseNmm2.toStringAsFixed(2),
-      verdict: d.qcuNmm2 <= 0
+      verdict: d.qcuNmm2 <= 0 || d.shearRatioTransverse.isNaN
           ? CheckVerdict.notComputed
           : (d.shearRatioTransverse <= 1
                 ? CheckVerdict.pass
@@ -1038,7 +1040,7 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       nameEn: 'Punching shear',
       value: d.qcupUsedNmm2.toStringAsFixed(2),
       limit: d.qupNmm2.toStringAsFixed(2),
-      verdict: d.qcupUsedNmm2 <= 0
+      verdict: d.qcupUsedNmm2 <= 0 || d.punchingRatio.isNaN
           ? CheckVerdict.notComputed
           : (d.punchingRatio <= 1 ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('4-2-2-3', page: '4-28'),

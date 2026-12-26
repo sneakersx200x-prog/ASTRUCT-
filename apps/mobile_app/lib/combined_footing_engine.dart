@@ -68,6 +68,10 @@ class CombinedFootingInput {
 
   /// What this input is missing, named one at a time.
   List<String> get missing => [
+    // A footing with no load on it is not a footing: the base's length comes
+    // from the load, so a zero here made a base of length 0, and every row
+    // below then divided by it. The loads are named like the soil pressure is.
+    if (p1Kn + p2Kn <= 0) 'the loads P1 and P2',
     if (qAllKnm2 == null) 'the allowable bearing pressure from the soil report',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
@@ -184,6 +188,10 @@ class CombinedFootingDesign {
   late final double a2Mm;
   late final double centroidFromC1Mm;
   late final double eccentricityMm;
+  /// False when the base has no area, or carries no load, so the pressures are
+  /// not a number. Every row that compares one says not computed instead of
+  /// comparing with a zero or a NaN.
+  late final bool pressuresComputed;
   late final double qAvgKnm2;
   late final double qMaxKnm2;
   late final double qMinKnm2;
@@ -332,12 +340,19 @@ class CombinedFootingDesign {
     centroidFromC1Mm = lengthMm / 2 - a1Mm;
     eccentricityMm = centroidFromC1Mm - resultantFromC1Mm;
 
-    qAvgKnm2 = totalServiceKn / (widthM * lengthM);
+    // The base's area is the divisor of every pressure on the page. A zero area
+    // made it NaN, and NaN passes every `<=` as false: three rows read FAIL and
+    // the rigidity row read PASS on a footing of length zero. The number is not
+    // computed when there is nothing to spread the load over, and the flag says
+    // so to every row that compares one.
+    final baseAreaM2 = widthM * lengthM;
+    pressuresComputed = baseAreaM2 > 0 && totalServiceKn > 0;
+    qAvgKnm2 = pressuresComputed ? totalServiceKn / baseAreaM2 : 0;
     final e = eccentricityMm / 1000;
     final l = lengthM;
-    qMaxKnm2 = qAvgKnm2 * (1 + 6 * e.abs() / l);
-    qMinKnm2 = qAvgKnm2 * (1 - 6 * e.abs() / l);
-    utilisation = qMaxKnm2 / i.qAllKnm2!;
+    qMaxKnm2 = pressuresComputed ? qAvgKnm2 * (1 + 6 * e.abs() / l) : 0;
+    qMinKnm2 = pressuresComputed ? qAvgKnm2 * (1 - 6 * e.abs() / l) : 0;
+    utilisation = pressuresComputed ? qMaxKnm2 / i.qAllKnm2! : 0;
     effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm;
 
     // Rigidity: a strip one metre long, its own I per metre, against the soil.
