@@ -16,8 +16,6 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/layout_screen.dart';
 import 'package:astruct/project_store.dart';
 
-import 'app_frame.dart';
-
 Future<void> _loadFonts() async {
   for (final entry in {
     'Manrope': 'assets/fonts/Manrope.ttf',
@@ -68,20 +66,7 @@ void main() {
     // on the previous case's numbers. Tearing the tree down first makes every
     // case start from the project it set.
     await tester.pumpWidget(const SizedBox());
-    // Through the app frame, because the font now comes from the theme.
-    //
-    // Until 1d21c6fb this screen carried six hundred and thirty-three text
-    // styles of its own, each one naming Manrope, so a bare MaterialApp drew
-    // the sheet in the app's face and the golden was a picture of the screen.
-    // That commit moved the face into appTheme, and a bare MaterialApp hands
-    // the screen Material's default family instead - which in a test is not
-    // loaded, so every glyph comes out as a filled box. The screen also reads
-    // its palette from a SheetScope and asserts when there is none above it,
-    // and a bare MaterialApp publishes none: thirteen of the cases here threw
-    // before one golden was compared. appFrame supplies the theme, the scope
-    // and the direction - the three lines of the app root a golden has to
-    // reproduce.
-    await tester.pumpWidget(appFrame(const LayoutScreen()));
+    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
   }
@@ -289,7 +274,7 @@ void main() {
     );
 
     // Opening the screen again keeps his edit: 19 columns, not 20.
-    await tester.pumpWidget(appFrame(const LayoutScreen()));
+    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('THE GRID'),
