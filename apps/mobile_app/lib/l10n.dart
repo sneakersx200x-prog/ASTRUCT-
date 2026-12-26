@@ -2433,7 +2433,7 @@ const Map<String, String> _ar = {
   'Seismic actions on the foundations': 'القوى الزلزالية على الأساسات',
   'No seismic force reaches a footing, a combined footing or a pile cap: the loads engine carries no seismic case, so those elements are designed on gravity alone. The combination exists in the engine and nothing feeds it.': 'مفيش قوة زلزالية بتوصل لقاعدة ولا قاعدة مشتركة ولا هامة خوازيق: محرك الأحمال مافيهوش حالة زلزالية، فالعناصر دي بتتصمم على الجاذبية بس. التركيبة موجودة في المحرك ومفيش حاجة بتغذيها.',
   'The vertical spectrum': 'الطيف الرأسي',
-  'The vertical spectrum has its own table, T_C 0.15 s and a factor of 3.0 against the horizontal 0.25-0.6 and 2.5. It is not computed on this page.': 'الطيف الرأسي له جدوله الخاص: T_C = 0.15 ث ومعامل 3.0 مقابل 0.25–0.6 و2.5 للأفقي. مش بيتحسب في الصفحة دي.',
+  'The vertical spectrum has its own table, T_C 0.15 s and a factor of 3.0 against the horizontal 0.25-0.6 and 2.5. It is not computed on this page.': 'الطيف الرأسي له جدوله الخاص: T_C = 0.15 ث ومعامل 3.0 مقابل من 0.25 إلى 0.6 و2.5 للأفقي. مش بيتحسب في الصفحة دي.',
   'The multimodal method': 'التحليل متعدد الأنماط',
   'An irregular building is refused above, and the method the chapter sends it to is not implemented, so it gets no base shear here.': 'المبنى غير المنتظم مرفوض فوق، والطريقة اللي الباب بيحوله لها مش منفّذة، فمفيش قص قاعدي ليه هنا.',
   'The P-Delta analysis': 'تحليل (P-Δ)',
@@ -3780,6 +3780,15 @@ const Map<String, String> _statusAr = {
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
   'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
+  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع في وصلة واحدة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محبوس عنده. والأطوال اللي عليها هي أطوال المحرك.',
+  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة حد حد تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
+  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
+  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
+  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الترتيب على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
+  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
+  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
+  'This number is what 6-8-2-2-3 (أ) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
+  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';
@@ -3792,7 +3801,13 @@ bool get isArabic => AppState.instance.language == 'ar';
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
 
-String tr(String en) => isArabic ? ltrRefs(_ar[en] ?? en) : en;
+String tr(String en) {
+  final s = _ar[en] ?? en;
+  if (!isArabic) return s;
+  // A sentence with slots is isolated after the slots are filled: the isolate
+  // would sit between the braces and the number and the fill would miss.
+  return s.contains('{') ? s : ltrRefs(s);
+}
 
 /// The one place a two-language pair is chosen for a sentence the dictionary
 /// cannot hold: one the engine builds with its own numbers inside it.
@@ -3814,7 +3829,36 @@ String pickText(String ar, String en) => isArabic ? ar : en;
 /// not, so the characters are gone and the layout carries the order instead -
 /// Arabic on its own line, numbers on their own line, which is how the
 /// vertical-component row already reads.
-String ltrRefs(String s) => s;
+String ltrRefs(String s) {
+  if (!isArabic || s.isEmpty) return s;
+  final out = StringBuffer();
+  var last = 0;
+  var depth = 0;
+  for (var i = 0; i < s.length; i++) {
+    final c = s[i];
+    if (c == '\u2066') depth++;
+    if (c == '\u2069' && depth > 0) depth--;
+    if (depth > 0) continue;
+    final m = _ltrRun.matchAsPrefix(s, i);
+    if (m == null) continue;
+    out.write(s.substring(last, i));
+    out.write('\u2066');
+    out.write(m.group(0));
+    out.write('\u2069');
+    last = m.end;
+    i = m.end - 1;
+  }
+  out.write(s.substring(last));
+  return out.toString();
+}
+
+/// A run that must keep its own direction inside an Arabic line: digits with
+/// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
+/// U+2069) carry the direction without drawing: the marks that used to appear
+/// on the page were the left-to-right mark, not this pair.
+final RegExp _ltrRun = RegExp(
+  r'[A-Za-z0-9][A-Za-z0-9.,:/·×%+\u2013-]*',
+);
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
