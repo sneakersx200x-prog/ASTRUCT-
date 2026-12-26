@@ -19,6 +19,9 @@ import 'fixtures/his_project.dart';
 
 void main() {
   setUp(projectWithMaterials);
+  // The stair sheet reads the stairs project, which outlives a widget: the
+  // suite's shared-state check holds a file that names it to resetting it.
+  setUp(StairsProject.resetShared);
 
   final model = hisProject().model;
   final footings = footingsForModel(model, config: sampleFootingsConfig);

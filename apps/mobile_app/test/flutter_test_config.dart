@@ -65,6 +65,14 @@ void _freshState() {
   state.project = null;
   FootingsProject.resetShared();
   PileCapProject.resetShared();
+  // The language is shared state of the same shape, and the one that cost the
+  // most. It is held twice - the session field on the singleton and the small
+  // settings map beside it - and neither was reset, so one test that switched
+  // to Arabic left every test after it in the same file reading Arabic words
+  // with English finders. Those failures arrived as "Test failed. See exception
+  // logs above" and nothing else. A test starts in the language the app starts
+  // in, and a test that wants Arabic calls setLanguage itself.
+  state.setLanguage('en');
 }
 
 void _dropState() {

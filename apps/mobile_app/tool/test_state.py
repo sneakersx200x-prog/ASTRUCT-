@@ -10,6 +10,11 @@ Four objects in this app outlive a widget: the footing project, the pile-cap
 project, the store's debounce timer, and the opening's played flag. A test file
 that reads or writes one of them has to reset it, or the next file inherits it.
 
+The language is a fifth, and it is reset once for the whole suite rather than
+per file: test/flutter_test_config.dart runs before every test in every file.
+A file that names the switch is held to that harness still resetting it, which
+is the check that would have caught three hundred tests going red in silence.
+
 This checks the test files, not the app: for every file that holds a test and
 names one of those objects, the reset has to be there and its own import has to
 be in the file - an inserted `dispose()` with no import does not compile, and a
@@ -37,6 +42,15 @@ SHARED = {
     'AppState.instance.store': ('store.dispose()', 'app_state.dart'),
 }
 
+# Shared state the harness resets for every test, so no file has to do it
+# itself. A symbol named by any test file is held to the harness still
+# resetting it: the language was left unreset and three hundred tests read
+# Arabic words with English finders, each failing with no message at all.
+HARNESS = 'flutter_test_config.dart'
+HARNESS_RESETS = {
+    'setLanguage(': ("setLanguage('en')", 'the language every test starts in'),
+}
+
 TESTS = re.compile(r'\b(?:test|testWidgets)\(')
 
 
@@ -46,11 +60,15 @@ def main():
         return 2
     failures = []
     checked = 0
+    harness_used = set()
     for name in sorted(os.listdir(TEST)):
         if not name.endswith('.dart'):
             continue
         text = open(os.path.join(TEST, name), encoding='utf-8',
                     errors='replace').read()
+        for symbol in HARNESS_RESETS:
+            if symbol in text:
+                harness_used.add(symbol)
         if not TESTS.search(text):
             continue  # a helper, not a test file: the file that holds the test
             # resets it
@@ -66,6 +84,18 @@ def main():
                 failures.append(
                     'test/%s uses %s and does not import %s'
                     % (name, symbol, defining))
+    harness_path = os.path.join(TEST, HARNESS)
+    harness = ''
+    if os.path.exists(harness_path):
+        harness = open(harness_path, encoding='utf-8',
+                       errors='replace').read()
+    for symbol in sorted(harness_used):
+        reset, why = HARNESS_RESETS[symbol]
+        if reset not in harness:
+            failures.append(
+                '%s is named by a test file and test/%s does not contain %s, '
+                'which is %s' % (symbol.rstrip('('), HARNESS, reset, why))
+
     if failures:
         print('test_state: FAILED (%d)' % len(failures))
         for f in failures:
