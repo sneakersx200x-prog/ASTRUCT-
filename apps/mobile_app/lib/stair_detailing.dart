@@ -1402,21 +1402,47 @@ class StairDetailer {
       StairCheck(
         name: 'Rise from the risers',
         passes: riseShortMm.abs() <= 1,
-        detail: riseShortMm.abs() <= 1
-            ? 'PASS  ${space.risersTotal} risers of '
-                  '${space.riserMm.toStringAsFixed(1)} mm rise '
-                  '${riseMm.toStringAsFixed(0)} mm, against a floor to floor of '
-                  '${spaceInput.floorHeightMm.toStringAsFixed(0)} mm'
-                  '${dropMm == 0 ? '' : ' plus a ${dropMm.toStringAsFixed(0)} mm drop'}'
-            : 'FAIL  ${space.risersTotal} risers of '
-                  '${space.riserMm.toStringAsFixed(1)} mm rise '
-                  '${riseMm.toStringAsFixed(0)} mm, against a floor to floor of '
-                  '${spaceInput.floorHeightMm.toStringAsFixed(0)} mm'
-                  '${dropMm == 0 ? '' : ' plus a ${dropMm.toStringAsFixed(0)} mm drop'}'
-                  ': the stair lands ${riseShortMm.abs().toStringAsFixed(0)} mm '
-                  '${riseShortMm > 0 ? 'short' : 'past'} the level. The risers '
-                  'are chosen from the floor to floor alone, and anything that '
-                  'adds to the rise has to be in that height.',
+        detail: () {
+          String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
+          final risers = '${space.risersTotal}';
+          final each = '${space.riserMm.toStringAsFixed(1)} mm';
+          final rise = '${riseMm.toStringAsFixed(0)} mm';
+          final floor = '${spaceInput.floorHeightMm.toStringAsFixed(0)} mm';
+          final drop = dropMm == 0
+              ? ''
+              : (isArabic
+                    ? ' زائد هبوط ${iso('${dropMm.toStringAsFixed(0)} mm')}'
+                    : ' plus a ${dropMm.toStringAsFixed(0)} mm drop');
+          if (riseShortMm.abs() <= 1) {
+            return tpl(
+              'PASS  {0} risers of {1} rise {2}, against a floor to floor of '
+                  '{3}{4}',
+              'عدّى — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}',
+              [iso(risers), iso(each), iso(rise), iso(floor), drop],
+            );
+          }
+          final short = riseShortMm.abs().toStringAsFixed(0);
+          return tpl(
+            'FAIL  {0} risers of {1} rise {2}, against a floor to floor of '
+                '{3}{4}: the stair lands {5} {6} the level. The risers are '
+                'chosen from the floor to floor alone, and anything that adds to '
+                'the rise has to be in that height.',
+            'فشل — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}: '
+                'السلم بيوصل {5} {6} المستوى. القلبات بتتختار من الأرضي للسقف '
+                'لوحده، وأي حاجة بتزيد الارتفاع لازم تبقى في الارتفاع ده.',
+            [
+              iso(risers),
+              iso(each),
+              iso(rise),
+              iso(floor),
+              drop,
+              iso('$short mm'),
+              isArabic
+                  ? (riseShortMm > 0 ? 'قبل' : 'بعد')
+                  : (riseShortMm > 0 ? 'short' : 'past'),
+            ],
+          );
+        }(),
         source: 'Art. 100 of the Egyptian code 119/2008 (secondary copy): the '
             'riser and the number of risers come from the storey height; the '
             'sum is the level the stair must land on',
@@ -1454,9 +1480,14 @@ class StairDetailer {
           passes: asMain + 1e-6 >= d.asRequired,
           value: '${asMain.toStringAsFixed(0)} mm²/m',
           limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
-          detail:
-              '${asMain.toStringAsFixed(0)} mm2/m provided, '
-              '${d.asRequired.toStringAsFixed(0)} mm2/m required',
+          detail: tpl(
+            '{0} mm2/m provided, {1} mm2/m required',
+            '{0} مم²/م موجود، و{1} مم²/م مطلوب',
+            [
+              isArabic ? '\u2066${asMain.toStringAsFixed(0)}\u2069' : '${asMain.toStringAsFixed(0)}',
+              isArabic ? '\u2066${d.asRequired.toStringAsFixed(0)}\u2069' : '${d.asRequired.toStringAsFixed(0)}',
+            ],
+          ),
           source: tr('6-2-1-1-1 to 6-2-1-3'),
         ),
       );
@@ -1489,9 +1520,14 @@ class StairDetailer {
           passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
           value: '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm²/m',
           limit: '${asDist.toStringAsFixed(0)} mm²/m',
-          detail:
-              '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
-              'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
+          detail: tpl(
+            '{0} mm2/m provided, {1} mm2/m required',
+            '{0} مم²/م موجود، و{1} مم²/م مطلوب',
+            [
+              isArabic ? '\u2066${_areaFor(distDia, spacingDist).toStringAsFixed(0)}\u2069' : '${_areaFor(distDia, spacingDist).toStringAsFixed(0)}',
+              isArabic ? '\u2066${asDist.toStringAsFixed(0)}\u2069' : '${asDist.toStringAsFixed(0)}',
+            ],
+          ),
           source: tr('6-2-1-3 item 7'),
         ),
       );
