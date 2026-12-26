@@ -133,6 +133,22 @@ void main() {
     expect(find.textContaining('lecture slide 1'), findsWidgets);
   });
 
+  testWidgets('a beam over three bays prints its governing moment', (
+    tester,
+  ) async {
+    await _pump(tester, {..._fields(), 'bays': 3.0});
+    expect(find.textContaining('OVER SEVERAL BAYS'), findsWidgets);
+    expect(find.textContaining('Governing moment'), findsWidgets);
+    // The reduction line has to say what to do about RF, not only that it was
+    // not applied.
+    expect(find.textContaining('apply it to this result'), findsWidgets);
+  });
+
+  testWidgets('one bay draws no continuous row at all', (tester) async {
+    await _pump(tester, {..._fields(), 'bays': 1.0});
+    expect(find.textContaining('OVER SEVERAL BAYS'), findsNothing);
+  });
+
   testWidgets('a slab under the code floor draws no slab section', (
     tester,
   ) async {
