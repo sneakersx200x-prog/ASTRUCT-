@@ -224,12 +224,12 @@ class PlanScreenState extends State<PlanScreen> {
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
       loads: AppState.instance.loads,
-      floors: int.tryParse(_floors.text.trim()) ?? 1,
+      floors: parseInteger(_floors.text) ?? 1,
       storeyHeightM: parseNumber(_storey.text) ?? 3.1,
       // One height per storey, from the single field while the building has one
       // height: the list is what the project keeps, the field is what he types.
       storeyHeights: List<double>.filled(
-        int.tryParse(_floors.text.trim()) ?? 1,
+        parseInteger(_floors.text) ?? 1,
         parseNumber(_storey.text) ?? 3.1,
       ),
       columnSideM: (parseNumber(_columnSide.text) ?? 500) / 1000,

@@ -8,6 +8,7 @@ import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'ribbed_slab.dart';
 import 'slab_self_weight.dart';
+import 'number_input.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
 // Ribbed and waffle slabs, designed by the app's own module from the engineer's
@@ -602,7 +603,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: tr(label)),
         onChanged: (t) {
-          final p = double.tryParse(t.trim());
+          final p = parseNumber(t);
           if (p == null || p <= 0) return;
           _set(key, p);
         },

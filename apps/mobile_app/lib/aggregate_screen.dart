@@ -18,6 +18,7 @@ import 'cover_inputs.dart' show AggregateType, CoverInputs;
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'number_input.dart';
 
 class AggregateScreen extends StatefulWidget {
   const AggregateScreen({super.key});
@@ -1095,8 +1096,7 @@ class _NumFieldState extends State<_NumField> {
                   borderRadius: BorderRadius.circular(MRadius.sm),
                 ),
               ),
-              onChanged: (s) =>
-                  widget.onChanged(double.tryParse(s.trim()) ?? 0),
+              onChanged: (s) => widget.onChanged(parseNumber(s) ?? 0),
             ),
           ),
         ],

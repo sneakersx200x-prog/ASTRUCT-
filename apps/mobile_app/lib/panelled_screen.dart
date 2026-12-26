@@ -7,6 +7,7 @@ import 'l10n.dart';
 import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'panelled_beams.dart';
+import 'number_input.dart';
 
 // ---- panelled beams (الكمرات المتقاطعة) -------------------------------------
 // A grid of beams in two directions, no beam carrying another. 6-2-4 p.6-16 is
@@ -831,7 +832,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: tr(label)),
         onChanged: (t) {
-          final p = double.tryParse(t.trim());
+          final p = parseNumber(t);
           if (p == null || p <= 0) return;
           _set(key, p);
         },
