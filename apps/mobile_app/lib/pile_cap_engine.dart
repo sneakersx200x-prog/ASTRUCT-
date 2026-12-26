@@ -231,14 +231,20 @@ class PileCapBarOption {
     required this.ldMm,
     required this.clearSpacingOk,
     required this.anchorageOk,
+    this.wMaxMm,
   });
 
   final double diaMm, depthMm, aCefMm2, asCrackMm2, asGovernMm2;
+  final double? wMaxMm;
   final int bars;
   final double spacingMm, asProvidedMm2, wkMm, ldMm;
   final bool clearSpacingOk, anchorageOk;
 
-  bool get crackOk => wkMm <= 0.2;
+  /// Whether this option meets the crack limit of the cap's exposure section.
+  /// False when there is no section: a fixed 0.2 mm was the second section's
+  /// limit applied to every cap, and a cap in a severe section passed at 0.2
+  /// when its own limit is 0.15.
+  bool get crackOk => wMaxMm != null && wkMm <= wMaxMm!;
 
   /// The bar library, in the order it is tried.
   static const diameters = [16.0, 20.0, 25.0, 32.0];
@@ -437,8 +443,14 @@ class PileCapDesign {
       serviceMomentKnm: i.msYKnm,
       sectionWidthMm: i.lengthMm,
     );
-    asRequiredX = math.max(asX, asCrackX);
-    asRequiredY = math.max(asY, asCrackY);
+    // cl 6-7-1's minimum is a floor on what the cap carries, not a figure
+    // printed beside the chosen bars: the two directions were sized on flexure
+    // and crack only, so a cap whose moment was small got fewer bars than the
+    // clause asks for and the minimum was a note.
+    final asMinX = asMinPerMetre * i.widthMm / 1000;
+    final asMinY = asMinPerMetre * i.lengthMm / 1000;
+    asRequiredX = math.max(asX, math.max(asCrackX, asMinX));
+    asRequiredY = math.max(asY, math.max(asCrackY, asMinY));
     barsX = (asRequiredX / _barArea(i.bottomBarMm)).ceil();
     barsY = (asRequiredY / _barArea(i.bottomBarMm)).ceil();
     spacingX = barsX <= 1 ? 0 : (i.widthMm - 2 * i.coverMm) / (barsX - 1);
@@ -804,6 +816,7 @@ class PileCapDesign {
           spacing - dia >=
           math.max(25.0, math.max(dia, 1.5 * i.maxAggregateMm!)),
       anchorageOk: ldAdopted <= availableAnchorage,
+      wMaxMm: i.exposureWmaxMm,
     );
   }
 
@@ -841,7 +854,12 @@ class PileCapDesign {
 
   double _asRequired(double momentKnm, double breadth, double depth) {
     final ratio = 2 * momentKnm * 1e6 / (k * breadth * depth * depth);
-    if (ratio >= 1) return double.nan;
+    // ratio >= 1 is a moment this section cannot carry: there is no root, and
+    // the NaN it used to return went straight into a ceil() two lines later and
+    // took the schedule down. What is printed is the balanced-limit steel, and
+    // the flexure row reports the moment as OVER LIMIT against Mu,max - a
+    // number a reader can see, with the reason beside it.
+    if (ratio >= 1) return k * breadth * depth / (i.fy! / i.gammaS);
     return (k * breadth * depth / (i.fy! / i.gammaS)) *
         (1 - math.sqrt(1 - ratio));
   }
@@ -1091,10 +1109,13 @@ PileCapResult? designPileCap(PileCapInput input) {
     String unit, {
     String key = '',
     String? note,
+    CapVerdict? verdict,
   }) => CapCheck(
     key: key,
     name: name,
-    verdict: demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit,
+    verdict:
+        verdict ??
+        (demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit),
     demand: demand,
     capacity: capacity,
     unit: unit,
@@ -1252,15 +1273,27 @@ PileCapResult? designPileCap(PileCapInput input) {
         ]),
       ),
       check(
-        tr('ONE-WAY SHEAR'),
+        tr('ONE-WAY SHEAR X'),
         key: 'one_way_shear',
         d.shearStressX,
         d.qCu,
         'N/mm²',
-        note: trf(
-          'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.',
-          [d.shearSectionRight.toStringAsFixed(0)],
-        ),
+        note: trf('Section at {0} mm from the cap edge.', [
+          d.shearSectionRight.toStringAsFixed(0),
+        ]),
+      ),
+      // The Y direction has its own section and its own stress: shearOk has
+      // always compared both, and the row printed one, with a note claiming the
+      // cap was square. A rectangular cap's governing direction was invisible.
+      check(
+        tr('ONE-WAY SHEAR Y'),
+        key: 'one_way_shear_y',
+        d.shearStressY,
+        d.qCu,
+        'N/mm²',
+        note: trf('Section at {0} mm from the cap edge, the other direction.', [
+          d.shearSectionTop.toStringAsFixed(0),
+        ]),
       ),
       check(
         tr('FLEXURE X'),
@@ -1283,7 +1316,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ]),
       ),
       check(
-        tr('CLEAR SPACING'),
+        tr('CLEAR SPACING X'),
         key: 'clear_spacing',
         math.max(
           25.0,
@@ -1292,8 +1325,22 @@ PileCapResult? designPileCap(PileCapInput input) {
         d.spacingX - input.bottomBarMm,
         'mm',
         note: tr(
-          'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
+          'cl 7-3-3-1 floor against the clear spacing provided. No code maximum applies; the crack check holds the upper side.',
         ),
+      ),
+      // The Y direction's bars stand at their own spacing, and bottomMatClearOk
+      // has always looked at both: a cap whose Y mesh was too tight showed a
+      // clear-spacing row that passed.
+      check(
+        tr('CLEAR SPACING Y'),
+        key: 'clear_spacing_y',
+        math.max(
+          25.0,
+          math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm!),
+        ),
+        d.spacingY - input.bottomBarMm,
+        'mm',
+        note: tr('cl 7-3-3-1 floor, the other direction.'),
       ),
       check(
         tr('CRACK WIDTH'),
@@ -1301,10 +1348,23 @@ PileCapResult? designPileCap(PileCapInput input) {
         d.wk,
         input.exposureWmaxMm ?? 0,
         'mm',
-        note: tr(
-          'The tightest number on this cap, and what decides the bar size. '
-          'The margin to the limit is what is left above it.',
-        ),
+        // Not computed is not zero: with no service moment or no exposure
+        // section the width stays at its initial 0, and 0 against a limit of 0
+        // read as a pass. The row now says it was not checked, and the cap is
+        // REVIEW rather than closed.
+        verdict: (input.msXKnm == null || input.crackSection == null)
+            ? CapVerdict.notComputed
+            : null,
+        note: (input.msXKnm == null || input.crackSection == null)
+            ? tr(
+                'Not computed: the service moment or the exposure section is '
+                'not set, so there is no width to compare. Enter both; a zero '
+                'here is an absent check, not a passing one.',
+              )
+            : tr(
+                'The tightest number on this cap, and what decides the bar '
+                'size. The margin to the limit is what is left above it.',
+              ),
       ),
       check(
         tr('BEARING'),
