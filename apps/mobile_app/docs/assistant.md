@@ -89,6 +89,34 @@ ranking. It only decides a tie: a word that belongs to another element's guide
 still reaches that element, and a screen that is not an element (settings,
 reports, projects) bends nothing.
 
+## The register drives the build, not a memory of it
+
+`lib/citation_status.dart` is generated: `tool/gen_citation_status.py` reads
+`tool/citations.txt` - the clause reader's own file - and writes the standing
+groups. `tool/preflight.sh` runs it with `--check`, so a clause that is added,
+promoted or withdrawn in the register without regenerating the Dart copy fails
+the build. That is the point: the standing of a citation moves with the code,
+not with what somebody remembers about it. To refresh by hand:
+
+    python3 tool/gen_citation_status.py
+
+`tool/citecheck.py` skips the generated file, so its numbers are not counted as
+new citations.
+
+## What it does not answer, and why
+
+**It does not answer with the project's own numbers.** Not now, and it is a
+decision rather than an omission: an assistant that prints a number that did not
+come out of the engine is the defect the app is being cleaned of, not a feature.
+Everything the assistant shows is the guide's own text - the step, the check,
+the sheet cell, the clause - and nothing here imports the engine or reads the
+project's values.
+
+If that changes, it changes one way: the assistant reads the engine's verdict
+and the reason it gives, and repeats them. It does not recompute, because a
+second arithmetic path is a second answer, and the two would disagree in front
+of the engineer.
+
 ## A report is a file, not a request
 
 The app is offline, so `بلغ عن مشكلة` in every sheet's top bar saves a report and
@@ -109,6 +137,20 @@ exports the batch as two files of the same batch: `ASTRUCT-FEEDBACK/1` JSON for
 a program to turn into a work list, and a text file for a person to read. Both
 carry the schema line, so a report found on its own still says which version
 wrote it.
+
+### When the page holds more than a person reads
+
+There is no cap and nothing is deleted on its own: his reports are the product's
+own data, and a silent cut loses them. Past two hundred, the page says the count
+- «عندك ٢٣٤ بلاغ. صدّرهم وامسح القديم» - offers the export, and offers a delete
+that is shut until an export has carried the batch. It removes exactly the
+reports that export carried, after a confirmation: a report written while the
+export was running is not in the file he sent, so it is not his to lose.
+
+The sizes are measured, not guessed: one report with forty lines of the screen
+and thirty log lines is 4.8 KB of JSON, so two hundred are under a megabyte. The
+screenshot is what grows the folder - 150-360 KB once encoded - so two hundred
+reports with pictures are 30-45 megabytes.
 
 ## No secret in a report
 

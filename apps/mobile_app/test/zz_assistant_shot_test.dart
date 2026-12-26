@@ -200,6 +200,36 @@ void main() {
     await _shot(tester, 'feedback-reports');
   });
 
+  testWidgets('the reports page past two hundred', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final store = FeedbackStore(files: _MemoryFiles());
+    await tester.runAsync(() async {
+      for (var i = 0; i < 201; i++) {
+        await store.add(
+          FeedbackEntry(
+            id: 'r$i',
+            at: DateTime(2026, 12, 25, 14, 12).subtract(Duration(minutes: i)),
+            screen: i.isEven ? 'Beams' : 'Slabs',
+            subtitle: 'BEAMS / DESIGN',
+            language: 'ar',
+            theme: 'dark',
+            version: '1.18.3',
+            build: 34,
+            commit: 'b2b77cf',
+            shown: const ['عرض الكمرة 250'],
+            log: const [],
+            note: 'الشاشة فضيت لما كتبت ٢٥٠ في عرض الكمرة',
+          ),
+        );
+      }
+    });
+    await tester.pumpWidget(_framed(FeedbackScreen(store: store)));
+    await tester.pumpAndSettle();
+    await _shot(tester, 'feedback-many');
+  });
+
   testWidgets('the assistant with a key, before anything is sent', (
     tester,
   ) async {

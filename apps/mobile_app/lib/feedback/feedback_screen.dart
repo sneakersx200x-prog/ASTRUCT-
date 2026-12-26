@@ -16,6 +16,19 @@ import '../report/report_action.dart';
 import 'feedback_entry.dart';
 import 'feedback_store.dart';
 
+/// The reports a delete may take: exactly the ones the last export carried.
+///
+/// A report written while the export was running is not in the file the
+/// engineer sent, so it is not his to lose. Pure and separate, because this is
+/// the rule that decides whether his data survives.
+List<FeedbackEntry> reportsToDelete(
+  List<FeedbackEntry> reports,
+  Set<String> exported,
+) => [
+  for (final r in reports)
+    if (exported.contains(r.id)) r,
+];
+
 class FeedbackScreen extends StatefulWidget {
   const FeedbackScreen({super.key, this.store});
 
@@ -30,6 +43,25 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   List<FeedbackEntry>? _reports;
   String? _error;
   bool _exporting = false;
+
+  /// The ids that were on the page when the batch was last exported. The delete
+  /// button removes exactly those: a report written while the export was
+  /// running is not in the file the engineer sent, so it is not his to lose.
+  Set<String>? _exported;
+
+  /// How many reports are worth a word to the engineer.
+  ///
+  /// Not a cap: nothing is deleted here. His reports are the product's own
+  /// data, and a silent cut loses them. Past this number the page says the
+  /// count, offers the export, and offers to delete what was exported - and he
+  /// decides.
+  ///
+  /// Measured, not guessed: one report with forty lines of the screen and
+  /// thirty log lines is 4.8 KB of JSON, so two hundred of them are under a
+  /// megabyte. The picture is what makes the folder grow: a screenshot is
+  /// 150-360 KB once encoded, so two hundred reports with pictures are 30-45
+  /// megabytes - which is the reason the word is worth saying at all.
+  static const int manyReports = 200;
 
   @override
   void initState() {
@@ -71,6 +103,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         requireProject: false,
       );
       textPath = text.path;
+      _exported = {for (final r in reports) r.id};
     } catch (e) {
       failure = '$e';
     }
@@ -127,20 +160,29 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           style: style(10.5, muted),
         ),
         const SizedBox(height: 10),
+        if (reports != null && reports.length > manyReports) ...[
+          _manyReportsBanner(reports, t, style, scheme),
+          const SizedBox(height: 10),
+        ],
         Row(
           children: [
-            FilledButton.icon(
-              onPressed: reports == null || reports.isEmpty || _exporting
-                  ? null
-                  : () => _export(reports),
-              icon: const Icon(Icons.ios_share, size: 16),
-              label: Text(
-                _exporting
-                    ? t('Exporting…', 'بيصدّر…')
-                    : t('Export all', 'صدّر الكل'),
+            // One export button on the page, not two: past the threshold the
+            // banner carries it, and a second one under it is the same action
+            // asking twice.
+            if (reports == null || reports.length <= manyReports) ...[
+              FilledButton.icon(
+                onPressed: reports == null || reports.isEmpty || _exporting
+                    ? null
+                    : () => _export(reports),
+                icon: const Icon(Icons.ios_share, size: 16),
+                label: Text(
+                  _exporting
+                      ? t('Exporting…', 'بيصدّر…')
+                      : t('Export all', 'صدّر الكل'),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
+              const SizedBox(width: 8),
+            ],
             Text(kFeedbackSchema, style: style(9, muted)),
           ],
         ),
@@ -162,6 +204,117 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           _reportCard(r, t, style, muted, scheme),
       ],
     );
+  }
+
+  /// The page when it holds more reports than a person reads. It says the
+  /// number, offers the export and offers to delete what the export carried.
+  /// The app never deletes on its own.
+  Widget _manyReportsBanner(
+    List<FeedbackEntry> reports,
+    String Function(String, String) t,
+    TextStyle Function(double, Color, {FontWeight? weight}) style,
+    ColorScheme scheme,
+  ) {
+    final exported = _exported;
+    final canDelete = exported != null && exported.isNotEmpty && !_exporting;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+      decoration: BoxDecoration(
+        color: scheme.error.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: scheme.error.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.inventory_2_outlined, size: 14, color: scheme.error),
+              const SizedBox(width: 6),
+              Expanded(
+                child: guideText(
+                  t(
+                    'You have ${reports.length} reports. Export them and '
+                        'delete the old ones.',
+                    'عندك ${reports.length} بلاغ. صدّرهم وامسح القديم.',
+                  ),
+                  style(11, scheme.error, weight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          guideText(
+            t(
+              'Nothing is deleted by itself: the delete button removes only the '
+                  'reports the last export carried.',
+              'مفيش حاجة بتتمسح لوحدها: زرار المسح بيشيل البلاغات اللي كانت '
+                  'في آخر تصدير بس.',
+            ),
+            style(9.5, scheme.onSurface.withValues(alpha: 0.62)),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              FilledButton.icon(
+                onPressed: _exporting ? null : () => _export(reports),
+                icon: const Icon(Icons.ios_share, size: 15),
+                label: Text(t('Export all', 'صدّر الكل')),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: canDelete ? () => _deleteExported(reports, t) : null,
+                icon: const Icon(Icons.delete_outline, size: 15),
+                label: Text(t('Delete exported', 'امسح اللي اتصدّر')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Deletes the reports the last export carried, after asking.
+  Future<void> _deleteExported(
+    List<FeedbackEntry> reports,
+    String Function(String, String) t,
+  ) async {
+    final ids = _exported;
+    if (ids == null || ids.isEmpty) return;
+    final doomed = reportsToDelete(reports, ids);
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          t('Delete the exported reports?', 'تمسح البلاغات المصدَّرة؟'),
+        ),
+        content: Text(
+          t(
+            '${doomed.length} reports leave this phone. The exported files are '
+                'not touched, and this cannot be undone.',
+            '${doomed.length} بلاغ هيمشوا من الموبايل. ملفات التصدير مش بتتلمس، '
+                'وده مش بيترجع.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(t('Keep them', 'سيبهم')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(t('Delete', 'امسح')),
+          ),
+        ],
+      ),
+    );
+    if (agreed != true) return;
+    for (final r in doomed) {
+      await _store.remove(r);
+    }
+    if (!mounted) return;
+    setState(() => _exported = null);
+    await _load();
   }
 
   Widget _reportCard(
