@@ -174,7 +174,10 @@ double circularFyd(double fy) => fy / 1.15;
 /// A block depth `a` measured from the compression face cuts the circle at
 /// `d0 = R - a` from the centre. The standard segment: area R^2 acos(d0/R) -
 /// d0 sqrt(R^2 - d0^2), centroid (2/3)(R^2 - d0^2)^(3/2) / area from the centre.
-(double areaMm2, double centroidMm) circularSegment(double radiusMm, double aMm) {
+(double areaMm2, double centroidMm) circularSegment(
+  double radiusMm,
+  double aMm,
+) {
   if (aMm <= 0) return (0, 0);
   if (aMm >= 2 * radiusMm) return (math.pi * radiusMm * radiusMm, 0);
   final r = radiusMm;
@@ -262,7 +265,11 @@ CircularDirection _capacityInDirection(
   final angle = angleDeg * math.pi / 180;
   final c = _neutralAxisFor(input, input.puKn, angle, fcd, fyd);
   if (c == null) {
-    return CircularDirection(angleDeg: angleDeg, capacityKnm: null, neutralAxisMm: null);
+    return CircularDirection(
+      angleDeg: angleDeg,
+      capacityKnm: null,
+      neutralAxisMm: null,
+    );
   }
   final (_, moment) = _atDepth(input, c, angle, fcd, fyd);
   return CircularDirection(
@@ -276,7 +283,10 @@ CircularDirection _capacityInDirection(
 /// side of it. The twelve are 30 degrees apart, and a straight line between two
 /// neighbouring points of a convex boundary sits inside it, so the answer is the
 /// lower of the two rather than a guess above them.
-double? _interpolatedCapacity(List<CircularDirection> directions, double demandDeg) {
+double? _interpolatedCapacity(
+  List<CircularDirection> directions,
+  double demandDeg,
+) {
   final known = directions.where((d) => d.capacityKnm != null).toList();
   if (known.isEmpty) return null;
   final target = ((demandDeg % 360) + 360) % 360;
@@ -311,7 +321,9 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
   final fyd = hasMaterial ? circularFyd(fy) : 0.0;
 
   // The geometry the rest of the checks stand on.
-  final steelRatio = input.grossAreaMm2 > 0 ? input.steelAreaMm2 / input.grossAreaMm2 : 0.0;
+  final steelRatio = input.grossAreaMm2 > 0
+      ? input.steelAreaMm2 / input.grossAreaMm2
+      : 0.0;
 
   checks.add(
     CircularCheck(
@@ -341,7 +353,9 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
   checks.add(
     CircularCheck(
       name: 'link spacing',
-      state: input.linkSpacingMm <= linkLimit ? CircularState.pass : CircularState.fail,
+      state: input.linkSpacingMm <= linkLimit
+          ? CircularState.pass
+          : CircularState.fail,
       value: input.linkSpacingMm,
       limit: linkLimit,
       note: 'not more than 15 bar diameters and not more than 200 mm (cl 6-5-5-z)',
@@ -352,7 +366,9 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
   checks.add(
     CircularCheck(
       name: 'link diameter',
-      state: input.linkDiaMm + 1e-9 >= linkFloor ? CircularState.pass : CircularState.fail,
+      state: input.linkDiaMm + 1e-9 >= linkFloor
+          ? CircularState.pass
+          : CircularState.fail,
       value: input.linkDiaMm,
       limit: linkFloor,
       note: 'a quarter of the largest bar and not less than 8 mm (cl 6-5-5-h)',
@@ -361,14 +377,20 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
 
   // Slenderness, lambda_D = the clear height over the diameter. The circular
   // limits are 12 braced and 8 unbraced; an unknown bracing takes neither.
-  final slenderness = input.diameterMm > 0 ? input.clearHeightMm / input.diameterMm : null;
-  final double? slendernessLimit = input.braced == null ? null : (input.braced! ? 12.0 : 8.0);
+  final slenderness = input.diameterMm > 0
+      ? input.clearHeightMm / input.diameterMm
+      : null;
+  final double? slendernessLimit = input.braced == null
+      ? null
+      : (input.braced! ? 12.0 : 8.0);
   checks.add(
     CircularCheck(
       name: 'slenderness',
       state: slenderness == null || slendernessLimit == null
           ? CircularState.notComputed
-          : (slenderness <= slendernessLimit ? CircularState.pass : CircularState.fail),
+          : (slenderness <= slendernessLimit
+                ? CircularState.pass
+                : CircularState.fail),
       value: slenderness,
       limit: slendernessLimit,
       note: slendernessLimit == null
@@ -377,7 +399,9 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
     ),
   );
 
-  final demandKnm = math.sqrt(input.mxKnm * input.mxKnm + input.myKnm * input.myKnm);
+  final demandKnm = math.sqrt(
+    input.mxKnm * input.mxKnm + input.myKnm * input.myKnm,
+  );
 
   if (!hasMaterial || input.diameterMm <= 0 || input.bars < 1) {
     checks.add(
@@ -399,7 +423,8 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
   }
 
   final directions = <CircularDirection>[
-    for (var k = 0; k < 12; k++) _capacityInDirection(input, 30.0 * k, fcd, fyd),
+    for (var k = 0; k < 12; k++)
+      _capacityInDirection(input, 30.0 * k, fcd, fyd),
   ];
 
   final demandDeg = math.atan2(input.mxKnm, input.myKnm) * 180 / math.pi;
@@ -410,9 +435,15 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
       name: 'section capacity',
       state: capacity == null
           ? CircularState.notComputed
-          : (capacity + 1e-9 >= demandKnm ? CircularState.pass : CircularState.fail),
-      value: capacity,
-      limit: demandKnm,
+          : (capacity + 1e-9 >= demandKnm
+                ? CircularState.pass
+                : CircularState.fail),
+      // The demand is what was measured; the capacity is what it was
+      // measured against. Written the other way round the row reads
+      // "available 307 against required 117" and looks like a pass for the
+      // wrong reason.
+      value: demandKnm,
+      limit: capacity,
       note: capacity == null
           ? 'the axial is above what the section carries, so no neutral axis satisfies it and no moment is reported'
           : 'the capacity at the demand\'s own direction, interpolated between the two neighbouring directions of the twelve',

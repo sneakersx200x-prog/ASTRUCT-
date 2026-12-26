@@ -51,7 +51,11 @@ void main() {
     final result = circularColumnDesign(column(bars: 8));
     expect(result.directions, hasLength(12));
     final values = result.directions.map((d) => d.capacityKnm).toList();
-    expect(values.every((v) => v != null), isTrue, reason: 'every direction computed');
+    expect(
+      values.every((v) => v != null),
+      isTrue,
+      reason: 'every direction computed',
+    );
     final hi = values.cast<double>().reduce(math.max);
     final lo = values.cast<double>().reduce(math.min);
     // A symmetric ring of bars is symmetric: the twelve directions differ only
@@ -79,22 +83,52 @@ void main() {
   });
 
   test('lambda_D over 12 fails a braced column', () {
-    final result = circularColumnDesign(column(clearHeight: 8000, diameter: 600));
+    final result = circularColumnDesign(
+      column(clearHeight: 8000, diameter: 600),
+    );
     final check = result.checks.firstWhere((c) => c.name == 'slenderness');
     expect(check.value!, closeTo(13.333, 0.01));
     expect(check.state, CircularState.fail);
   });
 
-  test('no grade means no capacity, and it says so instead of printing a number', () {
-    final result = circularColumnDesign(column(fcu: 0));
-    expect(result.directions, isEmpty);
-    expect(result.capacityKnm, isNull);
-    final check = result.checks.firstWhere((c) => c.name == 'section capacity');
-    expect(check.state, CircularState.notComputed);
-  });
+  test(
+    'no grade means no capacity, and it says so instead of printing a number',
+    () {
+      final result = circularColumnDesign(column(fcu: 0));
+      expect(result.directions, isEmpty);
+      expect(result.capacityKnm, isNull);
+      final check = result.checks.firstWhere(
+        (c) => c.name == 'section capacity',
+      );
+      expect(check.state, CircularState.notComputed);
+    },
+  );
 
   test('the demand is the two moments, not one of them', () {
     final result = circularColumnDesign(column(mx: 300, my: 400));
     expect(result.demandKnm, closeTo(500, 0.001));
+  });
+
+  test(
+    'the capacity row measures the demand against the capacity, in that order',
+    () {
+      final result = circularColumnDesign(column());
+      final check = result.checks.firstWhere(
+        (c) => c.name == 'section capacity',
+      );
+      expect(check.value, closeTo(result.demandKnm, 1e-9));
+      expect(check.limit, closeTo(result.capacityKnm!, 1e-9));
+      expect(check.state, CircularState.pass);
+    },
+  );
+
+  test('a demand above the capacity fails, and the row still measures demand first', () {
+    final result = circularColumnDesign(
+      column(diameter: 400, bars: 8, barDia: 16, pu: 500, mx: 150, my: 200),
+    );
+    final check = result.checks.firstWhere((c) => c.name == 'section capacity');
+    expect(check.value, closeTo(250, 1e-9));
+    expect(check.limit, lessThan(250));
+    expect(check.state, CircularState.fail);
   });
 }
