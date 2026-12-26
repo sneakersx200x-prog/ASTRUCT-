@@ -622,7 +622,7 @@ class StairDetailer {
 
     final checks = <StairCheck>[
       StairCheck(
-        name: 'Main steel at the top against required',
+        name: tpl('Main steel at the top against required', 'الحديد الرئيسي في الوش العلوي مقابل المطلوب', const []),
         passes: asMain + 1e-6 >= d.asRequired,
         value: '${asMain.toStringAsFixed(0)} mm²/m',
         limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
@@ -632,7 +632,7 @@ class StairDetailer {
         source: tr('6-2-1-1-1 to 6-2-1-3, on the cantilever moment'),
       ),
       StairCheck(
-        name: 'Main bar spacing',
+        name: tpl('Main bar spacing', 'تباعد الأسياخ الرئيسية', const []),
         passes: d.spacingMm <= 200 + 1e-6,
         value: '${d.spacingMm.toStringAsFixed(0)} mm',
         limit: '200 mm',
@@ -641,7 +641,7 @@ class StairDetailer {
         source: tr('6-2-1-3 item 4'),
       ),
       StairCheck(
-        name: 'Top bars anchored into the beam',
+        name: tpl('Top bars anchored into the beam', 'تثبيت الأسياخ العلوية في الكمرة', const []),
         passes: supportMm != null && available + 1e-6 >= ldHooked,
         unverified: supportMm == null,
         value: supportMm == null ? '' : '${available.toStringAsFixed(0)} mm',
@@ -657,7 +657,7 @@ class StairDetailer {
         source: tr('Eq 4-66 (4-50); the bend factor 0.75 is table 4-7'),
       ),
       StairCheck(
-        name: 'Down-turn at the free end fits the waist',
+        name: tpl('Down-turn at the free end fits the waist', 'النزلة عند الطرف الحر جوه السماكة', const []),
         passes: base.coverMm + base.barMm + 2 * bendRadius <= waist,
         value:
             '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)} mm',
@@ -678,7 +678,7 @@ class StairDetailer {
       // waist is chosen first. A cantilever over this length is outside the
       // rule and the row says so with both numbers.
       StairCheck(
-        name: 'Longest projection this waist allows',
+        name: tpl('Longest projection this waist allows', 'أطول بروز تسمح بيه السماكة دي', const []),
         passes: cantileverSpan + 1e-6 <= 10 * waist,
         value: '${(cantileverSpan / 1000).toStringAsFixed(2)} m',
         limit: '${(10 * waist / 1000).toStringAsFixed(2)} m',
@@ -696,7 +696,7 @@ class StairDetailer {
         ),
       ),
       StairCheck(
-        name: 'Waist from the cantilever span',
+        name: tpl('Waist from the cantilever span', 'السماكة من بحر الكابولي', const []),
         passes: waist + 1e-6 >= d.minThicknessMm,
         value: '${waist.toStringAsFixed(0)} mm',
         limit: '${d.minThicknessMm.toStringAsFixed(0)} mm',
@@ -1252,14 +1252,14 @@ class StairDetailer {
     }
 
     limit(
-      'Riser, maximum',
+      tpl('Riser, maximum', 'القائمة، الأقصى', const []),
       StairRules.riserMax,
       space.riserMm,
       space.riserMm <= StairRules.riserMax.value + 0.5,
       'not more than',
     );
     limit(
-      'Going, minimum',
+      tpl('Going, minimum', 'النائمة، الأدنى', const []),
       StairRules.treadMin,
       space.treadMm,
       space.treadMm >= StairRules.treadMin.value - 0.5,
@@ -1267,7 +1267,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Comfort relation 2R + T',
+        name: tpl('Comfort relation 2R + T', 'علاقة الراحة 2R + T', const []),
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
@@ -1291,7 +1291,7 @@ class StairDetailer {
       ),
     );
     limit(
-      'Risers in one flight',
+      tpl('Risers in one flight', 'عدد القوائم في الرحلة', const []),
       StairRules.risersPerFlightMax,
       space.risersPerFlight.isEmpty
           ? space.totalRisers.toDouble()
@@ -1305,14 +1305,14 @@ class StairDetailer {
     // The two practice bounds, printed as practice in their own rows: a riser
     // so shallow it is a trip edge, a going so wide it is a stride.
     limit(
-      'Riser, minimum',
+      tpl('Riser, minimum', 'القائمة، الأدنى', const []),
       StairRules.riserMin,
       space.riserMm,
       space.riserMm >= StairRules.riserMin.value - 0.5,
       'not less than',
     );
     limit(
-      'Going, maximum',
+      tpl('Going, maximum', 'النائمة، الأقصى', const []),
       StairRules.treadMax,
       space.treadMm,
       space.treadMm <= StairRules.treadMax.value + 0.5,
@@ -1369,7 +1369,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Shear in the flight',
+        name: tpl('Shear in the flight', 'القص في الرحلة', const []),
         passes: shear.passes,
         detail: shear.reason.isEmpty
             ? '${shear.verdict}. $kStairShearAssumptions'
@@ -1400,7 +1400,7 @@ class StairDetailer {
     final riseShortMm = riseRequiredMm - riseMm;
     checks.add(
       StairCheck(
-        name: 'Rise from the risers',
+        name: tpl('Rise from the risers', 'ارتفاع القلبات', const []),
         passes: riseShortMm.abs() <= 1,
         detail: () {
           String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
@@ -1454,7 +1454,7 @@ class StairDetailer {
     // balanced section's steel would read as a designed stair.
     checks.add(
       StairCheck(
-        name: 'Section capacity in bending',
+        name: tpl('Section capacity in bending', 'قدرة القطاع على العزم', const []),
         passes: !d.momentOverLimit,
         detail: d.momentOverLimit
             ? 'OVER LIMIT  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} '
@@ -1476,7 +1476,7 @@ class StairDetailer {
     if (!saw) {
       checks.add(
         StairCheck(
-          name: 'Main steel provided against required',
+          name: tpl('Main steel provided against required', 'الحديد الرئيسي الموجود مقابل المطلوب', const []),
           passes: asMain + 1e-6 >= d.asRequired,
           value: '${asMain.toStringAsFixed(0)} mm²/m',
           limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
@@ -1493,7 +1493,7 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: 'Main bar spacing',
+          name: tpl('Main bar spacing', 'تباعد الأسياخ الرئيسية', const []),
           passes: spacingMain <= 200 + 1e-6,
           value: '${spacingMain.toStringAsFixed(0)} mm',
           limit: '200 mm',
@@ -1504,7 +1504,7 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: 'Hogging steel provided against required',
+          name: tpl('Hogging steel provided against required', 'حديد الأعلى الموجود مقابل المطلوب', const []),
           passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
           value: '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm²/m',
           limit: '${asTop.toStringAsFixed(0)} mm²/m',
@@ -1516,7 +1516,7 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: 'Distribution steel',
+          name: tpl('Distribution steel', 'حديد التوزيع', const []),
           passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
           value: '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm²/m',
           limit: '${asDist.toStringAsFixed(0)} mm²/m',
@@ -1535,7 +1535,7 @@ class StairDetailer {
 
     checks.add(
       StairCheck(
-        name: 'Clear height between stacked flights',
+        name: tpl('Clear height between stacked flights', 'الارتفاع الصافي بين القلبات المتراكبة', const []),
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
         value: '${clearance.toStringAsFixed(0)} mm',
         limit: '${StairRules.headroomMin.value.round()} mm',
@@ -1547,7 +1547,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Landing top steel over the flight edge',
+        name: tpl('Landing top steel over the flight edge', 'حديد أعلى البسطة فوق حرف الرحلة', const []),
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
         value:
             '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm²/m',
@@ -1626,7 +1626,7 @@ class StairDetailer {
           );
     checks.add(
       StairCheck(
-        name: 'Landing bars anchored into their support',
+        name: tpl('Landing bars anchored into their support', 'تثبيت حديد البسطة في ركيزتها', const []),
         passes:
             availableIntoSupport != null &&
             availableIntoSupport + 1e-6 >= ldHooked,
@@ -1668,7 +1668,7 @@ class StairDetailer {
     if (landingBeamDesign != null) {
       checks.add(
         StairCheck(
-          name: 'Landing beam carries the flights',
+          name: tpl('Landing beam carries the flights', 'كمرة البسطة شايلة القلبات', const []),
           passes: landingBeamDesign.passes,
           value:
               'M ${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN·m، '
@@ -1705,7 +1705,7 @@ class StairDetailer {
     // carried by nothing.
     checks.add(
       StairCheck(
-        name: 'Beam at the landing level',
+        name: tpl('Beam at the landing level', 'كمرة عند منسوب البسطة', const []),
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
         // A condition on a stated input, not a number: both cells hold the
@@ -1743,7 +1743,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Anchorage into the landing',
+        name: tpl('Anchorage into the landing', 'التثبيت في البسطة', const []),
         passes: landing + 1e-6 >= ld,
         value: '${landing.toStringAsFixed(0)} mm',
         limit: '${ld.toStringAsFixed(0)} mm',
@@ -1758,7 +1758,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Crank fits inside the waist',
+        name: tpl('Crank fits inside the waist', 'المقص جوه السماكة', const []),
         passes: crank.fits,
         value: '${depthNeeded.toStringAsFixed(0)} mm',
         limit: '${designT.toStringAsFixed(0)} mm',
@@ -1784,7 +1784,7 @@ class StairDetailer {
     if (drop == null || drop <= 0) {
       checks.add(
         StairCheck(
-          name: 'Drop at the bottom landing',
+          name: tpl('Drop at the bottom landing', 'الهبوط عند البسطة السفلية', const []),
           passes: true,
           // Nothing to compare: the stair starts at floor level. Not a pass -
           // no comparison was made - so the tab says NOT APPLICABLE.
@@ -1816,7 +1816,7 @@ class StairDetailer {
       ].where((d) => d < base.barMm && d <= barFits).fold<double>(0, math.max);
       checks.add(
         StairCheck(
-          name: 'Anchorage in the drop',
+          name: tpl('Anchorage in the drop', 'التثبيت في الهبوط', const []),
           passes: fits,
           value: '${verticalMm.toStringAsFixed(0)} mm',
           limit: '${ldHooked.toStringAsFixed(0)} mm',
@@ -2158,7 +2158,7 @@ class StairDetailer {
     // ---- the checks that only a saw-tooth has -----------------------------
     checks.add(
       StairCheck(
-        name: 'Main steel per step',
+        name: tpl('Main steel per step', 'الحديد الرئيسي لكل درجة', const []),
         passes: 2 * barArea + 1e-6 >= design.asPerStepMm2,
         detail:
             '2 x ${base.barMm.round()} = ${(2 * barArea).toStringAsFixed(0)} '
@@ -2172,7 +2172,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Distribution steel, saw-tooth',
+        name: tpl('Distribution steel, saw-tooth', 'حديد التوزيع في السلم المسنن', const []),
         passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
         detail:
             '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
@@ -2189,7 +2189,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Hangers at the risers',
+        name: tpl('Hangers at the risers', 'المعلّقات عند القوائم', const []),
         passes: hangerArea + 1e-6 >= 0.10 * design.asPerStepMm2,
         detail:
             '2 phi ${hangerDia.round()} = ${hangerArea.toStringAsFixed(0)} '
@@ -2202,7 +2202,7 @@ class StairDetailer {
     final hangerDepth = base.coverMm + hangerDia + hangerBend;
     checks.add(
       StairCheck(
-        name: 'Hanger bend fits inside the tooth',
+        name: tpl('Hanger bend fits inside the tooth', 'ثنية المعلّق جوه السن', const []),
         passes: hangerDepth + 1e-6 <= designT,
         detail:
             '${hangerDepth.toStringAsFixed(0)} mm needed with cover, bar and a '
@@ -2213,7 +2213,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'The tooth is thickest at the riser',
+        name: tpl('The tooth is thickest at the riser', 'السن أتخن عند القائمة', const []),
         // With no tooth entered this read 0 + 1e-6 >= 0 and passed: a check
         // satisfied by an absent input. A missing value is a refusal by name.
         passes:
@@ -2661,8 +2661,8 @@ StairCheck _lapStaggerRow({required StairInput base}) {
   final lapMm = base.lapLengthMm;
   final centresMm = base.lapCentresMm;
   if (lapMm == null || centresMm == null) {
-    return const StairCheck(
-      name: 'Lap splices staggered',
+    return StairCheck(
+      name: tpl('Lap splices staggered', 'توزيع الأطوال المتداخلة', const []),
       passes: false,
       detail:
           'NOT APPLICABLE  this stair has no lap splices: every mark runs from '
@@ -2675,7 +2675,7 @@ StairCheck _lapStaggerRow({required StairInput base}) {
   final ok = lapStaggerOk(lapMm: lapMm, centresMm: centresMm);
   final required = 1.3 * lapMm;
   return StairCheck(
-    name: 'Lap splices staggered',
+    name: tpl('Lap splices staggered', 'توزيع الأطوال المتداخلة', const []),
     passes: ok,
     detail: ok
         ? 'PASS  lap centres ${centresMm.toStringAsFixed(0)} mm against the '
