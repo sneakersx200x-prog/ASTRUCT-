@@ -4118,6 +4118,8 @@ const Map<String, String> _units = {
   'cm': 'سم',
   'm': 'م',
   'kg': 'كجم',
+  't': 'طن',
+  'pcs': 'قطعة',
   'ton': 'طن',
 };
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
+import '../l10n.dart';
 
 /// One colour per material, and nothing else in colour.
 ///
@@ -153,7 +154,10 @@ class MaterialCard extends StatelessWidget {
                         ),
                       ),
                       TextSpan(
-                        text: ' $unit',
+                        // The unit in the reader's language: the card holds the
+                        // sheet's own symbol and the dictionary is where kg
+                        // becomes كجم.
+                        text: '\u00A0${unitOf(unit)}',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
