@@ -22,7 +22,66 @@ permissions:
   contents: read
 
 jobs:
+  # The goldens are the only guard that sees a screen move. The suite runs with
+  # `--exclude-tags golden`, so a golden red never reached a number before: a
+  # picture could go pale and the gate still read green. This job runs them on
+  # their own and prints their own count, beside the suite's.
+  #
+  # It stops the release, not the APK. A moved picture is a reason not to ship;
+  # it is not a reason to have no build in hand while it is fixed.
+  golden:
+    runs-on: ubuntu-latest
+    outputs:
+      reds: ${{ steps.count.outputs.reds }}
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: the goldens, on their own
+        id: count
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          flutter test --reporter json --timeout 90s --tags golden \
+            > build/golden.json || true
+          rc=0
+          python3 tool/known_reds.py --from build/golden.json --goldens-only \
+            > build/golden-verdict.txt 2>&1 || rc=$?
+          cat build/golden-verdict.txt
+          n=$(grep -c '^  !! ' build/golden-verdict.txt || true)
+          echo "reds=$n" >> "$GITHUB_OUTPUT"
+          echo "golden: $n red(s)" >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: Keep the goldens' evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-evidence
+          path: |
+            apps/mobile_app/build/golden.json
+            apps/mobile_app/build/golden-verdict.txt
+          if-no-files-found: warn
+
   apk:
+    needs: golden
+    # Always: the golden job decides whether this commit ships, never whether
+    # it builds. The release step below is the one that asks.
+    if: always()
     runs-on: ubuntu-latest
     # The workflow default is read. Creating a release needs write, and a job
     # that asks for it explicitly is the only place in this file that gets it:
@@ -285,6 +344,14 @@ jobs:
       # The verdict and the reporter's own log, kept as an artifact: a run's
       # log needs a token to read, and the file the gate wrote used to die with
       # the runner. This is the record of why the gate said no.
+      - name: the two numbers
+        if: always()
+        run: |
+          set -euo pipefail
+          suite=$(grep -c '^  !! ' build/verdict.txt || true)
+          echo "السويت $suite · الجولدِن ${{ needs.golden.outputs.reds }}" \
+            >> "$GITHUB_STEP_SUMMARY"
+
       - name: Keep the gate's evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -427,7 +494,7 @@ jobs:
       #
       # No --prerelease and no --draft: the tag the app reads is the latest one.
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/heads/release/')
+        if: startsWith(github.ref, 'refs/heads/release/') && needs.golden.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

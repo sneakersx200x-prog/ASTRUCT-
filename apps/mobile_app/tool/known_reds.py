@@ -153,6 +153,13 @@ def main():
     ap.add_argument('--from', dest='src', help='a captured flutter test json log')
     ap.add_argument('--list', action='store_true', help='print the list and exit')
     ap.add_argument(
+        '--goldens-only',
+        action='store_true',
+        help='the log is the golden job\'s run alone: the suite is not in it, '
+             'so only the golden list is held to shrinking. The suite list is '
+             'checked by the gate\'s own run, which is where that log comes '
+             'from.')
+    ap.add_argument(
         '--no-goldens',
         action='store_true',
         help='the log was captured with the golden tag excluded, so the golden '
@@ -215,8 +222,9 @@ def main():
     unknown = [(f, t) for (f, t) in failed
                if not is_known(f, t) and not is_known_golden(f, t)]
     red_names = {t for (_f, t) in failed}
-    stale = [(f, t) for f, tests in known.items() for t in tests
-             if t not in red_names]
+    stale = [] if args.goldens_only else [
+        (f, t) for f, tests in known.items() for t in tests
+        if t not in red_names]
     # A golden that was never run is not a golden that went green. The suite
     # runs with `--exclude-tags golden`, so not one of the 292 listed goldens
     # can appear in this log; comparing the list against a log that cannot
