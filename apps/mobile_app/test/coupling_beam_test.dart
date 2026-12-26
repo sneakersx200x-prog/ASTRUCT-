@@ -37,9 +37,24 @@ void main() {
   });
 
   test('l_n/h at 2 is the diagonal route', () {
-    final r = couplingBeam(beam(clearSpan: 800, depth: 400, bar: 16, bars: 4, d: 350));
+    // 6T16 at 45 degrees: A_sd = 1206.37 mm2, q_u = 6.783 N/mm2, over the
+    // 3.1305 limit - so the route is right and the member is still not a design.
+    final r = couplingBeam(
+      beam(clearSpan: 800, depth: 400, bar: 16, bars: 6, d: 350),
+    );
     expect(r.ratio, closeTo(2.0, 1e-9));
     expect(r.route, CouplingRoute.diagonals);
+    expect(r.computed, isFalse);
+  });
+
+  test('a member inside the limit is computed', () {
+    // 4T16 at 45 degrees but a deeper web: d = 600 mm takes q_u to 2.638
+    // against the same 3.1305 limit, so this one passes.
+    final r = couplingBeam(
+      beam(clearSpan: 800, depth: 650, bar: 16, bars: 4, d: 600),
+    );
+    expect(r.qU, closeTo(2.638, 0.005));
+    expect(r.limitBinds, isFalse);
     expect(r.computed, isTrue);
   });
 
@@ -58,8 +73,12 @@ void main() {
     expect(r.oneSetAreaMm2, closeTo(804.25, 0.01));
     expect(r.qU, closeTo(4.522, 0.005));
     expect(r.limit, closeTo(3.1305, 0.0005));
+    // The limit governs, so this is not a design: the number is printed with
+    // its failure and the member is not computed. The engine does not pick a
+    // bigger bar on the engineer's behalf.
     expect(r.limitBinds, isTrue);
-    expect(r.notes.any((n) => n.contains('the limit governs')), isTrue);
+    expect(r.computed, isFalse);
+    expect(r.stops.any((s) => s.contains('eq [6-66] is exceeded')), isTrue);
   });
 
   test('three bars in a set is stopped by the clause, not computed', () {

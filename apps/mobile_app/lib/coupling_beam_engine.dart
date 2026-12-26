@@ -204,10 +204,17 @@ CouplingBeamResult couplingBeam(CouplingBeamInput i) {
     '${_n(limit)} N/mm² — eq [6-66] p.6-94.',
   );
   if (qU > limit) {
-    notes.add(
-      'the limit governs: eq [6-66] caps q_u at ${_n(limit)} N/mm² and the '
-      'steel asked for ${_n(qU)}. Either the section is too small or the '
-      'diagonal steel is more than the web can take.',
+    // A member over the limit is not a design, so it is a stop and not a note:
+    // the number is printed with its failure and nothing downstream can take it
+    // as a passing member. The engine does not iterate to a bigger bar or a
+    // thicker web - that is a choice between a section, a diameter and a bar
+    // count, and a schedule that settled one of them itself would be printing
+    // an arrangement nobody chose.
+    stops.add(
+      'eq [6-66] is exceeded: q_u = ${_n(qU)} N/mm² against a limit of '
+      '${_n(limit)} N/mm². Either the section is too small or the diagonal '
+      'steel is more than the web can take, and which of the two changes is a '
+      'design choice this member does not make.',
     );
   }
   notes.add(
@@ -221,6 +228,7 @@ CouplingBeamResult couplingBeam(CouplingBeamInput i) {
     qU: qU,
     limit: limit,
     oneSetAreaMm2: oneSet,
+    stops: stops,
     notes: notes,
   );
 }
