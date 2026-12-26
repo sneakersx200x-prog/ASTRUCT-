@@ -436,6 +436,29 @@ List<StepValue> seismicMinimumSteps(
       ? ' · والحائط متقال إنه مش جزء من النظام المقاوم للزلازل (6-8-1)، فالبند مش واجب عليه والأرقام دي اللي كان هيطلبها'
       : '';
 
+  // 6-8-3-6, printed p.6-93 (PDF 286): an element that is not counted as part
+  // of the seismic-resisting system is not therefore free of the code. It takes
+  // a minimum of ductility (أ), is designed for the moments and shears that
+  // follow from the seismic lateral displacement or detailed so that plastic
+  // hinges can form (ب), and carries transverse ties per 6-2-2-8-6-2 or
+  // 6-2-2-8-6-3 so those hinges can form (ج). The engine said only that the
+  // seismic minimums were not required of such a wall, which read as the code
+  // having nothing to say about it.
+  if (seismicWall == false) {
+    out.add(
+      const StepValue.computed(
+        'seismic_outside_system',
+        '6-8-3-6 p.6-93: الحائط مش محسوب جزءًا من النظام المقاوم للزلازل، '
+            'فبند 6-8-3 مش واجب عليه — لكن 6-8-3-6 بيطلب له: (أ) حد أدنى من '
+            'المطاولة، (ب) تصميم لعزوم وقوى الإزاحة الجانبية الزلزالية أو '
+            'تفاصيل تسمح بمفصلات لدنة، (ج) كانات عرضية طبقًا للبند 6-2-2-8-6-2 '
+            'أو 6-2-2-8-6-3. الورقة بتحسب (ج) في صف الكانات، و(أ) و(ب) '
+            'اشتراطات على المهندس يقول إنها اتحققت — المحرك مابيستنتجهاش.',
+        StepBasis.code,
+      ),
+    );
+  }
+
   // 6-8-3-3-1 (أ) — vertical distributed steel, and the governing comparison
   // against 6-5 in the same sentence, because the wall has to meet both.
   final vShort = m.verticalRequiredMm2 - m.verticalProvidedMm2;
