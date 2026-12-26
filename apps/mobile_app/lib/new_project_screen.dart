@@ -108,7 +108,11 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       });
       return;
     }
-    if (store != null) AppState.instance.project = p;
+    // Opened through the one function that opens a project: it adopts the
+    // stored theme and footings, seeds the footings from the model and bumps
+    // the revision. Written here as a plain assignment, a project made from
+    // this screen had none of that - it opened, and it was not open.
+    if (store != null) await AppState.instance.openProject(p);
     if (!mounted) return;
     Navigator.of(context).pop<Project>(p);
   }
