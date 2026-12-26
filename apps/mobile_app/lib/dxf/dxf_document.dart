@@ -18,6 +18,7 @@
 // the ones that follow) build a drawing out of lines, circles, text and
 // dimensions; this file only turns that drawing into DXF.
 
+import 'arabic_shaping.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -409,7 +410,10 @@ class DxfDocument {
     DxfAlign align = DxfAlign.left,
   }) => entities.add(
     DxfText(
-      s,
+      // The one place a string becomes a text entity, so every plate carries
+      // its Arabic shaped and ordered: a plain word here is a word that reads
+      // backwards and unjoined in any viewer that does not shape it itself.
+      arabicForDxf(s),
       at: DxfPoint(x, y),
       heightMm: heightMm,
       layer: layer,
