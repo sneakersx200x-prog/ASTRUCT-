@@ -158,6 +158,8 @@ const List<String> coveredFields = <String>[
   'Aggregate nominal size (aggregate picker)',
   'Smallest formwork dimension (aggregate screen)',
   'Member dimension mm (plan editor)',
+  'What-if section b (charts)',
+  'Torsion T (beam line)',
 ];
 
 final RegExp _parseCall = RegExp(r'(double|num|int)\.(tryParse|parse)\(');
@@ -222,6 +224,8 @@ void main() {
     final source = <String>[
       'test/arabic_digits_fields_test.dart',
       'test/arabic_digits_more_fields_test.dart',
+      'test/arabic_digits_charts_test.dart',
+      'test/arabic_digits_chain_test.dart',
     ].map((p) => File(p).readAsStringSync()).join('\n');
     // The screen is in brackets after the field's own name; the name is what
     // has to appear in the behavioural test.
