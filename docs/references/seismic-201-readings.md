@@ -20,35 +20,35 @@ so far gives PDF = printed + 25 (141=116, 147=122, 150=125, 162=137, 163=138,
 the chapters, so each row carries its own page and its own offset, and a row
 without a footer read is marked as not read rather than computed.
 
-| clause | printed page | PDF page | offset | read |
-| --- | --- | --- | --- | --- |
-| 8-1-2 | 108 | 133 | +25 | verification pass |
-| 8-4-1 | 116 | 141 | +25 | verification pass |
-| 8-4-1-1 | 116 | 141 | +25 | verification pass |
-| 8-4-1-4 | 120 | 145 | +25 | verification pass |
-| 8-4-2-1-3 | 120 | 145 | +25 | verification pass |
-| 8-4-2-1-4 | 120 | 145 | +25 | verification pass |
-| 8-4-2-2 | 123 | 148 | +25 | verification pass |
-| 8-4-2-5 | 126 | 151 | +25 | verification pass |
-| 8-4-2-6 | 126 | 151 | +25 | verification pass |
-| 8-4-2-7 | 126 | 151 | +25 | verification pass |
-| 8-4-3 | 126 | 151 | +25 | 25 December: time-history representation, 8-4-3-1 General and 8-4-3-2 artificial records |
-| 8-6-3-2 | 129 | 154 | +25 | verification pass |
-| 8-6-3-3 | 130 | 155 | +25 | verification pass |
-| 8-7-1 | 134 | 159 | +25 | verification pass |
-| 8-7-3 | 136 and 137 | 161 and 162 | +25 | 25 December: the method starts on 136 (8-7-3-2 General, Eq 8-16), lambda is on 137 |
-| 8-7-3-2-1 | 136 | 161 | +25 | verification pass |
-| 8-7-3-2-2 | 137 | 162 | +25 | 24 December, from the image |
-| 8-7-3-2-3 | 137 and 138 | 162 and 163 | +25 | 24 December, from the image |
-| 8-7-3-2-4 | 138 and 139 | 163 and 164 | +25 | 25 December: starts on 138 (Eq 8-19), item 4 (1.2 for 0.6) on 139 |
-| 8-7-3-3 | 139 | 164 | +25 | verification pass |
-| 8-7-3-5-1 | 143 | 168 | +25 | verification pass |
-| 8-7-3-5-2 | 145 | 170 | +25 | 24 December, from the image |
-| 8-7-4 | 146 | 171 | +25 | verification pass |
-| 8-8-2-2 | 150 | 175 | +25 | verification pass |
-| 8-8-2-4 | 151 | 176 | +25 | verification pass |
-| 8-8-2-6 | 152 | 177 | +25 | verification pass |
-| 8-8-3-2 | 154 | 179 | +25 | verification pass |
+| clause | printed page | PDF page | offset | page | read on that page |
+| --- | --- | --- | --- | --- | --- |
+| 8-1-2 | 108 | 133 | +25 | footer read | clause not re-read |
+| 8-4-1 | 116 | 141 | +25 | footer read | clause not re-read |
+| 8-4-1-1 | 116 | 141 | +25 | footer read | clause not re-read |
+| 8-4-1-4 | 117 | 142 | +25 | footer read | page 117 read: items 2-4 of the a_g rules; the clause number is not printed in the margin of this scan |
+| 8-4-2-1-3 | 120 | 145 | +25 | footer read | heading 8-4-2-1 read on 120; this sub-clause not re-read |
+| 8-4-2-1-4 | 120 | 145 | +25 | footer read | heading 8-4-2-1 read on 120; this sub-clause not re-read |
+| 8-4-2-2 | 123 | 148 | +25 | footer read | clause not re-read |
+| 8-4-2-5 | 126 | 151 | +25 | footer read | clause not re-read |
+| 8-4-2-6 | 126 | 151 | +25 | footer read | clause not re-read |
+| 8-4-2-7 | 126 | 151 | +25 | footer read | clause not re-read |
+| 8-4-3 | 126 | 151 | +25 | footer read | yes - 8-4-3-1 General and 8-4-3-2 artificial records, read 25 December |
+| 8-6-3-2 | 129 | 154 | +25 | footer read | clause not re-read |
+| 8-6-3-3 | 130 | 155 | +25 | footer read | clause not re-read |
+| 8-7-1 | 134 | 159 | +25 | footer read | clause not re-read |
+| 8-7-3 | 136 and 137 | 161 and 162 | +25 | footer read | yes - 8-7-3-2 General and Eq 8-16 on 136, lambda on 137 |
+| 8-7-3-2-1 | 136 | 161 | +25 | footer read | clause not re-read |
+| 8-7-3-2-2 | 137 | 162 | +25 | footer read | clause not re-read |
+| 8-7-3-2-3 | 137 and 138 | 162 and 163 | +25 | footer read | clause not re-read |
+| 8-7-3-2-4 | 138 and 139 | 163 and 164 | +25 | footer read | yes - Eq 8-19 opens on 138, item 4 on 139 |
+| 8-7-3-3 | 139 | 164 | +25 | footer read | clause not re-read |
+| 8-7-3-5-1 | 143 | 168 | +25 | footer read | clause not re-read |
+| 8-7-3-5-2 | 145 | 170 | +25 | footer read | clause not re-read |
+| 8-7-4 | 146 | 171 | +25 | footer read | clause not re-read |
+| 8-8-2-2 | 150 | 175 | +25 | footer read | clause not re-read |
+| 8-8-2-4 | 151 | 176 | +25 | footer read | clause not re-read |
+| 8-8-2-6 | 152 | 177 | +25 | footer read | clause not re-read |
+| 8-8-3-2 | 154 | 179 | +25 | footer read | clause not re-read |
 
 ## The clause the element-action gap cites, as it is printed
 
@@ -66,8 +66,33 @@ and its item 5, printed page 138 (PDF 163), as printed:
 transcribed as printed; the space is a typographical error of the book, not of
 this record.
 
-The same page carries the next heading, 8-7-3-4 «تأثير عزوم اللي الإضافية /
-Accidental Torsional Effects», with M_ti = e_ai F_i as eq (8-19).
+The same page carries the next heading, **8-7-3-2-4** «تأثير عزوم اللي
+الإضافية / Accidental Torsional Effects», with M_ti = e_ai F_i as eq (8-19).
+This line said 8-7-3-4 and that number is a different clause, on printed pages
+140-142, which nobody has read: the heading on 138 is 8-7-3-2-4, corrected here
+on 25 December against the page.
+
+## The audit of this file, 25 December
+
+The index owner reported eight rows with the wrong printed page and one clause
+with the wrong number. Checked against the pages rather than accepted:
+
+- **The offset holds at +25 on every page this file cites.** Nineteen footers
+  were rendered and read (PDF 133, 141, 145, 148, 151, 154, 155, 159, 161, 162,
+  163, 164, 168, 170, 171, 175, 176, 177, 179) and every one prints its PDF
+  page minus 25: 108, 116, 120, 123, 126, 129, 130, 134, 136, 137, 138, 139,
+  143, 145, 146, 150, 151, 152, 154. No row was off by one through the offset.
+- **The defect is clause-to-page, not arithmetic.** Printed 120 (PDF 145) was
+  rendered and read: it carries the headings «٨-٤-٢ التمثيل الأساسي للأحمال
+  الناتجة عن الزلازل» and «٨-٤-٢-١ عام», so it cannot be the page 8-4-1-4 was
+  read on. That row now says 117 (PDF 142), which was rendered and read: items
+  ٢ to ٤ of the a_g rules.
+- **One clause number was wrong** and is corrected above: the heading on printed
+  138 is 8-7-3-2-4, not 8-7-3-4.
+- **Every other row lost its claim.** The table now has a column that says
+  whether the clause was seen on the page or only the footer was read. Twenty-two
+  of the twenty-seven rows say «clause not re-read»: their page is the footer's
+  and their clause is not, until each is read again.
 
 ## The wind clause
 
