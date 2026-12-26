@@ -138,7 +138,9 @@ void main() {
     expect(d.anchorageRatio, closeTo(0.864181, 1e-5)); // C175
   });
 
-  test('cracking reproduces his C181 to C189', () {
+  test('cracking: the section values are his, and the width follows the '
+      'code, not his sheet (C181..C189)', () {
+    // Every number up to the strain is his cell, character for character.
     expect(d.asPerMetre, closeTo(4531.143, 0.01)); // C181
     expect(d.aCef, closeTo(212500, 0.5)); // C182
     expect(d.rhoR, closeTo(0.021323, 1e-5)); // C183
@@ -146,8 +148,17 @@ void main() {
     expect(d.momentService, closeTo(4885.714, 0.01)); // C185
     expect(d.fs, closeTo(162.823835, 1e-5)); // C186
     expect(d.epsSm, closeTo(0.000814119, 1e-8)); // C187
-    expect(d.wk, closeTo(0.199013, 1e-5)); // C188
-    expect(d.crackRatio, closeTo(0.995065, 1e-5)); // C189
+    // The width is where the two part company, and the code is the reference:
+    // [4-85] (p.4-67) is eps_sm = (f_s/E_s)(1 - b1 b2 (f_sr/f_s)^2), and the
+    // bracket is in the print. With this cap M_cr ~ 6415 kNm against a service
+    // moment of 4885.714, so M_cr/M >= 1, the bracket goes negative and the
+    // width is zero: the section is at or below its cracking moment.
+    // His sheet's C188 is 0.199013 and its C189 is 0.995065, which is
+    // eps_sm = 162.82/200000 with no bracket at all - the formula with the
+    // bracket left out. The difference is recorded here, not hidden.
+    expect(d.wk, 0.0); // C188: 0.199013 on his sheet, 0.0 by [4-85]
+    expect(d.crackRatio, 0.0); // C189: 0.995065 on his sheet, 0.0 by [4-85]
+    expect(d.crackLine, startsWith('PASS'));
   });
 
   diameterLoop();
@@ -162,8 +173,18 @@ void main() {
 
 void diameterLoop() {
   test('the diameter loop reproduces his C277 to C280', () {
+    // The loop's own inputs, with the two cells the cracking requirement needs:
+    // his service moment (C185) and the exposure section whose limit is 0.20 mm
+    // (C188/C189). Without them the crack term is not computed and the loop
+    // picks the flexure-only diameter, which is a different design.
     final d = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        fcu: 30,
+        fy: 400,
+        maxAggregateMm: 20,
+        msXKnm: 4885.714,
+        crackSection: ExposureSection.second,
+      ),
     )!;
     final o = d.barOptions();
     expect(o.length, 4);
