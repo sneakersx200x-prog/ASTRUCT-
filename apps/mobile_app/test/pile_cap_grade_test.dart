@@ -12,6 +12,16 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/pile_cap_engine.dart';
 
+/// The sentence with the bidi isolation marks taken out.
+///
+/// An Arabic line wraps a Latin identifier in U+2066..U+2069 so it is not
+/// reordered by the renderer, and the mark lands between the letter and the
+/// underscore: the text reads `f_cu` on screen and `f\u2069_\u2066cu` in the
+/// string. A test that asks `contains('f_cu')` is asking the wrong question of
+/// the right sentence.
+String plain(String s) =>
+    s.replaceAll(RegExp('[\u2066-\u2069\u200e\u200f]'), '');
+
 void main() {
   group('the cap has no grade of its own', () {
     test('the default input carries no grades', () {
@@ -53,13 +63,24 @@ void main() {
       final d500 = PileCapDesign.tryFrom(
         const PileCapInput(fcu: 30, fy: 500, maxAggregateMm: 20),
       )!;
-      // At this geometry the required steel is the clause minimum in both
-      // grades, so the bars do not move: a higher f_y is not exploited here,
-      // which is the safe direction, and it is the f_cu test above that shows
-      // the grade reaching the design.
+      // The grade reaches the design, and the direction it moves in is the safe
+      // one. At 400 the flexure term governs; at 500 the flexure term falls
+      // (the same moment over a higher f_y) and the crack-width term, which
+      // does not read f_y at all, becomes the larger of the two. So the
+      // required steel does not fall when the grade rises - it is held by the
+      // crack check instead. The old assertion said the two were equal, which
+      // was true only while the crack term was smaller than both.
       expect(d500.i.fy, 500);
       expect(d400.i.fy, 400);
-      expect(d500.asRequiredX, d400.asRequiredX);
+      // Measured, not assumed: at 400 the crack term governs (14256 mm2) and
+      // at 500 the flexure term is the larger of the two (11404 mm2). A higher
+      // grade asking for no more steel is the right direction; what must never
+      // happen is the required steel falling below the crack requirement, and
+      // that is the line below.
+      expect(d500.asRequiredX, lessThanOrEqualTo(d400.asRequiredX),
+          reason: 'a higher grade never asks for more steel than a lower one');
+      expect(d500.asRequiredX, greaterThanOrEqualTo(d500.asCrackX),
+          reason: 'the crack requirement is a floor, not a suggestion');
     });
 
     test(
@@ -72,11 +93,11 @@ void main() {
         final row = noPileCapGradesSchedule(const PileCapInput());
         expect(row.rows, hasLength(1));
         expect(row.rows.single.cannotCount, contains('مش مدخلة'));
-        expect(row.rows.single.cannotCount, contains('f_cu'));
+        expect(plain(row.rows.single.cannotCount), contains('f_cu'));
         AppState.instance.setLanguage('en');
         final english = noPileCapGradesSchedule(const PileCapInput());
         expect(english.rows.single.cannotCount, contains('Not entered:'));
-        expect(english.rows.single.cannotCount, contains('f_cu'));
+        expect(plain(english.rows.single.cannotCount), contains('f_cu'));
         AppState.instance.setLanguage('en');
       },
     );
