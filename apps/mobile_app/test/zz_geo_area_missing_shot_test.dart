@@ -79,6 +79,29 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('a saved project with no load key reads the same as a zero', (
+    t,
+  ) async {
+    // The 28 retrieval sites on this screen read a missing key as 0
+    // (`decoded?.load ?? 0`). This is the proof that the two states are one
+    // state on the page: a project that never had the key and a project that
+    // holds a zero both say the area is not computed, and neither prints a
+    // number.
+    await open(t, state: '{$soil,"founding":8,"qAll":150}');
+    final row = find.textContaining('Required area');
+    await t.scrollUntilVisible(
+      row,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    expect(row, findsOneWidget);
+    final text = (t.widget<Text>(row)).data!;
+    expect(text.contains('not computed'), isTrue, reason: text);
+    expect(RegExp(r'\d').hasMatch(text), isFalse, reason: text);
+    await t.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a load and a footprint: the row prints the area', (t) async {
     await open(
       t,
