@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:engineering_core/engineering_core.dart'
     show BrickType, MixInputs, MortarMix;
 
-import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
+import 'aggregate_engine.dart'
+    show AggregateType, kDefaultKind, kDefaultNominalMaxMm;
 import 'assistant/assistant_screen.dart';
 import 'assistant/online/online_section.dart';
 import 'feedback/feedback_action.dart';
 import 'materials/material_inputs.dart';
+import 'aggregate_writer.dart';
 import 'app_state.dart';
 import 'error_log_screen.dart';
 import 'reports_screen.dart';
@@ -564,14 +566,17 @@ class _AggregateSettingsState extends State<AggregateSettings> {
   void _saveSize(String raw) {
     final v = double.tryParse(raw.trim());
     if (v == null || v <= 0) return;
-    AppState.instance.touch('aggregate', 'nominalMaxMm', v);
-    AppState.instance.touch('aggregate', 'sizeConfirmed', 'true');
+    writeAggregateSize(v);
     setState(() => _sizeConfirmed = true);
   }
 
   void _saveKind(String kind) {
-    AppState.instance.touch('aggregate', 'kind', kind);
-    AppState.instance.touch('aggregate', 'kindConfirmed', 'true');
+    writeAggregateKind(
+      AggregateType.values.firstWhere(
+        (k) => k.name == kind,
+        orElse: () => kDefaultKind,
+      ),
+    );
     setState(() => _kind = kind);
   }
 
