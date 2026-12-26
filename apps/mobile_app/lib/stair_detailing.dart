@@ -2054,11 +2054,13 @@ class StairDetailer {
               : tpl(
                   '{0} of vertical anchorage in the {1} drop against {2} with a '
                       '90 deg bend ({3} straight): short by {4}. What passes: a '
-                      'drop of {5}, or a bar of {6}, which develops in what is '
-                      'there.',
+                      'drop of {5}, or a smaller bar ({6} would develop in what '
+                      'is there) - and a smaller bar re-runs the steel design, '
+                      'it is not a free pass.',
                   '{0} تثبيت رأسي في هبوط {1} مقابل {2} بكسرة 90° ({3} مستقيم): '
-                      'ناقص {4}. واللي بيعدّي: هبوط {5}، أو قطر {6} بيتحقق في '
-                      'اللي موجود.',
+                      'ناقص {4}. واللي بيعدّي: هبوط {5}، أو قطر أصغر ({6} بيتحقق '
+                      'في اللي موجود) — والقطر الأصغر بيعيد حساب الحديد، مش '
+                      'حل ببلاش.',
                   [
                     iso('${verticalMm.toStringAsFixed(0)} mm'),
                     iso('${drop.toStringAsFixed(0)} mm'),
@@ -2685,6 +2687,9 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         const [],
       ),
       source: 'table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)',
+      // The table and its steel-grade equation were read at printed 4-65 and
+      // recorded in docs/clause-readings.md with their row values.
+      tag: StairTag.codeVerified,
     );
   }
   final e = stairDeflectionExemption(
@@ -2707,6 +2712,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       source: 'table 4-10 on printed 4-65 (PDF 145), read on the total depth; '
           'Eq [4-81] for the steel grade; waiver stated in 6-2-1-2-1 item 1 on '
           'printed 6-4',
+      tag: StairTag.codeVerified,
     );
   }
   // The table does not exempt the member, so cl. 3-4-1 asks for the
@@ -2782,6 +2788,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       ),
       source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
           'and 4-63, Eq [4-73] to [4-76]',
+      tag: StairTag.codeVerified,
     );
   }
   return StairCheck(
@@ -2807,6 +2814,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
         'and 4-63, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
         'Ec from Eq [2-1] on printed 2-23',
+    tag: StairTag.codeVerified,
   );
 }
 
@@ -2948,6 +2956,9 @@ StairCheck _lapStaggerRow({required StairInput base}) {
         const [],
       ),
       source: source,
+      // Item ب of 4-2-5-4-1 was read at printed 4-57 (PDF 137) and is recorded
+      // in docs/references/ecp203-readings.md, so the row is the code's.
+      tag: StairTag.codeVerified,
     );
   }
   final ok = lapStaggerOk(lapMm: lapMm, centresMm: centresMm);
@@ -2956,13 +2967,28 @@ StairCheck _lapStaggerRow({required StairInput base}) {
     name: tpl('Lap splices staggered', 'توزيع الأطوال المتداخلة', const []),
     passes: ok,
     detail: ok
-        ? 'PASS  lap centres ${centresMm.toStringAsFixed(0)} mm against the '
-              '${required.toStringAsFixed(0)} mm floor (1.3 x a '
-              '${lapMm.toStringAsFixed(0)} mm lap)'
-        : 'FAIL  lap centres ${centresMm.toStringAsFixed(0)} mm against the '
-              '${required.toStringAsFixed(0)} mm floor (1.3 x a '
-              '${lapMm.toStringAsFixed(0)} mm lap): short by '
-              '${(required - centresMm).toStringAsFixed(0)} mm',
+        ? tpl(
+            'PASS  lap centres {0} mm against the {1} mm floor (1.3 x a {2} mm '
+                'lap)',
+            'عدّى — مراكز التداخل {0} مقابل الحد {1} (1.3 × تداخل {2})',
+            [
+              iso(centresMm.toStringAsFixed(0)),
+              iso(required.toStringAsFixed(0)),
+              iso(lapMm.toStringAsFixed(0)),
+            ],
+          )
+        : tpl(
+            'FAIL  lap centres {0} mm against the {1} mm floor (1.3 x a {2} mm '
+                'lap): short by {3} mm',
+            'فشل — مراكز التداخل {0} مقابل الحد {1} (1.3 × تداخل {2}): ناقص {3}',
+            [
+              iso(centresMm.toStringAsFixed(0)),
+              iso(required.toStringAsFixed(0)),
+              iso(lapMm.toStringAsFixed(0)),
+              iso((required - centresMm).toStringAsFixed(0)),
+            ],
+          ),
     source: source,
+    tag: StairTag.codeVerified,
   );
 }

@@ -67,6 +67,29 @@ final _stairs = <String, StairInput?>{
     dropMm: 450,
     liveSustainedShare: 0.3,
   ),
+  'a stair whose drop is too short': const StairInput(
+    fy: 400,
+    fcu: 25,
+    coverMm: 25,
+    exposureSection: ExposureSection.first,
+    dropMm: 300,
+  ),
+  'a stair whose lap passes': const StairInput(
+    fy: 400,
+    fcu: 25,
+    coverMm: 20,
+    exposureSection: ExposureSection.first,
+    lapLengthMm: 600,
+    lapCentresMm: 800,
+  ),
+  'a stair whose lap is too close': const StairInput(
+    fy: 400,
+    fcu: 25,
+    coverMm: 20,
+    exposureSection: ExposureSection.first,
+    lapLengthMm: 600,
+    lapCentresMm: 700,
+  ),
 };
 
 void main() {
