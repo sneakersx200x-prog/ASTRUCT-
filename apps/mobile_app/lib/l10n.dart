@@ -928,6 +928,8 @@ const Map<String, String> _ar = {
   'whole': 'كامل',
   'All floors': 'كل الطوابق',
   'no column fails in this model': 'لا يوجد عمود راسب في هذا المجسم',
+  '{0} columns are not computed: {1} - no load or no analysis, so nothing was compared on them':
+      '{0} عمود مش محسوب: {1} — مفيش حمل أو مفيش تحليل، فمفيش حاجة اتقارنت عليهم',
   '{0} columns fail and carry their number in the model':
       'الأعمدة الراسبة {0} وتحمل رقمها في المجسم',
 

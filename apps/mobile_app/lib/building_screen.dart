@@ -54,7 +54,7 @@ class BuildingScreen extends StatelessWidget {
     // screen is this screen's change.
     body: ValueListenableBuilder<int>(
       valueListenable: AppState.instance.valueRevision,
-      builder: (context, _, __) => BuildingModelView(model: model),
+      builder: (context, _, _) => BuildingModelView(model: model),
     ),
   );
 }
@@ -748,6 +748,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       final worst = rows
           .map((g) => g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil)
           .reduce((a, b) => a > b ? a : b);
+      // A utilisation of zero is a column nothing was computed for, not a
+      // column that passed: it is named in [_notComputed] and the footer says
+      // so. It gets no failure dot, because it has not failed either.
+      if (worst <= 0) continue;
       if (worst <= 1.0) continue;
       out.add(
         B3Marker(
@@ -763,8 +767,32 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     return out;
   }
 
+  /// The columns the design has no utilisation for: the engine refused them
+  /// (it names them in `unanalysed`), or it designed them on no load at all.
+  ///
+  /// They are not failures and they are not passes. A building whose columns
+  /// are half uncomputed read as "no column fails" before, because the only
+  /// state the picture carried was a failure dot - and a man reads no dot as a
+  /// column that passed.
+  List<String> _notComputed(ColumnsDesign design) {
+    final out = <String>{...design.unanalysed};
+    for (final node in _model.columns) {
+      final rows = design.groups.where((g) => g.code.startsWith(node.id));
+      if (rows.isEmpty) {
+        out.add('C${node.id}');
+        continue;
+      }
+      final worst = rows
+          .map((g) => g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil)
+          .reduce((a, b) => a > b ? a : b);
+      if (worst <= 0) out.add('C${node.id}');
+    }
+    return out.toList()..sort();
+  }
+
   Widget _controls(Palette p) {
     final failed = _markers(_design.design, p).where((m) => m.failed).length;
+    final notComputed = _notComputed(_design.design);
     final hidden = _hiddenLine();
     return Container(
       padding: const EdgeInsets.fromLTRB(
@@ -959,6 +987,25 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: p.warning,
+                ),
+              ),
+            ),
+          // The third state comes first: a building with uncomputed columns
+          // is not a building that passed, whatever the columns that did run
+          // came to.
+          if (notComputed.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                trf('{0} columns are not computed: {1} - no load or no analysis, '
+                    'so nothing was compared on them', [
+                  '${notComputed.length}',
+                  notComputed.join(', '),
+                ]),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: context.palette.review,
                 ),
               ),
             ),
