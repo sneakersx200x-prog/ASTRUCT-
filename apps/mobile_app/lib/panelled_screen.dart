@@ -31,12 +31,24 @@ class PanelledScreen extends StatefulWidget {
 class _PanelledScreenState extends State<PanelledScreen> {
   int _tab = 0;
 
-  /// Which reference supplies the coefficients: the table first (the code
-  /// prints none, and the engineer's order puts Dr Shaker next), Grashoff as
-  /// the other option, marked PRACTICE.
-  String get _method =>
-      AppState.instance.project?.value<String>('panelled', 'sharesMethod') ??
-      'table';
+  /// Which reference supplies the coefficients.
+  ///
+  /// When the live load is entered the lecture's own rule decides (slide 7: at
+  /// 5.0 kN/m2 or less the C.P. table, above it Grashoff), and the line under
+  /// the field says which number it decided on. Without a live load the
+  /// engineer's choice stands, because a rule with no number to apply is not a
+  /// rule. Both methods are PRACTICE: 6-2-4 p.6-16 prints no coefficients.
+  String get _method {
+    final stored = AppState.instance.project?.value<String>(
+      'panelled',
+      'sharesMethod',
+    );
+    final live = _in('liveKnm2');
+    if (live != null) {
+      return panelledMethodFor(liveKnm2: live)?.method ?? stored ?? 'table';
+    }
+    return stored ?? 'table';
+  }
 
   ({PanelledShares? shares, String? refusal}) _shares() {
     final short = _in('shortSpanM');
@@ -61,9 +73,88 @@ class _PanelledScreenState extends State<PanelledScreen> {
     setState(() {});
   }
 
+  /// The panel load built from the panel's own geometry, when the fields it
+  /// needs are entered. Null means the build-up was not filled in - the
+  /// engineer typed W_av - not that the load is zero.
+  ({
+    double slabKnm2,
+    double beamKN,
+    double areaM2,
+    double averageKnm2,
+    String basis,
+  })?
+  get _average {
+    final covering = _in('coveringKnm2');
+    final live = _in('liveKnm2');
+    final length = _in('totalBeamLengthM');
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    final ts = _in('slabThicknessMm');
+    final width = _in('beamWidthMm');
+    final depth = _in('beamDepthMm');
+    if (covering == null ||
+        live == null ||
+        length == null ||
+        short == null ||
+        long == null ||
+        ts == null ||
+        width == null ||
+        depth == null) {
+      return null;
+    }
+    return panelledAverageLoad(
+      shortSpanM: short,
+      longSpanM: long,
+      slabThicknessMm: ts,
+      coveringKnm2: covering,
+      liveKnm2: live,
+      beamWidthMm: width,
+      beamDepthMm: depth,
+      totalBeamLengthM: length,
+    );
+  }
+
+  /// The load the beams are designed on: the build-up when it is filled in,
+  /// otherwise the number the engineer typed.
+  double? get _w => _average?.averageKnm2 ?? _in('wAverageKnm2');
+
+  /// The panel's area, computed from the two spans. It is not an input: a
+  /// typed area that disagrees with the spans is a second truth.
+  double? get _areaM2 {
+    final short = _in('shortSpanM');
+    final long = _in('longSpanM');
+    if (short == null || long == null) return null;
+    return short * long;
+  }
+
+  /// The slab of the grid, when the fields it needs are there.
+  ({
+    double tsLowMm,
+    double tsHighMm,
+    double wsKnm2,
+    double dShortMm,
+    double dLongMm,
+    String basis,
+  })?
+  get _slab {
+    final covering = _in('coveringKnm2');
+    final live = _in('liveKnm2');
+    final short = _in('shortSpanM');
+    final ts = _in('slabThicknessMm');
+    if (covering == null || live == null || short == null || ts == null) {
+      return null;
+    }
+    return panelledSlabFor(
+      shortSpanM: short,
+      slabThicknessMm: ts,
+      coveringKnm2: covering,
+      liveKnm2: live,
+    );
+  }
+
   List<String> get _unset => [
     for (final entry in {
-      'W_av kN/m²': 'wAverageKnm2',
+      if (_average == null) 'W_av kN/m²': 'wAverageKnm2',
       'short span m': 'shortSpanM',
       'long span m': 'longSpanM',
       'B1 spacing m': 'b1SpacingM',
@@ -86,7 +177,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
 
   /// The share one direction takes, and the beam designed on it.
   PanelledBeamDesign? _beam({required bool shortDirection}) {
-    final w = _in('wAverageKnm2');
+    final w = _w;
     final short = _in('shortSpanM');
     final long = _in('longSpanM');
     final spacing = _in(shortDirection ? 'b1SpacingM' : 'b2SpacingM');
@@ -249,16 +340,33 @@ class _PanelledScreenState extends State<PanelledScreen> {
         value: shares == null
             ? tr('not set')
             : shares.spanRatio.toStringAsFixed(2),
-        source: shares?.basis ?? '',
-        note:
-            shares != null && (shares.spanRatio < 1.0 || shares.spanRatio > 1.5)
-            ? tr('outside the 1.0 to 1.5 the clause asks for')
-            : (_method == 'grashoff'
-                  ? tr('Grashoff, the option: alpha + beta = 1')
-                  : tr(
-                      'the table: alpha and beta multiply W_av, they do not '
-                      'add to one',
-                    )),
+        source: '6-2-4 p.6-16',
+        note: shares == null
+            ? null
+            : (shares.spanRatio < 1.0 || shares.spanRatio > 1.5
+                  ? (isArabic
+                        ? 'النسبة ${shares.spanRatio.toStringAsFixed(2)} خارج الحد ١٫٠ إلى ١٫٥ اللي بيطلبه 6-2-4 ص.٦-١٦'
+                        : 'the ratio ${shares.spanRatio.toStringAsFixed(2)} is outside the 1.0 to 1.5 that 6-2-4 p.6-16 asks for')
+                  : (isArabic
+                        ? 'النسبة ${shares.spanRatio.toStringAsFixed(2)} داخل الحد ١٫٠ إلى ١٫٥ بتاع 6-2-4 ص.٦-١٦'
+                        : 'the ratio ${shares.spanRatio.toStringAsFixed(2)} is inside the 1.0 to 1.5 of 6-2-4 p.6-16')),
+      ),
+      SheetValue(
+        label: tr('Panel area'),
+        value: _areaM2 == null ? tr('not set') : _areaM2!.toStringAsFixed(1),
+        unit: unitOf('m²'),
+        source: isArabic
+            ? 'المحاضرة سلايد ١ — مش بند'
+            : 'lecture slide 1 - not a clause',
+        note: _areaM2 == null
+            ? null
+            : (_areaM2! > 400
+                  ? (isArabic
+                        ? 'المساحة ${_areaM2!.toStringAsFixed(1)} m² فوق الحد ٤٠٠ m² اللي المحاضرة بتطبعه في سلايد ١'
+                        : 'the area ${_areaM2!.toStringAsFixed(1)} m² is over the 400 m² the lecture prints on slide 1')
+                  : (isArabic
+                        ? 'المساحة ${_areaM2!.toStringAsFixed(1)} m² تحت الحد ٤٠٠ m² بتاع سلايد ١'
+                        : 'the area ${_areaM2!.toStringAsFixed(1)} m² is under the 400 m² of slide 1')),
       ),
       SheetValue(
         label: tr('alpha, short direction'),
@@ -274,6 +382,64 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ? tr('alpha + beta = 1 by the formula, not by the code')
             : tr('multiplies W_av for the beams spanning the long way'),
       ),
+      if (_average != null) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('THE PANEL LOAD'), trailing: '3-2-1-1 p.3-2'),
+        const SizedBox(height: 4),
+        SheetValue(
+          label: tr('W_av, built from the panel'),
+          value: _average!.averageKnm2.toStringAsFixed(2),
+          unit: unitOf('kN/m²'),
+          source: _average!.basis,
+          note: isArabic
+              ? 'البلاطة ${_average!.slabKnm2.toStringAsFixed(2)} + وزن الشبكة ${_average!.beamKN.toStringAsFixed(1)} kN على ${_average!.areaM2.toStringAsFixed(1)} m²'
+              : 'the slab ${_average!.slabKnm2.toStringAsFixed(2)} + the grid ${_average!.beamKN.toStringAsFixed(1)} kN over ${_average!.areaM2.toStringAsFixed(1)} m²',
+        ),
+      ],
+      if (_slab != null) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('THE SLAB'), trailing: '4-3-1-3-2 · lecture 6-8'),
+        const SizedBox(height: 4),
+        SheetValue(
+          label: tr('Slab thickness'),
+          value: _in('slabThicknessMm')!.toStringAsFixed(0),
+          unit: 'mm',
+          source: '4-3-1-3-2 p.4-66',
+          note: isArabic
+              ? 'المحاضرة: من ${_slab!.tsLowMm.toStringAsFixed(0)} إلى ${_slab!.tsHighMm.toStringAsFixed(0)} mm (Ls/45 إلى Ls/35)'
+              : 'the lecture: ${_slab!.tsLowMm.toStringAsFixed(0)} to ${_slab!.tsHighMm.toStringAsFixed(0)} mm (Ls/45 to Ls/35)',
+        ),
+        SheetValue(
+          label: tr("Slab's own load ws"),
+          value: _slab!.wsKnm2.toStringAsFixed(2),
+          unit: unitOf('kN/m²'),
+          source: '3-2-1-1 p.3-2',
+        ),
+        SheetValue(
+          label: tr('d, short direction'),
+          value: _slab!.dShortMm.toStringAsFixed(0),
+          unit: 'mm',
+          source: isArabic
+              ? 'المحاضرة سلايد ٨ — مش بند'
+              : 'lecture slide 8 - not a clause',
+          note: 'ts - 20',
+        ),
+        SheetValue(
+          label: tr('d, long direction'),
+          value: _slab!.dLongMm.toStringAsFixed(0),
+          unit: 'mm',
+          source: isArabic
+              ? 'المحاضرة سلايد ٨ — مش بند'
+              : 'lecture slide 8 - not a clause',
+          note: 'ts - 30',
+        ),
+        SheetValue(
+          label: tr("Slab's main steel"),
+          value: panelledSlabSteelMm2PerM.toStringAsFixed(0),
+          unit: unitOf('mm²/m'),
+          source: panelledSlabSteelBasis,
+        ),
+      ],
       const SizedBox(height: 10),
       for (final entry in [
         (tr('B1, short direction'), b1),
@@ -482,6 +648,9 @@ class _PanelledScreenState extends State<PanelledScreen> {
         runSpacing: 10,
         children: [
           _num('W_av kN/m²', 'wAverageKnm2'),
+          _num('Covering kN/m²', 'coveringKnm2'),
+          _num('Live load kN/m²', 'liveKnm2'),
+          _num('Grid length m', 'totalBeamLengthM'),
           _num('Short span m', 'shortSpanM'),
           _num('Long span m', 'longSpanM'),
           _num('B1 spacing m', 'b1SpacingM'),
@@ -512,6 +681,25 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ),
         ],
       ),
+      if (_in('liveKnm2') != null) ...[
+        const SizedBox(height: 6),
+        SheetValue(
+          label: tr('Which method, and why'),
+          value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
+          source: 'PRACTICE | lecture 2 slide 7',
+          note: isArabic
+              ? 'الحمل الحي ${_in('liveKnm2')!.toStringAsFixed(1)} kN/m² '
+                    '${_method == 'grashoff' ? 'أكبر من' : 'عند أو أقل من'} '
+                    'الحد ٥٫٠ بتاع المحاضرة سلايد ٧، فـ'
+                    '${_method == 'grashoff' ? 'معادلات جراشوف' : 'جدول د. شاكر البهيري ص.١٧٨'} هي اللي بتشتغل. '
+                    '6-2-4 ص.٦-١٦ مابيطبعش القاعدة.'
+              : 'the live load ${_in('liveKnm2')!.toStringAsFixed(1)} kN/m² is '
+                    '${_method == 'grashoff' ? 'above' : 'at or under'} the 5.0 of '
+                    'lecture slide 7, so '
+                    '${_method == 'grashoff' ? 'the Grashoff formulas' : "Dr Shaker El-Beheiry's table p.178"} '
+                    'apply. 6-2-4 p.6-16 prints no such rule.',
+        ),
+      ],
       const SizedBox(height: 6),
       _block(
         isArabic
