@@ -781,7 +781,9 @@ List<ReportMember> seismicMembers({
   return [
     ReportMember(
       title: 'Seismic',
-      count: SeismicPdfReport.sheetCount,
+      // Counted from the report, not fixed at three: the assumptions page
+      // paginates by six, and the footer's «of N» has to agree with the pages.
+      count: SeismicPdfReport.sheetCountFor(report),
       verdicts: [
         report.values == null
             ? 'NOT COMPUTED: ${report.gates.length} questions or refusals, '

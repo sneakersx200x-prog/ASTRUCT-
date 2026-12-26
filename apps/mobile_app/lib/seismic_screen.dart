@@ -2259,7 +2259,7 @@ class _OpenItemsLine extends StatelessWidget {
 /// base shear already uses.
 ///
 /// The other five cases of item 1 are properties of an element - spans of
-/// 20.0 m or more, a cantilever over 50.0 m as printed, prestressed beams,
+/// 20.0 m or more, a cantilever over 5.0 m as printed on 145, prestressed beams,
 /// beams carrying columns, base isolation - and this page states only the last
 /// of them. A case the page cannot state is not a «no»: the row says the gate
 /// is open and shows the number that would apply.

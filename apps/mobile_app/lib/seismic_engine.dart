@@ -1986,6 +1986,32 @@ extension SeismicRun on SeismicActions {
       );
     }
 
+    // 8-7-4 item 1 p.146: d_s must not be less than the elastic displacement
+    // of 8-4-2-2. Here d_s = 0.7 R d_e, so the ratio is 0.7 R at every storey
+    // and the floor is met whenever R is above 1.43 - and every R in table
+    // (8-8) is. It is printed anyway, with the ratio, because a floor a man
+    // cannot see is a floor he cannot tell was considered; and it is printed as
+    // a statement rather than a check, because a check that cannot fail is
+    // worse than no check at all.
+    if (i.storeys.any((s) => (s.elasticDriftM ?? 0) > 0)) {
+      final ratio = 0.7 * r;
+      notes.add(
+        '8-7-4 بند 1 p.146: d_s = 0.7 R d_e = ${_n(ratio, 3)} × d_e، فالحد '
+        '«d_s مش أقل من الإزاحة المرنة» ${ratio >= 1.0 ? "متحقق ومش حاكم" : "مرفوض"} '
+        '— والنسبة ثابتة عند R = ${_n(r, 2)} مهما كانت الإزاحة، فمفيش فحص '
+        'بيفشل هنا؛ اللي بيفشل هو R نفسه لو نزل تحت 1.43، وده مش من جدول 8-8.',
+      );
+    }
+    // 8-7-4 item 3 p.146: displacements from a multi-modal or time-history
+    // analysis must not be less than 85 % of the equivalent static method's.
+    // This module performs neither, so the floor has nothing to compare and
+    // says so by name rather than being left out.
+    notes.add(
+      '8-7-4 بند 3 p.146: أرضية 85٪ من طريقة الحمل الاستاتيكي المكافئ مش '
+      'مفحوصة — البند بيخص تحليل مركب أو زمني، والموديول ده مابيعملهمش '
+      '(8-7-3-3 و8-4-3 بيترفضوا بالاسم).',
+    );
+
     final designBase = baseShear * amplification;
     final designForces = [
       for (final f in withTheta)

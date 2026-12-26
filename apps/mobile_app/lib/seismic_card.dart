@@ -439,7 +439,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
         'against the horizontal 0.25-0.6 and 2.5, and it is not computed '
         'here. 8-7-3-5-2 p.145 is the clause that decides whether it is '
         'applied at all: six cases, five of them properties of the element '
-        '(spans of 20.0 m or more, a cantilever over 50.0 m as printed, '
+        '(spans of 20.0 m or more, a cantilever over 5.0 m, '
         'prestressed beams, beams carrying columns, base isolation) and one '
         'the size of a_vg above 0.25g. The gate is in the engine; the '
         'spectrum behind it is still to be built.',
