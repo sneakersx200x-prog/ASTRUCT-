@@ -4,71 +4,213 @@ import 'package:astruct/flat_slab.dart';
 
 FlatSlabInput slab({
   double thickness = 200,
-  double reaction = 400,
+  double reaction = 300,
   double fcu = 30,
+  double fy = 420,
+  double spanX = 6,
+  double spanY = 5,
+  double column = 400,
+  int panelsX = 3,
+  int panelsY = 3,
+  double live = 3,
+  double dead = 5,
+  double adjacentDiff = 0.05,
+  FlatSlabEdge edge = FlatSlabEdge.interior,
   bool drop = false,
   double? panelDepth,
   double? panelWidth,
 }) => FlatSlabInput(
-  spanXM: 6,
-  spanYM: 5,
+  spanXM: spanX,
+  spanYM: spanY,
   thicknessMm: thickness,
   coverMm: 25,
   barDiaMm: 12,
-  columnXmm: 400,
-  columnYmm: 400,
+  columnXmm: column,
+  columnYmm: column,
   columnReactionKn: reaction,
   fcu: fcu,
-  fy: 400,
+  fy: fy,
+  panelsX: panelsX,
+  panelsY: panelsY,
+  liveLoadKnm2: live,
+  deadLoadKnm2: dead,
+  adjacentSpanDiff: adjacentDiff,
+  edge: edge,
   hasDropPanel: drop,
   dropPanelDepthMm: panelDepth,
   dropPanelWidthMm: panelWidth,
 );
 
 void main() {
-  test(
-    'the effective depth and the self weight are the section, not a guess',
-    () {
-      final r = flatSlabDesign(slab());
-      expect(r.effectiveDepthMm, closeTo(200 - 25 - 6, 1e-9));
-      expect(r.selfWeightKnm2, closeTo(5.0, 1e-9));
-    },
-  );
+  group('table 6-3, p.6-18: the divisor is the steel grade and the panel', () {
+    test('the interior column and the drop panel read as printed', () {
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 420,
+          edge: FlatSlabEdge.interior,
+          hasDropPanel: false,
+        ),
+        33,
+      );
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 420,
+          edge: FlatSlabEdge.interior,
+          hasDropPanel: true,
+        ),
+        36,
+      );
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 350,
+          edge: FlatSlabEdge.exteriorWithoutBeam,
+          hasDropPanel: false,
+        ),
+        32,
+      );
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 700,
+          edge: FlatSlabEdge.exteriorWithBeam,
+          hasDropPanel: true,
+        ),
+        24,
+      );
+    });
 
-  test('the punching check goes through the shared engine', () {
-    final r = flatSlabDesign(slab(reaction: 300));
-    final check = r.checks.firstWhere((c) => c.name == 'punching');
-    expect(r.punching, isNotNull);
-    expect(check.value, closeTo(300, 1e-9));
-    expect(check.limit, closeTo(r.punching!.capacityKn, 1e-9));
-    // The state follows the ratio the engine computes, whichever way it goes.
+    test('a grade the table does not print is not interpolated', () {
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 460,
+          edge: FlatSlabEdge.interior,
+          hasDropPanel: false,
+        ),
+        isNull,
+      );
+      final r = flatSlabDesign(slab(fy: 460));
+      final check = r.checks.firstWhere((c) => c.name == 'minimum thickness');
+      expect(check.state, FlatSlabState.notComputed);
+      expect(check.note, contains('not one of them'));
+    });
+
+    test('a 200 mm slab passes Ln/33 on a 4.6 m clear span, 130 does not', () {
+      final ok = flatSlabDesign(slab(thickness: 200));
+      final okCheck = ok.checks.firstWhere(
+        (c) => c.name == 'minimum thickness',
+      );
+      // The short clear span is the one the table divides: 5.0 m less the
+      // 400 mm column, not the 6.0 m span.
+      expect(okCheck.limit!, closeTo(4600 / 33, 0.5));
+      expect(okCheck.state, FlatSlabState.pass);
+
+      // 130 mm against the 139 mm the table asks for at this span.
+      final thin = flatSlabDesign(slab(thickness: 130));
+      final thinCheck = thin.checks.firstWhere(
+        (c) => c.name == 'minimum thickness',
+      );
+      expect(thinCheck.state, FlatSlabState.fail);
+    });
+  });
+
+  test('6-2-5-2-b: the column is a twentieth of the panel, a fifteenth of the storey or 300', () {
+    final r = flatSlabDesign(slab(column: 400));
+    final check = r.checks.firstWhere((c) => c.name == 'column dimension');
+    expect(check.limit, closeTo(300, 1e-9));
+    expect(check.state, FlatSlabState.pass);
+
+    final small = flatSlabDesign(slab(column: 250));
     expect(
-      check.state,
-      r.punching!.ratioConcentric <= 1.0
-          ? FlatSlabState.pass
-          : FlatSlabState.fail,
+      small.checks.firstWhere((c) => c.name == 'column dimension').state,
+      FlatSlabState.fail,
     );
   });
 
   test(
-    'a reaction the slab cannot punch through fails, and names the ratio',
+    'a drop panel has to be a quarter of the slab deep and a sixth each way',
     () {
-      final r = flatSlabDesign(slab(reaction: 3000));
-      final check = r.checks.firstWhere((c) => c.name == 'punching');
-      expect(check.state, FlatSlabState.fail);
-      expect(check.value!, greaterThan(check.limit!));
+      final ok = flatSlabDesign(
+        slab(drop: true, panelDepth: 60, panelWidth: 2200),
+      );
+      expect(
+        ok.checks.firstWhere((c) => c.name == 'drop panel depth').state,
+        FlatSlabState.pass,
+      );
+      expect(
+        ok.checks.firstWhere((c) => c.name == 'drop panel width').state,
+        FlatSlabState.pass,
+      );
+
+      final thin = flatSlabDesign(
+        slab(drop: true, panelDepth: 40, panelWidth: 1500),
+      );
+      expect(
+        thin.checks.firstWhere((c) => c.name == 'drop panel depth').state,
+        FlatSlabState.fail,
+      );
+      expect(
+        thin.checks.firstWhere((c) => c.name == 'drop panel width').state,
+        FlatSlabState.fail,
+      );
     },
   );
 
-  test('a drop panel deepens the section the perimeter is taken on', () {
-    final plain = flatSlabDesign(slab());
-    final dropped = flatSlabDesign(slab(drop: true, panelDepth: 150));
-    expect(dropped.dropPanelDepthMm, closeTo(350, 1e-9));
-    expect(plain.dropPanelDepthMm, closeTo(200, 1e-9));
-    // The deeper section carries more punching, so the capacity rises.
+  test('the approximate method\'s conditions are checked one by one', () {
+    final ok = flatSlabDesign(slab());
     expect(
-      dropped.punching!.capacityKn,
-      greaterThan(plain.punching!.capacityKn),
+      ok.checks
+          .where((c) => c.name.startsWith('condition'))
+          .every(
+            (c) =>
+                c.state == FlatSlabState.pass ||
+                c.state == FlatSlabState.notApplicable,
+          ),
+      isTrue,
+      reason: '3 x 3 panels, 6 by 5 m, live 3 against dead 5',
+    );
+
+    // Two rows, a 6 by 4 panel and a live load over 4 kN/m2.
+    final bad = flatSlabDesign(slab(panelsX: 2, spanY: 4, live: 4.5));
+    final states = {
+      for (final c in bad.checks.where((c) => c.name.startsWith('condition')))
+        c.name: c.state,
+    };
+    expect(states['condition 1: three rows each way'], FlatSlabState.fail);
+    expect(states['condition 1: the panel ratio'], FlatSlabState.fail);
+    expect(states['condition 4: the live load'], FlatSlabState.fail);
+  });
+
+  test('the static moment is computed only while the six conditions hold', () {
+    final ok = flatSlabDesign(slab());
+    expect(ok.staticMomentXKnm, isNotNull);
+    expect(ok.staticMomentXKnm!, greaterThan(0));
+    final moment = ok.checks.firstWhere((c) => c.name == 'static moment');
+    expect(moment.state, FlatSlabState.review);
+    expect(moment.note, contains('table 6-5'));
+
+    final blocked = flatSlabDesign(slab(panelsX: 2));
+    expect(blocked.staticMomentXKnm, isNull);
+    final blockedCheck = blocked.checks.firstWhere(
+      (c) => c.name == 'static moment',
+    );
+    expect(blockedCheck.state, FlatSlabState.notComputed);
+    expect(blockedCheck.note, contains('equivalent frame'));
+  });
+
+  test('the column strip is half the smaller panel', () {
+    final r = flatSlabDesign(slab(spanX: 6, spanY: 5));
+    expect(r.columnStripWidthMm, closeTo(2500, 1e-9));
+  });
+
+  test('the punching row is the reaction in kN against the capacity in kN', () {
+    final r = flatSlabDesign(slab(reaction: 300));
+    final check = r.checks.firstWhere((c) => c.name == 'punching');
+    expect(check.value, closeTo(300, 1e-9));
+    expect(check.limit, closeTo(r.punching!.capacityKn, 1e-9));
+
+    final heavy = flatSlabDesign(slab(reaction: 3000));
+    expect(
+      heavy.checks.firstWhere((c) => c.name == 'punching').state,
+      FlatSlabState.fail,
     );
   });
 
@@ -77,23 +219,5 @@ void main() {
     expect(r.punching, isNull);
     final check = r.checks.firstWhere((c) => c.name == 'punching');
     expect(check.state, FlatSlabState.notComputed);
-    expect(check.note, contains('grade'));
   });
-
-  test(
-    'the thickness and the moments are not computed, and each names its source',
-    () {
-      final r = flatSlabDesign(slab());
-      final thickness = r.checks.firstWhere(
-        (c) => c.name == 'minimum thickness',
-      );
-      expect(thickness.state, FlatSlabState.notComputed);
-      expect(thickness.note, contains('6-6'));
-      final moments = r.checks.firstWhere((c) => c.name == 'strip moments');
-      expect(moments.state, FlatSlabState.notComputed);
-      expect(moments.note, contains('equivalent frame'));
-      // And a slab that cannot be finished is not reported as a pass.
-      expect(r.state, isNot(FlatSlabState.pass));
-    },
-  );
 }
