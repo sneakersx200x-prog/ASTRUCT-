@@ -784,21 +784,56 @@ Frame3Envelope frame3Envelope(
           ),
       ];
 
+  // Every case is the same building: same nodes, same members, same sections,
+  // same ends. Only the load changes, so the stiffness is one matrix and the
+  // eighteen cases are eighteen load vectors against it. They used to be solved
+  // one at a time, each rebuilding and re-eliminating that identical matrix,
+  // which was 2.4 s of the 2.6 s this envelope cost on his building.
+  //
+  // The frames are still built per case, because the live pattern is a member
+  // load and a member load belongs to the member. What is shared is the
+  // elimination. [Frame3.solveCases] does the same arithmetic as solving each
+  // frame alone, so every number is unchanged; the guard below keeps that
+  // honest - if two cases ever differ in anything but their loads, they are
+  // solved separately rather than against one another's stiffness.
+  final built = <({String name, ModelFrame3 mf})>[
+    for (final entry in cases)
+      (
+        name: entry.name,
+        mf: frame3ForModel(
+          model,
+          fcuMpa: fcuMpa,
+          gRatio: gRatio,
+          columnSideMmByCode: columnSideMmByCode,
+          floorsPerGroup: floorsPerGroup,
+          spanLiveFactor: entry.live,
+          loads: entry.loads,
+          fcuForBeams: fcuForBeams,
+          fyForBeams: fyForBeams,
+        ),
+      ),
+  ];
+  final sharesOneStiffness = built.isNotEmpty &&
+      built.every((b) => _sameStiffness(built.first.mf.frame, b.mf.frame));
+  final results = sharesOneStiffness
+      ? built.first.mf.frame.solveCases([
+          for (final b in built)
+            Frame3Case(
+              memberLoads: [
+                for (final m in b.mf.frame.members)
+                  (m.wDownKNm, m.wLocalY, m.wLocalZ),
+              ],
+              loads: b.mf.frame.loads,
+            ),
+        ])
+      : [for (final b in built) b.mf.frame.solve()];
+
   final best = <String, ColumnEnvelopeMoment>{};
   final solved = <String>[];
-  for (final entry in cases) {
-    final mf = frame3ForModel(
-      model,
-      fcuMpa: fcuMpa,
-      gRatio: gRatio,
-      columnSideMmByCode: columnSideMmByCode,
-      floorsPerGroup: floorsPerGroup,
-      spanLiveFactor: entry.live,
-      loads: entry.loads,
-      fcuForBeams: fcuForBeams,
-      fyForBeams: fyForBeams,
-    );
-    final r = mf.frame.solve();
+  for (var ci = 0; ci < built.length; ci++) {
+    final entry = built[ci];
+    final mf = entry.mf;
+    final r = results[ci];
     solved.add(entry.name);
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
@@ -847,4 +882,45 @@ Frame3Envelope frame3Envelope(
       ...extraMissingCases,
     },
   );
+}
+
+/// Whether two frames differ in nothing but their loads: the same nodes, the
+/// same members, the same sections, the same ends.
+///
+/// [Frame3.solveCases] solves several load cases against one stiffness, which is
+/// only sound when the stiffness really is one. This is the check that makes it
+/// sound: a difference in anything a load does not touch, and the cases are
+/// solved one at a time instead.
+bool _sameStiffness(Frame3 a, Frame3 b) {
+  if (a.nodes.length != b.nodes.length) return false;
+  if (a.members.length != b.members.length) return false;
+  if (a.diaphragms.length != b.diaphragms.length) return false;
+  for (var i = 0; i < a.nodes.length; i++) {
+    final p = a.nodes[i], q = b.nodes[i];
+    if (p.x != q.x ||
+        p.y != q.y ||
+        p.z != q.z ||
+        p.fixX != q.fixX ||
+        p.fixY != q.fixY ||
+        p.fixZ != q.fixZ ||
+        p.fixRx != q.fixRx ||
+        p.fixRy != q.fixRy ||
+        p.fixRz != q.fixRz) {
+      return false;
+    }
+  }
+  for (var i = 0; i < a.members.length; i++) {
+    final p = a.members[i], q = b.members[i];
+    if (p.i != q.i ||
+        p.j != q.j ||
+        p.eModulusKNm2 != q.eModulusKNm2 ||
+        p.gModulusKNm2 != q.gModulusKNm2 ||
+        p.areaM2 != q.areaM2 ||
+        p.inertiaY != q.inertiaY ||
+        p.inertiaZ != q.inertiaZ ||
+        p.torsionJ != q.torsionJ) {
+      return false;
+    }
+  }
+  return true;
 }
