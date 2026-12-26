@@ -7,33 +7,43 @@ and `docs/clause-index-ch6.tsv`, both read from the code's own contents list —
 against `docs/clause-readings.md` and `docs/references/ecp203-readings.md` for
 whether the page itself was opened.
 
-Nothing here is changed in the code yet: a citation is corrected by opening the
-right page and reading it, not by swapping a number.
+**Updated the same night:** the pages were then opened, and the five steel rows
+now cite `6-2-1-2-3` — the one-way slab clause — with the items they actually
+use. What the pages print, and what the engine does with each item, is recorded
+in `docs/clause-readings.md` §«6-2-1-2-3».
 
-## Wrong clause, and it changes what the row stands on
+## Fixed: the wrong clause family, and one wrong clause
 
-| row | the app cites | what the index says that clause is | where the rule actually lives |
+| row | it cited | what the index says that clause is | what it cites now |
 | --- | --- | --- | --- |
-| Main steel provided, main bar spacing, hogging steel, distribution steel, minimum steel in the flight | `6-2-1-3` (items 4, 5, 7) | **6-2-1-3 = «البلاطات المصمتة المستطيلة ذات الاتجاهين»**, two-way solid slabs, p.6-7 (PDF 198). Its items print as أ، ب، ج، د — not 4, 5, 7 | **6-2-1-2-3 «التسليح»**, the reinforcement of **one-way** solid slabs, p.6-6 — recorded in `docs/clause-readings.md` |
-| Shear in the flight | `4-2-3-2` on printed 4-25, and Eq [4-29] on 4-19 | **4-2-3-2 = p.4-43, «إجهادات القص الاعتبارية الناتجة عن عزوم لي»** — shear stresses from torsion | **4-2-2-1-3, p.4-19, «القيمة الاعتبارية لمقاومة الخرسانة القصوى لإجهاد القص», Table 4-4, Eq [4-29]** — the equation the row already uses |
-| Crack width | `4-3-3` (printed 4-66 to 4-70), Eqs [4-83], [4-84], [4-85], tables 4-11 and 4-12 | **there is no 4-3-3 in chapter 4** — the index runs 4-3-1, 4-3-2, 4-3-2-1 … 4-3-2-7, and the cracking limit states are **4-3-2** (p.4-66 onwards) | 4-3-2-2 «استيفاء حالة حد التشخير» and its neighbours, p.4-66 to 4-73 |
-| Section capacity in bending | "the quadratic of 4-1 on printed 4-4" | p.4-4 is **4-2-1-2 «القطاعات المعرضة لعزوم انحناء»**, sections under bending; 4-1 is only the chapter's general considerations at p.4-1 | 4-2-1-2, p.4-4 |
+| Main steel provided, main bar spacing, hogging steel, distribution steel | `6-2-1-3` items 4, 5, 7 | **6-2-1-3 = «البلاطات المصمتة المستطيلة ذات الاتجاهين»**, two-way solid slabs, p.6-7 (PDF 198), items printed as أ، ب، ج، د | **6-2-1-2-3**, the reinforcement of **one-way** solid slabs, printed 6-6 and 6-7 (PDF 197, 198) |
+| Shear in the flight | `4-2-3-2` on printed 4-25 | **4-2-3-2 = p.4-43, «إجهادات القص الاعتبارية الناتجة عن عزوم لي»** — shear from torsion | **not yet corrected**: the rule and its Eq [4-29] are **4-2-2-1-3, p.4-19** (Table 4-4), and that page has not been opened here |
+| Crack width | `4-3-3` | **there is no 4-3-3 in chapter 4** — the cracking limit states are **4-3-2**, p.4-66 onwards | **not yet corrected**: the page has to be opened first |
+| Section capacity in bending | "the quadratic of 4-1 on printed 4-4" | p.4-4 is **4-2-1-2 «القطاعات المعرضة لعزوم انحناء»** | **not yet corrected** |
 
-A stair flight is a **one-way** member. Four of its five steel rows are judged
-against the **two-way** slab clause, and one cites a clause number that does not
-exist.
+A stair flight is a **one-way** member. Four of its steel rows were judged
+against the **two-way** slab clause, one cited a clause number that does not
+exist, and one cited the torsion clause for a shear check.
 
-## Citations that hold
+## Two badges that did not match their evidence
 
-| row | citation | evidence |
-| --- | --- | --- |
-| Landing bars anchored into their support, anchorage into the landing, anchorage in the drop | Eq 4-66, p.4-50, item ج p.4-51, table 4-7 p.4-52 | 4-2-5-1 «طول التماسك» is p.4-50 in the index, and `docs/clause-readings.md` records the ج item at p.4-51 |
-| Lap splices staggered | 4-2-5-4-1 item ب, printed 4-57 and 4-58 | index: 4-2-5-4-1 = p.4-57; `docs/references/ecp203-readings.md` §4-2-5-4-1 quotes it |
-| Deflection | table 4-10 and Eq [4-81], printed 4-65 | `docs/clause-readings.md` records the table's row values at ص.٤-٦٥ (PDF 145) |
-| Crank fits inside the waist | printed 4-52 | p.4-52 sits inside 4-2-5-1, which runs from p.4-50 to 4-53 |
-| Riser, going, risers in a flight, clear height | art. 100 of 119/2008 (secondary copy) | not the 2025 print: ARITHMETIC ONLY, and the row says why |
-| Comfort relation, riser minimum, going maximum | practice | no clause claims to exist |
-| Beam at the landing level | reference pp.200, 202 | practice: the 2025 print has no stair chapter |
+| row | was | why | is |
+| --- | --- | --- | --- |
+| Rise from the risers | CODE-VERIFIED | art. 100 of 119/2008, the same secondary-copy source the geometry rows refuse the badge for | ARITHMETIC ONLY |
+| Deflection, lap splices staggered | METHOD | table 4-10 and item ب of 4-2-5-4-1 are read at their pages and recorded | CODE-VERIFIED |
+| Main bar spacing, distribution steel, crank fits | METHOD | items 4 and 7 of 6-2-1-2-3 and the bend rule on printed 4-52 are now read | CODE-VERIFIED |
+
+## What the engine does with each limit, and where it was wrong
+
+| limit | the page | the engine | verdict |
+| --- | --- | --- | --- |
+| minimum steel, item 1 | 0.6/f_y A_c, and not less than 0.25 % mild, 0.15 % at f_cu ≤ 30, 0.18 % at ≥ 40, linear between | `max(0.6/f_y A_c, slabMinPct A_c)`, linear between 30 and 40 | matches |
+| main bar spacing, item 4 | not more than 200 mm in the moment regions | capped at 200 mm | matches |
+| bottom bars at supports, item 5 | not less than a third of the midspan positive steel | `bottomAtSupports = As/3`, carried to the schedule and the DXF | matches, but no check row prints it |
+| distribution steel, item 7 | not less than a fifth of the main steel, and not fewer than four bars a metre | a fifth, floored at five bars a metre (module, stricter, named) | matches and is stricter |
+| top mesh, item 9 | above 160 mm: 20 % in each direction, floor 5 Ø8 a metre | `t > 160 ? max(0.2 As, 5 Ø8)` | matches |
+| smallest main bar, item 8 | 6 mm straight, **8 mm bent** | nothing | **was missing**: a new row refuses a cranked bar under 8 mm |
+| top steel over a support | item 5 is about **bottom** bars | a third of the main steel, cited to item 5 | **wrong citation**: the third is the app's choice, and the source now says so |
 
 ## One row to check, not to change
 

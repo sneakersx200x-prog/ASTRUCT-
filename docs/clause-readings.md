@@ -187,3 +187,80 @@ against 25.7 so the table does not exempt; w = 5.98 dead + 3.00 live; M_cr 4.0,
 M_a 6.0 kNm, I_cr 10.2e6, I_e 25.6e6 mm4; immediate 8.0 mm under all loads and
 6.1 mm under the sustained part; delta = 8.0 + 6.1 = 14.1 mm against 10.0 mm
 (L/250) - **FAIL**, and the flight at that waist is not one to build.
+
+## 6-2-1-2-3 «التسليح» — the one-way slab's reinforcement (read 2026-12-27)
+
+Printed 6-6 and 6-7 (PDF 197 and 198), read at 400 and 600 dpi. The stair's
+flight is a one-way member, and this is the clause family that governs its steel.
+The clause the stair rows cited before — 6-2-1-3 — is the **two-way** slab
+section at p.6-7, whose items print as أ، ب، ج، د.
+
+| item | what the page prints | page |
+| --- | --- | --- |
+| 1 | «يجب ألا تقل نسبة التسليح في الاتجاه الرئيسي عن 0.6/f_y من مساحة القطاع الخرساني الفعلي (A_c) ولا يقل عن التالي: في حالة إستخدام الصلب الطري العادي لا تقل نسبة التسليح عن 0.25% … في حالة إستخدام الصلب ذو النتوءات عالي المقاومة … 0.15% في حالة f_cu ≤ 30 N/mm² … 0.18% في حالة f_cu ≥ 40 N/mm²» | 6-6 |
+| — | «تؤخذ النسبة من العلاقة الخطية للنسب السابقة في حالة 30 < f_cu < 40» — linear between the two percentages | 6-7 |
+| 4 | «لا تتعدى أكبر مسافة بين أسياخ التسليح الرئيسي في مناطق العزوم عن 200 مم» | 6-7 |
+| 5 | «ألا تقل مساحة مقطع أسياخ التسليح السفلية والممتدة إلى الركائز عن ثلث مساحة مقطع التسليح الموجب المستعمل في منتصف البحر» — a third, for the **bottom** bars reaching the supports | 6-7 |
+| 7 | «يجب ألا تقل مساحة مقطع أسياخ التوزيع العمودية على التسليح الرئيسي عن خُمس مساحة مقطع التسليح الرئيسي وأقل عدد لأسياخ التوزيع يمكن استعمالها أربعة أسياخ في المتر» — a fifth, and four bars a metre | 6-7 |
+| 8 | «أصغر قطر للأسياخ الرئيسية هو 6 مم للأسياخ المستقيمة و 8 مم للأسياخ المكسحة» — 6 mm straight, 8 mm bent | 6-7 |
+| 9 | «يجب وضع شبكة علوية في البلاطات ذات سمك أكبر من 160 مم لا تقل عن 20% من التسليح الرئيسي في كل اتجاه وبحد أدنى 5 Ø8 /م» — 20 %, floor 5 Ø8 a metre | 6-7 |
+
+**What the engine does with each.** Item 1: `slabMinPct` returns 0.15 % at or
+below f_cu 30, 0.18 % at or above 40, linear between, and the required area is
+the greater of that and 0.6/f_y A_c — the page. Item 4: the spacing is capped at
+200 mm. Item 5: `bottomAtSupports = As / 3`, carried to the bar schedule and the
+DXF. Item 7: a fifth of the main steel, with the module's own floor of five bars
+a metre where the page prints four — stricter, and named as the module's. Item 9:
+`t > 160 ? max(0.2 As, 5 Ø8)`. Item 8 was **not** applied: nothing refused a
+6 mm cranked bar, and a new row now does.
+
+**One row cited item 5 for the wrong steel.** The stair's top steel is taken as
+a third of the main steel, and it was cited to item 5 — but item 5 is about the
+bottom bars reaching the supports. The third for the top face is this app's
+choice, and the row's source now says so.
+
+## The shear clause, the seismic definitions, and the crack clause (read 2026-12-27)
+
+Read at 200 dpi from the same PDF. Three citations were wrong, and the pages say
+what the right ones are.
+
+**Shear — printed 4-17 (PDF 97), «٢-٢-٤ حالة حد المقاومة القصوى في القص»:**
+
+- «١-١-٢-٢-٤ قوة القص القصوى الاعتبارية في الكمرات» — أ: the shear is taken at the
+  critical section **d/2 from the face of the support**; ب: a load within 2d of
+  the face is taken at d/2 from the face.
+- App numbering, reversing the printed groups the way the index does: **4-2-2-1-1**,
+  p.4-17.
+
+**Shear — printed 4-19 (PDF 99), «٣-١-٢-٢-٤ القيمة الاعتبارية لمقاومة الخرسانة
+القصوى لإجهاد القص»:**
+
+> تصمم العناصر الإنشائية لمقاومة قوى القص بواسطة القطاع الخرساني فقط في حالة عدم
+> تعدي قيمة إجهادات القص القصوى بها والمحسوبة وفقا للمعادلة (٢٩-٤) …
+> **q_cu(uncracked) = 0.16 √(f_cu/γ_c) N/mm² — Eq [4-29]**
+
+App numbering: **4-2-2-1-3**, p.4-19. Table 4-4 on the same page gives q_umax by
+grade (0.22 at 20 to 0.38 at 60) for the shear from moments that may be ignored.
+
+**What the stair cited before:** `4-2-3-2 on printed 4-25` — the index gives
+4-2-3-2 as p.4-43, «إجهادات القص الاعتبارية الناتجة عن عزوم لي», shear from
+torsion. The row now cites 4-2-2-1-1 for the section and 4-2-2-1-3 for the
+capacity, both read.
+
+**Seismic — printed 6-78 (PDF 269), «٨-٦ الاشتراطات الخاصة لمقاومة أحمال الزلازل»:**
+
+- «١-٨-٦ عام», «١-١-٨-٦ تعريف العناصر الإنشائية»: the elements that resist seismic
+  action are defined — a beam (an element mainly in bending whose axial compression
+  does not exceed 0.04 A_c f_cu), a column, a frame, a shear wall (ductile, low-rise
+  and coupled), and coupled walls.
+- App numbering: **6-8-1-1**, p.6-78. The chapter 6 index gives 6-8-1 «عام» and
+  6-8-1-1 «تعريف العناصر الإنشائية» at p.6-78.
+
+**What the stair cited before:** `6-1-1-8-6`, which appears nowhere in the index —
+a mangled form of the printed ١-١-٨-٦. The sentence it supports was right: a stair
+is not one of the elements the clause defines. The number was not.
+
+**Crack width — `4-3-3` does not exist.** Chapter 4 runs 4-3-1 (deflection), then
+**4-3-2 «حالات حدود التشخير»** at p.4-66, then 4-3-2-1 … 4-3-2-7. The stair row
+cites 4-3-2 now. Its equations and tables (4-83, 4-84, 4-85, tables 4-11 and 4-12)
+have **not** been read here, so the row stays METHOD until they are.

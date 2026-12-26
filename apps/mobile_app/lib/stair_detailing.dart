@@ -494,7 +494,7 @@ class StairDetailer {
   /// negative, so every main bar is at the TOP face and every one of them is
   /// anchored into the beam the flight hangs from. There is no clause for a
   /// stair of any kind in ECP 2025; the section is designed under the slab
-  /// clause the app uses for the flight (6-2-1-1-1 to 6-2-1-3) with the
+  /// clause the app uses for the flight (6-2-1-2-1 to 6-2-1-2-3) with the
   /// cantilever's own moment, and the detailing is practice, printed as
   /// practice.
   static StairDetail _cantilever({
@@ -554,7 +554,7 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'As from the cantilever moment w L^2/2 on the slab clauses, '
-            '6-2-1-1-1 to 6-2-1-3; anchorage into the beam Ld with a 90 deg '
+            '6-2-1-2-1 to 6-2-1-2-3; anchorage into the beam Ld with a 90 deg '
             'bend, 0.75 Ld, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
             'free end is engineering practice — no clause',
         lengthBreakdown:
@@ -629,7 +629,7 @@ class StairDetailer {
         detail:
             '${asMain.toStringAsFixed(0)} mm2/m provided, '
             '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
-        source: tr('6-2-1-1-1 to 6-2-1-3, on the cantilever moment'),
+        source: tr('6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment'),
       ),
       StairCheck(
         name: tpl('Main bar spacing', 'تباعد الحديد الرئيسي', const []),
@@ -647,7 +647,10 @@ class StairDetailer {
             isArabic ? '\u2066200\u2069' : '200',
           ],
         ),
-        source: tr('6-2-1-3 item 4'),
+        source:
+            '6-2-1-2-3 item 4 on printed 6-7 (PDF 198): the greatest spacing of '
+            'the main bars in the moment regions is 200 mm',
+        tag: StairTag.codeVerified,
       ),
       StairCheck(
         name: tpl('Top bars anchored into the beam', 'تثبيت الأسياخ العلوية في الكمرة', const []),
@@ -679,6 +682,7 @@ class StairDetailer {
         source:
             'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
             '4 phi at a 240 grade, 8 phi from 25 mm',
+        tag: StairTag.codeVerified,
       ),
       // The same practice rule read backwards: Lc / 10 for the waist is the
       // same statement as Lc = 10 t for how far a waist can reach. Printing
@@ -757,11 +761,11 @@ class StairDetailer {
             '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend against '
             '${supportMm == null ? 'an unknown beam depth' : '${available.toStringAsFixed(0)} mm of beam'}.',
         // The code's own list of seismic-resisting elements, read at printed
-        // 6-78 (PDF 269), 6-1-1-8-6: a beam, a column, a frame, a shear wall. A
+        // 6-78 (PDF 269), 6-8-1-1: a beam, a column, a frame, a shear wall. A
         // stair is none of them, and nothing in 6-8 gives a stair a design
         // force. Saying nothing would read as "checked"; this says what is not
         // checked and what the code's silence means for the detailing.
-        'SEISMIC: the stair is not checked for seismic action. ECP 6-1-1-8-6 on '
+        'SEISMIC: the stair is not checked for seismic action. ECP 6-8-1-1 on '
             'printed 6-78 defines the seismic-resisting elements as beams, '
             'columns, frames and shear walls, and a stair is none of them; no '
             'clause in 6-8 gives a stair a design force. This model details the '
@@ -989,7 +993,7 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: asMain,
         source:
-            'As from the one-way slab design, 6-2-1-1-1 to 6-2-1-3; '
+            'As from the one-way slab design, 6-2-1-2-1 to 6-2-1-2-3; '
             'anchorage Ld measured HORIZONTALLY from the support face in the '
             'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
             'never bent at the concave top-face kink, detailing practice',
@@ -1117,7 +1121,7 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
         source: tr(
-          'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+          'one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3',
         ),
       ),
     );
@@ -1337,7 +1341,7 @@ class StairDetailer {
     checks.add(_lapStaggerRow(base: base));
 
     // ---- Crack width -------------------------------------------------------
-    // cl. 4-3-3 (printed 4-66 to 4-70): w_k = beta s_rm eps_sm, with s_rm from
+    // cl. 4-3-2 (printed 4-66 to 4-70): w_k = beta s_rm eps_sm, with s_rm from
     // Eq [4-84] and eps_sm from Eq [4-85]. Two inputs the module refuses to
     // invent: the exposure section of table 4-11 (p.4-68), which sets w_max, and
     // Ec, which is Eq [2-1] on p.2-23 - the code's own number, wired here
@@ -1359,9 +1363,9 @@ class StairDetailer {
     checks.add(_deflectionRow(base: base, d: d));
 
     // ---- Shear in the flight ----------------------------------------------
-    // The clause the code has for a slab's shear (4-2-3-2 on printed 4-25) and
-    // the equation behind it (Eq [4-29] on 4-19) are read; what the code does
-    // not have is a clause for an inclined member. The assumptions that fills
+    // The clause the code has for a slab's shear (4-2-2-1-3 on printed 4-19)
+    // and the section it is taken at (4-2-2-1-1 on printed 4-17) are read; what
+    // the code does not have is a clause for an inclined member. The assumptions that fills
     // are printed on the row with the numbers, not kept in the module, so a
     // reader can object to the one he disagrees with. The verdict is one of
     // three: PASS, FAIL with the waist that would pass, or NOT CALCULATED with
@@ -1384,11 +1388,12 @@ class StairDetailer {
             ? '${shear.verdict}. ${stairShearAssumptionsText()}'
             : '${shear.verdict}. ${shear.reason}',
         source:
-            '4-2-3-2 on printed 4-25: a slab resists shear in its concrete '
-            'alone, Eq [4-29] on printed 4-19; the critical section is d/2 from '
-            'the face, fig (4-6) on printed 4-20. No clause covers an inclined '
-            'member: the four assumptions in the line are this app\'s, not the '
-            'code\'s',
+            '4-2-2-1-3 on printed 4-19 (PDF 99): a section is designed for '
+            'shear on its concrete alone while q_u does not exceed '
+            'q_cu = 0.16 sqrt(f_cu/gamma_c), Eq [4-29]. 4-2-2-1-1 on printed '
+            '4-17 (PDF 97): the critical section is d/2 from the face of the '
+            'support. No clause covers an inclined member: the four assumptions '
+            'in the line are this app\'s, not the code\'s',
         tag: StairTag.codeVerified,
       ),
     );
@@ -1520,7 +1525,13 @@ class StairDetailer {
               isArabic ? '\u2066${d.asRequired.toStringAsFixed(0)}\u2069' : '${d.asRequired.toStringAsFixed(0)}',
             ],
           ),
-          source: tr('6-2-1-1-1 to 6-2-1-3'),
+          // The one-way family, and the minimum inside it. What is above the
+          // minimum is the flexural design - arithmetic on the section - so the
+          // row is not CODE: the clause it would stand on, 4-2-1-2 for a section
+          // under bending, has not been read here.
+          source:
+              '6-2-1-2-3 item 1 on printed 6-6 and 6-7 (PDF 197, 198) for the '
+              'minimum; the area above it is the flexural design, arithmetic',
         ),
       );
       checks.add(
@@ -1540,7 +1551,10 @@ class StairDetailer {
               isArabic ? '\u2066200\u2069' : '200',
             ],
           ),
-          source: tr('6-2-1-3 item 4'),
+          source:
+              '6-2-1-2-3 item 4 on printed 6-7 (PDF 198): the greatest spacing '
+              'of the main bars in the moment regions is 200 mm',
+          tag: StairTag.codeVerified,
         ),
       );
       checks.add(
@@ -1565,7 +1579,15 @@ class StairDetailer {
                   : '${asTop.toStringAsFixed(0)}',
             ],
           ),
-          source: tr('6-2-1-3 item 5, placed at the top face'),
+          // A third of the main steel for the top face is this app's choice.
+          // Item 5 of 6-2-1-2-3 prints a third for the BOTTOM bars extended to
+          // the supports, and borrowing it for the top face would be a citation
+          // that says something the page does not.
+          source:
+              'this app: the top steel over the support is taken as a third of '
+              'the main steel. Item 5 of 6-2-1-2-3 on printed 6-7 (PDF 198) sets '
+              'a third for the bottom bars at the supports, not for the top '
+              'face',
         ),
       );
       checks.add(
@@ -1582,7 +1604,11 @@ class StairDetailer {
               isArabic ? '\u2066${asDist.toStringAsFixed(0)}\u2069' : '${asDist.toStringAsFixed(0)}',
             ],
           ),
-          source: tr('6-2-1-3 item 7'),
+          source:
+              '6-2-1-2-3 item 7 on printed 6-7 (PDF 198): not less than a fifth '
+              'of the main steel, and not fewer than four bars a metre - this '
+              'app floors the count at five and says so',
+          tag: StairTag.codeVerified,
         ),
       );
     }
@@ -1980,6 +2006,35 @@ class StairDetailer {
         source:
             'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
             '4 phi at a 240 grade, 8 phi from 25 mm',
+        tag: StairTag.codeVerified,
+      ),
+    );
+
+    // Item 8 of the one-way slab clause: the smallest main bar is 6 mm for a
+    // straight bar and 8 mm for a bent one. A flight's main bar is bent at the
+    // crank - that is what the crank row above measures - so the floor here is
+    // 8 mm, and nothing refused a 6 mm cranked bar before this row.
+    checks.add(
+      StairCheck(
+        name: tpl(
+          'Main bar diameter against the minimum',
+          'قطر الحديد الرئيسي مقابل الحد الأدنى',
+          const [],
+        ),
+        passes: base.barMm + 1e-6 >= 8.0,
+        value: '${base.barMm.toStringAsFixed(0)} mm',
+        limit: '8 mm',
+        detail: tpl(
+          'the main bar is {0}, and a bent bar is not smaller than {1}: the '
+              "flight's bar is bent at the crank",
+          'الحديد الرئيسي {0}، والحديد المكسح مش أصغر من {1}: سيخ الرحلة '
+              'متكسر عند الكرانك',
+          [iso('${base.barMm.toStringAsFixed(0)} mm'), iso('8 mm')],
+        ),
+        source:
+            '6-2-1-2-3 item 8 on printed 6-7 (PDF 198): the smallest main bar is '
+            '6 mm straight and 8 mm bent',
+        tag: StairTag.codeVerified,
       ),
     );
 
@@ -2133,11 +2188,11 @@ class StairDetailer {
             'Ld is developed from the support face, Eq 4-66 (4-50); the hook '
             'factor 0.75 is table 4-7.',
         // The code's own list of seismic-resisting elements, read at printed
-        // 6-78 (PDF 269), 6-1-1-8-6: a beam, a column, a frame, a shear wall. A
+        // 6-78 (PDF 269), 6-8-1-1: a beam, a column, a frame, a shear wall. A
         // stair is none of them, and nothing in 6-8 gives a stair a design
         // force. Saying nothing would read as "checked"; this says what is not
         // checked and what the code's silence means for the detailing.
-        'SEISMIC: the stair is not checked for seismic action. ECP 6-1-1-8-6 on '
+        'SEISMIC: the stair is not checked for seismic action. ECP 6-8-1-1 on '
             'printed 6-78 defines the seismic-resisting elements as beams, '
             'columns, frames and shear walls, and a stair is none of them; no '
             'clause in 6-8 gives a stair a design force. This model details the '
@@ -2278,7 +2333,7 @@ class StairDetailer {
         areaPerMetre: asMain,
         source:
             'two bars per step, reference p.184; the area is the per-step '
-            'moment of 6-2-1-1-1 to 6-2-1-3; Ld Eq 4-66 (4-50)',
+            'moment of 6-2-1-2-1 to 6-2-1-2-3; Ld Eq 4-66 (4-50)',
         lengthBreakdown:
             '${t1PrintedLegs[0].toStringAsFixed(1)} + '
             '${t1PrintedLegs[1].toStringAsFixed(1)} + '
@@ -2390,7 +2445,7 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
         source: tr(
-          'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+          'one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3',
         ),
       ),
     );
@@ -2407,7 +2462,7 @@ class StairDetailer {
             '${space.treadMm.round()} mm wide',
         source:
             'two bars per step, reference p.184; the per-step moment is the '
-            'engine\'s, 6-2-1-1-1 to 6-2-1-3',
+            'engine\'s, 6-2-1-2-1 to 6-2-1-2-3',
       ),
     );
     checks.add(
@@ -2824,7 +2879,7 @@ StairCheck _crackWidthRow({
 }) {
   final name = tpl('Crack width', 'عرض الشرخ', const []);
   const source =
-      '4-3-3 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, '
+      '4-3-2 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, '
       'Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4-69) '
       'for w_max; Ec from Eq [2-1] on 2-23';
   final section = base.exposureSection;
