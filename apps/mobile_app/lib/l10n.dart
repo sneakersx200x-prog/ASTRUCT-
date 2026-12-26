@@ -3689,6 +3689,26 @@ const Map<String, String> _ar = {
   'Every line above is read from the project, not typed here: a value with a door opens the screen that owns it, and an empty line says it is missing rather than printing a zero nobody entered.': 'كل سطر فوق مقروء من المشروع، مش مكتوب هنا: السطر اللي جنبه سهم بيفتح الشاشة اللي بتعدّله، والسطر الفاضي بيقول إنه ناقص بدل ما يطبع صفر محدش كتبه.',
   'Every number the project holds, each line a door to its screen':
       'كل رقم في المشروع، وكل سطر بيودّي للشاشة اللي بتعدّله',
+  'MATERIAL COST': 'تكلفة المواد',
+  'Enter prices': 'دخّل الأسعار',
+  '{0} of {1} lines have no price and are not in this total.': '{0} من {1} بند مالهمش سعر ومش داخلين في الإجمالي ده.',
+  'Gravel': 'الزلط',
+  'Brick': 'الطوب',
+  'RC concrete': 'خرسانة مسلحة',
+  'Reinforcing steel': 'حديد التسليح',
+  'Cement': 'أسمنت',
+  'Sand': 'رمل',
+  'Gravel / dolomite': 'زلط / دولومايت',
+  'Bricks': 'طوب',
+  'LIVE PLAN': 'المخطط',
+  'QUANTITIES': 'الكميات',
+  '{0} checks computed · {1} pass{2}': '{0} فحص محسوب · {1} مطابق{2}',
+  '{0} checks · {1} failing{2}': '{0} فحص · {1} إخفاق{2}',
+  '{0} not computed': '{0} مش محسوب',
+  'limit {0}': 'الحد {0}',
+  'required {0}': 'المطلوب {0}',
+  'utilisation {0}': 'الاستغلال {0}',
+  'computed elements only: {0}': 'العناصر المحسوبة بس: {0}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -3723,12 +3743,7 @@ const Map<String, String> _statusAr = {
   // entry looks successful and silently reverts a correction.
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
-  'MATERIAL COST': 'تكلفة المواد',
   'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
-  'Enter prices': 'دخّل الأسعار',
-  '{0} of {1} lines have no price and are not in this total.': '{0} من {1} بند مالهمش سعر ومش داخلين في الإجمالي ده.',
-  'Gravel': 'الزلط',
-  'Brick': 'الطوب',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';
@@ -3768,6 +3783,15 @@ String ltrRefs(String s) => s;
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
 /// the Arabic sentence wants and not the English one.
+/// One run of text that must keep its own direction inside a line that may be
+/// right to left: a number with its unit, a code, a dimension.
+///
+/// A sentence assembled by joining an Arabic fragment to an English one prints
+/// its numbers in the wrong order - "checks, 0 failing 12" is what
+/// `'$n checks, $f failing'` becomes in Arabic. The numbers go in their own
+/// isolate; the words around them are the sentence.
+String ltrIsolate(String text) => '\u2066$text\u2069';
+
 String trf(String en, List<String> args) {
   var s = tr(en);
   for (var i = 0; i < args.length; i++) {

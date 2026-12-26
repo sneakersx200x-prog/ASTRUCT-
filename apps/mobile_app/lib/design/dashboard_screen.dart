@@ -11,6 +11,7 @@ import 'modules_page.dart';
 import '../materials/project_materials.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
+import '../l10n.dart';
 import 'results_board.dart';
 import '../results_board_feed.dart';
 
@@ -118,7 +119,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       // the shape of the page hostage to a number nobody can source: a card
       // that prints "not computed" is a to-do, a card that prints 0 is a lie.
       MaterialCard(
-        name: 'RC concrete',
+        name: tr('RC concrete'),
         colour: MaterialTokens.concrete,
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
@@ -130,7 +131,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         note: note,
       ),
       MaterialCard(
-        name: 'Reinforcing steel',
+        name: tr('Reinforcing steel'),
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
@@ -143,7 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       _materialCard(
         context,
-        name: 'Cement',
+        name: tr('Cement'),
         colour: MaterialTokens.cement,
         icon: Icons.inventory_2_outlined,
         value: materials.takeoff?.cementTotalT,
@@ -155,7 +156,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       _materialCard(
         context,
-        name: 'Sand',
+        name: tr('Sand'),
         colour: MaterialTokens.aggregate,
         icon: Icons.grain_outlined,
         value: materials.takeoff?.sandTotalM3,
@@ -164,7 +165,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       _materialCard(
         context,
-        name: 'Gravel / dolomite',
+        name: tr('Gravel / dolomite'),
         colour: MaterialTokens.aggregate,
         icon: Icons.landscape_outlined,
         value: materials.takeoff?.gravelM3,
@@ -173,7 +174,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       _materialCard(
         context,
-        name: 'Bricks',
+        name: tr('Bricks'),
         colour: MaterialTokens.formwork,
         icon: Icons.grid_view_outlined,
         value: materials.takeoff?.bricksTotal,
@@ -219,7 +220,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Dashboard',
+                        tr('Dashboard'),
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: ['NotoSansArabic'],
@@ -346,9 +347,16 @@ class _Header extends StatelessWidget {
         Text(
           // A row nobody computed is not "computed": the count says both, and
           // only names the missing ones when there are some.
-          '${checks.length - notComputed} checks computed · '
-              '${notComputed > 0 ? '$notComputed not computed · ' : ''}'
-              '$pass pass',
+          // Numbers in their own run, so a right-to-left line does not reorder
+          // them into each other: "checks, 0 failing 12" is what an
+          // unisolated sentence prints in Arabic.
+          trf('{0} checks computed · {1} pass{2}', [
+            ltrIsolate('${checks.length - notComputed}'),
+            ltrIsolate('$pass'),
+            notComputed > 0
+                ? ' · ${trf('{0} not computed', [ltrIsolate('$notComputed')])}'
+                : '',
+          ]),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -523,7 +531,7 @@ class _LivePlanPanel extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  'LIVE PLAN',
+                  tr('LIVE PLAN'),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -694,7 +702,7 @@ class _ChecksPanel extends StatelessWidget {
           Row(
             children: [
               Text(
-                'CHECKS',
+                tr('CHECKS'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -706,8 +714,13 @@ class _ChecksPanel extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${rows.length} checks, $failing failing'
-                '${notComputed > 0 ? ', $notComputed not computed' : ''}',
+                trf('{0} checks · {1} failing{2}', [
+                  ltrIsolate('${rows.length}'),
+                  ltrIsolate('$failing'),
+                  notComputed > 0
+                      ? ' · ${trf('{0} not computed', [ltrIsolate('$notComputed')])}'
+                      : '',
+                ]),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -732,6 +745,16 @@ class _CheckCard extends StatelessWidget {
   const _CheckCard({required this.row});
 
   final BoardCheck row;
+
+  Widget _fact(BuildContext context, String text) => Text(
+    text,
+    style: TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: ['NotoSansArabic'],
+      fontSize: 9.5,
+      color: context.palette.mutedDeep,
+    ),
+  );
 
   /// The row's word, in the five the board carries. A row nobody computed says
   /// so; it does not borrow the pass word.
@@ -797,20 +820,29 @@ class _CheckCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 3),
-          Text(
-            [
-              if (row.value != null) row.value!,
-              if (row.maxLimit != null) 'limit ${row.maxLimit}',
-              if (row.minLimit != null) 'required ${row.minLimit}',
-              if (u != null) 'utilisation ${u.toStringAsFixed(2)}',
-              if (row.reason != null) row.reason!,
-            ].join(' · '),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 9.5,
-              color: p.mutedDeep,
-            ),
+          // One element per fact, not one string joined with a separator: a
+          // line built by joining an Arabic fragment to an English one prints
+          // its numbers in the wrong order in a right-to-left screen, and the
+          // man reads "utilisation 0.93 1022" where the load was 1022 kN.
+          Wrap(
+            spacing: 6,
+            runSpacing: 2,
+            children: [
+              if (row.value != null) _fact(context, ltrIsolate(row.value!)),
+              if (row.maxLimit != null)
+                _fact(context, trf('limit {0}', [ltrIsolate(row.maxLimit!)])),
+              if (row.minLimit != null)
+                _fact(
+                  context,
+                  trf('required {0}', [ltrIsolate(row.minLimit!)]),
+                ),
+              if (u != null)
+                _fact(
+                  context,
+                  trf('utilisation {0}', [ltrIsolate(u.toStringAsFixed(2))]),
+                ),
+              if (row.reason != null) _fact(context, tr(row.reason!)),
+            ],
           ),
           const SizedBox(height: 7),
           ClipRRect(
@@ -869,7 +901,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           Row(
             children: [
               Text(
-                'QUANTITIES',
+                tr('QUANTITIES'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -1048,8 +1080,12 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
           if (total > 0) ...[
             const SizedBox(height: 10),
             Text(
-              'computed elements only: '
-              '${rows.map((r) => r.key).join(' · ')}',
+              // The element names are words, not numbers, but a line built by
+              // joining them still reorders in a right-to-left screen: one
+              // element per fact, the same rule as the check rows.
+              trf('computed elements only: {0}', [
+                ltrIsolate(rows.map((r) => r.key).join(' · ')),
+              ]),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

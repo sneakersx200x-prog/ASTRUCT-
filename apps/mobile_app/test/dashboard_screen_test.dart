@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/dashboard_screen.dart';
 import 'package:astruct/design/results_board.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/footing_engine.dart';
@@ -70,7 +71,15 @@ void main() {
     // The panels are on the screen, and the check state is a word.
     expect(find.text('CHECKS'), findsOneWidget);
     expect(find.text('LIVE PLAN'), findsOneWidget);
-    expect(find.text('${results.length} checks, 0 failing'), findsOneWidget);
+    // The counter is a template with its numbers in their own run, so a
+    // right-to-left line does not reorder them into each other.
+    expect(
+      find.text(
+        '${ltrIsolate('${results.length}')} checks · '
+        '${ltrIsolate('0')} failing',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('PASS'), findsNWidgets(results.length));
     // The utilisation printed is the engine's own number, to two places.
     expect(

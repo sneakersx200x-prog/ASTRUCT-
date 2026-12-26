@@ -9,8 +9,13 @@ import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/footing_engine.dart';
 
+import 'app_frame.dart';
+
 void main() {
   testWidgets('dashboard in Arabic, from the app frame', (tester) async {
+    // The harness draws every glyph as a box until the fonts are loaded, and a
+    // screen of boxes is not a picture of his screen.
+    await loadAppFonts();
     AppState.instance.setLanguage('ar');
     addTearDown(() => AppState.instance.setLanguage('en'));
     final results = footingsForModel(
