@@ -15,6 +15,12 @@ import '../l10n.dart';
 import 'results_board.dart';
 import '../results_board_feed.dart';
 
+
+/// The list separator of the reader's language. A comma written inside the
+/// argument list reads as another argument to the arity guard, so the separator
+/// is one name rather than a literal in a slot.
+String get listSeparator => isArabic ? '، ' : ', ';
+
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -765,6 +771,13 @@ class _ChecksPanel extends StatelessWidget {
     final notComputed = rows
         .where((r) => r.state == BoardState.notComputed)
         .length;
+    // The note under the count is built here, not inside the argument list: a
+    // sentence assembled inside a slot reads as several arguments to the arity
+    // guard, and the guard is the thing that keeps a value from being dropped.
+    final boardNote = connected.length == families.length
+        ? ''
+        : ' · ${tr('not computed')}: '
+              '${families.where((f) => !connected.contains(f)).map(tr).join(listSeparator)}';
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: p.hairline),
@@ -819,13 +832,7 @@ class _ChecksPanel extends StatelessWidget {
                 trf('{0} of {1} check families feed this board{2}', [
                   ltrIsolate('${connected.length}'),
                   ltrIsolate('${families.length}'),
-                  connected.length == families.length
-                      ? ''
-                      : ' · ${tr('not computed')}: '
-                            // The key is the identity and the label is what he
-                            // reads: a family with no label prints its key,
-                            // and a new family never invents a name.
-                            '${families.where((f) => !connected.contains(f)).map(tr).join(isArabic ? '، ' : ', ')}',
+                  boardNote,
                 ]),
                 style: TextStyle(
                   fontFamily: 'Manrope',

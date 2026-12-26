@@ -165,11 +165,14 @@ class _AggregateScreenState extends State<AggregateScreen> {
     // the code: Arabic assembled here has no key, so it stays Arabic on an
     // English screen and reorders inside a right-to-left line.
     if (r.state == CheckState.fail) {
+      // The list separator is the reader's own: an Arabic sentence with a Latin
+      // comma in it is the same half-translated line as an English word in an
+      // Arabic sentence. It is hoisted so the call site holds one value in one
+      // slot: a comma written inside the argument list is read as a second
+      // argument by the arity guard, and the guard was right to be confused.
+      final sep = isArabic ? '، ' : ', ';
       return trf('the size cannot be poured with the mesh under it: {0}', [
-        // The list separator is the reader's own: an Arabic sentence with a
-        // Latin comma in it is the same half-translated line as an English
-        // word in an Arabic sentence.
-        tr(r.failures.map((c) => c.title).join(isArabic ? '، ' : ', ')),
+        tr(r.failures.map((c) => c.title).join(sep)),
       ]);
     }
     if (r.missingInputChecks.isNotEmpty) {
