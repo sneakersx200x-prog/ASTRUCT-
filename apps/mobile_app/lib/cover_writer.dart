@@ -12,6 +12,7 @@
 // covers it now holds; every other key stays where it is, whichever screen put
 // it there.
 
+import 'aggregate_writer.dart';
 import 'app_state.dart';
 import 'cover_inputs.dart';
 
@@ -91,10 +92,20 @@ Set<String> writeCoverInputs(CoverInputs c, {required Set<String> only}) {
   number('columnLeast', c.columnLeastDimensionMm);
   number('durability', c.durabilityCoverMm);
   number('fireHours', c.fireHours);
-  number('aggregateSize', c.aggregateSizeMm);
   text('prestressed', '${c.prestressed}');
   text('exposure', c.exposure.name);
-  text('aggregate', c.aggregate.name);
+
+  // The nominal maximum size and the code's aggregate type are not cover keys.
+  // They live in the aggregate module, where the aggregate screen and the
+  // settings screen write them and where the fire tables read them.
+  if (only.contains('aggregateSize')) {
+    writeAggregateSize(c.aggregateSizeMm);
+    written.add('aggregateSize');
+  }
+  if (only.contains('aggregate')) {
+    writeAggregateKind(c.aggregate);
+    written.add('aggregate');
+  }
 
   return written;
 }

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'aggregate_engine.dart';
 import 'l10n.dart';
 import 'aggregate_iso.dart';
+import 'aggregate_writer.dart';
 import 'app_state.dart';
 import 'cover_inputs.dart' show AggregateType, CoverInputs;
 import 'design/element_status.dart';
@@ -236,8 +237,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               _size = v;
               _sizeConfirmed = true;
             });
-            _save('nominalMaxMm', v);
-            _save('sizeConfirmed', 'true');
+            writeAggregateSize(v);
           },
         ),
         Padding(
@@ -275,9 +275,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
                     _kind = m.suggested;
                     _kindConfirmed = false;
                   });
-                  _save('market', m.name);
-                  _save('kind', _kind.name);
-                  _save('kindConfirmed', 'false');
+                  writeAggregateMarket(m);
                 },
               ),
           ],
@@ -319,8 +317,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
                 _kind = k;
                 _kindConfirmed = true;
               });
-              _save('kind', k.name);
-              _save('kindConfirmed', 'true');
+              writeAggregateKind(k);
             },
           ),
           const SizedBox(height: MSpace.sm),
@@ -428,12 +425,19 @@ class _AggregateScreenState extends State<AggregateScreen> {
             onPressed: () async {
               final chosen = await showAggregateIsoSheet(context);
               if (chosen == null || !mounted) return;
+              // The picker writes the project; this reads it back rather than
+              // assuming the picker confirmed a size it did not change.
+              final a = AppState.instance;
               setState(() {
                 _size = chosen;
-                _sizeConfirmed = true;
+                _sizeConfirmed =
+                    a.text('aggregate', 'sizeConfirmed', 'false') == 'true';
                 _market = _marketFrom(
-                  AppState.instance.text('aggregate', 'market', 'crushedStone'),
+                  a.text('aggregate', 'market', 'crushedStone'),
                 );
+                _kind = _kindFrom(a.text('aggregate', 'kind', _kind.name));
+                _kindConfirmed =
+                    a.text('aggregate', 'kindConfirmed', 'false') == 'true';
               });
             },
           ),

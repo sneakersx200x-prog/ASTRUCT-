@@ -1730,7 +1730,24 @@ CoverReadiness coverReadinessFromAppState() {
   }
 
   final exposureName = choice('exposure', 'carbonation', 'exposure class');
-  final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
+  // The code's aggregate type has one home, in the aggregate module, where the
+  // aggregate screen and the settings screen write it. The cover card's own
+  // copy under `cover/aggregate` is read only for a project saved before that,
+  // so an old project keeps its answer and a new one has a single home.
+  String aggregateName;
+  if (p == null) {
+    aggregateName = 'carbonate';
+  } else {
+    final stored =
+        p.value<String>('aggregate', 'kind') ??
+        p.value<String>('cover', 'aggregate');
+    if (stored == null || stored.isEmpty) {
+      unset.add('aggregate type');
+      aggregateName = 'carbonate';
+    } else {
+      aggregateName = stored;
+    }
+  }
 
   final covers = CoverInputs(
     slabMm: read('slab', 20, 'slab cover'),
@@ -1764,7 +1781,7 @@ CoverReadiness coverReadinessFromAppState() {
       (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,
     ),
-    aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
+    aggregateSizeMm: a.number('aggregate', 'nominalMaxMm', 20),
     aggregate: AggregateType.values.firstWhere(
       (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,
