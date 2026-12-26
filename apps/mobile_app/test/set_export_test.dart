@@ -129,7 +129,12 @@ void main() {
     );
 
     tmp.deleteSync(recursive: true);
-  });
+    // The set this fixture builds takes about 22 s to lay out - measured on
+    // 2026-12-26: columns 5.7 s for its 24 groups, and the set repeats that
+    // design per member that needs it. Two builds cannot fit in the 30 s a test
+    // is given by default, and a timeout is not a statement about the document:
+    // the assertions above are the test, this is the room they need.
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('every sheet carries a verdict, and the cover counts them once', () async {
     final model = BuildingModel();
