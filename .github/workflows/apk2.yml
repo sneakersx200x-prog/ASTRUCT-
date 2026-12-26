@@ -325,7 +325,16 @@ jobs:
           # alive long enough to print its own reason.
           set -o pipefail
           mkdir -p build
-          flutter test --reporter json --timeout 90s --concurrency=8 --exclude-tags "golden,live" > build/suite.json || true
+          # Eight tests on a runner with fewer cores is not eight times faster:
+          # they take turns on the same cores, and a test that needs a second of
+          # CPU waits behind seven others. The two report tests that build a
+          # whole set twice ran past their three-minute timeout that way, and a
+          # timeout is a red that describes the machine, not the code. The
+          # number follows the cores, and never goes past two.
+          cores=$(nproc)
+          jobs=$(( cores > 2 ? 2 : cores ))
+          echo "runner cores: $cores, test concurrency: $jobs" | tee -a "$GITHUB_STEP_SUMMARY"
+          flutter test --reporter json --timeout 90s --concurrency=$jobs --exclude-tags "golden,live" > build/suite.json || true
           rc=0
           python3 tool/known_reds.py --from build/suite.json --no-goldens > build/verdict.txt 2>&1 || rc=$?
           cat build/verdict.txt
