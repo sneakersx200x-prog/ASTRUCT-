@@ -179,6 +179,7 @@ class SeismicInput {
     this.separateModels = false,
     this.driftElements,
     this.soilLayers,
+    this.storeyPlans,
   });
 
   /// A place the table (8-2-b) p.119 names. Null with [agG] null is a stop.
@@ -241,6 +242,12 @@ class SeismicInput {
   /// Clause 8-7-3-2-4 item 4 p.139: 1.2 instead of 0.6 in the torsional
   /// amplification when the two directions are modelled separately.
   final bool separateModels;
+
+  /// The plan of each storey, when the model has one. 8-6-3-2's criteria are
+  /// computed from it; with no plan the criteria are not judged, and the
+  /// engineer's yes/no answer to «regular in plan» is what the method choice
+  /// rests on, as before.
+  final List<StoreyPlanGeometry>? storeyPlans;
 
   /// The soil profile, for eq (8-1) p.116. Null where the engineer has not
   /// entered one: the soil class is the answer V_S,30 gives, and a profile the
@@ -603,6 +610,152 @@ class SoilLayer {
   final double thicknessM;
   final double shearVelocityMps;
   final bool isRock;
+}
+
+/// One storey's plan, as the model draws it, for the regularity criteria of
+/// 8-6-3-2 (printed 130).
+///
+/// The criteria I read on the page: a regular plan has projections of not more
+/// than 5 % of the storey area, a diaphragm stiff enough not to change the
+/// distribution of the loads, L_x/L_y of not more than 4.00, and an eccentricity
+/// between the centre of mass and the centre of rigidity of not more than 15 %
+/// of the dimension, in each direction.
+///
+/// Two of the four are geometry the model has: the overall dimensions and the
+/// area outside the bounding rectangle. The other two are not: the centre of
+/// rigidity needs the stiffness of every lateral element, and the diaphragm is a
+/// declaration. A criterion nobody can compute is null here, and a null is not
+/// a pass.
+class StoreyPlanGeometry {
+  const StoreyPlanGeometry({
+    required this.lxM,
+    required this.lyM,
+    required this.storeyAreaM2,
+    this.projectionAreaM2,
+    this.eccentricityXM,
+    this.eccentricityYM,
+    this.diaphragmStiffEnough,
+    this.storeyNumber,
+  });
+
+  final double lxM;
+  final double lyM;
+  final double storeyAreaM2;
+
+  /// The area of the plan outside its bounding rectangle: the projections.
+  final double? projectionAreaM2;
+
+  /// The distance between the centre of mass and the centre of rigidity along
+  /// each direction.
+  final double? eccentricityXM;
+  final double? eccentricityYM;
+
+  final bool? diaphragmStiffEnough;
+  final int? storeyNumber;
+}
+
+/// One criterion: what the print states, the number this plan gives, and
+/// whether it is met. Null [value] means nobody could compute it, and a null is
+/// never a pass.
+class RegularityCriterion {
+  const RegularityCriterion({
+    required this.name,
+    required this.clause,
+    required this.page,
+    required this.value,
+    required this.limit,
+    required this.atMost,
+    required this.printed,
+  });
+
+  final String name;
+  final String clause;
+  final String page;
+  final double? value;
+  final double? limit;
+  final bool atMost;
+
+  /// The rule as the page states it, for the row to print beside the number.
+  final String printed;
+
+  bool? get pass {
+    if (value == null || limit == null) return null;
+    return atMost ? value! <= limit! : value! >= limit!;
+  }
+}
+
+/// 8-6-3-2's four criteria for one storey's plan, as far as the model can
+/// answer them.
+List<RegularityCriterion> planRegularity(StoreyPlanGeometry plan) {
+  final out = <RegularityCriterion>[];
+  // L_x / L_y not more than 4.00, in either direction: the print gives one
+  // ratio, so the longer side is taken over the shorter.
+  final longSide = math.max(plan.lxM, plan.lyM);
+  final shortSide = math.min(plan.lxM, plan.lyM);
+  out.add(
+    RegularityCriterion(
+      name: 'L_x/L_y',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: shortSide <= 0 ? null : longSide / shortSide,
+      limit: 4.00,
+      atMost: true,
+      printed: 'L_x/L_y لا يزيد على 4.00',
+    ),
+  );
+  out.add(
+    RegularityCriterion(
+      name: 'البروزات',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: plan.projectionAreaM2 == null || plan.storeyAreaM2 <= 0
+          ? null
+          : plan.projectionAreaM2! / plan.storeyAreaM2,
+      limit: 0.05,
+      atMost: true,
+      printed: 'البروزات لا تزيد على 5٪ من مساحة الدور',
+    ),
+  );
+  out.add(
+    RegularityCriterion(
+      name: 'اللامركزية e_o',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: plan.eccentricityXM == null || plan.eccentricityYM == null
+          ? null
+          : math.max(
+              plan.lxM <= 0 ? double.infinity : plan.eccentricityXM! / plan.lxM,
+              plan.lyM <= 0 ? double.infinity : plan.eccentricityYM! / plan.lyM,
+            ),
+      limit: 0.15,
+      atMost: true,
+      printed: 'e_o بين مركز الكتلة ومركز الجساءة لا يزيد على 15٪ من البُعد',
+    ),
+  );
+  out.add(
+    RegularityCriterion(
+      name: 'جساءة البلاطة',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: plan.diaphragmStiffEnough == null
+          ? null
+          : (plan.diaphragmStiffEnough! ? 1.0 : 0.0),
+      limit: 1.0,
+      atMost: false,
+      printed: 'بلاطة جساءتها كافية بحيث لا تؤثر على توزيع الأحمال',
+    ),
+  );
+  return out;
+}
+
+/// The verdict over a set of criteria: irregular if any fails, unknown if any
+/// cannot be computed, regular only when every one of them passed. A plan with
+/// one unknown criterion is not a regular plan.
+String regularityVerdict(List<RegularityCriterion> criteria) {
+  if (criteria.isEmpty) return 'unknown';
+  if (criteria.any((c) => c.pass == false)) return 'irregular';
+  if (criteria.any((c) => c.pass == null)) return 'unknown';
+  return 'regular';
 }
 
 /// Eq (8-1) p.116, read on the page: V_S,30 = H_s / Σ(h_i / V_i), with H_s the
@@ -1289,6 +1442,40 @@ extension SeismicRun on SeismicActions {
       return stop(SeismicStatus.refused);
     }
 
+    // 8-6-3-2 p.130: the plan criteria, where the model has a plan to judge.
+    // A criterion nobody can compute is null and the verdict is 'unknown', not
+    // 'regular': a uniform building is a conclusion, not a default.
+    final plans = i.storeyPlans;
+    if (plans != null && plans.isNotEmpty) {
+      for (final plan in plans) {
+        final criteria = planRegularity(plan);
+        for (final c in criteria) {
+          final pass = c.pass;
+          if (pass == null) continue;
+          checks.add(
+            SeismicCheck(
+              key: 'regularity-${c.name}-${plan.storeyNumber ?? 0}',
+              text:
+                  'الانتظام · ${c.name} = ${_n(c.value!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                  'والحد ${_n(c.limit!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                  '(${c.printed} · ${c.clause} ${c.page})',
+              clause: c.clause,
+              page: c.page,
+              value: c.value!,
+              limit: c.limit!,
+              atLeast: !c.atMost,
+            ),
+          );
+        }
+        final verdict = regularityVerdict(criteria);
+        final unjudged = criteria.where((c) => c.pass == null).map((c) => c.name);
+        notes.add(
+          'انتظام المسقط للدور ${plan.storeyNumber ?? '—'}: '
+          '${verdict == 'regular' ? 'منتظم' : verdict == 'irregular' ? 'غير منتظم' : 'مش محسوم'}'
+          '${unjudged.isEmpty ? '' : ' — ومعايير مش محسوبة: ${unjudged.join('، ')} (8-6-3-2 p.130)'}',
+        );
+      }
+    }
     // 8-7-3-2-1 p.136: regularity in both plans is a condition, not a
     // preference. The alternative is the multimodal method (8-7-3-3 p.139),
     // which this module does not implement - so an irregular building gets no
