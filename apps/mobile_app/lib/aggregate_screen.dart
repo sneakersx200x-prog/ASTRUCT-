@@ -243,8 +243,13 @@ class _AggregateScreenState extends State<AggregateScreen> {
             // Rewritten by meaning, not moved: the old line ran the reader
             // through the arithmetic twice and never said what to enter.
             'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. '
+            // The name of the print's own limit, not a translation of it: the
+            // 38 mm is printed on the aggregate page, and «the largest
+            // aggregate size» was an English phrase carried into Arabic where
+            // it named nothing he could look up.
             'بند 7-3-3-1 بيحسب المسافة الصافية بالمقاس الاعتباري، وحد 38 مم '
-            'مطبوع على «المقاس الحبيبي الأكبر». البرنامج بياخد الرقم اللي '
+            'للخرسانة المسلحة مطبوع في $kAggregateClause ($kAggregatePage). '
+            'البرنامج بياخد الرقم اللي '
             'بتدخله على إنه المقاس الاعتباري؛ فلو دخّلت الأقصى بدل الاعتباري، '
             'المسافة الصافية تطلع أكبر من اللازم — في اتجاه الأمان، مش أصغر.',
             style: MTypeSheet.of(context).meta
