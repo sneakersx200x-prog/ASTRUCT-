@@ -1901,11 +1901,18 @@ BeamResult designBeam({
                 1)
             .toDouble()
       : null;
-  final String? stirrupCountNote = count == null
-      ? 'REVIEW | the stirrup count and weight are not computed: the clear span '
+  // Two different inputs leave the count uncomputed, and naming the wrong one
+  // sends the engineer to a field he already filled: with no spacing designed
+  // the span is not the question, and with no span the spacing is not.
+  final String? stirrupCountNote = count != null
+      ? null
+      : sSupport == null
+      ? 'REVIEW | the stirrup count and weight are not computed: no stirrup '
+            'spacing was designed for this line, and a count of zero is not the '
+            'same as no links'
+      : 'REVIEW | the stirrup count and weight are not computed: the clear span '
             'was not given, and a count of zero is not the same as no links. '
-            'Enter the clear span for this line'
-      : null;
+            'Enter the clear span for this line';
   // The tie is built once here: the closed tie around the section, hooked at
   // 135 degrees with a 10 dia return, cut length measured on its outside face.
   // BV8 and CF8 are read off it, so the drawing the screen shows and the weight
@@ -1965,11 +1972,12 @@ BeamResult designBeam({
         (compressionStirrupLimitMm > 0 && compressionStirrupLimitMm < 75
             ? compressionStirrupReview
             : null) ??
-        compressionStirrupReview ??
-        stirrupCountNote ??
         (doublyNote.isEmpty ? null : doublyNote) ??
         pastLimitReview ??
         torsionReview ??
+        // After the checks that refused: a count that could not be computed is
+        // a consequence of them, not the reason the section is a review.
+        stirrupCountNote ??
         flangeReview ??
         _firstUnmet(flangeConditions, skipThinFlange: flangeThin) ??
         bearingReview,
