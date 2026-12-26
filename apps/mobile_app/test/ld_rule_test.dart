@@ -32,11 +32,11 @@ void main() {
 
   test('his anchorage check, in his three words', () {
     expect(ld.check(availableMm: 800, diameterMm: 16), 'ℹ كاف');
-    expect(ld.check(availableMm: 600, diameterMm: 16), '⚠ بخطاف');
-    expect(ld.check(availableMm: 300, diameterMm: 16), '⚠ قصير');
+    expect(ld.check(availableMm: 600, diameterMm: 16), 'تحذير: بخطاف');
+    expect(ld.check(availableMm: 300, diameterMm: 16), 'تحذير: قصير');
     expect(LdRule.english('ℹ كاف'), 'sufficient');
-    expect(LdRule.english('⚠ بخطاف'), 'with hook');
-    expect(LdRule.english('⚠ قصير'), 'short');
+    expect(LdRule.english('تحذير: بخطاف'), 'with hook');
+    expect(LdRule.english('تحذير: قصير'), 'short');
   });
 
   test('the anchorage a cut length gives, as his M39 to M41 read it', () {
