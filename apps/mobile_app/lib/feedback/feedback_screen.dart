@@ -94,8 +94,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   Widget build(BuildContext context) {
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    final palette = context.palette;
+    final muted = palette.ink.withValues(alpha: 0.62);
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
@@ -113,7 +113,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         'البلاغات / اللي المهندسين بعتوه',
       ),
       stateWord: reports == null ? null : '${reports.length}',
-      stateColor: scheme.primary,
+      stateColor: palette.brand,
       tabs: const [],
       tabIndex: 0,
       onTab: (_) {},
@@ -153,7 +153,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         if (_error != null)
           Text(
             t('The list did not load: $_error', 'القائمة مفتحتش: $_error'),
-            style: style(10.5, scheme.error),
+            style: style(10.5, palette.fail),
           ),
         if (reports != null && reports.isEmpty)
           Text(
@@ -164,7 +164,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             style: style(11, muted),
           ),
         for (final r in reports ?? const <FeedbackEntry>[])
-          _reportCard(r, t, style, muted, scheme),
+          _reportCard(r, t, style, muted, palette),
       ],
     );
   }
@@ -174,16 +174,16 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     String Function(String, String) t,
     TextStyle Function(double, Color, {FontWeight? weight}) style,
     Color muted,
-    ColorScheme scheme,
+    SheetPalette palette,
   ) {
     final note = r.note;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
       decoration: BoxDecoration(
-        color: scheme.onSurface.withValues(alpha: 0.03),
+        color: palette.ink.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.onSurface.withValues(alpha: 0.10)),
+        border: Border.all(color: palette.ink.withValues(alpha: 0.10)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +193,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               Expanded(
                 child: Text(
                   r.screen.isEmpty ? '(no screen)' : r.screen,
-                  style: style(12, scheme.onSurface, weight: FontWeight.w700),
+                  style: style(12, palette.ink, weight: FontWeight.w700),
                 ),
               ),
               // Through guideText: a date and a time beside an Arabic label
@@ -210,7 +210,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: guideText(note, style(11, scheme.onSurface)),
+              child: guideText(note, style(11, palette.ink)),
             ),
           Padding(
             padding: const EdgeInsets.only(top: 5),

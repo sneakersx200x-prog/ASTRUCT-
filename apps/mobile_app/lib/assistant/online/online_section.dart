@@ -101,8 +101,8 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
   Widget build(BuildContext context) {
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    final palette = context.palette;
+    final muted = palette.ink.withValues(alpha: 0.62);
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
@@ -193,7 +193,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               t('Saved on this phone.', 'اتحفظ على الموبايل.'),
-              style: style(10, scheme.primary),
+              style: style(10, palette.brand),
             ),
           ),
         if (_error != null)
@@ -201,7 +201,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               t('It was not saved: $_error', 'ماتحفظش: $_error'),
-              style: style(10, scheme.error),
+              style: style(10, palette.fail),
             ),
           ),
       ],
@@ -215,11 +215,11 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
     required TextStyle Function(double, Color, {FontWeight? weight}) style,
     bool obscure = false,
   }) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
     return TextField(
       controller: controller,
       obscureText: obscure,
-      style: style(12, scheme.onSurface),
+      style: style(12, palette.ink),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
