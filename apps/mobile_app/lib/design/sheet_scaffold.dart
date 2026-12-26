@@ -947,6 +947,43 @@ class SheetField extends StatelessWidget {
   }
 }
 
+/// Whether a label and its number still share one line at the width the card
+/// gives them.
+///
+/// Measured in the text the reader is actually set in - the same styles, the
+/// same text scaler - because the answer changes with both: an Arabic label at
+/// 1.0 already ran past the card's edge by 45 px against a wide number, and at
+/// 2.0 every row does. A row that cannot fit wraps; it is not scaled down and
+/// not clipped.
+bool _fitsBeside(
+  BuildContext context,
+  double maxWidth, {
+  required String label,
+  required TextStyle labelStyle,
+  required String value,
+  required TextStyle valueStyle,
+}) {
+  if (!maxWidth.isFinite) return true;
+  final scaler = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
+  double width(String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  const gap = 12.0;
+  const unitBox = 44.0;
+  return width(label, labelStyle) + gap + width(value, valueStyle) + unitBox <=
+      maxWidth;
+}
+
 /// One number with the cell or formula it came from, and the sheet's own state
 /// word for it.
 class SheetValue extends StatelessWidget {
@@ -969,6 +1006,46 @@ class SheetValue extends StatelessWidget {
   Widget build(BuildContext context) {
     final tone = valueColor ?? stateColor ?? context.palette.ink;
     final missing = value.isEmpty || value == '\u2014';
+    final sheetType = MTypeSheet.of(context);
+    final labelStyle = sheetType.item.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const [
+        'IBMPlexSansArabic',
+        'NotoSansMath',
+        'NotoSansArabic',
+      ],
+      color: missing ? context.palette.muted : context.palette.ink,
+    );
+    final valueStyle = sheetType.value.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const [
+        'IBMPlexSansArabic',
+        'NotoSansMath',
+        'NotoSansArabic',
+      ],
+      color: missing ? context.palette.muted : tone,
+    );
+    final unitStyle = sheetType.unit.copyWith(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const [
+        'IBMPlexSansArabic',
+        'NotoSansMath',
+        'NotoSansArabic',
+      ],
+    );
+    final valueText = missing ? 'not read' : value;
+    final Widget unitBox = SizedBox(
+      width: 44,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: Text(
+          unit,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: unitStyle,
+        ),
+      ),
+    );
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
     // figures so digits line up down the column, the unit sits quieter than the
@@ -980,60 +1057,57 @@ class SheetValue extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Expanded(
-                  child: Text(
-                    tr(label),
-                    style: MTypeSheet.of(context).item.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const [
-                        'IBMPlexSansArabic',
-                        'NotoSansMath',
-                        'NotoSansArabic',
-                      ],
-                      color: missing
-                          ? context.palette.muted
-                          : context.palette.ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  missing ? 'not read' : value,
-                  textAlign: TextAlign.end,
-                  style: MTypeSheet.of(context).value.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const [
-                      'IBMPlexSansArabic',
-                      'NotoSansMath',
-                      'NotoSansArabic',
-                    ],
-                    color: missing ? context.palette.muted : tone,
-                  ),
-                ),
-                SizedBox(
-                  width: 44,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      unit,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.of(context).unit.copyWith(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const [
-                          'IBMPlexSansArabic',
-                          'NotoSansMath',
-                          'NotoSansArabic',
-                        ],
+            LayoutBuilder(
+              builder: (context, box) {
+                // The label and the number share one line while the two of them
+                // fit; when they do not, the label takes the line and the
+                // number sits under it, against its unit. Nothing is scaled
+                // down and nothing is cut off.
+                if (_fitsBeside(
+                  context,
+                  box.maxWidth,
+                  label: tr(label),
+                  labelStyle: labelStyle,
+                  value: valueText,
+                  valueStyle: valueStyle,
+                )) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(child: Text(tr(label), style: labelStyle)),
+                      const SizedBox(width: 12),
+                      Text(
+                        valueText,
+                        textAlign: TextAlign.end,
+                        style: valueStyle,
                       ),
+                      unitBox,
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr(label), style: labelStyle),
+                    const SizedBox(height: 2),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            valueText,
+                            textAlign: TextAlign.end,
+                            style: valueStyle,
+                          ),
+                        ),
+                        unitBox,
+                      ],
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
             if (state != null || source != null || note != null) ...[
               const SizedBox(height: 4),
