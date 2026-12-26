@@ -2488,26 +2488,35 @@ StairCheck _crackWidthRow({
       'for w_max; Ec from Eq [2-1] on 2-23';
   final section = base.exposureSection;
   if (section == null) {
-    return const StairCheck(
+    return StairCheck(
       name: name,
       passes: false,
-      detail:
-          'NOT CALCULATED  the exposure section of table 4-11 (p.4-68) is not '
-          'stated for this stair, and the crack check refuses without it: the '
-          'cover class of tables 2-1 to 2-3 is a different classification and '
-          'cannot be read across. Set the section and the width is checked.',
+      detail: tpl(
+        'NOT CALCULATED  the exposure section of table 4-11 (p.4-68) is not '
+            'stated for this stair, and the crack check refuses without it: the '
+            'cover class of tables 2-1 to 2-3 is a different classification and '
+            'cannot be read across. Set the section and the width is checked.',
+        'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨) مش مذكور للسلم ده، وفحص '
+            'الشرخ بيرفض من غيره: فئة الغطاء في جدول ٢-١ لـ٢-٣ تصنيف تاني ومينفعش '
+            'يتقرا بدلًا منه. حدد القطاع والعرض بيتحسب.',
+        const [],
+      ),
       source: source,
     );
   }
   final fcu = base.fcu;
   final fy = base.fy;
   if (fcu == null || fy == null) {
-    return const StairCheck(
+    return StairCheck(
       name: name,
       passes: false,
-      detail:
-          'NOT CALCULATED  the section is set, but the flight has no concrete '
-          'or steel grade to check it against.',
+      detail: tpl(
+        'NOT CALCULATED  the section is set, but the flight has no concrete or '
+            'steel grade to check it against.',
+        'مش محسوب — القطاع متحدد، بس الرحلة مفيهاش رتبة خرسانة أو صلب يتفحص '
+            'عليها.',
+        const [],
+      ),
       source: source,
     );
   }
@@ -2530,25 +2539,47 @@ StairCheck _crackWidthRow({
     serviceMomentKnm: serviceMoment,
     ecMpa: ec.mpa,
   );
+  // The isolate belongs to the Arabic half only: in English the sentence is
+  // already left to right, and a run wrapped there would put invisible marks
+  // between a number and the word before it, which is what broke the tests that
+  // read 'w_max = 0.30 mm' as one piece.
+  String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
   final head = r.passes ? 'PASS' : 'FAIL';
   // A width of zero is not a width: it is the section below its cracking
   // moment, where the code's eps_sm goes to zero because no crack has opened.
   // Printing "0.000 mm" there would read as a measured width of nothing.
   final widthText = r.wkMm <= 0
-      ? 'no crack: the service moment ${serviceMoment.toStringAsFixed(1)} kN.m '
-            'is below the cracking moment'
-      : 'w_k = ${r.wkMm.toStringAsFixed(3)} mm';
+      ? tpl(
+          'no crack: the service moment {0} is below the cracking moment',
+          'مفيش شرخ: عزم الخدمة {0} أقل من عزم التشقق',
+          [iso('${serviceMoment.toStringAsFixed(1)} kN.m')],
+        )
+      : tpl(
+          'w_k = {0}',
+          'w_k = {0}',
+          [iso('${r.wkMm.toStringAsFixed(3)} mm')],
+        );
   return StairCheck(
     name: name,
     passes: r.passes,
-    detail:
-        '$head  $widthText against '
-        'w_max = ${r.wMaxMm.toStringAsFixed(2)} mm (section '
-        '${section.index + 1} of table 4-11, p.4-68), on M_service = '
-        '${serviceMoment.toStringAsFixed(1)} kN.m at '
-        '${bars.toStringAsFixed(0)} bars of phi '
-        '${base.barMm.toStringAsFixed(0)} per metre. Ec = '
-        '${ec.mpa.toStringAsFixed(0)} N/mm2 (${ec.basis}).',
+    detail: tpl(
+      '{0}  {1} against w_max = {2} (section {3} of table 4-11, p.4-68), on '
+          'M_service = {4} at {5} bars of phi {6} per metre. Ec = {7} ({8}).',
+      '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.٤-٦٨)، على عزم '
+          'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8}).',
+      [
+        head,
+        widthText,
+        iso('${r.wMaxMm.toStringAsFixed(2)} mm'),
+        iso('${section.index + 1}'),
+        iso('${serviceMoment.toStringAsFixed(1)} kN.m'),
+        iso('${bars.toStringAsFixed(0)}'),
+        iso('${base.barMm.toStringAsFixed(0)} mm'),
+        iso('${ec.mpa.toStringAsFixed(0)} N/mm2'),
+        ec.basis,
+        iso('w_max'),
+      ],
+    ),
     source: source,
   );
 }
