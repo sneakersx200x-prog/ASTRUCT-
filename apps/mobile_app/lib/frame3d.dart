@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'frame_solver.dart' show gaussSolve;
+import 'frame_solver.dart' show GaussFactor, gaussFactor, solveFactored;
 
 // A three dimensional frame solver: direct stiffness, small displacements, pure
 // Dart, no Flutter.
@@ -213,13 +213,16 @@ class Frame3 {
 
   /// The member's uniform load in its own axes: gravity resolved onto them plus
   /// whatever was given in local components.
-  List<double> _localLoad(Frame3Member m, List<List<double>> axes) {
+  List<double> _localLoad(
+    List<List<double>> axes,
+    (double, double, double) w,
+  ) {
     // A downward load is (0, -w, 0); its components on the member's own axes
     // are the dot product with each axis, which is the axis' y entry.
     final p = [
-      -m.wDownKNm * axes[0][1],
-      -m.wDownKNm * axes[1][1] + m.wLocalY,
-      -m.wDownKNm * axes[2][1] + m.wLocalZ,
+      -w.$1 * axes[0][1],
+      -w.$1 * axes[1][1] + w.$2,
+      -w.$1 * axes[2][1] + w.$3,
     ];
     return p;
   }
@@ -231,8 +234,12 @@ class Frame3 {
   /// The axial part is exact as two equal end forces. The bending parts are the
   /// standard wL/2 shear and wL^2/12 moment at each end, with the moment's sign
   /// turning over between the two bending planes, exactly as the stiffness does.
-  List<double> _fixedEnd(Frame3Member m, double l, List<List<double>> axes) {
-    final p = _localLoad(m, axes);
+  List<double> _fixedEnd(
+    double l,
+    List<List<double>> axes,
+    (double, double, double) w,
+  ) {
+    final p = _localLoad(axes, w);
     final q = List<double>.filled(12, 0);
     q[0] = p[0] * l / 2;
     q[6] = p[0] * l / 2;
@@ -309,7 +316,8 @@ class Frame3 {
     return k;
   }
 
-  /// Solves the assembled system with the rigid floors tied.
+  /// The rigid-floor reduction of the stiffness, built once and eliminated
+  /// once.
   ///
   /// A node at (x, z) on a floor whose master is at (x0, z0) has
   ///   ux = ux0 + (z - z0) * ry0
@@ -320,11 +328,13 @@ class Frame3 {
   /// which is the rigid body motion of a plate in its own plane. The vertical
   /// translation and the two tilts are not tied: a floor is rigid in its plane,
   /// it is not a rigid body in space.
-  List<double> _solveWithDiaphragms(
-    List<List<double>> k,
-    List<double> f,
-    int ndof,
-  ) {
+  ///
+  /// The tying matrix, the reduced stiffness and its elimination depend on the
+  /// stiffness and on the floors - never on the load - so a frame solved for
+  /// eighteen load cases builds them once. They used to be rebuilt inside every
+  /// case, and on his building that reduction was the whole 2.6 s of the
+  /// space-frame envelope.
+  _DiaphragmPlan _diaphragmPlan(List<List<double>> k, int ndof) {
     // Which full degree of freedom is independent, and which is tied.
     final reduced = List<int>.filled(ndof, -1);
     final tied = List<bool>.filled(ndof, false);
@@ -366,12 +376,10 @@ class Frame3 {
       }
     }
     final kr = List.generate(nred, (_) => List<double>.filled(nred, 0));
-    final fr = List<double>.filled(nred, 0);
     for (var a = 0; a < ndof; a++) {
       for (var i = 0; i < nred; i++) {
         final ta = t[a][i];
         if (ta == 0) continue;
-        fr[i] += ta * f[a];
         for (var b = 0; b < ndof; b++) {
           for (var j = 0; j < nred; j++) {
             final tb = t[b][j];
@@ -381,12 +389,39 @@ class Frame3 {
         }
       }
     }
-    final ur = gaussSolve(kr, fr);
-    final u = List<double>.filled(ndof, 0);
+    // The non-zero entries of each row of the tying matrix, in column order, so
+    // the per-case reduction and expansion walk the same terms in the same
+    // order the full row did - the zeros contributed nothing and are not made
+    // to contribute now.
+    final rows = <List<(int, double)>>[];
     for (var a = 0; a < ndof; a++) {
-      var sum = 0.0;
+      final row = <(int, double)>[];
       for (var i = 0; i < nred; i++) {
-        sum += t[a][i] * ur[i];
+        final v = t[a][i];
+        if (v != 0) row.add((i, v));
+      }
+      rows.add(row);
+    }
+    return _DiaphragmPlan(ndof: ndof, nred: nred, rows: rows, kr: kr);
+  }
+
+  /// One case through the rigid-floor reduction: the load reduced, solved
+  /// against the reduced stiffness, and the answer expanded back to the full
+  /// set of degrees of freedom.
+  List<double> _solveReduced(_DiaphragmPlan p, List<double> f) {
+    final fr = List<double>.filled(p.nred, 0);
+    for (var a = 0; a < p.ndof; a++) {
+      final fa = f[a];
+      for (final e in p.rows[a]) {
+        fr[e.$1] += e.$2 * fa;
+      }
+    }
+    final ur = solveFactored(p.factor ??= gaussFactor(p.kr), fr);
+    final u = List<double>.filled(p.ndof, 0);
+    for (var a = 0; a < p.ndof; a++) {
+      var sum = 0.0;
+      for (final e in p.rows[a]) {
+        sum += e.$2 * ur[e.$1];
       }
       u[a] = sum;
     }
@@ -425,7 +460,41 @@ class Frame3 {
     return out;
   }
 
-  Frame3Result solve() {
+  /// The frame solved for its own member loads, once.
+  Frame3Result solve() => solveCases([
+    Frame3Case(
+      memberLoads: [
+        for (final m in members) (m.wDownKNm, m.wLocalY, m.wLocalZ),
+      ],
+      loads: loads,
+    ),
+  ]).first;
+
+  /// The same frame solved for several load cases, which share its stiffness.
+  ///
+  /// The geometry, the sections and the ends are the frame's; a case carries
+  /// what changes between one load case and the next - the load on each member,
+  /// in this frame's member order, and the nodal loads. The stiffness is
+  /// assembled and eliminated once and every case is solved against it.
+  ///
+  /// Why this exists: the space-frame envelope solves eighteen cases of the
+  /// same building (gravity, then one live pattern per span) and each one used
+  /// to rebuild and re-eliminate the identical 396-degree-of-freedom matrix -
+  /// 134 ms a case on his model, 2.4 s of a 2.6 s envelope. The elimination is
+  /// the same arithmetic [gaussSolve] does, and solving a load vector against
+  /// it is the same forward and back substitution, so every number comes back
+  /// exactly as it did; test/frame_factor_test.dart holds that equality against
+  /// the one-case path on real frames.
+  List<Frame3Result> solveCases(List<Frame3Case> cases) {
+    if (cases.isEmpty) return const <Frame3Result>[];
+    final plan = _plan();
+    return [for (final c in cases) _solveCase(plan, c)];
+  }
+
+  /// Assemble the stiffness once: the degrees of freedom, every member's local
+  /// matrix and axes, and its contribution in global axes. None of it depends
+  /// on the load, which is the whole reason a case can be solved against it.
+  _Frame3Plan _plan() {
     var ndof = 0;
     for (final n in nodes) {
       final fixed = [n.fixX, n.fixY, n.fixZ, n.fixRx, n.fixRy, n.fixRz];
@@ -434,22 +503,12 @@ class Frame3 {
       }
     }
     final k = List.generate(ndof, (_) => List<double>.filled(ndof, 0));
-    final f = List<double>.filled(ndof, 0);
-
-    for (final load in loads) {
-      final n = nodes[load.node];
-      final v = [load.fx, load.fy, load.fz, load.mx, load.my, load.mz];
-      for (var d = 0; d < 6; d++) {
-        if (n.dofs[d] >= 0) f[n.dofs[d]] += v[d];
-      }
-    }
 
     // Every member's stiffness in global axes, kept for the force recovery:
     // T' k T, with T the block diagonal of the member's own axes.
     final locals = <List<List<double>>>[];
     final transforms = <List<List<double>>>[];
-    final globals = <List<List<double>>>[];
-    final fixedEnds = <List<double>>[];
+    final axesOf = <List<List<double>>>[];
     for (var mi = 0; mi < members.length; mi++) {
       final m = members[mi];
       final l = _lengths[mi];
@@ -479,13 +538,58 @@ class Frame3 {
       }
       locals.add(kl);
       transforms.add(t);
-      globals.add(kg);
+      axesOf.add(axes);
 
-      // The fixed-end forces, in the member's own axes, are what the load puts
-      // into the member with its ends held. Carried to global axes they are
-      // subtracted from the load vector, which is the standard equivalent nodal
-      // load of a span load.
-      final qf = _fixedEnd(m, l, axes);
+      final map = [...nodes[m.i].dofs, ...nodes[m.j].dofs];
+      for (var a = 0; a < 12; a++) {
+        final ra = map[a];
+        if (ra < 0) continue;
+        for (var b = 0; b < 12; b++) {
+          final cb = map[b];
+          if (cb >= 0) k[ra][cb] += kg[a][b];
+        }
+      }
+    }
+    return _Frame3Plan(
+      ndof: ndof,
+      k: k,
+      locals: locals,
+      transforms: transforms,
+      axes: axesOf,
+    );
+  }
+
+  /// One case against the assembled stiffness.
+  ///
+  /// The load vector is built in the order [solve] always built it - the nodal
+  /// loads first, then each member's fixed-end forces subtracted in member
+  /// order - so the vector is the same vector, to the last bit.
+  Frame3Result _solveCase(_Frame3Plan plan, Frame3Case c) {
+    final ndof = plan.ndof;
+    final f = List<double>.filled(ndof, 0);
+
+    for (final load in c.loads) {
+      final n = nodes[load.node];
+      final v = [load.fx, load.fy, load.fz, load.mx, load.my, load.mz];
+      for (var d = 0; d < 6; d++) {
+        if (n.dofs[d] >= 0) f[n.dofs[d]] += v[d];
+      }
+    }
+
+    // The fixed-end forces, in the member's own axes, are what the load puts
+    // into the member with its ends held. Carried to global axes they are
+    // subtracted from the load vector, which is the standard equivalent nodal
+    // load of a span load.
+    final fixedEnds = <List<double>>[];
+    for (var mi = 0; mi < members.length; mi++) {
+      final m = members[mi];
+      final l = _lengths[mi];
+      final axes = plan.axes[mi];
+      final w = mi < c.memberLoads.length
+          ? c.memberLoads[mi]
+          : (m.wDownKNm, m.wLocalY, m.wLocalZ);
+      final qf = _fixedEnd(l, axes, w);
+      final t = plan.transforms[mi];
       final qfg = List<double>.filled(12, 0);
       for (var a = 0; a < 12; a++) {
         var sum = 0.0;
@@ -501,10 +605,6 @@ class Frame3 {
         final ra = map[a];
         if (ra < 0) continue;
         f[ra] -= qfg[a];
-        for (var b = 0; b < 12; b++) {
-          final cb = map[b];
-          if (cb >= 0) k[ra][cb] += kg[a][b];
-        }
       }
     }
 
@@ -513,8 +613,8 @@ class Frame3 {
     // combination of its floor's master degrees of freedom, the stiffness and
     // the load are reduced through that, and the answer is expanded back.
     final u = diaphragms.isEmpty
-        ? gaussSolve(k, f)
-        : _solveWithDiaphragms(k, f, ndof);
+        ? solveFactored(plan.factor ??= gaussFactor(plan.k), f)
+        : _solveReduced(plan.diaphragm ??= _diaphragmPlan(plan.k, ndof), f);
 
     final displacement = <List<double>>[];
     for (final n in nodes) {
@@ -527,7 +627,7 @@ class Frame3 {
     final globalEndForces = <List<double>>[];
     for (var mi = 0; mi < members.length; mi++) {
       final m = members[mi];
-      final t = transforms[mi];
+      final t = plan.transforms[mi];
       final du = [...displacement[m.i], ...displacement[m.j]];
       // Into the member's own axes.
       final local = List<double>.filled(12, 0);
@@ -542,7 +642,7 @@ class Frame3 {
       for (var a = 0; a < 12; a++) {
         var sum = fixedEnds[mi][a];
         for (var b = 0; b < 12; b++) {
-          sum += locals[mi][a][b] * local[b];
+          sum += plan.locals[mi][a][b] * local[b];
         }
         q[a] = sum;
       }
@@ -609,4 +709,63 @@ class Frame3 {
       lengths: _lengths,
     );
   }
+}
+
+/// One load case of a frame: what each member carries and what sits on the
+/// nodes. The geometry, the sections and the ends belong to the frame.
+class Frame3Case {
+  const Frame3Case({required this.memberLoads, this.loads = const []});
+
+  /// Per member, in the frame's member order: the downward load per metre, then
+  /// the two loads in the member's own axes.
+  final List<(double, double, double)> memberLoads;
+
+  /// The nodal loads of this case.
+  final List<Frame3Load> loads;
+}
+
+/// A frame's stiffness, assembled once, and the elimination of it done the
+/// first time a case is solved against the plan.
+class _Frame3Plan {
+  _Frame3Plan({
+    required this.ndof,
+    required this.k,
+    required this.locals,
+    required this.transforms,
+    required this.axes,
+  });
+
+  final int ndof;
+  final List<List<double>> k;
+  final List<List<List<double>>> locals;
+  final List<List<List<double>>> transforms;
+  final List<List<List<double>>> axes;
+
+  /// The elimination of the stiffness, done the first time a case needs it.
+  GaussFactor? factor;
+
+  /// The rigid-floor reduction, built the first time a case needs it.
+  _DiaphragmPlan? diaphragm;
+}
+
+/// The rigid floors' reduction of a stiffness, and the elimination of the
+/// reduced matrix.
+class _DiaphragmPlan {
+  _DiaphragmPlan({
+    required this.ndof,
+    required this.nred,
+    required this.rows,
+    required this.kr,
+  });
+
+  final int ndof;
+  final int nred;
+
+  /// Per full degree of freedom, the independent ones it is tied to and by how
+  /// much: the tying matrix's non-zero entries, in column order.
+  final List<List<(int, double)>> rows;
+
+  final List<List<double>> kr;
+
+  GaussFactor? factor;
 }

@@ -402,3 +402,101 @@ List<double> gaussSolve(List<List<double>> a0, List<double> b0) {
   }
   return x;
 }
+
+/// The stiffness matrix eliminated once, so several load vectors can be solved
+/// against it.
+///
+/// This is [gaussSolve]'s own elimination, stopped before the right-hand side
+/// is touched: the same pivot search, the same row swaps in the same order, and
+/// the same multipliers computed from the same numbers. The multipliers are
+/// kept by the step that produced them, not by the row they ended up in, which
+/// is what makes solving a load vector against them the same arithmetic
+/// gaussSolve does for one vector: the swaps are applied to the vector at the
+/// same step, in the same order, and each elimination subtracts the multiplier
+/// that step computed. A vector solved this way comes back bit for bit the
+/// vector gaussSolve would return for it, which is what lets a frame with
+/// eighteen load cases eliminate once instead of eighteen times without a
+/// single number moving. test/frame_factor_test.dart holds that equality
+/// against gaussSolve on real frames.
+class GaussFactor {
+  GaussFactor._(this._a, this._mult, this._pivots);
+
+  /// The eliminated matrix's upper triangle, on and above the diagonal.
+  final List<List<double>> _a;
+
+  /// [_mult]`[col][r]` is the multiplier step `col` used to eliminate row `r`,
+  /// as that step computed it. Held by step rather than by row because a row
+  /// swapped later carries its equation with it, and a multiplier belongs to
+  /// the step that produced it.
+  final List<List<double>> _mult;
+
+  /// The row swapped into each column, in the order the swaps happened.
+  final List<int> _pivots;
+
+  int get size => _a.length;
+}
+
+/// Eliminate [a0] once. Throws the same unstable-frame error [gaussSolve] does,
+/// at the same column, because it is the same pivot test.
+GaussFactor gaussFactor(List<List<double>> a0) {
+  final n = a0.length;
+  final a = [for (final row in a0) List<double>.from(row)];
+  final mult = List.generate(n, (_) => List<double>.filled(n, 0));
+  final pivots = List<int>.filled(n, -1);
+  for (var col = 0; col < n; col++) {
+    var piv = col;
+    for (var r = col + 1; r < n; r++) {
+      if (a[r][col].abs() > a[piv][col].abs()) piv = r;
+    }
+    if (a[piv][col].abs() < 1e-12) {
+      throw StateError(
+        'the frame is unstable: zero pivot at degree of freedom $col',
+      );
+    }
+    if (piv != col) {
+      final tr = a[piv];
+      a[piv] = a[col];
+      a[col] = tr;
+      pivots[col] = piv;
+    }
+    for (var r = col + 1; r < n; r++) {
+      final factor = a[r][col] / a[col][col];
+      if (factor == 0) continue;
+      for (var c = col + 1; c < n; c++) {
+        a[r][c] -= factor * a[col][c];
+      }
+      mult[col][r] = factor;
+    }
+  }
+  return GaussFactor._(a, mult, pivots);
+}
+
+/// Solve one load vector against an eliminated matrix.
+List<double> solveFactored(GaussFactor f, List<double> b0) {
+  final n = b0.length;
+  final a = f._a;
+  final b = List<double>.from(b0);
+  for (var col = 0; col < n; col++) {
+    final piv = f._pivots[col];
+    if (piv >= 0) {
+      final tb = b[piv];
+      b[piv] = b[col];
+      b[col] = tb;
+    }
+    final mult = f._mult[col];
+    for (var r = col + 1; r < n; r++) {
+      final factor = mult[r];
+      if (factor == 0) continue;
+      b[r] -= factor * b[col];
+    }
+  }
+  final x = List<double>.filled(n, 0);
+  for (var r = n - 1; r >= 0; r--) {
+    var s = b[r];
+    for (var c = r + 1; c < n; c++) {
+      s -= a[r][c] * x[c];
+    }
+    x[r] = s / a[r][r];
+  }
+  return x;
+}

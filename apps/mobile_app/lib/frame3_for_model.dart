@@ -116,6 +116,17 @@ ModelFrame3 frame3ForModel(
   double? fcuForBeams,
   double? fyForBeams,
 
+  /// The beam design of each line, when a caller is building several frames of
+  /// the same building and has already designed the lines.
+  ///
+  /// The frame needs each line's design load, and the design is a pure function
+  /// of the model, the line and the two grades - nothing a load case changes.
+  /// The space-frame envelope builds eighteen frames of one building, so it
+  /// designed the same seven lines eighteen times over. The cache lives inside
+  /// one envelope call and is keyed by the line and the grades it was designed
+  /// on; a caller that passes none gets the same behaviour as before.
+  Map<String, BeamLineDesign?>? lineDesignCache,
+
   /// The floor's areal load before the factors, and its live part.
   ///
   /// Given, this is the **same** solve with the floor's own weight instead of
@@ -221,12 +232,23 @@ ModelFrame3 frame3ForModel(
   // above the base.
   var totalLoad = 0.0;
   for (final line in lines) {
-    final design = designBeamLineWithLoads(
-      model,
-      line,
-      fcu: fcuForBeams,
-      fy: fyForBeams,
-    );
+    // The key carries everything the design depends on: which line, and the two
+    // grades it was designed on. The model is the caller's, and a cache passed
+    // into one call is one model's.
+    final cacheKey = lineDesignCache == null
+        ? null
+        : '${line.name}|${fcuForBeams ?? 'project'}|${fyForBeams ?? 'project'}';
+    final design = cacheKey != null && lineDesignCache!.containsKey(cacheKey)
+        ? lineDesignCache[cacheKey]
+        : designBeamLineWithLoads(
+            model,
+            line,
+            fcu: fcuForBeams,
+            fy: fyForBeams,
+          );
+    if (cacheKey != null && !lineDesignCache!.containsKey(cacheKey)) {
+      lineDesignCache[cacheKey] = design;
+    }
     // A line with no design has no load to give the frame. It is skipped rather
     // than given zero: a beam carrying nothing is a beam that is not there, and
     // the column design refuses the whole model on that input anyway.
@@ -598,9 +620,13 @@ Frame3Envelope frame3Envelope(
   // belongs to. The node numbering comes off the model and the sections, both
   // of which every case here shares, so the same index is the same column and
   // the same storey in every solve below.
+  // One beam design per line for the whole envelope: the eighteen cases differ
+  // in their live pattern, and the line's design is not a function of that.
+  final lineDesigns = <String, BeamLineDesign?>{};
   final probe = frame3ForModel(
     model,
     fcuMpa: fcuMpa,
+    lineDesignCache: lineDesigns,
     gRatio: gRatio,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
@@ -784,21 +810,57 @@ Frame3Envelope frame3Envelope(
           ),
       ];
 
+  // Every case is the same building: same nodes, same members, same sections,
+  // same ends. Only the load changes, so the stiffness is one matrix and the
+  // eighteen cases are eighteen load vectors against it. They used to be solved
+  // one at a time, each rebuilding and re-eliminating that identical matrix,
+  // which was 2.4 s of the 2.6 s this envelope cost on his building.
+  //
+  // The frames are still built per case, because the live pattern is a member
+  // load and a member load belongs to the member. What is shared is the
+  // elimination. [Frame3.solveCases] does the same arithmetic as solving each
+  // frame alone, so every number is unchanged; the guard below keeps that
+  // honest - if two cases ever differ in anything but their loads, they are
+  // solved separately rather than against one another's stiffness.
+  final built = <({String name, ModelFrame3 mf})>[
+    for (final entry in cases)
+      (
+        name: entry.name,
+        mf: frame3ForModel(
+          model,
+          fcuMpa: fcuMpa,
+          gRatio: gRatio,
+          lineDesignCache: lineDesigns,
+          columnSideMmByCode: columnSideMmByCode,
+          floorsPerGroup: floorsPerGroup,
+          spanLiveFactor: entry.live,
+          loads: entry.loads,
+          fcuForBeams: fcuForBeams,
+          fyForBeams: fyForBeams,
+        ),
+      ),
+  ];
+  final sharesOneStiffness = built.isNotEmpty &&
+      built.every((b) => _sameStiffness(built.first.mf.frame, b.mf.frame));
+  final results = sharesOneStiffness
+      ? built.first.mf.frame.solveCases([
+          for (final b in built)
+            Frame3Case(
+              memberLoads: [
+                for (final m in b.mf.frame.members)
+                  (m.wDownKNm, m.wLocalY, m.wLocalZ),
+              ],
+              loads: b.mf.frame.loads,
+            ),
+        ])
+      : [for (final b in built) b.mf.frame.solve()];
+
   final best = <String, ColumnEnvelopeMoment>{};
   final solved = <String>[];
-  for (final entry in cases) {
-    final mf = frame3ForModel(
-      model,
-      fcuMpa: fcuMpa,
-      gRatio: gRatio,
-      columnSideMmByCode: columnSideMmByCode,
-      floorsPerGroup: floorsPerGroup,
-      spanLiveFactor: entry.live,
-      loads: entry.loads,
-      fcuForBeams: fcuForBeams,
-      fyForBeams: fyForBeams,
-    );
-    final r = mf.frame.solve();
+  for (var ci = 0; ci < built.length; ci++) {
+    final entry = built[ci];
+    final mf = entry.mf;
+    final r = results[ci];
     solved.add(entry.name);
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
@@ -847,4 +909,45 @@ Frame3Envelope frame3Envelope(
       ...extraMissingCases,
     },
   );
+}
+
+/// Whether two frames differ in nothing but their loads: the same nodes, the
+/// same members, the same sections, the same ends.
+///
+/// [Frame3.solveCases] solves several load cases against one stiffness, which is
+/// only sound when the stiffness really is one. This is the check that makes it
+/// sound: a difference in anything a load does not touch, and the cases are
+/// solved one at a time instead.
+bool _sameStiffness(Frame3 a, Frame3 b) {
+  if (a.nodes.length != b.nodes.length) return false;
+  if (a.members.length != b.members.length) return false;
+  if (a.diaphragms.length != b.diaphragms.length) return false;
+  for (var i = 0; i < a.nodes.length; i++) {
+    final p = a.nodes[i], q = b.nodes[i];
+    if (p.x != q.x ||
+        p.y != q.y ||
+        p.z != q.z ||
+        p.fixX != q.fixX ||
+        p.fixY != q.fixY ||
+        p.fixZ != q.fixZ ||
+        p.fixRx != q.fixRx ||
+        p.fixRy != q.fixRy ||
+        p.fixRz != q.fixRz) {
+      return false;
+    }
+  }
+  for (var i = 0; i < a.members.length; i++) {
+    final p = a.members[i], q = b.members[i];
+    if (p.i != q.i ||
+        p.j != q.j ||
+        p.eModulusKNm2 != q.eModulusKNm2 ||
+        p.gModulusKNm2 != q.gModulusKNm2 ||
+        p.areaM2 != q.areaM2 ||
+        p.inertiaY != q.inertiaY ||
+        p.inertiaZ != q.inertiaZ ||
+        p.torsionJ != q.torsionJ) {
+      return false;
+    }
+  }
+  return true;
 }
