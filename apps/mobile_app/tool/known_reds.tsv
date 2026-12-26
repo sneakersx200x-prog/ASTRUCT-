@@ -11,3 +11,5 @@
 arabic_screens_test.dart	the columns screen prints Arabic	Latin words with no translation are on the columns screen: Columns, COLUMNS, STOREY, GROUPS, REVIEW.	todo-01MAPB61CJ8G3F361C7MADW6QJ
 arabic_screens_test.dart	the bar schedules screen prints Arabic	Latin words with no translation are on the bar schedules screen: Bar, SCHEDULES / BARS, Elements, Counted, and the whole paragraph under the title.	todo-01MAPB61CJ8G3F361C7MADW6QJ
 # note	set_export_test	prints "loading ... [E]" when the runner shuts down after 9/9 passed in 3m07s on Flutter 3.50.3; the tool's shutdown artifact, not a failing test, and no owner because it is not a red.
+doc_language_leak_test.dart	the Arabic sheet carries no new English word	الشيت العربي فيه ~150 كلمة إنجليزية والشيت الإنجليزي فيه عربي — نصوص تقرير الـPDF لسه ما اتعربتش؛ شغل تقرير كامل مش ترجمة سريعة	todo-01MAS6YTCPTVR9F0NB2EP0XZKR
+doc_language_leak_test.dart	the English sheet carries no Arabic word	الشيت العربي فيه ~150 كلمة إنجليزية والشيت الإنجليزي فيه عربي — نصوص تقرير الـPDF لسه ما اتعربتش؛ شغل تقرير كامل مش ترجمة سريعة	todo-01MAS6YTCPTVR9F0NB2EP0XZKR

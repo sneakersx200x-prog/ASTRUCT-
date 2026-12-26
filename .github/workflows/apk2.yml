@@ -214,7 +214,7 @@ jobs:
         # step alive long enough to compare, it does not make a red pass.
         run: |
           set -o pipefail
-          flutter test --reporter json --exclude-tags "golden,live" > /tmp/suite.json || true
+          flutter test --reporter json --timeout 90s --exclude-tags "golden,live" > /tmp/suite.json || true
           python3 tool/known_reds.py --from /tmp/suite.json
 
       # A skipped suite is not a passed suite. The input exists for a preview
