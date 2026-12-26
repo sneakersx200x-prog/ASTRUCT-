@@ -747,6 +747,10 @@ class _WallsScreenState extends State<WallsScreen> {
         defaultId: _nextId(),
       ),
     );
+    // The sheet is awaited, and the screen can be gone by the time it closes:
+    // every use of context below is after an await, so the check is here rather
+    // than at each one.
+    if (!mounted) return;
     if (result == null) return;
     // One row in, one row out. The screen used to hold the whole list and write
     // it back, which erased any wall the plan editor added while this screen was
