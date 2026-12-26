@@ -3723,6 +3723,12 @@ const Map<String, String> _statusAr = {
   // entry looks successful and silently reverts a correction.
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
+  'MATERIAL COST': 'تكلفة المواد',
+  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
+  'Enter prices': 'دخّل الأسعار',
+  '{0} of {1} lines have no price and are not in this total.': '{0} من {1} بند مالهمش سعر ومش داخلين في الإجمالي ده.',
+  'Gravel': 'الزلط',
+  'Brick': 'الطوب',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';
