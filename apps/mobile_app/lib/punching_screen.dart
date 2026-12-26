@@ -200,7 +200,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
     // sheet has not been given, or the grade the capacity is computed in. The
     // second one used to be invisible, because the block designed on 30 MPa and
     // printed a capacity for a concrete nobody had entered.
-    final verdict = d?.verdict ?? (_noGrade ? punchNoFcu : punchMNotHeld);
     // A row that clears q is OPEN, not CLEAN: it passed the check it ran, and
     // the model behind it still disclaims itself (C_CD is defined in neither
     // print, and the Eq 6-25 pairing is a REVIEW on his own page).

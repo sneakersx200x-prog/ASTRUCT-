@@ -47,6 +47,7 @@ void main() {
     File('${dir.path}/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
   }
 
+  // ignore: unused_element
   Widget dashboard() => DashboardScreen(
     concreteM3: 41.2,
     steelKg: 3860,

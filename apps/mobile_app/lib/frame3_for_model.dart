@@ -2,7 +2,6 @@ import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_sections.dart';
 import 'frame3d.dart';
-import 'slab_load_distribution.dart';
 
 // The whole building as one 3D frame.
 //
@@ -249,7 +248,7 @@ ModelFrame3 frame3ForModel(
         ? (computeBeamLineLoads(
                     model,
                     line,
-                    serviceArealKnm2!,
+                    serviceArealKnm2,
                   )?.shearKNm.first ??
                   0.0) +
               design.wallKNm +
@@ -260,7 +259,7 @@ ModelFrame3 frame3ForModel(
         : (service
                   ? (fullLoad - design.wallKNm - design.selfWeightKNm) *
                         (liveShare /
-                            (serviceArealKnm2! <= 0 ? 1 : serviceArealKnm2))
+                            (serviceArealKnm2 <= 0 ? 1 : serviceArealKnm2))
                   : design.shearLoadKNm *
                         (lm.liveFactor *
                             liveShare /

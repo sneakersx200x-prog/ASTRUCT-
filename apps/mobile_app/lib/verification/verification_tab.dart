@@ -29,6 +29,7 @@ final RegExp _numberUnitRun = RegExp(
   r'[-+]?\d[\d,]*(?:\.\d+)?\s?(?:kNm|kN\.m|kN/m²|kN/m2|kN|MPa|mm²|mm2|mm|m³|m3|m|%|°|kg)',
 );
 
+// ignore: unused_element — kept for the v15 tab's isolation work; nothing calls it today.
 String _ltrRuns(String s) =>
     s.replaceAllMapped(_numberUnitRun, (m) => '\u2066${m[0]}\u2069');
 

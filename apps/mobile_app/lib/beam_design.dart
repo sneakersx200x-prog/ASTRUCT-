@@ -10,7 +10,6 @@ import 'torsion_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 import 'crack_width.dart';
-import 'ec_modulus.dart' as ec;
 
 // The beam design pass: the section is chosen by the app from the moments the
 // continuous solve produces, using his workbook's own flexure and shear

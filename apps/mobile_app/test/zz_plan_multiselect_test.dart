@@ -24,6 +24,7 @@ import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
+// ignore: unused_element
 Widget _scope(Widget home) => MaterialApp(
   builder: (context, child) => SheetScope(
     palette: SheetPalette.dark,

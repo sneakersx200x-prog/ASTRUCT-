@@ -101,7 +101,7 @@ void main() {
     expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest!)));
     expect(
       levels.topOfFootingM,
-      closeTo(levels.bottomOfFootingM! + deepest!, 0.0005),
+      closeTo(levels.bottomOfFootingM! + deepest, 0.0005),
     );
   });
 

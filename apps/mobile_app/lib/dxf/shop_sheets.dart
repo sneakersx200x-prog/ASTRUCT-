@@ -896,7 +896,6 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
     levels?.bottomOfFootingM,
   );
   final groundFloor = levelFor('FFL', levels?.groundFloorM);
-  final topSoffit = levelFor('slab soffit', levels?.soffitOfM(model.floors));
 
   final sheets = <({String number, String title, DxfDocument sheet})>[];
   // The cover is built last, because it lists what was built; its entry is put

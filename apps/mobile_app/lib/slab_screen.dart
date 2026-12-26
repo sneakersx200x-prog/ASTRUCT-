@@ -12,7 +12,6 @@ import 'l10n.dart';
 import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'number_input.dart';
-import 'app_route.dart';
 
 // ---- solid slab -----------------------------------------------------------
 // The numbers are the slab engine's, which is rebuilt in the app and checked
