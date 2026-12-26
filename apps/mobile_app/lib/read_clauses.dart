@@ -14,6 +14,7 @@ enum ClauseCompliance { applied, partial, missing }
 const Set<String> kReadClauses = {
   '2-3-3-1',
   '4-2-1-2-ج',
+  '4-2-1-2-ه',
   '4-2-2-3',
   '4-3-1',
   '4-3-1-1-2',
