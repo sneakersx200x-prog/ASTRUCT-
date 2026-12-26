@@ -953,6 +953,8 @@ class PlanPainter extends CustomPainter {
       text: TextSpan(
         text: s,
         style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: size,
           fontWeight: weight,
           color: color,
@@ -1168,6 +1170,8 @@ class PlanPainter extends CustomPainter {
         // is the screen asking him to convert to read one picture.
         text: dimTextOfMetres(metres),
         style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 8,
           fontWeight: FontWeight.w600,
           letterSpacing: planTracking(0.4),
@@ -1214,11 +1218,7 @@ class PlanPainter extends CustomPainter {
     final scale = MTypeSheet.forPalette(palette);
     TextStyle line(bool lead) => scale.unit.copyWith(
       fontFamily: 'Manrope',
-      fontFamilyFallback: const [
-        'IBMPlexSansArabic',
-        'NotoSansMath',
-        'NotoSansArabic',
-      ],
+      fontFamilyFallback: const ['NotoSansArabic'],
       fontWeight: lead ? FontWeight.w600 : FontWeight.w500,
       color: lead ? palette.mutedDeep.withValues(alpha: 0.9) : palette.muted,
     );
