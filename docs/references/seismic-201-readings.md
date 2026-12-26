@@ -40,9 +40,9 @@ without a footer read is marked as not read rather than computed.
 | 8-4-2-1-3 | 120 | 145 | +25 | footer read | read 26 December: printed 120 opens «٨-٤-٢ التمثيل الأساسي للأحمال الناتجة عن الزلازل» and «٨-٤-٢-١ عام», whose item ٣ says every structure in Egypt is designed for seismic using the spectrum of figure (8-2), Type (1) and Type (2), with the coastal strip 40 km from the Mediterranean on Type (1) - see 8-4-2-2 and table (8-2). The heading and the item numbers are printed on the page |
 | 8-4-2-1-4 | 120 | 145 | +25 | footer read | read 26 December: item ٤ of 8-4-2-1 on printed 120 - structures on the Red Sea coast south of Safaga up to 40 km are designed so a_g is not less than 0.15g. The heading and the item numbers are printed on the page |
 | 8-4-2-2 | 123 | 148 | +25 | footer read | clause not re-read |
-| 8-4-2-5 | 126 | 151 | +25 | footer read | clause not re-read |
-| 8-4-2-6 | 126 | 151 | +25 | footer read | clause not re-read |
-| 8-4-2-7 | 126 | 151 | +25 | footer read | clause not re-read |
+| 8-4-2-5 | 125 | 150 | +25 | footer read | **corrected 26 December from 126 to 125**: printed 126 opens with item ٣ continuing this clause («the design spectrum of the preceding equations is not sufficient for a structure with flexible foundations or with added energy-dissipating elements»), so the clause opens on 125. Printed 125 itself has not been rendered yet - the page is the owner's reading, not mine |
+| 8-4-2-6 | 126 | 151 | +25 | footer read | read 26 December: «٨-٤-٢-٦ طريقة بديلة لحساب طيف التسارع التصميمي الأفقي (التحليل الإنشائي المرن) في حالة الزمن الدوري الأساسي T أكبر من T_B» - S_d(T) from the annex (8-ج) equations or from B-1/B-2, with the fundamental period from the dynamic analysis required to reach 90 % participating mass. Heading printed on the page |
+| 8-4-2-7 | 126 | 151 | +25 | footer read | read 26 December: «٨-٤-٢-٧ طيف التسارع التصميمي الرأسي (للتحليل الإنشائي المرن) / Vertical Design Spectrum (for Elastic Structural Analysis)» - the vertical spectrum is taken equal to the horizontal one with R = 1.0, except for water tanks, which take what chapter ten says. Heading printed on the page |
 | 8-4-3 | 126 | 151 | +25 | footer read | yes - 8-4-3-1 General and 8-4-3-2 artificial records, read 25 December |
 | 8-6-3-2 | 129 | 154 | +25 | footer read | clause not re-read |
 | 8-6-3-3 | 130 | 155 | +25 | footer read | clause not re-read |
