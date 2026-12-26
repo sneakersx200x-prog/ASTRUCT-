@@ -134,6 +134,15 @@ class AppBottomBarItem extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
+            // The label is Arabic and this style named no family at all, so the
+            // bar fell to the platform face while every other Arabic word on
+            // the screen was set in the theme's. The theme's chain, in full.
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const [
+              'IBMPlexSansArabic',
+              'NotoSansMath',
+              'NotoSansArabic',
+            ],
             fontSize: 9.5,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
             color: color,

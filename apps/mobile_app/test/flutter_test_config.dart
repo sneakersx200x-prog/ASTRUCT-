@@ -20,6 +20,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'app_fonts.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
@@ -28,6 +30,12 @@ import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/project_store.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  // The app's own faces, before any test file's main. app_fonts.dart said this
+  // ran here and it did not: the dashboard's Arabic golden was recorded with
+  // six card titles and a whole bottom bar drawn as empty boxes, and the
+  // picture was read as a screen defect for an hour. A golden rendered in the
+  // test's fallback face measures nothing.
+  await loadAppFonts();
   goldenFileComparator = BlankGuard(goldenFileComparator);
   // The second rule, and the one that decides whether a comparison means
   // anything: every test starts on a store nobody has written to before.

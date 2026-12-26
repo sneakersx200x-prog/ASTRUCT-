@@ -12,7 +12,6 @@
 
 import 'dart:math' as math;
 
-import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
