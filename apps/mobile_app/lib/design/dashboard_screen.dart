@@ -134,7 +134,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: concreteM3,
         parts: [for (final e in concreteByElement.values) e],
         secondary: footings > 0
-            ? trf('{0} m³ per footing', [ltrIsolate((concreteM3 / footings).toStringAsFixed(2))])
+            ? trf('{0} m³ per footing', [
+                ltrIsolate((concreteM3 / footings).toStringAsFixed(2)),
+              ])
             : null,
         unit: 'm³',
         note: note,
@@ -146,7 +148,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: steelKg,
         parts: [for (final e in steelByElement.values) e],
         secondary: concreteM3 > 0
-            ? trf('{0} kg / m³ concrete', [ltrIsolate((steelKg / concreteM3).toStringAsFixed(1))])
+            ? trf('{0} kg / m³ concrete', [
+                ltrIsolate((steelKg / concreteM3).toStringAsFixed(1)),
+              ])
             : null,
         unit: 'kg',
         note: note,
@@ -160,7 +164,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         unit: 't',
         secondary: materials.takeoff == null
             ? null
-            : trf('{0} bags of 50 kg', [ltrIsolate(materials.takeoff!.cementBags.toStringAsFixed(0))]),
+            : trf('{0} bags of 50 kg', [
+                ltrIsolate(materials.takeoff!.cementBags.toStringAsFixed(0)),
+              ]),
         reason: materials.missingReason,
       ),
       _materialCard(
@@ -274,10 +280,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 12),
                       _ChecksPanel(
-                          rows: sorted,
-                          families: widget.boardFamilies,
-                          connected: widget.boardConnected,
-                        ),
+                        rows: sorted,
+                        families: widget.boardFamilies,
+                        connected: widget.boardConnected,
+                      ),
                     ],
                   ),
                 ),
@@ -395,9 +401,7 @@ class _Header extends StatelessWidget {
               countFirst: false,
             ),
             _Chip(
-              word: fail == 1
-                  ? tr('numeric failure')
-                  : tr('numeric failures'),
+              word: fail == 1 ? tr('numeric failure') : tr('numeric failures'),
               count: fail,
               colour: fail == 0 ? MColors.pass : MColors.fail,
               countFirst: true,
@@ -841,7 +845,9 @@ class _CheckCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  row.element == null ? row.label : '${row.element} · ${row.label}',
+                  row.element == null
+                      ? row.label
+                      : '${row.element} · ${row.label}',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],

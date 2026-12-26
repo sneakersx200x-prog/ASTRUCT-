@@ -178,10 +178,7 @@ void paintLevelMark(
   final tp = levelPainter(ink, levelText(levelM))..layout();
   tp.paint(
     canvas,
-    Offset(
-      textOnRight ? x + 4 : x - gap - 4 - tp.width,
-      y - tp.height / 2,
-    ),
+    Offset(textOnRight ? x + 4 : x - gap - 4 - tp.width, y - tp.height / 2),
   );
 }
 

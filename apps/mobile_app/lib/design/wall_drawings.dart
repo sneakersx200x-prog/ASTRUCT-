@@ -165,7 +165,13 @@ class _WallElevationPainter extends CustomPainter {
 
     final face = _stroke(ink.face, DrawingInk.wFace);
     // The wall's base, on the storey's level.
-    paintLevelMark(canvas, ink, x: r.left - 6, y: r.bottom, levelM: storeyLevelM);
+    paintLevelMark(
+      canvas,
+      ink,
+      x: r.left - 6,
+      y: r.bottom,
+      levelM: storeyLevelM,
+    );
 
     final hatch = _stroke(ink.hatch, DrawingInk.wHatch);
     final dim = _stroke(ink.dim, DrawingInk.wDim);
