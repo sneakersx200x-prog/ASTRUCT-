@@ -435,6 +435,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ? tr('alpha + beta = 1 by the formula, not by the code')
             : tr('multiplies W_av for the beams spanning the long way'),
       ),
+      SheetValue(
+        label: tr('Which method, and why'),
+        value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
+        source: _methodOverridden
+            ? (isArabic ? 'اختيار المستخدم' : "the user's choice")
+            : 'PRACTICE | lecture 2 slide 7',
+        note: _methodNote(),
+      ),
       if (_average != null) ...[
         const SizedBox(height: 10),
         SectionLabel(tr('THE PANEL LOAD'), trailing: '3-2-1-1 p.3-2'),
@@ -734,17 +742,6 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ),
         ],
       ),
-      if (_ruleMethod != null || _storedMethod != null) ...[
-        const SizedBox(height: 6),
-        SheetValue(
-          label: tr('Which method, and why'),
-          value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
-          source: _methodOverridden
-              ? (isArabic ? 'اختيار المستخدم' : "the user's choice")
-              : 'PRACTICE | lecture 2 slide 7',
-          note: _methodNote(),
-        ),
-      ],
       const SizedBox(height: 6),
       _block(
         isArabic
