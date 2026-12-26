@@ -19,7 +19,7 @@ The four verdicts, and the fourth one is the reason this file exists:
 | 8-1-1 | not built | — | The chapter's loads are design loads and are reduced by 1.40 for allowable-stress design. No occurrence of that division anywhere in the seismic module. |
 | 8-1-2 | not built | — | Scope. Nothing to compute; the engine's own scope stops (base isolation, H > 60 m) rest on other clauses. |
 | 8-4-1 | not built | — | V_S,30 by eq (8-1) from layer thicknesses and shear-wave velocities. The soil class is a picker; nothing computes V_S,30. |
-| 8-4-1-1 | not built (V_S,30) | `:1320`, `:1351` | V_S,30 by eq (8-1) is not computed. **The citation is right and my first reading of it was wrong**: table (8-2-a), which holds the zone and a_g values, is printed on p.116 under 8-4-1-1, and 8-4-1-4 on p.117 is the rule to design for the maximum value of a zone, not the values. Withdrawn on the citation owner's reading of both pages. |
+| 8-4-1-1 | built 26 December (V_S,30) | `vs30()`, `:1320`, `:1351` | **Fixed 26 December**: eq (8-1) is computed with the page's own rock rule (five metres of an extensive rock layer at the end of the profile, not its full depth), printed as a step when a profile is entered, and tested against hand numbers. The screen does not ask for the profile yet. **The citation is right and my first reading of it was wrong**: table (8-2-a), which holds the zone and a_g values, is printed on p.116 under 8-4-1-1, and 8-4-1-4 on p.117 is the rule to design for the maximum value of a zone, not the values. Withdrawn on the citation owner's reading of both pages. |
 | 8-4-1-4 | built | `:1300`–`:1370` | Zone and a_g from table (8-2-a) p.116 and the map, a typed a_g winning over the table, and both shown when they differ. |
 | 8-4-2-1-3 | built | `:1449`–`:1478` | Every structure designed for seismic; the Mediterranean coast within 40 km computed on both spectrum types, the worse governing. |
 | 8-4-2-1-4 | built | `:1305`–`:1315` | The Red Sea coast floor of a_g not less than 0.15 g, applied as a floor over the table. |
@@ -115,6 +115,8 @@ missing is not a line of code.
   carries both a horizontal and a vertical seismic effect. That place is the
   element stage, which waits on the frame distribution the module already names
   as its third gap.
-- **8-4-1-1, V_S,30.** Needs layer thicknesses and shear-wave velocities as
-  inputs. The screen asks for the soil class, which is the answer V_S,30 gives;
-  computing it means asking for the profile instead.
+- **8-4-1-1, V_S,30.** The computation is built (`vs30`, eq 8-1 with the five
+  metre rock rule) and the run prints it when a profile is entered. What is left
+  is the screen field that enters the layers: until it exists, nothing can feed
+  it. The class the screen asks for is the answer V_S,30 gives, so the field and
+  a class-versus-V_S,30 note belong together.

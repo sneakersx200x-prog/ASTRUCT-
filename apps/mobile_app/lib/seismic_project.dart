@@ -59,6 +59,12 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
   'reqOverturning': i.requiredOverturningFactor,
   'reqSliding': i.requiredSlidingFactor,
   'driftElements': i.driftElements?.name,
+  'soilLayers': i.soilLayers == null
+      ? null
+      : [
+          for (final l in i.soilLayers!)
+            {'h': l.thicknessM, 'v': l.shearVelocityMps, 'rock': l.isRock},
+        ],
 });
 
 /// The input back, or null when the project holds none - or holds one whose
@@ -109,6 +115,7 @@ SeismicInput? decodeSeismicInput(String? raw) {
     frictionCoefficient: _d(m['friction']),
     requiredOverturningFactor: _d(m['reqOverturning']),
     requiredSlidingFactor: _d(m['reqSliding']),
+    soilLayers: _soilLayers(m['soilLayers']),
     driftElements: _driftElements(
       m['driftElements'],
       legacyFixed: _b(m['driftFixed']),
@@ -129,4 +136,24 @@ DriftElementKind? _driftElements(Object? raw, {bool? legacyFixed}) {
   }
   if (legacyFixed == null) return null;
   return legacyFixed ? DriftElementKind.fixed : DriftElementKind.ductile;
+}
+
+/// The soil profile back. A project with no profile decodes to null, which is
+/// "nobody entered one", not an empty profile: an empty profile is a profile
+/// whose V_S,30 is undefined, and the two must not look alike.
+List<SoilLayer>? _soilLayers(Object? raw) {
+  if (raw is! List || raw.isEmpty) return null;
+  final out = <SoilLayer>[];
+  for (final e in raw) {
+    if (e is! Map) return null;
+    final h = _d(e['h']);
+    final v = _d(e['v']);
+    if (h == null || v == null) return null;
+    out.add(SoilLayer(
+      thicknessM: h,
+      shearVelocityMps: v,
+      isRock: e['rock'] == true,
+    ));
+  }
+  return out;
 }

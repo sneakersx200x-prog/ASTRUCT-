@@ -178,6 +178,7 @@ class SeismicInput {
     this.requiredSlidingFactor,
     this.separateModels = false,
     this.driftElements,
+    this.soilLayers,
   });
 
   /// A place the table (8-2-b) p.119 names. Null with [agG] null is a stop.
@@ -240,6 +241,11 @@ class SeismicInput {
   /// Clause 8-7-3-2-4 item 4 p.139: 1.2 instead of 0.6 in the torsional
   /// amplification when the two directions are modelled separately.
   final bool separateModels;
+
+  /// The soil profile, for eq (8-1) p.116. Null where the engineer has not
+  /// entered one: the soil class is the answer V_S,30 gives, and a profile the
+  /// app was never given is not a profile it may invent.
+  final List<SoilLayer>? soilLayers;
 
   /// Clause 8-8-3-2 p.153 item 1: which of the clause's three drift limits
   /// applies is decided by the non-structural elements, and the clause prints
@@ -581,6 +587,50 @@ class VerticalGate {
   /// cantilever's threshold was carried as 50.0 m as a suspected typographical
   /// error, and printed 145 reads 5.0 m, which is not one.
   final bool reviewNumber;
+}
+
+/// One layer of the soil profile, for eq (8-1).
+///
+/// [isRock] is the print's «طبقة صخرية ممتدة»: where the profile ends in an
+/// extensive rock layer, only five metres of it enter V_S,30.
+class SoilLayer {
+  const SoilLayer({
+    required this.thicknessM,
+    required this.shearVelocityMps,
+    this.isRock = false,
+  });
+
+  final double thicknessM;
+  final double shearVelocityMps;
+  final bool isRock;
+}
+
+/// Eq (8-1) p.116, read on the page: V_S,30 = H_s / Σ(h_i / V_i), with H_s the
+/// total thickness of the layers and N_s their number.
+///
+/// The same page's rule for the end of the profile: where the sequence ends in
+/// an extensive rock layer, **only five metres of that layer count**, so the
+/// weak soil above it is not averaged away by a deep rock column. A layer of
+/// zero or negative thickness, or of zero shear velocity, is not a layer: it
+/// makes the sum infinite or the division undefined, and the answer is null
+/// rather than a number that came out of a zero.
+double? vs30(List<SoilLayer> layers) {
+  if (layers.isEmpty) return null;
+  var total = 0.0;
+  var travel = 0.0;
+  for (var i = 0; i < layers.length; i++) {
+    final l = layers[i];
+    if (l.shearVelocityMps <= 0 || l.thicknessM < 0) return null;
+    var h = l.thicknessM;
+    if (l.isRock && i == layers.length - 1) {
+      h = math.min(h, 5.0);
+    }
+    if (h == 0) continue;
+    total += h;
+    travel += h / l.shearVelocityMps;
+  }
+  if (travel <= 0) return null;
+  return total / travel;
 }
 
 class SeismicActions {
@@ -1860,6 +1910,25 @@ extension SeismicRun on SeismicActions {
       }
     }
 
+    final profile = i.soilLayers;
+    final v30 = profile == null ? null : vs30(profile);
+    if (v30 != null) {
+      steps.add(
+        SeismicStep(
+          'vs30',
+          'V_S,30 = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} م/ث على ${profile!.length} '
+              'طبقة (8-1 p.116)'
+              '${profile.last.isRock ? " · الطبقة الأخيرة صخرية: خمسة أمتار منها بس محسوبة" : ""}',
+          clause: '8-4-1-1',
+          page: 'p.116',
+        ),
+      );
+    } else if (profile != null) {
+      notes.add(
+        'طبقات التربة مدخلة لكن V_S,30 مش محسوب: فيه طبقة سمكها صفر أو سرعة '
+        'قصها صفر، والقسمة عليها مالهاش معنى (8-1 p.116).',
+      );
+    }
     steps.add(
       SeismicStep(
         'spectrum',
