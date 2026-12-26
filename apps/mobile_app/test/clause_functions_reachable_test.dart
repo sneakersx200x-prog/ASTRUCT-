@@ -82,11 +82,11 @@ const _functions = <_ClauseFunction>[
     notCalledBecause:
         'Eq (8-20) amplifies the accidental torsion an ELEMENT carries, and the '
         'distribution of the storey torsion to the resisting members is the gap '
-        'SeismicColumnActions.elementActionsGap names: it waits on a frame '
+        'element-action note in seismic_engine.dart names: it waits on a frame '
         'analysis. Wiring it to the storey moment would apply a per-element '
         'factor to a whole-storey number.',
     evidenceIn: 'lib/seismic_engine.dart',
-    evidenceText: 'static const SeismicGate elementActionsGap',
+    evidenceText: 'What is still not carried is the distribution of a storey',
   ),
 ];
 

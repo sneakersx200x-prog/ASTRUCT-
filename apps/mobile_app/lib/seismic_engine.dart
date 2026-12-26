@@ -1288,60 +1288,24 @@ class SeismicCheck {
   bool get pass => atLeast ? value >= limit : value <= limit;
 }
 
-/// Stage 5: the seismic action an element carries, behind an input that is null
-/// until the user enters it. A null is "not entered", never zero: a zero axial
-/// load is a design, and a column designed on gravity alone with a seismic
-/// moment of zero is a column designed on gravity alone.
-class SeismicColumnActions {
-  const SeismicColumnActions({
-    this.axialKN,
-    this.momentXKNm,
-    this.momentYKNm,
-    this.shearKN,
-  });
-
-  final double? axialKN;
-  final double? momentXKNm;
-  final double? momentYKNm;
-  final double? shearKN;
-
-  bool get complete =>
-      axialKN != null && momentXKNm != null && momentYKNm != null;
-
-  List<String> get missing => [
-    if (axialKN == null) 'القوة المحورية من الزلزال',
-    if (momentXKNm == null) 'عزم الزلزال حول المحور x',
-    if (momentYKNm == null) 'عزم الزلزال حول المحور y',
-  ];
-
-  /// The reason this module produces no element action, ready for a screen to
-  /// print instead of a blank or a zero.
-  ///
-  /// An empty holder is not a member with no seismic action. A reader shown a
-  /// blank concludes the member carries nothing, and a column detailed on that
-  /// conclusion is detailed for gravity alone. The clause is gap 3 of this
-  /// module: the storey forces exist, the distribution to the resisting members
-  /// does not, and it waits on a frame analysis.
-  static const SeismicGate elementActionsGap = SeismicGate(
-    clause: '8-7-3-2-3',
-    // The clause's title and its items 1-3 are on printed p.137; items 4-5,
-    // including Eq 8-18, run on to 138. The distribution this gap names is the
-    // clause's own subject, so the page is the page the clause opens on.
-    page: 'p.137',
-    printed:
-        'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
-        'مع الحوائط الصلبة',
-    message:
-        'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
-        '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
-    codeRefusal: false,
-  );
-
-  /// The refusal to print where an element's seismic action would be, or null
-  /// when the caller has filled the holder from its own analysis.
-  SeismicGate? get refusal => complete ? null : elementActionsGap;
-}
+/// The element-action holder used to live here: a null-until-entered record of
+/// an element's axial, its two moments and its shear, with a gap named
+/// 8-7-3-2-3 p.137 that refused rather than showing a zero.
+///
+/// It was removed on 27 December because it had no producer and never would:
+/// the space frame already answers this question, and answers it better. A
+/// lateral case goes into [frame3Envelope], which solves it and returns, per
+/// column and per storey, the largest |M| in each plane **with the name of the
+/// case it came from** (`ColumnEnvelopeMoment.governingCaseX`), plus
+/// `casesMissing` for the cases it could not solve. A holder that nothing fills
+/// reads as a distribution that exists; the envelope's own gap is the one a
+/// screen can act on.
+///
+/// So the role is taken: by the frame's envelope for the member moments, and by
+/// `seismicLateralCases` for the join from the module's storey forces to the
+/// cases. What is still not carried is the distribution of a storey's force to
+/// the individual resisting elements inside a level - the frame shares it
+/// equally over the columns of that level and says so.
 
 /// The frame type as the screen asks it. The three states map to the code's two
 /// ductility levels plus 203's discount, and the mapping is printed beside each
