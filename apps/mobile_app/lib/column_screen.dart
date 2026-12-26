@@ -739,6 +739,32 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
         ),
       ],
+      // The sheet's group count is capped at eight, so a building taller than
+      // eight groups has storeys with no column design at all. The cap is the
+      // sheet's, and the screen does not argue with it: it names the storeys the
+      // list below does not reach, so the reader takes the lengths and the
+      // concrete for what they are - short those storeys, not the whole
+      // building.
+      if (design.uncoveredStoreys.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(
+          trf(
+            'Not designed: {0} of {1} storeys. The sheet caps the groups at eight, so the groups stop at storey {2}, and no section, length or concrete is designed above it. The load of those storeys is in the group below them; their columns are not in this list.',
+            [
+              '${design.uncoveredStoreys.length}',
+              '${design.config.nFloors}',
+              '${design.config.groupCount * design.config.floorsPerGroup}',
+            ],
+          ),
+          textAlign: TextAlign.start,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          style: TextStyle(
+            fontSize: 9.5,
+            height: lineHeight(1.4),
+            color: context.palette.fail,
+          ),
+        ),
+      ],
       // The classification the three seismic rules wait on, and the rule the
       // engine does not implement, both said on the surface and not only in the
       // register.

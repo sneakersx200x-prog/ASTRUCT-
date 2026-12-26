@@ -182,4 +182,35 @@ void main() {
   // the workbook's own MIN(8, ...), so extending it changes the sheet's answer,
   // and refusing a tall building outright is a bigger change than a review
   // note. It is reported, not guessed at.
+
+  group('note 4: the storeys the eight groups do not reach are named', () {
+    test('a 25-storey building at three a group has storey 25 uncovered', () {
+      const config = ColumnsConfig(fcu: 30, fy: 400, nFloors: 25);
+      expect(config.groupCount, 8);
+      final design = ColumnsDesign(config, const []);
+      expect(design.uncoveredStoreys, [25]);
+    });
+
+    test('a building the groups do cover names nothing', () {
+      const config = ColumnsConfig(fcu: 30, fy: 400, nFloors: 24);
+      final design = ColumnsDesign(config, const []);
+      expect(design.uncoveredStoreys, isEmpty);
+    });
+
+    test(
+      'the count is from the last covered storey, not from the cap alone',
+      () {
+        // Five storeys a group: eight groups reach storey 40, so a 33-storey
+        // building is covered even though it is taller than eight groups of three.
+        const config = ColumnsConfig(
+          fcu: 30,
+          fy: 400,
+          nFloors: 33,
+          floorsPerGroup: 5,
+        );
+        final design = ColumnsDesign(config, const []);
+        expect(design.uncoveredStoreys, isEmpty);
+      },
+    );
+  });
 }
