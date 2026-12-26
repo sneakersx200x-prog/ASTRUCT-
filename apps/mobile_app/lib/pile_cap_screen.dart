@@ -471,7 +471,13 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 18),
       // The same six columns the slab, the beam, the column and the footing
       // print; the top mesh has no count and says so.
-      ScheduleBlock(schedule: pileCapElementSchedule(input, r)),
+      ScheduleBlock(
+        schedule: pileCapElementSchedule(
+          input,
+          r,
+          design: PileCapDesign.tryFrom(input),
+        ),
+      ),
     ];
   }
 

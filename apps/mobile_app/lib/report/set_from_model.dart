@@ -378,47 +378,39 @@ SetPdfReport setForModel(
               ).slabPage(f, doc, sheetNumber: first + 1, sheetCount: total),
           ],
         ),
-      ReportMember(
-        title: 'Footings',
-        count: 2,
-        // One status per sheet, or the family count is a guess: page one is the
-        // model's footings, page two the governing one's depth and dowels. The
-        // parity sheet against his workbook is gone with the workbook reader.
-        verdicts: const [
-          'REVIEW: the footing model is not verified against a code clause',
-          'ARITHMETIC: the governing footing depth and dowels, and this model summary',
-        ],
-        page: (f, doc, first, total) => [
-          // Both sheets print even when nothing is designed: the detail page
-          // then says which input is missing. A member that dropped its sheets
-          // made the set emit fewer pages than its own footers promised, which
-          // the set caught and refused.
-          FootingPdfReport(
-            lang: lang,
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: footingsForModel(
-              covers: covers,
-              model,
-              config: footingsConfigFromAppState(),
-            ),
-            isDemo: isDemo,
-          ).page(f, doc, sheetNumber: first, sheetCount: total),
-          FootingPdfReport(
-            lang: lang,
-            projectName: projectName,
-            revision: revision,
-            date: date,
-            design: footingsForModel(
-              covers: covers,
-              model,
-              config: footingsConfigFromAppState(),
-            ),
-            isDemo: isDemo,
-          ).detailPage(f, doc, sheetNumber: first + 1, sheetCount: total),
-        ],
-      ),
+      // The footings member: its table paginates by a measured number of rows
+      // (FootingPdfReport.rowsPerSheet), so the count comes from the design and
+      // not from a constant. A project with forty footings is three table
+      // sheets and the detail sheet, and the set's footers follow the pages
+      // that are actually there.
+      () {
+        final report = FootingPdfReport(
+          lang: lang,
+          projectName: projectName,
+          revision: revision,
+          date: date,
+          design: footingsForModel(
+            covers: covers,
+            model,
+            config: footingsConfigFromAppState(),
+          ),
+          isDemo: isDemo,
+        );
+        return ReportMember(
+          title: 'Footings',
+          count: report.sheetCount,
+          // One status per sheet family, or the count is a guess: the table
+          // sheets are the model's footings, the last sheet the governing one's
+          // depth and dowels. The parity sheet against his workbook is gone with
+          // the workbook reader.
+          verdicts: const [
+            'REVIEW: the footing model is not verified against a code clause',
+            'ARITHMETIC: the governing footing depth and dowels, and this model summary',
+          ],
+          page: (f, doc, first, total) =>
+              report.pages(f, doc, first: first, total: total),
+        );
+      }(),
       ...geotechReportMembers(
         lang: lang,
         projectName: projectName,
