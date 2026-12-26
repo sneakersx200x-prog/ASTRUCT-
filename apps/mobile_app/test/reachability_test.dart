@@ -11,10 +11,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Screens that are deliberately not reachable from inside the app.
 ///
-/// Nothing is on it. The two that were - SplashScreen and DesignSystemScreen -
-/// are deleted: an unimported file is not a spare part, it is a file that will
-/// be edited by mistake one day and will never be tested.
-const Set<String> allowedWithoutAWayIn = <String>{};
+/// The two that were - SplashScreen and DesignSystemScreen - are deleted: an
+/// unimported file is not a spare part, it is a file that will be edited by
+/// mistake one day and will never be tested.
+///
+/// PanelScreen is the one that stays, and it stays for a reason its own header
+/// writes down: the slab screen's button that opened it is gone, what it shows
+/// is not a design, and test/no_panel_route_test.dart keeps anything in lib/
+/// from naming it again. It is on this list so this guard keeps saying the true
+/// thing - nothing opens it - instead of failing on a decision that was made on
+/// purpose. It comes off the list the day it is wired in, not before.
+const Set<String> allowedWithoutAWayIn = <String>{'PanelScreen'};
 
 void main() {
   test('every screen has a way in', () {
