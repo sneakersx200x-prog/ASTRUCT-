@@ -313,6 +313,47 @@ jobs:
           path: apps/mobile_app/build/app/outputs/flutter-apk/app-release*.apk
           if-no-files-found: error
 
+      # The app checks /releases/latest on start and on resume, and that endpoint
+      # skips drafts and prereleases. So a build that nobody publishes is a build
+      # the app can never see, and one published as a prerelease is invisible to
+      # it as well - the last release went out that way by hand. This step makes
+      # the release part of the build: only a release/* branch publishes, so a
+      # preview build on build/** still builds and still uploads its artifact,
+      # and nothing else in the repository can create a release.
+      #
+      # No --prerelease and no --draft: the tag the app reads is the latest one.
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/heads/release/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//')
+          name=${ver%%+*}
+          code=${ver##*+}
+          tag="v${name}-${code}"
+          echo "tag: $tag"
+          # A tag that already exists is a version that already shipped. Refuse
+          # rather than move it under the app's feet.
+          if git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
+            echo "tag $tag already exists - bump the version instead of reusing it"
+            exit 1
+          fi
+          if [ -f ../../release-notes.md ]; then
+            notes=../../release-notes.md
+          else
+            notes=""
+          fi
+          if [ -n "$notes" ]; then
+            gh release create "$tag" \
+              build/app/outputs/flutter-apk/app-release.apk \
+              --title "v${name} · ${code}" --notes-file "$notes" --latest
+          else
+            gh release create "$tag" \
+              build/app/outputs/flutter-apk/app-release.apk \
+              --title "v${name} · ${code}" --generate-notes --latest
+          fi
+
   # The app's own socket against the live release endpoint. Not a check of the
   # commit: it asks whether this runner can reach api.github.com right now, and
   # the answer is about the runner. needs: apk puts it after the APK exists, so

@@ -1022,8 +1022,13 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
         children: [
           Row(
             children: [
+              // Not "QUANTITIES": the donut is the sum of the elements that
+              // have a schedule, and the card above prints the project's own
+              // total. Two numbers, two meanings, and the heading has to say
+              // which one this is - it read as the project's total and the
+              // footings' 1876 kg sat under a steel card saying 2180.
               Text(
-                tr('QUANTITIES'),
+                _steel ? tr('STEEL BY ELEMENT') : tr('CONCRETE BY ELEMENT'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const [
@@ -1183,7 +1188,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                rows[i].key,
+                                tr(rows[i].key),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -1236,7 +1241,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               // joining them still reorders in a right-to-left screen: one
               // element per fact, the same rule as the check rows.
               trf('computed elements only: {0}', [
-                ltrIsolate(rows.map((r) => r.key).join(' · ')),
+                rows.map((r) => tr(r.key)).join(' · '),
               ]),
               style: TextStyle(
                 fontFamily: 'Manrope',

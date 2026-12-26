@@ -1015,8 +1015,7 @@ const Map<String, String> _ar = {
       'كل خط كمرات في الموديل، وتصميمه داخل التطبيق',
   'No file is needed for this list. The load is the panel reduction for the slab plus the wall and the beam\'s own weight, both factored; the analysis is a continuous beam over each line\'s own spans. Tap a line for its shear, moment and steel.': 'هذه القائمة لا تحتاج أي ملف. الحمل هو تحميل البلاطة على الكمرة زائد الحائط والوزن الذاتي للكمرة، وكلاهما مضروب في معامله؛ والتحليل كمرة مستمرة على بحور الخط نفسه. اضغط على أي خط لترى القص والعزم والتسليح.',
   'Design load': 'حمل التصميم',
-  'The sheet halves it for a group that is not the last: Mx {0}, My {1} kN·m - the design uses the whole moment.':
-      'الشيت بينصّف العزم لمجموعة مش الأخيرة: Mx {0}، My {1} كيلو نيوتن.متر — والتصميم بياخد العزم كامل.',
+  'The sheet halves it for a group that is not the last: Mx {0}, My {1} kN·m - the design uses the whole moment.': 'الشيت بينصّف العزم لمجموعة مش الأخيرة: Mx {0}، My {1} كيلو نيوتن.متر — والتصميم بياخد العزم كامل.',
   'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²':
       'بحور {0} م  ·  حمل {1} kN/m  ·  As {2}\u00A0سفلي، {3}\u00A0علوي مم²',
   'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so':
@@ -1657,8 +1656,7 @@ const Map<String, String> _ar = {
   // The schedule page prints its notes as values, so a note is a key like
   // any other: the slab panel's refusal was the one sentence the Arabic
   // page could still print in English.
-  'REVIEW | slab panel: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not assumed':
-      'مراجعة | بلاطة: عرض الشرخ مش متحقق. قطاع التعرض مش متحدد (جدول ٤-١١ من بند ٤-٣-٢-٢)؛ وأخف قطاع مش مفترض.',
+  'REVIEW | slab panel: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not assumed': 'مراجعة | بلاطة: عرض الشرخ مش متحقق. قطاع التعرض مش متحدد (جدول ٤-١١ من بند ٤-٣-٢-٢)؛ وأخف قطاع مش مفترض.',
   'CALCULATION': 'حساب',
   'LABORATORY': 'معمل',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
@@ -3904,7 +3902,8 @@ const Map<String, String> _ar = {
       'كل رقم في المشروع، وكل سطر بيودّي للشاشة اللي بتعدّله',
   'MATERIAL COST': 'تكلفة المواد',
   'Enter prices': 'دخّل الأسعار',
-  '{0} of {1} lines have no price and are not in this total.': '{0} من {1} بند مالهمش سعر ومش داخلين في الإجمالي ده.',
+  '{0} of {1} lines have no price and are not in this total.':
+      '{0} من {1} بند مالهمش سعر ومش داخلين في الإجمالي ده.',
   'Gravel': 'الزلط',
   'Brick': 'الطوب',
   'RC concrete': 'خرسانة مسلحة',
@@ -3915,6 +3914,8 @@ const Map<String, String> _ar = {
   'Bricks': 'طوب',
   'LIVE PLAN': 'المخطط',
   'QUANTITIES': 'الكميات',
+  'STEEL BY ELEMENT': 'توزيع الحديد على العناصر',
+  'CONCRETE BY ELEMENT': 'توزيع الخرسانة على العناصر',
   '{0} checks computed · {1} pass{2}': '{0} فحص محسوب · {1} مطابق{2}',
   '{0} checks · {1} failing{2}': '{0} فحص · {1} إخفاق{2}',
   '{0} not computed': '{0} مش محسوب',
@@ -3931,10 +3932,12 @@ const Map<String, String> _ar = {
   'Grid': 'الشبكة',
   'Dimensions': 'الأبعاد',
   'by element': 'بالعنصر',
-  '{0} floors · {1} × {2} m · ECP 203/2025': '{0} أدوار · {1} × {2} م · ECP 203/2025',
+  '{0} floors · {1} × {2} m · ECP 203/2025':
+      '{0} أدوار · {1} × {2} م · ECP 203/2025',
   '{0} columns, {1} walls': '{0} عمود، {1} حائط',
   'NOT ASKED': 'مش مطلوب',
-  '{0} of {1} check families feed this board{2}': '{0} من {1} عائلة فحص بتغذّي اللوحة{2}',
+  '{0} of {1} check families feed this board{2}':
+      '{0} من {1} عائلة فحص بتغذّي اللوحة{2}',
   'levels': 'المستويات',
   'chain': 'السلسلة',
   'footing bearing': 'ضغط القاعدة',
@@ -3944,11 +3947,14 @@ const Map<String, String> _ar = {
   'deflection': 'الترخيم',
   'ribbed span': 'البحر المضلّع',
   'stability': 'الاتزان',
-  'the size cannot be poured with the mesh under it: {0}': 'المقاس مش هيتصب بالشبكة اللي تحته: {0}',
+  'the size cannot be poured with the mesh under it: {0}':
+      'المقاس مش هيتصب بالشبكة اللي تحته: {0}',
   'not computed until you enter: {0}': 'مش محسوب لحد ما تدخل: {0}',
-  'not implemented in the app: {0} - the clause has not been read, so there is no verdict': 'مش منفّذ في البرنامج: {0} — البند مش مقروء، فمفيش حكم',
+  'not implemented in the app: {0} - the clause has not been read, so there is no verdict':
+      'مش منفّذ في البرنامج: {0} — البند مش مقروء، فمفيش حكم',
   'the size is inside every limit': 'المقاس جوه كل الحدود',
-  'current suggestion: {0}. Tap the type you confirm from the quarry report.': 'الاقتراح الحالي: {0}. اضغط على النوع اللي تأكده من تقرير المحجر.',
+  'current suggestion: {0}. Tap the type you confirm from the quarry report.':
+      'الاقتراح الحالي: {0}. اضغط على النوع اللي تأكده من تقرير المحجر.',
   'the fire table is still under review ({0}) - {1} mm is a minimum, and it may come out higher once the table is read': 'جدول الحريق لسه تحت المراجعة ({0}) — {1} مم ده حد أدنى، وممكن يطلع أعلى لما الجدول يتقرأ',
   'section {0}': 'قسم {0}',
   '{0} at {1} - {2}': '{0} عند {1} — {2}',
@@ -4102,9 +4108,7 @@ String ltrRefs(String s) {
 /// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
 /// U+2069) carry the direction without drawing: the marks that used to appear
 /// on the page were the left-to-right mark, not this pair.
-final RegExp _ltrRun = RegExp(
-  r'[A-Za-z0-9][A-Za-z0-9.,:/·×%+\u2013-]*',
-);
+final RegExp _ltrRun = RegExp(r'[A-Za-z0-9][A-Za-z0-9.,:/·×%+\u2013-]*');
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
