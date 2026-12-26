@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/module_state.dart';
 import 'design/language_scope.dart';
 import 'diagnostics/crash_log.dart';
 import 'beams_screen.dart' show warmBeamVerdicts;
@@ -49,6 +50,11 @@ Future<void> main() async {
   // The project has to be on hand before the first screen builds, so a typed
   // value is never briefly replaced by a default on launch.
   await AppState.instance.ensureLoaded();
+  // How far each module has got, from the asset that records it. The cards,
+  // the drawer and the modules page all read it from here, and until this call
+  // existed nothing did: every module read the default, so a module that is
+  // built was shown as in progress on every screen.
+  await loadModuleStates();
   // The last errors, kept for the defect report: a phone in his hand cannot
   // send a console log, so the app keeps one. Both hooks log and then hand the
   // error on exactly as before - nothing here swallows a failure.

@@ -257,6 +257,3 @@ HallFrameResult analyzeHallFrame(
     members: memberForces,
   );
 }
-
-/// The angle a rafter makes with the horizontal: rise over half the span.
-double _slope(HallFrameGeometry g) => math.atan2(g.riseM, g.spanM / 2);
