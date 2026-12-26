@@ -13,8 +13,60 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/project_store.dart';
 
 void main() {
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('open-project-test');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    AppState.instance.project = null;
+    FootingsProject.resetShared();
+  });
+
+  tearDown(() async {
+    AppState.instance.store.dispose();
+    AppState.instance.project = null;
+    FootingsProject.resetShared();
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+  });
+
+  test('opening a project seeds its footings and bumps the revision', () async {
+    // A project with a model and nothing else: the footings are the app's to
+    // seed from it.
+    final p = AppState.instance.startProjectIfNone('open project');
+    AppState.instance.project = null;
+    FootingsProject.resetShared();
+    // The default grid is not this project's grid, so the rows that follow can
+    // only have come from the open.
+    final rowsBefore = FootingsProject.shared.columns.length;
+    expect(rowsBefore, isNot(AppState.instance.model.columns.length));
+    final before = AppState.instance.revision.value;
+
+    await AppState.instance.openProject(p);
+
+    // What only openProject does, and what a plain assignment did not: the
+    // footings are seeded from the model, and the page is told.
+    expect(
+      FootingsProject.shared.columns.length,
+      AppState.instance.model.columns.length,
+    );
+    expect(AppState.instance.revision.value, greaterThan(before));
+  });
+
+  test('removing a project clears it and bumps the revision', () async {
+    final p = AppState.instance.startProjectIfNone('remove project');
+    await AppState.instance.store.flush(p);
+    final before = AppState.instance.revision.value;
+    await AppState.instance.deleteProject(p);
+    expect(AppState.instance.project, isNull);
+    expect(AppState.instance.revision.value, greaterThan(before));
+  });
+
   test('no screen assigns the open project directly', () {
     final offenders = <String>[];
     for (final f in Directory('lib').listSync().whereType<File>()) {
