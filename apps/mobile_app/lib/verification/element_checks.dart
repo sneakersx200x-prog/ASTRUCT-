@@ -1038,18 +1038,27 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
       id: 'punching',
       nameAr: 'القص الثاقب',
       nameEn: 'Punching shear',
-      value: d.qcupUsedNmm2.toStringAsFixed(2),
-      limit: d.qupNmm2.toStringAsFixed(2),
-      verdict: d.qcupUsedNmm2 <= 0 || d.punchingRatio.isNaN
+      // No numbers beside a verdict that was not made: a negative capacity
+      // printed as the limit is what made the PASS look like a check.
+      value: d.qupNmm2 <= 0 ? '' : d.qcupUsedNmm2.toStringAsFixed(2),
+      limit: d.qupNmm2 <= 0 ? '' : d.qupNmm2.toStringAsFixed(2),
+      // The demand on this perimeter is a subtraction, and on a column that
+      // carries no load it comes out negative: a negative ratio is <= 1, so the
+      // row read PASS on a punching shear that was never there, with a negative
+      // capacity printed beside it. A demand that is not a positive stress has
+      // no verdict.
+      verdict: d.qcupUsedNmm2 <= 0 || d.qupNmm2 <= 0 || d.punchingRatio.isNaN
           ? CheckVerdict.notComputed
           : (d.punchingRatio <= 1 ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('4-2-2-3', page: '4-28'),
       noteAr:
           'المحيط ${d.punchingPerimeterMm.toStringAsFixed(0)} مم، والحمل '
-          '${d.punchingLoadKn.toStringAsFixed(1)} kN.',
+          '${d.punchingLoadKn.toStringAsFixed(1)} kN.'
+          '${d.qupNmm2 <= 0 ? ' الحمل على محيط الاختراق طلع ${d.punchingLoadKn.toStringAsFixed(1)} ك.ن — يعني العمود ده مش شايل حاجة على المحيط ده (الطرح: γF × P1 ناقص ضغط التربة × مساحة الاختراق)، فمفيش اختراق يتحسب. لو ده مش مقصود، راجع الحمل P1 على العمود ده.' : ''}',
       noteEn:
           'Perimeter ${d.punchingPerimeterMm.toStringAsFixed(0)} mm, load '
-          '${d.punchingLoadKn.toStringAsFixed(1)} kN.',
+          '${d.punchingLoadKn.toStringAsFixed(1)} kN.'
+          '${d.qupNmm2 <= 0 ? ' The load on the punching perimeter came out ${d.punchingLoadKn.toStringAsFixed(1)} kN: this column carries nothing on that perimeter (the subtraction is gamma_F x P1 less the soil pressure over the punching area), so there is no punching to check. If that is not intended, P1 on this column is the number to look at.' : ''}',
     ),
     VerificationCheck(
       id: 'flexure_steel',

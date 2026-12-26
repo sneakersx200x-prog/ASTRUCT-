@@ -30,10 +30,18 @@ void main() {
     // The one-sided load is a hard case for the footing itself - the transverse
     // shear may genuinely fail - but no row may carry a NaN in its numbers,
     // which is what the page printed before.
-    for (final c in combinedFootingVerification(d).checks) {
+    final rows = combinedFootingVerification(d).checks;
+    for (final c in rows) {
       expect(c.value.contains('NaN'), isFalse, reason: c.id);
       expect(c.limit.contains('NaN'), isFalse, reason: c.id);
     }
+    // The column that carries nothing has a negative punching demand by
+    // subtraction, and a negative ratio is <= 1: the row used to read PASS with
+    // the negative number printed as its limit.
+    final punching = rows.firstWhere((c) => c.id == 'punching');
+    expect(punching.verdict, CheckVerdict.notComputed);
+    expect(punching.limit, '');
+    expect(punching.noteEn, contains('carries nothing on that perimeter'));
   });
 
   test('the normal footing is unchanged', () {

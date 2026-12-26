@@ -370,10 +370,18 @@ class CombinedFootingPdfReport {
             f,
             lang,
             'q_up / q_cup',
-            _f(d.punchingRatio, 3),
+            // No ratio and no word when the demand on the perimeter is not a
+            // positive stress: a negative ratio is <= 1, and the page printed
+            // WITHIN on a punching shear that was never there.
+            d.qupNmm2 <= 0 ? '—' : _f(d.punchingRatio, 3),
             '',
-            'demand against capacity',
-            d.punchingRatio <= 1.0 ? 'WITHIN' : 'OVER',
+            d.qupNmm2 <= 0
+                ? 'the column carries nothing on this perimeter, so the punching '
+                      'demand is not a number'
+                : 'demand against capacity',
+            d.qupNmm2 <= 0
+                ? 'NOT COMPUTED'
+                : (d.punchingRatio <= 1.0 ? 'WITHIN' : 'OVER'),
           ),
         ]),
       ],
@@ -503,7 +511,11 @@ class CombinedFootingPdfReport {
             '${_f(d.barSpacingTopMm, 1)} mm across the ${_f(d.i.widthMm, 0)} mm width, '
                 '${_f(d.clearSpacingTopMm, 1)} mm clear against the cl 7-3-3-1 floor of '
                 '${d.clearSpacingFloorMm == null ? 'the bar (no aggregate entered)' : '${_f(d.clearSpacingFloorMm!, 1)} mm (the bar and 1.5 x the ${_f(d.i.maxAggregateMm!, 0)} mm aggregate)'}'
-                '${d.clearSpacingOk == null ? '; no verdict: the aggregate is not entered' : d.clearSpacingOk! ? '; WITHIN' : '; REVIEW'}; provided '
+                '${d.clearSpacingOk == null
+                    ? '; no verdict: the aggregate is not entered'
+                    : d.clearSpacingOk!
+                    ? '; WITHIN'
+                    : '; REVIEW'}; provided '
                 '${_f(d.barsTop * _barArea(d.i.topBarMm), 0)} mm² against '
                 '${_f(d.asTopRequiredMm2, 0)} required',
             'APP DESIGN',
