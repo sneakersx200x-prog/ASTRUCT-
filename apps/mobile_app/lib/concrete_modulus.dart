@@ -26,12 +26,19 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// Eq [2-1] on printed 2-23 (PDF 51), cl. 2-3-3-1: E_c in N/mm2.
 double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
 
 /// Where the number came from, in the words a reader checks it against.
-const String kEcBasis =
-    'Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» 2-3-3-1';
+/// The citation in the screen's language. The Arabic phrase is the page's own
+/// sub-heading and it belongs in the Arabic sentence; in an English sentence it
+/// is a script the reader is not in - and one Arabic word inside an English line
+/// is exactly the leak the language guard is for.
+const String kEcBasisEn = 'Eq [2-1], p.2-23 (PDF 51), 2-3-3-1';
+const String kEcBasisAr = 'Eq [2-1], ص.2-23 (PDF 51)، «معايير المرونة» 2-3-3-1';
+String get kEcBasis => isArabic ? kEcBasisAr : kEcBasisEn;
 
 /// Ec for a design: the code's value unless the engineer measured one.
 ///

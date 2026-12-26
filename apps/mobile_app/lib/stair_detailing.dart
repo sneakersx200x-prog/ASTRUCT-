@@ -632,7 +632,7 @@ class StairDetailer {
         source: tr('6-2-1-1-1 to 6-2-1-3, on the cantilever moment'),
       ),
       StairCheck(
-        name: tpl('Main bar spacing', 'تباعد الأسياخ الرئيسية', const []),
+        name: 'Main bar spacing',
         passes: d.spacingMm <= 200 + 1e-6,
         value: '${d.spacingMm.toStringAsFixed(0)} mm',
         limit: '200 mm',
@@ -1369,7 +1369,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Shear in the flight', 'القص في الرحلة', const []),
+        name: 'Shear in the flight',
         passes: shear.passes,
         detail: shear.reason.isEmpty
             ? '${shear.verdict}. $kStairShearAssumptions'
@@ -1454,7 +1454,7 @@ class StairDetailer {
     // balanced section's steel would read as a designed stair.
     checks.add(
       StairCheck(
-        name: tpl('Section capacity in bending', 'قدرة القطاع على العزم', const []),
+        name: 'Section capacity in bending',
         passes: !d.momentOverLimit,
         detail: d.momentOverLimit
             ? 'OVER LIMIT  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} '
@@ -1493,7 +1493,7 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: tpl('Main bar spacing', 'تباعد الأسياخ الرئيسية', const []),
+          name: 'Main bar spacing',
           passes: spacingMain <= 200 + 1e-6,
           value: '${spacingMain.toStringAsFixed(0)} mm',
           limit: '200 mm',
@@ -1504,7 +1504,7 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: tpl('Hogging steel provided against required', 'حديد الأعلى الموجود مقابل المطلوب', const []),
+          name: 'Hogging steel provided against required',
           passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
           value: '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm²/m',
           limit: '${asTop.toStringAsFixed(0)} mm²/m',
@@ -1535,7 +1535,7 @@ class StairDetailer {
 
     checks.add(
       StairCheck(
-        name: tpl('Clear height between stacked flights', 'الارتفاع الصافي بين القلبات المتراكبة', const []),
+        name: 'Clear height between stacked flights',
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
         value: '${clearance.toStringAsFixed(0)} mm',
         limit: '${StairRules.headroomMin.value.round()} mm',
@@ -1547,7 +1547,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Landing top steel over the flight edge', 'حديد أعلى البسطة فوق حرف الرحلة', const []),
+        name: 'Landing top steel over the flight edge',
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
         value:
             '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm²/m',
@@ -1626,7 +1626,7 @@ class StairDetailer {
           );
     checks.add(
       StairCheck(
-        name: tpl('Landing bars anchored into their support', 'تثبيت حديد البسطة في ركيزتها', const []),
+        name: 'Landing bars anchored into their support',
         passes:
             availableIntoSupport != null &&
             availableIntoSupport + 1e-6 >= ldHooked,
@@ -1705,7 +1705,7 @@ class StairDetailer {
     // carried by nothing.
     checks.add(
       StairCheck(
-        name: tpl('Beam at the landing level', 'كمرة عند منسوب البسطة', const []),
+        name: 'Beam at the landing level',
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
         // A condition on a stated input, not a number: both cells hold the
@@ -1743,7 +1743,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Anchorage into the landing', 'التثبيت في البسطة', const []),
+        name: 'Anchorage into the landing',
         passes: landing + 1e-6 >= ld,
         value: '${landing.toStringAsFixed(0)} mm',
         limit: '${ld.toStringAsFixed(0)} mm',
@@ -1758,7 +1758,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Crank fits inside the waist', 'المقص جوه السماكة', const []),
+        name: 'Crank fits inside the waist',
         passes: crank.fits,
         value: '${depthNeeded.toStringAsFixed(0)} mm',
         limit: '${designT.toStringAsFixed(0)} mm',
@@ -1784,7 +1784,7 @@ class StairDetailer {
     if (drop == null || drop <= 0) {
       checks.add(
         StairCheck(
-          name: tpl('Drop at the bottom landing', 'الهبوط عند البسطة السفلية', const []),
+          name: 'Drop at the bottom landing',
           passes: true,
           // Nothing to compare: the stair starts at floor level. Not a pass -
           // no comparison was made - so the tab says NOT APPLICABLE.
@@ -2541,7 +2541,7 @@ StairCheck _crackWidthRow({
   required StairInput base,
   required StairResult design,
 }) {
-  const name = 'Crack width';
+  final name = tpl('Crack width', 'عرض الشرخ', const []);
   const source =
       '4-3-3 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, '
       'Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4-69) '
@@ -2653,22 +2653,27 @@ StairCheck _crackWidthRow({
 /// judges it against item ب of 4-2-5-4-1 (printed 4-57): centres at least 1.3
 /// lap lengths apart.
 StairCheck _lapStaggerRow({required StairInput base}) {
-  const source =
-      '4-2-5-4-1 item ب on printed 4-57 (PDF 137) with fig (4-28-c): tension '
+  final source =
+      '4-2-5-4-1 item ${isArabic ? 'ب' : 'b'} on printed 4-57 (PDF 137) with fig (4-28-c): tension '
       'laps are staggered and the distance between lap centres is not less than '
-      '1.3 times the lap length. Separate from item ج on 4-58, which sets the '
-      'lap length itself';
+      '1.3 times the lap length. Separate from item ${isArabic ? 'ج' : 'c'} on '
+      '4-58, which sets the lap length itself';
   final lapMm = base.lapLengthMm;
   final centresMm = base.lapCentresMm;
   if (lapMm == null || centresMm == null) {
     return StairCheck(
       name: tpl('Lap splices staggered', 'توزيع الأطوال المتداخلة', const []),
       passes: false,
-      detail:
-          'NOT APPLICABLE  this stair has no lap splices: every mark runs from '
-          'landing to landing as one bar, so there is nothing to stagger. Enter '
-          'a lap length and a spacing between lap centres and the row judges '
-          'them against item ب (centres at least 1.3 lap lengths).',
+      detail: tpl(
+        'NOT APPLICABLE  this stair has no lap splices: every mark runs from '
+            'landing to landing as one bar, so there is nothing to stagger. '
+            'Enter a lap length and a spacing between lap centres and the row '
+            'judges them against item b (centres at least 1.3 lap lengths).',
+        'مش منطبق — السلم ده مفيهوش أطوال متداخلة: كل علامة ماشية من بسطة '
+            'لبسطة سيخ واحد، فمفيش حاجة تتوزّع. اكتب طول التداخل والمسافة بين '
+            'المراكز والسطر بيحكم عليهم بالبند ب (المراكز ١٫٣ طول تداخل على الأقل).',
+        const [],
+      ),
       source: source,
     );
   }
