@@ -110,7 +110,19 @@ Future<void> _typeInto(WidgetTester t, String label, String value) async {
   await t.pumpAndSettle();
 }
 
-String _text(Finder line) => (line.evaluate().single.widget as Text).data!;
+/// The line as it is drawn, with the bidi isolates removed.
+///
+/// An Arabic sentence wraps every Latin run - a number, a unit - in U+2066…
+/// U+2069, and the mark lands between the number and the word after it. A
+/// finder that reads the raw string then misses «kN أفقي» because the isolate
+/// sits inside it.
+String _text(Finder line) => (line.evaluate().single.widget as Text).data!
+    .replaceAll('\u2066', '')
+    .replaceAll('\u2067', '')
+    .replaceAll('\u2068', '')
+    .replaceAll('\u2069', '')
+    .replaceAll('\u200e', '')
+    .replaceAll('\u200f', '');
 
 void main() {
   testWidgets('no seismic input: no case is named, and the caveat stands', (
