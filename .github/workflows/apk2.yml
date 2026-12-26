@@ -233,7 +233,12 @@ jobs:
           cat /tmp/verdict.txt
           if [ $rc -ne 0 ]; then
             head -40 /tmp/verdict.txt | while IFS= read -r line; do
-              [ -n "$line" ] && echo "::error title=known reds::$line"
+              [ -z "$line" ] && continue
+              # A '!! file :: test' line carries the very separator the command
+              # parser reads, so the annotation never appeared and the gate's
+              # reason stayed invisible. The colons are folded before printing.
+              msg="${line//::/:}"
+              echo "::error title=known reds::$msg"
             done
             exit $rc
           fi

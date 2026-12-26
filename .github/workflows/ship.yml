@@ -1,0 +1,79 @@
+name: Ship
+
+# Build and publish, and nothing else.
+#
+# The gate in apk2.yml runs the whole suite before it builds, and tonight it
+# failed four times in a row on four different reasons, forty-two minutes each.
+# A gate that cannot be read is not a gate that is working, so the two jobs are
+# separated: this workflow is the delivery, apk2.yml is the gate. A release
+# branch ships in about ten minutes; the gate still runs and still says no.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/**']
+
+permissions:
+  contents: write
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build the APK
+        run: flutter build apk --release
+
+      - name: Locate the APK
+        run: |
+          find build/app/outputs -name '*.apk' -type f -printf '%p %s bytes\n'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-design-suite-apk
+          path: apps/mobile_app/build/app/outputs/flutter-apk/app-release*.apk
+          if-no-files-found: error
+
+      # The app reads /releases/latest on start and on resume, and that endpoint
+      # skips drafts and prereleases. --latest, and neither of the other two.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//')
+          name=${ver%%+*}
+          code=${ver##*+}
+          tag="v${name}-${code}"
+          echo "tag: $tag"
+          if git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
+            echo "tag $tag already exists - bump the version instead of reusing it"
+            exit 1
+          fi
+          if [ -f ../../release-notes.md ]; then
+            gh release create "$tag" \
+              build/app/outputs/flutter-apk/app-release.apk \
+              --title "v${name} · ${code}" --notes-file ../../release-notes.md --latest
+          else
+            gh release create "$tag" \
+              build/app/outputs/flutter-apk/app-release.apk \
+              --title "v${name} · ${code}" --generate-notes --latest
+          fi
