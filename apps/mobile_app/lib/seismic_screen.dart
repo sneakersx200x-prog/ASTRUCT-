@@ -2378,6 +2378,32 @@ class _VerticalRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2, right: 8),
               child: Text('${c.$1} · ${sym(c.$2)}', style: mono),
             ),
+          // The governing value, not only the three formulas: a combination a
+          // reader has to work out for himself is a combination nobody applied.
+          // E(Fx) and E(Fy) are both the base shear because the equivalent
+          // static method gives the same value in both directions, which the
+          // row above says out loud.
+          if (vv != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 8),
+              child: Text(
+                sym(
+                  'E_T = ${SeismicActions.combineWithVertical(
+                    xKN: values.baseShearKN,
+                    yKN: values.baseShearKN,
+                    zKN: vv,
+                    verticalApplies: applied,
+                  ).combined.toStringAsFixed(1)} kN'
+                  ' — ${SeismicActions.combineWithVertical(
+                    xKN: values.baseShearKN,
+                    yKN: values.baseShearKN,
+                    zKN: vv,
+                    verticalApplies: applied,
+                  ).governs}',
+                ),
+                style: mono,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(

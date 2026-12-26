@@ -19,6 +19,7 @@ class _ClauseFunction {
     required this.declaredIn,
     this.calledIn,
     this.notCalledBecause,
+    this.allowedCallers = const <String>{},
     this.evidenceIn,
     this.evidenceText,
   });
@@ -29,7 +30,11 @@ class _ClauseFunction {
   /// A file that must call it. Null where the entry carries a reason instead.
   final String? calledIn;
 
-  /// Why it is right that nothing calls it. Empty is not allowed.
+  /// Callers that are right even though the member path is not one of them.
+  final Set<String> allowedCallers;
+
+  /// Why it is right that the member path does not call it. Empty is not
+  /// allowed.
   final String? notCalledBecause;
 
   /// The file that holds the evidence for [notCalledBecause], and the text that
@@ -64,7 +69,10 @@ const _functions = <_ClauseFunction>[
         '(100 % + 0.30) of one direction is less than both at full value. '
         'Calling the combination there would lower a design the clause does not '
         'lower, so the function stays as the clause in code and the member '
-        'keeps the stricter rule.',
+        'keeps the stricter rule. Its one caller is combineWithVertical, for '
+        'the case where 8-7-3-5-2 item 1 does not apply and only the two '
+        'horizontal components are combined - which is not a member design.',
+    allowedCallers: {'lib/seismic_engine.dart'},
     evidenceIn: 'lib/column_engine.dart',
     evidenceText: 'share * loc.myKNm * 1000 / t',
   ),
@@ -151,10 +159,14 @@ void main() {
         problems.add('${fn.name} is called by nothing and carries no reason.');
         continue;
       }
-      if (real.isNotEmpty) {
+      final unexpected = [
+        for (final c in real)
+          if (!fn.allowedCallers.contains(c)) c,
+      ];
+      if (unexpected.isNotEmpty) {
         problems.add(
-          '${fn.name} now has a caller (${real.join(", ")}), and the exception '
-          'says it must not be called. One of the two is wrong.',
+          '${fn.name} now has a caller the exception does not allow '
+          '(${unexpected.join(", ")}). One of the two is wrong.',
         );
       }
       final evidence = sources[fn.evidenceIn];

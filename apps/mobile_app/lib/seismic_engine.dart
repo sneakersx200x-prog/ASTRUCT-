@@ -1187,6 +1187,26 @@ class SeismicActions {
   combineDirections({required double xKN, required double yKN}) =>
       SeismicElements.combineDirections(xKN: xKN, yKN: yKN);
 
+  static ({
+    double combined,
+    double caseX,
+    double caseY,
+    double caseZ,
+    String governs,
+    bool verticalApplies,
+  })
+  combineWithVertical({
+    required double xKN,
+    required double yKN,
+    required double zKN,
+    required bool verticalApplies,
+  }) => SeismicElements.combineWithVertical(
+    xKN: xKN,
+    yKN: yKN,
+    zKN: zKN,
+    verticalApplies: verticalApplies,
+  );
+
   static double torsionalAmplification({
     required double xM,
     required double leM,
@@ -2422,6 +2442,61 @@ extension SeismicElements on SeismicActions {
       srss: srss,
       thirtyPercent: thirty,
       governs: srss >= thirty ? 'SRSS (8-7-3-5-1)' : '100٪ + 0.30 (شكل 8-4)',
+    );
+  }
+
+  /// 8-7-3-5-2 item 2 p.145: the three components combined, excluding
+  /// load-bearing brick walls:
+  ///
+  ///   E_Fx + 0.30 E_Fy + 0.30 E_Fz
+  ///   0.30 E_Fx + E_Fy + 0.30 E_Fz
+  ///   0.30 E_Fx + 0.30 E_Fy + E_Fz
+  ///
+  /// and each component takes the sign of the larger effect. The three cases
+  /// are carried and the largest governs, because a combination that is dropped
+  /// is a force the member is not designed for. The vertical component enters
+  /// only where 8-7-3-5-2 item 1 applies - passing a zero here is a decision,
+  /// not a default, and [verticalApplies] records which it was.
+  static ({
+    double combined,
+    double caseX,
+    double caseY,
+    double caseZ,
+    String governs,
+    bool verticalApplies,
+  })
+  combineWithVertical({
+    required double xKN,
+    required double yKN,
+    required double zKN,
+    required bool verticalApplies,
+  }) {
+    if (!verticalApplies) {
+      final two = combineDirections(xKN: xKN, yKN: yKN);
+      return (
+        combined: two.combined,
+        caseX: xKN + 0.30 * yKN,
+        caseY: 0.30 * xKN + yKN,
+        caseZ: 0,
+        governs: two.governs,
+        verticalApplies: false,
+      );
+    }
+    final cx = xKN + 0.30 * yKN + 0.30 * zKN;
+    final cy = 0.30 * xKN + yKN + 0.30 * zKN;
+    final cz = 0.30 * xKN + 0.30 * yKN + zKN;
+    final m = math.max(cx, math.max(cy, cz));
+    return (
+      combined: m,
+      caseX: cx,
+      caseY: cy,
+      caseZ: cz,
+      governs: m == cx
+          ? 'E_Fx + 0.30 E_Fy + 0.30 E_Fz (8-7-3-5-2)'
+          : m == cy
+          ? '0.30 E_Fx + E_Fy + 0.30 E_Fz (8-7-3-5-2)'
+          : '0.30 E_Fx + 0.30 E_Fy + E_Fz (8-7-3-5-2)',
+      verticalApplies: true,
     );
   }
 
