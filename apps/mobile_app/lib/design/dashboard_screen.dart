@@ -770,7 +770,7 @@ class _ChecksPanel extends StatelessWidget {
                             // The key is the identity and the label is what he
                             // reads: a family with no label prints its key,
                             // and a new family never invents a name.
-                            '${families.where((f) => !connected.contains(f)).map(tr).join(' · ')}',
+                            '${families.where((f) => !connected.contains(f)).map(tr).join(isArabic ? '، ' : ', ')}',
                 ]),
                 style: TextStyle(
                   fontFamily: 'Manrope',

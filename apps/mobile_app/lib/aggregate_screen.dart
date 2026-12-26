@@ -240,16 +240,19 @@ class _AggregateScreenState extends State<AggregateScreen> {
         Padding(
           padding: const EdgeInsets.only(top: MSpace.sm),
           child: Text(
-            'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. المسافة الصافية في بند '
-            '7-3-3-1 بتتحسب بالاعتباري، وحد 38 مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
-            'بياخد الرقم اللي بتدخله اعتباريا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
-            '(في اتجاه الأمان) مش أصغر.',
+            // Rewritten by meaning, not moved: the old line ran the reader
+            // through the arithmetic twice and never said what to enter.
+            'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. '
+            'بند 7-3-3-1 بيحسب المسافة الصافية بالمقاس الاعتباري، وحد 38 مم '
+            'مطبوع على «المقاس الحبيبي الأكبر». البرنامج بياخد الرقم اللي '
+            'بتدخله على إنه المقاس الاعتباري؛ فلو دخّلت الأقصى بدل الاعتباري، '
+            'المسافة الصافية تطلع أكبر من اللازم — في اتجاه الأمان، مش أصغر.',
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
         ),
         const SizedBox(height: MSpace.md),
-        const SectionLabel('النوع العملي — اللي بتشتريه'),
+        const SectionLabel('النوع العملي — اللي بتشتريه من المحجر'),
         Wrap(
           spacing: MSpace.sm,
           runSpacing: MSpace.sm,
@@ -275,8 +278,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
           padding: const EdgeInsets.only(top: MSpace.sm),
           child: Text(
             '${_market.labelAr}: ${_market.noteAr}. '
-            'الاسم العملي هو اللي بتطلبه من المحجر، ومش بيغذي أي جدول حريق — اللي '
-            'بيغذي الحريق هو نوع الكود اللي تحت لما تأكده.',
+            'الاسم العملي هو اللي بتطلبه من المحجر. جداول الحريق مش بتقراه؛ '
+            'اللي بتقراه هو نوع الكود اللي تحت، بعد ما تأكده.',
             style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
