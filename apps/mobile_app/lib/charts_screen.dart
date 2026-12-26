@@ -287,7 +287,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
   @override
   void dispose() {
     _settle?.cancel();
-    AppState.instance.flush();
+    AppState.instance.flushOnLeave();
     super.dispose();
   }
 

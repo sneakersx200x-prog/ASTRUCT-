@@ -79,7 +79,7 @@ class _SlabScreenState extends State<SlabScreen> {
   void deactivate() {
     // Leaving the screen writes the debounce out, so a value he typed is on
     // disk before he can kill the app.
-    AppState.instance.flush();
+    AppState.instance.flushOnLeave();
     super.deactivate();
   }
 

@@ -70,7 +70,7 @@ class _PanelScreenState extends State<PanelScreen> {
   void dispose() {
     // Leaving the screen writes what was typed, not on a debounce that a kill
     // can outrun.
-    AppState.instance.flush();
+    AppState.instance.flushOnLeave();
     for (final c in _spans) {
       c.dispose();
     }

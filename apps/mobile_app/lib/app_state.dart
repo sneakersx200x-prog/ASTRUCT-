@@ -1339,6 +1339,21 @@ class AppState {
     await store.flush(p).timeout(storeTimeout);
   }
 
+  /// The same write, without the timeout, for the callers that cannot wait:
+  /// a screen's dispose().
+  ///
+  /// `.timeout` arms a twenty-second timer, and a widget that is being
+  /// unmounted has nobody to report a slow write to - so that timer outlives
+  /// the widget, and in the suite it outlives the test, which then fails on a
+  /// pending timer the test never started. Seventy-seven tests failed that way.
+  /// The lifecycle path keeps the timeout: there the write is awaited and a
+  /// slow one has to give up.
+  void flushOnLeave() {
+    final p = project;
+    if (p == null) return;
+    store.flush(p);
+  }
+
   /// The interface language. Arabic is right to left and English is left to
   /// right.
   ///

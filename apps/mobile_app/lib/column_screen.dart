@@ -155,7 +155,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     _settle?.cancel();
     // Leaving the screen writes what was typed, not on a debounce that a kill
     // can outrun.
-    AppState.instance.flush();
+    AppState.instance.flushOnLeave();
     super.dispose();
   }
 
