@@ -222,10 +222,21 @@ jobs:
         # step too, so the list cannot quietly keep reds that were fixed.
         # --reporter json is what the checker reads; `|| true` only keeps the
         # step alive long enough to compare, it does not make a red pass.
+        # The verdict is written out as annotations as well as into the log.
+        # A run's log needs a token to read; its annotations do not, so without
+        # this a red gate was forty-five minutes and a guess - twice tonight.
+        # Every `!! file :: test` line becomes an annotation named `known reds`.
         run: |
           set -o pipefail
           flutter test --reporter json --timeout 90s --exclude-tags "golden,live" > /tmp/suite.json || true
-          python3 tool/known_reds.py --from /tmp/suite.json --no-goldens
+          python3 tool/known_reds.py --from /tmp/suite.json --no-goldens > /tmp/verdict.txt 2>&1; rc=$?
+          cat /tmp/verdict.txt
+          if [ $rc -ne 0 ]; then
+            head -40 /tmp/verdict.txt | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=known reds::$line"
+            done
+            exit $rc
+          fi
 
       # A skipped suite is not a passed suite. The input exists for a preview
       # build, and it is refused outright on a release ref: an APK that says
