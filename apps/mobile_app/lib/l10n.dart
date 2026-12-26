@@ -3889,6 +3889,40 @@ const Map<String, String> _ar = {
   'Every line above is read from the project, not typed here: a value with a door opens the screen that owns it, and an empty line says it is missing rather than printing a zero nobody entered.': 'كل سطر فوق مقروء من المشروع، مش مكتوب هنا: السطر اللي جنبه سهم بيفتح الشاشة اللي بتعدّله، والسطر الفاضي بيقول إنه ناقص بدل ما يطبع صفر محدش كتبه.',
   'Every number the project holds, each line a door to its screen':
       'كل رقم في المشروع، وكل سطر بيودّي للشاشة اللي بتعدّله',
+  'BAR SCHEDULE': 'جدول حديد التسليح',
+  'SHEET': 'اللوحة',
+  'NOTES': 'ملاحظات',
+  'LEVEL': 'المنسوب',
+  'COVER': 'الغطاء',
+  'MARK': 'العلامة',
+  'SHAPE': 'الشكل',
+  'BAR': 'القطر',
+  'No': 'العدد',
+  'SPACING': 'التباعد',
+  'WEIGHT': 'الوزن',
+  'TOTAL ON THIS SHEET': 'إجمالي هذه اللوحة',
+  'FOUNDATION PLAN': 'بلان الأساسات',
+  'COLUMN PLAN': 'بلان الأعمدة',
+  'BEAM FRAME PLAN': 'بلان الكمرات',
+  'SLAB PLAN': 'بلان البلاطات',
+  'FOOTING DETAILS': 'تفاصيل القواعد',
+  'COLUMN DETAILS': 'تفاصيل الأعمدة',
+  'BEAM DETAILS': 'تفاصيل الكمرات',
+  'STAIR DETAILS': 'تفاصيل السلم',
+  'WALL ELEVATIONS AND SECTIONS': 'الحوائط (واجهات وقطاعات)',
+  'GENERAL NOTES': 'ملاحظات عامة',
+  'COVER AND SHEET INDEX': 'الغلاف وفهرس اللوحات',
+  'SCALE': 'المقياس',
+  'REV': 'المراجعة',
+  'DATE': 'التاريخ',
+  'PROJECT': 'المشروع',
+  'Footings are set out on the grid lines shown; every size is the designed size.':
+      'القواعد متسقطة على محاور الشبكة الموضحة، وكل مقاس هو المقاس التصميمي.',
+  'The level is the underside of the footing; the lean concrete is below it.':
+      'المنسوب هو أسفل القاعدة، والخرسانة العادية أسفلها.',
+  'Bars are bottom only unless the schedule carries a top mark for that footing.':
+      'الحديد سفلي فقط إلا إذا حمل الجدول علامة حديد علوي لتلك القاعدة.',
+  'STAIR: NO STAIR IN THIS PROJECT': 'السلم: لا يوجد سلم في هذا المشروع',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -3940,9 +3974,6 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 const Map<String, String> _units = {
-  'kN': 'ك.ن',
-  'kN/m': 'ك.ن/م',
-  'kN/m²': 'ك.ن/م²',
   'kN/m³': 'ك.ن/م³',
   'kN·m': 'ك.ن·م',
   'kN.m': 'ك.ن·م',
@@ -3953,9 +3984,7 @@ const Map<String, String> _units = {
   'cm2': 'سم²',
   'm²': 'م²',
   'm³': 'م³',
-  'mm': 'مم',
   'cm': 'سم',
-  'm': 'م',
   'kg': 'كجم',
   'ton': 'طن',
 };

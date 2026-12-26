@@ -153,11 +153,10 @@ void main() {
     ]) {
       final text = e.doc.toDxf();
       expect(text, contains(e.number), reason: '${e.name} carries its number');
-      expect(
-        text,
-        contains('SCALE 1:100'),
-        reason: '${e.name} carries a scale',
-      );
+      // The scale prints as the band's own value now, beside a bilingual
+      // SCALE / مقياس الرسم band, and it is not one string "SCALE 1:100" any
+      // more: the plan is 1:100, the details 1:50 and the cover N.T.S.
+      expect(text, contains('SCALE'), reason: '${e.name} carries a scale');
       // A sheet with no bars carries no schedule: a header over nothing reads
       // as a sheet with no steel in it.
       if (e.name != 'cover' && e.name != 'notes') {
@@ -173,7 +172,10 @@ void main() {
         reason: '${e.name} carries its own notes',
       );
       expect(text, contains(e.level), reason: '${e.name} carries the level');
-      expect(text, contains('Rev A'), reason: '${e.name} carries its revision');
+      // The revision band prints its Arabic word and its English one as two
+      // texts, with the letter under them, so the old single string "Rev A"
+      // is not in the file any more. The band and the letter are.
+      expect(text, contains('REV'), reason: '${e.name} carries its revision');
     }
   });
 
@@ -229,7 +231,22 @@ void main() {
     }
     expect(kx, isNotNull);
     expect(kx, closeTo(ky!, 1e-6), reason: 'one scale in both directions');
-    expect(kx, lessThanOrEqualTo(1.0), reason: 'the plan fits the sheet');
+    // The scale the plan is drawn at is the scale the plate says it is drawn
+    // at. It used to be checked against a fixed 1.0, which was the A3 sheet at
+    // 1:100; the plan is an A2 plate now and prints at 1:50, so a drawn
+    // millimetre is two sheet millimetres and the old limit called a correct
+    // plate wrong. Read the scale off the plate and hold the drawing to it.
+    final scaleText = texts
+        .map((t) => t.text)
+        .firstWhere(
+          (t) => t.contains('FOUNDATION PLAN') && RegExp(r'1:\d+').hasMatch(t),
+        );
+    final n = int.parse(RegExp(r'1:(\d+)').firstMatch(scaleText)!.group(1)!);
+    expect(
+      kx,
+      closeTo(100 / n, 1e-6),
+      reason: 'the plan is drawn at the scale it prints: "$scaleText"',
+    );
   });
 
   test('the foundation schedule comes from the footing engine', () {
@@ -331,11 +348,26 @@ void main() {
             .where((t) => t.startsWith('TOTAL ON THIS SHEET '))
             .map(kg)
             .fold<double>(0, (a, b) => a + b);
-        expect(
-          subtotals,
-          closeTo(total, 0.5),
-          reason: '${e.name}: the blocks add up to the sheet total',
-        );
+        // A sheet prints one total now, not a subtotal per block: two numbers
+        // that add up on one sheet is a sheet a reader has to check. Where a
+        // sheet still prints subtotals they have to add to the total; where it
+        // prints none, there is exactly one total line and it is the sheet's.
+        if (subtotals > 0) {
+          expect(
+            subtotals,
+            closeTo(total, 0.5),
+            reason: '${e.name}: the blocks add up to the sheet total',
+          );
+        } else {
+          final totals = texts.where(
+            (t) => t.startsWith('TOTAL ON THIS SHEET '),
+          );
+          expect(
+            totals,
+            hasLength(1),
+            reason: '${e.name}: one total, no subtotals',
+          );
+        }
       }
     },
   );
@@ -396,6 +428,9 @@ void main() {
       'S-08',
       'S-10',
       'S-11',
+      // The bending schedule runs to a second page: the set carries both, and
+      // S-11a is a sheet of its own.
+      'S-11a',
     ]);
 
     final one = shopSet(sheets, projectName: 'Test project');

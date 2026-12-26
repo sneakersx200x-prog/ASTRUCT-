@@ -21,7 +21,13 @@ import '../bar_schedules.dart';
 import 'beam_dxf.dart';
 import 'footing_dxf.dart';
 import 'column_dxf.dart'
-    show ColumnDxf, DxfLayers, bentHookFactor, columnScheduleRow, lapFactor;
+    show
+        ColumnDxf,
+        ColumnPart,
+        DxfLayers,
+        bentHookFactor,
+        columnScheduleRow,
+        lapFactor;
 import '../stair_cover.dart';
 import 'dxf_document.dart';
 import 'shop_sheet.dart';
@@ -58,16 +64,18 @@ DxfDocument coverSheet({
     number: 'S-00',
     title: 'COVER AND SHEET INDEX',
     scale: 100,
-    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
   );
   final doc = sheet.build(
     notes: [
-      'This set is generated from the project the app designs: every number on',
-      'every sheet comes from the engine that designed it, and every bar call',
-      'prints the area it provides beside the area it was made for.',
+      'This set is generated from the project the app designs: every number on '
+          'every sheet comes from the engine that designed it, and every bar call '
+          'prints the area it provides beside the area it was made for.',
+    ],
+    notesAr: [
+      'الطقم ده متولّد من المشروع اللي التطبيق صممه: كل رقم على أي لوحة جاي من المحرك اللي صممها، وكل نداء سيخ مطبوع جنبه المساحة اللي بيوفّرها والمساحة اللي اتصمم عشانها.',
     ],
     levelLine: levelNote,
     coverLine: coverNote,
@@ -131,7 +139,9 @@ DxfDocument generalNotesSheet({
     number: 'S-01',
     title: 'GENERAL NOTES',
     scale: 100,
-    scheduleSlot: false,
+    // The notes are printed in Arabic and English; the column has to be wide
+    // enough to hold both at the sheet's own text size without packing them.
+    notesWmm: 385.0,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -141,18 +151,35 @@ DxfDocument generalNotesSheet({
     coverLine: coverNote,
     notes: [
       'Concrete: $concreteNote. Design to ECP 203-2025 unless a sheet says otherwise.',
-      'Cover to the outermost bar as stated on each sheet; where a sheet is silent,',
-      'the durability cover of the exposure class governs.',
-      'Bar marks are unique across the set; a mark that appears on two sheets is the',
-      'same bar and is counted once in the bar bending schedule.',
+      'Cover to the outermost bar as stated on each sheet; where a sheet is '
+          'silent, the durability cover of the exposure class governs.',
+      'Bar marks are unique across the set; a mark that appears on two sheets is '
+          'the same bar and is counted once in the bar bending schedule.',
       'Laps and anchorage follow ECP 203-2025; no lap is shown on these sheets.',
       'Every dimension is in millimetres unless the sheet says metres.',
-      'Every bar call is written as diameter @ spacing c/c, with the area it provides',
-      'and the area it was designed for printed beside it.',
-      'A sheet that cannot state a number the design needs says so on the sheet;',
-      'nothing is filled in from a default the project did not set.',
-      'Where a design clause does not exist - stairs in the 2025 print - the sheet',
-      'names the clauses the design was carried out under instead.',
+      'Every bar call is written as diameter @ spacing c/c, with the area it '
+          'provides and the area it was designed for printed beside it.',
+      'A sheet that cannot state a number the design needs says so on the sheet; '
+          'nothing is filled in from a default the project did not set.',
+      'Where a design clause does not exist - stairs in the 2025 print - the '
+          'sheet names the clauses the design was carried out under instead.',
+    ],
+    notesAr: [
+      'الخرسانة: $concreteNote. التصميم على الكود المصري ECP 203-2025 إلا إذا '
+          'ذكرت اللوحة غير ذلك.',
+      'التغطية للسيخ الخارجي كما هو مكتوب على كل لوحة؛ وإذا سكتت اللوحة يحكمها '
+          'غطاء فئة التعرض للدوام.',
+      'علامات الأسياخ موحَّدة على الطقم كله؛ والعلامة التي تظهر على لوحتين هي نفس '
+          'السيخ وتُحسب مرة واحدة في جدول حديد التسليح.',
+      'الأطوال والتماسك على الكود المصري ECP 203-2025؛ ولا يُرسم أي تراكب على هذه '
+          'اللوحات.',
+      'كل الأبعاد بالمليمتر إلا إذا ذكرت اللوحة المتر.',
+      'كل نداء سيخ يُكتب قطر @ مسافة c/c، ومعه المساحة التي يوفّرها والمساحة '
+          'المصمَّم عليها.',
+      'اللوحة التي لا تستطيع ذكر رقم يحتاجه التصميم تقول ذلك على اللوحة؛ ولا '
+          'يُملأ شيء من قيمة افتراضية لم يحددها المشروع.',
+      'حيث لا يوجد بند في الكود — السلالم في طبعة 2025 — تذكر اللوحة البنود التي '
+          'صُمِّم عليها بدلًا منه.',
     ],
   );
   return doc;
@@ -170,6 +197,10 @@ DxfDocument foundationPlanSheet({
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
+  // The paper and the drawing scale are parameters so a test can print the same
+  // plan at 1:100 and at 1:50 and compare what the dimensions say.
+  SheetPaper paper = SheetPaper.a2,
+  int? drawingScale,
 }) {
   final rows = <BarRow>[];
   for (final f in footings.results) {
@@ -200,6 +231,8 @@ DxfDocument foundationPlanSheet({
     number: 'S-02',
     title: 'FOUNDATION PLAN',
     scale: 100,
+    paper: paper,
+    drawingScale: drawingScale ?? planDrawingScale(model, paper),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -212,6 +245,11 @@ DxfDocument foundationPlanSheet({
       'Footings are set out on the grid lines shown; every size is the designed size.',
       'The level is the underside of the footing; the lean concrete is below it.',
       'Bars are bottom only unless the schedule carries a top mark for that footing.',
+    ],
+    notesAr: [
+      'القواعد محددة على محاور الشبكة المرسومة؛ وكل مقاس هو المقاس المصمم.',
+      'المنسوب هو وش القاعدة السفلي، والخرسانة العادية تحته.',
+      'الحديد سفلي فقط إلا لو جدول الحديد فيه علامة علوي للقاعدة دي.',
     ],
   );
 
@@ -247,7 +285,7 @@ DxfDocument foundationPlanSheet({
     );
   }
 
-  final scaleText = (100 / g.fit).round();
+  final scaleText = (sheet.scale / g.fit).round();
   doc.text(
     'FOUNDATION PLAN   1:$scaleText',
     x: g.ox,
@@ -281,6 +319,20 @@ class PlanGrid {
   double py(double yMm) => oy + yMm * fit;
 }
 
+/// The largest standard scale at which [model]'s grid fits [paper]'s drawing
+/// zone. One place decides a plan's scale: the sheet header and the geometry
+/// both read this, so a plan is never drawn at one scale and labelled at another.
+int planDrawingScale(BuildingModel model, SheetPaper paper) {
+  final usableW = paper.widthMm - 28.0 - 7.0 - 88.0 - 14.0;
+  final usableH = paper.heightMm - 7.0 - 7.0 - 40.0 - 20.0;
+  final xMm = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
+  final yMm = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
+  for (final s in const [25, 50, 100, 200]) {
+    if (xMm / s <= usableW && yMm / s <= usableH) return s;
+  }
+  return 200;
+}
+
 /// Draws [model]'s grid inside [sheet]'s drawing area and returns the transform.
 PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   final area = sheet.drawnArea;
@@ -288,9 +340,32 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
   final availW = (area.x1 - area.x0) - sheet.textMm * 6;
   final availH = (area.y1 - area.y0) - sheet.textMm * 14;
-  final fit = math.min(1.0, math.min(availW / totalX, availH / totalY));
-  final ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
-  final oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
+  final rawFit = math.min(availW / totalX, availH / totalY);
+  // The drawn scale is the sheet's declared drawing scale, so the geometry and
+  // the SCALE cell are one number. rawFit is only a guard: a sheet that cannot
+  // hold its plan at that scale is drawn as large as it fits.
+  final fit = math.min(rawFit, sheet.fitUnits);
+  var ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
+  var oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
+  // The grid carries more than its lines: a row of bubbles above it and the
+  // dimension chain below and to the left. Centring the grid alone puts the
+  // bubbles over the frame on a plan that fills its zone, so the grid is pulled
+  // back inside the room its own annotations need.
+  // The bubbles stand 1.4 m of model above the grid's top line, and a model
+  // metre is [fit] sheet units wide, so the room they need is written in fit
+  // and not in a constant: a reserve fixed at 2.6 m of sheet put the row 63
+  // units past the A2 frame's top on a plan drawn at a large fit.
+  final bubbleMm = 1400 * fit + sheet.smallMm * 1.2;
+  final chainMm = 600 * fit + sheet.smallMm * 4;
+  if (oy + totalY * fit + bubbleMm > area.y1) {
+    oy = area.y1 - bubbleMm - totalY * fit;
+  }
+  if (ox - chainMm < area.x0) {
+    ox = area.x0 + chainMm;
+  }
+  if (oy < area.y0 + chainMm) {
+    oy = area.y0 + chainMm;
+  }
 
   double px(double xMm) => ox + xMm * fit;
   double py(double yMm) => oy + yMm * fit;
@@ -359,8 +434,12 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       axis: DxfDimAxis.x,
       lineAtMm: py(-2600),
       layer: DxfLayers.dims,
-      textHeightMm: sheet.smallMm,
+      textHeightMm: sheet.dimTextMm,
       arrowMm: sheet.smallMm * 0.35,
+      // The printed number is the building's own millimetres, read from the
+      // model before any scaling: a dimension that measures the drawing
+      // doubles when the drawing scale changes, and a bay of 5 m reads 10 m.
+      textOverride: (model.xSpans[i] * 1000).round().toString(),
     );
   }
   for (var j = 0; j < model.ySpans.length; j++) {
@@ -370,8 +449,9 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       axis: DxfDimAxis.y,
       lineAtMm: px(-3600),
       layer: DxfLayers.dims,
-      textHeightMm: sheet.smallMm,
+      textHeightMm: sheet.dimTextMm,
       arrowMm: sheet.smallMm * 0.35,
+      textOverride: (model.ySpans[j] * 1000).round().toString(),
     );
   }
   return PlanGrid(ox: ox, oy: oy, fit: fit, xs: xs, ys: ys);
@@ -405,8 +485,11 @@ DxfDocument columnPlanSheet({
     // The links: the two end zones at the tight spacing and the middle at the
     // wide one, counted the way the drawing spaces them.
     final endZone = g.confineLengthMm;
-    final endCount = (endZone / g.stirrupEndMm).ceil() * 2;
-    final midCount = endZone <= 0
+    // A spacing of zero is not a count: dividing by it gives Infinity, and
+    // Infinity.toInt() is the crash the guard test was failing on.
+    final endCount =
+        g.stirrupEndMm <= 0 ? 0 : (endZone / g.stirrupEndMm).ceil() * 2;
+    final midCount = endZone <= 0 || g.stirrupMidMm <= 0
         ? 0
         : ((height - 2 * endZone) / g.stirrupMidMm).ceil();
     rows.add(
@@ -427,6 +510,8 @@ DxfDocument columnPlanSheet({
     number: 'S-04',
     title: 'COLUMN PLAN',
     scale: 100,
+    paper: SheetPaper.a2,
+    drawingScale: planDrawingScale(model, SheetPaper.a2),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -436,9 +521,13 @@ DxfDocument columnPlanSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'Column marks are the grid intersection they stand on; the schedule lists',
-      'every column group and the bars it carries.',
+      'Column marks are the grid intersection they stand on; the schedule lists '
+          'every column group and the bars it carries.',
       'A column is drawn at its designed size b x h on the grid lines shown.',
+    ],
+    notesAr: [
+      'علامة العمود هي تقاطع المحاور اللي واقف عليه؛ والجدول بيسرد كل مجموعة أعمدة والحديد اللي فيها.',
+      'العمود مرسوم بمقاسه المصمم b × h على محاور الشبكة المرسومة.',
     ],
   );
 
@@ -553,9 +642,13 @@ DxfDocument beamFramePlanSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'Beam marks are the grid line each beam sits on: X for the lines running',
-      'along the X axis, Y for the lines running the other way.',
+      'Beam marks are the grid line each beam sits on: X for the lines running '
+          'along the X axis, Y for the lines running the other way.',
       'Every beam line is designed continuously over its supports, as one member.',
+    ],
+    notesAr: [
+      'علامة الكمرة هي محور الشبكة اللي الكمرة ماشية عليه: X للمحاور الماشية في اتجاه X، وY للمحاور الماشية في الاتجاه التاني.',
+      'كل كمرة مصممة مستمرة على ركائزها كعضو واحد.',
     ],
   );
 
@@ -623,6 +716,15 @@ DxfDocument beamFramePlanSheet({
 /// each sheet writes as it is built, so this table cannot list a bar no sheet
 /// carries or miss one that a sheet does. The SHEET column is the point of it -
 /// a row a fixer cannot trace back to a drawing is a row he cannot build.
+/// How many rows the whole set's schedule holds: the caller pages by it.
+int barScheduleRowCount(List<({String number, String title})> sheets) {
+  var n = 0;
+  for (final s in sheets) {
+    n += (sheetBarRows[s.number] ?? const <BarRow>[]).length;
+  }
+  return n;
+}
+
 DxfDocument barBendingScheduleSheet({
   required List<({String number, String title})> sheets,
   required String projectName,
@@ -631,17 +733,21 @@ DxfDocument barBendingScheduleSheet({
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
+  int page = 0,
+  int pages = 1,
+  int perPage = 48,
 }) {
   final sheet = ShopSheet(
     projectName: projectName,
-    number: 'S-11',
-    title: 'BAR BENDING SCHEDULE',
+    number: page == 0 ? 'S-11' : 'S-11${String.fromCharCode(96 + page)}',
+    title: pages == 1
+        ? 'BAR BENDING SCHEDULE'
+        : 'BAR BENDING SCHEDULE (SHEET ${page + 1} OF $pages)',
     scale: 100,
     // A table, not a drawing.
     notToScale: true,
     // And its own table is the schedule: a second, empty one beside it says
     // the sheet has no steel in it.
-    scheduleSlot: false,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -657,14 +763,20 @@ DxfDocument barBendingScheduleSheet({
           'column until they are.',
       'The weight is the engine\'s own, at 0.00617 x phi squared kg per metre.',
     ],
+    notesAr: [
+      'كل صف هو صف على لوحة: عمود SHEET بيقول أي لوحة بتسرده.',
+      'CUT هو طول القطع. أرجل السيخ (A/B/C) لسه ما اتفصلتش.',
+      'الوزن من المحرك نفسه، على 0.00617 × φ² كجم لكل متر.',
+    ],
   );
 
-  final entries = <({String sheet, BarRow row})>[];
+  final all = <({String sheet, BarRow row})>[];
   for (final s in sheets) {
     for (final r in sheetBarRows[s.number] ?? const <BarRow>[]) {
-      entries.add((sheet: s.number, row: r));
+      all.add((sheet: s.number, row: r));
     }
   }
+  final entries = all.skip(page * perPage).take(perPage).toList();
 
   final area = sheet.drawnArea;
   final small = sheet.smallMm;
@@ -672,7 +784,10 @@ DxfDocument barBendingScheduleSheet({
   const blocks = 2;
   final blockW = (area.x1 - area.x0) / blocks;
   final perBlock = (entries.length / blocks).ceil();
-  final cols = [0.00, 0.26, 0.37, 0.45, 0.52, 0.60, 0.76, 0.88];
+  // SHAPE gets a column of its own: at 0.45 with the next column at 0.52 the
+  // pictogram had seven hundredths of a block, and the header read "SHAPE No"
+  // with the bar's own mark running into the count beside it.
+  final cols = [0.00, 0.26, 0.37, 0.45, 0.56, 0.63, 0.77, 0.88];
   // CUT (TOTAL), not CUT: the number is the whole bar, and the legs that add up
   // to it are not broken out yet. A column headed CUT reads as a cutting length
   // - the length a man sets the shear to - and this is not one until the legs
@@ -738,7 +853,18 @@ DxfDocument barBendingScheduleSheet({
         heightMm: small,
         layer: DxfLayers.text,
       );
-      drawBarShape(doc, r.shape, x: x + blockW * cols[3], y: y, h: rowH * 0.62);
+      // In the table's ink and the row's own height: on a four-hundred row
+      // schedule a red pictogram two thirds of a row high disappeared into the
+      // rules, and the SHAPE column read as empty on the one sheet a fixer
+      // bends from.
+      drawBarShape(
+        doc,
+        r.shape,
+        x: x + blockW * (cols[3] + 0.005),
+        y: y + rowH * 0.02,
+        h: rowH * 0.88,
+        layer: DxfLayers.text,
+      );
       doc.text(
         '${r.count}',
         x: x + blockW * cols[4],
@@ -1098,21 +1224,32 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
 
   // The bar schedule is built after every other sheet, because it is their
   // rows: a schedule built first would have nothing to list.
-  body.add((
-    number: 'S-11',
-    title: 'BAR BENDING SCHEDULE',
-    sheet: barBendingScheduleSheet(
-      sheets: [for (final s in body) (number: s.number, title: s.title)],
-      projectName: projectName,
-      // The datum the whole set is measured from, and no single cover: a
-      // schedule over every member has no member's cover to print.
-      levelNote: levelFor('FFL', levels?.groundFloorM),
-      coverNote: 'per member - see each sheet',
-      revision: revision,
-      date: date,
-      isDemo: isDemo,
-    ),
-  ));
+  final scheduleSources = [
+    for (final s in body) (number: s.number, title: s.title),
+  ];
+  final scheduleRows = barScheduleRowCount(scheduleSources);
+  const perSchedulePage = 48;
+  final schedulePages = scheduleRows == 0
+      ? 1
+      : (scheduleRows / perSchedulePage).ceil();
+  for (var page = 0; page < schedulePages; page++) {
+    body.add((
+      number: page == 0 ? 'S-11' : 'S-11${String.fromCharCode(96 + page)}',
+      title: 'BAR BENDING SCHEDULE',
+      sheet: barBendingScheduleSheet(
+        sheets: scheduleSources,
+        page: page,
+        pages: schedulePages,
+        perPage: perSchedulePage,
+        projectName: projectName,
+        levelNote: levelFor('FFL', levels?.groundFloorM),
+        coverNote: 'per member - see each sheet',
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ));
+  }
 
   final index = [for (final s in body) (number: s.number, title: s.title)];
   sheets.add((
@@ -1190,6 +1327,7 @@ DxfDocument columnDetailsSheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
@@ -1197,10 +1335,15 @@ DxfDocument columnDetailsSheet({
     coverLine: coverNote,
     notes: [
       'One detail per section size; the schedule lists every group that uses it.',
-      'The elevation is broken: the two shown lengths are the top and the foot,',
-      'and the total height is written on the dimension.',
-      'Links are at the tight spacing over Lc at both ends and at the wide',
-      'spacing between, as the schedule states.',
+      'The elevation is broken: the two shown lengths are the top and the foot, '
+          'and the total height is written on the dimension.',
+      'Links are at the tight spacing over Lc at both ends and at the wide '
+          'spacing between, as the schedule states.',
+    ],
+    notesAr: [
+      'تفصيلة واحدة لكل مقاس مقطع؛ والجدول بيسرد كل مجموعة بتستخدمه.',
+      'المنسوب مقطوع: الطولين المرسومين هما العلوي والقاعدة، والارتفاع الكلي مكتوب على البعد.',
+      'الكانات بمسافة ضيقة على Lc في الطرفين وبالمسافة الواسعة بينهم، زي ما الجدول بيقول.',
     ],
   );
 
@@ -1348,16 +1491,21 @@ DxfDocument beamDetailsSheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'One elevation and section per beam size; the schedule lists every beam',
-      'line that uses it, with its bottom, top and link steel.',
-      'Bottom bars are the designed count over the whole span; top bars are the',
-      'designed count over the supports.',
+      'One elevation and section per beam size; the schedule lists every beam '
+          'line that uses it, with its bottom, top and link steel.',
+      'Bottom bars are the designed count over the whole span; top bars are the '
+          'designed count over the supports.',
+    ],
+    notesAr: [
+      'منسوب واحد ومقطع واحد لكل مقاس كمرة؛ والجدول بيسرد كل كمرة بتستخدمه، مع حديدها السفلي والعلوي والكانات.',
+      'الحديد السفلي هو العدد المصمم على البحر كله؛ والعلوي هو العدد المصمم على الركائز.',
     ],
   );
 
@@ -1570,6 +1718,7 @@ DxfDocument footingDetailsSheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
@@ -1582,6 +1731,11 @@ DxfDocument footingDetailsSheet({
       'The bars are bottom only: no top steel for gravity (6-7-2-2-6). Seismic '
           'uplift is not checked (6-7-5-1-3), and a column that can go into '
           'tension needs a top mat.',
+    ],
+    notesAr: [
+      'مخطط ومقطع واحد لكل مقاس مختلف: القواعد اللي بنفس المقاس بتشترك في الرسم، والجدول بيسرد كل قاعدة بعلامتها.',
+      'المنسوب هو وش القاعدة السفلي، والخرسانة العادية تحته.',
+      'الحديد سفلي فقط: مفيش حديد علوي للأحمال الرأسية (6-7-2-2-6). رفع الزلزال مش متحقق منه (6-7-5-1-3)، وعمود ممكن يدخل في شد محتاج شبكة علوية.',
     ],
   );
 
@@ -1699,7 +1853,21 @@ String _floorRangeFor(BuildingModel model, int group, ColumnsConfig config) {
 /// steel change with the storey, the bars lap above each floor, and the men on
 /// site work one floor at a time. So the sheet is one storey - its elevation at
 /// the storey's own height, its section, its bars, and the lap zone at its head.
+/// Whether a storey has any column group to draw. A floor whose group is not
+/// in the design produces no sheet at all, rather than a page with a title
+/// block, a schedule and an empty drawing area.
+bool columnStoreyHasDetails(
+  ColumnsDesign columns,
+  int storey,
+  int floorsPerGroup,
+) {
+  final perGroup = floorsPerGroup <= 0 ? 1 : floorsPerGroup;
+  final band = 'G${((storey - 1) ~/ perGroup) + 1}';
+  return columns.groups.any((g) => g.code.endsWith('-$band'));
+}
+
 DxfDocument columnStoreySheet({
+  String sheetNumber = 'S-05',
   required BuildingModel model,
   required ColumnsDesign columns,
   required ColumnsConfig config,
@@ -1758,13 +1926,17 @@ DxfDocument columnStoreySheet({
         spacingMm: g.stirrupMidMm,
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links, this storey',
+        // The link's own record: it is a closed stirrup, and the schedule's
+        // SHAPE column printed a straight cut bar for it on every storey
+        // sheet, which is a link a fixer cuts and cannot bend.
+        shape: BarShape.stirrup,
       ),
     );
   }
 
   final sheet = ShopSheet(
     projectName: projectName,
-    number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
+    number: sheetNumber,
     title:
         'COLUMNS - ${firstFloor == lastFloor ? 'FLOOR $firstFloor' : 'FLOORS $firstFloor-$lastFloor'} '
         '(levels ${lowLevel.toStringAsFixed(2)} to '
@@ -1777,6 +1949,7 @@ DxfDocument columnStoreySheet({
     revision: revision,
     date: date,
     isDemo: isDemo,
+    notesWmm: 120.0,
   );
   final doc = sheet.build(
     bars: BarRow.merged(rows),
@@ -1805,15 +1978,37 @@ DxfDocument columnStoreySheet({
               groups.isEmpty ? 16 : groups.first.barDiaMm,
               bentHooks: bentHooks,
             ),
-      'The links are at the tight spacing over Lc at both ends of the storey and',
-      'at the wide spacing between. l_conf is the confine zone: the greater of',
-      'the column\'s b, its h, a sixth of the clear height and 450 mm, computed',
-      'for each group. The 450 mm floor is the app\'s default - the code gives no',
-      'numeric length for it (Fig 6-35 leaves it as l) - and it moves with the',
-      'engine when a clause is found. What the code does govern inside that zone',
-      'is the tie spacing: s0 is held at or below 150 mm there.',
-      'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the',
-      'lap: the lap is Ld, above.',
+      'The links are at the tight spacing over Lc at both ends of the storey and '
+          'at the wide spacing between.',
+      'l_conf is the confine zone: the greater of the column\'s b, its h, a '
+          'sixth of the clear height and 450 mm, computed for each group.',
+      'The 450 mm floor is the app\'s default - the code gives no numeric length '
+          'for it (Fig 6-35 leaves it as l) - and it moves with the engine when a '
+          'clause is found.',
+      'What the code does govern inside that zone is the tie spacing: s0 is held '
+          'at or below 150 mm there.',
+      'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the '
+          'lap: the lap is Ld, above.',
+    ],
+    notesAr: [
+      'الحديد ده مصمم كمجموعة $band، وبيغطي الأدوار $firstFloor لـ $lastFloor.',
+      firstFloor == lastFloor
+          ? 'اللوحة دي للدور $firstFloor بس ($storeyNote).'
+          : 'لوحة واحدة للأدوار $firstFloor لـ $lastFloor: القطاع والحديد واحد فيهم كلهم، فمرسومين مرة واحدة ($storeyNote).',
+      'الحديد بيتلاقى فوق منسوب الدور في منطقة التراكب عند رأس العمود.',
+      config.fcu == null || config.fy == null
+          ? 'Ld: المشروع مادخلش درجة الخرسانة ودرجة الحديد في إعدادات الأعمدة، فمفيش طول تراكب مطبوع. القطاع والحديد فوق هما التصميم، والتراكب مش مخمّن.'
+          : _lapNoteAr(
+              config.fcu!,
+              config.fy!,
+              groups.isEmpty ? 16 : groups.first.barDiaMm,
+              bentHooks: bentHooks,
+            ),
+      'الكانات بمسافة ضيقة على Lc في طرفي الدور وبالمسافة الواسعة بينهم.',
+      'l_conf هي منطقة التحنيط: الأكبر من b العمود، أو h، أو سُدس الارتفاع الصافي، أو 450 مم، ومحسوبة لكل مجموعة.',
+      'الـ 450 مم دي قيمة افتراضية في التطبيق - الكود ماعندهوش طول رقمي لها (شكل \u200E6-35\u200E سايبها l) - وبتتحرك مع المحرك لما يتلاقى بند.',
+      'اللي الكود بيحكمه جوه المنطقة دي هو مسافة الكانة: s0 متثبتة على 150 مم أو أقل هناك.',
+      'l_conf مش هي L_c، البحر الصافي للكمرة في معادلة 6-x، ومش طول التراكب: التراكب هو Ld، فوق.',
     ],
   );
 
@@ -1842,102 +2037,155 @@ DxfDocument columnStoreySheet({
   }
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
-  final cellH =
-      (area.y1 - area.y0 - sheet.textMm * 12) / (list.length / perRow).ceil();
+  final cellRows = list.isEmpty ? 1 : (list.length / perRow).ceil();
+  final cellH = (area.y1 - area.y0 - sheet.textMm * 12) / cellRows;
 
-  for (var i = 0; i < list.length; i++) {
-    final g = list[i];
-    // The drawing at one storey's height: no break, because the storey is what
-    // the sheet is about.
-    DxfDocument column(double textScale) => ColumnDxf(
-      drawing: ColumnDrawing.fromRow(
-        g: g,
-        c: config,
-        scheduleRow: columnScheduleRow(g, config),
-      ),
-      group: g,
-      projectName: projectName,
-      date: date,
-      isDemo: isDemo,
-      heightMmOverride: model.storeyHeightM * 1000,
-      // The sheet has a title block; the drawing does not need a second one,
-      // and it prints the words itself at the sheet's own text size: a label
-      // block inside the drawing is shrunk with the drawing and ends up at a
-      // millimetre.
-      titleStrip: false,
-      labelBlock: false,
-      textScale: textScale,
-    ).build();
+  // The elevation and the section are two drawings: one cell each, its own
+  // title, its own scale, its own fit. Carried as one drawing they were read as
+  // one figure, and the callouts of the one sat on the bars of the other.
+  DxfDocument viewOf(ColumnGroupResult g, ColumnPart part, double textScale) =>
+      ColumnDxf(
+        drawing: ColumnDrawing.fromRow(
+          g: g,
+          c: config,
+          scheduleRow: columnScheduleRow(g, config),
+        ),
+        group: g,
+        projectName: projectName,
+        date: date,
+        isDemo: isDemo,
+        heightMmOverride: model.storeyHeightM * 1000,
+        titleStrip: false,
+        labelBlock: false,
+        textScale: textScale,
+        part: part,
+        barCallouts: false,
+      ).build();
 
-    // Every word at one size, then the drawing sized so that size prints at
-    // the sheet's own. The drawing's notes are written at 140 units and its
-    // dimension numbers at 50; fitted on the smallest of them, the notes came
-    // out at 7 mm on a sheet whose text is 2.5 mm - the loudest thing on the
-    // plate was its smallest content.
-    final two = column(1.0);
-    final fit = fitDrawingOnSheet(
-      two,
-      cellW: cellW,
-      cellH: cellH,
-      textMm: sheet.smallMm,
-      // 0.88, not 0.96: the caption above the drawing is written outside its
-      // own box, and at 0.96 the first floor's heading ran over the top frame.
-      pad: 0.88,
-    );
-    final printedMm = two.smallestText * fit;
-    // A drawing that cannot reach the floor says so on the sheet. A drawing
-    // that keeps shrinking to make its words fit ends up unreadable and silent.
-    final wordsReadable = printedMm >= sheet.smallMm;
-    final e = two.extent;
-    final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final col = i % perRow;
-    final row = i ~/ perRow;
-    final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
-    final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
-    doc.addDrawing(
-      two,
-      dx: cx - e.minX * fit,
-      dy: cy - e.minY * fit,
-      scale: fit,
-    );
-    if (!wordsReadable) {
-      doc.text(
-        'TEXT NOT LEGIBLE: the smallest word on this drawing prints at '
-        '${printedMm.toStringAsFixed(0)} units, under the 250 the sheet needs',
-        x: cx,
-        y: cy - sheet.textMm * 2,
-        heightMm: sheet.textMm,
-        layer: DxfLayers.warn,
+  ({DxfDocument doc, double fit, double printedMm, double w, double h}) settle(
+    ColumnGroupResult g,
+    ColumnPart part,
+    double cellWi,
+    double cellHi,
+  ) {
+    double fitOf(DxfDocument d) {
+      final ex = d.extent;
+      return math.min(
+        0.98 * cellWi / (ex.maxX - ex.minX),
+        0.96 * cellHi / (ex.maxY - ex.minY),
       );
     }
+
+    // The words are sized from the scale the drawing is placed at, not from a
+    // loop that chases the smallest or the largest one: the column drawing
+    // prints its own words at 140 units, so the scale that prints them at the
+    // sheet's size is sheet.smallMm / (140 * fit). fit moves as the words grow,
+    // so it settles in two or three passes and every word on the drawing moves
+    // together - the numbers stay the size of the geometry they measure.
+    const baseText = 140.0;
+    var wordScale = 1.0;
+    var d = viewOf(g, part, wordScale);
+    var fit = fitOf(d);
+    for (var pass = 0; pass < 4; pass++) {
+      // The scale-based size puts the drawing's nominal 140-unit words at the
+    // sheet's size. A drawing with a smaller word than that still has to hold
+    // the floor, so it is corrected once against its own smallest word.
+    var printed = baseText * wordScale * fit;
+    if (d.smallestText > 0 && d.smallestText * fit < sheet.smallMm) {
+      wordScale *= sheet.smallMm / (d.smallestText * fit);
+      d = viewOf(g, part, wordScale);
+      fit = fitOf(d);
+      printed = d.smallestText * fit;
+    }
+      if (printed <= 0 || (printed - sheet.smallMm).abs() < 1) break;
+      wordScale *= sheet.smallMm / printed;
+      d = viewOf(g, part, wordScale);
+      fit = fitOf(d);
+    }
+    final printed = baseText * wordScale * fit;
+    final ex = d.extent;
+    return (
+      doc: d,
+      fit: fit,
+      printedMm: printed,
+      w: ex.maxX - ex.minX,
+      h: ex.maxY - ex.minY,
+    );
+  }
+
+  // One warning for the sheet, not one per drawing: the same sentence repeated
+  // in every cell stops being a warning.
+  var warned = false;
+  for (var i = 0; i < list.length; i++) {
+    final g = list[i];
+    final col = i % perRow;
+    final row = i ~/ perRow;
+    final groupX = area.x0 + col * cellW;
+    final groupY = area.y1 - (row + 1) * cellH;
+    final half = cellW / 2;
+
+    for (var k = 0; k < 2; k++) {
+      final part = k == 0 ? ColumnPart.elevation : ColumnPart.section;
+      final name = k == 0 ? 'ELEVATION' : 'SECTION';
+      final s = settle(g, part, half, cellH);
+      final ex = s.doc.extent;
+      final cx = groupX + k * half + (half - s.w * s.fit) / 2;
+      final cy = groupY + sheet.smallMm * 3.2 +
+          (cellH - sheet.smallMm * 3.2 - s.h * s.fit) / 2;
+      doc.addDrawing(
+        s.doc,
+        dx: cx - ex.minX * s.fit,
+        dy: cy - ex.minY * s.fit,
+        scale: s.fit,
+      );
+      // The caption of this drawing: what it is, which column it belongs to,
+      // and the scale it is drawn at. Both cells carry the same mark, so the
+      // pair reads as one column.
+      doc.text(
+        '${g.code}  ${g.bMm.toStringAsFixed(0)}x${g.hMm.toStringAsFixed(0)}  '
+        '1:${(100 / s.fit).round()}',
+        x: groupX + k * half,
+        y: groupY + cellH - sheet.smallMm * 1.4,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.title,
+      );
+      doc.line(
+        groupX + k * half,
+        groupY + cellH - sheet.smallMm * 2.2,
+        groupX + k * half + half * 0.94,
+        groupY + cellH - sheet.smallMm * 2.2,
+        layer: DxfLayers.concrete,
+      );
+      if (s.printedMm < sheet.smallMm && !warned) {
+        warned = true;
+        doc.text(
+          'TEXT NOT LEGIBLE on this sheet: the smallest word prints at '
+          '${s.printedMm.toStringAsFixed(0)} units, under the 250 the sheet '
+          'needs',
+          x: groupX,
+          y: groupY + sheet.smallMm * 2.2,
+          heightMm: sheet.smallMm,
+          layer: DxfLayers.warn,
+        );
+      }
+    }
+
+    // The bar notes of the elevation, at the sheet's own size and outside the
+    // drawing: inside it they were fitted with it and shrank it.
     doc.text(
-      '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
-      '${firstFloor == lastFloor ? 'FLOOR $firstFloor' : 'FLOORS $firstFloor-$lastFloor'}'
-      '   ${g.code}   '
-      'SCALE 1:${(100 / fit).round()}',
-      x: cx,
-      y: cy + h * fit + sheet.smallMm * 2.9,
+      'phi ${g.barDiaMm.toStringAsFixed(0)} @ '
+      '${g.stirrupEndMm.toStringAsFixed(0)} top & bottom, '
+      'L_conf = ${g.confineLengthMm.toStringAsFixed(0)}   |   '
+      'phi ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
+      '${g.stirrupMidMm.toStringAsFixed(0)} between (middle)',
+      x: groupX,
+      y: groupY + sheet.smallMm * 2.6,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
-    // The lap zone, named where it is: the band at the head of the column where
-    // the bars from the storey above lap onto these.
-    doc.text(
-      config.fcu == null || config.fy == null
-          ? 'LAP: no grade on the config'
-          : _lapZoneText(
-              config.fcu!,
-              config.fy!,
-              g.barDiaMm,
-              bentHooks: bentHooks,
-            ),
-      x: cx,
-      y: cy + h * fit + sheet.smallMm * 0.9,
-      heightMm: sheet.smallMm,
-      layer: DxfLayers.text,
-    );
-    // What the drawing's own label block used to say, at the sheet's size: the
-    // section, the bars, the links and the two section checks.
+
+    // The words that belong to the column and not to one view: said once, under
+    // the pair.
     final row2 = columnScheduleRow(g, config);
     final mainText = row2.length > 2 ? row2[2] : '';
     final linkText = row2.length > 3 ? row2[3] : '';
@@ -1947,17 +2195,32 @@ DxfDocument columnStoreySheet({
         : minSide / math.max(g.bMm, g.hMm);
     doc.text(
       'MAIN $mainText   LINKS $linkText',
-      x: cx,
-      y: cy - sheet.smallMm * 1.4,
+      x: groupX,
+      y: groupY + sheet.smallMm * 4.4,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
     doc.text(
-      'SECTION least side ${minSide.toStringAsFixed(0)} >= 300 (6-8-2-2-3-a) '
-      '${minSide >= 300 ? 'OK' : 'REVIEW'}   ratio '
-      '${ratio.toStringAsFixed(2)} >= 0.40 ${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
-      x: cx,
-      y: cy - sheet.smallMm * 2.8,
+      config.fcu == null || config.fy == null
+          ? 'LAP ZONE: no grade on the column config, so no Ld is printed'
+          : _lapZoneText(
+              config.fcu!,
+              config.fy!,
+              g.barDiaMm,
+              bentHooks: bentHooks,
+            ),
+      x: groupX,
+      y: groupY + sheet.smallMm * 1.0,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+    // The section checks, under the section they are about, and short: a line
+    // that runs past its cell is read in the next cell.
+    doc.text(
+      '${minSide.toStringAsFixed(0)} >= 300 ${minSide >= 300 ? 'OK' : 'REVIEW'}'
+      '   ${ratio.toStringAsFixed(2)} >= 0.40 ${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
+      x: groupX + half,
+      y: groupY + sheet.smallMm * 4.4,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
@@ -2000,6 +2263,28 @@ String _lapNote(double fcu, double fy, double diaMm, {bool? bentHooks}) {
   return 'Ld = $both for phi ${diaMm.toStringAsFixed(0)} '
       '(${factor.toStringAsFixed(0)} phi, tension, fcu '
       '${fcu.toStringAsFixed(0)}, fy ${fy.toStringAsFixed(0)}), Table 4-9.';
+}
+
+/// The lap note in Arabic, from the same call the English one makes: the
+/// factor, the diameter and the two lengths are the engine's, so a sheet cannot
+/// print one lap length in English and another in Arabic.
+String _lapNoteAr(double fcu, double fy, double diaMm, {bool? bentHooks}) {
+  final factor = lapFactor(fcu, fy);
+  if (factor == null) {
+    return 'Ld: الجدول لا يسمح بـ fcu ${fcu.toStringAsFixed(0)} مع fy '
+        '${fy.toStringAsFixed(0)}؛ فلا يُطبع طول تراكب.';
+  }
+  final straight = factor * diaMm;
+  final hooked = straight * bentHookFactor;
+  final both = bentHooks == null
+      ? '${straight.toStringAsFixed(0)} مم للسيخ المستقيم أو '
+            '${hooked.toStringAsFixed(0)} مم بخطاف مكسوح (x0.75)'
+      : bentHooks
+      ? '${hooked.toStringAsFixed(0)} مم بخطاف مكسوح (x0.75)'
+      : '${straight.toStringAsFixed(0)} مم للسيخ المستقيم';
+  return 'Ld = $both لقطر ${diaMm.toStringAsFixed(0)} '
+      '(${factor.toStringAsFixed(0)} phi، شد، fcu '
+      '${fcu.toStringAsFixed(0)}، fy ${fy.toStringAsFixed(0)})، جدول 4-9.';
 }
 
 /// S-08: the slab plan. Every panel at its place on the grid, with its mark, its
@@ -2101,6 +2386,21 @@ DxfDocument slabPlanSheet({
       'Thickness is shown on each panel; bars are called as diameter @ spacing c/c.',
       'The long direction is marked on the panel it belongs to.',
     ],
+    // The Arabic list is the English list: the same conditional first note and
+    // the same second note only when the project is missing a number, so the
+    // two columns stay in step note for note.
+    notesAr: [
+      slab.complete
+          ? 'كل بلاطة مصممة بطريقتين بأرقام المشروع نفسه: '
+                'fcu ${slab.fcu!.toStringAsFixed(0)}، fy ${slab.fy!.toStringAsFixed(0)}، '
+                'الغطاء ${slab.cover!.toStringAsFixed(0)} مم.'
+          : 'المشروع ماحددش ${slab.missing.join('، ')}، فمفيش بلاطة '
+                'مصممة والجدول فاضي.',
+      if (!slab.complete)
+        'لوحة مابتقدرش تطبع تصميم مبني على أرقام محدش اختارها.',
+      'السُمك مرسوم على كل بلاطة؛ والحديد مكتوب قطر @ مسافة c/c.',
+      'الاتجاه الطويل معلّم على البلاطة اللي بتخصه.',
+    ],
   );
 
   final g = drawGrid(doc, sheet, model);
@@ -2192,12 +2492,17 @@ DxfDocument wallsSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'No bar call is printed for a wall: the engine states the steel each face',
-      'needs as an area per metre and chooses no diameter and no spacing, so a',
-      'call on this sheet would be a bar the design never made.',
-      'The areas are on each wall below; where the area is a number, the call',
-      'chosen from it is printed on the wall and carried in the schedule.',
+      'No bar call is printed for a wall: the engine states the steel each face '
+          'needs as an area per metre and chooses no diameter and no spacing, so a '
+          'call on this sheet would be a bar the design never made.',
+      'The areas are on each wall below; where the area is a number, the call '
+          'chosen from it is printed on the wall and carried in the schedule.',
       'The slenderness check is the engine\'s own, printed with the wall.',
+    ],
+    notesAr: [
+      'مفيش نداء سيخ مطبوع لحائط: المحرك بيقول مساحة الحديد اللي كل وش محتاجه كنسبة لكل متر ومختارش قطر ولا مسافة، فأي نداء على اللوحة دي هيبقى سيخ التصميم ماعملهوش.',
+      'المساحات على كل حائط تحت؛ ولما المساحة تبقى رقم، النداء المختار منها بيتطبع على الحائط وبيتحمل في الجدول.',
+      'فحص النحافة من المحرك نفسه، ومطبوع مع الحائط.',
     ],
   );
 
