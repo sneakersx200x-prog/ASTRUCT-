@@ -1217,16 +1217,35 @@ class StairDetailer {
           ? ' (secondary copy: the 119/2008 text held here came from two web '
                 'sources, not the official gazette)'
           : '';
+      String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
+      // The unit in the screen's language: a count of risers reads «قائمة», and
+      // «risers» inside an Arabic sentence is the same leak as a whole English
+      // sentence, one word smaller.
+      final unitAr = rule.unit == 'risers' ? 'قائمة' : rule.unit;
+      final v = '${value.toStringAsFixed(0)} ${isArabic ? unitAr : rule.unit}';
+      final lim =
+          '${rule.value.round()} ${isArabic ? unitAr : rule.unit}';
       checks.add(
         StairCheck(
           name: name,
           passes: passes,
-          value: '${value.toStringAsFixed(0)} ${rule.unit}',
-          limit: '${rule.value.round()} ${rule.unit}',
+          value: v,
+          limit: lim,
           atMost: comparison == 'not more than',
-          detail:
-              '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
-              '${rule.value.round()} ${rule.unit}',
+          // The comparison in the screen's own words: the row is a number and
+          // the bound it was compared with, and "not more than" is a sentence
+          // the engineer reads, not a symbol.
+          detail: tpl(
+            '{0} {1} {2}',
+            '{0} {1} {2}',
+            [
+              iso(v),
+              isArabic
+                  ? (comparison == 'not more than' ? 'مش أكتر من' : 'مش أقل من')
+                  : comparison,
+              iso(lim),
+            ],
+          ),
           source: '${rule.citation}$secondary',
         ),
       );
@@ -1259,10 +1278,15 @@ class StairDetailer {
             '${StairRules.comfortMin.value.round()}-'
             '${StairRules.comfortMax.value.round()} mm',
         qualitative: true,
-        detail:
-            '${space.comfortMm.toStringAsFixed(0)} mm inside '
-            '${StairRules.comfortMin.value.round()} to '
-            '${StairRules.comfortMax.value.round()} mm',
+        detail: tpl(
+          '{0} mm inside {1} to {2} mm',
+          '{0} mm جوه من {1} لـ{2} mm',
+          [
+            isArabic ? '\u2066${space.comfortMm.toStringAsFixed(0)}\u2069' : '${space.comfortMm.toStringAsFixed(0)}',
+            isArabic ? '\u2066${StairRules.comfortMin.value.round()}\u2069' : '${StairRules.comfortMin.value.round()}',
+            isArabic ? '\u2066${StairRules.comfortMax.value.round()}\u2069' : '${StairRules.comfortMax.value.round()}',
+          ],
+        ),
         source: StairRules.comfortMin.citation,
       ),
     );
