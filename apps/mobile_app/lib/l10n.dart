@@ -3709,6 +3709,18 @@ const Map<String, String> _ar = {
   'required {0}': 'المطلوب {0}',
   'utilisation {0}': 'الاستغلال {0}',
   'computed elements only: {0}': 'العناصر المحسوبة بس: {0}',
+  '{0} m³ per footing': '{0} م³ للقاعدة',
+  '{0} kg / m³ concrete': '{0} كجم/م³ خرسانة',
+  '{0} bags of 50 kg': '{0} شيكارة 50 كجم',
+  'Review required ·': 'مراجعة مطلوبة ·',
+  'numeric failure': 'إخفاق رقمي',
+  'numeric failures': 'إخفاق رقمي',
+  'Grid': 'الشبكة',
+  'Dimensions': 'الأبعاد',
+  'by element': 'بالعنصر',
+  '{0} floors · {1} × {2} m · ECP 203/2025': '{0} أدوار · {1} × {2} م · ECP 203/2025',
+  '{0} columns, {1} walls': '{0} عمود، {1} حائط',
+  'NOT ASKED': 'مش مطلوب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

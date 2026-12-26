@@ -125,7 +125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: concreteM3,
         parts: [for (final e in concreteByElement.values) e],
         secondary: footings > 0
-            ? '${(concreteM3 / footings).toStringAsFixed(2)} m³ per footing'
+            ? trf('{0} m³ per footing', [ltrIsolate((concreteM3 / footings).toStringAsFixed(2))])
             : null,
         unit: 'm³',
         note: note,
@@ -137,7 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: steelKg,
         parts: [for (final e in steelByElement.values) e],
         secondary: concreteM3 > 0
-            ? '${(steelKg / concreteM3).toStringAsFixed(1)} kg / m³ concrete'
+            ? trf('{0} kg / m³ concrete', [ltrIsolate((steelKg / concreteM3).toStringAsFixed(1))])
             : null,
         unit: 'kg',
         note: note,
@@ -151,7 +151,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         unit: 't',
         secondary: materials.takeoff == null
             ? null
-            : '${materials.takeoff!.cementBags.toStringAsFixed(0)} bags of 50 kg',
+            : trf('{0} bags of 50 kg', [ltrIsolate(materials.takeoff!.cementBags.toStringAsFixed(0))]),
         reason: materials.missingReason,
       ),
       _materialCard(
@@ -334,8 +334,11 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          '$floors floors · ${widthM.toStringAsFixed(1)} × '
-          '${depthM.toStringAsFixed(1)} m · ECP 203/2025',
+          trf('{0} floors · {1} × {2} m · ECP 203/2025', [
+            ltrIsolate('$floors'),
+            ltrIsolate(widthM.toStringAsFixed(1)),
+            ltrIsolate(depthM.toStringAsFixed(1)),
+          ]),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -375,13 +378,15 @@ class _Header extends StatelessWidget {
             _Chip(
               word: notComputed > 0
                   ? 'Not computed ·'
-                  : 'Review required ·',
+                  : tr('Review required ·'),
               count: notComputed > 0 ? notComputed : 0,
               colour: MColors.review,
               countFirst: false,
             ),
             _Chip(
-              word: fail == 1 ? 'numeric failure' : 'numeric failures',
+              word: fail == 1
+                  ? tr('numeric failure')
+                  : tr('numeric failures'),
               count: fail,
               colour: fail == 0 ? MColors.pass : MColors.fail,
               countFirst: true,
@@ -623,11 +628,11 @@ class _LivePlanPanel extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final layer in const [
-                  'Grid',
-                  'Columns',
-                  'Walls',
-                  'Dimensions',
+                for (final layer in [
+                  tr('Grid'),
+                  tr('Columns'),
+                  tr('Walls'),
+                  tr('Dimensions'),
                 ])
                   Container(
                     height: 20,
@@ -759,11 +764,11 @@ class _CheckCard extends StatelessWidget {
   /// The row's word, in the five the board carries. A row nobody computed says
   /// so; it does not borrow the pass word.
   String get _word => switch (row.state) {
-    BoardState.ok => 'PASS',
-    BoardState.fail => 'FAIL',
-    BoardState.review => 'REVIEW',
-    BoardState.notComputed => 'NOT COMPUTED',
-    BoardState.notApplicable || null => 'NOT ASKED',
+    BoardState.ok => tr('PASS'),
+    BoardState.fail => tr('FAIL'),
+    BoardState.review => tr('REVIEW'),
+    BoardState.notComputed => tr('NOT COMPUTED'),
+    BoardState.notApplicable || null => tr('NOT ASKED'),
   };
 
   @override
@@ -913,7 +918,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
               ),
               const Spacer(),
               Text(
-                'by element',
+                tr('by element'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -945,7 +950,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          isSteel ? 'Steel' : 'Concrete',
+                          isSteel ? tr('Steel') : tr('Concrete'),
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: ['NotoSansArabic'],
