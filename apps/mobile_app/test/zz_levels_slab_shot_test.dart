@@ -8,6 +8,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'app_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/design/sheet_scaffold.dart';
@@ -64,7 +66,10 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      MaterialApp(
+      // The app frame publishes the SheetScope every sheet widget reads its
+      // palette from. Without it the drawing asserts before it paints, the
+      // finder finds no Scaffold, and the shot is of nothing.
+      sheetScopeFor(Brightness.dark, MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData.dark(),
         home: Builder(
@@ -91,7 +96,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     );
     await t.pumpAndSettle();
     await expectLater(
