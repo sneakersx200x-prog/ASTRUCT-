@@ -928,6 +928,8 @@ const Map<String, String> _ar = {
   'whole': 'كامل',
   'All floors': 'كل الطوابق',
   'no column fails in this model': 'لا يوجد عمود راسب في هذا المجسم',
+  'not computed: the thickness is not entered, and every number on the panel is measured on it':
+      'مش محسوب: السماكة مش مدخلة، وكل رقم في البلاطة متقاس عليها',
   'The calculation could not run on these numbers':
       'الحساب مش قادر يمشي على الأرقام دي',
   '{0} columns are not computed: {1} - no load or no analysis, so nothing was compared on them':

@@ -744,6 +744,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
     // A value the project has not set outranks every design question below:
     // nothing here was computed, so nothing here can be a partial pass.
     if (_missing.isNotEmpty) return ElementStatus.invalid;
+    // An empty thickness field used to be sent as 0 mm, and the panel was then
+    // designed on a slab with no depth: its checks came back as questions about
+    // a slab nobody described. Zero is not a value here - the field being empty
+    // is the state, and the panel says it has nothing to design.
+    if (thickness <= 0) return ElementStatus.partial;
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
     final ratio = short <= 0 ? 0.0 : long / short;
@@ -1215,7 +1220,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     _kv(
                       'Thickness',
                       _enteredMm == null
-                          ? ''
+                          ? tr(
+                              'not computed: the thickness is not entered, and '
+                              'every number on the panel is measured on it',
+                            )
                           : '${thickness.toStringAsFixed(0)} mm',
                     ),
                     if (tw != null) ...[
