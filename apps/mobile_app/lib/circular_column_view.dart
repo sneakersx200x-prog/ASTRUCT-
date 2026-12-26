@@ -23,7 +23,13 @@ class CircularColumnView extends StatefulWidget {
     this.seedPuKn,
     this.seedMxKnm,
     this.seedMyKnm,
+    this.onState,
   });
+
+  /// The state the section's own checks come to, told to the sheet that holds
+  /// it: the badge at the top of the screen is the element's verdict, and a
+  /// badge that disagreed with the line under it is a screen nobody can trust.
+  final ValueChanged<CircularState>? onState;
 
   /// The load of the governing rectangular column, so the round section opens on
   /// the same demand the rest of the screen is showing. Editable, like every
@@ -104,6 +110,13 @@ class _CircularColumnViewState extends State<CircularColumnView> {
   Widget build(BuildContext context) {
     final result = circularColumnDesign(_input);
     final worst = _worst(result.checks);
+    if (widget.onState != null) {
+      // After the frame: the sheet's badge is above this widget, and telling it
+      // during build is a setState inside a build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onState!(worst);
+      });
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -168,7 +181,7 @@ class _CircularColumnViewState extends State<CircularColumnView> {
           ),
           const Spacer(),
           Text(
-            tr(worst.label),
+            trf('the section checks: {0}', [tr(worst.label)]),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -326,8 +339,16 @@ class _CircularColumnViewState extends State<CircularColumnView> {
     );
   }
 
-  String _num(double v) =>
-      v.abs() >= 100 ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  /// A value as a reader needs it: whole numbers for the millimetres, two
+  /// decimals for a length in metres, and three below one - the steel ratio is
+  /// 0.010 against a 0.006 floor, and two decimals printed both as 0.01: a pass
+  /// with no visible margin and no visible reason.
+  String _num(double v) {
+    final a = v.abs();
+    if (a >= 100) return v.toStringAsFixed(0);
+    if (a >= 1) return v.toStringAsFixed(2);
+    return v.toStringAsFixed(3);
+  }
 
   Widget _row(
     BuildContext context,

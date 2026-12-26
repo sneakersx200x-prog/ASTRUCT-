@@ -58,16 +58,25 @@ void main() {
     await tester.tap(find.text('circular'));
     await tester.pumpAndSettle();
 
-    final boundary = tester.renderObject<RenderRepaintBoundary>(
-      find.byKey(const ValueKey('shot')),
-    );
-    final bytes = await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: 2.0);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      return data!.buffer.asUint8List();
-    });
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/circular-column.png').writeAsBytesSync(bytes!);
-    expect(bytes.length, greaterThan(10000));
+    Future<void> shot(String name) async {
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('shot')),
+      );
+      final bytes = await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        return data!.buffer.asUint8List();
+      });
+      Directory('/downloads').createSync(recursive: true);
+      File('/downloads/$name').writeAsBytesSync(bytes!);
+      expect(bytes.length, greaterThan(10000));
+    }
+
+    await shot('circular-column.png');
+    // The checks table sits under the twelve directions; the sheet scrolls, so
+    // the second picture is the same screen further down.
+    await tester.drag(find.byType(ColumnScreen), const Offset(0, -760));
+    await tester.pumpAndSettle();
+    await shot('circular-column-checks.png');
   });
 }

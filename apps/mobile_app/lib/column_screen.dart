@@ -12,6 +12,7 @@ import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_brace_checklist.dart';
 import 'column_engine.dart';
+import 'circular_column.dart';
 import 'circular_column_view.dart';
 import 'stiffness_note_text.dart';
 import 'column_reference.dart';
@@ -95,6 +96,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// always designed, or the round one. A type inside the module, not a screen
   /// of its own in the drawer.
   bool _circular = false;
+
+  /// The round section's own verdict, told up by the view: while the circular
+  /// type is the one on screen, the badge at the top is that verdict and not
+  /// the rectangular groups'. Two verdicts on one screen is a reader choosing
+  /// which to believe.
+  CircularState _circularState = CircularState.notComputed;
 
   Timer? _settle;
 
@@ -256,12 +263,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       // The header word is the shared vocabulary's, from the family every group
       // produces: a failure anywhere is not hidden by the row on screen, and a
       // family that disclaims its model is PARTIAL, not a pass.
-      stateWord: ElementStatus.fromFamily(
-        FamilyVerdict.of(design.groups.map(_statusOf)),
-      ).label(),
-      stateColor: ElementStatus.fromFamily(
-        FamilyVerdict.of(design.groups.map(_statusOf)),
-      ).colour(context),
+      stateWord: _sheetStatus.label(),
+      stateColor: _sheetStatus.colour(context),
       tabs: [tr('GROUPS'), tr('DETAIL'), tr('CHECKS AND TESTS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -271,7 +274,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         // row of four.
         GuideRow(
           title: 'Column guide',
-          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          // Short enough to fit the row: the sheet prints no truncated text,
+          // and the long form is the guide screen's own title.
+          subtitle: 'ECP 203/2025 · steps and clauses',
           onTap: () => Navigator.of(context).push(
             appRoute<void>(
               (_) => GuideStepsScreen(
@@ -316,6 +321,26 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ...(_circular ? _circularBody() : _body()),
       ],
     );
+  }
+
+  /// The badge at the top of the sheet: the rectangular family's verdict, or -
+  /// while the circular type is the one on screen - the round section's own.
+  ///
+  /// A check that was not computed is PARTIAL, not a pass: the vocabulary is
+  /// the app's, and it is the one the rest of the sheets print.
+  ElementStatus get _sheetStatus {
+    if (!_circular) {
+      return ElementStatus.fromFamily(
+        FamilyVerdict.of(design.groups.map(_statusOf)),
+      );
+    }
+    return switch (_circularState) {
+      CircularState.pass => ElementStatus.working,
+      CircularState.fail => ElementStatus.fail,
+      CircularState.review => ElementStatus.review,
+      CircularState.notComputed => ElementStatus.partial,
+      CircularState.notApplicable => ElementStatus.partial,
+    };
   }
 
   /// The type the module designs. Two chips, and the section below them is the
@@ -371,6 +396,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
         seedPuKn: g?.puKN,
         seedMxKnm: g?.mdXKNm,
         seedMyKnm: g?.mdYKNm,
+        onState: (s) {
+          if (!mounted || s == _circularState) return;
+          setState(() => _circularState = s);
+        },
       ),
     ];
   }
