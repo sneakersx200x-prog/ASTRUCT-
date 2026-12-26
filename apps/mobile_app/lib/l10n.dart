@@ -1715,10 +1715,6 @@ const Map<String, String> _ar = {
   'Making the set…': 'جار إنشاء المجموعة…',
   'PILE CAPACITY': 'قدرة الخازوق',
   'ONE-WAY SHEAR': 'قص باتجاه واحد',
-  'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-c':
-      'ECP 203-2025 · عمق 4-2-1 و4-2-2، تثبيت الوتد 4-2-5-1-c',
-  'from the column bars, cl 4-2-5-1-c, p 4-51':
-      'من أسياخ العمود، البند 4-2-5-1-c، ص 4-51',
   'Critical region floor (l_conf)': 'حد المنطقة الحرجة (l_conf)',
   'the seismic clause fixes 500; an ordinary column is yours':
       'بند الزلازل يثبّت 500؛ العمود العادي رقمك أنت',

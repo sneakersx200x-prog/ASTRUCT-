@@ -162,6 +162,14 @@ const Map<String, String> docAr = {
       'قطاع مرسوم، بأبعاده وأسياخه',
   'MAIN BARS': 'الحديد الرئيسي',
   '{} mm to the links': '{} مم للكانات',
+  'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-c':
+      'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',
+  'from the column bars, cl {}{}{}{}-c, p {}{}':
+      'من أسياخ العمود، البند {}{}{}{}-c، ص {}{}',
+  'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. Ld = {} mm.':
+      'حدود الهندسة: {} (كود البناء، مش ECP {}). الحديد العلوي فوق الركيزة: العزم هناك سالب. Ld = {} مم.',
+  'ECP {}{} has no stair clause: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}. Geometry limits: {} (the building code, not ECP {}). The steel over a support is at the top face: the moment there is negative. Landing bars: Ld = {} mm straight, {} mm with a {} deg hook, {} mm available (bearing {} plus a {} mm support).':
+      'ECP {}{} مفيش فيه بند للسلم: القلبة بتتصمم كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}. حدود الهندسة: {} (كود البناء، مش ECP {}). حديد فوق الركيزة بيبقى في الوش العلوي: العزم هناك سالب. أسياخ الهبوط: Ld = {} مم مستقيم، و{} مم بخطاف {} درجة، والمتاح {} مم (ارتكاز {} زائد {} مم ركيزة).',
   "Bars, links, section and cover are the section schedule's own row for {}. The bar mark on this drawing is the mark on that row.": 'الحديد والكانات والقطاع والغطاء هم نفس صف جدول القطاعات للعنصر {}. وعلامة السيخ على الرسم هي العلامة اللي على الصف ده.',
   'Dimension lines print the section in millimetres. The link is the dashed line; the bars are the filled circles, each at the cover, the link and half a bar from the face.': 'خطوط الأبعاد بتحط القطاع بالمليمتر. الكانة هي الخط المتقطع، والأسياخ هي الدواير المليانة، كل سيخ على الغطاء والكانة ونص قطر من الوش.',
   'Column drawing {}': 'رسم العمود {}',
