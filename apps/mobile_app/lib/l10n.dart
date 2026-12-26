@@ -1678,6 +1678,9 @@ const Map<String, String> _ar = {
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
   'ELEMENTS': 'العناصر',
+  'PLAN, DRAWN': 'المسقط المرسوم',
+  '{0} h': '⁨{0}⁩ ساعة',
+  '{0} x {1} m': '⁨{0}⁩ × ⁨{1}⁩ م',
   '3D': 'ثلاثي الأبعاد',
   'GRID / COLUMNS / TRIBUTARY': 'الشبكة / الأعمدة / المساحة المحملة',
   'THE RECTANGLE': 'المستطيل',
@@ -1723,6 +1726,19 @@ const Map<String, String> _ar = {
   'the cover': 'الغطاء',
   'the bar diameter': 'قطر السيخ',
   '{0}: the project has not set {1}': '⁨{0}⁩: المشروع مش كاتب ⁨{1}⁩',
+  '{0} m  ·  {1} m² plan  ·  {2} floors at {3} m = {4} m  ·  design load {5}': '⁨{0}⁩ م  ·  ⁨{1}⁩ م² مسطح  ·  ⁨{2}⁩ أدوار على ⁨{3}⁩ م = ⁨{4}⁩ م  ·  حمل التصميم ⁨{5}⁩',
+  '{0}  ·  {1} m²': '⁨{0}⁩  ·  ⁨{1}⁩ م²',
+  '{0} floors × {1} kN, so {2} kN at the base':
+      '⁨{0}⁩ أدوار × ⁨{1}⁩ ك.ن، يعني ⁨{2}⁩ ك.ن عند القاعدة',
+  'his schedule names no {0}': 'جدوله مافيهوش ⁨{0}⁩',
+  'his schedule says {0} m² for {1}': 'جدوله بيقول ⁨{0}⁩ م² للعمود ⁨{1}⁩',
+  'his schedule says the same: {0} m²': 'جدوله بيقول نفس الرقم: ⁨{0}⁩ م²',
+  'Tributary areas sum to {0} m² against a plan of {1} m²':
+      'مساحات التأثير مجموعها ⁨{0}⁩ م² مقابل مسطح ⁨{1}⁩ م²',
+  '{0}: every square metre of the plan belongs to one column.':
+      '⁨{0}⁩: كل متر مربع في المسطح تابع لعمود واحد.',
+  '{0}: {1} m² is counted twice.': '⁨{0}⁩: ⁨{1}⁩ م² محسوبة مرتين.',
+  '{0}: {1} m² belongs to no column.': '⁨{0}⁩: ⁨{1}⁩ م² مش تابعة لأي عمود.',
   'Bars, counts, weights': 'أسياخ وأعداد وأوزان',
   'Critical perimeter, both methods': 'المحيط الحرج، الطريقتان',
   'Shear walls, both routes': 'حوائط القص، المساران',
@@ -1745,8 +1761,7 @@ const Map<String, String> _ar = {
   'Critical region floor (l_conf)': 'حد المنطقة الحرجة (l_conf)',
   'the seismic clause fixes 500; an ordinary column is yours':
       'بند الزلازل يثبّت 500؛ العمود العادي رقمك أنت',
-  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.':
-      'مفيش أسعار مدخلة، فالكارت مفيهوش فلوس يعرضها. الكميات من التصميم نفسه؛ تدخل سعر لكل مادة والتكلفة تتبعها.',
+  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مفيهوش فلوس يعرضها. الكميات من التصميم نفسه؛ تدخل سعر لكل مادة والتكلفة تتبعها.',
   'ONE-WAY SHEAR X': 'قص باتجاه واحد X',
   'ONE-WAY SHEAR Y': 'قص باتجاه واحد Y',
   'Section at {0} mm from the cap edge.': 'المقطع على {0} مم من حرف الكاب.',
@@ -1754,12 +1769,10 @@ const Map<String, String> _ar = {
       'المقطع على {0} مم من حرف الكاب، الاتجاه التاني.',
   'CLEAR SPACING X': 'الخلوص الصافي X',
   'CLEAR SPACING Y': 'الخلوص الصافي Y',
-  'cl 7-3-3-1 floor against the clear spacing provided. No code maximum applies; the crack check holds the upper side.':
-      'أرضية البند 7-3-3-1 مقابل الخلوص الصافي المتاح. مفيش حد أقصى في الكود؛ فحص الشرخ هو اللي بيمسك الناحية العليا.',
+  'cl 7-3-3-1 floor against the clear spacing provided. No code maximum applies; the crack check holds the upper side.': 'أرضية البند 7-3-3-1 مقابل الخلوص الصافي المتاح. مفيش حد أقصى في الكود؛ فحص الشرخ هو اللي بيمسك الناحية العليا.',
   'cl 7-3-3-1 floor, the other direction.':
       'أرضية البند 7-3-3-1، الاتجاه التاني.',
-  'Not computed: the service moment or the exposure section is not set, so there is no width to compare. Enter both; a zero here is an absent check, not a passing one.':
-      'مش محسوب: عزم الخدمة أو قطاع التعرض مش مدخلين، فمفيش عرض يتقارن. تدخل الاتنين؛ الصفر هنا فحص غايب مش فحص ناجح.',
+  'Not computed: the service moment or the exposure section is not set, so there is no width to compare. Enter both; a zero here is an absent check, not a passing one.': 'مش محسوب: عزم الخدمة أو قطاع التعرض مش مدخلين، فمفيش عرض يتقارن. تدخل الاتنين؛ الصفر هنا فحص غايب مش فحص ناجح.',
   'FLEXURE X': 'انحناء x',
   'FLEXURE Y': 'انحناء y',
   'PUNCHING AT PILE': 'اختراق عند الخازوق',
