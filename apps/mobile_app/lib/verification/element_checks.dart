@@ -788,7 +788,13 @@ ElementVerification footingVerification(FootingResult f) {
       value: _mm(f.eccentricityMm),
       limit: _mm(f.kernMm),
       atMost: true,
-      verdict: f.fullContact ? CheckVerdict.pass : CheckVerdict.fail,
+      // A footing that carries no service load has an eccentricity of zero and
+      // is inside its kern by arithmetic, not by design: the row would read
+      // PASS on an eccentricity nobody entered. Nothing to compare is not a
+      // comparison that passed.
+      verdict: f.serviceKN <= 0
+          ? CheckVerdict.notComputed
+          : (f.fullContact ? CheckVerdict.pass : CheckVerdict.fail),
       source: SourceRef.method(
         pickText(
           'ستاتيكا: وش الشد معناه إن القاعدة اتشالت عن التربة',

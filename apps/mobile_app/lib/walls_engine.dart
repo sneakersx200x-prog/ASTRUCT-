@@ -675,6 +675,12 @@ class WallInput {
   /// said the wall is not seismic. The two must not be told apart by the
   /// arithmetic, so null takes the seismic floor and the row says it did.
   final bool? seismicWall;
+  /// The cover the project designs to, mm - the wall's own cov_w, which
+  /// `wall_engine.dart` takes from the column cover unless the sheet overrides
+  /// it. Null when the project holds none, and then the durability row says so
+  /// instead of comparing the requirement against the sheet's 25 mm, which is
+  /// the sheet's number and not this project's.
+  final double? clearCoverMm;
   final int? exposureClass; // 1..4, Table 4-13 p.4-72
   final int? fireMin; // minutes, Table 2-29 p.2-41
 
@@ -700,6 +706,7 @@ class WallInput {
     required this.fcu,
     required this.fy,
     this.qU,
+    this.clearCoverMm,
     this.exposureClass,
     this.fireMin,
     this.seismicWall,
@@ -736,7 +743,10 @@ class WallsEngine {
   static const gamS = 1.15; // γs
   // The sheet's clear cover for walls, cov_w: AH10 = 41 = cov_w + d_cs + d_c/2
   // with d_cs = 8 and d_c = 16, so cov_w = 25 mm.
-  static const clearCover = 25.0;
+  /// The sheet's own cover for a wall, mm. It is not the project's: it is what
+  /// the sheet's cells carry, and it is printed beside the project's cover so a
+  /// difference is visible instead of silent.
+  static const clearCoverSheetMm = 25.0;
 
   // The seismic minimums of a shear wall, cl 6-8-3-3 printed p.6-91. One
   // constant per printed number, so the sentence that prints a number and the
@@ -1212,7 +1222,17 @@ class WallsEngine {
     // ١٣ — durability cover, Table 4-13 p.4-72, the walls and solid slabs
     // column. The sheet's 25 mm is a constant, never checked against a class.
     final cls = i.exposureClass;
-    if (cls == null) {
+    final clearCover = i.clearCoverMm;
+    if (clearCover == null) {
+      out.add(
+        const StepValue.notComputed(
+          'cover',
+          'محتاج: الغطاء اللي المشروع بيتصمم عليه (cov_w) — موديول الغطاء بيحدده، '
+              'والشيت كان بياخد ٢٥ مم ثابت. من غير الرقم ده مفيش مقارنة: '
+              'جدول 4-13 p.4-72 بيطلب الغطاء المطلوب لفئة التعرض',
+        ),
+      );
+    } else if (cls == null) {
       out.add(
         const StepValue.notComputed(
           'cover',
@@ -1236,8 +1256,10 @@ class WallsEngine {
           'cover',
           'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
               ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
-              ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
-              ' · و٢٥ مم دي بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+              ' · والغطاء ده غطاء المشروع (cov_w)؛ والشيت بيكتب ٢٥ مم، من '
+              'AH10 = ٤١ = cov_w + d_cs + d_c/٢'
+              '${clearCover == WallsEngine.clearCoverSheetMm ? "" : " — والشيت ٢٥، والمشروع ${fmt(clearCover, 0)}"}'
+              ' · و٢٥ مم بتاعت الشيت بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
           StepBasis.code,
         ),
       );
@@ -1288,12 +1310,15 @@ class WallsEngine {
         );
       } else {
         final tOk = i.t >= tReq;
-        final cOk = clearCover >= cReq;
+        // The project's cover, and a row with no cover is not a cover that
+        // passed: the fire thickness is compared, and the cover says it cannot
+        // be.
+        final cOk = clearCover == null ? null : clearCover >= cReq;
         out.add(
           StepValue.computed(
             'fire',
             'المدة ${durAr[fm]}: سمك الحائط ${fmt(tReq, 0)} مم مقابل ${fmt(i.t, 0)} ${tOk ? "✓" : "✗"}'
-                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${fmt(clearCover, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
+                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${clearCover == null ? "مش مدخل" : "${fmt(clearCover, 0)} ${cOk! ? "✓" : "✗"}"} — ${cOk == null ? (tOk ? "السمك مقبول والغطاء مش محسوب" : "مرفوض") : (tOk && cOk ? "مقبول" : "مرفوض")}'
                 ' · سطر μ = ${fmt(mu, 2)}٪ في جدول 2-29 (p.2-41)',
             StepBasis.code,
           ),

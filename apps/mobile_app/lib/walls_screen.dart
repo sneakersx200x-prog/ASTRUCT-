@@ -222,6 +222,11 @@ class _WallsScreenState extends State<WallsScreen> {
       fcu: config.fcu,
       fy: config.fy,
       qU: w.qU,
+      // The cover the project designs this wall to, the same cov_w the design
+      // engine reads: the guide's durability row compared the requirement
+      // against the sheet's own 25 mm, which is a verdict on a number that is
+      // not the project's.
+      clearCoverMm: config.cover,
       exposureClass: w.exposureClass,
       fireMin: w.fireMin,
       // cl 6-8-3-1(ب): what the editor says, or null when it says nothing.
