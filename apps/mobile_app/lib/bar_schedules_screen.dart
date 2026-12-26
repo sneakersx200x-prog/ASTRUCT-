@@ -331,7 +331,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               // says so rather than letting the number pass for a total.
               _stat(
                 tr('Counted so far'),
-                '${set.totalKg.toStringAsFixed(1)} kg - '
+                '${trf('{0} kg', [set.totalKg.toStringAsFixed(1)])} - '
                 '${tr('elements counted')} ${set.countedElements} '
                 '${tr('of')} ${set.building.length}',
               ),
@@ -340,7 +340,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               // the rows above, so the two numbers are told apart at a glance.
               _stat(
                 tr('With his 8% waste'),
-                '${(set.totalKg * 1.08).toStringAsFixed(1)} kg',
+                trf('{0} kg', [(set.totalKg * 1.08).toStringAsFixed(1)]),
               ),
             ],
           ),

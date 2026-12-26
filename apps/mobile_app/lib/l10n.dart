@@ -3124,6 +3124,7 @@ const Map<String, String> _ar = {
   'ECP 203/2025 · every step, its clause and its page':
       'ECP 203/2025 · كل خطوة بندها وصفحتها',
   '{0} mm': '⁨{0}⁩ مم',
+  '{0} kg': '⁨{0}⁩ كجم',
   'the beam\'s own width, read from the frame':
       'عرض الكمرة نفسه، مقروء من الإطار',
   'panel {0} is not designed: the Loads screen has no {1}':
