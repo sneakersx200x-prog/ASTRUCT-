@@ -454,6 +454,10 @@ class ProjectStore {
     Project p, {
     Duration after = const Duration(milliseconds: 400),
   }) {
+    // A store that has been disposed is not going to write anything, and a
+    // debounce armed after that is a timer with no owner: a save scheduled in
+    // the frame a screen closes arrives here after the store is gone.
+    if (_disposed) return;
     _debounce?.cancel();
     _debounce = Timer(after, () {
       // Fire and forget: a failed write is reported by the next explicit save.
@@ -536,7 +540,10 @@ class ProjectStore {
     return files.describe(p.fileName);
   }
 
+  bool _disposed = false;
+
   void dispose() {
+    _disposed = true;
     _debounce?.cancel();
     _debounce = null;
   }

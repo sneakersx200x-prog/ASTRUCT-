@@ -55,6 +55,10 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
   }
 
   Future<void> _load() async {
+    // The section may have been closed between the frame that scheduled this
+    // and the frame that runs it. Arming the deadline then leaves a timer with
+    // no owner, which is what a disposed widget must never do.
+    if (!mounted) return;
     try {
       _deadline = Deadline<OnlineConfig>(_store.load(), AppState.storeTimeout);
       final c = await _deadline!.future;

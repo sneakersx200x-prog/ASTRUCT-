@@ -1337,7 +1337,11 @@ class AppState {
   Future<void> flush() async {
     final p = project;
     if (p == null) return;
-    await store.flush(p).timeout(storeTimeout);
+    // No timeout here. The two callers are a screen's dispose() and the
+    // lifecycle handler, and neither awaits the result: `unawaited` in main.dart
+    // and a void call from dispose. A timeout nothing can react to is only a
+    // timer that outlives the widget - and, in the suite, the test.
+    await store.flush(p);
   }
 
   /// The same write, without the timeout, for the callers that cannot wait:
