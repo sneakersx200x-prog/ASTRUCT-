@@ -41,7 +41,9 @@ void main() {
       overPct: 0,
     );
     final words = demandWords(read, utilisation: 0.99);
-    expect(words, contains('قريب من الحد'));
+    // tr() keys on the English sentence and draws the Arabic at the screen, and
+    // this test reads the engine's own word, so the key is what it holds.
+    expect(words, contains('NEAR THE LIMIT'));
     expect(words, isNot(contains('جوه ·')));
     // The number that matters at 0.99 is the 1% left, not the ratio.
     expect(words, contains('1.0%'));
@@ -56,12 +58,12 @@ void main() {
     );
     expect(
       demandWords(over(1.02), utilisation: 1.02),
-      contains('بره، بفارق ضئيل'),
+      contains('OUTSIDE, MARGINALLY'),
     );
-    expect(demandWords(over(1.4), utilisation: 1.4), contains('بره ·'));
+    expect(demandWords(over(1.4), utilisation: 1.4), contains('OUTSIDE ·'));
     expect(
       demandWords(over(1.4), utilisation: 1.4),
-      isNot(contains('بفارق ضئيل')),
+      isNot(contains('MARGINALLY')),
     );
   });
 
@@ -73,7 +75,7 @@ void main() {
       overPct: 0,
     );
     final words = demandWords(read, utilisation: 0.62);
-    expect(words, contains('جوه'));
+    expect(words, contains('INSIDE'));
     expect(words, isNot(contains('NEAR THE LIMIT')));
   });
 }
