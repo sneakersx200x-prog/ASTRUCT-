@@ -158,7 +158,9 @@ void main() {
       final s = pileCapElementSchedule(input, r);
       expect(s.rows[0].count, r.barCount);
       expect(s.rows[1].counted, isFalse);
-      expect(s.rows[1].cannotCount, contains('top mesh'));
+      // The sentence is Arabic on an Arabic screen; the key words are the ones the
+      // dictionary holds, read from lib/l10n.dart rather than translated here.
+      expect(s.rows[1].cannotCount, contains('شبكة العلو'));
       for (final row in s.rows) {
         expectRowIsHonest(row);
       }
@@ -176,7 +178,7 @@ void main() {
     expect(s.rows[1].count, d.barsTop);
     // The transverse steel is an area per metre with no bar call: the row says so.
     expect(s.rows[2].counted, isFalse);
-    expect(s.rows[2].cannotCount, contains('transverse'));
+    expect(s.rows[2].cannotCount, contains('العرضي'));
     for (final row in s.rows) {
       expectRowIsHonest(row);
     }
@@ -235,8 +237,9 @@ void main() {
     // into a bar call, where it used to carry the area alone and no bar.
     final row = s.rows.single;
     expect(row.counted, isTrue);
+    // The role is a key and stays Latin; only the rule is drawn, and it is Arabic.
     expect(row.role, contains('each face'));
-    expect(row.rule, contains('chooser'));
+    expect(row.rule, contains('المختار'));
     expectRowIsHonest(row);
   });
 
