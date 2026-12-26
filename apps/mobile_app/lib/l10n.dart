@@ -33,6 +33,7 @@ const Map<String, String> _ar = {
   'Live load kN/m²': 'الحمل الحي kN/m²',
   'Grid length m': 'طول كمرات الشبكة m',
   'Which method, and why': 'أنهي طريقة وليه',
+  'Depth the lecture suggests': 'العمق اللي المحاضرة بتقترحه',
   'Reset the view': 'رجّع المنظر',
   // The key's beam line, in two parts: the word, and the sentence under it.
   'you drew it · the Beams screen designs it':
