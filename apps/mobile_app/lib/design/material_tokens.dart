@@ -156,7 +156,7 @@ class MaterialCard extends StatelessWidget {
                       TextSpan(
                         // The unit in the reader's language: the card holds the
                         // sheet's own symbol and the dictionary is where kg
-                        // becomes كجم.
+                        // becomes its Arabic word.
                         text: '\u00A0${unitOf(unit)}',
                         style: TextStyle(
                           fontSize: 12.5,

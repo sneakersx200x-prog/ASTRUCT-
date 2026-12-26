@@ -506,7 +506,7 @@ List<BoardCheck> _dashChecks(List<FootingResult> design) => [
       // The element's own code, from the engine: the board groups by it.
       element: r.code,
       label: tr('bearing pressure'),
-      value: trf('{0} kN on {1} m\u00b2', [
+      value: trf('{0} kN on {1} m²', [
         r.puKN.toStringAsFixed(0),
         (r.sizeBM * r.sizeLM).toStringAsFixed(2),
       ]),
