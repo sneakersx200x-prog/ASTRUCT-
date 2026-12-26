@@ -764,7 +764,10 @@ ElementVerification footingVerification(FootingResult f) {
       // then passed on a comparison a reader could not reproduce.
       value: '${f.grossAllowableKPa.toStringAsFixed(1)} kN/m²',
       limit: '${f.maxGrossPressure.toStringAsFixed(1)} kN/m²',
-      verdict: f.netAllowable <= 0
+      // Past the kern the linear distribution is not the pressure under the
+      // base, so the comparison is not made there: the row below carries the
+      // contact check and says why.
+      verdict: f.netAllowable <= 0 || !f.fullContact
           ? CheckVerdict.notComputed
           : (f.pressureWithinAllowable ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-1 item 1', page: '6-69'),

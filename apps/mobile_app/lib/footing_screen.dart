@@ -800,13 +800,22 @@ class _FootingScreenState extends State<FootingScreen> {
   /// [FootingsDesign.missing], so the sentence on the screen cannot drift from
   /// the reason the design came back empty.
   List<String> get _missingLabels => [
-    if (design.config.qAllow == null)
+    // A value that is present but not a value is not an input either: a zero
+    // or negative pressure is refused by the engine, and a pressure the
+    // overburden swallows leaves no net allowable to size on. Both send the
+    // reader back to the soil report, which is where a usable number comes
+    // from.
+    if (design.config.qAllow == null ||
+        design.config.qAllow! <= 0 ||
+        design.infeasible != null)
       tr('the bearing pressure from the soil report'),
     if (design.config.foundingDepth == null)
       tr('the founding depth from the drawings'),
-    if (design.config.fcu == null) tr('the concrete grade f_cu'),
-    if (design.config.fy == null) tr('the steel grade f_y'),
-    if (design.config.serviceRatio == null)
+    if (design.config.fcu == null || design.config.fcu! <= 0)
+      tr('the concrete grade f_cu'),
+    if (design.config.fy == null || design.config.fy! <= 0)
+      tr('the steel grade f_y'),
+    if (design.config.serviceRatio == null || design.config.serviceRatio! <= 0)
       tr('the dead to live load ratio, from the loads screen'),
     // The tab's own visible label, not the key: the strip is built with tr(),
     // so in Arabic it reads «المدخلات» and a refusal that said INPUTS would

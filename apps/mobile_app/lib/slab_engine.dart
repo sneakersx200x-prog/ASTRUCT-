@@ -154,6 +154,7 @@ class PanelResult {
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
     this.waiverReason = '',
+    this.invalid = false,
   });
 
   /// The grade this panel was designed on, so the schedule that turns it into
@@ -186,17 +187,25 @@ class PanelResult {
   /// The thickness that was entered.
   final double thickness;
 
-  bool get flexureOk => mPos <= muLim;
-  bool get shearOk => q <= qcu;
+  /// True when the panel's inputs cannot make a section at all - a span that
+  /// is not a length, an effective depth at or below zero, a continuity code
+  /// the coefficients do not have. Nothing in [invalid] panel is a design, so
+  /// no verdict on one can be a pass.
+  final bool invalid;
+
+  bool get flexureOk => !invalid && mPos <= muLim;
+  bool get shearOk => !invalid && q <= qcu;
 
   /// False when the entered thickness is under the minimum. The panel used to
   /// pass this without a check: a 60 mm slab came back with its moments, its
   /// steel and no word about the section being under the code's floor.
-  bool get thicknessOk => slabThicknessVerdict(
-    thicknessMm: thickness,
-    requiredMm: minThickness.requiredMm,
-    clause: 'cl. 6-2-1-2-1 and the span/depth rule that set it',
-  ).meets;
+  bool get thicknessOk =>
+      !invalid &&
+      slabThicknessVerdict(
+        thicknessMm: thickness,
+        requiredMm: minThickness.requiredMm,
+        clause: 'cl. 6-2-1-2-1 and the span/depth rule that set it',
+      ).meets;
 
   /// The thickness verdict, naming the required thickness when it fails.
   /// Why the Table 4-10 waiver does not apply, in the words the waiver itself
@@ -273,6 +282,67 @@ double sqrtOf(double v) {
   return g;
 }
 
+/// What is wrong with a panel's inputs, or null when nothing is.
+///
+/// The engine's own guard, and the list is short because each item is a value
+/// the arithmetic cannot take rather than a value that is merely unusual: a
+/// span has to be a length, the effective depth has to be a depth, the
+/// continuity code has to be one the coefficient table has a row for, and the
+/// grades and the load have to be positive. It is the same floor the slab
+/// screen's `SlabInputs.isValid` applies, so a panel refused there is refused
+/// here too instead of being designed on a zero.
+String? _panelInputProblem({
+  required double spanM,
+  required double otherSpanM,
+  required double wu,
+  required double fcu,
+  required double fy,
+  required double thickness,
+  required double cover,
+  required double barDiameter,
+  required int continuity,
+  required double d,
+}) {
+  if (!spanM.isFinite || spanM <= 0) {
+    return 'INVALID: the span is ${spanM.toStringAsFixed(3)} m. A panel is '
+        'designed on a span greater than zero, and the ratio to the other '
+        'span, the moments and the shear all divide by it.';
+  }
+  if (!otherSpanM.isFinite || otherSpanM <= 0) {
+    return 'INVALID: the other span is ${otherSpanM.toStringAsFixed(3)} m. '
+        'The two-way ratio needs both spans, and a zero or negative one has no '
+        'ratio to the first.';
+  }
+  if (continuity < 0 || continuity > 2) {
+    return 'INVALID: the continuity code is $continuity. The coefficient '
+        'table has 0 (simply supported), 1 (one end continuous) and 2 (both '
+        'ends continuous); any other number is a moment that has not been '
+        'defined, not a panel to design.';
+  }
+  if (!thickness.isFinite || !cover.isFinite || !barDiameter.isFinite) {
+    return 'INVALID: the thickness, the cover and the bar must be numbers.';
+  }
+  if (barDiameter <= 0) {
+    return 'INVALID: the bar diameter is '
+        '${barDiameter.toStringAsFixed(1)} mm.';
+  }
+  if (d <= 0) {
+    return 'INVALID: the effective depth is ${d.toStringAsFixed(1)} mm - the '
+        'thickness ${thickness.toStringAsFixed(0)} mm less the cover '
+        '${cover.toStringAsFixed(0)} mm and half a bar. A section with no '
+        'depth has no lever arm, and its moment resistance is not a number '
+        'that can be compared with anything.';
+  }
+  if (!fcu.isFinite || fcu <= 0 || !fy.isFinite || fy <= 0) {
+    return 'INVALID: the grades must be greater than zero (f_cu '
+        '${fcu.toStringAsFixed(0)}, f_y ${fy.toStringAsFixed(0)}).';
+  }
+  if (!wu.isFinite || wu < 0) {
+    return 'INVALID: the factored load is ${wu.toStringAsFixed(2)} kN/m2.';
+  }
+  return null;
+}
+
 /// Designs one panel. [continuity] is 0 simply supported, 1 one end
 /// continuous, 2 both ends continuous, matching the sheet's R column.
 ///
@@ -292,9 +362,52 @@ PanelResult designOneWayPanel({
   required int continuity,
   bool dynamicLoads = false,
 }) {
+  final d = thickness - cover - barDiameter / 2;
+  final problem = _panelInputProblem(
+    spanM: spanM,
+    otherSpanM: otherSpanM,
+    wu: wu,
+    fcu: fcu,
+    fy: fy,
+    thickness: thickness,
+    cover: cover,
+    barDiameter: barDiameter,
+    continuity: continuity,
+    d: d,
+  );
+  if (problem != null) {
+    // A panel that cannot be designed is not a panel that passed. Every one of
+    // these used to fall through into the arithmetic: a zero span gave an
+    // infinite ratio, which is not less than 2, so the panel took the one-way
+    // path with zero moment and zero shear and reported PASS on both; a
+    // negative effective depth squared into a positive Mu,lim; a continuity of
+    // 3 was clamped to 2 and designed as continuous at both ends, which is a
+    // different moment and a thinner slab.
+    return PanelResult(
+      fcu: fcu,
+      spanM: spanM,
+      ratio: 0,
+      applicable: false,
+      invalid: true,
+      note: problem,
+      mPos: 0,
+      mNeg: 0,
+      asPos: 0,
+      asNeg: 0,
+      asMinPerMetreMm2: 0,
+      muLim: 0,
+      q: 0,
+      qcu: 0,
+      minThickness: slabMinThickness(
+        spanMm: spanM.isFinite && spanM > 0 ? spanM * 1000 : 0,
+        continuity: continuity.clamp(0, 2),
+        dynamicLoads: dynamicLoads,
+      ),
+      thickness: thickness,
+    );
+  }
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  final d = thickness - cover - barDiameter / 2;
   // The minimum-steel floor is a ratio of the gross concrete section, 1000 t
   // for a metre strip, not of d1: clause 6-2-1-2-3 names Ac. Both terms that
   // carry a ratio use the gross section; only the flexure steel uses d.
@@ -481,8 +594,17 @@ class SlabInputs {
   static const int slabType = 1;
   static const int aggregateType = 2;
 
+  /// Every value greater than zero - and the EFFECTIVE DEPTH too, which is the
+  /// one that was missing: a 60 mm slab on a 50 mm cover with a 20 mm bar has
+  /// d = 0, and a 50 mm slab has d = -10. Both passed this test, and a negative
+  /// depth squared into a positive moment resistance on the row below.
   bool get isValid =>
-      fcu > 0 && fy > 0 && cover >= 0 && barDiameter > 0 && thickness > 0;
+      fcu > 0 &&
+      fy > 0 &&
+      cover >= 0 &&
+      barDiameter > 0 &&
+      thickness > 0 &&
+      d > 0;
 
   /// Effective depth, mm.
   double get d => thickness - cover - barDiameter / 2;
@@ -537,19 +659,25 @@ class SlabInputs {
   }
 
   /// The sheet's rho_s (Loads!C19), the fourth term of the minimum-steel MAX.
-  /// The fy <= 280 branch uses sl_pm, which is not transcribed, so that branch
-  /// returns null and the screen says REVIEW.
-  double? get rhoS {
+  ///
+  /// The fy <= 280 branch is the workbook's sl_pm, which is not transcribed,
+  /// and it used to return null here - so the screen said REVIEW for a grade
+  /// the engine beside it was designing at. The engine's own `_rhoS` returns
+  /// 0.6/f_y on that branch, and that is not a substitution to be trusted by
+  /// eye: 0.6/f_y IS the first term of the same MAX (0.6 x 1000 x t / f_y), so
+  /// whatever the branch says, it cannot raise the minimum above a term already
+  /// in the list. One value in both places, and the row prints the number the
+  /// design used.
+  double get rhoS {
     const slPh = 0.0015;
     final base = 0.6 / fy;
-    if (fy <= 280) return null;
+    if (fy <= 280) return base;
     final variable = slPh + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
     return base > variable ? base : variable;
   }
 
-  double? get asMinPerMetreMm2 {
+  double get asMinPerMetreMm2 {
     final rho = rhoS;
-    if (rho == null) return null;
     const slK = 0.6;
     // Gross section, not d1: 6-2-1-2-3 states the ratios against Ac.
     final terms = <double>[
@@ -595,19 +723,20 @@ class SlabInputs {
       ),
       Computed(
         'الحد الأدنى للتسليح | Minimum steel As,min',
-        as == null ? '—' : as.toStringAsFixed(1),
+        as.toStringAsFixed(1),
         'mm²/m',
         'MAX(0.6·1000·t/fy, 0.0015·1000·t, sl_k·1000·t, rho_s·1000·t)',
         // The clause is cited, and the row stays REVIEW: two points of the rule
         // are not applied as written. Saying CODE-VERIFIED here would claim a
         // rule the app does not follow.
-        as == null ? Verification.review : Verification.review,
-        as == null
-            ? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
-            : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
-                  'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
-                  'than from the steel type, which is open until the steel-type read lands. The area is '
-                  'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
+        Verification.review,
+        'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
+        'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
+        'than from the steel type, which is open until the steel-type read lands. The area is '
+        'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it. '
+        'The fy ≤ 280 branch of rho_s (the workbook\'s sl_pm, not transcribed) reads 0.6/f_y, '
+        'which is the first term of this MAX as it stands, so that branch cannot change the '
+        'value either way.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',

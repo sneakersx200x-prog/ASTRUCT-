@@ -515,11 +515,26 @@ void main() {
     },
   );
 
-  test('no footing has a tension face, so the compression route applies', () {
+  // Old: every footing anchored its dowel, because the embedment it was
+  // measured on was the CANTILEVER - 800 mm on a 400 mm footing - and the bar
+  // needs 640. The depth a dowel has below the column face is the thickness
+  // less the cover and the bar, so on these footings it has 376 to 476 mm of
+  // the 640 a 16 mm bar needs in compression: the bar is BENT, and the tail is
+  // what the detail has to state. That is a detailing answer, not a failure of
+  // the footing - and it is not a pass either.
+  test('no footing has a tension face, and none of them anchors a straight '
+      'dowel', () {
     for (final f in design.results) {
       expect(f.tensionFace, isFalse, reason: f.code);
       expect(f.requiredEmbedmentMm, f.dowelCompressionMm, reason: f.code);
-      expect(f.anchorageSatisfied, isTrue, reason: f.code);
+      expect(
+        f.availableEmbedmentMm,
+        f.thicknessMm - 50 - 1.5 * 16,
+        reason: '${f.code} embedment is the vertical depth, not the cantilever',
+      );
+      expect(f.anchorageSatisfied, isFalse, reason: f.code);
+      expect(f.dowelBent, isTrue, reason: f.code);
+      expect(f.dowelTailMm, closeTo(640 - f.availableEmbedmentMm, 1e-9));
     }
     final worst = design.results
         .map((f) => f.eccentricityRatio)

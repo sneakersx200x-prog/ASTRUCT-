@@ -302,6 +302,24 @@ class FootingsConfig {
     slabK: slabK,
     muMinPlain: muMinPlain,
     muMinDeformed: muMinDeformed,
+    // Every other field, because a copy that drops one does not change one
+    // number - it refuses the design. The grades and the dead-to-live split
+    // were the three that were missing, and a valid config put through the
+    // screen's haunch field came back with `missing` naming the soil report it
+    // still carried.
+    maxSizeM: maxSizeM,
+    fcu: fcu,
+    fy: fy,
+    betaInterior: betaInterior,
+    betaEdge: betaEdge,
+    betaCorner: betaCorner,
+    gammaC: gammaC,
+    serviceRatio: serviceRatio,
+    serviceRatioCapped: serviceRatioCapped,
+    crackSection: crackSection,
+    ecMpa: ecMpa,
+    minThicknessStep: minThicknessStep,
+    iterateSizing: iterateSizing,
   );
 }
 
@@ -511,6 +529,13 @@ class FootingResult {
   /// How many sizing passes the iteration took. 1 means the adopted thickness
   /// was the assumption and nothing moved.
   int sizingPasses = 1;
+
+  /// False when the sizing loop ran out of passes without two of them agreeing
+  /// on the thickness. The row is still designed at its own thickness - the
+  /// last pass is made on it - but the sizing did not settle, and a footing
+  /// whose size depends on where the loop stopped is a footing to look at, not
+  /// one to read as designed.
+  bool sizingConverged = true;
   final double sizeBM;
   final double sizeLM;
   final double maxPressure;
@@ -584,10 +609,15 @@ class FootingResult {
   /// Kept on the result rather than in the schedule so the schedule, the
   /// drawing and the report cannot print three different spacings for one
   /// strip.
+  /// Over the band's own width, which cl 6-7-2-2-5 can set wider than the
+  /// short side - a 900 x 1800 column with a thick footing does. Dividing the
+  /// band's steel by the short side instead asked a tighter spacing than the
+  /// band carries, while [bandBarsB] counted the bars over the real width: one
+  /// strip, two spacings.
   double get bandSpacingBMm =>
-      _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
+      _bandSpacing(bandSteelBMm2, bandWidthBMm, spacingB);
   double get bandSpacingLMm =>
-      _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
+      _bandSpacing(bandSteelLMm2, bandWidthLMm, spacingL);
   // The band's bars are counted over the band's own width, not the whole
   // footing: counting the full width at the band's tighter spacing asked for
   // 18 bars out of the 17 the direction has, and the edge rows fell to zero.
@@ -747,17 +777,27 @@ class FootingResult {
   /// face, and that face needs the tension anchorage route.
   final double eccentricityRatio;
 
-  /// The applied eccentricity, mm: the ratio above times the kern it is a
-  /// ratio of. The tab prints the two numbers of the contact check - this one
-  /// and [kernMm] - rather than a ratio a reader has to take on trust.
+  /// The applied eccentricity, mm: the combined ratio above times the kern it
+  /// is a ratio of. The tab prints the two numbers of the contact check - this
+  /// one and [kernMm] - rather than a ratio a reader has to take on trust, and
+  /// the pair is the same comparison as the ratio against 1.
   double get eccentricityMm => eccentricityRatio * kernMm;
 
   bool get tensionFace => eccentricityRatio > 1.0;
 
-  /// Required embedment for this footing: the compression route unless a face
-  /// is in tension, in which case that face needs the tension route.
+  /// Required embedment for this footing: the route the design took, which is
+  /// [dowelInTension] - not [tensionFace].
+  ///
+  /// The two are the same answer on a footing that has an axial load, and they
+  /// are not on one that has none: with puKN zero the moments make no arm, the
+  /// ratio comes out zero and [tensionFace] is false, while the design itself
+  /// took the tension route (a state nobody can measure is not a compression
+  /// face). Reading the state off [tensionFace] here made one footing report
+  /// two routes - a tension anchorage of 840 mm and a required embedment of
+  /// 640 mm - so the check compared a tension bar against the compression
+  /// length.
   double get requiredEmbedmentMm =>
-      tensionFace ? dowelTensionMm : dowelCompressionMm;
+      dowelInTension ? dowelTensionMm : dowelCompressionMm;
   bool get anchorageSatisfied => availableEmbedmentMm >= requiredEmbedmentMm;
 
   /// What the dowel still needs below the column face when the footing is
@@ -777,7 +817,18 @@ class FootingResult {
   double get footingBarMm => 16;
 
   bool get fullContact => minGrossPressure >= -1e-6;
-  bool get pressureWithinAllowable => utilisation <= 1.0001;
+
+  /// Whether the highest pressure the loads put on the soil is within the
+  /// allowable - and it is only an answer while the footing is in full contact.
+  ///
+  /// Past the kern the linear distribution this engine carries is no longer the
+  /// pressure under the base: the footing lifts, the load goes onto a smaller
+  /// area, and the true peak is HIGHER than P/A (1 + 6e/B) - 2.67 P/A against
+  /// 2.50 P/A at e = B/4, and the gap grows. A linear utilisation of 0.97 there
+  /// is not a pass; it is a number for a distribution that does not exist. Until
+  /// the pressure on the contact area is computed, the acceptance is refused and
+  /// the contact row says which of the two it was.
+  bool get pressureWithinAllowable => fullContact && utilisation <= 1.0001;
 
   /// The item ج floor of cl. 4-2-5-1, p 4-51: 40 phi of the bar, or 300 mm,
   /// whichever is greater, for a ribbed bar in compression as well as in
@@ -815,8 +866,9 @@ class FootingsDesign {
   FootingsDesign(this.config, this.inputs) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
-    // so without it there is nothing to size.
-    if (missing.isNotEmpty) return;
+    // so without it there is nothing to size. A pressure the soil's own
+    // overburden swallows is refused for the same reason.
+    if (refusal != null) return;
     for (final i in inputs) {
       results.add(_design(i));
     }
@@ -829,30 +881,69 @@ class FootingsDesign {
   /// 1.44496908375492 from one project's dead/live division. A footing sized on
   /// any of them is a footing for another building, and the numbers come out
   /// plausible - which is why nothing caught it.
+  /// A value that is present but not a value is not an input either. Zero is
+  /// the one that bites: a qAllow of zero puts the utilisation at infinity and
+  /// a NEGATIVE one puts it below 1 - so a footing with a bearing pressure of
+  /// -50 kN/m2 passed the soil check, and a zero f_cu or f_y divided through
+  /// the resistance as a NaN. The floor is the same one the slab screen's
+  /// `isValid` uses: every value greater than zero.
+  static bool _positive(double? v) => v != null && v > 0;
+
   List<String> get missing => [
-    if (config.qAllow == null)
+    if (!_positive(config.qAllow))
       'the allowable bearing pressure from the soil report',
     if (config.foundingDepth == null) 'the founding depth below ground',
-    if (config.fcu == null) 'the concrete grade f_cu',
-    if (config.fy == null) 'the steel grade f_y',
-    if (config.serviceRatio == null)
+    if (!_positive(config.fcu)) 'the concrete grade f_cu',
+    if (!_positive(config.fy)) 'the steel grade f_y',
+    if (!_positive(config.serviceRatio))
       'the dead-to-live split the service load is taken with',
   ];
 
+  /// The design the inputs cannot make, as distinct from one they have not
+  /// given yet.
+  ///
+  /// The net allowable is the gross allowable less the overburden and the
+  /// footing's own weight, and it is what the area is divided by. At zero or
+  /// below no area carries the load, and the engine used to substitute 1 kN/m2
+  /// for that denominator: it printed a footing sized on a capacity the soil
+  /// does not have, with a utilisation that looked ordinary. There is no
+  /// substitution here - the design is refused and says which two numbers
+  /// disagree.
+  String? get infeasible {
+    if (missing.isNotEmpty) return null;
+    final net = _netAllowableAt(config.assumedThicknessM);
+    if (net > 0) return null;
+    return 'the allowable bearing pressure '
+        '${config.qAllow!.toStringAsFixed(1)} kN/m2 does not cover the '
+        'overburden and the footing\'s own weight: the net allowable at the '
+        '${(config.assumedThicknessM * 1000).toStringAsFixed(0)} mm assumption '
+        'is ${net.toStringAsFixed(1)} kN/m2, so no footing area carries this '
+        'load';
+  }
+
+  double _netAllowableAt(double thicknessM) =>
+      config.qAllow! -
+      config.soilDensity * config.foundingDepth! -
+      (config.concreteDensity - config.soilDensity) * thicknessM;
+
   /// Why there is no design, or null when there is one.
   String? get refusal {
-    if (missing.isEmpty) return null;
+    if (missing.isEmpty) return infeasible;
     final reasons = [
-      if (config.qAllow == null)
+      if (!_positive(config.qAllow))
         'the allowable bearing pressure is not entered: it is read from the '
-            'soil report, and no indicative table is filled in for it',
+            'soil report, and no indicative table is filled in for it. A value '
+            'at or below zero is not an entry: a negative pressure puts the '
+            'utilisation below 1 and passes a check it should fail',
       if (config.foundingDepth == null)
         'the founding depth is not entered: it is the overburden the net '
             'pressure is taken with, and the excavation the quantities are '
             'counted on',
-      if (config.fcu == null) 'the concrete grade f_cu is not entered',
-      if (config.fy == null) 'the steel grade f_y is not entered',
-      if (config.serviceRatio == null)
+      if (!_positive(config.fcu))
+        'the concrete grade f_cu is not entered, or is not greater than zero',
+      if (!_positive(config.fy))
+        'the steel grade f_y is not entered, or is not greater than zero',
+      if (!_positive(config.serviceRatio))
         'the dead-to-live split is not entered: it comes from the loads, and '
             'this project has not got them',
     ];
@@ -887,16 +978,37 @@ class FootingsDesign {
     var thicknessM = config.assumedThicknessM;
     var result = _designAt(f, thicknessM);
     var passes = 1;
-    while (passes < 8) {
+    var converged = false;
+    while (passes < _maxSizingPasses) {
       final adopted = result.thicknessMm / 1000;
-      if ((adopted - thicknessM).abs() < 0.0005) break;
+      if ((adopted - thicknessM).abs() < 0.0005) {
+        converged = true;
+        break;
+      }
       thicknessM = adopted;
       result = _designAt(f, thicknessM);
       passes++;
     }
+    if (!converged) {
+      // The loop ran out with the pass designed on one thickness and adopting
+      // another: the net allowable behind the size is not the net allowable of
+      // the section printed beside it. One more pass on the adopted thickness
+      // makes the row agree with itself, and [FootingResult.sizingConverged]
+      // says the sizing never settled - a 50 mm step and a soil at the edge
+      // can rock between two thicknesses, and a row that silently reported the
+      // last of them was reporting a mixture.
+      result = _designAt(f, result.thicknessMm / 1000);
+      passes++;
+    }
     result.sizingPasses = passes;
+    result.sizingConverged = converged;
     return result;
   }
+
+  /// The ceiling on the sizing loop. Two passes are the normal case - the
+  /// assumption, then the adopted thickness - and the rest is the rocking this
+  /// comment's [FootingResult.sizingConverged] describes.
+  static const int _maxSizingPasses = 8;
 
   FootingResult _designAt(FootingInput f, double thicknessM) {
     final c = config;
@@ -927,7 +1039,14 @@ class FootingsDesign {
     // load that floor is the whole size: dividing by a zero area is how this
     // engine used to answer a footing with no load, with a NaN that travelled
     // as far as the bar count.
-    final area = math.max(service / math.max(1, netAllowable), bM * hM);
+    //
+    // A net allowable at or below zero is refused before this runs - see
+    // [FootingsDesign.infeasible]. The guard here is only against an exact
+    // zero, which would make the area infinite rather than the column's own:
+    // with no capacity the footing is the column's footprint and nothing more,
+    // and the refusal above is what the screen reads.
+    final capacity = netAllowable > 0 ? netAllowable : double.infinity;
+    final area = math.max(service / capacity, bM * hM);
     final preliminaryB = math.sqrt(area / ratio);
     final eccentricityFactor = preliminaryB <= 0
         ? 1.0
@@ -1379,7 +1498,13 @@ class FootingsDesign {
       minGrossPressure: minGross,
       grossAllowableKPa: c.qAllow!,
       utilisation: maxGross / c.qAllow!,
-      availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
+      // The dowel goes DOWN. What it has below the column face is the
+      // footing's thickness less the bottom cover and the bar - the same depth
+      // [dowelTailMm] has always been measured against - and not the
+      // cantilever, which is how far the bottom bars run out sideways. On the
+      // cantilever a 400 mm footing with a 2.00 m base read 800 mm of
+      // embedment, so a 640 mm bar "anchored" in 326 mm of concrete.
+      availableEmbedmentMm: thickness - c.coverMm - c.barDepthMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
       dowelInTension: dowelInTension,
@@ -1410,6 +1535,16 @@ class FootingsDesign {
       frameMxKNm: f.frameMxKNm,
       frameMyKNm: f.frameMyKNm,
       kernMm: math.min(sizeB, sizeL) * 1000 / 6,
+      // UNCHANGED, and deliberately: the larger of the two ratios on its own
+      // is not the contact test - at ex = B/8 and ey = L/8 each is 0.75 while
+      // the pair is 1.50, a footing whose corner has lifted. The statics of a
+      // rectangular kern says add them. But this engine's contact line already
+      // adds them (6 ex/B + 6 ey/L) AND includes the footing's own weight, so a
+      // footing can be in full contact at a load-only ratio above 1, and the
+      // replacement is not the plain sum either. Which one the dowel's tension
+      // route should follow is a decision on the clause, which is not in the
+      // copy, so the line stays as it is and the question is on the list for
+      // his call rather than answered here.
       eccentricityRatio:
           (math.max(ex.abs(), ey.abs()) / (math.min(sizeB, sizeL) / 6)),
     );

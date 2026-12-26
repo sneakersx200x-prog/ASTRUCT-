@@ -726,6 +726,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
       barDiameter: v.barDiameter!,
       continuity: c.shortSide,
     );
+    // An input the engine cannot design on is INVALID, not PARTIAL: nothing
+    // under it was computed, and a partial badge would read as a number
+    // waiting for one more input.
+    if (r.invalid) return ElementStatus.invalid;
     if (!r.applicable) return ElementStatus.partial;
     // The thickness verdict is the engine's own: cl. 6-2-1-2-1, L/30, L/35 or
     // L/40 by support condition and never under 80 mm.
@@ -1100,6 +1104,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
                                 '  ${_panelWord(p, thickness)}',
                           ]
+                        : r.invalid
+                        ? <String>[r.note]
                         : <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',
                             'not designed: this panel is $type and the engine transcribed from his sheet covers one-way solid only',
