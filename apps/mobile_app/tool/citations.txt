@@ -278,6 +278,11 @@
 6-8-3-3-1
 6-8-3-3-2
 6-8-3-3-3
+# ٢٦ ديسمبر: 6-8-3-3 مطبّق كامل، واتصحح في doc/CITATIONS-SEISMIC.md بعد ما
+#   كان السطر هناك بيقول «متحقق برقم أكبر مش مطبّق كقاعدة». الدليل من الكود:
+#   lib/walls_engine.dart:208 أرضية 0.25٪ للرأسي على الوجهين، :233 المقارنة
+#   بأعلى من صف جدول 6-14، :770 تباعد 200 مم، :148-152 فروق البند. والأعلى
+#   من الاثنين تطبيق للبند مش تجاوز له.
 # verified - read on printed p.6-61 (PDF 252) ٢٤ ديسمبر: 6-5-2-2-1 is the
 #   shear-friction clause for a corbel, and the app cited 6-5-2-2-1-2, a
 #   numbered item inside it rather than a clause of its own.
