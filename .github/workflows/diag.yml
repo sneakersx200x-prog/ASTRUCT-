@@ -4,36 +4,46 @@ on:
     branches: ['diag/**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  t:
+  fmt:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/mobile_app
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/dev-tools
+        with:
+          ref: release/v1.18.5-39
+          fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
-      - name: Get packages
-        run: flutter pub get
-      - name: The theme file alone, then with a pump at the end
+      - name: Format the touched files
         run: |
-          set +e
-          cp test/theme_light_test.dart /tmp/orig.dart
-          echo "=== AS IT IS ==="
-          flutter test test/theme_light_test.dart 2>&1 | tail -40
-          python3 - <<'EOF'
-          import re
-          p='test/theme_light_test.dart'
-          s=open(p,encoding='utf-8').read()
-          s=s.replace('await t.pumpAndSettle();','await t.pumpAndSettle();\n    await t.pump(const Duration(seconds: 2));')
-          open(p,'w',encoding='utf-8').write(s)
-          EOF
-          echo "=== WITH A 2s PUMP AFTER EVERY SETTLE ==="
-          flutter test test/theme_light_test.dart 2>&1 | tail -40
+          dart format \
+            lib/app_state.dart \
+            lib/charts_screen.dart \
+            lib/column_screen.dart \
+            lib/inputs_screen.dart \
+            lib/layout_screen.dart \
+            lib/panel_screen.dart \
+            lib/slab_screen.dart \
+            lib/deadline.dart \
+            lib/projects_screen.dart \
+            lib/assistant/online/online_section.dart
+      - name: Commit and push the formatted files
+        run: |
+          cd ../..
+          git config user.email 'actions@github.com'
+          git config user.name 'the formatter'
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to format"
+            exit 0
+          fi
+          git commit -m "dart format: the formatter's own output for tonight's files"
+          git push origin HEAD:release/v1.18.5-39
