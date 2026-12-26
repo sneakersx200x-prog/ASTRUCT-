@@ -81,3 +81,40 @@ Still open in the eleven: 8-4-2-2's elastic spectrum, 8-4-2-6's alternative
 method, 8-4-2-7's design-versus-elastic vertical spectrum, 8-6-3-2 and 8-6-3-3's
 criteria, 8-7-3-2-4's alternating signs and its amplification, 8-7-4's two
 floors, 8-7-3-5-2's three-component combination, and 8-4-1-1's V_S,30.
+
+## What each of the remaining eleven needs before a line can be written
+
+The reachability work answers the question the inventory could not: for each of
+the eleven that still look built, is there anything on the path to a number for
+the clause to be wired into? For all of them the answer is no, and what is
+missing is not a line of code.
+
+- **8-4-2-2, the elastic spectrum.** Its only consumer in this chapter is 8-7-4's
+  floor, «d_s not less than the elastic displacement». d_s is 0.7 R d_e and the
+  engine's d_e is already the elastic drift, so the floor binds only where
+  R < 1.43 — no structure in table (8-8). Implementing S_e today would be a
+  function no number depends on, which is the defect this file exists to name.
+- **8-4-2-6, the alternative spectrum.** Needs the annex (8-ج) equations read off
+  the page first; nobody has read that annex.
+- **8-4-2-7, the vertical design spectrum.** The screen shows a vertical *elastic*
+  base shear. Turning it into the design spectrum the clause names needs a
+  decision on whether the vertical component is ever designed with R = 1.0 or the
+  structure's R, and that decision belongs to the engineer, not the engine.
+- **8-6-3-2 and 8-6-3-3, regularity.** Needs the geometric inputs the criteria are
+  computed from: plan dimensions and setbacks per storey. The model carries
+  storey heights and loads, not plan geometry per storey.
+- **8-7-3-2-4, the alternating signs.** The storey moment is applied in one sign.
+  The envelope of ±T has the same magnitude, so at the member nothing changes
+  numerically; what changes is the frame having to be run twice and the design
+  taking the worse of the two, which is a frame change, not a seismic one.
+- **8-7-4's two floors.** The 85 % floor is for a modal or time-history analysis,
+  and neither exists (8-7-3-3 and 8-4-3 are refusals). The elastic floor is
+  vacuous as above.
+- **8-7-3-5-2 item 2, the three components.** Needs the vertical base shear inside
+  `SeismicReport` — it lives on the screen only — and then a place where a member
+  carries both a horizontal and a vertical seismic effect. That place is the
+  element stage, which waits on the frame distribution the module already names
+  as its third gap.
+- **8-4-1-1, V_S,30.** Needs layer thicknesses and shear-wave velocities as
+  inputs. The screen asks for the soil class, which is the answer V_S,30 gives;
+  computing it means asking for the profile instead.
