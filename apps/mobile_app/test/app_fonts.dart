@@ -26,10 +26,40 @@ Future<void> loadAppFonts() async {
       );
       any = true;
     }
-    if (any) await loader.load();
+    if (any) {
+      await loader.load();
+    } else {
+      // Loud on purpose: a family with no file behind it is not a warning the
+      // goldens can carry, they just draw boxes where the words belong.
+      // ignore: avoid_print
+      print('app_fonts: no font file found for family $family');
+    }
   }
 
-  await load('Manrope', ['assets/fonts/Manrope.ttf']);
+  // The family the plan sheet and every other painter names. pubspec ships one
+  // static instance per weight and no variable file; a tree that carries only
+  // the static files left this family unloaded, and the engine draws every
+  // glyph of a missing family as a solid box - which is what the sheet's
+  // dimensions, its axis letters and its scale bar became. Load whichever of
+  // the two layouts the assets use, variable file first so a tree that has it
+  // keeps rendering exactly as before.
+  // A tree that ships only the static instances (pubspec registers one per
+  // weight and no variable file) must still get this family: the engine draws
+  // every glyph of a family it cannot find as a solid box, which is what the
+  // sheet's dimensions, its axis letters and its scale bar became. The
+  // variable file stays first, alone, where it exists, so a tree that has it
+  // renders exactly as before.
+  await load(
+    'Manrope',
+    File('assets/fonts/Manrope.ttf').existsSync()
+        ? ['assets/fonts/Manrope.ttf']
+        : [
+            'assets/fonts/Manrope-w400.ttf',
+            'assets/fonts/Manrope-w500.ttf',
+            'assets/fonts/Manrope-w600.ttf',
+            'assets/fonts/Manrope-w700.ttf',
+          ],
+  );
   await load('NotoSansArabic', ['assets/fonts/NotoSansArabic-Regular.ttf']);
   // The maths face. Without it every symbol in an equation card is drawn in
   // the test's fallback face, which paints one solid box per glyph: the

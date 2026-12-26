@@ -771,25 +771,26 @@ class PlanPainter extends CustomPainter {
 
   void _columns(Canvas canvas) {
     if (hidden.contains(PlanLayer.columns)) return;
+    // One rectangle per column, at its own size on the drawing's own scale: a
+    // 300 column is half the width of a 600 on the sheet, so the difference is
+    // seen and not read. No second frame, no shadow, and no mark of any kind at
+    // a node - a hollow box beside a column read as a second column, and a
+    // drawing that shows two things where the building has one is a drawing the
+    // reader has to disbelieve.
     for (final c in doc.columns) {
-      final selected = c.id == selectedId;
+      final selected = c.id == selectedId || picked.contains(c.id);
       final p = viewport.toScreen(c.at);
-      final side = math.max(c.sizeM * viewport.pxPerM, 7.0);
-      final r = Rect.fromCenter(center: p, width: side, height: side);
+      // The floor keeps a column from vanishing when the sheet is zoomed out,
+      // and it is small enough that the two sizes still differ at the zoom the
+      // sheet is read at.
+      final side = math.max(c.sizeM * viewport.pxPerM, 2.0);
       canvas.drawRect(
-        r,
+        Rect.fromCenter(center: p, width: side, height: side),
         Paint()
           ..style = PaintingStyle.fill
           ..color = (selected ? MColors.selection : palette.ink).withValues(
-            alpha: selected ? 0.85 : 0.78,
+            alpha: selected ? 0.95 : 0.92,
           ),
-      );
-      canvas.drawRect(
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = selected ? 2.0 : 1.0
-          ..color = selected ? MColors.selection : palette.ink,
       );
     }
   }
@@ -958,7 +959,13 @@ class PlanPainter extends CustomPainter {
           fontWeight: weight,
           color: color,
           letterSpacing: planTracking(0.2),
-          fontFeatures: const [FontFeature.tabularFigures()],
+          // No font feature is asked for here, on purpose. Every other
+          // painter in the app sets this style and nothing else; a request
+          // for tabular figures on a face whose shaping tables do not carry
+          // that feature is a text run the engine cannot resolve, and it
+          // draws one solid box per glyph - the sheet's dimensions, its axis
+          // letters and its scale bar all became boxes that way while the
+          // legend, which asks for no feature, stayed readable.
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1373,10 +1380,10 @@ class PlanPainter extends CustomPainter {
 
     switch (kind) {
       case SnapKind.endpoint:
-        canvas.drawRect(
-          Rect.fromCenter(center: at, width: 9, height: 9),
-          paint,
-        );
+        // Nothing but the exact point below: an end is a column's centre or a
+        // wall's corner, and both are drawn as a shape already. A marker on top
+        // of them was read as a second element at the node.
+        break;
       case SnapKind.midpoint:
         final path = Path()
           ..moveTo(at.dx, at.dy - 5.5)
@@ -1397,7 +1404,9 @@ class PlanPainter extends CustomPainter {
         );
         canvas.drawLine(at + const Offset(-4, 4), at, paint);
       case SnapKind.onWall:
-        canvas.drawCircle(at, 4.5, paint);
+        // On a wall but not at its end: a filled dot on the line, smaller than
+        // the ring, so the two are not one marker in two sizes.
+        canvas.drawCircle(at, 2.6, Paint()..color = MColors.selection);
       case SnapKind.grid:
         canvas.drawLine(
           at + const Offset(-4, 0),
