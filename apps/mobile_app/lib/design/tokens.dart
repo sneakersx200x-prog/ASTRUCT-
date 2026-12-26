@@ -311,23 +311,19 @@ class SheetPalette {
   /// the app's default theme.
   static SheetPalette of(BuildContext context) {
     final scope = SheetScope.maybeOf(context);
-    // No scope is a bug in the caller, and it used to be a silent one.
-    //
-    // The fallback is [dark] whatever the page is drawn in, so a sheet built
+    // No scope is a bug in the caller, and it used to be a silent one. The
+    // fallback is [dark] whatever the page is drawn in, so a sheet built
     // outside a [SheetScope] on a light page draws near-white ink on a white
-    // card: the text is there, the card is there, and nothing is readable. A
-    // golden of exactly that passed, because a golden does not know what it is
-    // supposed to look like. The app installs the scope once, above every
-    // screen (main.dart); a harness that pumps a sheet has to do the same, and
-    // this assert is how it finds out.
-    assert(
-      scope != null,
-      'SheetPalette.of found no SheetScope above this widget. The palette is '
-      'read from a SheetScope, not from the Material theme: without one this '
-      'falls back to the dark palette, and a sheet on a light page comes out '
-      'white on white. Wrap the tree in SheetScope(palette: ...) - test/'
-      'app_frame.dart has the helper the other tests use.',
-    );
+    // card: the text is there, the card is there, and nothing is readable.
+    //
+    // The guard against that used to be an assert here. It was right about the
+    // bug and wrong about the place: it fired while a widget test was building
+    // a screen, so the screen never appeared, every finder after it found
+    // nothing, and one missing SheetScope read as 355 broken tests whose
+    // reason never reached the log. The same guard now lives in
+    // test/no_unscoped_material_app_test.dart, where it needs no widget tree
+    // and cannot kill one, and test/app_root_sheet_scope_test.dart holds the
+    // app's own root to installing the scope.
     return scope ?? dark;
   }
 
