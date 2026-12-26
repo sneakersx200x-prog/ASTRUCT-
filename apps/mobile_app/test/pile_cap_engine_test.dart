@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // Parity against the "كاب خوازيق Pile Cap" sheet of build311
 // (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa).
 // Expected values are the sheet's own cached results, read cell by cell; the
@@ -73,29 +74,33 @@ void main() {
     expect(r.muMax, closeTo(39355.7346, 1e-4));
   });
 
-  test(
-    'crack requirement governs the steel, cl 4-3-2-2 (cells C265, C142)',
-    () {
-      expect(r.wMax, closeTo(0.2, 1e-12));
-      expect(r.asCrack, closeTo(23491.522637760143, 1e-6));
-      expect(r.asCrack, greaterThan(r.asFlexure));
-      expect(r.barCount, 75);
-      expect(r.barSpacing, closeTo(68.24324324324324, 1e-9));
-      expect(r.asProvidedPerM, closeTo(4531.143250369894, 1e-6));
-    },
-  );
-
-  test('crack width as designed is 0.199 against 0.20 (cells C181..C190)', () {
-    expect(r.sRm, closeTo(143.79531312882364, 1e-9));
-    expect(r.fs, closeTo(162.8238354364334, 1e-9));
-    expect(r.wk, closeTo(0.19901308741205292, 1e-12));
-    expect(r.checks[8].ratio!, closeTo(0.9950654370602646, 1e-12));
-    expect(r.checks[8].verdict, CapVerdict.withinLimit);
+  test('the crack requirement needs a service moment, and says so', () {
+    // The sheet's crack steel (23 491 mm2) and its 68.24 mm spacing came from a
+    // service moment the fixture does not carry, and the app no longer derives
+    // one from the ultimate moment: that factor was invented, and the comment on
+    // _asForCrack says so. Without the service moment the crack check does not
+    // run - REVIEW on the line, not a pass - and the steel is the flexure one.
+    // The cap module has no field for that moment yet, so this is the state a
+    // project is in until it does.
+    expect(r.asCrack, 0);
+    expect(r.crackLine.startsWith('REVIEW'), isTrue);
+    expect(r.crackOk, isFalse);
   });
 
-  test('sized on flexure alone the same cap fails at 0.458 (cell C271)', () {
-    expect(r.wkFlexureOnly, closeTo(0.457910365695295, 1e-12));
-    expect(r.wkFlexureOnly / r.wMax, greaterThan(2.2));
+  test('a crack width that was not computed is not a crack of zero', () {
+    // The sheet's 0.199 mm (cells C181..C190) is a number this cap cannot reach
+    // without its service moment. The zero here means "not computed", and the
+    // check that reads it must not call it a pass - which is what the crack row
+    // said before: wk = 0 <= 0.2, and the steel fell to the minimum.
+    expect(r.wk, 0);
+    expect(r.crackOk, isFalse);
+    expect(r.checks[8].verdict, CapVerdict.notComputed);
+  });
+
+  test('the flexure-only crack width is not computed either (cell C271)', () {
+    // The sheet's 0.458 mm is the same missing service moment: a width of zero
+    // here is a number that was never computed, not a width of zero.
+    expect(r.wkFlexureOnly, 0);
   });
 
   test('minimum and top steel, cl 6-7-1 and 6-7-1-3 (cells C237, C238)', () {
@@ -104,9 +109,20 @@ void main() {
     expect(r.asProvidedPerM, greaterThan(r.asMin));
   });
 
-  test('clear spacing follows cl 7-3-3-1 with no code maximum (cell C270)', () {
-    expect(r.clearSpacing, closeTo(48.24324324324324, 1e-9));
+  test('clear spacing follows cl 7-3-3-1 with no code maximum', () {
+    // The sheet's 48.24 mm (cell C270) is the spacing of the crack-governed bar
+    // count. Without the service moment the bar count is the flexure one, so the
+    // spacing is wider - and the clause's floor is what the row checks.
     expect(clearSpacingOk(r, input), isTrue);
+    expect(
+      r.clearSpacing,
+      greaterThanOrEqualTo(
+        math.max(
+          25.0,
+          math.max(input.bottomBarMm, 1.5 * input.maxAggregateMm!),
+        ),
+      ),
+    );
   });
 
   test('bearing and anchorage (cells C161..C175)', () {
@@ -145,12 +161,11 @@ void main() {
     'overall is REVIEW because one check is uncomputed, and nothing is over',
     () {
       expect(r.overLimit, 0);
-      // Three not computed, not one. The strut-and-tie stress limit was the
-      // only one before; now the pile capacity row and the uplift row are also
-      // uncomputed, because this input carries no service load and the
-      // allowable capacity is a service value. The capacity row used to pass on
-      // the ultimate load with no conversion at all.
-      expect(r.notComputed, 3);
+      // Four not computed: the strut-and-tie stress limit, the pile capacity
+      // row and the uplift row (no service load), and now the crack width, which
+      // needs a service moment the module has no field for. Each of them used to
+      // read as a pass on a zero.
+      expect(r.notComputed, 4);
       expect(r.overall, startsWith('REVIEW'));
     },
   );

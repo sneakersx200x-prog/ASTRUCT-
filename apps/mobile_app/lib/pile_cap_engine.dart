@@ -226,6 +226,7 @@ class PileCapBarOption {
     required this.ldMm,
     required this.clearSpacingOk,
     required this.anchorageOk,
+    required this.crackChecked,
   });
 
   final double diaMm, depthMm, aCefMm2, asCrackMm2, asGovernMm2;
@@ -233,7 +234,13 @@ class PileCapBarOption {
   final double spacingMm, asProvidedMm2, wkMm, ldMm;
   final bool clearSpacingOk, anchorageOk;
 
-  bool get crackOk => wkMm <= 0.2;
+  /// False when the crack width was not computed - no service moment, no
+  /// exposure section - and the wk beside it is a zero that means "not
+  /// computed", not a crack of zero width. Without this flag the row read as a
+  /// crack check that passed perfectly.
+  final bool crackChecked;
+
+  bool get crackOk => crackChecked && wkMm <= 0.2;
 
   /// The bar library, in the order it is tried.
   static const diameters = [16.0, 20.0, 25.0, 32.0];
@@ -734,8 +741,9 @@ class PileCapDesign {
         );
     final a = 1.7 * momentService * 1e6 / (200000 * 0.9 * depth);
     final wmax = i.exposureWmaxMm;
+    final crackChecked = wmax != null && wmax > 0 && momentService > 0;
     final double asCrack;
-    if (wmax == null || wmax <= 0 || momentService <= 0) {
+    if (!crackChecked) {
       // No section, no service moment: no crack-driven diameter. The option
       // says so instead of picking a limit.
       asCrack = 0;
@@ -771,6 +779,7 @@ class PileCapDesign {
           spacing - dia >=
           math.max(25.0, math.max(dia, 1.5 * i.maxAggregateMm!)),
       anchorageOk: ldAdopted <= availableAnchorage,
+      crackChecked: crackChecked,
     );
   }
 
@@ -1251,12 +1260,20 @@ PileCapResult? designPileCap(PileCapInput input) {
           'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
         ),
       ),
-      check(
-        tr('CRACK WIDTH'),
+      // A crack width that was not computed is not a crack of zero width: with
+      // no service moment the wk beside it is 0 and the limit is 0, and 0 <= 0
+      // read as a check within its limit - the row that decides the bar size.
+      CapCheck(
         key: 'crack_width',
-        d.wk,
-        input.exposureWmaxMm ?? 0,
-        'mm',
+        name: tr('CRACK WIDTH'),
+        verdict: d.crackLine.startsWith('REVIEW')
+            ? CapVerdict.notComputed
+            : (d.wk <= (input.exposureWmaxMm ?? 0)
+                  ? CapVerdict.withinLimit
+                  : CapVerdict.overLimit),
+        demand: d.wk,
+        capacity: input.exposureWmaxMm ?? 0,
+        unit: 'mm',
         note: tr(
           'The tightest number on this cap, and what decides the bar size. '
           'The margin to the limit is what is left above it.',
