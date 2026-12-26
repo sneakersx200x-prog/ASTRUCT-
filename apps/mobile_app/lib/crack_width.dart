@@ -219,6 +219,16 @@ String crackLine(CrackWidthResult r) {
   final scan = r.assumedFromScan
       ? ' [reading of p.4-67 assumed from the scan]'
       : '';
+  // A width of zero is the section at or below its cracking moment: it is a
+  // computed zero, not a number that was never computed, and printing it as
+  // "0.000 mm" reads as a gap in the calculation to anyone checking the page.
+  final uncracked = r.wkMm == 0 && r.epsSm <= 0;
+  if (uncracked) {
+    return '$verdict | no crack: the section is at or below its cracking '
+        'moment (M_cr/M >= 1), so no width is computed; the limit is '
+        '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
+        'w_kmax p.4-69)$scan';
+  }
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
       '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
 }

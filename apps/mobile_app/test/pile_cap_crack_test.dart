@@ -44,13 +44,32 @@ void main() {
     expect(d.crackOk, isFalse);
   });
 
-  test('no Ec: it refuses, and does not default to 4400 sqrt(fcu)', () {
-    final d = designPileCap(
-      _cap(section: ExposureSection.first, serviceMoment: 800),
-    )!;
-    expect(d.crackLine, startsWith('REVIEW'));
-    expect(d.crackLine, contains('Ec'));
-  });
+  test(
+    'no Ec entered: E_c is the code equation, and the width is a number',
+    () {
+      // Eq [2-1], p.2-23 gives E_c = 4400 sqrt(f_cu), so a project that has not
+      // typed an Ec is not a project without one - the clause supplies it. This
+      // test used to demand a refusal, which contradicted the equation the rest of
+      // the app designs on.
+      final d = designPileCap(
+        _cap(section: ExposureSection.first, serviceMoment: 800),
+      )!;
+      expect(d.crackLine, isNot(startsWith('REVIEW')));
+      // And the width is either a real number or an uncracked section - never a
+      // zero standing in for a calculation that did not run.
+      expect(
+        d.crackLine.contains('crack width 0.000 mm'),
+        isFalse,
+        reason:
+            'a computed zero prints as an uncracked section, not as 0.000 mm',
+      );
+      expect(
+        d.crackLine.contains('no crack') || d.wk > 0,
+        isTrue,
+        reason: 'the row says which of the two it is',
+      );
+    },
+  );
 
   test('with all three it runs, and the limit is the section\'s own', () {
     final d = designPileCap(
