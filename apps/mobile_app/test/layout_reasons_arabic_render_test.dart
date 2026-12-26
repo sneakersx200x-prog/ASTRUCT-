@@ -265,7 +265,7 @@ const _missingOnBase = <List<Object>>[
   ['lib/plan_draw_section.dart', 231],
   ['lib/plan_draw_section.dart', 290],
   ['lib/plan_draw_section.dart', 310],
-  ['lib/plan_draw_section.dart', 560],
+  ['lib/plan_draw_section.dart', 556],
   ['lib/pile_cap_engine.dart', 966],
   ['lib/pile_cap_engine.dart', 979],
   ['lib/pile_cap_engine.dart', 995],
@@ -330,6 +330,10 @@ void main() {
         'loads': {'live': 5.0},
       },
     );
+    // The session's own choice wins over the project's stored value, so the
+    // project alone left `isArabic` false and this page was read in English
+    // while the test believed it was reading Arabic.
+    AppState.instance.setLanguage('ar');
   });
 
   testWidgets('the Arabic page prints its reasons and warnings in Arabic', (

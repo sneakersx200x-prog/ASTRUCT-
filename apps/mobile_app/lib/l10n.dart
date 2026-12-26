@@ -2142,7 +2142,7 @@ const Map<String, String> _ar = {
 
   // The labels the merged page prints: two source lines the engine builds at
   // the span limit and at the a/divisor floor, and the clause the floor names.
-  'cl 6-2-1-2-1 item 3 (p.6-4)': 'cl 6-2-1-2-1 فقرة 3 (ص.6-4)',
+  'cl 6-2-1-2-1 item 3 (p.6-4)': 'بند 6-2-1-2-1 فقرة 3 (ص.6-4)',
   'cl. 4-3-1-3-2, p. 4-66: spans under 6 m':
       'بند 4-3-1-3-2، ص. 4-66: بحور أقل من 6 م',
   'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-6 and p.6-8, a/35..45)': 'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-6 وص.6-8، a/35..45)',
