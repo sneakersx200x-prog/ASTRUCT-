@@ -425,8 +425,18 @@ class PileCapDesign {
     asMinPerMetre = math.max(asMinPerM, stripMinPerM);
 
     // Crack requirement, his C265 and C267, and the diameter the cap adopts.
-    asCrackX = _asForCrack(momentX);
-    asCrackY = _asForCrack(momentY);
+    // Each direction on its own service moment and its own section: the
+    // function below read `msXKnm` whatever it was handed, so the Y-direction
+    // steel was sized on the X moment, and the section breadth was the width
+    // for both - the bars of one direction are spread over the other span.
+    asCrackX = _asForCrack(
+      serviceMomentKnm: i.msXKnm,
+      sectionWidthMm: i.widthMm,
+    );
+    asCrackY = _asForCrack(
+      serviceMomentKnm: i.msYKnm,
+      sectionWidthMm: i.lengthMm,
+    );
     asRequiredX = math.max(asX, asCrackX);
     asRequiredY = math.max(asY, asCrackY);
     barsX = (asRequiredX / _barArea(i.bottomBarMm)).ceil();
@@ -831,11 +841,22 @@ class PileCapDesign {
         (1 - math.sqrt(1 - ratio));
   }
 
-  double _asForCrack(double momentKnm) {
-    // The service moment, not the ultimate one divided by a factor. The factor
-    // was 1.4 here and 1.445 in the footing engine: two answers to one physical
-    // relationship, neither of them printed on any sheet, and both invented.
-    final ms = i.msXKnm;
+  /// The steel one direction needs at the crack limit.
+  ///
+  /// The service moment, and the section that moment is resisted on, are
+  /// parameters. The function used to take a moment it then ignored - it read
+  /// `i.msXKnm` every time - so `asCrackY` was the X-direction answer, and the
+  /// section breadth was the cap's width for both directions even though one
+  /// direction's bars are spread over the other span.
+  ///
+  /// The service moment, not the ultimate one divided by a factor. The factor
+  /// was 1.4 here and 1.445 in the footing engine: two answers to one physical
+  /// relationship, neither of them printed on any sheet, and both invented.
+  double _asForCrack({
+    required double? serviceMomentKnm,
+    required double sectionWidthMm,
+  }) {
+    final ms = serviceMomentKnm;
     if (ms == null || i.exposureWmaxMm == null) return 0;
     final a = 1.7 * ms * 1e6 / (200000 * 0.9 * flexureDepth);
     final wmax = i.exposureWmaxMm!;
@@ -847,7 +868,7 @@ class PileCapDesign {
         );
     final disc =
         2500 * a * a +
-        4 * wmax * a * (0.1 * i.bottomBarMm * acef * i.widthMm / 1000);
+        4 * wmax * a * (0.1 * i.bottomBarMm * acef * sectionWidthMm / 1000);
     return (50 * a + math.sqrt(disc)) / (2 * wmax);
   }
 
