@@ -193,7 +193,6 @@ TextPainter levelPainter(DrawingInk ink, String text) => TextPainter(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: DrawingInk.tDim,
-      letterSpacing: 0.4,
       fontWeight: FontWeight.w600,
       color: ink.text,
     ),

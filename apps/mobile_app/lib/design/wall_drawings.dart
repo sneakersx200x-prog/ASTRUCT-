@@ -112,7 +112,6 @@ class WallDrawing extends StatelessWidget {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: DrawingInk.tDim,
-                letterSpacing: 0.4,
                 fontWeight: FontWeight.w600,
                 color: ink.text,
               ),
@@ -394,7 +393,6 @@ TextPainter _tp(String text, double size, {Color? color}) => TextPainter(
     text: text,
     style: TextStyle(
       fontSize: size,
-      letterSpacing: track(0.4),
       fontWeight: FontWeight.w600,
       color: color ?? const Color(0xFFF2F2EE),
     ),
