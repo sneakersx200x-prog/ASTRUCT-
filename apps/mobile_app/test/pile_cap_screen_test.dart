@@ -58,8 +58,11 @@ void main() {
     // no longer prints a bare «13 CHECKS», which is what this test used to
     // look for while the screen had already stopped printing it.
     expect(find.textContaining('of ${design.checks.length}'), findsWidgets);
+    // The row prints the number rounded to the millimetre-scale the sheet
+    // uses: 667 kN, not 666.7. The engine's own value is still what is printed,
+    // and this compares against the engine's number, rounded the same way.
     expect(
-      find.textContaining(design.pileLoadMaxKn.toStringAsFixed(1)),
+      find.textContaining(design.pileLoadMaxKn.toStringAsFixed(0)),
       findsWidgets,
     );
     expect(find.textContaining('REVIEW'), findsWidgets);
@@ -74,7 +77,21 @@ void main() {
 
     final input = const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
     expect(find.text('${input.lengthMm.toStringAsFixed(0)}'), findsWidgets);
-    expect(find.text('${input.puKn.toStringAsFixed(0)}'), findsWidgets);
+    // The load sits below the fold at 360x800, so it is scrolled to before it
+    // is read: a field the list has not built cannot be found.
+    await tester.scrollUntilVisible(
+      find.text('Pu kN'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final pu = tester.state<FormFieldState<String>>(
+      find.ancestor(
+        of: find.text('Pu kN'),
+        matching: find.byType(TextFormField),
+      ),
+    );
+    expect(pu.value, input.puKn.toStringAsFixed(0));
   });
 
   testWidgets('editing the load redesigns the cap', (tester) async {
@@ -82,6 +99,12 @@ void main() {
     await tester.tap(find.text('INPUTS'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Pu kN'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     // 6000 kN typed with Arabic-Indic digits, because that is his keyboard.
     final field = find.text('6000').first;
     await tester.enterText(field, '١٢٠٠٠');
