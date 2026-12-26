@@ -421,7 +421,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           child: OutlinedButton.icon(
             key: const ValueKey('open-iso-picker'),
             icon: const Icon(Icons.view_in_ar_outlined, size: 18),
-            label: const Text('شوف الحبيبة جنب مكعب 20 مم'),
+            label: const Text('شوف حبيبات الركام جنب مكعب 20 مم'),
             onPressed: () async {
               final chosen = await showAggregateIsoSheet(context);
               if (chosen == null || !mounted) return;
@@ -488,7 +488,9 @@ class _AggregateScreenState extends State<AggregateScreen> {
               .copyWith(color: p.inkSoft, height: 1.5),
         ),
         const SizedBox(height: MSpace.lg),
-        const SectionLabel('الحد الأدنى للتماسك — جدول 4-13'),
+        const SectionLabel(
+          'الحد الأدنى للتماسك — القسم من جدول 4-11 والغطاء من جدول 4-13',
+        ),
         Text(
           // The four pairs had no key: 20/20 · 20/25 · 25/30 · 35/40 are two
           // covers per exposure class, one for f_cu above 25 and one at or

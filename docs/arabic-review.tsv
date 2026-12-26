@@ -1,0 +1,34 @@
+file	key	arabic	english
+apps/mobile_app/lib/aggregate_screen.dart	the size cannot be poured with the mesh under it: {0}	المقاس مش هيتصب بالشبكة اللي تحته: {0}	the size cannot be poured with the mesh under it: {0}
+apps/mobile_app/lib/aggregate_screen.dart	not computed until you enter: {0}	مش محسوب لحد ما تدخل: {0}	not computed until you enter: {0}
+apps/mobile_app/lib/aggregate_screen.dart	not implemented in the app: {0} - the clause has not been read, so there is no verdict	مش منفّذ في البرنامج: {0} — البند مش مقروء، فمفيش حكم	not implemented in the app: {0} - the clause has not been read, so there is no verdict
+apps/mobile_app/lib/aggregate_screen.dart	the size is inside every limit	المقاس داخل تحت كل الحدود	the size is inside every limit
+apps/mobile_app/lib/aggregate_screen.dart	current suggestion: {0}. Tap the type you confirm from the quarry report.	الاقتراح الحالي: {0}. اضغط على النوع اللي تأكده من تقرير المحجر.	current suggestion: {0}. Tap the type you confirm from the quarry report.
+apps/mobile_app/lib/aggregate_screen.dart	the fire table is still under review ({0}) - {1} mm is a minimum, and it may come out higher once the table is read	جدول الحريق لسه مراجعة ({0}) — {1} مم ده حد أدنى، وممكن يطلع أعلى لما الجدول يتقرأ	the fire table is still under review ({0}) - {1} mm is a minimum, and it may come out higher once the table is read
+apps/mobile_app/lib/aggregate_screen.dart	environmental cover from {0} ({1}) - carbonation: the app prints the condition chosen for this element, not every row of the table.	الغطاء البيئي من {0} ({1}) — كربنة: التطبيق بيطبع الشرط البيئي المختار للعنصر ده، مش كل صفوف الجدول.	environmental cover from {0} ({1}) - carbonation: the app prints the condition chosen for this element, not every row of the table.
+apps/mobile_app/lib/aggregate_screen.dart	the table's footnote: rust risk may be nil in some of these conditions, so this cover is a minimum and not an absolute. This table is for carbonation; chlorides have their own tables ({0}, {1}) and are not supported here.	حاشية الجدول: مخاطر الصدأ ممكن تكون معدومة في بعض الظروف دي، فالغطاء هنا حد أدنى مش مطلق. والجدول ده للكربنة؛ الكلوريدات ليها جداول تانية ({0}، {1}) ومش مدعومة في البرنامج.	the table's footnote: rust risk may be nil in some of these conditions, so this cover is a minimum and not an absolute. This table is for carbonation; chlorides have their own tables ({0}, {1}) and are not supported here.
+apps/mobile_app/lib/aggregate_screen.dart	section {0}	قسم {0}	section {0}
+apps/mobile_app/lib/aggregate_screen.dart	{0} at {1} - {2}	{0} عند {1} — {2}	{0} at {1} - {2}
+apps/mobile_app/lib/aggregate_screen.dart	no fire period	مفيش مدة حريق	no fire period
+apps/mobile_app/lib/aggregate_screen.dart	{0} hours	{0} ساعة	{0} hours
+apps/mobile_app/lib/aggregate_screen.dart	{0} (default)	{0} (افتراضي)	{0} (default)
+apps/mobile_app/lib/aggregate_screen.dart	{0} {1}: least column dimension {2} mm	{0} {1}: أقل بُعد للعمود {2} مم	{0} {1}: least column dimension {2} mm
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} checks computed · {1} pass{2}	{0} فحص محسوب · {1} مطابق{2}	{0} checks computed · {1} pass{2}
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} checks · {1} failing{2}	{0} فحص · {1} إخفاق{2}	{0} checks · {1} failing{2}
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} not computed	{0} مش محسوب	{0} not computed
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} floors · {1} × {2} m · ECP 203/2025	{0} أدوار · {1} × {2} م · ECP 203/2025	{0} floors · {1} × {2} m · ECP 203/2025
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} columns, {1} walls	{0} عمود، {1} حائط	{0} columns, {1} walls
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} of {1} check families feed this board{2}	{0} من {1} عائلة فحص بتغذّي اللوحة{2}	{0} of {1} check families feed this board{2}
+apps/mobile_app/lib/design/dashboard_screen.dart	computed elements only: {0}	العناصر المحسوبة بس: {0}	computed elements only: {0}
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} m³ per footing	{0} م³ للقاعدة	{0} m³ per footing
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} kg / m³ concrete	{0} كجم/م³ خرسانة	{0} kg / m³ concrete
+apps/mobile_app/lib/design/dashboard_screen.dart	{0} bags of 50 kg	{0} شيكارة 50 كجم	{0} bags of 50 kg
+apps/mobile_app/lib/design/dashboard_screen.dart	limit {0}	الحد {0}	limit {0}
+apps/mobile_app/lib/design/dashboard_screen.dart	required {0}	المطلوب {0}	required {0}
+apps/mobile_app/lib/design/dashboard_screen.dart	utilisation {0}	الاستغلال {0}	utilisation {0}
+apps/mobile_app/lib/design/dashboard_screen.dart	Reinforcing steel	حديد التسليح	Reinforcing steel
+apps/mobile_app/lib/design/dashboard_screen.dart	RC concrete	خرسانة مسلحة	RC concrete
+apps/mobile_app/lib/design/dashboard_screen.dart	Gravel / dolomite	زلط / دولومايت	Gravel / dolomite
+apps/mobile_app/lib/design/dashboard_screen.dart	by element	بالعنصر	by element
+apps/mobile_app/lib/materials/cost_card_view.dart	No prices are entered, so the card has no money to show. The quantities are the design's own; enter a price for each material and the cost follows.	مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.	No prices are entered, so the card has no money to show. The quantities are the design's own; enter a price for each material and the cost follows.
+apps/mobile_app/lib/materials/cost_card_view.dart	{0} of {1} lines have no price and are not in this total.	{0} من {1} بند مالهمش سعر ومش داخلين في الإجمالي ده.	{0} of {1} lines have no price and are not in this total.

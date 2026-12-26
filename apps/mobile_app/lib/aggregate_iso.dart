@@ -280,7 +280,7 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
             ),
             const SizedBox(height: MSpace.sm),
             Text(
-              'الحبيبة جنب مكعب ٢٠ مم بنفس المقياس. المقاس مش درجة من الكود — '
+              'حبيبات الركام جنب مكعب 20 مم بنفس المقياس. المقاس مش درجة من الكود — '
               'الكود مبيديش قايمة مقاسات، فالمقاس مكتوب بإيدك.',
               style: type.meta.copyWith(color: p.muted, height: 1.5),
             ),
