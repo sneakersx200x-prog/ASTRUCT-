@@ -851,9 +851,13 @@ ElementVerification footingVerification(FootingResult f) {
       nameEn: 'Column dowel anchorage in the footing',
       value: _mm(f.availableEmbedmentMm),
       limit: _mm(f.requiredEmbedmentMm),
-      verdict: f.anchorageSatisfied
-          ? CheckVerdict.pass
-          : CheckVerdict.notComputed,
+      // A dowel that is short is a FAIL with a reason, not a row that says
+      // nothing was computed: the embedment was measured and it is not enough.
+      // The word was notComputed, so the row that mattered disappeared from the
+      // list instead of failing in it.
+      verdict: f.requiredEmbedmentMm <= 0
+          ? CheckVerdict.notComputed
+          : (f.anchorageSatisfied ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code(
         '4-2-5-1, Eq 4-66, Table 4-9',
         page: '4-50 / 4-53',
