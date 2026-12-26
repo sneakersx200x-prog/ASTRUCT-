@@ -456,7 +456,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
         SnackBar(
           content: Text(
             trf('No sheet: the project has not set {0}.', [
-              _missing.join(', '),
+              _missing.map(tr).join(', '),
             ]),
           ),
         ),
@@ -511,7 +511,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
     for (final p in panels) {
       if (_panelStatus(p, thickness) == ElementStatus.working) continue;
       if (_missing.isNotEmpty) {
-        return '${p.id}: the project has not set ${_missing.join(', ')}';
+        return trf('{0}: the project has not set {1}', [
+          p.id,
+          _missing.map(tr).join(', '),
+        ]);
       }
       final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
       final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
@@ -785,7 +788,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
         : v.complete
         ? tr("the project's slab inputs")
         : trf('not entered: {0}. The panels are not designed until they are.', [
-            v.missing.join(', '),
+            v.missing.map(tr).join(', '),
           ]);
     final tone = demo || v.complete
         ? context.palette.muted
