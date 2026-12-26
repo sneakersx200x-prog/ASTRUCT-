@@ -69,6 +69,17 @@ KbAnswer searchGuides(String question, {int limit = 8, String? moduleHint}) {
   if (words.isEmpty && clause == null) {
     return KbAnswer(question: question, hits: const []);
   }
+  // The guides are Arabic. A question written in Latin letters matches their
+  // Latin symbols and their English status words by accident - "why did the
+  // slab fail" reached a stair step because the guide prints FAIL - and a
+  // confident answer to a question that was not understood is worse than
+  // "not sure". A clause reference is exempt: a clause number is written the
+  // same in both languages, and so is a symbol the guide names.
+  final arabic = RegExp(r'[\u0600-\u06ff]');
+  final latinQuestion = !arabic.hasMatch(question);
+  if (latinQuestion && clause == null && !_namesSymbol(question)) {
+    return KbAnswer(question: question, hits: const []);
+  }
 
   final scored = <KbHit>[];
   for (final entry in kAssistantKb) {
@@ -124,6 +135,19 @@ KbAnswer searchGuides(String question, {int limit = 8, String? moduleHint}) {
       .take(limit)
       .toList(growable: false);
   return KbAnswer(question: question, hits: kept, clauseQuery: clause);
+}
+
+/// Whether the question is a symbol the guides print (q_u, b·d, Mx): the one
+/// thing a Latin question can name in an Arabic guide.
+bool _namesSymbol(String question) {
+  final q = normalize(question).trim();
+  if (q.isEmpty) return false;
+  for (final e in kAssistantKb) {
+    for (final n in e.numbers) {
+      if (normalize(n.value) == q) return true;
+    }
+  }
+  return false;
 }
 
 /// One word in a title is worth this much. Tuned on the guide data, not on a

@@ -190,4 +190,15 @@ void main() {
     final columns = searchGuides('الغطاء', moduleHint: 'columns');
     expect(columns.hits.first.entry.module, 'beams');
   });
+
+  test('a question in Latin letters is not answered from an Arabic guide', () {
+    // It matched the guide's English status words by accident before: "fail"
+    // is printed in the stairs guide, and the answer was a stair step to a
+    // question about a slab.
+    expect(searchGuides('why did the slab fail').found, isFalse);
+    expect(searchGuides('slab shear').found, isFalse);
+    // An Arabic question is untouched: the rule is about questions the guides
+    // cannot read, not about the reader's language setting.
+    expect(searchGuides('ليه البلاطة فشلت في القص').found, isTrue);
+  });
 }

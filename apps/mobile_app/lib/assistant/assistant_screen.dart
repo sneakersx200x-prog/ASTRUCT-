@@ -288,6 +288,26 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ],
           ),
         ],
+        // The guides are Arabic, and an English screen that shows Arabic
+        // without a word about it reads as a defect rather than a choice. One
+        // line says so, and the Arabic stays: it is the guide's own text and
+        // translating it here would be writing a second guide.
+        if (!ar)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline, size: 12, color: muted),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    'Guide text is Arabic for now.',
+                    style: style(10, muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
         const SizedBox(height: 10),
         TextField(
           controller: _text,

@@ -138,6 +138,27 @@ void main() {
     await _shot(tester, 'assistant-clause-read');
   });
 
+  // The English screen, with the one line that keeps Arabic from reading as a
+  // broken screen rather than as the guide's own language.
+  testWidgets('the assistant in English, saying the guide is Arabic', (
+    tester,
+  ) async {
+    AppState.instance.setLanguage('en');
+    addTearDown(() => AppState.instance.setLanguage('ar'));
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _framed(const AssistantScreen(initialQuestion: 'why did the slab fail')),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 400)),
+    );
+    await tester.pumpAndSettle();
+    await _shot(tester, 'assistant-en');
+  });
+
   testWidgets('the assistant when it does not know', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;

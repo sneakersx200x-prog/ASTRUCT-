@@ -96,6 +96,21 @@ void main() {
     expect(find.textContaining('مقروء من صفحة الكود'), findsWidgets);
   });
 
+  testWidgets('an English screen says the guide text is Arabic', (
+    tester,
+  ) async {
+    AppState.instance.setLanguage('en');
+    addTearDown(() => AppState.instance.setLanguage('ar'));
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const AssistantScreen()));
+    await tester.pumpAndSettle();
+    // Said once, in the screen's own language, with the Arabic still there:
+    // an English screen with unexplained Arabic reads as a broken screen.
+    expect(find.text('Guide text is Arabic for now.'), findsOneWidget);
+  });
+
   testWidgets('the reports page shows the reports that were saved', (
     tester,
   ) async {

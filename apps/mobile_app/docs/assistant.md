@@ -89,6 +89,22 @@ ranking. It only decides a tie: a word that belongs to another element's guide
 still reaches that element, and a screen that is not an element (settings,
 reports, projects) bends nothing.
 
+## Two things that are temporary, and what they wait for
+
+**The guides are Arabic.** In an English screen the assistant says one line -
+«Guide text is Arabic for now.» - and shows the Arabic anyway. That is the
+decision: the English guide comes when the app is a product, and until then the
+line is what keeps Arabic from reading as a failure. The other guide screens
+(the usage guides the sheets open) have the same property and do not carry the
+line yet; that is the chrome's, not this page's.
+
+**The key sits in the app's private folder, not in secure storage.** Accepted
+for now because the online door is optional and shut by default: no key, no
+request. It is temporary. The moment the online door is opened to anyone but
+the person who typed the key, the key moves to secure storage
+(`flutter_secure_storage`, which needs a full CI build to prove it does not
+break the app), and this paragraph goes away with it.
+
 ## The register drives the build, not a memory of it
 
 `lib/citation_status.dart` is generated: `tool/gen_citation_status.py` reads
