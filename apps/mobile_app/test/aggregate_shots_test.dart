@@ -113,6 +113,12 @@ void main() {
     _empty();
     await _shoot(t, 'agg_empty_bot', scroll: 1600);
   });
+  // The slice where the aggregate-type suggestion and the exposure line are on
+  // screen: a sentence that was never in a shot was never read by eye.
+  testWidgets('empty, the type suggestion', (t) async {
+    _empty();
+    await _shoot(t, 'agg_empty_type', scroll: 1100);
+  });
   testWidgets('filled, top', (t) async {
     _filled();
     await _shoot(t, 'agg_filled_top', scroll: 0);

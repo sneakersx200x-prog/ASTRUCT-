@@ -438,8 +438,13 @@ class _AggregateScreenState extends State<AggregateScreen> {
         const SizedBox(height: MSpace.lg),
         const SectionLabel('ظروف التعرض — جدول 2-21'),
         Text(
+          // The sentence named nothing he could act on: "the condition the
+          // element sees" was a phrase, not a fact about the screen. What the
+          // screen does is print the one condition the project applies to this
+          // element - `_condition`, chosen or defaulted - not every row of the
+          // table beside it.
           'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
-          'الشرط اللي العنصر شايفه هو اللي بيطلعه.',
+          'التطبيق بيطبع الشرط البيئي المختار للعنصر ده، مش كل صفوف الجدول.',
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
         ),
