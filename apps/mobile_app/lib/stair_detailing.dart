@@ -632,12 +632,21 @@ class StairDetailer {
         source: tr('6-2-1-1-1 to 6-2-1-3, on the cantilever moment'),
       ),
       StairCheck(
-        name: 'Main bar spacing',
+        name: tpl('Main bar spacing', 'تباعد الحديد الرئيسي', const []),
         passes: d.spacingMm <= 200 + 1e-6,
         value: '${d.spacingMm.toStringAsFixed(0)} mm',
         limit: '200 mm',
         atMost: true,
-        detail: '${d.spacingMm.toStringAsFixed(0)} mm c/c against 200 mm',
+        detail: tpl(
+          '{0} mm c/c against {1} mm',
+          '{0} مم تباعد، والحد {1} مم',
+          [
+            isArabic
+                ? '\u2066${d.spacingMm.toStringAsFixed(0)}\u2069'
+                : d.spacingMm.toStringAsFixed(0),
+            isArabic ? '\u2066200\u2069' : '200',
+          ],
+        ),
         source: tr('6-2-1-3 item 4'),
       ),
       StairCheck(
@@ -1454,19 +1463,36 @@ class StairDetailer {
     // balanced section's steel would read as a designed stair.
     checks.add(
       StairCheck(
-        name: 'Section capacity in bending',
+        name: tpl(
+          'Section capacity in bending',
+          'قدرة القطاع على العزم',
+          const [],
+        ),
         passes: !d.momentOverLimit,
-        detail: d.momentOverLimit
-            ? 'OVER LIMIT  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} '
-                  'kN.m/m against the section\'s own limit of '
-                  '${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m at '
-                  'd = ${d.effectiveDepthMm.toStringAsFixed(0)} mm. The steel '
-                  'area has no real solution here: deepen the waist until the '
-                  'limit is above the moment, and the row calculates.'
-            : 'PASS  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} kN.m/m '
-                  'within the section\'s limit of '
-                  '${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m at '
-                  'd = ${d.effectiveDepthMm.toStringAsFixed(0)} mm',
+        detail: tpl(
+          d.momentOverLimit
+              ? 'OVER LIMIT  M = {0} against the section\'s own limit of {1} '
+                    'at {2}. The steel area has no real solution here: deepen '
+                    'the waist until the limit is above the moment, and the row '
+                    'calculates.'
+              : 'PASS  M = {0} within the section\'s limit of {1} at {2}',
+          d.momentOverLimit
+              ? 'فوق الحد — العزم {0} مقابل حد القطاع نفسه {1} عند {2}. مساحة '
+                    'الحديد هنا ملهاش حل حقيقي: زوّد سماكة القطاع لحد ما الحد '
+                    'يبقى فوق العزم، والصف يحسب.'
+              : 'عدّى — العزم {0} جوه حد القطاع {1} عند {2}',
+          [
+            isArabic
+                ? '\u2066${d.momentDesignKnmPerM.toStringAsFixed(1)} kN.m/m\u2069'
+                : '${d.momentDesignKnmPerM.toStringAsFixed(1)} kN.m/m',
+            isArabic
+                ? '\u2066${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m\u2069'
+                : '${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m',
+            isArabic
+                ? '\u2066d = ${d.effectiveDepthMm.toStringAsFixed(0)} mm\u2069'
+                : 'd = ${d.effectiveDepthMm.toStringAsFixed(0)} mm',
+          ],
+        ),
         source: 'the quadratic of 4-1 on printed 4-4: the steel area has a real '
             'solution only while d^2 >= 2 M / (f_cd b). Past that the section '
             'cannot carry the moment, and no area of steel makes it.',
@@ -1493,24 +1519,46 @@ class StairDetailer {
       );
       checks.add(
         StairCheck(
-          name: 'Main bar spacing',
+          name: tpl('Main bar spacing', 'تباعد الحديد الرئيسي', const []),
           passes: spacingMain <= 200 + 1e-6,
           value: '${spacingMain.toStringAsFixed(0)} mm',
           limit: '200 mm',
           atMost: true,
-          detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
+          detail: tpl(
+            '{0} mm c/c against {1} mm',
+            '{0} مم تباعد، والحد {1} مم',
+            [
+              isArabic
+                  ? '\u2066${spacingMain.toStringAsFixed(0)}\u2069'
+                  : '${spacingMain.toStringAsFixed(0)}',
+              isArabic ? '\u2066200\u2069' : '200',
+            ],
+          ),
           source: tr('6-2-1-3 item 4'),
         ),
       );
       checks.add(
         StairCheck(
-          name: 'Hogging steel provided against required',
+          name: tpl(
+            'Hogging steel provided against required',
+            'حديد الوش العلوي الموجود مقابل المطلوب',
+            const [],
+          ),
           passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
           value: '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm²/m',
           limit: '${asTop.toStringAsFixed(0)} mm²/m',
-          detail:
-              '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
-              'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
+          detail: tpl(
+            '{0} mm2/m provided, {1} mm2/m required at the top',
+            '{0} مم²/م موجود، و{1} مم²/م مطلوب في الوش العلوي',
+            [
+              isArabic
+                  ? '\u2066${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)}\u2069'
+                  : '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)}',
+              isArabic
+                  ? '\u2066${asTop.toStringAsFixed(0)}\u2069'
+                  : '${asTop.toStringAsFixed(0)}',
+            ],
+          ),
           source: tr('6-2-1-3 item 5, placed at the top face'),
         ),
       );
@@ -1743,13 +1791,22 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Anchorage into the landing',
+        name: tpl('Anchorage into the landing', 'التثبيت في البسطة', const []),
         passes: landing + 1e-6 >= ld,
         value: '${landing.toStringAsFixed(0)} mm',
         limit: '${ld.toStringAsFixed(0)} mm',
-        detail:
-            '${landing.toStringAsFixed(0)} mm of landing available, '
-            '${ld.toStringAsFixed(0)} mm of Ld needed',
+        detail: tpl(
+          '{0} of landing available, {1} of Ld needed',
+          'البسطة فيها {0} متاحة، والمطلوب {1} تثبيت (Ld)',
+          [
+            isArabic
+                ? '\u2066${landing.toStringAsFixed(0)} mm\u2069'
+                : '${landing.toStringAsFixed(0)} mm',
+            isArabic
+                ? '\u2066${ld.toStringAsFixed(0)} mm\u2069'
+                : '${ld.toStringAsFixed(0)} mm',
+          ],
+        ),
         source:
             'Eq 4-66 (4-50), minimum item c (4-51). gamma_s 1.15 · gamma_c 1.50 '
             '- ECP p.3-5, Eq 3-15',
@@ -1758,15 +1815,26 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Crank fits inside the waist',
+        name: tpl('Crank fits inside the waist', 'الكرانك جوه السماكة', const []),
         passes: crank.fits,
         value: '${depthNeeded.toStringAsFixed(0)} mm',
         limit: '${designT.toStringAsFixed(0)} mm',
         atMost: true,
-        detail:
-            '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
-            'bend, ${designT.toStringAsFixed(0)} mm '
-            '${saw ? 'section' : 'waist'}',
+        detail: tpl(
+          '{0} needed with cover, bar and bend, {1} {2}',
+          'محتاجين {0} بالغطاء والحديد والكسرة، و{2} {1}',
+          [
+            isArabic
+                ? '\u2066${depthNeeded.toStringAsFixed(0)} mm\u2069'
+                : '${depthNeeded.toStringAsFixed(0)} mm',
+            isArabic
+                ? '\u2066${designT.toStringAsFixed(0)} mm\u2069'
+                : '${designT.toStringAsFixed(0)} mm',
+            isArabic
+                ? (saw ? 'سماكة القطاع' : 'السماكة')
+                : (saw ? 'section' : 'waist'),
+          ],
+        ),
         source:
             'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
             '4 phi at a 240 grade, 8 phi from 25 mm',

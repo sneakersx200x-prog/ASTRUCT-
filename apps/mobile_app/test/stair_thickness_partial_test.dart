@@ -40,6 +40,8 @@ StairResult _withoutMinimum(StairResult r) => StairResult(
   momentKnmPerM: r.momentKnmPerM,
   momentDesignKnmPerM: r.momentDesignKnmPerM,
   effectiveDepthMm: r.effectiveDepthMm,
+  momentOverLimit: r.momentOverLimit,
+  momentCapacityKnmPerM: r.momentCapacityKnmPerM,
   asRequired: r.asRequired,
   asMinPerMetreMm2: r.asMinPerMetreMm2,
   asProvided: r.asProvided,

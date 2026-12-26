@@ -18,7 +18,7 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
 
 /// Rows whose sentence is still English on the Arabic screen.
-const _englishRowsLeft = 12;
+const _englishRowsLeft = 7;
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
 final _latinWord = RegExp(r'[A-Za-z]{2,}');

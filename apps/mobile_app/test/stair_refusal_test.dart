@@ -73,6 +73,10 @@ void main() {
         'app': {'language': 'ar'},
       },
     );
+    // The session's own choice is read before the project's, and an earlier
+    // test in this file left 'en' there: the project alone would print
+    // English and this test would judge a language it never set.
+    AppState.instance.setLanguage('ar');
     const i = StairSpaceInput(floorHeightMm: 3100, openingLengthMm: 3600);
     final space = spaceOf(i);
     final d = StairDetailer.detail(
@@ -88,6 +92,7 @@ void main() {
     expect(space.refusals.first.message, contains('الفتحة بتدي'));
     expect(d.refusal, contains('مش مفصّل'));
     AppState.instance.project = null;
+    AppState.instance.setLanguage('en');
   });
 
   // The sheet, not the design. A refused detail has no flights, and the builder
