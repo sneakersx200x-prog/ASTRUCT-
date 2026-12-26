@@ -220,4 +220,105 @@ void main() {
     final check = r.checks.firstWhere((c) => c.name == 'punching');
     expect(check.state, FlatSlabState.notComputed);
   });
+
+  group('table 6-5, p.6-24: the moments in each strip', () {
+    test('the four rows of the table, as printed', () {
+      FlatSlabMomentShare share(FlatSlabPanel p, FlatSlabSupport s, bool col) =>
+          flatSlabMomentShare(panel: p, support: s, columnStrip: col);
+
+      // Column strip, edge panel: exterior negative 25 (أ) / 20 (ب),
+      // positive 30, interior negative 50.
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.a, true).exteriorNegative,
+        25,
+      );
+      expect(share(FlatSlabPanel.edge, FlatSlabSupport.a, true).positive, 30);
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.a, true).interiorNegative,
+        50,
+      );
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.b, true).exteriorNegative,
+        20,
+      );
+      // Middle strip, edge panel: 5 (أ) / 10 (ب), positive 20, interior 20.
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.a, false).exteriorNegative,
+        5,
+      );
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.b, false).exteriorNegative,
+        10,
+      );
+      expect(share(FlatSlabPanel.edge, FlatSlabSupport.a, false).positive, 20);
+      // Interior panel: 45 and 25 on the column strip, 15 and 15 on the middle.
+      expect(
+        share(FlatSlabPanel.interior, FlatSlabSupport.a, true).interiorNegative,
+        45,
+      );
+      expect(
+        share(FlatSlabPanel.interior, FlatSlabSupport.a, true).positive,
+        25,
+      );
+      expect(
+        share(
+          FlatSlabPanel.interior,
+          FlatSlabSupport.a,
+          false,
+        ).interiorNegative,
+        15,
+      );
+      expect(
+        share(FlatSlabPanel.interior, FlatSlabSupport.a, false).positive,
+        15,
+      );
+    });
+
+    test('the interior panel adds up to the whole static moment', () {
+      final column = flatSlabMomentShare(
+        panel: FlatSlabPanel.interior,
+        support: FlatSlabSupport.a,
+        columnStrip: true,
+      );
+      final middle = flatSlabMomentShare(
+        panel: FlatSlabPanel.interior,
+        support: FlatSlabSupport.a,
+        columnStrip: false,
+      );
+      expect(
+        column.interiorNegative +
+            column.positive +
+            middle.interiorNegative +
+            middle.positive,
+        closeTo(100, 1e-9),
+      );
+    });
+
+    test('the design turns the shares into moments, both directions', () {
+      final r = flatSlabDesign(slab());
+      expect(r.stripMoments, isNotEmpty);
+      // Four moments per direction: exterior negative and positive and interior
+      // negative on each strip, less the interior panel's zero exterior one.
+      expect(r.stripMoments.length, 8);
+      final columnPositive = r.stripMoments.firstWhere(
+        (m) =>
+            m.direction == 'X' &&
+            m.strip == 'column strip' &&
+            m.kind == 'positive',
+      );
+      expect(columnPositive.share, 25);
+      expect(
+        columnPositive.momentKnm,
+        closeTo(r.staticMomentXKnm! * 0.25, 1e-9),
+      );
+    });
+
+    test('no static moment means no strip moments, and it says why', () {
+      final blocked = flatSlabDesign(slab(panelsX: 2));
+      expect(blocked.stripMoments, isEmpty);
+      final check = blocked.checks.firstWhere((c) => c.name == 'strip moments');
+      expect(check.state, FlatSlabState.notComputed);
+      expect(check.note, contains('table 6-5'));
+    });
+  });
 }

@@ -76,6 +76,89 @@ enum FlatSlabEdge {
   final String label;
 }
 
+/// Which panel of table 6-5 the moment is being read for.
+enum FlatSlabPanel {
+  edge('edge panel'),
+  interior('interior panel');
+
+  const FlatSlabPanel(this.label);
+  final String label;
+}
+
+/// The edge support type of table 6-5, printed as أ and ب.
+///
+/// The table's footnote names the two types and its text was not legible in the
+/// scan that was read, so the app does not decide between them: the engineer
+/// picks the one their edge detail is, and the note says so.
+enum FlatSlabSupport {
+  a('أ'),
+  b('ب');
+
+  const FlatSlabSupport(this.label);
+  final String label;
+}
+
+/// Table 6-5, p.6-24: the bending moments in a flat slab's panels, as
+/// percentages of the static moment M under vertical loads.
+///
+/// Transcribed from the printed table, read twice - once at page scale and once
+/// enlarged from the same scan - with the same numbers both times.
+class FlatSlabMomentShare {
+  const FlatSlabMomentShare({
+    required this.exteriorNegative,
+    required this.positive,
+    required this.interiorNegative,
+  });
+
+  final double exteriorNegative;
+  final double positive;
+  final double interiorNegative;
+}
+
+FlatSlabMomentShare flatSlabMomentShare({
+  required FlatSlabPanel panel,
+  required FlatSlabSupport support,
+  required bool columnStrip,
+}) {
+  if (panel == FlatSlabPanel.interior) {
+    return columnStrip
+        ? const FlatSlabMomentShare(
+            exteriorNegative: 0,
+            positive: 25,
+            interiorNegative: 45,
+          )
+        : const FlatSlabMomentShare(
+            exteriorNegative: 0,
+            positive: 15,
+            interiorNegative: 15,
+          );
+  }
+  if (columnStrip) {
+    return support == FlatSlabSupport.a
+        ? const FlatSlabMomentShare(
+            exteriorNegative: 25,
+            positive: 30,
+            interiorNegative: 50,
+          )
+        : const FlatSlabMomentShare(
+            exteriorNegative: 20,
+            positive: 30,
+            interiorNegative: 50,
+          );
+  }
+  return support == FlatSlabSupport.a
+      ? const FlatSlabMomentShare(
+          exteriorNegative: 5,
+          positive: 20,
+          interiorNegative: 20,
+        )
+      : const FlatSlabMomentShare(
+          exteriorNegative: 10,
+          positive: 20,
+          interiorNegative: 20,
+        );
+}
+
 /// Table 6-3, p.6-18: the divisor of the clear span, by steel grade and panel.
 ///
 /// Read as printed: the first column of the table is the **steel's yield
@@ -139,6 +222,8 @@ class FlatSlabInput {
     this.dropPanelDepthMm,
     this.columnType = 1,
     this.unbalancedMomentKnm,
+    this.panel = FlatSlabPanel.interior,
+    this.support = FlatSlabSupport.a,
   });
 
   /// The two spans of the panel, centre to centre.
@@ -194,6 +279,10 @@ class FlatSlabInput {
 
   final double? unbalancedMomentKnm;
 
+  /// Which panel of table 6-5 this is, and which edge support its detail has.
+  final FlatSlabPanel panel;
+  final FlatSlabSupport support;
+
   /// h - cover - bar/2: the depth the punching perimeter is measured on.
   double get effectiveDepthMm => thicknessMm - coverMm - barDiaMm / 2;
 
@@ -219,6 +308,7 @@ class FlatSlabResult {
     required this.staticMomentXKnm,
     required this.staticMomentYKnm,
     required this.columnStripWidthMm,
+    required this.stripMoments,
   });
 
   final List<FlatSlabCheck> checks;
@@ -238,6 +328,10 @@ class FlatSlabResult {
   /// Half the smaller panel dimension: the column strip of 6-2-5-2-e.
   final double columnStripWidthMm;
 
+  /// Table 6-5's moments in each direction and each strip, in kNm, or empty
+  /// while the static moment is not computed.
+  final List<FlatSlabStripMoment> stripMoments;
+
   FlatSlabState get state {
     if (checks.any((c) => c.state == FlatSlabState.fail)) {
       return FlatSlabState.fail;
@@ -250,6 +344,31 @@ class FlatSlabResult {
     }
     return FlatSlabState.pass;
   }
+}
+
+/// One moment of table 6-5 in one strip and one direction.
+class FlatSlabStripMoment {
+  const FlatSlabStripMoment({
+    required this.direction,
+    required this.strip,
+    required this.kind,
+    required this.share,
+    required this.momentKnm,
+  });
+
+  /// 'X' or 'Y'.
+  final String direction;
+
+  /// 'column strip' or 'middle strip'.
+  final String strip;
+
+  /// 'exterior negative', 'positive' or 'interior negative'.
+  final String kind;
+
+  /// The percentage of M the table prints.
+  final double share;
+
+  final double momentKnm;
 }
 
 /// Design the slab, and say of every check what it is.
@@ -481,6 +600,61 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
   }
 
+  // ---- table 6-5: the moments in each strip ------------------------------
+  final stripMoments = <FlatSlabStripMoment>[];
+  if (momentX != null && momentY != null) {
+    for (final (direction, m) in [('X', momentX), ('Y', momentY)]) {
+      for (final columnStrip in [true, false]) {
+        final share = flatSlabMomentShare(
+          panel: input.panel,
+          support: input.support,
+          columnStrip: columnStrip,
+        );
+        final strip = columnStrip ? 'column strip' : 'middle strip';
+        for (final (kind, pct) in [
+          ('exterior negative', share.exteriorNegative),
+          ('positive', share.positive),
+          ('interior negative', share.interiorNegative),
+        ]) {
+          if (pct == 0) continue;
+          stripMoments.add(
+            FlatSlabStripMoment(
+              direction: direction,
+              strip: strip,
+              kind: kind,
+              share: pct,
+              momentKnm: m * pct / 100,
+            ),
+          );
+        }
+      }
+    }
+    checks.add(
+      FlatSlabCheck(
+        name: 'strip moments',
+        state: FlatSlabState.review,
+        value: stripMoments.length.toDouble(),
+        note:
+            'table 6-5, p.6-24: ${stripMoments.length} moments from the static '
+            'moment, for a ${input.panel.label} with edge support type '
+            '${input.support.label}. REVIEW: the steel that follows from them is '
+            'not designed yet, and the table\'s own footnote - which defines the '
+            'two edge support types - was not legible in the scan',
+      ),
+    );
+  } else {
+    checks.add(
+      const FlatSlabCheck(
+        name: 'strip moments',
+        state: FlatSlabState.notComputed,
+        note:
+            'table 6-5 divides the static moment, and the static moment is not '
+            'computed: the approximate method does not apply to this panel and '
+            'the equivalent frame of 6-2-5-4 is not implemented',
+      ),
+    );
+  }
+
   // ---- 6-2-5-2-e: the strips --------------------------------------------
   final columnStripMm = math.min(input.spanXM, input.spanYM) * 1000 / 2;
   checks.add(
@@ -555,5 +729,6 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     staticMomentXKnm: momentX,
     staticMomentYKnm: momentY,
     columnStripWidthMm: columnStripMm,
+    stripMoments: stripMoments,
   );
 }
