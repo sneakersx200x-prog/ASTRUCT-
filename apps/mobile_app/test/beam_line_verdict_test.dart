@@ -45,16 +45,22 @@ void main() {
     'the strip prints the verdict the check returned, on the screen',
     (tester) async {
       final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6]);
-      final expected = beamVerdictOf(
-        designBeamLineWithLoads(
-          m,
-          m.beamLines.first,
-          columnWidthM: m.columnSideM,
-        )!,
-      );
+      final design = designBeamLineWithLoads(
+        m,
+        m.beamLines.first,
+        columnWidthM: m.columnSideM,
+      )!;
+      final expected = beamVerdictOf(design);
       expect(expected.verdict, BeamVerdict.pass);
       await pumpScreen(tester, m);
-      expect(find.text(expected.verdict.en), findsOneWidget);
+      // The badge prints the status the check leaves the line in, not the
+      // verdict word: a pass whose deflection was never computed is PARTIAL,
+      // and the two must not disagree on the same chip.
+      final status = beamElementStatus(
+        expected.verdict,
+        deflectionComputed: design.design.deflectionComputed,
+      );
+      expect(find.text(status.label()), findsOneWidget);
       expect(find.text(expected.reason), findsOneWidget);
     },
   );
@@ -89,13 +95,17 @@ void main() {
           Scaffold(
             body: BeamVerdictStrip(
               verdict: BeamVerdictResult(v, 'the reason for ${v.en}'),
+              deflectionComputed: true,
             ),
           ),
           brightness: Brightness.light,
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(v.en), findsOneWidget);
+      // One vocabulary for the badge: ElementStatus.label(), where a computed
+      // pass reads WORKING and a missing input reads INVALID INPUT.
+      final word = beamElementStatus(v, deflectionComputed: true).label();
+      expect(find.text(word), findsOneWidget);
       expect(find.text('the reason for ${v.en}'), findsOneWidget);
     }
   });
@@ -139,7 +149,7 @@ void main() {
     projectWithMaterials();
     final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6]);
     await pumpScreen(tester, m);
-    expect(find.text('INPUT BLOCKED'), findsOneWidget);
+    expect(find.text('INVALID INPUT'), findsOneWidget);
     expect(
       find.textContaining('no fire period is set on the project'),
       findsOneWidget,

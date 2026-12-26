@@ -52,11 +52,8 @@ void main() {
     // The design limit and the printed table are one number: kKlim through
     // k_a = 0.8 is 0.67 Rmax to the print's rounding.
     for (final row in kTable42) {
-      expect(
-        row.rmax,
-        closeTo(0.67 * kKlimFor(row.fy), 0.0015),
-        reason: 'f_y ${row.fy}',
-      );
+      expect(row.rmax, closeTo(0.67 * kKlimFor(row.fy), 0.0015),
+          reason: 'f_y ${row.fy}');
     }
   });
 
@@ -73,13 +70,7 @@ void main() {
     // 250 x 600, cover 40, T16/T16/T8: d 544, d' 56. The singly limit at
     // f_y 420 is 0.217248 * 13.4 * 250 * 544^2 / 1e6.
     final r = designDoublyReinforced(
-      width: 250,
-      d: 544,
-      dPrime: 56,
-      fcu: 30,
-      fy: 420,
-      muKnm: 250,
-    );
+        width: 250, d: 544, dPrime: 56, fcu: 30, fy: 420, muKnm: 250);
     expect(r.muMax, closeTo(215.38, 0.05));
     expect(r.aMax, closeTo(134.9, 0.2));
     // 269.22 is the c/d ratio used as if it were the coefficient. It is not a
@@ -89,13 +80,7 @@ void main() {
 
   test('A: 250x500, fcu 30, fy 420, d 500, d\' 50, Mu 450 kNm', () {
     final r = designDoublyReinforced(
-      width: 250,
-      d: 500,
-      dPrime: 50,
-      fcu: 30,
-      fy: 420,
-      muKnm: 450,
-    );
+        width: 250, d: 500, dPrime: 50, fcu: 30, fy: 420, muKnm: 450);
     expect(r.doublyReinforced, isTrue);
     expect(r.muMax, closeTo(181.95, 0.02));
     expect(r.aMax, closeTo(124.0, 0.1));
@@ -112,13 +97,7 @@ void main() {
 
   test('B: 300x550, fcu 35, fy 400, d\' 40, Mu 600 kNm', () {
     final r = designDoublyReinforced(
-      width: 300,
-      d: 550,
-      dPrime: 40,
-      fcu: 35,
-      fy: 400,
-      muKnm: 600,
-    );
+        width: 300, d: 550, dPrime: 40, fcu: 35, fy: 400, muKnm: 600);
     expect(r.muMax, closeTo(316.70, 0.02));
     expect(r.asPrime, closeTo(1597.0, 0.5));
     expect(r.as, closeTo(3495.5, 1.0));
@@ -129,13 +108,7 @@ void main() {
 
   test('C: Mu under the limit stays singly reinforced on eq [4-2]', () {
     final r = designDoublyReinforced(
-      width: 250,
-      d: 500,
-      dPrime: 50,
-      fcu: 30,
-      fy: 420,
-      muKnm: 150,
-    );
+        width: 250, d: 500, dPrime: 50, fcu: 30, fy: 420, muKnm: 150);
     expect(r.doublyReinforced, isFalse);
     expect(r.asPrime, 0);
     expect(r.as, closeTo(912.13, 1.0));
@@ -143,13 +116,7 @@ void main() {
 
   test('D: fy 500 always carries the strain check, and here it fails', () {
     final r = designDoublyReinforced(
-      width: 300,
-      d: 600,
-      dPrime: 60,
-      fcu: 30,
-      fy: 500,
-      muKnm: 700,
-    );
+        width: 300, d: 600, dPrime: 60, fcu: 30, fy: 500, muKnm: 700);
     expect(r.muMax, closeTo(296.80, 0.02));
     expect(r.asPrime, closeTo(1717.3, 0.5));
     expect(r.as, closeTo(3004.4, 1.0));
@@ -165,13 +132,7 @@ void main() {
   test('p.4-9 item 5 is a floor on what is drawn, not a term in the '
       'strength equation', () {
     final r = designDoublyReinforced(
-      width: 250,
-      d: 500,
-      dPrime: 50,
-      fcu: 30,
-      fy: 420,
-      muKnm: 187.2,
-    );
+        width: 250, d: 500, dPrime: 50, fcu: 30, fy: 420, muKnm: 187.2);
     // Eq [4-6] asks for 32.0 mm2; the clause requires 10 per cent of As.
     expect(r.asPrime, closeTo(31.97, 0.1));
     expect(r.as, closeTo(1169.4, 1.0));
@@ -184,28 +145,21 @@ void main() {
 
   test('p.4-9 item 2: stirrup spacing over 15 db is a FAIL', () {
     final r = designDoublyReinforced(
-      width: 250,
-      d: 500,
-      dPrime: 50,
-      fcu: 30,
-      fy: 420,
-      muKnm: 450,
-      compressionBarDiameter: 16,
-      stirrupSpacing: 300,
-    );
+        width: 250,
+        d: 500,
+        dPrime: 50,
+        fcu: 30,
+        fy: 420,
+        muKnm: 450,
+        compressionBarDiameter: 16,
+        stirrupSpacing: 300);
     expect(r.notes.any((n) => n.startsWith('FAIL | p.4-9 item 2')), isTrue);
   });
 
   test('p.4-9 item 3 is named and not evaluated, because the code prints '
       'no limit for it', () {
     final r = designDoublyReinforced(
-      width: 250,
-      d: 500,
-      dPrime: 50,
-      fcu: 30,
-      fy: 420,
-      muKnm: 450,
-    );
+        width: 250, d: 500, dPrime: 50, fcu: 30, fy: 420, muKnm: 450);
     expect(r.notes.any((n) => n.contains('item 3')), isTrue);
     // Nothing numeric was invented for it.
     expect(r.notes.any((n) => n.contains('t/e')), isFalse);
@@ -311,5 +265,150 @@ void main() {
     expect(r.flexureOk, isFalse);
     expect(r.review, contains('cannot be reinforced'));
     expect(r.review, contains('Enlarge the section'));
+  });
+
+  test('a T section is designed on cl 6-3-1-8 width, and [4-8] is checked', () {
+    // cl ٤-٢-١-٢-٤-هـ (printed p.4-9): the width is 6-3-1-8's, and Eq [4-8] is
+    // the clause's own capacity with the web neglected. 250 web, t_f 150,
+    // d 559, fcu 30, B 1090 by L2/5.
+    final r = designBeam(
+      width: 250,
+      depth: 600,
+      fcu: 30,
+      fy: 420,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 1000,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 0,
+      flangeWidth: 1200, // the sheet's rule
+      flangeLimitMm: 1090, // cl 6-3-1-8
+      flangeThicknessMm: 150,
+    );
+    // 0.67 * 20 * 1090 * 150 * (559 - 75) / 1e6
+    expect(r.muFlange48Knm, closeTo(1060.4, 0.5));
+    expect(r.flange48Ok, isTrue);
+    // Past it, [4-8] governs and the face is not OK even though the block
+    // model, counting the web, would carry it.
+    final over = designBeam(
+      width: 250,
+      depth: 600,
+      fcu: 30,
+      fy: 420,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 1150,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 0,
+      flangeWidth: 1200,
+      flangeLimitMm: 1090,
+      flangeThicknessMm: 150,
+    );
+    expect(over.flange48Ok, isFalse);
+    expect(over.flexureOk, isFalse);
+  });
+
+  test('the tie spacing over compression steel is 15 d_b of the compressed '
+      'bar, and only when it bites', () {
+    BeamResult beam(double topBar) => designBeam(
+      width: 250,
+      depth: 600,
+      fcu: 30,
+      fy: 420,
+      cover: 25,
+      bottomBar: 16,
+      topBar: topBar,
+      stirrup: 8,
+      muPos: 300,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 40,
+    );
+    // T12 compressed bar: 15 x 12 = 180 against a shear spacing of 200.
+    final thin = beam(12);
+    expect(thin.asPrimePos, greaterThan(0));
+    expect(thin.compressionStirrupLimitMm, closeTo(180, 1e-9));
+    expect(thin.sSupport, closeTo(180, 1e-9));
+    // T16: 240, so the shear spacing stands.
+    final fat = beam(16);
+    expect(fat.compressionStirrupLimitMm, closeTo(240, 1e-9));
+    expect(fat.sSupport, closeTo(200, 1e-9));
+    // A section with no compression steel carries no such limit.
+    final singly = designBeam(
+      width: 250,
+      depth: 600,
+      fcu: 30,
+      fy: 420,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 150,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 40,
+    );
+    expect(singly.compressionStirrupLimitMm, 0);
+  });
+
+  test('the hogging face is designed on its own depth, and both faces carry '
+      'their own steel', () {
+    // 250 x 400, fy 400, cover 25, T16/T16/T8: dT = 400 - 25 - 8 - 16 - 12.5 =
+    // 338.5, and the compression steel for a hogging moment sits at the bottom,
+    // d' = 25 + 8 + 8 = 41. Mu,lim at that depth is 85.69 kN.m.
+    final r = designBeam(
+      width: 250,
+      depth: 400,
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 0,
+      muNegLeft: 150,
+      muNegRight: 150,
+      qSupport: 20,
+    );
+    expect(r.muLimTop, closeTo(85.69, 0.1));
+    // As = 834.6 in the concrete + A's 621.5 = 1456.1, on the top face.
+    expect(r.asNegLeft, closeTo(1456.1, 1.0));
+    expect(r.asPrimeNegLeft, closeTo(621.5, 1.0));
+    expect(r.asPrimeNegRight, closeTo(621.5, 1.0));
+    // d'/d = 41/338.5 = 0.121, so item 1 is not waived; the strain delivers
+    // 372.9 N/mm2 against f_y/gamma_s 347.8, so it holds.
+    expect(r.doublyOk, isTrue);
+    expect(r.doublyNote, contains('hogging left face'));
+    expect(r.doublyNote, contains('p.4-9 item 1'));
+    expect(r.flexureOk, isTrue);
+    // Nothing was added to the sagging face: this beam has no sagging moment.
+    expect(r.asPrimePos, 0);
+  });
+
+  test('the two hogging faces are separate designs', () {
+    final r = designBeam(
+      width: 250,
+      depth: 400,
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 0,
+      muNegLeft: 150,
+      muNegRight: 0,
+      qSupport: 20,
+    );
+    expect(r.asPrimeNegLeft, greaterThan(0));
+    expect(r.asPrimeNegRight, 0);
+    expect(r.doublyNote, contains('hogging left face'));
+    expect(r.doublyNote.contains('hogging right face'), isFalse);
   });
 }
