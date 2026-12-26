@@ -3735,6 +3735,8 @@ const Map<String, String> _ar = {
   'not computed until you enter: {0}': 'مش محسوب لحد ما تدخل: {0}',
   'not implemented in the app: {0} - the clause has not been read, so there is no verdict': 'مش منفّذ في البرنامج: {0} — البند مش مقروء، فمفيش حكم',
   'the size is inside every limit': 'المقاس داخل تحت كل الحدود',
+  'current suggestion: {0}. Tap the type you confirm from the quarry report.': 'الاقتراح الحالي: {0}. اضغط على النوع اللي تأكده من تقرير المحجر.',
+  'the fire table is still under review ({0}) - {1} mm is a minimum, and it may come out higher once the table is read': 'جدول الحريق لسه مراجعة ({0}) — {1} مم ده حد أدنى، وممكن يطلع أعلى لما الجدول يتقرأ',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

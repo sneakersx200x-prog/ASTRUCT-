@@ -295,7 +295,11 @@ class _AggregateScreenState extends State<AggregateScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: MSpace.sm),
             child: Text(
-              'الاقتراح الحالي: ${_kind.labelAr}. اضغط على النوع اللي تأكده من تقرير المحجر.',
+              trf(
+                'current suggestion: {0}. Tap the type you confirm from the '
+                'quarry report.',
+                [tr(_kind.labelAr)],
+              ),
               style: MTypeSheet.of(context).meta
                   .copyWith(color: p.review, height: 1.5),
             ),
@@ -567,9 +571,17 @@ class _AggregateScreenState extends State<AggregateScreen> {
                   ),
                   if (r.fire.state == CheckState.review)
                     Text(
-                      'الحريق لسه مراجعة (${r.fire.table}) — '
-                      '${governing.requiredMm.toStringAsFixed(0)} مم ده حد أدنى، '
-                      'وممكن يطلع أعلى لما الجدول يتقرأ',
+                      trf(
+                        'the fire table is still under review ({0}) - {1} mm is '
+                        'a minimum, and it may come out higher once the table '
+                        'is read',
+                        [
+                          ltrIsolate(r.fire.table),
+                          ltrIsolate(
+                            governing.requiredMm.toStringAsFixed(0),
+                          ),
+                        ],
+                      ),
                       style: MTypeSheet.of(context).meta.copyWith(
                         color: _stateColor(CheckState.review, p),
                         height: 1.4,
