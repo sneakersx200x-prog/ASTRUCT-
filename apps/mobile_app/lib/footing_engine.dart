@@ -897,38 +897,41 @@ class FootingsDesign {
     if (!_positive(config.fy)) 'the steel grade f_y',
     if (!_positive(config.serviceRatio))
       'the dead-to-live split the service load is taken with',
+    if (_noCapacity) 'a net allowable above zero at the assumed thickness',
   ];
 
-  /// The design the inputs cannot make, as distinct from one they have not
-  /// given yet.
+  /// The net allowable the area is divided by, at the assumed thickness, or
+  /// null while a value it is made of is not there.
   ///
-  /// The net allowable is the gross allowable less the overburden and the
-  /// footing's own weight, and it is what the area is divided by. At zero or
-  /// below no area carries the load, and the engine used to substitute 1 kN/m2
-  /// for that denominator: it printed a footing sized on a capacity the soil
-  /// does not have, with a utilisation that looked ordinary. There is no
-  /// substitution here - the design is refused and says which two numbers
-  /// disagree.
-  String? get infeasible {
-    if (missing.isNotEmpty) return null;
-    final net = _netAllowableAt(config.assumedThicknessM);
-    if (net > 0) return null;
-    return 'the allowable bearing pressure '
-        '${config.qAllow!.toStringAsFixed(1)} kN/m2 does not cover the '
-        'overburden and the footing\'s own weight: the net allowable at the '
-        '${(config.assumedThicknessM * 1000).toStringAsFixed(0)} mm assumption '
-        'is ${net.toStringAsFixed(1)} kN/m2, so no footing area carries this '
-        'load';
+  /// The gross allowable less the overburden and the footing's own weight. At
+  /// zero or below no area carries the load, and the engine used to substitute
+  /// 1 kN/m2 for that denominator: it printed a footing sized on a capacity the
+  /// soil does not have, with a utilisation that looked ordinary. The refusal
+  /// is [missing] and [refusal], which already carry every other reason a
+  /// design has none - one channel, so the two cannot come to disagree.
+  double? get _netAllowableAtAssumption {
+    if (!_positive(config.qAllow) || config.foundingDepth == null) return null;
+    return config.qAllow! -
+        config.soilDensity * config.foundingDepth! -
+        (config.concreteDensity - config.soilDensity) *
+            config.assumedThicknessM;
   }
 
-  double _netAllowableAt(double thicknessM) =>
-      config.qAllow! -
-      config.soilDensity * config.foundingDepth! -
-      (config.concreteDensity - config.soilDensity) * thicknessM;
+  bool get _noCapacity => (_netAllowableAtAssumption ?? 1) <= 0;
+
+  String get _capacityRefusal =>
+      'the allowable bearing pressure '
+      '${config.qAllow!.toStringAsFixed(1)} kN/m2 does not cover the '
+      'overburden and the footing\'s own weight: the net allowable at the '
+      '${(config.assumedThicknessM * 1000).toStringAsFixed(0)} mm assumption '
+      'is ${_netAllowableAtAssumption!.toStringAsFixed(1)} kN/m2, so no '
+      'footing area carries this load';
 
   /// Why there is no design, or null when there is one.
   String? get refusal {
-    if (missing.isEmpty) return infeasible;
+    // One channel: a net allowable at or below zero is one of [missing], not a
+    // second refusal path that could come to disagree with it.
+    if (missing.isEmpty) return _noCapacity ? _capacityRefusal : null;
     final reasons = [
       if (!_positive(config.qAllow))
         'the allowable bearing pressure is not entered: it is read from the '
@@ -946,6 +949,13 @@ class FootingsDesign {
       if (!_positive(config.serviceRatio))
         'the dead-to-live split is not entered: it comes from the loads, and '
             'this project has not got them',
+      if (_noCapacity)
+        'there is no capacity to size on: the allowable bearing pressure '
+            '${config.qAllow!.toStringAsFixed(1)} kN/m2 less the overburden '
+            'and the footing\'s own weight leaves a net allowable of '
+            '${_netAllowableAtAssumption!.toStringAsFixed(1)} kN/m2 at the '
+            '${(config.assumedThicknessM * 1000).toStringAsFixed(0)} mm '
+            'assumption, so no footing area carries this load',
     ];
     return reasons.join('; ');
   }
@@ -1040,8 +1050,8 @@ class FootingsDesign {
     // engine used to answer a footing with no load, with a NaN that travelled
     // as far as the bar count.
     //
-    // A net allowable at or below zero is refused before this runs - see
-    // [FootingsDesign.infeasible]. The guard here is only against an exact
+    // A net allowable at or below zero is refused before this runs - it is one
+    // of [FootingsDesign.missing]. The guard here is only against an exact
     // zero, which would make the area infinite rather than the column's own:
     // with no capacity the footing is the column's footprint and nothing more,
     // and the refusal above is what the screen reads.

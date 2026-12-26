@@ -172,7 +172,9 @@ void main() {
       final d = design(qAllow: 25);
       expect(d.results, isEmpty);
       expect(d.refusal, contains('net allowable'));
-      expect(d.infeasible, isNotNull);
+      // One channel for the reason: the same condition is in the list the
+      // screen reads, so the sentence and the refusal cannot disagree.
+      expect(d.missing, contains('a net allowable above zero at the assumed thickness'));
     });
   });
 

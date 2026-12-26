@@ -801,13 +801,12 @@ class _FootingScreenState extends State<FootingScreen> {
   /// the reason the design came back empty.
   List<String> get _missingLabels => [
     // A value that is present but not a value is not an input either: a zero
-    // or negative pressure is refused by the engine, and a pressure the
-    // overburden swallows leaves no net allowable to size on. Both send the
-    // reader back to the soil report, which is where a usable number comes
-    // from.
+    // or negative pressure is refused by the engine, and so is one the
+    // overburden swallows - the design comes back empty with every other
+    // field set, which is that case and no other.
     if (design.config.qAllow == null ||
         design.config.qAllow! <= 0 ||
-        design.infeasible != null)
+        design.results.isEmpty)
       tr('the bearing pressure from the soil report'),
     if (design.config.foundingDepth == null)
       tr('the founding depth from the drawings'),
