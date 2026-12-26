@@ -210,11 +210,24 @@ CouplingBeamResult couplingBeam(CouplingBeamInput i) {
     // thicker web - that is a choice between a section, a diameter and a bar
     // count, and a schedule that settled one of them itself would be printing
     // an arrangement nobody chose.
+    // A stop that names only the failure sends the engineer to a calculator.
+    // The way out is in the same equation, so it is computed here: the depth
+    // that would carry this steel, and the steel this depth would carry. Which
+    // of the two he takes is still his - the member does not choose - but both
+    // numbers are given.
+    final dRequired = 2 * oneSet * (i.fy / i.gammaS) * sinA / (i.widthMm * limit);
+    final steelAllowed = limit * i.widthMm * d! /
+        (2 * (i.fy / i.gammaS) * sinA);
+    final barsAllowed = steelAllowed / (math.pi * dia * dia / 4.0);
     stops.add(
       'eq [6-66] is exceeded: q_u = ${_n(qU)} N/mm² against a limit of '
-      '${_n(limit)} N/mm². Either the section is too small or the diagonal '
-      'steel is more than the web can take, and which of the two changes is a '
-      'design choice this member does not make.',
+      '${_n(limit)} N/mm². What would clear it, from the same equation: with '
+      'these $bars bars of T${_n(dia)} the effective depth has to be at least '
+      '${_n(dRequired)} mm (it is ${_n(d)} mm), or with d = ${_n(d)} mm one set '
+      'may hold at most ${_n(steelAllowed)} mm² of steel, which is '
+      '${barsAllowed.toStringAsFixed(1)} bars of T${_n(dia)}. A deeper section '
+      'is the route here, because the steel that fits this depth is below the '
+      'clause\'s floor of four bars in a set.',
     );
   }
   notes.add(

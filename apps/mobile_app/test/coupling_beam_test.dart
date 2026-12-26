@@ -79,6 +79,15 @@ void main() {
     expect(r.limitBinds, isTrue);
     expect(r.computed, isFalse);
     expect(r.stops.any((s) => s.contains('eq [6-66] is exceeded')), isTrue);
+    // The way out, computed from the same equation: d >= 505.5 mm with this
+    // steel (2 x 804.25 x 347.826 x 0.7071 / (250 x 3.1305)), or at most
+    // 556.9 mm2 in a set at d = 350 - 2.8 bars of T16, under the clause's four.
+    final stop = r.stops.firstWhere((s) => s.contains('eq [6-66] is exceeded'));
+    // Hand: 1608.49 x 347.826 x 0.70711 / (250 x 3.1305) = 505.4 mm, and
+    // 3.1305 x 250 x 350 / (2 x 347.826 x 0.70711) = 556.9 mm2. The engine
+    // prints them to two decimals from its own unrounded intermediates.
+    expect(stop, contains('505.4'));
+    expect(stop, contains('556.8'));
   });
 
   test('three bars in a set is stopped by the clause, not computed', () {
