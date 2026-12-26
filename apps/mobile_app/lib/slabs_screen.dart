@@ -954,7 +954,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
             const SizedBox(height: 3),
             Text(
               trf('not designed: the project has not set {0}', [
-                _missing.join(', '),
+                _missing.map(tr).join(', '),
               ]),
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
