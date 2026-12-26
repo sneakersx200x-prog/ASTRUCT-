@@ -116,6 +116,17 @@ ModelFrame3 frame3ForModel(
   double? fcuForBeams,
   double? fyForBeams,
 
+  /// The beam design of each line, when a caller is building several frames of
+  /// the same building and has already designed the lines.
+  ///
+  /// The frame needs each line's design load, and the design is a pure function
+  /// of the model, the line and the two grades - nothing a load case changes.
+  /// The space-frame envelope builds eighteen frames of one building, so it
+  /// designed the same seven lines eighteen times over. The cache lives inside
+  /// one envelope call and is keyed by the line and the grades it was designed
+  /// on; a caller that passes none gets the same behaviour as before.
+  Map<String, BeamLineDesign?>? lineDesignCache,
+
   /// The floor's areal load before the factors, and its live part.
   ///
   /// Given, this is the **same** solve with the floor's own weight instead of
@@ -221,12 +232,23 @@ ModelFrame3 frame3ForModel(
   // above the base.
   var totalLoad = 0.0;
   for (final line in lines) {
-    final design = designBeamLineWithLoads(
-      model,
-      line,
-      fcu: fcuForBeams,
-      fy: fyForBeams,
-    );
+    // The key carries everything the design depends on: which line, and the two
+    // grades it was designed on. The model is the caller's, and a cache passed
+    // into one call is one model's.
+    final cacheKey = lineDesignCache == null
+        ? null
+        : '${line.name}|${fcuForBeams ?? 'project'}|${fyForBeams ?? 'project'}';
+    final design = cacheKey != null && lineDesignCache!.containsKey(cacheKey)
+        ? lineDesignCache[cacheKey]
+        : designBeamLineWithLoads(
+            model,
+            line,
+            fcu: fcuForBeams,
+            fy: fyForBeams,
+          );
+    if (cacheKey != null && !lineDesignCache!.containsKey(cacheKey)) {
+      lineDesignCache[cacheKey] = design;
+    }
     // A line with no design has no load to give the frame. It is skipped rather
     // than given zero: a beam carrying nothing is a beam that is not there, and
     // the column design refuses the whole model on that input anyway.
@@ -598,9 +620,13 @@ Frame3Envelope frame3Envelope(
   // belongs to. The node numbering comes off the model and the sections, both
   // of which every case here shares, so the same index is the same column and
   // the same storey in every solve below.
+  // One beam design per line for the whole envelope: the eighteen cases differ
+  // in their live pattern, and the line's design is not a function of that.
+  final lineDesigns = <String, BeamLineDesign?>{};
   final probe = frame3ForModel(
     model,
     fcuMpa: fcuMpa,
+    lineDesignCache: lineDesigns,
     gRatio: gRatio,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
@@ -804,6 +830,7 @@ Frame3Envelope frame3Envelope(
           model,
           fcuMpa: fcuMpa,
           gRatio: gRatio,
+          lineDesignCache: lineDesigns,
           columnSideMmByCode: columnSideMmByCode,
           floorsPerGroup: floorsPerGroup,
           spanLiveFactor: entry.live,
