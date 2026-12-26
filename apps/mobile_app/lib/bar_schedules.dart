@@ -105,7 +105,12 @@ double? projectAggregateMm() {
   // No project open is the demo building, and the app's own values are what
   // every other screen designs it from - the same 20 mm the cover screen shows.
   if (p == null) return coverInputsFromAppState().aggregateSizeMm;
-  final mm = p.value<num>('cover', 'aggregateSize')?.toDouble();
+  // The aggregate module is where the size has its home, whichever screen
+  // typed it. A project saved before that kept the cover card's own copy, and
+  // it is read here so an old project's spacing check does not disappear.
+  final mm =
+      p.value<num>('aggregate', 'nominalMaxMm')?.toDouble() ??
+      p.value<num>('cover', 'aggregateSize')?.toDouble();
   if (mm == null || mm <= 0) return null;
   return mm;
 }
