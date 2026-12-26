@@ -162,6 +162,9 @@ void main() {
   _averageLoad();
   _slab();
   _method();
+  _depthSuggestion();
+  _slabSteel();
+  _continuous();
   _shakerTable();
 }
 
@@ -598,6 +601,128 @@ void _method() {
       expect(panelledMethodFor(liveKnm2: 5.0)!.method, 'table');
       expect(panelledMethodFor(liveKnm2: -1), isNull);
       expect(panelledMethodFor(liveKnm2: double.nan), isNull);
+    });
+  });
+}
+
+void _depthSuggestion() {
+  group('the depth the lecture suggests', () {
+    test('both worked examples come back as the lecture draws them', () {
+      // Slide 9: t = L/16. 10.5 m gives 656 and the lecture's own beam is 700;
+      // 9.0 m gives 562.5 and slide 51 takes 60 cm.
+      expect(panelledBeamDepthSuggestionMm(spanM: 10.5), 700);
+      expect(panelledBeamDepthSuggestionMm(spanM: 9.0), 600);
+      expect(panelledBeamDepthSuggestionMm(spanM: 12.0), 750);
+    });
+
+    test('a span that is not a number is not a depth', () {
+      expect(panelledBeamDepthSuggestionMm(spanM: 0), isNull);
+      expect(panelledBeamDepthSuggestionMm(spanM: -4), isNull);
+      expect(panelledBeamDepthSuggestionMm(spanM: double.nan), isNull);
+    });
+  });
+}
+
+void _slabSteel() {
+  group('the slab steel per metre', () {
+    test('the lecture own section comes back as 293 mm2/m', () {
+      // Slide 26: Mu = 6.96 kN.m/m on d = 80, fcu 25, fy 360, and the page
+      // prints As = 293 mm2/m before detailing 5 phi 10/m.
+      final as = panelledSlabAsMm2PerM(
+        momentKNmPerM: 6.96,
+        dMm: 80,
+        fcu: 25,
+        fy: 360,
+      )!;
+      expect(as, closeTo(293.0, 0.5));
+    });
+
+    test('the lecture 5 phi 10 is heavier than the design asks for', () {
+      final as = panelledSlabAsMm2PerM(
+        momentKNmPerM: 6.96,
+        dMm: 80,
+        fcu: 25,
+        fy: 360,
+      )!;
+      // 392.7 provided against 293 required: the lecture details more than its
+      // own number, which is why the sheet prints both.
+      expect(panelledSlabSteelMm2PerM, greaterThan(as));
+      expect(panelledSlabSteelMm2PerM / as, closeTo(1.34, 0.02));
+    });
+
+    test('no moment and no depth are not a steel area', () {
+      expect(
+        panelledSlabAsMm2PerM(momentKNmPerM: -1, dMm: 80, fcu: 25, fy: 360),
+        isNull,
+      );
+      expect(
+        panelledSlabAsMm2PerM(momentKNmPerM: 6.96, dMm: 0, fcu: 25, fy: 360),
+        isNull,
+      );
+      expect(
+        panelledSlabAsMm2PerM(
+          momentKNmPerM: double.nan,
+          dMm: 80,
+          fcu: 25,
+          fy: 360,
+        ),
+        isNull,
+      );
+    });
+  });
+}
+
+void _continuous() {
+  group('a beam over several bays', () {
+    // w = 20 kN/m on 10.0 m spans. The closed-form elastic results for equal
+    // spans under a uniform load are wL^2/8 at a support with two spans and
+    // wL^2/10 with three or more, and 9wL^2/128 sagging in a two-span beam.
+    // The solver has to land on those, because there is no coefficient table
+    // behind it to be wrong in a different way.
+    test('one bay is the simply supported wL^2/8', () {
+      final m = panelledContinuousMoments(
+        bays: 1,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxSaggingKNm, closeTo(250.0, 2.0));
+      expect(m.maxHoggingKNm, closeTo(0.0, 1.0));
+      expect(m.designMomentKNm, closeTo(250.0, 2.0));
+      expect(m.designShearKN, closeTo(100.0, 1.0));
+    });
+
+    test('two bays give wL^2/8 over the middle support', () {
+      final m = panelledContinuousMoments(
+        bays: 2,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxHoggingKNm, closeTo(-250.0, 2.0));
+      expect(m.maxSaggingKNm, closeTo(9 * 20.0 * 100 / 128, 2.0));
+      expect(m.designMomentKNm, closeTo(250.0, 2.0));
+    });
+
+    test('three bays give wL^2/10 at the interior support', () {
+      final m = panelledContinuousMoments(
+        bays: 3,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxHoggingKNm, closeTo(-200.0, 2.0));
+      expect(m.designMomentKNm, closeTo(200.0, 2.0));
+      expect(m.basis, contains('slide 4'));
+      expect(m.basis, contains('6-2-4'));
+    });
+
+    test('no bay and no load are not a beam', () {
+      expect(
+        panelledContinuousMoments(bays: 0, spanM: 10, lineLoadKNm: 20),
+        isNull,
+      );
+      expect(
+        panelledContinuousMoments(bays: 2, spanM: 10, lineLoadKNm: 0),
+        isNull,
+      );
     });
   });
 }
