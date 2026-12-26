@@ -497,6 +497,7 @@ class _CombinedPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: size,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
           color: color,

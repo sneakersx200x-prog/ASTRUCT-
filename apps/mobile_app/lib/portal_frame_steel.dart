@@ -487,6 +487,7 @@ class PortalJointSteelPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         color: colour,
         fontSize: size,
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,

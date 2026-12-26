@@ -31,6 +31,7 @@ abstract class _Base extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: MColors.dimension,
           fontSize: size,
           height: lineHeight(1),

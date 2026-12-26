@@ -258,6 +258,7 @@ class _PlanPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
           letterSpacing: track(0.8),
           fontWeight: FontWeight.w600,
@@ -288,6 +289,7 @@ class _PlanPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
           letterSpacing: track(0.8),
           fontWeight: FontWeight.w600,

@@ -510,6 +510,7 @@ class _SlabPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.8),
         fontWeight: FontWeight.w600,
@@ -828,6 +829,7 @@ class _ColumnPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,

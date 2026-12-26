@@ -362,6 +362,7 @@ class _TiePainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tCallout,
           letterSpacing: track(0.3),
           fontWeight: FontWeight.w600,
@@ -557,6 +558,7 @@ class _SpacingPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tDim,
           letterSpacing: track(0.2),
           fontWeight: FontWeight.w600,

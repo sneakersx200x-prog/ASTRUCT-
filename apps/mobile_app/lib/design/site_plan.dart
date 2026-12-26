@@ -410,6 +410,7 @@ class _SitePlanPainter extends CustomPainter {
       text: TextSpan(
         text: value,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: size,
           height: lineHeight(1.0),
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,

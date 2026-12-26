@@ -37,6 +37,7 @@ TextPainter _text(
     text: TextSpan(
       text: s,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
         color: c,
         fontWeight: w,

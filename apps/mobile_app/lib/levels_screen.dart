@@ -498,6 +498,7 @@ class _SectionPainter extends CustomPainter {
       text: TextSpan(
         text: label,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: bold ? ink : muted,
           fontSize: 9,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
@@ -577,6 +578,7 @@ class _FlatSite extends StatelessWidget {
                           ? 'The site is flat'
                           : 'The site is flat: tap to say so',
                       style: TextStyle(
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: color,
@@ -590,6 +592,7 @@ class _FlatSite extends StatelessWidget {
                           : 'the fall of the ground is his: until he says, '
                                 'every level away from the reading is unknown',
                       style: TextStyle(
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 9.5,
                         color: context.palette.muted,
                       ),

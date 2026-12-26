@@ -509,6 +509,7 @@ class _ColumnPickerState extends State<_ColumnPicker> {
     final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
     final edge = DemandBand.of(u).isEdge;
     return TextStyle(
+      fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: 11,
       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
       color: on ? p.brand : (edge ? (u >= 1.0 ? p.fail : p.review) : p.inkSoft),
@@ -937,6 +938,7 @@ class _MnPanel extends StatelessWidget {
               Text(
                 tr('THE SECTION THE CURVE IS DRAWN FOR'),
                 style: TextStyle(
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: track(1.6),
                   fontWeight: FontWeight.w700,
@@ -990,6 +992,7 @@ class _MnPanel extends StatelessWidget {
                     Text(
                       '${section.barCount}Φ${section.barDiaMm.round()}',
                       style: TextStyle(
+                        fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: p.ink,
@@ -1056,6 +1059,7 @@ class _MnPanel extends StatelessWidget {
                 Text(
                   badge,
                   style: TextStyle(
+                    fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: p.fail,
@@ -1238,6 +1242,7 @@ class _BiaxialPanel extends StatelessWidget {
                         child: Text(
                           'N = ${(cap * f).round()} kN',
                           style: TextStyle(
+                            fontFamilyFallback: const ['NotoSansArabic'],
                             fontSize: 10,
                             fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                             color: on ? p.brand : p.inkSoft,
@@ -1339,6 +1344,7 @@ class _BeamsPanel extends StatelessWidget {
                   child: Text(
                     lines[i].name,
                     style: TextStyle(
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -1577,6 +1583,7 @@ class _WallsPanel extends StatelessWidget {
                   child: Text(
                     '${walls[i].id}  ${(walls[i].t ?? 0).round()}×${(walls[i].length ?? 0).round()}',
                     style: TextStyle(
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                       color: on ? p.brand : p.inkSoft,
@@ -2241,6 +2248,7 @@ class BiaxialPainter extends CustomPainter {
           text: TextSpan(
             text: '${c.label} kN',
             style: TextStyle(
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8.5,
               fontWeight: FontWeight.w700,
               color: palette.brand,
@@ -2410,6 +2418,7 @@ class _Key extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             letterSpacing: track(1.2),
             fontWeight: FontWeight.w700,
@@ -2419,6 +2428,7 @@ class _Key extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 13,
             fontWeight: FontWeight.w800,
             color: p.ink,
@@ -2480,6 +2490,7 @@ class _Verdict extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: color,
@@ -2513,6 +2524,7 @@ class _EquationsCard extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               letterSpacing: track(1.6),
               fontWeight: FontWeight.w700,
@@ -2524,6 +2536,7 @@ class _EquationsCard extends StatelessWidget {
             Text(
               note!,
               style: TextStyle(
+                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10.5,
                 height: lineHeight(1.45),
                 color: p.inkSoft,
@@ -2540,6 +2553,7 @@ class _EquationsCard extends StatelessWidget {
                   Text(
                     '${r.symbol} = ${r.equation}',
                     style: TextStyle(
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       height: lineHeight(1.4),
                       fontWeight: FontWeight.w600,
@@ -2549,6 +2563,7 @@ class _EquationsCard extends StatelessWidget {
                   Text(
                     '= ${r.substitution}',
                     style: TextStyle(
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       height: lineHeight(1.4),
                       color: p.inkSoft,
@@ -2557,6 +2572,7 @@ class _EquationsCard extends StatelessWidget {
                   Text(
                     '= ${r.result} ${r.unit}',
                     style: TextStyle(
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11.5,
                       height: lineHeight(1.4),
                       fontWeight: FontWeight.w800,
@@ -2566,6 +2582,7 @@ class _EquationsCard extends StatelessWidget {
                   Text(
                     r.source,
                     style: TextStyle(
+                      fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 9.5,
                       height: lineHeight(1.4),
                       color: p.muted,
@@ -2592,6 +2609,7 @@ class _Line extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: small ? 10.5 : 11.5,
           height: lineHeight(1.45),
           color: context.palette.inkSoft,
@@ -2653,6 +2671,7 @@ class _SteelBar extends StatelessWidget {
             Text(
               '${tr('steel')} ${steel.pct.toStringAsFixed(2)}%',
               style: TextStyle(
+                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -2693,6 +2712,7 @@ class _Chip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10,
             letterSpacing: track(1.1),
             fontWeight: FontWeight.w800,
@@ -2729,6 +2749,7 @@ class _Step extends StatelessWidget {
         child: Text(
           t,
           style: TextStyle(
+            fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: on == null ? p.muted : p.ink,
@@ -2774,6 +2795,7 @@ class _ReadOut extends StatelessWidget {
           child: Text(
             value,
             style: TextStyle(
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: p.inkSoft,

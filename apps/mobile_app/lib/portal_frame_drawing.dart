@@ -48,6 +48,7 @@ TextPainter _tp(String text, Color colour, double size, {bool bold = false}) {
     text: TextSpan(
       text: text,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         color: colour,
         fontSize: size,
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,

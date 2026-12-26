@@ -80,6 +80,7 @@ class SlabPanel3D extends StatelessWidget {
               ],
             ),
             style: TextStyle(
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9,
               height: lineHeight(1.45),
               color: context.palette.muted,

@@ -178,6 +178,7 @@ class AggregateIsoPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           color: soft,
           fontSize: 10,
           // The app's own face, as `app_theme` sets for every other label.

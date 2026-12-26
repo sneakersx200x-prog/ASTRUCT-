@@ -261,6 +261,7 @@ class _StairViewPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: size,
           height: lineHeight(1.1),
           color: color,

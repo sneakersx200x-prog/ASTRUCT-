@@ -340,6 +340,7 @@ class _SectionPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
+        fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
@@ -596,6 +597,7 @@ class _CagePainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: size,
           letterSpacing: track(0.4),
           fontWeight: FontWeight.w600,
@@ -737,6 +739,7 @@ class _MomentPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: DrawingInk.tDim,
           letterSpacing: track(0.4),
           fontWeight: FontWeight.w600,

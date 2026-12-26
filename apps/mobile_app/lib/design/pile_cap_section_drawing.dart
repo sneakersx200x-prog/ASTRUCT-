@@ -309,6 +309,7 @@ class _SectionPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: small ? DrawingInk.tDim : DrawingInk.tCallout,
           letterSpacing: track(0.6),
           fontWeight: FontWeight.w600,
