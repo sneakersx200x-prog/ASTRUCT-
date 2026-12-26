@@ -10,6 +10,7 @@ import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
+import 'design/dashboard_quantities.dart';
 import 'materials/project_materials.dart';
 import 'design/dashboard_screen.dart';
 import 'plan_editor/plan_doc.dart';
@@ -314,20 +315,17 @@ Widget _dashboard() {
   final design = footingsForModel(model, config: sampleFootingsConfig).results;
   double sum(double Function(FootingResult) of) =>
       design.fold(0.0, (a, r) => a + of(r));
-  final steelByElement = <String, double>{};
-  for (final e in elementsFromProject()) {
-    final kg = e.totalKg * e.elements;
-    if (kg <= 0) continue;
-    steelByElement[e.kind] = (steelByElement[e.kind] ?? 0) + kg;
-  }
-  final concreteByElement = <String, double>{};
-  for (final r in design) {
-    concreteByElement['Footing'] =
-        (concreteByElement['Footing'] ?? 0) + r.concreteM3;
-  }
+  // One source for each quantity, and the total is the parts: the card used to
+  // print the footings' steel under "Reinforcing steel" while its parts came
+  // from the element schedules, so the parts did not add up to the total and
+  // the man prices work off that number.
+  final quantities = dashboardQuantities(
+    elements: elementsFromProject(),
+    footings: design,
+  );
   final widget = DashboardScreen(
-    concreteM3: sum((r) => r.concreteM3),
-    steelKg: sum((r) => r.kgTotal),
+    concreteM3: quantities.concreteM3,
+    steelKg: quantities.steelKg,
     formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
     checks: _dashChecks(design),
@@ -336,8 +334,8 @@ Widget _dashboard() {
     floors: model.floors,
     widthM: model.xSpans.fold<double>(0, (a, s) => a + s),
     depthM: model.ySpans.fold<double>(0, (a, s) => a + s),
-    steelByElement: steelByElement,
-    concreteByElement: concreteByElement,
+    steelByElement: quantities.steelByElement,
+    concreteByElement: quantities.concreteByElement,
     materials: _dashMaterials(model, design),
   );
   _dashKey = key;

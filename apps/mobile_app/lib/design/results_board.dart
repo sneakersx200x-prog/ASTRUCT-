@@ -30,9 +30,19 @@ class BoardCheck {
     this.providedValue,
     this.requiredValue,
     this.reason,
+    this.element,
   });
 
   final String label;
+
+  /// The element this row is a check of, named by the engine that produced it -
+  /// a footing code, a column line, an element id from the chain. Null for a
+  /// check of the building rather than of an element.
+  ///
+  /// The board groups by this, so the name has to come from the engine and not
+  /// from the screen: a screen that names elements is a second place the
+  /// building's own names are spelled.
+  final String? element;
   final String? note;
   final String? value;
 

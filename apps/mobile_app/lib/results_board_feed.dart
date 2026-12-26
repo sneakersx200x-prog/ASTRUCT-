@@ -65,7 +65,7 @@ List<BoardCheck> boardRowsFromAggregate(Iterable<AggregateCheck> checks) => [
 /// is a rename and nothing else. `notApplicable` keeps its own state: a check
 /// the element does not need is not a check that failed to compute, and the
 /// screen must not send him looking for a number that was never wanted.
-BoardCheck boardRowFromCap(CapCheck check) {
+BoardCheck boardRowFromCap(CapCheck check, {String? element}) {
   final state = switch (check.verdict) {
     CapVerdict.withinLimit => BoardState.ok,
     CapVerdict.overLimit => BoardState.fail,
@@ -75,6 +75,7 @@ BoardCheck boardRowFromCap(CapCheck check) {
   final demand = check.demand;
   final capacity = check.capacity;
   return BoardCheck(
+    element: element,
     label: check.name,
     value: demand == null ? null : '${demand.toStringAsFixed(1)} ${check.unit}',
     minLimit: capacity == null
@@ -91,9 +92,10 @@ BoardCheck boardRowFromCap(CapCheck check) {
   );
 }
 
-List<BoardCheck> boardRowsFromCap(Iterable<CapCheck> checks) => [
-  for (final c in checks) boardRowFromCap(c),
-];
+List<BoardCheck> boardRowsFromCap(
+  Iterable<CapCheck> checks, {
+  String? element,
+}) => [for (final c in checks) boardRowFromCap(c, element: element)];
 
 /// One clear-spacing row, as a board row.
 ///
@@ -155,6 +157,7 @@ List<BoardCheck> boardRowsFromLevels(Iterable<LevelCheck> checks) => [
 /// the row carries the two sides and the difference, and its state is the
 /// chain's own answer within the chain's own tolerance.
 BoardCheck boardRowFromChain(ChainCheck check) => BoardCheck(
+  element: check.elementId,
   label: 'balance ${check.elementId}',
   value:
       '${check.inKN.toStringAsFixed(3)} in / ${check.outKN.toStringAsFixed(3)} out',
@@ -440,4 +443,63 @@ String boardVerdict(
     return 'REVIEW: this element has no checks, so nothing closes it';
   }
   return worstVerdict(words, passLine: passLine);
+}
+
+/// One element's board: its engine-given name, its rows, and its verdict.
+class ElementBoard {
+  const ElementBoard({
+    required this.element,
+    required this.rows,
+    required this.verdict,
+  });
+
+  /// The engine's own name for the element. The board never spells one.
+  final String element;
+  final List<BoardCheck> rows;
+
+  /// `boardVerdict`'s answer for this element's rows, not a second reduction.
+  final String verdict;
+
+  bool get fails => verdict.startsWith('FAIL');
+  bool get reviews => verdict.startsWith('REVIEW');
+  bool get passes => verdict.startsWith('OK');
+}
+
+/// The building's rows, grouped by the element each one is a check of.
+///
+/// A flat list is not a board: twelve columns and ninety-odd beam spans give
+/// hundreds of rows, and a page of hundreds of rows is a list nobody reads. The
+/// first level is the element with its verdict and its count; the second is its
+/// rows.
+///
+/// The order is worst first - failing elements, then reviewing, then passing -
+/// and inside a group the order the engines produced. Rows with no element (a
+/// check of the building rather than of a member) group under the empty name
+/// and are listed first, because a building-level check that failed is not
+/// less urgent than a footing's.
+List<ElementBoard> groupBoard(List<BoardCheck> rows) {
+  final byElement = <String, List<BoardCheck>>{};
+  for (final r in rows) {
+    byElement.putIfAbsent(r.element ?? '', () => []).add(r);
+  }
+  final groups = [
+    for (final e in byElement.entries)
+      ElementBoard(
+        element: e.key,
+        rows: List.unmodifiable(e.value),
+        verdict: boardVerdict(e.value),
+      ),
+  ];
+  int rank(ElementBoard g) => g.fails ? 0 : (g.reviews ? 1 : 2);
+  groups.sort((a, b) {
+    final r = rank(a).compareTo(rank(b));
+    if (r != 0) return r;
+    // A building-level group first inside its band, then by name so the order
+    // does not move between builds.
+    if (a.element.isEmpty != b.element.isEmpty) {
+      return a.element.isEmpty ? -1 : 1;
+    }
+    return a.element.compareTo(b.element);
+  });
+  return groups;
 }
