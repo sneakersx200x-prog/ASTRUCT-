@@ -22,6 +22,12 @@ lib/design/beam_drawings.dart 3
 lib/design/combined_footing_drawing.dart 1
 lib/design/continuous_beam_diagrams.dart 1
 lib/design/dashboard_screen.dart 26
+# drawing_ink.levelPainter is a top-level function with no BuildContext, so it
+# cannot ask the theme for its style. Its TextStyle names Manrope and the
+# NotoSansArabic fallback itself, so every glyph is drawn once: the defect this
+# test guards against is not here, and what the count sees is the shape of the
+# code, not its result. It comes off the list when a painter can reach the theme.
+lib/design/drawing_ink.dart 1
 lib/design/eq_view.dart 3
 lib/design/footing_drawings.dart 2
 lib/design/force_line_painters.dart 1

@@ -237,17 +237,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(width: 4),
                       Text(
                         tr('Dashboard'),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const [
-                            'IBMPlexSansArabic',
-                            'NotoSansMath',
-                            'NotoSansArabic',
-                          ],
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: p.ink,
-                        ),
+                        // The theme already carries Manrope and the Arabic
+                        // fallback, so this takes its family from there
+                        // instead of naming it again: a TextStyle built from
+                        // scratch paints every Arabic glyph twice.
+                        style: Theme.of(context).textTheme.bodyMedium!
+                            .copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink,
+                            ),
                       ),
                       const Spacer(),
                       Text(
