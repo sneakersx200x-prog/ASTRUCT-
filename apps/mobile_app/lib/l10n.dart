@@ -3731,6 +3731,10 @@ const Map<String, String> _ar = {
   'deflection': 'الترخيم',
   'ribbed span': 'البحر المضلّع',
   'stability': 'الاتزان',
+  'the size cannot be poured with the mesh under it: {0}': 'المقاس مش هيتصب بالشبكة اللي تحته: {0}',
+  'not computed until you enter: {0}': 'مش محسوب لحد ما تدخل: {0}',
+  'not implemented in the app: {0} - the clause has not been read, so there is no verdict': 'مش منفّذ في البرنامج: {0} — البند مش مقروء، فمفيش حكم',
+  'the size is inside every limit': 'المقاس داخل تحت كل الحدود',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

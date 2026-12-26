@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'aggregate_engine.dart';
+import 'l10n.dart';
 import 'aggregate_iso.dart';
 import 'app_state.dart';
 import 'cover_inputs.dart' show AggregateType, CoverInputs;
@@ -160,18 +161,32 @@ class _AggregateScreenState extends State<AggregateScreen> {
   /// What the state means here, naming the checks that produced it: a word is
   /// not information, and «مدخلات ناقصة» alone does not say which field.
   static String _stateLine(AggregateResult r) {
+    // The line is a template with its list in a slot, not a sentence built in
+    // the code: Arabic assembled here has no key, so it stays Arabic on an
+    // English screen and reorders inside a right-to-left line.
     if (r.state == CheckState.fail) {
-      return 'المقاس مش هيتصب بالشبكة اللي تحته: ${r.failures.map((c) => c.title).join('، ')}';
+      return trf('the size cannot be poured with the mesh under it: {0}', [
+        // The list separator is the reader's own: an Arabic sentence with a
+        // Latin comma in it is the same half-translated line as an English
+        // word in an Arabic sentence.
+        tr(r.failures.map((c) => c.title).join(isArabic ? '، ' : ', ')),
+      ]);
     }
     if (r.missingInputChecks.isNotEmpty) {
-      return 'مش محسوب لحد ما تدخل: ${r.missingInputChecks.map(_fieldOf).join('، ')}';
+      return trf('not computed until you enter: {0}', [
+        tr(r.missingInputChecks.map(_fieldOf).join(isArabic ? '، ' : ', ')),
+      ]);
     }
     final notBuilt = r.unimplementedChecks.map((c) => c.title).toList();
     if (r.fire.state == CheckState.review) notBuilt.add(r.fire.table);
     if (notBuilt.isNotEmpty) {
-      return 'مش منفّذ في البرنامج: ${notBuilt.join('، ')} — البند مش مقروء، فمفيش حكم';
+      return trf(
+        'not implemented in the app: {0} - the clause has not been read, so '
+        'there is no verdict',
+        [tr(notBuilt.join(isArabic ? '، ' : ', '))],
+      );
     }
-    return 'المقاس داخل تحت كل الحدود';
+    return tr('the size is inside every limit');
   }
 
   @override

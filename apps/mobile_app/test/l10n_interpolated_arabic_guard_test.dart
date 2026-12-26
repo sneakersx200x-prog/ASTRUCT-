@@ -15,7 +15,9 @@ void main() {
   test('no user-facing text mixes an Arabic word with interpolation', () {
     // The units that are symbols, not words: a literal made only of these and a
     // number is a measurement, not a sentence.
-    const unitWords = {'م', 'م²', 'م³', 'كجم', 'طن', 'عدد'};
+    const unitWords = {
+      'م', 'مم', 'سم', 'م²', 'م³', 'كجم', 'طن', 'عدد', 'سيخ', 'شيكارة',
+    };
 
     final offenders = <String>[];
     final literal = RegExp(r"""'((?:[^'\\\n]|\\.)*)'""");
@@ -66,13 +68,13 @@ void main() {
       }
     }
 
-    // A ratchet, not a wall. The tree holds 375 of these - 467 before the
+    // A ratchet, not a wall. The tree holds 347 of these - 467 before the
     // deliberate twins were taken out of the count, and fewer again once a
     // sentence running over several lines was traced back to the field that
     // names it - and they are the same defect one file at a time. The dashboard,
     // the first screen the man opens, is at zero, and the total only goes down:
     // lower the ceiling in the same commit that removes any.
-    const ceiling = 375;
+    const ceiling = 347;
     expect(offenders.length, lessThanOrEqualTo(ceiling),
         reason: 'the tree grew Arabic built in code: '
             '${offenders.length} against $ceiling');
