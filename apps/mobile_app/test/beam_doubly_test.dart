@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
 import 'package:astruct/k_limits.dart';
+import 'package:astruct/slab_engine.dart' show flexureAs;
 
 // Doubly reinforced rectangular section, ECP 203-2025 cl. 4-2-1-2-د:
 // Eq [4-6] and [4-7] printed p.4-8, the five conditions printed p.4-9.
@@ -410,5 +411,152 @@ void main() {
     expect(r.asPrimeNegRight, 0);
     expect(r.doublyNote, contains('hogging left face'));
     expect(r.doublyNote.contains('hogging right face'), isFalse);
+  });
+
+  // ---- the three defects found on 26 Dec, one test each -------------------
+  //
+  // Each one fails if the fix is reverted: the value asserted is the number the
+  // correct rule produces, and the wrong rule produces a different one.
+
+  test('the hogging face floor is the minimum at dT, not the sagging face\'s dB',
+      () {
+    // A 300 x 600 with the top layer at dT = 528.5 and the bottom at
+    // dB = 549.0: the two faces do not share an effective depth, so they cannot
+    // share a floor.
+    final r = designBeam(
+      width: 300,
+      depth: 600,
+      fcu: 25,
+      fy: 420,
+      cover: 35,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      mildSteel: false,
+      muPos: 40,
+      muNegLeft: 70,
+      muNegRight: 70,
+      qSupport: 0,
+    );
+    const fcd = 0.67 * 25 / 1.5;
+    const fyd = 420 / 1.15;
+    double floorAt(double d) => beamAsMinMm2(
+          widthMm: 300,
+          effectiveDepthMm: d,
+          depthMm: 600,
+          fcu: 25,
+          fy: 420,
+          asFlexMm2: flexureAs(70, d, fcd, fyd, b: 300),
+          mildSteel: false,
+        ).mm2;
+    expect(r.dTop, lessThan(r.dBottom), reason: 'the top face is the shallower');
+    final atTop = floorAt(r.dTop);
+    final atBottom = floorAt(r.dBottom);
+    expect(atTop, isNot(closeTo(atBottom, 1e-6)),
+        reason: 'the two faces must not share a floor');
+    // No floor at all: the raw flexural steel, which is what the normal path
+    // returned before.
+    expect(r.asNegLeft,
+        greaterThan(flexureAs(70, r.dTop, fcd, fyd, b: 300) + 1e-6),
+        reason: 'the hogging face had no minimum at all');
+    expect(r.asNegLeft, closeTo(atTop, 1e-6),
+        reason: 'the floor must be computed at dT, not at dB');
+    expect(r.asNegRight, closeTo(atTop, 1e-6));
+  });
+
+  test('item 2 takes 15 d_b of the compressed bar on each face', () {
+    // Hogging only: the compressed bar is the bottom one, and before this the
+    // beam had no item 2 limit at all (it keyed off the sagging compression
+    // steel alone).
+    final hog = designBeam(
+      width: 300,
+      depth: 600,
+      fcu: 25,
+      fy: 420,
+      cover: 35,
+      bottomBar: 20,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 40,
+      muNegLeft: 250,
+      muNegRight: 250,
+      qSupport: 0,
+    );
+    expect(hog.compressionStirrupLimitMm, closeTo(15 * 20, 1e-9),
+        reason: 'the hogging face holds its compression steel at the bottom');
+
+    // Sagging only: the compressed bar is the top one.
+    final sag = designBeam(
+      width: 300,
+      depth: 600,
+      fcu: 25,
+      fy: 420,
+      cover: 35,
+      bottomBar: 20,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 250,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 0,
+    );
+    expect(sag.compressionStirrupLimitMm, closeTo(15 * 16, 1e-9));
+
+    // Both faces: the smallest governs.
+    final both = designBeam(
+      width: 300,
+      depth: 600,
+      fcu: 25,
+      fy: 420,
+      cover: 35,
+      bottomBar: 20,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 250,
+      muNegLeft: 250,
+      muNegRight: 250,
+      qSupport: 0,
+    );
+    expect(both.compressionStirrupLimitMm, closeTo(15 * 16, 1e-9));
+  });
+
+  test('a grade outside the printed rows is a REVIEW with a reason', () {
+    final r = designBeam(
+      width: 300,
+      depth: 600,
+      fcu: 25,
+      fy: 800,
+      cover: 35,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 100,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 0,
+      clearSpanM: 6,
+    );
+    expect(rMaxRowFor(800).unsupported, isTrue);
+    expect(rMaxRowFor(800).fy, 700, reason: 'the row used is the end row');
+    expect(r.review, contains('outside the rows'));
+    expect(r.review, contains('800'));
+    expect(r.review, contains('700'));
+    // A printed grade is not a review.
+    final ok = designBeam(
+      width: 300,
+      depth: 600,
+      fcu: 25,
+      fy: 420,
+      cover: 35,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 100,
+      muNegLeft: 0,
+      muNegRight: 0,
+      qSupport: 0,
+      clearSpanM: 6,
+    );
+    expect(ok.review ?? '', isNot(contains('outside the rows')));
   });
 }

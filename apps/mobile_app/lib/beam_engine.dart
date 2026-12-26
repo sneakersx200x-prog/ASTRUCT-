@@ -1414,6 +1414,36 @@ BeamResult designBeam({
     flangeThicknessMm: flangeThicknessMm,
     mildSteel: mildSteel,
   );
+  // The hogging faces take the same clause with their own effective depth: dT,
+  // not the sagging face's dB. One number for both faces put the bottom face's
+  // floor on the top face, and a floor is only a floor for the depth it was
+  // computed at.
+  BeamMinSteel asMinTopFor(double asFlexMm2) => beamAsMinMm2(
+    widthMm: width,
+    effectiveDepthMm: dT,
+    depthMm: depth,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
+    flangeWidthMm: bf,
+    flangeThicknessMm: flangeThicknessMm,
+    mildSteel: mildSteel,
+  );
+  // A grade outside the rows the flexure tables print: rMaxRowFor clamps to the
+  // nearest end row while the rest of the design keeps the real f_y, so the
+  // limit is one grade's number applied to another. That is a review with a
+  // reason written on it, not a number printed in silence.
+  final FlexureLimitRow gradeRow = rMaxRowFor(fy);
+  final String? gradeReview = gradeRow.unsupported
+      ? 'REVIEW | f_y ${fy.toStringAsFixed(0)} N/mm2 is outside the rows '
+            'printed in Table 4-2 (p.4-7): '
+            '${kTable42.first.fy.toStringAsFixed(0)} to '
+            '${kTable42.last.fy.toStringAsFixed(0)}. The limit is taken from '
+            'the nearest printed row (f_y '
+            '${gradeRow.fy.toStringAsFixed(0)}), while the steel strength stays '
+            'f_y ${fy.toStringAsFixed(0)}: the limit and the strength are then '
+            'two different grades. Design the line for a printed grade'
+      : null;
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
   // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
@@ -1556,6 +1586,7 @@ BeamResult designBeam({
           fcu: fcu,
           fy: fy,
           muKnm: muPos,
+          compressionBarDiameter: topBar,
         )
       : null;
   final xRect = pastLimit && doublyPos == null ? aLimit : xRectRaw;
@@ -1601,10 +1632,33 @@ BeamResult designBeam({
           fcu: fcu,
           fy: fy,
           muKnm: muKnm,
+          compressionBarDiameter: bottomBar,
         )
       : null;
   final doublyNegLeft = doublyFace(muNegLeft);
   final doublyNegRight = doublyFace(muNegRight);
+  // The hogging faces' own flexural steel and their own minimum: the floor is
+  // computed from the face's flexural requirement at dT, so the number printed
+  // as a minimum is the minimum of the face it is printed against.
+  final double asNegFlexLeftMm2 = muNegLeft > 0
+      ? flexureAs(muNegLeft, dT, fcd, fyd, b: width)
+      : 0.0;
+  final double asNegFlexRightMm2 = muNegRight > 0
+      ? flexureAs(muNegRight, dT, fcd, fyd, b: width)
+      : 0.0;
+  final double asNegLeftProvided = muNegLeft > 0
+      ? maxOf2(
+          doublyNegLeft?.as ?? asNegFlexLeftMm2,
+          asMinTopFor(asNegFlexLeftMm2).mm2,
+        )
+      : 0.0;
+  final double asNegRightProvided = muNegRight > 0
+      ? maxOf2(
+          doublyNegRight?.as ?? asNegFlexRightMm2,
+          asMinTopFor(asNegFlexRightMm2).mm2,
+        )
+      : 0.0;
+
   final List<String> doublyParts = [
     if (doublyPos != null) doublyPos.note,
     if (doublyNegLeft != null) 'hogging left face: ${doublyNegLeft.note}',
@@ -1735,19 +1789,8 @@ BeamResult designBeam({
       dT,
       asMinTotalMm2,
       asPosProvided,
-      muNegLeft > 0
-          ? maxOf2(
-              doublyNegLeft?.as ?? flexureAs(muNegLeft, dT, fcd, fyd, b: width),
-              asMinTotalMm2,
-            )
-          : 0.0,
-      muNegRight > 0
-          ? maxOf2(
-              doublyNegRight?.as ??
-                  flexureAs(muNegRight, dT, fcd, fyd, b: width),
-              asMinTotalMm2,
-            )
-          : 0.0,
+      asNegLeftProvided,
+      asNegRightProvided,
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       kKlimFor(fy) * fcd * width * dB * dB / 1e6,
       muPos,
@@ -1848,9 +1891,23 @@ BeamResult designBeam({
   // the compression steel holds more than one diameter the smallest governs. It
   // is a detailing limit on the ties, not a strength limit on the section, so it
   // is applied here, after the flexure has decided there is compression steel.
-  final double compressionStirrupLimitMm = (doublyPos?.asPrime ?? 0) > 0
-      ? 15 * topBar
+  // The compressed bar is a different bar on each face: a sagging face holds
+  // its compression steel at the top (topBar), a hogging face holds it at the
+  // bottom (bottomBar). One diameter for both faces put the top bar's 15 d_b on
+  // a face whose compressed bar is the bottom one, and left a beam that is
+  // doubly at a hogging face alone with no limit at all.
+  final bool tiesOverCompressedTop = (doublyPos?.asPrime ?? 0) > 0;
+  final bool tiesOverCompressedBottom =
+      (doublyNegLeft?.asPrime ?? 0) > 0 || (doublyNegRight?.asPrime ?? 0) > 0;
+  final double compressionStirrupLimitMm = tiesOverCompressedTop
+      ? (tiesOverCompressedBottom
+            ? minOf2(15 * topBar, 15 * bottomBar)
+            : 15 * topBar)
+      : tiesOverCompressedBottom
+      ? 15 * bottomBar
       : 0;
+  final double compressedBarForTies =
+      compressionStirrupLimitMm == 15 * bottomBar ? bottomBar : topBar;
   final bool compressionStirrupsGovern =
       compressionStirrupLimitMm > 0 && shearSpacing > compressionStirrupLimitMm;
   final double shearSpacingForTies = compressionStirrupsGovern
@@ -1862,13 +1919,14 @@ BeamResult designBeam({
       ? 'REVIEW | cl 4-2-1-2-d item 2 (printed p.4-9): the ties over the '
             'compression steel have to be at most 15 d_b = '
             '${compressionStirrupLimitMm.toStringAsFixed(0)} mm for a T'
-            '${topBar.toStringAsFixed(0)} compressed bar, and that is below the '
+            '${compressedBarForTies.toStringAsFixed(0)} compressed bar, and '
+            'that is below the '
             '75 mm this app treats as too tight to build. The section needs a '
             'larger compressed bar or a larger section'
       : compressionStirrupsGovern
       ? 'cl 4-2-1-2-d item 2 (printed p.4-9): the tie spacing is set by the '
             'compressed bar, not by the shear: 15 d_b of T'
-            '${topBar.toStringAsFixed(0)} = '
+            '${compressedBarForTies.toStringAsFixed(0)} = '
             '${compressionStirrupLimitMm.toStringAsFixed(0)} mm against the '
             'shear spacing ${shearSpacing.toStringAsFixed(0)} mm'
       : null;
@@ -1935,8 +1993,8 @@ BeamResult designBeam({
     dT,
     asMinTotalMm2,
     asPosProvided,
-    doublyNegLeft?.as ?? flexureAs(muNegLeft, dT, fcd, fyd, b: width),
-    doublyNegRight?.as ?? flexureAs(muNegRight, dT, fcd, fyd, b: width),
+    asNegLeftProvided,
+    asNegRightProvided,
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
     muPos,
@@ -1967,7 +2025,8 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    steelCeilingReview ??
+    gradeReview ??
+        steelCeilingReview ??
         flange48Review ??
         (compressionStirrupLimitMm > 0 && compressionStirrupLimitMm < 75
             ? compressionStirrupReview
