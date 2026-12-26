@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/design/dashboard_quantities.dart';
 import 'package:astruct/bar_schedule.dart';
-import 'package:astruct/footing_engine.dart';
 
 ElementSchedule _schedule(String kind, double kg, {int count = 1}) =>
     ElementSchedule(
