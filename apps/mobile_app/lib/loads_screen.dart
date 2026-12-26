@@ -531,9 +531,12 @@ class _Field extends StatelessWidget {
                   ),
                   SizedBox(height: 3),
                   Text(
-                    tr(
-                      '${spec.sheet} ${spec.cell}${changed ? '  ·  ${tr('changed by you')}' : ''}',
-                    ),
+                    // A cell reference is not a sentence: it is a sheet name and
+                    // a cell id, both Latin, and the only words in it are the
+                    // note, which is translated on its own. `tr` around the
+                    // assembled string looked for a key that can never exist,
+                    // so the guard was right and the wrapper was wrong.
+                    '${spec.sheet} ${spec.cell}${changed ? '  ·  ${tr('changed by you')}' : ''}',
                     style: MTypeSheet.of(context).meta.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const [
