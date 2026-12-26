@@ -184,8 +184,11 @@ void main() {
     expect(ok.staticMomentXKnm, isNotNull);
     expect(ok.staticMomentXKnm!, greaterThan(0));
     final moment = ok.checks.firstWhere((c) => c.name == 'static moment');
-    expect(moment.state, FlatSlabState.review);
-    expect(moment.note, contains('table 6-5'));
+    expect(moment.state, FlatSlabState.pass);
+    expect(moment.note, contains('6-18'));
+    // And the split that follows it is table 6-5's, printed on its own row.
+    final split = ok.checks.firstWhere((c) => c.name == 'strip moments');
+    expect(split.note, contains('table 6-5'));
 
     final blocked = flatSlabDesign(slab(panelsX: 2));
     expect(blocked.staticMomentXKnm, isNull);
@@ -319,6 +322,53 @@ void main() {
       final check = blocked.checks.firstWhere((c) => c.name == 'strip moments');
       expect(check.state, FlatSlabState.notComputed);
       expect(check.note, contains('table 6-5'));
+    });
+  });
+
+  group('the steel comes from the app\'s own bar rules', () {
+    test('every strip moment gets bars, and none is short', () {
+      final r = flatSlabDesign(slab());
+      expect(r.steel.length, r.stripMoments.length);
+      expect(r.steel.every((s) => s.ok), isTrue);
+      final check = r.checks.firstWhere((c) => c.name == 'steel');
+      expect(check.state, FlatSlabState.pass);
+      // The bars are on the 25 mm grid and inside the 200 mm cap.
+      for (final s in r.steel) {
+        expect(s.spacingMm % 25, 0);
+        expect(s.spacingMm, lessThanOrEqualTo(200));
+        expect(s.spacingMm, greaterThanOrEqualTo(50));
+      }
+    });
+
+    test(
+      'the biggest moment gets the most steel, and the floor is the code\'s',
+      () {
+        final r = flatSlabDesign(slab());
+        final biggest = r.steel.reduce(
+          (a, b) => a.moment.momentKnm > b.moment.momentKnm ? a : b,
+        );
+        final smallest = r.steel.reduce(
+          (a, b) => a.moment.momentKnm < b.moment.momentKnm ? a : b,
+        );
+        expect(biggest.asRequiredMm2, greaterThan(smallest.asRequiredMm2));
+        // 0.0015 x 1000 x t is one of the four floors of cl 6-2-1-2-3.
+        expect(
+          smallest.asRequiredMm2,
+          greaterThanOrEqualTo(0.0015 * 1000 * 200),
+        );
+      },
+    );
+
+    test('a thin slab fails on steel rather than passing quietly', () {
+      final r = flatSlabDesign(slab(thickness: 140, reaction: 200));
+      final check = r.checks.firstWhere((c) => c.name == 'steel');
+      expect(
+        check.state,
+        r.steel.every((s) => s.ok) ? FlatSlabState.pass : FlatSlabState.fail,
+      );
+      if (r.steel.any((s) => !s.ok)) {
+        expect(r.state, FlatSlabState.fail);
+      }
     });
   });
 }

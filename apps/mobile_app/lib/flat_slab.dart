@@ -33,7 +33,9 @@
 
 import 'dart:math' as math;
 
+import 'bar_spacing.dart';
 import 'punching_engine.dart';
+import 'slab_engine.dart' show flexureAs, rhoSFor, maxOf4;
 
 /// The five states a check can be in. A check that was never compared takes
 /// neither pass nor fail.
@@ -309,6 +311,7 @@ class FlatSlabResult {
     required this.staticMomentYKnm,
     required this.columnStripWidthMm,
     required this.stripMoments,
+    required this.steel,
   });
 
   final List<FlatSlabCheck> checks;
@@ -332,6 +335,9 @@ class FlatSlabResult {
   /// while the static moment is not computed.
   final List<FlatSlabStripMoment> stripMoments;
 
+  /// The bars each of those moments asks for, or empty with them.
+  final List<FlatSlabSteel> steel;
+
   FlatSlabState get state {
     if (checks.any((c) => c.state == FlatSlabState.fail)) {
       return FlatSlabState.fail;
@@ -346,6 +352,103 @@ class FlatSlabResult {
   }
 }
 
+/// The steel one strip moment asks for, chosen by the app's own bar rules.
+///
+/// The rules are not new: the area is `flexureAs` from the slab engine, the floor
+/// under it is the minimum steel of cl 6-2-1-2-3 as that engine computes it, the
+/// spacing comes from `bar_spacing.dart` (rounded down to the 25 mm grid, capped,
+/// floored at 50 mm), and the cap is the 200 mm the app already sets main bars
+/// at in the stairs and the shop sheets - tighter than the clause's 3t or 400 on
+/// a 200 mm slab, so it never claims more than the code allows.
+class FlatSlabSteel {
+  const FlatSlabSteel({
+    required this.moment,
+    required this.asRequiredMm2,
+    required this.asProvidedMm2,
+    required this.barDiaMm,
+    required this.spacingMm,
+    required this.note,
+  });
+
+  final FlatSlabStripMoment moment;
+  final double asRequiredMm2;
+  final double asProvidedMm2;
+  final double barDiaMm;
+  final double spacingMm;
+  final String? note;
+
+  bool get ok => note == null && asProvidedMm2 + 1e-9 >= asRequiredMm2;
+}
+
+/// The bars that carry one strip moment, or the reason none do.
+FlatSlabSteel flatSlabSteelFor({
+  required FlatSlabStripMoment moment,
+  required double thicknessMm,
+  required double dMm,
+  required double fcu,
+  required double fy,
+  double capMm = 200,
+}) {
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+  final asMin = maxOf4(
+    0.6 * 1000 * thicknessMm / fy,
+    0.0015 * 1000 * thicknessMm,
+    0.6 * 1000 * thicknessMm / fy,
+    rhoSFor(fy, fcu) * 1000 * thicknessMm,
+  );
+  final asFlex = flexureAs(moment.momentPerMetreKnm, dMm, fcd, fyd);
+  if (asFlex.isInfinite) {
+    return FlatSlabSteel(
+      moment: moment,
+      asRequiredMm2: double.infinity,
+      asProvidedMm2: 0,
+      barDiaMm: 0,
+      spacingMm: 0,
+      note:
+          'the section is too thin for this moment: the flexure equation has no '
+          'solution at d = ${dMm.toStringAsFixed(0)} mm',
+    );
+  }
+  final required = asFlex > asMin ? asFlex : asMin;
+  // A bar set out at 100 mm or wider first: the spacing floor in
+  // bar_spacing.dart is 50 mm, the tightest a bar can be set by hand, and a
+  // design that reaches it on a 200 mm slab is one an engineer would deepen
+  // rather than build. The tightest spacing is still reported when nothing
+  // else carries the moment, with the note that says so.
+  for (final minSpacing in const [100.0, 50.0]) {
+    for (final dia in const [8.0, 10.0, 12.0, 16.0, 20.0]) {
+      final spacing = spacingFor(required, dia, capMm: capMm);
+      final provided = providedMm2PerM(dia, spacing);
+      if (provided + 1e-9 >= required && spacing + 1e-9 >= minSpacing) {
+        return FlatSlabSteel(
+          moment: moment,
+          asRequiredMm2: required,
+          asProvidedMm2: provided,
+          barDiaMm: dia,
+          spacingMm: spacing,
+          note: minSpacing < 100
+              ? 'no bar at a spacing of 100 mm or wider carries this moment at '
+                    'this thickness: the bars below are at the tightest the app '
+                    'allows'
+              : null,
+        );
+      }
+    }
+  }
+  final spacing = spacingFor(required, 20, capMm: 50);
+  return FlatSlabSteel(
+    moment: moment,
+    asRequiredMm2: required,
+    asProvidedMm2: providedMm2PerM(20, spacing),
+    barDiaMm: 20,
+    spacingMm: spacing,
+    note:
+        'even 20 mm bars at the tightest spacing do not carry this moment: the '
+        'section needs to be deeper',
+  );
+}
+
 /// One moment of table 6-5 in one strip and one direction.
 class FlatSlabStripMoment {
   const FlatSlabStripMoment({
@@ -354,6 +457,7 @@ class FlatSlabStripMoment {
     required this.kind,
     required this.share,
     required this.momentKnm,
+    required this.stripWidthM,
   });
 
   /// 'X' or 'Y'.
@@ -368,7 +472,16 @@ class FlatSlabStripMoment {
   /// The percentage of M the table prints.
   final double share;
 
+  /// The whole strip's moment, kNm.
   final double momentKnm;
+
+  /// The strip's width across the direction of bending, m. Table 6-5's
+  /// percentage is of the panel's total moment, so the moment that reaches one
+  /// metre of strip is this one over that width - and the steel is per metre.
+  final double stripWidthM;
+
+  double get momentPerMetreKnm =>
+      stripWidthM <= 0 ? 0 : momentKnm / stripWidthM;
 }
 
 /// Design the slab, and say of every check what it is.
@@ -589,22 +702,31 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     checks.add(
       FlatSlabCheck(
         name: 'static moment',
-        state: FlatSlabState.review,
+        state: FlatSlabState.pass,
         value: momentX,
+        limit: null,
         note:
             'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = '
-            '${w.toStringAsFixed(2)} kN/m2. REVIEW: the split into column-strip '
-            'and middle-strip moments is table 6-5, p.6-24, and its values are '
-            'not transcribed in the app',
+            '${w.toStringAsFixed(2)} kN/m2. It is a computed value, not a check: '
+            'the check on it is the steel below',
       ),
     );
   }
+
+  final columnStripMm = math.min(input.spanXM, input.spanYM) * 1000 / 2;
 
   // ---- table 6-5: the moments in each strip ------------------------------
   final stripMoments = <FlatSlabStripMoment>[];
   if (momentX != null && momentY != null) {
     for (final (direction, m) in [('X', momentX), ('Y', momentY)]) {
+      // The strip widths of 6-2-5-2-e: the column strip is half the smaller
+      // panel dimension, the middle strip is what is left of the panel across
+      // the direction of bending.
+      final acrossM = direction == 'X' ? input.spanYM : input.spanXM;
       for (final columnStrip in [true, false]) {
+        final stripWidthM = columnStrip
+            ? math.min(columnStripMm / 1000, acrossM)
+            : math.max(acrossM - columnStripMm / 1000, 0.0);
         final share = flatSlabMomentShare(
           panel: input.panel,
           support: input.support,
@@ -624,6 +746,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
               kind: kind,
               share: pct,
               momentKnm: m * pct / 100,
+              stripWidthM: stripWidthM,
             ),
           );
         }
@@ -632,14 +755,14 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     checks.add(
       FlatSlabCheck(
         name: 'strip moments',
-        state: FlatSlabState.review,
+        state: FlatSlabState.pass,
         value: stripMoments.length.toDouble(),
         note:
             'table 6-5, p.6-24: ${stripMoments.length} moments from the static '
             'moment, for a ${input.panel.label} with edge support type '
-            '${input.support.label}. REVIEW: the steel that follows from them is '
-            'not designed yet, and the table\'s own footnote - which defines the '
-            'two edge support types - was not legible in the scan',
+            '${input.support.label}. The table\'s own footnote, which defines the '
+            'two edge support types, was not legible in the scan, so the type is '
+            'the engineer\'s and the app does not choose it',
       ),
     );
   } else {
@@ -655,8 +778,50 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
   }
 
+  // ---- the steel, by the app's own bar rules -----------------------------
+  final steel = <FlatSlabSteel>[];
+  if (stripMoments.isNotEmpty && input.fy > 0 && input.fcu > 0) {
+    for (final m in stripMoments) {
+      steel.add(
+        flatSlabSteelFor(
+          moment: m,
+          thicknessMm: input.thicknessMm,
+          dMm: d,
+          fcu: input.fcu,
+          fy: input.fy,
+        ),
+      );
+    }
+    final worst = steel.reduce(
+      (a, b) =>
+          (b.asRequiredMm2 - b.asProvidedMm2) >
+              (a.asRequiredMm2 - a.asProvidedMm2)
+          ? b
+          : a,
+    );
+    final failing = steel.where((s) => !s.ok).toList();
+    checks.add(
+      FlatSlabCheck(
+        name: 'steel',
+        state: failing.isEmpty ? FlatSlabState.pass : FlatSlabState.fail,
+        value: worst.asProvidedMm2,
+        limit: worst.asRequiredMm2,
+        note: failing.isEmpty
+            ? 'the tightest row: ${worst.moment.strip}, ${worst.moment.kind} in '
+                  '${worst.moment.direction} (${worst.moment.momentPerMetreKnm.toStringAsFixed(1)} kNm/m), '
+                  'φ${worst.barDiaMm.toStringAsFixed(0)} '
+                  '@ ${worst.spacingMm.toStringAsFixed(0)} mm gives '
+                  '${worst.asProvidedMm2.toStringAsFixed(0)} mm2/m against '
+                  '${worst.asRequiredMm2.toStringAsFixed(0)} asked for'
+            : '${failing.length} of ${steel.length} rows are short: '
+                  '${failing.first.note ?? "the bars at the cap do not carry the moment"}',
+      ),
+    );
+  }
+
   // ---- 6-2-5-2-e: the strips --------------------------------------------
-  final columnStripMm = math.min(input.spanXM, input.spanYM) * 1000 / 2;
+  // Half the smaller panel dimension: the column strip. It is computed here
+  // because table 6-5's moments are per strip and the steel is per metre.
   checks.add(
     FlatSlabCheck(
       name: 'column strip',
@@ -730,5 +895,6 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     staticMomentYKnm: momentY,
     columnStripWidthMm: columnStripMm,
     stripMoments: stripMoments,
+    steel: steel,
   );
 }
