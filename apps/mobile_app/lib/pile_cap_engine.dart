@@ -541,10 +541,13 @@ class PileCapDesign {
     anchorageRatio = ldAdopted / availableAnchorage;
 
     // Quantities, his C287 to C291.
+    // Each direction's bars run along the other span: the X bars cross the
+    // length, the Y bars cross the width. This read `barsX` twice and the width
+    // twice, so a rectangular cap was weighed as if it were square and both
+    // directions had the X count.
     steelBottomKg =
-        barsX *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
+        (barsX * (i.lengthMm - 2 * i.coverMm) +
+            barsY * (i.widthMm - 2 * i.coverMm)) /
         1000 *
         (_barArea(i.bottomBarMm) / 1e6 * 7850);
     // cl. 6-7-2-2-6: 0.10% of the gross section, each way, for shrinkage and
@@ -572,7 +575,9 @@ class PileCapDesign {
         1000 *
         (_barArea(topBarMmChosen) / 1e6 * 7850);
     concreteM3 = i.lengthMm * i.widthMm * i.thicknessMm / 1e9;
-    formworkM2 = 4 * i.lengthMm * i.thicknessMm / 1e6;
+    // The four faces are two of each side, not four of the long one: a square
+    // cap was right by accident and a rectangular one was over-measured.
+    formworkM2 = 2 * (i.lengthMm + i.widthMm) * i.thicknessMm / 1e6;
 
     // Validation block, his C47 to C60.
     minEdgeDistance = math.min(
