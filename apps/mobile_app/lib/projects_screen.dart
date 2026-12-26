@@ -12,6 +12,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
+import 'deadline.dart';
 import 'new_project_screen.dart';
 import 'project_store.dart';
 import 'l10n.dart';
@@ -53,6 +54,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   int _tab = 0;
   bool _loaded = false;
 
+  /// The list read, with a deadline the screen can cancel when it goes away.
+  Deadline<List<Project>>? _deadline;
+
   /// Why the last rename did not go through, in words, until the next one does.
   String? _renameNote;
 
@@ -73,11 +77,21 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     _refresh();
   }
 
+  @override
+  void dispose() {
+    _deadline?.cancel();
+    super.dispose();
+  }
+
   Future<void> _refresh() async {
     List<Project> list;
     var failed = false;
     try {
-      list = await _store.list().timeout(AppState.storeTimeout);
+      _deadline = Deadline<List<Project>>(
+        _store.list(),
+        AppState.storeTimeout,
+      );
+      list = await _deadline!.future;
     } catch (e) {
       // A load that fails must end in words, not in a spinner. A spinner that
       // never stops is a screen with no answer on it, and the reader has no

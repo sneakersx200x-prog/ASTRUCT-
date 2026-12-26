@@ -14,6 +14,7 @@ import '../../app_state.dart';
 import '../assistant_screen.dart';
 import 'online_config.dart';
 import 'online_store.dart';
+import '../../deadline.dart';
 
 class OnlineAssistantSection extends StatefulWidget {
   const OnlineAssistantSection({super.key, this.store});
@@ -26,6 +27,9 @@ class OnlineAssistantSection extends StatefulWidget {
 
 class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
   late final OnlineStore _store = widget.store ?? OnlineStore();
+
+  /// The read, with a deadline the section can cancel when it goes away.
+  Deadline<OnlineConfig>? _deadline;
   final TextEditingController _base = TextEditingController();
   final TextEditingController _model = TextEditingController();
   final TextEditingController _key = TextEditingController();
@@ -43,6 +47,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
 
   @override
   void dispose() {
+    _deadline?.cancel();
     _base.dispose();
     _model.dispose();
     _key.dispose();
@@ -51,7 +56,11 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
 
   Future<void> _load() async {
     try {
-      final c = await _store.load().timeout(AppState.storeTimeout);
+      _deadline = Deadline<OnlineConfig>(
+        _store.load(),
+        AppState.storeTimeout,
+      );
+      final c = await _deadline!.future;
       if (!mounted) return;
       setState(() {
         _base.text = c.baseUrl;
