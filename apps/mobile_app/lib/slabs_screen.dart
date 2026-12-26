@@ -19,6 +19,8 @@ import 'slab_engine.dart';
 import 'slab_panel_3d.dart';
 import 'slab_panel_continuity.dart';
 import 'slab_schedule.dart';
+import 'flat_slab.dart';
+import 'flat_slab_view.dart';
 import 'ribbed_slab.dart' show effectiveSpanMm;
 import 'slab_deflection.dart';
 import 'slab_deflection_verdict.dart';
@@ -49,6 +51,60 @@ class SlabPanelList extends StatefulWidget {
 }
 
 class _SlabPanelListState extends State<SlabPanelList> {
+  /// Which slab this module designs: the solid panels it has always designed,
+  /// or the flat slab. A type inside the module, not a screen of its own.
+  bool _flat = false;
+
+  /// The flat slab's state, told up by its view, so the module's badge and the
+  /// table under it cannot disagree.
+  FlatSlabState _flatState = FlatSlabState.notComputed;
+
+  /// The flat slab's state in the app's own vocabulary. A panel that was not
+  /// computed is PARTIAL, never a pass.
+  ElementStatus _statusOfFlat(FlatSlabState s) => switch (s) {
+    FlatSlabState.pass => ElementStatus.working,
+    FlatSlabState.fail => ElementStatus.fail,
+    FlatSlabState.review => ElementStatus.review,
+    FlatSlabState.notComputed => ElementStatus.partial,
+    FlatSlabState.notApplicable => ElementStatus.partial,
+  };
+
+  Widget _typeRow(BuildContext context) {
+    Widget chip(String label, bool on, VoidCallback onTap) => Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: on
+                ? context.palette.brand.withValues(alpha: 0.14)
+                : context.palette.card,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: on ? context.palette.brand : context.palette.hairline,
+            ),
+          ),
+          child: Text(
+            tr(label),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+              color: on ? context.palette.brand : context.palette.inkSoft,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        chip('solid', !_flat, () => setState(() => _flat = false)),
+        const SizedBox(width: 8),
+        chip('flat', _flat, () => setState(() => _flat = true)),
+      ],
+    );
+  }
+
   // His thickness is the project's, not this widget's. It used to live here as
   // a constant: what he typed changed the screen he was looking at and nothing
   // else, so leaving the tab and coming back showed the number it started with.
@@ -145,7 +201,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
     // two apart.
     _enteredMm = parseNumber(_thickness.text);
     final t = _enteredMm ?? 0;
-    if (widget.onStatus != null && panels.isNotEmpty) {
+    // The solid panels report their verdict only while they are the ones on
+    // screen. Without the guard a post-frame callback from the solid branch
+    // landed after the flat view had reported, and the module's badge said
+    // INVALID INPUT (the empty solid panel) over a flat slab that had passed.
+    if (!_flat && widget.onStatus != null && panels.isNotEmpty) {
       final statuses = _statusesOf(panels, t);
       final word = _panelsWordOf(statuses);
       final status = _panelsStatusOf(statuses);
@@ -156,89 +216,85 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _reportButton(),
+        _typeRow(context),
         const SizedBox(height: 10),
-        SectionLabel(tr('THE SLAB'), trailing: tr('one thickness')),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            SizedBox(
-              width: 76,
-              child: Text(
-                tr('Thickness'),
-                style: MTypeSheet.of(context).item.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const [
-                    'IBMPlexSansArabic',
-                    'NotoSansMath',
-                    'NotoSansArabic',
-                  ],
-                  fontSize: 11,
+        if (_flat)
+          FlatSlabView(
+            onState: (s) {
+              if (!mounted) return;
+              // Reported every build; the sheet ignores a word it already has.
+              // De-duplicating here instead left the badge on the solid
+              // panels' word after switching away from the flat slab and back.
+              if (s != _flatState) setState(() => _flatState = s);
+              widget.onStatus?.call(tr(s.label), _statusOfFlat(s));
+            },
+          )
+        else ...[
+          _reportButton(),
+          const SizedBox(height: 10),
+          SectionLabel(tr('THE SLAB'), trailing: tr('one thickness')),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              SizedBox(
+                width: 76,
+                child: Text(
+                  tr('Thickness'),
+                  style: MTypeSheet.of(context).item.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
+                    fontSize: 11,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(
-              width: 74,
-              child: TextField(
-                controller: _thickness,
-                onChanged: (v) {
-                  // An emptied field takes the thickness back out of the
-                  // project rather than writing the app's opening 140 over his
-                  // edit. Writing a number here is what made an edit look
-                  // reverted: he cleared the thickness, left the screen, came
-                  // back, and the 140 the app opened on was there again as if
-                  // he had set it.
-                  AppState.instance.setSlabThicknessMm(parseNumber(v));
-                  setState(() {});
-                },
-                textAlign: TextAlign.center,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                style: MTypeSheet.of(context).value.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const [
-                    'IBMPlexSansArabic',
-                    'NotoSansMath',
-                    'NotoSansArabic',
-                  ],
-                  fontSize: 14,
-                ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                  filled: true,
-                  fillColor: context.palette.fill.withValues(alpha: 0.05),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                      color: context.palette.fill.withValues(alpha: 0.12),
+              SizedBox(
+                width: 74,
+                child: TextField(
+                  controller: _thickness,
+                  onChanged: (v) {
+                    // An emptied field takes the thickness back out of the
+                    // project rather than writing the app's opening 140 over his
+                    // edit. Writing a number here is what made an edit look
+                    // reverted: he cleared the thickness, left the screen, came
+                    // back, and the 140 the app opened on was there again as if
+                    // he had set it.
+                    AppState.instance.setSlabThicknessMm(parseNumber(v));
+                    setState(() {});
+                  },
+                  textAlign: TextAlign.center,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: MTypeSheet.of(context).value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
+                    fontSize: 14,
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    filled: true,
+                    fillColor: context.palette.fill.withValues(alpha: 0.05),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: context.palette.fill.withValues(alpha: 0.12),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Text(
-              ' mm',
-              style: MTypeSheet.of(context).unit.copyWith(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const [
-                  'IBMPlexSansArabic',
-                  'NotoSansMath',
-                  'NotoSansArabic',
-                ],
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                _wu == null
-                    ? tr(
-                        'no design load: a load is missing on the Loads screen',
-                      )
-                    : tr('load {0} kN/m2, from the Loads screen')
-                          .replaceAll('{0}', sym(_wu!.toStringAsFixed(2))),
-                style: MTypeSheet.of(context).meta.copyWith(
+              Text(
+                ' mm',
+                style: MTypeSheet.of(context).unit.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const [
                     'IBMPlexSansArabic',
@@ -247,77 +303,96 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _materialsStrip(context),
-        const SizedBox(height: 16),
-        if (panels.every((p) {
-          final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
-          final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
-          return short > 0 && long / short < 2;
-        }))
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: context.palette.review.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: context.palette.review.withValues(alpha: 0.45),
-              ),
-            ),
-            child: Text(
-              tr(
-                    'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.',
-                  )
-                  // The bay and the ratio are read from the panels on screen,
-                  // not written in: they were 5.0 by 6.0 and 1.20 on every
-                  // project, which was the default building's bay.
-                  // The pair reads the way the panel rows print it and the way a
-                  // bay is written: the short side first. The sentence had the
-                  // long side in the first slot, so it said 6.0 by 5.0 above a
-                  // row that said 5.0 x 6.0.
-                  .replaceAll("{0}", sym(_widestShort.toStringAsFixed(1)))
-                  .replaceAll("{1}", sym(_widestLong.toStringAsFixed(1)))
-                  .replaceAll("{2}", sym(_widestRatio.toStringAsFixed(2)))
-                  .replaceAll("{3}", sym(panels.length.toString()))
-                  .replaceAll(
-                    "{4}",
-                    sym(_live?.toStringAsFixed(2) ?? '\u2014'),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  _wu == null
+                      ? tr(
+                          'no design load: a load is missing on the Loads screen',
+                        )
+                      : tr('load {0} kN/m2, from the Loads screen')
+                            .replaceAll('{0}', sym(_wu!.toStringAsFixed(2))),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                   ),
-              style: TextStyle(
-                fontSize: 11,
-                height: lineHeight(1.45),
-                color: context.palette.ink,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _materialsStrip(context),
+          const SizedBox(height: 16),
+          if (panels.every((p) {
+            final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+            final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
+            return short > 0 && long / short < 2;
+          }))
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: context.palette.review.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: context.palette.review.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Text(
+                tr(
+                      'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.',
+                    )
+                    // The bay and the ratio are read from the panels on screen,
+                    // not written in: they were 5.0 by 6.0 and 1.20 on every
+                    // project, which was the default building's bay.
+                    // The pair reads the way the panel rows print it and the way a
+                    // bay is written: the short side first. The sentence had the
+                    // long side in the first slot, so it said 6.0 by 5.0 above a
+                    // row that said 5.0 x 6.0.
+                    .replaceAll("{0}", sym(_widestShort.toStringAsFixed(1)))
+                    .replaceAll("{1}", sym(_widestLong.toStringAsFixed(1)))
+                    .replaceAll("{2}", sym(_widestRatio.toStringAsFixed(2)))
+                    .replaceAll("{3}", sym(panels.length.toString()))
+                    .replaceAll(
+                      "{4}",
+                      sym(_live?.toStringAsFixed(2) ?? '\u2014'),
+                    ),
+                style: TextStyle(
+                  fontSize: 11,
+                  height: lineHeight(1.45),
+                  color: context.palette.ink,
+                ),
               ),
             ),
+          SectionLabel(tr('PANELS'), trailing: tr('tap one for its checks')),
+          const SizedBox(height: 4),
+          // The word at the top of the sheet, with the sentence behind it: which
+          // panel asks, and what it is asking, in the check's own numbers.
+          ?_askingStrip(panels, t),
+          for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
+          const SizedBox(height: 16),
+          Text(
+            tr(
+              'A panel is designed as a one-way solid slab when its long span is at least twice its short '
+              'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
+              'slabs are still named as that type and left undesigned, with the reason, rather than given a '
+              'number from an engine that does not cover them yet.',
+            ),
+            style: MTypeSheet.of(context).meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const [
+                'IBMPlexSansArabic',
+                'NotoSansMath',
+                'NotoSansArabic',
+              ],
+              height: 1.5,
+            ),
           ),
-        SectionLabel(tr('PANELS'), trailing: tr('tap one for its checks')),
-        const SizedBox(height: 4),
-        // The word at the top of the sheet, with the sentence behind it: which
-        // panel asks, and what it is asking, in the check's own numbers.
-        ?_askingStrip(panels, t),
-        for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
-        const SizedBox(height: 16),
-        Text(
-          tr(
-            'A panel is designed as a one-way solid slab when its long span is at least twice its short '
-            'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
-            'slabs are still named as that type and left undesigned, with the reason, rather than given a '
-            'number from an engine that does not cover them yet.',
-          ),
-          style: MTypeSheet.of(context).meta.copyWith(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const [
-              'IBMPlexSansArabic',
-              'NotoSansMath',
-              'NotoSansArabic',
-            ],
-            height: 1.5,
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -754,8 +829,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
       return ElementStatus.invalid;
     }
     if (all.any((s) => s == ElementStatus.review)) return ElementStatus.review;
-    if (all.any((s) => s == ElementStatus.partial))
+    if (all.any((s) => s == ElementStatus.partial)) {
       return ElementStatus.partial;
+    }
     return ElementStatus.working;
   }
 

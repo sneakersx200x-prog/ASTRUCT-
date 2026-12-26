@@ -59,6 +59,7 @@ class FlatSlabCheck {
     required this.note,
     this.value,
     this.limit,
+    this.isCheck = true,
   });
 
   final String name;
@@ -66,6 +67,13 @@ class FlatSlabCheck {
   final String note;
   final double? value;
   final double? limit;
+
+  /// False on a row that prints a computed number rather than a comparison:
+  /// the static moment, the strip moments, the column strip's width. Such a row
+  /// is not a check, so it carries no verdict - a "passes" beside a number
+  /// nothing was compared to reads as a check that passed, and it is the same
+  /// defect as a FAIL on a number that was never computed.
+  final bool isCheck;
 }
 
 /// Which edge the panel has, which is a column of table 6-3.
@@ -285,8 +293,14 @@ class FlatSlabInput {
   final FlatSlabPanel panel;
   final FlatSlabSupport support;
 
+  /// True when the project has not entered a cover. A cover of -1 is the
+  /// caller saying so: the slab's effective depth is then not the engineer's
+  /// number, and nothing measured on it is his.
+  bool get coverEntered => coverMm >= 0;
+
   /// h - cover - bar/2: the depth the punching perimeter is measured on.
-  double get effectiveDepthMm => thicknessMm - coverMm - barDiaMm / 2;
+  double get effectiveDepthMm =>
+      coverEntered ? thicknessMm - coverMm - barDiaMm / 2 : 0;
 
   double get selfWeightKnm2 => thicknessMm / 1000 * 25;
 
@@ -343,13 +357,14 @@ class FlatSlabResult {
     // design is not a failure: the equivalent frame that would answer it is not
     // implemented, and the failing condition stays visible on its own row.
     if (staticMomentXKnm == null) return FlatSlabState.notComputed;
-    if (checks.any((c) => c.state == FlatSlabState.fail)) {
+    final compared = checks.where((c) => c.isCheck);
+    if (compared.any((c) => c.state == FlatSlabState.fail)) {
       return FlatSlabState.fail;
     }
-    if (checks.any((c) => c.state == FlatSlabState.review)) {
+    if (compared.any((c) => c.state == FlatSlabState.review)) {
       return FlatSlabState.review;
     }
-    if (checks.any((c) => c.state == FlatSlabState.notComputed)) {
+    if (compared.any((c) => c.state == FlatSlabState.notComputed)) {
       return FlatSlabState.notComputed;
     }
     return FlatSlabState.pass;
@@ -492,6 +507,20 @@ class FlatSlabStripMoment {
 FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   final checks = <FlatSlabCheck>[];
   final d = input.effectiveDepthMm;
+  if (!input.coverEntered) {
+    // The cover is the project's, and a project without one has no effective
+    // depth: every number below would be measured from a cover the engineer
+    // never gave. The sheet says INVALID INPUT for the same reason.
+    checks.add(
+      const FlatSlabCheck(
+        name: 'cover',
+        state: FlatSlabState.notComputed,
+        note:
+            'the cover is not entered for the project, so the effective depth '
+            'and every number measured on it are not the engineer\'s',
+      ),
+    );
+  }
   final panelThickness = input.panelThicknessMm;
   final dPanel = panelThickness - input.coverMm - input.barDiaMm / 2;
 
@@ -707,6 +736,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       FlatSlabCheck(
         name: 'static moment',
         state: FlatSlabState.pass,
+        isCheck: false,
         value: momentX,
         limit: null,
         note:
@@ -760,6 +790,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       FlatSlabCheck(
         name: 'strip moments',
         state: FlatSlabState.pass,
+        isCheck: false,
         value: stripMoments.length.toDouble(),
         note:
             'table 6-5, p.6-24: ${stripMoments.length} moments from the static '
@@ -830,6 +861,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     FlatSlabCheck(
       name: 'column strip',
       state: FlatSlabState.pass,
+      isCheck: false,
       value: columnStripMm,
       note:
           '6-2-5-2-e, p.6-19: half the smaller panel dimension; the middle strip '

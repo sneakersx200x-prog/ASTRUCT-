@@ -79,3 +79,23 @@ engine rather than a second engine beside it.
 - `flutter pub get` on `apps/mobile_app` succeeds on this tree.
 - A cold `flutter analyze` on `apps/mobile_app` takes longer than two minutes,
   so the gate needs a run of its own rather than the tail of a feature run.
+
+## Where the flat slab stands after the in-module wiring
+
+- It is a type inside the slabs module: two chips, `solid` and `flat`, on the
+  module's own PANELS tab. `lib/flat_slab.dart` is the engine and
+  `lib/flat_slab_view.dart` the view; `slab_engine.dart` is untouched.
+- The badge above the module and the panel's own line are the same verdict, and
+  two defects were found getting there:
+  1. The solid branch posted its verdict after the flat view had posted its own,
+     so the badge read INVALID INPUT (the empty solid panels) over a flat slab
+     that had passed. The solid branch now reports only while it is on screen,
+     and the flat view reports every build while the sheet ignores a word it
+     already holds.
+  2. Rows that print a computed number and compare it with nothing carried
+     `passes`. The static moment, the strip moments and the column strip's width
+     are now `isCheck: false`: no verdict word, and they no longer take part in
+     the panel's verdict.
+- A project with no cover entered gives a flat slab no effective depth, so the
+  panel is `not computed` with the cover row saying so, never a pass on a
+  zero-thickness slab.

@@ -414,4 +414,30 @@ void main() {
     expect(xMiddle.stripWidthM, closeTo(3.0, 1e-9));
     expect(yMiddle.stripWidthM, closeTo(4.0, 1e-9));
   });
+
+  test('a project with no cover has no effective depth and no design', () {
+    final r = flatSlabDesign(
+      FlatSlabInput(
+        spanXM: 6,
+        spanYM: 5,
+        thicknessMm: 200,
+        coverMm: -1, // not entered
+        barDiaMm: 12,
+        columnXmm: 400,
+        columnYmm: 400,
+        columnReactionKn: 300,
+        fcu: 30,
+        fy: 420,
+        panelsX: 3,
+        panelsY: 3,
+        liveLoadKnm2: 3,
+        deadLoadKnm2: 5,
+        adjacentSpanDiff: 0.05,
+      ),
+    );
+    final cover = r.checks.firstWhere((c) => c.name == 'cover');
+    expect(cover.state, FlatSlabState.notComputed);
+    expect(r.effectiveDepthMm, 0);
+    expect(r.state, isNot(FlatSlabState.pass));
+  });
 }

@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/flat_slab_view.dart';
+import 'package:astruct/slab_screen.dart';
 
 import 'app_frame.dart';
 
@@ -44,18 +44,11 @@ void main() {
 
     await tester.pumpWidget(
       appFrame(
-        RepaintBoundary(
-          key: const ValueKey('shot'),
-          child: const Material(
-            color: Colors.transparent,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(12),
-              child: FlatSlabView(),
-            ),
-          ),
-        ),
+        RepaintBoundary(key: const ValueKey('shot'), child: const SlabScreen()),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('flat'));
     await tester.pumpAndSettle();
 
     Future<void> shot(String name) async {
@@ -73,10 +66,7 @@ void main() {
     }
 
     await shot('flat-slab.png');
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -600),
-    );
+    await tester.drag(find.byType(SlabScreen), const Offset(0, -700));
     await tester.pumpAndSettle();
     await shot('flat-slab-steel.png');
   });

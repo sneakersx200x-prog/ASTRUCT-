@@ -43,7 +43,9 @@ class _FlatSlabViewState extends State<FlatSlabView> {
       spanXM: _v(_spanX),
       spanYM: _v(_spanY),
       thicknessMm: _v(_thickness),
-      coverMm: cover,
+      // -1 is "not entered": the cover module has no value, and the design
+      // refuses rather than measuring from a cover nobody gave.
+      coverMm: cover > 0 ? cover : -1,
       barDiaMm: 12,
       columnXmm: _v(_column),
       columnYmm: _v(_column),
@@ -301,8 +303,11 @@ class _FlatSlabViewState extends State<FlatSlabView> {
                     const SizedBox(width: 10),
                     SizedBox(
                       width: 78,
+                      // A value row prints no verdict: nothing was compared on
+                      // it, and "passes" beside a number that no limit was set
+                      // against is a verdict the reader would take for a check.
                       child: Text(
-                        tr(c.state.label),
+                        c.isCheck ? tr(c.state.label) : '',
                         textAlign: TextAlign.end,
                         style: TextStyle(
                           fontSize: 10,
