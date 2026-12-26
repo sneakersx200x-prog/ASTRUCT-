@@ -487,8 +487,9 @@ DxfDocument columnPlanSheet({
     final endZone = g.confineLengthMm;
     // A spacing of zero is not a count: dividing by it gives Infinity, and
     // Infinity.toInt() is the crash the guard test was failing on.
-    final endCount =
-        g.stirrupEndMm <= 0 ? 0 : (endZone / g.stirrupEndMm).ceil() * 2;
+    final endCount = g.stirrupEndMm <= 0
+        ? 0
+        : (endZone / g.stirrupEndMm).ceil() * 2;
     final midCount = endZone <= 0 || g.stirrupMidMm <= 0
         ? 0
         : ((height - 2 * endZone) / g.stirrupMidMm).ceil();
@@ -993,6 +994,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   /// the site has to guess the datum of.
   final markLabel = levels?.input.benchmarkLabel;
   final markLevel = levels?.input.benchmarkLevelM;
+
   /// Two levels on one line, for a plate that draws a member with a top and a
   /// soffit: the beam's top and its soffit, the slab's top and its soffit, both
   /// against the same mark. The convention is the sections': the top is at the
@@ -2088,15 +2090,15 @@ DxfDocument columnStoreySheet({
     var fit = fitOf(d);
     for (var pass = 0; pass < 4; pass++) {
       // The scale-based size puts the drawing's nominal 140-unit words at the
-    // sheet's size. A drawing with a smaller word than that still has to hold
-    // the floor, so it is corrected once against its own smallest word.
-    var printed = baseText * wordScale * fit;
-    if (d.smallestText > 0 && d.smallestText * fit < sheet.smallMm) {
-      wordScale *= sheet.smallMm / (d.smallestText * fit);
-      d = viewOf(g, part, wordScale);
-      fit = fitOf(d);
-      printed = d.smallestText * fit;
-    }
+      // sheet's size. A drawing with a smaller word than that still has to hold
+      // the floor, so it is corrected once against its own smallest word.
+      var printed = baseText * wordScale * fit;
+      if (d.smallestText > 0 && d.smallestText * fit < sheet.smallMm) {
+        wordScale *= sheet.smallMm / (d.smallestText * fit);
+        d = viewOf(g, part, wordScale);
+        fit = fitOf(d);
+        printed = d.smallestText * fit;
+      }
       if (printed <= 0 || (printed - sheet.smallMm).abs() < 1) break;
       wordScale *= sheet.smallMm / printed;
       d = viewOf(g, part, wordScale);
@@ -2126,11 +2128,12 @@ DxfDocument columnStoreySheet({
 
     for (var k = 0; k < 2; k++) {
       final part = k == 0 ? ColumnPart.elevation : ColumnPart.section;
-      final name = k == 0 ? 'ELEVATION' : 'SECTION';
       final s = settle(g, part, half, cellH);
       final ex = s.doc.extent;
       final cx = groupX + k * half + (half - s.w * s.fit) / 2;
-      final cy = groupY + sheet.smallMm * 3.2 +
+      final cy =
+          groupY +
+          sheet.smallMm * 3.2 +
           (cellH - sheet.smallMm * 3.2 - s.h * s.fit) / 2;
       doc.addDrawing(
         s.doc,
