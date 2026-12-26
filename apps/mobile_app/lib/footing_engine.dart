@@ -1181,7 +1181,7 @@ class FootingsDesign {
               'tension (cl 4-2-5-1, Eq 4-66, p.4-50; beta 0.75, Table 4-8, '
               'p.4-53)'
         : 'compression: the load falls inside the kern, so the dowel is in '
-              'compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, '
+              'compression and the 40 phi floor of cl 4-2-5-1-c, p.4-51, '
               'governs';
     final anchorageRouteAr = !eccentricityKnown
         ? 'شد، افتراضاً: مفيش حمل محوري تتقاس منه اللامركزية، فمفيش وش ضغط '
