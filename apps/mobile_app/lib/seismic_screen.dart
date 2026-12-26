@@ -85,7 +85,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
   final _planLength = TextEditingController();
   final _planWidth = TextEditingController();
   bool _baseIsolated = false;
-  bool _driftFixed = false;
+  DriftElementKind? _driftElements;
   final _friction = TextEditingController();
   final _requiredOverturning = TextEditingController();
   final _requiredSliding = TextEditingController();
@@ -164,7 +164,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     _planLength.text = i.planLengthM == null ? '' : _plain(i.planLengthM!);
     _planWidth.text = i.planWidthM == null ? '' : _plain(i.planWidthM!);
     _baseIsolated = i.baseIsolated;
-    _driftFixed = i.driftLimitFixedElements;
+    _driftElements = i.driftElements;
     _friction.text = i.frictionCoefficient == null
         ? ''
         : _plain(i.frictionCoefficient!);
@@ -256,7 +256,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     frictionCoefficient: _num(_friction),
     requiredOverturningFactor: _num(_requiredOverturning),
     requiredSlidingFactor: _num(_requiredSliding),
-    driftLimitFixedElements: _driftFixed,
+    driftElements: _driftElements,
   );
 
   /// The questions the engine cannot ask because its own fields default: the
@@ -670,10 +670,37 @@ class _SeismicScreenState extends State<SeismicScreen> {
               on: _baseIsolated,
               onTap: () => _set(() => _baseIsolated = !_baseIsolated),
             ),
+            // 8-8-3-2 p.153: three limits, and which one applies is the
+            // engineer's answer about the non-structural elements. Tapping the
+            // chosen one again clears it, because a building whose elements
+            // nobody has looked at has no limit, not the middle one.
             _Flag(
-              label: tr('Elements fixed so they cannot move'),
-              on: _driftFixed,
-              onTap: () => _set(() => _driftFixed = !_driftFixed),
+              label: tr('Brittle non-structural elements, adjacent (0.0050 h)'),
+              on: _driftElements == DriftElementKind.brittleAdjacent,
+              onTap: () => _set(
+                () => _driftElements =
+                    _driftElements == DriftElementKind.brittleAdjacent
+                    ? null
+                    : DriftElementKind.brittleAdjacent,
+              ),
+            ),
+            _Flag(
+              label: tr('Ductile non-structural elements (0.0075 h)'),
+              on: _driftElements == DriftElementKind.ductile,
+              onTap: () => _set(
+                () => _driftElements = _driftElements == DriftElementKind.ductile
+                    ? null
+                    : DriftElementKind.ductile,
+              ),
+            ),
+            _Flag(
+              label: tr('Elements fixed so they cannot move (0.010 h)'),
+              on: _driftElements == DriftElementKind.fixed,
+              onTap: () => _set(
+                () => _driftElements = _driftElements == DriftElementKind.fixed
+                    ? null
+                    : DriftElementKind.fixed,
+              ),
             ),
             _Num(
               label: tr('Friction coefficient, mu'),

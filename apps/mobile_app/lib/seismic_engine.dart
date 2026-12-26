@@ -113,6 +113,24 @@ class SoilFactors {
 /// the analysis gave it. The drift is nullable because the module does not run
 /// an analysis: without it theta is not computed, and a run without theta is
 /// not a seismic design (8-8-2-2 p.150-151).
+/// 8-8-3-2 p.153 item 1: the three drift limits, each attached to the kind of
+/// non-structural element the building has.
+///
+/// 0.0050 h for brittle elements that are adjacent (unreinforced masonry, a
+/// brittle facade close to the frame); 0.0075 h for ductile ones; 0.010 h for
+/// elements fixed so they cannot interact with the frame at all. The same
+/// clause's drift is d_r nu, and nu is table (8-10)'s importance-group number.
+enum DriftElementKind {
+  brittleAdjacent(0.0050),
+  ductile(0.0075),
+  fixed(0.010);
+
+  const DriftElementKind(this.ratio);
+
+  /// The limit as a fraction of the storey height, as printed.
+  final double ratio;
+}
+
 class SeismicStorey {
   const SeismicStorey({
     required this.heightM,
@@ -159,7 +177,7 @@ class SeismicInput {
     this.requiredOverturningFactor,
     this.requiredSlidingFactor,
     this.separateModels = false,
-    this.driftLimitFixedElements = false,
+    this.driftElements,
   });
 
   /// A place the table (8-2-b) p.119 names. Null with [agG] null is a stop.
@@ -223,9 +241,13 @@ class SeismicInput {
   /// amplification when the two directions are modelled separately.
   final bool separateModels;
 
-  /// Clause 8-8-3-2 p.154: 0.010 h for structures whose non-structural
-  /// elements are fixed so they cannot interact, 0.0075 h otherwise.
-  final bool driftLimitFixedElements;
+  /// Clause 8-8-3-2 p.153 item 1: which of the clause's three drift limits
+  /// applies is decided by the non-structural elements, and the clause prints
+  /// all three. Null is a question the engineer has not answered, not the
+  /// middle limit: the strictest of the three governs a building with
+  /// unreinforced masonry, and a default here would let that building through
+  /// on a limit it does not qualify for.
+  final DriftElementKind? driftElements;
 }
 
 /// A gate: a limit the chapter states, the clause and page that state it, and
@@ -523,7 +545,8 @@ enum VerticalCase {
   /// Horizontal and near-horizontal elements with spans of 20.0 m or more.
   longSpan,
 
-  /// Horizontal and near-horizontal cantilevers over 50.0 m, as printed.
+  /// Horizontal and near-horizontal cantilevers over 5.0 m, as printed on
+  /// 8-7-3-5-2 p.145 («الكوابيل ... التي تزيد على ٥٫٠ متر»).
   cantilever,
 
   /// Prestressed horizontal and near-horizontal beams.
@@ -553,9 +576,10 @@ class VerticalGate {
   final VerticalCase? caseName;
   final String reason;
 
-  /// True where the case turns on a printed number that looks like a
-  /// typographical error - the cantilever's 50.0 m. The row says the number and
-  /// asks the reader to check it; it does not choose a smaller one.
+  /// True where the case turns on a printed number the reader should check
+  /// against his own copy before relying on it. No case sets it today: the
+  /// cantilever's threshold was carried as 50.0 m as a suspected typographical
+  /// error, and printed 145 reads 5.0 m, which is not one.
   final bool reviewNumber;
 }
 
@@ -650,15 +674,13 @@ class SeismicActions {
             'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
       );
     }
-    if (longestCantileverM != null && longestCantileverM > 50.0) {
+    if (longestCantileverM != null && longestCantileverM > 5.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.cantilever,
         reason:
             'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
-            'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
-            'راجعه.',
-        reviewNumber: true,
+            'بيطلبها للكوابيل اللي تزيد على ٥٫٠ م (8-7-3-5-2 ص145).',
       );
     }
     if (prestressedBeams == true) {
@@ -704,7 +726,7 @@ class SeismicActions {
       caseName: null,
       reason:
           'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
-          'وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
+          'وأطول كابولي ≤ ٥٫٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
           'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
     );
   }
@@ -1706,10 +1728,13 @@ extension SeismicRun on SeismicActions {
         ),
     ];
 
-    // 10 — the drift limit, 8-8-3-2 p.154: d_r nu ≤ 0.0075 h, or 0.010 h for
-    // elements fixed so they cannot interact. nu is the same importance group
-    // as gamma_I (table 8-10 p.154).
-    final driftLimitRatio = i.driftLimitFixedElements ? 0.010 : 0.0075;
+    // 10 — the drift limit, 8-8-3-2 p.153: d_r nu ≤ 0.0050 h for brittle
+    // adjacent elements, 0.0075 h for ductile ones, 0.010 h for those fixed so
+    // they cannot interact. nu is the same importance group as gamma_I (table
+    // 8-10 p.154). The kind is asked, never assumed: the strictest limit is the
+    // one a masonry building needs and it is the one a default drops.
+    final driftKind = i.driftElements;
+    final driftLimitRatio = driftKind?.ratio;
     var worstDrift = 0.0;
     var worstHeight = 0.0;
     for (var k = 0; k < i.storeys.length; k++) {
@@ -1721,7 +1746,7 @@ extension SeismicRun on SeismicActions {
         worstHeight = i.storeys[k].heightM;
       }
     }
-    if (worstHeight > 0) {
+    if (worstHeight > 0 && driftLimitRatio != null) {
       checks.add(
         SeismicCheck(
           key: 'drift',
@@ -1729,20 +1754,39 @@ extension SeismicRun on SeismicActions {
               'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
               'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
-              '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)',
+              '(8-8-3-2 ص153 · العناصر غير الإنشائية ${_n(driftLimitRatio * 1000, 1)} × 10⁻³ h '
+              '· ν = ${_n(nu, 2)} من جدول 8-10)',
           clause: '8-8-3-2',
-          page: 'p.154',
+          page: 'p.153',
           value: worstDrift,
           limit: driftLimitRatio * worstHeight,
         ),
+      );
+    } else if (worstHeight > 0) {
+      // A missing kind is not the middle limit. The three limits differ by a
+      // factor of two, and the one a building of unreinforced masonry needs is
+      // the one a default would not pick.
+      notes.add(
+        'حد الحركة النسبية مش محسوب: نوع العناصر غير الإنشائية مش مدخل. '
+        '8-8-3-2 ص153 بيدي تلات حدود — 0.0050 h للقصفة الملاصقة، 0.0075 h '
+        'للمطاولة، 0.010 h للمثبتة — والحد الأقل هو اللي بيحكم مبنى فيه طوب '
+        'غير مسلح. الحركة المحسوبة ${_n(worstDrift * 1000, 2)} مم، ومفيش حد '
+        'افتراضي هنا.',
       );
     }
 
     // 11 — the foundation's R, 8-8-2-6 p.152: 60% of the structure's, never
     // below 1.0. Piles take 1.0. Applying the structure's R to the foundation
     // is the silent error that leaves the footing 40% short.
-    final foundationR = math.max(0.60 * r, 1.0);
-    const pileR = 1.0;
+    //
+    // The two numbers come from the clause's own functions rather than being
+    // written here a second time: the untied-footing exception and the pile
+    // cases exist in them, and a copy in the report is a copy that stops
+    // matching. The footing is taken as tied and the pile as having no
+    // declared plastic hinges, because the screen asks neither question yet -
+    // and those two defaults are named below rather than left implicit.
+    final foundationR = SeismicActions.foundationResponseFactor(structureR: r);
+    final pileR = SeismicActions.pileResponseFactor();
 
     // 12 — overturning and sliding, 8-8-2-4 p.151, under the 8-5 combinations:
     // the destabilising case is 0.90 D + S (203 eq 3-9 p.3-4), so the resisting
@@ -1886,8 +1930,10 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'foundation_r',
-        'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} · '
-            'الخوازيق R = ${_n(pileR, 1)} (8-8-2-6 p.152)',
+        'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} '
+            '(بافتراض قواعد مربوطة بشدادات؛ القاعدة المنفصلة غير المربوطة 1.0) · '
+            'الخوازيق R = ${_n(pileR, 1)} (بافتراض مفيش مفاصل بلاستيكية مصرّح '
+            'بها؛ وإلا 2.0 رأسي و1.5 مائل) — 8-8-2-6 p.152',
         clause: '8-8-2-6',
         page: 'p.152',
       ),
@@ -1931,7 +1977,9 @@ extension SeismicRun on SeismicActions {
         pileR: pileR,
         stability: stability,
         topDesignDriftM: worstHeight == 0 ? null : worstDrift,
-        driftLimitM: worstHeight == 0 ? null : driftLimitRatio * worstHeight,
+        driftLimitM: worstHeight == 0 || driftLimitRatio == null
+            ? null
+            : driftLimitRatio * worstHeight,
       ),
     );
   }

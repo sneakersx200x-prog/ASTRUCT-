@@ -58,7 +58,7 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
   'friction': i.frictionCoefficient,
   'reqOverturning': i.requiredOverturningFactor,
   'reqSliding': i.requiredSlidingFactor,
-  'driftFixed': i.driftLimitFixedElements,
+  'driftElements': i.driftElements?.name,
 });
 
 /// The input back, or null when the project holds none - or holds one whose
@@ -109,6 +109,24 @@ SeismicInput? decodeSeismicInput(String? raw) {
     frictionCoefficient: _d(m['friction']),
     requiredOverturningFactor: _d(m['reqOverturning']),
     requiredSlidingFactor: _d(m['reqSliding']),
-    driftLimitFixedElements: _b(m['driftFixed']) ?? false,
+    driftElements: _driftElements(
+      m['driftElements'],
+      legacyFixed: _b(m['driftFixed']),
+    ),
   );
+}
+
+/// The drift kind back, from the name a project saves. A project written before
+/// the kind existed carries a boolean - «fixed or not» - and it is read as what
+/// it meant: fixed, or ductile. A project that carries neither returns null,
+/// which is a question, not the middle limit.
+DriftElementKind? _driftElements(Object? raw, {bool? legacyFixed}) {
+  if (raw is String) {
+    for (final kind in DriftElementKind.values) {
+      if (kind.name == raw) return kind;
+    }
+    return null;
+  }
+  if (legacyFixed == null) return null;
+  return legacyFixed ? DriftElementKind.fixed : DriftElementKind.ductile;
 }

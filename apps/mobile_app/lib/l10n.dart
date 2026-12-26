@@ -322,6 +322,12 @@ const Map<String, String> _ar = {
   'the longest in the borehole': 'أقصى طول في الجسة',
   'thickness': 'سمك',
   'to': 'إلى',
+  'Brittle non-structural elements, adjacent (0.0050 h)':
+      'عناصر غير إنشائية قصفة ملاصقة (0.0050 h)',
+  'Ductile non-structural elements (0.0075 h)':
+      'عناصر غير إنشائية مطاولة (0.0075 h)',
+  'Elements fixed so they cannot move (0.010 h)':
+      'عناصر مثبتة بحيث لا تتحرك (0.010 h)',
   'Allowable bearing pressure': 'قدرة التحمل المسموحة',
   'Footings screen': 'شاشة القواعد',
   'Combined footing haunch thickness': 'سمك شطفة القاعدة المشتركة',
@@ -2263,6 +2269,8 @@ const Map<String, String> _ar = {
   'Storey': 'الدور',
   'The design base shear': 'القص القاعدي التصميمي',
   'R for the foundation': 'R للأساس',
+  'A pile takes {0}; the footing is taken as tied, with no hinges':
+      'الخوازيق {0}؛ والقواعد بافتراض إنها مربوطة بشدادات ومفيش مفاصل مصرّح بها',
   'A pile takes {0}': 'الخازوق بياخد {0}',
   'The other type at T₁': 'النوع التاني عند T₁',
   'A coastal site is run on both types and the worse one governs':

@@ -50,6 +50,7 @@ SeismicInput cairo({
   periodSource: periodSource,
   analysisPeriodS: analysisPeriodS,
   participatingMassRatio: participatingMassRatio,
+  driftElements: DriftElementKind.ductile,
   frictionCoefficient: 0.5,
   requiredOverturningFactor: 1.5,
   requiredSlidingFactor: 1.5,

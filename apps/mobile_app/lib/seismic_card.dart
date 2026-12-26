@@ -322,7 +322,14 @@ List<SeismicRow> seismicChainRows(SeismicReport report, {Translate t = tr}) {
       label: t('R for the foundation'),
       value: sym(v.foundationR.toStringAsFixed(2)),
       source: cite('foundation_r'),
-      note: _fill(t, 'A pile takes {0}', [sym(v.pileR.toStringAsFixed(1))]),
+      // 8-8-2-6 items 2-4: the two cases the screen does not ask about are
+      // named beside the number, so the engineer sees which reading of the
+      // clause this R is.
+      note: _fill(
+        t,
+        'A pile takes {0}; the footing is taken as tied, with no hinges',
+        [sym(v.pileR.toStringAsFixed(1))],
+      ),
     ),
   );
   if (v.altTypeSdG != null) {

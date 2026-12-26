@@ -39,6 +39,7 @@ SeismicInput _cairo() => SeismicInput(
   ],
   planLengthM: 20,
   planWidthM: 20,
+  driftElements: DriftElementKind.ductile,
   regularInPlan: true,
   regularInElevation: true,
   periodSource: PeriodSource.codeFormula,

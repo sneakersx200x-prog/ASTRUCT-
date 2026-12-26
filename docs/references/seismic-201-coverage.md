@@ -19,7 +19,7 @@ The four verdicts, and the fourth one is the reason this file exists:
 | 8-1-1 | not built | — | The chapter's loads are design loads and are reduced by 1.40 for allowable-stress design. No occurrence of that division anywhere in the seismic module. |
 | 8-1-2 | not built | — | Scope. Nothing to compute; the engine's own scope stops (base isolation, H > 60 m) rest on other clauses. |
 | 8-4-1 | not built | — | V_S,30 by eq (8-1) from layer thicknesses and shear-wave velocities. The soil class is a picker; nothing computes V_S,30. |
-| 8-4-1-1 | looks built | `seismic_engine.dart:1320`, `:1351` | The clause is V_S,30. The code cites it for a_g and the zone, which is 8-4-1-4 p.117. A real clause number on the wrong subject, twice. |
+| 8-4-1-1 | not built (V_S,30) | `:1320`, `:1351` | V_S,30 by eq (8-1) is not computed. **The citation is right and my first reading of it was wrong**: table (8-2-a), which holds the zone and a_g values, is printed on p.116 under 8-4-1-1, and 8-4-1-4 on p.117 is the rule to design for the maximum value of a zone, not the values. Withdrawn on the citation owner's reading of both pages. |
 | 8-4-1-4 | built | `:1300`–`:1370` | Zone and a_g from table (8-2-a) p.116 and the map, a typed a_g winning over the table, and both shown when they differ. |
 | 8-4-2-1-3 | built | `:1449`–`:1478` | Every structure designed for seismic; the Mediterranean coast within 40 km computed on both spectrum types, the worse governing. |
 | 8-4-2-1-4 | built | `:1305`–`:1315` | The Red Sea coast floor of a_g not less than 0.15 g, applied as a floor over the table. |
@@ -37,22 +37,47 @@ The four verdicts, and the fourth one is the reason this file exists:
 | 8-7-3-2-3 | built | `:1555`–`:1580` | Eq (8-18) distribution, with the sum checked against F_b and the mismatch printed. |
 | 8-7-3-2-4 | looks built | `:1552`, `:2038` | The 0.05 L eccentricity is built. Eq (8-20)'s 1 + 0.6 x/L_c amplification exists as a function with no caller, and item 3 — the torsional effect taken with alternating signs, the same sign on every storey — is not built at all. One sign is carried. |
 | 8-7-3-3 | not built | `:1232` (a gate naming it) | Multi-modal response spectrum. Named as the way out, not built. |
-| 8-7-3-5-1 | built and never called | `:2025` | SRSS against 100 % + 0.30 is implemented and tested, and no report calls it: the two horizontal directions are never combined in the numbers the engineer receives. |
-| 8-7-3-5-2 | looks built | `:640`, `:612`, `seismic_screen.dart:2250` | The gate is built and shown. **The cantilever threshold is coded 50.0 m, marked «as printed»; the page prints 5.0 m** (printed 145). A building with a 6 m cantilever is told the vertical component does not apply. Item 2's three-component combinations with 0.30 E_Fz are not built. |
+| 8-7-3-5-1 | not called, and that is right | `:2025`, `column_engine.dart:898`–`:899` | SRSS against 100 % + 0.30 is implemented and tested and nothing calls it — **because the column design applies both directions at their own peaks at the same time** (both eccentricities enter the section, `share * loc.mxKNm` and `share * loc.myKNm`). That is more onerous than 1.41 or 1.30 of one direction, so calling the combination at the member would lower a design the clause does not lower. The exception is written in `test/clause_functions_reachable_test.dart` with this evidence. |
+| 8-7-3-5-2 | built for item 1, not for item 2 | `:653`, `:612`, `seismic_screen.dart:2250` | **Fixed 26 December**: the cantilever threshold was 50.0 m and printed 145 reads 5.0 m («تزيد على ٥٫٠ متر»), so a building with a six-metre cantilever was told the vertical component did not apply. It now reads 5.0 m, and the test holds 6.0 m as applying and 5.0 m as not. Item 2's three-component combinations with 0.30 E_Fz are still not built. |
 | 8-7-4 | looks built | `:1584` | d_s = 0.7 R d_c is computed, under 8-8-2-2's name and never under this clause's. The clause's two floors — not less than the elastic displacement, and not less than 85 % of the equivalent static method — are not built. |
 | 8-8-2-2 | built | `:1600`–`:1700` | θ per storey, the four bands, 1/(1−θ) for 0.10–0.20, a P-Δ stop for 0.20–0.30 that names what P-Δ needs, and a refusal above 0.30. |
 | 8-8-2-4 | built | `:1740`–`:1830` | Equilibrium: overturning and sliding under 0.90 D + S, with the missing plan width and the missing friction coefficient reported as gaps rather than zeros. |
-| 8-8-2-6 | looks built | `:1730`, `:935`–`:950` | The 60 % / never below 1.0 rule reaches the report. The untied-isolated-footing exception and the pile 2.0 / 1.5 case exist as functions with no caller. |
-| 8-8-3-2 | looks built | `:1712` | Two of the clause's three limits are reachable, 0.0075 h and 0.010 h. **The 0.0050 h limit for brittle adjacent non-structural elements is not in the code at all**, so a masonry-infilled building is allowed 50 % more drift than the clause permits. |
+| 8-8-2-6 | built, with two defaults named | `:1730`, `:935`–`:950` | **Wired 26 December**: the report now takes both numbers from the clause's own functions instead of writing them a second time. The footing is still taken as tied and the pile as having no declared plastic hinges, because the screen asks neither question — and the run now says both in a note rather than leaving them implicit. |
+| 8-8-3-2 | built, and the kind is asked | `:1712`, `DriftElementKind` | **Fixed 26 December**: the 0.0050 h limit for brittle adjacent non-structural elements was not in the code at all, so a masonry-infilled building was allowed 50 % more drift than the clause permits. All three limits now exist as `DriftElementKind`, the screen asks which one applies, and a building whose kind nobody chose gets a named gap instead of the middle limit. |
 
-## The count
+## The count, as the inventory stood on 26 December before the fixes
 
 **10 built · 11 look built · 5 not built · 1 built and never called · 1 the frame
-owner's.** Twenty-eight rows, and eleven of them are the dangerous kind: a reader
-who sees the clause cited will believe it is covered.
+owner's.** Twenty-eight rows, and eleven of them were the dangerous kind: a reader
+who saw the clause cited would believe it was covered.
 
-Three of the eleven are not a matter of interpretation:
+Three of the eleven were not a matter of interpretation: the cantilever threshold
+in 8-7-3-5-2 was off by a factor of ten, the drift limit in 8-8-3-2 was missing
+its strictest of three, and the two-direction combination in 8-7-3-5-1 was a
+tested function no report called.
 
-- the cantilever threshold in 8-7-3-5-2 is off by a factor of ten;
-- the drift limit in 8-8-3-2 is missing its strictest of three;
-- the two-direction combination in 8-7-3-5-1 is a tested function no report calls.
+## What changed after the inventory
+
+1. **8-7-3-5-2's cantilever: 50.0 m → 5.0 m.** One comparison and two sentences.
+   A six-metre cantilever now gets the vertical component the clause requires.
+2. **8-8-3-2's third limit.** `DriftElementKind` carries 0.0050 / 0.0075 / 0.010,
+   the screen asks which applies, and a null answer is a named gap rather than
+   the middle limit. Projects saved before this carry a boolean and are read as
+   what it meant.
+3. **8-8-2-6 wired.** The report calls the clause's own two functions instead of
+   repeating their numbers, and names the two defaults it still assumes.
+4. **8-7-3-5-1 is not wired, on purpose.** The column applies both directions at
+   full value at once, which is stricter than the clause; the reason and its
+   evidence are in the reachability test.
+5. **`test/clause_functions_reachable_test.dart`.** It walks the engine for every
+   public static function whose doc comment names a clause, and requires each one
+   to be called somewhere that is not its declaration or its forwarder, or to
+   carry a written reason with evidence that must still be in the file it names.
+   The five functions that were dead on 26 December are its first entries, and
+   the walk's own silence is guarded by two assertions so a broken regex fails
+   instead of passing.
+
+Still open in the eleven: 8-4-2-2's elastic spectrum, 8-4-2-6's alternative
+method, 8-4-2-7's design-versus-elastic vertical spectrum, 8-6-3-2 and 8-6-3-3's
+criteria, 8-7-3-2-4's alternating signs and its amplification, 8-7-4's two
+floors, 8-7-3-5-2's three-component combination, and 8-4-1-1's V_S,30.

@@ -51,6 +51,9 @@ SeismicInput cairo({
   ],
   planLengthM: 20,
   planWidthM: 20,
+  // 8-8-3-2's kind is an input the screen asks, so a fixture that says the
+  // page is complete has to answer it.
+  driftElements: DriftElementKind.ductile,
   regularInPlan: regularInPlan,
   regularInElevation: regularInElevation,
   periodSource: PeriodSource.codeFormula,

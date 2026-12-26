@@ -72,7 +72,7 @@ void main() {
       planWidthM: 16,
       regularInPlan: true,
       regularInElevation: true,
-      driftLimitFixedElements: false,
+      driftElements: DriftElementKind.ductile,
       frictionCoefficient: 0.5,
       requiredOverturningFactor: 1.5,
       requiredSlidingFactor: 1.5,
