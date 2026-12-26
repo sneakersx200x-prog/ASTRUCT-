@@ -61,8 +61,8 @@ void main() {
       // handed in here the way the app hands it in, with the level it starts
       // from.
       stairSheet: stairSheetDxf(
-        detail: (StairsProject()..applyProjectMaterials(fcu: 30, fy: 400))
-            .detail,
+        detail:
+            (StairsProject()..applyProjectMaterials(fcu: 30, fy: 400)).detail,
         projectName: 'Test project',
         // The stair plate carries no level: its own rise check consumes the
         // note, so an absolute level there prints a false "does not reach".
@@ -145,7 +145,11 @@ void main() {
           .firstWhere((l) => l.startsWith('LEVEL: '), orElse: () => '');
       if (line.isEmpty) continue;
       final want = subject[s.number];
-      expect(want, isNotNull, reason: '${s.number} prints a level nobody named');
+      expect(
+        want,
+        isNotNull,
+        reason: '${s.number} prints a level nobody named',
+      );
       expect(line, contains(want!), reason: '${s.number}: $line');
       // And no plate falls back to the typed note while a survey exists.
       expect(line, isNot(contains('-1.500')), reason: '${s.number}');
