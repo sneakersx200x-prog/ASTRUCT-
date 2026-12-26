@@ -73,6 +73,10 @@ void main() {
         'app': {'language': 'ar'},
       },
     );
+    // The session's choice wins over the project's stored value: writing 'ar'
+    // into the project alone left `isArabic` false and this test read the
+    // English sentence while believing it read the Arabic one.
+    AppState.instance.setLanguage('ar');
     const i = StairSpaceInput(floorHeightMm: 3100, openingLengthMm: 3600);
     final space = spaceOf(i);
     final d = StairDetailer.detail(

@@ -39,6 +39,8 @@ StairResult _withoutMinimum(StairResult r) => StairResult(
   coefficientRouteAllowed: r.coefficientRouteAllowed,
   momentKnmPerM: r.momentKnmPerM,
   momentDesignKnmPerM: r.momentDesignKnmPerM,
+  momentCapacityKnmPerM: r.momentCapacityKnmPerM,
+  momentOverLimit: r.momentOverLimit,
   effectiveDepthMm: r.effectiveDepthMm,
   asRequired: r.asRequired,
   asMinPerMetreMm2: r.asMinPerMetreMm2,
