@@ -11,24 +11,20 @@
 /// render and would be caught by a man reading a code reference off the sheet.
 /// A reference that reads as two letters is worse than one spelled out.
 const String kSeismicNote =
-    'The loads on this row are entered, and the seismic combination has not been '
-    'applied to them: this design carries gravity and the other loads alone. The '
-    'footings that come from the model do carry it - the base shear, the '
-    'overturning moment and the 1.12 D + alpha L + S combination - but a row '
-    'typed here is not one of them, so carry the seismic case in yourself or let '
-    'the model produce the row.';
+    'The loads on this row are entered and the seismic combination has not been '
+    'applied to them. The footings from the model do carry it - base shear, '
+    'overturning and 1.12 D + alpha L + S - so open the project to read those; a '
+    'typed row is not one of them.';
 
 /// The same sentence for a drawing. It used to differ by one character, the
 /// section sign; it is now the same words as [kSeismicNote] because that sign
 /// failed in the app's own font too. It stays a separate constant so no drawing
 /// restates the sentence itself.
 const String kSeismicNoteDxf =
-    'The loads on this row are entered, and the seismic combination has not been '
-    'applied to them: this design carries gravity and the other loads alone. The '
-    'footings that come from the model do carry it - the base shear, the '
-    'overturning moment and the 1.12 D + alpha L + S combination - but a row '
-    'typed here is not one of them, so carry the seismic case in yourself or let '
-    'the model produce the row.';
+    'The loads on this row are entered and the seismic combination has not been '
+    'applied to them. The footings from the model do carry it - base shear, '
+    'overturning and 1.12 D + alpha L + S - so open the project to read those; a '
+    'typed row is not one of them.';
 
 /// The same sentence cut into drawing lines. A DXF text entity has one line, so
 /// a long note has to be wrapped where it is printed, and the words still come

@@ -1143,8 +1143,7 @@ const Map<String, String> docAr = {
   'ECP {} · depth {} and {}, dowel anchorage {}-ج':
       'الكود المصري {} · عمق {} و{}، تثبيت الdowels {}-ج',
 
-  'The loads on this row are entered, and the seismic combination has not been applied to them: this design carries gravity and the other loads alone.': 'الأحمال على الصف ده مدخلة بإيدك، والتركيبة الزلزالية مش مطبقة عليها: التصميم ده شايل الأحمال الرأسية وباقي الأحمال لوحدها.',
-  'The footings that come from the model do carry it - the base shear, the overturning moment and the 1.12 D + alpha L + S combination - but a row typed here is not one of them, so carry the seismic case in yourself or let the model produce the row.': 'القواعد اللي بتيجي من الموديل بتاخدها — القص القاعدي وعزم القلب وتركيبة 1.12 D + alpha L + S — لكن الصف المكتوب هنا مش واحد منهم، فإما تدخل الحالة الزلزالية بنفسك أو تسيب الموديل يطلع الصف.',
+  'The loads on this row are entered and the seismic combination has not been applied to them. The footings from the model do carry it - base shear, overturning and 1.12 D + alpha L + S - so open the project to read those; a typed row is not one of them.': 'الأحمال على الصف ده مدخلة بإيدك والتركيبة الزلزالية مش مطبقة عليها. القواعد اللي بتيجي من الموديل بتاخدها — قص قاعدي وعزم قلب وتركيبة 1.12 D + alpha L + S — افتح المشروع واقراها هناك؛ والصف المكتوب مش واحد منهم.',
   'This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ وحمل حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
 
   'Sheet {} of {}': 'ورقة {} من {}',
