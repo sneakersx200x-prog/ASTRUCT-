@@ -88,8 +88,8 @@ class _SetReportButtonState extends State<_SetReportButton> {
     ).config;
     if (covers.footingMm != footings.coverMm) {
       out.add(
-        'Footing cover: the designs used ${footings.coverMm.toStringAsFixed(0)} mm, the '
-        'screen holds ${covers.footingMm.toStringAsFixed(0)} mm. The footing sheets were built '
+        'Footing cover: the designs used ${trf('{0} mm', [footings.coverMm.toStringAsFixed(0)])}, the '
+        'screen holds ${trf('{0} mm', [covers.footingMm.toStringAsFixed(0)])}. The footing sheets were built '
         'with the first.',
       );
     }
@@ -415,8 +415,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     if (notDrawn <= 0) return null;
     final why = <String>[
       if (_hideRoof) tr('roof off'),
-      if (_cutZ != null) '${tr('cut at')} ${_cutZ!.toStringAsFixed(1)} m',
-      if (_cutX != null) '${tr('section at')} ${_cutX!.toStringAsFixed(1)} m',
+      if (_cutZ != null) '${tr('cut at')} ${trf('{0} m', [_cutZ!.toStringAsFixed(1)])}',
+      if (_cutX != null) '${tr('section at')} ${trf('{0} m', [_cutX!.toStringAsFixed(1)])}',
       if (_floors.isNotEmpty)
         trf('floor {0}', [
           (_floors.toList()..sort()).map((f) => f + 1).join(', '),
@@ -503,8 +503,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     final n = full.indexWhere(same) + 1;
     String m(double v) => v.toStringAsFixed(2);
     return '${tr(b.kind)} ${n > 0 ? n : '?'} \u00b7 '
-        '${m(b.x1 - b.x0)} \u00d7 ${m(b.y1 - b.y0)} \u00d7 ${m(b.z1 - b.z0)} m'
-        ' \u00b7 ${m(b.z0)}\u2013${m(b.z1)} m';
+        '${m(b.x1 - b.x0)} \u00d7 ${m(b.y1 - b.y0)} \u00d7 ${trf('{0} m', [m(b.z1 - b.z0)])}'
+        ' \u00b7 ${m(b.z0)}\u2013${trf('{0} m', [m(b.z1)])}';
   }
 
   void _cancel(PointerCancelEvent e) {
@@ -883,7 +883,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 ),
               ),
               Text(
-                _cutX == null ? tr('whole') : '${_cutX!.toStringAsFixed(1)} m',
+                _cutX == null ? tr('whole') : '${trf('{0} m', [_cutX!.toStringAsFixed(1)])}',
                 style: TextStyle(fontSize: 12, color: p.textPrimary),
               ),
             ],
@@ -916,7 +916,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 ),
               ),
               Text(
-                _cutZ == null ? tr('whole') : '${_cutZ!.toStringAsFixed(1)} m',
+                _cutZ == null ? tr('whole') : '${trf('{0} m', [_cutZ!.toStringAsFixed(1)])}',
                 style: TextStyle(fontSize: 12, color: p.textPrimary),
               ),
             ],

@@ -1723,9 +1723,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           sym(mm(t.hook.angleDeg)),
         ]),
         sym('Ø${mm(t.diaMm)}'),
-        sym('${t.cutLengthM.toStringAsFixed(2)} m'),
+        sym('${trf('{0} m', [t.cutLengthM.toStringAsFixed(2)])}'),
         sym('${t.count}'),
-        sym('${t.outerKg.toStringAsFixed(1)} kg'),
+        sym('${trf('{0} kg', [t.outerKg.toStringAsFixed(1)])}'),
       ]),
       if (t.innerTieCount > 0)
         line([
@@ -1736,7 +1736,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
           sym('Ø${mm(t.diaMm)}'),
           '\u2014',
           sym('${t.innerTieCount * t.count}'),
-          sym('${t.innerKg.toStringAsFixed(1)} kg'),
+          sym('${trf('{0} kg', [t.innerKg.toStringAsFixed(1)])}'),
         ]),
     ];
 
@@ -1765,7 +1765,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 ),
               ),
               Text(
-                sym('${t.totalKg.toStringAsFixed(1)} kg'),
+                sym('${trf('{0} kg', [t.totalKg.toStringAsFixed(1)])}'),
                 style: cell.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
@@ -1932,7 +1932,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Fire, ${covers.periodText} h',
+          'Fire, ${trf('{0} h', [covers.periodText])}',
           style: TextStyle(
             fontSize: 10,
             letterSpacing: track(1.4),
@@ -1952,11 +1952,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         const SizedBox(height: 2),
         Text(
           dimOk
-              ? 'Least dimension ${g.minDimMm.toStringAsFixed(0)} mm meets the '
-                    '${covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)} mm the table asks for with '
+              ? 'Least dimension ${trf('{0} mm', [g.minDimMm.toStringAsFixed(0)])} meets the '
+                    '${trf('{0} mm', [covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)])} the table asks for with '
                     '${covers.aggregate.label} aggregate'
-              : 'Least dimension ${g.minDimMm.toStringAsFixed(0)} mm is below the '
-                    '${covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)} mm the table asks for with '
+              : 'Least dimension ${trf('{0} mm', [g.minDimMm.toStringAsFixed(0)])} is below the '
+                    '${trf('{0} mm', [covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)])} the table asks for with '
                     '${covers.aggregate.label} aggregate',
           style: TextStyle(
             fontSize: 10.5,

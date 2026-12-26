@@ -988,7 +988,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 FrameJointCheckState.passed ||
                 FrameJointCheckState.failed ||
                 FrameJointCheckState.advisory =>
-                  '${c.value!.toStringAsFixed(c.decimals)} ${c.unit}'.trim(),
+                  trf('{0} {1}', [
+                    c.value!.toStringAsFixed(c.decimals),
+                    unitOf(c.unit),
+                  ]).trim(),
                 _ => null,
               },
               maxLimit: (c.value != null && c.limit != null && c.atMost)

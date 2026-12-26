@@ -168,8 +168,8 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
                         ),
                       ),
                       Text(
-                        '${s.panelAreaM2.toStringAsFixed(2)} m2'
-                        '${load == null ? '' : ' · ${load.toStringAsFixed(0)} kN'}',
+                        '${trf('{0} m2', [s.panelAreaM2.toStringAsFixed(2)])}'
+                        '${load == null ? '' : ' · ${trf('{0} kN', [load.toStringAsFixed(0)])}'}',
                         style: TextStyle(
                           color: context.palette.muted,
                           fontSize: 9.5,
@@ -228,7 +228,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               source: !st.computed
                   ? 'not computed: ${st.notComputed ?? 'an input is missing'}'
                   : (st.perFloorKN ?? 0) > 0
-                  ? '${st.perFloorKN!.toStringAsFixed(2)} kN a floor x '
+                  ? '${trf('{0} kN', [st.perFloorKN!.toStringAsFixed(2)])} a floor x '
                         '${chain.floors} floors \u00b7 ${st.source}'
                   : st.source,
             ),
@@ -273,8 +273,8 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               // two numbers would otherwise be reversed against each other.
               source: trf('thickness {0}', [
                 sizePair(
-                  '${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm',
-                  '${chain.loads!.concreteKnm3.toStringAsFixed(0)} kN/m3',
+                  '${trf('{0} mm', [(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)])}',
+                  '${trf('{0} kN/m', [chain.loads!.concreteKnm3.toStringAsFixed(0)])}3',
                 ),
               ]),
             ),
@@ -955,7 +955,7 @@ class _OpeningsState extends State<_Openings> {
                 ),
               ),
               Text(
-                '${_list[i].areaM2.toStringAsFixed(2)} m2',
+                '${trf('{0} m2', [_list[i].areaM2.toStringAsFixed(2)])}',
                 style: TextStyle(
                   fontSize: 10.5,
                   color: context.palette.inkSoft,

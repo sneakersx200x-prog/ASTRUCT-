@@ -1152,7 +1152,7 @@ class _QuantitiesCardState extends State<_QuantitiesCard> {
                             ),
                           ),
                           Text(
-                            unit,
+                            unitOf(unit),
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontFamilyFallback: const [

@@ -416,7 +416,7 @@ class _FootingScreenState extends State<FootingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
+                    '${trf('{0} m', [sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))])}   ·   t ${trf('{0} mm', [f.thicknessMm.toStringAsFixed(0)])}',
                     style: TextStyle(
                       fontSize: 10.5,
                       color: context.palette.inkSoft,
@@ -970,8 +970,8 @@ class _FootingScreenState extends State<FootingScreen> {
               if (r != null)
                 Text(
                   '${r.sizeBM.toStringAsFixed(2)} \u00D7 '
-                  '${r.sizeLM.toStringAsFixed(2)} m  ·  '
-                  't ${r.thicknessMm.toStringAsFixed(0)} mm',
+                  '${trf('{0} m', [r.sizeLM.toStringAsFixed(2)])}  ·  '
+                  't ${trf('{0} mm', [r.thicknessMm.toStringAsFixed(0)])}',
                   style: TextStyle(
                     fontSize: 10,
                     color: context.palette.inkSoft,
@@ -1453,7 +1453,7 @@ class _Reseeded extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      '${_size(c.oldB, c.oldL)} m  \u2192  ${_size(c.newB, c.newL)} m',
+                      '${trf('{0} m', [_size(c.oldB, c.oldL)])}  \u2192  ${trf('{0} m', [_size(c.newB, c.newL)])}',
                       style: TextStyle(
                         fontSize: 11,
                         color: c.newB != c.oldB || c.newL != c.oldL

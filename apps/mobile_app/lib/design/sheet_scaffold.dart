@@ -1039,18 +1039,24 @@ class SheetUnit extends StatelessWidget {
             'NotoSansArabic',
           ],
         );
+    // The unit in the reader's language: a screen hands this widget the
+    // sheet's own symbol, and the dictionary is where kN becomes ك.ن.
+    final shown = unitOf(unit);
     return SizedBox(
       width: widthOf(
         context,
-        unit,
+        shown,
         effective,
         minWidth: minWidth,
         leftPadding: leftPadding,
       ),
       child: Padding(
-        padding: EdgeInsets.only(left: leftPadding),
+        // The padding is on the side the number is on, in the reader's own
+        // direction: a left padding put the unit hard against the number in a
+        // right-to-left row, and "\u0645\u00b22.500" reads as one token.
+        padding: EdgeInsetsDirectional.only(start: leftPadding),
         child: Text(
-          unit,
+          shown,
           maxLines: 1,
           softWrap: false,
           textAlign: textAlign,
@@ -1112,7 +1118,11 @@ class SheetValue extends StatelessWidget {
     );
     final valueText = missing ? 'not read' : value;
     final Widget unitBox = SheetUnit(unit, style: unitStyle);
-    final double unitWidth = SheetUnit.widthOf(context, unit, unitStyle);
+    final double unitWidth = SheetUnit.widthOf(
+      context,
+      unitOf(unit),
+      unitStyle,
+    );
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
     // figures so digits line up down the column, the unit sits quieter than the

@@ -25,6 +25,7 @@ import 'feedback/app_log.dart';
 import 'feedback/feedback_capture.dart';
 import 'update/update_gate.dart';
 import 'app_identity.dart';
+import 'l10n.dart';
 
 /// The one navigator. The launch check asks the network from outside any build
 /// method, and the dialog it may raise has to land on whatever screen is up.
@@ -504,15 +505,17 @@ List<BoardCheck> _dashChecks(List<FootingResult> design) => [
     BoardCheck(
       // The element's own code, from the engine: the board groups by it.
       element: r.code,
-      label: 'bearing pressure',
-      value:
-          '${r.puKN.toStringAsFixed(0)} kN on ${(r.sizeBM * r.sizeLM).toStringAsFixed(2)} m²',
+      label: tr('bearing pressure'),
+      value: trf('{0} kN on {1} m\u00b2', [
+        r.puKN.toStringAsFixed(0),
+        (r.sizeBM * r.sizeLM).toStringAsFixed(2),
+      ]),
       utilisation: r.utilisation,
       rule: BoardRule.floor,
       providedValue: r.puKN,
       state: r.utilisation > 1.0 ? BoardState.fail : BoardState.ok,
       // A footing carries no verified code model: the row says so rather than
       // reading as closed.
-      note: 'footing code/model not otherwise verified',
+      note: tr('footing code/model not otherwise verified'),
     ),
 ];

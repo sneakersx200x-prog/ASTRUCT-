@@ -402,7 +402,7 @@ class PlanScreenState extends State<PlanScreen> {
       // unreadable. ModuleInk.on is the app's own answer to that, and it leaves
       // the dark sheet untouched.
       stateColor: ModuleInk.on(MColors.selection, context.palette),
-      tabs: const ['PLAN', 'ELEMENTS', '3D'],
+      tabs: [tr('PLAN'), tr('ELEMENTS'), tr('3D')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: _tab == 0
@@ -506,12 +506,14 @@ class PlanScreenState extends State<PlanScreen> {
     final sheet = MTypeSheet.of(context);
     final value = hours == null
         ? tr('no fire period set')
-        : '${hours.toStringAsFixed(hours == hours.roundToDouble() ? 0 : 1)} h';
+        : trf('{0} h', [
+            hours.toStringAsFixed(hours == hours.roundToDouble() ? 0 : 1),
+          ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'FIRE PERIOD',
+          tr('FIRE PERIOD'),
           style: sheet.meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: const [
@@ -566,7 +568,9 @@ class PlanScreenState extends State<PlanScreen> {
                     ),
                   ),
                   child: Text(
-                    '${h.toStringAsFixed(h == h.roundToDouble() ? 0 : 1)} h',
+                    trf('{0} h', [
+                      h.toStringAsFixed(h == h.roundToDouble() ? 0 : 1),
+                    ]),
                     style: sheet.item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const [
@@ -1010,7 +1014,7 @@ class PlanScreenState extends State<PlanScreen> {
       // The drawing first: it is the thing the reader came to see, and the
       // thing the sections below it describe. It used to sit last, behind two
       // and a half screens of scroll, under a tab called PLAN.
-      SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
+      SectionLabel(tr('PLAN, DRAWN'), trailing: tr('from the project')),
       // The surface is the project's own footprint, not a 20 by 15 sheet: the
       // plan he draws on is the plan he has, so the drawing fills the surface
       // instead of sitting in the bottom half of an empty one.
@@ -1035,8 +1039,10 @@ class PlanScreenState extends State<PlanScreen> {
       // building comes out as one he did not draw.
       SectionLabel(
         m.site == null ? 'THE RECTANGLE' : 'THE PLOT',
-        trailing:
-            '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m',
+        trailing: trf('{0} x {1} m', [
+          m.widthM.toStringAsFixed(2),
+          m.depthM.toStringAsFixed(2),
+        ]),
       ),
       const SizedBox(height: 6),
       Text(
@@ -1296,9 +1302,21 @@ class PlanScreenState extends State<PlanScreen> {
       ),
       const SizedBox(height: 10),
       Text(
-        '${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
-        '${m.floors} floors ${m.storeysDiffer ? "at ${m.heightsM.map((h) => h.toStringAsFixed(1)).join(" / ")}" : "at ${m.storeyHeightM.toStringAsFixed(1)}"} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
-        'design load ${m.designLoadKnm2 == null ? "not entered" : "${m.designLoadKnm2!.toStringAsFixed(3)} kN/m²"}',
+        trf(
+          '{0} m  ·  {1} m² plan  ·  {2} floors at {3} m = {4} m  ·  design load {5}',
+          [
+            sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1)),
+            m.planAreaM2.toStringAsFixed(1),
+            '${m.floors}',
+            m.storeysDiffer
+                ? m.heightsM.map((h) => h.toStringAsFixed(1)).join(' / ')
+                : m.storeyHeightM.toStringAsFixed(1),
+            m.heightM.toStringAsFixed(1),
+            m.designLoadKnm2 == null
+                ? tr('not entered')
+                : '${m.designLoadKnm2!.toStringAsFixed(3)} kN/m²',
+          ],
+        ),
         style: MTypeSheet.of(context).meta.copyWith(
           fontFamily: 'Manrope',
           fontFamilyFallback: const [
@@ -1580,7 +1598,10 @@ class _ColumnRow extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  '${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
+                  trf('{0}  ·  {1} m²', [
+                    tr(c.kind),
+                    c.tributaryM2.toStringAsFixed(2),
+                  ]),
                   style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const [
@@ -1625,7 +1646,11 @@ class _ColumnRow extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
+            trf('{0} floors × {1} kN, so {2} kN at the base', [
+              '$floors',
+              perFloor.toStringAsFixed(1),
+              base.toStringAsFixed(1),
+            ]),
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const [
@@ -1639,10 +1664,15 @@ class _ColumnRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             his == null
-                ? 'his schedule names no ${c.id}'
+                ? trf('his schedule names no {0}', [c.id])
                 : differs
-                ? 'his schedule says ${his.toStringAsFixed(2)} m² for ${c.id}'
-                : 'his schedule says the same: ${his.toStringAsFixed(2)} m²',
+                ? trf('his schedule says {0} m² for {1}', [
+                    his.toStringAsFixed(2),
+                    c.id,
+                  ])
+                : trf('his schedule says the same: {0} m²', [
+                    his.toStringAsFixed(2),
+                  ]),
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const [
@@ -1701,15 +1731,25 @@ String tributarySentence(BuildingModel m, List<ColumnNode> cols) {
   final sum = cols.fold(0.0, (a, c) => a + c.tributaryM2);
   final plan = m.planAreaM2;
   final diff = sum - plan;
-  final head =
-      'Tributary areas sum to ${sum.toStringAsFixed(2)} m² against a plan of ${plan.toStringAsFixed(2)} m²';
+  final head = trf('Tributary areas sum to {0} m² against a plan of {1} m²', [
+    sum.toStringAsFixed(2),
+    plan.toStringAsFixed(2),
+  ]);
   if (diff.abs() <= 0.005) {
-    return '$head: every square metre of the plan belongs to one column.';
+    return trf('{0}: every square metre of the plan belongs to one column.', [
+      head,
+    ]);
   }
   if (diff > 0) {
-    return '$head: ${diff.toStringAsFixed(2)} m² is counted twice.';
+    return trf('{0}: {1} m² is counted twice.', [
+      head,
+      diff.toStringAsFixed(2),
+    ]);
   }
-  return '$head: ${(-diff).toStringAsFixed(2)} m² belongs to no column.';
+  return trf('{0}: {1} m² belongs to no column.', [
+    head,
+    (-diff).toStringAsFixed(2),
+  ]);
 }
 
 class _PlanPainter extends CustomPainter {

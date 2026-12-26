@@ -220,9 +220,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
               _ => kGammaLive.toStringAsFixed(2),
             },
             source: switch (f.key) {
-              'tSlab' => 'the model\'s slab thickness, not a second input',
-              'gammaD' => 'the code\'s dead factor, his Tables C9',
-              _ => 'the code\'s live factor, his Tables C10',
+              'tSlab' => tr('the model\'s slab thickness, not a second input'),
+              'gammaD' => tr('the code\'s dead factor, his Tables C9'),
+              _ => tr('the code\'s live factor, his Tables C10'),
             },
           ),
         const SizedBox(height: 16),
@@ -253,20 +253,21 @@ class _LoadsScreenState extends State<LoadsScreen> {
     );
   }
 
-  static String _outcomeLabel(String key) =>
-      {
-        'selfWeight': 'Slab self weight',
-        'superDead': 'Superimposed dead',
-        'deadFloor': 'Total dead, floor',
-        'deadRoof': 'Total dead, roof',
-        'liveFloor': 'Live, floor',
-        'liveRoof': 'Live, roof',
-        'ultimateFloor': 'Design load, floor',
-        'ultimateRoof': 'Design load, roof',
-        'ultimate': 'Design load, the larger',
-        'service': 'Service load',
-      }[key] ??
-      key;
+  static String _outcomeLabel(String key) => tr(
+    {
+          'selfWeight': 'Slab self weight',
+          'superDead': 'Superimposed dead',
+          'deadFloor': 'Total dead, floor',
+          'deadRoof': 'Total dead, roof',
+          'liveFloor': 'Live, floor',
+          'liveRoof': 'Live, roof',
+          'ultimateFloor': 'Design load, floor',
+          'ultimateRoof': 'Design load, roof',
+          'ultimate': 'Design load, the larger',
+          'service': 'Service load',
+        }[key] ??
+        key,
+  );
 }
 
 class _Hero extends StatelessWidget {
@@ -454,7 +455,7 @@ class _Printed extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    spec.label,
+                    tr(spec.label),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -530,7 +531,9 @@ class _Field extends StatelessWidget {
                   ),
                   SizedBox(height: 3),
                   Text(
-                    '${spec.sheet} ${spec.cell}${changed ? '  ·  ${tr('changed by you')}' : ''}',
+                    tr(
+                      '${spec.sheet} ${spec.cell}${changed ? '  ·  ${tr('changed by you')}' : ''}',
+                    ),
                     style: MTypeSheet.of(context).meta.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const [
@@ -683,8 +686,11 @@ class _Outcome extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               differs
-                  ? 'his file $cell stores ${his!.toStringAsFixed(3)}'
-                  : 'his file $cell stores the same',
+                  ? trf('his file {0} stores {1}', [
+                      cell,
+                      his!.toStringAsFixed(3),
+                    ])
+                  : trf('his file {0} stores the same', [cell]),
               style: MTypeSheet.of(context).meta.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const [
