@@ -268,6 +268,29 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     background: p.card,
   );
 
+  /// What the screen shows when the engine refuses to run at all: the same
+  /// shape as the missing-input sheet, with the engine's own reason under it.
+  Widget _cannotRun(Object e) {
+    final reason = e is StateError ? e.message : '$e';
+    return SheetScaffold(
+      title: tr('Standalone rigid frame'),
+      subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
+      stateWord: ElementStatus.partial.label(),
+      stateColor: ElementStatus.partial.colour(context),
+      tabs: [tr('INPUTS')],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        UsageGuideRow(guide: portalFrameGuide),
+        const SizedBox(height: 8),
+        _note(
+          '${tr('The calculation could not run on these numbers')}: $reason',
+          ElementStatus.partial.colour(context),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -645,7 +668,17 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       );
     }
 
-    final d = designPortalFrame(_input);
+    // The input check above is the refusal a user meets. This is the net under
+    // it: the engine solves a frame, and a singular matrix throws instead of
+    // returning a design. A throw here was a red screen with no sentence on it.
+    // It reads as a calculation that could not run on these numbers, which is
+    // what it is - not as a verdict on the frame.
+    final PortalFrameDesign d;
+    try {
+      d = designPortalFrame(_input);
+    } catch (e) {
+      return _cannotRun(e);
+    }
     final steel = PortalJointSteel.of(d);
     final influence = portalInfluenceLines(_input);
     final lines = influence.all;
