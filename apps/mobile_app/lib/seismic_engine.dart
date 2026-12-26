@@ -1091,6 +1091,46 @@ class SeismicActions {
   static double codePeriod({required double ct, required double heightM}) =>
       ct * math.pow(heightM, 0.75).toDouble();
 
+  /// Eqs (8-2) to (8-5) p.122, the horizontal ELASTIC spectrum, read on the
+  /// page:
+  ///
+  ///   0 ≤ T ≤ T_B   S_e = a_g γ_I S [1 + (T/T_B)(2.5 η − 1)]      (8-2)
+  ///   T_B ≤ T ≤ T_C S_e = 2.5 a_g γ_I S η                        (8-3)
+  ///   T_C ≤ T ≤ T_D S_e = 2.5 a_g γ_I S η (T_C/T)                (8-4)
+  ///   T_D ≤ T ≤ 4 s S_e = 2.5 a_g γ_I S η (T_C T_D/T²)           (8-5)
+  ///
+  /// η is table (8-4)'s damping correction and enters here only: the design
+  /// spectrum divides by R and carries none.
+  ///
+  /// The class is asked, never inferred. If the soil class is null the answer
+  /// is null: a ground type nobody determined is not a ground type, and a
+  /// spectrum built on a guessed class is a number with a letter in front of it.
+  static SdPoint? elasticSd({
+    required double t,
+    required double ag,
+    required double gammaI,
+    required SoilFactors? f,
+    required double eta,
+  }) {
+    if (f == null || t < 0) return null;
+    if (t > 4.0) return null; // the print stops at 4 seconds
+    final base = ag * gammaI * f.s * eta;
+    if (t <= f.tb) {
+      final v = base * (1.0 + (f.tb <= 0 ? 0.0 : t / f.tb) * (2.5 - 1.0));
+      return SdPoint(v, '8-2', v, false);
+    }
+    if (t <= f.tc) {
+      final v = base * 2.5;
+      return SdPoint(v, '8-3', v, false);
+    }
+    if (t <= f.td) {
+      final v = base * 2.5 * (f.tc / t);
+      return SdPoint(v, '8-4', v, false);
+    }
+    final v = base * 2.5 * (f.tc * f.td / (t * t));
+    return SdPoint(v, '8-5', v, false);
+  }
+
   /// Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
   /// S_d times lambda times W with no second division by g - the trap the
   /// chapter's own example records: dividing again gives a shear 9.8 times
@@ -2136,6 +2176,28 @@ extension SeismicRun on SeismicActions {
         page: 'p.156',
       ),
     );
+    // 8-4-2-2 p.122: the elastic value the design value comes from, printed
+    // beside it. The two differ by R and by eta, and a reader who sees only the
+    // design value cannot tell how much of the reduction is the system's.
+    final elastic = SeismicActions.elasticSd(
+      t: t1,
+      ag: ag,
+      gammaI: gammaI,
+      f: factors,
+      eta: StructuralMaterial.reinforcedConcrete.eta,
+    );
+    if (elastic != null) {
+      steps.add(
+        SeismicStep(
+          'se',
+          'S_e(T₁) = ${_g(elastic.sd)} — المعادلة (${elastic.branch}) p.122 '
+              '· η = ${_n(StructuralMaterial.reinforcedConcrete.eta, 2)} '
+              '(جدول 8-4) · والتصميمي S_d = ${_g(sd.sd)} بالمعادلة (${sd.branch})',
+          clause: '8-4-2-2',
+          page: 'p.122',
+        ),
+      );
+    }
     steps.add(
       SeismicStep(
         'sd',
