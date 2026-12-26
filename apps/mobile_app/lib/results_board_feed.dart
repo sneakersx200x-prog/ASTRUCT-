@@ -23,6 +23,7 @@ import 'slab_deflection.dart';
 import 'stair_detailing.dart';
 import 'load_chain.dart';
 import 'pile_cap_engine.dart';
+import 'l10n.dart';
 
 /// One aggregate check, as a board row.
 ///
@@ -42,7 +43,7 @@ BoardCheck boardRowFromAggregate(AggregateCheck check) {
   };
   return BoardCheck(
     label: check.title,
-    value: '${check.actualMm.toStringAsFixed(1)} mm',
+    value: trf('{0} mm', [check.actualMm.toStringAsFixed(1)]),
     maxLimit: limit == null ? null : '${limit.toStringAsFixed(1)} mm',
     utilisation: limit == null || limit <= 0 ? null : check.actualMm / limit,
     rule: BoardRule.ceiling,
@@ -77,7 +78,9 @@ BoardCheck boardRowFromCap(CapCheck check, {String? element}) {
   return BoardCheck(
     element: element,
     label: check.name,
-    value: demand == null ? null : '${demand.toStringAsFixed(1)} ${check.unit}',
+    value: demand == null
+        ? null
+        : trf('{0} {1}', [demand.toStringAsFixed(1), unitOf(check.unit)]),
     minLimit: capacity == null
         ? null
         : '${capacity.toStringAsFixed(1)} ${check.unit}',
@@ -107,7 +110,7 @@ BoardCheck boardRowFromClearSpacing(ClearSpacingCheck check, {String? label}) {
   final req = check.requirement;
   return BoardCheck(
     label: label ?? 'clear spacing',
-    value: '${mmText(check.clearMm)} mm',
+    value: trf('{0} mm', [mmText(check.clearMm)]),
     minLimit: req.review ? null : '${mmText(req.requiredMm)} mm',
     utilisation: req.review || req.requiredMm <= 0
         ? null
@@ -158,7 +161,7 @@ List<BoardCheck> boardRowsFromLevels(Iterable<LevelCheck> checks) => [
 /// chain's own answer within the chain's own tolerance.
 BoardCheck boardRowFromChain(ChainCheck check) => BoardCheck(
   element: check.elementId,
-  label: 'balance ${check.elementId}',
+  label: trf('balance {0}', [check.elementId]),
   value:
       '${check.inKN.toStringAsFixed(3)} in / ${check.outKN.toStringAsFixed(3)} out',
   state: check.ok ? BoardState.ok : BoardState.fail,
@@ -176,8 +179,8 @@ List<BoardCheck> boardRowsFromChain(Iterable<ChainCheck> checks) => [
 /// a floor and the bar is the required share of what the column has.
 BoardCheck boardRowFromColumnDimension(ColumnDimensionCheck check) =>
     BoardCheck(
-      label: 'column ${check.line} least dimension',
-      value: '${mmText(check.leastMm)} mm',
+      label: trf('column {0} least dimension', [check.line]),
+      value: trf('{0} mm', [mmText(check.leastMm)]),
       minLimit: '${mmText(check.requiredMm)} mm',
       utilisation: check.requiredMm <= 0
           ? null
@@ -198,8 +201,8 @@ List<BoardCheck> boardRowsFromColumnDimensions(
 /// and the limit is the span over its divisor - the same number the row prints,
 /// taken from the engine rather than divided again here.
 BoardCheck boardRowFromDeflection(DeflectionCheck check) => BoardCheck(
-  label: 'deflection (${check.limit.name})',
-  value: '${check.deltaMm.toStringAsFixed(2)} mm',
+  label: trf('deflection ({0})', [check.limit.name]),
+  value: trf('{0} mm', [check.deltaMm.toStringAsFixed(2)]),
   maxLimit: '${check.allowedMm.toStringAsFixed(2)} mm',
   utilisation: check.allowedMm <= 0 ? null : check.deltaMm / check.allowedMm,
   rule: BoardRule.ceiling,
@@ -295,8 +298,8 @@ List<BoardCheck> boardRowsFromFrameJoints(
 BoardCheck boardRowFromRibbedSpan(RibbedSpanCheck check) {
   final bad = check.impossible || check.inconsistent;
   return BoardCheck(
-    label: 'ribbed panel span',
-    value: '${check.effectiveSpanM.toStringAsFixed(2)} m',
+    label: tr('ribbed panel span'),
+    value: trf('{0} m', [check.effectiveSpanM.toStringAsFixed(2)]),
     state: bad ? BoardState.fail : BoardState.ok,
     reason: bad ? check.caveat : null,
     note: bad ? null : check.governedBy,
@@ -338,7 +341,7 @@ List<BoardCheck> boardRowsFromSeismic(Iterable<SeismicCheck> checks) => [
 /// on a limit nobody set.
 List<BoardCheck> boardRowsFromStability(StabilityCheck check) => [
   BoardCheck(
-    label: 'overturning factor',
+    label: tr('overturning factor'),
     value: check.overturningFactor.toStringAsFixed(3),
     minLimit: check.requiredOverturning?.toStringAsFixed(3),
     utilisation:
@@ -358,7 +361,7 @@ List<BoardCheck> boardRowsFromStability(StabilityCheck check) => [
         : null,
   ),
   BoardCheck(
-    label: 'sliding factor',
+    label: tr('sliding factor'),
     value: check.slidingFactor.toStringAsFixed(3),
     minLimit: check.requiredSliding?.toStringAsFixed(3),
     utilisation: check.requiredSliding == null || check.requiredSliding! <= 0
