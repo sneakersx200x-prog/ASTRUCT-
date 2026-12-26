@@ -3748,6 +3748,7 @@ const Map<String, String> _ar = {
   'joint': 'الوصلة',
   'NOT ASKED': 'مش مطلوب',
   'NOT COMPUTED': 'مش محسوب',
+  'least column dimension': 'أقل بُعد للعمود',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

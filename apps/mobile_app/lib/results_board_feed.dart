@@ -175,16 +175,22 @@ List<BoardCheck> boardRowsFromChain(Iterable<ChainCheck> checks) => [
 /// The engine compares a least dimension against a required one, so the rule is
 /// a floor and the bar is the required share of what the column has.
 BoardCheck boardRowFromColumnDimension(ColumnDimensionCheck check) => BoardCheck(
-  label: 'column ${check.line} least dimension',
+  label: 'least column dimension',
   value: '${mmText(check.leastMm)} mm',
-  minLimit: '${mmText(check.requiredMm)} mm',
+  minLimit: check.requiredMm <= 0 ? null : '${mmText(check.requiredMm)} mm',
   utilisation: check.requiredMm <= 0
       ? null
       : check.requiredMm / check.leastMm,
   rule: BoardRule.floor,
   providedValue: check.leastMm,
-  requiredValue: check.requiredMm,
-  state: check.pass ? BoardState.ok : BoardState.fail,
+  requiredValue: check.requiredMm <= 0 ? null : check.requiredMm,
+  // The engine answers "no fire period" with requiredMm 0 and pass true,
+  // because there is nothing to compare against. Read as a pass that is a green
+  // row on a check nobody computed - the worst shape a check row can take.
+  state: check.requiredMm <= 0
+      ? BoardState.notComputed
+      : (check.pass ? BoardState.ok : BoardState.fail),
+  reason: check.requiredMm <= 0 ? check.line : null,
 );
 
 List<BoardCheck> boardRowsFromColumnDimensions(

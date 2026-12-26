@@ -8,6 +8,9 @@ import 'package:astruct/design/tokens.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/aggregate_engine.dart';
+import 'package:astruct/cover_inputs.dart' show AggregateType;
+import 'package:astruct/results_board_feed.dart';
 
 import 'app_frame.dart';
 
@@ -56,6 +59,15 @@ void main() {
             formworkM2: results.fold(0.0, (a, r) => a + r.formworkM2),
             footings: results.length,
             checks: checks,
+            eightChecks: {
+              'column dimension': boardRowsFromColumnDimensions([
+                columnDimensionCheck(
+                  leastMm: 500,
+                  kind: AggregateType.siliceous,
+                  fireHours: null,
+                ),
+              ]),
+            },
             plan: doc,
             projectLabel: 'شبكة تجريبية',
             floors: 5,

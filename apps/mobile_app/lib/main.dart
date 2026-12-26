@@ -10,6 +10,8 @@ import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
+import 'aggregate_engine.dart' show columnDimensionCheck;
+import 'cover_inputs.dart' show AggregateType;
 import 'design/dashboard_quantities.dart';
 import 'design/results_board.dart';
 import 'results_board_feed.dart';
@@ -331,6 +333,11 @@ Widget _dashboard() {
     formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
     checks: _dashChecks(design),
+    // The one family whose inputs the project already holds: the column's
+    // least side from the model, the fire period from `cover/fireHours`, and
+    // the aggregate's kind from `aggregate/kind`. A project with no fire period
+    // gets the engine's own "no fire period" row, not a made-up limit.
+    eightChecks: _dashEightChecks(model),
     // The twelve families the board can feed, and the three this screen
     // actually calls today. Printed together: a board showing one family's rows
     // and saying nothing about the other nine reads as a complete building.
@@ -361,6 +368,30 @@ Widget _dashboard() {
   _dashKey = key;
   _dashCached = widget;
   return widget;
+}
+
+/// The eight families the dashboard's card carries, each built by its own
+/// engine from what the project holds. A family with nothing to feed it is left
+/// out of the map, and the card prints «مش محسوب» with the field it waits for.
+Map<String, List<BoardCheck>> _dashEightChecks(BuildingModel model) {
+  final state = AppState.instance;
+  final fireHours = state.projectFireHours;
+  final kindText = state.project?.value<String>('aggregate', 'kind') ?? 'carbonate' ??
+      'carbonate';
+  final kind = switch (kindText) {
+    'siliceous' => AggregateType.siliceous,
+    'mediumWeight' => AggregateType.mediumWeight,
+    _ => AggregateType.carbonate,
+  };
+  return {
+    'column dimension': boardRowsFromColumnDimensions([
+      columnDimensionCheck(
+        leastMm: model.columnSideM * 1000,
+        kind: kind,
+        fireHours: fireHours,
+      ),
+    ]),
+  };
 }
 
 String? _dashKey;
