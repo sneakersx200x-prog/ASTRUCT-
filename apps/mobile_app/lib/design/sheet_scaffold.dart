@@ -955,6 +955,19 @@ class SheetField extends StatelessWidget {
 /// 1.0 already ran past the card's edge by 45 px against a wide number, and at
 /// 2.0 every row does. A row that cannot fit wraps; it is not scaled down and
 /// not clipped.
+double _textWidth(BuildContext context, String text, TextStyle style) {
+  if (text.isEmpty) return 0;
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final w = painter.width;
+  painter.dispose();
+  return w;
+}
+
 bool _fitsBeside(
   BuildContext context,
   double maxWidth, {
@@ -962,26 +975,90 @@ bool _fitsBeside(
   required TextStyle labelStyle,
   required String value,
   required TextStyle valueStyle,
+  required double unitWidth,
 }) {
   if (!maxWidth.isFinite) return true;
-  final scaler = MediaQuery.textScalerOf(context);
-  final direction = Directionality.of(context);
-  double width(String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final w = painter.width;
-    painter.dispose();
-    return w;
+  const gap = 12.0;
+  return _textWidth(context, label, labelStyle) +
+          gap +
+          _textWidth(context, value, valueStyle) +
+          unitWidth <=
+      maxWidth;
+}
+
+/// The unit beside a value, in a column as wide as the unit needs.
+///
+/// The column was a flat 44 px, which holds "kPa" and does not hold "mm²/m" at
+/// 2.0 text: the unit came out "m…" and the number beside it was left without
+/// its unit, which on an engineering sheet is a number that reads as a
+/// different quantity. The width is the sheet's 44 px or the unit's own width,
+/// whichever is larger, measured in the style and text scaler it is drawn in -
+/// so the column keeps its alignment at 1.0 and grows instead of clipping when
+/// the reader asks for bigger text. Nothing here is scaled down or ellipsised.
+class SheetUnit extends StatelessWidget {
+  const SheetUnit(
+    this.unit, {
+    super.key,
+    this.style,
+    this.textAlign = TextAlign.start,
+    this.minWidth = 44,
+    this.leftPadding = 6,
+  });
+
+  final String unit;
+  final TextStyle? style;
+  final TextAlign textAlign;
+  final double minWidth;
+  final double leftPadding;
+
+  /// The width this unit needs, so a row that places it can measure first.
+  static double widthOf(
+    BuildContext context,
+    String unit,
+    TextStyle style, {
+    double minWidth = 44,
+    double leftPadding = 6,
+  }) {
+    // A pixel of slack: measured to the exact pixel, the last glyph of the
+    // unit sat on the box's edge and was dropped - "mm²" drew as "mm", and a
+    // number whose unit lost its exponent reads as a different quantity. The
+    // column is sized to the unit, not to the unit minus a rounding error.
+    final needed = _textWidth(context, unit, style) + leftPadding + 1;
+    return needed > minWidth ? needed : minWidth;
   }
 
-  const gap = 12.0;
-  const unitBox = 44.0;
-  return width(label, labelStyle) + gap + width(value, valueStyle) + unitBox <=
-      maxWidth;
+  @override
+  Widget build(BuildContext context) {
+    final effective =
+        style ??
+        MTypeSheet.of(context).unit.copyWith(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const [
+            'IBMPlexSansArabic',
+            'NotoSansMath',
+            'NotoSansArabic',
+          ],
+        );
+    return SizedBox(
+      width: widthOf(
+        context,
+        unit,
+        effective,
+        minWidth: minWidth,
+        leftPadding: leftPadding,
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(left: leftPadding),
+        child: Text(
+          unit,
+          maxLines: 1,
+          softWrap: false,
+          textAlign: textAlign,
+          style: effective,
+        ),
+      ),
+    );
+  }
 }
 
 /// One number with the cell or formula it came from, and the sheet's own state
@@ -1034,18 +1111,8 @@ class SheetValue extends StatelessWidget {
       ],
     );
     final valueText = missing ? 'not read' : value;
-    final Widget unitBox = SizedBox(
-      width: 44,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 6),
-        child: Text(
-          unit,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: unitStyle,
-        ),
-      ),
-    );
+    final Widget unitBox = SheetUnit(unit, style: unitStyle);
+    final double unitWidth = SheetUnit.widthOf(context, unit, unitStyle);
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
     // figures so digits line up down the column, the unit sits quieter than the
@@ -1070,6 +1137,7 @@ class SheetValue extends StatelessWidget {
                   labelStyle: labelStyle,
                   value: valueText,
                   valueStyle: valueStyle,
+                  unitWidth: unitWidth,
                 )) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,

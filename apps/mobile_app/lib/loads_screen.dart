@@ -667,21 +667,15 @@ class _Outcome extends StatelessWidget {
                     fontSize: 16,
                   ),
                 ),
-                SizedBox(
-                  width: 44,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      tr(unitOf('kN/m²')),
-                      style: MTypeSheet.of(context).unit.copyWith(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const [
-                          'IBMPlexSansArabic',
-                          'NotoSansMath',
-                          'NotoSansArabic',
-                        ],
-                      ),
-                    ),
+                SheetUnit(
+                  tr(unitOf('kN/m²')),
+                  style: MTypeSheet.of(context).unit.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const [
+                      'IBMPlexSansArabic',
+                      'NotoSansMath',
+                      'NotoSansArabic',
+                    ],
                   ),
                 ),
               ],

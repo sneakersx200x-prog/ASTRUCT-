@@ -566,12 +566,9 @@ class _PunchingScreenState extends State<PunchingScreen> {
             ),
           ),
         ),
-        SizedBox(
-          width: 44,
-          child: Text(
-            unit,
-            style: TextStyle(fontSize: 8.5, color: context.palette.muted),
-          ),
+        SheetUnit(
+          unit,
+          style: TextStyle(fontSize: 8.5, color: context.palette.muted),
         ),
         SizedBox(
           width: 30,

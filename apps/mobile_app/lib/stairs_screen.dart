@@ -1567,12 +1567,9 @@ class _StairsScreenState extends State<StairsScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          SizedBox(
-            width: 44,
-            child: Text(
-              unit,
-              style: TextStyle(fontSize: 10, color: context.palette.muted),
-            ),
+          SheetUnit(
+            unit,
+            style: TextStyle(fontSize: 10, color: context.palette.muted),
           ),
         ],
       ),
