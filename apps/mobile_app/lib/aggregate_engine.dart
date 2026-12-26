@@ -317,8 +317,16 @@ AggregateResult computeAggregate(AggregateInputs i) {
         limitMm: limit,
         clause: kAggregateClause,
         page: kAggregatePage,
-        state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
-        reason: i.nominalMaxMm <= limit
+        // A size nobody entered is not a size that fits: 0 <= limit made this
+        // row «مطابق» about a number that was never given. Same guard as the
+        // first check.
+        state: i.nominalMaxMm <= 0
+            ? CheckState.review
+            : (i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail),
+        missingInput: i.nominalMaxMm <= 0,
+        reason: i.nominalMaxMm <= 0
+            ? 'المقاس مش مدخل، فالحد مش متقارن بحاجة'
+            : i.nominalMaxMm <= limit
             ? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
             : 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
                   'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
@@ -352,8 +360,13 @@ AggregateResult computeAggregate(AggregateInputs i) {
           limitMm: limit,
           clause: kAggregateClause,
           page: kAggregatePage,
-          state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
-          reason: i.nominalMaxMm <= limit
+          state: i.nominalMaxMm <= 0
+              ? CheckState.review
+              : (i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail),
+          missingInput: i.nominalMaxMm <= 0,
+          reason: i.nominalMaxMm <= 0
+              ? 'المقاس مش مدخل، فالحد مش متقارن بحاجة'
+              : i.nominalMaxMm <= limit
               ? 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)}'
               : 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
                     'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
@@ -387,8 +400,13 @@ AggregateResult computeAggregate(AggregateInputs i) {
         limitMm: limit,
         clause: kAggregateClause,
         page: kAggregatePage,
-        state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
-        reason: i.nominalMaxMm <= limit
+        state: i.nominalMaxMm <= 0
+            ? CheckState.review
+            : (i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail),
+        missingInput: i.nominalMaxMm <= 0,
+        reason: i.nominalMaxMm <= 0
+            ? 'المقاس مش مدخل، فالحد مش متقارن بحاجة'
+            : i.nominalMaxMm <= limit
             ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
                   '${_mm(i.nominalMaxMm)} يدخل'
             : 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
