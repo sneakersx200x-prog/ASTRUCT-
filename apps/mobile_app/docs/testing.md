@@ -79,3 +79,16 @@ clear a stale `flutter_tester`. A test that never compiled is not a result.
 
 Do not write `pkill -f flutter_tester` in the same command as the test run: the
 pattern matches the shell's own command line and kills the run.
+
+## A new file with user text has to be registered, or the guard is blind
+
+Two guards read lists in `test/`: `l10n_arabic_files.txt` (every file that still
+holds Arabic) and `l10n_routed_files.txt` (every file whose Arabic goes through
+`tr`/`trf`). A file that is in neither list fails `l10n_routed_files_guard_test`
+- but only once someone runs the suite, and by then it reads as a test failure
+rather than as a step nobody did.
+
+So: **a new file that holds a word the reader sees goes into both lists in the
+same commit that adds the file.** On 26 Dec two files landed without it
+(`ec_modulus.dart`, `slab_deflection_verdict.dart`) and the guard that was meant
+to watch them was not watching anything.
