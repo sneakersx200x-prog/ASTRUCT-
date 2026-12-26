@@ -356,6 +356,31 @@ class _DurabilityCard extends StatelessWidget {
                   .copyWith(color: unset ? p.warning : p.textSecondary),
             ),
           ),
+          const SizedBox(height: Space.sm),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Fire-protective paint'),
+                  style: Type.caption(p),
+                ),
+              ),
+              _Choice<bool>(
+                value: covers.fireProtectivePaint,
+                options: const [false, true],
+                label: (v) => v ? tr('applied') : tr('not applied'),
+                onChanged: (v) => onChanged(covers.withPaint(v)),
+              ),
+            ],
+          ),
+          if (covers.paintNote.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                tr(covers.paintNote),
+                style: Type.caption(p).copyWith(color: p.textSecondary),
+              ),
+            ),
         ],
       ),
     );
@@ -634,7 +659,11 @@ class _GeometryCard extends StatelessWidget {
               _Choice<double>(
                 value: covers.aggregateSizeMm,
                 options: const [10.0, 14.0, 20.0, 25.0],
-                label: (v) => '${v.toStringAsFixed(0)} mm',
+                // A project that holds no size shows none: 20 mm printed here
+                // read as an entered value while the aggregate screen said the
+                // project had not entered one.
+                label: (v) =>
+                    v <= 0 ? tr('not set') : '${v.toStringAsFixed(0)} mm',
                 onChanged: (v) =>
                     onChanged(covers.withGeometry(aggregateSizeMm: v)),
               ),

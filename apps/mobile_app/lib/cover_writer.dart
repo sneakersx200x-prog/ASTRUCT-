@@ -30,6 +30,13 @@ Set<String> changedCoverKeys(CoverInputs before, CoverInputs after) {
     // `cover/slab`, because the code's second route is a thickness of plaster,
     // not a second cover.
     number('${e}Plaster', _plaster(before, e), _plaster(after, e));
+    // The plaster is a thickness and a type: 0.6 of the thickness for cement
+    // mortar, capped at 25 mm for lightweight insulating plaster. The type was
+    // chosen on the card and stored nowhere, so it came back as `none` on the
+    // next build and the equivalent cover changed under it.
+    if (_plasterType(before, e) != _plasterType(after, e)) {
+      keys.add('${e}PlasterType');
+    }
   }
   number('slabThickness', before.slabThicknessMm, after.slabThicknessMm);
   number(
@@ -43,6 +50,9 @@ Set<String> changedCoverKeys(CoverInputs before, CoverInputs after) {
   if (before.prestressed != after.prestressed) keys.add('prestressed');
   if (before.exposure != after.exposure) keys.add('exposure');
   if (before.aggregate != after.aggregate) keys.add('aggregate');
+  if (before.fireProtectivePaint != after.fireProtectivePaint) {
+    keys.add('fireProtectivePaint');
+  }
   return keys;
 }
 
@@ -51,6 +61,13 @@ double _mm(CoverInputs c, String element) => switch (element) {
   'beam' => c.beamMm,
   'column' => c.columnMm,
   _ => c.footingMm,
+};
+
+PlasterType _plasterType(CoverInputs c, String element) => switch (element) {
+  'slab' => c.slabPlasterType,
+  'beam' => c.beamPlasterType,
+  'column' => c.columnPlasterType,
+  _ => c.footingPlasterType,
 };
 
 double _plaster(CoverInputs c, String element) => switch (element) {
@@ -88,6 +105,12 @@ Set<String> writeCoverInputs(CoverInputs c, {required Set<String> only}) {
   number('beamPlaster', c.beamPlasterMm);
   number('columnPlaster', c.columnPlasterMm);
   number('footingPlaster', c.footingPlasterMm);
+  text('slabPlasterType', c.slabPlasterType.name);
+  text('beamPlasterType', c.beamPlasterType.name);
+  text('columnPlasterType', c.columnPlasterType.name);
+  text('footingPlasterType', c.footingPlasterType.name);
+  // Note 3's route: recorded, never counted as a reduction of the cover.
+  text('fireProtectivePaint', '${c.fireProtectivePaint}');
   number('slabThickness', c.slabThicknessMm);
   number('columnLeast', c.columnLeastDimensionMm);
   number('durability', c.durabilityCoverMm);
