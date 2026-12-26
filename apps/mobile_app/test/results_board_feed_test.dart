@@ -143,7 +143,25 @@ void main() {
     expect(row.state, BoardState.ok);
     expect(row.rule, BoardRule.floor);
     expect(row.utilisation, closeTo(0.6, 1e-9));
-    expect(row.label, contains('C1'));
+    expect(row.label, 'least column dimension');
+  });
+
+  test('a column with no fire period is not a pass', () {
+    // The engine answers "nothing to compare against" with requiredMm 0 and
+    // pass true. Read as a pass that is a green row on a check nobody
+    // computed, and it was read that way until this test existed.
+    final row = boardRowFromColumnDimension(
+      const ColumnDimensionCheck(
+        leastMm: 500,
+        requiredMm: 0,
+        pass: true,
+        line: 'مفيش مدة حريق متسجلة في المشروع',
+      ),
+    );
+    expect(row.state, BoardState.notComputed);
+    expect(row.minLimit, isNull);
+    expect(row.utilisation, isNull);
+    expect(row.reason, contains('مفيش مدة حريق'));
   });
 
   test('a deflection is a ceiling, and its limit comes from the engine', () {

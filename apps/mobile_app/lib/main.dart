@@ -10,7 +10,8 @@ import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
-import 'aggregate_engine.dart' show columnDimensionCheck;
+import 'aggregate_engine.dart'
+    show AggregateInputs, AggregateMember, columnDimensionCheck, computeAggregate;
 import 'cover_inputs.dart' show AggregateType;
 import 'design/dashboard_quantities.dart';
 import 'design/results_board.dart';
@@ -383,7 +384,7 @@ Map<String, List<BoardCheck>> _dashEightChecks(BuildingModel model) {
     'mediumWeight' => AggregateType.mediumWeight,
     _ => AggregateType.carbonate,
   };
-  return {
+  final families = <String, List<BoardCheck>>{
     'column dimension': boardRowsFromColumnDimensions([
       columnDimensionCheck(
         leastMm: model.columnSideM * 1000,
@@ -392,6 +393,41 @@ Map<String, List<BoardCheck>> _dashEightChecks(BuildingModel model) {
       ),
     ]),
   };
+
+  // The aggregate's inputs are the project's own, read from the same keys the
+  // aggregate screen writes. A project with no nominal size has no aggregate
+  // family, and the card says which field it is waiting for.
+  final size = state.project?.value<num>('aggregate', 'nominalMaxMm')?.toDouble();
+  if (size != null && size > 0) {
+    double agg(String key) =>
+        state.project?.value<num>('aggregate', key)?.toDouble() ?? 0;
+    final memberText =
+        state.project?.value<String>('aggregate', 'member') ?? 'beam';
+    final member = switch (memberText) {
+      'slab' => AggregateMember.slab,
+      'column' => AggregateMember.column,
+      'footing' => AggregateMember.footing,
+      'pileCap' => AggregateMember.pileCap,
+      'wall' => AggregateMember.wall,
+      _ => AggregateMember.beam,
+    };
+    final result = computeAggregate(
+      AggregateInputs(
+        nominalMaxMm: size,
+        kind: kind,
+        member: member,
+        prestressed:
+            state.project?.value<String>('aggregate', 'prestressed') == 'true',
+        smallestFormworkMm: agg('formwork'),
+        slabThicknessMm: agg('slabThickness'),
+        clearSpacingMm: agg('clear'),
+        largestBarMm: agg('bar'),
+        bundle: state.project?.value<String>('aggregate', 'bundle') == 'true',
+      ),
+    );
+    families['aggregate'] = boardRowsFromAggregate(result.checks);
+  }
+  return families;
 }
 
 String? _dashKey;
