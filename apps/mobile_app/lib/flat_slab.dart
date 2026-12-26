@@ -34,6 +34,7 @@
 import 'dart:math' as math;
 
 import 'bar_spacing.dart';
+import 'l10n.dart';
 import 'punching_engine.dart';
 import 'slab_engine.dart' show flexureAs, rhoSFor, maxOf4;
 
@@ -101,8 +102,8 @@ enum FlatSlabPanel {
 /// scan that was read, so the app does not decide between them: the engineer
 /// picks the one their edge detail is, and the note says so.
 enum FlatSlabSupport {
-  a('أ'),
-  b('ب');
+  a('a'),
+  b('b');
 
   const FlatSlabSupport(this.label);
   final String label;
@@ -424,9 +425,11 @@ FlatSlabSteel flatSlabSteelFor({
       asProvidedMm2: 0,
       barDiaMm: 0,
       spacingMm: 0,
-      note:
-          'the section is too thin for this moment: the flexure equation has no '
-          'solution at d = ${dMm.toStringAsFixed(0)} mm',
+      note: trf(
+        'the section is too thin for this moment: the flexure equation has no '
+        'solution at d = {0} mm',
+        [dMm.toStringAsFixed(0)],
+      ),
     );
   }
   final required = asFlex > asMin ? asFlex : asMin;
@@ -447,9 +450,11 @@ FlatSlabSteel flatSlabSteelFor({
           barDiaMm: dia,
           spacingMm: spacing,
           note: minSpacing < 100
-              ? 'no bar at a spacing of 100 mm or wider carries this moment at '
-                    'this thickness: the bars below are at the tightest the app '
-                    'allows'
+              ? tr(
+                  'no bar at a spacing of 100 mm or wider carries this moment '
+                  'at this thickness: the bars below are at the tightest the '
+                  'app allows',
+                )
               : null,
         );
       }
@@ -462,9 +467,10 @@ FlatSlabSteel flatSlabSteelFor({
     asProvidedMm2: providedMm2PerM(20, spacing),
     barDiaMm: 20,
     spacingMm: spacing,
-    note:
-        'even 20 mm bars at the tightest spacing do not carry this moment: the '
-        'section needs to be deeper',
+    note: tr(
+      'even 20 mm bars at the tightest spacing do not carry this moment: the '
+      'section needs to be deeper',
+    ),
   );
 }
 
@@ -512,12 +518,13 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     // depth: every number below would be measured from a cover the engineer
     // never gave. The sheet says INVALID INPUT for the same reason.
     checks.add(
-      const FlatSlabCheck(
+      FlatSlabCheck(
         name: 'cover',
         state: FlatSlabState.notComputed,
-        note:
-            'the cover is not entered for the project, so the effective depth '
-            'and every number measured on it are not the engineer\'s',
+        note: tr(
+          'the cover is not entered for the project, so the effective depth '
+          'and every number measured on it are not the engineer\'s',
+        ),
       ),
     );
   }
@@ -536,10 +543,12 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       FlatSlabCheck(
         name: 'minimum thickness',
         state: FlatSlabState.notComputed,
-        note:
-            'table 6-3 prints five steel grades - 350, 420, 500, 600 and 700 '
-            'N/mm2 - and the project\'s f_y = ${input.fy.toStringAsFixed(0)} is '
-            'not one of them; the table is not interpolated',
+        note: trf(
+          'table 6-3 prints five steel grades - 350, 420, 500, 600 and 700 '
+          'N/mm2 - and the project\'s f_y = {0} is not one of them; the table '
+          'is not interpolated',
+          [input.fy.toStringAsFixed(0)],
+        ),
       ),
     );
   } else {
@@ -552,11 +561,17 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
             : FlatSlabState.fail,
         value: input.thicknessMm,
         limit: required,
-        note:
-            'table 6-3, p.6-18: Ln/${divisor.toString()} for f_y '
-            '${input.fy.toStringAsFixed(0)} and a '
-            '${input.edge.label} panel ${input.hasDropPanel ? "with" : "without"} '
-            'a drop panel, on the clear span ${(clearShortM * 1000).toStringAsFixed(0)} mm',
+        note: trf(
+          'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span '
+          '{4} mm',
+          [
+            divisor.toString(),
+            input.fy.toStringAsFixed(0),
+            tr(input.edge.label),
+            tr(input.hasDropPanel ? 'with a drop panel' : 'without a drop panel'),
+            (clearShortM * 1000).toStringAsFixed(0),
+          ],
+        ),
       ),
     );
   }
@@ -573,9 +588,10 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       state: columnMm >= minColumnMm ? FlatSlabState.pass : FlatSlabState.fail,
       value: columnMm,
       limit: minColumnMm,
-      note:
-          '6-2-5-2-b, p.6-17: the larger of a twentieth of the panel, a '
-          'fifteenth of the storey height and 300 mm',
+      note: tr(
+        '6-2-5-2-b, p.6-17: the larger of a twentieth of the panel, a '
+        'fifteenth of the storey height and 300 mm',
+      ),
     ),
   );
 
@@ -593,7 +609,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
             : (depth >= minDepth ? FlatSlabState.pass : FlatSlabState.fail),
         value: depth,
         limit: minDepth,
-        note: '6-2-5-2-d-1, p.6-19: not thinner than a quarter of the slab',
+        note: tr('6-2-5-2-d-1, p.6-19: not thinner than a quarter of the slab'),
       ),
     );
     checks.add(
@@ -604,9 +620,10 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
             : (width >= minWidth ? FlatSlabState.pass : FlatSlabState.fail),
         value: width,
         limit: minWidth,
-        note:
-            '6-2-5-2-d-2, p.6-19: a sixth of the panel each way from the '
-            'column\'s centre line',
+        note: tr(
+          '6-2-5-2-d-2, p.6-19: a sixth of the panel each way from the '
+          'column\'s centre line',
+        ),
       ),
     );
   }
@@ -625,8 +642,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           ? null
           : math.min(input.panelsX!, input.panelsY!).toDouble(),
       limit: 3,
-      note:
-          '6-2-5-5-1, p.6-24: three rows of panels at least in both directions',
+      note: tr(
+        '6-2-5-5-1, p.6-24: three rows of panels at least in both directions',
+      ),
     ),
   );
   final spanRatio =
@@ -638,7 +656,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       state: spanRatio <= 1.2 ? FlatSlabState.pass : FlatSlabState.fail,
       value: spanRatio,
       limit: 1.2,
-      note: '6-2-5-5-1, p.6-24: the longer side over the shorter, 1.2 at most',
+      note: tr(
+        '6-2-5-5-1, p.6-24: the longer side over the shorter, 1.2 at most',
+      ),
     ),
   );
   conditions.add(
@@ -651,9 +671,10 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
                 : FlatSlabState.fail),
       value: input.adjacentSpanDiff,
       limit: 0.10,
-      note:
-          '6-2-5-5-2, p.6-24: neighbouring panels within a tenth, and the group '
-          'within a fifth',
+      note: tr(
+        '6-2-5-5-2, p.6-24: neighbouring panels within a tenth, and the group '
+        'within a fifth',
+      ),
     ),
   );
   final live = input.liveLoadKnm2;
@@ -666,7 +687,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           : (live <= 2 * dead ? FlatSlabState.pass : FlatSlabState.fail),
       value: live,
       limit: dead == null ? null : 2 * dead,
-      note: '6-2-5-5-3, p.6-24: the live load not over twice the dead load',
+      note: tr(
+        '6-2-5-5-3, p.6-24: the live load not over twice the dead load',
+      ),
     ),
   );
   conditions.add(
@@ -677,7 +700,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           : (live <= 4.0 ? FlatSlabState.pass : FlatSlabState.fail),
       value: live,
       limit: 4.0,
-      note: '6-2-5-5-4, p.6-31: 4 kN/m2 at most',
+      note: tr('6-2-5-5-4, p.6-31: 4 kN/m2 at most'),
     ),
   );
   final beamDepth = input.edgeBeamDepthMm;
@@ -692,13 +715,17 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       state: input.edge == FlatSlabEdge.interior
           ? FlatSlabState.notApplicable
           : (edgeOk ? FlatSlabState.pass : FlatSlabState.fail),
-      value: beamDepth ?? overhang,
+      // Both sides of the row are millimetres. The overhang is entered in
+      // metres, so a row that printed it against a quarter of the panel in mm
+      // compared 1.5 with 1500 and read as a fail on a panel that passed.
+      value: beamDepth ?? (overhang == null ? null : overhang * 1000),
       limit: beamDepth != null
           ? 3 * input.thicknessMm
           : input.spanXM * 1000 / 4,
-      note:
-          '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a '
-          'slab reaching a quarter of the panel past the columns',
+      note: tr(
+        '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a '
+        'slab reaching a quarter of the panel past the columns',
+      ),
     ),
   );
   checks.addAll(conditions);
@@ -712,13 +739,14 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   double? momentY;
   if (!conditionsMet) {
     checks.add(
-      const FlatSlabCheck(
+      FlatSlabCheck(
         name: 'static moment',
         state: FlatSlabState.notComputed,
-        note:
-            'the approximate method of 6-2-5-5 is not allowed on this panel: '
-            'one of its six conditions does not hold, and the equivalent frame '
-            'of 6-2-5-4 is not implemented here, so the moment is not computed',
+        note: tr(
+          'the approximate method of 6-2-5-5 is not allowed on this panel: '
+          'one of its six conditions does not hold, and the equivalent frame '
+          'of 6-2-5-4 is not implemented here, so the moment is not computed',
+        ),
       ),
     );
   } else {
@@ -739,10 +767,12 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         isCheck: false,
         value: momentX,
         limit: null,
-        note:
-            'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = '
-            '${w.toStringAsFixed(2)} kN/m2. It is a computed value, not a check: '
-            'the check on it is the steel below',
+        note: trf(
+          'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} '
+          'kN/m2. It is a computed value, not a check: the check on it is the '
+          'steel below',
+          [w.toStringAsFixed(2)],
+        ),
       ),
     );
   }
@@ -792,23 +822,29 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         state: FlatSlabState.pass,
         isCheck: false,
         value: stripMoments.length.toDouble(),
-        note:
-            'table 6-5, p.6-24: ${stripMoments.length} moments from the static '
-            'moment, for a ${input.panel.label} with edge support type '
-            '${input.support.label}. The table\'s own footnote, which defines the '
-            'two edge support types, was not legible in the scan, so the type is '
-            'the engineer\'s and the app does not choose it',
+        note: trf(
+          'table 6-5, p.6-24: {0} moments from the static moment, for a {1} '
+          'with edge support type {2}. The table\'s own footnote, which defines '
+          'the two edge support types, was not legible in the scan, so the type '
+          'is the engineer\'s and the app does not choose it',
+          [
+            stripMoments.length.toString(),
+            tr(input.panel.label),
+            tr('support ${input.support.label}'),
+          ],
+        ),
       ),
     );
   } else {
     checks.add(
-      const FlatSlabCheck(
+      FlatSlabCheck(
         name: 'strip moments',
         state: FlatSlabState.notComputed,
-        note:
-            'table 6-5 divides the static moment, and the static moment is not '
-            'computed: the approximate method does not apply to this panel and '
-            'the equivalent frame of 6-2-5-4 is not implemented',
+        note: tr(
+          'table 6-5 divides the static moment, and the static moment is not '
+          'computed: the approximate method does not apply to this panel and '
+          'the equivalent frame of 6-2-5-4 is not implemented',
+        ),
       ),
     );
   }
@@ -842,14 +878,26 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         value: worst.asProvidedMm2,
         limit: worst.asRequiredMm2,
         note: failing.isEmpty
-            ? 'the tightest row: ${worst.moment.strip}, ${worst.moment.kind} in '
-                  '${worst.moment.direction} (${worst.moment.momentPerMetreKnm.toStringAsFixed(1)} kNm/m), '
-                  'φ${worst.barDiaMm.toStringAsFixed(0)} '
-                  '@ ${worst.spacingMm.toStringAsFixed(0)} mm gives '
-                  '${worst.asProvidedMm2.toStringAsFixed(0)} mm2/m against '
-                  '${worst.asRequiredMm2.toStringAsFixed(0)} asked for'
-            : '${failing.length} of ${steel.length} rows are short: '
-                  '${failing.first.note ?? "the bars at the cap do not carry the moment"}',
+            ? trf(
+                'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm '
+                'gives {6} mm2/m against {7} asked for',
+                [
+                  tr(worst.moment.strip),
+                  tr(worst.moment.kind),
+                  worst.moment.direction,
+                  worst.moment.momentPerMetreKnm.toStringAsFixed(1),
+                  worst.barDiaMm.toStringAsFixed(0),
+                  worst.spacingMm.toStringAsFixed(0),
+                  worst.asProvidedMm2.toStringAsFixed(0),
+                  worst.asRequiredMm2.toStringAsFixed(0),
+                ],
+              )
+            : trf('{0} of {1} rows are short: {2}', [
+                failing.length.toString(),
+                steel.length.toString(),
+                failing.first.note ??
+                    tr('the bars at the cap do not carry the moment'),
+              ]),
       ),
     );
   }
@@ -863,9 +911,10 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       state: FlatSlabState.pass,
       isCheck: false,
       value: columnStripMm,
-      note:
-          '6-2-5-2-e, p.6-19: half the smaller panel dimension; the middle strip '
-          'is the rest',
+      note: tr(
+        '6-2-5-2-e, p.6-19: half the smaller panel dimension; the middle strip '
+        'is the rest',
+      ),
     ),
   );
 
@@ -873,12 +922,13 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   PunchDesign? punching;
   if (input.fcu <= 0) {
     checks.add(
-      const FlatSlabCheck(
+      FlatSlabCheck(
         name: 'punching',
         state: FlatSlabState.notComputed,
-        note:
-            'the concrete grade is not entered, and the punching capacity goes '
-            'with the square root of it',
+        note: tr(
+          'the concrete grade is not entered, and the punching capacity goes '
+          'with the square root of it',
+        ),
       ),
     );
   } else {
@@ -892,12 +942,13 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     ).design(PunchConfig(fcu: input.fcu));
     if (punching == null) {
       checks.add(
-        const FlatSlabCheck(
+        FlatSlabCheck(
           name: 'punching',
           state: FlatSlabState.notComputed,
-          note:
-              'the punching engine refused the section: the grade or the depth '
-              'is missing',
+          note: tr(
+            'the punching engine refused the section: the grade or the depth '
+            'is missing',
+          ),
         ),
       );
     } else {
@@ -912,10 +963,11 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           state: ratio <= 1.0 ? FlatSlabState.pass : FlatSlabState.fail,
           value: input.columnReactionKn,
           limit: punching.capacityKn,
-          note:
-              'the column reaction against the punching capacity of the '
-              'perimeter at d = ${(dPanel > 0 ? dPanel : d).toStringAsFixed(0)} '
-              'mm, through the punching engine the Punching screen uses',
+          note: trf(
+            'the column reaction against the punching capacity of the perimeter '
+            'at d = {0} mm, through the punching engine the Punching screen uses',
+            [(dPanel > 0 ? dPanel : d).toStringAsFixed(0)],
+          ),
         ),
       );
     }

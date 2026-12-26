@@ -2,7 +2,6 @@
 library;
 
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -10,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/slab_screen.dart';
 
 import 'app_frame.dart';
@@ -69,5 +69,26 @@ void main() {
     await tester.drag(find.byType(SlabScreen), const Offset(0, -700));
     await tester.pumpAndSettle();
     await shot('flat-slab-steel.png');
+
+    // The same screen with the app set to Arabic. Every word on it is the
+    // dictionary's, so the reader's language decides it; the clause, table and
+    // page numbers stay Latin because they are references.
+    // A blank frame first: the list keeps its scroll offset across a pump, and
+    // the first Arabic shot came out already scrolled, identical to the second.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      appFrame(
+        RepaintBoundary(key: const ValueKey('shot'), child: const SlabScreen()),
+        language: 'ar',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('flat')));
+    await tester.pumpAndSettle();
+    await shot('flat-slab-ar.png');
+    await tester.drag(find.byType(SlabScreen), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await shot('flat-slab-steel-ar.png');
   });
 }

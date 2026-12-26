@@ -18,6 +18,98 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // ---- the flat slab: table 6-3, table 6-5, eq 6-18, cl 6-2-5 ---------------
+  // Clause, table, equation and page numbers stay Latin: they are references,
+  // and a reader matches them against the book. The words around them are the
+  // sentence, and a unit follows its number: Lx (م), not Lx m.
+  'Flat slab': 'بلاطة مسطحة',
+  'solid': 'مصمتة',
+  'flat': 'مسطحة',
+  'Lx m': 'Lx (م)',
+  'Ly m': 'Ly (م)',
+  't mm': 't (مم)',
+  'column mm': 'العمود (مم)',
+  'reaction kN': 'رد الفعل (ك.ن)',
+  'live load': 'الحمل الحي',
+  'dead load': 'الحمل الميت',
+  'interior panel': 'بلاطة داخلية',
+  'edge panel': 'بلاطة طرفية',
+  'support a': 'ارتكاز أ',
+  'support b': 'ارتكاز ب',
+  'with a drop panel': 'بلوحة ساقطة',
+  'without a drop panel': 'من غير لوحة ساقطة',
+  'The checks': 'الفحوصات',
+  'Table 6-5, p.6-24: the moments and the steel': 'جدول 6-5، ص.6-24: العزوم والحديد',
+  'the panel: {0}': 'البلاطة: {0}',
+  'passes': 'مقبول',
+  'fails': 'راسب',
+  'review': 'مراجعة',
+  'column strip': 'شريط العمود',
+  'middle strip': 'الشريط الأوسط',
+  'exterior negative': 'سالب خارجي',
+  'positive': 'موجب',
+  'interior negative': 'سالب داخلي',
+  'minimum thickness': 'أقل سماكة',
+  'drop panel depth': 'عمق اللوحة الساقطة',
+  'drop panel width': 'عرض اللوحة الساقطة',
+  'condition 1: three rows each way': 'الشرط ١: تلات صفوف في كل اتجاه',
+  'condition 1: the panel ratio': 'الشرط ١: نسبة أبعاد البلاطة',
+  'condition 2: adjacent spans': 'الشرط ٢: البحور المجاورة',
+  'condition 3: live against dead': 'الشرط ٣: الحي مقابل الميت',
+  'condition 4: the live load': 'الشرط ٤: الحمل الحي',
+  'condition 6: the edge support': 'الشرط ٦: ارتكاز الطرف',
+  'static moment': 'العزم الاستاتيكي',
+  'strip moments': 'عزوم الشرائح',
+  'punching': 'الاختراق',
+  'the cover is not entered for the project, so the effective depth and every number measured on it are not the engineer\'s':
+      'الغطاء مش مدخل في المشروع، فالعمق الفعّال وكل رقم متقاس عليه مش رقم المهندس',
+  'table 6-3 prints five steel grades - 350, 420, 500, 600 and 700 N/mm2 - and the project\'s f_y = {0} is not one of them; the table is not interpolated':
+      'جدول 6-3 بيطبع خمس درجات حديد — 350 و420 و500 و600 و700 N/mm2 — وf_y بتاع المشروع = {0} مش واحدة منهم؛ والجدول مابيتعملوش استيفاء',
+  'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm':
+      'جدول 6-3، ص.6-18: Ln/{0} لـ f_y {1}، {2} {3}، على البحر الصافي {4} مم',
+  '6-2-5-2-b, p.6-17: the larger of a twentieth of the panel, a fifteenth of the storey height and 300 mm':
+      '6-2-5-2-b، ص.6-17: الأكبر من عُشر الباكية، وخُمس ارتفاع الدور، و300 مم',
+  '6-2-5-2-d-1, p.6-19: not thinner than a quarter of the slab':
+      '6-2-5-2-d-1، ص.6-19: مش أرفع من ربع البلاطة',
+  '6-2-5-2-d-2, p.6-19: a sixth of the panel each way from the column\'s centre line':
+      '6-2-5-2-d-2، ص.6-19: سُدس الباكية من كل ناحية من محور العمود',
+  '6-2-5-5-1, p.6-24: three rows of panels at least in both directions':
+      '6-2-5-5-1، ص.6-24: تلات صفوف بلاطات على الأقل في الاتجاهين',
+  '6-2-5-5-1, p.6-24: the longer side over the shorter, 1.2 at most':
+      '6-2-5-5-1، ص.6-24: الضلع الأطول على الأقصر، 1.2 كحد أقصى',
+  '6-2-5-5-2, p.6-24: neighbouring panels within a tenth, and the group within a fifth':
+      '6-2-5-5-2، ص.6-24: البلاطات المجاورة في حدود العُشر، والمجموعة في حدود الخُمس',
+  '6-2-5-5-3, p.6-24: the live load not over twice the dead load':
+      '6-2-5-5-3، ص.6-24: الحمل الحي مش أكتر من ضعف الحمل الميت',
+  '6-2-5-5-4, p.6-31: 4 kN/m2 at most': '6-2-5-5-4، ص.6-31: 4 kN/m2 كحد أقصى',
+  '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a slab reaching a quarter of the panel past the columns':
+      '6-2-5-5-6، ص.6-31: كمرة طرفية بعمق تلات سماكات بلاطة، أو بلاطة بتمتد ربع الباكية بعد الأعمدة',
+  'the approximate method of 6-2-5-5 is not allowed on this panel: one of its six conditions does not hold, and the equivalent frame of 6-2-5-4 is not implemented here, so the moment is not computed':
+      'الطريقة التقريبية 6-2-5-5 مش مسموح بيها للبلاطة دي: واحد من شروطها الستة مش متحقق، والإطار المكافئ 6-2-5-4 مش منفّذ هنا، فالعزم مش محسوب',
+  'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} kN/m2. It is a computed value, not a check: the check on it is the steel below':
+      'معادلة 6-18، ص.6-24: W L2/8 في [L1 − 2D/3] تربيع، على W = {0} kN/m2. ده رقم محسوب مش فحص: الفحص عليه هو الحديد اللي تحت',
+  'table 6-5, p.6-24: {0} moments from the static moment, for a {1} with edge support type {2}. The table\'s own footnote, which defines the two edge support types, was not legible in the scan, so the type is the engineer\'s and the app does not choose it':
+      'جدول 6-5، ص.6-24: {0} عزم من العزم الاستاتيكي، لـ{1} بـ{2}. حاشية الجدول اللي بتعرّف نوعي الارتكاز مش مقروءة في السكان، فالنوع اختيار المهندس والتطبيق مابيختاروش',
+  'table 6-5 divides the static moment, and the static moment is not computed: the approximate method does not apply to this panel and the equivalent frame of 6-2-5-4 is not implemented':
+      'جدول 6-5 بيقسّم العزم الاستاتيكي، والعزم الاستاتيكي مش محسوب: الطريقة التقريبية مش منطبقة على البلاطة دي والإطار المكافئ 6-2-5-4 مش منفّذ',
+  'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm gives {6} mm2/m against {7} asked for':
+      'أضيق سطر: {0}، {1} في {2} ({3} kNm/m)، φ{4} @ {5} مم بيدي {6} mm2/m مقابل {7} مطلوب',
+  '{0} of {1} rows are short: {2}': '{0} من {1} سطر ناقص: {2}',
+  'the bars at the cap do not carry the moment': 'الأسياخ عند الحد الأقصى مش شايلة العزم',
+  '6-2-5-2-e, p.6-19: half the smaller panel dimension; the middle strip is the rest':
+      '6-2-5-2-e، ص.6-19: نص أصغر بعد في الباكية؛ والشريط الأوسط هو الباقي',
+  'the concrete grade is not entered, and the punching capacity goes with the square root of it':
+      'رتبة الخرسانة مش مدخلة، وقدرة الاختراق بتمشي مع الجذر التربيعي بتاعها',
+  'the punching engine refused the section: the grade or the depth is missing':
+      'محرك الاختراق رفض المقطع: الرتبة أو العمق ناقص',
+  'the column reaction against the punching capacity of the perimeter at d = {0} mm, through the punching engine the Punching screen uses':
+      'رد فعل العمود مقابل قدرة الاختراق للمحيط عند d = {0} مم، من محرك الاختراق اللي شاشة الاختراق بتستخدمه',
+  'the section is too thin for this moment: the flexure equation has no solution at d = {0} mm':
+      'المقطع أرفع من العزم ده: معادلة الانحناء مالهاش حل عند d = {0} مم',
+  'no bar at a spacing of 100 mm or wider carries this moment at this thickness: the bars below are at the tightest the app allows':
+      'مفيش سيخ بمسافة 100 مم أو أكتر شايل العزم ده على السماكة دي: الأسياخ اللي تحت على أضيق مسافة يسمح بيها التطبيق',
+  'even 20 mm bars at the tightest spacing do not carry this moment: the section needs to be deeper':
+      'حتى أسياخ 20 مم على أضيق مسافة مش شايلة العزم ده: المقطع محتاج يبقى أعمق',
   // Panelled beams: the panel load built from geometry, the slab, and the
   // method the live load picks.
   'THE PANEL LOAD': 'حمل الباكية',

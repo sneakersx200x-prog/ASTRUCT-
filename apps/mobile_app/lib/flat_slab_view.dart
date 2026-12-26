@@ -149,13 +149,14 @@ class _FlatSlabViewState extends State<FlatSlabView> {
 
   Widget _fields(BuildContext context) {
     final rows = <(String, TextEditingController)>[
+      // A unit follows the number, not the label: Lx (م), not Lx m.
       ('Lx m', _spanX),
       ('Ly m', _spanY),
       ('t mm', _thickness),
       ('column mm', _column),
       ('reaction kN', _reaction),
-      ('live', _live),
-      ('dead', _dead),
+      ('live load', _live),
+      ('dead load', _dead),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,9 +293,14 @@ class _FlatSlabViewState extends State<FlatSlabView> {
                         ),
                       ),
                     ),
+                    // One left-to-right run: inside an Arabic line bidi turns
+                    // "200 / 139" into "139 / 200", and the row then reads as
+                    // the capacity measured against the demand.
                     Text(
-                      '${c.value == null ? "—" : _num(c.value!)}'
-                      '${c.limit == null ? "" : " / ${_num(c.limit!)}"}',
+                      expr(
+                        '${c.value == null ? "—" : _num(c.value!)}'
+                        '${c.limit == null ? "" : " / ${_num(c.limit!)}"}',
+                      ),
                       style: TextStyle(
                         fontSize: 10,
                         color: context.palette.inkSoft,
@@ -369,7 +375,9 @@ class _FlatSlabViewState extends State<FlatSlabView> {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    '${s.moment.momentPerMetreKnm.toStringAsFixed(1)} kNm/m',
+                    expr(
+                      '${s.moment.momentPerMetreKnm.toStringAsFixed(1)} kNm/m',
+                    ),
                     textAlign: TextAlign.end,
                     style: TextStyle(
                       fontSize: 9.5,
@@ -380,8 +388,10 @@ class _FlatSlabViewState extends State<FlatSlabView> {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    '${s.asRequiredMm2.toStringAsFixed(0)} / '
-                    '${s.asProvidedMm2.toStringAsFixed(0)}',
+                    expr(
+                      '${s.asRequiredMm2.toStringAsFixed(0)} / '
+                      '${s.asProvidedMm2.toStringAsFixed(0)}',
+                    ),
                     textAlign: TextAlign.end,
                     style: TextStyle(
                       fontSize: 9.5,
@@ -392,8 +402,10 @@ class _FlatSlabViewState extends State<FlatSlabView> {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    'φ${s.barDiaMm.toStringAsFixed(0)}@'
-                    '${s.spacingMm.toStringAsFixed(0)}',
+                    expr(
+                      'φ${s.barDiaMm.toStringAsFixed(0)}@'
+                      '${s.spacingMm.toStringAsFixed(0)}',
+                    ),
                     textAlign: TextAlign.end,
                     style: TextStyle(
                       fontSize: 9.5,

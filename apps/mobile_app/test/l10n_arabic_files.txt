@@ -175,3 +175,6 @@ lib/walls_engine.dart
 lib/walls_screen.dart
 lib/wind_case.dart
 lib/wind_tables.dart
+lib/circular_column.dart
+lib/ec_modulus.dart
+lib/slab_deflection_verdict.dart

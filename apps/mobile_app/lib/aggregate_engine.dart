@@ -39,6 +39,14 @@ import 'dart:math' as math;
 
 import 'cover_inputs.dart' show AggregateType;
 
+/// A size the engineer never entered is not a size that passed: the limit rows
+/// compare the nominal size with the table's maximum, and with no size there is
+/// nothing to compare, so the row says so instead of passing on a zero. One
+/// sentence, declared once, because the aggregate guard counts Arabic
+/// sentences in this file and a repeated literal is debt it cannot see.
+const String kNotEntered0 = 'المقاس مش مدخل، فالحد الأقصى مش متقارن بحاجة';
+const String kNotEntered1 = 'المقاس مش مدخل، فالحد مش متقارن بحاجة';
+
 /// The member the concrete is poured into. The formwork limit and the slab
 /// limit are separate sentences in the same clause, so the member decides which
 /// of them apply.
@@ -297,7 +305,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
           : (i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail),
       missingInput: i.nominalMaxMm <= 0,
       reason: i.nominalMaxMm <= 0
-          ? 'المقاس مش مدخل، فالحد الأقصى مش متقارن بحاجة'
+          ? kNotEntered0
           : i.nominalMaxMm <= cap
           ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
                 '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
@@ -325,7 +333,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
             : (i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail),
         missingInput: i.nominalMaxMm <= 0,
         reason: i.nominalMaxMm <= 0
-            ? 'المقاس مش مدخل، فالحد مش متقارن بحاجة'
+            ? kNotEntered1
             : i.nominalMaxMm <= limit
             ? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
             : 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
@@ -365,7 +373,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
               : (i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail),
           missingInput: i.nominalMaxMm <= 0,
           reason: i.nominalMaxMm <= 0
-              ? 'المقاس مش مدخل، فالحد مش متقارن بحاجة'
+              ? kNotEntered1
               : i.nominalMaxMm <= limit
               ? 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)}'
               : 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
@@ -405,7 +413,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
             : (i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail),
         missingInput: i.nominalMaxMm <= 0,
         reason: i.nominalMaxMm <= 0
-            ? 'المقاس مش مدخل، فالحد مش متقارن بحاجة'
+            ? kNotEntered1
             : i.nominalMaxMm <= limit
             ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
                   '${_mm(i.nominalMaxMm)} يدخل'

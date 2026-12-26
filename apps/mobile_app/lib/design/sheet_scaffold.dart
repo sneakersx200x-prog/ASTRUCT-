@@ -189,7 +189,11 @@ class SheetScaffold extends StatelessWidget {
                           ),
                         ),
                       ),
-                    if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
+                    // Not const: its build reads the language through tr(), and a const
+                    // widget that is identical across a rebuild is skipped, so the
+                    // line stayed English on an Arabic sheet. Found on the flat
+                    // slab's Arabic render, 26 Dec.
+                    if (AppState.instance.startedOnOpen) _StartedOnOpen(),
                     Expanded(
                       child: Builder(
                         builder: (context) {
