@@ -80,7 +80,15 @@ void main() {
             .sublist(i < 12 ? 0 : i - 12, end > lines.length ? lines.length : end)
             .join(' ');
         final armed = around.contains('Timer(AppState.storeTimeout');
-        if (!window.contains('.timeout(') && !armed) {
+        // `flush` is the one read nothing awaits: its two callers are a
+        // screen's dispose() and the lifecycle handler, and neither reads a
+        // result. A `.timeout` on it was tried tonight and left a 20-second
+        // timer alive past the widget, which fails every widget test that
+        // disposes a screen - the timer the old comment in app_state.dart
+        // warned about. A wait nobody is in cannot hold a reader.
+        final unawaitedFlush =
+            line.contains('store.flush(') && !line.contains('= await');
+        if (!window.contains('.timeout(') && !armed && !unawaitedFlush) {
           offenders.add('${f.path}:${i + 1}: ${line.trim()}');
         }
       }

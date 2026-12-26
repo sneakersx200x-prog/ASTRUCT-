@@ -634,7 +634,6 @@ const Map<String, String> _ar = {
   'margin': 'هامش',
   'group': 'مجموعة',
   'section': 'مقطع',
-  'inside': 'جوه',
   'still outside': 'لسه بره',
   'Nothing on the grid tried brings it inside: the axial itself is over.': 'مفيش حاجة في المدى اللي جربته بترجعه جوه: الحمل المحوري نفسه أعلى من القدرة.',
   'the chord is the check the row runs': 'الخط ده هو الفحص اللي السطر بيعمله',
@@ -651,7 +650,6 @@ const Map<String, String> _ar = {
       'ألفا + بيتا = 1 بالمعادلة، مش بالكود',
   'q_u': 'q_u',
   'q_umax': 'q_umax',
-  'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول ⁦٢-٢٨⁩\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول ⁦2-28⁩ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
   'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول 2-28 عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
   // The wall's place in the plan
   'WHERE IT STANDS': 'مكانه في المسقط',
@@ -871,13 +869,10 @@ const Map<String, String> _ar = {
   'No section is drawn until every input is a positive number: the thickness, fcu, fy and the bar diameter.': 'مفيش قطاع بيترسم غير لما كل قيمة تكون رقم أكبر من صفر: السمك، وfcu، وfy، وقطر السيخ.',
   'NO RESULTS YET': 'لا نتائج بعد',
   'Computed by the app, in the app': 'محسوب داخل التطبيق',
-  'Create a project': 'أنشئ مشروعا',
   'MODULES': 'الوحدات',
   'Modules': 'الوحدات',
   'planned': 'مخطط',
   'Dashboard': 'اللوحة',
-  'Design': 'التصميم',
-  'Quantities': 'الكميات',
   'SETTINGS': 'الإعدادات',
   'units, optional workbook comparison': 'الوحدات، ومقارنة اختيارية بملف إكسل',
   'Drag anywhere to turn it in any direction, including from below and from straight above; pinch or use the wheel to zoom, two fingers to slide it, and Reset puts the camera back': 'اسحب في أي مكان تلفه في أي اتجاه، حتى من تحت ومن فوق بالظبط؛ قرب بإصبعين أو بعجلة الماوس، وحركه بإصبعين، وزرار Reset بيرجع الكاميرا لمكانها',
@@ -942,7 +937,6 @@ const Map<String, String> _ar = {
   'WHAT IS SAVED': 'ما تم حفظه',
   'SAVE': 'حفظ',
   'KEEP': 'إبقاء',
-  'New project name': 'اسم المشروع',
 
   // New project form
   'A project with no file behind it': 'مشروع بلا ملف خلفه',
@@ -970,7 +964,6 @@ const Map<String, String> _ar = {
   'no plaster': 'بدون محارة',
   'cement mortar': 'مونة أسمنتية',
   'lightweight insulating': 'عازل خفيف',
-  'WHAT THE TABLES ALSO REQUIRE': 'ما تشترطه الجداول أيضا',
   'Beam continuity': 'استمرارية الكمرة',
   'Beam width': 'عرض الكمرة',
   'Column aggregate': 'ركام العمود',
@@ -978,7 +971,6 @@ const Map<String, String> _ar = {
   'FIRE VERDICT': 'نتيجة فحص الحريق',
   'Fire verdict': 'نتيجة فحص الحريق',
   'Fire period': 'مدة مقاومة الحريق',
-  'Durability': 'الديمومة',
   'per element': 'لكل عنصر',
   'simply supported': 'بسيطة',
   'carbonation': 'كربنة',
@@ -1651,7 +1643,6 @@ const Map<String, String> _ar = {
   'THE FRAME, SOLVED': 'حل الإطار',
   'Anchorage the joint offers': 'طول التثبيت المتاح في الوصلة',
   'CAP': 'القاعدة',
-  'REINFORCEMENT': 'التسليح',
   'CHECKS PASS': 'الفحوص ناجحة',
   'WITHIN LIMIT': 'داخل الحد',
   'OVER LIMIT': 'تجاوز الحد',
@@ -1979,7 +1970,6 @@ const Map<String, String> _ar = {
   // Site layout — the empty-model module. Keys are the English the screen
   // passes to tr(); a key that is missing prints its English, which is visible
   // in a render rather than silently blank.
-  'Site': 'الموقع',
   'Columns from the plot': 'أعمدة من قطعة الأرض',
   'Site layout': 'توزيع الموقع',
   'BEAMS / BY LINE': 'الكمرات / خط بخط',
@@ -2652,7 +2642,6 @@ const Map<String, String> _ar = {
   'The frame, solved and drawn, before anything is designed on it.':
       'الإطار محلول ومرسوم، قبل ما يتصمم عليه أي عنصر.',
   'Influence lines': 'خطوط التأثير',
-  'Influence': 'خطوط التأثير',
   'Wind': 'الرياح',
   'Search': 'بحث',
   'wind': 'رياح',
@@ -2672,7 +2661,6 @@ const Map<String, String> _ar = {
   'stiffness solution': 'حل بالمصفوفات',
   'unit-load theorem': 'نظرية حمل الوحدة',
   "the project's loads": 'أحمال المشروع',
-  'the boreholes': 'الجسات',
   'One load moving over a span, and the line it draws.':
       'حمل الوحدة بيتحرك على العضو، والخط بيرسم تغير القيمة مع موضعه.',
   'Two tools: the analysis and the influence lines. Every other screen in the app keeps the way in it already had from the home page.': 'أداتان: التحليل الإنشائي وخطوط التأثير. وأي شاشة تانية في التطبيق ليها طريقها اللي كان من الرئيسية.',
