@@ -253,7 +253,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   @override
   void deactivate() {
-    AppState.instance.flushOnLeave();
+    AppState.instance.flush();
     super.deactivate();
   }
 

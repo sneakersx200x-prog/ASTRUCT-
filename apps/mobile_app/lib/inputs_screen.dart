@@ -59,7 +59,7 @@ class _InputsScreenState extends State<InputsScreen> {
   @override
   void deactivate() {
     // Leaving the screen writes the debounce out, so a change survives a kill.
-    AppState.instance.flushOnLeave();
+    AppState.instance.flush();
     super.deactivate();
   }
 

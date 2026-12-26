@@ -238,8 +238,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Widget build(BuildContext context) {
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    final palette = context.palette;
+    final muted = palette.ink.withValues(alpha: 0.62);
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
@@ -275,7 +275,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           const SizedBox(height: 4),
           Row(
             children: [
-              Icon(Icons.my_location, size: 12, color: scheme.primary),
+              Icon(Icons.my_location, size: 12, color: palette.brand),
               const SizedBox(width: 5),
               Expanded(
                 child: guideText(
@@ -283,7 +283,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     'Answering about this screen: ${widget.screenTitle}',
                     'بجاوب على شاشة ${widget.screenTitle}',
                   ),
-                  style(10, scheme.primary, weight: FontWeight.w700),
+                  style(10, palette.brand, weight: FontWeight.w700),
                 ),
               ),
             ],
@@ -295,7 +295,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           onChanged: _typed,
           onSubmitted: _run,
           textInputAction: TextInputAction.search,
-          style: style(13, scheme.onSurface),
+          style: style(13, palette.ink),
           decoration: InputDecoration(
             hintText: t(
               'Why did the slab fail in shear?',
@@ -328,15 +328,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
         // The optional door sits beside the question it acts on, not under a
         // screenful of results: a door the reader has to scroll to find is a
         // door that is not there.
-        _onlineAction(t, style, muted, scheme),
+        _onlineAction(t, style, muted, palette),
         const SizedBox(height: 8),
-        if (answer == null) _whatItKnows(t, style, muted, scheme),
+        if (answer == null) _whatItKnows(t, style, muted, palette),
         if (answer != null && !answer.found) ...[
-          _notSure(answer, t, style, muted, scheme),
+          _notSure(answer, t, style, muted, palette),
           const SizedBox(height: 12),
           // What it does know, under the sentence that says it does not know
           // this: the reader's next tap is there instead of being a dead end.
-          _whatItKnows(t, style, muted, scheme),
+          _whatItKnows(t, style, muted, palette),
         ],
         if (answer != null && answer.found) ...[
           if (answer.clauseQuery != null)
@@ -350,10 +350,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 style: style(10, muted),
               ),
             ),
-          for (final hit in answer.hits) _card(hit, t, style, muted, scheme),
+          for (final hit in answer.hits) _card(hit, t, style, muted, palette),
         ],
         const SizedBox(height: 10),
-        _onlineResult(t, style, muted, scheme),
+        _onlineResult(t, style, muted, palette),
       ],
     );
   }
@@ -364,7 +364,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     String Function(String, String) t,
     TextStyle Function(double, Color, {FontWeight? weight}) style,
     Color muted,
-    ColorScheme scheme,
+    SheetPalette palette,
   ) {
     final counts = <String, int>{};
     for (final e in kAssistantKb) {
@@ -386,15 +386,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.06),
+                  color: palette.brand.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.25),
+                    color: palette.brand.withValues(alpha: 0.25),
                   ),
                 ),
                 child: Text(
                   '${e.value} · ${counts[e.key] ?? 0}',
-                  style: style(10, scheme.onSurface),
+                  style: style(10, palette.ink),
                 ),
               ),
           ],
@@ -418,21 +418,21 @@ class _AssistantScreenState extends State<AssistantScreen> {
     String Function(String, String) t,
     TextStyle Function(double, Color, {FontWeight? weight}) style,
     Color muted,
-    ColorScheme scheme,
+    SheetPalette palette,
   ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: scheme.error.withValues(alpha: 0.07),
+        color: palette.fail.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.error.withValues(alpha: 0.35)),
+        border: Border.all(color: palette.fail.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             t('Not sure', 'مش متأكد'),
-            style: style(12.5, scheme.onSurface, weight: FontWeight.w700),
+            style: style(12.5, palette.ink, weight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
@@ -458,7 +458,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     String Function(String, String) t,
     TextStyle Function(double, Color, {FontWeight? weight}) style,
     Color muted,
-    ColorScheme scheme,
+    SheetPalette palette,
   ) {
     final config = _config;
     if (config == null) return const SizedBox.shrink();
@@ -497,7 +497,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     String Function(String, String) t,
     TextStyle Function(double, Color, {FontWeight? weight}) style,
     Color muted,
-    ColorScheme scheme,
+    SheetPalette palette,
   ) {
     if (_onlineError == null && _onlineReply == null) {
       return const SizedBox.shrink();
@@ -515,7 +515,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 'الموديل مجاوبش: $_onlineError. الإجابة اللي فوق من الجايدات '
                     'وزي ما هي.',
               ),
-              style: style(10, scheme.error),
+              style: style(10, palette.fail),
             ),
           ),
         if (_onlineReply != null)
@@ -523,10 +523,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
             margin: const EdgeInsets.only(top: 8),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: scheme.onSurface.withValues(alpha: 0.03),
+              color: palette.ink.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: scheme.onSurface.withValues(alpha: 0.10),
+                color: palette.ink.withValues(alpha: 0.10),
               ),
             ),
             child: Column(
@@ -537,7 +537,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   style: style(9, muted, weight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
-                guideText(_onlineReply!.text, style(12, scheme.onSurface)),
+                guideText(_onlineReply!.text, style(12, palette.ink)),
                 if (!_onlineReply!.clean)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -549,7 +549,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         'الأرقام دي مش موجودة في جايدات التطبيق، فالتطبيق مش '
                             'ضامنها: ${_onlineReply!.unverified.join(', ')}',
                       ),
-                      style(10, scheme.error),
+                      style(10, palette.fail),
                     ),
                   ),
               ],
@@ -564,7 +564,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     String Function(String, String) t,
     TextStyle Function(double, Color, {FontWeight? weight}) style,
     Color muted,
-    ColorScheme scheme,
+    SheetPalette palette,
   ) {
     final e = hit.entry;
     final clause = e.firstClause;
@@ -588,9 +588,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
       decoration: BoxDecoration(
-        color: scheme.onSurface.withValues(alpha: 0.03),
+        color: palette.ink.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.onSurface.withValues(alpha: 0.10)),
+        border: Border.all(color: palette.ink.withValues(alpha: 0.10)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,7 +600,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.10),
+                  color: palette.brand.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -616,13 +616,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 // the app already solved in one place.
                 child: guideText(
                   plain(e.title),
-                  style(13, scheme.onSurface, weight: FontWeight.w700),
+                  style(13, palette.ink, weight: FontWeight.w700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 5),
-          guideText(plain(e.check), style(12.5, scheme.onSurface)),
+          guideText(plain(e.check), style(12.5, palette.ink)),
           // A clause number is printed only when the page it names has been
           // read. The register knows which ones were read and which are only
           // index entries, and a number on this screen is read as "we checked
@@ -638,7 +638,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   'Clause ${clauseRefLabel(clause.ref)} · ${pageLabel(clause.page)}',
                   'البند ${clauseRefLabel(clause.ref)} · ${pageLabel(clause.page)}',
                 ),
-                style(10, scheme.primary, weight: FontWeight.w700),
+                style(10, palette.brand, weight: FontWeight.w700),
               ),
             ),
             // Whether that clause was read on the page or is only an index
@@ -653,8 +653,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   style(
                     9.5,
                     standingOf(clause.ref) == CitationStanding.verified
-                        ? scheme.primary
-                        : scheme.error,
+                        ? palette.brand
+                        : palette.fail,
                   ),
                 ),
               ),
@@ -666,14 +666,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 children: [
                   guideText(
                     withheldClauseLine(standingOf(clause.ref), arabic: ar),
-                    style(10, scheme.error),
+                    style(10, palette.fail),
                   ),
                   if (quotesInNote)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: guideText(
                         guideQuotesNumberLine(arabic: ar),
-                        style(9.5, scheme.error),
+                        style(9.5, palette.fail),
                       ),
                     ),
                   if (standingNote(standingOf(clause.ref), arabic: ar) != null)
@@ -681,7 +681,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       padding: const EdgeInsets.only(top: 2),
                       child: guideText(
                         standingNote(standingOf(clause.ref), arabic: ar)!,
-                        style(9.5, scheme.error),
+                        style(9.5, palette.fail),
                       ),
                     ),
                 ],
@@ -739,7 +739,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       padding: const EdgeInsets.only(bottom: 2),
                       child: guideText(
                         '${l.symbol} — ${l.name}',
-                        style(11, scheme.onSurface),
+                        style(11, palette.ink),
                       ),
                     ),
                 ],

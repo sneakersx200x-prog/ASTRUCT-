@@ -6,6 +6,8 @@
 // does not claim: that the key is in a hardware keystore. It is in the app's
 // private folder, and the line under the field says so - a promise the app
 // cannot keep is worse than the limit it can state.
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
@@ -14,7 +16,6 @@ import '../../app_state.dart';
 import '../assistant_screen.dart';
 import 'online_config.dart';
 import 'online_store.dart';
-import '../../deadline.dart';
 
 class OnlineAssistantSection extends StatefulWidget {
   const OnlineAssistantSection({super.key, this.store});
@@ -28,8 +29,8 @@ class OnlineAssistantSection extends StatefulWidget {
 class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
   late final OnlineStore _store = widget.store ?? OnlineStore();
 
-  /// The read, with a deadline the section can cancel when it goes away.
-  Deadline<OnlineConfig>? _deadline;
+  /// The deadline on the read, kept here rather than in a class of its own.
+  Timer? _read;
   final TextEditingController _base = TextEditingController();
   final TextEditingController _model = TextEditingController();
   final TextEditingController _key = TextEditingController();
@@ -47,7 +48,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
 
   @override
   void dispose() {
-    _deadline?.cancel();
+    _read?.cancel();
     _base.dispose();
     _model.dispose();
     _key.dispose();
@@ -60,8 +61,13 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
     // no owner, which is what a disposed widget must never do.
     if (!mounted) return;
     try {
-      _deadline = Deadline<OnlineConfig>(_store.load(), AppState.storeTimeout);
-      final c = await _deadline!.future;
+      _read?.cancel();
+      _read = Timer(AppState.storeTimeout, () {
+        if (!mounted) return;
+        setState(() => _error = 'the connection settings could not be read');
+      });
+      final c = await _store.load();
+      _read?.cancel();
       if (!mounted) return;
       setState(() {
         _base.text = c.baseUrl;
@@ -95,8 +101,8 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
   Widget build(BuildContext context) {
     final ar = AppState.instance.language == 'ar';
     String t(String en, String arText) => ar ? arText : en;
-    final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurface.withValues(alpha: 0.62);
+    final palette = context.palette;
+    final muted = palette.ink.withValues(alpha: 0.62);
     const arabic = ['IBMPlexSansArabic', 'NotoSansMath', 'NotoSansArabic'];
     TextStyle style(double size, Color colour, {FontWeight? weight}) =>
         TextStyle(
@@ -187,7 +193,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               t('Saved on this phone.', 'اتحفظ على الموبايل.'),
-              style: style(10, scheme.primary),
+              style: style(10, palette.brand),
             ),
           ),
         if (_error != null)
@@ -195,7 +201,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               t('It was not saved: $_error', 'ماتحفظش: $_error'),
-              style: style(10, scheme.error),
+              style: style(10, palette.fail),
             ),
           ),
       ],
@@ -209,11 +215,11 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
     required TextStyle Function(double, Color, {FontWeight? weight}) style,
     bool obscure = false,
   }) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.palette;
     return TextField(
       controller: controller,
       obscureText: obscure,
-      style: style(12, scheme.onSurface),
+      style: style(12, palette.ink),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

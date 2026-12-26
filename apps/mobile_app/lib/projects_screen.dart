@@ -5,6 +5,8 @@
 // can never carry a stale answer. The workbook stays the reference for every
 // number, and the second tab says so in plain words rather than in a footnote.
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'design/sheet_dialog.dart';
@@ -12,7 +14,6 @@ import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
-import 'deadline.dart';
 import 'new_project_screen.dart';
 import 'project_store.dart';
 import 'l10n.dart';
@@ -54,8 +55,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   int _tab = 0;
   bool _loaded = false;
 
-  /// The list read, with a deadline the screen can cancel when it goes away.
-  Deadline<List<Project>>? _deadline;
+  /// The deadline on the list read, kept here rather than in a class of its
+  /// own: `Future.timeout` cannot be cancelled, so a screen closed while the
+  /// read is still running left its timer armed.
+  Timer? _read;
 
   /// Why the last rename did not go through, in words, until the next one does.
   String? _renameNote;
@@ -79,16 +82,24 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   @override
   void dispose() {
-    _deadline?.cancel();
+    _read?.cancel();
     super.dispose();
   }
 
   Future<void> _refresh() async {
     List<Project> list;
     var failed = false;
+    _read?.cancel();
+    _read = Timer(AppState.storeTimeout, () {
+      if (!mounted) return;
+      setState(() {
+        _projects = const [];
+        _loaded = true;
+        _loadFailed = true;
+      });
+    });
     try {
-      _deadline = Deadline<List<Project>>(_store.list(), AppState.storeTimeout);
-      list = await _deadline!.future;
+      list = await _store.list();
     } catch (e) {
       // A load that fails must end in words, not in a spinner. A spinner that
       // never stops is a screen with no answer on it, and the reader has no
@@ -102,6 +113,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       failed = true;
       debugPrint('projects: the list could not be read: $e');
     }
+    _read?.cancel();
     if (!mounted) return;
     setState(() {
       _projects = list;

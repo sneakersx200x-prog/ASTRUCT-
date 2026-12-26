@@ -55,6 +55,7 @@ lib/design/value_row.dart
 lib/design/widgets.dart
 lib/development_length.dart
 lib/dxf/footing_dxf.dart
+lib/ec_modulus.dart
 lib/equation_rows.dart
 lib/error_log_screen.dart
 lib/eval/beam_sheet.dart
@@ -143,6 +144,7 @@ lib/seismic_frame_geometry.dart
 lib/seismic_screen.dart
 lib/seismic_zones.dart
 lib/settings_screen.dart
+lib/slab_deflection_verdict.dart
 lib/slab_engine.dart
 lib/slab_guide.dart
 lib/slab_ribbed_two_way_tables.dart
