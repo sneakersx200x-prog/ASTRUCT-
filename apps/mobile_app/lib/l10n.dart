@@ -18,6 +18,21 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (ب), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // Panelled beams: the panel load built from geometry, the slab, and the
+  // method the live load picks.
+  'THE PANEL LOAD': 'حمل الباكية',
+  'THE SLAB': 'البلاطة',
+  'W_av, built from the panel': 'W_av من هندسة الباكية',
+  'Slab thickness': 'سمك البلاطة',
+  "Slab's own load ws": 'حمل البلاطة ws',
+  'd, short direction': 'العمق الفعال d في القصير',
+  'd, long direction': 'العمق الفعال d في الطويل',
+  "Slab's main steel": 'الحديد الرئيسي للبلاطة',
+  'Panel area': 'مساحة الباكية',
+  'Covering kN/m²': 'التشطيبات kN/m²',
+  'Live load kN/m²': 'الحمل الحي kN/m²',
+  'Grid length m': 'طول كمرات الشبكة m',
+  'Which method, and why': 'أنهي طريقة وليه',
   'Reset the view': 'رجّع المنظر',
   // The key's beam line, in two parts: the word, and the sentence under it.
   'you drew it · the Beams screen designs it':
@@ -945,7 +960,6 @@ const Map<String, String> _ar = {
   'Beam width': 'عرض الكمرة',
   'Column aggregate': 'ركام العمود',
   'Column least dimension': 'أصغر بعد للعمود',
-  'Slab thickness': 'سمك البلاطة',
   'FIRE VERDICT': 'نتيجة فحص الحريق',
   'Fire verdict': 'نتيجة فحص الحريق',
   'Fire period': 'مدة مقاومة الحريق',
@@ -2879,7 +2893,6 @@ const Map<String, String> _ar = {
   'Slab alone': 'بلاطة لوحدها',
   'The bay you marked in the plan': 'الباكية اللي علمتها على المسقط',
   'USE IT': 'استخدمه',
-  'THE SLAB': 'البلاطة',
   'no design load: a load is missing on the Loads screen':
       'مفيش حمل تصميم: فيه حمل ناقص في شاشة الأحمال',
   'No sheet: the project has not set {0}.': 'مفيش جدول: المشروع مش كاتب ⁨{0}⁩.',
