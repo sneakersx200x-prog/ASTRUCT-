@@ -1188,6 +1188,15 @@ const Map<String, String> docAr = {
   'ECP {} · depth {} and {}, dowel anchorage {}-ج':
       'الكود المصري {} · عمق {} و{}، تثبيت الdowels {}-ج',
 
+  // The detail sheet's own two lines, keyed the way the coverage test keys a
+  // literal: every number in the source becomes a {}, so '203-2025' is two of
+  // them. They are here because the sheet prints them and the dictionary did
+  // not carry them, which the coverage test refuses.
+  'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-ج':
+      'الكود المصري {}{} · عمق {}{}{} و{}{}{}، تثبيت الأشاير {}{}{}{}-ج',
+  'from the column bars, cl {}{}{}{}-ج, p {}{}':
+      'من أسياخ العمود، بند {}{}{}{}-ج، ص {}{}',
+
   'Not checked against seismic actions: no seismic case reaches this calculation. This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'مش متحقق من أحمال الزلازل: مفيش تركيبة زلزالية وصلت للحساب ده لسه، مفيش حالة زلزالية وصلت للحساب ده.',
   'This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ وحمل حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
 
