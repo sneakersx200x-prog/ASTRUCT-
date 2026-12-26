@@ -2378,6 +2378,24 @@ class _VerticalRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2, right: 8),
               child: Text('${c.$1} · ${sym(c.$2)}', style: mono),
             ),
+          // 8-4-2-7 p.126: the vertical design value is the elastic one with
+          // R printed as 1.0, so the number above is already the design value -
+          // and saying so is what stops the next reader dividing it by the
+          // structure's R. A water tank takes chapter ten, which this module
+          // does not carry, so the row says that instead of printing a number.
+          Text(
+            sym(
+              SeismicActions.verticalDesignFactor(
+                    waterTank: input.use == BuildingUse.longTerm,
+                  ) ==
+                  null
+              ? '8-4-2-7 p.126: R = 1.0 — وخزانات المياه بتاخد الباب العاشر، '
+                    'وده مش في الموديول، فمفيش رقم هنا'
+              : '8-4-2-7 p.126: R = 1.0 — التصميمي الرأسي = المرن الرأسي، '
+                    'فالرقم فوق هو التصميمي مش المرن',
+            ),
+            style: mono,
+          ),
           // The governing value, not only the three formulas: a combination a
           // reader has to work out for himself is a combination nobody applied.
           // E(Fx) and E(Fy) are both the base shear because the equivalent

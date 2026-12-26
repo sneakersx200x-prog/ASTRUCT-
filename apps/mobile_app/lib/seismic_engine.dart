@@ -999,6 +999,19 @@ class SeismicActions {
     return sve * weightKN;
   }
 
+  /// 8-4-2-7 p.126, read on the page: «يؤخذ طيف التجواب التصميمي الرأسي
+  /// (للتحليل الإنشائي المرن) مساويا لطيف التجواب الرأسي المرن مع الأخذ في
+  /// الاعتبار أن (R = 1.0). ما عدا خزانات المياه فيؤخذ طبقا لما هو مذكور في
+  /// الباب العاشر.»
+  ///
+  /// So the vertical design value IS the vertical elastic value, with the
+  /// reduction factor printed as 1.0 - not the structure's R, and not the
+  /// horizontal spectrum's. A water tank takes chapter ten instead, and this
+  /// module does not carry chapter ten: a tank gets null, not a number from the
+  /// wrong chapter.
+  static double? verticalDesignFactor({required bool waterTank}) =>
+      waterTank ? null : 1.0;
+
   /// Table (8-9) p.149.
   static double importanceFactor(ImportanceGroup g) => switch (g) {
     ImportanceGroup.i => 1.40,
