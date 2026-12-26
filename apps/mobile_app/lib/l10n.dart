@@ -3722,6 +3722,15 @@ const Map<String, String> _ar = {
   '{0} columns, {1} walls': '{0} عمود، {1} حائط',
   'NOT ASKED': 'مش مطلوب',
   '{0} of {1} check families feed this board{2}': '{0} من {1} عائلة فحص بتغذّي اللوحة{2}',
+  'levels': 'المستويات',
+  'chain': 'السلسلة',
+  'footing bearing': 'ضغط القاعدة',
+  'aggregate': 'الركام',
+  'clear spacing': 'التباعد الصافي',
+  'column dimension': 'أبعاد العمود',
+  'deflection': 'الترخيم',
+  'ribbed span': 'البحر المضلّع',
+  'stability': 'الاتزان',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

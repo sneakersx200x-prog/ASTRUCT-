@@ -767,7 +767,10 @@ class _ChecksPanel extends StatelessWidget {
                   connected.length == families.length
                       ? ''
                       : ' · ${tr('not computed')}: '
-                            '${ltrIsolate(families.where((f) => !connected.contains(f)).join(', '))}',
+                            // The key is the identity and the label is what he
+                            // reads: a family with no label prints its key,
+                            // and a new family never invents a name.
+                            '${families.where((f) => !connected.contains(f)).map(tr).join(' · ')}',
                 ]),
                 style: TextStyle(
                   fontFamily: 'Manrope',

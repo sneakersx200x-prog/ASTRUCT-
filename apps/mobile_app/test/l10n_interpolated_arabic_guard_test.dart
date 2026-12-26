@@ -31,12 +31,20 @@ void main() {
         for (final m in literal.allMatches(line)) {
           final body = m.group(1)!;
           if (!body.contains(r'${')) continue;
-          // A deliberate twin - `noteAr:` beside `noteEn:`, `textAr:` beside
-          // `textEn:` - is the app's own two-language pair, written side by
-          // side and chosen by `pickText`. It is not text with no key: it has
-          // both keys, in the code, and the pair is the point.
+          // A deliberate twin is the app's own two-language pair, written side
+          // by side and chosen by `pickText`: it has both keys, in the code,
+          // and the pair is the point.
+          //
+          // The exemption is the pattern, not a suffix: a field named `XAr`
+          // whose `XEn` is in the same file is a pair, whatever X is called.
+          // Matching `Ar:` alone would let a `labelAr` with no English beside
+          // it pass, which is the defect this guard exists for.
           final before = line.substring(0, m.start);
-          if (RegExp(r'\w+Ar:\s*$').hasMatch(before)) continue;
+          final assigned = RegExp(r'(\w+)Ar:\s*$').firstMatch(before);
+          if (assigned != null) {
+            final twin = '${assigned.group(1)}En:';
+            if (src.contains(twin)) continue;
+          }
           final words = arabicWord
               .allMatches(body)
               .map((w) => w.group(0)!)
