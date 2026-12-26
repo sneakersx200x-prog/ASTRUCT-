@@ -12,7 +12,11 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, 'build/**']
+    # release/** is here because a release branch is the one that publishes:
+    # the publish step below runs only on it. Without the branch in this list a
+    # push to release/ started no run at all, so the one branch that ships could
+    # not build.
+    branches: [main, 'build/**', 'release/**']
 
 permissions:
   contents: read
