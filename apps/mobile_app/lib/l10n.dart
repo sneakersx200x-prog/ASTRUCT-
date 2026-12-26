@@ -3828,6 +3828,15 @@ String ltrRefs(String s) => s;
 /// isolate; the words around them are the sentence.
 String ltrIsolate(String text) => '\u2066$text\u2069';
 
+/// A page citation. The number is the file's own and does not move; the
+/// prefix is presentation, so it follows the language: `p.4-72` on an English
+/// screen and «ص.4-72» on an Arabic one. Changing the constant instead would
+/// print «ص.» on the English screen and break it.
+String pageRef(String page) {
+  final digits = page.replaceFirst(RegExp(r'^p\.'), '');
+  return isArabic ? ltrIsolate('ص.$digits') : page;
+}
+
 String trf(String en, List<String> args) {
   var s = tr(en);
   for (var i = 0; i < args.length; i++) {

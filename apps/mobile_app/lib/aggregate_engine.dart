@@ -572,7 +572,7 @@ const AggregateType kDefaultKind = AggregateType.carbonate;
 /// Cover for a dry interior, جدول 2-21.
 const double kDryCoverMm = 25;
 
-/// Cover for moderate humidity, ٥٠–٧٠٪, جدول 2-21: 35 mm, read off p.2-32
+/// Cover for moderate humidity, 50-70%, جدول 2-21: 35 mm, read off p.2-32
 /// at 600 dpi. This is the row a residential building lands on. The (٤٠) in
 /// the table is for prestressed work only, not an alternative.
 const double kModerateHumidityCoverMm = 35;
@@ -596,14 +596,14 @@ class ExposureCondition {
 
   static const dry = ExposureCondition(
     id: 'dry',
-    labelAr: 'جفاف ٢٠–٥٠٪',
+    labelAr: 'جفاف من 20 إلى 50٪',
     coverMm: kDryCoverMm,
-    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية ٢٠–٥٠٪',
+    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية من 20 إلى 50٪',
   );
 
   static const moderateHumidity = ExposureCondition(
     id: 'moderate',
-    labelAr: 'رطوبة معتدلة ٥٠–٧٠٪',
+    labelAr: 'رطوبة معتدلة من 50 إلى 70٪',
     coverMm: kModerateHumidityCoverMm,
     descriptionAr: 'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
   );

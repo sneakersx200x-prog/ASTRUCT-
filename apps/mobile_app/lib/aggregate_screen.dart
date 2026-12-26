@@ -248,7 +248,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             // aggregate size» was an English phrase carried into Arabic where
             // it named nothing he could look up.
             'بند 7-3-3-1 بيحسب المسافة الصافية بالمقاس الاعتباري، وحد 38 مم '
-            'للخرسانة المسلحة مطبوع في $kAggregateClause ($kAggregatePage). '
+            'للخرسانة المسلحة مطبوع في $kAggregateClause (${pageRef(kAggregatePage)}). '
             'البرنامج بياخد الرقم اللي '
             'بتدخله على إنه المقاس الاعتباري؛ فلو دخّلت الأقصى بدل الاعتباري، '
             'المسافة الصافية تطلع أكبر من اللازم — في اتجاه الأمان، مش أصغر.',
@@ -496,10 +496,10 @@ class _AggregateScreenState extends State<AggregateScreen> {
           // covers per exposure class, one for f_cu above 25 and one at or
           // below it. A reader who is not told that cannot use the row.
           'ده حد أدنى للتماسك، مش اختيار. القسم من جدول 4-11، والغطاء من '
-          'جدول 4-13 (p.4-72): لكل قسم من 1 لـ4 غطاءين — واحد لـ f_cu أكبر '
-          'من 25 وواحد لـ 25 أو أقل — وده اللي بيدي 20/20 · 20/25 · 25/30 · '
-          '35/40. والغطاء النهائي = الأكبر بين الحريق والبيئي والتماسك وأكبر '
-          'قطر سيخ.',
+          'جدول 4-13 (${pageRef('p.4-72')}): لكل قسم من 1 لـ4 غطاءين — واحد '
+          'لـ f_cu أكبر من 25 وواحد لـ 25 أو أقل — وده اللي بيدي '
+          '${ltrIsolate('20/20 · 20/25 · 25/30 · 35/40')}. والغطاء النهائي = '
+          'الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
           style: MTypeSheet.of(context).meta
               .copyWith(color: p.muted, height: 1.5),
         ),
@@ -689,7 +689,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
                                   '${_fireHours!.round().clamp(0, 9)}',
                                 ),
                               ]),
-                        ltrIsolate(ColumnDimensionCheck.page),
+                        pageRef(ColumnDimensionCheck.page),
                       ]),
                       style: MTypeSheet.of(context).meta
                           .copyWith(color: p.muted),
