@@ -218,8 +218,23 @@ jobs:
       # (curly braces on one-line ifs, a string interpolation that names a
       # variable, and dart:html in the web-only storage file that is reached
       # through a conditional import), and they do not stop a build.
+      # An error stops the run here. A warning does not: it is recorded, the
+      # suite still runs and reports, and the refusal waits until after it. One
+      # unused import in a warning cost a forty-five minute run with no number
+      # on it, which is the same defect the format step had.
       - name: analyze
-        run: flutter analyze --no-fatal-infos
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos > /tmp/analyze.log 2>&1
+          set -e
+          cat /tmp/analyze.log
+          if grep -qE '^[[:space:]]*error •' /tmp/analyze.log; then
+            echo "analyze: an error stops the run here"
+            exit 1
+          fi
+          n=$(grep -cE '^[[:space:]]*warning •' /tmp/analyze.log || true)
+          n=${n:-0}
+          echo "analyze: $n warning(s)" | tee -a /tmp/verdict.txt
 
       # 'live' is excluded in all three places that run the suite: here,
       # analyze.yml and tool/preflight.sh. The one test under that tag opens a
@@ -284,6 +299,18 @@ jobs:
       # whitespace difference is not worth forty minutes and a skipped suite.
       # The refusal lives here, after the tests have run and reported: a tree
       # that had to be formatted is still not a tree to publish.
+      # The warning count the analyze step recorded, refused after the suite has
+      # run and reported. A tree with a warning is not a tree to publish, and it
+      # is not a reason to skip measuring it either.
+      - name: the tree analysed with no warning
+        if: ${{ !inputs.skip_tests }}
+        run: |
+          if grep -qE '^analyze: [1-9][0-9]* warning' /tmp/verdict.txt; then
+            echo "the tree carried warnings; they are listed above"
+            exit 1
+          fi
+          echo "analyze: clean"
+
       - name: the tree was formatted when it arrived
         if: ${{ !inputs.skip_tests }}
         run: |

@@ -16,11 +16,6 @@ import 'results_board.dart';
 import '../results_board_feed.dart';
 
 
-/// The list separator of the reader's language. A comma written inside the
-/// argument list reads as another argument to the arity guard, so the separator
-/// is one name rather than a literal in a slot.
-String get listSeparator => isArabic ? '، ' : ', ';
-
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -777,7 +772,7 @@ class _ChecksPanel extends StatelessWidget {
     final boardNote = connected.length == families.length
         ? ''
         : ' · ${tr('not computed')}: '
-              '${families.where((f) => !connected.contains(f)).map(tr).join(listSeparator)}';
+              '${families.where((f) => !connected.contains(f)).map(tr).join(isArabic ? '، ' : ', ')}';
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: p.hairline),

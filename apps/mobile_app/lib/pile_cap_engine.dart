@@ -4,7 +4,6 @@ import 'dart:math' as math;
 
 import 'l10n.dart';
 import 'crack_width.dart' as cw;
-import 'ec_modulus.dart' as ec;
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
