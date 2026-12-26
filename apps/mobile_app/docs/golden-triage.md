@@ -253,33 +253,52 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `projects_tab_list.png` | 0.15% | `unclassified` |  |
 | `guide_chooser.png` | 0.05% | `unclassified` |  |
 
-## The face is in the theme now, and a from-scratch style has none
+## The face is in the theme now, and a style that replaces one has to ask for it
 
 Measured 27 December 2026 on `1d21c6fb` ("the font comes from the theme, not
-from six hundred and thirty-three styles of its own").
+from six hundred and thirty-three styles of its own"). Twelve `layout_*` masters
+were red and are green now; the family is recorded, and this is what it was.
 
-The layout family, thirteen cases: `layout_screen_golden_test.dart` pumped a
-bare `MaterialApp`, and `LayoutScreen` reads `SheetPalette.of`, which asserts
-when no `SheetScope` is above it. Every case threw before one golden was
-compared, so the fifteen `layout_*` masters were not stale pictures of an old
-screen: nothing had photographed them since the palette landed. Pumped through
-`appFrame` the screen builds, and eleven of the fifteen come within the drift
-guard.
+**The test could not build the screen.** `layout_screen_golden_test.dart`
+pumped a bare `MaterialApp`, and `LayoutScreen` reads `SheetPalette.of`, which
+asserts when no `SheetScope` is above it. Thirteen cases threw before one
+golden was compared. So the family was not a stale picture of an old screen:
+nothing had photographed it since the palette landed. Pumped through `appFrame`
+the screen builds. One case re-pumps the tree inline to prove an edit survives
+a reopen, and that second pump had the same gap.
 
-What the render then showed is not a golden problem. `SheetTabs._style`
-(`lib/design/sheet_scaffold.dart:561`) builds its `TextStyle` from scratch with
-no `fontFamily`, so the tab strip loses the app's face: on a phone it draws in
-Roboto, and in a test it draws every glyph as a filled box - `PLAN`, `COLUMNS`
-and `WHY` came out as 4, 8 and 3 boxes under a header that was all Manrope.
-`tool/textstyle-from-scratch-baseline.txt` counts files that build a style with
-their own `fontFamily`; this one has none at all, so the baseline never saw it.
+**The tab strip was drawn in boxes.** With the screen building, the render
+showed `PLAN`, `COLUMNS` and `WHY` as 4, 8 and 3 filled boxes under a header
+that was all Manrope. `SheetTabs._style` built a `TextStyle` from scratch with
+no `fontFamily` and handed it to an `AnimatedDefaultTextStyle`, which *replaces*
+the style a `Text` would inherit. A style passed to `Text(style:)` merges and
+inherits the theme's face; a style that replaces one has to ask for it. On a
+phone the strip drew in Roboto instead of Manrope; in a golden it drew one box
+per glyph, because the harness has no Roboto to fall back to. It now copies
+`textTheme.labelSmall`. Same size, tracking, weight and colour.
 
-The masters are parked, not recorded. A golden that freezes three rows of boxes
-records the defect.
+`test/ui_text_style_from_scratch_test.dart` has a second check for this shape:
+a `DefaultTextStyle` or `AnimatedDefaultTextStyle` handed a style with no
+family, inline or through a helper in the same file. The family baseline cannot
+see it - that baseline counts styles with a family of their own, and this defect
+is a style with none. The new check is a wall, not a baseline: the tree has no
+other site.
 
-Two other findings in the same file, both screen faults rather than pictures:
+**Why the twelve moved 18-25%.** Two named changes, nothing else:
 
-- "a column taken off stays off when the screen is opened again" overflows a
-  `RenderFlex` by 263 px on the right.
-- the four `layout_why*` masters move 26% against the render: over the 25% the
-  guard allows a redraw, and the guard refused them.
+- `84c72db1` "The sheet's bar carries its own controls: menu, flag, ?, bell,
+  theme, EN, and one more" - the header in the render carries the bell, the
+  theme control and the language chip that the masters predate, and the state
+  word moved from the bar to its own row under the tabs.
+- the tab strip's face, above.
+
+Every figure on the three tabs is identical between the master and the render
+(`173 mm`, `125 mm`, `122 mm`, `0.0 deg`, `20 columns`, `5.09 m`, `4 bays`,
+`1.20 m`, `0.50 m`, `20 m`, `15 m`, `5`, `2 kN/m2`, `140 mm`, `400 MPa`). The
+four `why*` masters measured 26% before the face was fixed and 24.6-24.7%
+after: the two points over the guard were the boxes, not a layout change.
+
+**Correction to an earlier reading of this file.** The `RenderFlex` overflow of
+263 px, reported here as a phone defect, was the harness: it was measured under
+the bare `MaterialApp`, with no palette and the wrong face. Through `appFrame`
+the same case overflows nothing and passes. Nothing was wrong with the screen.

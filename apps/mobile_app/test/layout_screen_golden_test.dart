@@ -289,7 +289,7 @@ void main() {
     );
 
     // Opening the screen again keeps his edit: 19 columns, not 20.
-    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+    await tester.pumpWidget(appFrame(const LayoutScreen()));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('THE GRID'),

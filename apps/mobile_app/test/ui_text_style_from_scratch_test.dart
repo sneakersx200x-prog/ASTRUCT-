@@ -35,6 +35,67 @@ List<int> fromScratchSites(String src) {
   return sites;
 }
 
+/// The `TextStyle(` at [start] in [src], as source text, balanced to its `)`.
+String _blockAt(String src, int start) {
+  var i = src.indexOf('(', start);
+  var depth = 0;
+  final from = i;
+  while (i < src.length) {
+    if (src[i] == '(') depth++;
+    if (src[i] == ')') {
+      depth--;
+      if (depth == 0) return src.substring(from, i + 1);
+    }
+    i++;
+  }
+  return src.substring(from);
+}
+
+/// True when a `TextStyle(...)` block leaves the face to whoever reads it:
+/// no family of its own, and no `copyWith` of a style that has one.
+bool _faceless(String block) =>
+    block.contains('TextStyle(') &&
+    !block.contains('fontFamily:') &&
+    !block.contains('copyWith');
+
+/// Every style that *replaces* the inherited one and names no family.
+///
+/// A style handed to `Text(style:)` merges with the `DefaultTextStyle` above
+/// it and inherits the theme's face, so the hundreds of those in this app are
+/// fine. `DefaultTextStyle` and `AnimatedDefaultTextStyle` do not merge: they
+/// replace. A style built from scratch there with no family takes the app's
+/// face away from everything under it, which on a phone is Roboto instead of
+/// Manrope and in a golden is one filled box per glyph - the tab strip of
+/// every sheet screen was drawn that way until `SheetTabs._style` asked the
+/// theme for its face. This is the shape the family baseline cannot see: it
+/// counts styles with a family of their own, and this defect is a style with
+/// none.
+List<String> replacingStylesWithNoFace(String path, String src) {
+  final out = <String>[];
+  final site = RegExp(r'(Animated)?DefaultTextStyle\(');
+  for (final m in site.allMatches(src)) {
+    final block = _blockAt(src, m.start);
+    final style = RegExp(r'style:\s*([^,]+(?:\([^)]*\))?[^,]*)').firstMatch(block);
+    if (style == null) continue;
+    final expr = style.group(1)!;
+    var text = expr;
+    if (!expr.contains('TextStyle(')) {
+      // `style: _style(context, i)` - read the helper's own return.
+      final name = RegExp(r'([A-Za-z_]\w*)\s*\(').firstMatch(expr)?.group(1);
+      if (name == null) continue;
+      final def = RegExp('TextStyle\\s+$name\\s*\\(').firstMatch(src);
+      if (def == null) continue;
+      final at = src.indexOf('TextStyle(', def.start);
+      if (at < 0) continue;
+      text = _blockAt(src, at);
+    }
+    if (_faceless(text)) {
+      out.add('$path:${'\n'.allMatches(src.substring(0, m.start)).length + 1}');
+    }
+  }
+  return out;
+}
+
 void main() {
   test('no new TextStyle is built from scratch with its own fontFamily', () {
     final baseline = <String, int>{};
@@ -82,6 +143,23 @@ void main() {
       isEmpty,
       reason: 'The baseline is behind the code. Lower these counts:\n'
           '${stale.join('\n')}',
+    );
+  });
+
+  test('no DefaultTextStyle replaces the inherited face with a faceless one', () {
+    final found = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      found.addAll(replacingStylesWithNoFace(f.path, f.readAsStringSync()));
+    }
+    expect(
+      found,
+      isEmpty,
+      reason: 'These build a TextStyle with no fontFamily and hand it to a '
+          'DefaultTextStyle, which replaces the face instead of inheriting '
+          'it: Roboto on a phone, filled boxes in a golden. Ask the theme: '
+          'Theme.of(context).textTheme.labelSmall, or copyWith a style that '
+          'has one.\n${found.join('\n')}',
     );
   });
 }
