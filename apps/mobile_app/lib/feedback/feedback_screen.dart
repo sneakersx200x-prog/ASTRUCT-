@@ -142,7 +142,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Text(kFeedbackSchema, style: style(9, muted)),
+            // The schema name is longer than the room left beside the button on
+            // a 350 pt row: it took the row 0.5 pt past its width and the render
+            // drew the overflow stripe. Flexible, so the name gives way to the
+            // button and never past the edge.
+            Flexible(child: Text(kFeedbackSchema, style: style(9, muted))),
           ],
         ),
         const SizedBox(height: 12),
