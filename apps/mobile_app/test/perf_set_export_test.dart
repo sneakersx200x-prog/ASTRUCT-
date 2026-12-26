@@ -86,6 +86,11 @@ Future<void> _measure(String label, BuildingModel model) async {
 }
 
 void main() {
+  // The set is laid out through the asset bundle, which needs the binding: a
+  // plain `test` with no widget pump has none, and ReportFonts.load throws
+  // without it.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
     FootingsProject.resetShared();
     installFixtureProject();
