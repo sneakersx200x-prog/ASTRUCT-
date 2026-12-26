@@ -22,18 +22,11 @@ jobs:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
-      - name: Format the touched files
+      - name: Format the three touched files
         run: |
           dart format \
             lib/app_state.dart \
-            lib/charts_screen.dart \
-            lib/column_screen.dart \
-            lib/inputs_screen.dart \
-            lib/layout_screen.dart \
-            lib/panel_screen.dart \
-            lib/slab_screen.dart \
-            lib/deadline.dart \
-            lib/projects_screen.dart \
+            lib/project_store.dart \
             lib/assistant/online/online_section.dart
       - name: Commit and push the formatted files
         run: |
@@ -45,5 +38,5 @@ jobs:
             echo "nothing to format"
             exit 0
           fi
-          git commit -m "dart format: the formatter's own output for tonight's files"
+          git commit -m "dart format: the formatter's own output"
           git push origin HEAD:release/v1.18.5-39
