@@ -37,6 +37,8 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// What the shear check concluded. PARTIAL is not a pass and not a fail: the
 /// grade or the geometry was not there to compute with.
 enum StairShearState { passes, fails, notCalculated }
@@ -92,6 +94,24 @@ const String kStairShearAssumptions =
     'ECP 203 4-2-3 is written for a horizontal slab: these are the assumptions '
     'the inclined member needs, not clauses.';
 
+const String kStairShearAssumptionsAr =
+    'القص بيتحسب على محور الرحلة المايل، والعمق الفعّال بيتقاس عمودي على المحور '
+    'ده (مش السماكة الأفقية، اللي أكبر بـ 1/cos الميل)؛ والمقطع الحرج على مسافة '
+    'd/2 من وش البسطة على المحور ده؛ ورد الفعل بيتحلل على المقطع، '
+    'V = R cos(الميل)؛ والرحلة مفيهاش حمل مركّز في الموديل ده، فحالتين الحمل '
+    'المركّز في شكل (4-6) مش واصلين. البند 4-2-3 في الكود مكتوب لبلاطة أفقية: دي '
+    'افتراضات العنصر المايل، مش بنود.';
+
+/// A number and its unit kept left to right inside an Arabic sentence.
+String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
+
+/// The assumptions in the reader's language: the sheet and the screen print one
+/// of these, and an English paragraph under an Arabic verdict is the same leak
+/// as an English row.
+String stairShearAssumptionsText() =>
+    isArabic ? kStairShearAssumptionsAr : kStairShearAssumptions;
+
+
 /// Eq [4-29] on printed 4-19 (PDF 99): the shear stress the concrete takes
 /// before it cracks, N/mm2.
 double stairQcuNmm2({required double fcu, double gammaC = 1.5}) =>
@@ -116,16 +136,24 @@ StairShearResult stairShearCheck({
   double gammaC = 1.5,
 }) {
   if (fcu == null) {
-    return const StairShearResult(
+    return StairShearResult(
       state: StairShearState.notCalculated,
       demandKn: null,
       quNmm2: null,
       qcuNmm2: null,
       dMm: null,
       requiredThicknessMm: null,
-      reason: 'the concrete grade is not stated, so there is no q_cu to compare '
-          'with. Enter fcu in the project.',
-      verdict: 'NOT CALCULATED  the concrete grade is not stated',
+      reason: tpl(
+        'the concrete grade is not stated, so there is no q_cu to compare '
+            'with. Enter fcu in the project.',
+        'رتبة الخرسانة مش مذكورة، فمفيش q_cu نقارن بيه. اكتب fcu في المشروع.',
+        const [],
+      ),
+      verdict: tpl(
+        'NOT CALCULATED  the concrete grade is not stated',
+        'مش محسوب — رتبة الخرسانة مش مذكورة',
+        const [],
+      ),
     );
   }
   final theta = slopeDeg * math.pi / 180;
@@ -139,10 +167,18 @@ StairShearResult stairShearCheck({
       qcuNmm2: null,
       dMm: d,
       requiredThicknessMm: null,
-      reason: 'the effective depth is ${d.toStringAsFixed(0)} mm: the cover and '
-          'half the bar are thicker than the waist, so there is no section to '
-          'check.',
-      verdict: 'NOT CALCULATED  d = ${d.toStringAsFixed(0)} mm, no section',
+      reason: tpl(
+        'the effective depth is {0}: the cover and half the bar are thicker '
+            'than the waist, so there is no section to check.',
+        'العمق الفعّال {0}: الغطاء ونص القطر أتخن من السماكة، فمفيش قطاع '
+            'نتحقق منه.',
+        [iso('${d.toStringAsFixed(0)} mm')],
+      ),
+      verdict: tpl(
+        'NOT CALCULATED  d = {0} mm, no section',
+        'مش محسوب — d = {0} mm، مفيش قطاع',
+        [iso(d.toStringAsFixed(0))],
+      ),
     );
   }
   final qcu = stairQcuNmm2(fcu: fcu, gammaC: gammaC);
@@ -168,12 +204,19 @@ StairShearResult stairShearCheck({
           barMm: barMm,
           cantilever: cantilever,
         );
-  final head = passes ? 'PASS' : 'FAIL';
+  final head = passes
+      ? tpl('PASS', 'عدّى', const [])
+      : tpl('FAIL', 'فشل', const []);
   final tail = passes
       ? ''
-      : '  a waist of ${required!.toStringAsFixed(0)} mm would pass - the '
-            'concrete carries the shear in a slab (4-2-3-2), so the thickness '
-            'is what moves, not shear links';
+      : tpl(
+          '  a waist of {0} mm would pass - the concrete carries the shear in '
+              'a slab (4-2-3-2), so the thickness is what moves, not shear '
+              'links',
+          '  سماكة {0} mm كانت هتعدّي — الخرسانة هي اللي شايلة القص في البلاطة '
+              '(4-2-3-2)، فاللي بيتحرك هو السماكة مش الكانات',
+          [iso(required!.toStringAsFixed(0))],
+        );
   return StairShearResult(
     state: passes ? StairShearState.passes : StairShearState.fails,
     demandKn: v,
@@ -182,14 +225,27 @@ StairShearResult stairShearCheck({
     dMm: d,
     requiredThicknessMm: required,
     reason: '',
-    verdict:
-        '$head  q_u = ${qu.toStringAsFixed(3)} N/mm2 against '
-        'q_cu = ${qcu.toStringAsFixed(3)} N/mm2 (0.16 sqrt(f_cu/gamma_c), '
-        'Eq [4-29] on 4-19; slabs resist shear in the concrete alone, 4-2-3-2 '
-        'on 4-25). V = ${v.toStringAsFixed(1)} kN at d/2 from the face, '
-        'd = ${d.toStringAsFixed(0)} mm normal to the slope '
-        '(${slopeDeg.toStringAsFixed(1)} deg), f_cu = '
-        '${fcu.toStringAsFixed(0)}$tail',
+    verdict: tpl(
+      '{0}  q_u = {1} N/mm2 against q_cu = {2} N/mm2 (0.16 sqrt(f_cu/gamma_c), '
+          'Eq [4-29] on 4-19; slabs resist shear in the concrete alone, 4-2-3-2 '
+          'on 4-25). V = {3} kN at d/2 from the face, d = {4} mm normal to the '
+          'slope ({5} deg), f_cu = {6}{7}',
+      '{0} — q_u = {1} N/mm2 مقابل q_cu = {2} N/mm2 (0.16 جذر(f_cu/gamma_c)، '
+          'معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-3-2 '
+          'في 4-25). V = {3} kN على d/2 من الوش، و d = {4} mm عمودي على الميل '
+          '({8})، و f_cu = {6}{7}',
+      [
+        head,
+        iso(qu.toStringAsFixed(3)),
+        iso(qcu.toStringAsFixed(3)),
+        iso(v.toStringAsFixed(1)),
+        iso(d.toStringAsFixed(0)),
+        iso(slopeDeg.toStringAsFixed(1)),
+        iso(fcu.toStringAsFixed(0)),
+        tail,
+        iso('${slopeDeg.toStringAsFixed(1)}°'),
+      ],
+    ),
   );
 }
 

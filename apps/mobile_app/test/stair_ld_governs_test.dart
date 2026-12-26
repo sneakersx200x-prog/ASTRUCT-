@@ -28,7 +28,10 @@ StairCheck _anchorageCheck(double fcu) {
 void main() {
   test('at fcu 30 the floor of 40 phi governs, and the row names it', () {
     final row = _anchorageCheck(30);
-    expect(row.detail, contains('floor of item ج'));
+    // The English row names the item by the letter the Latin sheet prints,
+    // c: the page's ج inside an English sentence is the leak the row guard
+    // refuses, and the Arabic row says بند ج.
+    expect(row.detail, contains('floor of item c'));
     expect(row.detail, contains('40 phi = 480 mm'));
     // The other two rules are printed beside it, with their own numbers.
     expect(row.detail, contains('Eq 4-66 459 mm'));

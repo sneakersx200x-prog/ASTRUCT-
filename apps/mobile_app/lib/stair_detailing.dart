@@ -1378,10 +1378,10 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: 'Shear in the flight',
+        name: tpl('Shear in the flight', 'القص في الرحلة', const []),
         passes: shear.passes,
         detail: shear.reason.isEmpty
-            ? '${shear.verdict}. $kStairShearAssumptions'
+            ? '${shear.verdict}. ${stairShearAssumptionsText()}'
             : '${shear.verdict}. ${shear.reason}',
         source:
             '4-2-3-2 on printed 4-25: a slab resists shear in its concrete '
@@ -1643,27 +1643,81 @@ class StairDetailer {
     // taken at, so the line can be reproduced on the page: phi, f_y and f_cu.
     // Table 4-9 has no column above f_y 500 (printed 4-53 sends that steel to
     // Eq 4-66), and then the line says so instead of printing a zero.
+    //
+    // Every one of these is a pair now. The line names the item of 4-51 that
+    // the floor comes from, and that item is written ج on the page: an Arabic
+    // letter inside an English sentence is the leak the row guard refuses, so
+    // the English half says item c and the Arabic half says بند ج.
     final tablePart = hookParts.table == null
-        ? 'table 4-9 has no column at f_y '
-              '${base.fy!.toStringAsFixed(0)} (the page sends it to Eq 4-66)'
-        : 'table 4-9 ${hookParts.table!.toStringAsFixed(0)} mm';
-    final hookRule =
-        'L_d is the greater of three rules, and ${hookParts.governs} governs: '
-        '40 phi = ${(40 * base.barMm).toStringAsFixed(0)} mm (item ج on 4-51), '
-        'Eq 4-66 ${hookParts.equation.toStringAsFixed(0)} mm, $tablePart, at '
-        'phi ${base.barMm.toStringAsFixed(0)} mm, f_y '
-        '${base.fy!.toStringAsFixed(0)} and fcu '
-        '${base.fcu!.toStringAsFixed(0)}';
+        ? tpl(
+            'table 4-9 has no column at f_y {0} (the page sends it to '
+                'Eq 4-66)',
+            'جدول 4-9 مفيهوش عمود عند f_y {0} (الصفحة بتحوّله لمعادلة 4-66)',
+            [
+              isArabic
+                  ? '\u2066${base.fy!.toStringAsFixed(0)}\u2069'
+                  : base.fy!.toStringAsFixed(0),
+            ],
+          )
+        : tpl(
+            'table 4-9 {0} mm',
+            'جدول 4-9 فيه {0} mm',
+            [
+              isArabic
+                  ? '\u2066${hookParts.table!.toStringAsFixed(0)}\u2069'
+                  : '${hookParts.table!.toStringAsFixed(0)}',
+            ],
+          );
+    final hookRule = tpl(
+      'L_d is the greater of three rules, and {0} governs: 40 phi = {1} mm '
+          '(item c on 4-51), Eq 4-66 {2} mm, {3}, at phi {4} mm, f_y {5} and '
+          'fcu {6}',
+      'طول التثبيت L_d هو أكبر تلات قواعد، و{0} هي اللي بتحكم: 40 phi = {1} mm '
+          '(بند ج في 4-51)، ومعادلة 4-66 {2} mm، و{3}، عند phi {4} mm و f_y {5} '
+          'و fcu {6}',
+      [
+        isArabic ? hookParts.governsAr : hookParts.governs,
+        isArabic
+            ? '\u2066${(40 * base.barMm).toStringAsFixed(0)}\u2069'
+            : '${(40 * base.barMm).toStringAsFixed(0)}',
+        isArabic
+            ? '\u2066${hookParts.equation.toStringAsFixed(0)}\u2069'
+            : '${hookParts.equation.toStringAsFixed(0)}',
+        tablePart,
+        isArabic
+            ? '\u2066${base.barMm.toStringAsFixed(0)}\u2069'
+            : base.barMm.toStringAsFixed(0),
+        isArabic
+            ? '\u2066${base.fy!.toStringAsFixed(0)}\u2069'
+            : base.fy!.toStringAsFixed(0),
+        isArabic
+            ? '\u2066${base.fcu!.toStringAsFixed(0)}\u2069'
+            : base.fcu!.toStringAsFixed(0),
+      ],
+    );
     final supportWidth = base.supportWidthMm;
     final availableIntoSupport = supportWidth == null
         ? null
         : base.bearingMm + supportWidth;
     // The inputs the length was taken at, on the line that prints it: a reader
     // with the page in hand has to be able to reproduce 780 mm, and phi, f_y and
-    // f_cu are what it takes.
-    final ldInputs =
-        'at phi ${base.barMm.toStringAsFixed(0)} mm, f_y '
-        '${base.fy!.toStringAsFixed(0)} and fcu ${base.fcu!.toStringAsFixed(0)}';
+    // f_cu are what it takes. Symbols and numbers only, so both halves of the
+    // sentence can carry it without an English word inside the Arabic one.
+    final ldInputs = tpl(
+      'phi {0} mm, f_y {1}, fcu {2}',
+      'phi {0} mm، f_y {1}، fcu {2}',
+      [
+        isArabic
+            ? '\u2066${base.barMm.toStringAsFixed(0)}\u2069'
+            : base.barMm.toStringAsFixed(0),
+        isArabic
+            ? '\u2066${base.fy!.toStringAsFixed(0)}\u2069'
+            : base.fy!.toStringAsFixed(0),
+        isArabic
+            ? '\u2066${base.fcu!.toStringAsFixed(0)}\u2069'
+            : base.fcu!.toStringAsFixed(0),
+      ],
+    );
     final fix = supportWidth == null
         ? null
         : _smallestFix(
@@ -1672,9 +1726,15 @@ class StairDetailer {
             ldMm: ld,
             ldHookedMm: ldHooked,
           );
+    String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
+    final deg = hookAngleDeg.toStringAsFixed(0);
     checks.add(
       StairCheck(
-        name: 'Landing bars anchored into their support',
+        name: tpl(
+          'Landing bars anchored into their support',
+          'تثبيت حديد البسطة في ركيزتها',
+          const [],
+        ),
         passes:
             availableIntoSupport != null &&
             availableIntoSupport + 1e-6 >= ldHooked,
@@ -1686,27 +1746,56 @@ class StairDetailer {
             : '${availableIntoSupport.toStringAsFixed(0)} mm',
         limit: '${ldHooked.toStringAsFixed(0)} mm',
         detail: availableIntoSupport == null
-            ? 'the width of the support the landing sits on is not stated. '
-                  'Ld runs from the support face: '
-                  '${ld.toStringAsFixed(0)} mm straight, '
-                  '${ldHooked.toStringAsFixed(0)} mm with a '
-                  '${hookAngleDeg.toStringAsFixed(0)} deg hook, measured from '
-                  'the bearing (${base.bearingMm.toStringAsFixed(0)} mm) into '
-                  'the beam or wall, $ldInputs. Enter that width in the project '
-                  'and the check judges it.'
+            ? tpl(
+                'the width of the support the landing sits on is not stated. '
+                    'Ld runs from the support face: {0} straight, {1} with a '
+                    '{2} deg hook, measured from the bearing ({3}) into the beam '
+                    'or wall, at {4}. Enter that width in the project and the '
+                    'check judges it.',
+                'عرض الركيزة اللي البسطة قاعدة عليها مش مذكور. طول التثبيت Ld '
+                    'بيتقاس من وش الركيزة: {0} مستقيم، و{1} بكسرة {2}°، من '
+                    'الركيزة ({3}) جوه الكمرة أو الحيطة، عند {4}. اكتب العرض ده '
+                    'في المشروع والصف يحكم.',
+                [
+                  iso('${ld.toStringAsFixed(0)} mm'),
+                  iso('${ldHooked.toStringAsFixed(0)} mm'),
+                  iso(deg),
+                  iso('${base.bearingMm.toStringAsFixed(0)} mm'),
+                  ldInputs,
+                ],
+              )
             : availableIntoSupport + 1e-6 >= ldHooked
-            ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
-                  '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
-                  'support ${supportWidth!.toStringAsFixed(0)}), '
-                  '${ldHooked.toStringAsFixed(0)} mm needed with a '
-                  '${hookAngleDeg.toStringAsFixed(0)} deg hook '
-                  '(${ld.toStringAsFixed(0)} straight), $ldInputs'
-            : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
-                  '${ldHooked.toStringAsFixed(0)} mm with a '
-                  '${hookAngleDeg.toStringAsFixed(0)} deg hook '
-                  '(${ld.toStringAsFixed(0)} straight): short by '
-                  '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm, '
-                  '$ldInputs. The least that passes: $fix $hookRule',
+            ? tpl(
+                '{0} available (bearing {1} plus the support {2}), {3} needed '
+                    'with a {4} deg hook ({5} straight), {6}',
+                '{0} متاحة ({1} ركيزة زائد {2} عرض الركيزة)، والمطلوب {3} '
+                    'بكسرة {4}° ({5} مستقيم)، {6}',
+                [
+                  iso('${availableIntoSupport.toStringAsFixed(0)} mm'),
+                  iso('${base.bearingMm.toStringAsFixed(0)} mm'),
+                  iso('${supportWidth!.toStringAsFixed(0)} mm'),
+                  iso('${ldHooked.toStringAsFixed(0)} mm'),
+                  iso(deg),
+                  iso('${ld.toStringAsFixed(0)} mm'),
+                  ldInputs,
+                ],
+              )
+            : tpl(
+                '{0} available against {1} with a {2} deg hook ({3} straight): '
+                    'short by {4}, {5}. The least that passes: {6} {7}',
+                '{0} متاحة مقابل {1} بكسرة {2}° ({3} مستقيم): ناقص {4}، {5}. '
+                    'وأقل حاجة تعدّي: {6} {7}',
+                [
+                  iso('${availableIntoSupport.toStringAsFixed(0)} mm'),
+                  iso('${ldHooked.toStringAsFixed(0)} mm'),
+                  iso(deg),
+                  iso('${ld.toStringAsFixed(0)} mm'),
+                  iso('${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm'),
+                  ldInputs,
+                  isArabic ? fix!.ar : fix!.en,
+                  hookRule,
+                ],
+              ),
         source:
             'Eq 4-66 (4-50): Ld is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
@@ -2444,7 +2533,7 @@ class StairDetailer {
   /// against 0.75 Ld: two rules, one message. A 90 degree hook develops a
   /// tension bar in 0.75 Ld (table 4-7), so 0.75 Ld is the length to cover
   /// and nothing is added to the concrete.
-  static String _smallestFix({
+  static ({String en, String ar}) _smallestFix({
     required double bearing,
     required double support,
     required double ldMm,
@@ -2456,11 +2545,24 @@ class StairDetailer {
     final plain = (math.max(0, ldMm - bearing) / 10).ceil() * 10.0;
     final short = ldHookedMm - (bearing + support);
     final hookSpare = bearing + withHook - ldHookedMm;
-    return 'a ${withHook.round()} mm support with a 90 deg hook '
-        '(${(bearing + withHook).round()} mm, ${hookSpare.round()} mm spare), '
-        'the support growing ${(withHook - support).round()} mm. The hook on '
-        'the ${support.round()} mm support leaves it ${short.round()} mm short, '
-        'and with no hook the support would have to be ${plain.round()} mm.';
+    // Two halves, because the sentence is the one a reader acts on and half of
+    // it in the other language is not a sentence.
+    String n(double v) => v.round().toString();
+    String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
+    return (
+      en: 'a ${n(withHook)} mm support with a 90 deg hook '
+          '(${n(bearing + withHook)} mm, ${n(hookSpare)} mm spare), the '
+          'support growing ${n(withHook - support)} mm. The hook on the '
+          '${n(support)} mm support leaves it ${n(short)} mm short, and with '
+          'no hook the support would have to be ${n(plain)} mm.',
+      ar: 'ركيزة ${iso('${n(withHook)} mm')} بكسرة 90° '
+          '(${iso('${n(bearing + withHook)} mm')}، فاضل '
+          '${iso('${n(hookSpare)} mm')})، والركيزة تكبر '
+          '${iso('${n(withHook - support)} mm')}. الكسرة على ركيزة '
+          '${iso('${n(support)} mm')} بتسيبها ناقصة '
+          '${iso('${n(short)} mm')}، ومن غير كسرة الركيزة لازم تبقى '
+          '${iso('${n(plain)} mm')}.',
+    );
   }
 
   static double _areaFor(double diaMm, double spacingMm) =>

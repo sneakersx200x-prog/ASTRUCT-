@@ -123,7 +123,14 @@ double ldFromEquation({
 /// 4-51, and which one governs moves with the grade: at fcu 30 and 35 the floor
 /// of 40 phi governs, at 25 the table does. A row that prints only the total
 /// hides that, and the number is one a reader checks against his own page.
-({double equation, double? table, double minimum, double adopted, String governs})
+({
+  double equation,
+  double? table,
+  double minimum,
+  double adopted,
+  String governs,
+  String governsAr,
+})
 ldBreakdownMm({
   required double phiMm,
   required double fy,
@@ -149,14 +156,18 @@ ldBreakdownMm({
   final minimum = ldMinimumMm(phiMm: phiMm, surface: surface);
   final adopted = math.max(math.max(equation, table ?? 0.0), minimum);
   final governs = adopted == minimum
-      ? 'the floor of item ج'
+      ? 'the floor of item c on 4-51'
       : (table != null && adopted == table ? 'table 4-9' : 'Eq 4-66');
+  final governsAr = adopted == minimum
+      ? 'أرضية بند ج في 4-51'
+      : (table != null && adopted == table ? 'جدول 4-9' : 'معادلة 4-66');
   return (
     equation: equation,
     table: table,
     minimum: minimum,
     adopted: adopted,
     governs: governs,
+    governsAr: governsAr,
   );
 }
 

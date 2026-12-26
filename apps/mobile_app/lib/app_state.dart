@@ -1525,6 +1525,28 @@ class AppState {
     _bump();
   }
 
+  /// The session's language, cleared again by [clearLanguageOverride].
+  ///
+  /// A test that judges the engine's own words has to be in the language it
+  /// judges, and the session field is read before the project. It was set with
+  /// [setLanguage] in the tests, which also writes the app's settings file, and
+  /// the field it left behind made the next test in the same file read a
+  /// language nobody set there: one test's choice decided another test's
+  /// verdict. This sets the field and writes nothing.
+  @visibleForTesting
+  void useLanguageForSession(String code) {
+    _languageOverride = code == 'ar' ? 'ar' : 'en';
+    _bump();
+  }
+
+  /// Hands the language back to the project, so a test that set it cannot leak
+  /// into the next one.
+  @visibleForTesting
+  void clearLanguageOverride() {
+    _languageOverride = null;
+    _bump();
+  }
+
   /// The language the app opens on, read once when a project is loaded or
   /// opened. It used to be read on every build, which made it depend on when
   /// it was read rather than on what he chose.

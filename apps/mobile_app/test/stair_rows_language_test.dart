@@ -18,7 +18,7 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
 
 /// Rows whose sentence is still English on the Arabic screen.
-const _englishRowsLeft = 7;
+const _englishRowsLeft = 5;
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
 final _latinWord = RegExp(r'[A-Za-z]{2,}');
@@ -33,7 +33,8 @@ const _allowed = {
   'TABLE', 'OVER', 'LIMIT', 'REVIEW', 'CODE', 'VERIFIED', 'ARITHMETIC', 'ONLY',
   'w_k', 'w_max', 'M_service', 'I_g', 'I_cr', 'M_cr', 'M_a', 'I_e', 'Ec', 'Ld',
   'L_d', 'eps_sm', 's_rm', 'f_cu', 'f_y', 'f_cd', 'f_yd', 'OK', 'b', 't', 'd',
-  'x', 'n', 'rr',
+  'x', 'n', 'rr', 'fcu', 'gamma', 'gamma_c', 'gamma_s', 'cos', 'sqrt', 'q_u',
+  'q_cu',
 };
 
 StairDetail _detail() => StairDetailer.detail(
