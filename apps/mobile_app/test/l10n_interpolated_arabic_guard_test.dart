@@ -31,6 +31,12 @@ void main() {
         for (final m in literal.allMatches(line)) {
           final body = m.group(1)!;
           if (!body.contains(r'${')) continue;
+          // A deliberate twin - `noteAr:` beside `noteEn:`, `textAr:` beside
+          // `textEn:` - is the app's own two-language pair, written side by
+          // side and chosen by `pickText`. It is not text with no key: it has
+          // both keys, in the code, and the pair is the point.
+          final before = line.substring(0, m.start);
+          if (RegExp(r'\w+Ar:\s*$').hasMatch(before)) continue;
           final words = arabicWord
               .allMatches(body)
               .map((w) => w.group(0)!)
@@ -42,12 +48,15 @@ void main() {
       }
     }
 
-    // A ratchet, not a wall. The tree holds 467 of these and they are the same
+    // A ratchet, not a wall. The tree holds 440 of these - 467 before the
+    // deliberate `noteAr`/`noteEn` twins were taken out of the count, because a
+    // twin written beside its English is a pair, not text with no key - and
+    // they are the same
     // defect one file at a time; a test that goes red on all of them today is a
     // test somebody switches off. The dashboard - the first screen the man
     // opens - is at zero, and the total only goes down: lower the ceiling in
     // the same commit that removes any.
-    const ceiling = 467;
+    const ceiling = 440;
     expect(offenders.length, lessThanOrEqualTo(ceiling),
         reason: 'the tree grew Arabic built in code: '
             '${offenders.length} against $ceiling');
