@@ -19,7 +19,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
-import 'deadline.dart';
 import 'project_reads.dart';
 import 'beam_interaction.dart';
 import 'beam_loads.dart';
@@ -126,8 +125,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// the row's would be two designs wearing one label.
   Timer? _settle;
 
-  /// The design off the thread, with a deadline the room can cancel.
-  Deadline<void>? _design;
+  /// The deadline on the design that runs off the thread, kept here rather
+  /// than in a class of its own.
+  Timer? _designWait;
 
   void _setSection({double? b, double? h}) {
     if (b != null && b > 0)
@@ -268,11 +268,13 @@ class _ChartsScreenState extends State<ChartsScreen> {
       // "designing" - the freeze this change was meant to remove, wearing a
       // progress line. Eight seconds is longer than any design here takes and
       // short enough that he is not left looking at it.
-      _design = Deadline<void>(
-        warmChartsDesign(model, overrides: overrides, config: config),
-        const Duration(seconds: 8),
-      );
-      await _design!.future;
+      _designWait?.cancel();
+      _designWait = Timer(const Duration(seconds: 8), () {
+        if (!mounted) return;
+        setState(() {});
+      });
+      await warmChartsDesign(model, overrides: overrides, config: config);
+      _designWait?.cancel();
       design = chartsDesignFor(model, overrides: overrides, config: config);
     } catch (_) {
       // An isolate that cannot be started, or a design that throws, must not
@@ -291,8 +293,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
   @override
   void dispose() {
     _settle?.cancel();
-    _design?.cancel();
-    AppState.instance.flushOnLeave();
+    _designWait?.cancel();
+    AppState.instance.flush();
     super.dispose();
   }
 

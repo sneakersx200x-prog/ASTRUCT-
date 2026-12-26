@@ -6,6 +6,8 @@
 // does not claim: that the key is in a hardware keystore. It is in the app's
 // private folder, and the line under the field says so - a promise the app
 // cannot keep is worse than the limit it can state.
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens.dart';
@@ -14,7 +16,6 @@ import '../../app_state.dart';
 import '../assistant_screen.dart';
 import 'online_config.dart';
 import 'online_store.dart';
-import '../../deadline.dart';
 
 class OnlineAssistantSection extends StatefulWidget {
   const OnlineAssistantSection({super.key, this.store});
@@ -28,8 +29,8 @@ class OnlineAssistantSection extends StatefulWidget {
 class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
   late final OnlineStore _store = widget.store ?? OnlineStore();
 
-  /// The read, with a deadline the section can cancel when it goes away.
-  Deadline<OnlineConfig>? _deadline;
+  /// The deadline on the read, kept here rather than in a class of its own.
+  Timer? _read;
   final TextEditingController _base = TextEditingController();
   final TextEditingController _model = TextEditingController();
   final TextEditingController _key = TextEditingController();
@@ -47,7 +48,7 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
 
   @override
   void dispose() {
-    _deadline?.cancel();
+    _read?.cancel();
     _base.dispose();
     _model.dispose();
     _key.dispose();
@@ -60,8 +61,13 @@ class _OnlineAssistantSectionState extends State<OnlineAssistantSection> {
     // no owner, which is what a disposed widget must never do.
     if (!mounted) return;
     try {
-      _deadline = Deadline<OnlineConfig>(_store.load(), AppState.storeTimeout);
-      final c = await _deadline!.future;
+      _read?.cancel();
+      _read = Timer(AppState.storeTimeout, () {
+        if (!mounted) return;
+        setState(() => _error = 'the connection settings could not be read');
+      });
+      final c = await _store.load();
+      _read?.cancel();
       if (!mounted) return;
       setState(() {
         _base.text = c.baseUrl;
