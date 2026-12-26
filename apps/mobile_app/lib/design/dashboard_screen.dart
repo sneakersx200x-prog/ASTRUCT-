@@ -666,7 +666,10 @@ class _LivePlanPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
             child: Text(
-              '${plan.columns.length} columns, ${plan.runs.length} walls',
+              trf('{0} columns, {1} walls', [
+                ltrIsolate('${plan.columns.length}'),
+                ltrIsolate('${plan.runs.length}'),
+              ]),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
