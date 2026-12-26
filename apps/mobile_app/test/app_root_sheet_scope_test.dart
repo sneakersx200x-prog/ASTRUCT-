@@ -15,14 +15,16 @@ void main() {
     expect(
       main.contains('SheetScope('),
       isTrue,
-      reason: 'main.dart no longer builds a SheetScope. Every sheet then falls '
+      reason:
+          'main.dart no longer builds a SheetScope. Every sheet then falls '
           'back to the dark palette, and a sheet on a light page is white on '
           'white.',
     );
     expect(
       main.contains('runApp('),
       isTrue,
-      reason: 'main.dart no longer runs an app; this guard is looking at the '
+      reason:
+          'main.dart no longer runs an app; this guard is looking at the '
           'wrong file.',
     );
     final scope = main.indexOf('SheetScope(');

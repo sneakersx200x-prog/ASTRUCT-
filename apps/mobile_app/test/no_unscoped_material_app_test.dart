@@ -53,7 +53,8 @@ void main() {
     expect(
       added,
       isEmpty,
-      reason: 'These files pump a MaterialApp and never name a sheet scope: '
+      reason:
+          'These files pump a MaterialApp and never name a sheet scope: '
           '$added. Wrap the tree with appFrame(...) or sheetScopeFor(...) from '
           'test/app_frame.dart - without it the sheet draws the dark palette '
           'on a light page and the text disappears.',
@@ -61,7 +62,8 @@ void main() {
     expect(
       gone,
       isEmpty,
-      reason: 'These files are on the list but no longer offend: $gone. The '
+      reason:
+          'These files are on the list but no longer offend: $gone. The '
           'list only shrinks - delete their line from $_list.',
     );
   });
