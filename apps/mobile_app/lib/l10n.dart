@@ -3721,6 +3721,7 @@ const Map<String, String> _ar = {
   '{0} floors · {1} × {2} m · ECP 203/2025': '{0} أدوار · {1} × {2} م · ECP 203/2025',
   '{0} columns, {1} walls': '{0} عمود، {1} حائط',
   'NOT ASKED': 'مش مطلوب',
+  '{0} of {1} check families feed this board{2}': '{0} من {1} عائلة فحص بتغذّي اللوحة{2}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

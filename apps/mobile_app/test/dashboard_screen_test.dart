@@ -87,7 +87,12 @@ void main() {
       findsWidgets,
     );
     // The plan is the project's, not an empty canvas.
-    expect(find.text('2 columns, 1 walls'), findsOneWidget);
+    expect(
+      find.text(
+        '${ltrIsolate('2')} columns, ${ltrIsolate('1')} walls',
+      ),
+      findsOneWidget,
+    );
 
     // The module list is the app's own catalogue, and the drawer reaches it.
     await tester.tap(find.byIcon(Icons.menu));

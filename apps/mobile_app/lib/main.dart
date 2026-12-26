@@ -12,6 +12,7 @@ import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
 import 'design/dashboard_quantities.dart';
 import 'design/results_board.dart';
+import 'results_board_feed.dart';
 import 'materials/project_materials.dart';
 import 'design/dashboard_screen.dart';
 import 'plan_editor/plan_doc.dart';
@@ -330,6 +331,24 @@ Widget _dashboard() {
     formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
     checks: _dashChecks(design),
+    // The twelve families the board can feed, and the three this screen
+    // actually calls today. Printed together: a board showing one family's rows
+    // and saying nothing about the other nine reads as a complete building.
+    boardFamilies: const [
+      'levels',
+      'chain',
+      'footing bearing',
+      'aggregate',
+      'clear spacing',
+      'column dimension',
+      'deflection',
+      'stair',
+      'joint',
+      'ribbed span',
+      'seismic',
+      'stability',
+    ],
+    boardConnected: const {'levels', 'chain', 'footing bearing'},
     plan: _dashPlan(),
     projectLabel: _dashLabel(),
     floors: model.floors,
@@ -483,6 +502,12 @@ PlanDoc _dashPlan() {
 /// frame designed the whole building twice: once for the figures and once for
 /// this list.
 List<BoardCheck> _dashChecks(List<FootingResult> design) => [
+  // The two families that are one call from the building the screen already
+  // has: the levels and the chain. Every other family is a mapper with no
+  // caller yet, and the panel names them rather than letting the board look
+  // complete.
+  ...boardRowsFromLevels(AppState.instance.levels.checks),
+  ...boardRowsFromChain(AppState.instance.loadChain.checks),
   for (final r in design)
     BoardCheck(
       // The element's own code, from the engine: the board groups by it.

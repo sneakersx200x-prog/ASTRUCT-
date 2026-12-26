@@ -23,6 +23,8 @@ class DashboardScreen extends StatefulWidget {
     required this.formworkM2,
     required this.footings,
     required this.checks,
+    this.boardFamilies = const [],
+    this.boardConnected = const {},
     required this.plan,
     required this.projectLabel,
     required this.floors,
@@ -38,6 +40,13 @@ class DashboardScreen extends StatefulWidget {
   final double formworkM2;
   final int footings;
   final List<BoardCheck> checks;
+
+  /// The check families the board knows how to feed, by name, and the ones this
+  /// screen actually calls. The two are printed together: a board that shows
+  /// one family's rows and says nothing about the other eleven reads as a
+  /// building with one kind of check in it.
+  final List<String> boardFamilies;
+  final Set<String> boardConnected;
 
   /// The project's own plan, drawn by the editor's painter.
   final PlanDoc plan;
@@ -265,7 +274,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         concrete: concreteByElement,
                       ),
                       const SizedBox(height: 12),
-                      _ChecksPanel(rows: sorted),
+                      _ChecksPanel(
+                          rows: sorted,
+                          families: widget.boardFamilies,
+                          connected: widget.boardConnected,
+                        ),
                     ],
                   ),
                 ),
@@ -687,9 +700,15 @@ class _LivePlanPanel extends StatelessWidget {
 /// The checks, worst first: what fails is at the top, because the person
 /// opening this screen is looking for the problem, not for the passes.
 class _ChecksPanel extends StatelessWidget {
-  const _ChecksPanel({required this.rows});
+  const _ChecksPanel({
+    required this.rows,
+    this.families = const [],
+    this.connected = const {},
+  });
 
   final List<BoardCheck> rows;
+  final List<String> families;
+  final Set<String> connected;
 
   @override
   Widget build(BuildContext context) {
@@ -738,6 +757,27 @@ class _ChecksPanel extends StatelessWidget {
               ),
             ],
           ),
+          if (families.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                trf('{0} of {1} check families feed this board{2}', [
+                  ltrIsolate('${connected.length}'),
+                  ltrIsolate('${families.length}'),
+                  connected.length == families.length
+                      ? ''
+                      : ' · ${tr('not computed')}: '
+                            '${ltrIsolate(families.where((f) => !connected.contains(f)).join(', '))}',
+                ]),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9,
+                  color: p.mutedDeep,
+                  height: 1.4,
+                ),
+              ),
+            ),
           const SizedBox(height: 10),
           for (final r in rows) ...[
             _CheckCard(row: r),
