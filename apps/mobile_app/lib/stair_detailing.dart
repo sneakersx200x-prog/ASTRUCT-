@@ -1455,7 +1455,13 @@ class StairDetailer {
         source: 'Art. 100 of the Egyptian code 119/2008 (secondary copy): the '
             'riser and the number of risers come from the storey height; the '
             'sum is the level the stair must land on',
-        tag: StairTag.codeVerified,
+        // ARITHMETIC ONLY, like the other art. 100 rows: the 119/2008 text held
+        // here came from two web sources and the article number is unconfirmed,
+        // and the geometry rows refuse the CODE badge for that reason. This row
+        // wore CODE for the same citation - a claim the app cannot back. What it
+        // computes is a sum, and the requirement it is judged against is the
+        // unconfirmed article.
+        tag: StairTag.arithmeticOnly,
       ),
     );
     // The moment against what the section can carry at all. Below this the steel
@@ -1583,27 +1589,53 @@ class StairDetailer {
 
     checks.add(
       StairCheck(
-        name: 'Clear height between stacked flights',
+        name: tpl(
+          'Clear height between stacked flights',
+          'الارتفاع الصافي بين القلبات',
+          const [],
+        ),
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
         value: '${clearance.toStringAsFixed(0)} mm',
         limit: '${StairRules.headroomMin.value.round()} mm',
-        detail:
-            '${clearance.toStringAsFixed(0)} mm of clear height against the '
-            '${StairRules.headroomMin.value.round()} mm the building code asks',
+        detail: tpl(
+          '{0} of clear height against the {1} the building code asks',
+          '{0} ارتفاع صافي مقابل {1} اللي كود المباني بيطلبها',
+          [
+            isArabic
+                ? '\u2066${clearance.toStringAsFixed(0)} mm\u2069'
+                : '${clearance.toStringAsFixed(0)} mm',
+            isArabic
+                ? '\u2066${StairRules.headroomMin.value.round()} mm\u2069'
+                : '${StairRules.headroomMin.value.round()} mm',
+          ],
+        ),
         source: StairRules.buildingCode,
       ),
     );
     checks.add(
       StairCheck(
-        name: 'Landing top steel over the flight edge',
+        name: tpl(
+          'Landing top steel over the flight edge',
+          'حديد الوش العلوي للبسطة فوق وش الرحلة',
+          const [],
+        ),
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
         value:
             '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm²/m',
         limit: '${asLandingTop.toStringAsFixed(0)} mm²/m',
-        detail:
-            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
-            'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
-            'top of the landing edge',
+        detail: tpl(
+          '{0} mm2/m provided, {1} mm2/m required at the top of the landing '
+              'edge',
+          '{0} مم²/م موجود، و{1} مم²/م مطلوب في وش البسطة العلوي',
+          [
+            isArabic
+                ? '\u2066${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)}\u2069'
+                : '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)}',
+            isArabic
+                ? '\u2066${asLandingTop.toStringAsFixed(0)}\u2069'
+                : '${asLandingTop.toStringAsFixed(0)}',
+          ],
+        ),
         source:
             'engineering judgement: the landing edge is a support, so the '
             'moment there is negative',
@@ -1842,7 +1874,11 @@ class StairDetailer {
     // carried by nothing.
     checks.add(
       StairCheck(
-        name: 'Beam at the landing level',
+        name: tpl(
+          'Beam at the landing level',
+          'الكمرة عند منسوب البسطة',
+          const [],
+        ),
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
         // A condition on a stated input, not a number: both cells hold the
@@ -1856,21 +1892,38 @@ class StairDetailer {
         limit: 'كمرة أو حيطة',
         qualitative: true,
         detail: switch (support) {
-          LandingSupport.notStated =>
+          LandingSupport.notStated => tpl(
             'no support at the landing level is stated. It has to be a beam or '
-                'a wall, even where the flat slab at that level carries no stair '
-                'load. Say which one it is.',
-          LandingSupport.beam =>
+                'a wall, even where the flat slab at that level carries no '
+                'stair load. Say which one it is.',
+            'مفيش ركيزة معلنة عند منسوب البسطة. لازم تبقى كمرة أو حيطة، حتى لو '
+                'البلاطة المسطحة عند المنسوب ده مش شايلة حمل السلم. قول هي إيه.',
+            const [],
+          ),
+          LandingSupport.beam => tpl(
             'a beam at the landing level: the landing edge is carried, and the '
                 'flat slab at that level gets its beam even where it carries no '
                 'stair load',
-          LandingSupport.wall =>
+            'كمرة عند منسوب البسطة: وش البسطة متحمّل، والبلاطة المسطحة عند '
+                'المنسوب ده بتاخد كمرتها حتى لو مش شايلة حمل السلم',
+            const [],
+          ),
+          LandingSupport.wall => tpl(
             'a wall at the landing level: the landing edge is carried on the '
                 'wall, and no beam is needed there',
-          LandingSupport.slabOnly =>
+            'حيطة عند منسوب البسطة: وش البسطة متحمّل على الحيطة، ومفيش كمرة '
+                'مطلوبة هناك',
+            const [],
+          ),
+          LandingSupport.slabOnly => tpl(
             'the slab alone: a landing slab cannot carry a flight, and the '
                 'reference requires the beam at floor level even where the slab '
                 'beside it carries nothing from the stair',
+            'البلاطة لوحدها: بلاطة البسطة مش قادرة تشيل رحلة، والمرجع بيطلب كمرة '
+                'عند منسوب الأرضية حتى لو البلاطة اللي جنبها مش شايلة حاجة من '
+                'السلم',
+            const [],
+          ),
         },
         source:
             'Reference pp.200, 202: a beam at floor level carries the stair even '
@@ -1941,15 +1994,23 @@ class StairDetailer {
     if (drop == null || drop <= 0) {
       checks.add(
         StairCheck(
-          name: 'Drop at the bottom landing',
+          name: tpl(
+            'Drop at the bottom landing',
+            'الهبوط عند البسطة السفلية',
+            const [],
+          ),
           passes: true,
           // Nothing to compare: the stair starts at floor level. Not a pass -
           // no comparison was made - so the tab says NOT APPLICABLE.
           notApplicable: true,
-          detail:
-              'no drop is entered: the first flight starts at floor level. If '
-              'it starts below, enter the depth and this row checks the vertical '
-              'anchorage into it.',
+          detail: tpl(
+            'no drop is entered: the first flight starts at floor level. If it '
+                'starts below, enter the depth and this row checks the vertical '
+                'anchorage into it.',
+            'مفيش هبوط مذكور: أول رحلة بتبدأ عند منسوب الأرضية. لو بتبدأ تحته، '
+                'اكتب العمق والصف ده يفحص التثبيت الرأسي فيه.',
+            const [],
+          ),
           source: 'the project: the drop is an architectural dimension',
         ),
       );
@@ -1978,18 +2039,38 @@ class StairDetailer {
           value: '${verticalMm.toStringAsFixed(0)} mm',
           limit: '${ldHooked.toStringAsFixed(0)} mm',
           detail: fits
-              ? '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
-                    'the ${drop.toStringAsFixed(0)} mm drop (less the cover), '
-                    '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg '
-                    'bend (${ld.toStringAsFixed(0)} straight)'
-              : '${verticalMm.toStringAsFixed(0)} mm of vertical anchorage in '
-                    'the ${drop.toStringAsFixed(0)} mm drop against '
-                    '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend '
-                    '(${ld.toStringAsFixed(0)} straight): short by '
-                    '${(ldHooked - verticalMm).toStringAsFixed(0)} mm. What '
-                    'passes: a drop of ${dropNeeded.toStringAsFixed(0)} mm, or a '
-                    'bar of ${smallerBar > 0 ? '${smallerBar.toStringAsFixed(0)} mm' : 'no standard size'}, '
-                    'which develops in what is there.',
+              ? tpl(
+                  '{0} of vertical anchorage in the {1} drop (less the cover), '
+                      '{2} needed with a 90 deg bend ({3} straight)',
+                  '{0} تثبيت رأسي في هبوط {1} (بعد الغطاء)، والمطلوب {2} بكسرة '
+                      '90° ({3} مستقيم)',
+                  [
+                    iso('${verticalMm.toStringAsFixed(0)} mm'),
+                    iso('${drop.toStringAsFixed(0)} mm'),
+                    iso('${ldHooked.toStringAsFixed(0)} mm'),
+                    iso('${ld.toStringAsFixed(0)} mm'),
+                  ],
+                )
+              : tpl(
+                  '{0} of vertical anchorage in the {1} drop against {2} with a '
+                      '90 deg bend ({3} straight): short by {4}. What passes: a '
+                      'drop of {5}, or a bar of {6}, which develops in what is '
+                      'there.',
+                  '{0} تثبيت رأسي في هبوط {1} مقابل {2} بكسرة 90° ({3} مستقيم): '
+                      'ناقص {4}. واللي بيعدّي: هبوط {5}، أو قطر {6} بيتحقق في '
+                      'اللي موجود.',
+                  [
+                    iso('${verticalMm.toStringAsFixed(0)} mm'),
+                    iso('${drop.toStringAsFixed(0)} mm'),
+                    iso('${ldHooked.toStringAsFixed(0)} mm'),
+                    iso('${ld.toStringAsFixed(0)} mm'),
+                    iso('${(ldHooked - verticalMm).toStringAsFixed(0)} mm'),
+                    iso('${dropNeeded.toStringAsFixed(0)} mm'),
+                    smallerBar > 0
+                        ? iso('${smallerBar.toStringAsFixed(0)} mm')
+                        : tpl('no standard size', 'مفيش قطر قياسي', const []),
+                  ],
+                ),
           source:
               'Eq 4-66 (4-50) with the 90 deg factor of table 4-7 (4-52), '
               'measured from the face of the beam at the drop; the minimum of '
@@ -2592,11 +2673,17 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
   final fy = base.fy;
   if (fy == null) {
     return StairCheck(
-      name: 'Deflection',
+      name: tpl('Deflection', 'الترخيم', const []),
       passes: false,
-      detail: 'NOT CALCULATED  the steel grade f_y is not in the project, and '
-          'table 4-10 is read through Eq [4-81] (0.40 + f_y/700), so the ratio '
-          'this member may reach cannot be formed.',
+      detail: tpl(
+        'NOT CALCULATED  the steel grade f_y is not in the project, and table '
+            '4-10 is read through Eq [4-81] (0.40 + f_y/700), so the ratio this '
+            'member may reach cannot be formed.',
+        'مش محسوب — رتبة الحديد f_y مش في المشروع، وجدول 4-10 بيتقرأ من خلال '
+            'المعادلة [4-81] (0.40 + f_y/700)، فالنسبة اللي العنصر ده ممكن '
+            'يوصلها مش قابلة للتكوين.',
+        const [],
+      ),
       source: 'table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)',
     );
   }
@@ -2608,10 +2695,15 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
   );
   if (e.exempt) {
     return StairCheck(
-      name: 'Deflection',
+      name: tpl('Deflection', 'الترخيم', const []),
       passes: true,
-      detail: 'EXEMPT BY TABLE 4-10  ${e.line}. The deemed-to-satisfy ratio '
-          'governs, so no deflection is calculated.',
+      detail: tpl(
+        'EXEMPT BY TABLE 4-10  {0}. The deemed-to-satisfy ratio governs, so no '
+            'deflection is calculated.',
+        'معفي بجدول 4-10 — {0}. النسبة اللي بتعفّي من الحساب هي اللي بتحكم، '
+            'فمفيش ترخيم بيتحسب.',
+        [isArabic ? e.lineAr : e.line],
+      ),
       source: 'table 4-10 on printed 4-65 (PDF 145), read on the total depth; '
           'Eq [4-81] for the steel grade; waiver stated in 6-2-1-2-1 item 1 on '
           'printed 6-4',
@@ -2655,7 +2747,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
                   const [],
                 ));
     return StairCheck(
-      name: 'Deflection',
+      name: tpl('Deflection', 'الترخيم', const []),
       passes: false,
       detail: tpl(
         'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and '
@@ -2693,14 +2785,25 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     );
   }
   return StairCheck(
-    name: 'Deflection',
+    name: tpl('Deflection', 'الترخيم', const []),
     passes: calc.ok,
-    detail: '${calc.ok ? 'PASS' : 'FAIL'}  ${e.line}, so table 4-10 does not '
-        'exempt this member and cl. 3-4-1 is calculated. ${calc.line}. The '
-        'coefficient ${calc.elasticFactor == 5 / 384 ? '5/384' : '1/8'} and the '
-        'cracked inertia are structural analysis, not code values; the flight is '
-        'treated as a one-way member on its horizontal span at its waist '
-        'section, which is this app\'s reading and not a clause.',
+    detail: tpl(
+      '{0}  {1}, so table 4-10 does not exempt this member and cl. 3-4-1 is '
+          'calculated. {2}. The coefficient {3} and the cracked inertia are '
+          'structural analysis, not code values; the flight is treated as a '
+          'one-way member on its horizontal span at its waist section, which is '
+          'this app\'s reading and not a clause.',
+      '{0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 3-4-1 بيتحسب. {2}. '
+          'المعامل {3} وعزم القصور المتشقق تحليل إنشائي مش قيم كود؛ والرحلة '
+          'بتتعامل كعنصر في اتجاه واحد على بحرها الأفقي عند قطاع السماكة، وده '
+          'قراءة التطبيق مش بند.',
+      [
+        calc.ok ? tpl('PASS', 'عدّى', const []) : tpl('FAIL', 'فشل', const []),
+        isArabic ? e.lineAr : e.line,
+        isArabic ? calc.lineAr : calc.line,
+        calc.elasticFactor == 5 / 384 ? '5/384' : '1/8',
+      ],
+    ),
     source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
         'and 4-63, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
         'Ec from Eq [2-1] on printed 2-23',

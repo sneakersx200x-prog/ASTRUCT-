@@ -36,8 +36,12 @@ library;
 
 import 'dart:math' as math;
 
+
 import 'slab_deflection.dart';
 import 'stair_engine.dart';
+
+/// A number and its unit kept left to right inside an Arabic sentence.
+String _iso(String v) => '\u2066$v\u2069';
 
 /// Table 4-10's span/depth ratio for the flight's support condition, before the
 /// steel grade is allowed for. Clause د's span limit is checked by the caller
@@ -85,6 +89,15 @@ class StairDeflectionExemption {
       '${steelFactor == 1.0 ? '' : '÷ (0.40 + f_y/700) = '
           '${steelFactor.toStringAsFixed(3)} '})'
       '${applies ? '' : ', table 4-10 does not apply to this span'}';
+
+  /// The same sentence in Arabic, so the row is not half a language.
+  String get lineAr =>
+      'span/h = ${_iso(ratio.toStringAsFixed(1))} مقابل '
+      '${_iso(allowedRatio.toStringAsFixed(1))} '
+      '(${_iso(tableRatio.toStringAsFixed(0))} من جدول 4-10'
+      '${steelFactor == 1.0 ? '' : ' ÷ (0.40 + f_y/700) = '
+          '${_iso(steelFactor.toStringAsFixed(3))}'})'
+      '${applies ? '' : '، وجدول 4-10 مش بينطبق على البحر ده'}';
 }
 
 /// Table 4-10 on printed 4-65, read on the total depth.
@@ -177,6 +190,30 @@ class StairDeflectionCalculation {
       '(${alpha.toStringAsFixed(2)} - 1) x '
       '${deltaSustainedImmediateMm.toStringAsFixed(1)} = '
       '${deltaTotalMm.toStringAsFixed(1)} mm';
+
+  /// The same calculation in Arabic: the numbers are the same ones, and the
+  /// sentence is written as the Arabic sentence, not translated word by word.
+  String get lineAr =>
+      'الترخيم ${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')} مقابل '
+      '${_iso('${allowedMm.toStringAsFixed(1)} mm')} '
+      '(L/${_iso(limit.divisor.toStringAsFixed(0))}، المعادلة '
+      '[${_iso(limit.eq)}]). الحدود: w = ${_iso(wDeadKnm2.toStringAsFixed(2))} '
+      'حمل ميت + ${_iso(wLiveKnm2.toStringAsFixed(2))} حمل حي، منهم '
+      '${_iso((sustainedShare * 100).toStringAsFixed(0))}٪ مستمر؛ '
+      'I_g = ${_iso('${(igMm4 / 1e6).toStringAsFixed(1)}e6')}، '
+      'و I_cr = ${_iso('${(icrMm4 / 1e6).toStringAsFixed(1)}e6')}، '
+      'و M_cr = ${_iso('${(mCrNmm / 1e6).toStringAsFixed(1)} kNm')}، '
+      'و M_a = ${_iso('${(maNmm / 1e6).toStringAsFixed(1)} kNm')}، '
+      'و I_e = ${_iso('${(ieMm4 / 1e6).toStringAsFixed(1)}e6 mm4')}؛ '
+      'الترخيم الفوري تحت كل الأحمال '
+      '${_iso('${deltaTotalImmediateMm.toStringAsFixed(1)} mm')}، والفوري تحت '
+      'الجزء المستمر ${_iso('${deltaSustainedImmediateMm.toStringAsFixed(1)} mm')}، '
+      'و alpha = ${_iso(alpha.toStringAsFixed(2))} (المعادلة [4-73]، '
+      'xi = 2.00، و mu-prime = 0 لأن مفيش حديد ضغط مصمم في منتصف البحر)، يعني '
+      '${_iso(deltaTotalImmediateMm.toStringAsFixed(1))} + '
+      '(${_iso(alpha.toStringAsFixed(2))} - 1) × '
+      '${_iso(deltaSustainedImmediateMm.toStringAsFixed(1))} = '
+      '${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')}';
 }
 
 /// The cl. 3-4-1 calculation for a flight, or null when an input it needs is

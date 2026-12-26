@@ -18,7 +18,9 @@ import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
 
 /// Rows whose sentence is still English on the Arabic screen.
-const _englishRowsLeft = 5;
+/// Zero: every row on the Arabic screen is written in Arabic. The number may not
+/// go up - a row added in English fails this, and that is the point.
+const _englishRowsLeft = 0;
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
 final _latinWord = RegExp(r'[A-Za-z]{2,}');
@@ -37,24 +39,45 @@ const _allowed = {
   'q_cu',
 };
 
-StairDetail _detail() => StairDetailer.detail(
+StairDetail _detail({StairInput? base}) => StairDetailer.detail(
   spaceInput: const StairSpaceInput(),
-  base: const StairInput(
-    fy: 400,
-    fcu: 25,
-    coverMm: 20,
-    exposureSection: ExposureSection.first,
-  ),
+  base:
+      base ??
+      const StairInput(
+        fy: 400,
+        fcu: 25,
+        coverMm: 20,
+        exposureSection: ExposureSection.first,
+      ),
   space: StairSpaceSolver.solve(const StairSpaceInput()),
 );
+
+/// The stairs the guard reads. The first is the one the screen opens on; the
+/// second states a drop, a support width and the sustained share, because the
+/// rows those inputs add are rows no default stair ever shows - and a row that
+/// is only half a language is a defect whether or not today's stair reaches it.
+final _stairs = <String, StairInput?>{
+  'the opening stair': null,
+  'a stair with a drop and a support': const StairInput(
+    fy: 400,
+    fcu: 30,
+    coverMm: 20,
+    exposureSection: ExposureSection.first,
+    supportWidthMm: 250,
+    dropMm: 450,
+    liveSustainedShare: 0.3,
+  ),
+};
 
 void main() {
   test('no row carries an Arabic letter on the English screen', () {
     AppState.instance.setLanguage('en');
     final leaks = <String>[];
-    for (final c in _detail().checks) {
-      for (final s in [c.name, c.detail, c.source]) {
-        if (_arabic.hasMatch(s)) leaks.add('${c.name}: $s');
+    for (final entry in _stairs.entries) {
+      for (final c in _detail(base: entry.value).checks) {
+        for (final s in [c.name, c.detail, c.source]) {
+          if (_arabic.hasMatch(s)) leaks.add('${entry.key} / ${c.name}: $s');
+        }
       }
     }
     expect(leaks, isEmpty, reason: 'Arabic on the English screen:\n${leaks.join('\n')}');
@@ -64,7 +87,8 @@ void main() {
     AppState.instance.setLanguage('ar');
     final mixed = <String>[];
     var stillEnglish = 0;
-    for (final c in _detail().checks) {
+    for (final entry in _stairs.entries)
+    for (final c in _detail(base: entry.value).checks) {
       final detail = c.detail;
       if (!_arabic.hasMatch(detail)) {
         stillEnglish++;
