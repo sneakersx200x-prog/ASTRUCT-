@@ -401,6 +401,8 @@ const Map<String, String> docAr = {
   "Pu / {}, this project's loads": 'Pu / {}، أحمال المشروع ده',
   'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS':
       'قواعد الموديل ده، من أعمدته',
+  'THE FOOTINGS OF THIS MODEL, CONTINUED ({}–{} of {})':
+      'قواعد الموديل ده، تكملة ({}–{} من {})',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m²':
       '{} · d {} · As {} / {} مم²/م · حديد {} كجم · q {} kN/m²',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m² · {}':
@@ -409,6 +411,7 @@ const Map<String, String> docAr = {
       'M من الإطار، الدور الأول: Mx {} / My {} كيلو نيوتن.متر · ',
   'M not from a frame · ': 'مفيش إطار ورا العزم ده · ',
   'Footings, detail': 'القواعد، التفصيل',
+  'Footings, continued': 'القواعد، تكملة',
   'Nothing on this sheet is a design: with no allowable bearing pressure there is no size to draw.':
       'مفيش حاجة على الورقة دي تصميم: من غير ضغط تحمل مسموح مفيش مقاس يترسم.',
   'NO FOOTING IS DESIGNED': 'مفيش قاعدة متصممة',
