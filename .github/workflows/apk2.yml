@@ -124,10 +124,9 @@ jobs:
           if-no-files-found: warn
 
   apk:
-    needs: golden
-    # Always: the golden job decides whether this commit ships, never whether
-    # it builds. The release step below is the one that asks.
-    if: always()
+    # The goldens and the suite are two long jobs that do not depend on each
+    # other. They ran one after the other, so every run paid for the pictures
+    # before the build started. The gate that needs both is the release.
     runs-on: ubuntu-latest
     # The workflow default is read. Creating a release needs write, and a job
     # that asks for it explicitly is the only place in this file that gets it:
@@ -548,8 +547,32 @@ jobs:
       # and nothing else in the repository can create a release.
       #
       # No --prerelease and no --draft: the tag the app reads is the latest one.
+  # Both long jobs, and only both: an APK exists and the pictures are clean.
+  # They do not wait for each other any more - the goldens and the suite were
+  # serialised, so every run paid half an hour of pictures before the build
+  # even started, and neither job can answer the other's question.
+  #
+  # A red golden still stops the release: this job needs it, so a red picture
+  # is a version that does not ship. It never stops the build, because a build
+  # in hand is what a fix is tested against.
+  release:
+    needs: [apk, golden]
+    if: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc-design-suite-apk
+          path: apps/mobile_app/build/app/outputs/flutter-apk
+
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/heads/release/') && needs.golden.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
