@@ -71,7 +71,16 @@ void main() {
         if (!line.contains('await ') || !line.contains('store.')) continue;
         final end = i + 3 > lines.length ? lines.length : i + 3;
         final window = lines.sublist(i, end).join(' ');
-        if (!window.contains('.timeout(')) {
+        // A deadline can be a Timer armed over the same call rather than a
+        // `.timeout` on the future: the online section and the projects list
+        // both arm `Timer(AppState.storeTimeout, ...)` before the read and
+        // cancel it after, which is a way out with words on the screen. The
+        // deadline is one constant either way, which is what this is checking.
+        final around = lines
+            .sublist(i < 12 ? 0 : i - 12, end > lines.length ? lines.length : end)
+            .join(' ');
+        final armed = around.contains('Timer(AppState.storeTimeout');
+        if (!window.contains('.timeout(') && !armed) {
           offenders.add('${f.path}:${i + 1}: ${line.trim()}');
         }
       }
