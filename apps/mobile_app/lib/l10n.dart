@@ -1709,6 +1709,24 @@ const Map<String, String> _ar = {
   'Making the set…': 'جار إنشاء المجموعة…',
   'PILE CAPACITY': 'قدرة الخازوق',
   'ONE-WAY SHEAR': 'قص باتجاه واحد',
+  'Critical region floor (l_conf)': 'حد المنطقة الحرجة (l_conf)',
+  'the seismic clause fixes 500; an ordinary column is yours':
+      'بند الزلازل يثبّت 500؛ العمود العادي رقمك أنت',
+  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.':
+      'مفيش أسعار مدخلة، فالكارت مفيهوش فلوس يعرضها. الكميات من التصميم نفسه؛ تدخل سعر لكل مادة والتكلفة تتبعها.',
+  'ONE-WAY SHEAR X': 'قص باتجاه واحد X',
+  'ONE-WAY SHEAR Y': 'قص باتجاه واحد Y',
+  'Section at {0} mm from the cap edge.': 'المقطع على {0} مم من حرف الكاب.',
+  'Section at {0} mm from the cap edge, the other direction.':
+      'المقطع على {0} مم من حرف الكاب، الاتجاه التاني.',
+  'CLEAR SPACING X': 'الخلوص الصافي X',
+  'CLEAR SPACING Y': 'الخلوص الصافي Y',
+  'cl 7-3-3-1 floor against the clear spacing provided. No code maximum applies; the crack check holds the upper side.':
+      'أرضية البند 7-3-3-1 مقابل الخلوص الصافي المتاح. مفيش حد أقصى في الكود؛ فحص الشرخ هو اللي بيمسك الناحية العليا.',
+  'cl 7-3-3-1 floor, the other direction.':
+      'أرضية البند 7-3-3-1، الاتجاه التاني.',
+  'Not computed: the service moment or the exposure section is not set, so there is no width to compare. Enter both; a zero here is an absent check, not a passing one.':
+      'مش محسوب: عزم الخدمة أو قطاع التعرض مش مدخلين، فمفيش عرض يتقارن. تدخل الاتنين؛ الصفر هنا فحص غايب مش فحص ناجح.',
   'FLEXURE X': 'انحناء x',
   'FLEXURE Y': 'انحناء y',
   'PUNCHING AT PILE': 'اختراق عند الخازوق',
