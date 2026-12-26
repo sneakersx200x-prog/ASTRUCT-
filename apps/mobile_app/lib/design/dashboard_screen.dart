@@ -164,8 +164,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         unit: 'm³',
         note: note,
       ),
+      // What this card counts is the footings' steel: the number the app has
+      // today is the footing engine's, and the slabs, beams and columns keep
+      // theirs on their own screens. The name says so. It read 'Reinforcing
+      // steel', which a reader takes as the building's - and a building-wide
+      // figure of about 20.8 t against this 15.25 t is the difference between
+      // a label and a lie.
       MaterialCard(
-        name: 'Reinforcing steel',
+        name: 'Reinforcing steel, footings',
         colour: MaterialTokens.steel,
         icon: Icons.blur_on_outlined,
         value: steelKg,
