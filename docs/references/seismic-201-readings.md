@@ -14,13 +14,21 @@ text layer, sha256 `865118a1b4e279848daee6a6c953b5032e8e087e853db06a2c9d78ffa14e
 The header on the chapter 8 pages reads «الكود المصرى لحساب الأحمال والقوى في
 الأعمال الإنشائية وأعمال المباني ٢٠١١» and «الباب الثامن».
 
+**Two numbering systems, and both are in every row.** This book's footers print a
+page number that is not the PDF page: they differ by 25 in chapter 8 and by 24 in
+chapter 7. A file that says «p.120» and a file that says «PDF 145» are saying the
+same thing, and each reads the other's number in its own system - which is how a
+correct table was reported as eight rows wrong. So the columns are named
+`page_printed` and `page_pdf` and neither is called «page»: a number without its
+numbering is a number the next reader will misread.
+
 **The offset is measured per page, not assumed.** In chapter 8 every footer read
 so far gives PDF = printed + 25 (141=116, 147=122, 150=125, 162=137, 163=138,
 175=150, 181=156). In chapter 7 it is + 24 (105=81). The constant changes between
 the chapters, so each row carries its own page and its own offset, and a row
 without a footer read is marked as not read rather than computed.
 
-| clause | printed page | PDF page | offset | page | read on that page |
+| clause | page_printed | page_pdf | offset | footer | clause read on page_printed |
 | --- | --- | --- | --- | --- | --- |
 | 8-1-2 | 108 | 133 | +25 | footer read | clause not re-read |
 | 8-4-1 | 116 | 141 | +25 | footer read | clause not re-read |
