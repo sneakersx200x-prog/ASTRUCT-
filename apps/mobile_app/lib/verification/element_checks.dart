@@ -1637,6 +1637,29 @@ ElementVerification wallVerification(WallDesign w) {
 /// engine tags each row CODE-VERIFIED or ARITHMETIC ONLY and that tag decides
 /// the proof word here: a rule nobody read does not become the code's because
 /// it is printed on the same screen.
+/// The verdict a stair check carries.
+///
+/// A check the stair does not have is not a check that passed, and a check
+/// waiting on an input the project has not given is not a failure: the flag says
+/// which, and the sentence the row prints says it too. The badge used to come
+/// from the pass flag alone, so a row that was never computed - the crack width
+/// with no exposure section - wore a red FAIL, which tells an engineer his
+/// design failed when nothing was compared.
+CheckVerdict stairVerdict(StairCheck c) {
+  if (c.notApplicable) return CheckVerdict.notApplicable;
+  if (c.unverified) return CheckVerdict.notComputed;
+  final t = c.detail.trim();
+  if (t.startsWith('NOT CALCULATED')) return CheckVerdict.notComputed;
+  if (t.startsWith('NOT APPLICABLE')) return CheckVerdict.notApplicable;
+  if (t.startsWith('FAIL')) return CheckVerdict.fail;
+  if (t.startsWith('PASS')) return CheckVerdict.pass;
+  if (t.startsWith('EXEMPT')) return CheckVerdict.pass;
+  if (t.startsWith('REVIEW')) return CheckVerdict.review;
+  // A row that prints its two numbers without a state word is judged by the
+  // comparison it made, which is what its flag holds.
+  return c.passes ? CheckVerdict.pass : CheckVerdict.fail;
+}
+
 ElementVerification stairVerification(StairResult r, StairDetail detail) {
   final rows = <VerificationCheck>[];
   for (var i = 0; i < detail.checks.length; i++) {
@@ -1650,14 +1673,7 @@ ElementVerification stairVerification(StairResult r, StairDetail detail) {
         limit: c.limit,
         atMost: c.atMost,
         qualitative: c.qualitative,
-        // A check the stair does not have is not a check that passed, and a
-        // check waiting on an input the project has not given is not a failure:
-        // the two states are named here, in that order.
-        verdict: c.notApplicable
-            ? CheckVerdict.notApplicable
-            : c.unverified
-            ? CheckVerdict.notComputed
-            : (c.passes ? CheckVerdict.pass : CheckVerdict.fail),
+        verdict: stairVerdict(c),
         source: c.tag == StairTag.codeVerified
             ? SourceRef.code(c.source)
             : SourceRef.method(c.source),

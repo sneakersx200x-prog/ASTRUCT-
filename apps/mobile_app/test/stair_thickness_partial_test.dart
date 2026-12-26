@@ -47,6 +47,7 @@ StairResult _withoutMinimum(StairResult r) => StairResult(
   spacingMm: r.spacingMm,
   topMesh: r.topMesh,
   distribution: r.distribution,
+  distributionGoverns: r.distributionGoverns,
   goingM: r.goingM,
   loadPerStepStripKnm: r.loadPerStepStripKnm,
   momentPerStepKnm: r.momentPerStepKnm,

@@ -376,7 +376,15 @@ class StairSpaceSolver {
   /// going from the riser through the comfort relation, the flights from the
   /// fourteen-riser limit, and the fit from the opening. Nothing here is chosen
   /// by taste, and every choice prints the rule that made it.
-  static StairSpaceResult solve(StairSpaceInput i) {
+  /// [additionalRiseMm] is the height below floor level the stair starts from -
+  /// the drop at the bottom landing. The risers are chosen from the floor to
+  /// floor plus it, because that is the level the stair has to reach; the
+  /// headroom is not, because it is measured inside one storey. A stair that
+  /// ignores the drop lands one drop short of the floor above.
+  static StairSpaceResult solve(
+    StairSpaceInput i, {
+    double additionalRiseMm = 0,
+  }) {
     final refusals = <StairRefusal>[];
 
     // 1. The width the floor's own code row requires.
@@ -400,7 +408,7 @@ class StairSpaceSolver {
     // 2. The riser, from the height: the fewest risers that keep every one of
     //    them at or under the maximum, and then the going that puts the
     //    comfort relation in its band.
-    final height = i.floorHeightMm;
+    final height = i.floorHeightMm + additionalRiseMm;
     var totalRisers = math.max(1, (height / StairRules.riserMax.value).ceil());
     double riser = height / totalRisers;
     double tread = _goingFor(riser);
@@ -555,7 +563,9 @@ class StairSpaceSolver {
     //    above it, so the waist is what hangs over it, measured on the slope.
     final slopeRad = math.atan2(riser, tread);
     final overhead = (i.waistMm / math.cos(slopeRad)) + i.finishesMm;
-    final headroom = height - overhead;
+    // One storey, not the storey plus the drop: the flight above hangs over
+    // this one inside the storey it belongs to.
+    final headroom = i.floorHeightMm - overhead;
 
     if (headroom < StairRules.headroomMin.value - _tol) {
       refusals.add(
@@ -777,14 +787,11 @@ class StairSpaceSolver {
     required StairSpaceInput input,
     required List<StairRefusal> refusals,
   }) {
-    // The formula and its result are one run that cannot be broken: with
-    // ordinary spaces the line broke between «2R + T =» and «630 mm» and the
-    // number ended up on the far side of the sentence, attached to nothing.
-    final stair = trf('{0} risers of {1} with a {2} going, {3}', [
+    final stair = trf('{0} risers of {1} with a {2} going, 2R + T = {3}', [
       _totalRisers(totalRisers),
       _mm(riserMm),
       _mm(treadMm),
-      expr('2R + T = ${_mm(comfortMm)}'.replaceAll(' ', '\u00A0')),
+      _mm(comfortMm),
     ]);
     if (fits) {
       final shape = switch (layout) {
@@ -802,13 +809,13 @@ class StairSpaceSolver {
                 ]),
         StairLayout.unsupported => tr('an arrangement this app does not model'),
       };
-      // Each pair is one run: "2.60 × 3.60" reversed prints an opening the
-      // building does not have, and a lone «m» on the next line is not a unit.
-      return trf('Fits: {0}, {1}, inside {2} of the {3} opening.', [
+      return trf('Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.', [
         stair,
         shape,
-        sizePair(_m(requiredLengthMm), _m(requiredWidthMm)),
-        sizePair(_m(input.openingLengthMm), _m(input.openingWidthMm)),
+        _m(requiredLengthMm),
+        _m(requiredWidthMm),
+        _m(input.openingLengthMm),
+        _m(input.openingWidthMm),
       ]);
     }
     final first = refusals.isEmpty ? null : refusals.first;

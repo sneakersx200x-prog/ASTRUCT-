@@ -29,8 +29,12 @@
 import 'dart:math' as math;
 
 import 'beam_engine.dart';
+import 'concrete_modulus.dart';
+import 'crack_width.dart';
 import 'development_length.dart';
+import 'stair_deflection.dart';
 import 'stair_engine.dart';
+import 'stair_shear.dart';
 import 'stair_space.dart';
 import 'l10n.dart';
 
@@ -573,7 +577,12 @@ class StairDetailer {
         position: 'top',
         areaPerMetre: _areaFor(distDia, spacingDist),
         source:
-            'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
+            'distribution steel: ${d.distributionGoverns} governs at '
+            '${(1000 / spacingDist).toStringAsFixed(1)} phi '
+            '${distDia.toStringAsFixed(0)} bars a metre; the terms are 0.2 As '
+            '(item 7 of 6-2-1-2-3, printed 6-7), the module floor of five bars '
+            'a metre (the page prints four), the slab minimum of 6-2-1-2-3 '
+            'item 1 and 4 x the main bar area (practice)',
       ),
     );
     marks.add(
@@ -738,6 +747,19 @@ class StairDetailer {
             'flight hangs from: '
             '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend against '
             '${supportMm == null ? 'an unknown beam depth' : '${available.toStringAsFixed(0)} mm of beam'}.',
+        // The code's own list of seismic-resisting elements, read at printed
+        // 6-78 (PDF 269), 6-1-1-8-6: a beam, a column, a frame, a shear wall. A
+        // stair is none of them, and nothing in 6-8 gives a stair a design
+        // force. Saying nothing would read as "checked"; this says what is not
+        // checked and what the code's silence means for the detailing.
+        'SEISMIC: the stair is not checked for seismic action. ECP 6-1-1-8-6 on '
+            'printed 6-78 defines the seismic-resisting elements as beams, '
+            'columns, frames and shear walls, and a stair is none of them; no '
+            'clause in 6-8 gives a stair a design force. This model details the '
+            'flight as a slab spanning between landings, with no tie into the '
+            'lateral system. If the stair has to act as part of that system, or '
+            'has to be separated from it by a movement joint, neither is '
+            'designed here.',
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
             'BC 119/2008, so a stair built to those notes alone is not '
@@ -808,37 +830,69 @@ class StairDetailer {
     StairLandingBeam? landingBeamDesign;
     if (base.landingBeam) {
       final span = space.widthMm / 1000;
-      const own = 0.25 * 0.40 * 24;
-      final wu = flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
-      final mu = wu * span * span / 8;
-      final q = wu * span / 2;
-      final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
-      final r = designBeam(
-        width: 250,
-        depth: depth,
-        fcu: base.fcu!,
-        fy: base.fy!,
-        cover: 25,
-        bottomBar: 16,
-        topBar: 16,
-        stirrup: 8,
-        muPos: mu,
-        muNegLeft: 0,
-        muNegRight: 0,
-        qSupport: q,
-        clearSpanM: span,
-      );
-      landingBeamDesign = StairLandingBeam(
-        spanMm: space.widthMm,
-        widthMm: 250,
-        depthMm: depth,
-        loadKnm: wu,
-        momentKnm: mu,
-        shearKn: q,
-        asMm2: r.asPos,
-        stirrupSpacingMm: r.sSupport ?? 0,
-        passes: r.sectionOk && r.flexureOk,
-      );
+      // The beam's width and cover are the project's. A width typed in this
+      // module is a beam the project does not have, and a beam designed on
+      // another width is steel for another member. The own weight used to be
+      // `const own = 0.25 * 0.40 * 24` - a 250 x 400 section weighing itself
+      // while the beam was designed at the computed depth, so the load and the
+      // section were two different beams.
+      final beamWidth = base.supportWidthMm;
+      if (beamWidth == null) {
+        // No stated width, no beam to size: the check refuses by name rather
+        // than this module choosing a section.
+        checks.add(
+          StairCheck(
+            name: 'Landing beam, designed',
+            passes: false,
+            detail:
+                'the landing beam cannot be sized: the project has not stated '
+                'the width of the beam the landing sits on. It is read from the '
+                'model, and this module does not assume one.',
+            source:
+                'the beam the landing sits on is the project\'s, read from the '
+                'model; no width, cover or bar is assumed here',
+          ),
+        );
+      } else {
+        final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
+        final own = (beamWidth / 1000) * (depth / 1000) * 24;
+        final wu =
+            flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
+        final mu = wu * span * span / 8;
+        final q = wu * span / 2;
+        // The rest of the section, named rather than left bare: the depth is
+        // the greater of 300 mm and the span over ten (PRACTICE, not a clause),
+        // and 16 mm top and bottom bars with an 8 mm stirrup are the standard
+        // detailing for a landing beam (PRACTICE). The guide's landing-beam
+        // step carries the same three lines, so a reader meets them in both
+        // places with the same standing.
+        final r = designBeam(
+          width: beamWidth,
+          depth: depth,
+          fcu: base.fcu!,
+          fy: base.fy!,
+          cover: base.coverMm,
+          bottomBar: 16,
+          topBar: 16,
+          stirrup: 8,
+          muPos: mu,
+          muNegLeft: 0,
+          muNegRight: 0,
+          qSupport: q,
+          clearSpanM: span,
+        );
+        landingBeamDesign = StairLandingBeam(
+          spanMm: space.widthMm,
+          widthMm: beamWidth,
+          depthMm: depth,
+          loadKnm: wu,
+          momentKnm: mu,
+          shearKn: q,
+          asMm2: r.asPos,
+          stirrupSpacingMm: r.sSupport ?? 0,
+          passes: r.sectionOk && r.flexureOk,
+        );
+      }
     }
 
     // A dog-leg has two flights and a half landing; a straight flight is one
@@ -1015,7 +1069,12 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: _areaFor(distDia, spacingDist),
         source:
-            'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
+            'distribution steel: ${d.distributionGoverns} governs at '
+            '${(1000 / spacingDist).toStringAsFixed(1)} phi '
+            '${distDia.toStringAsFixed(0)} bars a metre; the terms are 0.2 As '
+            '(item 7 of 6-2-1-2-3, printed 6-7), the module floor of five bars '
+            'a metre (the page prints four), the slab minimum of 6-2-1-2-3 '
+            'item 1 and 4 x the main bar area (practice)',
       ),
     );
 
@@ -1236,7 +1295,134 @@ class StairDetailer {
       'not more than',
     );
 
+    // ---- Lap splices -------------------------------------------------------
+    // Item ب of 4-2-5-4-1 on printed 4-57 (PDF 137) with fig (4-28-c): tension
+    // laps are staggered, centres at least 1.3 lap lengths apart. It is not the
+    // same rule as item ج on 4-58 (the lap length is 1.3 Ld under its two
+    // conditions), and the two are printed as separate rows so neither can be
+    // read as covering the other.
+    checks.add(_lapStaggerRow(base: base));
+
+    // ---- Crack width -------------------------------------------------------
+    // cl. 4-3-3 (printed 4-66 to 4-70): w_k = beta s_rm eps_sm, with s_rm from
+    // Eq [4-84] and eps_sm from Eq [4-85]. Two inputs the module refuses to
+    // invent: the exposure section of table 4-11 (p.4-68), which sets w_max, and
+    // Ec, which is Eq [2-1] on p.2-23 - the code's own number, wired here
+    // through concrete_modulus.dart instead of being asked of the user.
+    checks.add(_crackWidthRow(base: base, design: d));
+
+    // ---- Deflection --------------------------------------------------------
+    // The exemption is table 4-10 on printed 4-65 (PDF 145), read on the
+    // total depth - 25 / 28 / 31 for a simply supported, one-side and two-side
+    // continuous solid slab, 10 for a cantilever - divided by Eq [4-81]
+    // (0.40 + f_y/700) when the steel is not 420. The table's caption names the
+    // total depth, and item 1 of the minimum-thickness clause on printed 6-4
+    // waives the calculation on the thickness against this table. It is not the span/30
+    // thickness minimum of 6-2-1-2-2: that is a structural minimum for the
+    // waist and says nothing about deflection, so the old row called the wrong
+    // clause the exemption. The two disagree on a real stair - a 3.15 m flight
+    // at t = 150 is 25.2 against the table's 25 and exempt by the thickness
+    // rule - and the row now prints the ratio it is judged on.
+    checks.add(_deflectionRow(base: base, d: d));
+
+    // ---- Shear in the flight ----------------------------------------------
+    // The clause the code has for a slab's shear (4-2-3-2 on printed 4-25) and
+    // the equation behind it (Eq [4-29] on 4-19) are read; what the code does
+    // not have is a clause for an inclined member. The assumptions that fills
+    // are printed on the row with the numbers, not kept in the module, so a
+    // reader can object to the one he disagrees with. The verdict is one of
+    // three: PASS, FAIL with the waist that would pass, or NOT CALCULATED with
+    // the input that is missing.
+    final shear = stairShearCheck(
+      wuKnm2: d.factoredKnm2,
+      spanM: d.spanM,
+      slopeDeg: math.atan(base.riserMm / base.goingMm) * 180 / math.pi,
+      designThicknessMm: d.designThicknessMm,
+      coverMm: base.coverMm,
+      barMm: base.barMm,
+      fcu: base.fcu,
+      cantilever: base.restraint == StairRestraint.cantilever,
+    );
+    checks.add(
+      StairCheck(
+        name: 'Shear in the flight',
+        passes: shear.passes,
+        detail: shear.reason.isEmpty
+            ? '${shear.verdict}. $kStairShearAssumptions'
+            : '${shear.verdict}. ${shear.reason}',
+        source:
+            '4-2-3-2 on printed 4-25: a slab resists shear in its concrete '
+            'alone, Eq [4-29] on printed 4-19; the critical section is d/2 from '
+            'the face, fig (4-6) on printed 4-20. No clause covers an inclined '
+            'member: the four assumptions in the line are this app\'s, not the '
+            'code\'s',
+        tag: StairTag.codeVerified,
+      ),
+    );
     checks.addAll(sawChecks);
+    // The rise the risers make against the rise the building asks for. Inside
+    // the space solver the two are equal by construction, so this row passes
+    // silently on an ordinary stair - and that is what makes it worth having:
+    // the moment something is added that the solver does not know about, the
+    // row says the stair lands at the wrong level instead of the drawing
+    // printing a number nobody added up.
+    //
+    // The drop is exactly that. It is on the stair, not on the space, so the
+    // risers are chosen from the floor-to-floor alone and the flight lands one
+    // drop short.
+    final dropMm = base.dropMm ?? 0;
+    final riseRequiredMm = spaceInput.floorHeightMm + dropMm;
+    final riseMm = space.riseFromRisers;
+    final riseShortMm = riseRequiredMm - riseMm;
+    checks.add(
+      StairCheck(
+        name: 'Rise from the risers',
+        passes: riseShortMm.abs() <= 1,
+        detail: riseShortMm.abs() <= 1
+            ? 'PASS  ${space.risersTotal} risers of '
+                  '${space.riserMm.toStringAsFixed(1)} mm rise '
+                  '${riseMm.toStringAsFixed(0)} mm, against a floor to floor of '
+                  '${spaceInput.floorHeightMm.toStringAsFixed(0)} mm'
+                  '${dropMm == 0 ? '' : ' plus a ${dropMm.toStringAsFixed(0)} mm drop'}'
+            : 'FAIL  ${space.risersTotal} risers of '
+                  '${space.riserMm.toStringAsFixed(1)} mm rise '
+                  '${riseMm.toStringAsFixed(0)} mm, against a floor to floor of '
+                  '${spaceInput.floorHeightMm.toStringAsFixed(0)} mm'
+                  '${dropMm == 0 ? '' : ' plus a ${dropMm.toStringAsFixed(0)} mm drop'}'
+                  ': the stair lands ${riseShortMm.abs().toStringAsFixed(0)} mm '
+                  '${riseShortMm > 0 ? 'short' : 'past'} the level. The risers '
+                  'are chosen from the floor to floor alone, and anything that '
+                  'adds to the rise has to be in that height.',
+        source: 'Art. 100 of the Egyptian code 119/2008 (secondary copy): the '
+            'riser and the number of risers come from the storey height; the '
+            'sum is the level the stair must land on',
+        tag: StairTag.codeVerified,
+      ),
+    );
+    // The moment against what the section can carry at all. Below this the steel
+    // area has no real solution, and a design that silently returned the
+    // balanced section's steel would read as a designed stair.
+    checks.add(
+      StairCheck(
+        name: 'Section capacity in bending',
+        passes: !d.momentOverLimit,
+        detail: d.momentOverLimit
+            ? 'OVER LIMIT  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} '
+                  'kN.m/m against the section\'s own limit of '
+                  '${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m at '
+                  'd = ${d.effectiveDepthMm.toStringAsFixed(0)} mm. The steel '
+                  'area has no real solution here: deepen the waist until the '
+                  'limit is above the moment, and the row calculates.'
+            : 'PASS  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} kN.m/m '
+                  'within the section\'s limit of '
+                  '${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m at '
+                  'd = ${d.effectiveDepthMm.toStringAsFixed(0)} mm',
+        source: 'the quadratic of 4-1 on printed 4-4: the steel area has a real '
+            'solution only while d^2 >= 2 M / (f_cd b). Past that the section '
+            'cannot carry the moment, and no area of steel makes it.',
+        tag: StairTag.codeVerified,
+      ),
+    );
     if (!saw) {
       checks.add(
         StairCheck(
@@ -1335,10 +1521,41 @@ class StairDetailer {
       end: BarEnd.hookU,
       position: BarPosition.other,
     );
+    // Which of the three rules sets that number, printed beside it. The one
+    // that governs moves with the grade - at fcu 30 and 35 the floor of item ج
+    // on 4-51 governs, at 25 table 4-9 does - so a total printed alone is a
+    // number a reader cannot check against his own page.
+    final hookParts = ldBreakdownMm(
+      phiMm: base.barMm,
+      fy: base.fy!,
+      fcu: base.fcu!,
+      end: BarEnd.hookU,
+    );
+    // Each of the three rules with its own number, and the inputs they were
+    // taken at, so the line can be reproduced on the page: phi, f_y and f_cu.
+    // Table 4-9 has no column above f_y 500 (printed 4-53 sends that steel to
+    // Eq 4-66), and then the line says so instead of printing a zero.
+    final tablePart = hookParts.table == null
+        ? 'table 4-9 has no column at f_y '
+              '${base.fy!.toStringAsFixed(0)} (the page sends it to Eq 4-66)'
+        : 'table 4-9 ${hookParts.table!.toStringAsFixed(0)} mm';
+    final hookRule =
+        'L_d is the greater of three rules, and ${hookParts.governs} governs: '
+        '40 phi = ${(40 * base.barMm).toStringAsFixed(0)} mm (item ج on 4-51), '
+        'Eq 4-66 ${hookParts.equation.toStringAsFixed(0)} mm, $tablePart, at '
+        'phi ${base.barMm.toStringAsFixed(0)} mm, f_y '
+        '${base.fy!.toStringAsFixed(0)} and fcu '
+        '${base.fcu!.toStringAsFixed(0)}';
     final supportWidth = base.supportWidthMm;
     final availableIntoSupport = supportWidth == null
         ? null
         : base.bearingMm + supportWidth;
+    // The inputs the length was taken at, on the line that prints it: a reader
+    // with the page in hand has to be able to reproduce 780 mm, and phi, f_y and
+    // f_cu are what it takes.
+    final ldInputs =
+        'at phi ${base.barMm.toStringAsFixed(0)} mm, f_y '
+        '${base.fy!.toStringAsFixed(0)} and fcu ${base.fcu!.toStringAsFixed(0)}';
     final fix = supportWidth == null
         ? null
         : _smallestFix(
@@ -1367,21 +1584,21 @@ class StairDetailer {
                   '${ldHooked.toStringAsFixed(0)} mm with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook, measured from '
                   'the bearing (${base.bearingMm.toStringAsFixed(0)} mm) into '
-                  'the beam or wall. Enter that width in the project and the '
-                  'check judges it.'
+                  'the beam or wall, $ldInputs. Enter that width in the project '
+                  'and the check judges it.'
             : availableIntoSupport + 1e-6 >= ldHooked
             ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
                   '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
                   'support ${supportWidth!.toStringAsFixed(0)}), '
                   '${ldHooked.toStringAsFixed(0)} mm needed with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook '
-                  '(${ld.toStringAsFixed(0)} straight)'
+                  '(${ld.toStringAsFixed(0)} straight), $ldInputs'
             : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
                   '${ldHooked.toStringAsFixed(0)} mm with a '
                   '${hookAngleDeg.toStringAsFixed(0)} deg hook '
                   '(${ld.toStringAsFixed(0)} straight): short by '
-                  '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm. '
-                  'The least that passes: $fix',
+                  '${(ldHooked - availableIntoSupport).toStringAsFixed(0)} mm, '
+                  '$ldInputs. The least that passes: $fix $hookRule',
         source:
             'Eq 4-66 (4-50): Ld is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
@@ -1615,6 +1832,19 @@ class StairDetailer {
             'Without the hook the same bar needs ${ld.toStringAsFixed(0)} mm. '
             'Ld is developed from the support face, Eq 4-66 (4-50); the hook '
             'factor 0.75 is table 4-7.',
+        // The code's own list of seismic-resisting elements, read at printed
+        // 6-78 (PDF 269), 6-1-1-8-6: a beam, a column, a frame, a shear wall. A
+        // stair is none of them, and nothing in 6-8 gives a stair a design
+        // force. Saying nothing would read as "checked"; this says what is not
+        // checked and what the code's silence means for the detailing.
+        'SEISMIC: the stair is not checked for seismic action. ECP 6-1-1-8-6 on '
+            'printed 6-78 defines the seismic-resisting elements as beams, '
+            'columns, frames and shear walls, and a stair is none of them; no '
+            'clause in 6-8 gives a stair a design force. This model details the '
+            'flight as a slab spanning between landings, with no tie into the '
+            'lateral system. If the stair has to act as part of that system, or '
+            'has to be separated from it by a movement joint, neither is '
+            'designed here.',
         'WARNING: The reference notes allow riser 180 mm and going 260 mm '
             '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
             'BC 119/2008, so a stair built to those notes alone is not '
@@ -1783,11 +2013,19 @@ class StairDetailer {
 
     // ---- T3: distribution, across the flight ------------------------------
     // 5 phi 8 a metre is the reference's rule and it is a practice number: the
-    // code's minimum for the section is 0.0015 b t_av, which passes it once t_av
-    // is over 168 mm. Both are printed and the greater is used.
+    // code's minimum for the section is the percentage item 1 of 6-2-1-2-3
+    // prints at this f_cu and f_y, on t_av, and it passes five bars once t_av is
+    // over 168 mm at f_cu = 30. Both are printed and the greater is used. The
+    // percentage comes from slabMinPct, not from a copy of it here: the copy
+    // this line used to hold said 0.0015 at every grade.
     final fivePhiEight = 5 * math.pi * 8 * 8 / 4;
-    final codeMin = 0.0015 * 1000 * designT;
+    final minPct = slabMinPct(base.fcu ?? 25, base.fy ?? 400);
+    final codeMin = minPct * 1000 * designT;
     final asDist = math.max(fivePhiEight, codeMin);
+    // 8 mm distribution bars: the guide's distribution step (STAIR-13) names
+    // them and cites items 4 and 7 of 6-2-1-3, so this is a named number and
+    // not one this module chose. The area above it is the greater of five such
+    // bars per metre and the code minimum.
     const distDia = 8.0;
     final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
     final distCount = (space.flightRunMm / spacingDist).ceil() + 1;
@@ -1804,13 +2042,17 @@ class StairDetailer {
         areaPerMetre: _areaFor(distDia, spacingDist),
         source:
             '5 phi 8 per metre, reference p.184 (practice); the greater of it '
-            'and 0.0015 b t, 6-2-1-2-3',
+            'and ${(minPct * 100).toStringAsFixed(3)}% b t_av, item 1 of '
+            '6-2-1-2-3',
       ),
     );
 
     // ---- T4: the hangers, two at every riser ------------------------------
     // The tooth hangs from the bar over it: without a hanger the riser face is
     // held by nothing but the concrete's own bond.
+    // 10 mm hangers, two per step: named in the guide's saw-tooth step
+    // (STAIR-17), which prints 'two bars per step, hangers 2 x 10 mm,
+    // distribution 5 x 8 mm per metre' from the reference's own section.
     const hangerDia = 10.0;
     final hangerArea = 2 * math.pi * hangerDia * hangerDia / 4;
     final hangerLength = designT - 2 * base.coverMm;
@@ -1876,9 +2118,12 @@ class StairDetailer {
             '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
             'provided against the greater of '
             '${fivePhiEight.toStringAsFixed(0)} mm2/m (5 phi 8/m, reference '
-            'p.184) and ${codeMin.toStringAsFixed(0)} mm2/m (0.0015 b t_av at '
-            't_av ${designT.toStringAsFixed(0)} mm)',
-        source: '0.0015 b t, 6-2-1-2-3; 5 phi 8/m is the reference\'s practice',
+            'p.184) and ${codeMin.toStringAsFixed(0)} mm2/m '
+            '(${(minPct * 100).toStringAsFixed(3)}% b t_av at t_av '
+            '${designT.toStringAsFixed(0)} mm)',
+        source:
+            '${(minPct * 100).toStringAsFixed(3)}% b t_av, item 1 of 6-2-1-2-3; '
+            '5 phi 8/m is the reference\'s practice',
         tag: StairTag.codeVerified,
       ),
     );
@@ -1909,13 +2154,18 @@ class StairDetailer {
     checks.add(
       StairCheck(
         name: 'The tooth is thickest at the riser',
-        passes: (base.toothRiserMm ?? 0) + 1e-6 >= (base.toothNoseMm ?? 0),
-        detail:
-            't1 ${(base.toothNoseMm ?? 0).toStringAsFixed(0)} mm at the nose, '
-            't2 ${(base.toothRiserMm ?? 0).toStringAsFixed(0)} mm at the riser; '
-            'the soffit falls to the riser and returns to the nose, so t2 is '
-            'the deeper of the two',
-        source: tr('the geometry of a saw-tooth soffit'),
+        // With no tooth entered this read 0 + 1e-6 >= 0 and passed: a check
+        // satisfied by an absent input. A missing value is a refusal by name.
+        passes:
+            base.toothEntered && base.toothRiserMm! + 1e-6 >= base.toothNoseMm!,
+        detail: base.toothEntered
+            ? 't1 ${base.toothNoseMm!.toStringAsFixed(0)} mm at the nose, '
+                  't2 ${base.toothRiserMm!.toStringAsFixed(0)} mm at the riser; '
+                  'the soffit falls to the riser and returns to the nose, so t2 '
+                  'is the deeper of the two'
+            : 'the tooth is not entered: t1 at the nose and t2 at the riser are '
+                  'both missing, so the check cannot be made',
+        source: 'the geometry of a saw-tooth soffit',
       ),
     );
 
@@ -2087,4 +2337,263 @@ class StairDetailer {
 
   static double _areaFor(double diaMm, double spacingMm) =>
       1000 * (math.pi * diaMm * diaMm / 4) / spacingMm;
+}
+
+/// The crack-width row for one flight.
+///
+/// The section is the stair's own input (table 4-11, p.4-68) and it is not the
+/// cover class of tables 2-1 to 2-3: the cover class sets the cover, this one
+/// sets the crack limit, and the crack module refuses to read one across to the
+/// other. Ec comes from Eq [2-1] on p.2-23 unless the project measured one.
+///
+/// The service moment is the unfactored one: (dead + live) over the flight's own
+/// span, with the same cos(theta) the ultimate moment carries, because the
+/// section that is checked is cut normal to the slope.
+/// The deflection row: table 4-10's ratio, and what happens when it is over.
+///
+/// Above the ratio the member is exempt and the row says so with the ratio and
+/// the table number. Below it the calculation of cl. 3-4-1 is required, and this
+/// app does not make it yet: the sustained share of the live load is not an input
+/// on the stair, and the long-term term of Eq [4-73] cannot be formed without it.
+/// The row says that by name rather than printing a verdict, and it names the
+/// limits the calculation would be judged against so a reader can make it by hand
+/// and check the route.
+StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
+  final fy = base.fy;
+  if (fy == null) {
+    return StairCheck(
+      name: 'Deflection',
+      passes: false,
+      detail: 'NOT CALCULATED  the steel grade f_y is not in the project, and '
+          'table 4-10 is read through Eq [4-81] (0.40 + f_y/700), so the ratio '
+          'this member may reach cannot be formed.',
+      source: 'table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)',
+    );
+  }
+  final e = stairDeflectionExemption(
+    spanMm: d.spanM * 1000,
+    totalDepthMm: d.designThicknessMm,
+    restraint: d.restraint,
+    fy: fy,
+  );
+  if (e.exempt) {
+    return StairCheck(
+      name: 'Deflection',
+      passes: true,
+      detail: 'EXEMPT BY TABLE 4-10  ${e.line}. The deemed-to-satisfy ratio '
+          'governs, so no deflection is calculated.',
+      source: 'table 4-10 on printed 4-65 (PDF 145), read on the total depth; '
+          'Eq [4-81] for the steel grade; waiver stated in 6-2-1-2-1 item 1 on '
+          'printed 6-4',
+    );
+  }
+  // The table does not exempt the member, so cl. 3-4-1 asks for the
+  // calculation. It needs the sustained share of the live load, which is a
+  // field on the stair and not a number this row may choose.
+  final share = base.liveSustainedShare;
+  final calc = stairDeflectionCalculation(
+    deadKnm2: d.deadKnm2,
+    liveKnm2: base.liveKnm2,
+    sustainedShare: share,
+    spanMm: d.spanM * 1000,
+    thicknessMm: d.designThicknessMm,
+    effectiveDepthMm: d.effectiveDepthMm,
+    asMm2PerM: d.asProvided,
+    cosTheta: math.cos(math.atan2(base.riserMm, base.goingMm)),
+    fcu: base.fcu ?? 0,
+    fy: fy,
+    restraint: d.restraint,
+  );
+  if (calc == null) {
+    final why = share == null
+        ? tpl(
+            'The sustained share of the live load is not stated for this stair',
+            'نسبة الحمل الحي المستمر مش مذكورة للسلم ده',
+            const [],
+          )
+        : (share < 0 || share > 1
+              ? tpl(
+                  'The sustained share entered is {0}%, which is not a share '
+                      'between 0% and 100%',
+                  'النسبة المكتوبة {0}٪ مش نسبة بين ٠٪ و١٠٠٪',
+                  [(share * 100).toStringAsFixed(0)],
+                )
+              : tpl(
+                  'The section or the concrete grade is not there to calculate '
+                      'on',
+                  'القطاع أو رتبة الخرسانة مش موجودين للحساب',
+                  const [],
+                ));
+    return StairCheck(
+      name: 'Deflection',
+      passes: false,
+      detail: tpl(
+        'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and '
+            'cl. 3-4-1 requires the calculation: total deflection under all '
+            'loads not more than L/250 (Eq [4-74]), L/450 for a cantilever '
+            '(Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) '
+            '(Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: '
+            'enter it in "Sustained share of the live load" on the stair and '
+            'the row calculates.',
+        'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب '
+            'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
+            '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
+            'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
+            'خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
+            'على السلم والسطر يحسب.',
+        [
+          tpl(
+            'span/h = {0} against {1} ({2} from table 4-10'
+                '{3})',
+            'span/h = {0} مقابل {1} ({2} من جدول ٤-١٠{3})',
+            [
+              e.ratio.toStringAsFixed(1),
+              e.allowedRatio.toStringAsFixed(1),
+              e.tableRatio.toStringAsFixed(0),
+              e.steelFactor == 1.0
+                  ? ''
+                  : ' ÷ (0.40 + f_y/700) = ${e.steelFactor.toStringAsFixed(3)}',
+            ],
+          ),
+          why,
+        ],
+      ),
+      source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
+          'and 4-63, Eq [4-73] to [4-76]',
+    );
+  }
+  return StairCheck(
+    name: 'Deflection',
+    passes: calc.ok,
+    detail: '${calc.ok ? 'PASS' : 'FAIL'}  ${e.line}, so table 4-10 does not '
+        'exempt this member and cl. 3-4-1 is calculated. ${calc.line}. The '
+        'coefficient ${calc.elasticFactor == 5 / 384 ? '5/384' : '1/8'} and the '
+        'cracked inertia are structural analysis, not code values; the flight is '
+        'treated as a one-way member on its horizontal span at its waist '
+        'section, which is this app\'s reading and not a clause.',
+    source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
+        'and 4-63, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
+        'Ec from Eq [2-1] on printed 2-23',
+  );
+}
+
+StairCheck _crackWidthRow({
+  required StairInput base,
+  required StairResult design,
+}) {
+  const name = 'Crack width';
+  const source =
+      '4-3-3 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, '
+      'Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4-69) '
+      'for w_max; Ec from Eq [2-1] on 2-23';
+  final section = base.exposureSection;
+  if (section == null) {
+    return const StairCheck(
+      name: name,
+      passes: false,
+      detail:
+          'NOT CALCULATED  the exposure section of table 4-11 (p.4-68) is not '
+          'stated for this stair, and the crack check refuses without it: the '
+          'cover class of tables 2-1 to 2-3 is a different classification and '
+          'cannot be read across. Set the section and the width is checked.',
+      source: source,
+    );
+  }
+  final fcu = base.fcu;
+  final fy = base.fy;
+  if (fcu == null || fy == null) {
+    return const StairCheck(
+      name: name,
+      passes: false,
+      detail:
+          'NOT CALCULATED  the section is set, but the flight has no concrete '
+          'or steel grade to check it against.',
+      source: source,
+    );
+  }
+  final theta = math.atan(base.riserMm / base.goingMm);
+  final serviceLoad = design.deadKnm2 + base.liveKnm2;
+  final serviceMoment = base.restraint == StairRestraint.cantilever
+      ? serviceLoad * design.spanM * design.spanM / 2 * math.cos(theta)
+      : serviceLoad * design.spanM * design.spanM / 8 * math.cos(theta);
+  final ec = ecFor(fcu: fcu);
+  final bars = math.max(1, (1000 / design.spacingMm).round());
+  final r = crackCheckForRectangularSection(
+    section: section,
+    bMm: 1000,
+    hMm: design.designThicknessMm,
+    coverMm: base.coverMm,
+    barDiaMm: base.barMm,
+    barCount: bars,
+    fcu: fcu,
+    fy: fy,
+    serviceMomentKnm: serviceMoment,
+    ecMpa: ec.mpa,
+  );
+  final head = r.passes ? 'PASS' : 'FAIL';
+  // A width of zero is not a width: it is the section below its cracking
+  // moment, where the code's eps_sm goes to zero because no crack has opened.
+  // Printing "0.000 mm" there would read as a measured width of nothing.
+  final widthText = r.wkMm <= 0
+      ? 'no crack: the service moment ${serviceMoment.toStringAsFixed(1)} kN.m '
+            'is below the cracking moment'
+      : 'w_k = ${r.wkMm.toStringAsFixed(3)} mm';
+  return StairCheck(
+    name: name,
+    passes: r.passes,
+    detail:
+        '$head  $widthText against '
+        'w_max = ${r.wMaxMm.toStringAsFixed(2)} mm (section '
+        '${section.index + 1} of table 4-11, p.4-68), on M_service = '
+        '${serviceMoment.toStringAsFixed(1)} kN.m at '
+        '${bars.toStringAsFixed(0)} bars of phi '
+        '${base.barMm.toStringAsFixed(0)} per metre. Ec = '
+        '${ec.mpa.toStringAsFixed(0)} N/mm2 (${ec.basis}).',
+    source: source,
+  );
+}
+
+/// The lap-staggering row, with its four states.
+///
+/// A stair's marks run the full length from landing to landing, so this model
+/// has no lap splices and the row says NOT APPLICABLE - it does not say PASS,
+/// because there is nothing to have passed, and it does not go quiet, because a
+/// silent row reads as a check that was made. When a lap is entered the row
+/// judges it against item ب of 4-2-5-4-1 (printed 4-57): centres at least 1.3
+/// lap lengths apart.
+StairCheck _lapStaggerRow({required StairInput base}) {
+  const source =
+      '4-2-5-4-1 item ب on printed 4-57 (PDF 137) with fig (4-28-c): tension '
+      'laps are staggered and the distance between lap centres is not less than '
+      '1.3 times the lap length. Separate from item ج on 4-58, which sets the '
+      'lap length itself';
+  final lapMm = base.lapLengthMm;
+  final centresMm = base.lapCentresMm;
+  if (lapMm == null || centresMm == null) {
+    return const StairCheck(
+      name: 'Lap splices staggered',
+      passes: false,
+      detail:
+          'NOT APPLICABLE  this stair has no lap splices: every mark runs from '
+          'landing to landing as one bar, so there is nothing to stagger. Enter '
+          'a lap length and a spacing between lap centres and the row judges '
+          'them against item ب (centres at least 1.3 lap lengths).',
+      source: source,
+    );
+  }
+  final ok = lapStaggerOk(lapMm: lapMm, centresMm: centresMm);
+  final required = 1.3 * lapMm;
+  return StairCheck(
+    name: 'Lap splices staggered',
+    passes: ok,
+    detail: ok
+        ? 'PASS  lap centres ${centresMm.toStringAsFixed(0)} mm against the '
+              '${required.toStringAsFixed(0)} mm floor (1.3 x a '
+              '${lapMm.toStringAsFixed(0)} mm lap)'
+        : 'FAIL  lap centres ${centresMm.toStringAsFixed(0)} mm against the '
+              '${required.toStringAsFixed(0)} mm floor (1.3 x a '
+              '${lapMm.toStringAsFixed(0)} mm lap): short by '
+              '${(required - centresMm).toStringAsFixed(0)} mm',
+    source: source,
+  );
 }
