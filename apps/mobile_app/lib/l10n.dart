@@ -4064,6 +4064,8 @@ const Map<String, String> _ar = {
   '{0} {1}: least column dimension {2} mm': '{0} {1}: أقل بُعد للعمود {2} مم',
   'environmental cover from {0} ({1}) - carbonation: the app prints the condition chosen for this element, not every row of the table.': 'الغطاء البيئي من {0} ({1}) — كربنة: التطبيق بيطبع الشرط البيئي المختار للعنصر ده، مش كل صفوف الجدول.',
   'the table\'s footnote: rust risk may be nil in some of these conditions, so this cover is a minimum and not an absolute. This table is for carbonation; chlorides have their own tables ({0}, {1}) and are not supported here.': 'حاشية الجدول: مخاطر الصدأ ممكن تكون معدومة في بعض الظروف دي، فالغطاء هنا حد أدنى مش مطلق. والجدول ده للكربنة؛ الكلوريدات ليها جداول تانية ({0}، {1}) ومش مدعومة في البرنامج.',
+  'the service load is not entered': 'الحمل التشغيلي مش مدخل',
+  'the design pressure is not entered': 'ضغط التصميم مش مدخل',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

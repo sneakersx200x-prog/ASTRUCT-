@@ -40,6 +40,12 @@ void main() {
         'app': {'language': 'ar'},
       },
     );
+    // Through the app's own switch, not only through the project file: the
+    // session field is what the getter reads first, and a project assigned
+    // straight onto the field never runs the adopt step that sets it. That is
+    // how this test read English over an Arabic project while the screen was
+    // right.
+    AppState.instance.setLanguage('ar');
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

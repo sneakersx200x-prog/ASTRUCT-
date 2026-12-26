@@ -893,6 +893,16 @@ class _GeotechScreenState extends State<GeotechScreen> {
                     '${r.areaFraction > 0 ? ' = ${_pct((r.areaFraction * 100).toStringAsFixed(0))} ${tr('of the footprint')}' : ''}',
                     style: MTypeSheet.of(context).item
                         .copyWith(color: p.inkSoft),
+                  )
+                else
+                  // The row used to vanish here, which reads as a check with
+                  // nothing to say. It says what it is waiting for instead: a
+                  // missing load is not an area of zero.
+                  Text(
+                    '${tr('Required area')} — ${tr('not computed')}: '
+                    '${_load <= 0 ? tr('the service load is not entered') : tr('the design pressure is not entered')}',
+                    style: MTypeSheet.of(context).item
+                        .copyWith(color: p.muted),
                   ),
               ],
             ),
