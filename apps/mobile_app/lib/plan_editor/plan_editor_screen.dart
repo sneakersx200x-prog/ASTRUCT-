@@ -2156,11 +2156,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             children: [
               _Readout(
                 label: 'X',
+                arabicLabel: 'س',
                 value: cursor == null ? '—' : dimTextOfMetres(cursor.dx),
               ),
               const SizedBox(width: 10),
               _Readout(
                 label: 'Y',
+                arabicLabel: 'ص',
                 value: cursor == null ? '—' : dimTextOfMetres(cursor.dy),
               ),
               const SizedBox(width: 10),
@@ -2371,41 +2373,54 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 }
 
 class _Readout extends StatelessWidget {
-  const _Readout({required this.label, required this.value});
+  const _Readout({required this.label, required this.value, this.arabicLabel});
   final String label, value;
+
+  /// The axis's own letter in Arabic: س for X and ص for Y, which is what a
+  /// drawing in Arabic calls them.
+  final String? arabicLabel;
 
   @override
   Widget build(BuildContext context) {
+    // A measurement is read as a number and then its axis: "2000 ص", never the
+    // letter first. In English the axis is the letter that comes first, and in
+    // Arabic the number is. The two are ordered here rather than left to the
+    // bidi algorithm, because a run of digits beside a letter is exactly where
+    // the algorithm guesses.
+    final arabic = isArabic;
+    final axis = arabic ? (arabicLabel ?? label) : label;
+    final parts = <Widget>[
+      Text(
+        axis,
+        style: _manrope(
+          TextStyle(
+            fontSize: MTypeDrawing.note,
+            letterSpacing: planTracking(1),
+            fontWeight: FontWeight.w700,
+            color: SheetPalette.cad.mutedDeep,
+          ),
+        ),
+      ),
+      const SizedBox(width: 3),
+      SizedBox(
+        width: 38,
+        child: Text(
+          value,
+          maxLines: 1,
+          textDirection: TextDirection.ltr,
+          style: MTypeSheet.of(context).value.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 12,
+            color: SheetPalette.cad.inkSoft,
+          ),
+        ),
+      ),
+    ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
-      children: [
-        Text(
-          label,
-          style: _manrope(
-            TextStyle(
-              fontSize: MTypeDrawing.note,
-              letterSpacing: planTracking(1),
-              fontWeight: FontWeight.w700,
-              color: SheetPalette.cad.mutedDeep,
-            ),
-          ),
-        ),
-        const SizedBox(width: 3),
-        SizedBox(
-          width: 38,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: MTypeSheet.of(context).value.copyWith(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 12,
-              color: SheetPalette.cad.inkSoft,
-            ),
-          ),
-        ),
-      ],
+      children: arabic ? parts.reversed.toList() : parts,
     );
   }
 }
