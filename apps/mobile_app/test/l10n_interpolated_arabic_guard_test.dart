@@ -13,45 +13,47 @@ import 'package:flutter_test/flutter_test.dart';
 /// the dictionary, the number stays in the code.
 void main() {
   test('no user-facing text mixes an Arabic word with interpolation', () {
-    // The units that are symbols, not words: a literal made only of these and
-    // a number is a measurement, not a sentence.
+    // The units that are symbols, not words: a literal made only of these and a
+    // number is a measurement, not a sentence.
     const unitWords = {'م', 'م²', 'م³', 'كجم', 'طن', 'عدد'};
 
     final offenders = <String>[];
     final literal = RegExp(r"""'((?:[^'\\\n]|\\.)*)'""");
     final arabicWord = RegExp(r'[\u0600-\u06FF]{2,}');
+    final fieldName = RegExp(r'(\w+)(Ar|En):');
 
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
+
+      // One pass per file. The field a sentence belongs to is the last one named
+      // above it, so the owner is carried down the file instead of searched for
+      // at every literal: the guard used to walk forty lines back per hit and
+      // took half a minute, and a guard that is slow enough to leave out of CI
+      // is a guard that does not guard.
+      String? owner;
+      final twin = <String>{};
+      for (final m in fieldName.allMatches(src)) {
+        twin.add('${m.group(1)}${m.group(2)}');
+      }
+
       final lines = src.split('\n');
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];
-        // A sentence that runs over several lines starts with a fragment, so
-        // the field that owns it is above - however far above. The nearest
-        // field name going backwards is the one this literal belongs to.
-        String? owner;
-        for (var j = i; j >= 0 && j > i - 40; j--) {
-          final m = RegExp(r'(\w+)(Ar|En):').allMatches(lines[j]).toList();
-          if (m.isEmpty) continue;
-          owner = '${m.last.group(1)}${m.last.group(2)}';
-          break;
+        for (final m in fieldName.allMatches(line)) {
+          owner = '${m.group(1)}${m.group(2)}';
         }
         if (!line.contains(r'${')) continue;
         for (final m in literal.allMatches(line)) {
           final body = m.group(1)!;
           if (!body.contains(r'${')) continue;
           // A deliberate twin is the app's own two-language pair, written side
-          // by side and chosen by `pickText`: it has both keys, in the code,
-          // and the pair is the point.
-          //
-          // The exemption is the pattern, not a suffix: a field named `XAr`
-          // whose `XEn` is in the same file is a pair, whatever X is called.
-          // Matching `Ar:` alone would let a `labelAr` with no English beside
-          // it pass, which is the defect this guard exists for.
+          // by side and chosen by `pickText`: it has both keys, in the code, and
+          // the pair is the point. The exemption is the pattern, not a suffix -
+          // `XAr` is exempt only when `XEn` is in the same file.
           if (owner != null && owner.endsWith('Ar')) {
-            final twin = '${owner.substring(0, owner.length - 2)}En:';
-            if (src.contains(twin)) continue;
+            final base = owner.substring(0, owner.length - 2);
+            if (twin.contains('${base}En')) continue;
           }
           final words = arabicWord
               .allMatches(body)
@@ -65,15 +67,11 @@ void main() {
     }
 
     // A ratchet, not a wall. The tree holds 375 of these - 467 before the
-    // deliberate `noteAr`/`noteEn` twins were taken out of the count (a twin
-    // written beside its English is a pair, not text with no key), 440 before a
+    // deliberate twins were taken out of the count, and fewer again once a
     // sentence running over several lines was traced back to the field that
-    // names it, and 387 before the search went far enough up to find it - and
-    // they are the same
-    // defect one file at a time; a test that goes red on all of them today is a
-    // test somebody switches off. The dashboard - the first screen the man
-    // opens - is at zero, and the total only goes down: lower the ceiling in
-    // the same commit that removes any.
+    // names it - and they are the same defect one file at a time. The dashboard,
+    // the first screen the man opens, is at zero, and the total only goes down:
+    // lower the ceiling in the same commit that removes any.
     const ceiling = 375;
     expect(offenders.length, lessThanOrEqualTo(ceiling),
         reason: 'the tree grew Arabic built in code: '
