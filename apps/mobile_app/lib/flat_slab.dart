@@ -339,6 +339,10 @@ class FlatSlabResult {
   final List<FlatSlabSteel> steel;
 
   FlatSlabState get state {
+    // A panel the approximate method is not allowed on has no design, and no
+    // design is not a failure: the equivalent frame that would answer it is not
+    // implemented, and the failing condition stays visible on its own row.
+    if (staticMomentXKnm == null) return FlatSlabState.notComputed;
     if (checks.any((c) => c.state == FlatSlabState.fail)) {
       return FlatSlabState.fail;
     }

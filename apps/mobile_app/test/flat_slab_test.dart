@@ -371,4 +371,47 @@ void main() {
       }
     });
   });
+
+  test('a panel the method is not allowed on is not computed, not failed', () {
+    // 8 by 6 m is a ratio of 1.33, and 6-2-5-5-1 allows 1.2. The condition row
+    // says it failed; the slab's own state is that nothing was computed, because
+    // the equivalent frame that would answer it is not implemented.
+    final r = flatSlabDesign(
+      slab(spanX: 8, spanY: 6, column: 500, thickness: 250),
+    );
+    expect(r.staticMomentXKnm, isNull);
+    expect(r.state, FlatSlabState.notComputed);
+    final ratio = r.checks.firstWhere(
+      (c) => c.name == 'condition 1: the panel ratio',
+    );
+    expect(ratio.state, FlatSlabState.fail);
+    expect(ratio.value!, closeTo(8 / 6, 1e-9));
+  });
+
+  test('the long direction carries the bigger moment and governs the steel', () {
+    // 7 by 6 m, 500 mm columns, 250 mm slab: the static moment in the 7 m
+    // direction is the larger, and its column strip's interior negative is the
+    // row that asks for the most steel.
+    final r = flatSlabDesign(
+      slab(spanX: 7, spanY: 6, column: 500, thickness: 250, reaction: 400),
+    );
+    expect(r.state, FlatSlabState.pass);
+    expect(r.staticMomentXKnm!, greaterThan(r.staticMomentYKnm!));
+    final governing = r.steel.reduce(
+      (a, b) => a.asRequiredMm2 > b.asRequiredMm2 ? a : b,
+    );
+    expect(governing.moment.direction, 'X');
+    expect(governing.moment.kind, 'interior negative');
+    expect(governing.moment.strip, 'column strip');
+    // The strip widths are the panel's across the direction of bending: the
+    // middle strip is 3.0 m across a 6 m panel and 4.0 m across a 7 m one.
+    final xMiddle = r.stripMoments.firstWhere(
+      (m) => m.direction == 'X' && m.strip == 'middle strip',
+    );
+    final yMiddle = r.stripMoments.firstWhere(
+      (m) => m.direction == 'Y' && m.strip == 'middle strip',
+    );
+    expect(xMiddle.stripWidthM, closeTo(3.0, 1e-9));
+    expect(yMiddle.stripWidthM, closeTo(4.0, 1e-9));
+  });
 }
