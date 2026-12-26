@@ -52,6 +52,10 @@ void _project() {
       'app': {'language': 'ar', 'theme': 'dark'},
     },
   );
+  // The language is the app's setting, not the project's: a project that
+  // states Arabic seeds it here, the way the app does on a phone that has
+  // never been told one.
+  AppState.instance.setLanguage('ar');
   AppState.instance.revision.value++;
 }
 

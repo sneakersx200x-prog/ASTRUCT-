@@ -67,6 +67,10 @@ void main() {
         'loads': {'live': 5.0},
       },
     );
+    // The language is the app's setting, not the project's: a project that
+    // states Arabic seeds it here, the way the app does on a phone that has
+    // never been told one.
+    AppState.instance.setLanguage('ar');
   });
 
   testWidgets('the Arabic page, reasons and warnings, as pictures', (

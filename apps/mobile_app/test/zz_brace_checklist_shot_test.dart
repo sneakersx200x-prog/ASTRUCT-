@@ -74,6 +74,10 @@ void main() {
         'app': {'language': 'ar', 'theme': 'dark'},
       },
     );
+    // The language is the app's setting, not the project's: a project that
+    // states Arabic seeds it here, the way the app does on a phone that has
+    // never been told one.
+    AppState.instance.setLanguage('ar');
     await pumpIt(tester, const ColumnsConfig(fcu: 30, fy: 400));
     expect(find.text('توزيع متماثل تقريبا في المسقط'), findsOneWidget);
     expect(find.text('مفيش شرط متأكد - حدود غير المقيد'), findsOneWidget);

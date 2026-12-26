@@ -51,6 +51,10 @@ void main() {
         'loads': {'live': 2.0},
       },
     );
+    // The language is the app's setting, not the project's: a project that
+    // states Arabic seeds it here, the way the app does on a phone that has
+    // never been told one.
+    AppState.instance.setLanguage('ar');
   });
 
   Future<void> pump(WidgetTester tester) async {
