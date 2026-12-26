@@ -882,6 +882,23 @@ class ColumnsDesign {
   /// True when every column in the model has an analysis result behind it.
   bool get everyColumnAnalysed => unanalysed.isEmpty;
 
+  /// The storeys no group covers, 1-based, and empty when every storey is
+  /// covered.
+  ///
+  /// The group count is the sheet's own MIN(8, ROUNDUP(floors / per group)), so
+  /// the groups stop at eight: a 25-storey building at three storeys a group has
+  /// eight groups covering storeys 1 to 24, and storey 25 has no column design,
+  /// no length and no concrete - while its load is still counted in the axial of
+  /// the group below it, because that count reads the building's storey count.
+  /// The cap is the sheet's and it stays; what the app must not do is print a
+  /// complete-looking list for a building it designed to storey 24. This names
+  /// the storeys the design does not reach.
+  List<int> get uncoveredStoreys {
+    final covered = config.groupCount * config.floorsPerGroup;
+    if (config.nFloors <= covered) return const [];
+    return [for (var s = covered + 1; s <= config.nFloors; s++) s];
+  }
+
   final ColumnsConfig config;
   final List<ColumnLocation> locations;
 
