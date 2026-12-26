@@ -252,3 +252,34 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `home_final_light_en.png` | 0.23% | `unclassified` |  |
 | `projects_tab_list.png` | 0.15% | `unclassified` |  |
 | `guide_chooser.png` | 0.05% | `unclassified` |  |
+
+## The face is in the theme now, and a from-scratch style has none
+
+Measured 27 December 2026 on `1d21c6fb` ("the font comes from the theme, not
+from six hundred and thirty-three styles of its own").
+
+The layout family, thirteen cases: `layout_screen_golden_test.dart` pumped a
+bare `MaterialApp`, and `LayoutScreen` reads `SheetPalette.of`, which asserts
+when no `SheetScope` is above it. Every case threw before one golden was
+compared, so the fifteen `layout_*` masters were not stale pictures of an old
+screen: nothing had photographed them since the palette landed. Pumped through
+`appFrame` the screen builds, and eleven of the fifteen come within the drift
+guard.
+
+What the render then showed is not a golden problem. `SheetTabs._style`
+(`lib/design/sheet_scaffold.dart:561`) builds its `TextStyle` from scratch with
+no `fontFamily`, so the tab strip loses the app's face: on a phone it draws in
+Roboto, and in a test it draws every glyph as a filled box - `PLAN`, `COLUMNS`
+and `WHY` came out as 4, 8 and 3 boxes under a header that was all Manrope.
+`tool/textstyle-from-scratch-baseline.txt` counts files that build a style with
+their own `fontFamily`; this one has none at all, so the baseline never saw it.
+
+The masters are parked, not recorded. A golden that freezes three rows of boxes
+records the defect.
+
+Two other findings in the same file, both screen faults rather than pictures:
+
+- "a column taken off stays off when the screen is opened again" overflows a
+  `RenderFlex` by 263 px on the right.
+- the four `layout_why*` masters move 26% against the render: over the 25% the
+  guard allows a redraw, and the guard refused them.
