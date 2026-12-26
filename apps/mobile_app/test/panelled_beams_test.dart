@@ -163,6 +163,7 @@ void main() {
   _slab();
   _method();
   _depthSuggestion();
+  _slabSteel();
   _shakerTable();
 }
 
@@ -617,6 +618,55 @@ void _depthSuggestion() {
       expect(panelledBeamDepthSuggestionMm(spanM: 0), isNull);
       expect(panelledBeamDepthSuggestionMm(spanM: -4), isNull);
       expect(panelledBeamDepthSuggestionMm(spanM: double.nan), isNull);
+    });
+  });
+}
+
+void _slabSteel() {
+  group('the slab steel per metre', () {
+    test('the lecture own section comes back as 293 mm2/m', () {
+      // Slide 26: Mu = 6.96 kN.m/m on d = 80, fcu 25, fy 360, and the page
+      // prints As = 293 mm2/m before detailing 5 phi 10/m.
+      final as = panelledSlabAsMm2PerM(
+        momentKNmPerM: 6.96,
+        dMm: 80,
+        fcu: 25,
+        fy: 360,
+      )!;
+      expect(as, closeTo(293.0, 0.5));
+    });
+
+    test('the lecture 5 phi 10 is heavier than the design asks for', () {
+      final as = panelledSlabAsMm2PerM(
+        momentKNmPerM: 6.96,
+        dMm: 80,
+        fcu: 25,
+        fy: 360,
+      )!;
+      // 392.7 provided against 293 required: the lecture details more than its
+      // own number, which is why the sheet prints both.
+      expect(panelledSlabSteelMm2PerM, greaterThan(as));
+      expect(panelledSlabSteelMm2PerM / as, closeTo(1.34, 0.02));
+    });
+
+    test('no moment and no depth are not a steel area', () {
+      expect(
+        panelledSlabAsMm2PerM(momentKNmPerM: -1, dMm: 80, fcu: 25, fy: 360),
+        isNull,
+      );
+      expect(
+        panelledSlabAsMm2PerM(momentKNmPerM: 6.96, dMm: 0, fcu: 25, fy: 360),
+        isNull,
+      );
+      expect(
+        panelledSlabAsMm2PerM(
+          momentKNmPerM: double.nan,
+          dMm: 80,
+          fcu: 25,
+          fy: 360,
+        ),
+        isNull,
+      );
     });
   });
 }

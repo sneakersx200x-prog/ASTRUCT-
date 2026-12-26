@@ -955,3 +955,36 @@ double? panelledBeamDepthSuggestionMm({required double spanM}) {
   final raw = spanM * 1000 / 16;
   return (raw / 50).ceilToDouble() * 50;
 }
+
+/// The slab's steel per metre of width, in mm2/m, for a given moment.
+///
+/// The slab is designed as a beam on a 1000 mm strip, which is how the lecture
+/// runs it: its first worked example takes Mu = 6.96 kN.m per metre on d = 80
+/// with fcu 25 and fy 360, prints As = 293 mm2/m, and details 5 phi 10/m
+/// (slide 26). This reproduces the 293.0 to the decimal.
+///
+/// The moment is not produced here. It comes from the panel's own analysis,
+/// which this module does not run, and a slab steel with a moment invented
+/// inside it would be a number nobody can trace.
+double? panelledSlabAsMm2PerM({
+  required double momentKNmPerM,
+  required double dMm,
+  required double fcu,
+  required double fy,
+}) {
+  if (!momentKNmPerM.isFinite ||
+      !dMm.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
+    return null;
+  }
+  if (momentKNmPerM < 0 || dMm <= 0 || fcu <= 0 || fy <= 0) return null;
+  final as = flexureAs(
+    momentKNmPerM,
+    dMm,
+    0.67 * fcu / 1.5,
+    fy / 1.15,
+    b: 1000,
+  );
+  return as.isFinite ? as : null;
+}
