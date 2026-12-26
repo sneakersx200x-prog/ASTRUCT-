@@ -25,7 +25,7 @@ without a footer read is marked as not read rather than computed.
 | 8-1-2 | 108 | 133 | +25 | footer read | clause not re-read |
 | 8-4-1 | 116 | 141 | +25 | footer read | clause not re-read |
 | 8-4-1-1 | 116 | 141 | +25 | footer read | clause not re-read |
-| 8-4-1-4 | 117 | 142 | +25 | footer read | page 117 read: items 2-4 of the a_g rules; the clause number is not printed in the margin of this scan |
+| 8-4-1-4 | 117 | 142 | +25 | footer read | page read 25 December: items ٢-٤, a_g as a coefficient times the design ground acceleration, the map figure (8-1) and table (8-2-b) for the zone, and the maximum a_g per zone. **The clause number is not printed in this scan's margin**, so the identification is by content, not by a number on the page |
 | 8-4-2-1-3 | 120 | 145 | +25 | footer read | heading 8-4-2-1 read on 120; this sub-clause not re-read |
 | 8-4-2-1-4 | 120 | 145 | +25 | footer read | heading 8-4-2-1 read on 120; this sub-clause not re-read |
 | 8-4-2-2 | 123 | 148 | +25 | footer read | clause not re-read |
