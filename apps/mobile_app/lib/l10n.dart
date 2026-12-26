@@ -510,6 +510,10 @@ const Map<String, String> _ar = {
   'Clear height over the flight is {0}, under the {1} the building code asks.': 'الارتفاع الصافي فوق القلبة \u2068{0}\u2069، أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء.',
   'The opening gives {0} of run and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 جري، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
   'The opening gives {0} of width and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 عرض، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
+  '{0} risers of {1} with a {2} going, 2R + T = {3}':
+      '\u2068{0}\u2069 قائمة ب\u2068{1}\u2069 ونائمة \u2068{2}\u2069، و\u20662R + T = {3}\u2069',
+  'Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.':
+      'يدخل: {0}، {1}، جوه \u2068{2}\u2069 × \u2068{3}\u2069 من فتحة \u2068{4}\u2069 × \u2068{5}\u2069.',
   '{0} risers of {1} with a {2} going, {3}':
       '\u2068{0}\u2069 قائمة ب\u2068{1}\u2069 ونائمة \u2068{2}\u2069، {3}',
   'one straight flight': 'قلبة واحدة مستقيمة',
