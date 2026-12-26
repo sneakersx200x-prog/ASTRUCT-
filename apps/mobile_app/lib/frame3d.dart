@@ -213,10 +213,7 @@ class Frame3 {
 
   /// The member's uniform load in its own axes: gravity resolved onto them plus
   /// whatever was given in local components.
-  List<double> _localLoad(
-    List<List<double>> axes,
-    (double, double, double) w,
-  ) {
+  List<double> _localLoad(List<List<double>> axes, (double, double, double) w) {
     // A downward load is (0, -w, 0); its components on the member's own axes
     // are the dot product with each axis, which is the axis' y entry.
     final p = [
