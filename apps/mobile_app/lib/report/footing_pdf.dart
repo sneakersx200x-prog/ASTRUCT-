@@ -96,6 +96,48 @@ class FootingPdfReport {
   /// Page one: the model's footings.
   /// The two pages as one file: the model's footings, then his twelve as the
   /// parity case. The screen's export button sends exactly this.
+  /// How many footing rows one sheet carries.
+  ///
+  /// Measured on 2026-12-26 against the real page, not rounded: nineteen rows
+  /// fit and twenty do not - twenty needs 546.0 pt and the flow has 540.2 pt,
+  /// 5.8 pt over, and every row costs 26.7 pt after that. A page holds the rows
+  /// it can prove, and the rest go on the next sheet with the same heading.
+  static const int rowsPerSheet = 19;
+
+  /// The sheets this file holds: the model's footings, then the detail sheet.
+  int get sheetCount {
+    final tables = (design.results.length / rowsPerSheet).ceil();
+    return (tables < 1 ? 1 : tables) + 1;
+  }
+
+  /// Every page, numbered: the model's footings over as many sheets as it
+  /// takes, then the detail sheet. The set numbers the member from these, so a
+  /// project with forty footings is four sheets and not one overflowing page.
+  List<pw.Page> pages(
+    ReportFonts f,
+    pw.Document doc, {
+    int first = 1,
+    int? total,
+  }) {
+    // The number of table sheets is this member's own, from the design; the
+    // `total` the set hands in is the sheet count of the whole set and is only
+    // what the footer prints. Deriving the table count from it printed fifty
+    // two footing sheets in a set of fifty three.
+    final count = total ?? sheetCount;
+    final tables = sheetCount - 1;
+    return [
+      for (var i = 0; i < tables; i++)
+        page(
+          f,
+          doc,
+          sheetNumber: first + i,
+          sheetCount: count,
+          from: i * rowsPerSheet,
+        ),
+      detailPage(f, doc, sheetNumber: first + tables, sheetCount: count),
+    ];
+  }
+
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
@@ -104,8 +146,9 @@ class FootingPdfReport {
       subject: '$kAppName design report',
       creator: SetPdfReport.creator,
     );
-    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));
-    doc.addPage(detailPage(f, doc, sheetNumber: 2, sheetCount: 2));
+    for (final p in pages(f, doc)) {
+      doc.addPage(p);
+    }
     return doc.save();
   }
 
@@ -114,14 +157,16 @@ class FootingPdfReport {
     pw.Document doc, {
     int sheetNumber = 1,
     int sheetCount = 1,
+    int from = 0,
   }) {
     final results = design.results;
+    final shown = results.skip(from).take(rowsPerSheet).toList();
     return ReportShell.page(
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
       lang: lang,
-      member: 'Footings',
+      member: sheetNumber == 1 ? 'Footings' : 'Footings, continued',
       subtitle: 'ECP 203-2025 · isolated footings · cl 6-7-1, 4-2-4-1',
       projectName: projectName,
       revision: revision,
@@ -146,21 +191,24 @@ class FootingPdfReport {
         ReportShell.section(
           f,
           lang,
-          'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS',
+          from == 0
+              ? 'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS'
+              : 'THE FOOTINGS OF THIS MODEL, CONTINUED '
+                    '(${from + 1}–${from + shown.length} of ${results.length})',
           [
-            for (var i = 0; i < results.length; i++)
+            for (var i = 0; i < shown.length; i++)
               ReportShell.row(
                 f,
                 lang,
-                results[i].code,
-                _size(results[i]),
+                shown[i].code,
+                _size(shown[i]),
                 'm × mm',
-                '${_standing(results[i])} · '
-                    'd ${_f(results[i].dActualMm, 0)} · '
-                    'As ${_f(results[i].asB, 0)} / ${_f(results[i].asL, 0)} mm²/m · '
-                    'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m² · '
-                    '${_momentSource(results[i])}',
-                _tag(results[i]),
+                '${_standing(shown[i])} · '
+                    'd ${_f(shown[i].dActualMm, 0)} · '
+                    'As ${_f(shown[i].asB, 0)} / ${_f(shown[i].asL, 0)} mm²/m · '
+                    'steel ${_f(shown[i].kgTotal, 1)} kg · q ${_f(shown[i].maxPressure, 1)} kN/m² · '
+                    '${_momentSource(shown[i])}',
+                _tag(shown[i]),
               ),
           ],
         ),
@@ -220,7 +268,7 @@ class FootingPdfReport {
         lang: lang,
         member: 'Footings, detail',
         subtitle:
-            'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-c',
+            'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
         projectName: projectName,
         revision: revision,
         date: date,
@@ -256,7 +304,7 @@ class FootingPdfReport {
       lang: lang,
       member: 'Footings, detail',
       subtitle:
-          'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-c',
+          'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -404,7 +452,7 @@ class FootingPdfReport {
               'Dowel count',
               '${g.dowelCount}',
               'no.',
-              'from the column bars, cl 4-2-5-1-c, p 4-51',
+              'from the column bars, cl 4-2-5-1-ج, p 4-51',
               'ARITHMETIC',
             ),
             ReportShell.row(
@@ -419,7 +467,7 @@ class FootingPdfReport {
               // cl 6-7-1 sizes the footing, and neither may stand in for the
               // other. The floor governs; eq 4-66's own value is named beside
               // it so a reader who computes it finds it acknowledged.
-              '40 φ of cl 4-2-5-1-c, p.4-51 governs; eq 4-66 (β 0.45 in '
+              '40 φ of cl 4-2-5-1-ج, p.4-51 governs; eq 4-66 (β 0.45 in '
                   'compression, Table 4-8 p.4-53) gives '
                   '${_f(g.dowelCompressionMm, 0)} mm and only beats the floor '
                   'below about fcu 18. The footing gives '
