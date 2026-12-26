@@ -27,6 +27,10 @@ void main() {
       final lines = src.split('\n');
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];
+        // A sentence that runs over several lines starts with a fragment, so
+        // the assignment that owns it is above: the window is what lets the
+        // twin be found on the line where the field is named.
+        final window = lines.sublist(i > 5 ? i - 5 : 0, i + 1).join('\n');
         if (!line.contains(r'${')) continue;
         for (final m in literal.allMatches(line)) {
           final body = m.group(1)!;
@@ -39,10 +43,9 @@ void main() {
           // whose `XEn` is in the same file is a pair, whatever X is called.
           // Matching `Ar:` alone would let a `labelAr` with no English beside
           // it pass, which is the defect this guard exists for.
-          final before = line.substring(0, m.start);
-          final assigned = RegExp(r'(\w+)Ar:\s*$').firstMatch(before);
-          if (assigned != null) {
-            final twin = '${assigned.group(1)}En:';
+          final assigned = RegExp(r'(\w+)Ar:').allMatches(window).toList();
+          if (assigned.isNotEmpty) {
+            final twin = '${assigned.last.group(1)}En:';
             if (src.contains(twin)) continue;
           }
           final words = arabicWord
@@ -56,15 +59,16 @@ void main() {
       }
     }
 
-    // A ratchet, not a wall. The tree holds 440 of these - 467 before the
-    // deliberate `noteAr`/`noteEn` twins were taken out of the count, because a
-    // twin written beside its English is a pair, not text with no key - and
-    // they are the same
+    // A ratchet, not a wall. The tree holds 387 of these - 467 before the
+    // deliberate `noteAr`/`noteEn` twins were taken out of the count (a twin
+    // written beside its English is a pair, not text with no key), and 440
+    // before a sentence running over several lines was traced back to the
+    // field that names it - and they are the same
     // defect one file at a time; a test that goes red on all of them today is a
     // test somebody switches off. The dashboard - the first screen the man
     // opens - is at zero, and the total only goes down: lower the ceiling in
     // the same commit that removes any.
-    const ceiling = 440;
+    const ceiling = 387;
     expect(offenders.length, lessThanOrEqualTo(ceiling),
         reason: 'the tree grew Arabic built in code: '
             '${offenders.length} against $ceiling');
