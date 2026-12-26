@@ -55,6 +55,7 @@ jobs:
       - name: the tests this push can reach
         run: |
           set -euo pipefail
+          mkdir -p build
           base="${{ github.event.before }}"
           case "$base" in
             ''|0000000000000000000000000000000000000000) base="HEAD~1" ;;
