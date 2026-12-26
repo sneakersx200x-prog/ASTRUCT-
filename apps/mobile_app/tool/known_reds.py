@@ -14,6 +14,9 @@ grow to make a new red pass.
 
     python3 tool/known_reds.py                 # run the suite, then check
     python3 tool/known_reds.py --from log.json # check a log already captured
+    python3 tool/known_reds.py --from log.json --no-goldens
+                                            # the log excluded the golden tag,
+                                            # so the golden half is not in it
     python3 tool/known_reds.py --list          # print the list and exit
 
 The log is `flutter test --reporter json --exclude-tags "live"`, the same
@@ -134,6 +137,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--from', dest='src', help='a captured flutter test json log')
     ap.add_argument('--list', action='store_true', help='print the list and exit')
+    ap.add_argument(
+        '--no-goldens',
+        action='store_true',
+        help='the log was captured with the golden tag excluded, so the golden '
+             'list is not in it: skip that half of the check. golden.yml runs '
+             'the goldens and is where their list is held to shrinking.')
     args = ap.parse_args()
 
     known = load_list()
@@ -193,8 +202,13 @@ def main():
     red_names = {t for (_f, t) in failed}
     stale = [(f, t) for f, tests in known.items() for t in tests
              if t not in red_names]
-    stale_golden = [(f, t) for f, tests in golden.items() for t in tests
-                    if t not in red_names]
+    # A golden that was never run is not a golden that went green. The suite
+    # runs with `--exclude-tags golden`, so not one of the 292 listed goldens
+    # can appear in this log; comparing the list against a log that cannot
+    # contain it failed every run of the gate, in thirty-two minutes apiece.
+    stale_golden = [] if args.no_goldens else [
+        (f, t) for f, tests in golden.items() for t in tests
+        if t not in red_names]
 
     if unknown:
         print('known reds: FAILED, %d red(s) not on the list:' % len(unknown))
