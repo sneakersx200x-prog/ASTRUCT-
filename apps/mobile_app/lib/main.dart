@@ -11,6 +11,7 @@ import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart' show elementsFromProject;
 import 'design/dashboard_quantities.dart';
+import 'design/results_board.dart';
 import 'materials/project_materials.dart';
 import 'design/dashboard_screen.dart';
 import 'plan_editor/plan_doc.dart';
@@ -481,12 +482,20 @@ PlanDoc _dashPlan() {
 /// It used to run the footing engine again for its own rows, so the launch
 /// frame designed the whole building twice: once for the figures and once for
 /// this list.
-List<CheckRow> _dashChecks(List<FootingResult> design) => [
+List<BoardCheck> _dashChecks(List<FootingResult> design) => [
   for (final r in design)
-    CheckRow(
-      name: r.code,
-      detail:
+    BoardCheck(
+      // The element's own code, from the engine: the board groups by it.
+      element: r.code,
+      label: 'bearing pressure',
+      value:
           '${r.puKN.toStringAsFixed(0)} kN on ${(r.sizeBM * r.sizeLM).toStringAsFixed(2)} m²',
       utilisation: r.utilisation,
+      rule: BoardRule.floor,
+      providedValue: r.puKN,
+      state: r.utilisation > 1.0 ? BoardState.fail : BoardState.ok,
+      // A footing carries no verified code model: the row says so rather than
+      // reading as closed.
+      note: 'footing code/model not otherwise verified',
     ),
 ];

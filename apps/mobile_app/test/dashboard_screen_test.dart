@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/dashboard_screen.dart';
+import 'package:astruct/design/results_board.dart';
 import 'package:astruct/materials/project_materials.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/footing_engine.dart';
@@ -20,10 +21,15 @@ void main() {
     ).results;
     final checks = [
       for (final r in results)
-        CheckRow(
-          name: r.code,
-          detail: '${r.puKN.toStringAsFixed(0)} kN',
+        BoardCheck(
+          element: r.code,
+          label: 'bearing pressure',
+          value: '${r.puKN.toStringAsFixed(0)} kN',
           utilisation: r.utilisation,
+          rule: BoardRule.floor,
+          providedValue: r.puKN,
+          state: r.utilisation > 1.0 ? BoardState.fail : BoardState.ok,
+          note: 'footing code/model not otherwise verified',
         ),
     ];
     var doc = PlanDoc.empty;

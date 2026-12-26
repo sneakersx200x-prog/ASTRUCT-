@@ -11,43 +11,9 @@ import 'modules_page.dart';
 import '../materials/project_materials.dart';
 import 'material_tokens.dart';
 import 'tokens.dart';
+import 'results_board.dart';
+import '../results_board_feed.dart';
 
-/// One line of the checks panel: the check's own name, the number that decides
-/// it, and its utilisation against the limit.
-///
-/// The values come from the engine that printed them, never from here: a
-/// utilisation typed into a screen is a claim nobody computed.
-class CheckRow {
-  const CheckRow({
-    required this.name,
-    required this.detail,
-    required this.utilisation,
-  });
-
-  /// The element's own code, as the engine and the sheet name it.
-  final String name;
-
-  /// What the check is measured on, with its unit, already formatted by the
-  /// caller from the engine's numbers.
-  final String detail;
-
-  /// The ratio against the limit: 1.00 is the limit itself.
-  final double utilisation;
-
-  /// The state as a word. Two states, not three: the sheet decides a check by
-  /// whether the utilisation is over 1.00 or not, and the report prints exactly
-  /// that pair. A third band invented here would be a state the sheet never
-  /// named, and the numbers would not say why.
-  String get status => utilisation > 1.0 ? 'FAIL' : 'PASS';
-
-  int get _rank => status == 'FAIL' ? 0 : 1;
-}
-
-/// The dashboard: the drawer, the top bar, the six material cards, the plan and
-/// the checks.
-///
-/// Every panel here shows a value the app already computes or a widget the app
-/// already has. Nothing on this screen is a mock and nothing is typed by hand.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -70,7 +36,7 @@ class DashboardScreen extends StatefulWidget {
   final double steelKg;
   final double formworkM2;
   final int footings;
-  final List<CheckRow> checks;
+  final List<BoardCheck> checks;
 
   /// The project's own plan, drawn by the editor's painter.
   final PlanDoc plan;
@@ -215,12 +181,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         reason: materials.missingReason,
       ),
     ];
-    final sorted = [...checks]
-      ..sort((a, b) {
-        final r = a._rank.compareTo(b._rank);
-        if (r != 0) return r;
-        return b.utilisation.compareTo(a.utilisation);
-      });
+    // Worst first, and the element's name from the engine: the board is grouped
+    // by the element each row is a check of, so a footing's two checks sit
+    // together instead of being scattered through a flat list.
+    final groups = groupBoard(checks);
+    final sorted = [for (final g in groups) ...g.rows];
     final panel = ModuleDrawerPanel(
       onPick: (entry) {
         final open = entry.builder!;
@@ -342,14 +307,16 @@ class _Header extends StatelessWidget {
   final int floors;
   final double widthM;
   final double depthM;
-  final List<CheckRow> checks;
+  final List<BoardCheck> checks;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final pass = checks.where((c) => c.status == 'PASS').length;
-    final fail = checks.where((c) => c.status == 'FAIL').length;
-    final review = checks.length - pass - fail;
+    final pass = checks.where((c) => c.state == BoardState.ok).length;
+    final fail = checks.where((c) => c.state == BoardState.fail).length;
+    final notComputed = checks
+        .where((c) => c.state == BoardState.notComputed)
+        .length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -377,7 +344,11 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          '${checks.length} checks computed · ${pass} pass',
+          // A row nobody computed is not "computed": the count says both, and
+          // only names the missing ones when there are some.
+          '${checks.length - notComputed} checks computed · '
+              '${notComputed > 0 ? '$notComputed not computed · ' : ''}'
+              '$pass pass',
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -394,8 +365,10 @@ class _Header extends StatelessWidget {
           runSpacing: 8,
           children: [
             _Chip(
-              word: 'Review required ·',
-              count: review,
+              word: notComputed > 0
+                  ? 'Not computed ·'
+                  : 'Review required ·',
+              count: notComputed > 0 ? notComputed : 0,
               colour: MColors.review,
               countFirst: false,
             ),
@@ -700,12 +673,15 @@ class _LivePlanPanel extends StatelessWidget {
 class _ChecksPanel extends StatelessWidget {
   const _ChecksPanel({required this.rows});
 
-  final List<CheckRow> rows;
+  final List<BoardCheck> rows;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final failing = rows.where((r) => r.status == 'FAIL').length;
+    final failing = rows.where((r) => r.state == BoardState.fail).length;
+    final notComputed = rows
+        .where((r) => r.state == BoardState.notComputed)
+        .length;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: p.hairline),
@@ -730,7 +706,8 @@ class _ChecksPanel extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${rows.length} checks, $failing failing',
+                '${rows.length} checks, $failing failing'
+                '${notComputed > 0 ? ', $notComputed not computed' : ''}',
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -754,21 +731,34 @@ class _ChecksPanel extends StatelessWidget {
 class _CheckCard extends StatelessWidget {
   const _CheckCard({required this.row});
 
-  final CheckRow row;
+  final BoardCheck row;
+
+  /// The row's word, in the five the board carries. A row nobody computed says
+  /// so; it does not borrow the pass word.
+  String get _word => switch (row.state) {
+    BoardState.ok => 'PASS',
+    BoardState.fail => 'FAIL',
+    BoardState.review => 'REVIEW',
+    BoardState.notComputed => 'NOT COMPUTED',
+    BoardState.notApplicable || null => 'NOT ASKED',
+  };
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final colour = switch (row.status) {
-      'FAIL' => MaterialTokens.excavation,
-      'REVIEW' => MaterialTokens.cement,
+    final colour = switch (row.state) {
+      BoardState.fail => MaterialTokens.excavation,
+      BoardState.review || BoardState.notComputed => MaterialTokens.cement,
       _ => MaterialTokens.steel,
     };
     // The bar runs from 0.50 to the limit at 1.00, not from zero: every
     // footing in a real design sits between 0.9 and 1.0, and a bar drawn from
     // zero shows those rows as identical. Below 0.50 the bar is empty, and the
     // number beside it is still the truth.
-    final fill = ((row.utilisation - 0.5) / 0.5).clamp(0.0, 1.0);
+    // A row with no ratio has no bar: a bar at zero would read as "nothing
+    // used" on a check that was never computed.
+    final u = row.utilisation;
+    final fill = u == null ? null : ((u - 0.5) / 0.5).clamp(0.0, 1.0);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
       decoration: BoxDecoration(
@@ -783,7 +773,7 @@ class _CheckCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  row.name,
+                  row.element == null ? row.label : '${row.element} · ${row.label}',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -794,7 +784,7 @@ class _CheckCard extends StatelessWidget {
                 ),
               ),
               Text(
-                row.status,
+                _word,
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -808,7 +798,13 @@ class _CheckCard extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '${row.detail} · utilisation ${row.utilisation.toStringAsFixed(2)}',
+            [
+              if (row.value != null) row.value!,
+              if (row.maxLimit != null) 'limit ${row.maxLimit}',
+              if (row.minLimit != null) 'required ${row.minLimit}',
+              if (u != null) 'utilisation ${u.toStringAsFixed(2)}',
+              if (row.reason != null) row.reason!,
+            ].join(' · '),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
