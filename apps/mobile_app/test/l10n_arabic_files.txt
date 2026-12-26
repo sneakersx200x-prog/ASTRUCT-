@@ -177,3 +177,7 @@ lib/walls_engine.dart
 lib/walls_screen.dart
 lib/wind_case.dart
 lib/wind_tables.dart
+lib/concrete_modulus.dart
+lib/plan_editor/plan_editor_screen.dart
+lib/stair_deflection.dart
+lib/stair_engine.dart
