@@ -558,12 +558,20 @@ class SheetTabs extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   /// The tab's own text style, so the width can be measured before it is drawn.
-  TextStyle _style(BuildContext context, int i) => TextStyle(
-    fontSize: 10,
-    letterSpacing: track(1.4),
-    fontWeight: FontWeight.w700,
-    color: index == i ? context.palette.ink : context.palette.muted,
-  );
+  /// The tab's own text style, so the width can be measured before it is drawn.
+  ///
+  /// Copied from the ambient style, not built from scratch: a TextStyle with
+  /// no fontFamily and no fontFamilyFallback replaces the theme's, and the tab
+  /// label then draws in the platform default - which has no Arabic in it, so
+  /// an Arabic tab is a row of empty boxes. The theme is where the two faces
+  /// are declared; a widget that wants a different size and weight keeps them.
+  TextStyle _style(BuildContext context, int i) =>
+      DefaultTextStyle.of(context).style.copyWith(
+        fontSize: 10,
+        letterSpacing: track(1.4),
+        fontWeight: FontWeight.w700,
+        color: index == i ? context.palette.ink : context.palette.muted,
+      );
 
   /// One tab. [expanded] fills an equal share of the bar; otherwise the tab is
   /// as wide as its own label, which is what a scrolling bar needs.

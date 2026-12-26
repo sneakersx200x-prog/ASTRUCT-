@@ -20,7 +20,13 @@ import 'package:astruct/levels.dart';
 Future<void> _loadFonts() async {
   for (final entry in {
     'Manrope': 'assets/fonts/Manrope.ttf',
+    // Every family the theme's fontFamilyFallback names has to be registered,
+    // or the fallback finds nothing and every Arabic string draws as empty
+    // boxes. The theme lists IBMPlexSansArabic first; a harness that loaded
+    // only NotoSansArabic drew tofu and made the app look broken.
+    'IBMPlexSansArabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
     'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
   }.entries) {
     final file = File(entry.value);
