@@ -611,6 +611,10 @@ const Map<String, String> _ar = {
   'Fits: {0}, {1}, inside {2} of the {3} opening.':
       'يدخل: {0}، {1}، جوه {2} من فتحة {3}.',
   'Does not fit: {0}. {1}': 'مش بيدخل: {0}. {1}',
+  'Not computed: the storey height is not entered.':
+      'مش محسوب: ارتفاع الدور مش مدخل.',
+  'The storey height is not entered in the building model.':
+      'ارتفاع الدور مش مدخل في موديل المبنى.',
   'Does not fit: {0} needs more room than the opening gives.':
       'مش بيدخل: {0} محتاج مساحة أكتر من اللي الفتحة بتديها.',
   // A stair the space refused: the detailing says so instead of indexing an

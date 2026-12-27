@@ -17,6 +17,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 /// Rows whose sentence is still English on the Arabic screen.
 /// Zero: every row on the Arabic screen is written in Arabic. The number may not
 /// go up - a row added in English fails this, and that is the point.
@@ -49,7 +51,10 @@ StairDetail _detail({StairInput? base}) => StairDetailer.detail(
         coverMm: 20,
         exposureSection: ExposureSection.first,
       ),
-  space: StairSpaceSolver.solve(const StairSpaceInput()),
+  space: StairSpaceSolver.solve(
+        const StairSpaceInput(),
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
 );
 
 /// The stairs the guard reads. The first is the one the screen opens on; the

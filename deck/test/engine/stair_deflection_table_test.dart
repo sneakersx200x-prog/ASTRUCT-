@@ -12,6 +12,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 
+import 'stair_project_test_support.dart';
+
 /// The detailing of one flight, which is where the row is built.
 StairDetail detail({double thicknessMm = 150, double fy = 400}) =>
     StairDetailer.detail(
@@ -22,7 +24,10 @@ StairDetail detail({double thicknessMm = 150, double fy = 400}) =>
         coverMm: 20,
         thicknessMm: thicknessMm,
       ),
-      space: StairSpaceSolver.solve(const StairSpaceInput()),
+      space: StairSpaceSolver.solve(
+        const StairSpaceInput(),
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
     );
 
 void main() {

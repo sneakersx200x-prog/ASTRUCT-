@@ -10,6 +10,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 void main() {
   group('the riser and going limits, at the boundary', () {
     test('a 170 mm riser passes, 171 refuses', () {
@@ -45,7 +47,10 @@ void main() {
     const small = StairSpaceInput();
 
     test('a 3.60 x 2.60 m well with a 3.00 m storey gives two flights', () {
-      final r = StairSpaceSolver.solve(small);
+      final r = StairSpaceSolver.solve(
+        small,
+        project: stairProjectAtStoreyHeightMm(3000),
+      );
       expect(r.fits, isTrue);
       expect(r.layout, StairLayout.dogLeg);
       expect(r.totalRisers, 18);
@@ -63,20 +68,26 @@ void main() {
     test('a long well gets one straight flight, not two', () {
       final r = StairSpaceSolver.solve(
         small.copyWith(openingLengthMm: 5500, openingWidthMm: 1300),
+        project: stairProjectAtStoreyHeightMm(3000),
       );
       expect(r.layout, StairLayout.straight);
       expect(r.risersPerFlight, [18]);
     });
 
     test('the opening at the limit fits, 60 mm under it refuses', () {
-      final need = StairSpaceSolver.solve(small).requiredLengthMm;
+      final need = StairSpaceSolver.solve(
+        small,
+        project: stairProjectAtStoreyHeightMm(3000),
+      ).requiredLengthMm;
       final atLimit = StairSpaceSolver.solve(
         small.copyWith(openingLengthMm: need),
+        project: stairProjectAtStoreyHeightMm(3000),
       );
       expect(atLimit.fits, isTrue);
 
       final under = StairSpaceSolver.solve(
         small.copyWith(openingLengthMm: need - 60),
+        project: stairProjectAtStoreyHeightMm(3000),
       );
       expect(under.fits, isFalse);
       expect(under.refusals, isNotEmpty);
@@ -87,13 +98,19 @@ void main() {
     });
 
     test('a stair narrower than the code width refuses, 1 mm short', () {
-      final ok = StairSpaceSolver.solve(small.copyWith(stairWidthMm: 1100));
+      final ok = StairSpaceSolver.solve(
+        small.copyWith(stairWidthMm: 1100),
+        project: stairProjectAtStoreyHeightMm(3000),
+      );
       expect(
         ok.refusals.any((r) => r.rule == StairRules.widthMinUpToFourUnits),
         isFalse,
       );
 
-      final short = StairSpaceSolver.solve(small.copyWith(stairWidthMm: 1099));
+      final short = StairSpaceSolver.solve(
+        small.copyWith(stairWidthMm: 1099),
+        project: stairProjectAtStoreyHeightMm(3000),
+      );
       expect(short.fits, isFalse);
       final refusal = short.refusals.firstWhere(
         (r) => r.rule == StairRules.widthMinUpToFourUnits,
@@ -109,11 +126,13 @@ void main() {
       final roomy = small.copyWith(openingLengthMm: 5500, openingWidthMm: 2800);
       final ok = StairSpaceSolver.solve(
         roomy.copyWith(unitsPerFloor: 6, stairWidthMm: 1300),
+        project: stairProjectAtStoreyHeightMm(3000),
       );
       expect(ok.refusals, isEmpty);
 
       final short = StairSpaceSolver.solve(
         roomy.copyWith(unitsPerFloor: 6, stairWidthMm: 1299),
+        project: stairProjectAtStoreyHeightMm(3000),
       );
       expect(short.fits, isFalse);
       expect(short.refusals.first.rule, StairRules.widthMinOverFourUnits);
@@ -123,7 +142,10 @@ void main() {
       // The clear height is the storey less the waist on the slope and the
       // finishes. A finish deep enough to eat the clearance is a stand-in for a
       // stair that passes under a landing.
-      final r = StairSpaceSolver.solve(small.copyWith(finishesMm: 900));
+      final r = StairSpaceSolver.solve(
+        small.copyWith(finishesMm: 900),
+        project: stairProjectAtStoreyHeightMm(3000),
+      );
       expect(r.headroomMm, lessThan(2100));
       expect(r.fits, isFalse);
       final refusal = r.refusals.firstWhere(
@@ -136,7 +158,8 @@ void main() {
       'a rise that no compliant step divides refuses instead of printing one',
       () {
         final r = StairSpaceSolver.solve(
-          const StairSpaceInput(floorHeightMm: 200),
+          const StairSpaceInput(),
+          project: stairProjectAtStoreyHeightMm(200),
         );
         expect(r.fits, isFalse);
         expect(r.refusals, isNotEmpty);
@@ -144,7 +167,10 @@ void main() {
     );
 
     test('the verdict is one sentence with the numbers in it', () {
-      final r = StairSpaceSolver.solve(small);
+      final r = StairSpaceSolver.solve(
+        small,
+        project: stairProjectAtStoreyHeightMm(3000),
+      );
       expect(r.verdict.startsWith('Fits:'), isTrue);
       // One sentence: no full stop followed by a capital, which is how a second
       // sentence would start.
@@ -182,12 +208,11 @@ void main() {
 // room because it sits over the first.
 void threeFlights() {
   test('a 4.90 m storey needs three flights and still fits the same well', () {
-    const room = StairSpaceInput(
-      openingLengthMm: 4000,
-      openingWidthMm: 2800,
-      floorHeightMm: 4900,
+    const room = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
+    final r = StairSpaceSolver.solve(
+      room,
+      project: stairProjectAtStoreyHeightMm(4900),
     );
-    final r = StairSpaceSolver.solve(room);
     expect(r.totalRisers, 29);
     expect(r.flights, 3);
     expect(r.risersPerFlight, [10, 10, 9]);
@@ -197,15 +222,14 @@ void threeFlights() {
   });
 
   test('the third flight is detailed with two landings', () {
-    const room = StairSpaceInput(
-      openingLengthMm: 4000,
-      openingWidthMm: 2800,
-      floorHeightMm: 4900,
-    );
+    const room = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
     final d = StairDetailer.detail(
       spaceInput: room,
       base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
-      space: StairSpaceSolver.solve(room),
+      space: StairSpaceSolver.solve(
+        room,
+        project: stairProjectAtStoreyHeightMm(4900),
+      ),
     );
     expect(d.flights.length, 3);
     expect(d.space.flights, 3);

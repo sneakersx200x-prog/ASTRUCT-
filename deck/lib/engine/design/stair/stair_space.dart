@@ -27,6 +27,7 @@
 
 import 'dart:math' as math;
 
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 /// Where a limit comes from. The screen prints this word beside the number, so
@@ -37,6 +38,9 @@ enum StairRuleSource {
 
   /// Accepted detailing or building practice, with no clause behind it.
   practice,
+
+  /// An input held by the project, not an engineering limit.
+  projectInput,
 }
 
 /// One limit, with the sentence that says where it came from.
@@ -174,6 +178,14 @@ class StairRules {
     citation: 'Practice, well gap between flights',
   );
 
+  /// A stair cannot be computed until its building's storey height is entered.
+  static const storeyHeightRequired = StairRule(
+    value: 0,
+    unit: 'mm',
+    source: StairRuleSource.projectInput,
+    citation: 'Project input, required before computing the stair',
+  );
+
   static StairRule widthFor(int unitsPerFloor) =>
       unitsPerFloor <= 4 ? widthMinUpToFourUnits : widthMinOverFourUnits;
 }
@@ -196,7 +208,6 @@ class StairSpaceInput {
   const StairSpaceInput({
     this.openingLengthMm = 3600,
     this.openingWidthMm = 2600,
-    this.floorHeightMm = 3000,
     this.unitsPerFloor = 2,
     this.stairWidthMm = 0,
     this.waistMm = 150,
@@ -210,8 +221,6 @@ class StairSpaceInput {
   /// The width available across the flights.
   final double openingWidthMm;
 
-  /// Finished floor to finished floor.
-  final double floorHeightMm;
 
   /// Dwelling units on the floor, which is what the width rule is keyed on.
   final int unitsPerFloor;
@@ -232,7 +241,6 @@ class StairSpaceInput {
   StairSpaceInput copyWith({
     double? openingLengthMm,
     double? openingWidthMm,
-    double? floorHeightMm,
     int? unitsPerFloor,
     double? stairWidthMm,
     double? waistMm,
@@ -241,7 +249,6 @@ class StairSpaceInput {
   }) => StairSpaceInput(
     openingLengthMm: openingLengthMm ?? this.openingLengthMm,
     openingWidthMm: openingWidthMm ?? this.openingWidthMm,
-    floorHeightMm: floorHeightMm ?? this.floorHeightMm,
     unitsPerFloor: unitsPerFloor ?? this.unitsPerFloor,
     stairWidthMm: stairWidthMm ?? this.stairWidthMm,
     waistMm: waistMm ?? this.waistMm,
@@ -252,7 +259,6 @@ class StairSpaceInput {
   Map<String, dynamic> toJson() => {
     'openingLengthMm': openingLengthMm,
     'openingWidthMm': openingWidthMm,
-    'floorHeightMm': floorHeightMm,
     'unitsPerFloor': unitsPerFloor,
     'stairWidthMm': stairWidthMm,
     'waistMm': waistMm,
@@ -263,7 +269,6 @@ class StairSpaceInput {
   static StairSpaceInput fromJson(Map<String, dynamic> j) => StairSpaceInput(
     openingLengthMm: (j['openingLengthMm'] as num?)?.toDouble() ?? 3600,
     openingWidthMm: (j['openingWidthMm'] as num?)?.toDouble() ?? 2600,
-    floorHeightMm: (j['floorHeightMm'] as num?)?.toDouble() ?? 3000,
     unitsPerFloor: (j['unitsPerFloor'] as num?)?.toInt() ?? 2,
     stairWidthMm: (j['stairWidthMm'] as num?)?.toDouble() ?? 0,
     waistMm: (j['waistMm'] as num?)?.toDouble() ?? 150,
@@ -308,6 +313,7 @@ class StairSpaceResult {
     required this.widthRule,
     required this.headroomMm,
     required this.riseMm,
+    required this.storeyHeightMm,
     required this.refusals,
     required this.verdict,
   });
@@ -329,6 +335,9 @@ class StairSpaceResult {
 
   /// The clear height over the flight, and the total rise.
   final double headroomMm, riseMm;
+
+  /// The building's entered floor-to-floor height, separate from a stair drop.
+  final double? storeyHeightMm;
 
   final List<StairRefusal> refusals;
 
@@ -383,6 +392,7 @@ class StairSpaceSolver {
   /// ignores the drop lands one drop short of the floor above.
   static StairSpaceResult solve(
     StairSpaceInput i, {
+    required Project project,
     double additionalRiseMm = 0,
   }) {
     final refusals = <StairRefusal>[];
@@ -390,6 +400,44 @@ class StairSpaceSolver {
     // 1. The width the floor's own code row requires.
     final widthRule = StairRules.widthFor(i.unitsPerFloor);
     final width = i.stairWidthMm > 0 ? i.stairWidthMm : widthRule.value;
+    // The storey height belongs to the building project, not this stair's
+    // saved space. `has` distinguishes an entered value from an app default.
+    final projectHeight = project.value<num>('model', 'storeyHeightM');
+    final enteredHeight =
+        project.has('model', 'storeyHeightM') && projectHeight != null
+        ? projectHeight.toDouble() * 1000
+        : null;
+    if (enteredHeight == null ||
+        !enteredHeight.isFinite ||
+        enteredHeight <= 0) {
+      final refusal = StairRefusal(
+        rule: StairRules.storeyHeightRequired,
+        given: 0,
+        required: 0,
+        message: tr('The storey height is not entered in the building model.'),
+      );
+      return StairSpaceResult(
+        layout: StairLayout.unsupported,
+        fits: false,
+        totalRisers: 0,
+        risersPerFlight: const [],
+        riserMm: 0,
+        treadMm: 0,
+        comfortMm: 0,
+        slopeDeg: 0,
+        flightRunMm: 0,
+        midLandingMm: 0,
+        requiredLengthMm: 0,
+        requiredWidthMm: width,
+        widthMm: width,
+        widthRule: widthRule,
+        headroomMm: 0,
+        riseMm: 0,
+        storeyHeightMm: null,
+        refusals: [refusal],
+        verdict: tr('Not computed: the storey height is not entered.'),
+      );
+    }
     if (width < widthRule.value) {
       refusals.add(
         StairRefusal(
@@ -408,7 +456,7 @@ class StairSpaceSolver {
     // 2. The riser, from the height: the fewest risers that keep every one of
     //    them at or under the maximum, and then the going that puts the
     //    comfort relation in its band.
-    final height = i.floorHeightMm + additionalRiseMm;
+    final height = enteredHeight + additionalRiseMm;
     var totalRisers = math.max(1, (height / StairRules.riserMax.value).ceil());
     double riser = height / totalRisers;
     double tread = _goingFor(riser);
@@ -458,6 +506,7 @@ class StairSpaceSolver {
         widthRule: widthRule,
         headroomMm: 0,
         riseMm: height,
+        storeyHeightMm: enteredHeight,
         input: i,
         refusals: refusals,
       );
@@ -503,6 +552,7 @@ class StairSpaceSolver {
         widthRule: widthRule,
         headroomMm: 0,
         riseMm: height,
+        storeyHeightMm: enteredHeight,
         input: i,
         refusals: refusals,
       );
@@ -565,7 +615,7 @@ class StairSpaceSolver {
     final overhead = (i.waistMm / math.cos(slopeRad)) + i.finishesMm;
     // One storey, not the storey plus the drop: the flight above hangs over
     // this one inside the storey it belongs to.
-    final headroom = i.floorHeightMm - overhead;
+    final headroom = enteredHeight - overhead;
 
     if (headroom < StairRules.headroomMin.value - _tol) {
       refusals.add(
@@ -643,6 +693,7 @@ class StairSpaceSolver {
       widthRule: widthRule,
       headroomMm: headroom,
       riseMm: height,
+      storeyHeightMm: enteredHeight,
       input: i,
       refusals: refusals,
     );
@@ -733,6 +784,7 @@ class StairSpaceSolver {
     required StairRule widthRule,
     required double headroomMm,
     required double riseMm,
+    required double storeyHeightMm,
     required StairSpaceInput input,
     required List<StairRefusal> refusals,
   }) {
@@ -754,6 +806,7 @@ class StairSpaceSolver {
       widthRule: widthRule,
       headroomMm: headroomMm,
       riseMm: riseMm,
+      storeyHeightMm: storeyHeightMm,
       refusals: refusals,
       verdict: _verdict(
         layout: layout,

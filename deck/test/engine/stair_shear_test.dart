@@ -21,16 +21,20 @@
 // under that minimum, and then it names the waist that would pass.
 
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_shear.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 StairDetail _detail(StairInput base) => StairDetailer.detail(
   spaceInput: const StairSpaceInput(),
   base: base,
-  space: StairSpaceSolver.solve(const StairSpaceInput()),
+  space: StairSpaceSolver.solve(
+    const StairSpaceInput(),
+    project: stairProjectAtStoreyHeightMm(3000),
+  ),
 );
 
 void main() {

@@ -11,10 +11,11 @@
 // another, on the one line in the sheet built to be added up.
 
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
+
+import 'stair_project_test_support.dart';
 
 /// The printed terms and the printed total of a breakdown line.
 ({double sum, double total}) parseBreakdown(String line) {
@@ -47,8 +48,11 @@ StairDetail detailFor({
   double fy = 420,
   StairType type = StairType.waistSlab,
 }) {
-  const input = StairSpaceInput(floorHeightMm: 3000, openingLengthMm: 4800);
-  final space = StairSpaceSolver.solve(input);
+  const input = StairSpaceInput(openingLengthMm: 4800);
+  final space = StairSpaceSolver.solve(
+    input,
+    project: stairProjectAtStoreyHeightMm(3000),
+  );
   return StairDetailer.detail(
     spaceInput: input,
     base: StairInput(
@@ -78,7 +82,8 @@ void main() {
       expect(
         (p.sum - p.total).abs(),
         lessThanOrEqualTo(0.05),
-        reason: '${m.mark}: "${m.lengthBreakdown}" adds to '
+        reason:
+            '${m.mark}: "${m.lengthBreakdown}" adds to '
             '${p.sum.toStringAsFixed(2)}, not ${p.total.toStringAsFixed(2)}',
       );
       // And the number the schedule cuts the bar at is the number the line
@@ -86,7 +91,8 @@ void main() {
       expect(
         (m.cutLengthMm - p.total).abs(),
         lessThanOrEqualTo(0.05),
-        reason: '${m.mark} cuts at ${m.cutLengthMm}, '
+        reason:
+            '${m.mark} cuts at ${m.cutLengthMm}, '
             'its line prints ${p.total}',
       );
     }
