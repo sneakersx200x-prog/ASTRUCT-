@@ -1,0 +1,201 @@
+// One project: the numbers he typed, the workbook it was edited against, and
+// the timestamps.
+//
+// It lived in the store, next to the code that writes it to disk, so a model
+// that only wanted to read a value had to import the file layer with it. The
+// model is an input; the file layer is the app's business. They are apart now.
+import 'dart:convert';
+
+import '../tools/number_input.dart';
+
+const int kSchemaVersion = 3;
+
+/// The model the numbers in a project were computed with. Bumped whenever a
+/// change moves a computed number, so a project saved by an older model can say
+/// so instead of quietly showing numbers from an engine that no longer exists.
+const int kEngineVersion = 2;
+
+/// One project: the numbers the user typed, the workbook it was edited against,
+/// and the timestamps. Modules are keyed by name so a new screen adds a key
+/// without a schema change.
+class Project {
+  Project({
+    required this.name,
+    String? id,
+    this.engineVersion = kEngineVersion,
+    Map<String, Map<String, dynamic>>? modules,
+    this.sourceBuild,
+    this.sourceSha,
+    DateTime? created,
+    DateTime? modified,
+  }) : modules = modules ?? <String, Map<String, dynamic>>{},
+       id = id ?? newProjectId(),
+       created = created ?? DateTime.now(),
+       modified = modified ?? DateTime.now();
+
+  /// The project's own identity, and the name of its file.
+  ///
+  /// It used to be the name the engineer typed, which made the identity of a
+  /// project a thing he could change: a rename moved the file, a rename that
+  /// failed to remove the old one left two files carrying one project, and a
+  /// delete had to work out which file a project was from the name it happened
+  /// to be showing. The id is made once and never changes; the name is a label
+  /// on it.
+  final String id;
+
+  String name;
+
+  /// The other projects on this phone that carry this one's numbers, when the
+  /// old rename left two files for one project. Empty for a project that is
+  /// alone. The list shows it and the engineer chooses; nothing is removed for
+  /// him, because the copy that looks older may be the one he kept editing.
+  List<Project> duplicates = <Project>[];
+
+  bool get hasDuplicate => duplicates.isNotEmpty;
+
+  final Map<String, Map<String, dynamic>> modules;
+  String? sourceBuild;
+  String? sourceSha;
+
+  /// The model this project's numbers were computed with.
+  int engineVersion;
+
+  /// True when the project was saved by an older model: it still opens, and it
+  /// says so, because its numbers came from an engine that has changed.
+  bool get fromOlderEngine => engineVersion < kEngineVersion;
+  DateTime created;
+  DateTime modified;
+
+  /// The file this project lives in. It does not move when the name changes.
+  String get fileName => '$id.json';
+
+  T? value<T>(String module, String key) {
+    final v = modules[module]?[key];
+    return v is T ? v : null;
+  }
+
+  /// Whether this project holds a value at all.
+  ///
+  /// The difference between "he entered 12.500" and "the app opened on 12.500"
+  /// is the difference between a datum and a default, and a level computed on a
+  /// default is a level nobody set. A screen that needs the distinction asks
+  /// this instead of comparing the number to the default.
+  bool has(String module, String key) {
+    final m = modules[module];
+    if (m == null || !m.containsKey(key)) return false;
+    final v = m[key];
+    return v != null;
+  }
+
+  double number(String module, String key, double fallback) {
+    final v = modules[module]?[key];
+    if (v is num) return v.toDouble();
+    if (v is String) return parseNumber(v) ?? fallback;
+    return fallback;
+  }
+
+  List<double> numbers(String module, String key, List<double> fallback) {
+    final v = modules[module]?[key];
+    if (v is List) {
+      final out = v.whereType<num>().map((e) => e.toDouble()).toList();
+      if (out.isNotEmpty) return out;
+    }
+    return fallback;
+  }
+
+  /// Takes a key out of the project, so [has] answers false for it again.
+  /// An emptied field is an input he withdrew, not an input of zero.
+  void clear(String module, String key) {
+    modules[module]?.remove(key);
+    modified = DateTime.now();
+  }
+
+  void setValue(String module, String key, Object? value) {
+    modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
+    modified = DateTime.now();
+  }
+
+  Map<String, dynamic> toJson() => {
+    'schema': kSchemaVersion,
+    'engine': engineVersion,
+    'id': id,
+    'name': name,
+    'created': created.toIso8601String(),
+    'modified': modified.toIso8601String(),
+    'source': {'build': sourceBuild, 'sha': sourceSha},
+    'modules': modules,
+  };
+
+  static Project fromJson(Map<String, dynamic> json) {
+    final schema = json['schema'];
+    if (schema is! int || schema > kSchemaVersion) {
+      throw FormatException(
+        'project schema $schema is newer than $kSchemaVersion',
+      );
+    }
+    final modules = <String, Map<String, dynamic>>{};
+    final raw = json['modules'];
+    if (raw is Map) {
+      raw.forEach((k, v) {
+        if (v is Map) modules['$k'] = v.map((a, b) => MapEntry('$a', b));
+      });
+    }
+    final src = json['source'];
+    _migrate(modules, schema);
+    return Project(
+      name: (json['name'] as String?) ?? 'مشروع',
+      // A file written before the id existed has none: one is made for it and
+      // the store writes it under that id the first time it is read, so the
+      // migration happens once and nothing has to be renamed by hand.
+      id: json['id'] as String?,
+      // A file written before the tag existed is from the first model, and it
+      // says so rather than passing itself off as current.
+      engineVersion: (json['engine'] as num?)?.toInt() ?? 1,
+      modules: modules,
+      sourceBuild: src is Map ? src['build'] as String? : null,
+      sourceSha: src is Map ? src['sha'] as String? : null,
+      created:
+          DateTime.tryParse((json['created'] as String?) ?? '') ??
+          DateTime.now(),
+      modified:
+          DateTime.tryParse((json['modified'] as String?) ?? '') ??
+          DateTime.now(),
+    );
+  }
+}
+
+/// Brings a project written by an older version up to this one, in place.
+///
+/// Version 1 held one storey height for the whole building. Version 2 holds one
+/// per storey, so the old value is repeated for every storey the project has:
+/// nothing is invented and nothing is lost, the building is the one it was.
+void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
+  if (schema >= 2) return;
+  final model = modules['model'];
+  if (model == null) return;
+  if (model.containsKey('storeyHeights')) return;
+  final floors = (model['floors'] as num?)?.toInt() ?? 5;
+  final height = (model['storeyHeightM'] as num?)?.toDouble() ?? 3.1;
+  model['storeyHeights'] = List<double>.filled(floors < 1 ? 1 : floors, height);
+}
+
+/// A new project's identity: the clock in microseconds plus a counter, so two
+/// projects made in the same microsecond still differ. It is not a security
+/// token and does not need to be one; it only has to be unique among this
+/// phone's projects and stable for the life of the project.
+int _idCounter = 0;
+String newProjectId() =>
+    '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-${(_idCounter++).toRadixString(36)}';
+
+/// The folder projects live in now, and the one the first builds used. The
+/// rename is the app's, not the user's: a phone that has run the old build has
+/// his projects in the old folder, and losing one of those is not acceptable.
+const String kProjectsFolder = 'astruct-projects';
+const String kLegacyProjectsFolder = 'mansha-projects';
+
+/// Written into the new folder once every file from the old one is in it.
+/// Informational: the app decides by comparing files, never by this marker.
+const String kMigrationMarker = '.migrated-from-mansha';
+
+/// A storage step that failed, named so the screen can say where it happened
+/// instead of swallowing it. The path is the one the app tried, on the phone.
