@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'arabic_scan.dart';
+
 /// The engines carry no new Arabic.
 ///
 /// An engine that prints a sentence in one language is an engine no other
@@ -11,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// `engine_arabic_baseline.txt`; a new line is what this test stops.
 void main() {
   test('no new Arabic in lib/engine', () {
-    final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
     final Set<String> baseline = File('test/l10n/engine_arabic_baseline.txt')
         .readAsLinesSync()
         .where((String l) => l.trim().isNotEmpty)
@@ -21,10 +22,7 @@ void main() {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       if (e.path.endsWith('input/text/l10n.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
-      for (int i = 0; i < lines.length; i++) {
-        if (lines[i].trimLeft().startsWith('//')) continue;
-        if (!arabic.hasMatch(lines[i])) continue;
-        final String at = '${e.path}:${i + 1}';
+      for (final String at in arabicViolations(e.path, lines)) {
         if (!baseline.contains(at)) fresh.add(at);
       }
     }
