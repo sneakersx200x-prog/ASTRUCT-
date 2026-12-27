@@ -85,4 +85,31 @@ void main() {
           'a row written with a null limit and a bare pass:\n${bad.join('\n')}',
     );
   });
+
+  test('no row passes on a limit that is a constant, not a comparison', () {
+    // A limit written as a literal is the same defect wearing a number: 0.0 and
+    // double.infinity both compare as a number and neither is a clause's limit
+    // on this project. A limit that comes from a named constant is fine - the
+    // constant is where the clause lives.
+    final RegExp barePass = RegExp(r'verdict:\s*CheckVerdict\.pass\s*[,)]');
+    final RegExp constantLimit = RegExp(
+      r'limit:\s*(?:0(?:\.0+)?|double\.infinity|double\.negativeInfinity|infinity)\s*[,)]',
+    );
+    final List<String> bad = <String>[];
+    for (final FileSystemElement in Directory('lib').listSync(recursive: true)) {
+      if (FileSystemElement is! File || !FileSystemElement.path.endsWith('.dart')) {
+        continue;
+      }
+      final String source = FileSystemElement.readAsStringSync();
+      for (final String block in checkBlocks(source)) {
+        if (barePass.hasMatch(block) && constantLimit.hasMatch(block)) {
+          final int at = source.indexOf(block);
+          final int line = '\n'.allMatches(source.substring(0, at)).length + 1;
+          bad.add('${FileSystemElement.path}:$line');
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: 'a pass on a constant limit:\n${bad.join('\n')}');
+  });
+
 }

@@ -27,6 +27,7 @@ class ColumnCheck {
     this.unit = '',
     this.noteKey = '',
     this.noteArgs = const <String>[],
+    this.noteText = '',
     this.atMost = false,
   });
 
@@ -47,10 +48,17 @@ class ColumnCheck {
   final String noteKey;
   final List<String> noteArgs;
 
+  /// A sentence the engine built itself, used when the row has no key to look
+  /// up: the convergence line carries numbers the engine knows and the
+  /// dictionary cannot slot.
+  final String noteText;
+
   /// True where the clause puts a ceiling on the value rather than a floor.
   final bool atMost;
 
-  String note() => noteArgs.isEmpty ? tr(noteKey) : trf(noteKey, noteArgs);
+  String note() => noteText.isNotEmpty
+      ? noteText
+      : (noteArgs.isEmpty ? tr(noteKey) : trf(noteKey, noteArgs));
 }
 
 /// The six checks one column group carries.
@@ -146,6 +154,18 @@ List<ColumnCheck> columnChecks(
           'and they are not the same check.',
       atMost: true,
     ),
+    if (!g.settled || !g.sizeSettled)
+      ColumnCheck(
+        id: 'convergence',
+        nameEn: 'The section met its own demand',
+        value: g.sizeShortfallMm,
+        limit: 0,
+        unit: 'mm',
+        atMost: true,
+        verdict: CheckVerdict.review,
+        source: const SourceRef.method('the sizing loop\'s own exit'),
+        noteText: g.convergenceCheck,
+      ),
     ColumnCheck(
       id: 'slenderness',
       nameEn: 'Slenderness',

@@ -17,6 +17,7 @@
 
 import 'dart:math' as math;
 
+import '../../input/tools/outcome.dart';
 import '../loads/beam_loads.dart';
 import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
@@ -711,6 +712,8 @@ class ColumnGroupResult {
     required this.reactionKN,
     required this.storeyLoadKN,
     required this.settled,
+    this.sizeSettled = true,
+    this.sizeShortfallMm = 0,
     required this.settlePasses,
     required this.momentFactor,
     required this.mxKNm,
@@ -782,6 +785,15 @@ class ColumnGroupResult {
   /// it ran out of passes.
   final bool settled;
 
+  /// False when the section loop ran out of passes with the demand still above
+  /// the size it stopped on. The section is then smaller than what it is sized
+  /// for, and the row says so instead of publishing it as a design.
+  final bool sizeSettled;
+
+  /// How far the demand was above the published section, mm, on the larger of
+  /// the two sides. Zero when the section met its demand.
+  final double sizeShortfallMm;
+
   /// How many passes it took. Six is the cap; a row that used all six and was
   /// still moving did not settle.
   final int settlePasses;
@@ -793,11 +805,14 @@ class ColumnGroupResult {
   /// own last change, so the load on it is short and the section is small. It is
   /// refused here rather than printed: the numbers on the row are what the loop
   /// reached, not a design.
-  String get convergenceCheck => settled
-      ? 'OK settled in $settlePasses passes'
-      : 'REVIEW: did not settle in $settlePasses passes - the section was still '
+  String get convergenceCheck => !settled
+      ? 'REVIEW: did not settle in $settlePasses passes - the section was still '
             'growing when the loop stopped, so the load on it is short by its '
-            'own last increment of self weight and this row is not a design';
+            'own last increment of self weight and this row is not a design'
+      : !sizeSettled
+      ? 'REVIEW: the section did not meet its own demand in the passes it took '
+            '(${sizeShortfallMm.toStringAsFixed(0)} mm short)'
+      : 'OK settled in $settlePasses passes';
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
@@ -1024,6 +1039,31 @@ class ColumnsDesign {
   /// True when the column has no effective length and therefore no design.
   bool get effectiveLengthRefused => !config.effectiveLength.ok;
 
+  /// The refusal a screen prints when a group's section did not meet its own
+  /// demand: the code the outcome type already carries, with the two numbers it
+  /// needs. It is a refusal and not a review sentence because the section on the
+  /// row is smaller than what it was sized for, and nothing downstream of it is
+  /// a design.
+  Refused<ColumnGroupResult>? get sizeRefusal {
+    final List<ColumnGroupResult> short =
+        [for (final g in groups) if (!g.sizeSettled) g];
+    if (short.isEmpty) return null;
+    final ColumnGroupResult worst = short.reduce(
+      (ColumnGroupResult a, ColumnGroupResult b) =>
+          a.sizeShortfallMm >= b.sizeShortfallMm ? a : b,
+    );
+    return Refused<ColumnGroupResult>(
+      code: RefusalCode.didNotSettle,
+      numbers: <String, double>{
+        RefusalKeys.passes: worst.sizeSteps.toDouble(),
+        RefusalKeys.limit: 44,
+        RefusalKeys.shortfall: worst.sizeShortfallMm,
+      },
+      rows: short,
+      detail: 'the section loop stopped with the demand still above the size',
+    );
+  }
+
   String? get convergenceRefusal {
     final u = unsettled;
     if (u.isEmpty) return null;
@@ -1087,6 +1127,11 @@ class ColumnsDesign {
     final clear = List<double>.filled(8, 0);
     final storeyLoad = List<double>.filled(8, 0);
     final above = List<double>.filled(8, 0);
+    // Whether each group's section meets its own demand at the size the loop
+    // stopped on, and by how much it falls short when it does not.
+    final sizeSettledBy = List<bool>.filled(8, true);
+    final sizeShortfallBMm = List<double>.filled(8, 0);
+    final sizeShortfallHMm = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
     final puBase = List<double>.filled(8, 0);
 
@@ -1194,6 +1239,10 @@ class ColumnsDesign {
       var h = h0;
       var n = 0;
       var tookCarryStep = false;
+      // The loop has two ways out: it rests because the section meets its own
+      // demand, or it runs out of passes with the demand still above it. The
+      // second is a section smaller than what it is sized for, and it used to
+      // leave no trace: the count was stored and nothing read it.
       while (n < 40) {
         final s = sizeFrom(t, factor, b, h, ex, ey, lam);
         final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, 50));
@@ -1217,6 +1266,9 @@ class ColumnsDesign {
         n++;
         up = sizeFrom(t, factor, b, h, ex, ey, lam);
       }
+      sizeSettledBy[i] = up.$1 <= b + 1e-9 && up.$2 <= h + 1e-9;
+      sizeShortfallBMm[i] = up.$1 > b + 1e-9 ? up.$1 - b : 0.0;
+      sizeShortfallHMm[i] = up.$2 > h + 1e-9 ? up.$2 - h : 0.0;
       an[i] = b;
       ao[i] = h;
       steps[i] = n;
@@ -1609,6 +1661,11 @@ class ColumnsDesign {
           reactionKN: loc.reactionKN,
           storeyLoadKN: storeyLoad[i],
           settled: settled,
+          sizeSettled: sizeSettledBy[i],
+          sizeShortfallMm: math.max(
+            sizeShortfallBMm[i],
+            sizeShortfallHMm[i],
+          ),
           settlePasses: passes,
           momentFactor: factor,
           mxKNm: loc.mxKNm,
