@@ -893,14 +893,22 @@ class StairDrawing {
     flight(0, 0);
     // The half landing: a slab the width of the landing, level with the top of
     // the first flight.
+    //
+    // Its soffit is level with the soffits of the two flights where they meet
+    // it, and not one waist below its top face. One waist below left the
+    // landing's soffit 183 mm above the flight's, with nothing drawn between
+    // them: a reader measured a box floating over a line and read a 333 mm slab
+    // where the drawing means 150 of concrete measured perpendicular to the
+    // slope. The two soffits are one surface, so they are drawn as one.
+    final double landingSoffit = risePerFlight - riser - drop;
     segs.add(SheetSeg(
         SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun + landing, risePerFlight)));
-    segs.add(SheetSeg(SheetPoint(flightRun, risePerFlight - waist),
-        SheetPoint(flightRun + landing, risePerFlight - waist)));
+    segs.add(SheetSeg(SheetPoint(flightRun, landingSoffit),
+        SheetPoint(flightRun + landing, landingSoffit)));
     segs.add(SheetSeg(
-        SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun, risePerFlight - waist)));
+        SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun, landingSoffit)));
     segs.add(SheetSeg(SheetPoint(flightRun + landing, risePerFlight),
-        SheetPoint(flightRun + landing, risePerFlight - waist)));
+        SheetPoint(flightRun + landing, landingSoffit)));
     // The landing's own bar, at cover under its top face.
     segs.add(SheetSeg(
       SheetPoint(flightRun, risePerFlight - cover),
