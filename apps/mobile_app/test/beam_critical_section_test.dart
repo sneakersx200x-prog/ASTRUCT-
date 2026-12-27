@@ -86,10 +86,9 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('Critical section, shear'), findsOneWidget);
-    final body = t
-        .widgetList<Text>(find.byType(Text))
-        .map((w) => w.data ?? '')
-        .join('\n');
+    // The row's body sits below the fold on a phone-sized frame, and a list
+    // builds only what it can see: the page is read the whole way down.
+    final body = (await screenWords(t)).join('\n');
     expect(body, contains('cl 6-3-1-6 (٢), p.6-37'));
     expect(body, contains('the support face'));
     // The case it is not applying, named rather than left to be assumed.
