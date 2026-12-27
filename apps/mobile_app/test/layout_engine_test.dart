@@ -1039,4 +1039,43 @@ void main() {
       },
     );
   });
+  group('beta_p is the continuous length over the perimeter', () {
+    // Eq 4-82's beta_p: the length of the panel's continuous edges over the
+    // length of its whole perimeter. The numbers below are worked by hand, not
+    // read off the function.
+    double beta(double s, double l, int n, int o) =>
+        betaPFor(shortSpanM: s, longSpanM: l, n: n, o: o);
+
+    test('a panel with no continuous edge has beta 0', () {
+      // Simply supported on four sides: no continuous length at all.
+      expect(beta(4, 6, 0, 0), 0);
+    });
+
+    test('both edges across the short span is l over s plus l', () {
+      // 2 x 6 / (2 x (4 + 6)) = 12 / 20 = 0.6
+      expect(beta(4, 6, 2, 0), closeTo(0.6, 1e-12));
+    });
+
+    test('one edge across the short span is half of that', () {
+      // 1 x 6 / (2 x (4 + 6)) = 6 / 20 = 0.3
+      expect(beta(4, 6, 1, 0), closeTo(0.3, 1e-12));
+    });
+
+    test('all four edges continuous is 1', () {
+      // (2 x 6 + 2 x 4) / (2 x (4 + 6)) = 20 / 20 = 1
+      expect(beta(4, 6, 2, 2), closeTo(1, 1e-12));
+    });
+
+    test('the counts are clamped to the two edges of each direction', () {
+      // A count of five is not five edges: the panel has two.
+      expect(beta(4, 6, 5, 0), beta(4, 6, 2, 0));
+      expect(beta(4, 6, 0, 5), beta(4, 6, 0, 2));
+    });
+
+    test('a span that was not entered gives 0, not a division', () {
+      expect(beta(0, 6, 2, 0), 0);
+      expect(beta(4, 0, 2, 0), 0);
+    });
+  });
+
 }
