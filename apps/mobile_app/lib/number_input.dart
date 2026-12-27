@@ -27,11 +27,20 @@ String normalizeNumberText(String raw) {
       continue;
     }
     switch (rune) {
+      // Three marks that look alike and do three different jobs. ٫ is the
+      // decimal point, so it becomes the point. ، and ؛ separate one number
+      // from the next, so they become the separators the list reader splits on.
       case 0x066B: // ٫ Arabic decimal separator
+        out.write('.');
       case 0x060C: // ، Arabic comma
+        out.write(',');
       case 0x061B: // ؛ Arabic semicolon
+        out.write(';');
+      // ٬ is the thousands separator: it is inside one number, not between two.
+      // Dropped rather than turned into a comma, so ١٢٬٥٠٠ stays one number
+      // (12500) and does not become twelve and five hundred.
       case 0x066C: // ٬ Arabic thousands separator
-        out.write(rune == 0x066B ? '.' : ',');
+        break;
       case 0x200F: // right-to-left mark
       case 0x200E: // left-to-right mark
       case 0x00A0: // no-break space
@@ -84,14 +93,19 @@ int? parseInteger(String? raw) {
   return v.round();
 }
 
-/// A list of numbers from one field, split on anything that separates them in
-/// either script. Zeros and negatives are dropped: a span of zero is not a
-/// span, and the screens that call this treat the rest as the grid.
+/// A list of numbers from one field, split on the marks that separate one value
+/// from the next in either script: the comma, the semicolon (either one) and
+/// whitespace. The thousands mark is not one of them - it is inside a number,
+/// and normalizeNumberText has already dropped it - so ١٢٬٥٠٠ in a list is one
+/// span of 12500, and 5,6 is two spans.
+///
+/// Zeros and negatives are dropped: a span of zero is not a span, and the
+/// screens that call this treat the rest as the grid.
 List<double> parseNumberList(String? raw) {
   if (raw == null) return const [];
   final text = normalizeNumberText(raw);
   return text
-      .split(RegExp(r'[,\s;]+'))
+      .split(RegExp(r'[,;\s]+'))
       .where((s) => s.trim().isNotEmpty)
       .map(parseNumber)
       .whereType<double>()

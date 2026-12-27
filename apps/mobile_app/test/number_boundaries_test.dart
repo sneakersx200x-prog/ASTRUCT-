@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/layout_screen.dart';
+import 'package:astruct/number_input.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
 
@@ -172,6 +173,8 @@ const List<String> coveredFields = <String>[
   'Member angle deg (influence frame)',
   'Span dead load (influence)',
   'Span live load (influence)',
+  'Spans x (new project)',
+  'Spans y (new project)',
 ];
 
 final RegExp _parseCall = RegExp(r'(double|num|int)\.(tryParse|parse)\(');
@@ -239,6 +242,10 @@ void main() {
       'test/arabic_digits_charts_test.dart',
       'test/arabic_digits_chain_test.dart',
       'test/arabic_digits_analysis_test.dart',
+      // This file holds the list boxes' own cases, so a field named here is
+      // typed into here.
+      'test/number_boundaries_test.dart',
+      'test/arabic_digits_list_fields_test.dart',
     ].map((p) => File(p).readAsStringSync()).join('\n');
     // The screen is in brackets after the field's own name; the name is what
     // has to appear in the behavioural test.
@@ -390,5 +397,48 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
     });
+  });
+
+  // The boxes that hold a list of numbers rather than one number. The marks
+  // that separate values and the mark that sits inside a number are different
+  // characters, and reading them as the same one turned ١٢٬٥٠٠ into twelve and
+  // five hundred.
+  //
+  // Fields: Spans x (new project), Spans y (new project).
+  group('the lists a keyboard produces', () {
+    test('the thousands mark is inside a number, the comma is between two', () {
+      expect(
+        parseNumberList('١٢٬٥٠٠'),
+        [12500],
+        reason: '١٢٬٥٠٠ is one span of twelve thousand five hundred',
+      );
+      expect(parseNumberList('5,6'), [5, 6], reason: 'a comma separates values');
+      expect(
+        parseNumberList('٢٥٠؛٤٠٠'),
+        [250, 400],
+        reason: 'the Arabic semicolon separates values as well',
+      );
+      expect(
+        parseNumberList('5٬6'),
+        [56],
+        reason: '٬ is a thousands mark: 5٬6 is fifty-six, not five and six',
+      );
+      expect(parseNumberList('٥ ٦٫٥ ٥٫٢٥'), [5, 6.5, 5.25]);
+
+      // Both marks in one box: the thousands mark is inside the first number,
+      // the comma separates it from the second. A rule that cannot read this
+      // has the two marks confused, whatever it does with either alone.
+      expect(
+        parseNumberList('١٢٬٥٠٠,٥'),
+        [12500, 5],
+        reason: '١٢٬٥٠٠ is one number and , separates the ٥ from it',
+      );
+      expect(
+        parseNumberList('١٢٬٥٠٠٫٥'),
+        [12500.5],
+        reason: 'the thousands mark and the decimal point, both inside one number',
+      );
+    });
+
   });
 }

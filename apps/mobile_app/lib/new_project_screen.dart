@@ -47,12 +47,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     super.dispose();
   }
 
-  List<double> _spans(String text) => text
-      .split(RegExp(r'[,\s]+'))
-      .where((s) => s.trim().isNotEmpty)
-      .map((s) => parseNumber(s) ?? 0)
-      .where((v) => v > 0)
-      .toList();
+  List<double> _spans(String text) => parseNumberList(text);
 
   Future<void> _create() async {
     final name = _name.text.trim();
