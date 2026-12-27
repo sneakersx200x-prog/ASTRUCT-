@@ -307,6 +307,7 @@ class StairSpaceResult {
     required this.slopeDeg,
     required this.flightRunMm,
     required this.midLandingMm,
+    required this.landingThicknessMm,
     required this.requiredLengthMm,
     required this.requiredWidthMm,
     required this.widthMm,
@@ -326,6 +327,14 @@ class StairSpaceResult {
   final List<int> risersPerFlight;
 
   final double riserMm, treadMm, comfortMm, slopeDeg;
+
+  /// The thickness the landing was drawn with, carried from the input.
+  ///
+  /// The input has had it all along and the result did not, so the drawing read
+  /// the waist instead: an engineer who set the landing to 200 mm got a sheet
+  /// drawn at 150 and nothing said so. An input that does not reach the result
+  /// is an input the app ignores.
+  final double landingThicknessMm;
   final double flightRunMm, midLandingMm;
 
   /// What the arrangement needs of the opening, and what the opening gives.
@@ -417,6 +426,7 @@ class StairSpaceSolver {
         message: tr('The storey height is not entered in the building model.'),
       );
       return StairSpaceResult(
+        landingThicknessMm: i.landingThicknessMm,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: 0,
@@ -491,6 +501,7 @@ class StairSpaceSolver {
         ),
       );
       return _result(
+        landingThicknessMm: i.landingThicknessMm,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: totalRisers,
@@ -537,6 +548,7 @@ class StairSpaceSolver {
         ),
       );
       return _result(
+        landingThicknessMm: i.landingThicknessMm,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: totalRisers,
@@ -678,6 +690,7 @@ class StairSpaceSolver {
     }
 
     return _result(
+      landingThicknessMm: i.landingThicknessMm,
       layout: layout,
       fits: fits,
       totalRisers: totalRisers,
@@ -769,6 +782,7 @@ class StairSpaceSolver {
   }
 
   static StairSpaceResult _result({
+    required double landingThicknessMm,
     required StairLayout layout,
     required bool fits,
     required int totalRisers,
@@ -800,6 +814,7 @@ class StairSpaceSolver {
       slopeDeg: slope,
       flightRunMm: flightRunMm,
       midLandingMm: midLandingMm,
+      landingThicknessMm: landingThicknessMm,
       requiredLengthMm: requiredLengthMm,
       requiredWidthMm: requiredWidthMm,
       widthMm: widthMm,
