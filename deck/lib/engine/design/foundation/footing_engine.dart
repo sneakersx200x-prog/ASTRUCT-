@@ -482,8 +482,7 @@ class FootingResult {
   /// "passed" came to be spelled four different ways.
   List<Check> toChecks() => [
     Check(
-      nameEn: 'Thickness iteration',
-      nameAr: 'تكرار السماكة',
+      nameKey: 'Thickness iteration',
       verdict: !sizingIterated
           ? CheckVerdict.notComputed
           : sizingConverged
@@ -496,8 +495,7 @@ class FootingResult {
       id: 'footing.sizing',
     ),
     Check(
-      nameEn: 'Bearing pressure',
-      nameAr: 'ضغط التربة',
+      nameKey: 'Bearing pressure',
       verdict: pressureWithinAllowable ? CheckVerdict.pass : CheckVerdict.fail,
       source: SourceRef.method('net allowable less the footing own weight'),
       value: utilisation,
@@ -505,8 +503,7 @@ class FootingResult {
       id: 'footing.pressure',
     ),
     Check(
-      nameEn: 'Full contact',
-      nameAr: 'تلامس كامل',
+      nameKey: 'Full contact',
       verdict: fullContact ? CheckVerdict.pass : CheckVerdict.fail,
       source: SourceRef.method('eccentricity inside the kern'),
       value: eccentricityRatio,
@@ -519,8 +516,7 @@ class FootingResult {
     // the eccentricity is past the kern, whether the dowel is bent), and they
     // stay as plain getters so nothing reads a description as a verdict.
     Check(
-      nameEn: 'Anchorage',
-      nameAr: 'التثبيت',
+      nameKey: 'Anchorage',
       verdict: anchorageSatisfied ? CheckVerdict.pass : CheckVerdict.fail,
       source: SourceRef.method('available embedment against the required length'),
       value: availableEmbedmentMm,
@@ -528,8 +524,7 @@ class FootingResult {
       id: 'footing.anchorage',
     ),
     Check(
-      nameEn: 'Embedment floor',
-      nameAr: 'الحد الأدنى للتثبيت',
+      nameKey: 'Embedment floor',
       verdict: embedmentFloorMet ? CheckVerdict.pass : CheckVerdict.fail,
       source: SourceRef.method('the clause floor on the embedment'),
       value: availableEmbedmentMm,
@@ -537,8 +532,7 @@ class FootingResult {
       id: 'footing.embedment',
     ),
     Check(
-      nameEn: 'Tension route',
-      nameAr: 'مسار الشد',
+      nameKey: 'Tension route',
       verdict: tensionRouteMet ? CheckVerdict.pass : CheckVerdict.fail,
       source: SourceRef.method('embedment against the dowel tension length'),
       value: availableEmbedmentMm,
