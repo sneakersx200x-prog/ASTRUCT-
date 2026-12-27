@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 /// Small pill: OK / Review / Note / Fail.
 class StatusChip extends StatelessWidget {
@@ -53,7 +54,7 @@ class StatusChip extends StatelessWidget {
         children: <Widget>[
           Icon(iconOf(status), size: compact ? 12 : 13, color: c),
           const SizedBox(width: 4),
-          Text(
+          AppText(
             _text(context),
             maxLines: 1,
             style: ts(context, size: compact ? 11 : 11.5, weight: FontWeight.w600, color: c, height: 1.1),

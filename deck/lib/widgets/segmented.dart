@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 class SegOption<T> {
   const SegOption(this.value, this.label);
@@ -51,7 +52,7 @@ class Segmented<T> extends StatelessWidget {
                   ? <BoxShadow>[BoxShadow(color: const Color(0x14000000), blurRadius: 4, offset: const Offset(0, 1))]
                   : null,
             ),
-            child: Text(
+            child: AppText(
               o.label,
               maxLines: 1,
               style: ts(context, size: 12, weight: FontWeight.w600, color: sel ? t.text : t.muted),

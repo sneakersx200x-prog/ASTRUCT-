@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/project_store.dart';
+import '../engine/input/tools/number_input.dart';
 import '../state/app_state.dart';
+import '../design/sheet_field.dart';
 import '../theme/text.dart';
+import '../engine/input/text/l10n.dart';
 import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
+import '../widgets/segmented.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
 import '../data/models.dart';
+import '../design/app_text.dart';
 
 /// The inputs, and the two numbers the code derives from them before any design
 /// starts: the largest nominal aggregate the beam's own formwork and spacing
@@ -33,11 +39,31 @@ class _InputsScreenState extends State<InputsScreen> {
   ProjectInputs? _inputs;
   String? _error;
 
+  /// The same store the rest of the app opens his projects with: the directory
+  /// order and the file format are its business, not this screen's.
+  final ProjectStore _store = ProjectStore();
+
+  /// One controller per field, keyed by module and key. They are made once per
+  /// project and never re-filled on a rebuild: a rebuild that wrote the value
+  /// back would put it under his cursor while he is still typing it.
+  final Map<String, TextEditingController> _fields =
+      <String, TextEditingController>{};
+
+  @override
+  void dispose() {
+    for (final TextEditingController c in _fields.values) {
+      c.dispose();
+    }
+    _store.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
     if (widget.inputs != null) {
       _inputs = widget.inputs;
+      _seedFields();
     } else {
       _load();
     }
@@ -48,18 +74,20 @@ class _InputsScreenState extends State<InputsScreen> {
     super.didUpdateWidget(old);
     if (widget.inputs != null && widget.inputs != old.inputs) {
       setState(() => _inputs = widget.inputs);
+      _seedFields();
     }
   }
 
   Future<void> _load() async {
     try {
-      final store = ProjectStore();
-      final projects = await store.list();
+      final projects = await _store.list();
       if (projects.isEmpty) {
         setState(() => _inputs = const ProjectInputs.empty());
+        _seedFields();
         return;
       }
       final p = projects.first;
+      _store.setActive(p);
       setState(() {
         _inputs = ProjectInputs(
           project: p,
@@ -67,9 +95,64 @@ class _InputsScreenState extends State<InputsScreen> {
           columnLeastDimensionMm: p.number('column', 'least', 300),
         );
       });
+      _seedFields();
     } catch (e) {
       setState(() => _error = '$e');
     }
+  }
+
+  String? _seededFor;
+
+  /// Fills every field from the project, once per project.
+  ///
+  /// An empty field means the project does not hold that value. The app opening
+  /// on 12.5 and him having entered 12.5 are two different things, and the
+  /// field may only show the second: the fallback is a hint, not a value.
+  void _seedFields() {
+    final Project? p = _inputs?.project;
+    final String id = p?.id ?? '';
+    if (_seededFor == id && _fields.isNotEmpty) return;
+    final Map<String, TextEditingController> old =
+        Map<String, TextEditingController>.of(_fields);
+    _fields.clear();
+    _seededFor = id;
+    for (final _NumField f in _kFields) {
+      final double? v = p?.value<num>(f.module, f.key)?.toDouble();
+      _fields['${f.module}.${f.key}'] =
+          TextEditingController(text: v == null ? '' : _num(v));
+    }
+    if (old.isNotEmpty) {
+      // The old ones are still attached to the tree for this frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final TextEditingController c in old.values) {
+          c.dispose();
+        }
+      });
+    }
+  }
+
+  /// One keystroke, one write.
+  ///
+  /// The text goes through normalizeNumberText first, so the digits his Arabic
+  /// keyboard offers (٤, ٦٫٥) are the same number as 4 and 6.5, and an emptied
+  /// field withdraws the value instead of storing a zero.
+  void _onEdit(_NumField f, String raw) {
+    final Project? p = _inputs?.project;
+    if (p == null) return;
+    final String text = normalizeNumberText(raw).trim();
+    if (text.isEmpty) {
+      p.clear(f.module, f.key);
+      _store.saveSoon(p);
+      setState(() {});
+      return;
+    }
+    final double? v = double.tryParse(text);
+    // Half a number is not a number: leave what the project holds until it
+    // parses, so a cover of 25 does not become 2 on the way to 250.
+    if (v == null || v <= 0) return;
+    p.setValue(f.module, f.key, v);
+    _store.saveSoon(p);
+    setState(() {});
   }
 
   @override
@@ -85,8 +168,8 @@ class _InputsScreenState extends State<InputsScreen> {
 
         if (inputs == null) {
           return Center(
-            child: Text(
-              _error == null ? '...' : 'المشروع مقروءش: $_error',
+            child: AppText(
+              _error == null ? '...' : trf('the project could not be read: {0}', <String>['$_error']),
               style: ts(context, size: 13, color: _error == null ? t.muted : t.fail),
             ),
           );
@@ -117,24 +200,30 @@ class _InputsScreenState extends State<InputsScreen> {
             children: <Widget>[
               _title(context, t, inputs),
               const SizedBox(height: 18),
+              _editCard(context, t, inputs),
+              const SizedBox(height: 18),
               _numbers(context, t, inner, beam, governing),
               const SizedBox(height: 18),
               SectionCard(
-                title: 'فحوص الركام',
-                subtitle: 'الركام الاسمي ${_num(inputs.number('cover', 'aggregateSize', 20))} مم',
+                title: tr('AGGREGATE CHECKS'),
+                subtitle: trf('nominal aggregate {0} mm', <String>[_num(inputs.number('cover', 'aggregateSize', 20))]),
                 child: _checksTable(context, t, beam),
               ),
               const SizedBox(height: 18),
               SectionCard(
-                title: 'الغطاء',
+                title: tr('COVER'),
                 subtitle: covers.complete
-                    ? 'كل قيم الغطاء موجودة في المشروع'
-                    : 'ناقص: ${covers.unset.join(' · ')}',
+                    ? tr('every cover value is saved in the project file')
+                    : trf(
+                        'not saved in the project file, so the values below are '
+                        'defaults: {0}',
+                        <String>[covers.unset.map(tr).join(' · ')],
+                      ),
                 child: _coverTable(context, t, covers.covers, governing),
               ),
               const SizedBox(height: 18),
-              Text(
-                'الأرقام من محرك الركام على مدخلات المشروع، وكل صف بيقول بنده وصفحته.',
+              AppText(
+                tr('The numbers come from the aggregate engine on the project inputs, and every row names its clause and page.'),
                 style: ts(context, size: 12, color: t.muted),
               ),
             ],
@@ -147,18 +236,118 @@ class _InputsScreenState extends State<InputsScreen> {
   // -------------------------------------------------------------- sections
 
   Widget _title(BuildContext context, AppTokens t, ProjectInputs inputs) {
-    final String name = inputs.project?.name ?? 'مفيش مشروع مفتوح';
+    final String name = inputs.project?.name ?? tr('no project is open');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('المدخلات', style: ts(context, size: 22, weight: FontWeight.w600)),
+        AppText(tr('INPUTS'), style: ts(context, size: 22, weight: FontWeight.w600)),
         const SizedBox(height: 4),
         Row(
           children: <Widget>[
-            Text(name, style: ts(context, size: 13, color: t.muted)),
+            AppText(name, style: ts(context, size: 13, color: t.muted)),
             const SizedBox(width: 8),
-            Tag(inputs.supplied ? 'من المشروع' : 'مفيش مدخلات'),
+            Tag(inputs.supplied ? tr('from the project') : tr('no inputs')),
           ],
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------- the fields
+
+  /// The numbers he types, bound to the project.
+  ///
+  /// Every one of them is a value the engine reads by name from the project,
+  /// and every change is written into the file it came from: a screen that
+  /// shows the right number and does not keep it is the same defect as a slab
+  /// thickness that comes back wrong on the next open.
+  Widget _editCard(BuildContext context, AppTokens t, ProjectInputs inputs) {
+    final Project? p = inputs.project;
+    return SectionCard(
+      title: tr('VALUES'),
+      subtitle: p == null
+          ? tr('no project is open, so the values will not be saved')
+          : trf('saved in the project file: {0}', <String>[p.fileName]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (int i = 0; i < _kFields.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(height: 10),
+            _numRow(context, t, _kFields[i], p),
+          ],
+          const SizedBox(height: 16),
+          _choiceRow(
+            context,
+            t,
+            tr('Exposure class'),
+            'cover',
+            'exposure',
+            'carbonation',
+            <SegOption<String>>[
+              for (final ExposureClass e in ExposureClass.values)
+                SegOption<String>(e.name, tr(e.label)),
+            ],
+            p,
+          ),
+          const SizedBox(height: 10),
+          _choiceRow(
+            context,
+            t,
+            tr('Aggregate type'),
+            'cover',
+            'aggregate',
+            'carbonate',
+            <SegOption<String>>[
+              for (final AggregateType a in AggregateType.values)
+                SegOption<String>(a.name, tr(a.label)),
+            ],
+            p,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _numRow(BuildContext context, AppTokens t, _NumField f, Project? p) {
+    // One shared field for every number on the deck: the unit comes from the
+    // unit map, the number sits on the right of it in Arabic, and a field with
+    // no value carries no unit because a refusal is not a quantity.
+    return SheetField(
+      label: f.label,
+      controller: _fields['${f.module}.${f.key}']!,
+      unit: f.unit,
+      source: f.note.isEmpty ? null : f.note,
+      hint: _num(f.fallback),
+      onChanged: (String raw) => _onEdit(f, raw),
+    );
+  }
+
+  Widget _choiceRow(
+    BuildContext context,
+    AppTokens t,
+    String label,
+    String module,
+    String key,
+    String fallback,
+    List<SegOption<String>> options,
+    Project? p,
+  ) {
+    final String value = p?.value<String>(module, key) ?? fallback;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: AppText(label,
+              style: ts(context, size: 13, weight: FontWeight.w500)),
+        ),
+        Segmented<String>(
+          options: options,
+          value: value,
+          onChanged: (String v) {
+            if (p == null) return;
+            p.setValue(module, key, v);
+            _store.saveSoon(p);
+            setState(() {});
+          },
         ),
       ],
     );
@@ -186,9 +375,9 @@ class _InputsScreenState extends State<InputsScreen> {
     final Widget a = _figure(
       context,
       t,
-      label: 'أقصى مقاس اسمي للركام',
+      label: 'Largest nominal aggregate',
       value: limit == null ? '—' : _num(limit),
-      unit: 'مم',
+      unit: 'mm',
       source: governs == null
           ? ''
           : '${governs.title} · ${governs.clause} · ${governs.page}',
@@ -197,9 +386,9 @@ class _InputsScreenState extends State<InputsScreen> {
     final Widget b = _figure(
       context,
       t,
-      label: 'الغطاء الحاكم',
+      label: 'Governing cover',
       value: governing.requiredMm <= 0 ? '—' : _num(governing.requiredMm),
-      unit: 'مم',
+      unit: 'mm',
       source: _governingSource(governing),
       state: governing.requiredMm <= 0 ? CheckState.review : CheckState.pass,
     );
@@ -229,7 +418,7 @@ class _InputsScreenState extends State<InputsScreen> {
     required CheckState state,
   }) {
     return SectionCard(
-      title: label,
+      title: tr(label),
       trailing: _chip(state),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,14 +427,14 @@ class _InputsScreenState extends State<InputsScreen> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(value, style: ts(context, size: 34, weight: FontWeight.w600)),
+              AppText(value, style: ts(context, size: 34, weight: FontWeight.w600)),
               const SizedBox(width: 6),
-              Text(unit, style: ts(context, size: 13, color: t.muted)),
+              AppText(unitOf(unit), style: ts(context, size: 13, color: t.muted)),
             ],
           ),
           if (source.isNotEmpty) ...<Widget>[
             const SizedBox(height: 6),
-            Text(source, style: ts(context, size: 11.5, color: t.faint)),
+            AppText(source, style: ts(context, size: 11.5, color: t.faint)),
           ],
         ],
       ),
@@ -267,9 +456,9 @@ class _InputsScreenState extends State<InputsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(c.title, style: ts(context, size: 13)),
+                    AppText(c.title, style: ts(context, size: 13)),
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       c.reason,
                       style: ts(context, size: 11.5, color: t.muted),
                     ),
@@ -281,12 +470,18 @@ class _InputsScreenState extends State<InputsScreen> {
                 child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
-                  Text(
-                    c.limitMm == null ? '—' : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                  AppText(
+                    // A row nobody could compute prints words, not a zero: '0 / 30'
+                    // reads as a measured zero gap between bars.
+                    c.missingInput
+                        ? tr('not computed')
+                        : (c.limitMm == null
+                              ? '—'
+                              : '${_num(c.actualMm)} / ${_num(c.limitMm!)}'),
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
-                  Text('${c.clause} · ${c.page}', style: ts(context, size: 10.5, color: t.faint)),
+                  AppText('${c.clause} · ${c.page}', style: ts(context, size: 10.5, color: t.faint)),
                 ],
               ),
               ),
@@ -308,32 +503,37 @@ class _InputsScreenState extends State<InputsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: <Widget>[
-          Expanded(child: Text(what, style: ts(context, size: 12.5))),
-          if (governs) ...<Widget>[const Tag('حاكم'), const SizedBox(width: 8)],
-          Text(value, style: ts(context, size: 12.5, color: t.muted)),
+          Expanded(child: AppText(what, style: ts(context, size: 12.5))),
+          if (governs) ...<Widget>[Tag(tr('governs')), const SizedBox(width: 8)],
+          AppText(
+            // A spacing nobody entered is not a zero: '0 / 30' reads as a
+            // measured zero, and a zero gap between bars is not a design.
+            value,
+            style: ts(context, size: 12.5, color: t.muted),
+          ),
         ],
       ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        row('بلاطة', '${_num(c.slabMm)} مم'),
-        row('كمرة', '${_num(c.beamMm)} مم', governs: g.governing == 'الحريق'),
-        row('عمود', '${_num(c.columnMm)} مم'),
-        row('قاعدة', '${_num(c.footingMm)} مم'),
-        row('مدة الحريق', '${_num(c.fireHours)} ساعة'),
+        row(tr('Slab'), '${_num(c.slabMm)} ${unitOf('mm')}'),
+        row(tr('Beam'), '${_num(c.beamMm)} ${unitOf('mm')}', governs: _plain(g.governing) == _plain(kCoverFromFire)),
+        row(tr('Column'), '${_num(c.columnMm)} ${unitOf('mm')}'),
+        row(tr('Footing'), '${_num(c.footingMm)} ${unitOf('mm')}'),
+        row(tr('Fire period'), '${_num(c.fireHours)} ${unitOf('h')}'),
       ],
     );
   }
 
   Widget _chip(CheckState s) {
     if (s == CheckState.pass) {
-      return StatusChip(status: CheckStatus.ok, label: 'مطابق', compact: true);
+      return StatusChip(status: CheckStatus.ok, label: tr('passes'), compact: true);
     }
     if (s == CheckState.fail) {
-      return StatusChip(status: CheckStatus.fail, label: 'مش مطابق', compact: true);
+      return StatusChip(status: CheckStatus.fail, label: tr('fails'), compact: true);
     }
-    return StatusChip(status: CheckStatus.review, label: 'مراجعة', compact: true);
+    return StatusChip(status: CheckStatus.review, label: tr('review'), compact: true);
   }
 }
 
@@ -341,10 +541,16 @@ class _InputsScreenState extends State<InputsScreen> {
 String _governingSource(GoverningCover g) {
   if (g.governing.isEmpty) return '';
   for (final CoverContributor c in g.contributors) {
-    if (c.what == g.governing) return '${c.what} · ${c.source}';
+    if (_plain(c.what) == _plain(g.governing)) {
+      return '${tr(c.what)} · ${tr(c.source)}';
+    }
   }
-  return g.governing;
+  return tr(g.governing);
 }
+
+/// Compare keys with their shaping marks stripped, so a key typed with a
+/// different form of the same letters is still the same key.
+String _plain(String s) => s.replaceAll(RegExp(r'[\u200B-\u200F\u2066-\u2069]'), '');
 
 String _num(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
@@ -360,3 +566,38 @@ double _fireCoverMm(CoverInputs c) {
   if (c.fireHours <= 0) return 0;
   return c.beamMm;
 }
+
+/// One number the screen edits, and where the engine reads it from.
+class _NumField {
+  const _NumField(
+    this.module,
+    this.key,
+    this.label,
+    this.note,
+    this.fallback,
+    this.unit,
+  );
+
+  final String module;
+  final String key;
+  final String label;
+  final String note;
+
+  /// His sheet's value, shown as a hint and never stored on his behalf.
+  final double fallback;
+  final String unit;
+}
+
+/// The keys the cover rule and the aggregate engine read by name. Every one of
+/// them is in `project_inputs.dart`; the defaults are his Inputs sheet's.
+const List<_NumField> _kFields = <_NumField>[
+  _NumField('cover', 'slab', 'Slab cover', 'Inputs C32 · table 2-25', 20, 'mm'),
+  _NumField('cover', 'beam', 'Beam cover', 'Inputs C33 · table 2-26', 25, 'mm'),
+  _NumField('cover', 'column', 'Column cover', 'Inputs C34 · table 2-28', 25, 'mm'),
+  _NumField('cover', 'footing', 'Footing cover', 'Inputs C35', 50, 'mm'),
+  _NumField('cover', 'slabThickness', 'Slab thickness', '', 140, 'mm'),
+  _NumField('cover', 'fireHours', 'Fire resistance period', 'the fire rule 2-39', 2, 'h'),
+  _NumField('cover', 'aggregateSize', 'Nominal aggregate size', '', 20, 'mm'),
+  _NumField('beam', 'width', 'Beam width', 'table 2-26', 250, 'mm'),
+  _NumField('cover', 'columnLeast', 'Least column dimension', 'table 2-28', 300, 'mm'),
+];

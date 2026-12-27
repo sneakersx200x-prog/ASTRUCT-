@@ -120,3 +120,14 @@ jobs:
         with:
           name: deck-apk
           path: deck/build/app/outputs/flutter-apk/app-release.apk
+      # A picture of the inputs screen for the report. This is not the gate:
+      # the file is deliberately not named *_test.dart, `flutter test` above
+      # does not run it, and the step cannot fail the build.
+      - name: render the inputs screen
+        run: flutter test --update-goldens test/inputs_render.dart || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inputs-render
+          path: deck/test/goldens/inputs_screen_ar.png
+          if-no-files-found: warn
