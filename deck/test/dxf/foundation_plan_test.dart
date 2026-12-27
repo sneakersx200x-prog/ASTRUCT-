@@ -6,6 +6,7 @@ import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/report/plate_page.dart';
 
+import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/foundation_plan_dxf.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -156,6 +157,50 @@ void main() {
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-03-plan.pdf').writeAsBytesSync(bytes);
+  });
+
+  test('each pad is drawn at its own size, and the sizes differ', () {
+    final plan = FoundationPlanDxf(model: m, pads: placed.pads);
+    final doc = plan.build(sheet: false);
+    final polys = doc.entities.whereType<DxfPolyline>().toList();
+
+    for (final p in placed.pads) {
+      final cx = p.xM * 1000;
+      final cy = p.yM * 1000;
+      final rect = polys.where((q) {
+        final xs = q.points.map((e) => e.x);
+        final ys = q.points.map((e) => e.y);
+        final rx = (xs.reduce((a, b) => a < b ? a : b) +
+                xs.reduce((a, b) => a > b ? a : b)) /
+            2;
+        final ry = (ys.reduce((a, b) => a < b ? a : b) +
+                ys.reduce((a, b) => a > b ? a : b)) /
+            2;
+        return (rx - cx).abs() < 1 && (ry - cy).abs() < 1;
+      }).toList();
+      expect(rect, hasLength(1), reason: '${p.id} is not drawn once');
+      final xs = rect.first.points.map((e) => e.x).toList();
+      final ys = rect.first.points.map((e) => e.y).toList();
+      final w = xs.reduce((a, b) => a > b ? a : b) -
+          xs.reduce((a, b) => a < b ? a : b);
+      final l = ys.reduce((a, b) => a > b ? a : b) -
+          ys.reduce((a, b) => a < b ? a : b);
+      expect(w, closeTo(p.widthM * 1000, 0.5),
+          reason: '${p.id} is drawn at another width than it was designed');
+      expect(l, closeTo(p.lengthM * 1000, 0.5),
+          reason: '${p.id} is drawn at another length than it was designed');
+    }
+
+    // And the sizes on the plan are not one size: a plan that draws a 1.9 m pad
+    // like a 2.7 m pad is a plan a man cannot tell two footings apart on.
+    final widths = {for (final p in placed.pads) p.widthM};
+    expect(widths.length, greaterThan(1),
+        reason: 'the design gives more than one pad size here');
+    // The ratio between two pads' drawn widths is the ratio between their sizes.
+    final big = placed.pads.reduce((a, b) => a.widthM > b.widthM ? a : b);
+    final small = placed.pads.reduce((a, b) => a.widthM < b.widthM ? a : b);
+    expect(big.widthM / small.widthM, closeTo(3150 / 2250, 0.02),
+        reason: 'the plan draws the sizes in proportion');
   });
 
   test('every different pad size has a schedule of its own', () {
