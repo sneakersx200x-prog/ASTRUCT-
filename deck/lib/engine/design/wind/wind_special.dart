@@ -25,6 +25,8 @@ import './wind_engine.dart';
 import './wind_gates.dart';
 import '../../input/tools/wind_tables.dart';
 
+export '../../input/tools/wind_tables.dart';
+
 /// One line of a special case's card: a label and the value beside it.
 class WindLine {
   const WindLine(this.label, this.value, {this.source = '', this.note = ''});
@@ -901,26 +903,6 @@ WindCaseResult domeDesign({
 // and the page prints no position rule, so the app asks rather than assumes.
 // ---------------------------------------------------------------------------
 
-enum WindCanopyPosition { aboveBuilding, onGround }
-
-class WindCanopyInputs {
-  const WindCanopyInputs({
-    required this.slopeDeg,
-    required this.widthM,
-    required this.depthM,
-    required this.position,
-  });
-
-  final double? slopeDeg;
-
-  /// The canopy's width across the wind.
-  final double? widthM;
-
-  /// The canopy's depth along the wind, d in the table.
-  final double? depthM;
-
-  final WindCanopyPosition? position;
-}
 
 WindCaseResult canopyDesign({
   required double qKnm2,

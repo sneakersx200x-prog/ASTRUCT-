@@ -11,7 +11,7 @@
 
 import 'dart:convert';
 
-import '../../design/seismic/seismic_engine.dart';
+import 'seismic_inputs.dart';
 
 /// The module name in the project file.
 const String kSeismicModule = 'seismic';

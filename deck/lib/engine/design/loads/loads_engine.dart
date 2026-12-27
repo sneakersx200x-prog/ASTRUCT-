@@ -229,14 +229,4 @@ const Map<String, double> referenceLoads = {
 };
 
 /// The inputs a new project starts from: his file's values.
-LoadsInputs referenceLoadsInputs() => const LoadsInputs(
-  gConc: 25,
-  tSlab: 140,
-  finishes: 1.995,
-  plaster: 0.4,
-  partitions: 1,
-  extra: 0,
-  roofFinishes: 2,
-  live: 2,
-  roofLive: 2,
-);
+

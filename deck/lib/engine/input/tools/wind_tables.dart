@@ -1263,3 +1263,24 @@ TableReading? frameCf({
         'is refused, not filled in',
   );
 }
+
+enum WindCanopyPosition { aboveBuilding, onGround }
+
+class WindCanopyInputs {
+  const WindCanopyInputs({
+    required this.slopeDeg,
+    required this.widthM,
+    required this.depthM,
+    required this.position,
+  });
+
+  final double? slopeDeg;
+
+  /// The canopy's width across the wind.
+  final double? widthM;
+
+  /// The canopy's depth along the wind, d in the table.
+  final double? depthM;
+
+  final WindCanopyPosition? position;
+}

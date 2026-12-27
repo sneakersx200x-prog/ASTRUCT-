@@ -8,7 +8,7 @@
 // The starter numbers are two 1500 kN columns five metres apart on 200 kN/m²
 // soil - an ordinary pair, not a design. They are a starting point an engineer
 // edits.
-import '../../design/foundation/combined_footing_engine.dart';
+import 'combined_footing_input.dart';
 
 class CombinedFootingProject {
   CombinedFootingProject({CombinedFootingInput? input})
@@ -30,10 +30,6 @@ class CombinedFootingProject {
   /// a reference test standing in for «has he set this», and it answers yes for
   /// any equal footing built at run time.
   bool edited;
-
-  /// The design, or null when the project has not given the soil report's
-  /// pressure or the two grades.
-  CombinedFootingDesign? design() => CombinedFootingDesign.tryFrom(input);
 
   void update(CombinedFootingInput next) {
     input = next;

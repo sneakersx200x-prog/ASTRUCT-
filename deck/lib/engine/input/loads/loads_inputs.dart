@@ -73,3 +73,20 @@ class LoadsInputs {
 
   bool get complete => missing.isEmpty;
 }
+
+/// His sheet's own reference set: the numbers the Loads sheet is built on.
+///
+/// It is a fixture, not a default - a design that needs an input he has not
+/// entered still refuses - and it lives with the inputs because that is what it
+/// returns.
+LoadsInputs referenceLoadsInputs() => const LoadsInputs(
+  gConc: 25,
+  tSlab: 140,
+  finishes: 1.995,
+  plaster: 0.4,
+  partitions: 1,
+  extra: 0,
+  roofFinishes: 2,
+  live: 2,
+  roofLive: 2,
+);

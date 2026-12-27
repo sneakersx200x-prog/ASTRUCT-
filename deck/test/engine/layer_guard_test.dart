@@ -20,25 +20,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The input files that still import a design, with the design file they take.
 const _knownInversions = <String, Set<String>>{
-  // What is left is one kind of edge, not nine: a project object that stores a
-  // type the design engine defines - `LoadsInputs` from the loads engine, the
-  // wind and seismic input classes, the combined footing's. The object is an
-  // input and the class is a design's, so the class belongs in `input/` beside
-  // the values it holds. Moving those four classes is the next cut; until then
-  // these five lines are the whole of the debt.
-  // The load model is the one that reads a design for a single function:
-  // referenceLoadsInputs, the sheet's own reference set, which the engine owns.
-  'lib/engine/input/loads/load_model.dart': {'design/loads/loads_engine.dart'},
-  'lib/engine/input/project/combined_footing_project.dart': {
-    'design/foundation/combined_footing_engine.dart',
-  },
-  'lib/engine/input/project/seismic_project.dart': {
-    'design/seismic/seismic_engine.dart',
-  },
-  'lib/engine/input/project/wind_project.dart': {
-    'design/wind/wind_engine.dart',
-    'design/wind/wind_special.dart',
-  },
+  // Empty, and it stays empty. Every input that reached into a design has been
+  // cut: the shared rules went to input/tools, the verdict state to results/,
+  // the input classes and their enums to input/ beside the values they hold,
+  // and the one design() convenience a project object carried became an
+  // extension on the design side. A line appearing here again is a new
+  // inversion, and the fix is to move the class rather than to add it.
 };
 
 final _import = RegExp(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""",

@@ -11,6 +11,7 @@
 // not a second method.
 
 import '../../input/project/combined_footing_input.dart';
+import '../../input/project/combined_footing_project.dart';
 
 export '../../input/project/combined_footing_input.dart';
 import 'dart:math' as math;
@@ -457,4 +458,14 @@ class CombinedFootingDesign {
     strapSectionAdequate =
         strapMomentKnm.abs() <= muLimit && strapShearRatio <= 1.0;
   }
+}
+
+/// The design a project's own inputs give, or null when the soil report's
+/// pressure or the two grades are missing.
+///
+/// It used to be a method on the project object, which meant the input had to
+/// know the engine. The design knows its input; that is the direction the
+/// layers run.
+extension CombinedFootingProjectDesign on CombinedFootingProject {
+  CombinedFootingDesign? design() => CombinedFootingDesign.tryFrom(input);
 }

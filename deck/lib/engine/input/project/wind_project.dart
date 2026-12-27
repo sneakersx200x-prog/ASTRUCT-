@@ -12,9 +12,9 @@
 
 import 'dart:convert';
 
-import '../../design/wind/wind_engine.dart';
+import 'wind_inputs.dart';
 import '../tools/wind_tables.dart';
-import '../../design/wind/wind_special.dart';
+import '../tools/wind_tables.dart';
 
 /// The module name in the project file.
 const String kWindModule = 'wind';
