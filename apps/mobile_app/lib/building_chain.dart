@@ -209,7 +209,8 @@ class BuildingChain {
   /// What reaches the soil over the whole building: the ground floor's chain
   /// takes every storey's load, so the soil's figure is read there, not summed
   /// over the storeys - summing would count the footings once per storey.
-  double get soilKN => storeys.fold(0.0, (a, s) => a + s.chain.soilTotalKN);
+  double get soilKN =>
+      storeys.isEmpty ? 0 : storeys.first.chain.soilTotalKN;
 
   /// The building's one number: what the storeys put in, less what the soil
   /// takes. Null while a storey's slab load is missing.

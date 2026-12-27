@@ -11,7 +11,8 @@
 //
 // The numbers below are this test's own building - a bare model, no wall on it,
 // no project behind it - so they are the chain's arithmetic and nothing else: the
-// beam ends bring 89.18 kN a floor at C1, and a column 16.91 m long weighs
+// beam ends bring 85.35 kN a floor at C1 (89.18 while a wall nobody entered
+// was read into every project), and a column 16.91 m long weighs
 // 0.25 m2 x 16.91 m x 25 = 105.69 kN. A project with a wall on those lines
 // brings more to the same column; that is the project's number, not this test's.
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +54,7 @@ void main() {
     );
 
     expect(ownOf(bare, 'C1'), 0);
-    expect(floorsOf(bare, 'C1'), closeTo(89.18, 0.05));
+    expect(floorsOf(bare, 'C1'), closeTo(85.35, 0.05));
 
     expect(ownOf(withLengths, 'C1'), closeTo(105.69, 0.05));
     expect(floorsOf(withLengths, 'C1'), closeTo(floorsOf(bare, 'C1'), 1e-9));
@@ -61,7 +62,8 @@ void main() {
     final base =
         floorsOf(withLengths, 'C1') * withLengths.floors +
         ownOf(withLengths, 'C1');
-    expect(base, closeTo(551.59, 0.05));
+    // 551.59 while the unentered wall was counted on every floor; 532.45 without it.
+    expect(base, closeTo(532.45390625, 0.05));
 
     final perFloorIfFolded =
         floorsOf(withLengths, 'C1') + ownOf(withLengths, 'C1');

@@ -199,6 +199,7 @@ class LoadChain {
     required this.links,
     required this.paths,
     required this.floors,
+    int? buildingFloors,
     required this.arealKNm2,
     required this.panelAreaM2,
     required this.footings,
@@ -211,7 +212,7 @@ class LoadChain {
     this.columnsWithoutLength = const [],
     this.loads,
     this.lineBalances = const [],
-  });
+  }) : buildingFloors = buildingFloors ?? floors;
 
   /// The largest difference treated as arithmetic noise rather than a leak. A
   /// kilonewton in ten million is far below anything a design can notice and
@@ -222,6 +223,16 @@ class LoadChain {
   final List<ChainLink> links;
   final List<ChainPath> paths;
   final int floors;
+
+  /// How many storeys the building has, when this chain is one storey of it.
+  ///
+  /// A per-storey chain carries one storey's panels and beams, and the soil
+  /// under it takes the whole building - the column's edge is
+  /// `per floor x floors + its own weight`. Comparing one storey's input with
+  /// the building's soil is how every column came to read a 528 kN leak that
+  /// was not there: the base difference was -12,644.84 kN on a chain whose
+  /// arithmetic closes exactly when both sides count the same storeys.
+  final int buildingFloors;
 
   /// The design load the chain is built on, or null while the project has no
   /// design load: a chain on a number nobody entered carries that number to the
@@ -565,9 +576,9 @@ class LoadChain {
   double? get differenceKN {
     final panels = panelTotalKN;
     if (panels == null) return null;
-    return panels * floors +
-        beamWeightKN * floors +
-        wallKN * floors +
+    return panels * buildingFloors +
+        beamWeightKN * buildingFloors +
+        wallKN * buildingFloors +
         selfWeightKN -
         soilTotalKN -
         noPathKN;
@@ -626,7 +637,7 @@ class LoadChain {
       // times the floors, plus the column itself.
       final own = _sumFrom(kSelfWeight, e.id);
       final expected = e.kind == ChainKind.column
-          ? (inKN - own) * floors + own
+          ? (inKN - own) * buildingFloors + own
           : inKN;
       out.add(
         ChainCheck(
@@ -634,7 +645,7 @@ class LoadChain {
           inKN: expected,
           outKN: outKN,
           note: e.kind == ChainKind.column
-              ? 'per floor ${trf('{0} kN', [_f(inKN)])} over $floors floors'
+              ? 'per floor ${trf('{0} kN', [_f(inKN)])} over $buildingFloors floors'
               : '${leaving.length} edge${leaving.length == 1 ? '' : 's'} out',
         ),
       );
@@ -741,6 +752,7 @@ class LoadChain {
         links: const [],
         paths: const [],
         floors: floorsOverride ?? model.floors,
+        buildingFloors: model.floors,
         arealKNm2: null,
         panelAreaM2: 0,
         footings: footings,
@@ -1278,6 +1290,7 @@ class LoadChain {
       links: links,
       paths: paths,
       floors: floorsOverride ?? model.floors,
+      buildingFloors: model.floors,
       arealKNm2: w,
       panelAreaM2: panelArea,
       footings: footings,
