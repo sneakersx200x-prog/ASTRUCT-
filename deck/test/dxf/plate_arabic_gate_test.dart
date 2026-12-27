@@ -24,6 +24,27 @@ import 'dxf_guard.dart';
 // The rest are held in the baseline beside this test - the English that is on
 // the plate today. A new one fails the gate, and a baselined one that is gone
 // fails it too, so the list can only shrink.
+/// The English label debt inherited from the guard this one replaced.
+///
+/// `test/l10n/sheet_language_guard_test.dart` read the string literals of
+/// `lib/dxf` and `lib/report` and counted, file by file, how many of them were
+/// English. The owner retired it: a literal that never reaches a page is not a
+/// defect, and two guards over one question can disagree with no way to tell
+/// which is right. Its ledger is carried here so the inventory is not lost, and
+/// each file's count is retired as that file's plate comes under this gate.
+///
+/// These are source counts, not plate counts: the wall's plate is measured by
+/// `plate_arabic_baseline.txt` below, and the rest follow it file by file.
+const Map<String, int> kInheritedLabelDebt = <String, int>{
+  'lib/dxf/dxf_document.dart': 1,
+  'lib/dxf/slab_dxf.dart': 2,
+  'lib/report/drawing_palette.dart': 3,
+  'lib/report/identity.dart': 2,
+  'lib/report/report_build.dart': 1,
+  'lib/report/report_shell.dart': 8,
+  'lib/report/slab_report.dart': 31,
+};
+
 void main() {
   const wallInput = WallInput(
     id: 'W1',
