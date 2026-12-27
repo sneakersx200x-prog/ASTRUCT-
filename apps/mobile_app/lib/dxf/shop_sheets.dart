@@ -641,6 +641,8 @@ DxfDocument columnPlanSheet({
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links',
         shape: BarShape.stirrup,
+        legsMm: [g.bMm, g.hMm],
+        hookMm: 10 * g.stirrupDiaMm,
       ),
     );
   }
@@ -795,6 +797,8 @@ DxfDocument beamFramePlanSheet({
             2 * 10 * design.design.stirrupBarMm,
         purpose: 'links',
         shape: BarShape.stirrup,
+        legsMm: [design.design.widthMm, design.design.depthMm],
+        hookMm: 10 * design.design.stirrupBarMm,
       ),
     );
   }
@@ -968,12 +972,12 @@ DxfDocument barBendingScheduleSheet({
     coverLine: coverNote,
     notes: [
       'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
-      'CUT is the cut length. Bar legs (A/B/C) are not yet broken out.',
+      'CUT is the cut length. A, B and C are the bend dimensions of the shape: the legs and the hook, and 2(A+B) + 2C = CUT for a closed link.',
       'The weight is the engine\'s own, at 0.00617 x Ø² kg per metre.',
     ],
     notesAr: [
       'كل صف هو صف على لوحة: عمود SHEET يبيّن اللوحة التي تسرده.',
-      'CUT هو طول القطع. أرجل السيخ (A/B/C) لم تُفصل بعد.',
+      'CUT هو طول القطع. وA وB وC أبعاد الانحناء للشكل: الرجلان والخطاف، و2(A+B) + 2C = CUT في الكانة المغلقة.',
       'الوزن من المحرك نفسه، على 0.00617 × Ø² كجم لكل متر.',
     ],
   );
@@ -995,8 +999,35 @@ DxfDocument barBendingScheduleSheet({
   // The stations leave SHAPE the room its own heading needs: at 0.45 and 0.52
   // the heading printed over the next column's, and "SHAPENo" is a column a
   // reader cannot find.
-  final cols = [0.00, 0.25, 0.36, 0.44, 0.55, 0.63, 0.78, 0.90];
-  final heads = ['MARK', 'SHEET', 'BAR', 'SHAPE', 'No', 'SPACING', 'CUT', 'kg'];
+  // A, B and C are the bend dimensions of the shape in the SHAPE column: the
+  // legs a bender sets his stops at, and the hook. They are the numbers the
+  // bending is actually done to, and they sit beside the shape they belong to.
+  final cols = [
+    0.00,
+    0.22,
+    0.31,
+    0.38,
+    0.47,
+    0.52,
+    0.65,
+    0.71,
+    0.76,
+    0.81,
+    0.93,
+  ];
+  final heads = [
+    'MARK',
+    'SHEET',
+    'BAR',
+    'SHAPE',
+    'No',
+    'SPACING',
+    'CUT',
+    'A',
+    'B',
+    'C',
+    'kg',
+  ];
 
   void header(double x, double y) {
     for (var i = 0; i < heads.length; i++) {
@@ -1070,9 +1101,23 @@ DxfDocument barBendingScheduleSheet({
         heightMm: small,
         layer: DxfLayers.text,
       );
+      // The bend dimensions, or a dash where the bar has no bend: a straight
+      // bar has one length, and it is the cut length two columns to the left.
+      for (var k = 0; k < 3; k++) {
+        final value = k < r.legsMm.length
+            ? r.legsMm[k].toStringAsFixed(0)
+            : (k == 2 && r.hookMm > 0 ? r.hookMm.toStringAsFixed(0) : '-');
+        doc.text(
+          value,
+          x: x + blockW * cols[7 + k],
+          y: y,
+          heightMm: small,
+          layer: DxfLayers.text,
+        );
+      }
       doc.text(
         r.weightKg.toStringAsFixed(1),
-        x: x + blockW * cols[7],
+        x: x + blockW * cols[10],
         y: y,
         heightMm: small,
         layer: DxfLayers.text,
@@ -1453,6 +1498,8 @@ DxfDocument columnDetailsSheet({
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links',
         shape: BarShape.stirrup,
+        legsMm: [g.bMm, g.hMm],
+        hookMm: 10 * g.stirrupDiaMm,
       ),
     );
   }
@@ -1609,6 +1656,8 @@ DxfDocument beamDetailsSheet({
             2 * 10 * d.design.stirrupBarMm,
         purpose: 'links',
         shape: BarShape.stirrup,
+        legsMm: [d.design.widthMm, d.design.depthMm],
+        hookMm: 10 * d.design.stirrupBarMm,
       ),
     );
   }
@@ -2037,6 +2086,12 @@ DxfDocument columnStoreySheet({
         spacingMm: g.stirrupMidMm,
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links, this storey',
+        // A link is a closed stirrup, and the sheet draws the shape it is bent
+        // to: without this the storey sheets drew their links as a straight
+        // bar, and the bender had no legs to set his stops at.
+        shape: BarShape.stirrup,
+        legsMm: [g.bMm, g.hMm],
+        hookMm: 10 * g.stirrupDiaMm,
       ),
     );
   }

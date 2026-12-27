@@ -304,4 +304,51 @@ void main() {
         reason: 'the arriving flight prints a dash: $topCells');
     expect(topCells[1], isNotEmpty, reason: 'the riser count cell: $topCells');
   });
+
+  test('a link\'s cut length is the sum of its own bend dimensions', () {
+    // The bender works to A, B and C: he sets his stops at the legs and bends
+    // the hook. If the three numbers on the schedule do not add up to the cut
+    // length printed beside them, one of the four is wrong - and it is the
+    // bender who finds out, with a bar already cut.
+    var checked = 0;
+    for (final s in sheets) {
+      for (final r in sheetBarRows[s.number] ?? const <BarRow>[]) {
+        // A closed link has legs and a hook by definition: a link row that
+        // prints a dash there was built without its shape, and the storey
+        // sheets drew their links as a straight bar for exactly that reason.
+        if (r.shape == BarShape.stirrup) {
+          expect(
+            r.legsMm.length >= 2 && r.hookMm > 0,
+            isTrue,
+            reason: '${s.number} ${r.mark}: a link with no bend dimensions',
+          );
+        }
+        if (r.legsMm.length < 2 || r.hookMm <= 0) continue;
+        final sum = 2 * (r.legsMm[0] + r.legsMm[1]) + 2 * r.hookMm;
+        expect(
+          sum,
+          closeTo(r.lengthMm, 0.51),
+          reason: '${s.number} ${r.mark}: 2(A+B) + 2C = '
+              '${sum.toStringAsFixed(1)} but the cut is '
+              '${r.lengthMm.toStringAsFixed(1)}',
+        );
+        checked++;
+      }
+    }
+    expect(checked, greaterThan(0), reason: 'no row carries its bend dimensions');
+  });
+
+  test('the bending schedule prints a dash where a bar has no bend', () {
+    // A straight bar has one dimension and it is the cut length; printing it
+    // again as A says the bar has a leg to bend. The A/B/C columns are printed
+    // for every row, and the row without a bend says so with a dash.
+    final schedule = sheets.firstWhere((s) => s.number.startsWith('S-11'));
+    final texts = readDxf(schedule.sheet.toDxf()).texts
+        .map((t) => t.text.trim())
+        .toList();
+    for (final head in ['A', 'B', 'C']) {
+      expect(texts, contains(head), reason: 'S-11 does not print the head $head');
+    }
+    expect(texts, contains('-'), reason: 'no row prints a dash in A/B/C');
+  });
 }

@@ -50,6 +50,8 @@ class BarRow {
     this.quantity = 1,
     this.shape = BarShape.straight,
     this.members = const [],
+    this.legsMm = const [],
+    this.hookMm = 0,
   });
 
   final String mark;
@@ -73,6 +75,18 @@ class BarRow {
   /// several of them: C1-G1 and C3-G1 and C9-G1 are one bar call over three
   /// columns, and a take-off that cannot see which three cannot price it.
   final List<String> members;
+
+  /// The bend dimensions of the shape the row prints: A and B are the legs a
+  /// bender sets his stops at, and they come from the element the bar is in -
+  /// the link of a 250 x 500 beam is 250 and 500, not a number typed on the
+  /// schedule. Empty when the bar has no bend: a straight bar has one length
+  /// and it is the cut length.
+  final List<double> legsMm;
+
+  /// The hook at each end of a closed link, mm, or 0 when the shape has none.
+  /// Printed as C, and the row's cut length is 2(A + B) + 2C: a bender can add
+  /// the three numbers on the paper and get the fourth.
+  final double hookMm;
 
   /// 7850 kg/m3 for steel: the weight of one bar times the number of them, times
   /// the number of identical elements. Merging two rows into one mark with a
@@ -144,6 +158,8 @@ class BarRow {
           purpose: held.purpose,
           quantity: held.quantity + r.quantity,
           shape: held.shape,
+          legsMm: held.legsMm,
+          hookMm: held.hookMm,
           members: [
             ...(held.members.isEmpty ? [held.mark.split(' ').first] : held.members),
             ...(r.members.isEmpty ? [r.mark.split(' ').first] : r.members),
