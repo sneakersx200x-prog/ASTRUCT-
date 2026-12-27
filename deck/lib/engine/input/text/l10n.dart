@@ -519,7 +519,7 @@ const Map<String, String> _ar = {
   'table (6-2-a): below one on every printed row. The note in the code on where the remainder goes is not read in this app, so this screen does not say.': 'جدول (6-2-a): أقل من واحد في كل سطر مطبوع. الملاحظة اللي في الكود عن مصير الباقي مش متقرأة في التطبيق ده، فالشاشة مش بتقول حاجة عنها.',
   'table (6-2-b): exactly one, the whole load on the two directions':
       'جدول (6-2-b): واحد بالظبط، الحمل كله على الاتجاهين',
-  'A complete flange with a live load above 5 kN/m² takes alpha and beta from table 3-6, which the note above the table on printed 6-9 names. This app does not carry table 3-6, so the panel is refused rather than distributed with the table for 5 kN/m² or less.': 'الشفة الكاملة مع حمل حي أعلى من 5 كN/م² بتاخد ألفا وبيتا من جدول (٣-٦)، والملاحظة اللي فوق الجدول على المطبوع ٦-٩ بتسمّيه. والتطبيق مش شايل جدول (٣-٦)، فالبلاطة بتترفض بدل ما تتوزع بجدول 5 كN/م² أو أقل.',
+  'A complete flange with a live load above 5 kN/m² is sent by the note on printed 6-9 to جدول (٣-٦), which prints mirrored for table 6-3, and table 6-3 is the thickness table on 6-18 with no alpha and no beta: the reference is broken in the edition, so the panel is refused rather than distributed with the table for 5 kN/m² or less.': 'الشفة الكاملة مع حمل حي أعلى من 5 كN/م² الملاحظة على المطبوع ٦-٩ بتحوّلها لجدول (٣-٦)، واللي بيتطبع مرايا لجدول ٦-٣، وجدول ٦-٣ هو جدول السماكة على ٦-١٨ ومفيهوش ألفا ولا بيتا: الإحالة مكسورة في الطبعة نفسها، فالبلاطة بتترفض بدل ما تتوزع بجدول 5 كN/م² أو أقل.',
   'not a design: the review above says why, and the spacing this row would print is the minimum fallback': 'مش تصميم: المراجعة اللي فوق بتقول السبب، والمسافة اللي السطر ده بيطبعها هي أقصى مسافة يسمح بها الحد الأدنى للحديد، مش مسافة مصممة.',
   // The bar schedule's refusal: the one page whose output is cut from, and the
   // names of the inputs it refuses to print without.
@@ -1811,6 +1811,9 @@ const Map<String, String> _ar = {
   'REVIEW: {0} check(s) not computed, so the cap is not closed': 'مراجعة: ‎{0}‎ فحص مش محسوب، فالكاب مش مقفول',
   'FAIL: a check is over its limit': 'فشل: فحص عدّى حده',
   'PASS: every check computed and within limit': 'ناجح: كل فحص محسوب وداخل حده',
+  'x: section {0} mm from the edge, {1} N/mm². y: section {2} mm, {3} N/mm². {4}': 'x: مقطع على ‎{0}‎ مم من الحرف، ‎{1}‎ ن/مم². وy: مقطع على ‎{2}‎ مم، ‎{3}‎ ن/مم². {4}',
+  'The cap is square, so the two sections are equal.': 'الكاب مربع، فالمقطعين متساويين.',
+  'The cap is not square: the two directions have different sections, and the row takes the larger stress.': 'الكاب مش مربع: الاتجاهين ليهم مقاطعين مختلفين، والصف بياخد الإجهاد الأكبر.',
   'CALCULATION': 'حساب',
   'LABORATORY': 'معمل',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',

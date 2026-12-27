@@ -206,6 +206,64 @@ void main() {
     expect(hot.qUMax, 4.4);
   });
 
+  group('a cap that is not square', () {
+    PileCapInput rect() => PileCapInput(
+      fcu: 30,
+      fy: 420,
+      maxAggregateMm: 20,
+      puKn: 6000,
+      pileCount: 9,
+      pileFractions: _ninePiles,
+      exposureWmaxMm: 0.2,
+      lengthMm: 6000,
+      widthMm: 5200,
+    );
+
+    test('the shear row judges both directions and takes the larger', () {
+      final d = PileCapDesign.tryFrom(rect())!;
+      final r = designPileCap(rect())!;
+      final row = r.checks.firstWhere((c) => c.name.contains('ONE-WAY'));
+      expect(row.demand, closeTo(math.max(d.shearStressX, d.shearStressY), 1e-9));
+      expect(row.verdict,
+          d.shearOk ? CapVerdict.withinLimit : CapVerdict.overLimit);
+      expect(row.note, contains('The cap is not square'));
+      expect(row.note, contains('x: section'));
+      expect(row.note, contains('y: section'));
+    });
+
+    test('the two directions are not the same figure', () {
+      // The sections are both measured from the column's centre, so they are
+      // equal; what differs is how much pile load stands beyond each of them,
+      // and that is what the row has to judge.
+      final d = PileCapDesign.tryFrom(rect())!;
+      expect(d.shearStressX, isNot(closeTo(d.shearStressY, 1e-6)));
+    });
+
+    test('formwork is 2 (L + W) t, not 4 L t', () {
+      final d = PileCapDesign.tryFrom(rect())!;
+      expect(d.formworkM2, closeTo(2 * (6.0 + 5.2) * 1.5, 1e-9));
+      expect(d.formworkM2, isNot(closeTo(4 * 6.0 * 1.5, 1e-9)));
+    });
+
+    test('a square cap still gets the same formwork either way', () {
+      final d = PileCapDesign.tryFrom(_cap())!;
+      expect(d.formworkM2, closeTo(4 * 5.2 * 1.5, 1e-9));
+    });
+
+    test('bottom steel counts each direction at its own length', () {
+      final d = PileCapDesign.tryFrom(rect())!;
+      final perM = 3.141592653589793 * 20 * 20 / 4 / 1e6 * 7850;
+      final expected =
+          (d.barsX * (6000 - 150) + d.barsY * (5200 - 150)) / 1000 * perM;
+      expect(d.steelBottomKg, closeTo(expected, 1e-6));
+      // and the old form, one count twice and the short side twice, is not it
+      expect(
+        d.steelBottomKg,
+        isNot(closeTo(d.barsX * 2 * (5200 - 150) / 1000 * perM, 1e-6)),
+      );
+    });
+  });
+
   test('the sweep the sheet difference was measured on', () {
     // Bars and width per cap, as recorded in
     // deck/specs/findings-pile-cap-crack.md. A change here is a change to a

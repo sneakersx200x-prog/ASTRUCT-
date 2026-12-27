@@ -535,12 +535,16 @@ class PileCapDesign {
     anchorageRatio = ldAdopted / availableAnchorage;
 
     // Quantities, his C287 to C291.
+    // Bars in x run along the length and bars in y along the width. The count
+    // in each direction is its own and so is its length: this used to be
+    // barsX * 2 * width for both, which is one direction's count twice and the
+    // short dimension twice, so a rectangular cap got the wrong tonnage.
+    final barKgPerM = _barArea(i.bottomBarMm) / 1e6 * 7850;
     steelBottomKg =
-        barsX *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
+        (barsX * (i.lengthMm - 2 * i.coverMm) +
+            barsY * (i.widthMm - 2 * i.coverMm)) /
         1000 *
-        (_barArea(i.bottomBarMm) / 1e6 * 7850);
+        barKgPerM;
     // cl. 6-7-2-2-6: 0.10% of the gross section, each way, for shrinkage and
     // temperature steel. The area is the clause's; the diameter is chosen from
     // it at the largest spacing that still provides it, so no bar size is
@@ -561,12 +565,13 @@ class PileCapDesign {
         ((i.widthMm - 2 * i.coverMm) / topSpacingMm).floor() + 1;
     steelTopKg =
         barsTopEachWay *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
+        ((i.lengthMm - 2 * i.coverMm) + (i.widthMm - 2 * i.coverMm)) /
         1000 *
         (_barArea(topBarMmChosen) / 1e6 * 7850);
     concreteM3 = i.lengthMm * i.widthMm * i.thicknessMm / 1e9;
-    formworkM2 = 4 * i.lengthMm * i.thicknessMm / 1e6;
+    // Four faces, two of each dimension: 2 (L + W) t. It was 4 L t, which is
+    // a square's formwork whatever the width is.
+    formworkM2 = 2 * (i.lengthMm + i.widthMm) * i.thicknessMm / 1e6;
 
     // Validation block, his C47 to C60.
     minEdgeDistance = math.min(
@@ -1287,14 +1292,30 @@ PileCapResult? designPileCap(PileCapInput input) {
           d.pilePerimeter.toStringAsFixed(1),
         ]),
       ),
-      check(
-        tr('ONE-WAY SHEAR'),
-        d.shearStressX,
-        d.qCu,
-        'N/mm²',
+      // Both directions, and the verdict from the engine's own `shearOk`. The
+      // row used to judge x alone and print "the cap is square so both axes
+      // give the same figure", which is false the moment the engineer enters a
+      // length that is not the width: the two directions then have different
+      // sections and different stresses, and a cap failing in y read PASS.
+      CapCheck(
+        name: tr('ONE-WAY SHEAR'),
+        verdict: d.shearOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: math.max(d.shearStressX, d.shearStressY),
+        capacity: d.qCu,
+        unit: 'N/mm²',
         note: trf(
-          'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.',
-          [d.shearSectionRight.toStringAsFixed(0)],
+          'x: section {0} mm from the edge, {1} N/mm². y: section {2} mm, '
+          '{3} N/mm². {4}',
+          [
+            d.shearSectionRight.toStringAsFixed(0),
+            d.shearStressX.toStringAsFixed(3),
+            d.shearSectionTop.toStringAsFixed(0),
+            d.shearStressY.toStringAsFixed(3),
+            (input.lengthMm - input.widthMm).abs() < 0.5
+                ? 'The cap is square, so the two sections are equal.'
+                : 'The cap is not square: the two directions have different '
+                      'sections, and the row takes the larger stress.',
+          ],
         ),
       ),
       check(

@@ -73,3 +73,29 @@ form demanded steel for a crack that does not open.
 - `exposureWmaxMm` still defaults to 0.20 in `PileCapInput`, which is the app
   choosing an exposure section for the engineer. It should be null until
   entered, with the crack row saying so, as the beam's does.
+
+## Recorded, not fixed: the cap's verdict has four states where the deck has seven
+
+`CapVerdict` (`pile_cap_engine.dart`) carries `withinLimit`, `overLimit`,
+`notComputed`, `notApplicable`. The deck's own verdict set has seven, including
+`review`, `silent` and `notChecked`. The consequence is that a cap's page cannot
+express "this row was reviewed and is not a pass", and nothing on the page can
+stop a sheet from leaving: `overall` is a sentence, not a gate.
+
+Tracked in `todo-01MAW9XC6C3M2C4YYBYASPEDB3`; not done in this branch.
+
+## Fixed here, recorded because the shape recurs
+
+- **One-way shear judged one direction.** The row took `shearStressX` and a
+  sentence that said "the cap is square so both axes give the same figure". The
+  engine already had `shearOk` over both ratios, and `shearStressY` was computed
+  and read by nobody. A rectangular cap with the larger shear in y printed PASS.
+  The row now shows both sections and both stresses, takes the larger demand,
+  and its verdict is `shearOk`; the "square" sentence appears only when the
+  length equals the width.
+- **Quantities assumed a square.** Formwork was `4 L t` (a square's four faces
+  whatever the width is) instead of `2 (L + W) t`; bottom steel was one
+  direction's bar count twice at the short dimension twice instead of each
+  direction at its own length and count; top steel the same. A rectangular cap
+  was over-measured in formwork and under-measured in steel. The concrete volume
+  was already right, which is how a block of quantities can disagree with itself.

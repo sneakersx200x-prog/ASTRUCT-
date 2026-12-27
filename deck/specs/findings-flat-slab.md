@@ -164,3 +164,28 @@ finds it before it finds a wrong number.
   row by its key. When the sheet is built, that card moves to it unchanged: the
   number is the engine's and the screen only prints it, so there is nothing to
   re-derive and nothing to keep in step.
+
+## A reference broken in the edition, not a table the app is missing
+
+**Printed 6-9, the note above the alpha/beta table for a complete compression
+flange:** «أما في حالة الأحمال الأكبر من 5 كيلو نيوتن/م² فتستخدم قيمة β, α
+الموجودة بجدول (٣-٦)».
+
+The numbers in this edition print mirrored - the index prints `١-١-٣-٦` for
+6-3-1-1 - so جدول (٣-٦) is **table 6-3**, and table 6-3 is the flat slab's
+minimum thickness table, printed **6-18 (PDF 209)**: thirty cells of Ln/32 to
+Ln/24, with no alpha and no beta anywhere in it.
+
+So the edition sends the reader to a table that does not carry what the sentence
+asks for. **No alpha and beta are printed for a complete flange above 5 kN/m²**,
+and that is a fact about the book, not about this app. `ribbed_slab.dart` refuses
+the case and says which pages the two halves of the broken reference sit on.
+
+The same pattern appears on p.4-70, which caps the steel stress at "the value in
+table 4-11": table 4-11 is the exposure classification of p.4-68, not a stress
+table. That one is carried as an open note in the crack result rather than as a
+refusal, because the width can still be computed without the cap.
+
+**Both are recorded so that a later reader does not spend a day looking for a
+chapter-3 table that does not exist, and does not conclude that the app is short
+of a table when the book is.**
