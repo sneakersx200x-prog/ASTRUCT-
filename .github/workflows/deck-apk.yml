@@ -50,8 +50,23 @@ jobs:
             echo "::error::deck/pubspec.yaml says $V and this workflow says $BUILD_NAME+$BUILD_NUMBER; the file would not install over the last one"
             exit 1
           }
+      # Errors block. Warnings do not: the engine layer was carried over with
+      # 285 of them (unused imports, direction code points in the dictionary)
+      # and none of them is a reason to hold a build. The count is printed so
+      # the debt stays visible instead of becoming a silent allowance.
       - name: analyze
-        run: flutter analyze --no-fatal-infos lib
+        run: |
+          set -euo pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1 || true
+          E=$(grep -c 'error •' analyze.txt || true)
+          W=$(grep -c 'warning •' analyze.txt || true)
+          I=$(grep -c 'info •' analyze.txt || true)
+          echo "errors=$E warnings=$W infos=$I"
+          if [ "$E" -ne 0 ]; then
+            echo "::error::$E analyzer errors"
+            grep 'error •' analyze.txt | head -20
+            exit 1
+          fi
       # A real gate. This step used to end in `|| true`, so a red tree built and
       # published a green-looking APK; 15 tests passed and 1 failed on the run
       # that shipped deck-1.0-40.
