@@ -311,8 +311,14 @@ class ReportShell {
     /// drawing measured against paper that is not there.
     PdfPageFormat? paper,
   }) {
-    final double sheetW = (paper ?? PdfPageFormat.a4).width;
-    final double sheetH = (paper ?? PdfPageFormat.a4).height;
+    // The paper is a property of the sheet's kind, not of whether its content
+    // happened to fit: a sheet with a drawing is A3, a sheet that is a table
+    // only is A4. Deciding by what fits makes the same sheet come out A4 on one
+    // project and A3 on another, and the man holding it cannot tell why.
+    final PdfPageFormat format =
+        paper ?? (showDrawing ? PdfPageFormat.a3 : PdfPageFormat.a4);
+    final double sheetW = format.width;
+    final double sheetH = format.height;
     // One sheet is one page, in both languages, always.
     //
     // A flowing page here let a sheet run onto a second page whenever its
@@ -328,7 +334,7 @@ class ReportShell {
     // painted outside the page box - which is what `pw.Page` silently does to
     // whatever runs past the foot.
     return pw.Page(
-      pageFormat: paper ?? PdfPageFormat.a4,
+      pageFormat: format,
       margin: const pw.EdgeInsets.fromLTRB(
         sideMargin,
         topMargin,
@@ -777,12 +783,11 @@ class ReportShell {
       detail: source,
     ).forLang(lang);
     final boxes = <pw.Widget>[
-      pw.SizedBox(
-        // An Arabic label is longer than the English it translates, and at the
-        // Latin width it wrapped to two lines and made every row taller: the
-        // sheet then needed a second page for its drawing. The column is wider
-        // in Arabic and the source column, which is the one with room, gives it.
-        width: arabic ? 210 : 176,
+      pw.Expanded(
+        // The label takes the room the row has left. A fixed width was right on
+        // A4 and left a band of white on A3, where the same row has another
+        // 250 points to fill.
+        flex: arabic ? 5 : 4,
         child: _t(
           lang,
           _s(lang, _cap(label)),
@@ -815,9 +820,10 @@ class ReportShell {
         ),
       ),
       pw.Expanded(
+        flex: 5,
         child: _t(
           lang,
-          _s(lang, _cap(source)),
+          _s(lang, _cap(sourceCell)),
           _style(f, lang, 7.2, color: muted),
           align: arabic ? pw.TextAlign.right : null,
         ),

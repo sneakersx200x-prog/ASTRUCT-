@@ -70,7 +70,7 @@ void main() {
     expect(credit.runes.any((c) => c >= 0xFE70 && c <= 0xFEFF), isTrue);
   });
 
-  test('the slab sheet is a real one-page A4 PDF with its faces embedded',
+  test('the slab sheet is a real one-page PDF at the size its kind takes',
       () async {
     final bytes = await ReportBuild.slabSheet(
       lang: 'en',
@@ -87,11 +87,12 @@ void main() {
 
     expect(text.startsWith('%PDF-'), isTrue);
     expect(text.trimRight().endsWith('%%EOF'), isTrue);
-    // One page, and it is A4 in points.
+    // One page, and it is A3 in points: a sheet that carries a drawing is A3
+    // whatever its table happened to need.
     // One page. The writer names the object without a space, so the check
     // reads the bytes rather than a pretty printer's version of them.
     expect(RegExp(r'/Type\s*/Page[^s]').allMatches(text).length, 1);
-    expect(text.contains('/MediaBox[0 0 595.27'), isTrue);
+    expect(text.contains('/MediaBox[0 0 841.88'), isTrue);
     // The two faces travel inside the file, so it prints on a machine that has
     // neither Manrope nor Noto.
     expect('/FontFile2'.allMatches(text).length, greaterThanOrEqualTo(2));

@@ -43,10 +43,10 @@ void main() {
     expect(text.startsWith('%PDF'), isTrue);
     // The values the engine produced are on the sheet, not a second calculation.
     expect(set.moments.first.maxValue, closeTo(1.5, 1e-9));
-    // A4 unless the sheet is told otherwise.
+    // A3 unless the sheet is told otherwise: it carries a drawing.
     final (w, h) = pageBox(bytes);
-    expect(w, closeTo(PdfPageFormat.a4.width, 0.5));
-    expect(h, closeTo(PdfPageFormat.a4.height, 0.5));
+    expect(w, closeTo(PdfPageFormat.a3.width, 0.5));
+    expect(h, closeTo(PdfPageFormat.a3.height, 0.5));
   });
 
   test('a continuous beam is drawn over all its spans, on as many sheets as '
