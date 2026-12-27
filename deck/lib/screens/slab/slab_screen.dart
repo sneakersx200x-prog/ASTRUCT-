@@ -11,6 +11,7 @@ import '../../engine/design/slab/ribbed_slab.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_self_weight.dart';
+import '../../engine/design/slab/slab_top_mesh.dart';
 import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/slab/two_way_from_model.dart';
 import '../../engine/input/materials/material_tables.dart';
@@ -45,6 +46,14 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('thickness', 'Thickness t', 'mm'),
 ];
 
+/// The top mesh بند ٩ asks for above 160 mm, as the engineer calls it: one bar
+/// diameter and one spacing. Two numbers, because a mesh is a bar line and an
+/// area nobody can check against a drawing is a number without a bar behind it.
+const List<SlabField> kSlabTopMeshFields = <SlabField>[
+  SlabField('topMeshDia', 'Top mesh bar db', 'mm'),
+  SlabField('topMeshSpacing', 'Top mesh spacing', 'mm'),
+];
+
 /// A hollow-block floor's own dimensions, the four `ribbed_slab.dart` states:
 /// the topping over the blocks ts, the rib's width b, the clear space between
 /// ribs e (not the centres), and the overall depth t. The block's density is the
@@ -61,12 +70,18 @@ const List<SlabField> kSlabRibFields = <SlabField>[
 /// One line of the bay table: which bay, which line of steel, and the area -
 /// or the reason that bay has no design.
 class _BayLine {
-  const _BayLine(this.bay, this.label, this.key, this.mm2, {this.reason});
+  const _BayLine(this.bay, this.label, this.key, this.mm2,
+      {this.reason, this.topMesh});
   final String bay;
   final String label;
   final String key;
   final double? mm2;
   final String? reason;
+
+  /// بند ٩'s requirement for this bay, where the bay carries one: the greater
+  /// of the two directions on a two-way panel, because the floor has to satisfy
+  /// both and the mesh is called once.
+  final SlabTopMeshRequirement? topMesh;
 }
 
 class SlabScreen extends StatefulWidget {
@@ -94,6 +109,11 @@ class _SlabScreenState extends State<SlabScreen> {
 
   late final List<TextEditingController> _rc = <TextEditingController>[
     for (final SlabField f in kSlabRibFields)
+      TextEditingController(text: _text(_read(f.key))),
+  ];
+
+  late final List<TextEditingController> _tc = <TextEditingController>[
+    for (final SlabField f in kSlabTopMeshFields)
       TextEditingController(text: _text(_read(f.key))),
   ];
 
@@ -157,6 +177,9 @@ class _SlabScreenState extends State<SlabScreen> {
     for (final TextEditingController c in _rc) {
       c.dispose();
     }
+    for (final TextEditingController c in _tc) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -164,6 +187,53 @@ class _SlabScreenState extends State<SlabScreen> {
 
   double? _rvalue(int i) =>
       double.tryParse(_rc[i].text.trim().replaceAll(',', '.'));
+
+  double? _tvalue(int i) =>
+      double.tryParse(_tc[i].text.trim().replaceAll(',', '.'));
+
+  void _writeTopMesh(int i, String raw) {
+    final Project? p = widget.project;
+    setState(() {});
+    if (p == null) return;
+    p.modules['slab'] ??= <String, dynamic>{};
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.modules['slab']!.remove(kSlabTopMeshFields[i].key);
+    } else {
+      p.modules['slab']![kSlabTopMeshFields[i].key] = v;
+    }
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  /// What the called mesh provides, or null until both numbers are entered: a
+  /// diameter with no spacing is not a bar line, and half a bar line is not a
+  /// number to measure a clause against.
+  double? get _providedTopMesh {
+    final double? d = _tvalue(0);
+    final double? s = _tvalue(1);
+    if (d == null || s == null) return null;
+    return slabTopMeshProvidedMm2PerM(diameterMm: d, spacingMm: s);
+  }
+
+  /// The bay that asks for the most top mesh, because the mesh is called once
+  /// for the floor and has to satisfy every bay under it.
+  ({String bay, SlabTopMeshRequirement requirement})? _governingTopMesh(
+      List<_BayLine> lines) {
+    String? bay;
+    SlabTopMeshRequirement? best;
+    for (final _BayLine l in lines) {
+      final SlabTopMeshRequirement? r = l.topMesh;
+      if (r == null || !r.applies) continue;
+      if (best == null || r.requiredMm2PerM > best.requiredMm2PerM) {
+        best = r;
+        bay = l.bay;
+      }
+    }
+    if (best == null || bay == null) return null;
+    return (bay: bay, requirement: best);
+  }
 
   void _writeRib(int i, String raw) {
     final Project? p = widget.project;
@@ -248,7 +318,8 @@ class _SlabScreenState extends State<SlabScreen> {
         if (p.twoWay) {
           final SlabAnchorage? a = slabAnchorage(p, fcu: inputs.fcu);
           out.addAll(<_BayLine>[
-            _BayLine(bay, 'Bottom, short span', 'bottomShort', p.asPosShort),
+            _BayLine(bay, 'Bottom, short span', 'bottomShort', p.asPosShort,
+                topMesh: _greaterTopMesh(p.topMeshShort, p.topMeshLong)),
             _BayLine(bay, 'Top, short span', 'topShort', p.asNegShort),
             _BayLine(bay, 'Bottom, long span', 'bottomLong', p.asPosLong),
             _BayLine(bay, 'Top, long span', 'topLong', p.asNegLong),
@@ -276,13 +347,24 @@ class _SlabScreenState extends State<SlabScreen> {
           continue;
         }
         out.addAll(<_BayLine>[
-          _BayLine(bay, 'Bottom, short span', 'bottomShort', o.asPos),
+          _BayLine(bay, 'Bottom, short span', 'bottomShort', o.asPos,
+              topMesh: o.topMesh),
           _BayLine(bay, 'Top, short span', 'topShort', o.asNeg),
           _BayLine(bay, 'Minimum per metre', 'min', o.asMinPerMetreMm2),
         ]);
       }
     }
     return out;
+  }
+
+  /// The larger of a two-way panel's two directions, or the one that exists.
+  static SlabTopMeshRequirement? _greaterTopMesh(
+    SlabTopMeshRequirement? a,
+    SlabTopMeshRequirement? b,
+  ) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return b.requiredMm2PerM > a.requiredMm2PerM ? b : a;
   }
 
   @override
@@ -295,6 +377,16 @@ class _SlabScreenState extends State<SlabScreen> {
     // bay with the long span - the one that governs - was never asked.
     final List<_BayLine> bayLines = _bayLines(inputs);
     final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
+    // بند ٩: the mesh the floor needs is the largest any bay asks for, and the
+    // verdict is against the bar line the engineer called - or the reason there
+    // is nothing to check yet.
+    final ({String bay, SlabTopMeshRequirement requirement})? governing =
+        _governingTopMesh(bayLines);
+    final SlabTopMeshVerdict verdict = slabTopMeshVerdict(
+      requirement: governing?.requirement ??
+          slabTopMeshRequirement(thicknessMm: _read('thickness') ?? 0, mainMm2PerM: 0),
+      providedMm2PerM: _providedTopMesh,
+    );
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
@@ -545,6 +637,78 @@ class _SlabScreenState extends State<SlabScreen> {
                       ),
                   ],
                 ),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Top mesh (cl ٩)'),
+          subtitle: tr('the mesh the clause asks for, and the one called'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (int i = 0; i < kSlabTopMeshFields.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(tr(kSlabTopMeshFields[i].labelEn),
+                            style: ts(context, size: 13)),
+                      ),
+                      SizedBox(
+                        width: 110,
+                        child: TextField(
+                          key: ValueKey<String>(kSlabTopMeshFields[i].key),
+                          controller: _tc[i],
+                          textAlign: TextAlign.center,
+                          keyboardType:
+                              const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: <TextInputFormatter>[
+                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                          ],
+                          style: ts(context, size: 14, weight: FontWeight.w600),
+                          decoration: const InputDecoration(isDense: true),
+                          onChanged: (String v) => _writeTopMesh(i, v),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      SizedBox(
+                        width: 52,
+                        child: Text(kSlabTopMeshFields[i].unit,
+                            style: ts(context, size: 11, color: t.muted)),
+                      ),
+                    ],
+                  ),
+                ),
+              if (governing == null)
+                Text(
+                  tr('no bay asks for a top mesh: every panel is 160 mm or thinner'),
+                  key: const ValueKey<String>('topMeshNone'),
+                  style: ts(context, size: 12.5, color: t.muted),
+                )
+              else ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${tr('governed by')} ${governing.bay} — '
+                    '${pickText(governing.requirement.lineAr, governing.requirement.lineEn)}',
+                    key: const ValueKey<String>('topMeshRequirement'),
+                    style: ts(context, size: 11.5, color: t.muted),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    pickText(verdict.lineAr, verdict.lineEn),
+                    key: const ValueKey<String>('topMeshVerdict'),
+                    style: ts(context, size: 12.5,
+                        color: verdict.state == SlabTopMeshState.fails
+                            ? t.amber
+                            : null),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ],
     );

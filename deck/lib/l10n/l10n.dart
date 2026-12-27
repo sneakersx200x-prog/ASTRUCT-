@@ -1421,6 +1421,11 @@ const Map<String, String> _ar = {
   'bottom, L direction': 'سفلي، اتجاه L',
   'bottom, across the cap': 'سفلي، عرض القاعدة',
   'top mesh': 'شبكة علوية',
+  'Top mesh (cl ٩)': 'الشبكة العلوية (بند ٩)',
+  'the mesh the clause asks for, and the one called': 'الشبكة اللي البند بيطلبها، واللي متسمّاة',
+  'Top mesh bar db': 'قطر سيخ الشبكة العلوية',
+  'Top mesh spacing': 'مسافة الشبكة العلوية',
+  'no bay asks for a top mesh: every panel is 160 mm or thinner': 'مفيش باكية بتطلب شبكة علوية: كل البلاطات ١٦٠ مم أو أقل',
   'all bars': 'كل الأسياخ',
   'Total {0} kg over {1} m² is {2} kg/m².':
       'الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
