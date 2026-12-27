@@ -335,8 +335,6 @@ Widget _dashboard() {
   );
   final design = footingDesign.results;
   final soilMissing = footingDesign.refusal != null;
-  double sum(double Function(FootingResult) of) =>
-      design.fold(0.0, (a, r) => a + of(r));
   // One source for each quantity, and the total is the parts: the card used to
   // print the footings' steel under "Reinforcing steel" while its parts came
   // from the element schedules, so the parts did not add up to the total and
@@ -361,7 +359,6 @@ Widget _dashboard() {
     // own soil, and the note under the cards says which input is missing.
     concreteM3: soilMissing ? null : quantities.concreteM3,
     steelKg: soilMissing ? null : quantities.steelKg,
-    formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
     quantitiesNote: soilMissing
         ? tr(

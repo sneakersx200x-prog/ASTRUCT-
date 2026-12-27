@@ -21,7 +21,6 @@ class DashboardScreen extends StatefulWidget {
     super.key,
     required this.concreteM3,
     required this.steelKg,
-    required this.formworkM2,
     required this.footings,
     required this.checks,
     this.boardFamilies = const [],
@@ -43,7 +42,6 @@ class DashboardScreen extends StatefulWidget {
   // numbers is someone else's building.
   final double? concreteM3;
   final double? steelKg;
-  final double formworkM2;
   final int footings;
   final List<BoardCheck> checks;
 
