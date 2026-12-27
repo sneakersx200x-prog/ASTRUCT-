@@ -14,6 +14,7 @@
 
 import '../bar_schedule.dart';
 import '../footing_engine.dart';
+import '../materials/steel_quantity.dart';
 
 /// The dashboard's numbers, and what they are short of.
 class DashboardQuantities {
@@ -50,18 +51,41 @@ class DashboardQuantities {
 DashboardQuantities dashboardQuantities({
   required List<ElementSchedule> elements,
   required List<FootingResult> footings,
+  // The bill's own parts, when the caller has one. The laps, the anchored ends
+  // and the waste are steel the site buys and the element rows do not carry, so
+  // a card that prices the rows alone tells a man to buy less than the job
+  // needs. They join the parts, so the total is still the parts beside it.
+  SteelQuantity? bill,
 }) {
   final steel = <String, double>{};
   for (final e in elements) {
-    final kg = e.totalKg * e.elements;
+    // One element's weight, once. `elements` is how many identical elements the
+    // schedule stands for, and mergeIdentical has already multiplied every row
+    // count by it, so multiplying here counted a merged group three or four
+    // times over: the board's steel was 3.7 times the page's.
+    final kg = e.totalKg;
     if (kg <= 0) continue;
     steel[e.kind] = (steel[e.kind] ?? 0) + kg;
   }
+  // The bill's parts: laps, anchored ends, waste.
+  if (bill != null) {
+    void addPart(String name, double? kg) {
+      if (kg == null || kg <= 0) return;
+      steel[name] = (steel[name] ?? 0) + kg;
+    }
+
+    addPart('Laps', bill.lapsKg);
+    addPart('Anchorage', bill.anchorageKg);
+    addPart('Waste 8%', bill.wasteKg);
+  }
+
   // The footings are elements of the building too. They used to be the whole
   // total on their own; here they are one part beside the others, which is what
-  // they are.
+  // they are. A footing schedule is an element like the rest, so when the
+  // element list already carries its bars the design's own figure would count
+  // the same steel a second time: the part is added only when nothing named it.
   final footingSteel = footings.fold<double>(0, (a, r) => a + r.kgTotal);
-  if (footingSteel > 0) {
+  if (footingSteel > 0 && !steel.containsKey('Footing')) {
     steel['Footing'] = (steel['Footing'] ?? 0) + footingSteel;
   }
 

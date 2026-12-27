@@ -92,7 +92,9 @@ class SlabDrawing extends StatelessWidget {
   /// One mark: the call, the shape drawn at a size that leaves room for its
   /// dimension text, the cut length under it, and where the bar sits.
   Widget _shapeCell(SheetPalette p, SlabBarRow r) {
-    final top = r.mark == 'B2' || r.mark == 'B4';
+    // The role, not the mark: a hogging direction is two marks now - the third
+    // that runs past the P.I. and the two thirds that stop at it.
+    final top = r.role.startsWith('top');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

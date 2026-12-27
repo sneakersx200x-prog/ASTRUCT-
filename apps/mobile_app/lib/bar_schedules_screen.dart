@@ -23,6 +23,7 @@ import 'dxf/dxf_set_sources.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
 import 'design/tokens.dart';
+import 'materials/steel_quantity.dart';
 import 'pile_cap_project.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
@@ -342,6 +343,37 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('With his 8% waste'),
                 trf('{0} kg', [(set.totalKg * 1.08).toStringAsFixed(1)]),
               ),
+              // The bill's four parts, each with what it is computed from. The
+              // schedule's own rows are the designed steel; the laps and the
+              // anchored ends are what the rows state their cuts do not already
+              // hold; the waste is the 8 % his own bill carries as st_waste
+              // (Tables!C81), practice and not a code value. A part with no
+              // number is printed as a word, never as zero.
+              ...() {
+                final grades = projectMaterialsForSchedule();
+                final bill = SteelQuantity.forProject(
+                  schedules: set.building,
+                  fcu: grades.fcu,
+                  fy: grades.fy,
+                );
+                // Each figure comes from the bill's own named part, so the page
+                // and the card read one computation instead of two lookups of
+                // the same four names.
+                String kg(double? v) => v == null
+                    ? tr('not computed')
+                    : trf('{0} kg', [v.toStringAsFixed(1)]);
+
+                return [
+                  _stat(tr('Designed'), kg(bill.designedKg)),
+                  _stat(tr('Laps'), kg(bill.lapsKg)),
+                  _stat(tr('Anchorage'), kg(bill.anchorageKg)),
+                  _stat(tr('Waste 8%'), kg(bill.wasteKg)),
+                  _stat(
+                    tr('Bill total'),
+                    trf('{0} kg', [bill.computedKg.toStringAsFixed(1)]),
+                  ),
+                ];
+              }(),
             ],
           ),
           // The figure above is what has been counted, and this says what it is
@@ -752,6 +784,12 @@ _ScheduleSet _buildScheduleSet(
         code: p.id,
         coverMm: covers.covers.slabMm,
         nominalMaxAggMm: projectAggregateMm(),
+        // The beam the panel bears on, and the continuity the design was
+        // computed with: 4-2-5-3-2 item ب measures from the inner face of an
+        // end support, and the face is half this width past the axis.
+        supportWidthMm: model.beamWidthM * 1000,
+        shortContinuity: c.shortSide,
+        longContinuity: c.longSide,
       ),
     );
   }
@@ -943,6 +981,43 @@ _ScheduleSet _buildScheduleSet(
   ];
 
   // Elements that are the same element repeated get one schedule, not one each.
+/// One storey of a plan's element, multiplied by the storeys the building has.
+ElementSchedule perStorey(ElementSchedule e, int floors) {
+  if (floors <= 1) return e;
+  return ElementSchedule(
+    code: e.code,
+    kind: e.kind,
+    gap: e.gap,
+    elements: e.elements,
+    basis: trf('{0}, on each of {1} storeys', [e.basis, sym('$floors')]),
+    rows: [
+      for (final r in e.rows)
+        r.count == 0
+            ? r
+            : BarScheduleRow(
+                mark: r.mark,
+                role: r.role,
+                diameterMm: r.diameterMm,
+                spacingMm: r.spacingMm,
+                shape: r.shape,
+                cutMm: r.cutMm,
+                count: r.count * floors,
+                rule: r.rule,
+                gap: r.gap,
+              ),
+    ],
+    notes: [
+      trf(
+        'One storey of this element, multiplied by the {0} storeys the building has: the plan '
+        'holds one floor, and his own bill multiplies the slab and beam rows by n_floors '
+        '(BOQ D20, D22)',
+        [sym('$floors')],
+      ),
+      ...e.notes,
+    ],
+  );
+}
+
   List<ElementSchedule> mergeRepeats(List<ElementSchedule> list) {
     final out = <ElementSchedule>[];
     final used = <int>{};
@@ -962,25 +1037,29 @@ _ScheduleSet _buildScheduleSet(
   }
 
   // Every family, not just the slabs: the same rule, applied where it holds.
-  final mergedSlabs = mergeRepeats(slabs);
-  final mergedBeams = mergeRepeats(beams);
+  // The plan is one storey's. The bill is the building's: his own bill
+  // multiplies exactly these two families by n_floors (BOQ D20
+  // SUMPRODUCT(sl_mass,sl_apan)*n_floors, D22 SUM(bm_mbot)*n_floors), and his
+  // beam cell Beams!G6 (1.2018 t) is one storey's. The columns already carry the
+  // whole shaft in their own group height and a footing is one per column
+  // location, so neither is multiplied here.
+  final mergedSlabs = mergeRepeats(slabs)
+      .map((e) => perStorey(e, model.floors))
+      .toList();
+  final mergedBeams = mergeRepeats(beams)
+      .map((e) => perStorey(e, model.floors))
+      .toList();
   final mergedColumns = mergeRepeats(columns);
   final mergedFootings = mergeRepeats(footings);
   final mergedWalls = mergeRepeats(walls);
   final mergedCaps = mergeRepeats(caps);
   final mergedCombined = mergeRepeats(combined);
 
-  // His waste allowance, as its own element, from the steel these rows carry.
-  final steelKg = [
-    ...mergedSlabs,
-    ...mergedBeams,
-    ...mergedColumns,
-    ...mergedFootings,
-    ...mergedCaps,
-    ...mergedWalls,
-    ...mergedCombined,
-  ].fold<double>(0, (a, e) => a + e.totalKg);
-  final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
+  // The waste allowance, as its own element. The steel percentage is not
+  // printed here any more: the bill block carries it with its basis and its
+  // total, and a number printed in one place and summed in another is how a
+  // reader comes to add the same 8 % twice.
+  final waste = <ElementSchedule>[wasteAllowanceSchedule()];
 
   return _ScheduleSet(
     unset: unset,

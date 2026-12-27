@@ -329,6 +329,8 @@ class BarScheduleRow {
     this.rule = '',
     this.cannotCount = '',
     this.gap,
+    this.laps = 0,
+    this.anchorages = 0,
   });
 
   /// A row that states, in words, why it has no number.
@@ -338,6 +340,8 @@ class BarScheduleRow {
     required this.cannotCount,
     this.rule = '',
     this.gap,
+    this.laps = 0,
+    this.anchorages = 0,
   }) : diameterMm = 0,
        shape = ScheduleShape.straight,
        cutMm = 0,
@@ -375,6 +379,13 @@ class BarScheduleRow {
 
   /// Which kind of gap the row is, when it is one. Null on a counted row.
   final GapKind? gap;
+
+  /// How many laps this row's bars carry that its cut length does NOT already
+  /// contain, and how many anchored ends likewise. A row whose cut already
+  /// carries the lap or the anchorage states zero: a bill that adds a length the
+  /// cut already holds buys the same steel twice.
+  final int laps;
+  final int anchorages;
 
   bool get counted => cannotCount.isEmpty && count > 0 && diameterMm > 0;
 

@@ -251,9 +251,23 @@ ElementSchedule slabElementSchedule(
   /// project that holds none, and the panel then gets a row that names it
   /// instead of a schedule whose spacing was never checked.
   double? nominalMaxAggMm,
+
+  /// The support the panel bears on, and how many of each direction's ends are
+  /// continuous: 4-2-5-3-2 item ب measures an end support's hogging bars from
+  /// its inner face, so the width is the distance from the axis the schedule
+  /// uses. Null passes nothing on, and the row then says the item was not
+  /// applied.
+  double? supportWidthMm,
+  int? shortContinuity,
+  int? longContinuity,
 }) {
   // The grade the panel was designed on, from the design itself.
-  final rows = slabBarSchedule(d);
+  final rows = slabBarSchedule(
+    d,
+    supportWidthMm: supportWidthMm,
+    shortContinuity: shortContinuity,
+    longContinuity: longContinuity,
+  );
   final id = code;
   if (nominalMaxAggMm == null) {
     return noAggregateSchedule(
@@ -1128,6 +1142,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (!f.hasBandB || f.bandEdgeBarsB > 0)
         BarScheduleRow(
           mark: '${f.code}-B',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
           role: f.hasBandB
               ? 'bottom, B direction, outside the band'
               : 'bottom, B direction',
@@ -1145,6 +1162,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
         ),
       BarScheduleRow(
         mark: '${f.code}-L',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
         role: f.hasBandL
             ? 'bottom, L direction, outside the band'
             : 'bottom, L direction',
@@ -1165,6 +1185,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (f.hasBandB)
         BarScheduleRow(
           mark: '${f.code}-Bm',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
           role: 'central band, B direction',
           diameterMm: f.footingBarMm,
           spacingMm: f.bandSpacingBMm,
@@ -1192,6 +1215,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (f.hasBandL)
         BarScheduleRow(
           mark: '${f.code}-Lm',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
           role: 'central band, L direction',
           diameterMm: f.footingBarMm,
           spacingMm: f.bandSpacingLMm,
@@ -1597,6 +1623,8 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
                 count: r.count * n,
                 rule: r.rule,
                 gap: r.gap,
+                laps: r.laps,
+                anchorages: r.anchorages,
               ),
     ],
     notes: [
@@ -1615,43 +1643,40 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
 // Waste
 // ---------------------------------------------------------------------------
 
-/// His allowance, as a row of its own.
+/// The waste allowance, as a row of its own.
 ///
-/// The waste allowance is an input of the app's, not a cell: the app reads no
-/// workbook, so 8% on steel and 3% on concrete are practice stated as practice,
-/// never a code value and never a cell reference. They are not applied to any
-/// element row - a factor folded into a cut length is invisible, and a reader
-/// cannot tell whether a bar is long or the number is inflated. The row states
-/// the allowance and what it would be, and the elements stay as they are.
-ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
+/// The steel allowance is not printed here. It is a practice input of the app's,
+/// and his own bill carries the same 8 % as its st_waste input (Tables!C81),
+/// applied row by row in BOQ E20 to E31 as `D*(1+bq_misc/100)*(1+st_waste/100)`,
+/// which is why his gross E32 is 1.08 times his net D32. It is not folded into
+/// any cut length here: a factor inside a length is invisible, and a reader
+/// cannot tell whether a bar is long or the number is inflated.
+///
+/// Where the steel allowance is printed is the bill block (SteelQuantity), as
+/// its own part with its basis and inside the bill's total. A percentage printed
+/// in one block and summed in another is how the same 8 % gets counted twice, so
+/// this element carries the concrete allowance only, which no total applies.
+ElementSchedule wasteAllowanceSchedule() => ElementSchedule(
   code: 'WASTE',
   kind: 'Waste allowance',
   basis: tr('the waste allowance, as a row of its own'),
   rows: [
     BarScheduleRow.uncounted(
-      mark: 'WASTE-S',
-      role: 'steel',
-      cannotCount: trf(
-        'the steel waste allowance, {0}% of the steel in these rows: {1} kg. The percentage is '
-        'the app\'s own input - practice, not a code value - and it is not folded into any '
-        'element row above',
-        [sym('8'), sym((steelKg * 0.08).toStringAsFixed(1))],
-      ),
-    ),
-    BarScheduleRow.uncounted(
       mark: 'WASTE-C',
       role: 'concrete',
       cannotCount: trf(
         'the concrete waste allowance, {0}%, is the app\'s own input - practice, not a code '
-        'value. No row in this set carries a concrete volume, so there is nothing here for the '
+        'value, and no cell in his workbook has been found for it, so it is not called his. '
+        'No row in this set carries a concrete volume, so there is nothing here for the '
         'percentage to act on',
         [sym('3')],
       ),
     ),
   ],
   notes: const [
-    'The percentages are practice, stated as practice, and they are shown rather than applied: '
-        'no cut length above is inflated by them.',
+    'The percentage is practice, stated as practice, and it is shown rather than applied: '
+        'no cut length above is inflated by it. The steel allowance is a part of the bill '
+        'and is printed there with its own total.',
   ],
 );
 
