@@ -117,10 +117,14 @@ class ColumnSheet {
         ),
         (
           'Ties',
-          'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()}'
-              '/${group.stirrupMidMm.round()}',
+          group.stirrupEndMm == group.stirrupMidMm
+              ? 'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()}'
+              : 'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()}'
+                  ' over ${group.confineLengthMm.round()} mm, then '
+                  '@${group.stirrupMidMm.round()}',
           'mm',
-          'the tight spacing over ${group.confineLengthMm.round()} mm',
+          'the tight spacing runs from the joint face; the rest of the column '
+              'is at the wider one',
           'DESIGN',
         ),
       ];
@@ -218,7 +222,9 @@ class ColumnSheet {
                 barCount: group.barCount,
                 barDiaMm: group.barDiaMm,
                 tieDiaMm: group.stirrupDiaMm,
-                tieSpacingMm: group.stirrupEndMm,
+                tieEndMm: group.stirrupEndMm,
+                tieMidMm: group.stirrupMidMm,
+                confineLengthMm: group.confineLengthMm,
               ),
               style: pw.TextStyle(
                 font: f.latin,
@@ -336,7 +342,8 @@ class ColumnSheet {
         ),
         (
           'Moment capacity',
-          result.capacityKnm?.toStringAsFixed(1) ?? 'not computed',
+          result.capacityKnm?.toStringAsFixed(1) ??
+              'not computed (no neutral axis at this axial)',
           'kN·m',
           result.capacityKnm == null
               ? 'no neutral axis was found at this axial'
@@ -355,9 +362,10 @@ class ColumnSheet {
         (
           'Slenderness  λ',
           result.slenderness == null
-              ? 'not computed'
+              ? 'not computed (the clear height is not entered)'
               : '${result.slenderness!.toStringAsFixed(2)} / '
-                  '${result.slendernessLimit?.toStringAsFixed(0) ?? '?'}',
+                  '${result.slendernessLimit?.toStringAsFixed(0) ?? '?'}'
+                  '${result.slendernessLimit == null ? ' (limit not computed: bracing not stated)' : ''}',
           '-',
           result.slendernessLimit == null
               ? 'the bracing was never stated, so there is no limit'
@@ -371,7 +379,9 @@ class ColumnSheet {
         for (final CircularCheck c in result.checks)
           (
             'Check: ${c.name}',
-            c.value == null ? 'not computed' : c.value!.toStringAsFixed(2),
+            c.value == null
+                ? 'not computed (${c.state.label})'
+                : c.value!.toStringAsFixed(2),
             c.limit == null ? '-' : c.limit!.toStringAsFixed(2),
             c.note,
             switch (c.state) {
@@ -456,7 +466,7 @@ class ColumnSheet {
                 barCount: input.bars,
                 barDiaMm: input.barDiaMm,
                 tieDiaMm: input.linkDiaMm,
-                tieSpacingMm: input.linkSpacingMm,
+                tieEndMm: input.linkSpacingMm,
               ),
               style:
                   pw.TextStyle(font: f.latin, fontSize: 8, color: PdfColors.black),
@@ -523,6 +533,9 @@ class ColumnSheet {
         coverMm: coverMm,
         barDiaMm: group.barDiaMm,
         tieDiaMm: group.stirrupDiaMm,
+        tieEndMm: group.stirrupEndMm,
+        tieMidMm: group.stirrupMidMm,
+        confineLengthMm: group.confineLengthMm,
         t: AppTokens.light,
       ),
     ));

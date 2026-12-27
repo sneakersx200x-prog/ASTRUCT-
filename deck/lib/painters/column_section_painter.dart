@@ -34,7 +34,16 @@ class ColumnSectionPainter extends CustomPainter {
     this.paperPxPerMm = 12,
     this.fontFamily = 'Inter',
     this.withBarCall = true,
+    this.tieEndMm,
+    this.tieMidMm,
+    this.confineLengthMm,
   });
+
+  /// The two tie spacings and the length the tight one runs over, when the
+  /// column has a confinement region. Null is a column tied at one spacing.
+  final double? tieEndMm;
+  final double? tieMidMm;
+  final double? confineLengthMm;
 
   /// The section's two sizes. On a circular column both are the diameter.
   final double bMm;
@@ -62,14 +71,46 @@ class ColumnSectionPainter extends CustomPainter {
         tieDiaMm: tieDiaMm,
       );
 
+  /// The call this painter's own section carries, both spacings when there are
+  /// two.
+  String get sectionCall => barCallFor(
+        barCount: barCount,
+        barDiaMm: barDiaMm,
+        tieDiaMm: tieDiaMm,
+        tieEndMm: tieEndMm,
+        tieMidMm: tieMidMm,
+        confineLengthMm: confineLengthMm,
+      );
+
+  /// The call on the drawing. A column with a confinement region has two tie
+  /// spacings, and a call that prints only one of them prints the wrong one: a
+  /// drawing saying `Ø8@200` where the column is tied at 100 over the joint is
+  /// a drawing the bar-bender builds 200 from, and nothing on it says otherwise.
   static String barCallFor({
     required int barCount,
     required double barDiaMm,
     required double tieDiaMm,
-    double? tieSpacingMm,
-  }) =>
-      '$barCount Ø${barDiaMm.round()}'
-      '${tieSpacingMm == null ? '' : '  ·  Ø${tieDiaMm.round()}@${tieSpacingMm.round()}'}';
+    double? tieEndMm,
+    double? tieMidMm,
+    double? confineLengthMm,
+  }) {
+    final String bars = '$barCount Ø${barDiaMm.round()}';
+    final String tie;
+    if (tieEndMm == null) {
+      tie = '';
+    } else if (tieMidMm == null || tieMidMm == tieEndMm) {
+      tie = '  ·  Ø${tieDiaMm.round()}@${tieEndMm.round()}';
+    } else {
+      // Both spacings, and the length the tight one runs over: the man reading
+      // it has to know where the 100 stops.
+      final String conf = confineLengthMm == null
+          ? ''
+          : ' (${confineLengthMm.round()})';
+      tie = '  ·  Ø${tieDiaMm.round()}@${tieEndMm.round()}${conf}'
+          '/@${tieMidMm.round()}';
+    }
+    return '$bars$tie';
+  }
 
   /// Where the bars go, in the section's own millimetres, y downwards from the
   /// top. Round the tie for a rectangle, round a circle inside it for a round
@@ -271,7 +312,10 @@ class ColumnSectionPainter extends CustomPainter {
       old.t != t ||
       old.paperPxPerMm != paperPxPerMm ||
       old.fontFamily != fontFamily ||
-      old.withBarCall != withBarCall;
+      old.withBarCall != withBarCall ||
+      old.tieEndMm != tieEndMm ||
+      old.tieMidMm != tieMidMm ||
+      old.confineLengthMm != confineLengthMm;
 
   static String? _faceFamily;
 
@@ -300,6 +344,9 @@ class ColumnSectionPainter extends CustomPainter {
     double heightMm = 46,
     double dpi = 300,
     bool withBarCall = false,
+    double? tieEndMm,
+    double? tieMidMm,
+    double? confineLengthMm,
   }) async {
     final ColumnSectionPainter probe = ColumnSectionPainter(
       bMm: bMm,
@@ -310,6 +357,9 @@ class ColumnSectionPainter extends CustomPainter {
       tieDiaMm: tieDiaMm,
       t: t,
       shape: shape,
+      tieEndMm: tieEndMm,
+      tieMidMm: tieMidMm,
+      confineLengthMm: confineLengthMm,
     );
     if (probe.isEmpty) return null;
     final String fontFamily = await _sheetFace();
@@ -353,6 +403,9 @@ class ColumnSectionPainter extends CustomPainter {
       paperPxPerMm: ppm,
       fontFamily: fontFamily,
       withBarCall: withBarCall,
+      tieEndMm: tieEndMm,
+      tieMidMm: tieMidMm,
+      confineLengthMm: confineLengthMm,
     ).paint(canvas, Size(px, py));
     final ui.Image img =
         await rec.endRecording().toImage(px.round(), py.round());

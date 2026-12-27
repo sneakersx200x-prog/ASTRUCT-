@@ -96,6 +96,29 @@ void main() {
     );
   });
 
+  test('the drawing carries both tie spacings, not just the tight one', () {
+    // The defect he caught: the drawing said Ø8@100 and the row said 100/200, so
+    // a bar-bender reading the drawing tied the whole column at 100 - or, worse,
+    // a drawing saying only @200 where the joint is at 100. Both go on the call.
+    final String call = ColumnSectionPainter.barCallFor(
+      barCount: group.barCount,
+      barDiaMm: group.barDiaMm,
+      tieDiaMm: group.stirrupDiaMm,
+      tieEndMm: group.stirrupEndMm,
+      tieMidMm: group.stirrupMidMm,
+      confineLengthMm: group.confineLengthMm,
+    );
+    expect(call, contains('@${group.stirrupEndMm.round()}'));
+    expect(call, contains('@${group.stirrupMidMm.round()}'));
+    expect(call, contains('${group.confineLengthMm.round()}'));
+    // And the row says the same two numbers.
+    final Map<String, String> byLabel = {
+      for (final r in ColumnSheet.rows(group)) r.$1: r.$2,
+    };
+    expect(byLabel['Ties'], contains('@${group.stirrupEndMm.round()}'));
+    expect(byLabel['Ties'], contains('@${group.stirrupMidMm.round()}'));
+  });
+
   test('a circular column is drawn round, not as a square', () {
     // The same painter, told the shape: a 600 mm round column's bars sit on a
     // circle of radius D/2 - cover - tie - bar/2, and every one of them is the
@@ -118,12 +141,17 @@ void main() {
     final List<Offset> bars = p.barPositions();
     expect(bars.length, 10);
     final double expected = d / 2 - (cover + tie + bar / 2);
-    for (final Offset b in bars) {
+    // Every bar, not the first one: a bar off its circle is a bar the ties do
+    // not hold.
+    for (var i = 0; i < bars.length; i++) {
+      final Offset b = bars[i];
       final double r = math.sqrt(
         math.pow(b.dx - d / 2, 2) + math.pow(b.dy - d / 2, 2),
       );
-      expect(r, closeTo(expected, 1e-6));
+      expect(r, closeTo(expected, 1e-6), reason: 'bar $i is off the circle');
     }
+    // Ten distinct places, none of them on top of another.
+    expect(bars.toSet().length, 10);
   });
 
   test('a sheet with no size refuses instead of drawing a blank', () async {
