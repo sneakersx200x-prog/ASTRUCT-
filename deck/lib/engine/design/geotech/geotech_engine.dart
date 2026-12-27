@@ -1809,8 +1809,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
 }
 
 /// Effective vertical stress at a depth, with buoyant unit weight below the
-/// water table. Missing unit weights fall back to 18 kN/m3 and the result says
-/// so through [noteMissingGamma] when asked.
+/// water table. A layer with no unit weight contributes nothing at all: no
+/// weight, and therefore no water pressure of its own to subtract.
 double _sigmaV(List<SoilLayer> layers, double depthM, double gwtDepthM) {
   var sigma = 0.0;
   for (final l in layers) {
@@ -1822,7 +1822,15 @@ double _sigmaV(List<SoilLayer> layers, double depthM, double gwtDepthM) {
     // vertical stress, the skin friction and the toe all came out looking like
     // a result. A layer with no gamma now contributes no stress, and
     // [pileCapacity] says so and marks the capacity short.
+    //
+    // The buoyancy follows the weight. Subtracting 9.81 for the water in a
+    // layer that was given no weight made that layer's stress -9.81 kPa per
+    // metre below the table, so a submerged weightless sand produced a
+    // negative skin friction (-2.844 kPa, -32.169 kN on a 600 mm pile over
+    // 6 m) instead of zero. A layer nobody weighed has no water in this
+    // arithmetic to take out of it.
     final gamma = l.gammaKnm3;
+    if (gamma <= 0) continue;
     final above = math.max(0.0, math.min(to, gwtDepthM) - from);
     final below = math.max(0.0, to - math.max(from, gwtDepthM));
     sigma += gamma * above + (gamma - 9.81) * below;

@@ -14,6 +14,10 @@ own screens are untouched by it.
   punching, geotech, loads and combinations, layout, aggregate, frame and the
   influence-line solvers, and the line analysis they share.
 - `results/` — the verdict and citation shapes a design hands back.
+- `section/` — the section itself, which is neither an input nor an element: the
+  properties of a shape, the cracked and transformed stiffness of a
+  reinforced-concrete one, and its moment-curvature curve. It reads nothing and
+  is read by whatever needs a section; its own README says what it verifies.
 
 `design/quantities/` is the takeoff, and it is held by two rules that are not
 style preferences:

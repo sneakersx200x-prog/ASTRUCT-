@@ -21,14 +21,16 @@
 //     three conditions hold.
 //   * the punching check, through `punching_engine.dart` - the engine the
 //     Punching screen already uses, with this slab's own effective depth.
+//   * the split of the static moment into column-strip and middle-strip
+//     moments, from **table 6-5, p.6-24**, in `flatSlabMomentShare` below:
+//     transcribed and read twice (27 Dec 2026). The table leaves the two edge
+//     support types to 6-4-2-6-5, which is not read, so the caller chooses a
+//     or b and the engine does not choose for him.
+//   * the steel of each strip, from those moments, in `flatSlabSteelFor`.
 //
 // What it does not compute, and says so by name:
-//   * the split of the static moment into column-strip and middle-strip
-//     moments. The approximate method divides it by **table 6-5, p.6-24**, and
-//     the values of that table are not transcribed in this tree - the reading
-//     note in guide/SLABS-203-6-2.md records its headings and that the numbers
-//     are still to be read. The steel follows from those moments, so the steel
-//     is not computed either.
+//   * the definition of table 6-5's edge support types: 6-4-2-6-5 is not read,
+//     so the choice is the engineer's and the row says which one was taken.
 //   * the equivalent frame of 6-2-5-4, p.6-21: when the six conditions do not
 //     hold, the panel has no analysis here and the moment is not computed.
 
