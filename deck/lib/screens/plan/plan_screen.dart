@@ -1,0 +1,305 @@
+// The plan screen: the building the user drew, and what each column carries.
+//
+// This is where a project starts, so every field on it writes to one place and
+// reads back from that same place. The grid writes model/xSpans and
+// model/ySpans; the floors and the storey height are shown here and written on
+// the floors section, which owns them - two writers for one number is how a
+// building ends up with two heights.
+//
+// Nothing on this screen invents a column count: the columns are the
+// intersections of the grid, one more than the spans in each direction, so
+// there is no second number that could disagree with the spans.
+import 'package:flutter/material.dart';
+
+import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/input/text/l10n.dart';
+import '../../state/app_state.dart';
+import '../../state/project_store.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/plan_drawing.dart';
+import '../../widgets/section_card.dart';
+
+class PlanScreen extends StatefulWidget {
+  const PlanScreen({super.key, this.model, this.project, this.save, this.gaps = const <String>[]});
+
+  /// The building to draw. Null means the open project's own.
+  final BuildingModel? model;
+
+  /// The open project, for the two grid lists it holds.
+  final Project? project;
+
+  /// How a changed project is written back. Given in a test.
+  final Future<SaveResult> Function(Project)? save;
+
+  final List<String> gaps;
+
+  @override
+  State<PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends State<PlanScreen> {
+  late final TextEditingController _x;
+  late final TextEditingController _y;
+
+  @override
+  void initState() {
+    super.initState();
+    final Project? p = widget.project ?? context.app.project;
+    _x = TextEditingController(text: _spansText(p, 'xSpans'));
+    _y = TextEditingController(text: _spansText(p, 'ySpans'));
+  }
+
+  @override
+  void dispose() {
+    _x.dispose();
+    _y.dispose();
+    super.dispose();
+  }
+
+  /// The spans as the project holds them, written the way a person writes a
+  /// list: 5 · 5 · 6. Empty when the project holds none, and then the field is
+  /// empty rather than showing a grid nobody entered.
+  String _spansText(Project? p, String key) {
+    final List<double> v = p?.numbers('model', key, const <double>[]) ?? const <double>[];
+    return v.map(_num).join(' · ');
+  }
+
+  static String _num(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
+  /// A typed list of spans, or null when a value in it is not a positive number.
+  ///
+  /// Null is the answer for a bad entry and the field says so: a list with a
+  /// zero in it is not a grid with a zero span, it is a value nobody meant.
+  static List<double>? _parse(String raw) {
+    final List<String> parts = raw.split(RegExp(r'[·,;\s]+')).where((String s) => s.isNotEmpty).toList();
+    if (parts.isEmpty) return null;
+    final List<double> out = <double>[];
+    for (final String s in parts) {
+      final double? v = double.tryParse(s.replaceAll(',', '.'));
+      if (v == null || v <= 0) return null;
+      out.add(v);
+    }
+    return out;
+  }
+
+  void _write(String key, String raw) {
+    final Project? p = widget.project ?? context.app.project;
+    setState(() {});
+    if (p == null) return;
+    final List<double>? spans = _parse(raw);
+    if (spans == null) return; // the field shows the error; nothing is saved
+    p.setValue('model', key, spans);
+    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final BuildingModel? model = widget.model ?? app.model;
+    final List<String> gaps = widget.gaps.isNotEmpty ? widget.gaps : app.modelGaps;
+
+    if (model == null) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          SectionCard(
+            title: tr('Plan'),
+            subtitle: tr('Not computed'),
+            child: Text(
+              '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+              style: ts(context, size: 12.5, color: t.amber),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _GridCard(x: _x, y: _y, onChanged: _write, t: t),
+        ],
+      );
+    }
+
+    final List<ColumnNode> cols = model.columns;
+    final double tributarySum = cols.fold(0.0, (double a, ColumnNode c) => a + c.tributaryM2);
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: <Widget>[
+        _GridCard(x: _x, y: _y, onChanged: _write, t: t),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: tr('The plan'),
+          // The dimensions are one run of left-to-right text each: printed bare
+          // in a right-to-left paragraph, '12.00 x 15.00 m' comes out with the
+          // unit in front of the numbers.
+          subtitle:
+              '\u2066${model.widthM.toStringAsFixed(2)} × ${model.depthM.toStringAsFixed(2)} m\u2069 · '
+              '\u2066${model.planAreaM2.toStringAsFixed(1)} m²\u2069',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              PlanDrawing(model: model),
+              const SizedBox(height: 10),
+              Text(
+                '\u2066${model.xSpans.length} × ${model.ySpans.length}\u2069 '
+                '${tr('spans')} · ${cols.length} ${tr('columns')} · '
+                '${model.floors} ${tr('floors')} × '
+                '\u2066${model.storeyHeightM.toStringAsFixed(2)} m = '
+                '${model.heightM.toStringAsFixed(2)} m\u2069',
+                style: ts(context, size: 11.5, color: t.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: tr('What each column carries'),
+          subtitle: '${cols.length}',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final ColumnNode c in cols) _ColumnRow(c: c, model: model, t: t),
+              const SizedBox(height: 8),
+              Text(
+                '${tr('Tributary areas sum to')} ${tributarySum.toStringAsFixed(2)} m² '
+                '${tr('against a plan of')} ${model.planAreaM2.toStringAsFixed(2)} m²',
+                style: ts(context, size: 11, color: t.faint),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The two lists the grid is made of. The only place on this screen that writes
+/// geometry, and it writes the two keys the model is built from.
+class _GridCard extends StatelessWidget {
+  const _GridCard({required this.x, required this.y, required this.onChanged, required this.t});
+
+  final TextEditingController x;
+  final TextEditingController y;
+  final void Function(String key, String raw) onChanged;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: tr('The grid'),
+      subtitle: tr('spans in metres'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _SpanField(
+            label: tr('X spans'),
+            controller: x,
+            onChanged: (String v) => onChanged('xSpans', v),
+            t: t,
+          ),
+          const SizedBox(height: 10),
+          _SpanField(
+            label: tr('Y spans'),
+            controller: y,
+            onChanged: (String v) => onChanged('ySpans', v),
+            t: t,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpanField extends StatelessWidget {
+  const _SpanField({
+    required this.label,
+    required this.controller,
+    required this.onChanged,
+    required this.t,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final void Function(String) onChanged;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool bad = controller.text.trim().isNotEmpty && _PlanScreenState._parse(controller.text) == null;
+    return Row(
+      children: <Widget>[
+        SizedBox(width: 64, child: Text(label, style: ts(context, size: 12.5))),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // No input filter. A filter that strips what it does not recognise
+            // turns '5 · خمسة' into '5 · ' and saves a one-span grid - a
+            // different building, saved quietly. The list is parsed instead, and
+            // an entry that is not a number is refused by name.
+            style: ts(context, size: 13.5, weight: FontWeight.w600, color: bad ? t.rose : null),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: tr('5 · 5 · 6'),
+              // The unit sits in the field, not in a column of its own: in a
+              // right-to-left row a trailing 'm' is pushed to the far left and
+              // reads as the previous line's unit.
+              suffixText: tr('m'),
+              suffixStyle: ts(context, size: 11, color: t.faint),
+            ),
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ColumnRow extends StatelessWidget {
+  const _ColumnRow({required this.c, required this.model, required this.t});
+
+  final ColumnNode c;
+  final BuildingModel model;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    final double? per = model.loadPerFloorOn(c);
+    final double? base = model.loadAtBaseOn(c);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: <Widget>[
+          SizedBox(
+            width: 46,
+            child: Text(c.id, style: ts(context, size: 13, weight: FontWeight.w600)),
+          ),
+          Expanded(
+            child: Text(
+              '${tr(c.kind)} · ${c.tributaryM2.toStringAsFixed(2)} m²',
+              style: ts(context, size: 11.5, color: t.muted),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Text(
+                base == null ? '—' : base.toStringAsFixed(1),
+                style: ts(context, size: 14, weight: FontWeight.w600),
+              ),
+              Text(
+                per == null
+                    ? tr('no load on this column')
+                    : '${model.floors} × ${per.toStringAsFixed(1)} kN',
+                style: ts(context, size: 10, color: t.faint),
+              ),
+            ],
+          ),
+          const SizedBox(width: 6),
+          SizedBox(width: 30, child: Text('kN', style: ts(context, size: 10.5, color: t.faint))),
+        ],
+      ),
+    );
+  }
+}
