@@ -98,7 +98,10 @@ class ScheduleRow {
 class SlabMark {
   const SlabMark({required this.panel, required this.row});
   final String panel;
-  final SlabBarRow row;
+
+  /// A bar row, or the row that stands in the panel's place saying it was not
+  /// designed. Both carry a mark and a weight; only the bar row carries bars.
+  final SlabScheduleRow row;
 }
 
 class BarSchedule {

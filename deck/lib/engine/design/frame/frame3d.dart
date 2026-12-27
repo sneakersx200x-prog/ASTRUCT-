@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import './frame_solver.dart' show gaussSolve;
+import './frame_solver.dart'
+    show GaussFactor, factorize, solveFactored;
 
 // A three dimensional frame solver: direct stiffness, small displacements, pure
 // Dart, no Flutter.
@@ -157,6 +158,22 @@ class Frame3Diaphragm {
   const Frame3Diaphragm({required this.nodes});
 
   final List<int> nodes;
+}
+
+class Frame3Share {
+  GaussFactor? factor;
+  double diagSum = double.nan;
+  /// How many cases were solved on the kept reduction. A zero here on the
+  /// second case of one building means the guard is refusing a frame it should
+  /// have recognised, which is a defect the tests read directly.
+  int reuses = 0;
+
+  /// The rigid floors' reduction, and its factors: the tie between a floor's
+  /// degrees of freedom and its master's is geometry, and it is the same for
+  /// every load case of one building.
+  List<List<double>>? reductionT;
+  int? reducedDofs;
+  GaussFactor? reducedFactor;
 }
 
 class Frame3 {
@@ -320,11 +337,60 @@ class Frame3 {
   /// which is the rigid body motion of a plate in its own plane. The vertical
   /// translation and the two tilts are not tied: a floor is rigid in its plane,
   /// it is not a rigid body in space.
-  List<double> _solveWithDiaphragms(
-    List<List<double>> k,
+  /// One case through the floor reduction: T' f, a substitution, and T back out.
+  List<double> _solveReduced(
+    List<List<double>> t,
+    int nred,
+    GaussFactor factor,
     List<double> f,
     int ndof,
   ) {
+    final fr = List<double>.filled(nred, 0);
+    for (var a = 0; a < ndof; a++) {
+      for (var i = 0; i < nred; i++) {
+        final ta = t[a][i];
+        if (ta == 0) continue;
+        fr[i] += ta * f[a];
+      }
+    }
+    final ur = solveFactored(factor, fr);
+    final u = List<double>.filled(ndof, 0);
+    for (var a = 0; a < ndof; a++) {
+      var sum = 0.0;
+      for (var i = 0; i < nred; i++) {
+        sum += t[a][i] * ur[i];
+      }
+      u[a] = sum;
+    }
+    return u;
+  }
+
+  List<double> _solveWithDiaphragms(
+    List<List<double>> k,
+    List<double> f,
+    int ndof, {
+    Frame3Share? share,
+    required double diagSum,
+  }) {
+    // The reduction from the full degrees of freedom to the floor masters is
+    // geometry: which degree of freedom is tied to which master does not change
+    // with the load. T' K T is the most expensive thing in this file, so it is
+    // built once for the whole envelope and every case after it is a
+    // substitution. The guard is the stiffness matrix's own diagonal: a frame
+    // that changed anything is reduced again rather than solved on the ties of
+    // another one.
+    if (share != null &&
+        share.reducedFactor != null &&
+        share.diagSum == diagSum) {
+      share.reuses++;
+      return _solveReduced(
+        share.reductionT!,
+        share.reducedDofs!,
+        share.reducedFactor!,
+        f,
+        ndof,
+      );
+    }
     // Which full degree of freedom is independent, and which is tied.
     final reduced = List<int>.filled(ndof, -1);
     final tied = List<bool>.filled(ndof, false);
@@ -366,12 +432,10 @@ class Frame3 {
       }
     }
     final kr = List.generate(nred, (_) => List<double>.filled(nred, 0));
-    final fr = List<double>.filled(nred, 0);
     for (var a = 0; a < ndof; a++) {
       for (var i = 0; i < nred; i++) {
         final ta = t[a][i];
         if (ta == 0) continue;
-        fr[i] += ta * f[a];
         for (var b = 0; b < ndof; b++) {
           for (var j = 0; j < nred; j++) {
             final tb = t[b][j];
@@ -381,16 +445,12 @@ class Frame3 {
         }
       }
     }
-    final ur = gaussSolve(kr, fr);
-    final u = List<double>.filled(ndof, 0);
-    for (var a = 0; a < ndof; a++) {
-      var sum = 0.0;
-      for (var i = 0; i < nred; i++) {
-        sum += t[a][i] * ur[i];
-      }
-      u[a] = sum;
-    }
-    return u;
+    final factor = factorize(kr);
+    share?.reductionT = t;
+    share?.reducedDofs = nred;
+    share?.reducedFactor = factor;
+    share?.diagSum = diagSum;
+    return _solveReduced(t, nred, factor, f, ndof);
   }
 
   /// The moment each joint receives from its members, in the global axes.
@@ -425,7 +485,7 @@ class Frame3 {
     return out;
   }
 
-  Frame3Result solve() {
+  Frame3Result solve({Frame3Share? share}) {
     var ndof = 0;
     for (final n in nodes) {
       final fixed = [n.fixX, n.fixY, n.fixZ, n.fixRx, n.fixRy, n.fixRz];
@@ -512,9 +572,21 @@ class Frame3 {
     // to the independent ones. A tied degree of freedom is written as a
     // combination of its floor's master degrees of freedom, the stiffness and
     // the load are reduced through that, and the answer is expanded back.
-    final u = diaphragms.isEmpty
-        ? gaussSolve(k, f)
-        : _solveWithDiaphragms(k, f, ndof);
+    final List<double> u;
+    var diagSum = 0.0;
+    for (var d = 0; d < ndof; d++) {
+      diagSum += k[d][d];
+    }
+    if (diaphragms.isNotEmpty) {
+      u = _solveWithDiaphragms(k, f, ndof, share: share, diagSum: diagSum);
+    } else {
+      final keep =
+          share != null && share.factor != null && share.diagSum == diagSum;
+      final gf = keep ? share.factor! : factorize(k);
+      share?.factor = gf;
+      share?.diagSum = diagSum;
+      u = solveFactored(gf, f);
+    }
 
     final displacement = <List<double>>[];
     for (final n in nodes) {

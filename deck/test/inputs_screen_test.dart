@@ -55,10 +55,7 @@ Future<void> _pump(WidgetTester tester, ProjectInputs i) async {
   // different theme would be testing a screen nobody ships.
   await tester.pumpWidget(
     AppScope(
-      // The screen reads its words from the dictionary now, so the state says
-      // which language it is showing: it used to print Arabic whatever the
-      // state said, which is the defect the key table fixed.
-      state: AppState(isAr: true),
+      state: AppState(),
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         home: Scaffold(body: InputsScreen(inputs: i)),

@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import '../../input/tools/crack_width.dart' show ExposureSection;
 
 import '../../input/covers/cover_inputs.dart';
+import '../../input/tools/bar_spacing.dart';
 
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
 /// number chooses the span-to-depth ratio: 30, 35, 40.
@@ -669,7 +670,8 @@ class StairEngine {
     // bar area below is the area that spacing places, so every row that reads it
     // - the steel check, the deflection, the schedule - reads steel that exists.
     final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
-    final spacing = math.min(200.0, (spacingCalc / 25).floor() * 25.0);
+    // 25 mm: the stair engine's main steel, on the schedule's grid.
+    final spacing = math.min(200.0, roundDownToGrid(spacingCalc, BarGrid.setout25));
     final asPlaced = spacing <= 0
         ? 0.0
         : 1000 * (math.pi * i.barMm * i.barMm / 4) / spacing;

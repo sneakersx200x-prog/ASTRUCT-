@@ -1,0 +1,56 @@
+name: Deck Goldens
+
+# The deck's screens are drawn at 1440x810 and 390x844, both languages, both
+# grounds, and compared against test/goldens. When a change is meant to alter
+# what is on screen, the goldens have to be re-drawn - but only after the diff
+# has been looked at, which is why this run uploads the failures as well as the
+# new images. It writes nothing back to the repository: the images come out as
+# an artifact and are committed by hand.
+
+on:
+  push:
+    branches: [deck/goldens]
+
+permissions:
+  contents: read
+
+jobs:
+  goldens:
+    name: re-draw and report the difference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: dependencies
+        working-directory: deck
+        run: flutter pub get
+      - name: what the change looks like against the old goldens
+        working-directory: deck
+        continue-on-error: true
+        run: flutter test test/deck_render_test.dart
+      - name: keep the diff images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: |
+            deck/test/failures
+          if-no-files-found: warn
+      - name: re-draw the goldens
+        working-directory: deck
+        run: flutter test test/deck_render_test.dart --update-goldens
+      - name: the images exist
+        working-directory: deck
+        run: |
+          n=$(ls test/goldens/*.png 2>/dev/null | wc -l)
+          echo "goldens=$n"
+          test "$n" -ge 6 || { echo "::error::expected six goldens, found $n"; exit 1; }
+      - name: hand the new goldens back
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: deck/test/goldens

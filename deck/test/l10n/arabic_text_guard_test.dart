@@ -4,42 +4,42 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// No new Arabic inside a source file that is not the dictionary.
 ///
-/// A word typed into a widget is a word the key table never sees: it cannot be
-/// translated, counted, or checked. The deck arrived with Arabic written into
-/// its engines and its tools - wind tables, seismic inputs, the case contract -
+/// A word typed into a widget is a word the key table never sees, so it cannot
+/// be translated, counted, or checked. The deck arrived with Arabic already
+/// written into its engines - wind tables, seismic inputs, the case contract -
 /// and that debt is recorded in `arabic_baseline.txt` rather than fixed in one
-/// commit that would touch a thousand lines.
-///
-/// The baseline holds the *text* of each line, not its position. A position is
-/// useless here: delete one line and every line under it shifts, so a guard
-/// keyed on `file:line` either reports the whole file as new or, worse, lets a
-/// new Arabic line sit at a number an old one has vacated. A line that is not in
-/// the baseline fails this test, and the count printed here is the number that
-/// must come down.
+/// commit that would touch a thousand lines. This test fails on a line that is
+/// not in the baseline, so the debt cannot grow.
+/// One baseline entry: the file, then the text of the line, whitespace
+/// collapsed so that re-indenting a block is not a new sentence.
+String keyOf(String path, String line) =>
+    '$path\t${line.replaceAll(RegExp(r'\s+'), ' ')}';
+
 void main() {
   test('no Arabic literal outside the dictionary and outside the baseline', () {
     final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
     final Set<String> baseline = File('test/l10n/arabic_baseline.txt')
         .readAsLinesSync()
         .where((String l) => l.trim().isNotEmpty)
-        .map((String l) => l.trim())
         .toSet();
     final List<String> fresh = <String>[];
-    int total = 0;
     for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       if (e.path.endsWith('engine/input/text/l10n.dart')) continue;
+      // The walls guide is generated from guide/walls-guide.json, which is where
+      // its Arabic lives. Guarding the generated copy would baseline the same
+      // sentence twice and freeze it in the file that is not the source.
+      if (e.path.endsWith('lib/wall_guide.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
-        final String t = lines[i].trim();
-        if (t.isEmpty || t.startsWith('//')) continue;
-        if (!arabic.hasMatch(t)) continue;
-        total++;
-        if (!baseline.contains(t)) fresh.add('${e.path}:${i + 1}  $t');
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (!arabic.hasMatch(lines[i])) continue;
+        // Keyed by the line's own text, not by its number: an insertion
+        // above an Arabic line is not new Arabic. See tool/arabic_baseline.py.
+        final String at = keyOf(e.path, lines[i].trim());
+        if (!baseline.contains(at)) fresh.add(at);
       }
     }
-    // ignore: avoid_print
-    print('Arabic lines outside the dictionary: $total (baseline ${baseline.length})');
     expect(fresh, isEmpty, reason: 'new Arabic outside the dictionary:\n${fresh.join('\n')}');
   });
 }
