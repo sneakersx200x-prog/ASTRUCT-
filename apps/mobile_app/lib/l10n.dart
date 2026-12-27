@@ -4340,7 +4340,10 @@ const Map<String, String> _ar = {
   'ordinary frame - without detailing 6-8-2-2': 'إطار عادي — من غير تفاصيل 6-8-2-2',
   'intermediate frame - limited ductility 6-8-2-2': 'إطار متوسط — مطاولية محدودة 6-8-2-2',
   'special frame - adequate ductility 6-8-2-3': 'إطار خاص — مطاولية كافية 6-8-2-3',
-
+  'spectrum type (1) or (2)': 'نوع الطيف (1) أو (2)',
+  'ductility level (adequate / limited / below limited)': 'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+  'the simplified method is allowed only for a structure regular in both views': 'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+  'seismic zones - table (8-2-a) and the map of figure (8-1) p.118': 'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
 
 };
 

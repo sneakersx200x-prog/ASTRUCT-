@@ -1488,13 +1488,13 @@ extension SeismicRun on SeismicActions {
     }
 
     need(i.soil != null, tr('soil class'), '8-4-2-2', 'p.123');
-    need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
+    need(i.spectralType != null, tr('spectrum type (1) or (2)'), '8-4-2-1-3', 'p.120');
     need(i.importance != null, tr('importance group'), 'table 8-9', 'p.149');
     need(i.system != null, tr('structural system'), 'table 8-8', 'p.155');
     if (i.system != null && i.system!.hasDuctilityLevels) {
       need(
         i.ductility != null,
-        'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+        tr('ductility level (adequate / limited / below limited)'),
         '6-8-2-1',
         'p.6-81',
       );
@@ -1594,7 +1594,7 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-7-3-2-1',
           page: 'p.136',
-          printed: 'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+          printed: tr('the simplified method is allowed only for a structure regular in both views'),
           message:
               'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
               'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
@@ -1687,7 +1687,7 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-4-1-1',
           page: 'p.116',
-          printed: 'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
+          printed: tr('seismic zones - table (8-2-a) and the map of figure (8-1) p.118'),
           message:
               'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
               'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
