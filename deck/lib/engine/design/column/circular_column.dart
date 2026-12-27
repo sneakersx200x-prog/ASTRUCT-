@@ -379,6 +379,25 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
     ),
   );
 
+  // The effective length. The clear height is divided as entered, which is
+  // k = 1.0 by implication - and 1.0 is the top of the code's 0.7 to 1.0 for a
+  // braced building and the bottom of its 1.2 to 2.2 for an unbraced one. So
+  // the same assumption is heavy in one case and light in the other, and the
+  // row says so rather than leaving a bare number.
+  checks.add(
+    const CircularCheck(
+      name: 'effective length (assumed)',
+      state: CircularState.notApplicable,
+      value: null,
+      limit: null,
+      note: 'k = 1.0 by implication: the clear height is divided as entered. '
+          'The code gives 0.7 to 1.0 for a braced building, where 1.0 is the '
+          'top and the column is longer than it needs to be, and 1.2 to 2.2 '
+          'for an unbraced one, where 1.0 is below the range. End conditions '
+          'are not entered for a circular column yet',
+    ),
+  );
+
   // Slenderness, lambda_D = the clear height over the diameter. The circular
   // limits are 12 braced and 8 unbraced; an unknown bracing takes neither.
   final slenderness = input.diameterMm > 0
@@ -400,6 +419,56 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
       note: slendernessLimit == null
           ? 'lambda_D = the clear height over the diameter; the bracing is unknown, and unknown does not get the braced limit of 12'
           : 'lambda_D against ${slendernessLimit.toStringAsFixed(0)} (12 braced, 8 unbraced)',
+    ),
+  );
+
+  // Table 6-8's ceiling for a slender circular column, and the other
+  // slenderness the clause states. lambda_i = H0 / i, and for a circle
+  // i = D / 4, so lambda_i = 4 lambda_D. The two are not the same condition:
+  // 70 / 4 = 17.5 is narrower than the 18 the lambda_D column allows, so a
+  // column between 17.5 and 18 passes one and fails the other.
+  // Table 6-9-b is not applied to a circular column: the clause's two tables
+  // are read, but which ceiling belongs to which table is not settled, and
+  // 6-9 relaxes a ceiling rather than tightening one. A ceiling that is too
+  // low refuses a column the code would allow; a ceiling that is too high
+  // passes one it refuses. Until the text says which is which, 6-8's own
+  // 25/18 stands.
+  final double? slenderCeilingD =
+      input.braced == null ? null : (input.braced! ? 25.0 : 18.0);
+  final double? lambdaI = slenderness == null ? null : slenderness * 4;
+  final double? lambdaICeiling =
+      input.braced == null ? null : (input.braced! ? 100.0 : 70.0);
+  checks.add(
+    CircularCheck(
+      name: 'slenderness ceiling (6-8)',
+      state: slenderness == null || slenderCeilingD == null
+          ? CircularState.notComputed
+          : (slenderness <= slenderCeilingD
+                ? CircularState.pass
+                : CircularState.fail),
+      value: slenderness,
+      limit: slenderCeilingD,
+      note: slenderCeilingD == null
+          ? 'table 6-8 gives 25 braced and 18 unbraced, and the bracing is unknown'
+          : 'table 6-8: ${slenderCeilingD.toStringAsFixed(0)} for a slender '
+                'circular column',
+    ),
+  );
+  checks.add(
+    CircularCheck(
+      name: 'lambda_i (6-8)',
+      state: lambdaI == null || lambdaICeiling == null
+          ? CircularState.notComputed
+          : (lambdaI <= lambdaICeiling
+                ? CircularState.pass
+                : CircularState.fail),
+      value: lambdaI,
+      limit: lambdaICeiling,
+      note: lambdaICeiling == null
+          ? 'table 6-8 gives 100 braced and 70 unbraced for lambda_i, and the '
+                'bracing is unknown'
+          : 'lambda_i = 4 lambda_D (i = D/4), against '
+                '${lambdaICeiling.toStringAsFixed(0)}',
     ),
   );
 

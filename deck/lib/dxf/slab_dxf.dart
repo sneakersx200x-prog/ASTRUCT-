@@ -31,6 +31,10 @@ class SlabDxf {
   /// The bar spacing the required steel works out to at the entered diameter,
   /// rounded down to a whole 10 mm the way a fixer sets it.
   static double spacingFor(SlabInputs inputs, double asMm2PerM) {
+    // A spacing is an instruction to a steel fixer. Zero is what an
+    // infinite area used to turn into; in debug that is a crash, not a
+    // number, and in release the guard above this keeps it away.
+    assert(asMm2PerM.isFinite, 'spacing from a non-finite area');
     if (asMm2PerM <= 0) return 0;
     final a = math.pi * inputs.barDiameter * inputs.barDiameter / 4;
     return (1000 * a / asMm2PerM / 10).floorToDouble() * 10;
@@ -59,6 +63,23 @@ class SlabDxf {
     doc.layer(dims, 7, lineWeightMm: 0.18);
     doc.layer(notes, 30, lineWeightMm: 0.18);
     doc.layer(title, 7, lineWeightMm: 0.25);
+
+    // A shop drawing is instructions to a steel fixer. An area that came out
+    // infinite is not a number to draw at a spacing derived from it - the old
+    // path turned it into "at 0 mm", which is a bar every zero millimetres.
+    // Nothing is drawn, and the sheet says why.
+    if (!panel.steelFinite) {
+      doc.text(
+        'NOT DRAWN: the steel area is not computable. The moment on this '
+        'panel is past what the section carries, so there is no spacing to '
+        'draw. Design the section first.',
+        x: 20,
+        y: 260,
+        heightMm: 4,
+        layer: notes,
+      );
+      return doc;
+    }
 
     final spanMm = panel.spanM * 1000;
     final length = spanMm > 0 && spanMm < stripMm ? spanMm : stripMm;

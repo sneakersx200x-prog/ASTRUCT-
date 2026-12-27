@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/results/slab_deflection_state.dart';
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'drawing_palette.dart';
@@ -53,6 +54,10 @@ class SlabReport {
   /// A spacing is what a bar schedule and a fixer both need; the engine hands
   /// back an area, and the sheet is where the area becomes something buildable.
   double spacingFor(double asMm2PerM) {
+    // A spacing is an instruction to a steel fixer. Zero is what an
+    // infinite area used to turn into; in debug that is a crash, not a
+    // number, and in release the guard above this keeps it away.
+    assert(asMm2PerM.isFinite, 'spacing from a non-finite area');
     if (asMm2PerM <= 0) return 0;
     final a = math.pi * inputs.barDiameter * inputs.barDiameter / 4;
     final s = 1000 * a / asMm2PerM;
@@ -63,6 +68,13 @@ class SlabReport {
     if (!panel.applicable) return 'REVIEW';
     if (!panel.thicknessOk) return 'NOT SAFE';
     if (!panel.flexureOk || !panel.shearOk) return 'NOT SAFE';
+    if (!panel.flexureHogOk || !panel.steelFinite) return 'NOT SAFE';
+    // A deflection nobody computed is not a deflection that passed. SAFE used
+    // to be printed here for a panel whose deflection had no calculation and no
+    // table 4-10 waiver - a certificate for a check that was never made.
+    if (panel.deflectionState == SlabDeflectionState.notComputed) {
+      return 'REVIEW';
+    }
     return 'SAFE';
   }
 
@@ -76,12 +88,40 @@ class SlabReport {
           ? 'thickness meets the minimum'
           : 'thickness is under the minimum',
       panel.flexureOk ? 'flexure within the limit' : 'flexure over the limit',
+      panel.flexureHogOk
+          ? 'hogging within the limit'
+          : 'hogging over the limit: the support moment exceeds the section',
+      panel.steelFinite
+          ? 'steel areas finite'
+          : 'steel area not computable: the moment is past what the section '
+                'carries at all',
       panel.shearOk ? 'shear within the limit' : 'shear over the limit',
+      // Why the deflection reads the way it does. "Safe" with no reason lets a
+      // reader thin the slab for free: the waiver is the thickness, not luck.
+      panel.deflectionLine,
     ];
     return parts.join(', ');
   }
 
-  List<ReportSection> get sections => [
+  List<ReportSection> get sections {
+    // A sheet is a certificate. If a steel area came out infinite, there is no
+    // sheet to print: the numbers below it would be read as instructions.
+    if (!panel.steelFinite) {
+      return [
+        ReportSection('Steel', [
+          _row(
+            'Steel areas',
+            'not computable',
+            '',
+            'the moment on this panel is past what the section carries at all: '
+                'no area, no spacing, and no design sheet until the section is '
+                'redesigned',
+            'NOT SAFE',
+          ),
+        ]),
+      ];
+    }
+    return [
     ReportSection('Geometry', [
       _row('Clear span, short direction', _f(panel.spanM * 1000), 'mm',
           'inputs'),
@@ -106,15 +146,33 @@ class SlabReport {
     ReportSection('Flexure', [
       _row('M+', _f2(panel.mPos), 'kN.m/m', 'span moment'),
       _row('M-', _f2(panel.mNeg), 'kN.m/m', 'support moment'),
-      _row('As+ required', _f(panel.asPos), 'mm2/m',
-          'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm'),
-      _row('As- required', _f(panel.asNeg), 'mm2/m',
-          'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm'),
+      _row('As+ required',
+          panel.asPos.isFinite ? _f(panel.asPos) : 'not computable', 'mm2/m',
+          panel.asPos.isFinite
+              ? 'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm'
+              : 'the span moment is past what the section carries'),
+      _row('As- required',
+          panel.asNeg.isFinite ? _f(panel.asNeg) : 'not computable', 'mm2/m',
+          panel.asNeg.isFinite
+              ? 'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm'
+              : 'the support moment is past what the section carries'),
       _row('As min', _f(panel.asMinPerMetreMm2), 'mm2/m',
           _clause(lang, '6-2-1-2-3', '')),
       _row('Moment limit', _f2(panel.muLim), 'kN.m/m', _clause(lang, '6-2-1-2', '')),
-      _row('Flexure check', panel.flexureOk ? 'PASS' : 'FAIL', '', '',
+      _row('Flexure check, span', panel.flexureOk ? 'PASS' : 'FAIL', '', '',
           'ARITHMETIC ONLY'),
+      _row('Flexure check, support', panel.flexureHogOk ? 'PASS' : 'FAIL', '', '',
+          'ARITHMETIC ONLY'),
+    ]),
+    ReportSection('Deflection', [
+      _row('Deflection', switch (panel.deflectionState) {
+        SlabDeflectionState.exempt => 'waived',
+        SlabDeflectionState.computed => 'within the limit',
+        SlabDeflectionState.notComputed => 'not computed',
+      }, '', panel.deflectionLine,
+          panel.deflectionState == SlabDeflectionState.notComputed
+              ? 'NOT COMPUTED'
+              : _clause(lang, '4-10', '')),
     ]),
     ReportSection('Shear', [
       _row('q', _f2(panel.q), 'N/mm2', 'at d from the face'),
@@ -122,7 +180,8 @@ class SlabReport {
       _row('Shear check', panel.shearOk ? 'PASS' : 'FAIL', '', '',
           'ARITHMETIC ONLY'),
     ]),
-  ];
+    ];
+  }
 
   ReportRow _row(String label, String value, String unit, String source,
           [String tag = '']) =>
