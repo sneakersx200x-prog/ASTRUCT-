@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 
+import 'diagnostics/feedback_capture.dart';
 import 'shell/app_shell.dart';
 import 'splash/splash_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
+
+/// The app's navigator, held here so the launch half of the update check can
+/// put its notice in front of whatever screen is up.
+///
+/// The check runs from `main`, before the first frame, and a notice that arrives
+/// before the app has a navigator would be dropped in silence; the gate waits on
+/// this key instead of guessing.
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Root widget. [webFonts] = false disables Google Fonts (tests / offline).
 class AstructApp extends StatefulWidget {
@@ -32,6 +41,7 @@ class _AstructAppState extends State<AstructApp> {
         builder: (BuildContext context) {
           final AppState s = AppScope.of(context);
           return MaterialApp(
+            navigatorKey: appNavigatorKey,
             debugShowCheckedModeBanner: false,
             title: 'ASTRUCT',
             themeMode: s.themeMode,
@@ -41,7 +51,13 @@ class _AstructAppState extends State<AstructApp> {
             builder: (BuildContext context, Widget? child) {
               return Directionality(
                 textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr,
-                child: child ?? const SizedBox.shrink(),
+                // The one boundary a defect report photographs. Without it the
+                // report carries the words and the log but no picture, which is
+                // the half that shows him what he was looking at.
+                child: RepaintBoundary(
+                  key: kAppBoundaryKey,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
             home: const _SplashGate(),

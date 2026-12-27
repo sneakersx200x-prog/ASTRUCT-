@@ -1,8 +1,25 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The release key is not in this repository: a key anyone can download is a key
+// anyone can sign a fake update with. It is written to android/key.properties by
+// whoever builds a release, from the keystore they hold, and it is the same key
+// the app already installed on his phone was signed with - a different one
+// installs over nothing. The build workflow checks the certificate against
+// deck/lib/release_identity.dart before it builds, and refuses to publish a file
+// it did not sign.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
 
 android {
     namespace = "com.example.rc_design_suite_app"
@@ -44,12 +61,35 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Unsigned on purpose: the key is not in this repository, and a key
-            // anyone can download is a key anyone can sign a fake update with.
-            // The file this produces is signed afterwards, where the key is kept.
-            signingConfig = null
+            // No key here is not a build failure: the file still compiles, and
+            // the build workflow refuses to publish it as an update. It is said
+            // out loud because an unsigned APK installs over nothing, and the
+            // only symptom is the installer's "app not installed" on the phone.
+            if (!keystorePropertiesFile.exists()) {
+                logger.warn(
+                    "android/key.properties is missing: this release APK is " +
+                        "UNSIGNED and cannot install over the app already on " +
+                        "the phone. It is not published as an update.",
+                )
+            }
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                null
+            }
         }
     }
 }

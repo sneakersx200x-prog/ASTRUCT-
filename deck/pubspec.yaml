@@ -1,7 +1,7 @@
 name: astruct
 description: ASTRUCT - integrated reinforced-concrete design and quantity takeoff. Dashboard UI.
 publish_to: "none"
-version: 0.1.1+41
+version: 1.0.0+41
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -11,6 +11,9 @@ dependencies:
     sdk: flutter
   google_fonts: ^6.2.1
   video_player: ^2.9.2
+  # The update checker writes the APK into the phone's own cache folder and the
+  # fault record into the app's support folder. Both are the platform's, not
+  # ours, so they are asked for rather than built out of a guessed path.
   path_provider: ^2.1.4
   pdf: ^3.14.0
 
