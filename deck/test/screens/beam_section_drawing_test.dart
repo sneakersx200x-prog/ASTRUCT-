@@ -72,6 +72,7 @@ void main() {
                     topBarCount: 2,
                     stirrupDiaMm: 8,
                     stirrupLegs: 2,
+                    stirrupSpacingMm: 150,
                     scaleDenominator: drawing.scaleDenominator,
                   ),
                   style: const TextStyle(fontSize: 10, color: Color(0xFF8A8F98)),
@@ -98,6 +99,7 @@ void main() {
       stirrupLegs: 2,
       scaleDenominator: 5,
     );
+    expect(caption.contains('·'), isFalse, reason: 'one property per line, no separator: $caption');
     expect(caption.contains('Ø'), isTrue, reason: caption);
     expect(caption.contains('Ø8'), isTrue, reason: caption);
     expect(caption.contains('08'), isFalse, reason: caption);

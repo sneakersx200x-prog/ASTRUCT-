@@ -89,6 +89,36 @@ String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
 /// The line printed under the drawing: what it was drawn from, and the scale the
 /// report prints it at.
+/// The lines printed under the drawing: one property per line.
+///
+/// Seven properties on one line cannot be read on a phone, and mixing Arabic
+/// words with Latin numbers on one line reorders them however the isolate is
+/// placed. One line each solves both, so there is no separator to reorder.
+List<String> beamSectionCaptionLines({
+  required double widthMm,
+  required double depthMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barCount,
+  required int topBarCount,
+  required double stirrupDiaMm,
+  required int stirrupLegs,
+  double? stirrupSpacingMm,
+  required int scaleDenominator,
+}) {
+  String iso(String s) => '\u2066$s\u2069';
+  return <String>[
+    iso('${_n(widthMm)} × ${_n(depthMm)} mm'),
+    '${tr('cover')} ${iso(_n(coverMm))}',
+    '${iso('$barCount Ø${_n(barDiaMm)}')} ${tr('bottom')}',
+    '${iso('$topBarCount Ø${_n(barDiaMm)}')} ${tr('top')}',
+    '${iso('Ø${_n(stirrupDiaMm)}')} ${tr('legs')} ${iso('$stirrupLegs')}'
+        '${stirrupSpacingMm == null ? '' : ' ${iso('@ ${_n(stirrupSpacingMm)}')}'}',
+    '${tr('Scale in the report')} ${iso('1:$scaleDenominator')}',
+  ];
+}
+
+/// The same lines as one string, for a caller that prints them in one widget.
 String beamSectionCaption({
   required double widthMm,
   required double depthMm,
@@ -98,19 +128,21 @@ String beamSectionCaption({
   required int topBarCount,
   required double stirrupDiaMm,
   required int stirrupLegs,
+  double? stirrupSpacingMm,
   required int scaleDenominator,
-}) {
-  // Each number is isolated on its own, and the Arabic words stay outside the
-  // isolates: a whole-string isolate in an Arabic paragraph resolves RTL and
-  // reorders the numbers against their words.
-  String iso(String s) => '\u2066$s\u2069';
-  return '${iso('${_n(widthMm)} × ${_n(depthMm)}')} · '
-      '${tr('cover')} ${iso(_n(coverMm))} · '
-      '${iso('$barCount Ø${_n(barDiaMm)}')} ${tr('bottom')} · '
-      '${iso('$topBarCount Ø${_n(barDiaMm)}')} ${tr('top')} · '
-      '${iso('Ø${_n(stirrupDiaMm)} · $stirrupLegs')} ${tr('legs')} · '
-      '${tr('Scale in the report')} ${iso('1:$scaleDenominator')}';
-}
+}) =>
+    beamSectionCaptionLines(
+      widthMm: widthMm,
+      depthMm: depthMm,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      barCount: barCount,
+      topBarCount: topBarCount,
+      stirrupDiaMm: stirrupDiaMm,
+      stirrupLegs: stirrupLegs,
+      stirrupSpacingMm: stirrupSpacingMm,
+      scaleDenominator: scaleDenominator,
+    ).join('\n');
 
 class _SectionPainter extends CustomPainter {
   _SectionPainter({
@@ -206,8 +238,7 @@ class _SectionPainter extends CustomPainter {
     // over it: a label on top of a dimension is two numbers the reader cannot
     // tell apart.
     _text(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 8.5);
-    _text(canvas, stirrupLabel, Offset(r.left, r.bottom + 36), faint, 8.5);
-    _text(canvas, topLabel, Offset(r.left, r.top - 13), steel, 8.5);
+    _text(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
   }
 
   void _dimension(Canvas canvas, Offset a, Offset b, String label, {bool vertical = false}) {
