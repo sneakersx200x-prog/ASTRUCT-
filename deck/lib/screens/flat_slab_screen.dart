@@ -53,6 +53,12 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
 
   int _tab = 0;
 
+  /// The panel's edge type. Interior until the engineer says otherwise, and the
+  /// card says "default" beside it: a default nobody sees is a number the reader
+  /// thinks he chose.
+  FlatSlabEdge _edge = FlatSlabEdge.interior;
+  bool _edgeChosen = false;
+
   @override
   void dispose() {
     for (final c in _c.values) {
@@ -87,6 +93,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         nonAdjacentSpanDiff: _optional('nonAdjacentDiff'),
         edgeBayM: _optional('edgeBay'),
         interiorBayM: _optional('interiorBay'),
+        edge: _edge,
         panelsX: _v('panelsX').round(),
         panelsY: _v('panelsY').round(),
         liveLoadKnm2: _v('live'),
@@ -237,6 +244,10 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     SectionCard(
       title: tr('SECTION'),
       subtitle: tr('the panel, its columns and its drop panel'),
+      trailing: Text(
+        _edgeChosen ? tr(_edge.label) : tr('interior (default)'),
+        style: TextStyle(fontSize: 11, color: context.tokens.muted),
+      ),
       child: Column(
         children: [
           _field('Span  L1', 'spanX', unit: 'm'),
@@ -246,6 +257,39 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
           _field('Thickness  t', 'thickness', unit: 'mm'),
           _field('Clear cover', 'cover', unit: 'mm'),
           _field('Main bar  db', 'barDia', unit: 'mm'),
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              tr('the panel\'s edge'),
+              style: TextStyle(fontSize: 11, color: context.tokens.muted),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final (e, key) in const [
+                (FlatSlabEdge.interior, 'interior'),
+                (FlatSlabEdge.exteriorWithBeam, 'exterior, with an edge beam'),
+                (FlatSlabEdge.exteriorWithoutBeam, 'exterior, no edge beam'),
+                (FlatSlabEdge.corner, 'corner'),
+              ])
+                ChoiceChip(
+                  key: ValueKey('edge-${e.name}'),
+                  label: Text(
+                    tr(key),
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  selected: _edge == e,
+                  onSelected: (_) => setState(() {
+                    _edge = e;
+                    _edgeChosen = true;
+                  }),
+                ),
+            ],
+          ),
         ],
       ),
     ),

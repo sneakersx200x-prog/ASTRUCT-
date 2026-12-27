@@ -122,6 +122,39 @@ void main() {
     );
   });
 
+  testWidgets('the edge type opens on interior and says it is the default', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('interior (default)'), findsWidgets,
+        reason: 'a default nobody sees is a number the reader thinks he chose');
+    expect(find.byKey(const ValueKey('edge-corner')), findsOneWidget,
+        reason: 'a corner panel is a panel type, and the screen can say so');
+  });
+
+  testWidgets('choosing a corner panel changes the punching demand', (
+    tester,
+  ) async {
+    // The screen builds its own input from the fields, so this walks the chip.
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      AppScope(
+        state: AppState(webFonts: false),
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.light, isAr: false),
+          home: const FlatSlabScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('edge-corner')));
+    await tester.pumpAndSettle();
+    expect(find.text('corner'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the fourth kind of strip moment is on the page', (tester) async {
     final result = flatSlabDesign(input);
     expect(

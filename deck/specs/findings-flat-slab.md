@@ -157,3 +157,10 @@ finds it before it finds a wrong number.
   column carrying four times the demand. Table 6-3 prints no column for a corner
   panel, so it reads the exterior-without-an-edge-beam column, which is the
   strictest of the three, and the row says that is the reading taken.
+
+- **The punching card is ready to move into the report.** The flat slab has no
+  PDF sheet yet - the report was stopped by decision before the screen was built -
+  so the punching check is drawn once, on the results tab, from the engine's own
+  row by its key. When the sheet is built, that card moves to it unchanged: the
+  number is the engine's and the screen only prints it, so there is nothing to
+  re-derive and nothing to keep in step.
