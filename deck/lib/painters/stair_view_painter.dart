@@ -805,6 +805,19 @@ class _Bounds {
 /// with the fields still on it.
 const double kTitleBlockPt = 80;
 
+/// The air a cell keeps around the outermost mark of its view, in paper
+/// millimetres.
+///
+/// An extent that ends exactly on its last label puts that label on the cell's
+/// edge, where it reads as a label that was cut: `c 20` on the detail sat on
+/// the border with nothing between it and the neighbouring view. Two
+/// millimetres of paper is not a margin - the sheet's margins are the frame -
+/// it is the difference between a drawing that stops and one that was cropped.
+/// One millimetre, because the row has to hold it: at two, the second row came
+/// to 417 mm on a 400 mm sheet, and the air would have been bought by cutting
+/// the gap between cells to nothing.
+const double kCellPadMm = 1;
+
 /// The fields a shop drawing's title block carries. Not decoration: a sheet
 /// with no project name, sheet number, scale, date or `n of N` is a sheet
 /// nobody can file, and the field that goes missing is always the one nobody
@@ -889,7 +902,7 @@ class StairSheetPainter extends CustomPainter {
     required this.title,
     this.labelStyle,
     this.marginMm = 10,
-    this.gapMm = 6,
+    this.gapMm = 5,
   });
 
   final StairSheets sheets;
@@ -930,8 +943,8 @@ class StairSheetPainter extends CustomPainter {
         final StairView v = found;
         final PaperScale scale = stairSheetScale(v);
         final _Extent e = _extentOf(v);
-        final double w = e.widthMm * scale.paperPerModel;
-        final double h = e.heightMm * scale.paperPerModel;
+        final double w = e.widthMm * scale.paperPerModel + 2 * kCellPadMm;
+        final double h = e.heightMm * scale.paperPerModel + 2 * kCellPadMm;
         cells.add(StairSheetCell(
           view: v,
           scale: scale,
