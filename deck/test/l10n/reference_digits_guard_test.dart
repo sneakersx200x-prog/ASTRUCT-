@@ -20,19 +20,28 @@ import 'package:flutter_test/flutter_test.dart';
 /// baseline uses. The count comes down; it never goes up.
 final RegExp _arabicIndic = RegExp(r'[\u0660-\u0669\u06F0-\u06F9]');
 
+/// The words that introduce a reference. `ص` is a page only with its dot, and
+/// `البند` is the same word with the article the text uses.
+const String WORD =
+    r'(?:ال)?(?:جداول|جدول|بند)|tables?|clauses?|cl\.|eqs?|p\.|ص\.';
+
 /// A reference is a table, a clause, or a page: the word that introduces it,
 /// then its numbers.
 /// A reference whose digits are Latin but not isolated: the dash can flip.
 final RegExp _unisolated = RegExp(
-  r'(?:جدول|جداول|بند|ص|table|tables|clause|p\.)\s*[\u2066\u2068\u2069\u200E]*[0-9][0-9\-\.]*',
+  '($WORD)\\s*[\\u2066\\u2068\\u2069\\u200E]*[0-9][0-9\\-\\.]*',
   caseSensitive: false,
 );
 
 final RegExp _reference = RegExp(
-  r'(?:جدول|جداول|بند|ص|table|tables|clause|p\.)\s*[\u2066\u2069\u2068\u200E]*'
-  r'[\u0660-\u0669\u06F0-\u06F9]',
+  '($WORD)\\s*[\\u2066\\u2069\\u2068\\u200E]*'
+  '[\\u0660-\\u0669\\u06F0-\\u06F9]',
   caseSensitive: false,
 );
+
+/// A reference word is a whole word: `ص` inside `نص` is a letter, not a page.
+bool _isWordAt(String line, int at) =>
+    at == 0 || !RegExp(r'[\u0621-\u064A]').hasMatch(line[at - 1]);
 
 void main() {
   test('a reference is written with Latin digits', () {
@@ -46,7 +55,10 @@ void main() {
       final List<String> lines = e.readAsLinesSync();
       for (final String line in lines) {
         if (line.trimLeft().startsWith('//')) continue;
-        if (!_reference.hasMatch(line)) continue;
+        final bool hasRef = _reference
+            .allMatches(line)
+            .any((Match m) => _isWordAt(line, m.start));
+        if (!hasRef) continue;
         // Keyed by the line's own text, not by its number: an import added
         // above a reference is not a new reference.
         final String at = '${e.path}\t${line.trim().replaceAll(RegExp(r'\s+'), ' ')}';
@@ -76,6 +88,7 @@ void main() {
       for (final String line in e.readAsLinesSync()) {
         if (line.trimLeft().startsWith('//')) continue;
         for (final Match m in _unisolated.allMatches(line)) {
+          if (!_isWordAt(line, m.start)) continue;
           final int at = m.start + m[0]!.indexOf(RegExp('[0-9]'));
           // Isolated means an isolate mark opens just before the digits:
           // \u2066 (LRI) or \u2068 (FSI).
@@ -115,6 +128,13 @@ void main() {
       return before.endsWith('\u2066') || before.endsWith('\u2068');
     }
 
+    // A letter is not a page: `نص 4` and `خاص 2` carry no reference at all.
+    expect(_unisolated.allMatches('نص 4 من 8'), isEmpty);
+    expect(_unisolated.allMatches('خاص 2'), isEmpty);
+    // And the words that do introduce one are caught with the article and the
+    // page dot: `البند 2-3-4-4` and `ص.4-68`.
+    expect(_unisolated.hasMatch('البند 2-3-4-4'), isTrue);
+    expect(_unisolated.hasMatch('ص.4-68'), isTrue);
     expect(opened(bare), isFalse);
     expect(opened(isolated), isTrue);
   });
