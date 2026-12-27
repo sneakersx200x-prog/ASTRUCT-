@@ -29,6 +29,10 @@ const String _layerDims = 'dims';
 const String _layerText = 'text';
 const String _layerTitle = 'title';
 
+/// The pile under the cap, in the plan: drawn broken, because it is below the
+/// mat and a solid circle over the steel says it is above it.
+const String _layerPile = 'pile';
+
 void _addLayers(DxfDocument doc) {
   doc.layer(_layerOutline, kDxfBlack, lineWeightMm: 0.35);
   doc.layer(_layerMainSteel, kDxfMainBarColor, lineWeightMm: 0.30);
@@ -280,13 +284,17 @@ class PileCapDxf {
       w + 320,
     );
 
-    // The piles, at the positions the design holds.
+    // The piles, at the positions the design holds, and broken: the pile is
+    // under the mat, and a solid circle over the steel says it is above it -
+    // which is the one thing a man setting the mat needs to know.
+    doc.layer(_layerPile, 8, lineType: 'DASHED');
     for (var k = 0; k < design.pileX.length; k++) {
       doc.circle(
         design.pileX[k],
         design.pileY[k],
         i.pileDiameterMm / 2,
-        layer: _layerOutline,
+        layer: _layerPile,
+        lineType: 'DASHED',
       );
     }
 
@@ -359,14 +367,15 @@ class PileCapDxf {
     final leadX = design.pileX.first;
     final leadY = design.pileY.first;
     final r = i.pileDiameterMm / 2;
-    doc.line(leadX - r * 0.7, leadY + r * 0.7, -_dimGap - 900, leadY + r + 900,
-        layer: _layerDims);
-    doc.line(-_dimGap - 900, leadY + r + 900, -_dimGap - 300, leadY + r + 900,
-        layer: _layerDims);
+    // Square to the plan's right, on the pile's own line: a leader set at an
+    // angle through the dimension chain runs across the numbers, and a number a
+    // leader crosses is a number a man reads twice and writes down wrong.
+    doc.line(leadX + r, leadY, l + 300, leadY, layer: _layerDims);
+    doc.line(l + 300, leadY, l + 300, leadY - 0, layer: _layerDims);
     doc.text(
       language.say('Ø{0} PILES', [_whole(i.pileDiameterMm)]),
-      x: -_dimGap - 280,
-      y: leadY + r + 960,
+      x: l + 340,
+      y: leadY - 40,
       heightMm: 100,
       layer: _layerText,
     );

@@ -353,6 +353,32 @@ void main() {
     expect(b2, isNotEmpty, reason: 'B2 does not start on the bar it names');
   });
 
+  test('the pile is drawn broken in the plan: it is under the mat', () {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build(sheet: false).toDxf();
+
+    final circles = entitiesOf(dxf, 'CIRCLE');
+    expect(circles, isNotEmpty);
+    for (final c in circles) {
+      final x = double.parse(c[10]!);
+      final y = double.parse(c[20]!);
+      final isPile = design.pileX.any((p) => (p - x).abs() < 1) &&
+          design.pileY.any((p) => (p - y).abs() < 1);
+      if (!isPile) continue;
+      expect(c[8], 'pile',
+          reason: 'the pile is on its own layer, so it can print broken');
+      expect(c[6], 'DASHED',
+          reason: 'a solid circle over the mat says the pile is above it');
+    }
+  });
+
   test('the bottom mat sits inside the cover, not on the soffit', () {
     final design = PileCapDesign.tryFrom(
       const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),

@@ -391,8 +391,15 @@ class DxfDocument {
     bool closed = true,
   }) => entities.add(DxfPolyline(points, layer: layer, closed: closed));
 
-  void circle(double cx, double cy, double r, {required String layer}) =>
-      entities.add(DxfCircle(DxfPoint(cx, cy), r, layer: layer));
+  void circle(
+    double cx,
+    double cy,
+    double r, {
+    required String layer,
+    String? lineType,
+  }) => entities.add(
+        DxfCircle(DxfPoint(cx, cy), r, layer: layer, lineType: lineType),
+      );
 
   void arc(
     double cx,

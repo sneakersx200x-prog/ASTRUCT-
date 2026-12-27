@@ -171,6 +171,17 @@ class PlatePage {
     }
   }
 
+  /// A broken line is a line the sheet says is hidden: the pile under the mat is
+  /// drawn that way in the file, and a plate that prints every line solid takes
+  /// that away.
+  static void _dash(PdfGraphics g, DxfEntity e) {
+    if (e.lineType == 'DASHED') {
+      g.setLineDashPattern([3, 2]);
+    } else {
+      g.setLineDashPattern();
+    }
+  }
+
   static void _stroke(
     PdfGraphics g,
     _Ink ink,
@@ -178,6 +189,7 @@ class PlatePage {
     List<(double, double)> pts,
   ) {
     if (pts.length < 2) return;
+    _dash(g, e);
     g
       ..setStrokeColor(ink.colourOf(e.layer))
       ..setLineWidth(ink.strokeOf(e.layer))
