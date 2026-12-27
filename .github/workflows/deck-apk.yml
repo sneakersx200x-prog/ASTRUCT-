@@ -137,18 +137,24 @@ jobs:
             echo "::error::RELEASE_KEYSTORE is set but RELEASE_KEYSTORE_PASSWORD is empty: a keystore with no password is a keystore that cannot be read."
             exit 1
           fi
+          # The certificate of the alias, not the first certificate in the
+          # file: a keystore can hold more than one key, and reading the first
+          # one gives the right answer on a one-key file and the wrong one on
+          # every other - which is the failure that looks fixed until the day it
+          # matters.
+          keytool -list -keystore "${RELEASE_KEYSTORE}" \
+              -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
+            | grep -q "^${RELEASE_KEYSTORE_ALIAS}," \
+            || { echo "::error::the keystore has no alias '${RELEASE_KEYSTORE_ALIAS}'; the release key is under that alias."; exit 1; }
           CERT=$(keytool -list -v -keystore "${RELEASE_KEYSTORE}" \
+                    -alias "${RELEASE_KEYSTORE_ALIAS}" \
                     -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
                   | sed -n 's/^[[:space:]]*SHA256: *//p' | head -1)
-          echo "keystore certificate: $CERT"
+          echo "certificate of alias ${RELEASE_KEYSTORE_ALIAS}: $CERT"
           if [ "$CERT" != "$RELEASE_CERT_SHA256" ]; then
-            echo "::error::the keystore's certificate is not the release certificate ($RELEASE_CERT_SHA256). A file built with this key cannot install over the app already on his phone; changing the certificate means every install has to be removed and installed again by hand."
+            echo "::error::the certificate under alias '${RELEASE_KEYSTORE_ALIAS}' is not the release certificate ($RELEASE_CERT_SHA256). A file built with this key cannot install over the app already on his phone; changing the certificate means every install has to be removed and installed again by hand."
             exit 1
           fi
-          keytool -list -keystore "${RELEASE_KEYSTORE}" \
-            -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
-            | grep -q "${RELEASE_KEYSTORE_ALIAS}" \
-            || { echo "::error::the keystore has no alias '${RELEASE_KEYSTORE_ALIAS}'"; exit 1; }
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "${RELEASE_KEYSTORE}" "${RELEASE_KEYSTORE_PASSWORD}" \
             "${RELEASE_KEYSTORE_ALIAS}" "${RELEASE_KEYSTORE_PASSWORD}" \
