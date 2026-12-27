@@ -183,8 +183,11 @@ class SheetScaffold extends StatelessWidget {
                         ),
                         child: Align(
                           alignment: AlignmentDirectional.centerEnd,
+                          // Every state chip in the app passes through here,
+                          // so this is the one place the word is put in the
+                          // reader's language: a verdict is read, not a symbol.
                           child: StateChip(
-                            word: stateWord!,
+                            word: tr(stateWord!),
                             color: stateColor!,
                           ),
                         ),
@@ -1122,7 +1125,7 @@ class SheetValue extends StatelessWidget {
         'NotoSansArabic',
       ],
     );
-    final valueText = missing ? 'not computed' : value;
+    final valueText = missing ? tr('not computed') : value;
     // The unit follows the number in both languages. On an Arabic sheet the two
     // were separate widgets, and the unit sat to the left of the value: «mm
     // 115.0», which reads as the unit first. As one run the number comes first
@@ -1140,7 +1143,7 @@ class SheetValue extends StatelessWidget {
     // nobody computed, and the sheet's own word for the other case - REVIEW -
     // tells the reader to go and check a figure that is not there.
     final stateWord = missing && (state == 'REVIEW' || state == 'مراجعة')
-        ? 'not computed'
+        ? tr('not computed')
         : state;
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular

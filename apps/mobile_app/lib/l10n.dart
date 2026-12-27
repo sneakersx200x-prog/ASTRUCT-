@@ -4537,6 +4537,11 @@ const Map<String, String> _ar = {
   'not entered: {0}': 'مش مدخل: {0}',
   'YOUR INPUTS': 'مدخلاتك',
 
+
+  'The site is flat': 'الموقع مستوي',
+  'The site is flat: tap to say so': 'الموقع مستوي: دوس تقول كده',
+  'his call, not the app\'s: the fall is 0 in both directions because he said so': 'قراره هو، مش التطبيق: الميل صفر في الاتجاهين لأنه قال كده',
+  'the fall of the ground is his: until he says, every level away from the reading is unknown': 'ميل الأرض قراره هو: لحد ما يقول، كل منسوب بعيد عن القراءة مجهول',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

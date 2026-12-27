@@ -575,9 +575,11 @@ class _FlatSite extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      stated
-                          ? 'The site is flat'
-                          : 'The site is flat: tap to say so',
+                      tr(
+                        stated
+                            ? 'The site is flat'
+                            : 'The site is flat: tap to say so',
+                      ),
                       style: TextStyle(
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 11.5,
@@ -587,11 +589,13 @@ class _FlatSite extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      stated
-                          ? 'his call, not the app\'s: the fall is 0 in both '
-                                'directions because he said so'
-                          : 'the fall of the ground is his: until he says, '
-                                'every level away from the reading is unknown',
+                      tr(
+                        stated
+                            ? 'his call, not the app\'s: the fall is 0 in both '
+                                  'directions because he said so'
+                            : 'the fall of the ground is his: until he says, '
+                                  'every level away from the reading is unknown',
+                      ),
                       style: TextStyle(
                         fontFamilyFallback: const ['NotoSansArabic'],
                         fontSize: 9.5,
