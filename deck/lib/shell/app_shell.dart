@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/nav_items.dart';
 import '../screens/dashboard_screen.dart';
+import '../screens/inputs_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
@@ -31,6 +32,8 @@ class AppShell extends StatelessWidget {
         key: ValueKey<String>(app.navId),
         child: app.navId == 'dashboard'
             ? const DashboardScreen()
+            : app.navId == 'inputs'
+            ? const InputsScreen()
             : PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
