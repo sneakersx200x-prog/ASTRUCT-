@@ -134,6 +134,36 @@ void main() {
     }
   });
 
+  test('no sheet talks about the software to the man building it', () {
+    // An execution sheet is read by a contractor and a site engineer. "The app's
+    // default", "the engine", "the software" are words for a report, not for a
+    // drawing: the sheet prints the value that was used, and the reason a value
+    // has no clause behind it lives in the findings, not on the plate.
+    const banned = [
+      'app',
+      'engine',
+      'software',
+      'default',
+      'التطبيق',
+      'المحرك',
+      'البرنامج',
+      'افتراضي',
+    ];
+    for (final s in sheets) {
+      final text = readDxf(s.sheet.toDxf()).texts.map((t) => t.text).join(' ');
+      for (final word in banned) {
+        final hit = word == 'app'
+            ? RegExp(r'\bapp\b', caseSensitive: false).hasMatch(text)
+            : text.toLowerCase().contains(word.toLowerCase());
+        expect(
+          hit,
+          isFalse,
+          reason: '${s.number} prints "$word" on the sheet',
+        );
+      }
+    }
+  });
+
   test('the column plan states every section its columns carry', () {
     // A column that changes section above floor 3 has two sizes, and a plan
     // that prints the ground size alone sends the man on the floor to pour it

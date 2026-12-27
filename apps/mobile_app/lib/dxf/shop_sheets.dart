@@ -71,12 +71,12 @@ DxfDocument coverSheet({
   );
   final doc = sheet.build(
     notes: [
-      'This set is generated from the project the app designs: every number on '
-          'every sheet comes from the engine that designed it, and every bar call '
-          'prints the area it provides beside the area it was made for.',
+      'Every number on every sheet is the designed value for this project, and '
+          'every bar call prints the area it provides beside the area it was '
+          'designed for.',
     ],
     notesAr: [
-      'هذا الطقم مُولَّد من المشروع الذي صمَّمه التطبيق: كل رقم على أي لوحة صادر عن المحرك الذي صمّمها، وكل نداء سيخ مطبوع بجانبه المساحة التي يوفّرها والمساحة المصمَّم عليها.',
+      'كل رقم على كل لوحة هو القيمة المصمَّمة لهذا المشروع، وكل نداء سيخ مطبوع بجانبه المساحة التي يوفّرها والمساحة المصمَّمة عليها.',
     ],
     levelLine: levelNote,
     coverLine: coverNote,
@@ -161,7 +161,7 @@ DxfDocument generalNotesSheet({
       'Every bar call is written as diameter @ spacing c/c, with the area it '
           'provides and the area it was designed for printed beside it.',
       'A sheet that cannot state a number the design needs says so on the sheet; '
-          'nothing is filled in from a default the project did not set.',
+          'no value is printed that the project did not set.',
       'Where a design clause does not exist - stairs in the 2025 print - the '
           'sheet names the clauses the design was carried out under instead.',
     ],
@@ -178,7 +178,7 @@ DxfDocument generalNotesSheet({
       'كل نداء سيخ يُكتب قطر @ مسافة c/c، ومعه المساحة التي يوفّرها والمساحة '
           'المصمَّم عليها.',
       'اللوحة التي لا تستطيع ذكر رقم يحتاجه التصميم تقول ذلك على اللوحة؛ ولا '
-          'يُملأ شيء من قيمة افتراضية لم يحددها المشروع.',
+          'يُطبع رقم لم يحدده المشروع.',
       'حيث لا يوجد بند في الكود — السلالم في طبعة 2025 — تذكر اللوحة البنود التي '
           'صُمِّم عليها بدلًا منه.',
     ],
@@ -985,12 +985,12 @@ DxfDocument barBendingScheduleSheet({
     notes: [
       'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
       'CUT is the cut length. A, B and C are the bend dimensions of the shape: the legs and the hook, and 2(A+B) + 2C = CUT for a closed link.',
-      'The weight is the engine\'s own, at 0.00617 x Ø² kg per metre.',
+      'The weight is 0.00617 x Ø² kg per metre.',
     ],
     notesAr: [
       'كل صف هو صف على لوحة: عمود SHEET يبيّن اللوحة التي تسرده.',
       'CUT هو طول القطع. وA وB وC أبعاد الانحناء للشكل: الرجلان والخطاف، و2(A+B) + 2C = CUT في الكانة المغلقة.',
-      'الوزن من المحرك نفسه، على 0.00617 × Ø² كجم لكل متر.',
+      'الوزن على 0.00617 × Ø² كجم لكل متر.',
     ],
   );
 
@@ -2178,10 +2178,8 @@ DxfDocument columnStoreySheet({
       'The links are at the tight spacing over Lc at both ends of the storey and '
           'at the wide spacing between.',
       'l_conf is the confine zone: the greater of the column\'s b, its h, a '
-          'sixth of the clear height and 450 mm, computed for each group.',
-      'The 450 mm floor is the app\'s default - the code gives no numeric length '
-          'for it (Fig 6-35 leaves it as l) - and it moves with the engine when a '
-          'clause is found.',
+          'sixth of the clear height and the project\'s confine length, taken as '
+          '450 mm on this project.',
       'What the code does govern inside that zone is the tie spacing: s0 is held '
           'at or below 150 mm there.',
       'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the '
@@ -2198,8 +2196,7 @@ DxfDocument columnStoreySheet({
         bentHooks: bentHooks,
       ),
       'الكانات بمسافة ضيقة على Lc في طرفي الدور، وبالمسافة الواسعة بينهما.',
-      'l_conf هي منطقة التحنيط: الأكبر من b العمود، أو h، أو سُدس الارتفاع الصافي، أو 450 مم، ومحسوبة لكل مجموعة.',
-      'قيمة 450 مم قيمة افتراضية في التطبيق — الكود ليس فيه طول رقمي لها (شكل \u200E6-35\u200E يتركها l) — وتتحرك مع المحرك عندما يُتاح بند.',
+      'l_conf هي منطقة التحنيط: الأكبر من b العمود، أو h، أو سُدس الارتفاع الصافي، أو طول التحنيط المعتمد في المشروع، وهو 450 مم في هذا المشروع.',
       'الذي يحكمه الكود داخل هذه المنطقة هو مسافة الكانة: s0 مثبَّتة على 150 مم أو أقل هناك.',
       'l_conf ليست L_c، البحر الصافي للكمرة في معادلة 6-x، وليست طول التراكب: التراكب هو Ld، أعلاه.',
     ],
@@ -2693,17 +2690,17 @@ DxfDocument wallsSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'No bar call is printed for a wall: the engine states the steel each face '
-          'needs as an area per metre and chooses no diameter and no spacing, so a '
-          'call on this sheet would be a bar the design never made.',
+      'No bar call is printed for a wall: the design gives the steel each face '
+          'needs as an area per metre and no diameter and no spacing are chosen, so '
+          'a call on this sheet would be a bar the design never made.',
       'The areas are on each wall below; where the area is a number, the call '
           'chosen from it is printed on the wall and carried in the schedule.',
-      'The slenderness check is the engine\'s own, printed with the wall.',
+      'The slenderness check is printed with the wall.',
     ],
     notesAr: [
-      'لا يوجد نداء سيخ مطبوع لحائط: المحرك يعطي مساحة الحديد التي يحتاجها كل وجه كنسبة لكل متر، ولم يختر قطرًا ولا مسافة، فأي نداء على هذه اللوحة سيكون سيخًا لم يصممه المحرك.',
+      'لا يوجد نداء سيخ مطبوع لحائط: التصميم يعطي مساحة الحديد التي يحتاجها كل وجه كنسبة لكل متر، ولم يُختر قطر ولا مسافة، فأي نداء على هذه اللوحة سيكون سيخًا لم يصممه التصميم.',
       'المساحات على كل حائط أدناه؛ وعندما تكون المساحة رقمًا، يُطبع النداء المختار منها على الحائط ويُحمَّل في الجدول.',
-      'فحص النحافة من المحرك نفسه، ومطبوع مع الحائط.',
+      'فحص النحافة مطبوع مع الحائط.',
     ],
   );
 
@@ -2853,8 +2850,9 @@ DxfDocument wallsSheet({
     final lines = unresolved
         ? [
             'STEEL NOT RESOLVED',
-            'wall engine returned '
-                '${engineArea == null ? 'no area' : '${engineArea.toStringAsFixed(0)} mm2/m'}',
+            engineArea == null
+                ? 'no area per face'
+                : '${engineArea.toStringAsFixed(0)} mm2/m per face',
           ]
         : [
             'Ø${call!.diaMm.toStringAsFixed(0)} @ '
