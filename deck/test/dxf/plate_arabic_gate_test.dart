@@ -173,6 +173,7 @@ void main() {
     RegExp(r'^SCALE 1:25$'),
     RegExp(r'^Scale 1:25$'),
     RegExp(r'^STAIR DETAILS$'), // the plate's title, handed in as data
+    RegExp(r'^WALL DETAILS$'), // the same: the sheet's own name, handed in
     RegExp(r'^STAIR ST1$'), // the view's label: the mark
     RegExp(r'^Level: FLOOR'), // the level's own name, handed in as data
     RegExp(r'^As = '), // symbols and numbers, no English word

@@ -1515,6 +1515,12 @@ ElementSchedule wallElementSchedule(WallDesign w) {
   return ElementSchedule(
     code: id,
     kind: 'Wall',
+    basisKey: 'per wall, {0} mm thick, {1} m long, {2} m high',
+    basisArgs: [
+      sym((i.t ?? 0).toStringAsFixed(0)),
+      sym((lengthMm / 1000).toStringAsFixed(2)),
+      sym((heightMm / 1000).toStringAsFixed(2)),
+    ],
     basis: trf('per wall, {0} mm thick, {1} m long, {2} m high', [
       sym((i.t ?? 0).toStringAsFixed(0)),
       sym((lengthMm / 1000).toStringAsFixed(2)),
