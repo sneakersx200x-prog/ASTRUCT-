@@ -495,29 +495,28 @@ class SlabInputs {
     return fire > durab ? fire : durab;
   }
 
-  /// The sheet's rho_s (Loads!C19), the fourth term of the minimum-steel MAX.
-  /// The fy <= 280 branch uses sl_pm, which is not transcribed, so that branch
-  /// returns null and the screen says REVIEW.
-  double? get rhoS {
-    const slPh = 0.0015;
-    final base = 0.6 / fy;
-    if (fy <= 280) return null;
-    final variable = slPh + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-    return base > variable ? base : variable;
-  }
+  /// The minimum steel of 6-2-1-2-3 on the gross section, from the one function
+  /// that holds the clause for every slab in the app.
+  ///
+  /// This getter used to be a fourth copy of the MAX, with its own rho_s. Its
+  /// fy <= 280 branch returned null because the workbook's sl_pm was never
+  /// transcribed, so a mild-steel slab said REVIEW - the screen could not answer
+  /// a question the code answers in one line. The mild floor is 0.25 % of Ac and
+  /// it is answered now, not deferred.
+  double? get asMinPerMetreMm2 => minimumSlabSteelPerMeterMm2(
+    thicknessMm: thickness,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  );
 
-  double? get asMinPerMetreMm2 {
-    final rho = rhoS;
-    if (rho == null) return null;
-    const slK = 0.6;
-    // Gross section, not d1: 6-2-1-2-3 states the ratios against Ac.
-    final terms = <double>[
-      0.6 * 1000 * thickness / fy,
-      0.0015 * 1000 * thickness,
-      slK * 1000 * thickness / fy,
-      rho * 1000 * thickness,
-    ];
-    return terms.reduce((a, b) => a > b ? a : b);
+  /// The sheet's rho_s (Loads!C19) as a ratio: the same function, divided back
+  /// by the gross section it was multiplied by. Null when the section or the
+  /// grade is not a section or a grade.
+  double? get rhoS {
+    final perMetre = asMinPerMetreMm2;
+    if (perMetre == null || thickness <= 0) return null;
+    return perMetre / (1000 * thickness);
   }
 
   List<Computed> get results {
