@@ -11,6 +11,8 @@
 // Pure Dart: no Flutter import, so it runs and is tested on its own.
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 enum StepBasis { code, assumption, arithmetic }
 
 class StepValue {
@@ -103,17 +105,30 @@ WallThickness wallThickness({
   final stated = seismic != null;
   final String note;
   if (seismic == false) {
-    note =
-        'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
-        'للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
-        '6-5-2-1-2-ج: ${ar(gate.toStringAsFixed(0))} مم.';
+    note = pickText(
+      'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
+      'للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
+      '6-5-2-1-2-ج: ${ar(gate.toStringAsFixed(0))} مم.',
+      'Clause 6-8-3-2 is not mandatory: the wall is taken as not part of the '
+      'seismic-force-resisting system (6-8-3-1(b)), so the only thickness '
+      'condition is the simplified-method gate 6-5-2-1-2-c: '
+      '${ar(gate.toStringAsFixed(0))} mm.',
+    );
   } else if (floor == null) {
-    note =
-        'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي '
-        'معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ '
-        'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
-        'الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، '
-        'والبوابة ${ar(gate.toStringAsFixed(0))} مم هي شرط السمك الوحيد دلوقتي.';
+    note = pickText(
+      'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي '
+      'معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ '
+      'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
+      'الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، '
+      'والبوابة ${ar(gate.toStringAsFixed(0))} مم هي شرط السمك الوحيد دلوقتي.',
+      'Clause 6-8-3-2 is not computed: it needs the storey clear height hu, '
+      'and the height beside it is the wall total height. They are not the same '
+      'number - the sheet stores hw = 15000 (total) and hu = 2800 (clear) for '
+      'the same wall - and taken on the total, a 15 m wall asks for 1.5 m of '
+      'thickness. So the limit is not printed until hu is available, and the '
+      'gate ${ar(gate.toStringAsFixed(0))} mm is the only thickness condition '
+      'for now.',
+    );
   } else if (!stated) {
     note =
         'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
