@@ -1018,6 +1018,9 @@ ElementSchedule pileCapElementSchedule(
         'spacing for it, so there is no count here',
         [sym(r.asTop.toStringAsFixed(0))],
       ),
+      cannotCountKey: 'the engine sizes the top mesh by area only, {0} mm²/m, and chooses '
+          'no bar and no spacing for it, so there is no count here',
+      cannotCountArgs: [sym(r.asTop.toStringAsFixed(0))],
     ),
   ],
   notes: [

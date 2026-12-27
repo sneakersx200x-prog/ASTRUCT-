@@ -1469,7 +1469,7 @@ const Map<String, String> _ar = {
   'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.': 'ولا طول من هذه الأطوال يحمل تثبيتا أو تراكبا لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها يأتي من محرك العنصر نفسه.',
   'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.': 'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
   'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.': 'العدد لعمود واحد من هذه المجموعة: \u2068{0}\u2069 سيخ على وجه و\u2068{1}\u2069 على الوجه الآخر، \u2068{2}\u2069 إجمالا.',
-  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here': 'المحرك يقدر شبكة العلو بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار لها سيخا ولا مسافة، فلا يوجد عدد هنا',
+  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here': 'المحرك بيصمّم الشبكة العلوية بالمساحة بس، {0} mm²/m، ومش بيختار سيخ ولا تباعد ليها، فمفيش عدد هنا',
   'the wall engine\'s own call: phi {0} at {1} mm, {2} bars a face over the {3} m {4}, both faces; {5}': 'نداء محرك الحوائط نفسه: قطر \u2068{0}\u2069 على مسافة \u2068{1}\u2069 مم، \u2068{2}\u2069 سيخا في الوجه على طول \u2068{3}\u2069 م من \u2064{4}\u2064، في الوجهين؛ \u2068{5}\u2069',
   'the bearing capacity from the soil report': 'قدرة التحمّل من تقرير الجسات',
   'the dead-to-live load ratio': 'نسبة الأحمال الميتة إلى الحية',

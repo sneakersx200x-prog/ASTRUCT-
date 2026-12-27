@@ -321,6 +321,8 @@ class BarScheduleRow {
     this.spacingMm = 0,
     this.rule = '',
     this.cannotCount = '',
+    this.cannotCountKey,
+    this.cannotCountArgs = const [],
     this.gap,
     this.laps = 0,
     this.anchorages = 0,
@@ -332,6 +334,8 @@ class BarScheduleRow {
     required this.role,
     this.position = '',
     required this.cannotCount,
+    this.cannotCountKey,
+    this.cannotCountArgs = const [],
     this.rule = '',
     this.gap,
     this.laps = 0,
@@ -341,6 +345,17 @@ class BarScheduleRow {
        cutMm = 0,
        count = 0,
        spacingMm = 0;
+
+  /// The same sentence as a key and its arguments, for a plate that sets its own
+  /// language.
+  ///
+  /// [cannotCount] is finished English: the engine looks it up through `trf`,
+  /// which answers in the application's language, and a plate has a language of
+  /// its own. A plate handed the finished sentence prints English on an Arabic
+  /// sheet however the sheet is set. The key and its arguments travel instead,
+  /// and the plate looks the sentence up in the language it is drawing.
+  final String? cannotCountKey;
+  final List<String> cannotCountArgs;
 
   /// The mark, unique inside its element: S1-B1, X1-B1, C1-G1-M, F1-B.
   final String mark;

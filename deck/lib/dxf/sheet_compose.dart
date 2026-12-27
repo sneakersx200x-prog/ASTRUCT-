@@ -599,7 +599,14 @@ class SheetComposer {
         // The plate joins the role and the place, in its own order and with its
         // own comma: the engine hands them over apart so the sentence is not
         // already written in English when it reaches the paper.
-        final said = frame.language.say(r.counted ? r.role : r.cannotCount);
+        // The plate's own language, not the engine's: a row that carries its
+        // key is looked up here, and a row that carries only a finished
+        // sentence is drawn as it came.
+        final said = r.counted
+            ? frame.language.say(r.role)
+            : r.cannotCountKey == null
+                ? frame.language.say(r.cannotCount)
+                : frame.language.say(r.cannotCountKey!, r.cannotCountArgs);
         final place = frame.language.say(r.position);
         // The order is the plate's: English names the bar and then where it
         // sits, Arabic names where it sits and then the bar. A line that ends

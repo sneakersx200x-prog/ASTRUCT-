@@ -1,12 +1,8 @@
 # English on the Arabic pile cap plate (S-05), held here so it can only shrink.
 #
-# All four lines are one sentence: the reason the cap's top row carries no
-# number, which the engine substitutes into its template before the plate sees
-# it. The cure is the one the basis sentence got - the row carries the template
-# and its numbers, and the plate fills them after translating.
-#
-# 4 lines, 27 December 2026.
-count here
-no spacing for it, so there is no
-only, 1500 mm²/m, and chooses no bar and
-the engine sizes the top mesh by area
+# Empty since 28 December 2026: the four lines that stood here were one
+# sentence - the reason the cap's top row carries no number - and it printed in
+# English because the engine finished it through trf, which answers in the
+# application's language while the plate has one of its own. The row now carries
+# the key and its arguments (cannotCountKey / cannotCountArgs) and the plate
+# looks the sentence up in the language it draws.
