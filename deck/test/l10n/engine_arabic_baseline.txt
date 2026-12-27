@@ -159,6 +159,8 @@ lib/engine/design/column/column_seismic_detail.dart:459
 lib/engine/design/column/column_seismic_detail.dart:496
 lib/engine/design/column/column_seismic_detail.dart:498
 lib/engine/design/column/column_seismic_detail.dart:503
+lib/engine/design/foundation/combined_footing_rigidity.dart:102
+lib/engine/design/foundation/combined_footing_rigidity.dart:116
 lib/engine/design/foundation/footing_engine.dart:34
 lib/engine/design/foundation/footing_engine.dart:35
 lib/engine/design/foundation/footing_engine.dart:36
@@ -513,6 +515,8 @@ lib/engine/design/loads/combination_engine.dart:642
 lib/engine/design/loads/loads_engine.dart:159
 lib/engine/design/loads/loads_engine.dart:160
 lib/engine/design/loads/loads_engine.dart:161
+lib/engine/design/misc/water_section_engine.dart:111
+lib/engine/design/misc/water_section_engine.dart:130
 lib/engine/design/seismic/seismic_detailing.dart:115
 lib/engine/design/seismic/seismic_detailing.dart:118
 lib/engine/design/seismic/seismic_detailing.dart:119
@@ -927,6 +931,8 @@ lib/engine/design/stair/stair_shear.dart:237
 lib/engine/design/stair/stair_shear.dart:238
 lib/engine/design/stair/stair_shear.dart:239
 lib/engine/design/stair/stair_shear.dart:240
+lib/engine/design/strut_and_tie/strut_and_tie_engine.dart:402
+lib/engine/design/strut_and_tie/strut_and_tie_engine.dart:81
 lib/engine/design/torsion/torsion_engine.dart:569
 lib/engine/design/walls/wall_engine.dart:466
 lib/engine/design/walls/wall_engine.dart:467
