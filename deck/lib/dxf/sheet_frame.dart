@@ -497,10 +497,11 @@ class SheetFrame {
     doc.line(a.left, a.bottom, a.left, a.top, layer: frameLayer);
     final schedAr = _bothLanguages ? arabicOf('BAR SCHEDULE') : null;
     if (schedAr != null) {
+      // One heading, in the sheet's language. The English under it sat inside
+      // the Arabic's descenders: two headings on one line are two headings
+      // nobody finishes reading.
       doc.text(schedAr,
           x: a.left + u(3), y: a.top - u(5), heightMm: u(3.6), layer: textLayer);
-      doc.text('BAR SCHEDULE',
-          x: a.left + u(3), y: a.top - u(9), heightMm: u(2.4), layer: textLayer);
     } else {
       doc.text('BAR SCHEDULE',
           x: a.left + u(3), y: a.top - u(8), heightMm: u(4), layer: textLayer);

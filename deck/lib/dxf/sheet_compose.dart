@@ -523,27 +523,40 @@ class SheetComposer {
       y = _wrapped(doc, basis, left, y, frame.u(2.2), widthMm);
       y -= frame.u(4);
 
+      // The columns are laid out from the words and the numbers that go in
+      // them, not from a fixed pitch: at a fixed pitch the four English headers
+      // fit and the Arabic ones run into each other - "طول القص" is 20 mm at the
+      // height this sheet sets its schedule in - and a header that runs into
+      // its neighbour is a man reading a length off the count column.
+      final cols = _columnStarts(s);
+      if (cols.last + _inkMm(frame.language.say('No.'), 2.2) > widthMm) {
+        _problems.add(
+          '${s.code}: the schedule columns need ${(cols.last + 12).toStringAsFixed(0)} '
+          'mm and the column gives ${widthMm.toStringAsFixed(0)} mm; the widest '
+          'word in a header sets the pitch',
+        );
+      }
       // The header, at the x of each column's own numbers, so a number is read
       // under its own word.
       doc.text(frame.language.say('MARK'),
-          x: left, y: y, heightMm: frame.u(2.2), layer: _textLayer);
+          x: left + frame.u(cols[0]), y: y, heightMm: frame.u(2.2), layer: _textLayer);
       doc.text(
         frame.language.say('BAR'),
-        x: left + frame.u(_colBar),
+        x: left + frame.u(cols[1]),
         y: y,
         heightMm: frame.u(2.2),
         layer: _textLayer,
       );
       doc.text(
         frame.language.say('CUT'),
-        x: left + frame.u(_colCut),
+        x: left + frame.u(cols[2]),
         y: y,
         heightMm: frame.u(2.2),
         layer: _textLayer,
       );
       doc.text(
         frame.language.say('No.'),
-        x: left + frame.u(_colNo),
+        x: left + frame.u(cols[3]),
         y: y,
         heightMm: frame.u(2.2),
         layer: _textLayer,
@@ -563,10 +576,14 @@ class SheetComposer {
           return;
         }
         y -= frame.u(4.2);
-        doc.text(r.mark, x: left, y: y, heightMm: frame.u(2.4), layer: _textLayer);
+        doc.text(r.mark,
+            x: left + frame.u(cols[0]),
+            y: y,
+            heightMm: frame.u(2.4),
+            layer: _textLayer);
         doc.text(
           r.counted ? r.barLabel : frame.language.say('not counted'),
-          x: left + frame.u(_colBar),
+          x: left + frame.u(cols[1]),
           y: y,
           heightMm: frame.u(2.4),
           layer: _textLayer,
@@ -577,14 +594,14 @@ class SheetComposer {
         if (r.counted) {
           doc.text(
             r.cutMm.toStringAsFixed(0),
-            x: left + frame.u(_colCut),
+            x: left + frame.u(cols[2]),
             y: y,
             heightMm: frame.u(2.4),
             layer: _textLayer,
           );
           doc.text(
             '${r.count}',
-            x: left + frame.u(_colNo),
+            x: left + frame.u(cols[3]),
             y: y,
             heightMm: frame.u(2.4),
             layer: _textLayer,
@@ -721,9 +738,47 @@ class SheetComposer {
     );
   }
 
-  static const double _colBar = 17;
-  static const double _colCut = 34;
-  static const double _colNo = 48;
+  /// Where each column starts, measured from the widest thing that goes in it:
+  /// the word that heads it or the value under it, whichever is longer, and a
+  /// gap between neighbours. Both the header and the rows read this list, so a
+  /// number cannot land under another column's word.
+  List<double> _columnStarts(ElementSchedule s) {
+    final heads = [
+      frame.language.say('MARK'),
+      frame.language.say('BAR'),
+      frame.language.say('CUT'),
+      frame.language.say('No.'),
+    ];
+    final widest = [for (final h in heads) _inkMm(h, 2.2)];
+    for (final r in s.rows) {
+      final vals = [
+        r.mark,
+        r.counted ? r.barLabel : frame.language.say('not counted'),
+        r.counted ? r.cutMm.toStringAsFixed(0) : '',
+        r.counted ? '${r.count}' : '',
+      ];
+      for (var i = 0; i < 4; i++) {
+        final w = _inkMm(vals[i], 2.4);
+        if (w > widest[i]) widest[i] = w;
+      }
+    }
+    final out = <double>[];
+    var x = 0.0;
+    for (var i = 0; i < 4; i++) {
+      out.add(x);
+      x += widest[i] + 2.5;
+    }
+    return out;
+  }
+
+  /// The ink a string takes, from the count of its characters: a control mark
+  /// is not ink, and Arabic letters join, so they are set wider per character
+  /// than Latin ones at the same height.
+  static double _inkMm(String s, double heightMm) {
+    final inked = s.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(inked);
+    return inked.length * heightMm * (arabic ? 1.12 : 0.62);
+  }
 
   static const String _textLayer = SheetFrame.textLayer;
 }
