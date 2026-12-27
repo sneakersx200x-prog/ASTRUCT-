@@ -324,26 +324,28 @@ class CoverInputs {
   // here; where a row is not transcribed the value is zero and the card claims
   // no fire verdict for that element rather than borrowing another row.
   //
-  // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
-  // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
+  // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h and 1.5 h; from
+  // 2 h the table asks 150 mm. The 2 h cell is in the 150 row, not the 100 one:
+  // a slab of 100 mm at two hours is under the minimum whatever its cover is.
   //
   // جدول ٢-٢٥ p.2-39 reads, at 1, 1.5, 2, 3 and 4 hours: siliceous 20, 25, 30,
-  // 40, 50; carbonate or medium weight 20, 20, 25, 30, 40. The two rows
-  // separate twice: at 1.5 hours (25 against 20) and at 4 hours (50 against
-  // 40). At two hours every aggregate asks 30 mm, so this is 30 for all three.
-  // His workbook's Fire sheet, headed ECP 203-2018, reads 25 here; the 2025
-  // print raised it, and 25 would leave a slab 5 mm short of the minimum it is
-  // being checked against.
-  /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous and the rest agree
-  /// at 1, 2 and 3 hours and separate at 1.5 (25 against 20) and at 4 (50
-  /// against 40).
+  // 40, 50; carbonate or medium weight 20, 20, 25, 30, 40. Read off the page,
+  // not carried from the workbook: his Fire sheet, headed ECP 203-2018, held
+  // the carbonate row 20, 20, 25, 30, 40 at 0.5, 1, 1.5, 2 and 3 hours, which
+  // is the same five numbers one column early.
+  //
+  // The two rows therefore agree at one hour only (20 for all three) and
+  // separate at every period after it: 1.5 h 25 against 20, 2 h 30 against 25,
+  // 3 h 40 against 30, 4 h 50 against 40.
+  /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous needs more cover
+  /// than carbonate or medium weight at every period after the first.
   double get _slabFireCoverMm {
     final siliceous = aggregate == AggregateType.siliceous;
     return switch (fireHours) {
       1 => 20,
       1.5 => siliceous ? 25 : 20,
-      2 => 30,
-      3 => 40,
+      2 => siliceous ? 30 : 25,
+      3 => siliceous ? 40 : 30,
       4 => siliceous ? 50 : 40,
       _ => 0,
     };
@@ -399,8 +401,8 @@ class CoverInputs {
 
   /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
-    1 || 1.5 || 2 => 100,
-    3 || 4 => 150,
+    1 || 1.5 => 100,
+    2 || 3 || 4 => 150,
     _ => 0,
   };
 
