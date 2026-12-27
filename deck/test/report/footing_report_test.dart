@@ -43,6 +43,33 @@ void main() {
     expect(design.results, isNotEmpty, reason: design.refusal ?? 'no design');
   });
 
+  test('the plan prints the pad and the column, and the numbers are the engine\'s',
+      () {
+    // The plan is drawn twice - as a picture for the report and, later, as page
+    // elements where it prints larger - so the numbers come from one place. This
+    // holds that place to the footing the engine designed, not to a fixture: a
+    // plan whose 2200 is typed on the drawing is a plan that keeps its 2200 when
+    // the pad changes.
+    final FootingPlanPainter p = FootingPlanPainter(
+      sizeBM: result.sizeBM * 1000,
+      sizeLM: result.sizeLM * 1000,
+      columnBMm: result.columnBMm,
+      columnHMm: result.columnHMm,
+      barsB: result.barsB,
+      barsL: result.barsL,
+      spacingBMm: result.spacingB,
+      spacingLMm: result.spacingL,
+      coverMm: config.coverMm,
+      barDiaMm: config.footingBarMm,
+      bandWidthMm: result.bandWidthBMm,
+      t: AppTokens.light,
+    );
+    expect(p.labelB, (result.sizeBM * 1000).round().toString());
+    expect(p.labelL, (result.sizeLM * 1000).round().toString());
+    expect(p.labelColumn,
+        '${result.columnBMm.round()} × ${result.columnHMm.round()}');
+  });
+
   test('the mesh is a grid in both directions, at the engine\'s counts', () {
     final FootingPlanPainter p = FootingPlanPainter(
       sizeBM: result.sizeBM * 1000,

@@ -85,6 +85,16 @@ class FootingPlanPainter extends CustomPainter {
   }
 
   @override
+  /// The three numbers the plan prints, from the values it was built with.
+  ///
+  /// One place for them, because the plan is drawn twice: as a picture for the
+  /// report, and as page elements where it prints larger. Two drawings that
+  /// build their own strings print two sets of numbers the first time one of
+  /// them changes a rounding.
+  String get labelB => '${sizeBM.round()}';
+  String get labelL => '${sizeLM.round()}';
+  String get labelColumn => '${columnBMm.round()} × ${columnHMm.round()}';
+
   void paint(Canvas canvas, Size size) {
     final double ppm = paperPxPerMm;
     if (isEmpty || ppm <= 0) return;
@@ -169,7 +179,7 @@ class FootingPlanPainter extends CustomPainter {
         from: Offset(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2),
         to: Offset(o.dx + (w + cw) / 2, o.dy + (h - ch) / 2),
         horizontal: true,
-        text: '${columnBMm.round()} × ${columnHMm.round()}',
+        text: labelColumn,
         ppm: ppm,
         inside: true);
 
@@ -184,13 +194,13 @@ class FootingPlanPainter extends CustomPainter {
         from: Offset(o.dx, o.dy + h),
         to: Offset(o.dx + w, o.dy + h),
         horizontal: true,
-        text: '${sizeBM.round()}',
+        text: labelB,
         ppm: ppm);
     _dim(canvas, ink, dimStyle,
         from: Offset(o.dx + w, o.dy),
         to: Offset(o.dx + w, o.dy + h),
         horizontal: false,
-        text: '${sizeLM.round()}',
+        text: labelL,
         ppm: ppm);
   }
 
