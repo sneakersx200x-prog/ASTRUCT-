@@ -575,7 +575,7 @@ class InputsPdfReport {
             f,
             lang,
             'Wall line load',
-            _f(loads.wallKnm, 3),
+            _fn(loads.wallKnm, 3),
             unitOf('kN/m'),
             'his Loads C43: added, factored, to every exterior beam line',
             'ARITHMETIC',

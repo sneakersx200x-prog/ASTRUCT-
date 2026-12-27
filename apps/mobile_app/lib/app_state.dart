@@ -1057,9 +1057,10 @@ class AppState {
     final wallRows = projectWalls() ?? const <WallInput>[];
     final wallHeightPerStorey = <int, double>{};
     if (wallRows.isEmpty) {
+      final singleWallHeightM = loads.wallHeightM ?? 0;
       for (var f = 0; f < m.floors; f++) {
-        wallHeightPerStorey[f] = loads.wallHeightM > 0
-            ? loads.wallHeightM
+        wallHeightPerStorey[f] = singleWallHeightM > 0
+            ? singleWallHeightM
             : clearHeight;
       }
     } else {
@@ -1078,7 +1079,7 @@ class AppState {
       loads: loads,
       // Every storey is solved from its own slab, with the holes drawn on it.
       openings: openings,
-      wallKnm2: loads.wallKnm2,
+      wallKnm2: loads.wallKnm2 ?? 0,
       wallHeightPerStorey: wallHeightPerStorey,
       // The piles the pile cap screen designs, when this project stands on
       // them. Its capacity is the geotechnical report's number; a cap screen
