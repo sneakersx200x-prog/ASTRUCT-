@@ -1,0 +1,1001 @@
+// The plate: one drawing sheet, its paper, its frame, its title block and the
+// bands a shop drawing is organised in.
+//
+// The sheet is authored in paper millimetres, 1:1, and each view on it is drawn
+// at the sheet's own scale. That is the one place this file makes a choice and
+// it is deliberate: a DXF carries one space (see `DxfDocument.entities`, which
+// writes every entity to the model space and shows it through a paper
+// viewport), so a sheet whose frame must print at paper size cannot also carry
+// its views at 1:1. The views are therefore drawn scaled, every dimension on
+// them prints the member's own length through `textOverride`, and the sheet
+// states its scale in the title block and under each view. A draughtsman opens
+// the file and sees the sheet he would plot, with true numbers on it.
+//
+// Paper is a property of the sheet and is never worked out from the content: a
+// sheet that sizes itself to what happens to be on it changes size when a note
+// gets longer, and a set of six sheets that are six different sizes is not a
+// set.
+import 'dart:math' as math;
+
+import '../dxf/dxf_document.dart';
+
+/// The paper a shop sheet is plotted on, landscape, in millimetres.
+enum ShopPaper {
+  a4(297, 210),
+  a3(420, 297),
+  a2(594, 420),
+  a1(841, 594);
+
+  const ShopPaper(this.widthMm, this.heightMm);
+
+  final double widthMm;
+  final double heightMm;
+
+  String get label => name.toUpperCase();
+
+  /// A3 and A4 are the sizes the deck already plots at; A2 and A1 are here
+  /// because a consultancy set is often one size up and the sheet must not
+  /// have to be rebuilt to print on it.
+  bool get isLarge => this == a1 || this == a2;
+}
+
+/// Everything the title block prints. Nothing here is optional in the sense of
+/// being allowed to print blank: [isEmpty] names what is missing, and the
+/// writer refuses the sheet rather than printing a block a man cannot file.
+class ShopTitleBlock {
+  const ShopTitleBlock({
+    required this.project,
+    required this.client,
+    required this.consultant,
+    required this.title,
+    required this.subtitle,
+    required this.scale,
+    required this.sheetNo,
+    required this.revision,
+    required this.date,
+    this.drawn = 'S.E.',
+    this.checked = '',
+    this.approved = '',
+  });
+
+  final String project;
+  final String client;
+  final String consultant;
+  final String title;
+  final String subtitle;
+  final String scale;
+  final String sheetNo;
+  final String revision;
+  final String date;
+  final String drawn;
+  final String checked;
+  final String approved;
+
+  /// The fields a title block cannot be filed without. A blank here is a sheet
+  /// that gets lost, so it is an error and not a default.
+  List<String> get missing => [
+    if (project.trim().isEmpty) 'project',
+    if (title.trim().isEmpty) 'drawing title',
+    if (sheetNo.trim().isEmpty) 'sheet number',
+    if (scale.trim().isEmpty) 'scale',
+    if (revision.trim().isEmpty) 'revision',
+  ];
+}
+
+/// One dimension as the sheet drew it: the two points on paper, the scale the
+/// view is drawn at, and the number printed on it.
+///
+/// It is kept as data and not only as lines because a dimension is the one
+/// mark on a drawing that can lie without anyone noticing: a 5.93 m label over
+/// a line that measures 1.19 m prints a number the drawing does not carry, and
+/// a man scaling off the paper finds a landing where the schedule says a run.
+/// The test reads this list and checks every one of them.
+class ShopDim {
+  const ShopDim({
+    required this.from,
+    required this.to,
+    required this.printedMm,
+    required this.drawnMm,
+    required this.scaleDenominator,
+    required this.axis,
+    this.at = 0,
+    this.heightMm = 2.3,
+  });
+
+  /// The real length the dimension says it measures.
+  final double printedMm;
+
+  /// The length of the line drawn on the paper.
+  final double drawnMm;
+  final double scaleDenominator;
+  final double from, to;
+
+  /// Where the dimension line sits: a y for 'h', an x for 'v'.
+  final double at;
+  final double heightMm;
+
+  /// 'h' or 'v'.
+  final String axis;
+
+  /// What the paper says the real length is: the line, read at the view's own
+  /// scale. A dimension whose printed number differs from this is a drawing
+  /// that cannot be scaled off, and the sheet is not issued with one.
+  double get measuredFromLine => drawnMm * scaleDenominator;
+
+  bool get agrees => (measuredFromLine - printedMm).abs() <= 0.5;
+}
+
+/// One mark on the sheet.
+sealed class ShopEntity {
+  const ShopEntity(this.layer);
+  final String layer;
+}
+
+class ShopLine extends ShopEntity {
+  const ShopLine(
+    this.x1,
+    this.y1,
+    this.x2,
+    this.y2, {
+    required String layer,
+    this.weightMm = 0.25,
+    this.lineType,
+    this.dimension = false,
+  }) : super(layer);
+  final double x1, y1, x2, y2;
+  final double weightMm;
+  final String? lineType;
+
+  /// True for the lines a dimension draws. The DXF writes those as a real
+  /// DIMENSION entity instead, so a man who selects the dimension in AutoCAD
+  /// gets the number and not two loose lines he cannot edit.
+  final bool dimension;
+}
+
+class ShopPolyline extends ShopEntity {
+  const ShopPolyline(
+    this.points, {
+    required String layer,
+    this.weightMm = 0.25,
+    this.closed = false,
+    this.lineType,
+  }) : super(layer);
+  final List<DxfPoint> points;
+  final double weightMm;
+  final bool closed;
+  final String? lineType;
+}
+
+class ShopText extends ShopEntity {
+  const ShopText(
+    this.text, {
+    required this.x,
+    required this.y,
+    required String layer,
+    this.heightMm = 2.5,
+    this.align = ShopAlign.left,
+    this.rotationDeg = 0,
+    this.bold = false,
+  }) : super(layer);
+  final String text;
+  final double x, y, heightMm, rotationDeg;
+  final ShopAlign align;
+  final bool bold;
+}
+
+class ShopCircle extends ShopEntity {
+  const ShopCircle(
+    this.cx,
+    this.cy,
+    this.r, {
+    required String layer,
+    this.weightMm = 0.25,
+    this.filled = false,
+  }) : super(layer);
+  final double cx, cy, r, weightMm;
+  final bool filled;
+}
+
+class ShopArc extends ShopEntity {
+  const ShopArc(
+    this.cx,
+    this.cy,
+    this.r, {
+    required this.startDeg,
+    required this.endDeg,
+    required String layer,
+    this.weightMm = 0.25,
+  }) : super(layer);
+  final double cx, cy, r, startDeg, endDeg, weightMm;
+}
+
+class ShopSolid extends ShopEntity {
+  const ShopSolid(this.a, this.b, this.c, {required String layer, this.d})
+    : super(layer);
+  final DxfPoint a, b, c;
+  final DxfPoint? d;
+}
+
+enum ShopAlign { left, centre, right }
+
+/// The layers a shop sheet uses, with the colour and pen the printed set gives
+/// them. Colour is meaning here, not taste: concrete is black, steel is red,
+/// dimensions are thin and green, so freezing a layer is freezing a meaning.
+class ShopLayers {
+  const ShopLayers._();
+
+  static const frame = 'A-SHEET-FRAME';
+  static const title = 'A-SHEET-TITLE';
+  static const concrete = 'A-CONC';
+  static const concreteBehind = 'A-CONC-BEHIND';
+  static const rebar = 'A-REBAR';
+  static const barDot = 'A-BAR-DOT';
+  static const dim = 'A-DIM';
+  static const text = 'A-TEXT';
+  static const table = 'A-TABLE';
+  static const mark = 'A-MARK';
+  static const centre = 'A-CENTRE';
+  static const hidden = 'A-HIDDEN';
+
+  /// name -> (AutoCAD colour index, pen width in mm)
+  static const Map<String, (int, double)> all = {
+    frame: (7, 0.50),
+    title: (7, 0.25),
+    concrete: (7, 0.35),
+    concreteBehind: (8, 0.13),
+    rebar: (1, 0.25),
+    barDot: (1, 0.25),
+    dim: (3, 0.13),
+    text: (7, 0.13),
+    table: (7, 0.18),
+    mark: (5, 0.18),
+    centre: (6, 0.09),
+    hidden: (8, 0.13),
+  };
+}
+
+/// A placed view: the rectangle on the paper a drawing occupies, and the scale
+/// it is drawn at. The rectangle is the view's own box, so a caller can check
+/// that two views do not overlap before anything is drawn.
+class ShopView {
+  const ShopView({
+    required this.name,
+    required this.x,
+    required this.y,
+    required this.widthMm,
+    required this.heightMm,
+    required this.scaleDenominator,
+    this.title,
+  });
+
+  final String name;
+  final double x, y, widthMm, heightMm, scaleDenominator;
+  final String? title;
+
+  double get right => x + widthMm;
+  double get top => y + heightMm;
+
+  bool overlaps(ShopView o) =>
+      x < o.right && o.x < right && y < o.top && o.y < top;
+
+  /// The paper millimetres one real millimetre becomes inside this view.
+  double get factor => 1 / scaleDenominator;
+}
+
+/// One sheet: paper, frame, title block, notes column and the marks on it.
+class ShopSheet {
+  ShopSheet({
+    required this.paper,
+    required this.block,
+    this.scaleDenominator = 25,
+    this.notesWidthMm = 0,
+    this.notesTitle = 'GENERAL NOTES',
+  }) : assert(
+         block.missing.isEmpty,
+         'A title block cannot print blank: ${block.missing.join(', ')}',
+       );
+
+  final ShopPaper paper;
+  final ShopTitleBlock block;
+  final double scaleDenominator;
+
+  /// Zero means: no notes column on this sheet.
+  final double notesWidthMm;
+  final String notesTitle;
+
+  final List<ShopEntity> entities = [];
+  final List<ShopView> views = [];
+  final List<ShopDim> dims = [];
+
+  // ---- paper geometry -----------------------------------------------------
+  double get w => paper.widthMm;
+  double get h => paper.heightMm;
+
+  double get outerMargin => paper.isLarge ? 15 : 10;
+  double get innerMargin => paper.isLarge ? 20 : 14;
+
+  double get frameLeft => outerMargin;
+  double get frameRight => w - outerMargin;
+  double get frameBottom => outerMargin;
+  double get frameTop => h - outerMargin;
+
+  double get titleWidth =>
+      paper.isLarge ? 210 : (paper == ShopPaper.a3 ? 168 : 130);
+  double get titleHeight =>
+      paper.isLarge ? 50 : (paper == ShopPaper.a3 ? 42 : 34);
+
+  /// The drawing field: inside the inner border, left of the notes column and
+  /// above nothing but the frame. The title block sits in the bottom-right
+  /// corner and is subtracted from the field's height at that side only, which
+  /// is why the field is published as a rectangle and not as four numbers.
+  ({double x, double y, double width, double height}) get field {
+    final x = innerMargin;
+    final y = innerMargin;
+    final right = notesWidthMm > 0
+        ? frameRight - notesWidthMm - 4
+        : frameRight - 4;
+    return (x: x, y: y, width: right - x, height: frameTop - 4 - y);
+  }
+
+  ({double x, double y, double width, double height}) get titleRect => (
+    x: frameRight - 4 - titleWidth,
+    y: innerMargin,
+    width: titleWidth,
+    height: titleHeight,
+  );
+
+  ({double x, double y, double width, double height}) get notesRect => (
+    x: frameRight - 4 - notesWidthMm,
+    y: innerMargin,
+    width: notesWidthMm,
+    height: frameTop - 4 - innerMargin,
+  );
+
+  /// How much of the field the placed views cover. A sheet at a quarter of its
+  /// field is a sheet with white paper on it, and white paper reads as work
+  /// that was not done.
+  double get inkFraction {
+    final f = field;
+    if (f.width <= 0 || f.height <= 0) return 0;
+    var area = 0.0;
+    for (final v in views) {
+      area += v.widthMm * v.heightMm;
+    }
+    return (area / (f.width * f.height)).clamp(0.0, 1.0);
+  }
+
+  // ---- marks --------------------------------------------------------------
+  void line(
+    double x1,
+    double y1,
+    double x2,
+    double y2, {
+    String layer = ShopLayers.concrete,
+    double weightMm = 0.25,
+    String? lineType,
+    bool dimension = false,
+  }) => entities.add(
+    ShopLine(
+      x1,
+      y1,
+      x2,
+      y2,
+      layer: layer,
+      weightMm: weightMm,
+      lineType: lineType,
+      dimension: dimension,
+    ),
+  );
+
+  void polyline(
+    List<DxfPoint> points, {
+    String layer = ShopLayers.concrete,
+    double weightMm = 0.25,
+    bool closed = false,
+    String? lineType,
+  }) => entities.add(
+    ShopPolyline(
+      points,
+      layer: layer,
+      weightMm: weightMm,
+      closed: closed,
+      lineType: lineType,
+    ),
+  );
+
+  void rect(
+    double x,
+    double y,
+    double wd,
+    double ht, {
+    String layer = ShopLayers.concrete,
+    double weightMm = 0.25,
+  }) => polyline([
+    DxfPoint(x, y),
+    DxfPoint(x + wd, y),
+    DxfPoint(x + wd, y + ht),
+    DxfPoint(x, y + ht),
+  ], layer: layer, weightMm: weightMm, closed: true);
+
+  void text(
+    String s,
+    double x,
+    double y, {
+    double heightMm = 2.5,
+    ShopAlign align = ShopAlign.left,
+    double rotationDeg = 0,
+    String layer = ShopLayers.text,
+    bool bold = false,
+  }) {
+    if (s.isEmpty) return;
+    entities.add(
+      ShopText(
+        s,
+        x: x,
+        y: y,
+        heightMm: heightMm,
+        align: align,
+        rotationDeg: rotationDeg,
+        layer: layer,
+        bold: bold,
+      ),
+    );
+  }
+
+  void dot(double x, double y, {double r = 0.45}) =>
+      entities.add(ShopCircle(x, y, r, layer: ShopLayers.barDot, filled: true));
+
+  void circle(
+    double cx,
+    double cy,
+    double r, {
+    String layer = ShopLayers.concrete,
+    double weightMm = 0.25,
+    bool filled = false,
+  }) => entities.add(
+    ShopCircle(cx, cy, r, layer: layer, weightMm: weightMm, filled: filled),
+  );
+
+  void arc(
+    double cx,
+    double cy,
+    double r, {
+    required double startDeg,
+    required double endDeg,
+    String layer = ShopLayers.concrete,
+    double weightMm = 0.25,
+  }) => entities.add(
+    ShopArc(
+      cx,
+      cy,
+      r,
+      startDeg: startDeg,
+      endDeg: endDeg,
+      layer: layer,
+      weightMm: weightMm,
+    ),
+  );
+
+  void solid(
+    DxfPoint a,
+    DxfPoint b,
+    DxfPoint c, {
+    DxfPoint? d,
+    String layer = ShopLayers.mark,
+  }) => entities.add(ShopSolid(a, b, c, d: d, layer: layer));
+
+  /// An arrowhead with its point at (x, y), pointing along [angleDeg].
+  void arrow(
+    double x,
+    double y,
+    double angleDeg, {
+    double lengthMm = 2.2,
+    double halfWidthMm = 0.75,
+    String layer = ShopLayers.mark,
+  }) {
+    final a = angleDeg * math.pi / 180;
+    final ca = math.cos(a), sa = math.sin(a);
+    solid(
+      DxfPoint(x, y),
+      DxfPoint(x - lengthMm * ca + halfWidthMm * sa,
+          y - lengthMm * sa - halfWidthMm * ca),
+      DxfPoint(x - lengthMm * ca - halfWidthMm * sa,
+          y - lengthMm * sa + halfWidthMm * ca),
+      layer: layer,
+    );
+  }
+
+  // ---- furniture ----------------------------------------------------------
+  void drawFrame() {
+    rect(
+      frameLeft,
+      frameBottom,
+      frameRight - frameLeft,
+      frameTop - frameBottom,
+      layer: ShopLayers.frame,
+      weightMm: 0.70,
+    );
+    rect(
+      innerMargin,
+      innerMargin,
+      frameRight - 4 - innerMargin,
+      frameTop - 4 - innerMargin,
+      layer: ShopLayers.frame,
+      weightMm: 0.35,
+    );
+
+    // Zone marks: columns numbered left to right, rows lettered bottom up. The
+    // count follows the paper's size so a tick is never wider than 60 mm.
+    final cols = math.max(4, ((frameRight - frameLeft) / 55).round());
+    final rows = math.max(3, ((frameTop - frameBottom) / 55).round());
+    for (var i = 0; i < cols; i++) {
+      final x0 = frameLeft + (frameRight - frameLeft) * i / cols;
+      final x1 = frameLeft + (frameRight - frameLeft) * (i + 1) / cols;
+      final xm = (x0 + x1) / 2;
+      if (i > 0) {
+        line(x0, frameBottom, x0, frameBottom + 3,
+            layer: ShopLayers.frame, weightMm: 0.13);
+        line(x0, frameTop, x0, frameTop - 3,
+            layer: ShopLayers.frame, weightMm: 0.13);
+      }
+      text('${i + 1}', xm, frameBottom + 1.2,
+          heightMm: 2.8, align: ShopAlign.centre, layer: ShopLayers.frame);
+      text('${i + 1}', xm, frameTop - 2.6,
+          heightMm: 2.8, align: ShopAlign.centre, layer: ShopLayers.frame);
+    }
+    for (var j = 0; j < rows; j++) {
+      final y0 = frameBottom + (frameTop - frameBottom) * j / rows;
+      final ym = y0 + (frameTop - frameBottom) / rows / 2;
+      if (j > 0) {
+        line(frameLeft, y0, frameLeft + 3, y0,
+            layer: ShopLayers.frame, weightMm: 0.13);
+        line(frameRight, y0, frameRight - 3, y0,
+            layer: ShopLayers.frame, weightMm: 0.13);
+      }
+      final letter = String.fromCharCode(65 + j);
+      // Printed upright: a rotated letter reads as a mistake on a sheet whose
+      // every other word is upright, and a renderer that cannot rotate would
+      // print it across the border.
+      text(letter, frameLeft + 1.4, ym,
+          heightMm: 2.8, align: ShopAlign.centre, layer: ShopLayers.frame);
+      text(letter, frameRight - 1.4, ym,
+          heightMm: 2.8, align: ShopAlign.centre, layer: ShopLayers.frame);
+    }
+  }
+
+  void drawTitleBlock() {
+    final r = titleRect;
+    rect(r.x, r.y, r.width, r.height,
+        layer: ShopLayers.frame, weightMm: 0.50);
+    final rowProject = r.y + r.height * 0.62;
+    final rowTitle = r.y + r.height * 0.34;
+    line(r.x, rowProject, r.x + r.width, rowProject,
+        layer: ShopLayers.frame, weightMm: 0.13);
+    line(r.x, rowTitle, r.x + r.width, rowTitle,
+        layer: ShopLayers.frame, weightMm: 0.13);
+    line(r.x + r.width * 0.62, r.y, r.x + r.width * 0.62, rowTitle,
+        layer: ShopLayers.frame, weightMm: 0.13);
+    line(r.x, rowTitle, r.x + r.width, rowTitle,
+        layer: ShopLayers.frame, weightMm: 0.13);
+    line(r.x, r.y + r.height * 0.16, r.x + r.width, r.y + r.height * 0.16,
+        layer: ShopLayers.frame, weightMm: 0.13);
+
+    final left = r.x + 2;
+    text('PROJECT', left, r.y + r.height - 3.2, heightMm: 1.8,
+        layer: ShopLayers.title);
+    text(block.project, left, r.y + r.height - 7.2, heightMm: 2.4,
+        layer: ShopLayers.title, bold: true);
+    text(block.client, left, r.y + r.height - 11.0, heightMm: 1.8,
+        layer: ShopLayers.title);
+
+    text('DRAWING TITLE', left, rowProject - 3.4, heightMm: 1.8,
+        layer: ShopLayers.title);
+    text(block.title, left, rowProject - 8.4, heightMm: 3.4,
+        layer: ShopLayers.title, bold: true);
+    if (block.subtitle.isNotEmpty) {
+      text(block.subtitle, left, rowProject - 12.2, heightMm: 2.1,
+          layer: ShopLayers.title);
+    }
+
+    text('SCALE', left, rowTitle - 4.0, heightMm: 1.8, layer: ShopLayers.title);
+    text(block.scale, left, rowTitle - 9.0, heightMm: 2.8,
+        layer: ShopLayers.title, bold: true);
+    text('DATE', left + 26, rowTitle - 4.0, heightMm: 1.8,
+        layer: ShopLayers.title);
+    text(block.date, left + 26, rowTitle - 9.0, heightMm: 2.3,
+        layer: ShopLayers.title);
+
+    // Right column: drawn / checked / approved over the sheet number.
+    final rc = r.x + r.width * 0.62 + 2;
+    final split = r.y + r.height * 0.34;
+    text('DRAWN', rc, split + r.height * 0.34 - 4.0, heightMm: 1.7,
+        layer: ShopLayers.title);
+    text('CHECKED', rc + 26, split + r.height * 0.34 - 4.0, heightMm: 1.7,
+        layer: ShopLayers.title);
+    text('APPROVED', rc + 52, split + r.height * 0.34 - 4.0, heightMm: 1.7,
+        layer: ShopLayers.title);
+    text(block.drawn, rc, split + r.height * 0.34 - 8.4, heightMm: 1.9,
+        layer: ShopLayers.title);
+    text(block.checked, rc + 26, split + r.height * 0.34 - 8.4, heightMm: 1.9,
+        layer: ShopLayers.title);
+    text(block.approved, rc + 52, split + r.height * 0.34 - 8.4, heightMm: 1.9,
+        layer: ShopLayers.title);
+
+    text('SHEET No.', rc, r.y + 12.0, heightMm: 1.7, layer: ShopLayers.title);
+    text(block.sheetNo, rc, r.y + 3.6, heightMm: 4.6,
+        layer: ShopLayers.title, bold: true);
+    text(block.revision, rc + 30, r.y + 3.6, heightMm: 3.2,
+        layer: ShopLayers.title);
+    text('REV', rc + 30, r.y + 12.0, heightMm: 1.7, layer: ShopLayers.title);
+    text('${paper.label}  -  ALL DIMENSIONS IN MILLIMETRES', rc + 46,
+        r.y + 2.4, heightMm: 1.6, layer: ShopLayers.title);
+  }
+
+  /// The notes column: numbered notes down the right-hand side, wrapped to the
+  /// column's own width. Returns the y it stopped at, so a sheet can tell that
+  /// its notes ran off the bottom instead of discovering it on the plot.
+  double drawNotes(List<String> notes, {double? startY}) {
+    if (notesWidthMm <= 0) return innerMargin;
+    final r = notesRect;
+    var y = startY ?? r.y + r.height - 4;
+    text(notesTitle, r.x, y, heightMm: 3.0, layer: ShopLayers.title,
+        bold: true);
+    y -= 2.0;
+    line(r.x, y, r.x + r.width, y,
+        layer: ShopLayers.title, weightMm: 0.35);
+    y -= 4.0;
+    var n = 0;
+    for (final note in notes) {
+      if (note.isEmpty) {
+        y -= 1.6;
+        continue;
+      }
+      n++;
+      text('$n.', r.x, y, heightMm: 2.0);
+      final lines = wrap(note, r.width - 4.0, 2.0);
+      for (final l in lines) {
+        if (y < r.y + 2) return y; // ran off the column
+        text(l, r.x + 4.0, y, heightMm: 2.0);
+        y -= 2.9;
+      }
+      y -= 0.7;
+    }
+    return y;
+  }
+
+  // ---- dimensions ---------------------------------------------------------
+  /// A horizontal dimension between two points, its line at [atY], its numbers
+  /// above it. [fromY] draws the extension lines back to the geometry.
+  void dimH(
+    double x1,
+    double x2,
+    double atY, {
+    String? label,
+    double? fromY,
+    double heightMm = 2.3,
+    bool above = true,
+    double? scaleDenominator,
+  }) {
+    final s = scaleDenominator ?? this.scaleDenominator;
+    final drawn = (x2 - x1).abs();
+    final printed = label == null
+        ? drawn * s
+        : (double.tryParse(label) ?? drawn * s);
+    dims.add(
+      ShopDim(
+        from: x1,
+        to: x2,
+        printedMm: printed,
+        drawnMm: drawn,
+        scaleDenominator: s,
+        axis: 'h',
+        at: atY,
+        heightMm: heightMm,
+      ),
+    );
+    if (fromY != null) {
+      final dir = atY > fromY ? 2.0 : -2.0;
+      line(x1, fromY, x1, atY + dir,
+          layer: ShopLayers.dim, weightMm: 0.13, dimension: true);
+      line(x2, fromY, x2, atY + dir,
+          layer: ShopLayers.dim, weightMm: 0.13, dimension: true);
+    }
+    line(x1, atY, x2, atY,
+        layer: ShopLayers.dim, weightMm: 0.13, dimension: true);
+    line(x1 - 0.9, atY - 0.9, x1 + 0.9, atY + 0.9,
+        layer: ShopLayers.dim, weightMm: 0.25, dimension: true);
+    line(x2 - 0.9, atY - 0.9, x2 + 0.9, atY + 0.9,
+        layer: ShopLayers.dim, weightMm: 0.25, dimension: true);
+    // The number printed is the real length, never the length of the line on
+    // the paper: a 2320 run at 1:25 is a 92.8 mm line and prints 2320.
+    text(fmt(printed), (x1 + x2) / 2,
+        above ? atY + 1.0 : atY - heightMm - 1.0,
+        heightMm: heightMm, align: ShopAlign.centre, layer: ShopLayers.dim);
+  }
+
+  void dimV(
+    double y1,
+    double y2,
+    double atX, {
+    String? label,
+    double? fromX,
+    double heightMm = 2.3,
+    bool left = true,
+    double? scaleDenominator,
+  }) {
+    final s = scaleDenominator ?? this.scaleDenominator;
+    final drawn = (y2 - y1).abs();
+    final printed = label == null
+        ? drawn * s
+        : (double.tryParse(label) ?? drawn * s);
+    dims.add(
+      ShopDim(
+        from: y1,
+        to: y2,
+        printedMm: printed,
+        drawnMm: drawn,
+        scaleDenominator: s,
+        axis: 'v',
+        at: atX,
+        heightMm: heightMm,
+      ),
+    );
+    if (fromX != null) {
+      final dir = atX > fromX ? 2.0 : -2.0;
+      line(fromX, y1, atX + dir, y1,
+          layer: ShopLayers.dim, weightMm: 0.13, dimension: true);
+      line(fromX, y2, atX + dir, y2,
+          layer: ShopLayers.dim, weightMm: 0.13, dimension: true);
+    }
+    line(atX, y1, atX, y2,
+        layer: ShopLayers.dim, weightMm: 0.13, dimension: true);
+    line(atX - 0.9, y1 - 0.9, atX + 0.9, y1 + 0.9,
+        layer: ShopLayers.dim, weightMm: 0.25, dimension: true);
+    line(atX - 0.9, y2 - 0.9, atX + 0.9, y2 + 0.9,
+        layer: ShopLayers.dim, weightMm: 0.25, dimension: true);
+    // Upright beside the line, not rotated along it: one orientation of text
+    // on the whole sheet, so a number is read the same way wherever it sits.
+    text(fmt(printed), left ? atX - 1.2 : atX + 1.2, (y1 + y2) / 2,
+        heightMm: heightMm,
+        align: left ? ShopAlign.right : ShopAlign.left,
+        layer: ShopLayers.dim);
+  }
+
+  /// A level tag: the triangle and the level, at the point it measures.
+  void levelTag(double x, double y, String level, {bool right = true}) {
+    line(x - 3, y, x + 3, y, layer: ShopLayers.mark, weightMm: 0.25);
+    solid(
+      DxfPoint(x - 1.3, y),
+      DxfPoint(x + 1.3, y),
+      DxfPoint(x, y - 2.4),
+    );
+    text(level, right ? x + 4.4 : x - 4.4, y - 1.2, heightMm: 2.3,
+        align: right ? ShopAlign.left : ShopAlign.right);
+  }
+
+  /// A section marker: the cut line and its letter at each end.
+  void sectionMarker(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    String label, {
+    bool arrows = true,
+  }) {
+    line(x1, y1, x2, y2, layer: ShopLayers.mark, weightMm: 0.35);
+    for (final p in [DxfPoint(x1, y1), DxfPoint(x2, y2)]) {
+      circle(p.x, p.y, 3.2, layer: ShopLayers.mark, weightMm: 0.25);
+      text(label, p.x, p.y - 1.1, heightMm: 3.0, align: ShopAlign.centre,
+          layer: ShopLayers.text, bold: true);
+    }
+    if (arrows) {
+      final ang = math.atan2(y2 - y1, x2 - x1) * 180 / math.pi;
+      arrow(x2, y2, ang, lengthMm: 4.0, halfWidthMm: 1.1);
+      arrow(x1, y1, ang + 180, lengthMm: 4.0, halfWidthMm: 1.1);
+    }
+  }
+
+  /// A leader from a point on the drawing to a label beside it.
+  void leader(List<DxfPoint> points, String label,
+      {ShopAlign align = ShopAlign.left, double heightMm = 2.2}) {
+    if (points.length < 2) return;
+    polyline(points, layer: ShopLayers.dim, weightMm: 0.13);
+    dot(points.first.x, points.first.y, r: 0.5);
+    final last = points.last;
+    text(label, last.x, last.y + 0.8, heightMm: heightMm, align: align,
+        layer: ShopLayers.dim);
+  }
+
+  // ---- tables -------------------------------------------------------------
+  /// A ruled table. [cols] is (heading, width) in millimetres; [rows] are the
+  /// cells. Returns the y of the table's bottom rule, so the next block can be
+  /// placed under it without guessing the height.
+  double table({
+    required double x,
+    required double yTop,
+    required List<(String, double)> cols,
+    required List<List<String>> rows,
+    String? title,
+    double rowHeight = 7.0,
+    double headHeight = 9.0,
+    double cellHeight = 2.0,
+    Map<(int, int), void Function(ShopSheet sheet, double x, double y,
+        double w, double h)> painters = const {},
+  }) {
+    final width = cols.fold<double>(0, (a, c) => a + c.$2);
+    var y = yTop;
+    if (title != null) {
+      text(title, x, y + 1.6, heightMm: 3.0, layer: ShopLayers.title,
+          bold: true);
+      y -= 3.4;
+    }
+    rect(x, y - headHeight, width, headHeight,
+        layer: ShopLayers.table, weightMm: 0.35);
+    var cx = x;
+    for (final c in cols) {
+      text(c.$1, cx + c.$2 / 2, y - headHeight + 2.6, heightMm: cellHeight,
+          align: ShopAlign.centre, layer: ShopLayers.table, bold: true);
+      cx += c.$2;
+      if (cx < x + width - 0.01) {
+        line(cx, y - headHeight, cx, y, layer: ShopLayers.table,
+            weightMm: 0.13);
+      }
+    }
+    y -= headHeight;
+    for (var r = 0; r < rows.length; r++) {
+      rect(x, y - rowHeight, width, rowHeight,
+          layer: ShopLayers.table, weightMm: 0.13);
+      cx = x;
+      for (var c = 0; c < cols.length; c++) {
+        final painter = painters[(r, c)];
+        if (painter != null) {
+          painter(this, cx, y - rowHeight, cols[c].$2, rowHeight);
+        } else {
+          final value = c < rows[r].length ? rows[r][c] : '';
+          text(value, cx + cols[c].$2 / 2, y - rowHeight + 2.4,
+              heightMm: cellHeight, align: ShopAlign.centre,
+              layer: ShopLayers.table);
+        }
+        cx += cols[c].$2;
+        if (cx < x + width - 0.01) {
+          line(cx, y - rowHeight, cx, y, layer: ShopLayers.table,
+              weightMm: 0.13);
+        }
+      }
+      y -= rowHeight;
+    }
+    return y;
+  }
+
+  // ---- output -------------------------------------------------------------
+  /// The sheet as a DXF, written at the size the members are.
+  ///
+  /// Every coordinate is multiplied by the sheet's scale, so the file measures
+  /// what the drawing says: a 2320 mm run is 2320 units between the two points
+  /// a man picks in AutoCAD, not 92.8. The frame and the title block are
+  /// scaled with it, so the same file plots as an A3 sheet at 1:25 with no
+  /// setup - the plot scale is written into the file.
+  ///
+  /// A dimension is a real DIMENSION entity and not two loose lines: it
+  /// measures the geometry under it, prints its own number, and can be edited.
+  /// A drawing whose dimensions are lines is a drawing whose numbers nobody can
+  /// check in the file.
+  DxfDocument toDxf() {
+    final s = scaleDenominator;
+    final doc = DxfDocument(
+      title: '${block.sheetNo} ${block.title} - ${block.project}',
+      paperWidthMm: paper.widthMm,
+      paperHeightMm: paper.heightMm,
+      plotScale: s,
+    );
+    ShopLayers.all.forEach((name, spec) {
+      doc.layer(name, spec.$1, lineWeightMm: spec.$2);
+    });
+    for (final e in entities) {
+      switch (e) {
+        case ShopLine():
+          // The lines a dimension draws are replaced by the dimension itself.
+          if (e.dimension) continue;
+          doc.line(e.x1 * s, e.y1 * s, e.x2 * s, e.y2 * s,
+              layer: e.layer, lineType: e.lineType);
+        case ShopPolyline():
+          doc.polyline(
+            [for (final p in e.points) DxfPoint(p.x * s, p.y * s)],
+            layer: e.layer,
+            closed: e.closed,
+          );
+        case ShopText():
+          doc.text(
+            e.text,
+            x: e.x * s,
+            y: e.y * s,
+            heightMm: e.heightMm * s,
+            layer: e.layer,
+            rotationDeg: e.rotationDeg,
+            align: switch (e.align) {
+              ShopAlign.left => DxfAlign.left,
+              ShopAlign.centre => DxfAlign.centre,
+              ShopAlign.right => DxfAlign.right,
+            },
+          );
+        case ShopCircle():
+          doc.circle(e.cx * s, e.cy * s, e.r * s, layer: e.layer);
+        case ShopArc():
+          doc.arc(e.cx * s, e.cy * s, e.r * s,
+              startDeg: e.startDeg, endDeg: e.endDeg, layer: e.layer);
+        case ShopSolid():
+          doc.solid(
+            DxfPoint(e.a.x * s, e.a.y * s),
+            DxfPoint(e.b.x * s, e.b.y * s),
+            DxfPoint(e.c.x * s, e.c.y * s),
+            d: e.d == null ? null : DxfPoint(e.d!.x * s, e.d!.y * s),
+            layer: e.layer,
+          );
+      }
+    }
+    for (final d in dims) {
+      // The dimension's own scale, not the sheet's: DIMSCALE is a property of
+      // the dimension, and a detail drawn at another scale keeps its 2.3 mm
+      // text on the paper it prints on.
+      final ds = d.scaleDenominator;
+      final height = d.heightMm * ds;
+      final arrow = 0.9 * ds;
+      if (d.axis == 'h') {
+        doc.dimension(
+          a: DxfPoint(d.from * ds, d.at * ds),
+          b: DxfPoint(d.to * ds, d.at * ds),
+          axis: DxfDimAxis.x,
+          lineAtMm: d.at * ds,
+          layer: ShopLayers.dim,
+          textHeightMm: height,
+          arrowMm: arrow,
+        );
+      } else {
+        doc.dimension(
+          a: DxfPoint(d.at * ds, d.from * ds),
+          b: DxfPoint(d.at * ds, d.to * ds),
+          axis: DxfDimAxis.y,
+          lineAtMm: d.at * ds,
+          layer: ShopLayers.dim,
+          textHeightMm: height,
+          arrowMm: arrow,
+        );
+      }
+    }
+    return doc;
+  }
+
+  /// Every word on the sheet, for a test that reads what it says.
+  List<String> get words => [
+    for (final e in entities)
+      if (e is ShopText) e.text,
+  ];
+}
+
+/// A number as a drawing prints it: whole millimetres with no trailing zeros.
+String fmt(double v) {
+  if ((v - v.roundToDouble()).abs() < 0.05) return v.round().toString();
+  final s = v.toStringAsFixed(1);
+  return s.endsWith('.0') ? s.substring(0, s.length - 2) : s;
+}
+
+/// Wraps a note to a width in millimetres at a text height, by counting
+/// characters at 0.52 of the height - the average a sans face gives, which is
+/// enough for a note that must not run off its column.
+List<String> wrap(String text, double widthMm, double heightMm) {
+  final maxChars = math.max(6, (widthMm / (heightMm * 0.52)).floor());
+  final out = <String>[];
+  var line = '';
+  for (final word in text.split(RegExp(r'\s+'))) {
+    if (word.isEmpty) continue;
+    final candidate = line.isEmpty ? word : '$line $word';
+    if (candidate.length <= maxChars) {
+      line = candidate;
+    } else {
+      if (line.isNotEmpty) out.add(line);
+      line = word;
+    }
+  }
+  if (line.isNotEmpty) out.add(line);
+  return out;
+}
