@@ -351,4 +351,52 @@ void main() {
     }
     expect(texts, contains('-'), reason: 'no row prints a dash in A/B/C');
   });
+
+  test('every sheet passes the same gate on A3', () {
+    // The set prints on A2 by default, and A3 is the paper an office printer
+    // takes: a set that is only checked on A2 is checked on the paper nobody
+    // hands to the site. The same gate runs on the smaller sheet - the frame
+    // follows the paper, so the bounds are read off what the sheet prints.
+    final a3 = builtShopSheets(
+      model: model,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
+      footings: footingsForModel(model, config: sampleFootingsConfig),
+      projectName: 'Set guard',
+      levelNote: '-1.500 m',
+      coverNote: '50 mm',
+      concreteNote: 'fcu 30 N/mm2',
+      covers: covers,
+      stairSheet: stairSheetDxf(
+        detail: stair.detail,
+        projectName: 'Set guard',
+        levelNote: '3.000 m',
+        cover: stair.cover,
+        date: DateTime(2026, 12, 23),
+      ),
+      paper: SheetPaper.a3,
+      date: DateTime(2026, 12, 23),
+    );
+    expect(a3, isNotEmpty);
+    for (final s in a3) {
+      final dxf = s.sheet.toDxf();
+      final problems = sheetProblems(
+        dxf,
+        name: s.number,
+        printed: true,
+        left: kSheetMarginMm * 100,
+        bottom: kSheetMarginMm * 100,
+        right: 420.0 * 100 - kSheetMarginMm * 100,
+        top: 297.0 * 100 - kSheetMarginMm * 100,
+      );
+      expect(
+        problems,
+        isEmpty,
+        reason: '${s.number} on A3:\n${problems.join('\n')}',
+      );
+      expect(colorProblems(dxf, name: s.number), isEmpty);
+    }
+  });
 }

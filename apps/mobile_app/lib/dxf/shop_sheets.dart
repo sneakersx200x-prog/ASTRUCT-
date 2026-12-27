@@ -1580,7 +1580,13 @@ DxfDocument columnDetailsSheet({
     }
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    // Snapped to a standard scale: the largest standard scale the drawing fits
+    // at. A detail printed at 1:26 is a detail nobody can measure off, and the
+    // difference between 1:26 and 1:25 is 4% of a cell.
+    final fit = standardFit(
+      math.min(0.92 * cellW / w, 0.90 * cellH / h),
+      sheet.scale.toDouble(),
+    );
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -1946,9 +1952,16 @@ DxfDocument footingDetailsSheet({
     // once the text was grown to 2.5 mm.
     for (var pass = 0; pass < 4; pass++) {
       final ex = drawing.extent;
-      final f = math.min(
-        0.86 * cellW / (ex.maxX - ex.minX),
-        0.86 * cellH / (ex.maxY - ex.minY),
+      // The fit the drawing will actually land at: snapped to a standard scale
+      // here as well as below, because the words are sized to it. Sized to the
+      // raw fit and then placed at a smaller standard one, the smallest word
+      // printed at 245 units - under the 2.5 mm the sheet promises.
+      final f = standardFit(
+        math.min(
+          0.86 * cellW / (ex.maxX - ex.minX),
+          0.86 * cellH / (ex.maxY - ex.minY),
+        ),
+        sheet.scale.toDouble(),
       );
       final s = drawing.smallestText;
       if (f <= 0 || s <= 0) break;
@@ -1960,7 +1973,12 @@ DxfDocument footingDetailsSheet({
     }
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.86 * cellW / w, 0.86 * cellH / h);
+    // A standard scale, the largest the detail fits at: a footing printed at
+    // 1:33 is a footing nobody can measure off.
+    final fit = standardFit(
+      math.min(0.86 * cellW / w, 0.86 * cellH / h),
+      sheet.scale.toDouble(),
+    );
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
