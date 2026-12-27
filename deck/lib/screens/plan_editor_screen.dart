@@ -59,9 +59,39 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The library: what a new piece of furniture is, in metres. A door and a
   /// window are not in this list - they are openings cut in a wall, and the only
   /// thing that makes them is a row in `walls`/`openings`.
-  static const Map<String, (String, double, double)> _furniture = <String, (String, double, double)>{
-    'desk': ('D', 1.4, 0.7),
-    'chair': ('C', 0.5, 0.5),
+  /// Kind, the prefix of its name, and its two sides in metres: across the
+  /// front, and along it. Nothing here is structural and nothing here is
+  /// counted: a piece of furniture carries no load, makes no quantity and is
+  /// checked by nothing. A rug is not in the list - it is neither a structural
+  /// nor an architectural element, and it fills the plan with ink that means
+  /// nothing.
+  static const Map<String, (String, double, double)> _furniture =
+      <String, (String, double, double)>{
+        'desk': ('D', 1.4, 0.7),
+        'chair': ('C', 0.5, 0.5),
+        'bed': ('B', 1.6, 2.0),
+        'sofa': ('S', 2.0, 0.9),
+        'wardrobe': ('WR', 1.2, 0.6),
+        'table': ('T', 1.6, 0.9),
+        'counter': ('CN', 2.4, 0.6),
+        'sink': ('K', 0.8, 0.6),
+        'wc': ('WC', 0.4, 0.7),
+        'bathtub': ('BT', 1.7, 0.75),
+      };
+
+  /// The dictionary key of a kind: `wc` is not a word any translator should see
+  /// shouted, and the key table is where a word belongs.
+  static const Map<String, String> _kindKeys = <String, String>{
+    'desk': 'Desk',
+    'chair': 'Chair',
+    'bed': 'Bed',
+    'sofa': 'Sofa',
+    'wardrobe': 'Wardrobe',
+    'table': 'Dining table',
+    'counter': 'Kitchen counter',
+    'sink': 'Sink',
+    'wc': 'WC',
+    'bathtub': 'Bathtub',
   };
 
   /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
@@ -491,8 +521,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
               PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
               PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
-              PopupMenuItem<String>(value: 'desk', child: Text(tr('Desk'))),
-              PopupMenuItem<String>(value: 'chair', child: Text(tr('Chair'))),
+              const PopupMenuDivider(),
+              for (final String kind in _furniture.keys)
+                PopupMenuItem<String>(value: kind, child: Text(tr(_kindKeys[kind] ?? kind))),
             ],
           ),
           if (_selected != null)
@@ -701,11 +732,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${onWall ? '${tr('on a wall')} · ' : ''}${tr(it.kind == 'desk'
-                      ? 'Desk'
-                      : it.kind == 'chair'
-                      ? 'Chair'
-                      : it.kind)} · ${tr('drawn, not designed')}',
+                  '${onWall ? '${tr('on a wall')} · ' : ''}${tr(_kindKeys[it.kind] ?? it.kind)} · ${tr('drawn, not designed')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 10, color: t.muted),

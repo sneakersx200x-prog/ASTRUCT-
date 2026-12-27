@@ -4357,6 +4357,14 @@ const Map<String, String> _ar = {
   'angle (deg)': 'الزاوية (درجة)',
   'Measure between two points': 'قيس بين نقطتين',
   'on a wall': 'على جسم حيطة',
+  'Bed': 'سرير',
+  'Sofa': 'كنبة',
+  'Wardrobe': 'دولاب',
+  'Dining table': 'ترابيزة سفرة',
+  'Kitchen counter': 'كاونتر مطبخ',
+  'Sink': 'حوض',
+  'WC': 'قاعدة حمام',
+  'Bathtub': 'بانيو',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

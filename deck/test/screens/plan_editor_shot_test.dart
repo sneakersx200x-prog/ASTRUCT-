@@ -83,8 +83,14 @@ Project _furnished() => Project(
     },
     'plan': <String, dynamic>{
       'items': <Map<String, dynamic>>[
-        <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 2.2, 'y': 3.4, 'angle': 30, 'w': 1.4, 'd': 0.7},
-        <String, dynamic>{'id': 'C1', 'kind': 'chair', 'x': 3.6, 'y': 2.6, 'angle': 0, 'w': 0.5, 'd': 0.5},
+        <String, dynamic>{'id': 'B1', 'kind': 'bed', 'x': 1.3, 'y': 4.3, 'angle': 0, 'w': 1.6, 'd': 2.0},
+        <String, dynamic>{'id': 'WR1', 'kind': 'wardrobe', 'x': 6.6, 'y': 5.2, 'angle': 0, 'w': 1.2, 'd': 0.6},
+        <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 4.2, 'y': 4.6, 'angle': 30, 'w': 1.4, 'd': 0.7},
+        <String, dynamic>{'id': 'C1', 'kind': 'chair', 'x': 5.2, 'y': 3.9, 'angle': 0, 'w': 0.5, 'd': 0.5},
+        <String, dynamic>{'id': 'WC1', 'kind': 'wc', 'x': 6.9, 'y': 0.9, 'angle': 0, 'w': 0.4, 'd': 0.7},
+        <String, dynamic>{'id': 'BT1', 'kind': 'bathtub', 'x': 5.0, 'y': 0.7, 'angle': 0, 'w': 1.7, 'd': 0.75},
+        <String, dynamic>{'id': 'CN1', 'kind': 'counter', 'x': 1.6, 'y': 0.6, 'angle': 0, 'w': 2.4, 'd': 0.6},
+        <String, dynamic>{'id': 'K1', 'kind': 'sink', 'x': 3.4, 'y': 0.6, 'angle': 0, 'w': 0.8, 'd': 0.6},
       ],
     },
   },

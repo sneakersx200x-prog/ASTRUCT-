@@ -469,6 +469,51 @@ void main() {
     await measureWalls(tester, const Size(360, 700));
   });
 
+  testWidgets('every piece in the library is a row with its own size, and none is structure', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    // The menu is door, window, then the furniture in the library's own order:
+    // desk, chair, bed, sofa, wardrobe, table, counter, sink, wc, bathtub.
+    Future<void> addAt(int index) async {
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PopupMenuItem<String>).at(index));
+      await tester.pumpAndSettle();
+    }
+
+    await addAt(4); // bed
+    await addAt(10); // wc
+
+    final List<dynamic> items = state.project!.modules['plan']!['items'] as List<dynamic>;
+    expect(items, hasLength(2));
+    final Map<String, dynamic> bed = Map<String, dynamic>.from(items[0] as Map);
+    final Map<String, dynamic> wc = Map<String, dynamic>.from(items[1] as Map);
+    expect(bed['kind'], 'bed');
+    expect(bed['w'], 1.6);
+    expect(bed['d'], 2.0);
+    expect(bed['id'], 'B1');
+    expect(wc['kind'], 'wc');
+    expect(wc['w'], 0.4);
+    expect(wc['d'], 0.7);
+    expect(wc['id'], 'WC1');
+
+    // Not one of them became a wall or an opening: the library adds furniture
+    // and nothing else.
+    expect(state.project!.modules['walls']?['rows'], isNull);
+    expect(state.project!.modules['walls']?['openings'], isNull);
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {
