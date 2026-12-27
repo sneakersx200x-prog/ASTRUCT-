@@ -1888,6 +1888,9 @@ const Map<String, String> _ar = {
       'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} سيخ مرسوم للوضوح)',
   'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',
   'FOUNDATION PLAN': 'بلان الأساسات',
+  'COLUMN PLAN': 'بلان الأعمدة',
+  'All columns are square to the axes: the model states no rotation':
+      'كل الأعمدة موازية للمحاور: الموديل مبيقولش أي دوران',
   'NOT FOR CONSTRUCTION - the seismic case is not in this design':
       'مش للتنفيذ — حمل الزلازل مش داخل في التصميم ده',
   'COVER: {0} mm': 'الغطاء: {0} mm',
