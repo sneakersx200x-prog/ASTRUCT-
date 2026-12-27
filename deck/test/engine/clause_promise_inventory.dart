@@ -9,6 +9,7 @@ const Set<String> kClauseNoteHashes = {
   '0096687145a6', // wall_engine.dart
   '0098491c3553', // combination_engine.dart
   '00de04e24a72', // ribbed_slab.dart
+  '01597e59cf5f', // beam_engine.dart
   '018fee5b4f59', // stair_shear.dart
   '01e5c14f3673', // seismic_engine.dart
   '028444235da4', // ribbed_slab.dart
@@ -32,6 +33,7 @@ const Set<String> kClauseNoteHashes = {
   '12d4cd7b9706', // combined_footing_rigidity.dart
   '1461d9f0ca50', // walls_engine.dart
   '164e0198bdd1', // walls_engine.dart
+  '164eb5d6af86', // beam_engine.dart
   '167fe5da1786', // panelled_beams.dart
   '16b92ca5b73b', // stair_engine.dart
   '172257b300f7', // stair_detailing.dart
@@ -67,7 +69,6 @@ const Set<String> kClauseNoteHashes = {
   '2b5a4bef641b', // seismic_frame_geometry.dart
   '2d5f01db5c61', // torsion_engine.dart
   '2dd75433070f', // stair_engine.dart
-  '2ec72351a030', // beam_design.dart
   '301079086e38', // aggregate_engine.dart
   '3016049a0c51', // stair_detailing.dart
   '304896d6a7b2', // ribbed_slab.dart
@@ -75,6 +76,7 @@ const Set<String> kClauseNoteHashes = {
   '312a11c0b975', // strut_and_tie_engine.dart
   '322ca6191cfa', // column_seismic_detail.dart
   '325241c3183e', // column_seismic_detail.dart
+  '33bcda76e7da', // panelled_beams.dart
   '34bf3dc3e6f7', // circular_column.dart
   '358ddf8bf254', // seismic_engine.dart
   '377e8faed1de', // stair_detailing.dart
@@ -92,6 +94,8 @@ const Set<String> kClauseNoteHashes = {
   '4245376d4fe4', // flat_slab.dart
   '4269ad1822b2', // column_seismic_detail.dart
   '435a30457a39', // column_seismic_detail.dart
+  '44bbada71862', // beam_engine.dart
+  '43a8a699cac9', // wall_engine.dart
   '46cf513e9424', // column_seismic_detail.dart
   '47896d94c367', // slab_engine.dart
   '47a437bf6bc3', // beam_engine.dart
@@ -111,7 +115,6 @@ const Set<String> kClauseNoteHashes = {
   '50ccc8fd34ba', // wall_engine.dart
   '521decadb771', // wall_engine.dart
   '5286bd2f2285', // slab_engine.dart
-  '53d8eb9e0d1f', // wall_engine.dart
   '54c42848b0e9', // portal_frame_engine.dart
   '561e0a96f63e', // stair_detailing.dart
   '5647d51efe20', // stair_detailing.dart
@@ -124,11 +127,11 @@ const Set<String> kClauseNoteHashes = {
   '5be9072c0cf3', // stair_detailing.dart
   '5c7869dfd8ad', // seismic_engine.dart
   '5dc381842b82', // walls_engine.dart
-  '60f66d44a9e9', // beam_engine.dart
   '63a8125994d6', // seismic_engine.dart
   '64016283c48f', // wind_engine.dart
   '6463c7836a1a', // slab_engine.dart
   '657fae403f7f', // flat_slab.dart
+  '66a26be27224', // tie_beam_engine.dart
   '66a75a63e3a7', // pile_cap_engine.dart
   '674ea185439f', // stair_detailing.dart
   '6761a233f857', // seismic_engine.dart
@@ -188,6 +191,7 @@ const Set<String> kClauseNoteHashes = {
   '9aeb50efe43c', // slab_thickness_path.dart
   '9e7104cf3fe9', // water_section_engine.dart
   '9ff442b44de2', // circular_column.dart
+  'a0c7c7e8c0e5', // panelled_beams.dart
   'a132e27e2896', // flat_slab.dart
   'a13a5200b759', // walls_engine.dart
   'a1cea1814ad6', // slab_engine.dart
@@ -203,6 +207,7 @@ const Set<String> kClauseNoteHashes = {
   'a84bd1d187f7', // torsion_engine.dart
   'a8cf9445038a', // flat_slab.dart
   'a8f36b6e6109', // stair_detailing.dart
+  'a96bf0b49282', // panelled_beams.dart
   'aa321e9fc0e9', // schedule_engine.dart
   'abf84b504d20', // stair_detailing.dart
   'acd8b23531d2', // walls_engine.dart
@@ -227,7 +232,7 @@ const Set<String> kClauseNoteHashes = {
   'bc8417a1dd90', // stair_detailing.dart
   'bcb370622b9b', // column_interaction.dart
   'bcbadfd80f71', // slab_engine.dart
-  'bcdc75a669a1', // walls_engine.dart
+  'bd7661f96ab7', // beam_engine.dart
   'bfa36d6fd506', // beam_engine.dart
   'c02b36bb5a91', // stair_shear.dart
   'c02ef5fa7f13', // stair_detailing.dart
@@ -240,6 +245,7 @@ const Set<String> kClauseNoteHashes = {
   'cb38cee16403', // walls_engine.dart
   'cb800dc503a4', // wall_engine.dart
   'cdaeb0dce359', // panelled_beams.dart
+  'cecedaf60eaf', // beam_design.dart
   'd0136224720e', // panelled_beams.dart
   'd198169de0a9', // frame_joint_checks.dart
   'd288ad1284e7', // strut_and_tie_engine.dart
@@ -248,6 +254,7 @@ const Set<String> kClauseNoteHashes = {
   'd4675184a06c', // schedule_engine.dart
   'd48490c4b2ef', // wind_engine.dart
   'd5a3188b306a', // pile_cap_engine.dart
+  'd707eb83ca8b', // beam_engine.dart
   'd70fdbd74906', // wind_special.dart
   'd721615a4adf', // beam_engine.dart
   'd824a1d01f9d', // stair_detailing.dart
@@ -256,7 +263,6 @@ const Set<String> kClauseNoteHashes = {
   'da80b114faa7', // ribbed_slab.dart
   'db0c8b95b30b', // seismic_engine.dart
   'db75ac9eb69d', // stair_detailing.dart
-  'dc31ec57a6e1', // beam_engine.dart
   'dc340c5773e7', // ribbed_slab.dart
   'dd2d322ff849', // column_seismic_detail.dart
   'dec7f3afdc33', // slab_two_way.dart
@@ -283,6 +289,7 @@ const Set<String> kClauseNoteHashes = {
   'f12ccad40c32', // panelled_beams.dart
   'f297427fde01', // flat_slab.dart
   'f2ce0ca49a06', // stair_shear.dart
+  'f3eebda8cb2d', // wall_engine.dart
   'f490547a17d1', // panelled_beams.dart
   'f4c471c46a77', // deep_beam_engine.dart
   'f4f60b0fa18f', // ribbed_slab.dart
@@ -294,25 +301,13 @@ const Set<String> kClauseNoteHashes = {
   'fad039f9b065', // doubly_reinforced.dart
   'fbe31f18c672', // stair_engine.dart
   'fc53c8dba6cb', // beam_engine.dart
+  'fc56483df99d', // wall_engine.dart
   'fcaafe6f55f4', // flat_slab.dart
   'fdc5b082b3a7', // wall_engine.dart
   'ff8f097322c4', // deep_beam_engine.dart
 };
 
 /// Notes whose effect a test asserts today.
-  '01597e59cf5f', // beam_engine.dart
-  '164eb5d6af86', // beam_engine.dart
-  '33bcda76e7da', // panelled_beams.dart
-  '43a8a699cac9', // wall_engine.dart
-  '44bbada71862', // beam_engine.dart
-  '66a26be27224', // tie_beam_engine.dart
-  'a0c7c7e8c0e5', // panelled_beams.dart
-  'a96bf0b49282', // panelled_beams.dart
-  'bd7661f96ab7', // beam_engine.dart
-  'cecedaf60eaf', // beam_design.dart
-  'd707eb83ca8b', // beam_engine.dart
-  'f3eebda8cb2d', // wall_engine.dart
-  'fc56483df99d', // wall_engine.dart
 const Set<String> kTestedClauseNoteHashes = {
   '0e1f57131025',
   '4b58dda3f83b',
