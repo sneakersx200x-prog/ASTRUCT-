@@ -61,7 +61,7 @@ jobs:
             ''|0000000000000000000000000000000000000000) base="HEAD~1" ;;
           esac
           python3 tool/affected_tests.py --base "$base" --head HEAD --json \
-            > build/affected.json
+            --out build/affected.json > /dev/null
           python3 -c "import json;d=json.load(open('build/affected.json'));print(d['why']);print(' '.join(d['tests']))" > build/affected.txt
           head -1 build/affected.txt | tee -a "$GITHUB_STEP_SUMMARY"
           list=$(tail -1 build/affected.txt)
