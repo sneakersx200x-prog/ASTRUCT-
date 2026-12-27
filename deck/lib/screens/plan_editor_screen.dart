@@ -1,0 +1,1197 @@
+// The drawing page: the canvas, and the rows it writes.
+//
+// The canvas is the page. It takes the whole screen because he draws on a phone
+// and a table that holds half of it is half a drawing. The rows are a sheet at
+// the bottom: closed, it is one bar; open, it is the walls and the openings with
+// their numbers, and a number typed there moves the line on the drawing above it.
+//
+// The sheet and the canvas are two views of one thing. A wall drawn on the
+// canvas is a row in the project the moment he lifts his finger; a number typed
+// in the sheet is the same row; neither of them keeps a copy of the other. The
+// page reads the project every time it draws, so there is nothing to keep in
+// step.
+
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../engine/input/project/project.dart';
+import '../l10n/l10n.dart';
+import '../plan_editor/plan_canvas.dart';
+import '../plan_editor/plan_geometry.dart';
+import '../plan_editor/plan_source.dart';
+import '../state/app_state.dart';
+import '../theme/text.dart';
+import '../theme/tokens.dart';
+
+/// A number off a row, and 0 for anything that is not one. A row is JSON that a
+/// person or an older version of the app wrote, so it can hold a string, a null
+/// or nothing at all; a missing coordinate must not crash the page that reads it.
+double _num(Object? v) {
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v) ?? 0;
+  return 0;
+}
+
+class PlanEditorScreen extends StatefulWidget {
+  const PlanEditorScreen({super.key});
+
+  @override
+  State<PlanEditorScreen> createState() => _PlanEditorScreenState();
+}
+
+class _PlanEditorScreenState extends State<PlanEditorScreen> {
+  final GlobalKey<PlanCanvasState> _canvas = GlobalKey<PlanCanvasState>();
+  final Map<String, TextEditingController> _fields = <String, TextEditingController>{};
+  Timer? _debounce;
+  bool _sheetOpen = false;
+
+  /// The rows as they were before each edit, newest last. Undo puts one back.
+  /// A snapshot of the rows and not of the drawing: the rows are the building,
+  /// so a wall undone is the wall, its openings and its steel undone together.
+  final List<List<Map<String, dynamic>>> _history = <List<Map<String, dynamic>>>[];
+
+  /// The rows before the keystroke that is being typed now, kept until the
+  /// debounce fires so a word typed is one undo, not eight.
+  List<Map<String, dynamic>>? _typedFrom;
+
+  /// The wall he held his finger on: the one the delete button would remove.
+  String? _selected;
+
+  /// The desk or chair he held his finger on.
+  String? _selectedItem;
+
+  /// True while the measuring tool is out.
+  bool _measuring = false;
+
+  /// True while the trim tool is out: the held wall is the boundary, and the
+  /// next tap names the wall to cut back to it.
+  bool _trimming = false;
+
+  /// True while the extend tool is out: the same boundary, and the next tap
+  /// names the wall to grow until it reaches it.
+  bool _extending = false;
+
+  /// The distance typed in the offset dialog. It lives here and not inside the
+  /// dialog because the dialog is gone before its closing animation ends, and a
+  /// controller disposed while its field is still on screen is a field reading a
+  /// dead object.
+  final TextEditingController _offsetDistance = TextEditingController(text: '0.20');
+
+  /// The library: what a new piece of furniture is, in metres. A door and a
+  /// window are not in this list - they are openings cut in a wall, and the only
+  /// thing that makes them is a row in `walls`/`openings`.
+  /// Kind, the prefix of its name, and its two sides in metres: across the
+  /// front, and along it. Nothing here is structural and nothing here is
+  /// counted: a piece of furniture carries no load, makes no quantity and is
+  /// checked by nothing. A rug is not in the list - it is neither a structural
+  /// nor an architectural element, and it fills the plan with ink that means
+  /// nothing.
+  static const Map<String, (String, double, double)> _furniture =
+      <String, (String, double, double)>{
+        'desk': ('D', 1.4, 0.7),
+        'chair': ('C', 0.5, 0.5),
+        'bed': ('B', 1.6, 2.0),
+        'sofa': ('S', 2.0, 0.9),
+        'wardrobe': ('WR', 1.2, 0.6),
+        'table': ('T', 1.6, 0.9),
+        'counter': ('CN', 2.4, 0.6),
+        'sink': ('K', 0.8, 0.6),
+        'wc': ('WC', 0.4, 0.7),
+        'bathtub': ('BT', 1.7, 0.75),
+      };
+
+  /// The dictionary key of a kind: `wc` is not a word any translator should see
+  /// shouted, and the key table is where a word belongs.
+  static const Map<String, String> _kindKeys = <String, String>{
+    'desk': 'Desk',
+    'chair': 'Chair',
+    'bed': 'Bed',
+    'sofa': 'Sofa',
+    'wardrobe': 'Wardrobe',
+    'table': 'Dining table',
+    'counter': 'Kitchen counter',
+    'sink': 'Sink',
+    'wc': 'WC',
+    'bathtub': 'Bathtub',
+  };
+
+  /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
+  /// space it has now: a wall that was on screen before the sheet opened must not
+  /// end up under it.
+  int _refit = 0;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    for (final TextEditingController c in _fields.values) {
+      c.dispose();
+    }
+    _offsetDistance.dispose();
+    super.dispose();
+  }
+
+  /// The wall height a new wall starts at: the storey the project holds, in
+  /// millimetres. A wall drawn with a made-up height is a wall whose design was
+  /// never asked for, so this is read from the project and not from the app.
+  double get _storeyMm {
+    final Project? p = context.app.project;
+    final List<double> heights = p?.numbers('model', 'storeyHeights', const <double>[]) ?? const <double>[];
+    if (heights.isNotEmpty) return heights.first * 1000;
+    final double? one = p?.maybeNumber('model', 'storeyHeightM');
+    if (one != null && one > 0) return one * 1000;
+    return 3000;
+  }
+
+  List<Map<String, dynamic>> _snapshot(List<Map<String, dynamic>> rows) =>
+      <Map<String, dynamic>>[for (final Map<String, dynamic> r in rows) Map<String, dynamic>.from(r)];
+
+  void _remember(List<Map<String, dynamic>> rows) {
+    _history.add(_snapshot(rows));
+    if (_history.length > 30) _history.removeAt(0);
+  }
+
+  /// Put the rows back the way they were before the last edit.
+  void _undo() {
+    if (_history.isEmpty) return;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = _history.removeLast();
+    app.writeValue(kWallModule, kWallRowsKey, rows);
+    setState(() {});
+  }
+
+  void _drawWall(Offset a, Offset b) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    _remember(rows);
+    app.writeValue(
+      kWallModule,
+      kWallRowsKey,
+      withWallRow(
+        rows,
+        wallRow(id: nextWallId(rows), a: a, b: b, heightMm: _storeyMm),
+      ),
+    );
+    // The row is in the project now; the drawing reads it now. Waiting for the
+    // save to finish before showing it would leave a wall he drew invisible for
+    // as long as the phone takes to write the file - and a drag started in that
+    // gap would draw a second wall on top of it.
+    setState(() {});
+  }
+
+  /// A door or a window: an opening in the wall he selected, in the middle of it.
+  ///
+  /// It is a row in `walls`/`openings` and nothing else, so the wall carries it:
+  /// move the wall and the door moves, shorten it past the door and the door
+  /// falls outside and says so - the same rule the openings screen applies.
+  void _addOpening({required double widthM, required double heightM, required double sillM, required String kind}) {
+    final String? wallId = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    if (wallId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('hold a wall first: a door is cut in a wall'))),
+      );
+      return;
+    }
+    final PlanSource src = planSourceOf(p);
+    PlanWall? wall;
+    for (final PlanWall w in src.walls) {
+      if (w.id == wallId) wall = w;
+    }
+    if (wall == null) return;
+    if (wall.lengthM < widthM) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(trf('the wall is {0} m and the opening is {1} m', <String>[lengthText(wall.lengthM), lengthText(widthM)]))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = openingRows(p);
+    final String id = 'O${rows.length + 1}';
+    final double from = (wall.lengthM - widthM) / 2;
+    _remember(wallRows(p));
+    app.writeValue(
+      kWallModule,
+      kOpeningRowsKey,
+      <Map<String, dynamic>>[
+        ...rows,
+        <String, dynamic>{
+          'id': id,
+          'wallId': wallId,
+          'from': from,
+          'width': widthM,
+          'height': heightM,
+          'sill': sillM,
+          'kind': kind,
+        },
+      ],
+    );
+    setState(() {});
+  }
+
+  /// A desk or a chair, at the middle of what he is looking at. It is a row in
+  /// `plan`/`items`, and no engine reads that key: furniture carries no load and
+  /// is counted in nothing.
+  void _addItem(String kind) {
+    final (String prefix, double w, double d) = _furniture[kind] ?? ('X', 0.6, 0.6);
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final Offset at = _canvas.currentState?.centre ?? Offset.zero;
+    app.writeValue(
+      kPlanModule,
+      kItemRowsKey,
+      withItemRow(rows, itemRow(id: nextItemId(rows, prefix), kind: kind, at: at, wM: w, dM: d)),
+    );
+    setState(() {});
+  }
+
+  /// Turns the selected piece by [deg] degrees. A desk is not always along the
+  /// wall it stands beside.
+  void _turnItem(double deg) {
+    final String? id = _selectedItem;
+    final Project? p = context.app.project;
+    if (id == null || p == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    final double a = (row['angle'] is num ? (row['angle'] as num).toDouble() : 0) + deg;
+    row['angle'] = ((a % 360) + 360) % 360;
+    _remember(itemRows(p));
+    rows[i] = row;
+    context.app.writeValue(kPlanModule, kItemRowsKey, rows);
+    setState(() {});
+  }
+
+  void _deleteItem() {
+    final String? id = _selectedItem;
+    final Project? p = context.app.project;
+    if (id == null || p == null) return;
+    _remember(itemRows(p));
+    context.app.writeValue(kPlanModule, kItemRowsKey, withoutItemRow(itemRows(p), id));
+    setState(() => _selectedItem = null);
+  }
+
+  void _moveItem(String id, Offset to) {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    row['x'] = to.dx;
+    row['y'] = to.dy;
+    rows[i] = row;
+    context.app.writeValue(kPlanModule, kItemRowsKey, rows);
+    setState(() {});
+  }
+
+  /// Delete the wall he selected.
+  ///
+  /// It asks first: a wall taken by mistake is a row, its openings and its steel
+  /// gone in one press. The openings are not deleted with it - they stay in the
+  /// project and say which wall went, the same rule the openings screen applies.
+  Future<void> _deleteSelected() async {
+    final String? id = _selected;
+    if (id == null) return;
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: Text(tr('Delete this wall?')),
+        content: Text(tr('The row goes, and its openings stay in the project marked as hanging. Undo puts the row back.')),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.of(c).pop(true), child: Text(tr('Delete'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, withoutWallRow(rows, id));
+    setState(() => _selected = null);
+  }
+
+  /// Cut a wall back to the held wall.
+  ///
+  /// The cut is written to the row: the part that goes is gone from the project,
+  /// not hidden on the drawing. A wall trimmed only in the view would still be
+  /// whole in the quantities, on the sheet and in the DXF - three answers where
+  /// there is one wall.
+  ///
+  /// The piece that goes is the piece he tapped. Nothing is deleted: the row is
+  /// the same row with a shorter run, so its name and its openings stay, and an
+  /// opening left outside the shorter wall says so the way it already does.
+  void _trimToBoundary(String wallId, Offset at) {
+    final String? boundaryId = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null || boundaryId == null) return;
+    if (wallId == boundaryId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('this is the wall you are cutting back to: tap the wall that goes'))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    Map<String, dynamic>? cut, edge;
+    for (final Map<String, dynamic> r in rows) {
+      if ('${r['id']}' == wallId) cut = r;
+      if ('${r['id']}' == boundaryId) edge = r;
+    }
+    if (cut == null || edge == null) return;
+    final ({Offset a, Offset b})? next = trimRunToBoundary(
+      a: Offset(_num(cut['x0']), _num(cut['y0'])),
+      b: Offset(_num(cut['x1']), _num(cut['y1'])),
+      ca: Offset(_num(edge['x0']), _num(edge['y0'])),
+      cb: Offset(_num(edge['x1']), _num(edge['y1'])),
+      tap: at,
+    );
+    if (next == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('these two do not cross inside the wall, so there is nothing to cut'))),
+      );
+      return;
+    }
+    final Map<String, dynamic> row = Map<String, dynamic>.from(cut);
+    row['x0'] = next.a.dx;
+    row['y0'] = next.a.dy;
+    row['x1'] = next.b.dx;
+    row['y1'] = next.b.dy;
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, row));
+    setState(() => _trimming = false);
+  }
+
+  /// Grow a wall until it reaches the held wall.
+  ///
+  /// It is trim the other way round, so it refuses the same things and one more:
+  /// the length only ever grows at the end he tapped. A wall made longer at the
+  /// far end would be a wall he did not touch getting a new length, and a length
+  /// nobody asked for is a length nobody checked.
+  void _extendToBoundary(String wallId, Offset at) {
+    final String? boundaryId = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null || boundaryId == null) return;
+    if (wallId == boundaryId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('this is the wall it grows to: tap the wall that is too short'))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    Map<String, dynamic>? grow, edge;
+    for (final Map<String, dynamic> r in rows) {
+      if ('${r['id']}' == wallId) grow = r;
+      if ('${r['id']}' == boundaryId) edge = r;
+    }
+    if (grow == null || edge == null) return;
+    final ({Offset a, Offset b})? next = extendRunToBoundary(
+      a: Offset(_num(grow['x0']), _num(grow['y0'])),
+      b: Offset(_num(grow['x1']), _num(grow['y1'])),
+      ca: Offset(_num(edge['x0']), _num(edge['y0'])),
+      cb: Offset(_num(edge['x1']), _num(edge['y1'])),
+      tap: at,
+    );
+    if (next == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('it does not reach the held wall even if it grows, so nothing changed'))),
+      );
+      return;
+    }
+    final Map<String, dynamic> row = Map<String, dynamic>.from(grow);
+    row['x0'] = next.a.dx;
+    row['y0'] = next.a.dy;
+    row['x1'] = next.b.dx;
+    row['y1'] = next.b.dy;
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, row));
+    setState(() => _extending = false);
+  }
+
+  /// A second wall beside the one he selected, [distanceM] away on one side.
+  ///
+  /// It is a new row, not a moved one: the wall he has keeps its name, its
+  /// openings and its steel, and the wall beside it is a wall the project knows
+  /// nothing else about yet. An opening is measured along the wall it was cut
+  /// in, so the copy starts empty - a door that appeared in a wall nobody cut it
+  /// in would be a door the drawing made up.
+  ///
+  /// The distance is asked for, not assumed: 200 mm is the usual partition, but
+  /// an offset that quietly picked its own distance would be a wall he did not
+  /// design.
+  Future<void> _offsetSelected() async {
+    final String? id = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    if (id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('hold a wall first: an offset is drawn beside it'))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> from = rows[i];
+
+    final TextEditingController dist = _offsetDistance..text = '0.20';
+    final (double, bool)? pick = await showDialog<(double, bool)>(
+      context: context,
+      builder: (BuildContext c) {
+        String? bad;
+        return StatefulBuilder(
+          builder: (BuildContext c, StateSetter setSheet) {
+            (double, bool)? read(bool left) {
+              final double? d = double.tryParse(dist.text.trim().replaceAll(',', '.'));
+              if (d == null || d <= 0) {
+                setSheet(() => bad = tr('the distance must be a number above zero'));
+                return null;
+              }
+              return (d, left);
+            }
+
+            return AlertDialog(
+              title: Text(trf('offset {0} beside itself', <String>[id])),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  TextField(
+                    controller: dist,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: tr('distance in metres'),
+                      errorText: bad,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: () {
+                      final (double, bool)? v = read(true);
+                      if (v != null) Navigator.of(c).pop(v);
+                    },
+                    child: Text(tr('Offset to the left')),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton(
+                    onPressed: () {
+                      final (double, bool)? v = read(false);
+                      if (v != null) Navigator.of(c).pop(v);
+                    },
+                    child: Text(tr('Offset to the right')),
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(tr('Cancel'))),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (pick == null || !mounted) return;
+
+    final (Offset a, Offset b) = offsetRun(
+      Offset(_num(from['x0']), _num(from['y0'])),
+      Offset(_num(from['x1']), _num(from['y1'])),
+      pick.$1,
+      left: pick.$2,
+    );
+    _remember(rows);
+    app.writeValue(
+      kWallModule,
+      kWallRowsKey,
+      withWallRow(
+        rows,
+        wallRow(
+          id: nextWallId(rows),
+          a: a,
+          b: b,
+          thicknessMm: _num(from['t']) > 0 ? _num(from['t']) : 250,
+          heightMm: _num(from['h']) > 0 ? _num(from['h']) : _storeyMm,
+          level: _num(from['level']).round(),
+        ),
+      ),
+    );
+    setState(() {});
+  }
+
+  /// An end dragged on the canvas. The wall keeps its name and its openings: the
+  /// row moves, and everything that names the row moves with it.
+  void _moveEnd(String id, bool start, Offset to) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    if (start) {
+      row['x0'] = to.dx;
+      row['y0'] = to.dy;
+    } else {
+      row['x1'] = to.dx;
+      row['y1'] = to.dy;
+    }
+    _remember(rows);
+    rows[i] = row;
+    app.writeValue(kWallModule, kWallRowsKey, rows);
+    setState(() {});
+  }
+
+  /// One number changed in the sheet. It is written to the row it belongs to and
+  /// nowhere else: the drawing reads the row on the next frame, so the line moves
+  /// because the row moved, not because the screen told it to.
+  void _write(String rowId, String key, String text, {required bool opening}) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final double? v = double.tryParse(text.trim().replaceAll('٫', '.'));
+    if (v == null) return;
+    final List<Map<String, dynamic>> rows = opening ? openingRows(p) : wallRows(p);
+    final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
+      for (final Map<String, dynamic> r in rows)
+        if ('${r['id']}' == rowId) <String, dynamic>{...r, key: v} else r,
+    ];
+    _typedFrom ??= _snapshot(rows);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      final List<Map<String, dynamic>>? from = _typedFrom;
+      _typedFrom = null;
+      if (from != null) _remember(from);
+      app.writeValue(kWallModule, opening ? kOpeningRowsKey : kWallRowsKey, next);
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Why a row is not on the drawing, in the language the page is read in.
+  String _reason(PlanHanging h) => switch (h.kind) {
+    HangKind.notNumber => tr('not a number'),
+    HangKind.noLength => tr('no length'),
+    HangKind.wallGone => trf('its wall was deleted ({0})', <String>[h.detail]),
+    HangKind.outsideWall => trf('outside the wall ({0} m)', <String>[h.detail]),
+  };
+
+  /// One number of a piece of furniture changed in the sheet. It is written to
+  /// the item's own row, and the drawing reads the row on the next frame - the
+  /// same way a wall typed in the sheet moves on the canvas.
+  void _writeItem(String id, String key, String text) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final double? v = double.tryParse(text.trim().replaceAll('٫', '.'));
+    if (v == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
+      for (final Map<String, dynamic> r in rows)
+        if ('${r['id']}' == id) <String, dynamic>{...r, key: v} else r,
+    ];
+    _typedFrom ??= _snapshot(itemRows(p));
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      final List<Map<String, dynamic>>? from = _typedFrom;
+      _typedFrom = null;
+      if (from != null) _remember(from);
+      app.writeValue(kPlanModule, kItemRowsKey, next);
+      if (mounted) setState(() {});
+    });
+  }
+
+  String _fmt(Object? v) {
+    final double? d = v is num ? v.toDouble() : double.tryParse('$v');
+    if (d == null) return '';
+    if ((d - d.roundToDouble()).abs() < 1e-9) return d.toStringAsFixed(0);
+    return d.toStringAsFixed(2);
+  }
+
+  TextEditingController _controller(String key, String text) =>
+      _fields.putIfAbsent(key, () => TextEditingController(text: text));
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Project? p = context.app.project;
+    final PlanSource src = planSourceOf(p);
+
+    return Scaffold(
+      backgroundColor: t.bg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _header(t, src),
+            // The canvas, as big as the page allows. Nothing shares its space.
+            Expanded(
+              child: PlanCanvas(
+                key: _canvas,
+                source: src,
+                onWallDrawn: _drawWall,
+                onWallEndMoved: _moveEnd,
+                selectedId: _selected,
+                onWallSelected: (String id) => setState(() {
+                  _selected = id;
+                  _selectedItem = null;
+                }),
+                selectedItemId: _selectedItem,
+                onItemSelected: (String id) => setState(() {
+                  _selectedItem = id;
+                  _selected = null;
+                }),
+                onItemMoved: _moveItem,
+                measuring: _measuring,
+                cutMode: _trimming || _extending,
+                onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
+                overlappingItems: _clashing(src),
+                label: ts(context, size: 12),
+                refitToken: _refit,
+              ),
+            ),
+            _sheet(t, src),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The pieces the drawing has something to say about, and what it says.
+  ///
+  /// Two different readings, and they are not the same mistake: a piece *inside*
+  /// a wall is wrong, a piece *against* a wall is a room. A piece in a door's
+  /// swing is a door that does not open. None of them is moved or deleted: the
+  /// drawing says it and he fixes it.
+  Set<String> _clashing(PlanSource src) {
+    final Set<String> out = <String>{};
+    for (final PlanItem it in src.items) {
+      for (final PlanWall w in src.walls) {
+        if (itemInsideWall(it, w)) out.add(it.id);
+        for (final PlanOpening o in src.openings) {
+          if (o.wallId == w.id && itemInDoorSwing(it, w, o)) out.add(it.id);
+        }
+      }
+    }
+    return out;
+  }
+
+  Set<String> _touching(PlanSource src) => <String>{
+    for (final PlanItem it in src.items)
+      if (src.walls.any((PlanWall w) => itemAgainstWall(it, w)))
+        it.id,
+  };
+
+  Widget _header(AppTokens t, PlanSource src) {
+    // The counts are two pairs and not one sentence: a number and its word in
+    // one right-to-left string come out in whichever order the numerals happen
+    // to land, and a count that reads as the other count is worse than no count.
+    final Widget count = src.walls.isEmpty
+        ? Text(
+            tr('no walls yet: tap twice to draw one'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ts(context, size: 11, color: t.muted),
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _count(t, '${src.walls.length}', tr('walls')),
+              const SizedBox(width: 8),
+              _count(t, '${src.openings.length}', tr('Openings')),
+              if (src.items.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 8),
+                _count(t, '${src.items.length}', tr('furniture')),
+              ],
+            ],
+          );
+    // The bar carries seven controls and a count on a phone 360 px wide. The
+    // title goes first: the sidebar already says which page this is, and a
+    // button that cannot be reached is worse than a heading that is not there.
+    final bool wide = MediaQuery.sizeOf(context).width >= 400;
+    return Container(
+      height: 48,
+      padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 6),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(bottom: BorderSide(color: t.border)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.architecture, size: 18, color: t.blue),
+          const SizedBox(width: 6),
+          if (wide) ...<Widget>[
+            Text(tr('Plan drawing'), style: ts(context, size: 13, weight: FontWeight.w700)),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: count,
+            ),
+          ),
+          if (_selectedItem != null)
+            IconButton(
+              tooltip: tr('Turn it a quarter turn'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _turnItem(90),
+              icon: const Icon(Icons.rotate_90_degrees_ccw, size: 18),
+            ),
+          if (_selectedItem != null)
+            IconButton(
+              tooltip: tr('Delete the selected item'),
+              visualDensity: VisualDensity.compact,
+              onPressed: _deleteItem,
+              icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
+            ),
+          PopupMenuButton<String>(
+            tooltip: tr('Add'),
+            icon: const Icon(Icons.add, size: 20),
+            onSelected: (String v) {
+              switch (v) {
+                case 'door':
+                  _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
+                case 'window':
+                  _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
+                default:
+                  _addItem(v);
+              }
+            },
+            itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
+              PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
+              const PopupMenuDivider(),
+              for (final String kind in _furniture.keys)
+                PopupMenuItem<String>(value: kind, child: Text(tr(_kindKeys[kind] ?? kind))),
+            ],
+          ),
+          if (_selected != null)
+            PopupMenuButton<String>(
+              tooltip: tr('Wall tools'),
+              icon: const Icon(Icons.build_outlined, size: 18),
+              onSelected: (String v) {
+                switch (v) {
+                  case 'offset':
+                    _offsetSelected();
+                  case 'trim':
+                    setState(() {
+                      _trimming = true;
+                      _extending = false;
+                    });
+                  case 'extend':
+                    setState(() {
+                      _extending = true;
+                      _trimming = false;
+                    });
+                }
+              },
+              itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'offset',
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.content_copy, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Offset the selected wall'))),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'trim',
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.content_cut, size: 18, color: _trimming ? t.green : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Cut a wall back to this one'))),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'extend',
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.open_in_full, size: 18, color: _extending ? t.green : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Grow a wall until it reaches this one'))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          if (_selected != null)
+            IconButton(
+              tooltip: tr('Delete the selected wall'),
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              onPressed: _deleteSelected,
+              icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
+            ),
+          IconButton(
+            tooltip: tr('Measure between two points'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              setState(() => _measuring = !_measuring);
+              if (!_measuring) _canvas.currentState?.clearMeasure();
+            },
+            icon: Icon(Icons.straighten, size: 18, color: _measuring ? t.green : null),
+          ),
+          IconButton(
+            tooltip: tr('Undo'),
+            visualDensity: VisualDensity.compact,
+            onPressed: _history.isEmpty ? null : _undo,
+            icon: const Icon(Icons.undo, size: 18),
+          ),
+          IconButton(
+            tooltip: tr('DONE'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _canvas.currentState?.done(),
+            icon: const Icon(Icons.check, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _count(AppTokens t, String n, String word) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(n, style: ts(context, size: 11, weight: FontWeight.w700, color: t.muted)),
+      const SizedBox(width: 3),
+      Text(word, style: ts(context, size: 11, color: t.muted)),
+    ],
+  );
+
+  Widget _sheet(AppTokens t, PlanSource src) {
+    final int rows = src.walls.length + src.openings.length + src.hanging.length;
+    return Container(
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(top: BorderSide(color: t.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          InkWell(
+            onTap: () {
+              setState(() {
+                _sheetOpen = !_sheetOpen;
+                _refit++;
+              });
+              // The wall he is working on is what the sheet must not cover: the
+              // drawing is re-fitted, and the selected wall is put in the middle
+              // of what is left of the canvas.
+              final String? id = _selected;
+              if (_sheetOpen && id != null) {
+                final PlanSource src = planSourceOf(context.app.project);
+                for (final PlanWall w in src.walls) {
+                  if (w.id != id) continue;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _canvas.currentState?.focusOn(w.mid);
+                  });
+                }
+              }
+            },
+            child: SizedBox(
+              height: 42,
+              child: Row(
+                children: <Widget>[
+                  const SizedBox(width: 12),
+                  Icon(_sheetOpen ? Icons.expand_more : Icons.expand_less, size: 20, color: t.muted),
+                  const SizedBox(width: 8),
+                  Text(
+                    trf('rows ({0})', <String>['$rows']),
+                    style: ts(context, size: 12, weight: FontWeight.w700),
+                  ),
+                  const Spacer(),
+                  Text(tr('walls and openings'), style: ts(context, size: 11, color: t.muted)),
+                  const SizedBox(width: 12),
+                ],
+              ),
+            ),
+          ),
+          if (_sheetOpen)
+            SizedBox(
+              height: math.min(MediaQuery.sizeOf(context).height * 0.42, 340),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                children: <Widget>[
+                  if (src.walls.isNotEmpty) _section(t, tr('Walls')),
+                  for (final PlanWall w in src.walls) _wallRow(t, w),
+                  if (src.openings.isNotEmpty) _section(t, tr('Openings')),
+                  for (final PlanOpening o in src.openings) _openingRow(t, o),
+                  if (src.items.isNotEmpty) _section(t, tr('Items')),
+                  for (final PlanItem it in src.items)
+                    _itemCard(
+                      t,
+                      it,
+                      _clashing(src).contains(it.id),
+                      _touching(src).contains(it.id),
+                    ),
+                  if (src.hanging.isNotEmpty) _section(t, tr('not drawn')),
+                  for (final PlanHanging h in src.hanging)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        '${h.id}: ${_reason(h)}',
+                        style: ts(context, size: 11, color: t.rose),
+                      ),
+                    ),
+                  if (rows == 0)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        tr('draw a wall on the canvas and its row appears here'),
+                        style: ts(context, size: 12, color: t.muted),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _section(AppTokens t, String title) => Padding(
+    padding: const EdgeInsets.only(top: 10, bottom: 4),
+    child: Text(
+      title.toUpperCase(),
+      style: ts(context, size: 10, weight: FontWeight.w700, color: t.muted, spacing: 0.6),
+    ),
+  );
+
+  Widget _wallRow(AppTokens t, PlanWall w) {
+    final Map<String, dynamic> row = <String, dynamic>{
+      'x0': w.a.dx,
+      'y0': w.a.dy,
+      'x1': w.b.dx,
+      'y1': w.b.dy,
+      't': (w.thicknessM * 1000).round(),
+      'h': (w.heightM * 1000).round(),
+    };
+    return _rowCard(
+      t,
+      title: w.id,
+      subtitle: '${lengthText(w.lengthM)} m${w.designed ? '' : ' · ${tr('drawn, not designed')}'}',
+      fields: <(String, String)>[
+        ('x0', tr('X0 (m)')),
+        ('y0', tr('Y0 (m)')),
+        ('x1', tr('X1 (m)')),
+        ('y1', tr('Y1 (m)')),
+        ('t', tr('t (mm)')),
+        ('h', tr('h (mm)')),
+      ],
+      row: row,
+      id: w.id,
+      opening: false,
+    );
+  }
+
+  Widget _openingRow(AppTokens t, PlanOpening o) {
+    final Map<String, dynamic> row = <String, dynamic>{
+      'from': o.fromM,
+      'width': o.widthM,
+      'height': o.heightM,
+      'sill': o.sillM,
+    };
+    return _rowCard(
+      t,
+      title: o.id,
+      subtitle: '${o.wallId} · ${tr('in the wall')}',
+      fields: <(String, String)>[
+        ('from', tr('from (m)')),
+        ('width', tr('width (m)')),
+        ('height', tr('height (m)')),
+        ('sill', tr('sill (m)')),
+      ],
+      row: row,
+      id: o.id,
+      opening: true,
+    );
+  }
+
+  /// A desk or a chair in the sheet: the same row the drawing reads, with its
+  /// position and its angle typed where they can be typed, and a delete that
+  /// takes it off the drawing because it takes the row away.
+  Widget _itemCard(AppTokens t, PlanItem it, bool clashing, bool touching) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(it.id, style: ts(context, size: 12, weight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${clashing
+                      ? '${tr('in a wall or a door swing')} · '
+                      : touching
+                      ? '${tr('against a wall')} · '
+                      : ''}${tr(_kindKeys[it.kind] ?? it.kind)} · ${tr('drawn, not designed')}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 10, color: t.muted),
+                ),
+              ),
+              IconButton(
+                tooltip: tr('Delete the selected item'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () {
+                  final String? keep = _selectedItem;
+                  _selectedItem = it.id;
+                  _deleteItem();
+                  _selectedItem = keep;
+                },
+                icon: Icon(Icons.delete_outline, size: 16, color: t.rose),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final (String key, String label) in <(String, String)>[
+                ('x', tr('x (m)')),
+                ('y', tr('y (m)')),
+                ('angle', tr('angle (deg)')),
+              ])
+                SizedBox(
+                  width: 78,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(label, style: ts(context, size: 9, color: t.faint)),
+                      SizedBox(
+                        height: 30,
+                        child: TextField(
+                          controller: _controller(
+                            '${it.id}:$key',
+                            key == 'x'
+                                ? _fmt(it.at.dx)
+                                : key == 'y'
+                                ? _fmt(it.at.dy)
+                                : _fmt(it.angleDeg),
+                          ),
+                          style: ts(context, size: 12, tnum: true),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                            filled: true,
+                            fillColor: t.bg,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(6),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                          ),
+                          onChanged: (String v) => _writeItem(it.id, key, v),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rowCard(
+    AppTokens t, {
+    required String title,
+    required String subtitle,
+    required List<(String, String)> fields,
+    required Map<String, dynamic> row,
+    required String id,
+    required bool opening,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(title, style: ts(context, size: 12, weight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 10, color: t.muted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final (String key, String label) in fields)
+                SizedBox(
+                  width: 78,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(label, style: ts(context, size: 9, color: t.faint)),
+                      SizedBox(
+                        height: 30,
+                        child: TextField(
+                          controller: _controller('$id:$key', _fmt(row[key])),
+                          style: ts(context, size: 12, tnum: true),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                            filled: true,
+                            fillColor: t.bg,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(6),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                          ),
+                          onChanged: (String v) => _write(id, key, v, opening: opening),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

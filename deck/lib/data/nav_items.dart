@@ -21,6 +21,7 @@ class Nav {
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
+      NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
