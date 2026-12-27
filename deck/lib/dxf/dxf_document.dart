@@ -1425,8 +1425,11 @@ class _DxfBuilder {
             tip,
             DxfPoint(tip.x + sx * arrow, tip.y + sy * arrow),
             DxfPoint(
-              tip.x + sx * arrow + px * arrow / 6,
-              tip.y + sy * arrow + py * arrow / 6,
+              // A third of its length across: an arrowhead a sixth across is a
+              // needle, and at a plate's scale a needle is a line with no
+              // direction on it. Every dimension on every sheet draws from here.
+              tip.x + sx * arrow + px * arrow / 3,
+              tip.y + sy * arrow + py * arrow / 3,
             ),
             layer: dim.layer,
           ),
