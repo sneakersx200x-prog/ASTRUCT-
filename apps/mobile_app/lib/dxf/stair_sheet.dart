@@ -151,7 +151,10 @@ DxfDocument stairSheetDxf({
     // the right: the band started level with the paper's margin and its own
     // tables printed through the title block's lines.
     (
-      x0: sheet.drawnArea.x0,
+      // From the frame, not from the paper's edge: the left margin is 20 mm for
+      // the binding, and the foot tables started at the 6 mm margin, printing
+      // the LEVELS table's first column outside the frame.
+      x0: sheet.marginLeft,
       y0: math.max(
         sheet.drawnArea.y0,
         sheet.margin + sheet.titleH + sheet.smallMm * 1.5,
@@ -226,7 +229,7 @@ void _views(
   double cellW(StairView v, double s) =>
       _extent(v).w / s * mm + sheet.smallMm * 4.4;
   double cellH(StairView v, double s) =>
-      _extent(v).h / s * mm + sheet.smallMm * 11.4;
+      _extent(v).h / s * mm + sheet.smallMm * 15.0;
   // Standard scales only, and one scale for the four views. A sheet whose views
   // are at four different scales is a sheet where a bar measured on one view is
   // the wrong length on the next, and 1:34 is not a scale any rule carries: a
@@ -494,6 +497,20 @@ String _comfortText(StairSpaceResult space) {
   return c % 1 == 0 ? c.toStringAsFixed(0) : c.toStringAsFixed(1);
 }
 
+
+/// A stair dimension printed in millimetres. The module writes its lengths in
+/// metres ("1.19 m"), and at 1:50 on a shop sheet the decimal point is a
+/// one-pixel mark: the width read as 119 m - a stair a hundred metres wide -
+/// off the print. Every other number on the sheet is in millimetres, and the
+/// note beside it says 1190 mm; this prints the same number the same way.
+String _mmLabel(String text) {
+  final m = RegExp(r'^(.*?)(-?\d+(?:\.\d+)?)\s*m$').firstMatch(text.trim());
+  if (m == null) return text;
+  final mm = (double.parse(m.group(2)!) * 1000).round();
+  final head = m.group(1)!.trim();
+  return head.isEmpty ? '$mm' : '$head $mm';
+}
+
 /// The view's drawn extent in its own millimetres: the geometry only, because a
 /// long note is not allowed to shrink a drawing to half its cell.
 ({double w, double h}) _extent(StairView view) {
@@ -593,11 +610,14 @@ void _viewGeometry(
   final wanted = fixedScale == null ? null : sheet.scale / fixedScale;
   final fit = wanted ?? math.min(areaW / geoW, areaH / geoH);
 
-  // A cell wider or taller than its drawing centres it: white left in one
-  // corner reads as a mistake, white split either side reads as a margin.
+  // Across, the drawing is centred: white split either side reads as a margin.
+  // Down, it hangs from the top of its cell, directly under the view's own name:
+  // a view centred in a cell taller than itself leaves its name a hand's width
+  // above the drawing it names, and a name that far off is a name for the
+  // drawing next door.
   final usedW = geoW * fit, usedH = geoH * fit;
   final ox = left + (areaW - usedW) / 2;
-  final oy = bottom + (areaH - usedH) / 2;
+  final oy = bottom + (areaH - usedH);
   DxfPoint at(SheetPoint p) =>
       DxfPoint(ox + (p.x - minX) * fit, oy + (p.y - minY) * fit);
 
@@ -646,7 +666,7 @@ void _viewGeometry(
     // The number is placed after every dimension line is drawn, so a number
     // cannot be put where a line drawn later will cross it.
     dimLabels.add((
-      text: d.text,
+      text: _mmLabel(d.text),
       x: (a.x + b.x) / 2 + nx,
       y: (a.y + b.y) / 2 + ny + dimH * 0.4,
     ));
@@ -711,7 +731,7 @@ void _viewGeometry(
       SheetAlign.centre => p.x - w / 2,
       SheetAlign.right => p.x - w,
     };
-    labels.add((text: t.text, x: x, y: p.y, h: h, band: band));
+    labels.add((text: _mmLabel(t.text), x: x, y: p.y, h: h, band: band));
   }
 
   // The marks on the drawing: a fixer reads S1, not "phi 12 @ 150". Each mark
@@ -1127,7 +1147,7 @@ void _levelsTable(
   final top = y + h - rowH * 0.6;
 
   doc.text(
-    'LEVELS',
+    'LEVELS (mm)',
     x: x,
     y: top + rowH * 0.2,
     heightMm: sheet.smallMm * 1.2,
@@ -1137,7 +1157,13 @@ void _levelsTable(
   // The stations, as fractions of the cell: a table that runs off its cell is
   // a table nobody reads the end of.
   final cols = [0.0, 0.30, 0.46, 0.60, 0.72, 0.86];
-  final heads = ['LEVEL', 'TOP (m)', 'RISERS', 'R (mm)', 'T (mm)', '2R+T'];
+  // One word per column, and every column holds what its head says: the count
+  // of risers, the height of one riser, the going, the comfort sum. "RISERS"
+  // over a riser height, and a dash where the count is none, read as a table
+  // whose columns have slipped - and a slipped column is read as data.
+  // Short enough to stand in its own column and long enough to say what it
+  // holds: the count of risers, the riser height, the going, the comfort sum.
+  final heads = ['LEVEL', 'TOP (m)', 'No.', 'RISE', 'GOING', '2R+T'];
   var ry = top - rowH * 0.8;
   for (var i = 0; i < heads.length; i++) {
     doc.text(
@@ -1173,7 +1199,7 @@ void _levelsTable(
     final cells = [
       name,
       lvl.toStringAsFixed(3),
-      count == 0 ? '-' : '$count',
+      '$count',
       _riser(space).toStringAsFixed(_riser(space) % 1 == 0 ? 0 : 1),
       _tread(space).toStringAsFixed(0),
       _comfortText(space),

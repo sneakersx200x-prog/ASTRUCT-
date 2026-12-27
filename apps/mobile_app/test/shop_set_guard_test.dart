@@ -253,4 +253,43 @@ void main() {
       }
     }
   });
+
+  test('no sheet prints an Arabic-Indic digit', () {
+    // The set prints Latin digits in Arabic as in English: the same number has
+    // to look the same on every plate and on the screen, and a yard reads
+    // ٠١٢ differently from the drawing beside it. The Arabic face turns a
+    // Latin run into its own digits, so this is checked on what reaches the
+    // paper, not on what the code asked for.
+    final bad = <String>[];
+    for (final s in sheets) {
+      for (final t in readDxf(s.sheet.toDxf()).texts) {
+        if (RegExp(r'[\u0660-\u0669\u06F0-\u06F9]').hasMatch(t.text)) {
+          bad.add('${s.number}: ${t.text.trim()}');
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: 'Arabic-Indic digits print on: $bad');
+  });
+
+  test('the stair level table prints a value under every head', () {
+    // A table whose columns have slipped is read as data: the head over a
+    // number is the number's meaning. Six heads, six cells in every row, and
+    // no dash standing where a count belongs.
+    final stair = sheets.firstWhere((s) => s.number == 'S-09');
+    final texts = readDxf(stair.sheet.toDxf()).texts
+        .map((t) => t.text.trim())
+        .toList();
+    for (final head in ['LEVEL', 'TOP (m)', 'No.', 'RISE', 'GOING', '2R+T']) {
+      expect(texts, contains(head), reason: 'S-09 does not print the head $head');
+    }
+    // The bottom landing has no riser of its own: its count prints 0, not a
+    // dash that reads as an empty cell.
+    final row = texts.indexOf('BOTTOM LANDING');
+    expect(row, greaterThanOrEqualTo(0), reason: 'S-09 prints no levels row');
+    final after = texts.skip(row + 1).take(6).toList();
+    expect(after.length, 6, reason: 'the bottom landing row is short: $after');
+    expect(after, isNot(contains('-')), reason: 'a cell prints a dash: $after');
+    expect(after[0], '0.000', reason: 'the level cell: $after');
+    expect(after[1], '0', reason: 'the riser count cell: $after');
+  });
 }

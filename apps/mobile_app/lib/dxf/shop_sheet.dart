@@ -155,6 +155,20 @@ class BarRow {
   }
 }
 
+/// Every digit on the sheet is Latin, in Arabic as in English. The Arabic face
+/// renders a Latin digit run in the Arabic script's own digits (٠١٢...), which
+/// a man in the yard reads differently from the drawing beside it, and which
+/// changes shape from one face to the next. The numbers are transliterated at
+/// the one place every string reaches the paper, so no note can carry them.
+const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+String latinDigits(String s) {
+  var out = s;
+  for (var i = 0; i < _arabicDigits.length; i++) {
+    out = out.replaceAll(_arabicDigits[i], '\$i');
+  }
+  return out.replaceAll('٫', '.').replaceAll('٬', '').replaceAll('−', '-');
+}
+
 /// A weight as the schedule prints it: one decimal, and the total is added up
 /// from these, so the column on the paper adds up exactly.
 double printedKg(double kg) => double.parse(kg.toStringAsFixed(1));
@@ -896,7 +910,7 @@ class ShopSheet {
           align: DxfAlign.right,
         );
         doc.text(
-          numbered.group(2)!,
+          latinDigits(numbered.group(2)!),
           x: rightEdge - smallMm * 1.8,
           y: y,
           heightMm: smallMm,
@@ -906,7 +920,7 @@ class ShopSheet {
         continue;
       }
       doc.text(
-        b.text,
+        latinDigits(b.text),
         // Arabic sits on the column's right edge, where a reader looks for it.
         x: b.arabic
             ? x + panelW - smallMm * 2.4 - smallMm * b.indent
@@ -1054,7 +1068,10 @@ void drawTitleBlock(
   // sheet edge: stopping at the logo's edge left the DATE and REV cells 14 mm
   // wide, and a 14 mm cell cannot hold its label and its value.
   final right = 1.0 - logoW / width;
-  cell(1, 0, 0.55, 'المشروع / PROJECT', projectName);
+  // The project's name is printed with Latin digits like every other number on
+  // the sheet: a name written ١٥ × ١٢ beside a drawing dimensioned 15 x 12 is
+  // two ways of writing one number on one sheet.
+  cell(1, 0, 0.55, 'المشروع / PROJECT', latinDigits(projectName));
   cell(1, 0.55, right, 'المالك / OWNER', isDemo ? '—' : projectName);
   cell(2, 0, 1.0, 'اسم اللوحة / SHEET', '$number   $title');
   cell(3, 0, 0.34, 'الراسم / DRAWN', kAppName);
