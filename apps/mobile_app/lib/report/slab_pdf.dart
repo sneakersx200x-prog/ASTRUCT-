@@ -144,7 +144,7 @@ class SlabPdfReport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               _titleBlock(f, sheetNumber: sheetNumber, sheetCount: sheetCount),
-              pw.SizedBox(height: 8),
+              pw.SizedBox(height: 3),
               _metaStrip(f),
               _section(f, 'GEOMETRY AND LOAD', [
                 _row(
@@ -204,7 +204,7 @@ class SlabPdfReport {
                   '',
                 ),
               ]),
-              pw.SizedBox(height: 6),
+              pw.SizedBox(height: 4),
               _section(f, 'MOMENTS, kN·m', [
                 _row(
                   f,
@@ -247,7 +247,7 @@ class SlabPdfReport {
                   '',
                 ),
               ]),
-              pw.SizedBox(height: 6),
+              pw.SizedBox(height: 4),
               _section(f, 'STEEL, mm²/m', [
                 _row(
                   f,
@@ -290,17 +290,17 @@ class SlabPdfReport {
                   '',
                 ),
               ]),
-              pw.SizedBox(height: 6),
+              pw.SizedBox(height: 4),
               _verdict(f),
-              pw.SizedBox(height: 5),
+              pw.SizedBox(height: 3),
               _heading(f, 'PLAN OF THE PANEL'),
-              pw.SizedBox(height: 2),
+              pw.SizedBox(height: 1),
               // The drawing takes whatever height is left in the page box, so it is
               // never shrunk to fit a fixed band and never pushes anything off.
               pw.Expanded(
                 child: pw.LayoutBuilder(
                   builder: (ctx, box) {
-                    final left = (box?.maxHeight ?? 0) - 22;
+                    final left = (box?.maxHeight ?? 0) - 10;
                     // If the tables ever grow until nothing is left for the
                     // drawing, the page fails loudly instead of pushing words off
                     // the sheet the way the footer once was pushed.
