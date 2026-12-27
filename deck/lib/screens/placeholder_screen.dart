@@ -43,8 +43,8 @@ class PlaceholderScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 context.tr(
-                  'This module screen is the next step. Cards, charts and tokens from the dashboard are reusable here.',
-                  'شاشة هذه الوحدة هي الخطوة التالية. كروت ورسومات الداشبورد قابلة لإعادة الاستخدام هنا.',
+                  'This screen is not built yet. Nothing on it is computed: the engine behind it has not been connected, so there is nothing to show and nothing to check.',
+                  'الشاشة دي لسه ما اتبنتش. مفيش حاجة عليها محسوبة: المحرك اللي وراها لسه ما اتوصلش، فمفيش حاجة تتعرض ومفيش حاجة تتفحص.',
                 ),
                 textAlign: TextAlign.center,
                 style: ts(context, size: 13.5, color: t.muted, height: 1.5),

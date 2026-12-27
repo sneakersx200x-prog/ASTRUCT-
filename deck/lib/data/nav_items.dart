@@ -28,6 +28,7 @@ class Nav {
       NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
       NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
+      NavItem('caps', Icons.foundation_outlined, 'Pile caps', _ar('Pile caps')),
       NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
