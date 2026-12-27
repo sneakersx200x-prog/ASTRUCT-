@@ -1,0 +1,186 @@
+// The beams screen: the building's beam lines, and the design of the one chosen.
+//
+// It reads the model the way the slab screen reads its panels - the lines come
+// from the grid, not from fields on this screen - so the two screens behave the
+// same way. A line the engine refuses stays in the table and shows the engine's
+// own reason: a line missing from the table is worse than a refused one, because
+// the reader cannot tell it was ever there.
+import 'package:flutter/material.dart';
+
+import '../../engine/design/beam/beam_design.dart';
+import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/design/model/building_model.dart';
+import '../../engine/input/text/l10n.dart';
+import '../../state/app_state.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/beam_section_drawing.dart';
+import '../../widgets/design_screen.dart';
+import '../../widgets/section_card.dart';
+
+class BeamsScreen extends StatefulWidget {
+  const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
+
+  /// The open project's model, or null. Given in a test.
+  final BuildingModel? model;
+
+  /// What the project is missing when [model] is null.
+  final List<String> gaps;
+
+  @override
+  State<BeamsScreen> createState() => _BeamsScreenState();
+}
+
+class _BeamsScreenState extends State<BeamsScreen> {
+  int _selected = 0;
+
+  /// The bars a steel area needs, from the same area the design prints: the
+  /// screen reads the number, it does not keep one of its own.
+  int _barCount(double areaMm2, double barMm) {
+    final double one = 3.141592653589793 * barMm * barMm / 4;
+    if (one <= 0) return 1;
+    final int n = (areaMm2 / one).round();
+    return n < 1 ? 1 : n;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final BuildingModel? model = widget.model ?? app.model;
+    final List<String> gaps = widget.gaps.isNotEmpty ? widget.gaps : app.modelGaps;
+
+    if (model == null) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          SectionCard(
+            title: tr('Beams'),
+            subtitle: tr('Not computed'),
+            child: Text(
+              '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+              style: ts(context, size: 12.5, color: t.amber),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final List<BeamLine> lines = model.beamLines;
+    if (_selected >= lines.length) _selected = 0;
+    final BeamLine line = lines[_selected];
+    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    final String? refusal = design == null ? beamLineRefusal(model, line) : null;
+
+    return DesignScreen(
+      titleEn: 'Beams',
+      subtitle: '${lines.length} ${tr('beam lines')} · ${tr('from the grid')}',
+      statusWord: design == null ? tr('Not computed') : null,
+      statusColor: design == null ? t.amber : null,
+      drawing: design == null
+          ? Center(child: Text('—', style: ts(context, size: 22, color: t.faint)))
+          : BeamSectionDrawing(
+              widthMm: design.design.widthMm,
+              depthMm: design.design.depthMm,
+              coverMm: design.inputs.coverMm,
+              barDiaMm: design.inputs.bottomBarMm,
+              barCount: _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
+              topBarCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+              stirrupDiaMm: design.design.stirrupBarMm,
+              stirrupLegs: design.design.stirrupLegs.toInt(),
+              stirrupSpacingMm: design.design.stirrupSpacingMm,
+            ),
+      drawingCaption: design == null
+          ? null
+          : beamSectionCaption(
+              widthMm: design.design.widthMm,
+              depthMm: design.design.depthMm,
+              coverMm: design.inputs.coverMm,
+              barDiaMm: design.inputs.bottomBarMm,
+              barCount: _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
+              topBarCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+              stirrupDiaMm: design.design.stirrupBarMm,
+              stirrupLegs: design.design.stirrupLegs.toInt(),
+              stirrupSpacingMm: design.design.stirrupSpacingMm,
+              scaleDenominator: 10,
+            ),
+      sections: <Widget>[
+        SectionCard(
+          title: tr('Beam lines'),
+          subtitle: '${lines.length}',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (int i = 0; i < lines.length; i++)
+                InkWell(
+                  onTap: () => setState(() => _selected = i),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    child: Row(
+                      children: <Widget>[
+                        SizedBox(
+                          width: 44,
+                          child: Text(lines[i].name,
+                              style: ts(context,
+                                  size: 13,
+                                  weight: i == _selected ? FontWeight.w700 : FontWeight.w500)),
+                        ),
+                        Expanded(
+                          child: Text(
+                            '${lines[i].beams.length} ${tr('spans')} · '
+                            '${lines[i].totalSpanM.toStringAsFixed(2)} m',
+                            style: ts(context, size: 11.5, color: t.muted),
+                          ),
+                        ),
+                        if (designBeamLineWithLoads(model, lines[i]) == null)
+                          Text(tr('refused'), style: ts(context, size: 10.5, color: t.amber)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SectionCard(
+          title: tr('Design'),
+          subtitle: line.name,
+          child: design == null
+              ? Text(
+                  // The engine's own reason, not a FAIL: a beam with no grade is
+                  // not a beam that failed, it is a beam that was not computed.
+                  refusal ?? tr('Not computed'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _row(context, t, tr('Design load'), design.designLoadKNm, 'kN/m'),
+                    _row(context, t, tr('Depth'), design.design.depthMm, 'mm'),
+                    _row(context, t, tr('Bottom steel'), design.design.asPosMm2, 'mm²'),
+                    _row(context, t, tr('Top steel'), design.design.asNegMm2, 'mm²'),
+                    _row(context, t, tr('Minimum steel'), design.design.asMinMm2, 'mm²'),
+                    _row(context, t, tr('Stirrup spacing'), design.design.stirrupSpacingMm, 'mm'),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, AppTokens t, String label, double value, String unit) {
+    // The number and its unit are isolated together: split by the RTL paragraph
+    // they read as a unit with no number and a number with no unit.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(label, style: ts(context, size: 13))),
+          Text(
+            '\u2066${value.toStringAsFixed(1)} $unit\u2069',
+            style: ts(context, size: 13.5, weight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}

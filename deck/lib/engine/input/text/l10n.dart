@@ -895,6 +895,23 @@ const Map<String, String> _ar = {
   'Inputs': 'المدخلات',
   'Columns': 'الأعمدة',
   'Beams': 'الكمرات',
+  'beam lines': 'خط كمرات',
+  'from the grid': 'من الشبكة',
+  'Beam lines': 'خطوط الكمرات',
+  'spans': 'بحور',
+  'refused': 'مرفوض',
+  'Design': 'التصميم',
+  'Design load': 'حمل التصميم',
+  'Depth': 'العمق',
+  'Bottom steel': 'حديد سفلي',
+  'Top steel': 'حديد علوي',
+  'Minimum steel': 'الحد الأدنى للحديد',
+  'Stirrup spacing': 'تباعد الكانة',
+  'The sheet holds these eight': 'الشيت فيه تمن مدخلات',
+  'from the brick density, the thickness and the plaster on both faces':
+      'الوزن بيتحسب من كثافة الطوب والسماكة والمحارة على الوشين',
+  'not said': 'مش مذكورة في الشيت',
+  'the building and its loads': 'المبنى وأحماله',
   'Slabs': 'البلاطات',
   'Model': 'المجسم',
   'The building in 3D': 'المجسم ثلاثي الأبعاد',
@@ -956,7 +973,6 @@ const Map<String, String> _ar = {
   'Modules': 'الوحدات',
   'planned': 'مخطط',
   'Dashboard': 'اللوحة',
-  'Design': 'التصميم',
   'Quantities': 'الكميات',
   'SETTINGS': 'الإعدادات',
   'units, optional workbook comparison': 'الوحدات، ومقارنة اختيارية بملف إكسل',
@@ -1109,7 +1125,6 @@ const Map<String, String> _ar = {
   'Every beam line in the model, designed by the app':
       'كل خط كمرات في الموديل، وتصميمه داخل التطبيق',
   'No file is needed for this list. The load is the panel reduction for the slab plus the wall and the beam\'s own weight, both factored; the analysis is a continuous beam over each line\'s own spans. Tap a line for its shear, moment and steel.': 'هذه القائمة لا تحتاج أي ملف. الحمل هو تحميل البلاطة على الكمرة زائد الحائط والوزن الذاتي للكمرة، وكلاهما مضروب في معامله؛ والتحليل كمرة مستمرة على بحور الخط نفسه. اضغط على أي خط لترى القص والعزم والتسليح.',
-  'Design load': 'حمل التصميم',
   'The sheet halves it for a group that is not the last: Mx {0}, My {1} kN·m - the design uses the whole moment.': 'الشيت بينصّف العزم لمجموعة مش الأخيرة: Mx {0}، My {1} كيلو نيوتن.متر — والتصميم بياخد العزم كامل.',
   'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²':
       'بحور {0} م  ·  حمل {1} kN/m  ·  As {2}\u00A0سفلي، {3}\u00A0علوي مم²',
@@ -1242,7 +1257,6 @@ const Map<String, String> _ar = {
   'Concrete  fcu': 'الخرسانة fcu',
   'Steel  fy': 'الحديد fy',
   'Width': 'العرض',
-  'Depth': 'العمق',
   'Span': 'البحر',
   'Load': 'الحمل',
   'Shear': 'القص',
@@ -1509,7 +1523,6 @@ const Map<String, String> _ar = {
   'Heaviest joint': 'أثقل عقدة',
   'factored': 'مضروب في معاملات',
   'Total factored on the grid': 'إجمالي الأحمال المضروبة على الشبكة',
-  'beam lines': 'خط كمرة',
   'WHAT THE LOADS ARE': 'ما هي الأحمال',
   'dead and live apart, then combined': 'الدائم والحي منفصلين ثم مجتمعين',
   'THE COMBINATION': 'التركيبة',
@@ -2850,9 +2863,7 @@ const Map<String, String> _ar = {
   'TRANSVERSE RIBS': 'الأعصاب العرضية',
   'Count': 'العدد',
   'at mid-span': 'في منتصف البحر',
-  'Bottom steel': 'الحديد السفلي',
   'never less than the main rib': 'مش أقل من العصب الرئيسي',
-  'Top steel': 'الحديد العلوي',
   'half the bottom, not less': 'نص السفلي، ومش أقل',
   'LIMITS NOT MET': 'الحدود مش مستوفاة',
   'No fire period is set, so the fire cover is not checked against جدول 2-28':
@@ -4260,16 +4271,7 @@ const Map<String, String> _statusAr = {
   // entry looks successful and silently reverts a correction.
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
-  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
-  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع خلال الوصلة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محافظ عليه. والأطوال اللي عليها هي أطوال المحرك.',
-  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة بند بند تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
-  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
-  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
-  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الإحداثي على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
-  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار، والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
-  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
   'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
-  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
 };
 
 bool get isArabic => currentLanguage == 'ar';
@@ -4287,10 +4289,6 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 const Map<String, String> _units = {
-  'm2': 'م\u200E\u200E²',
-  'kN': 'ك.ن',
-  'kN/m': 'ك.ن/م',
-  'kN/m²': 'ك.ن/م\u200E²',
   'kN/m³': 'ك.ن/م\u200E³',
   'kN·m': 'ك.ن·م',
   'kN.m': 'ك.ن·م',
@@ -4301,9 +4299,7 @@ const Map<String, String> _units = {
   'cm2': 'سم\u200E\u200E²',
   'm²': 'م\u200E²',
   'm³': 'م\u200E³',
-  'mm': 'مم',
   'cm': 'سم',
-  'm': 'م',
   'kg': 'كجم',
   'ton': 'طن',
   // A squared unit is a letter and a sign: the sign is a European Number and
