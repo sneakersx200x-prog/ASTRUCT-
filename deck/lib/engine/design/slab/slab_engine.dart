@@ -523,30 +523,16 @@ class SlabInputs {
     return fire > durab ? fire : durab;
   }
 
-  /// The sheet's rho_s (Loads!C19), the fourth term of the minimum-steel MAX.
-  /// The fy <= 280 branch uses sl_pm, which is not transcribed, so that branch
-  /// returns null and the screen says REVIEW.
-  double? get rhoS {
-    const slPh = 0.0015;
-    final base = 0.6 / fy;
-    if (fy <= 280) return null;
-    final variable = slPh + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-    return base > variable ? base : variable;
-  }
-
-  double? get asMinPerMetreMm2 {
-    final rho = rhoS;
-    if (rho == null) return null;
-    const slK = 0.6;
-    // Gross section, not d1: 6-2-1-2-3 states the ratios against Ac.
-    final terms = <double>[
-      0.6 * 1000 * thickness / fy,
-      0.0015 * 1000 * thickness,
-      slK * 1000 * thickness / fy,
-      rho * 1000 * thickness,
-    ];
-    return terms.reduce((a, b) => a > b ? a : b);
-  }
+  /// The sheet's rho_s (Loads!C19) was the fourth term of this MAX and had its
+  /// own fy <= 280 branch that returned null. It is gone: the clause's floor is
+  /// one function in k_limits.dart, the class decides which of its two floors
+  /// applies, and the grade decides the class. Nothing read the getter.
+  double? get asMinPerMetreMm2 => minimumSlabSteelPerMeterMm2(
+    thicknessMm: thickness,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  );
 
   List<Computed> get results {
     if (!isValid) {
