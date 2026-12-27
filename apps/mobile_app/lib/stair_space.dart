@@ -809,13 +809,17 @@ class StairSpaceSolver {
                 ]),
         StairLayout.unsupported => tr('an arrangement this app does not model'),
       };
-      return trf('Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.', [
+      // Each pair is one left-to-right run, so the two pairs read in the same
+      // order: length then width. Isolated one number at a time, bidi puts the
+      // right-hand number of one pair on the left and the reader cannot line
+      // the stair up with the opening.
+      String pair(double a, double b) =>
+          '\u2066${_m(a)} × ${_m(b)}\u2069';
+      return trf('Fits: {0}, {1}, inside {2} of the {3} opening.', [
         stair,
         shape,
-        _m(requiredLengthMm),
-        _m(requiredWidthMm),
-        _m(input.openingLengthMm),
-        _m(input.openingWidthMm),
+        pair(requiredLengthMm, requiredWidthMm),
+        pair(input.openingLengthMm, input.openingWidthMm),
       ]);
     }
     final first = refusals.isEmpty ? null : refusals.first;

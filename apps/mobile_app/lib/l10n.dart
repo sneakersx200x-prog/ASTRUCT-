@@ -4536,6 +4536,7 @@ const Map<String, String> _ar = {
   'every box is filled': 'كل الخانات متملية',
   'not entered: {0}': 'مش مدخل: {0}',
   'YOUR INPUTS': 'مدخلاتك',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
