@@ -540,7 +540,8 @@ void main() {
     expect(punching.note(), contains("the app's own demand"));
   });
 
-  test('an edge column with nothing entered has no punching verdict', () {
+  test('with no load entered the demand is the slab\'s own weight, and says '
+      'it is the app\'s', () {
     final r = flatSlabDesign(
       FlatSlabInput(
         spanXM: 6,
@@ -555,16 +556,16 @@ void main() {
         fy: 420,
         panelsX: 3,
         panelsY: 3,
-        liveLoadKnm2: 3,
-        deadLoadKnm2: 5,
         adjacentSpanDiff: 0.05,
-        edge: FlatSlabEdge.exteriorWithoutBeam,
       ),
     );
     final punching = r.checks.firstWhere((c) => c.nameEn == 'punching');
-    expect(punching.verdict, CheckVerdict.notComputed);
-    expect(punching.value, isNull);
-    expect(punching.note(), contains('tributary'));
+    // The slab's own weight is still a load, and it is still not zero: a panel
+    // with nothing entered punches on its self weight, and the row says the
+    // demand is the app's.
+    expect(punching.value, isNotNull);
+    expect(punching.value, greaterThan(0));
+    expect(punching.note(), contains("the app's own demand"));
   });
 
   // The conditions of cl. 6-2-5-6, on the cases where a wrong limit shows.
@@ -723,6 +724,21 @@ void main() {
       expect(row.note(), isNot(contains("the app's own demand")));
     });
 
+    test('a corner panel carries a quarter of the panel and punches as a '
+        'corner column', () {
+      final corner = flatSlabDesign(
+        slab(reaction: 0, dead: 4, live: 6.5, edge: FlatSlabEdge.corner),
+      );
+      final interior = flatSlabDesign(slab(reaction: 0, dead: 4, live: 6.5));
+      final a = corner.checks.firstWhere((c) => c.nameEn == 'punching');
+      final b = interior.checks.firstWhere((c) => c.nameEn == 'punching');
+      expect(a.value, isNotNull);
+      expect(a.value! * 4, closeTo(b.value!, 1e-6),
+          reason: 'a corner column carries a quarter of what an interior one '
+              'carries on the same panel');
+      expect(a.note(), contains('a quarter'));
+    });
+
     test('the edge panel punches on an edge column, not an interior one', () {
       final interior = flatSlabDesign(slab(reaction: 0, dead: 4, live: 6.5));
       final edge = flatSlabDesign(
@@ -731,11 +747,11 @@ void main() {
       );
       final a = interior.checks.firstWhere((c) => c.nameEn == 'punching');
       final b = edge.checks.firstWhere((c) => c.nameEn == 'punching');
-      // The edge panel's own demand is not derived, so its row carries no
-      // number - and the perimeter it would have measured on is an edge one.
+      // Half the panel, not the whole of it, and the note says which share.
       expect(a.value, isNotNull);
-      expect(b.value, isNull);
-      expect(b.note(), contains('tributary'));
+      expect(b.value, isNotNull);
+      expect(b.value! * 2, closeTo(a.value!, 1e-6));
+      expect(b.note(), contains('half'));
     });
   });
 

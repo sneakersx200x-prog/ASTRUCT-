@@ -344,6 +344,34 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
       ),
       const SizedBox(height: 12),
       SectionCard(
+        title: tr('PUNCHING'),
+        subtitle: tr('the check that governs a flat slab, at the top of the page'),
+        child: Builder(
+          builder: (context) {
+            // One lookup, by the key the engine gave the row: the number is not
+            // recomputed here and cannot disagree with the checks tab.
+            final rows = r.checks.where((c) => c.id == 'punching').toList();
+            if (rows.isEmpty) {
+              return Text(
+                tr('the engine made no punching row for this panel'),
+                style: TextStyle(fontSize: 11, color: context.tokens.muted),
+              );
+            }
+            final c = rows.first;
+            return SheetValue(
+              key: const ValueKey('punching-summary'),
+              label: c.nameAr,
+              value: c.value == null ? SheetValue.missingValue : _num(c.value!),
+              unit: c.value == null ? '' : 'kN',
+              source: c.note(),
+              state: c.verdict.label(),
+              stateColor: _colour(context, c.verdict),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+      SectionCard(
         title: tr('STEEL IN EACH STRIP'),
         subtitle: tr('the four kinds, each on its own line'),
         child: Column(

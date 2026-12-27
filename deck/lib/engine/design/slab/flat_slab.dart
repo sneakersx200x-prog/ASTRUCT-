@@ -154,7 +154,14 @@ Check _check({
 enum FlatSlabEdge {
   interior('interior'),
   exteriorWithBeam('exterior with an edge beam'),
-  exteriorWithoutBeam('exterior without an edge beam');
+  exteriorWithoutBeam('exterior without an edge beam'),
+
+  /// A corner panel: two of its edges are free. Table 6-3 has no column for it,
+  /// so it reads the exterior-without-an-edge-beam column - the strictest of the
+  /// three, which is the reading the app takes rather than interpolating a
+  /// column the page does not print. Its column punches as a corner column, and
+  /// its tributary is a quarter of the panel.
+  corner('corner');
 
   const FlatSlabEdge(this.label);
   final String label;
@@ -296,7 +303,7 @@ int? flatSlabThicknessDivisor({
   final row = source[fy.round()];
   if (row == null) return null;
   return switch (edge) {
-    FlatSlabEdge.exteriorWithoutBeam => row[0],
+    FlatSlabEdge.exteriorWithoutBeam || FlatSlabEdge.corner => row[0],
     FlatSlabEdge.exteriorWithBeam => row[1],
     FlatSlabEdge.interior => row[2],
   };
@@ -473,8 +480,25 @@ class FlatSlabInput {
   /// an interior panel has an interior column, and either kind of edge panel has
   /// an edge column. A corner panel is not one of the three edge types, so a
   /// caller that has one passes `columnType` itself.
-  int get punchingColumnType =>
-      columnType != 1 ? columnType : (edge == FlatSlabEdge.interior ? 1 : 2);
+  int get punchingColumnType => columnType != 1
+      ? columnType
+      : switch (edge) {
+          FlatSlabEdge.interior => 1,
+          FlatSlabEdge.corner => 3,
+          FlatSlabEdge.exteriorWithBeam ||
+          FlatSlabEdge.exteriorWithoutBeam => 2,
+        };
+
+  /// The share of a panel an interior column carries, as the panel's own
+  /// geometry gives it: a whole panel for an interior column, a half for an edge
+  /// column, a quarter for a corner. It is the regular grid's share and the
+  /// engine says so on the row rather than leaving the demand unstated.
+  double get columnTributaryFraction => switch (punchingColumnType) {
+    1 => 1.0,
+    2 => 0.5,
+    3 => 0.25,
+    _ => 0.0,
+  };
 
   /// The thickness of the slab inside the drop panel.
   double get panelThicknessMm =>
@@ -1244,12 +1268,8 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     // the panel's own factored load over the tributary of an interior column,
     // which is the panel: L1 x L2. An edge or corner column's tributary depends
     // on the layout around it and is not guessed here.
-    final derivedReactionKn =
-        (input.punchingColumnType == 1 &&
-            w > 0 &&
-            input.spanXM > 0 &&
-            input.spanYM > 0)
-        ? w * input.spanXM * input.spanYM
+    final derivedReactionKn = (w > 0 && input.spanXM > 0 && input.spanYM > 0)
+        ? w * input.spanXM * input.spanYM * input.columnTributaryFraction
         : 0.0;
     final qupKn = input.columnReactionKn > 0
         ? input.columnReactionKn
@@ -1293,23 +1313,25 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           value: reactionEntered ? qupKn : null,
           limit: reactionEntered ? punching.capacityKn : null,
           note: !reactionEntered
-              ? (input.punchingColumnType != 1
-                    ? 'the column reaction is not entered, and this is not an '
-                          'interior column: an edge or corner column\'s '
-                          'tributary depends on the layout, so it is not '
-                          'derived here'
-                    : 'the column reaction is not entered and the factored load '
-                          'is not either, so there is no punching demand to '
-                          'compare with the capacity of the perimeter: a '
-                          'reaction of zero would read as a shear of zero and '
-                          'pass')
+              ? 'the column reaction is not entered and the factored load is '
+                    'not either, so there is no punching demand to compare with '
+                    'the capacity of the perimeter: a reaction of zero would '
+                    'read as a shear of zero and pass'
               : derived
               ? _fmt(
                   'the app\'s own demand, not the engineer\'s: the factored '
-                  'load W = {0} kN/m2 over the panel L1 x L2, the tributary of '
-                  'an interior column, against the punching capacity of the '
-                  'perimeter at d = {1} mm',
-                  [w.toStringAsFixed(2), d.toStringAsFixed(0)],
+                  'load W = {0} kN/m2 over {1} of the panel L1 x L2 - the '
+                  'tributary of this column - against the punching capacity of '
+                  'the perimeter at d = {2} mm',
+                  [
+                    w.toStringAsFixed(2),
+                    input.columnTributaryFraction == 1.0
+                        ? 'the whole'
+                        : input.columnTributaryFraction == 0.5
+                        ? 'half'
+                        : 'a quarter',
+                    d.toStringAsFixed(0),
+                  ],
                 )
               : _fmt(
                   input.circularColumn

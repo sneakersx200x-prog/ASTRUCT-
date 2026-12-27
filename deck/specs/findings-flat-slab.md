@@ -136,3 +136,24 @@ finds it before it finds a wrong number.
   condition is its own row with its own limit, the design refuses to compute
   when one fails, and the refusal names the condition rather than saying "one of
   the conditions does not hold".
+
+- **A condition that failed and a condition that was never compared are two
+  different answers.** A failed condition means the method was applied to a panel
+  it does not cover, and a number from it would be wrong. A condition never
+  compared means the project does not hold what the method needs, and there is no
+  number at all. The refusal names which of the two it is, because "condition 2
+  failed" sends a reader to look at a bay when the fault is a missing field - and
+  a project saved before those fields existed is exactly that case.
+- **The app's own demand is labelled as the app's.** Where the engine computes a
+  force the engineer did not enter - the punching demand of an interior, edge or
+  corner column from the panel's factored load - the row says so in words. A
+  number the engineer typed is his and gets trusted; a number the app derived
+  gets checked, and the only way a reader can tell them apart is if the row tells
+  him. The same split is carried into the DXF.
+- **A corner panel is a panel type, not an edge panel.** The model knew interior
+  and two kinds of edge, so a corner panel would have been designed as an
+  interior one: an interior column's punching perimeter is the largest of the
+  three, so the check would have been the lightest one and would have passed a
+  column carrying four times the demand. Table 6-3 prints no column for a corner
+  panel, so it reads the exterior-without-an-edge-beam column, which is the
+  strictest of the three, and the row says that is the reading taken.
