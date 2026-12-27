@@ -960,7 +960,7 @@ extension SeismicRun on SeismicActions {
       );
     }
 
-    need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123');
+    need(i.soil != null, 'soil class', '8-4-2-2', 'p.123', key: 'seismic.need.soil');
     // The four flags below decide numbers and permissions, so "not entered" is a
     // question, not a «no»: a project that never stated the coast is not a
     // project inland, and a system that was never asked about a flat slab is not
@@ -979,8 +979,8 @@ extension SeismicRun on SeismicActions {
     need(i.driftLimitFixedElements != null,
         'non-structural elements fixed so they cannot interact', '8-8-3-2', 'p.154',
         key: 'seismic.need.driftFixed');
-    need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
-    need(i.importance != null, 'مجموعة الأهمية', 'table 8-9', 'p.149');
+    need(i.spectralType != null, 'spectrum type 1 or 2', '8-4-2-1-3', 'p.120', key: 'seismic.need.spectrum');
+    need(i.importance != null, 'importance group', 'table 8-9', 'p.149', key: 'seismic.need.importance');
     need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
     if (i.system != null && i.system!.hasDuctilityLevels) {
       need(
