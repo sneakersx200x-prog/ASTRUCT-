@@ -264,6 +264,24 @@ void main() {
           reason: 'a line joins the two faces of one pile: that is a taper');
     }
 
+    // The break's ends land on the faces, not in the air under them: a zigzag
+    // that floats is a scratch on the sheet, not a cut. Two millimetres on the
+    // paper is the tolerance.
+    final tol = 2.0 * 20; // 2 mm at the drawing's 1:20
+    for (final entry in pairs.entries) {
+      for (final face in [entry.key.toDouble(), entry.value.toDouble()]) {
+        final touch = lines.where((l) {
+          final ends = [(l.$1, l.$2), (l.$3, l.$4)];
+          return ends.any((e) =>
+              (e.$1 - face).abs() < tol &&
+              e.$2 < soffit - 1 &&
+              e.$2 > soffit - design.i.pileDiameterMm - 300);
+        });
+        expect(touch, isNotEmpty,
+            reason: 'the break does not reach the pile\'s face at x=$face');
+      }
+    }
+
     // Nothing round hangs under the soffit: a half circle there is a pile a
     // reader has to be told is a pile.
     final under = entitiesOf(dxf, 'CIRCLE')

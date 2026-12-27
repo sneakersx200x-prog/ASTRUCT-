@@ -418,15 +418,14 @@ class PileCapDxf {
       // The break: a zigzag across the pile that does not touch either face.
       // The first attempt joined the two faces to one point below them, which
       // is not a break at all - it is a taper, and a bored pile is cut square.
+      // Its ends land on the two faces: a break that floats under a member is a
+      // scratch on the sheet, not a cut. It touches each face and no segment
+      // joins one face to the other, so the pile is cut, not tapered.
       final zig = y - pileDeep + 60;
-      final inA = cx - r + r * 0.3;
-      final inB = cx + r - r * 0.3;
-      doc.line(inA, zig, (inA + inB) / 2 - r * 0.35, zig - 120,
-          layer: _layerOutline);
-      doc.line((inA + inB) / 2 - r * 0.35, zig - 120, (inA + inB) / 2 + r * 0.35,
-          zig, layer: _layerOutline);
-      doc.line((inA + inB) / 2 + r * 0.35, zig, inB, zig - 120,
-          layer: _layerOutline);
+      final mid = cx;
+      doc.line(cx - r, zig, mid - r * 0.4, zig - 130, layer: _layerOutline);
+      doc.line(mid - r * 0.4, zig - 130, mid + r * 0.4, zig, layer: _layerOutline);
+      doc.line(mid + r * 0.4, zig, cx + r, zig - 130, layer: _layerOutline);
     }
     if (cut.isNotEmpty) {
       doc.text(
@@ -568,6 +567,11 @@ class PileCapDxf {
     // The cover is on the sheet because it is what the mat is set from, and a
     // cap drawn without it is a cap whose steel has no stated depth.
     row(language.say('COVER: {0} mm', [_whole(design.i.coverMm)]));
+    // The dowels' anchorage is the engine's to compute; the drawing says what it
+    // draws, and that the length shown is longer than any anchorage this cap
+    // needs - so nobody measures a dowel length off this sheet.
+    row(language.say(
+        'The column bars run down to the bottom mat - longer than the anchorage required'));
     row(language.say('COLUMN: {0} x {1}',
         [_whole(design.i.columnXMm), _whole(design.i.columnYMm)]));
     // The same sentence the screen carries: the cap's numbers were not checked

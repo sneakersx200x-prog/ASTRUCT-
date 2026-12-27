@@ -1890,6 +1890,8 @@ const Map<String, String> _ar = {
   'NOT FOR CONSTRUCTION - the seismic case is not in this design':
       'مش للتنفيذ — حمل الزلازل مش داخل في التصميم ده',
   'COVER: {0} mm': 'الغطاء: {0} mm',
+  'The column bars run down to the bottom mat - longer than the anchorage required':
+      'أشاير العمود نازلة لحد الشبكة السفلية — أطول من طول التثبيت المطلوب',
   'COLUMN: {0} x {1}': 'العمود: {0} × {1}',
   'PILE CAP {0}   PLAN AND SECTION   (mm)':
       'قاعدة خازوق {0}   مسقط وقطاع   (mm)',
