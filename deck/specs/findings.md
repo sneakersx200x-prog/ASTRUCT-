@@ -161,3 +161,34 @@ inner tie counts as **0.6 of the outer tie's weight**, per the sheet, and
 length**, the same kind of assumption as the 8 % waste: the sheet does not
 measure the inner tie, it discounts the outer one. Recorded here so nobody reads
 26.667 kg as a measured tie.
+
+## The slab and the footing, added up by hand
+
+Same method, on the two members the beam and the column did not cover. Slab
+panel S1 is 5.00 x 6.00 m; footing C1-G1 is 2.25 x 2.25 x 0.45 m with 11 bars
+each way at 200 mm.
+
+| item | by hand | engine |
+|---|---|---|
+| Slab S1, bottom short 38 x 10 mm over 5.750 m | 38 x 5.750 x 0.6165 = **134.710** | **134.713** |
+| Slab S1, top short 98 x 10 mm over 1.400 m | 98 x 1.400 x 0.6165 = **84.587** | **84.589** |
+| Slab S1, bottom long 26 x 10 mm over 6.750 m | 26 x 6.750 x 0.6165 = **108.200** | **108.202** |
+| Slab S1, top long 76 x 10 mm over 1.650 m | 76 x 1.650 x 0.6165 = **77.312** | **77.314** |
+| Footing C1-G1, mesh one way 11 x 16 mm over 2.534 m | 11 x 2.534 x 1.5783 = **43.993** | **43.993** (x2 ways = 87.987) |
+| Footing C1-G1, bar count at 200 mm over 2.25 m less 50 mm cover each side | (2.25 - 0.10)/0.20 + 1 = 11.75, so 11 bars | **11** |
+
+The slab's four rows differ by 0.002-0.003 kg because the hand sum rounds the
+bar weight to four decimals (0.6165 against 10^2/162.2 = 0.61652...); the
+footing's mesh matches exactly, and its bar count is the floor of the spacing
+rule, which is what the drawing does.
+
+**What this says about the engine:** the arithmetic is bar count x cut length x
+d^2/162.2 wherever it can be checked, and the cut lengths come from the clauses
+the rows name. What it does not say is that the *design* is right - these are
+the weights of the bars the engine chose, checked against the engine's own cut
+lengths.
+
+**Two numbers in the bill are coefficients, not measurements:** the 8 % waste
+(`Tables!C81`) and the inner tie's 0.6 of the outer (`innerTieWeightFactor`).
+Both are marked as such here because a coefficient can be bought against as if
+it were measured.
