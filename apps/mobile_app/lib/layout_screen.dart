@@ -59,22 +59,17 @@ class _LayoutScreenState extends State<LayoutScreen> {
   late final _floors = TextEditingController(
     text: AppState.instance.text('layout', 'floors', ''),
   );
+  // The live load and the slab's thickness are the project's numbers, not this
+  // screen's: the loads the beams, the slabs and the columns are designed on,
+  // and the thickness the loads compute their own weight from. This screen used
+  // to keep a copy of each under `layout/`, so a number typed here moved the
+  // suggestion and nothing else - the same defect as the slab screen's own key,
+  // one screen further out.
   late final _live = TextEditingController(
-    text: AppState.instance.text(
-      'layout',
-      'live',
-      AppState.instance.text('loads', 'live', ''),
-    ),
+    text: AppState.instance.text('loads', 'live', ''),
   );
   late final _thickness = TextEditingController(
-    text: AppState.instance.text(
-      'layout',
-      'thickness',
-      // The slab's thickness is the model's one number: the slab screen used
-      // to write a key of its own, and this fallback read it. It reads the
-      // model's now, so a layout drawn after he types a thickness draws it.
-      AppState.instance.slabThicknessTextMm ?? '',
-    ),
+    text: AppState.instance.slabThicknessTextMm ?? '',
   );
   late final _fy = TextEditingController(
     text: AppState.instance.text(
@@ -288,7 +283,18 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   void _touch(String key, String v) {
     final parsed = parseNumber(v);
-    AppState.instance.touch('layout', key, parsed);
+    switch (key) {
+      // Two of these fields are not the layout's own. They are the project's
+      // one live load and one slab thickness, and they are written where every
+      // reader looks: a copy under `layout/` is a number he types that nothing
+      // else can see.
+      case 'live':
+        AppState.instance.touch('loads', 'live', parsed);
+      case 'thickness':
+        AppState.instance.setSlabThicknessMm(parsed);
+      default:
+        AppState.instance.touch('layout', key, parsed);
+    }
     setState(() {});
   }
 

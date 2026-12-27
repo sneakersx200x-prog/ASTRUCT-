@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -133,6 +134,8 @@ class AppState {
     // Before the footings are seeded, so the chain they are sized on is the
     // one the project's own thickness gives.
     migrateSlabThickness();
+    migrateLayoutCopies();
+    migrateCoverKeys();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -146,15 +149,27 @@ class AppState {
   /// A project the user made, with the geometry they typed. It becomes the
   /// active project at once, so the screens that read AppState see it without a
   /// restart.
+  /// The one way a project is made. The New project form, the home card and the
+  /// Projects tab all end here.
+  ///
+  /// They used to be two paths: the home form called this, and the Projects tab
+  /// called `store.createWithGeometry` itself and then opened the result. Two
+  /// ways to make a project is two places for a project to be made without the
+  /// footings seeded, without the theme adopted, or without the revision that
+  /// builds the page behind the form. [store] is for a screen whose list comes
+  /// from a store of its own - a test's, or the Projects tab's - and it is the
+  /// same path with a different folder.
   Future<Project> createProject({
     required String name,
     required List<double> xSpans,
     required List<double> ySpans,
     required int floors,
     required double storeyHeightM,
+    ProjectStore? store,
   }) async {
+    final target = store ?? this.store;
     try {
-      final p = await store
+      final p = await target
           .createWithGeometry(
             name: name,
             xSpans: xSpans,
@@ -164,6 +179,7 @@ class AppState {
           )
           .timeout(storeTimeout);
       project = p;
+      target.setActive(p);
       adoptStoredTheme();
       adoptStoredLanguage();
       adoptStoredDocumentLanguage();
@@ -198,6 +214,8 @@ class AppState {
     adoptStoredLanguage();
     adoptStoredDocumentLanguage();
     migrateSlabThickness();
+    migrateLayoutCopies();
+    migrateCoverKeys();
     adoptFootings();
     loadStairs();
     seedFootingsFromModel();
@@ -240,7 +258,14 @@ class AppState {
     seedFootingsFromModel();
     startedOnOpen = true;
     store.setActive(p);
-    store.saveSoon(p);
+    // Written now, not on the debounce. A project that exists only in memory is
+    // a project that is not in the Projects list and is gone the moment the app
+    // closes: he starts one by opening a module, works, closes the app, and the
+    // project he was in is not there. The signature stays synchronous because
+    // the tile that opens a module calls it and then pushes the screen; the
+    // write is the store's, and a write that fails is reported by the store the
+    // next time it is read.
+    unawaited(store.save(p));
     _bump();
     return p;
   }
@@ -1156,7 +1181,14 @@ class AppState {
     } else {
       p.setValue('model', 'slabThicknessM', mm / 1000);
     }
+    // Every key this number has been kept under goes with it. Clearing only
+    // `slab/thickness` left the cover card's and the aggregate screen's copies
+    // in the file, and a copy is a number that answers over the real one the
+    // next time a screen or a check reads it.
     p.clear('slab', 'thickness');
+    p.clear('cover', 'slabThickness');
+    p.clear('aggregate', 'slabThickness');
+    p.clear('layout', 'thickness');
     store.saveSoon(p);
     valueRevision.value++;
   }
@@ -1172,10 +1204,131 @@ class AppState {
   void migrateSlabThickness() {
     final p = project;
     if (p == null) return;
-    final old = p.modules['slab']?['thickness'];
+    // Two keys have carried this number before it had one home: the slab
+    // screen's `slab/thickness` and the cover card's `cover/slabThickness`.
+    // The slab screen's copy is the thickness that project was designed at, so
+    // it wins; the card's copy moves only when the model holds no thickness of
+    // its own. Either way the old key is removed, so it cannot outlive the
+    // number it stood for and win on the next open.
+    final slabKey = p.modules['slab']?['thickness'];
+    final cardKey = p.modules['cover']?['slabThickness'];
+    final aggregateKey = p.modules['aggregate']?['slabThickness'];
+    final layoutKey = p.modules['layout']?['thickness'];
+    final modelKey = p.modules['model']?['slabThicknessM'];
+    var moved = false;
+    if (slabKey is num && slabKey > 0) {
+      p.setValue('model', 'slabThicknessM', slabKey.toDouble() / 1000);
+      p.clear('slab', 'thickness');
+      moved = true;
+    } else if (modelKey is! num ||
+        modelKey <= 0 ||
+        // The model key is created at 0.14 by every new project and is
+        // otherwise only written when somebody types a thickness, so a model
+        // still on 0.14 was never edited: the other home's number is his.
+        (modelKey - 0.14).abs() < 1e-9) {
+      // The card's copy first, then the aggregate screen's: both were screens
+      // on the thickness before it had one home, and a project carries at most
+      // one of them.
+      final legacy = (cardKey is num && cardKey > 0)
+          ? cardKey
+          : ((aggregateKey is num && aggregateKey > 0)
+                ? aggregateKey
+                : ((layoutKey is num && layoutKey > 0) ? layoutKey : null));
+      if (legacy != null) {
+        p.setValue('model', 'slabThicknessM', legacy.toDouble() / 1000);
+        moved = true;
+      }
+    }
+    if (cardKey != null) p.clear('cover', 'slabThickness');
+    if (aggregateKey != null) p.clear('aggregate', 'slabThickness');
+    if (layoutKey != null) p.clear('layout', 'thickness');
+    if (!moved && cardKey == null && aggregateKey == null && layoutKey == null) {
+      return;
+    }
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
+  /// The slab's cover, moved out of the key the slab screen used to keep.
+  ///
+  /// `slab/cover` was the slab screen's own copy while the cover card, the fire
+  /// check, the durability check and every other element read `cover/slab`. Two
+  /// keys, so the card said 30 and the slab was designed at 20. The card's key
+  /// wins - it is the one every writer writes now - and the old one is removed.
+  void migrateCoverKeys() {
+    final p = project;
+    if (p == null) return;
+    // The column's least dimension: the cover card kept its own copy while the
+    // columns were designed on the model's side. It moves when the model is
+    // still on the 0.50 every project is created with - a model that holds any
+    // other side was set on a screen, and that is the later number.
+    final least = p.modules['cover']?['columnLeast'];
+    final side = p.modules['model']?['columnSideM'];
+    if (least is num && least > 0) {
+      if (side is! num || side <= 0 || (side - 0.50).abs() < 1e-9) {
+        p.setValue('model', 'columnSideM', least.toDouble() / 1000);
+      }
+      p.clear('cover', 'columnLeast');
+      store.saveSoon(p);
+      valueRevision.value++;
+    }
+    // The exposure class: the number is the home, the name is the older copy.
+    // It moves when the project holds no number; when it holds both and they
+    // disagree the project is marked for review and neither feeds a cover until
+    // he chooses.
+    final exposureName = p.modules['cover']?['exposure'];
+    if (exposureName is String && exposureName.isNotEmpty) {
+      final number = p.modules['model']?['exposureClass'];
+      if (number is num) {
+        if (exposureClassOfNumber(number.round()).name != exposureName) {
+          p.setValue('model', 'exposureNeedsReview', true);
+        }
+      } else {
+        final index = ExposureClass.values.indexWhere(
+          (e) => e.name == exposureName,
+        );
+        if (index >= 0) p.setValue('model', 'exposureClass', index + 1);
+      }
+      p.clear('cover', 'exposure');
+      store.saveSoon(p);
+      valueRevision.value++;
+    }
+    final old = p.modules['slab']?['cover'];
     if (old is! num || old <= 0) return;
-    p.setValue('model', 'slabThicknessM', old.toDouble() / 1000);
-    p.clear('slab', 'thickness');
+    if (!p.has('cover', 'slab')) p.setValue('cover', 'slab', old.toDouble());
+    p.clear('slab', 'cover');
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
+  /// The site-layout screen's own copies of the project's numbers, moved into
+  /// the keys every reader uses and removed.
+  ///
+  /// `layout/live` and `layout/thickness` were the layout screen's fields
+  /// written to itself: a live load typed there changed the column suggestion
+  /// and left the beams, the slabs and the columns on the loads screen's own
+  /// number. The thickness half is moved by [migrateSlabThickness]; this is the
+  /// live load. It runs once, when a project opens, and before anything reads a
+  /// load.
+  void migrateLayoutCopies() {
+    final p = project;
+    if (p == null) return;
+    final layout = p.modules['layout'];
+    if (layout == null) return;
+    var changed = false;
+    final live = layout['live'];
+    // Only when the loads screen has no live load of its own: a project that
+    // holds both was edited on the loads screen after the layout screen, and
+    // that number is the later one.
+    if (live is num && live > 0 && !p.has('loads', 'live')) {
+      p.setValue('loads', 'live', live.toDouble());
+      changed = true;
+    }
+    if (layout.containsKey('live')) {
+      p.clear('layout', 'live');
+      changed = true;
+    }
+    if (!changed) return;
     store.saveSoon(p);
     valueRevision.value++;
   }
@@ -1719,6 +1872,7 @@ class CoverReadiness {
     required this.covers,
     required this.unset,
     required this.demo,
+    this.exposureNeedsReview = false,
   });
 
   final CoverInputs covers;
@@ -1728,6 +1882,10 @@ class CoverReadiness {
 
   /// True when no project is open, so the values are the app's own.
   final bool demo;
+
+  /// True when the project holds two exposure choices that disagree, so no
+  /// cover verdict can be given until he picks one.
+  final bool exposureNeedsReview;
 
   bool get complete => unset.isEmpty;
 }
@@ -1812,7 +1970,35 @@ CoverReadiness coverReadinessFromAppState() {
     }
   }
 
-  final exposureName = choice('exposure', 'carbonation', 'exposure class');
+  // The exposure class has one home: `model/exposureClass`, the number. The
+  // cover card's own `cover/exposure` (a name) is the older copy; it is read
+  // for a project saved before the move and never written again.
+  //
+  // A project that holds both and they disagree is marked for review rather
+  // than resolved here: which of the two he meant is not a thing this code can
+  // know, and picking one would change a cover - and every fire verdict under
+  // it - without telling him. Both screens print the review line, and nothing
+  // feeds the cover until he chooses.
+  var exposureName = 'carbonation';
+  var exposureNeedsReview =
+      p?.value<bool>('model', 'exposureNeedsReview') == true;
+  {
+    final number = p?.value<num>('model', 'exposureClass');
+    final legacy = p?.value<String>('cover', 'exposure');
+    if (number is num) {
+      exposureName = exposureClassOfNumber(number.round()).name;
+      if (legacy != null &&
+          legacy.isNotEmpty &&
+          legacy != exposureName) {
+        exposureNeedsReview = true;
+      }
+    } else if (legacy != null && legacy.isNotEmpty) {
+      exposureName = legacy;
+    } else if (p != null) {
+      unset.add('exposure class');
+    }
+  }
+  if (exposureNeedsReview) unset.add('exposure class');
   // The code's aggregate type has one home, in the aggregate module, where the
   // aggregate screen and the settings screen write it. The cover card's own
   // copy under `cover/aggregate` is read only for a project saved before that,
@@ -1832,6 +2018,24 @@ CoverReadiness coverReadinessFromAppState() {
     }
   }
 
+  /// The slab's thickness for this card, from the model's one key.
+  ///
+  /// A project that holds none is named in [unset] and prints the app's opening
+  /// 140 in the field, exactly as every other cover does: a number the project
+  /// has not entered is not a number it has.
+  double slabThicknessForCover() {
+    final entered = a.slabThicknessMmEntered;
+    if (entered != null) return entered;
+    // A project saved by the build that kept the card's own copy still opens on
+    // the number he typed there. It is read, never written: the writer and
+    // migrateSlabThickness put the number in the model's key and remove this
+    // one, so the second home cannot come back.
+    final legacy = p?.modules['cover']?['slabThickness'];
+    if (legacy is num && legacy > 0) return legacy.toDouble();
+    if (p != null) unset.add('slab thickness');
+    return 140;
+  }
+
   final covers = CoverInputs(
     slabMm: read('slab', 20, 'slab cover'),
     beamMm: read('beam', 25, 'beam cover'),
@@ -1841,7 +2045,11 @@ CoverReadiness coverReadinessFromAppState() {
     // no fire period is not a two-hour building, and every fire row says so
     // rather than borrowing the app's own two hours.
     fireHours: readPeriod(),
-    slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
+    // The slab's thickness has one home, the model's, and this card is a
+    // screen on that number rather than a second copy of it: `cover/
+    // slabThickness` was a thickness the card showed while the loads, the
+    // beams and the slab designed on the model's 140.
+    slabThicknessMm: slabThicknessForCover(),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
     columnPlasterMm: a.number('cover', 'columnPlaster', 0),
@@ -1855,9 +2063,12 @@ CoverReadiness coverReadinessFromAppState() {
     // The column's own least dimension, from the geometry the project is
     // designing, not a 300 mm placeholder: the code's minimum is computed from
     // the table (columnMinimumLeastDimensionMm), never assumed here.
-    columnLeastDimensionMm:
-        p?.value<num>('cover', 'columnLeast')?.toDouble() ??
-        a.model.columnSideM * 1000,
+    // The column's least dimension is the section the project designs its
+    // columns on, read from the model and from nowhere else. `cover/columnLeast`
+    // was a second copy that the fire table read while the columns were designed
+    // on the model's side - two numbers for one dimension, and the fire verdict
+    // taken on the one nobody designed with.
+    columnLeastDimensionMm: a.model.columnSideM * 1000,
     durabilityCoverMm: a.number('cover', 'durability', 0),
     prestressed: a.text('cover', 'prestressed', 'false') == 'true',
     fireProtectivePaint:
@@ -1881,7 +2092,12 @@ CoverReadiness coverReadinessFromAppState() {
     // asks 180.
     beamContinuous: true,
   );
-  return CoverReadiness(covers: covers, unset: unset, demo: p == null);
+  return CoverReadiness(
+    covers: covers,
+    unset: unset,
+    demo: p == null,
+    exposureNeedsReview: exposureNeedsReview,
+  );
 }
 
 /// The haunch thickness of a footing, and whether the project has set it.
@@ -1970,7 +2186,11 @@ LoadsResult? loadsFromAppState() {
   double? read(String key) =>
       p?.value<num>('loads', key)?.toDouble() ?? referenceInputs[key];
   final gConc = read('gConc');
-  final tSlab = read('tSlab');
+  // The slab's thickness is the model's one number. It was read from
+  // `loads/tSlab`, a key nothing writes, so every project fell back to the
+  // sheet's 140 - and this is the load the service-to-factored ratio is taken
+  // from, which sizes every footing.
+  final tSlab = AppState.instance.slabThicknessMm;
   final finishes = read('finishes');
   final plaster = read('plaster');
   final partitions = read('partitions');

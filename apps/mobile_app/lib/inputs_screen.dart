@@ -74,7 +74,12 @@ class _InputsScreenState extends State<InputsScreen> {
         const SizedBox(height: Space.md),
         _PeriodCard(covers: covers, onChanged: _commit),
         const SizedBox(height: Space.md),
-        _DurabilityCard(covers: covers, onChanged: _commit),
+        _DurabilityCard(
+          covers: covers,
+          onChanged: _commit,
+          exposureNeedsReview:
+              coverReadinessFromAppState().exposureNeedsReview,
+        ),
         const SizedBox(height: Space.md),
         for (final f in covers.fields) ...[
           _CoverCard(
@@ -280,9 +285,17 @@ class _PeriodCard extends StatelessWidget {
 /// to meet the greater of the two. The tables print a range per class, so the
 /// value is the one read off them, and unset claims nothing.
 class _DurabilityCard extends StatelessWidget {
-  const _DurabilityCard({required this.covers, required this.onChanged});
+  const _DurabilityCard({
+    required this.covers,
+    required this.onChanged,
+    this.exposureNeedsReview = false,
+  });
   final CoverInputs covers;
   final ValueChanged<CoverInputs> onChanged;
+
+  /// The project holds two exposure choices that disagree. Nothing here picks
+  /// one: it says so and waits for him.
+  final bool exposureNeedsReview;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +323,15 @@ class _DurabilityCard extends StatelessWidget {
               ),
             ],
           ),
+          if (exposureNeedsReview) ...[
+            const SizedBox(height: Space.xs),
+            Text(
+              tr(
+                'The exposure class is chosen twice with two different values — choose one.',
+              ),
+              style: Type.caption(p).copyWith(color: p.error),
+            ),
+          ],
           const SizedBox(height: Space.sm),
           Row(
             children: [

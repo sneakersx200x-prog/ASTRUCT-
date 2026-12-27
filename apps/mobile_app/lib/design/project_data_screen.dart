@@ -294,11 +294,6 @@ List<ProjectDataSection> projectDataSections() {
         number('loads', 'gConc'),
         (_) => const LoadsScreen(),
       ),
-      m(
-        'Slab thickness on the loads page',
-        number('loads', 'tSlab'),
-        (_) => const LoadsScreen(),
-      ),
     ]),
 
     ProjectDataSection(tr('THE PLACE'), [

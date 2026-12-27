@@ -15,5 +15,7 @@ asking. Above it, someone has to say what changed and that they looked.
 | `load_chain_panels.png` | 27.5 % | 25 % | Same fix, read from the slab end: S1's one-floor load is the beam ends' shares now (385.59 kN on 30.000 m2), and the wall that was read into every project is gone. | yes — BALANCED, S1 30.000 m2, B1/B4/B10/B12 listed |
 | `footings_from_model.png` | 52.0 % | 25 % | The wall stopped being read into every project that never entered one, and the test that records this picture used to assert a row labelled "C1" that the screen has never printed (it failed the same way on `0eeffd51`, before any of this work). The test now asserts what the tab prints - the columns block and "the design follows these" - and the picture is recorded from that state. | yes — 12 COLUMNS, the soil report's numbers, REVIEW chip |
 
+| `exposure_review_card.png` | new master | 25 % | Recorded from the Inputs screen as it is today: the screen is **still English** while the aggregate screen beside it is Arabic. The picture is right for the tree it was recorded on, and it will move the day `inputs_screen.dart` is translated - re-record it then, and read the new picture rather than accepting the diff. | yes - the exposure conflict notice, the 0 mm durability cover and the two cover verdicts all read as they should |
+
 A bypass recorded here is not a judgement that the new picture is right. It is a
 record of what was decided, by whom, and whether anyone looked.

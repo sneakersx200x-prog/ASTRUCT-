@@ -130,10 +130,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       context,
     ).push<Project>(appRoute<Project>((_) => NewProjectScreen(store: _store)));
     if (p == null) return;
-    // The same one function: a project opened from the list and a project made
-    // by the form are the same project, and only one of the two paths used to
-    // seed it.
-    await AppState.instance.openProject(p);
+    // The form made and opened the project through the one create path; this
+    // screen only lists what is now in the folder.
     await _refresh();
   }
 

@@ -111,12 +111,33 @@ Set<String> writeCoverInputs(CoverInputs c, {required Set<String> only}) {
   text('footingPlasterType', c.footingPlasterType.name);
   // Note 3's route: recorded, never counted as a reduction of the cover.
   text('fireProtectivePaint', '${c.fireProtectivePaint}');
-  number('slabThickness', c.slabThicknessMm);
-  number('columnLeast', c.columnLeastDimensionMm);
+  // The slab's thickness is not a cover key. It has one home, the model's, and
+  // the cover card reads and writes that one number: a second copy under
+  // `cover/slabThickness` is a thickness the card showed while every element
+  // under it designed on the model's, which is what "I type the thickness, leave,
+  // come back, and it is as it was" looks like from the outside.
+  if (only.contains('slabThickness')) {
+    a.setSlabThicknessMm(c.slabThicknessMm);
+    written.add('slabThickness');
+  }
+  // The column's least dimension is the model's, not a cover key: the columns
+  // are designed on `model/columnSideM` and the fire table reads the same side.
+  if (only.contains('columnLeast')) {
+    a.touch('model', 'columnSideM', c.columnLeastDimensionMm / 1000);
+    written.add('columnLeast');
+  }
   number('durability', c.durabilityCoverMm);
   number('fireHours', c.fireHours);
   text('prestressed', '${c.prestressed}');
-  text('exposure', c.exposure.name);
+  // One home for the exposure class: the number, in the model. The name is the
+  // same choice printed, worked out by exposureClassOfNumber.
+  if (only.contains('exposure')) {
+    a.touch('model', 'exposureClass', exposureNumberOf(c.exposure));
+    // He has chosen, so the project no longer holds two answers to review: the
+    // flag comes out with the write that ends it.
+    a.clearInput('model', 'exposureNeedsReview');
+    written.add('exposure');
+  }
 
   // The nominal maximum size and the code's aggregate type are not cover keys.
   // They live in the aggregate module, where the aggregate screen and the

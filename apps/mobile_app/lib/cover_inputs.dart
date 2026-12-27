@@ -68,6 +68,17 @@ enum ExposureClass {
   final String printedRange;
 }
 
+/// The code's exposure class as the project keeps it: one number, one home.
+///
+/// The number is what is stored and what every reader asks for; the name is the
+/// same choice printed, worked out here so no screen keeps a second copy of it.
+/// The order is the code's own list: 1 carbonation, 2 chlorides, 3 seawater,
+/// 4 sulphates.
+ExposureClass exposureClassOfNumber(int n) =>
+    ExposureClass.values[(n - 1).clamp(0, ExposureClass.values.length - 1)];
+
+int exposureNumberOf(ExposureClass c) => ExposureClass.values.indexOf(c) + 1;
+
 class CoverField {
   const CoverField({
     required this.key,

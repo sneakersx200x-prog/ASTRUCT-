@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -79,30 +81,37 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       _saving = true;
       _error = null;
     });
-    final store = widget.store;
     final Project p;
     try {
-      p = store == null
-          ? await AppState.instance.createProject(
-              name: name,
-              xSpans: xs,
-              ySpans: ys,
-              floors: floors.round(),
-              storeyHeightM: storey,
-            )
-          : await store
-                .createWithGeometry(
-                  name: name,
-                  xSpans: xs,
-                  ySpans: ys,
-                  floors: floors.round(),
-                  storeyHeightM: storey,
-                )
-                .timeout(AppState.storeTimeout);
+      // One way to make a project, whichever tab he came from. `createProject`
+      // writes it, opens it, seeds its footings and bumps the revision, so a
+      // project made from the home card and one made from the Projects tab are
+      // the same project. The Projects tab passes its own store; everywhere
+      // else it is the app's.
+      p = await AppState.instance.createProject(
+        name: name,
+        xSpans: xs,
+        ySpans: ys,
+        floors: floors.round(),
+        storeyHeightM: storey,
+        store: widget.store,
+      );
+    } on TimeoutException {
+      // A create that never answers is the same dead end as one that throws.
+      // The store's own deadline ended it; the screen says so and gives the
+      // button back, because 'Saving…' that never ends is a screen with no way
+      // forward - which is what "I cannot add a project" looks like from the
+      // outside.
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = tr(
+          'The project was not saved in time. Nothing was changed: try again, '
+          'and if it happens again the app could not write to its folder.',
+        );
+      });
+      return;
     } catch (e) {
-      // A write that fails must say so and give the button back. Without this
-      // the screen sat on 'Saving...' with no message and no way forward, which
-      // is what "I cannot add a project" looks like from the outside.
       if (!mounted) return;
       setState(() {
         _saving = false;
@@ -110,11 +119,6 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       });
       return;
     }
-    // Opened through the one function that opens a project: it adopts the
-    // stored theme and footings, seeds the footings from the model and bumps
-    // the revision. Written here as a plain assignment, a project made from
-    // this screen had none of that - it opened, and it was not open.
-    if (store != null) await AppState.instance.openProject(p);
     if (!mounted) return;
     Navigator.of(context).pop<Project>(p);
   }

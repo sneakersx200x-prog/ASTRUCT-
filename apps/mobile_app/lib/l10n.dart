@@ -1059,6 +1059,10 @@ const Map<String, String> _ar = {
   'HIS SHEET, BUILD374, FROZEN': 'شيت المهندس، build374، نسخة مجمدة',
   'not current': 'غير ساري',
   'Could not save the project: {0}': 'تعذر حفظ المشروع: {0}',
+  'The project was not saved in time. Nothing was changed: try again, and if it happens again the app could not write to its folder.':
+      'المشروع ماتحفظش في الوقت المسموح. مفيش حاجة اتغيرت: جرّب تاني، ولو اتكررت يبقى التطبيق مش قادر يكتب في مجلده.',
+  'The exposure class is chosen twice with two different values — choose one.':
+      'فئة التعرض مختارة مرتين بقيمتين مختلفتين — اختر واحدة.',
   'His current file, build399': 'ملفه الحالي build399',
   'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}': 'الغطاء، فحصنا نحن: \\u200E{0}\\u200E mm مقابل \\u200E{1}\\u200E mm مطلوبة ل \\u200E{2}\\u200E ساعة ({4}). {3}',
   'Passes.': 'مطابق.',

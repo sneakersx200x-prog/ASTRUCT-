@@ -63,7 +63,11 @@ class _AggregateScreenState extends State<AggregateScreen> {
     _prestressed = a.text('aggregate', 'prestressed', 'false') == 'true';
     _bundle = a.text('aggregate', 'bundle', 'false') == 'true';
     _formwork = a.number('aggregate', 'formwork', 0);
-    _slabT = a.number('aggregate', 'slabThickness', 0);
+    // The slab's thickness is the project's one number, the model's: this
+    // screen is a third screen on it, not a third home for it. It used to keep
+    // `aggregate/slabThickness`, so a thickness typed here left the slab, the
+    // loads and every element under them on the model's 140.
+    _slabT = a.slabThicknessMmEntered ?? 0;
     _clear = a.number('aggregate', 'clearSpacing', 0);
     _bar = a.number('aggregate', 'largestBar', 0);
     _exposure = a
@@ -360,7 +364,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             source: 'ثلثه هو الحد المطبوع',
             onChanged: (v) {
               setState(() => _slabT = v);
-              _save('slabThickness', v);
+              AppState.instance.setSlabThicknessMm(v);
             },
           ),
         _NumField(
@@ -527,6 +531,18 @@ class _AggregateScreenState extends State<AggregateScreen> {
             ),
           ),
         ),
+        if (coverReadinessFromAppState().exposureNeedsReview)
+          Padding(
+            padding: const EdgeInsets.only(top: MSpace.xs),
+            child: Text(
+              tr(
+                'The exposure class is chosen twice with two different values — choose one.',
+              ),
+              style: MTypeSheet.of(
+                context,
+              ).meta.copyWith(color: p.fail, height: 1.5),
+            ),
+          ),
         const SizedBox(height: MSpace.sm),
         Wrap(
           spacing: MSpace.sm,
