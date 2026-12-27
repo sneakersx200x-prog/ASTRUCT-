@@ -23,6 +23,10 @@ import 'dart:math' as math;
 
 import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/outcome.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
+import './wall_bars.dart';
+import './wall_interaction.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
@@ -279,6 +283,10 @@ class WallDesign {
     required this.barSpacingMm,
     required this.asProvidedPerFaceMm2,
     required this.steelSpacingCheck,
+    required this.horizontalBarDiaMm,
+    required this.horizontalBarSpacingMm,
+    required this.horizontalProvidedPerFaceMm2,
+    required this.horizontalSpacingCheck,
     required this.seismic,
     required this.seismicVerticalCheck,
     required this.seismicVerticalBarCheck,
@@ -287,6 +295,7 @@ class WallDesign {
     required this.seismicTieCheck,
     required this.seismicTotalVerticalCheck,
     required this.seismicConcentratedCheck,
+    required this.checks,
   });
 
   final WallInput input;
@@ -393,12 +402,23 @@ class WallDesign {
   final double? barDiaMm, barSpacingMm;
 
   /// The steel that arrangement actually provides on one face, mm². It is at or
-  /// above [asPerFace]: a wall is never detailed under the area it was designed
-  /// for.
+  /// above the area the design asked for: a wall is never detailed under the
+  /// area it was designed for.
   final double? asProvidedPerFaceMm2;
 
   /// The spacing rule and the arrangement's verdict, in words.
   final String steelSpacingCheck;
+
+  /// The horizontal steel's bar and spacing, and the steel one face carries,
+  /// mm². The two directions are two requirements on two areas with two
+  /// spacing ceilings (250 mm vertical from 6-5-2-2-1 p.6-61, 200 mm horizontal
+  /// from 6-5-2-2 p.6-62, both 200 mm in the seismic chapter), so they are two
+  /// calls and never one averaged pair.
+  final double? horizontalBarDiaMm, horizontalBarSpacingMm;
+  final double? horizontalProvidedPerFaceMm2;
+
+  /// The horizontal spacing rule and the arrangement's verdict, in words.
+  final String horizontalSpacingCheck;
 
   /// The seismic minimums of cl 6-8-3-3, with the governing comparison against
   /// 6-5 inside them. Carried as numbers as well as sentences so a schedule or
@@ -427,6 +447,25 @@ class WallDesign {
 
   /// 6-8-3-3-3: the concentrated steel at the ends, corners and intersections.
   final String seismicConcentratedCheck;
+
+  /// The same verdicts in the one shape every screen reads, with the seven
+  /// states, the limit each number was held to, and the clause behind it. The
+  /// free-text fields above stay as the sentences those rows print.
+  final List<Check> checks;
+}
+
+/// The state a check's own sentence already carries, as the seven-state enum.
+///
+/// The engines of this family were written before `Check` existed and their
+/// verdicts are the opening word of a sentence; this reads that word instead of
+/// recomputing the comparison in a second place, where the two could disagree.
+CheckVerdict _verdictOf(String sentence) {
+  if (sentence.startsWith('FAIL')) return CheckVerdict.fail;
+  if (sentence.startsWith('REVIEW')) return CheckVerdict.notComputed;
+  if (sentence.startsWith('REQUIRED')) return CheckVerdict.pass;
+  if (sentence.startsWith('not required')) return CheckVerdict.notApplicable;
+  if (sentence.isEmpty || sentence.startsWith('OK')) return CheckVerdict.pass;
+  return CheckVerdict.review;
 }
 
 String _n(double v) => v.toStringAsFixed(0);
@@ -477,7 +516,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // T: the slenderness check, in the sheet's own words.
   String slendernessCheck;
   if (lambda == null) {
-    slendernessCheck = 'REVIEW: ادخل t و H و Lf | enter t, H and Lf';
+    slendernessCheck = 'REVIEW: ادخل t وH وLf';
   } else if (lambdaLimit == null) {
     slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
   } else if (lambda <= lambdaLimit) {
@@ -570,18 +609,18 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // AF: the capacity check, with the sheet's REVIEW wording for each gap.
   String capacityCheck;
   if (w.t == null || w.t! <= 0) {
-    capacityCheck = 'REVIEW: ادخل t | enter t (mm)';
+    capacityCheck = 'REVIEW: ادخل t (مم)';
   } else if (w.height == null) {
-    capacityCheck = 'REVIEW: ادخل H | enter H (mm)';
+    capacityCheck = 'REVIEW: ادخل H (مم)';
   } else if (k == null) {
-    capacityCheck = 'REVIEW: ادخل k | enter k';
+    capacityCheck = 'REVIEW: ادخل k';
   } else if (w.puKn == null) {
-    capacityCheck = 'REVIEW: ادخل Pu | enter Pu (kN)';
+    capacityCheck = 'REVIEW: ادخل Pu (ك.ن)';
   } else if (kFactor != null && kFactor <= 0) {
     capacityCheck =
         'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
   } else if (utilisation == null) {
-    capacityCheck = 'REVIEW: ادخل Pu و t و L و H و k | enter Pu, t, L, H and k';
+    capacityCheck = 'REVIEW: ادخل Pu وt وL وH وk';
   } else if (utilisation <= 1) {
     capacityCheck = 'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
   } else {
@@ -604,9 +643,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // apart: the floor is a percentage of A_creq, this ceiling of Ac.
   String steelMaxCheck;
   if (asMax == null) {
-    steelMaxCheck = 'REVIEW: ادخل t و L | enter t and L (mm)';
+    steelMaxCheck = 'REVIEW: ادخل t وL (مم)';
   } else if (asProvided == null) {
-    steelMaxCheck = 'REVIEW: ادخل rho | enter rho %';
+    steelMaxCheck = 'REVIEW: ادخل rho %';
   } else if (asProvided <= asMax) {
     steelMaxCheck =
         'OK ${(asProvided / asMax * 4).toStringAsFixed(2)} of 4 % '
@@ -815,60 +854,83 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // The bar and the spacing, chosen from the area the design already holds.
   //
   // The engine computed As/face above; it never said which bar provides it. The
-  // rules are the wall's own: the spacing may not exceed min(3t, 300) - the
-  // 6-5 limit on the vertical steel of a wall - and may not be tighter than the
-  // bar itself, because a spacing under the diameter is not a wall anyone can
-  // build. The smallest diameter that meets both wins, and the steel it provides
-  // is never under the area required: n is the ceiling of the division, so the
-  // arrangement rounds up and not down.
+  // rules are the wall's own and they are printed in the code: 250 mm on the
+  // vertical spacing and 200 mm on the horizontal (6-5-2-2-1 p.6-61 and 6-5-2-2
+  // p.6-62), tightened to 200 mm on both when the wall is in the seismic system
+  // (6-8-3-3-1-ب and 6-8-3-3-2-ب, p.6-91). The choice is made once, in
+  // wall_bars.dart, so this engine and the walls screen cannot detail one wall
+  // two ways.
+  //
+  // The area the bars carry is not the entered ratio alone: it is the larger of
+  // the 6-5 minimum, the seismic floor of 0.25 % and the ratio, because a wall
+  // detailed under the minimum its own rows print is a wall whose drawing and
+  // whose design disagree. The minimum is applied here, to the choice, instead
+  // of being printed beside it.
   double? barDiaMm;
   double? barSpacingMm;
   double? asProvidedPerFace;
+  double? horizontalBarDiaMm;
+  double? horizontalBarSpacingMm;
+  double? horizontalProvidedPerFace;
   String steelSpacingCheck;
+  String horizontalSpacingCheck;
   final tMm = w.t;
   final lengthMm = w.length;
   if (asPerFace == null || asPerFace <= 0) {
-    steelSpacingCheck = 'REVIEW: ادخل rho | enter rho %';
+    steelSpacingCheck = 'REVIEW: ادخل rho %';
+    horizontalSpacingCheck = 'REVIEW: ادخل rho %';
   } else if (tMm == null || tMm <= 0 || lengthMm == null || lengthMm <= 0) {
-    steelSpacingCheck = 'REVIEW: ادخل t و L | enter t and L';
+    steelSpacingCheck = 'REVIEW: ادخل t وL';
+    horizontalSpacingCheck = 'REVIEW: ادخل t وL';
   } else {
-    final cap = math.min(3 * tMm, 300.0);
-    const candidates = [10.0, 12.0, 16.0, 20.0, 25.0, 32.0];
-    (double, double, double)? chosen;
-    for (final d in candidates) {
-      final aBar = math.pi * d * d / 4;
-      final n = (asPerFace / aBar).ceil();
-      if (n <= 0) continue;
-      // A spacing is a whole millimetre: the division is floored, so the bars
-      // sit at a number a fixer can set, and the comparison against the cap and
-      // the bar needs no tolerance.
-      final sMm = (lengthMm / n).floorToDouble();
-      if (sMm > cap) continue;
-      if (sMm <= d) continue;
-      chosen = (d, sMm, n * aBar);
-      break;
-    }
-    if (chosen == null) {
-      steelSpacingCheck =
-          'FAIL no arrangement meets ${_n(cap)} mm spacing and a spacing over '
-          'the bar for ${_n(asPerFace)} mm2 per face — the wall needs a thicker '
-          'section or a larger rho';
-    } else {
-      final (d, sMm, provided) = chosen;
-      barDiaMm = d;
-      barSpacingMm = sMm;
-      asProvidedPerFace = provided;
-      steelSpacingCheck =
-          'OK T${_n(d)}@${_n(sMm)} — '
-          '${_n(provided)} >= ${_n(asPerFace)} mm2 per face, '
-          'spacing ${_n(sMm)} <= ${_n(cap)} (min(3t, 300))';
-    }
+    // 6-5's own minimum for the vertical steel, from the same function the
+    // walls engine asks, and the seismic floor of 6-8-3-3-1 (أ) beside it.
+    final verticalRequiredMm2 = math.max(
+      math.max(sixFive?.asMinTotalMm2 ?? 0, 0.0025 * ac!),
+      asProvided!,
+    );
+    // 6-5-2-2-2 p.6-62: 0.30 % for mild steel, 0.25 % from fy 350, against the
+    // 0.25 % floor of 6-8-3-3-2 (أ). The sheet carries no horizontal input, so
+    // this area has no ratio to be lifted by.
+    final hRatio = c.fy >= 350 ? 0.25 : 0.30;
+    final horizontalRequiredMm2 = math.max(hRatio / 100.0 * ac!, 0.0025 * ac!);
+    final bars = wallBarsFor(
+      verticalRequiredTotalMm2PerM: wallAreaPerMetre(
+        totalMm2: verticalRequiredMm2,
+        lengthMm: lengthMm,
+      ),
+      horizontalRequiredTotalMm2PerM: wallAreaPerMetre(
+        totalMm2: horizontalRequiredMm2,
+        lengthMm: lengthMm,
+      ),
+      seismicWall: w.seismicWall,
+      verticalAreaBasis:
+          'the larger of the 6-5 minimum, the 0.25 % seismic floor and rho '
+          '${w.rhoPct!.toStringAsFixed(2)} % = ${_n(verticalRequiredMm2)} mm2',
+      horizontalAreaBasis:
+          'the larger of ${hRatio.toStringAsFixed(2)} % and 0.25 % of the '
+          'section = ${_n(horizontalRequiredMm2)} mm2',
+    );
+    barDiaMm = bars.vertical.placed ? bars.vertical.diameterMm : null;
+    barSpacingMm = bars.vertical.placed ? bars.vertical.spacingMm : null;
+    asProvidedPerFace = bars.vertical.placed
+        ? bars.vertical.providedPerFaceMm2PerM * lengthMm / 1000
+        : null;
+    steelSpacingCheck = bars.vertical.note;
+    horizontalBarDiaMm = bars.horizontal.placed ? bars.horizontal.diameterMm : null;
+    horizontalBarSpacingMm = bars.horizontal.placed
+        ? bars.horizontal.spacingMm
+        : null;
+    horizontalProvidedPerFace = bars.horizontal.placed
+        ? bars.horizontal.providedPerFaceMm2PerM * lengthMm / 1000
+        : null;
+    horizontalSpacingCheck = bars.horizontal.note;
   }
 
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
   String momentCheck;
   if (ac == null) {
-    momentCheck = 'REVIEW: ادخل t و L | enter t and L';
+    momentCheck = 'REVIEW: ادخل t وL';
   } else if (md == null) {
     momentCheck = tr('REVIEW: enter Pu, M2 and M1');
   } else if (w.rhoPct == null) {
@@ -882,6 +944,353 @@ WallDesign designWall(WallInput w, WallConfig c) {
         'FAIL Mcap ${_n(mCap)} < Md ${_n(md)} kN·m (6-4-4; the design moments '
         'are 6-38 and 6-39, p.6-46)';
   }
+
+  // The wall's verdicts as `Check`, the one shape every screen reads.
+  //
+  // They were free text: 'OK ...', 'FAIL ...', 'REVIEW: ...' in a string, which
+  // no screen can filter, count or put a `blocks` on, and which left the walls
+  // as the one family outside the seven states. Each row below carries the same
+  // number the sentence above it prints, the limit it was held to, the clause
+  // and the page, and its state - so a row that could not be computed is not a
+  // red mark, and a failure is not a sentence the reader has to parse.
+  //
+  // The effective bars are the ones the wall is detailed with: what the row
+  // carries when somebody typed a bar, and the engine's own choice otherwise.
+  final double? effVBar = w.barDiaMm ?? barDiaMm;
+  final double? effVSpace = w.barSpacingMm ?? barSpacingMm;
+  final double? effHBar = w.hBarDiaMm ?? horizontalBarDiaMm;
+  final double? effHSpace = w.hBarSpacingMm ?? horizontalBarSpacingMm;
+  final bool barsFromEngine = w.barDiaMm == null || w.barSpacingMm == null;
+  final double vCeiling = wallVerticalMaxSpacing(w.seismicWall).mm;
+  final String vCeilingClause = wallVerticalMaxSpacing(w.seismicWall).clause;
+  final double hCeiling = wallHorizontalMaxSpacing(w.seismicWall).mm;
+  final double hFloor = wallHorizontalMinBar(w.seismicWall, effVBar ?? 0);
+
+  // The M-N interaction of the section, as an EXTRA check.
+  //
+  // It is not clause 6-56 and it does not replace it: 6-56 is an axial capacity,
+  // and this is the section read as a column bent in its own plane (6-4-2 to
+  // 6-4-6, which 6-5-2-1-1-أ sends the wall to). The two can disagree - a wall
+  // inside its 6-56 capacity can sit outside the interaction diagram - and when
+  // they do, both rows show. One covering for the other is how a screen stops
+  // being readable.
+  double? mnUtilisation;
+  if (ac != null &&
+      w.rhoPct != null &&
+      w.t != null &&
+      w.t! > 0 &&
+      w.length != null &&
+      w.length! > 0 &&
+      effVBar != null) {
+    final interaction = WallInteraction.of(w, c, barDiaMm: effVBar);
+    mnUtilisation = interaction.demandOf(w).utilisation;
+  }
+
+  final checks = <Check>[
+    Check(
+      id: 'slenderness',
+      elementId: 'walls',
+      nameKey: 'Slenderness against its limit',
+      verdict: _verdictOf(slendernessCheck),
+      source: const SourceRef.code('Tables 6-13-a and 6-13-b', page: '6-59'),
+      value: lambda,
+      limit: lambdaLimit,
+      atMost: true,
+      noteEn: slendernessCheck,
+      noteAr: 'النحافة مقابل حد الجدول 6-13',
+      fillInEn: lambda == null || lambdaLimit == null
+          ? 'enter t, H, Lf and the bracing class'
+          : '',
+      fillInAr: lambda == null || lambdaLimit == null
+          ? 'ادخل t وH وLf وتقييد 1 أو 2'
+          : '',
+    ),
+    Check(
+      id: 'axial_6_56',
+      elementId: 'walls',
+      nameKey: 'Axial capacity, Eq 6-56',
+      verdict: _verdictOf(capacityCheck),
+      source: const SourceRef.code('Eq 6-56', page: '6-61'),
+      value: utilisation,
+      limit: 1,
+      atMost: true,
+      noteEn: capacityCheck,
+      noteAr: 'سعة 6-56 مقابل Pu',
+      fillInEn: utilisation == null ? 'enter t, H, k and Pu' : '',
+      fillInAr: utilisation == null ? 'ادخل t وH وk وPu' : '',
+    ),
+    Check(
+      id: 'steel_min',
+      elementId: 'walls',
+      nameKey: 'Minimum vertical steel',
+      verdict: asProvided == null || asMinTotalMm2 == null
+          ? CheckVerdict.notComputed
+          : (asProvided! + 1e-9 >= (sixFive?.asMinTotalMm2 ?? asMinTotalMm2!)
+                ? CheckVerdict.pass
+                : CheckVerdict.fail),
+      source: const SourceRef.code('6-5-2-2-1 and Table 6-14', page: '6-61'),
+      value: asProvided,
+      limit: sixFive?.asMinTotalMm2 ?? asMinTotalMm2,
+      unit: 'mm2',
+      noteEn: 'As,min is ${asMinTotalMm2 == null ? 'not computed' : '${_n(asMinTotalMm2!)} mm2'} '
+          '(${(sixFive?.floorGoverns ?? false) ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}) '
+          'against ${asProvided == null ? 'no ratio' : '${_n(asProvided!)} mm2'}',
+      noteAr: 'التسليح الأدنى مقابل اللي النسبة بتديه',
+      fillInEn: asProvided == null ? 'enter rho %' : '',
+      fillInAr: asProvided == null ? 'ادخل نسبة التسليح rho' : '',
+    ),
+    Check(
+      id: 'steel_max',
+      elementId: 'walls',
+      nameKey: 'Maximum vertical steel',
+      verdict: _verdictOf(steelMaxCheck),
+      source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
+      value: asProvided,
+      limit: asMax,
+      unit: 'mm2',
+      atMost: true,
+      noteEn: steelMaxCheck,
+      noteAr: 'الحد الأقصى ٤٪ من المقطع الفعلي',
+      fillInEn: asMax == null ? 'enter t and L' : '',
+      fillInAr: asMax == null ? 'ادخل t وL' : '',
+    ),
+    Check(
+      id: 'vertical_bar_diameter',
+      elementId: 'walls',
+      nameKey: 'Vertical bar diameter',
+      verdict: effVBar == null
+          ? CheckVerdict.notComputed
+          : (effVBar >= 10 ? CheckVerdict.pass : CheckVerdict.fail),
+      source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
+      value: effVBar,
+      limit: 10,
+      unit: 'mm',
+      noteEn: effVBar == null
+          ? 'no bar'
+          : 'T${_n(effVBar)} against the 10 mm floor'
+                '${barsFromEngine ? ' (the engine chose it)' : ' (entered)'}',
+      noteAr: 'قطر الرأسي مقابل حد ١٠ مم',
+      fillInEn: effVBar == null
+          ? 'enter rho % so the engine can choose the bar'
+          : '',
+      fillInAr: effVBar == null ? 'ادخل نسبة التسليح rho لاختيار السيخ' : '',
+    ),
+    Check(
+      id: 'vertical_bar_spacing',
+      elementId: 'walls',
+      nameKey: 'Vertical bar spacing',
+      verdict: effVSpace == null
+          ? CheckVerdict.notComputed
+          : (effVSpace <= vCeiling ? CheckVerdict.pass : CheckVerdict.fail),
+      source: w.seismicWall == false
+          ? const SourceRef.code('6-5-2-2-1', page: '6-61')
+          : const SourceRef.code('6-8-3-3-1-ب', page: '6-91'),
+      value: effVSpace,
+      limit: vCeiling,
+      unit: 'mm',
+      atMost: true,
+      noteEn: steelSpacingCheck,
+      noteAr: 'تباعد الرأسي مقابل سقف $vCeilingClause',
+      fillInEn: effVSpace == null
+          ? 'enter rho % so the engine can choose the spacing'
+          : '',
+      fillInAr: effVSpace == null ? 'ادخل نسبة التسليح rho لاختيار التباعد' : '',
+    ),
+    Check(
+      id: 'horizontal_bar_diameter',
+      elementId: 'walls',
+      nameKey: 'Horizontal bar diameter',
+      verdict: effHBar == null
+          ? CheckVerdict.notComputed
+          : (effHBar >= hFloor ? CheckVerdict.pass : CheckVerdict.fail),
+      source: const SourceRef.code('6-5-2-2', page: '6-62'),
+      value: effHBar,
+      limit: hFloor,
+      unit: 'mm',
+      noteEn: horizontalSpacingCheck,
+      noteAr: 'قطر الأفقي مقابل الحد (٨ مم أو ربع قطر الرأسي)',
+      fillInEn: effHBar == null
+          ? 'enter rho % so the engine can choose the bar'
+          : '',
+      fillInAr: effHBar == null ? 'ادخل نسبة التسليح rho لاختيار السيخ' : '',
+    ),
+    Check(
+      id: 'horizontal_bar_spacing',
+      elementId: 'walls',
+      nameKey: 'Horizontal bar spacing',
+      verdict: effHSpace == null
+          ? CheckVerdict.notComputed
+          : (effHSpace <= hCeiling ? CheckVerdict.pass : CheckVerdict.fail),
+      source: w.seismicWall == false
+          ? const SourceRef.code('6-5-2-2', page: '6-62')
+          : const SourceRef.code('6-8-3-3-2-ب', page: '6-91'),
+      value: effHSpace,
+      limit: hCeiling,
+      unit: 'mm',
+      atMost: true,
+      noteEn: horizontalSpacingCheck,
+      noteAr: 'تباعد الأفقي مقابل سقف ٢٠٠ مم',
+      fillInEn: effHSpace == null
+          ? 'enter rho % so the engine can choose the spacing'
+          : '',
+      fillInAr: effHSpace == null ? 'ادخل نسبة التسليح rho لاختيار التباعد' : '',
+    ),
+    Check(
+      id: 'moment',
+      elementId: 'walls',
+      nameKey: 'Moment capacity against the design moment',
+      verdict: _verdictOf(momentCheck),
+      source: const SourceRef.code('6-4-4 to 6-4-6, Eqs 6-38 and 6-39', page: '6-46'),
+      value: md,
+      limit: mCap,
+      unit: 'kN.m',
+      atMost: true,
+      noteEn: momentCheck.isEmpty
+          ? 'Mcap ${_n(mCap ?? 0)} >= Md ${_n(md ?? 0)} kN.m'
+          : momentCheck,
+      noteAr: 'سعة العزم مقابل عزم التصميم',
+      fillInEn: md == null ? 'enter Pu, M2 and M1' : '',
+      fillInAr: md == null ? 'ادخل Pu وM2 وM1' : '',
+    ),
+    // The extra analysis, and the row says it is not a clause.
+    Check(
+      id: 'mn_interaction',
+      elementId: 'walls',
+      nameKey: 'M-N interaction in the wall plane (extra analysis)',
+      verdict: mnUtilisation == null
+          ? CheckVerdict.notComputed
+          : (mnUtilisation <= 1 ? CheckVerdict.pass : CheckVerdict.fail),
+      source: const SourceRef.method(
+        'M-N interaction of the wall section as a column bent in its own plane '
+        '(an extra analysis, not a clause)',
+      ),
+      value: mnUtilisation,
+      limit: 1,
+      atMost: true,
+      evidence: CheckEvidence.calculation,
+      noteEn: mnUtilisation == null
+          ? 'not computed: the section or the vertical steel is not known'
+          : 'Demand is ${mnUtilisation.toStringAsFixed(2)} of the diagram at '
+                'Pu ${_n(w.puKn ?? 0)} kN and M ${_n(w.m2Knm ?? 0)} kN.m on '
+                'T${_n(effVBar!)} in two curtains. An extra analysis beside the '
+                '6-56 row, not a clause; the two are read together and neither '
+                'covers the other',
+      noteAr: 'تحليل إضافي جنب سطر 6-56، مش بند من الكود، والاتنين بيتقروا مع بعض',
+      fillInEn: mnUtilisation == null ? 'enter t, L, rho and Pu' : '',
+      fillInAr: mnUtilisation == null ? 'ادخل t وL وrho وPu' : '',
+    ),
+    Check(
+      id: 'seismic_vertical',
+      elementId: 'walls',
+      nameKey: 'Vertical distributed steel, 6-5 and the seismic floor',
+      verdict: _verdictOf(seismicVerticalCheck),
+      source: const SourceRef.code('6-8-3-3-1-أ', page: '6-91'),
+      value: asProvided,
+      limit: seismic?.verticalRequiredMm2,
+      unit: 'mm2',
+      noteEn: seismicVerticalCheck,
+      noteAr: 'الرأسي الموزع مقابل الحد الزلزالي والحاكم مع 6-5',
+      fillInEn: seismic == null ? 'enter t, L and rho' : '',
+      fillInAr: seismic == null ? 'ادخل t وL وrho' : '',
+    ),
+    Check(
+      id: 'seismic_vertical_bar',
+      elementId: 'walls',
+      nameKey: 'Vertical bar and spacing, seismic clause',
+      verdict: effVBar == null || effVSpace == null
+          ? CheckVerdict.notComputed
+          : (w.seismicWall == false
+                ? CheckVerdict.notApplicable
+                : (effVBar >= 10 && effVSpace <= 200
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail)),
+      source: const SourceRef.code('6-8-3-3-1-ب', page: '6-91'),
+      value: effVSpace,
+      limit: 200,
+      unit: 'mm',
+      atMost: true,
+      noteEn: seismicVerticalBarCheck,
+      noteAr: 'قطر الرأسي وتباعده حسب 6-8-3-3-1 (ب)',
+      fillInEn: effVBar == null ? 'enter rho %' : '',
+      fillInAr: effVBar == null ? 'ادخل نسبة التسليح rho' : '',
+    ),
+    Check(
+      id: 'seismic_horizontal_bar',
+      elementId: 'walls',
+      nameKey: 'Horizontal bar and spacing, seismic clause',
+      verdict: effHBar == null || effHSpace == null
+          ? CheckVerdict.notComputed
+          : (w.seismicWall == false
+                ? CheckVerdict.notApplicable
+                : (effHBar >= 10 && effHSpace <= 200
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail)),
+      source: const SourceRef.code('6-8-3-3-2-ب', page: '6-91'),
+      value: effHSpace,
+      limit: 200,
+      unit: 'mm',
+      atMost: true,
+      noteEn: seismicHorizontalBarCheck,
+      noteAr: 'قطر الأفقي وتباعده حسب 6-8-3-3-2 (ب)',
+      fillInEn: effHBar == null ? 'enter rho %' : '',
+      fillInAr: effHBar == null ? 'ادخل نسبة التسليح rho' : '',
+    ),
+    Check(
+      id: 'seismic_ties',
+      elementId: 'walls',
+      nameKey: 'Ties linking the vertical and horizontal steel',
+      verdict: seismic == null
+          ? CheckVerdict.notComputed
+          : (seismic.tieApplies
+                ? CheckVerdict.pass
+                : CheckVerdict.notApplicable),
+      source: const SourceRef.code('6-8-3-3-2-ج', page: '6-91'),
+      value: asProvided,
+      limit: seismic?.tieTriggerMm2,
+      unit: 'mm2',
+      atMost: true,
+      noteEn: seismicTieCheck,
+      noteAr: 'الكانات واجبة لما الرأسي الموزع يزيد عن ١٪ من المقطع',
+      fillInEn: seismic == null ? 'enter t, L and rho' : '',
+      fillInAr: seismic == null ? 'ادخل t وL وrho' : '',
+    ),
+    Check(
+      id: 'seismic_total_vertical',
+      elementId: 'walls',
+      nameKey: 'Total vertical steel, 0.40 % of the section',
+      verdict: totalVerticalMinMm2 == null || asProvided == null
+          ? CheckVerdict.notComputed
+          : (asProvided + (w.endSteelMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
+                ? CheckVerdict.pass
+                : (w.endSteelMm2 == null
+                      ? CheckVerdict.review
+                      : CheckVerdict.fail)),
+      source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
+      value: asProvided == null ? null : asProvided + (w.endSteelMm2 ?? 0),
+      limit: totalVerticalMinMm2,
+      unit: 'mm2',
+      noteEn: seismicTotalVerticalCheck,
+      noteAr: 'الرأسي الكلي = الموزع + التركيز عند النهايات، مقابل ٠٫٤٠٪ من المقطع',
+      fillInEn: w.endSteelMm2 == null && asProvided != null
+          ? 'enter the concentrated bars at the ends'
+          : (asProvided == null ? 'enter rho %' : ''),
+      fillInAr: w.endSteelMm2 == null && asProvided != null
+          ? 'ادخل أسياخ التركيز عند النهايات'
+          : (asProvided == null ? 'ادخل نسبة التسليح rho' : ''),
+    ),
+    Check(
+      id: 'seismic_concentrated',
+      elementId: 'walls',
+      nameKey: 'Concentrated vertical steel at the ends and corners',
+      verdict: CheckVerdict.notChecked,
+      source: const SourceRef.code('6-8-3-3-3-أ and 6-8-3-3-3-د', page: '6-91'),
+      noteEn: seismicConcentratedCheck,
+      noteAr: 'المحرك مش بيوزع أسياخ التركيز ولا بيقرأ الأركان والتقاطعات: '
+          'الشرط يتفصّل على الرسم حسب شكل (6-43)',
+      fillInEn: 'place the concentrated bars on the wall plan and enter them',
+      fillInAr: 'وزّع أسياخ التركيز على مخطط الحائط وأدخلها',
+    ),
+  ];
 
   return WallDesign(
     input: w,
@@ -919,6 +1328,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
     barSpacingMm: barSpacingMm,
     asProvidedPerFaceMm2: asProvidedPerFace,
     steelSpacingCheck: steelSpacingCheck,
+    horizontalBarDiaMm: horizontalBarDiaMm,
+    horizontalBarSpacingMm: horizontalBarSpacingMm,
+    horizontalProvidedPerFaceMm2: horizontalProvidedPerFace,
+    horizontalSpacingCheck: horizontalSpacingCheck,
     seismic: seismic,
     seismicVerticalCheck: seismicVerticalCheck,
     seismicVerticalBarCheck: seismicVerticalBarCheck,
@@ -927,6 +1340,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     seismicTieCheck: seismicTieCheck,
     seismicTotalVerticalCheck: seismicTotalVerticalCheck,
     seismicConcentratedCheck: seismicConcentratedCheck,
+    checks: checks,
   );
 }
 
