@@ -1221,12 +1221,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
         valueColor: g.bendingUtil > 1.0 ? context.palette.fail : null,
       ),
       SheetValue(
-        label: tr('the steel provided As'),
+        label: tr('Steel provided As'),
         value: g.asProvidedMm2.toStringAsFixed(0),
         unit: unitOf('mm²'),
       ),
       SheetValue(
-        label: tr('the least steel As,min'),
+        label: tr('Steel minimum As,min'),
         value: g.asMinMm2.toStringAsFixed(0),
         unit: unitOf('mm²'),
       ),
