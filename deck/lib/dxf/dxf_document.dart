@@ -101,6 +101,11 @@ const int kDxfNoteColor = 30;
 /// of 97, so on a greyscale plot it lands as a middle grey between the black
 /// geometry and the white paper.
 const int kDxfWarnColor = 30;
+
+/// The stop red: a sheet that must not be built from. Its own index, so a
+/// printer that reads the colour prints it in the one shade no drawing line
+/// uses.
+const int kDxfStopColor = 6;
 const int kDxfWarnRgb = 0x806400;
 
 /// Every colour index a printed sheet may use. The warning's own shade is a
@@ -565,12 +570,19 @@ class DxfDocument {
   /// it on a smaller sheet, so the move has to carry a scale or the detail does
   /// not fit: every coordinate, every radius, every text height and every
   /// dimension's own text and arrow scale together, so the drawing stays true.
+  /// Whether this drawing prints the sentence that its design carries no
+  /// seismic case. The drawing sets it where it writes the sentence, and the
+  /// plate reads it: one condition, so a plate cannot carry the note without
+  /// the bar that says what the note means.
+  bool carriesSeismicGap = false;
+
   void addDrawing(
     DxfDocument other, {
     double dx = 0,
     double dy = 0,
     double scale = 1,
   }) {
+    if (other.carriesSeismicGap) carriesSeismicGap = true;
     for (final l in other.layers) {
       layer(
         l.name,

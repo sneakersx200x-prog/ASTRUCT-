@@ -264,10 +264,45 @@ class SheetComposer {
     _placeViews(doc);
     _drawSchedules(doc);
     _drawPanel(doc);
+    _drawNotForConstruction(doc);
     _checkStatedScale();
     _checkSchedules();
     _checkFill();
     return doc;
+  }
+
+  /// The plate says, before anything else on it, that it cannot be built from.
+  ///
+  /// The sentence about the missing seismic case is printed in the foot of the
+  /// sheet, where a man reads it after he has read the drawing. The bar stands
+  /// above the title block - the corner he signs - and it is drawn from the
+  /// same condition that prints the sentence: a drawing that carries the note
+  /// raises the flag, and the plate that places that drawing draws the bar. One
+  /// condition, so the two cannot part.
+  void _drawNotForConstruction(DxfDocument doc) {
+    if (!_views.any((v) => v.drawing.carriesSeismicGap)) return;
+    final b = frame.titleBlockArea;
+    final h = frame.u(12);
+    final top = b.bottom + b.height + frame.u(3);
+    doc.layer('stop', kDxfStopColor);
+    doc.solid(
+      DxfPoint(b.left, top),
+      DxfPoint(b.left + b.width, top),
+      DxfPoint(b.left + b.width, top + h),
+      d: DxfPoint(b.left, top + h),
+      layer: 'stop',
+    );
+    doc.text(
+      frame.language.say(
+          'NOT FOR CONSTRUCTION - the seismic case is not in this design'),
+      x: b.left + b.width / 2,
+      // On the band's centre line, not its foot: a bar whose words hang out of
+      // its own edge reads as a mistake, and a mistake is what a man dismisses.
+      y: top + h / 2 - frame.u(1.6),
+      heightMm: frame.u(5),
+      layer: _textLayer,
+      align: DxfAlign.centre,
+    );
   }
 
   void _placeViews(DxfDocument doc) {

@@ -282,6 +282,7 @@ class _Ink {
         1 => DrawingPalette.mainSteel,
         3 => DrawingPalette.mesh,
         4 => DrawingPalette.links,
+        6 => DrawingPalette.stop,
         8 => const PdfColor.fromInt(0xFF6B6B6B),
         _ => DrawingPalette.ink,
       };

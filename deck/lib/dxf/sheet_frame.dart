@@ -287,14 +287,29 @@ class SheetFrame {
     _scheduleColumn(doc);
   }
 
-  void _titleBlock(DxfDocument doc) {
+  /// Where the title block stands on the paper: the corner a man signs. One
+  /// source for the block's place, so the composer can put the sheet's own
+  /// warnings above it without measuring the block a second time.
+  ({double left, double bottom, double width, double height})
+      get titleBlockArea {
     final blockW = math.min(u(190), widthUnits - 2 * _m - u(scheduleColumnMm));
+    return (
+      left: widthUnits - _m - blockW,
+      bottom: _m,
+      width: blockW,
+      height: u(_blockMm),
+    );
+  }
+
+  void _titleBlock(DxfDocument doc) {
+    final b = titleBlockArea;
     // In the right corner, on every plate: the block a man signs is the corner
     // he looks at, and the sheet that put it on the left is a sheet he reads
     // twice to find it.
-    final left = widthUnits - _m - blockW;
-    final bottom = _m;
-    final top = bottom + u(_blockMm);
+    final blockW = b.width;
+    final left = b.left;
+    final bottom = b.bottom;
+    final top = bottom + b.height;
 
     doc.rect(left, bottom, blockW, u(_blockMm), layer: frameLayer);
 

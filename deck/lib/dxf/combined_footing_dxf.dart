@@ -453,6 +453,9 @@ class CombinedFootingDxf {
     )) {
       row(line, size: 55);
     }
+    // The plate reads this: a sheet that says the seismic case is missing is a
+    // sheet that must say it cannot be built from.
+    doc.carriesSeismicGap = true;
 
     final arabic = language == SheetLanguage.arabic;
     final width = rows.fold<double>(
