@@ -17,3 +17,12 @@ happened is that the test asked the wrong language.
   half. Run `engine_language_guard_test` after every batch — its "a pair with no
   English half" case is what catches it — and open the literal before
   converting anything that looks like it continues past the prefix.
+
+- A Latin clause letter never appears inside the English half: `(c)`, `(a/b/c)`,
+  `annex 7-A`. The Arabic letter belongs in the Arabic half only.
+- `const` breaks the moment a `pickText` pair goes in: any constructor that now
+  takes the pair loses its `const`. It happens in every engine file, so drop the
+  `const` in the same edit instead of finding out from `flutter analyze`.
+- A test that compares Arabic text out of an engine fails once the language is
+  English. The test has to read the language it runs under, not a fixed Arabic
+  string.
