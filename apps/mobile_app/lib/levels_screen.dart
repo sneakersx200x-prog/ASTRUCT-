@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -185,109 +186,109 @@ class _LevelsScreenState extends State<LevelsScreen> {
       subtitle: 'Benchmark and survey',
       stateWord: word,
       stateColor: tone,
-      tabs: const ['Survey', 'Levels', 'Section'],
+      tabs: [tr('Survey'), tr('Levels'), tr('Section')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
         if (_tab == 0) ...[
-          const SectionLabel('The benchmark', trailing: 'YOURS TO SET'),
+          SectionLabel(tr('The benchmark'), trailing: tr('YOURS TO SET')),
           SheetField(
-            label: 'Mark, as it is called on site',
+            label: tr('Mark, as it is called on site'),
             unit: '',
             controller: _edits['bmLabel']!,
             onChanged: (v) => _write('bmLabel', v),
-            source: 'the mark he chose',
+            source: tr('the mark he chose'),
           ),
           SheetField(
-            label: 'Level of the mark',
+            label: tr('Level of the mark'),
             unit: 'm',
             controller: _edits['bmLevel']!,
             onChanged: (v) => _write('bmLevel', v),
-            source: 'his decision, not the app\'s',
+            source: tr('his decision, not the app\'s'),
           ),
           SheetField(
-            label: 'Backsight on the mark',
+            label: tr('Backsight on the mark'),
             unit: 'm',
             controller: _edits['backsight']!,
             onChanged: (v) => _write('backsight', v),
-            source: 'staff read on the benchmark',
+            source: tr('staff read on the benchmark'),
           ),
           const SizedBox(height: 6),
-          const SectionLabel('The readings', trailing: 'STAFF READINGS'),
+          SectionLabel(tr('The readings'), trailing: tr('STAFF READINGS')),
           SheetField(
-            label: 'Natural ground',
+            label: tr('Natural ground'),
             unit: 'm',
             controller: _edits['nglReading']!,
             onChanged: (v) => _write('nglReading', v),
-            source: 'reading at the ground',
+            source: tr('reading at the ground'),
           ),
           SheetField(
-            label: 'Ground floor slab',
+            label: tr('Ground floor slab'),
             unit: 'm',
             controller: _edits['fflReading']!,
             onChanged: (v) => _write('fflReading', v),
-            source: 'reading at the floor he sets out from',
+            source: tr('reading at the floor he sets out from'),
           ),
           SheetField(
-            label: 'Founding depth below the floor',
+            label: tr('Founding depth below the floor'),
             unit: 'm',
             controller: _edits['foundingDepth']!,
             onChanged: (v) => _write('foundingDepth', v),
-            source: 'the model holds the thickness, not the depth',
+            source: tr('the model holds the thickness, not the depth'),
           ),
           SheetField(
-            label: 'Fall of the ground along X',
+            label: tr('Fall of the ground along X'),
             unit: 'm/m',
             controller: _edits['slopeX']!,
             onChanged: (v) => _write('slopeX', v),
-            source: 'negative where the ground falls towards +X',
+            source: tr('negative where the ground falls towards +X'),
           ),
           SheetField(
-            label: 'Fall of the ground along Y',
+            label: tr('Fall of the ground along Y'),
             unit: 'm/m',
             controller: _edits['slopeY']!,
             onChanged: (v) => _write('slopeY', v),
-            source: 'the footing under each column sits at its own ground',
+            source: tr('the footing under each column sits at its own ground'),
           ),
           _FlatSite(
             stated: l.input.groundSlopeX == 0 && l.input.groundSlopeY == 0,
             onTap: _sayTheSiteIsFlat,
           ),
           const SizedBox(height: 6),
-          const SectionLabel('What the readings give', trailing: 'OWN ENGINE'),
+          SectionLabel(tr('What the readings give'), trailing: tr('OWN ENGINE')),
           SheetValue(
-            label: 'Instrument height',
+            label: tr('Instrument height'),
             value: levelText(l.instrumentHeightM),
             unit: 'm',
             // The line under the number says how it was got, and when it
             // cannot be got it says which of the two inputs is missing instead
             // of printing two dashes and calling it arithmetic.
             source: l.input.benchmarkLevelM == null
-                ? 'no level set on ${l.input.benchmarkLabel} yet'
+                ? trf('no level set on {0} yet', [l.input.benchmarkLabel])
                 : l.input.backsightM == null
-                ? 'no backsight on ${l.input.benchmarkLabel} yet'
+                ? trf('no backsight on {0} yet', [l.input.benchmarkLabel])
                 : '${l.input.benchmarkLabel} '
                       '${levelText(l.input.benchmarkLevelM)} + backsight '
                       '${readingText(l.input.backsightM)}',
           ),
           SheetValue(
-            label: 'Natural ground level',
+            label: tr('Natural ground level'),
             value: levelText(l.naturalGroundM),
             unit: 'm',
-            source: 'instrument height \u2212 reading',
+            source: tr('instrument height \u2212 reading'),
           ),
           SheetValue(
-            label: 'Ground floor level',
+            label: tr('Ground floor level'),
             value: levelText(l.groundFloorM),
             unit: 'm',
             source: 'instrument height \u2212 reading',
           ),
           const SizedBox(height: 6),
-          const SectionLabel('The checks', trailing: 'EVERY TIME'),
+          SectionLabel(tr('The checks'), trailing: tr('EVERY TIME')),
           for (final c in checks)
             SheetValue(
-              label: c.name,
-              value: c.state,
+              label: tr(c.name),
+              value: tr(c.state),
               unit: '',
               state: c.state,
               stateColor: c.ok == false
@@ -300,42 +301,42 @@ class _LevelsScreenState extends State<LevelsScreen> {
               // the working reads backwards, so the line is isolated left to
               // right: the words and the numbers stay in the order they were
               // written.
-              source: '\u2066${c.detail}\u2069',
+              source: '\u2066${tr(c.detail)}\u2069',
             ),
         ],
         if (_tab == 1) ...[
           SectionLabel(
-            'Every level, from ${l.input.benchmarkLabel}',
-            trailing: 'OWN ENGINE',
+            trf('Every level, from {0}', [l.input.benchmarkLabel]),
+            trailing: tr('OWN ENGINE'),
           ),
           for (final r in rows)
             SheetValue(
-              label: r.name,
+              label: tr(r.name),
               value: levelText(r.levelM),
               unit: 'm',
-              source: r.source,
+              source: tr(r.source),
               valueColor: r.known ? null : context.palette.muted,
             ),
           const SizedBox(height: 6),
           ...footings,
           const SizedBox(height: 8),
           SheetValue(
-            label: 'Dig below the natural ground',
+            label: tr('Dig below the natural ground'),
             value: l.excavationDepthM == null
                 ? '\u2014'
                 : l.excavationDepthM!.toStringAsFixed(3),
             unit: 'm',
-            source: 'natural ground \u2212 bottom of footing',
+            source: tr('natural ground \u2212 bottom of footing'),
           ),
         ],
         if (_tab == 2) ...[
-          const SectionLabel('The section', trailing: 'DRAWN FROM THE LIST'),
+          SectionLabel(tr('The section'), trailing: tr('DRAWN FROM THE LIST')),
           _SectionSketch(levels: l),
           const SizedBox(height: 10),
-          const SheetFixed(
-            label: 'Levels drawn',
-            value: 'one schedule',
-            source: 'the list on the Levels tab',
+          SheetFixed(
+            label: tr('Levels drawn'),
+            value: tr('one schedule'),
+            source: tr('the list on the Levels tab'),
           ),
         ],
       ],
