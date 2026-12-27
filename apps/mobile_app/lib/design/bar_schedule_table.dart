@@ -37,10 +37,13 @@ class BarScheduleTable extends StatelessWidget {
   // like C1-G1-M, a call like Ø10@175, and a weight like 124.1 kg. The bar
   // column takes whatever is left, so a narrow phone loses no number.
   static const double _markW = 46;
-  static const double _shapeW = 40;
-  static const double _cutW = 56;
+  // 52, not 40: the shape is a word on the Arabic sheet and "مستقيم" needs
+  // about 40 logical pixels at this size. The width came from the cut and the
+  // weight, which are numbers and carry slack.
+  static const double _shapeW = 52;
+  static const double _cutW = 48;
   static const double _noW = 32;
-  static const double _weightW = 60;
+  static const double _weightW = 56;
 
   TextStyle _cell(SheetPalette p) => TextStyle(
     fontFamily: _family,
