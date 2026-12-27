@@ -1,0 +1,158 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/dxf/sheet_compose.dart';
+import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/wall_dxf.dart';
+import 'package:astruct/engine/design/schedule/bar_schedules.dart';
+import 'package:astruct/engine/design/walls/wall_engine.dart';
+
+import 'dxf_guard.dart';
+
+// The plate a contractor reads is the printed one, and on the Arabic plate Main
+// found a block of seven English lines under an Arabic drawing. Nothing caught
+// it: every Arabic guard in this tree reads `.dart` source lines, and not one of
+// them opens the plate that is printed.
+//
+// This gate reads the written plate. It walks every TEXT in the Arabic DXF and
+// asks, of each one, whether it carries Arabic. A line that carries none is
+// English on an Arabic sheet, and the short allowlist below is the whole of what
+// may stand: a mark, a sheet number, a name, units, and the English twin of a
+// line that is already Arabic on the same plate.
+//
+// The rest are held in the baseline beside this test - the English that is on
+// the plate today. A new one fails the gate, and a baselined one that is gone
+// fails it too, so the list can only shrink.
+void main() {
+  const wallInput = WallInput(
+    id: 'W1',
+    t: 200,
+    length: 5000,
+    height: 3200,
+    qU: 40,
+    rhoPct: 0.5,
+    puKn: 500,
+    k: 1.0,
+    m1Knm: 10,
+    m2Knm: 30,
+    lf: 1.0,
+  );
+  const wallConfig = WallConfig(
+    fcu: 30,
+    fy: 400,
+    fcd: 20,
+    dc: 16,
+    dcs: 8,
+    ka: 1,
+    cbd: 1,
+    cover: 25,
+  );
+  final wall = designWall(wallInput, wallConfig);
+
+  /// The Arabic plate as it is written, the same way the export writes it.
+  List<DxfText> arabicPlate() {
+    WallDxf wallIn(SheetLanguage language) => WallDxf(
+          wall: wall,
+          coverMm: wallConfig.cover,
+          projectName: 'Building A',
+          date: DateTime(2026, 12, 27),
+          language: language,
+        );
+    final view = wallIn(SheetLanguage.arabic).build(
+      sheet: false,
+      numbers: false,
+    );
+    final notes = const [
+      'All dimensions in millimetres unless stated otherwise.',
+      'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
+      'Bar marks refer to the schedule on the right of this sheet.',
+    ];
+    final paper = SheetComposer.paperFor(view, notes: notes);
+    final probe = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'WALL DETAILS',
+        number: 'S-12-wall',
+        scale: 'as noted',
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'TYPICAL FLOOR',
+        notes: notes,
+      ),
+    );
+    final scale = probe.scaleFor(view)!;
+    final composer = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'WALL DETAILS',
+        number: 'S-12-wall',
+        scale: scale.label,
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'TYPICAL FLOOR',
+        notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
+        unitsPerMm: scale.denominator,
+        language: SheetLanguage.arabic,
+      ),
+    )..place(view, label: 'WALL W1', scale: scale);
+    composer.schedule(wallElementSchedule(wall));
+    composer.panel(wallIn(SheetLanguage.arabic).numbersBlock());
+    expect(composer.problems, isEmpty,
+        reason: 'S-12-wall: ${composer.problems.join('; ')}');
+    return readDxf(composer.build().toDxf()).texts;
+  }
+
+  final arabicScript = RegExp(r'[\u0600-\u06FF]');
+  final latinWord = RegExp(r'[A-Za-z]{2,}');
+
+  /// What may stand in Latin on an Arabic plate, and nothing else: the mark,
+  /// the sheet's number, the project's name, the code, a unit, and the English
+  /// twin of a line whose Arabic is on the same plate.
+  final allowed = <RegExp>[
+    RegExp(r'^W1\b'), // the mark and its dimensions
+    RegExp(r'^WALL W1$'), // the view's label: the mark a schedule is keyed by
+    RegExp(r'^S-12-wall$'),
+    RegExp(r'^Sheet S-12-wall$'),
+    RegExp(r'^Project: Building A$'),
+    RegExp(r'^Level: TYPICAL FLOOR$'),
+    RegExp(r'^SCALE 1:50$'),
+    RegExp(r'^Scale 1:50$'),
+    RegExp(r'^Rev A$'),
+    RegExp(r'^Date \d{4}-\d{2}-\d{2}$'),
+    RegExp(r'^ASTRUCT   ECP 203-2025'), // the code, and the app's name
+    RegExp(r'^NOTES$'), // the English twin of ملاحظات
+    RegExp(r'^BAR SCHEDULE$'), // the English twin of جدول التسليح
+  ];
+
+  test('the Arabic plate carries no English the allowlist does not name', () {
+    final texts = arabicPlate();
+    final english = <String>[
+      for (final t in texts)
+        if (!arabicScript.hasMatch(t.text) &&
+            latinWord.hasMatch(t.text) &&
+            !allowed.any((r) => r.hasMatch(t.text.trim())))
+          t.text.trim(),
+    ]..sort();
+
+    final baselineFile =
+        File('test/dxf/plate_arabic_baseline.txt');
+    final baseline = baselineFile.existsSync()
+        ? (baselineFile.readAsLinesSync()
+              .map((l) => l.trim())
+              .where((l) => l.isNotEmpty && !l.startsWith('#'))
+              .toList()
+            ..sort())
+        : <String>[];
+
+    final added = english.where((e) => !baseline.contains(e)).toList();
+    final gone = baseline.where((b) => !english.contains(b)).toList();
+    expect(added, isEmpty,
+        reason: 'English on the Arabic plate, and not in the baseline:\n'
+            '${added.join('\n')}');
+    expect(gone, isEmpty,
+        reason: 'these lines are no longer English on the plate; take them out '
+            'of plate_arabic_baseline.txt so the list keeps shrinking:\n'
+            '${gone.join('\n')}');
+  });
+}

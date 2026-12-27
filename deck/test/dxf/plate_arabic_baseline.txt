@@ -1,0 +1,22 @@
+# English on the Arabic wall plate, held here so it can only shrink.
+#
+# Every line below is a line the Arabic plate prints in English today. The gate
+# beside this file fails on a line that is not here, and fails on a line that is
+# here and no longer printed - so this file is a count of the debt, not a list of
+# what is allowed.
+#
+# What is left is the schedule column, whose rows are the engine's own English
+# strings (bar_schedules.dart) and need the same language parameter the wall's
+# drawing now takes, and the plate's title, which the caller hands in as data.
+#
+# 10 lines, 27 December 2026.
+3.20 m high
+BAR
+CUT
+MARK
+No.
+WALL DETAILS
+horizontal, each face
+per wall, 200 mm thick, 5.00 m long,
+steel 278.8 kg
+vertical, each face

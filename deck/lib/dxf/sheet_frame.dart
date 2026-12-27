@@ -524,4 +524,26 @@ class SheetFrame {
 
 /// The languages a plate can be drawn in. English for the DXF, both for the
 /// paper: the Arabic first, the English smaller under it.
-enum SheetLanguage { english, arabic }
+enum SheetLanguage {
+  english,
+  arabic;
+
+  /// The plate's words for an English sentence, with the numbers put in after
+  /// the words are chosen.
+  ///
+  /// A sentence is translated whole, slots and all, and its slots carry the
+  /// numbers and the units in Latin whatever the sentence is: a plate whose
+  /// Arabic line had its millimetres translated reads in two scripts on one
+  /// line, which is the thing this language parameter exists to stop. A
+  /// sentence the dictionary does not hold prints English, and the plate's gate
+  /// names it.
+  String say(String english, [List<String> slots = const []]) {
+    var out = this == SheetLanguage.arabic
+        ? (SheetFrame.arabicOf(english) ?? english)
+        : english;
+    for (var i = 0; i < slots.length; i++) {
+      out = out.replaceAll('{$i}', slots[i]);
+    }
+    return out;
+  }
+}

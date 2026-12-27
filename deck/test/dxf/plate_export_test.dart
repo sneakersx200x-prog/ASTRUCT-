@@ -39,6 +39,11 @@ void main() {
     required ElementSchedule schedule,
     required List<String> notes,
     DxfDocument? panel,
+    // The Arabic twin is built by the same writer with the language handed in:
+    // a plate in Arabic is made of Arabic documents, not of English ones with
+    // Arabic captions around them.
+    DxfDocument? viewAr,
+    DxfDocument? panelAr,
     bool refused = false,
   }) {
     // The paper the drawing wants: the one that prints it largest. A set is
@@ -102,9 +107,10 @@ void main() {
           unitsPerMm: scale.denominator,
           language: SheetLanguage.arabic,
         ),
-      )..place(view, label: label, scale: scale);
+      )..place(viewAr ?? view, label: label, scale: scale);
       ar.schedule(schedule);
-      if (panel != null) ar.panel(panel);
+      if (panelAr != null) ar.panel(panelAr);
+      if (panel != null && panelAr == null) ar.panel(panel);
       File('${preview.path}/$number-ar.dxf')
           .writeAsStringSync(ar.build().toDxf());
     }
@@ -287,6 +293,20 @@ void main() {
         date: DateTime(2026, 12, 27),
       ).numbersBlock(),
       label: 'WALL W1',
+      viewAr: WallDxf(
+        wall: wall,
+        coverMm: wallConfig.cover,
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+        language: SheetLanguage.arabic,
+      ).build(sheet: false, numbers: false),
+      panelAr: WallDxf(
+        wall: wall,
+        coverMm: wallConfig.cover,
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+        language: SheetLanguage.arabic,
+      ).numbersBlock(),
       schedule: wallElementSchedule(wall),
       // The wall engine chooses its bars now (wall_bars.dart), so the plate is
       // a plate of the set: vertical and horizontal, both faces, at the engine's

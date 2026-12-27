@@ -20,6 +20,7 @@ import '../engine/design/walls/wall_bars.dart';
 import '../engine/design/walls/wall_engine.dart';
 import '../report/identity.dart';
 import 'dxf_document.dart';
+import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this drawing uses, named as the other writers in this folder name
 // them: the drawer owns the vocabulary and will unify it. The weights keep the
@@ -49,7 +50,13 @@ class WallDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.language = SheetLanguage.english,
   });
+
+  /// The language the plate prints in. A parameter and never a test inside the
+  /// drawing: the PDF hands the app's language and the DXF of record hands
+  /// English, and this file has no opinion of its own about which.
+  final SheetLanguage language;
 
   final WallDesign wall;
 
@@ -126,7 +133,7 @@ class WallDxf {
   /// the two dimensions.
   void _elevation(DxfDocument doc, {required double l, required double h}) {
     doc.text(
-      'ELEVATION',
+      language.say('ELEVATION'),
       x: 0,
       y: h + 320,
       heightMm: 120,
@@ -176,7 +183,8 @@ class WallDxf {
       // the view until the plate drops a scale.
       doc.line(-60, jointY, 0, jointY, layer: _layerDims);
       doc.text(
-        'LAP ${_whole(lap)} - 4-2-5-4-1 item c - joint level set on site',
+        language.say('LAP {0} - {1} item c - joint level set on site',
+            [_whole(lap), '4-2-5-4-1']),
         x: -170,
         y: jointY - 700,
         heightMm: 100,
@@ -220,7 +228,7 @@ class WallDxf {
     required double y,
   }) {
     doc.text(
-      'PLAN',
+      language.say('PLAN'),
       x: 0,
       y: y + t + 320,
       heightMm: 120,
@@ -273,46 +281,64 @@ class WallDxf {
         ? 'not computed'
         : '${_whole(total / lengthM)} mm2/m';
     if (wall.asPerFace != null) {
-      row('As per face: ${_whole(wall.asPerFace!)} mm2 total over '
-          '${lengthM.toStringAsFixed(2)} m = ${perMetre(wall.asPerFace)}');
+      row(language.say(
+          'As per face: {0} mm2 total over {1} m = {2} mm2/m', [
+        _whole(wall.asPerFace!),
+        lengthM.toStringAsFixed(2),
+        perMetre(wall.asPerFace),
+      ]));
     } else {
-      row('As per face: not computed');
+      row(language.say('As per face: not computed'));
     }
     if (wall.asProvided != null) {
-      row('As rho states: ${_whole(wall.asProvided!)} mm2 total '
-          '(${(wall.asProvided! / (wall.ac ?? 1) * 100).toStringAsFixed(2)} % of '
-          'Ac ${_whole(wall.ac ?? 0)} mm2)');
+      row(language.say(
+          'As rho states: {0} mm2 total ({1} % of Ac {2} mm2)', [
+        _whole(wall.asProvided!),
+        (wall.asProvided! / (wall.ac ?? 1) * 100).toStringAsFixed(2),
+        _whole(wall.ac ?? 0),
+      ]));
     } else {
-      row('As rho states: none entered');
+      row(language.say('As rho states: none entered'));
     }
     if (wall.asProvidedPerFaceMm2 != null) {
-      row('As the bars give: ${_whole(wall.asProvidedPerFaceMm2!)} mm2 a face '
-          '= ${perMetre(wall.asProvidedPerFaceMm2)}');
+      row(language.say('As the bars give: {0} mm2 a face = {1} mm2/m', [
+        _whole(wall.asProvidedPerFaceMm2!),
+        perMetre(wall.asProvidedPerFaceMm2),
+      ]));
     }
     if (wall.asMinTotalMm2 != null) {
-      row('As min: ${_whole(wall.asMinTotalMm2!)} mm2 = 0.5 % of A_creq '
-          '${_whole(wall.areq ?? 0)} mm2');
+      row(language.say('As min: {0} mm2 = 0.5 % of A_creq {1} mm2',
+          [_whole(wall.asMinTotalMm2!), _whole(wall.areq ?? 0)]));
     } else {
-      row('As min: not computed');
+      row(language.say('As min: not computed'));
     }
-    row('Slenderness: ${_oneLanguage(wall.slendernessCheck)}');
+    row(language.say('Slenderness: {0}',
+        [_oneLanguage(wall.slendernessCheck)]));
     final vDia = wall.barDiaMm, vSp = wall.barSpacingMm;
     final hDia = wall.horizontalBarDiaMm, hSp = wall.horizontalBarSpacingMm;
     if (vDia != null && vSp != null) {
-      row('VERTICAL: phi ${_whole(vDia)} @ ${_whole(vSp)} c/c, both faces',
+      row(
+          language.say('VERTICAL: phi {0} @ {1} c/c, both faces',
+              [_whole(vDia), _whole(vSp)]),
           size: 130);
     }
     if (hDia != null && hSp != null) {
-      row('HORIZONTAL: phi ${_whole(hDia)} @ ${_whole(hSp)} c/c, both faces',
+      row(
+          language.say('HORIZONTAL: phi {0} @ {1} c/c, both faces',
+              [_whole(hDia), _whole(hSp)]),
           size: 130);
     }
     if (wall.asPerFace == null || wall.asProvided == null) {
       // The drawing is not empty by accident: the engine states an area and
       // chooses no bar, so there is nothing to draw. The sheet says which, in
       // words, instead of leaving a frame that looks unfinished.
-      row('REINFORCEMENT: none selected', size: 140);
-      row('the engine states an area per face and no diameter or spacing,', size: 90);
-      row('so no bar is drawn on this sheet until it does.', size: 90);
+      row(language.say('REINFORCEMENT: none selected'), size: 140);
+      row(
+          language.say(
+              'the engine states an area per face and no diameter or spacing,'),
+          size: 90);
+      row(language.say('so no bar is drawn on this sheet until it does.'),
+          size: 90);
     }
     // No third branch: when the engine places its bars, the two call lines
     // above are the whole statement, and a sentence saying no bar is drawn
@@ -328,14 +354,14 @@ class WallDxf {
     final y = footY;
     doc.line(0, y, width, y, layer: _layerTitle);
     doc.text(
-      'WALL ${wall.input.id}   $kind   (mm)',
+      language.say('WALL {0}   {1}   (mm)', [wall.input.id, language.say(kind)]),
       x: 0,
       y: y - 300,
       heightMm: 150,
       layer: _layerTitle,
     );
     doc.text(
-      'Project: $projectName',
+      language.say('Project: {0}', [projectName]),
       x: 0,
       y: y - 480,
       heightMm: 90,
@@ -347,7 +373,7 @@ class WallDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp',
+      language.say('Rev {0}   {1}', [revision, stamp]),
       x: 0,
       y: y - 620,
       heightMm: 75,
@@ -369,15 +395,20 @@ class WallDxf {
   String _oneLanguage(String s) {
     final bar = s.indexOf('|');
     if (bar < 0) return s;
+    // The engine states its gap in both languages, Arabic first; the plate
+    // takes the half it prints in. Taking the Latin half on an Arabic plate
+    // printed one English sentence in a block of Arabic ones.
+    final arabic = s.substring(0, bar).trim();
     final latin = s.substring(bar + 1).trim();
-    return latin.isEmpty ? s.substring(0, bar).trim() : latin;
+    final wanted = language == SheetLanguage.arabic ? arabic : latin;
+    return wanted.isEmpty ? (language == SheetLanguage.arabic ? latin : arabic) : wanted;
   }
 
   /// The sheet for a wall the project has not described: the list of what is
   /// missing, and nothing drawn from a number the app chose.
   void _missing(DxfDocument doc, List<String> missing) {
     doc.text(
-      'WALL ${wall.input.id}   NOT DRAWN',
+      language.say('WALL {0}   NOT DRAWN', [wall.input.id]),
       x: 0,
       y: 900,
       heightMm: 200,
@@ -385,7 +416,7 @@ class WallDxf {
     );
     var at = 500.0;
     doc.text(
-      'The drawing is waiting for:',
+      language.say('The drawing is waiting for:'),
       x: 0,
       y: at,
       heightMm: 120,
@@ -397,14 +428,15 @@ class WallDxf {
       at -= 220;
     }
     doc.text(
-      'A wall drawn at a size nobody entered is a wall for another building,',
+      language.say(
+          'A wall drawn at a size nobody entered is a wall for another building,'),
       x: 0,
       y: at - 120,
       heightMm: 100,
       layer: _layerText,
     );
     doc.text(
-      'so none is drawn.',
+      language.say('so none is drawn.'),
       x: 0,
       y: at - 260,
       heightMm: 100,

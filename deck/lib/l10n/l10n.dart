@@ -1856,6 +1856,39 @@ const Map<String, String> _ar = {
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
+  'ELEVATION': 'الواجهة',
+  'ELEVATION AND PLAN': 'واجهة ومسقط',
+  'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
+  'Project: {0}': 'المشروع: {0}',
+  'Rev {0}   {1}': 'الإصدار {0}   {1}',
+  'LAP {0} - {1} item c - joint level set on site':
+      'التراكب {0} - البند {1} ج - منسوب الصب عند الوصلة',
+  'As per face: {0} mm2 total over {1} m = {2} mm2/m':
+      'لكل وجه: {0} mm2 إجمالي على {1} m = {2} mm2/m',
+  'As per face: not computed': 'لكل وجه: لم يُحسب',
+  'As rho states: {0} mm2 total ({1} % of Ac {2} mm2)':
+      'حسب نسبة التسليح: {0} mm2 إجمالي ({1} % من Ac {2} mm2)',
+  'As rho states: none entered': 'حسب نسبة التسليح: لا يوجد مُدخل',
+  'As the bars give: {0} mm2 a face = {1} mm2/m':
+      'حسب الأسياخ: {0} mm2 للوجه = {1} mm2/m',
+  'As min: {0} mm2 = 0.5 % of A_creq {1} mm2':
+      'الحد الأدنى: {0} mm2 = 0.5 % من A_creq {1} mm2',
+  'As min: not computed': 'الحد الأدنى: لم يُحسب',
+  'Slenderness: {0}': 'النحافة: {0}',
+  'VERTICAL: phi {0} @ {1} c/c, both faces':
+      'رأسي: Ø{0} كل {1} mm في الوجهين',
+  'HORIZONTAL: phi {0} @ {1} c/c, both faces':
+      'أفقي: Ø{0} كل {1} mm في الوجهين',
+  'REINFORCEMENT: none selected': 'التسليح: لم يُختَر',
+  'the engine states an area per face and no diameter or spacing,':
+      'المحرك يعطي مساحة لكل وجه ولا يعطي قطراً ولا مسافة،',
+  'so no bar is drawn on this sheet until it does.':
+      'فلا يُرسم سيخ على هذه اللوحة حتى يعطيها.',
+  'WALL {0}   NOT DRAWN': 'حيطة {0}   غير مرسومة',
+  'The drawing is waiting for:': 'الرسم ينتظر:',
+  'A wall drawn at a size nobody entered is a wall for another building,':
+      'حيطة بمقاس لم يُدخله أحد هي حيطة لمبنى آخر،',
+  'so none is drawn.': 'فلا تُرسم.',
   'ELEMENTS': 'العناصر',
   '3D': 'ثلاثي الأبعاد',
   'GRID / COLUMNS / TRIBUTARY': 'الشبكة / الأعمدة / المساحة المحملة',
