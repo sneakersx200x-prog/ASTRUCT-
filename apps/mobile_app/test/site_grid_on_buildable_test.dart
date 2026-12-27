@@ -59,6 +59,8 @@ void main() {
     expect(model.planAreaM2, closeTo(180, 1e-6));
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+      
         theme: appTheme(Brightness.dark),
         home: Scaffold(
           backgroundColor: const Color(0xFF06121F),

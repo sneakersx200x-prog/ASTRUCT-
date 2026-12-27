@@ -23,8 +23,12 @@ import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 import 'package:astruct/plan_editor/plan_joints.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/app_theme.dart';
 
 Widget _scope(Widget home) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: appTheme(Brightness.dark),
+
   builder: (context, child) => SheetScope(
     palette: SheetPalette.dark,
     child: child ?? const SizedBox.shrink(),

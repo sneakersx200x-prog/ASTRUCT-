@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
@@ -26,6 +27,8 @@ import 'app_frame.dart';
 
 // ignore: unused_element
 Widget _scope(Widget home) => MaterialApp(
+      theme: appTheme(Brightness.dark),
+      debugShowCheckedModeBanner: false,
   builder: (context, child) => SheetScope(
     palette: SheetPalette.dark,
     child: child ?? const SizedBox.shrink(),

@@ -12,6 +12,7 @@ import 'package:astruct/design/tokens.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/wall_guide_screen.dart';
 import 'package:astruct/walls_engine.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   String pick(String a, String b) => File(a).existsSync() ? a : b;
@@ -90,6 +91,9 @@ void main() {
       final palette = c.$2 == 'light' ? SheetPalette.light : SheetPalette.dark;
       await t.pumpWidget(
         MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: appTheme(Brightness.dark),
+        
           builder: (context, child) => SheetScope(
             palette: palette,
             child: Directionality(

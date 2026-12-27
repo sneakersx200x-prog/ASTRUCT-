@@ -33,6 +33,8 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(430, 900));
       await tester.pumpWidget(
         MaterialApp(
+          debugShowCheckedModeBanner: false,
+        
           theme: appTheme(Brightness.light),
           home: Scaffold(
             backgroundColor: Colors.white,

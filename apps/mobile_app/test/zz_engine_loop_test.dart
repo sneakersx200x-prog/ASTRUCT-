@@ -26,11 +26,15 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/wall_engine.dart' show WallInput;
 import 'package:astruct/walls_store.dart';
 import 'package:astruct/design/tokens.dart';
+import 'package:astruct/app_theme.dart';
 
 /// The scope above the navigator, as the app root installs it. A MaterialApp
 /// `home:` wrap sits below the navigator, so a screen pushed as a route would
 /// have no palette and the sheet would assert.
 Widget _scope(Widget home) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: appTheme(Brightness.dark),
+
   builder: (context, child) => SheetScope(
     palette: SheetPalette.dark,
     child: child ?? const SizedBox.shrink(),
@@ -268,6 +272,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.dark),
+      
         home: Scaffold(
           backgroundColor: const Color(0xFF141414),
           body: Padding(

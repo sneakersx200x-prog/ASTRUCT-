@@ -20,8 +20,12 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_geometry.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/app_theme.dart';
 
 Widget _sheet(PlanDoc doc, {PlanViewport? viewport}) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: appTheme(Brightness.dark),
+
   builder: (context, child) => SheetScope(
     palette: SheetPalette.dark,
     child: child ?? const SizedBox.shrink(),

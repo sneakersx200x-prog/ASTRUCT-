@@ -42,7 +42,8 @@ Future<void> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(theme: appTheme(Brightness.dark),
+    MaterialApp(
+      debugShowCheckedModeBanner: false,theme: appTheme(Brightness.dark),
       builder: appSheetScope,
       home: PlanEditorScreen(initial: PlanDoc.empty),
     ),

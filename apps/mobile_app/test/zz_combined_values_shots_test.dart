@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'app_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
@@ -63,6 +65,42 @@ void main() {
       const CombinedFootingInput(qAllKnm2: 150, fcu: 40, fy: 500),
     );
     await _shoot(t, 'combined_values_360');
+  });
+
+  // The page scrolled through at the size he holds, one picture per screenful.
+  // The single 360 x 780 shot is the top of the page; the footings, the checks
+  // and the drawing under it were never in a picture. tool/stitch.py joins the
+  // frames, using the offsets printed here.
+  testWidgets('combined footing: the whole page, scrolled through', (t) async {
+    CombinedFootingProject.shared.update(
+      const CombinedFootingInput(qAllKnm2: 150, fcu: 40, fy: 500),
+    );
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: appTheme(Brightness.dark),
+        builder: appSheetScope,
+        debugShowCheckedModeBanner: false,
+        home: const CombinedFootingScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      final pos = t
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+      // ignore: avoid_print
+      print('OFFSET $i ${pos.toStringAsFixed(1)}');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/combined_values_s$i.png'),
+      );
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await t.pumpAndSettle();
+    }
   });
 
   testWidgets('combined footing: the inputs card says whose numbers they are', (

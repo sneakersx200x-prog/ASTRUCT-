@@ -93,6 +93,7 @@ void main() {
     // a light band that reads as a fault in the app.
     await tester.pumpWidget(
       MaterialApp(
+      debugShowCheckedModeBanner: false,
         theme: appTheme(Brightness.dark),
         darkTheme: appTheme(Brightness.dark),
         themeMode: ThemeMode.dark,
@@ -135,7 +136,10 @@ void main() {
     expect(canvasOf(tester).doc.columns.single.storeId, written.single.id);
 
     // 2. Closed and opened again: the drawing is read off the project.
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme(Brightness.dark),
+      debugShowCheckedModeBanner: false,
+      home: SizedBox()));
     await tester.pump();
     await pumpEditor(tester);
     final reopened = canvasOf(tester).doc.columns;

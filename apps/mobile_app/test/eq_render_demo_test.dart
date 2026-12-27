@@ -184,6 +184,7 @@ void main() {
     );
     await t.pumpWidget(
       MaterialApp(
+      theme: appTheme(Brightness.dark),
         debugShowCheckedModeBanner: false,
         home: Center(child: ReportPage(doc: doc)),
       ),

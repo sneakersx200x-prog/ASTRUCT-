@@ -1626,14 +1626,19 @@ class _UnsetInputsState extends State<_UnsetInputs> {
   /// One name and a count is both: what to type first, and the size of the
   /// job. The rest is one tap away, which is where the list lives.
   String get _closedLine {
-    final first = tr(unset.first);
-    if (unset.length == 1) {
-      return trf('Not computed: {0} is not set', [first]);
-    }
-    return trf('Not computed: {0} is not set, and {1} more', [
-      first,
-      '${unset.length - 1}',
-    ]);
+    // An entry is "what - where", and where is where he sets it. Folding the
+    // two into the sentence put the verb after the location: 'Combined footing
+    // haunch thickness - Footings screen, beside the single footing haunch is
+    // not set' is a sentence a reader has to parse twice. The location goes in
+    // brackets after the verb, and the count is its own clause.
+    final parts = unset.first.split(' — ');
+    final what = tr(parts.first);
+    final where = parts.length > 1 ? tr(parts.sublist(1).join(' — ')) : null;
+    final one = where == null
+        ? trf('Not computed: {0} is not set', [what])
+        : trf('Not computed: {0} is not set ({1})', [what, where]);
+    if (unset.length == 1) return one;
+    return trf('{0}, and {1} more', [one, '${unset.length - 1}']);
   }
 
   @override
@@ -1680,10 +1685,45 @@ class _UnsetInputsState extends State<_UnsetInputs> {
             ),
           ),
           if (!_open) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 6),
+            // The numbers below are worked out on what he has entered so far,
+            // and a reader takes a number under a section as a design. The tag
+            // is here, above every section, so the first glance says it: the
+            // strip alone named the gap and left the numbers looking final.
+            //
+            // It is enough because this strip is fixed under the tabs and stays
+            // on the screen while the numbers scroll past it. If it is ever made
+            // to scroll with them, the tag alone is not enough and every section
+            // needs its own mark.
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 6,
+                vertical: 2,
+              ),
+              decoration: BoxDecoration(
+                color: context.palette.fail,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                tr('PROVISIONAL'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: context.palette.ground,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
             Text(
-              tr('Nothing on this sheet is a design until these are entered.'),
+              tr('Every number below is worked out on the inputs entered so '
+                  'far, and is not a design.'),
               style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10.5,
                 height: lineHeight(1.4),
                 color: context.palette.ink,

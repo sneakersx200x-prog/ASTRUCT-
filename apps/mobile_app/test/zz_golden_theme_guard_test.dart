@@ -79,6 +79,26 @@ void main() {
     );
   });
 
+  /// Every `MaterialApp(` in a file, as its own argument text.
+  List<String> calls(String src) {
+    final out = <String>[];
+    var i = 0;
+    while (true) {
+      final j = src.indexOf('MaterialApp(', i);
+      if (j < 0) return out;
+      var k = j + 'MaterialApp('.length;
+      var depth = 1;
+      while (k < src.length && depth > 0) {
+        final c = src[k];
+        if (c == '(' || c == '[' || c == '{') depth++;
+        if (c == ')' || c == ']' || c == '}') depth--;
+        k++;
+      }
+      out.add(src.substring(j, k));
+      i = j + 1;
+    }
+  }
+
   test('every golden is recorded from the app\'s own MaterialApp settings', () {
     final offenders = <String>[];
     for (final f in Directory('test').listSync().whereType<File>()) {
@@ -89,43 +109,27 @@ void main() {
       }
       final s = f.readAsStringSync();
       if (!s.contains('matchesGoldenFile')) continue;
-      if (!s.contains('MaterialApp(')) continue;
-      // A file that pumps through the app's own frame gets all of it by
-      // construction, and a palette named outright makes the picture the app's.
-      if (s.contains('appFrame(') || s.contains('appSheetScope(')) {
-        // appSheetScope only publishes the palette; the MaterialApp settings
-        // still have to be there, so it is checked below like the rest.
+      final all = calls(s);
+      if (all.isEmpty) continue;
+      // Each call, not each file. A file with one themed pump and one bare one
+      // passed the file-level check, and the bare one recorded
+      // project_data_360.png as a light screen the app never shows.
+      for (var n = 0; n < all.length; n++) {
+        final missing = required.where((k) => !all[n].contains('$k:')).toList();
+        if (missing.isEmpty) continue;
+        offenders.add(
+          '${f.uri.pathSegments.last} call ${n + 1} of ${all.length} '
+          '(${missing.join(', ')})',
+        );
       }
-      final missing = required.where((k) => !s.contains('$k:')).toList();
-      if (missing.isEmpty) continue;
-      if (_known.containsKey(f.uri.pathSegments.last)) continue;
-      offenders.add('${f.uri.pathSegments.last} (${missing.join(', ')})');
     }
     expect(
       offenders,
       isEmpty,
       reason:
-          'These files record a golden from a MaterialApp built differently '
-          'from the app\'s, so the picture is of a tree the app never builds. '
-          'Hand it the same settings lib/main.dart does. '
-          '${offenders.join(' | ')}',
-    );
-  });
-
-  test('every exception has an owner, and the list only shrinks', () {
-    for (final e in _known.entries) {
-      expect(
-        e.value.trim(),
-        isNotEmpty,
-        reason: '${e.key} is excused with no todo that owns it',
-      );
-    }
-    expect(
-      _known.length,
-      lessThanOrEqualTo(_knownCeiling),
-      reason:
-          'A file was added to _known instead of being fixed. Fix it, or the '
-          'ceiling goes down and this list stays a list of the past.',
+          'These MaterialApps are built differently from the app\'s, so the '
+          'picture is of a tree the app never builds. Hand each one the same '
+          'settings lib/main.dart does. ${offenders.join(' | ')}',
     );
   });
 }

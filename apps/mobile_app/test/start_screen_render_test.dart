@@ -11,6 +11,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/app_version.dart';
 import 'package:astruct/design/start_screen.dart';
 import 'package:astruct/design/tokens.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -38,6 +39,8 @@ Future<void> _decode(WidgetTester tester) async {
 }
 
 Widget _app({required bool playIntro}) => MaterialApp(
+  theme: appTheme(Brightness.dark),
+
   debugShowCheckedModeBanner: false,
   home: SheetScope(
     palette: SheetPalette.dark,

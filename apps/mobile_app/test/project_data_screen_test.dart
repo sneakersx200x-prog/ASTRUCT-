@@ -21,6 +21,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/module_nav.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
+
+import 'app_frame.dart';
 import 'package:astruct/design/project_data_screen.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/project_store.dart';
@@ -90,7 +92,10 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(const MaterialApp(home: ProjectDataScreen()));
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme(Brightness.dark),
+      debugShowCheckedModeBanner: false,
+      home: ProjectDataScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
   }
@@ -128,6 +133,42 @@ void main() {
       find.byType(ProjectDataScreen),
       matchesGoldenFile('goldens/project_data_light_360.png'),
     );
+  });
+
+  // The sheet scrolled through at the size he holds. The 360 x 800 picture is
+  // its top; the sections under it - and the fields that say what is missing
+  // rather than zero - were never in a picture. tool/stitch.py joins the frames
+  // by the offsets printed here.
+  testWidgets('the sheet scrolled through at 360 x 800', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.dark),
+        builder: appSheetScope,
+        home: const ProjectDataScreen(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    for (var i = 0; i < 4; i++) {
+      final pos = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+      // ignore: avoid_print
+      print('OFFSET $i ${pos.toStringAsFixed(1)}');
+      await expectLater(
+        find.byType(ProjectDataScreen),
+        matchesGoldenFile('goldens/project_data_s$i.png'),
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+    }
   });
 
   testWidgets('an empty field is missing, not zero', (tester) async {

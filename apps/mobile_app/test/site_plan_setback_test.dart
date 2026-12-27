@@ -38,6 +38,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+      
         theme: appTheme(Brightness.dark),
         home: Scaffold(
           backgroundColor: const Color(0xFF06121F),

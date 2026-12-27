@@ -8,8 +8,9 @@ library;
 // `الكميات BOQ` prints: 216.0 t of cement in 4,320 bags, 363.4 m3 of sand,
 // 261.3 m3 of gravel and 86,416 bricks.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/dashboard_screen.dart';
 import 'package:astruct/design/results_board.dart';
@@ -43,6 +44,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+      theme: appTheme(Brightness.dark),
+      debugShowCheckedModeBanner: false,
         home: SheetScope(
           palette: SheetPalette.dark,
           child: DashboardScreen(

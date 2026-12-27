@@ -30,6 +30,7 @@ import 'package:astruct/footings_project.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/app_theme.dart';
 
 import 'app_frame.dart';
 import 'schedule_materials_fixture.dart';
@@ -201,6 +202,9 @@ void main() {
     final model = BuildingModel();
     await t.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.dark),
+      
         home: BeamLineScreen(line: model.beamLines.first, model: model),
       ),
     );
@@ -273,7 +277,7 @@ void main() {
       foundingDepth: 1.5,
     );
     AppState.instance.touch('footings', 'haunchCombined', 300);
-    await t.pumpWidget(const MaterialApp(home: CombinedFootingScreen()));
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: appTheme(Brightness.dark), home: CombinedFootingScreen()));
     await t.pumpAndSettle();
     for (var i = 0; i < 16; i++) {
       await t.drag(find.byType(Scrollable).first, const Offset(0, -600));
@@ -291,7 +295,7 @@ void main() {
     t.view.physicalSize = const Size(1200, 3900);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: appTheme(Brightness.dark), home: BarSchedulesScreen()));
     for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }

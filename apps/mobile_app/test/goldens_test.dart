@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/app_state.dart';
@@ -366,6 +367,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+      theme: appTheme(Brightness.dark),
+      debugShowCheckedModeBanner: false,
         home: ProjectsScreen(
           store: ProjectStore(docsRoot: parent),
           initial: const [],

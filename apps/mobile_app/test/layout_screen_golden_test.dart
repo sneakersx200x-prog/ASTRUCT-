@@ -67,7 +67,8 @@ void main() {
     // on the previous case's numbers. Tearing the tree down first makes every
     // case start from the project it set.
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: LayoutScreen()));
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,theme: appTheme(Brightness.dark), home: LayoutScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
   }
@@ -292,7 +293,8 @@ void main() {
     );
 
     // Opening the screen again keeps his edit: 19 columns, not 20.
-    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: LayoutScreen()));
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,theme: appTheme(Brightness.dark), home: LayoutScreen()));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('THE GRID'),

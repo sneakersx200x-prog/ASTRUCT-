@@ -51,6 +51,8 @@ Future<void> _pump(WidgetTester tester, PlanDoc doc) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: false,
+    
       // The app root publishes the sheet's palette above the navigator, and it
       // publishes it for the theme in force: a harness with no theme hands the
       // sheet Material's light default and paints a screen no user ever sees.

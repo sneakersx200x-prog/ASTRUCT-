@@ -2606,6 +2606,15 @@ const Map<String, String> _ar = {
   'Nothing is missing.': 'لا يوجد ناقص.',
 
   'What is not set': 'اللي مش متحدد',
+  // The tag over the not-set strip: the numbers under it are worked out on
+  // what has been entered so far, and a reader takes a number under a section
+  // as a design.
+  'PROVISIONAL': 'مبدئي',
+  'Every number below is worked out on the inputs entered so far, and is not '
+          'a design.':
+      'كل رقم تحت محسوب على المدخلات اللي اتكتبت لحد دلوقتي، ومش تصميم.',
+  'Not computed: {0} is not set ({1})': 'مش محسوب: {0} مش متحدد ({1})',
+  '{0}, and {1} more': '{0}، وفيه {1} كمان',
   'Not computed: {0} is not set': 'مش محسوب: {0} مش متحدد',
   'Not computed: {0} is not set, and {1} more':
       'مش محسوب: {0} مش متحدد، وفيه {1} كمان',

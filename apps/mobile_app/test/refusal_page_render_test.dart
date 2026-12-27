@@ -62,6 +62,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
+      debugShowCheckedModeBanner: false,
         theme: ThemeData.dark(useMaterial3: true),
         home: const BarSchedulesScreen(),
       ),

@@ -60,7 +60,7 @@ Future<void> _pump(WidgetTester tester, PlanDoc doc) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: PlanEditorScreen(initial: doc)));
+  await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: appTheme(Brightness.dark), home: PlanEditorScreen(initial: doc)));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));
   await tester.pump(const Duration(milliseconds: 40));
@@ -139,6 +139,8 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
+          debugShowCheckedModeBanner: false,
+        
           theme: appTheme(Brightness.dark),
           home: Directionality(
             textDirection: TextDirection.rtl,
