@@ -27,6 +27,7 @@ class SoilField {
     required this.unit,
     required this.cell,
     this.decimals = 2,
+    this.required = false,
   });
 
   /// The key inside the project's 'soil' module.
@@ -40,12 +41,20 @@ class SoilField {
   /// to the workbook and check it in a second.
   final String cell;
   final int decimals;
+
+  /// A value the design cannot start without. A missing one is not a blank
+  /// that reads as an answer: the row says it was never entered and the card
+  /// says what stops.
+  final bool required;
 }
 
 const List<SoilField> kSoilFields = <SoilField>[
-  SoilField(key: 'bearing', labelEn: 'Allowable bearing', unit: 'kN/m²', cell: 'Inputs!C90'),
-  SoilField(key: 'foundingDepth', labelEn: 'Founding depth', unit: 'm', cell: 'Inputs!C91'),
-  SoilField(key: 'unitWeight', labelEn: 'Soil unit weight above the footing', unit: 'kN/m³', cell: 'Inputs!C92'),
+  SoilField(key: 'bearing', labelEn: 'Allowable bearing', unit: 'kN/m²', cell: 'Inputs!C90', required: true),
+  SoilField(key: 'foundingDepth', labelEn: 'Founding depth', unit: 'm', cell: 'Inputs!C91', required: true),
+  // The sheet's own words: 'وزن التربة فوق القاعدة | Soil unit weight'. Not
+  // "above the footing" - that was my gloss, and a label the engineer cannot
+  // find in his own sheet is a label he has to translate back.
+  SoilField(key: 'unitWeight', labelEn: 'Soil unit weight', unit: 'kN/m³', cell: 'Inputs!C92', required: true),
 ];
 
 class SoilSection extends StatelessWidget {
@@ -114,18 +123,39 @@ class SoilSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      _value(f.key) == null ? '—' : _num(_value(f.key)!, f.decimals),
-                      style: ts(context, size: 15, weight: FontWeight.w600),
+                      _value(f.key) == null
+                          ? (f.required ? tr('Not entered') : '—')
+                          : _num(_value(f.key)!, f.decimals),
+                      style: ts(
+                        context,
+                        size: _value(f.key) == null && f.required ? 12.5 : 15,
+                        weight: FontWeight.w600,
+                        color: _value(f.key) == null && f.required ? t.amber : null,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Text(f.unit, style: ts(context, size: 11, color: t.muted)),
                     if (project != null) ...<Widget>[
                       const SizedBox(width: 6),
-                      Icon(Icons.chevron_left, size: 16, color: t.muted),
+                      // chevron_left is declared matchTextDirection: true, so
+                      // the RTL layout flips it and the row's arrow points
+                      // right - backwards for a reader opening a row. Pinning
+                      // LTR here keeps it pointing the way the row opens.
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Icon(Icons.chevron_left, size: 16, color: t.muted),
+                      ),
                     ],
                   ],
                 ),
               ),
+            ),
+          ],
+          if (project != null && kSoilFields.any((SoilField f) => f.required && _value(f.key) == null)) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              tr('The footing design does not run until all three are entered'),
+              style: ts(context, size: 11.5, color: t.amber),
             ),
           ],
         ],

@@ -24,7 +24,9 @@ const Map<String, String> _ar = {
   // The soil card on the inputs screen: three values, each with its cell.
   'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
   'Allowable bearing': 'قدرة تحمل التربة المسموحة',
-  'Soil unit weight above the footing': 'وزن التربة فوق القاعدة',
+  'Soil unit weight': 'وزن التربة فوق القاعدة',
+  'Not entered': 'غير مُدخل',
+  'The footing design does not run until all three are entered': 'تصميم القواعد لا يتم حتى تُدخل القيم الثلاث',
   'Cell in the sheet: {0}': 'الخلية في الشيت: {0}',
   'Save': 'حفظ',
   'Not a number': 'مش رقم',
