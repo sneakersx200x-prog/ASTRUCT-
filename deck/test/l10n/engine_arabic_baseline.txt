@@ -167,8 +167,8 @@ lib/engine/design/frame/frame_joint_checks.dart	'${leastLimitMm.toStringAsFixed(
 lib/engine/design/frame/frame_joint_checks.dart	'${leastLimitMm.toStringAsFixed(0)} مم؛ القطاع نفسه هو الغلط، '
 lib/engine/design/frame/frame_joint_checks.dart	'${providedSpacingMm.toStringAsFixed(0)} مم.',
 lib/engine/design/frame/frame_joint_checks.dart	'${ratioLimit.toStringAsFixed(2)}؛ البند بيسأل عن النسبة مش عن '
-lib/engine/design/frame/frame_joint_checks.dart	'(ص.٦-٨٤)، وهو بيسأل عن مسافات الكانات مش عن الأرقام دي. '
-lib/engine/design/frame/frame_joint_checks.dart	'(ص.٦-٨٧)، ومسافات كاناته أوسع: ٨d_b و٢٤d_b ونصف البعد و١٥٠ مم '
+lib/engine/design/frame/frame_joint_checks.dart	'(ص.⁦6-84⁩)، وهو بيسأل عن مسافات الكانات مش عن الأرقام دي. '
+lib/engine/design/frame/frame_joint_checks.dart	'(ص.⁦6-87⁩)، ومسافات كاناته أوسع: ٨d_b و٢٤d_b ونصف البعد و١٥٠ مم '
 lib/engine/design/frame/frame_joint_checks.dart	'A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = '
 lib/engine/design/frame/frame_joint_checks.dart	'A_g f_cu، أي أقل من ٠٫٠٤: البند مش بيطلب الشرط ده هنا. '
 lib/engine/design/frame/frame_joint_checks.dart	'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
@@ -212,8 +212,8 @@ lib/engine/design/frame/frame_joint_checks.dart	: '٢s_o = ${(2 * so!).toStringA
 lib/engine/design/frame/frame_joint_checks.dart	? '$noteCommon مسافة الكانات المدخلة ناقصة، فمفيش مقارنة.'
 lib/engine/design/frame/frame_joint_checks.dart	? 'أصغر بعد ${columnLeastMm.toStringAsFixed(0)} مم يقابل الحد '
 lib/engine/design/frame/frame_joint_checks.dart	? 'أكبر بعد في القطاع مش مدخل، فالنسبة مش محسوبة.'
-lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند ٦-٨-٢-٣-٢ '
-lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند ٦-٨-٢-٢-٣ '
+lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند ⁦6-8-2-3-2⁩ '
+lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند ⁦6-8-2-2-3⁩ '
 lib/engine/design/frame/frame_joint_checks.dart	? 'الحد في باقي الارتفاع مبني على s_o، وs_o مش محسوبة.'
 lib/engine/design/frame/frame_joint_checks.dart	? 'النسبة ${ratio.toStringAsFixed(2)} على قطاع '
 lib/engine/design/frame/frame_joint_checks.dart	? 'قطر أكبر سيخ ممتد عبر الوصلة مش مدخل، فالعشرين ضعف مش محسوبة.'
@@ -454,8 +454,8 @@ lib/engine/design/geotech/geotech_engine.dart	useAr: 'مساحات ضيقة، ت
 lib/engine/design/loads/combination_engine.dart	'(الزلزالي ÷ 1.40: 8-1-1-أ ص.108)',
 lib/engine/design/loads/combination_engine.dart	'(٣-٢) مااتحسبتش: شرطها L ≤ 75٪ من D محتاج مجموع الحملين، ومش مدخل.',
 lib/engine/design/loads/combination_engine.dart	'«${list.map((c) => c.name).join("» و«")}». '
-lib/engine/design/loads/combination_engine.dart	'α = ${alpha!.toStringAsFixed(2)} من نوع المنشأ (٢٠٣ ص.٣-٣) — '
-lib/engine/design/loads/combination_engine.dart	'α = ٠٫٢٥ سكني · ٠٫٥٠ عام · ١٫٠٠ أحمال طويلة (ص.٣-٣)، '
+lib/engine/design/loads/combination_engine.dart	'α = ${alpha!.toStringAsFixed(2)} من نوع المنشأ (٢٠٣ ص.⁦3-3⁩) — '
+lib/engine/design/loads/combination_engine.dart	'α = ٠٫٢٥ سكني · ٠٫٥٠ عام · ١٫٠٠ أحمال طويلة (ص.⁦3-3⁩)، '
 lib/engine/design/loads/combination_engine.dart	'أرضية (٣-١) رفعت تركيبة أو أكثر: «وبشرط ألا تقل قيمة U عن القيمة '
 lib/engine/design/loads/combination_engine.dart	'أكثر من حالة من نوع ${type.symbol}: '
 lib/engine/design/loads/combination_engine.dart	'التركيبة بتاخد حالة واحدة لكل نوع، ومش واضح أي واحدة — '
@@ -468,7 +468,7 @@ lib/engine/design/loads/combination_engine.dart	'لو الحالات بديلة 
 lib/engine/design/loads/combination_engine.dart	'مابتتدخلش أي تركيبة، والتركيبات اللي محتاجاها مش هتتحسب.',
 lib/engine/design/loads/combination_engine.dart	'والظرف بيسجل الأعلى، ومفيش جمع بينهم.',
 lib/engine/design/loads/combination_engine.dart	'ومفيش قيمة افتراضية: مستشفى بـ٠٫٢٥ بياخد نص الحمل الحي.',
-lib/engine/design/loads/combination_engine.dart	'ونفس الإجابة بتغذي ψ_EI في جدول ٨-٧ ص.١٣٤، فالسؤال واحد.',
+lib/engine/design/loads/combination_engine.dart	'ونفس الإجابة بتغذي ψ_EI في جدول ⁦8-7⁩ ص.⁦134⁩، فالسؤال واحد.',
 lib/engine/design/loads/combination_engine.dart	'— حالات بديلة، مش مجموعة: كل اتجاه بياخد تركيباته لوحده، '
 lib/engine/design/loads/combination_engine.dart	label: 'U = 0.90 D — بديل (3-1) لما الدائم يزيد الثبات',
 lib/engine/design/loads/combination_engine.dart	label: 'U = 1.50 (D + L) — لو L ≤ 75٪ من D',
@@ -673,7 +673,7 @@ lib/engine/design/stair/stair_detailing.dart	'90° ({3} مستقيم)',
 lib/engine/design/stair/stair_detailing.dart	'M ${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN·m، '
 lib/engine/design/stair/stair_detailing.dart	'[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
 lib/engine/design/stair/stair_detailing.dart	'phi {0} mm، f_y {1}، fcu {2}',
-lib/engine/design/stair/stair_detailing.dart	'span/h = {0} مقابل {1} ({2} من جدول ٤-١٠{3})',
+lib/engine/design/stair/stair_detailing.dart	'span/h = {0} مقابل {1} ({2} من جدول ⁦4-10⁩{3})',
 lib/engine/design/stair/stair_detailing.dart	'{0} mm جوه من {1} لـ{2} mm',
 lib/engine/design/stair/stair_detailing.dart	'{0} ارتفاع صافي مقابل {1} اللي كود المباني بيطلبها',
 lib/engine/design/stair/stair_detailing.dart	'{0} تثبيت رأسي في هبوط {1} (بعد الغطاء)، والمطلوب {2} بكسرة '
@@ -685,7 +685,7 @@ lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م حديد سفلي و
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب في الوش العلوي',
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب في وش البسطة العلوي',
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب',
-lib/engine/design/stair/stair_detailing.dart	'{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.٤-٦٨)، على عزم '
+lib/engine/design/stair/stair_detailing.dart	'{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ⁦4-11⁩، ص.⁦4-68⁩)، على عزم '
 lib/engine/design/stair/stair_detailing.dart	'{0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 3-4-1 بيتحسب. {2}. '
 lib/engine/design/stair/stair_detailing.dart	'اكتب العمق والصف ده يفحص التثبيت الرأسي فيه.',
 lib/engine/design/stair/stair_detailing.dart	'الارتفاع الصافي بين القلبات',
@@ -700,7 +700,7 @@ lib/engine/design/stair/stair_detailing.dart	'الحديد هنا ملهاش ح�
 lib/engine/design/stair/stair_detailing.dart	'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
 lib/engine/design/stair/stair_detailing.dart	'السلم بيوصل {5} {6} المستوى. القلبات بتتختار من الأرضي للسقف '
 lib/engine/design/stair/stair_detailing.dart	'السلم',
-lib/engine/design/stair/stair_detailing.dart	'الشرخ بيرفض من غيره: فئة الغطاء في جدول ٢-١ لـ٢-٣ تصنيف تاني ومينفعش '
+lib/engine/design/stair/stair_detailing.dart	'الشرخ بيرفض من غيره: فئة الغطاء في جدول ⁦2-1⁩ لـ٢-٣ تصنيف تاني ومينفعش '
 lib/engine/design/stair/stair_detailing.dart	'القطاع أو رتبة الخرسانة مش موجودين للحساب',
 lib/engine/design/stair/stair_detailing.dart	'الكمرة عند منسوب البسطة',
 lib/engine/design/stair/stair_detailing.dart	'المراكز والسطر بيحكم عليهم بالبند ب (المراكز ١٫٣ طول تداخل على الأقل).',
@@ -742,10 +742,10 @@ lib/engine/design/stair/stair_detailing.dart	'لبسطة سيخ واحد، فم�
 lib/engine/design/stair/stair_detailing.dart	'لوحده، وأي حاجة بتزيد الارتفاع لازم تبقى في الارتفاع ده.',
 lib/engine/design/stair/stair_detailing.dart	'متكسر عند الكرانك',
 lib/engine/design/stair/stair_detailing.dart	'محتاجين {0} بالغطاء والحديد والكسرة، و{2} {1}',
-lib/engine/design/stair/stair_detailing.dart	'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب '
+lib/engine/design/stair/stair_detailing.dart	'مش محسوب — {0}، فجدول ⁦4-10⁩ مش بيعفي العنصر ده والبند ⁦3-4-1⁩ بيطلب '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — القطاع متحدد، بس الرحلة مفيهاش رتبة خرسانة أو صلب يتفحص '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — رتبة الحديد f_y مش في المشروع، وجدول 4-10 بيتقرأ من خلال '
-lib/engine/design/stair/stair_detailing.dart	'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨) مش مذكور للسلم ده، وفحص '
+lib/engine/design/stair/stair_detailing.dart	'مش محسوب — قطاع التعرض من جدول ⁦4-11⁩ (ص.⁦4-68⁩) مش مذكور للسلم ده، وفحص '
 lib/engine/design/stair/stair_detailing.dart	'مش منطبق — السلم ده مفيهوش أطوال متداخلة: كل علامة ماشية من بسطة '
 lib/engine/design/stair/stair_detailing.dart	'مطلوبة هناك',
 lib/engine/design/stair/stair_detailing.dart	'معفي بجدول 4-10 — {0}. النسبة اللي بتعفّي من الحساب هي اللي بتحكم، '

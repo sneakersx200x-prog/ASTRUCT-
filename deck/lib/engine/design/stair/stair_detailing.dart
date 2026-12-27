@@ -2869,7 +2869,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
             '(Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: '
             'enter it in "Sustained share of the live load" on the stair and '
             'the row calculates.',
-        'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب '
+        'مش محسوب — {0}، فجدول ⁦4-10⁩ مش بيعفي العنصر ده والبند ⁦3-4-1⁩ بيطلب '
             'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
             '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
             'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
@@ -2879,7 +2879,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           tpl(
             'span/h = {0} against {1} ({2} from table 4-10'
                 '{3})',
-            'span/h = {0} مقابل {1} ({2} من جدول ٤-١٠{3})',
+            'span/h = {0} مقابل {1} ({2} من جدول ⁦4-10⁩{3})',
             [
               e.ratio.toStringAsFixed(1),
               e.allowedRatio.toStringAsFixed(1),
@@ -2943,8 +2943,8 @@ StairCheck _crackWidthRow({
             'stated for this stair, and the crack check refuses without it: the '
             'cover class of tables 2-1 to 2-3 is a different classification and '
             'cannot be read across. Set the section and the width is checked.',
-        'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨) مش مذكور للسلم ده، وفحص '
-            'الشرخ بيرفض من غيره: فئة الغطاء في جدول ٢-١ لـ٢-٣ تصنيف تاني ومينفعش '
+        'مش محسوب — قطاع التعرض من جدول ⁦4-11⁩ (ص.⁦4-68⁩) مش مذكور للسلم ده، وفحص '
+            'الشرخ بيرفض من غيره: فئة الغطاء في جدول ⁦2-1⁩ لـ٢-٣ تصنيف تاني ومينفعش '
             'يتقرا بدلًا منه. حدد القطاع والعرض بيتحسب.',
         const [],
       ),
@@ -3012,7 +3012,7 @@ StairCheck _crackWidthRow({
     detail: tpl(
       '{0}  {1} against w_max = {2} (section {3} of table 4-11, p.4-68), on '
           'M_service = {4} at {5} bars of phi {6} per metre. Ec = {7} ({8}).',
-      '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.٤-٦٨)، على عزم '
+      '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ⁦4-11⁩، ص.⁦4-68⁩)، على عزم '
           'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8}).',
       [
         head,
