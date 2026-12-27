@@ -14,6 +14,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
+
+/// A model whose project holds the grades and the bar diameter the column
+/// design counts its bars in. The footings stand on those columns, so a model
+/// without them has no column design to stand on.
+BuildingModel _model() => BuildingModel(
+  inputs: ProjectInputs(
+    project: Project(
+      name: 'building',
+      modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{'fcu': 30, 'fy': 400, 'barDia': 16},
+      },
+    ),
+  ),
+);
 
 const _config = FootingsConfig(
   qAllow: 250,
@@ -35,7 +51,7 @@ void main() {
   });
 
   test('a project with grades gets a footing under every column', () {
-    final d = footingsForModel(BuildingModel(), config: _config);
+    final d = footingsForModel(_model(), config: _config);
     expect(d.missing, isEmpty);
     expect(d.skipped, isEmpty);
     expect(d.results, isNotEmpty);
@@ -47,7 +63,7 @@ void main() {
   });
 
   test('every column in the model is either designed or named', () {
-    final model = BuildingModel();
+    final model = _model();
     final d = footingsForModel(model, config: _config);
     final designed = d.inputs.map((i) => i.code.split('-').first).toSet();
     final named = d.skipped.map((s) => s.column).toSet();

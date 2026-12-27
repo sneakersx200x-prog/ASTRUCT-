@@ -10,6 +10,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 
 BuildingModel _building({required int floors, required double ground}) =>
     BuildingModel(
@@ -23,6 +25,15 @@ BuildingModel _building({required int floors, required double ground}) =>
       columnSideM: 0.5,
       beamWidthM: 0.25,
       slabThicknessM: 0.14,
+      // The project's grades and bar diameter, as the slab screen writes them.
+      inputs: ProjectInputs(
+        project: Project(
+          name: 'building',
+          modules: <String, Map<String, dynamic>>{
+            'slab': <String, dynamic>{'fcu': 30, 'fy': 400, 'barDia': 16},
+          },
+        ),
+      ),
     );
 
 void main() {
@@ -46,6 +57,7 @@ void main() {
     const ColumnsConfig empty = ColumnsConfig();
     expect(empty.missing, contains('columns.missing.floors'));
     expect(empty.missing, contains('columns.missing.cover'));
+    expect(empty.missing, contains('columns.missing.barDia'));
     expect(empty.missing, contains('columns.missing.hGround'));
     // And a design on it is empty, not a design of a building nobody stated.
     final ColumnsDesign d = ColumnsDesign(empty, const <ColumnLocation>[]);

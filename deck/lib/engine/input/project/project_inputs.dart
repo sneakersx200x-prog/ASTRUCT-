@@ -166,17 +166,23 @@ class MaterialsReadiness {
   const MaterialsReadiness({
     required this.fcu,
     required this.fy,
+    this.barDiaMm,
     required this.unset,
     required this.demo,
   });
 
   final double? fcu, fy;
+
+  /// The main bar diameter the project states, from the field beside the two
+  /// grades. Null when it is not entered: a column design counts its bars in
+  /// this diameter, so a 16 nobody typed is a section nobody chose.
+  final double? barDiaMm;
   final List<String> unset;
 
   /// True when no project is open and the values are the app's own.
   final bool demo;
 
-  bool get complete => fcu != null && fy != null;
+  bool get complete => fcu != null && fy != null && barDiaMm != null;
 }
 
 /// The project's own loads, computed from the values on the loads screen.
@@ -209,18 +215,23 @@ MaterialsReadiness materialsReadiness(ProjectInputs i) {
     return const MaterialsReadiness(
       fcu: null,
       fy: null,
-      unset: ['f_cu', 'f_y'],
+      unset: ['f_cu', 'f_y', 'bar_db'],
       demo: true,
     );
   }
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();
+  // The bar diameter sits in the same module as the two grades: one field, one
+  // home, one writer - the slab screen's own field writes it.
+  final barDia = p.value<num>('slab', 'barDia')?.toDouble();
   return MaterialsReadiness(
     fcu: fcu,
     fy: fy,
+    barDiaMm: barDia != null && barDia > 0 ? barDia : null,
     unset: [
       if (fcu == null || fcu <= 0) 'f_cu',
       if (fy == null || fy <= 0) 'f_y',
+      if (barDia == null || barDia <= 0) 'bar_db',
     ],
     demo: false,
   );

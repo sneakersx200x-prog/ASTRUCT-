@@ -136,11 +136,9 @@ class ColumnsConfig {
     // them designs another building. [modelColumnDesign] fills them from the
     // model; a caller that has no building states them or gets no design.
     double? coverMm,
-    // The bar the design counts its own bars in. Kept as a default on purpose:
-    // the project has no bar-diameter input yet, so this is the design's chosen
-    // bar and not a building fact. It is the one number of the six that still
-    // has no home in the project - see deck/docs/findings.md.
-    this.barDiaMm = 16,
+    // The bar the design counts its bars in: the project's own, from the bar
+    // diameter field beside the grades, and not the engine's 16.
+    double? barDiaMm,
     this.stirrupDiaMm = 8,
     int? nFloors,
     this.floorsPerGroup = 3,
@@ -192,6 +190,7 @@ class ColumnsConfig {
     // a cap nobody can reach is a guard nobody has seen work.
     this.settlePassCap = 6,
   })  : _coverMm = coverMm,
+        _barDiaMm = barDiaMm,
         _nFloors = nFloors,
         _hGroundM = hGroundM,
         _hTypicalM = hTypicalM,
@@ -214,6 +213,7 @@ class ColumnsConfig {
     if (fcu == null) 'columns.missing.fcu',
     if (fy == null) 'columns.missing.fy',
     if (_coverMm == null) 'columns.missing.cover',
+    if (_barDiaMm == null) 'columns.missing.barDia',
     if (_nFloors == null) 'columns.missing.floors',
     if (_hGroundM == null) 'columns.missing.hGround',
     if (_hTypicalM == null) 'columns.missing.hTypical',
@@ -237,7 +237,7 @@ class ColumnsConfig {
   }
 
   final double? _coverMm;
-  final double barDiaMm;
+  final double? _barDiaMm;
   final double stirrupDiaMm;
   final int? _nFloors;
   final int floorsPerGroup;
@@ -253,6 +253,7 @@ class ColumnsConfig {
   /// height of zero is a number nobody computed, and the throw names the field
   /// and what was missing.
   double get coverMm => _coverMm ?? _absent('coverMm');
+  double get barDiaMm => _barDiaMm ?? _absent('barDiaMm');
   int get nFloors => _nFloors ?? _absent('nFloors');
   double get hGroundM => _hGroundM ?? _absent('hGroundM');
   double get hTypicalM => _hTypicalM ?? _absent('hTypicalM');
@@ -453,12 +454,13 @@ class ColumnsConfig {
     required double hGroundM,
     required double hTypicalM,
     double? coverMm,
+    double? barDiaMm,
     double? beamMaxDepthMm,
   }) => ColumnsConfig(
     fcu: fcu,
     fy: fy,
     coverMm: coverMm ?? _coverMm,
-    barDiaMm: barDiaMm,
+    barDiaMm: barDiaMm ?? _barDiaMm,
     stirrupDiaMm: stirrupDiaMm,
     nFloors: nFloors,
     floorsPerGroup: floorsPerGroup,
@@ -1610,8 +1612,9 @@ ColumnsConfig columnsConfigForModel(BuildingModel model, ColumnsConfig config) {
     hGroundM: heights.first,
     hTypicalM: heights.length > 1 ? heights[1] : heights.first,
     beamMaxDepthMm: model.beamDepthM * 1000,
-    // The project's own column cover, unless the caller stated one.
+    // The project's own column cover and bar diameter, unless stated.
     coverMm: config._coverMm ?? coverInputs(model.inputs).columnMm,
+    barDiaMm: config._barDiaMm ?? materialsReadiness(model.inputs).barDiaMm,
   );
 }
 

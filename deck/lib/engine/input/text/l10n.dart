@@ -2340,6 +2340,7 @@ const Map<String, String> _ar = {
   'Largest bar that works': 'أكبر قطر يشتغل',
   'WORKING': 'شغال',
   'f_cu': 'fcu',
+  'bar_db': 'قطر حديد التسليح',
   'fcu': 'fcu',
   'fy': 'fy',
   'Nothing on this sheet is a design until these are entered.':
@@ -4050,6 +4051,7 @@ const Map<String, String> _ar = {
   'columns.missing.fcu': 'رتبة الخرسانة f_cu',
   'columns.missing.fy': 'رتبة الحديد f_y',
   'columns.missing.cover': 'الغطاء الخرساني للأعمدة',
+  'columns.missing.barDia': 'قطر حديد التسليح',
   'columns.missing.floors': 'عدد الأدوار',
   'columns.missing.hGround': 'ارتفاع الدور الأرضي',
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',

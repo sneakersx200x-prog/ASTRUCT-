@@ -21,6 +21,7 @@ ColumnsConfig _config({int cap = 6}) => ColumnsConfig(
   // The fixture's building, stated: a config with no storeys and no cover is
   // refused before the loop runs, and this test is about the loop.
   coverMm: 25,
+  barDiaMm: 16,
   nFloors: 5,
   hGroundM: 3.5,
   hTypicalM: 3.0,
