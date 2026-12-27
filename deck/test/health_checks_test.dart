@@ -13,6 +13,17 @@ void main() {
     expect(kHealthChecks.first.expected, '30.0');
   });
 
+  test('the check names its clause and its sheet, so the number is traceable', () {
+    final HealthCheck c = kHealthChecks.first;
+    // 7-3-3-1 is the clear-spacing rule. 2-2-2-1 is the aggregate-size rule and
+    // gives a different number; a check that drifted onto it would still pass
+    // silently on the wrong member, so the name has to say which one it is.
+    expect(c.name, contains('7-3-3-1'));
+    expect(c.name, isNot(contains('2-2-2-1')));
+    expect(c.source, contains('b499pz'));
+    expect(c.source, contains('C270'));
+  });
+
   test('the engine reaches the workbook floor for the pile cap case', () {
     final HealthReport report = HealthReport.runAll(kHealthChecks);
     final String detail = report.results

@@ -12,13 +12,24 @@ enum HealthStatus { pass, fail, notRun }
 
 /// One check: a named engine case whose result is compared to the sheet's value.
 class HealthCheck {
-  const HealthCheck({required this.name, required this.expected, required this.run});
+  const HealthCheck({
+    required this.name,
+    required this.expected,
+    required this.run,
+    this.source = '',
+  });
 
   /// Shown in the details sheet, e.g. "SUM-PU".
   final String name;
 
   /// The sheet's value, as written. Empty means "no reference value".
   final String expected;
+
+  /// Where the expected value came from: the workbook's file name and date and
+  /// the cell it was read from. Shown under the check, so a number on this
+  /// screen can always be traced back to the sheet it came from — and so a
+  /// reader can tell when the sheet behind it has moved on.
+  final String source;
 
   /// Runs the engine on the reference case. Returns null when the engine is
   /// not wired yet (it must not pretend to have passed).
@@ -113,11 +124,18 @@ class HealthReport {
 /// at the same number from the same rule before the dot may go green; if it
 /// ever stops matching, the dot turns red and the detail line shows both
 /// numbers. A check that cannot be compared is not registered here.
+/// The clause is in the name on purpose. `cl 7-3-3-1` limits the CLEAR SPACING
+/// between bars, floor = max(φb, 1.5 × max aggregate). It is not the aggregate
+/// rule of `cl 2-2-2-1`, where the aggregate size itself is held to two thirds
+/// of the clear spacing. Both are real, both belong in the app, and they are
+/// different numbers: comparing the wrong one of the two would show a green dot
+/// over a member that fails, and nobody looks twice at a green dot.
 const List<HealthCheck> kHealthChecks = <HealthCheck>[
   HealthCheck(
-    name: 'التباعد الصافي · كاب خوازيق C270',
+    name: 'التباعد الصافي · cl 7-3-3-1 · كاب خوازيق C270',
     expected: '30.0',
     run: _pileCapSpacingFloor,
+    source: 'b499pz · 23 ديسمبر 2026 · Pile Cap!C270 + Inputs!C109',
   ),
 ];
 

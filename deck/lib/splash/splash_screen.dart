@@ -320,6 +320,15 @@ void showHealthSheet(BuildContext context, HealthReport report) {
                           r.detail,
                           style: TextStyle(color: t.muted, fontSize: 11, letterSpacing: 0),
                         ),
+                        if (r.check.source.isNotEmpty)
+                          Text(
+                            'من ${r.check.source}',
+                            style: TextStyle(
+                              color: t.muted.withValues(alpha: 0.75),
+                              fontSize: 10,
+                              letterSpacing: 0,
+                            ),
+                          ),
                       ],
                     ),
                   ),
