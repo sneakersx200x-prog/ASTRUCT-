@@ -1567,6 +1567,23 @@ class WallsEngine {
       ),
     );
 
+    // 6-5-3-6, printed p.6-64: the in-plane shear of a wall. The RC Design
+    // Suite `Walls` sheet records that this clause is written for unreinforced
+    // walls and that the reinforced walls in this project are designed as
+    // columns instead. That is a recorded judgment, not a verified check: the
+    // page has not been read against the 2025 print here, and the row says so
+    // rather than carrying a verdict it did not earn.
+    out.add(
+      StepValue.notComputed(
+        'in_plane_shear_6_5_3_6',
+        'cl 6-5-3-6, p.6-64 recorded judgment, not a verified check: the RC '
+            'Design Suite Walls sheet reads this clause as applying to '
+            'unreinforced walls, with the reinforced walls in this project '
+            'designed as columns. The page has not been read here against the '
+            '2025 print.',
+      ),
+    );
+
     return out;
   }
 }
