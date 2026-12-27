@@ -101,7 +101,7 @@ WallThickness wallThickness({
   final governing = floorApplies && floor > gate ? floor : gate;
   final governingClause = floorApplies && floor > gate
       ? '6-8-3-2 (hu/10)'
-      : '6-5-2-1-2-ج';
+      : pickText('6-5-2-1-2-ج', '6-5-2-1-2 (c)');
   final stated = seismic != null;
   final String note;
   if (seismic == false) {
@@ -658,13 +658,15 @@ CriticalRegion criticalRegionLength({
   if (withoutCap > cap) {
     return CriticalRegion(
       lengthMm: cap,
-      governedBy: 'سقف 2 × L_w',
+      governedBy: pickText('سقف 2 × L_w', 'capped at 2 × L_w'),
       capped: true,
     );
   }
   return CriticalRegion(
     lengthMm: withoutCap,
-    governedBy: sixth > wallLengthMm ? 'سدس الارتفاع h_w/6' : 'طول الحائط L_w',
+    governedBy: sixth > wallLengthMm
+        ? pickText('سدس الارتفاع h_w/6', 'a sixth of the height h_w/6')
+        : pickText('طول الحائط L_w', 'the wall length L_w'),
     capped: false,
   );
 }
@@ -1398,13 +1400,13 @@ class WallsEngine {
     // 14 — fire, 2-4-4-3-2-5 p.2-40 and Table 2-29 p.2-41.
     final fm = i.fireMin;
     const durations = [30, 60, 90, 120, 180, 240];
-    const durAr = {
-      30: '٣٠ دقيقة',
-      60: 'ساعة',
-      90: 'ساعة ونصف',
-      120: 'ساعتين',
-      180: '٣ ساعات',
-      240: '٤ ساعات',
+    final durAr = {
+      30: pickText('٣٠ دقيقة', '30 minutes'),
+      60: pickText('ساعة', '1 hour'),
+      90: pickText('ساعة ونصف', '1.5 hours'),
+      120: pickText('ساعتين', '2 hours'),
+      180: pickText('٣ ساعات', '3 hours'),
+      240: pickText('٤ ساعات', '4 hours'),
     };
     if (fm == null) {
       out.add(
