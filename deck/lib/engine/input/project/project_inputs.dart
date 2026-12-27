@@ -16,14 +16,23 @@ class ProjectInputs {
     this.project,
     this.beamWidthMm = 250,
     this.columnLeastDimensionMm = 300,
-  });
+  }) : supplied = true;
 
   /// No project open: the app's own demo values, which is what every screen
   /// showed before a project existed.
+  /// Nothing was handed in. It exists for a call site that cannot take the
+  /// parameter yet, and it refuses: every value it is asked for is named as
+  /// missing, so a design that gets one by accident returns a refusal rather
+  /// than a beam designed on the demo's numbers.
   const ProjectInputs.empty()
     : project = null,
       beamWidthMm = 250,
-      columnLeastDimensionMm = 300;
+      columnLeastDimensionMm = 300,
+      supplied = false;
+
+  /// False only for [ProjectInputs.empty]. A design that reads an input it was
+  /// not given must say so, and this is how it knows.
+  final bool supplied;
 
   final Project? project;
 
@@ -78,6 +87,10 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   /// only ever used to keep a number in the field: with a project open and the
   /// value missing, the key is named in [unset] and the screens refuse.
   double read(String key, double placeholder, String label) {
+    if (!i.supplied) {
+      unset.add(label);
+      return placeholder;
+    }
     if (p == null) return placeholder; // demo building: the app's values
     final v = p.value<num>('cover', key)?.toDouble();
     if (v == null || v <= 0) {
@@ -90,6 +103,10 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   // Exposure and aggregate decide the cover, so a guessed one is a guessed
   // requirement: a project that has not chosen them gets no cover verdict.
   String choice(String key, String fallback, String label) {
+    if (!i.supplied) {
+      unset.add(label);
+      return fallback;
+    }
     if (p == null) return fallback;
     final v = p.value<String>('cover', key);
     if (v == null || v.isEmpty) {
@@ -138,7 +155,7 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     ),
     beamContinuous: true,
   );
-  return CoverReadiness(covers: covers, unset: unset, demo: p == null);
+  return CoverReadiness(covers: covers, unset: unset, demo: p == null && i.supplied);
 }
 
 class MaterialsReadiness {
