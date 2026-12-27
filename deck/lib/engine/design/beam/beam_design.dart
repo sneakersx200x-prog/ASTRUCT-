@@ -496,6 +496,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   var flexureOnly = 0.0;
+  // True when a candidate was dropped because its torsion could not be
+  // computed. Without this the failure below says no section fits, and the
+  // reason it does not fit is a torsion calculation that never ran.
+  var torsionUncomputed = false;
 
   (bool, BeamResult, double, double, double, double) tryAt(
     double depth,
@@ -666,6 +670,14 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       if (area >= bestArea) continue;
       final (ok, r, d2, w2, legs, bar) = tryAt(depth, w, cap: true);
       if (ok) {
+        // A candidate whose torsion could not be computed is not a section that
+        // is too small for it: it is a check that never ran, and the failure
+        // sentence below has to say which of the two stopped the search.
+        if (inp.torsionKNm > 0 &&
+            (r.torsion == null || r.torsion!.refused || r.torsion!.steel == null)) {
+          torsionUncomputed = true;
+          continue;
+        }
         best = r;
         bestDepth = d2;
         bestWidth = w2;
@@ -729,9 +741,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
           'check for bearing (cl 4-2-4-1, p.4-49)',
-      assumptions: const [
+      assumptions: <String>[
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
+        if (torsionUncomputed)
+          'The torque of this beam could not be computed for any of the candidates, so the '
+              'search was stopped by a torsion calculation that never ran rather than by a '
+              'section that is too small: the row is partial, not failed.',
       ],
     );
   }
@@ -746,7 +762,16 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
       [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
     );
-  } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
+  } else if (flexureOnly <= 0) {
+    // No depth up to the limit carried the moment on flexure alone: the section
+    // was driven by shear. Without this branch the search's answer fell through
+    // to the sentence below and read as if flexure had settled it.
+    governing = gov(
+      'not settled by flexure alone: no depth up to the limit carried the moment on flexure alone, '
+      'so the section was driven by shear and the buildable stirrup spacing ({0} mm)',
+      [bestDepth.toStringAsFixed(0)],
+    );
+  } else if (flexureOnly < bestDepth) {
     governing = gov(
       'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
       [flexureOnly.toStringAsFixed(0)],
