@@ -520,7 +520,9 @@ class StairDrawing {
         const SheetPoint(0, 0),
         SheetPoint(run, 0),
         '${(run / 1000).toStringAsFixed(2)} m',
-        offset: -140,
+        // Below the flight, which is +y on the model: at -140 the dimension
+        // was drawn inside the flight and its label landed on a step line.
+        offset: 140,
       ),
     );
     dims.add(
@@ -1799,6 +1801,25 @@ class StairDrawing {
         'WAIST',
         heightMm: 16,
         align: SheetAlign.centre,
+      ),
+    );
+    // The two blue lines are two different bars, and a reader who measures to
+    // the wrong one reads a cover of 26 instead of 20. Each line says which bar
+    // it is, at its own left end.
+    texts.add(
+      SheetText(
+        SheetPoint(w - 10, barY + 26),
+        'S1',
+        heightMm: 16,
+        align: SheetAlign.right,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(w - 10, distY + 26),
+        cantilever ? 'C2' : 'S3',
+        heightMm: 16,
+        align: SheetAlign.right,
       ),
     );
     // The bars are a diameter and a spacing on site; two circles alone say the

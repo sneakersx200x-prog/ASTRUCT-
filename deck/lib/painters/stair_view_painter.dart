@@ -449,8 +449,30 @@ class StairViewPainter extends CustomPainter {
     if (box.bottom + shiftY > _size.height - edge) {
       shiftY = _size.height - edge - box.bottom;
     }
-    final Offset pulled = anchor + Offset(shiftX, shiftY);
-    paintedLabelRects.add(box.shift(Offset(shiftX, shiftY)));
+    // A label that lands on a concrete or bar line is a label the line runs
+    // through - the fault that put `2.37 m` across a step line on the plan.
+    // The lines are already on the canvas by the time a label is drawn, so the
+    // box is moved off them: a few pixels at a time, up then down, until it is
+    // clear. A label belongs beside the line, not on it.
+    Rect placed = box.shift(Offset(shiftX, shiftY));
+    for (var step = 0; step <= 6; step++) {
+      final double dy = step.isEven ? step * 4.0 : -step * 4.0;
+      final Rect candidate = box.shift(Offset(shiftX, shiftY + dy));
+      if (candidate.top < edge || candidate.bottom > _size.height - edge) continue;
+      if (!paintedLines.any((List<Offset> l) => _crosses(candidate, l[0], l[1]))) {
+        placed = candidate;
+        break;
+      }
+    }
+    final Offset pulled = Offset(
+      placed.left + (align == SheetAlign.left
+          ? 0
+          : align == SheetAlign.centre
+              ? measure.width / 2
+              : measure.width),
+      placed.bottom,
+    );
+    paintedLabelRects.add(placed);
     paintedLabelTexts.add(text);
     drawText(
       canvas,
@@ -468,6 +490,31 @@ class StairViewPainter extends CustomPainter {
       maxWidth: _boxWidth,
       background: ground,
     );
+  }
+
+  /// Whether the segment a-b passes through the box.
+  static bool _crosses(Rect box, Offset a, Offset b) {
+    if (box.contains(a) || box.contains(b)) return true;
+    final List<Offset> corners = <Offset>[
+      box.topLeft,
+      box.topRight,
+      box.bottomRight,
+      box.bottomLeft,
+    ];
+    for (var i = 0; i < 4; i++) {
+      if (_segmentsCross(a, b, corners[i], corners[(i + 1) % 4])) return true;
+    }
+    return false;
+  }
+
+  static bool _segmentsCross(Offset p1, Offset p2, Offset p3, Offset p4) {
+    double cross(Offset o, Offset a, Offset b) =>
+        (a.dx - o.dx) * (b.dy - o.dy) - (a.dy - o.dy) * (b.dx - o.dx);
+    final double d1 = cross(p3, p4, p1);
+    final double d2 = cross(p3, p4, p2);
+    final double d3 = cross(p1, p2, p3);
+    final double d4 = cross(p1, p2, p4);
+    return ((d1 > 0) != (d2 > 0)) && ((d3 > 0) != (d4 > 0));
   }
 
   @override

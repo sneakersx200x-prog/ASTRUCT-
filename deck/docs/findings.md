@@ -121,3 +121,13 @@ It is not committed as a passing test, because it is not passing: the plan's run
 dimension has to move clear of the step lines before the guard can be turned on.
 The painter already records what the check needs (`paintedLabelRects`,
 `paintedLabelTexts`, `paintedLines`).
+
+## The line-weight rule needs one more distinction
+
+`concrete is heavy, everything else light` holds on the detail and not on the
+plan: a plan's step lines are concrete edges and they are light on purpose - a
+plan with every going drawn heavy is a black rectangle. The geometry has one
+`concrete` layer for both the outline and the divisions, so the rule is tested
+on the detail, where every concrete line is a face. Before it can be global the
+layer set needs an outline and a division, and that is the stair agent's
+contract, not this branch's.

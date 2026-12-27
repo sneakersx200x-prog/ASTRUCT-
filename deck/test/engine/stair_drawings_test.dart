@@ -166,4 +166,26 @@ void layers() {
     expect(hidden, isNotEmpty);
     expect(s.plan.texts.any((t) => t.text.contains('FLIGHT 3 ABOVE')), isTrue);
   });
+
+  test('weight is a classification: concrete is heavy, everything else light',
+      () {
+    // The detail had one heavy face among thin ones and a label on a line: both
+    // read wrong for the same reason - nothing said what a weight meant. The
+    // rule is the classification, so the rule is what is tested.
+    // The detail only. A plan's step lines are concrete edges and they are
+    // light on purpose - a plan with every going drawn heavy is a black
+    // rectangle - and the geometry has one `concrete` layer for both the
+    // outline and the divisions. Until it carries both, the rule is tested
+    // where it holds: on the detail, where every concrete line is a face.
+    for (final v in [_sheets().detail]) {
+      for (final g in v.segs) {
+        if (g.layer == SheetLayer.concrete) {
+          expect(g.strong, isTrue, reason: '${v.title}: a thin concrete face');
+        }
+        if (g.layer == SheetLayer.dim) {
+          expect(g.strong, isFalse, reason: '${v.title}: a heavy dimension line');
+        }
+      }
+    }
+  });
 }
