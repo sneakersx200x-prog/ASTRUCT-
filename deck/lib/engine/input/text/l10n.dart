@@ -1394,6 +1394,8 @@ const Map<String, String> _ar = {
   'links': 'كانات',
   'dowels': 'أسياخ الربط',
   'bottom': 'سفلي',
+  'model.loadsMissing': 'المشروع ناقصه {0}',
+  'model.loadConflict': 'حمل التصميم والأحمال مش متفقين: {0}',
   'seismic.need.soil': 'فئة التربة — بتحدد معاملات التربة وSd',
   'seismic.need.spectrum': 'نوع الطيف (1) أو (2) — بيحدد عوامل التربة وSd',
   'seismic.need.importance': 'مجموعة الأهمية — بتحدد gamma_I',

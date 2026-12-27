@@ -364,6 +364,22 @@ class BuildingModel {
   double? get designLoadKnm2 =>
       designLoadConflict != null ? null : loads.factoredKnm2;
 
+  /// The same reason as a dictionary key and its argument, so a screen prints
+  /// it in the reader's language. [designLoadMissing] stays as the fallback for
+  /// a caller with no dictionary; the screen prefers this pair.
+  String? get designLoadMissingKey {
+    if (designLoadConflict != null) return 'model.loadConflict';
+    if (!loads.complete) return 'model.loadsMissing';
+    return null;
+  }
+
+  /// What fills the key's slot: the missing loads, or the disagreement.
+  String? get designLoadMissingArg {
+    if (designLoadConflict != null) return designLoadConflict;
+    if (!loads.complete) return loads.missing.join(' and ');
+    return null;
+  }
+
   /// Why there is no design load, in one sentence, or null when there is one.
   String? get designLoadMissing {
     if (designLoadConflict != null) {
