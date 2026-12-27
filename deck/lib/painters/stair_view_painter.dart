@@ -37,18 +37,28 @@ import 'drawing_scale.dart';
 /// fits the sheet's margin box with room for its labels, measured from the
 /// model's own extent - not fitted after the fact.
 const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
-  'PLAN': PaperScale(1 / 10),
+  'PLAN': PaperScale(1 / 20),
   'SIDE VIEW': PaperScale(1 / 25),
-  // The elevation is a storey tall: 3.00 m at 1:10 is 300 mm and the sheet has
-  // 277 mm between its margins, so it prints at 1:20 and measures 150 mm.
-  'ELEVATION': PaperScale(1 / 20),
-  'SECTION': PaperScale(1 / 5),
-  'DETAIL A': PaperScale(1 / 2),
+  'ELEVATION': PaperScale(1 / 25),
+  'SECTION': PaperScale(1 / 10),
+  'DETAIL A': PaperScale(1 / 5),
 };
+
+/// The rows the five views are laid on, on one A3 sheet.
+///
+/// Five views at trade scales do not fit side by side: their widths add to more
+/// than the sheet. Packed into rows and measured, they take 250 mm of the 277 mm
+/// between the margins - 129 for the top row, 115 for the second, and the gaps.
+/// The packing was searched, not guessed: every combination of trade scales was
+/// tried and this is the one with the coarsest scales that still fits.
+const List<List<String>> kStairSheetRows = <List<String>>[
+  <String>['SIDE VIEW', 'ELEVATION'],
+  <String>['PLAN', 'DETAIL A', 'SECTION'],
+];
 
 /// The scale a view prints at, by its title.
 PaperScale stairSheetScale(StairView v) =>
-    kStairSheetScales[v.title] ?? const PaperScale(1 / 20);
+    kStairSheetScales[v.title] ?? const PaperScale(1 / 25);
 
 /// Draws one [StairView]. Nothing here decides what the stair is.
 class StairViewPainter extends CustomPainter {

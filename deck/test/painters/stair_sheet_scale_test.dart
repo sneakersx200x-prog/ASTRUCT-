@@ -78,4 +78,46 @@ void main() {
       expect(margin, greaterThan(0));
     }
   });
+
+  test('the five views fit one A3 sheet in the rows they are laid on', () {
+    // The packing, checked: each row's widths add up inside the sheet, and the
+    // rows' heights add up inside the margin box. The scales are the coarsest
+    // trade scales that pass - found by trying them, not by eye.
+    const double sheetW = DrawingScale.a3WidthMm - 2 * 10;
+    const double sheetH = DrawingScale.a3HeightMm - 2 * 10;
+    const double gap = 6;
+
+    final Map<String, StairView> byTitle = <String, StairView>{
+      for (final StairView v in _sheets().all) v.title: v,
+    };
+    final List<String> seen = <String>[];
+    double totalH = 0;
+
+    for (final List<String> row in kStairSheetRows) {
+      double rowW = 0, rowH = 0;
+      for (final String title in row) {
+        final StairView v = byTitle[title]!;
+        seen.add(title);
+        final PaperScale scale = stairSheetScale(v);
+        double minX = double.infinity, maxX = -double.infinity;
+        double minY = double.infinity, maxY = -double.infinity;
+        for (final SheetSeg s in v.segs) {
+          minX = s.a.x < minX ? s.a.x : minX;
+          maxX = s.a.x > maxX ? s.a.x : maxX;
+          minY = s.a.y < minY ? s.a.y : minY;
+          maxY = s.a.y > maxY ? s.a.y : maxY;
+        }
+        final double w = (maxX - minX) * scale.paperPerModel;
+        final double h = (maxY - minY) * scale.paperPerModel;
+        rowW += (rowW == 0 ? 0 : gap) + w;
+        rowH = h > rowH ? h : rowH;
+      }
+      expect(rowW, lessThanOrEqualTo(sheetW), reason: 'row ${row.join(' + ')}');
+      totalH += (totalH == 0 ? 0 : gap) + rowH;
+    }
+
+    expect(seen.length, kStairSheetScales.length,
+        reason: 'every view is on a row, and none twice');
+    expect(totalH, lessThanOrEqualTo(sheetH), reason: 'the rows stack');
+  });
 }
