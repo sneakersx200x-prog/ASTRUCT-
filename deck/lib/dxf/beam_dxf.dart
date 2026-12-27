@@ -290,10 +290,11 @@ class BeamDxf {
     row('TOP: ${top.label}  As ${_whole(asNeg)} mm2');
     row('As min = ${_whole(asMin)} mm2');
     row('LINKS Ø${_whole(stirrup)} @ ${_whole(spacing)} c/c');
-    row(
-      'ECP 203-2025 · dimensions in mm · bar call from the schedule',
-      size: 60,
-    );
+    // Two lines, not one: the sentence ran off the sheet at the section's own
+    // width, and a note that ends where the paper ends is a note with its last
+    // words missing.
+    row('ECP 203-2025 · dimensions in mm', size: 60);
+    row('bar call from the schedule', size: 60);
   }
 
   static void _titleStrip(

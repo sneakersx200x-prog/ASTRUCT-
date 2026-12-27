@@ -38,6 +38,14 @@ void drawText(
   TextStyle style, {
   Alignment align = Alignment.center,
   double maxWidth = 260,
+  /// A colour to clear behind the words before they are drawn.
+  ///
+  /// A label written over a grid is a label a rule runs through: `بحر · 3.00`
+  /// printed with the elevation's own vertical line crossing the word, which
+  /// reads as two broken words and not as one label. Any text drawn over a
+  /// drawing's lines carries the drawing's background behind it.
+  Color? background,
+  double backgroundPadding = 2,
 }) {
   final TextPainter tp = TextPainter(
     text: TextSpan(text: text, style: style),
@@ -49,6 +57,17 @@ void drawText(
     anchor.dx - tp.width * (align.x + 1) / 2,
     anchor.dy - tp.height * (align.y + 1) / 2,
   );
+  if (background != null) {
+    canvas.drawRect(
+      Rect.fromLTWH(
+        o.dx - backgroundPadding,
+        o.dy - backgroundPadding,
+        tp.width + 2 * backgroundPadding,
+        tp.height + 2 * backgroundPadding,
+      ),
+      Paint()..color = background,
+    );
+  }
   tp.paint(canvas, o);
 }
 
@@ -60,11 +79,12 @@ void drawTextRotated(
   TextStyle style, {
   double angle = -math.pi / 2,
   Alignment align = Alignment.center,
+  Color? background,
 }) {
   canvas.save();
   canvas.translate(anchor.dx, anchor.dy);
   canvas.rotate(angle);
-  drawText(canvas, text, Offset.zero, style, align: align);
+  drawText(canvas, text, Offset.zero, style, align: align, background: background);
   canvas.restore();
 }
 

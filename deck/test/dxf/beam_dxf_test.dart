@@ -21,7 +21,10 @@ void main() {
   const spacingMm = 150.0;
   const asPos = 603.0;
   const asNeg = 339.0;
-  const asMin = 200.0;
+  // The engine's own floor for this section: cl 4-2-1-2-ج, mu_min b d with
+  // mu_min = 0.225 sqrt(30)/400, which is 436.7 mm2 against the 375 the
+  // percentage floor gives.
+  const asMin = 436.7;
 
   final bottom = beamBarLayout(
     requiredMm2: asPos,
@@ -95,7 +98,7 @@ void main() {
     expect(dxf.contains('COVER 25 mm'), isTrue);
     expect(dxf.contains('LINKS Ø8 @ 150 c/c'), isTrue);
     expect(dxf.contains('As 603 mm2'), isTrue);
-    expect(dxf.contains('As min = 200 mm2'), isTrue);
+    expect(dxf.contains('As min = 437 mm2'), isTrue);
     // The span is on the sheet, in metres, from the number it was handed.
     expect(dxf.contains('SPAN 6.00 m'), isTrue);
   });
