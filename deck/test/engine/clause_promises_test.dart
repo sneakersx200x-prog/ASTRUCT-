@@ -58,8 +58,11 @@ void main() {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
-    expect(kTestedClauseNoteHashes.length, 12);
-    expect(open.length, 300);
+    // deck-main counts 12 tested notes and 300 open. The top mesh brings two
+    // more notes - the requirement line and its verdict line - and one entry
+    // whose note no longer exists in any engine was removed.
+    expect(kTestedClauseNoteHashes.length, 14);
+    expect(open.length, 301);
   });
 }
 
