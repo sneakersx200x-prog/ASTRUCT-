@@ -75,15 +75,28 @@ void main() {
     );
   });
 
-  test('no steel class means no number', () {
-    expect(
-      minimumSlabSteelPerMeterMm2(
-        thicknessMm: 200,
-        fy: 420,
-        fcu: 30,
-      ),
-      isNull,
-    );
+  test('no steel class falls back to the mild floor, the larger one', () {
+    final assumed = minimumSlabSteelPerMeterMm2(
+      thicknessMm: 200,
+      fy: 420,
+      fcu: 30,
+    )!;
+    final mild = minimumSlabSteelPerMeterMm2(
+      thicknessMm: 200,
+      fy: 420,
+      fcu: 30,
+      steelClass: SlabSteelClass.mild,
+    )!;
+    final deformed = minimumSlabSteelPerMeterMm2(
+      thicknessMm: 200,
+      fy: 420,
+      fcu: 30,
+      steelClass: SlabSteelClass.highStrength,
+    )!;
+    expect(assumed, closeTo(mild, 1e-9));
+    expect(assumed, greaterThan(deformed));
+    expect(slabSteelClassAssumed(420), isFalse);
+    expect(slabSteelClassAssumed(320), isTrue);
   });
 
   test('the floor is on the gross section, not on d', () {
@@ -154,16 +167,15 @@ void main() {
       }
     });
 
-    test('fy 320 has no class and so no minimum', () {
-      expect(
-        minimumSlabSteelPerMeterMm2(
-          thicknessMm: 200,
-          fy: 320,
-          fcu: 30,
-          steelClass: slabSteelClassForFy(320),
-        ),
-        isNull,
-      );
+    test('fy 320 has no class: the mild floor stands in and says so', () {
+      final v = minimumSlabSteelPerMeterMm2(
+        thicknessMm: 200,
+        fy: 320,
+        fcu: 30,
+        steelClass: slabSteelClassForFy(320),
+      )!;
+      expect(v, closeTo(500, 1e-9));
+      expect(slabSteelClassAssumed(320), isTrue);
     });
   });
 

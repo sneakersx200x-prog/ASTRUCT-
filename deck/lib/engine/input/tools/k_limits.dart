@@ -74,17 +74,33 @@ SlabSteelClass? slabSteelClassForFy(double fy) {
 /// Null when the steel class is not given: the class picks the floor, and a
 /// caller that has not said which steel it is has not asked a question this
 /// clause answers.
+/// When in doubt, take the direction that adds steel, not the one that removes
+/// it.
+///
+/// That rule is why a steel class nobody stated falls back to the mild floor
+/// and not to the deformed one: 0.25% is the larger of the two, so a slab sized
+/// on the stand-in is heavier than the clause asks and never lighter. The beam
+/// engine has read its own floor this way since it was written (see
+/// `beamMinSteelPercent`); the slabs were the outlier, applying the smaller
+/// floor to every grade and under-designing by 31 per cent at f_y 350.
+///
+/// [slabSteelClassAssumed] tells a row that the floor it used is the stand-in,
+/// so the row can say REVIEW rather than present it as the answer.
 double? minimumSlabSteelPerMeterMm2({
   required double thicknessMm,
   required double fy,
   required double fcu,
   SlabSteelClass? steelClass,
 }) {
-  if (steelClass == null || thicknessMm <= 0 || fy <= 0) return null;
+  if (thicknessMm <= 0 || fy <= 0) return null;
   final ac = 1000 * thicknessMm;
   final base = 0.6 * ac / fy;
-  final floor = steelClass == SlabSteelClass.mild
+  final floor = (steelClass ?? SlabSteelClass.mild) == SlabSteelClass.mild
       ? 0.0025 * ac
       : (0.0015 + 0.00003 * (fcu - 30).clamp(0.0, 10.0)) * ac;
   return base > floor ? base : floor;
 }
+
+/// True when the grade has no class of its own, so the floor used above is the
+/// mild stand-in rather than an answer.
+bool slabSteelClassAssumed(double fy) => slabSteelClassForFy(fy) == null;
