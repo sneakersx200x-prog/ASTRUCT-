@@ -91,7 +91,7 @@ class ConcreteBillTable extends StatelessWidget {
             _familyHead(head),
             for (final f in board.steel.byElement)
               _row(base, [
-                f.element,
+                tr(f.element),
                 '',
                 '',
                 '',

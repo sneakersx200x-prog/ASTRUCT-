@@ -35,6 +35,17 @@ line of the bill can be short by them — the total reads as complete while it i
 missing six members. That is the gap this file exists to keep visible, and the
 reason the total line now leads with what it knows is missing.
 
+**One member is a condition, not a line.** A cantilever — a beam with a free end
+— cannot be represented at all: `BeamNode` carries no support count, columns are
+built at every grid intersection, and every beam line is a span between two of
+them. The analysis module does hold a cantilever (`LineShapeKind.cantilever`,
+`wL²/2` at the root, and `beam_engine`'s own `cantilever` flag), but nothing
+carries one from the building model to the solver. So if a drawing has a
+balcony, it is designed and counted as a supported span: the bill subtracts a
+column face that is not there and the design uses a quarter of the root moment.
+It is not a row in the inventory because a building does not always have one;
+it is recorded here because the model cannot say whether it does.
+
 **Not in this list on purpose.** Formwork, earthwork, masonry and plaster are
 carried by their own sections of the bill and are not concrete members; the
 inventory is about the concrete a building has and the model does not.
