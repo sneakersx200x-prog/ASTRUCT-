@@ -184,43 +184,86 @@ class TwoWayDesign {
       return 'REVIEW | slab panel: crack width not checked. f_y is not held on '
           'this panel, and the steel stress is not guessed';
     }
-    final moment = [
-      serviceMPosShort,
-      serviceMNegShort,
-      serviceMPosLong,
-      serviceMNegLong,
-    ].reduce((a, b) => a > b ? a : b);
-    if (moment <= 0) {
-      return 'REVIEW | slab panel: crack width not checked. There is no service '
-          'moment on this panel';
-    }
-    // The section is taken per metre of slab, which is the width the steel is
-    // given over; the bar count is what a metre of that steel needs.
     if (coverMm <= 0 || barMm <= 0) {
       return 'REVIEW | slab panel: crack width not checked. The cover or the bar '
           'diameter of this panel is not held';
     }
-    final count =
-        barCount ??
-        (asPosShort <= 0
-            ? 0
-            : (asPosShort / (3.141592653589793 * barMm * barMm / 4)).round());
+    // Each direction is judged on its own section: its own effective depth, its
+    // own steel, its own service moment. The check used to take the largest of
+    // the four moments and test it against the short direction's steel at the
+    // short direction's depth, so a long-direction moment could pass on steel
+    // that is not where it acts.
+    final String short = _crackOne(
+      direction: 'short',
+      moment: math.max(serviceMPosShort, serviceMNegShort),
+      steelMm2: asPosShort,
+      depthMm: thickness - coverMm - barMm / 2,
+      section: section,
+      fy: fy,
+      barCount: barCount,
+    );
+    final String long = _crackOne(
+      direction: 'long',
+      moment: math.max(serviceMPosLong, serviceMNegLong),
+      steelMm2: asPosLong,
+      depthMm: thickness - coverMm - barMm - barMm / 2,
+      section: section,
+      fy: fy,
+      barCount: barCount,
+    );
+    if (short.contains('not checked') && long.contains('not checked')) {
+      return short;
+    }
+    if (short.contains('not checked')) return long;
+    if (long.contains('not checked')) return short;
+    return '$short | $long';
+  }
+
+  /// One direction's crack check, or the reason it did not run.
+  ///
+  /// The section is passed as a cover that produces the direction's own depth,
+  /// so the check derives the same d this design used: the long direction
+  /// carries one bar diameter more cover than the short one.
+  String _crackOne({
+    required String direction,
+    required double moment,
+    required double steelMm2,
+    required double depthMm,
+    required ExposureSection section,
+    required double fy,
+    int? barCount,
+  }) {
+    if (moment <= 0) {
+      return 'REVIEW | slab $direction: crack width not checked. There is no '
+          'service moment in this direction';
+    }
+    if (steelMm2 <= 0) {
+      return 'REVIEW | slab $direction: crack width not checked. There is no '
+          'sagging steel in this direction';
+    }
+    final int count = barCount ??
+        (steelMm2 / (3.141592653589793 * barMm * barMm / 4)).round();
     if (count <= 0) {
-      return 'REVIEW | slab panel: crack width not checked. The sagging steel '
-          'is zero, so there is no section to check';
+      return 'REVIEW | slab $direction: crack width not checked. The steel is '
+          'zero, so there is no section to check';
+    }
+    final double coverForDepth = thickness - depthMm - barMm / 2;
+    if (coverForDepth <= 0) {
+      return 'REVIEW | slab $direction: crack width not checked. The depth this '
+          'direction is designed at leaves no cover to check against';
     }
     final r = crackCheckForRectangularSection(
       section: section,
       bMm: 1000,
       hMm: thickness,
-      coverMm: coverMm,
+      coverMm: coverForDepth,
       barDiaMm: barMm,
       barCount: count,
       fcu: fcu,
       fy: fy,
       serviceMomentKnm: moment,
     );
-    return cw.crackLine(r);
+    return '$direction: ${cw.crackLine(r)}';
   }
 
   final double shearShare;
