@@ -1327,9 +1327,14 @@ class StairDrawing {
         final x = f.x1;
         final barY = soffitAt(f, x) + barLine;
         segs.add(
+          // It stops at the kink. Past it the flight's soffit has already
+          // risen, so a bar at the landing's bottom level would hang in the
+          // air above the steps - the defect the user circled. Its cut length
+          // carries the L_d past the kink; the drawing shows the bar where the
+          // concrete holds it.
           SheetSeg(
             SheetPoint(x + landing - cover, barY),
-            SheetPoint(x - run, barY),
+            SheetPoint(x - cover, barY),
             strong: true,
             layer: SheetLayer.rebar,
             mark: 'S1A',
