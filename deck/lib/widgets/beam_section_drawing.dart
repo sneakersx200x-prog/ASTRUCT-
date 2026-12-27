@@ -229,10 +229,16 @@ class _SectionPainter extends CustomPainter {
     // the cover as a short dimension at the bottom-left corner.
     _dimension(canvas, Offset(r.left, r.bottom + 10), Offset(r.right, r.bottom + 10), _n(widthMm));
     _dimension(canvas, Offset(r.right + 10, r.top), Offset(r.right + 10, r.bottom), _n(depthMm), vertical: true);
-    // The cover dimension sits at the top-left corner, clear of the width
-    // dimension: two numbers on the same line are one number to a reader.
-    _dimension(canvas, Offset(r.left - 12, r.top), Offset(r.left - 12, r.top + c), _n(coverMm),
-        vertical: true);
+    // The cover measures a short distance inside the element, so its dimension
+    // goes outside the section with leader lines - drawn inside, it sits on the
+    // corner of the stirrup and reads as part of it.
+    final double leaderX = r.left - 16;
+    final Paint leader = Paint()
+      ..color = faint
+      ..strokeWidth = 0.7;
+    canvas.drawLine(Offset(r.left, r.top), Offset(leaderX, r.top), leader);
+    canvas.drawLine(Offset(r.left, r.top + c), Offset(leaderX, r.top + c), leader);
+    _dimension(canvas, Offset(leaderX, r.top), Offset(leaderX, r.top + c), _n(coverMm), vertical: true);
 
     // The bar and stirrup labels sit on their own lines under the drawing, not
     // over it: a label on top of a dimension is two numbers the reader cannot
