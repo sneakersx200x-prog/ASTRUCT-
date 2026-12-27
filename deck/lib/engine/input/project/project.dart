@@ -94,6 +94,18 @@ class Project {
   /// two the same number, and the screen then shows 0 for a field nobody filled
   /// in. A caller that needs a number can still write `?? 0`; what it cannot do
   /// is get one without knowing it made that choice.
+  /// A yes/no the project holds, or null when it holds none. Null is not
+  /// false: a flag nobody answered is a question, and `?? false` answers it.
+  bool? maybeBool(String module, String key) {
+    final v = modules[module]?[key];
+    if (v is bool) return v;
+    if (v is String) {
+      if (v == 'true') return true;
+      if (v == 'false') return false;
+    }
+    return null;
+  }
+
   double? maybeNumber(String module, String key) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();

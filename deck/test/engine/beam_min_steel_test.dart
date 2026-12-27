@@ -7,6 +7,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/beam/beam_engine.dart';
 import 'package:astruct/engine/design/beam/panelled_math.dart';
+import 'package:astruct/engine/input/project/project.dart';
 
 void main() {
   test('an unstated steel has no percentage', () {
@@ -54,5 +55,21 @@ void main() {
     expect(panelled.mm2, closeTo(app.mm2, 1e-9));
     expect(panelled.percentFloorMm2, closeTo(app.percentFloorMm2, 1e-9));
     expect(panelled.governing, app.governing);
+  });
+
+  // The grade defines the steel: ECP 201's grades are 240 mild smooth and 400
+  // high-bond deformed, so fy <= 240 is a definition and not a guess. The
+  // override exists for the case the grade cannot express.
+  test('the project holds a steel type only when someone stated one', () {
+    final Project none = Project(name: 'x');
+    expect(none.maybeBool('beam', 'mildSteel'), isNull);
+
+    final Project stated = Project(name: 'x')
+      ..modules['beam'] = <String, dynamic>{'mildSteel': false};
+    expect(stated.maybeBool('beam', 'mildSteel'), isFalse);
+
+    final Project stored = Project(name: 'x')
+      ..modules['beam'] = <String, dynamic>{'mildSteel': 'true'};
+    expect(stored.maybeBool('beam', 'mildSteel'), isTrue);
   });
 }

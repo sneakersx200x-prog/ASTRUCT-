@@ -217,6 +217,13 @@ BeamLineDesign? designBeamLineWithLoads(
   /// an unnamed type comes back as a refusal, never as compatibility.
   double torsionKnm = 0,
   TorsionType? torsionType,
+
+  /// The steel type when the project states it. Null means the project did not
+  /// state one, and the grade decides: ECP 201 defines the grades themselves -
+  /// 240 is mild smooth, 400 and above is high-bond deformed - so the inference
+  /// has a source and is not a guess. The override exists for the case the
+  /// grade cannot express: 240 steel that is deformed.
+  bool? mildSteel,
 }) {
   final inputs = model.inputs;
   // A caller that does not name the grades means the project's. There is no
@@ -315,7 +322,7 @@ BeamLineDesign? designBeamLineWithLoads(
       // development_length.dart already draws for the same two cases. Without
       // this every beam took the mild figure, 725 mm2 where the clause asks
       // 435 on a 250 x 600 with a 1250 x 140 flange.
-      mildSteel: gradeFy <= 240,
+      mildSteel: mildSteel ?? (gradeFy <= 240),
       // The bar diameters the schedule prints, from the same place: the project
       // when it holds them, the sheet's value when it does not. Two callers,
       // one source.
