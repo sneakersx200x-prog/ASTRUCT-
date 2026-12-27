@@ -120,18 +120,21 @@ void main() {
     );
     expect(bytes.length, 760 * 520 * 4);
 
-    var steel = 0, tie = 0, inked = 0;
+    var steel = 0, grey = 0, inked = 0;
     for (var i = 0; i < bytes.length; i += 4) {
       if (bytes[i + 3] == 0) continue;
       inked++;
       final r = bytes[i], g = bytes[i + 1], b = bytes[i + 2];
-      // Steel is the blue series, the ties the violet one.
+      // The bars are the blue series. The ties are grey: a tie is not a bar,
+      // and on paper a second colour for it says it is.
       if (b > r + 40 && b > 120) steel++;
-      if (b > g + 20 && r > 80 && r < 190) tie++;
+      final maxC = [r, g, b].reduce((x, y) => x > y ? x : y);
+      final minC = [r, g, b].reduce((x, y) => x < y ? x : y);
+      if (maxC - minC < 24 && maxC < 210) grey++;
     }
     expect(inked, greaterThan(3000), reason: 'the detail must be drawn');
     expect(steel, greaterThan(120), reason: 'the beam bars: $steel');
-    expect(tie, greaterThan(80), reason: 'the joint ties: $tie');
+    expect(grey, greaterThan(600), reason: 'the ties and the dimension lines: $grey');
   });
 
   test('the same joint paints the same picture twice', () async {

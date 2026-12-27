@@ -170,6 +170,8 @@ const Map<String, String> docAr = {
   // joint governed by. The answer is a sentence, so it is translated as one,
   // and the numbers inside it keep the Latin units the code uses.
   'governed by: {0} — {1}': 'الحاكم: {0} — {1}',
+  'column face': 'وش العمود',
+  'beam face': 'وش الكمرة',
   'confinement': 'الحصر',
   'joint shear': 'قص الوصلة',
   'anchorage': 'التماسك',
