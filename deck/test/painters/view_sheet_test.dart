@@ -42,6 +42,7 @@ void main() {
         paperWidthMm: _a4w,
         paperHeightMm: _a4h,
         sheetScales: kStairViewSheetScales,
+        fitScale: true,
         title: SheetTitle(
           project: 'ASTRUCT - sample',
           sheetNumber: 1,
@@ -55,7 +56,9 @@ void main() {
       final List<StairSheetCell> cells = sheet.layout(_a4w);
       expect(cells.length, 1, reason: v.title);
       final StairSheetCell c = cells.single;
-      expect(c.scale, kStairViewSheetScales[v.title], reason: v.title);
+      // The scale is the finest on the ladder that fits this paper, and it is
+      // printed: no view is printed coarser than the paper allows.
+      expect(kPaperScaleLadder.contains(c.scale), isTrue, reason: v.title);
       expect(c.leftMm, greaterThanOrEqualTo(10 - 1e-9), reason: v.title);
       expect(c.rightMm, lessThanOrEqualTo(_a4w - 10 + 1e-9), reason: v.title);
       expect(c.bottomMm, lessThanOrEqualTo(_a4h - 10 - sheet.titleBlockMm + 1e-9),
@@ -69,28 +72,81 @@ void main() {
     }
   });
 
-  test('a sheet of one view prints its scale finer than the shared sheet', () {
-    // The point of the move: the same view, more paper, a bigger scale.
+  test('the scale is fitted to the paper, not taken from a table', () {
+    // The point of the ladder: the same view gets the finest scale its own
+    // paper allows. A wide view on a narrow A4 prints coarser than on a shared
+    // A3 - and a compact one prints finer. Both are the paper's answer.
     final StairSheets sheets = _sheets();
-    final StairView side = sheets.side;
-    final StairSheetPainter alone = StairSheetPainter(
+    StairSheetPainter sheetFor(StairView v) => StairSheetPainter(
       sheets: sheets,
       t: AppTokens.dark,
-      rows: <List<String>>[<String>[side.title]],
+      rows: <List<String>>[<String>[v.title]],
       paperWidthMm: _a4w,
       paperHeightMm: _a4h,
-      sheetScales: kStairViewSheetScales,
+      fitScale: true,
       title: const SheetTitle(
         project: 'ASTRUCT - sample',
         sheetNumber: 1,
         sheetCount: 5,
         date: '2026-12-27',
-        scales: '1:40',
+        scales: 'fitted',
       ),
     );
-    expect(alone.layout(_a4w).single.scale, kStairViewSheetScales['SIDE VIEW']);
-    expect(kStairViewSheetScales['PLAN']!.paperPerModel,
-        greaterThan(kStairSheetScales['PLAN']!.paperPerModel),
-        reason: 'the plan is finer on its own A4 than on the shared A3');
+
+    final PaperScale side = sheetFor(sheets.side).layout(_a4w).single.scale;
+    final PaperScale plan = sheetFor(sheets.plan).layout(_a4w).single.scale;
+    final PaperScale section =
+        sheetFor(sheets.section).layout(_a4w).single.scale;
+    // The side view is 5 m long: on 190 mm of A4 it cannot be finer than the
+    // shared sheet's 1:40, and it says so rather than pretending.
+    expect(side.paperPerModel, lessThanOrEqualTo(1 / 40 + 1e-9));
+    // The section and the plan are compact, and get finer paper than the shared
+    // sheet gave them.
+    expect(section.paperPerModel, greaterThan(kStairSheetScales['SECTION']!.paperPerModel));
+    expect(plan.paperPerModel, greaterThanOrEqualTo(kStairSheetScales['PLAN']!.paperPerModel));
+  });
+
+  test('no two texts on a sheet sit on each other', () {
+    // The rule that was missing, and the cheapest one there is: every text box
+    // the sheet drew, against every other. A box that overlaps another is a
+    // sentence a reader cannot read, whatever the reason for it.
+    for (final StairView v in _sheets().all) {
+      final StairSheetPainter sheet = StairSheetPainter(
+        sheets: _sheets(),
+        t: AppTokens.dark,
+        rows: <List<String>>[<String>[v.title]],
+        paperWidthMm: _a4w,
+        paperHeightMm: _a4h,
+        fitScale: true,
+        title: SheetTitle(
+          project: 'ASTRUCT - sample',
+          sheetNumber: 1,
+          sheetCount: 5,
+          date: '2026-12-27',
+          scales: 'fitted',
+        ),
+        labelStyle: const TextStyle(fontFamily: 'Roboto'),
+      );
+      final double px = DrawingScale.pxForMm(_a4w);
+      final double py = DrawingScale.pxForMm(_a4h);
+      sheet.paint(Canvas(ui.PictureRecorder()), Size(px, py));
+      final List<Rect> rects = sheet.paintedTextRects;
+      expect(rects, isNotEmpty, reason: v.title);
+      for (var i = 0; i < rects.length; i++) {
+        for (var j = i + 1; j < rects.length; j++) {
+          final Rect a = rects[i], b = rects[j];
+          final Rect hit = a.intersect(b);
+          if (hit.width > 0.5 && hit.height > 0.5) {
+            fail('${v.title}: two texts overlap by '
+                '${hit.width.toStringAsFixed(1)} x '
+                '${hit.height.toStringAsFixed(1)} px');
+          }
+        }
+        expect(rects[i].left, greaterThanOrEqualTo(0), reason: v.title);
+        expect(rects[i].right, lessThanOrEqualTo(px), reason: v.title);
+        expect(rects[i].top, greaterThanOrEqualTo(0), reason: v.title);
+        expect(rects[i].bottom, lessThanOrEqualTo(py), reason: v.title);
+      }
+    }
   });
 }

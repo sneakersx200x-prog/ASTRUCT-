@@ -44,6 +44,23 @@ const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
   'DETAIL A': PaperScale(1 / 10),
 };
 
+/// The scales a sheet may print at, coarsest first: the ladder a view is fitted
+/// to when it has a sheet of its own.
+///
+/// A fixed scale per view is a guess made before the paper is known. The sheet
+/// tries these from the finest and takes the first that fits its box after the
+/// caption block is reserved - so a view that could print at 1:20 is not
+/// printed at 1:40 because a table said so.
+const List<PaperScale> kPaperScaleLadder = <PaperScale>[
+  PaperScale(1 / 5),
+  PaperScale(1 / 10),
+  PaperScale(1 / 20),
+  PaperScale(1 / 25),
+  PaperScale(1 / 30),
+  PaperScale(1 / 40),
+  PaperScale(1 / 50),
+];
+
 /// The scale each view prints at when it has a sheet of its own.
 ///
 /// A sheet per view is not a demotion: on A4 a view gets 190 mm of width and
@@ -191,6 +208,11 @@ class StairViewPainter extends CustomPainter {
 
   Rect? _clip;
 
+  /// The part of the canvas the drawing itself may use: the canvas less the
+  /// caption block at its foot. A label that is pushed into the caption band
+  /// lands on a sentence, so the band is out of bounds for the drawing.
+  Rect _drawBox = Rect.zero;
+
   /// The box the drawing's own solid marks occupy - lines, circles, bars - with
   /// the dimensions and their guides left out. A dimension is a claim about
   /// something inside this box; one that reaches outside it is measuring a
@@ -261,10 +283,46 @@ class StairViewPainter extends CustomPainter {
     // it lands on the slope it describes, and on a card it floats in whatever
     // corner its anchor happens to be in. The sheet prints them numbered in a
     // block below the drawing, and so does this.
+    // Two kinds of text, and they live in two places.
+    //
+    // A label names something on the drawing: `T 297`, `WAIST`, `S1`. A
+    // sentence about the drawing - the view's own title, the notes, the line
+    // that says how many goings and risers a flight has - is not a mark on it:
+    // at 2.5 mm on paper those sentences are wider than the drawing they
+    // describe, and anchored in model millimetres they land on each other in
+    // the last two millimetres of the cell. They go in a caption block below
+    // the drawing, in the order they are given, one line each at 1.2 times the
+    // text height.
+    final double captionPx = paper?.textPx(DrawingScale.minTextMm) ?? 10;
+    final double captionGap = paper?.px(1.2) ?? 3;
+    double captionWidthPx(SheetText s) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: s.text,
+          style: _style(captionPx, bold: s.bold),
+        ),
+        textDirection: directionOf(s.text),
+        maxLines: 1,
+      )..layout();
+      return tp.width;
+    }
+
     final List<SheetText> notes =
         view.texts.where((SheetText s) => s.isNote).toList();
-    final List<SheetText> marks =
-        view.texts.where((SheetText s) => !s.isNote).toList();
+    final List<SheetText> captions = <SheetText>[];
+    final List<SheetText> marks = <SheetText>[];
+    for (final SheetText s in view.texts) {
+      if (s.isNote) continue;
+      // A text wider than a quarter of the drawing is a sentence, not a label;
+      // and the view's own title is the caption block's heading, always - a
+      // title anchored in model millimetres lands on whatever is drawn at that
+      // point, and a sheet whose title is hidden under a dimension is a sheet
+      // nobody can file.
+      final bool sentence =
+          s.text.trim() == view.title.trim() ||
+              captionWidthPx(s) > size.width * 0.25;
+      (sentence ? captions : marks).add(s);
+    }
 
     // The notes block, measured rather than counted.
     //
@@ -273,10 +331,25 @@ class StairViewPainter extends CustomPainter {
     // screen units holding text set in paper millimetres. The band is now
     // measured from the lines the text really takes at the width the drawing
     // has, and it is part of the cell rather than an overflow inside it.
-    final double notePx = paper?.textPx(DrawingScale.minTextMm) ?? 10;
-    final double noteGapPx = paper?.px(1.2) ?? 3;
+    final double notePx = captionPx;
+    final double noteGapPx = captionGap;
     double noteBand = 0;
     final List<TextPainter> notePainters = <TextPainter>[];
+    final List<TextPainter> captionPainters = <TextPainter>[];
+    for (final SheetText c in captions) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: c.text,
+          style: _style(captionPx, bold: c.bold)
+              .copyWith(color: c.bold ? t.text : t.muted),
+        ),
+        textDirection: directionOf(c.text),
+        maxLines: 2,
+        ellipsis: '…',
+      )..layout(maxWidth: math.max(40, size.width - 12));
+      captionPainters.add(tp);
+      noteBand += tp.height + captionGap;
+    }
     for (final SheetText n in notes) {
       final TextPainter tp = TextPainter(
         text: TextSpan(
@@ -290,7 +363,7 @@ class StairViewPainter extends CustomPainter {
       notePainters.add(tp);
       noteBand += tp.height + noteGapPx;
     }
-    if (noteBand > 0) noteBand += 4;
+    if (noteBand > 0) noteBand += 6;
     // Room on the right for a dimension label that stands outside its own line
     // (the section's `t`), and at the foot for the notes block.
     // The drawing is fitted inside the margin, not inside the canvas: a label
@@ -303,6 +376,7 @@ class StairViewPainter extends CustomPainter {
       math.max(20, size.width - 2 * edge - 24),
       math.max(20, size.height - 2 * edge - noteBand),
     );
+    _drawBox = box;
 
     final _Bounds b = _bounds(marks);
     final double wMm = math.max(b.width, 1);
@@ -430,7 +504,18 @@ class StairViewPainter extends CustomPainter {
       );
     }
 
-    double noteY = box.bottom + 4;
+    double noteY = box.bottom + 6;
+    // The caption block first: the view's own title, then the sentences about
+    // it, then the numbered notes. One column, top to bottom, nothing on top of
+    // anything else.
+    final double bandLeft = math.max(6, edge);
+    for (final TextPainter tp in captionPainters) {
+      tp.paint(canvas, Offset(bandLeft, noteY));
+      _see(Rect.fromLTWH(0, noteY, size.width, tp.height));
+      paintedLabelRects.add(
+          Rect.fromLTWH(bandLeft, noteY, tp.width, tp.height));
+      noteY += tp.height + captionGap;
+    }
     for (var i = 0; i < notePainters.length; i++) {
       final TextPainter tp = notePainters[i];
       final TextPainter number = TextPainter(
@@ -441,11 +526,12 @@ class StairViewPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
       canvas.drawRect(
-        Rect.fromLTWH(4, noteY, size.width - 8, tp.height),
+        Rect.fromLTWH(bandLeft - 2, noteY, size.width - 2 * bandLeft + 4,
+            tp.height),
         Paint()..color = (ground ?? Colors.white).withValues(alpha: 0.85),
       );
-      number.paint(canvas, Offset(6, noteY));
-      tp.paint(canvas, Offset(6 + number.width + 3, noteY));
+      number.paint(canvas, Offset(bandLeft, noteY));
+      tp.paint(canvas, Offset(bandLeft + number.width + 3, noteY));
       _see(Rect.fromLTWH(0, noteY, size.width, tp.height));
       noteY += tp.height + noteGapPx;
     }
@@ -731,8 +817,10 @@ class StairViewPainter extends CustomPainter {
       shiftX = _size.width - edge - box.right;
     }
     if (box.top < edge) shiftY = edge - box.top;
-    if (box.bottom + shiftY > _size.height - edge) {
-      shiftY = _size.height - edge - box.bottom;
+    final double bottomLimit =
+        _drawBox.height > 0 ? _drawBox.bottom : _size.height - edge;
+    if (box.bottom + shiftY > bottomLimit) {
+      shiftY = bottomLimit - box.bottom;
     }
     // A label that lands on a concrete or bar line is a label the line runs
     // through - the fault that put `2.37 m` across a step line on the plan.
@@ -763,7 +851,7 @@ class StairViewPainter extends CustomPainter {
     var onLine = false;
     for (final Offset t in tries) {
       final Rect candidate = box.shift(Offset(shiftX + t.dx, shiftY + t.dy));
-      if (candidate.top < edge || candidate.bottom > _size.height - edge) continue;
+      if (candidate.top < edge || candidate.bottom > bottomLimit) continue;
       if (candidate.left < edge || candidate.right > _size.width - edge) continue;
       // A label on a line and a label on a label are the same fault seen twice:
       // at print size the text is 2.5 mm, so labels anchored in model
@@ -1049,6 +1137,7 @@ class StairSheetPainter extends CustomPainter {
     this.paperWidthMm = DrawingScale.a3WidthMm,
     this.paperHeightMm = DrawingScale.a3HeightMm,
     this.sheetScales = kStairSheetScales,
+    this.fitScale = false,
   });
 
   final StairSheets sheets;
@@ -1074,6 +1163,10 @@ class StairSheetPainter extends CustomPainter {
       ? ''
       : 'NOT FOR ISSUE  ·  ${lostDims.length} DIMENSIONS OMITTED';
 
+  /// Every text box the sheet drew, in sheet pixels, for the test that holds
+  /// two of them off each other and all of them inside the paper.
+  final List<Rect> paintedTextRects = <Rect>[];
+
   /// The line the sheet prints when it is short of numbers, or empty.
   String get omittedLine => lostDims.isEmpty
       ? ''
@@ -1095,6 +1188,10 @@ class StairSheetPainter extends CustomPainter {
 
   /// The scale each view prints at on this sheet.
   final Map<String, PaperScale> sheetScales;
+
+  /// True on a sheet of one view: the scale is the finest on the ladder that
+  /// fits the paper, rather than a number from a table.
+  final bool fitScale;
 
   /// The sheet this painter is drawing onto, when it has one.
   final DrawingScale? paper = null;
@@ -1129,11 +1226,33 @@ class StairSheetPainter extends CustomPainter {
         final StairView? found = byTitle[name];
         if (found == null) continue;
         final StairView v = found;
-        final PaperScale scale =
-            sheetScales[v.title] ?? stairSheetScale(v);
-        final _Extent e = _extentOf(v, scale: scale, labelStyle: labelStyle);
+        final PaperScale scale = fitScale
+            ? _fitScale(
+                v,
+                maxWidthMm: paperWidthMm - 2 * marginMm - gapMm,
+                maxHeightMm: footMm - marginMm,
+              )
+            : (sheetScales[v.title] ?? stairSheetScale(v));
+        // Measured at the scale that was chosen, not at the one the table
+        // wanted: a label clamped to the 2.5 mm floor is a different number of
+        // model millimetres at 1:30 and at 1:50, so an extent taken at one
+        // scale and multiplied by another scale's factor is a cell of the wrong
+        // size - 237 mm of cell for a 190 mm row.
+        final _Extent e = _extentOf(
+          v,
+          scale: scale,
+          labelStyle: labelStyle,
+        );
         final double w = e.widthMm * scale.paperPerModel + 2 * kCellPadMm;
         final double h = e.heightMm * scale.paperPerModel + 2 * kCellPadMm;
+        if (x + w > paperWidthMm - marginMm + 1e-6) {
+          throw StateError(
+            '${v.title} does not fit the sheet at ${scale.label}: it needs '
+            '${w.toStringAsFixed(1)} mm and the row has '
+            '${(paperWidthMm - marginMm - x).toStringAsFixed(1)} mm left - '
+            'the view takes a sheet of its own, not a smaller scale',
+          );
+        }
         cells.add(StairSheetCell(
           view: v,
           scale: scale,
@@ -1183,6 +1302,24 @@ class StairSheetPainter extends CustomPainter {
       );
     }
     return cells;
+  }
+
+  /// The finest scale on [kPaperScaleLadder] at which the view fits the box,
+  /// caption block included. The last entry is returned when none fits: a view
+  /// that cannot fit its own sheet is a fault to see, not one to hide by
+  /// shrinking the text.
+  PaperScale _fitScale(
+    StairView v, {
+    required double maxWidthMm,
+    required double maxHeightMm,
+  }) {
+    for (final PaperScale s in kPaperScaleLadder) {
+      final _Extent e = _extentOf(v, scale: s, labelStyle: labelStyle);
+      final double w = e.widthMm * s.paperPerModel + 2 * kCellPadMm;
+      final double h = e.heightMm * s.paperPerModel + 2 * kCellPadMm;
+      if (w <= maxWidthMm && h <= maxHeightMm) return s;
+    }
+    return kPaperScaleLadder.last;
   }
 
   /// The box a view needs on the sheet, in model millimetres.
@@ -1351,6 +1488,9 @@ class StairSheetPainter extends CustomPainter {
         frameMarginMm: 0,
       );
       view.paint(canvas, Size(pw, ph));
+      for (final Rect r in view.paintedLabelRects) {
+        paintedTextRects.add(r.shift(Offset(px, py)));
+      }
       for (final String dim in view.droppedDims) {
         // Once, not once per view that dropped it: the same missing number
         // named twice reads as two missing numbers.
@@ -1387,7 +1527,12 @@ class StairSheetPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final double cx = size.width / 2, cy = size.height / 2;
+    // Above the title block, in the margin, not across the drawing: a stamp
+    // over a drawing makes the drawing unreadable, and the reader of a refused
+    // sheet is trying to read it.
+    final double cx = size.width / 2;
+    final double cy = sheet.px(paperHeightMm - marginMm - titleBlockMm) -
+        sheet.px(6);
     final Rect box = Rect.fromCenter(
       center: Offset(cx, cy),
       width: tp.width + sheet.px(12),
@@ -1420,7 +1565,17 @@ class StairSheetPainter extends CustomPainter {
 
     // The block is a table: a label column and a value column, one row per
     // field, in the order the fields are declared.
-    final Map<String, String> fields = title.fields;
+    // The scales printed are the scales used: on a fitted sheet the table in
+    // the title is a placeholder, and a sheet that says 'fitted' is a sheet
+    // that does not say what it is.
+    final List<String> used = <String>[];
+    for (final StairSheetCell c in layout(paperWidthMm)) {
+      if (!used.contains(c.scale.label)) used.add(c.scale.label);
+    }
+    final Map<String, String> fields = <String, String>{
+      ...title.fields,
+      if (used.isNotEmpty) 'SCALE': used.join('  ·  '),
+    };
     final List<String> keys = kTitleBlockFields;
     final double rowH = h / keys.length;
     final double labelW = w * 0.18;
