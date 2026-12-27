@@ -1,4 +1,5 @@
 import '../slab/slab_engine.dart';
+import '../../input/project/element_fields.dart';
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/stirrup_detail.dart';
 import '../seismic/seismic_engine.dart';
@@ -284,7 +285,8 @@ class BeamResult {
   String get bearingLine {
     final b = bearing;
     if (b == null) {
-      return 'not checked: the support width is not held '
+      return 'not checked: ${kBeamSupportWidthMm.labelEn} '
+          '(${kBeamSupportWidthMm.unit}) is not entered '
           '(cl 4-2-4-1, p.4-49)';
     }
     final head = b.ok ? 'PASS' : 'FAIL';
@@ -985,9 +987,10 @@ BeamResult designBeam({
   // simply had no bearing line and nothing said why.
   final String? bearingReview = supportWidthMm <= 0
       ? 'REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, and '
-            'it was not given, so the bearing pressure is not checked. The column '
-            'width is not a substitute: a 300 x 600 column carrying a beam on its '
-            '300 face bears on 300'
+            '${kBeamSupportWidthMm.labelEn} '
+            '(${kBeamSupportWidthMm.unit}) is not entered, so the bearing '
+            'pressure is not checked. The column width is not a substitute: a '
+            '300 x 600 column carrying a beam on its 300 face bears on 300'
       : null;
   final bearing = supportWidthMm > 0
       ? bearingAtSupport(
