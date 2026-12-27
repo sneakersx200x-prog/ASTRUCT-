@@ -202,10 +202,13 @@ void main() {
       final steps = guide.WallsEngine.run(wall());
       final vertical = steps.firstWhere((s) => s.key == 'vertical_bars');
       final horizontal = steps.firstWhere((s) => s.key == 'horizontal_bars');
-      // 6-5 asks 0.40 % of the section (2400 mm2) and rho carries 1800, so the
-      // bars are sized on 2400: 800 mm2/m total, 400 a face. phi 10 at
-      // 1000 x 78.54 / 400 = 196.3 rounds down to 175.
-      expect(vertical.value, contains('T10@175'));
+      // The distributed bars are sized on the ratio entered (0.30 % = 1800 mm2)
+      // and the 6-8-3-3-1 (أ) floor (0.25 % = 1500), not on the 6-5 minimum:
+      // 6-5-2-2-1-1 asks about the TOTAL vertical steel, distributed plus the
+      // concentrated bars at the ends, and that total is what the steel_min row
+      // measures. 1800 over both faces is 600 mm2/m, 300 a face: phi 10 at
+      // 1000 x 78.54 / 300 = 261.8, capped at the 250 mm of 6-5-2-2-1.
+      expect(vertical.value, contains('T10@250'));
       // The horizontal area is 0.25 % of 200 x 3000 = 1500 mm2, 500 a metre and
       // 250 a face: phi 8 at 1000 x 50.27 / 250 = 201 rounds down to 200.
       expect(horizontal.value, contains('T8@200'));

@@ -1023,19 +1023,28 @@ WallDesign designWall(WallInput w, WallConfig c) {
       id: 'steel_min',
       elementId: 'walls',
       nameKey: 'Minimum vertical steel',
+      // 6-5-2-2-1-1 printed p.6-61: the total vertical steel is not below
+      // 0.50 per cent of A_creq, the concrete area the design requires, and
+      // Table 6-14 sets the rows. The total is the distributed steel plus the
+      // concentrated steel at the ends. The 0.40 per cent seismic floor is its
+      // own row (seismic_total_vertical); measuring the distributed steel alone
+      // against the 0.40 per cent of the whole section was a unit error, not
+      // severity, and it failed walls that the other row passed.
       verdict: asProvided == null || asMinTotalMm2 == null
           ? CheckVerdict.notComputed
-          : (asProvided! + 1e-9 >= (sixFive?.asMinTotalMm2 ?? asMinTotalMm2!)
+          : (asProvided! + (w.endSteelMm2 ?? 0) + 1e-9 >= asMinTotalMm2!
                 ? CheckVerdict.pass
-                : CheckVerdict.fail),
+                : (w.endSteelMm2 == null ? CheckVerdict.review : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1 and Table 6-14', page: '6-61'),
-      value: asProvided,
+      value: asProvided == null ? null : asProvided! + (w.endSteelMm2 ?? 0),
       limit: sixFive?.asMinTotalMm2 ?? asMinTotalMm2,
       unit: 'mm2',
-      noteEn: 'As,min is ${asMinTotalMm2 == null ? 'not computed' : '${_n(asMinTotalMm2!)} mm2'} '
-          '(${(sixFive?.floorGoverns ?? false) ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}) '
-          'against ${asProvided == null ? 'no ratio' : '${_n(asProvided!)} mm2'}',
-      noteAr: tr('the minimum against what the ratio carries'),
+      noteEn: 'total vertical steel (distributed + concentrated) '
+          '${asProvided == null ? 'not held' : '${_n(asProvided! + (w.endSteelMm2 ?? 0))} mm2'} '
+          'against As,min ${(sixFive?.asMinTotalMm2 ?? asMinTotalMm2) == null ? 'not computed' : '${_n((sixFive?.asMinTotalMm2 ?? asMinTotalMm2)!)} mm2'} '
+          'from Table 6-14, never below 0.50 per cent of A_creq '
+          '(${_n(asMinTotalMm2 ?? 0)} mm2)',
+      noteAr: tr('the total vertical steel against 0.50 per cent of A_creq'),
       fillInEn: asProvided == null ? 'enter rho %' : '',
       fillInAr: asProvided == null ? tr('enter rho %') : '',
     ),
@@ -1282,15 +1291,32 @@ WallDesign designWall(WallInput w, WallConfig c) {
       id: 'seismic_concentrated',
       elementId: 'walls',
       nameKey: 'Concentrated vertical steel at the ends and corners',
-      verdict: CheckVerdict.notChecked,
-      source: const SourceRef.code('6-8-3-3-3-أ and 6-8-3-3-3-د', page: '6-91'),
-      noteEn: seismicConcentratedCheck,
-      noteAr: tr(
-        'the engine places no concentrated bars and reads no corners: the '
-        'requirement is detailed on the drawing per figure (6-43)',
-      ),
-      fillInEn: 'place the concentrated bars on the wall plan and enter them',
-      fillInAr: tr('place the concentrated bars on the wall plan and enter them'),
+      // 6-8-3-3-3 printed p.6-91: at each end of the wall the concentrated
+      // vertical steel is not below 0.2 per cent of the gross section inside the
+      // critical region and 0.1 per cent outside it, and the bar is not below
+      // 12 mm. The end bars run the full height, so the end that crosses the
+      // critical region governs: 0.2 per cent of Ac at each end, and both ends
+      // together are the 0.40 per cent the seismic total floor measures.
+      verdict: w.seismicWall != true
+          ? CheckVerdict.notApplicable
+          : (ac == null || endSteelMm2 == null || w.endBarDiaMm == null
+                ? CheckVerdict.notComputed
+                : ((endSteelMm2 / 2 + 1e-9 >= 0.002 * ac && w.endBarDiaMm! >= 12)
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail)),
+      source: const SourceRef.code('6-8-3-3-3 (ب) and (ج)', page: '6-91'),
+      value: endSteelMm2 == null ? null : endSteelMm2 / 2,
+      limit: ac == null ? null : 0.002 * ac,
+      unit: 'mm2',
+      noteEn: 'concentrated steel at one end '
+          '${endSteelMm2 == null ? 'not held' : '${_n(endSteelMm2 / 2)} mm2'} against '
+          '${ac == null ? 'no section' : '${_n(0.002 * ac)} mm2, 0.2 per cent of Ac inside the critical region'} '
+          '(${ac == null ? '' : '${_n(0.001 * ac)} mm2 outside it'}); bar '
+          '${w.endBarDiaMm == null ? 'not held' : '${_n(w.endBarDiaMm!)} mm'} against 12 mm',
+      noteAr: tr('the concentrated steel at each end against 0.2 per cent inside '
+          'the critical region and 0.1 per cent outside it, bar 12 mm'),
+      fillInEn: endSteelMm2 == null ? 'enter the end bars' : '',
+      fillInAr: endSteelMm2 == null ? tr('enter the end bars') : '',
     ),
   ];
 
