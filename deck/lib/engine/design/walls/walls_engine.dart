@@ -472,9 +472,9 @@ List<StepValue> seismicMinimumSteps(
         StepValue.computed(
           'seismic_vertical_bar',
           trf(
-            '6-8-3-3-1-ب p.6-91: the arrangement in the vertical detail row, '
-            'compared here - the bar {1} mm >= {2} mm and the spacing {3} mm '
-            '<= {4} mm ({5}) - {6}{7}',
+            '{8}: the arrangement in the vertical detail row, compared here - '
+            'the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - '
+            '{6}{7}',
             [
               chosen.call,
               fmt(chosen.diameterMm, 0),
@@ -486,11 +486,15 @@ List<StepValue> seismicMinimumSteps(
               seismicWall == false
                   ? trf(
                       ' · the wall is not seismic, so the ceiling that applies '
-                      'is the 6-5-2-2-1 one, and 6-8-3-3-1-ب would have asked '
-                      'for {0} mm',
-                      [fmt(WallsEngine.seismicMaxSpacingMm, 0)],
+                      'is {1}, and {2} would have asked for {0} mm',
+                      [
+                        fmt(WallsEngine.seismicMaxSpacingMm, 0),
+                        WallsEngine.verticalCeilingClause,
+                        WallsEngine.verticalBarClause,
+                      ],
                     )
                   : '',
+              WallsEngine.verticalBarClause,
             ],
           ),
           StepBasis.code,
@@ -543,9 +547,9 @@ List<StepValue> seismicMinimumSteps(
         StepValue.computed(
           'seismic_horizontal_bar',
           trf(
-            '6-8-3-3-2-ب p.6-91: the arrangement in the horizontal detail row, '
-            'compared here - the bar {1} mm >= {2} mm and the spacing {3} mm '
-            '<= {4} mm ({5}) - {6}',
+            '{7}: the arrangement in the horizontal detail row, compared here '
+            '- the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) '
+            '- {6}',
             [
               chosen.call,
               fmt(chosen.diameterMm, 0),
@@ -554,6 +558,7 @@ List<StepValue> seismicMinimumSteps(
               fmt(chosen.maxSpacingMm, 0),
               chosen.maxSpacingClause,
               chosen.satisfiesDesign ? tr('accepted') : tr('refused'),
+              WallsEngine.horizontalBarClause,
             ],
           ),
           StepBasis.code,
@@ -815,6 +820,12 @@ class WallsEngine {
   static const seismicTiePointsPerM2 = 4; // 6-8-3-3-2 (ج)
   static const seismicTieTriggerPct = 1.0; // 6-8-3-3-2 (ج)
 
+  /// The clause numbers the bar rows print, kept apart from the sentences those
+  /// rows are built from: a sentence is translated and a clause number is not.
+  static const verticalBarClause = '6-8-3-3-1-ب p.6-91';
+  static const horizontalBarClause = '6-8-3-3-2-ب p.6-91';
+  static const verticalCeilingClause = '6-5-2-2-1 p.6-61';
+
   /// k from eq 6-54-a/b/c (more than one horizontal support) or 6-55-a/b/c
   /// (a single support wall), pages 6-59 and 6-60.
   /// The amplification a ductile wall's design shear takes.
@@ -943,7 +954,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         't',
-        't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم',
+        't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم (6-5-1 p.6-58)',
         StepBasis.code,
       ),
     );
@@ -960,7 +971,7 @@ class WallsEngine {
       StepValue.computed(
         'type',
         '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
-        StepBasis.code,
+        StepBasis.assumption,
       ),
     );
 
@@ -975,7 +986,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'slender',
-        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}',
+        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} (جدول 6-13-أ و6-13-ب p.6-59)',
         StepBasis.code,
       ),
     );
@@ -1250,7 +1261,7 @@ class WallsEngine {
                   fmt(bars.vertical.shortfallPerFaceMm2PerM, 0),
                 ],
               ),
-        StepBasis.code,
+        StepBasis.arithmetic,
       ),
     );
     out.add(
@@ -1277,7 +1288,7 @@ class WallsEngine {
                   fmt(bars.horizontal.shortfallPerFaceMm2PerM, 0),
                 ],
               ),
-        StepBasis.code,
+        StepBasis.arithmetic,
       ),
     );
 

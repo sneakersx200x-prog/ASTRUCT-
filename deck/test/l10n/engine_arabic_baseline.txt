@@ -934,9 +934,9 @@ lib/engine/design/walls/walls_engine.dart	'e_min في اتجاه السمك = ${
 lib/engine/design/walls/walls_engine.dart	'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
 lib/engine/design/walls/walls_engine.dart	'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "6-54 (أكثر من دعامة)" : "6-55 (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
 lib/engine/design/walls/walls_engine.dart	'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (× ${fmt(qAct, 3)} بمعامل ${fmt(ductileAmplification, 1)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
-lib/engine/design/walls/walls_engine.dart	't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم',
+lib/engine/design/walls/walls_engine.dart	't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم (6-5-1 p.6-58)',
 lib/engine/design/walls/walls_engine.dart	'δ = ${fmt(delta)} مم من 6-37-أ وMadd = ${fmt(madd, 1)} ك.ن.م من 6-36 — الحائط نحيف في مبنى مقيد جانبياً (6-4-5-2 p.6-45 و6-46)',
-lib/engine/design/walls/walls_engine.dart	'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}',
+lib/engine/design/walls/walls_engine.dart	'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} (جدول 6-13-أ و6-13-ب p.6-59)',
 lib/engine/design/walls/walls_engine.dart	'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
 lib/engine/design/walls/walls_engine.dart	'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
 lib/engine/design/walls/walls_engine.dart	'البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج '

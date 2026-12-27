@@ -4317,14 +4317,14 @@ const Map<String, String> _ar = {
       ' · مفيش تفريد: أقصى ما يعطيه أكبر سيخ في الجدول عند {0} مم هو {1} مم²/م للوش، ناقص {2} مم²/م — الحائط محتاج سمك أكبر أو مساحة أقل',
   ' · No horizontal detail: the largest bar of the schedule gives {0} mm2/m a face, short by {1} mm2/m':
       ' · مفيش تفريد أفقي: أقصى ما يعطيه أكبر سيخ في الجدول {0} مم²/م للوش، ناقص {1} مم²/م',
-  ' · the wall is not seismic, so the ceiling that applies is the 6-5-2-2-1 one, and 6-8-3-3-1-ب would have asked for {0} mm':
-      ' · والحائط مش زلزالي، فالسقف المطبق سقف 6-5-2-2-1، و6-8-3-3-1 (ب) كان هيطلب {0} مم',
-  '6-8-3-3-1-ب p.6-91: the arrangement in the vertical detail row, compared here - the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}{7}':
-      '6-8-3-3-1 (ب) p.6-91: التفريد المختار {0} لكل وش — القطر {1} مم ≥ {2} مم والتباعد {3} مم ≤ {4} مم ({5}) — {6}{7}',
-  '6-8-3-3-2-ب p.6-91: the arrangement in the horizontal detail row, compared here - the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}':
-      '6-8-3-3-2 (ب) p.6-91: التفريد المختار {0} لكل وش — القطر {1} مم ≥ {2} مم والتباعد {3} مم ≤ {4} مم ({5}) — {6}',
-  'As,h >= {0} % of the section = {1} mm2 ({2} mm2/m) · the bar >= 8 mm and not under a quarter of the vertical bar (6-5-2-2 p.6-62), and 10 mm for a seismic wall (6-8-3-3-2-ب p.6-91) · the spacing <= 200 mm in both':
-      'As أفقي ≥ {0}٪ من المقطع = {1} مم² ({2} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي (6-5-2-2 p.6-62)، و١٠ مم للحائط الزلزالي (6-8-3-3-2-ب p.6-91) · التباعد ≤ ٢٠٠ مم في الحالتين',
+  ' · the wall is not seismic, so the ceiling that applies is {1}, and {2} would have asked for {0} mm':
+      ' · والحائط مش زلزالي، فالسقف المطبق {1}، و{2} كان هيطلب {0} مم',
+  '{8}: the arrangement in the vertical detail row, compared here - the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}{7}':
+      '{8}: الترتيب اللي في سطر تفريد الرأسي، بيتقارن هنا — القطر {1} مم ≥ {2} مم والتباعد {3} مم ≤ {4} مم ({5}) — {6}{7}',
+  '{7}: the arrangement in the horizontal detail row, compared here - the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}':
+      '{7}: الترتيب اللي في سطر تفريد الأفقي، بيتقارن هنا — القطر {1} مم ≥ {2} مم والتباعد {3} مم ≤ {4} مم ({5}) — {6}',
+  'As,h >= {0} % of the section = {1} mm2 ({2} mm2/m) · the bar >= 8 mm and not under a quarter of the vertical bar, and 10 mm for a seismic wall · the spacing <= 200 mm in both':
+      'As أفقي ≥ {0}٪ من المقطع = {1} مم² ({2} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي، و١٠ مم للحائط الزلزالي · التباعد ≤ ٢٠٠ مم في الحالتين',
   'REVIEW: enter H (mm)':
       'REVIEW: ادخل H (مم)',
   'REVIEW: enter Pu (kN)':
