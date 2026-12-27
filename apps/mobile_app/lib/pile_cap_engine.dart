@@ -483,7 +483,14 @@ class PileCapDesign {
     // checked, and it must not print a number that looks like one.
     momentService = i.msXKnm ?? 0;
     fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
-    epsSm = fs / 200000;
+    // epsSm is the strain the crack engine returned, not this stress over Es:
+    // the clause's strain carries the (1 - b1 b2 (M_cr/M)^2) bracket of
+    // Eq [4-83], and `fs / 200000` is the same number with the bracket
+    // dropped. Two strains for one check in one object is how the width and
+    // the strain came to disagree: the width below is the engine's, so the
+    // strain is too. It stays 0 when the check refused, which is the same
+    // answer the width gives.
+    epsSm = 0;
     if (i.msXKnm == null) {
       crackLine =
           'REVIEW | crack width not checked: the service moment of this '
@@ -518,6 +525,7 @@ class PileCapDesign {
           ecMpa: i.ecMpa!,
         );
         wk = r.wkMm;
+        epsSm = r.epsSm;
         crackRatio = wk / r.wMaxMm;
         crackLine = cw.crackLine(r);
       } on StateError catch (e) {
@@ -692,7 +700,12 @@ class PileCapDesign {
   late final bool bottomMatClearOkX, bottomMatClearOkY;
   bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
 
-  late final double asPerMetre, aCef, rhoR, sRm, momentService, fs, epsSm;
+  late final double asPerMetre, aCef, rhoR, sRm, momentService, fs;
+
+  /// The strain at the tension steel, from the crack engine of cl. 4-3-2
+  /// (Eq [4-83]) - 0 when the check refused, because a strain nobody computed
+  /// is not zero strain, it is no number.
+  double epsSm = 0;
 
   double wk = 0, crackRatio = 0;
 
@@ -801,12 +814,28 @@ class PileCapDesign {
     final bars = (asGovern / _barArea(dia)).ceil();
     final spacing = bars <= 1 ? 0.0 : (i.lengthMm - 2 * i.coverMm) / (bars - 1);
     final provided = bars * _barArea(dia);
-    final wk =
-        1.7 *
-        (50 +
-            0.25 * 0.8 * 0.5 * dia / ((provided / i.lengthMm * 1000) / acef)) *
-        ((momentService * 1e6) / (provided * 0.9 * depth)) /
-        200000;
+    // The width of this option, from the same engine the cap's own check runs
+    // on: the closed form above is the sheet's, and it drops the
+    // (1 - b1 b2 (M_cr/M)^2) bracket of Eq [4-83]. An option that prints
+    // 0.197 mm where the check prints 0.000 is two answers to one question.
+    // Refused inputs keep the option at 0, the same as the cap's row.
+    final double wk;
+    if (wmax == null || wmax <= 0 || momentService <= 0 || i.ecMpa == null) {
+      wk = 0;
+    } else {
+      wk = cw.crackCheckForRectangularSection(
+        section: i.crackSection!,
+        bMm: i.lengthMm,
+        hMm: i.thicknessMm,
+        coverMm: i.coverMm,
+        barDiaMm: dia,
+        barCount: bars,
+        fcu: i.fcu!,
+        fy: i.fy!,
+        serviceMomentKnm: momentService,
+        ecMpa: i.ecMpa!,
+      ).wkMm;
+    }
     final ld = 1.0 * 0.75 * 1.0 * (i.fy! / i.gammaS) / (4 * fBu) * dia;
     final ldAdopted = math.max(ld, 40 * dia);
     return PileCapBarOption(

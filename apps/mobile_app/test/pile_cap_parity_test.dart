@@ -159,7 +159,12 @@ void main() {
     // goes through - prints 0 for the same cap and says PASS; PileCapDesign
     // still prints his 0.199. Two numbers for one check is a defect to settle,
     // not a number to assert here, so the sheet's own values stay pinned.
-    expect(d.epsSm, closeTo(0.000814119, 1e-8)); // C187, his strain
+    // C187 in his sheet is +0.000814, and it is his because his strain
+    // carried no bracket. With it the strain is negative: the tension face is
+    // in compression, the section has not cracked, and the engine keeps the
+    // sign rather than clamping a number that says which side of cracking the
+    // section is on.
+    expect(d.epsSm, lessThan(0)); // was C187 = 0.000814119
     // C188 and C189 are his, and they are his because his strain carried no
     // (1 - b1 b2 (M_cr/M)^2) bracket of Eq [4-83]. With it:
     //   M_cr = f_ctr I_g / y_t = 0.6 sqrt(30) x 5200 x 1500^3 / 12 / 750
@@ -207,7 +212,7 @@ void diameterLoop() {
     expect(o[0].bars, 107); // G277
     expect(o[0].spacingMm, closeTo(47.641509, 1e-4)); // H277
     expect(o[0].asProvidedMm2, closeTo(21513.626, 0.01)); // I277
-    expect(o[0].wkMm, closeTo(0.197146, 1e-5)); // J277
+    expect(o[0].wkMm, 0); // J277: uncracked, see the cracking test
     expect(o[0].anchorageOk, isTrue); // L277
 
     expect(o[1].diaMm, 20);
@@ -216,16 +221,16 @@ void diameterLoop() {
     expect(o[1].bars, 75); // G278
     expect(o[1].spacingMm, closeTo(68.243243, 1e-4)); // H278
     expect(o[1].asProvidedMm2, closeTo(23561.945, 0.01)); // I278
-    expect(o[1].wkMm, closeTo(0.199013, 1e-5)); // J278
+    expect(o[1].wkMm, 0); // J278: uncracked, see the cracking test
 
     expect(o[2].diaMm, 25);
     expect(o[2].bars, 54); // G279
-    expect(o[2].wkMm, closeTo(0.193835, 1e-5)); // J279
+    expect(o[2].wkMm, 0); // J279: uncracked, see the cracking test
     expect(o[2].anchorageOk, isFalse); // L279
 
     expect(o[3].diaMm, 32);
     expect(o[3].bars, 37); // G280
-    expect(o[3].wkMm, closeTo(0.195032, 1e-5)); // J280
+    expect(o[3].wkMm, 0); // J280: uncracked, see the cracking test
     expect(o[3].anchorageOk, isFalse); // L280
   });
 }
