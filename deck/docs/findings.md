@@ -40,11 +40,6 @@ may never have been given:
 it. A sheet that prints a fallback as if it were a design input is the same
 fault as two homes for the storey height, one step further from the source.
 
-# Findings
-
-What was looked at, what was decided, and why — so the next sweep does not
-re-do the looking.
-
 ## 3D and isometric views in the old app (`release/v1.18.5-40`, `apps/mobile_app/lib`)
 
 The rule: a 3D view has to serve a structural decision — it has to show something
