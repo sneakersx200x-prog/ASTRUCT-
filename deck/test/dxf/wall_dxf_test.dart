@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
+import 'package:astruct/engine/input/tools/development_length.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 
 import 'dxf_guard.dart';
@@ -268,8 +269,14 @@ void main() {
     expect(hRow.count, horizontals.length * 2,
         reason: 'the table counts ${hRow.count} horizontal bars, the drawing '
             'holds ${horizontals.length} a face');
-    expect(vRow.cutMm, 3200 - 2 * config.cover,
-        reason: 'a vertical bar is the height less a cover at each end');
+    // A wall on a typical floor is cast in lifts, so its vertical bar carries a
+    // splice at the casting joint: 1.3 L_d, 4-2-5-4-1 item c. The cut is the
+    // height less the covers plus the two laps, and the row says so.
+    final lap = columnSpliceMm(design2.barDiaMm!);
+    expect(vRow.cutMm, 3200 - 2 * config.cover + 2 * lap,
+        reason: 'a vertical bar is the height less two covers plus two laps of '
+            '${lap.toStringAsFixed(0)} mm at the casting joints');
+    expect(vRow.rule, contains('4-2-5-4-1'));
     expect(hRow.cutMm, 5000 - 2 * config.cover,
         reason: 'a horizontal bar is the length less a cover at each end');
 

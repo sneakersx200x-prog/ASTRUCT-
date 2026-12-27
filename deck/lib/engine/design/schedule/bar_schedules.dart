@@ -1462,6 +1462,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
     required double runMm,
     required String what,
     required String note,
+    double lapMm = 0,
   }) {
     if (dia == null || spacing == null || spacing <= 0 || runMm <= 0) {
       return BarScheduleRow.uncounted(
@@ -1487,7 +1488,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
       role: role,
       diameterMm: dia,
       spacingMm: spacing,
-      cutMm: cutMm,
+      cutMm: cutMm + lapMm,
       count: 2 * perFace,
       shape: ScheduleShape.straight,
       rule: trf(
@@ -1520,6 +1521,12 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         dia: vDia,
         spacing: vSp,
         cutMm: heightMm - 2 * w.coverMm,
+        // A wall on a typical floor is cast in lifts - no structural wall goes
+        // up from foundation to roof in one pour - so its vertical bar carries a
+        // splice at the casting joint: 1.3 L_d, item c on printed 4-58. A sheet
+        // that says TYPICAL FLOOR and cuts the bar at the storey height less the
+        // covers is a sheet the bar is cut wrong from.
+        lapMm: vDia == null ? 0 : 2 * columnSpliceMm(vDia),
         runMm: lengthMm,
         what: 'length',
         note: vDia == null
@@ -1527,7 +1534,10 @@ ElementSchedule wallElementSchedule(WallDesign w) {
                 'reason and its numbers'
             : 'the engine\'s own call against the '
                 '${w.asPerFace == null ? 'area' : '${w.asPerFace!.toStringAsFixed(0)} mm2'} '
-                'it requires a face',
+                'it requires a face; two laps a bar at the casting joints, '
+                '1.3 L_d = ${columnSpliceMm(vDia!).toStringAsFixed(0)} mm a lap '
+                '(4-2-5-4-1 item c, printed 4-58), and the joint level is the '
+                'site\'s',
       ),
       row(
         mark: '$id-H',
