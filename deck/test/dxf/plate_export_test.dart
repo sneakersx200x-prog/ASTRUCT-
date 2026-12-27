@@ -92,7 +92,7 @@ void main() {
           paper: paper,
           title: title,
           number: number,
-          scale: scale!.label,
+          scale: scale.label,
           project: 'Building A',
           date: DateTime(2026, 12, 27),
           level: level,
@@ -104,6 +104,7 @@ void main() {
         ),
       )..place(view, label: label, scale: scale);
       ar.schedule(schedule);
+      if (panel != null) ar.panel(panel);
       File('${preview.path}/$number-ar.dxf')
           .writeAsStringSync(ar.build().toDxf());
     }

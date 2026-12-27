@@ -372,7 +372,7 @@ class SheetComposer {
       doc.text(
         v.label,
         x: left + placedW / 2,
-        y: bottom - frame.u(labelMm) * 0.9,
+        y: bottom - frame.u(labelMm) * 1.5,
         heightMm: frame.u(labelMm),
         layer: _textLayer,
         align: DxfAlign.centre,
@@ -380,7 +380,7 @@ class SheetComposer {
       doc.text(
         arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
         x: left + placedW / 2,
-        y: bottom - frame.u(labelMm) * 2.0,
+        y: bottom - frame.u(labelMm) * 2.6,
         heightMm: frame.u(labelMm * 0.62),
         layer: _textLayer,
         align: DxfAlign.centre,
@@ -389,7 +389,7 @@ class SheetComposer {
         doc.text(
           'SCALE ${scale.label}',
           x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) * 2.0 - frame.u(labelMm) * 0.72,
+          y: bottom - frame.u(labelMm) * 4.0,
           heightMm: frame.u(labelMm * 0.55),
           layer: _textLayer,
           align: DxfAlign.centre,
@@ -447,13 +447,11 @@ class SheetComposer {
     final h = e.maxY - e.minY;
     if (w <= 0 || h <= 0) return;
     final colW = a.right - frame.u(3) - (a.left + frame.u(3));
-    final f = colW / w;
-    final authored = _commonTextHeight(p);
-    final copy = DxfDocument();
-    copy.addDrawing(p);
-    if (authored > 0) {
-      copy.scaleText(textMm * frame.unitsPerMm / (authored * f));
-    }
+    // The block is words, so its size is its text's: it is fitted to the
+    // column's width whole, text and all. Placed at the view's scale and having
+    // its words re-set afterwards, the long lines grew past the column's edge
+    // and ran off the sheet.
+    final f = colW * 0.90 / w;
     final placedH = h * f;
     final bottom = a.bottom + frame.u(4);
     if (placedH > a.top - a.bottom) {
@@ -461,7 +459,7 @@ class SheetComposer {
       return;
     }
     doc.addDrawing(
-      copy,
+      p,
       dx: a.left + frame.u(3) - e.minX * f,
       dy: bottom - e.minY * f,
       scale: f,

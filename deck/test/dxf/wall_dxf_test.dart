@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
-import 'package:astruct/engine/input/tools/development_length.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 
 import 'dxf_guard.dart';
