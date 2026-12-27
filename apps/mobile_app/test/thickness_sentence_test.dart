@@ -14,6 +14,11 @@ void main() {
       shearMm: 259,
       flexureMm: 198,
       anchorageMm: 714,
+      // The production caller passes the project's cover (footing_pdf.dart:576);
+      // a call without it drops the sentence that names the cover and the bar
+      // layer as the engine's own assumptions, so the case the test was written
+      // for never printed the word it looked for.
+      coverMm: 60,
     );
     expect(s, contains('714 mm'));
     expect(s, contains('dowel anchorage'));

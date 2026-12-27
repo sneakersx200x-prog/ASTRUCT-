@@ -26,7 +26,39 @@ void main() {
           e.path.endsWith('ribbed_cantilever.dart')) {
         continue;
       }
-      final lines = e.readAsLinesSync();
+      final raw = e.readAsLinesSync();
+      // A comment is not a citation. This scan used to read the whole file as
+      // text and trip on the comment in stair_deflection.dart that explains why
+      // the clause is NOT the thickness clause - the guard reporting the note
+      // that agrees with it. Only code counts: a line that opens a block
+      // comment is skipped to its close, and a trailing comment is cut off.
+      final lines = <String>[];
+      var inBlock = false;
+      for (final l in raw) {
+        var line = l;
+        if (inBlock) {
+          final close = line.indexOf('*/');
+          if (close < 0) {
+            lines.add('');
+            continue;
+          }
+          line = line.substring(close + 2);
+          inBlock = false;
+        }
+        final open = line.indexOf('/*');
+        if (open >= 0) {
+          final close = line.indexOf('*/', open + 2);
+          if (close < 0) {
+            inBlock = true;
+            line = line.substring(0, open);
+          } else {
+            line = line.substring(0, open) + line.substring(close + 2);
+          }
+        }
+        final slash = line.indexOf('//');
+        if (slash >= 0) line = line.substring(0, slash);
+        lines.add(line);
+      }
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];
         if (!line.contains('6-2-1-2-2')) continue;
