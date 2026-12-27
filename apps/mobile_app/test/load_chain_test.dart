@@ -34,6 +34,29 @@ void main() {
       ),
   ];
 
+  test('two openings that overlap take their union out of the panel, not their '
+      'sum', () {
+    final m = model(floors: 1);
+    // Two 2 x 3 m holes in the first panel, sharing a 1 x 3 m strip: 6 + 6 - 3
+    // = 9 m2 of missing slab, where summing them said 12.
+    const openings = [
+      SlabOpening(x0: 1, y0: 1, x1: 3, y1: 4, label: 'skylight'),
+      SlabOpening(x0: 2, y0: 1, x1: 4, y1: 4, label: 'duct'),
+    ];
+    final chain = LoadChain.build(m, openings: openings);
+    expect(chain.openingAreaM2, closeTo(9, 1e-9));
+    // And the panel is the gross less that union: 30 - 9 = 21 m2.
+    expect(chain.panelAreaM2, closeTo(180 - 9, 1e-9));
+    // The union function on its own, on the same two holes.
+    expect(openingsUnionArea(openings, 0, 0, 5, 6), closeTo(9, 1e-9));
+    // Disjoint holes are still their sum: the same two, moved apart.
+    const apart = [
+      SlabOpening(x0: 0, y0: 0, x1: 2, y1: 3),
+      SlabOpening(x0: 3, y0: 0, x1: 5, y1: 3),
+    ];
+    expect(openingsUnionArea(apart, 0, 0, 5, 6), closeTo(12, 1e-9));
+  });
+
   test('the beam, the wall and the column enter the design chain at the dead '
       'factor', () {
     // A one-storey building, so the three weights are one of each and the

@@ -6,6 +6,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/design/tokens.dart';
 import 'package:astruct/project_store.dart';
 
+import 'app_frame.dart';
+
 // The engine refuses a clear spacing below the minimum — `test/aggregate_engine_test.dart`
 // asserts the two failures. This is the other half: the screen a man reads must
 // say so in red, not compute a refusal and print a calm row. An engine that
@@ -21,6 +23,9 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> values) async {
     },
   );
   AppState.instance.project = p;
+  // The language goes through the harness helper, not by hand: the key alone
+  // leaves the screens in English.
+  setProjectLanguage('ar');
   AppState.instance.revision.value++;
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1.0;

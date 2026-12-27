@@ -56,10 +56,8 @@ void main() {
         'app': {'language': 'ar', 'theme': 'dark'},
       },
     );
-    // The screen prints in the language the app is set to, not the project's
-    // key: without this the sentences are English and every Arabic finder in
-    // this file looks for text that was never rendered.
-    AppState.instance.setLanguage('ar');
+    // One path for the language, the same one every test uses.
+    setProjectLanguage('ar');
     if (governorate != null) {
       p.modules[kClimateModule] = {
         kClimateInputKey: encodeClimateInput(

@@ -208,6 +208,21 @@ void enterFootingInputs({
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }
 
+/// The project's language, set the way the app sets it.
+///
+/// A screen reads the language the APP is on, not the project's own key: a test
+/// that writes `'app': {'language': 'ar'}` into a project and stops there gets
+/// every sentence in English and then looks for Arabic that was never rendered.
+/// Eight reds across two files were exactly that. One path, so a new test cannot
+/// write half of it by hand.
+void setProjectLanguage(String code) {
+  final p = AppState.instance.project;
+  if (p != null) p.setValue('app', 'language', code);
+  // The same call the app makes when it opens a project: it reads the setting,
+  // and the project's key is only the seed for a phone that has none.
+  AppState.instance.setLanguage(code);
+}
+
 /// The footings screen's rows, designed on the load the chain gives them now.
 ///
 /// A project opened through [AppState.startProjectIfNone] seeds its footings at
