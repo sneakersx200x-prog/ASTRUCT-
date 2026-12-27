@@ -90,6 +90,61 @@ class ReportShell {
   /// box's direction itself.
   static bool isArabic(String lang) => DocLang.isArabic(lang);
 
+  /// One paragraph broken into the lines the sheet draws, in reading order.
+  ///
+  /// The writer wraps left to right, so an Arabic paragraph printed its first
+  /// line at the bottom of the block and the reader met the last sentence
+  /// first. The lines are decided here, before the writer sees the text, and
+  /// each one is shaped on its own: a letter takes its form from its
+  /// neighbours, and a line break ends the join. Every candidate line is
+  /// measured by laying the real text out in the real style, not estimated.
+  static List<String> wrapText(
+    pw.Context ctx,
+    String lang,
+    String text,
+    pw.TextStyle style, {
+    required double maxWidth,
+  }) {
+    final String clean = text.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final bool arabic = DocLang.isArabic(lang);
+    final String logical = arabic ? docTrSentence(lang, clean) : clean;
+    double measure(String line) {
+      final w = pw.Text(line, style: style);
+      w.layout(ctx, const pw.BoxConstraints());
+      return w.box!.width;
+    }
+
+    final List<String> lines = wrapArabic(
+      logical,
+      maxWidth: maxWidth,
+      widthOf: measure,
+      shape: arabic,
+    );
+    assert(() {
+      paper.addAll(lines);
+      return true;
+    }());
+    return lines;
+  }
+
+  /// The paragraph as the page draws it: the wrapped lines, one under the
+  /// other, in the order they were read.
+  static pw.Widget paragraph(
+    pw.Context ctx,
+    String lang,
+    String text,
+    pw.TextStyle style, {
+    required double maxWidth,
+  }) {
+    final List<String> lines = wrapText(ctx, lang, text, style, maxWidth: maxWidth);
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: <pw.Widget>[
+        for (final String line in lines) pw.Text(line, style: style),
+      ],
+    );
+  }
+
   /// The same path, for a sentence with values in it: the key carries `{0}`,
   /// `{1}` where the values go, and the values are handed in beside it. A
   /// sentence the sheet builds by pasting a number into English words cannot be
@@ -284,7 +339,6 @@ class ReportShell {
           return w.box!.height;
         }
 
-        final noteText = _s(lang, _cap(note));
         final _floor = _drawingFloor(
           showDrawing,
           minDrawingHeight,
@@ -310,7 +364,13 @@ class ReportShell {
             6 +
             4 +
             heightOf(
-              pw.Text(noteText, style: _style(f, lang, 6.4, color: muted)),
+              paragraph(
+                ctx,
+                lang,
+                _cap(note),
+                _style(f, lang, 6.4, color: muted),
+                maxWidth: pageWidth - sideMargin * 2,
+              ),
             ) +
             footerReserve +
             (showDrawing
@@ -407,18 +467,24 @@ class ReportShell {
                   // every point it takes comes straight out of the drawing above
                   // it, so it is set at the smallest size that still reads.
                   (measure == null
-                      ? pw.Text(
-                          noteText,
-                          style: _style(f, lang, 6.4, color: muted),
+                      ? paragraph(
+                          ctx,
+                          lang,
+                          _cap(note),
+                          _style(f, lang, 6.4, color: muted),
+                          maxWidth: pageWidth - sideMargin * 2,
                         )
                       : _Measured(
                           'note',
                           0,
                           documentTitle,
                           sheetNumber,
-                          pw.Text(
-                            noteText,
-                            style: _style(f, lang, 6.4, color: muted),
+                          paragraph(
+                            ctx,
+                            lang,
+                            _cap(note),
+                            _style(f, lang, 6.4, color: muted),
+                            maxWidth: pageWidth - sideMargin * 2,
                           ),
                         )),
                   pw.SizedBox(height: footerReserve),
