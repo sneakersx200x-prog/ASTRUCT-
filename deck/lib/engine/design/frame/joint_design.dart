@@ -69,6 +69,9 @@ class JointDesign {
     required this.tieBlocked,
     required this.governs,
     required this.governsBecause,
+    required this.beamDeeperThanColumn,
+    required this.warningKey,
+    required this.warningArgs,
     required this.governsClauseKey,
     required this.governsClauseArgs,
     required this.governsUtilisation,
@@ -95,6 +98,13 @@ class JointDesign {
   final int tieLegs;
   final double tieAreaMm2;
   final String? tieBlocked;
+
+  /// A geometry the drawing has to warn about: a beam deeper than the column it
+  /// frames into is a joint whose beam hangs below the slab line, and a drawing
+  /// that hides that is a drawing of a different joint.
+  final bool beamDeeperThanColumn;
+  final String? warningKey;
+  final List<String> warningArgs;
 
   final JointGoverns governs;
 
@@ -295,6 +305,15 @@ JointDesign designJoint({
     tieLegs: tie?.legs ?? 0,
     tieAreaMm2: tie?.areaMm2 ?? 0,
     tieBlocked: proposal.blocked,
+    beamDeeperThanColumn: beamDepthMm > columnDepthMm,
+    warningKey: beamDepthMm > columnDepthMm
+        ? 'the beam is {0} mm deep and the column {1} mm: the beam hangs below '
+              'the joint'
+        : null,
+    warningArgs: [
+      beamDepthMm.toStringAsFixed(0),
+      columnDepthMm.toStringAsFixed(0),
+    ],
     governs: governs,
     governsBecause: because,
     governsClauseKey: clauseKey,

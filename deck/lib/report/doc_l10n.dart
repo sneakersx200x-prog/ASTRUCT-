@@ -174,6 +174,9 @@ const Map<String, String> docAr = {
   'joint shear': 'قص الوصلة',
   'anchorage': 'التماسك',
   'straightness': 'الاستقامة',
+  'the beam is {0} mm deep and the column {1} mm: the beam hangs below the '
+          'joint': 'عمق الكمرة {0} mm وعمق العمود {1} mm: الكمرة بتنزل تحت '
+          'الوصلة',
   'l_dh {0} mm of {1} mm available': 'l_dh {0} mm من {1} mm متاحة',
   'the beam is {0} % of the joint face, under the 75 % that confines it':
       'مساحة الكمرة {0}٪ من وجه الوصلة، أقل من ٧٥٪ اللي بتحصرها',
