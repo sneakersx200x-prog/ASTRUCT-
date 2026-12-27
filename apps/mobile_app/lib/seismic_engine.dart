@@ -1616,9 +1616,14 @@ extension SeismicRun on SeismicActions {
         final verdict = regularityVerdict(criteria);
         final unjudged = criteria.where((c) => c.pass == null).map((c) => c.name);
         notes.add(
-          'انتظام المسقط للدور ${plan.storeyNumber ?? '—'}: '
-          '${verdict == 'regular' ? 'منتظم' : verdict == 'irregular' ? 'غير منتظم' : 'مش محسوم'}'
-          '${unjudged.isEmpty ? '' : ' — ومعايير مش محسوبة: ${unjudged.join('، ')} (8-6-3-2 p.130)'}',
+          pickText(
+            'انتظام المسقط للدور ${plan.storeyNumber ?? '—'}: '
+                '${verdict == 'regular' ? 'منتظم' : verdict == 'irregular' ? 'غير منتظم' : 'مش محسوم'}'
+                '${unjudged.isEmpty ? '' : ' — ومعايير مش محسوبة: ${unjudged.join('، ')} (8-6-3-2 p.130)'}',
+            'Regularity of the plan at storey ${plan.storeyNumber ?? '-'}: '
+                '${verdict == 'regular' ? 'regular' : verdict == 'irregular' ? 'irregular' : 'not settled'}'
+                '${unjudged.isEmpty ? '' : ' - criteria not computed: ${unjudged.join(', ')} (8-6-3-2 p.130)'}',
+          ),
         );
       }
     }
@@ -1632,10 +1637,15 @@ extension SeismicRun on SeismicActions {
           clause: '8-7-3-2-1',
           page: 'p.136',
           printed: tr('the simplified method is allowed only for a structure regular in both views'),
-          message:
-              'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
-              'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
-              'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
+          message: pickText(
+            'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
+                'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
+                'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
+            'The building is irregular - the simplified method is refused by the '
+                'text, and the alternative, a multimodal analysis (8-7-3-3 '
+                'p.139), is not implemented here. No base shear, no distribution '
+                'and no displacement comes out of this module.',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);
