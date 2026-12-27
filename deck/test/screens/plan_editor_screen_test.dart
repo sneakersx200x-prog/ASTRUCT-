@@ -330,6 +330,41 @@ void main() {
     expect(_rows(state).map((Map<String, dynamic> r) => r['id']), <String>['W1']);
   });
 
+  testWidgets('two walls 150 mm apart do not print their labels on top of each other', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    // 150 mm is a partition: the two faces are 150 mm apart and their labels
+    // have nowhere to go. One of them is left out; neither is written over.
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 150, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 0.15, 'x1': 8, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
+    ]);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final List<Rect> boxes = canvas.labels;
+    expect(boxes, isNotEmpty);
+    for (int i = 0; i < boxes.length; i++) {
+      for (int j = i + 1; j < boxes.length; j++) {
+        expect(
+          boxes[i].overlaps(boxes[j].deflate(1)),
+          isFalse,
+          reason: 'label $i at ${boxes[i]} covers label $j at ${boxes[j]}',
+        );
+      }
+    }
+  });
+
   testWidgets('on a 360 px phone the header still fits with a wall held and its buttons out', (
     WidgetTester tester,
   ) async {

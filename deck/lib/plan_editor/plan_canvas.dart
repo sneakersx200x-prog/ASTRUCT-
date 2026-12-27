@@ -197,6 +197,13 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// the painter does instead of guessing one.
   Offset screenOf(Offset model) => _view.toScreen(model);
 
+  /// Where the drawing put its labels on the last frame, as the boxes they take.
+  /// Two labels on top of each other is the defect this is here to catch.
+  final List<Rect> _labels = <Rect>[];
+
+  /// The boxes of the labels the drawing wrote, as of the last frame.
+  List<Rect> get labels => List<Rect>.unmodifiable(_labels);
+
   /// The measurement as the drawing has it: the two points and the distance in
   /// metres. The number the chip prints is this one, so a test can ask for the
   /// number instead of reading a picture.
@@ -597,6 +604,7 @@ class PlanCanvasState extends State<PlanCanvas> {
                 measureA: _mA,
                 measureB: _mB,
                 showDimensions: widget.showDimensions,
+                labelSink: _labels,
               ),
             ),
           ),
@@ -627,6 +635,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.measureA,
     this.measureB,
     this.showDimensions = true,
+    this.labelSink,
   });
 
   final AppTokens t;
@@ -654,8 +663,30 @@ class PlanCanvasPainter extends CustomPainter {
   final Offset? measureB;
   final bool showDimensions;
 
+  /// Where the labels it wrote went, when someone is watching. The page keeps
+  /// the list so a test can ask whether two labels landed on each other instead
+  /// of a person having to squint at a picture.
+  final List<Rect>? labelSink;
+
+  /// Every piece of text already on this frame, as the box it takes. A label is
+  /// written only where it does not land on another label: a number printed over
+  /// a number is a number nobody reads, and the cure is to leave the later one
+  /// out, not to shrink it until it is unreadable. Two walls 150 mm apart would
+  /// otherwise print their lengths on top of each other.
+  final List<Rect> _taken = <Rect>[];
+
+  /// Whether a label fits here without covering one already on the drawing.
+  bool _free(Rect r) {
+    for (final Rect o in _taken) {
+      if (r.overlaps(o.deflate(1))) return false;
+    }
+    return true;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    _taken.clear();
+    labelSink?.clear();
     _grid(canvas, size);
     // Every band is filled first and the whole set is outlined once. Two walls
     // that meet are one corner, not two rectangles whose end caps cross inside
@@ -828,6 +859,10 @@ class PlanCanvasPainter extends CustomPainter {
     final double minY = tp.height / 2 + 3, maxY = math.max(minY, size.height - tp.height / 2 - 3);
     final double x = at.dx.clamp(minX, maxX);
     final double y = at.dy.clamp(minY, maxY);
+    final Rect box = Rect.fromCenter(center: Offset(x, y), width: tp.width, height: tp.height);
+    if (!_free(box)) return;
+    _taken.add(box);
+    labelSink?.add(box);
     tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
   }
 
@@ -999,7 +1034,10 @@ class PlanCanvasPainter extends CustomPainter {
         }
       }
 
-      // The wall's own length, on its own line outside the chain.
+      // The wall's own length, on its own line outside the chain - but not when
+      // the chain is one span, because that span is the same number for the same
+      // extent. Two lines saying 8.00 ask a question with no answer.
+      if (spans.length < 2) continue;
       final Offset t1 = as + ns * out2, t2 = bs + ns * out2;
       canvas.drawLine(t1, t2, line);
       _tick(canvas, t1, ns, line);
@@ -1020,16 +1058,29 @@ class PlanCanvasPainter extends CustomPainter {
     canvas.drawLine(at - d * 4 + normal * 4, at + d * 4 - normal * 4, p);
   }
 
-  /// A number written along its own line, never across it.
-  void _labelAlong(Canvas canvas, TextPainter tp, Offset at, double angle) {
+  /// A number written along its own line, never across it, and only where it
+  /// does not cover another label. Returns whether it was written.
+  bool _labelAlong(Canvas canvas, TextPainter tp, Offset at, double angle) {
     var a = angle;
     if (a > math.pi / 2) a -= math.pi;
     if (a < -math.pi / 2) a += math.pi;
+    // The box a rotated label takes on the glass, so the check is against what
+    // he sees and not against the text's unrotated width.
+    final double c = math.cos(a).abs(), sn = math.sin(a).abs();
+    final Rect box = Rect.fromCenter(
+      center: at,
+      width: tp.width * c + tp.height * sn,
+      height: tp.width * sn + tp.height * c,
+    );
+    if (!_free(box)) return false;
+    _taken.add(box);
+    labelSink?.add(box);
     canvas.save();
     canvas.translate(at.dx, at.dy);
     canvas.rotate(a);
     tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
     canvas.restore();
+    return true;
   }
 
   /// The measurement: the two points, the line between them, and the reading.
@@ -1070,9 +1121,26 @@ class PlanCanvasPainter extends CustomPainter {
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: size.width - 28);
-    final Offset at = mid + n * 46;
-    final double x = at.dx.clamp(tp.width / 2 + 8, math.max(tp.width / 2 + 8, size.width - tp.width / 2 - 8));
-    final double y = at.dy.clamp(tp.height / 2 + 8, math.max(tp.height / 2 + 8, size.height - tp.height / 2 - 8));
+    // The reading goes where nothing else is written. Two walls 1.20 m apart put
+    // their own labels 46 px from the line, which is exactly where a chip at a
+    // fixed 46 px used to land: it covered the label of the wall it was measuring
+    // against. So the distance from the line is tried from both sides, near then
+    // far, and the first place that is empty wins.
+    final List<Offset> tries = <Offset>[
+      mid + n * 30,
+      mid - n * 30,
+      mid + n * 62,
+      mid - n * 62,
+      mid + n * 96,
+      mid - n * 96,
+    ];
+    double x = 0, y = 0;
+    for (final Offset cand in tries) {
+      x = cand.dx.clamp(tp.width / 2 + 8, math.max(tp.width / 2 + 8, size.width - tp.width / 2 - 8));
+      y = cand.dy.clamp(tp.height / 2 + 8, math.max(tp.height / 2 + 8, size.height - tp.height / 2 - 8));
+      final Rect box = Rect.fromLTWH(x - tp.width / 2 - 8, y - tp.height / 2 - 4, tp.width + 16, tp.height + 8);
+      if (_free(box)) break;
+    }
     final RRect r = RRect.fromRectAndRadius(
       Rect.fromLTWH(x - tp.width / 2 - 8, y - tp.height / 2 - 4, tp.width + 16, tp.height + 8),
       const Radius.circular(7),

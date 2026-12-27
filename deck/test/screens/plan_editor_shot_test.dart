@@ -237,6 +237,29 @@ void main() {
     );
   });
 
+  testWidgets('two walls 150 mm apart: one label, not two on top of each other', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 150, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 0.15, 'x1': 8, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
+    ]);
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_close_walls.png'),
+    );
+  });
+
   testWidgets('the page with the sheet closed: the canvas is the page', (WidgetTester tester) async {
     await _pump(tester);
     await expectLater(
