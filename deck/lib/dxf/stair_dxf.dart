@@ -310,9 +310,12 @@ class StairDxf {
     // The waist, as a note with a leader to the soffit: a thickness measured
     // perpendicular to the slope is not a dimension a reader can take off the
     // page without measuring the angle first.
+    // The leader is short and the label sits at its end: a leader that runs a
+    // metre and a half down the sheet puts the label on the drawing's own edge,
+    // where a reader reads it as the edge's note and not as the waist's.
     final mid = 0.5;
     final onSoffit = DxfPoint(run * mid + t * nx, rise * mid + t * ny);
-    final shoulder = DxfPoint(run * mid - 1600, rise * mid - 1300);
+    final shoulder = DxfPoint(onSoffit.x - 120, onSoffit.y - 620);
     doc.line(
       onSoffit.x,
       onSoffit.y,
@@ -322,11 +325,11 @@ class StairDxf {
     );
     doc.text(
       'WAIST t = ${_whole(t)}',
-      x: shoulder.x - 120,
-      y: shoulder.y - 40,
+      x: shoulder.x,
+      y: shoulder.y - 60,
       heightMm: 75,
       layer: _layerText,
-      align: DxfAlign.right,
+      align: DxfAlign.centre,
     );
 
     // The run and the rise: the two numbers a man sets out from.
@@ -342,6 +345,11 @@ class StairDxf {
     // draws, so the one dimension a man cannot build without was the one a
     // reader measuring the drawing cut off. It is moved in until its own number
     // is inside the drawing, and the border below is measured with it in.
+    // The rise is measured at the flight's start, but the top of the rise is the
+    // flight's top nosing, a whole run away at (run, rise). Without the level
+    // line the dimension's own extension line stops in the air and the corner
+    // reads as broken - which is how it was read on the first plate.
+    doc.line(-bearing - 250, rise, run, rise, layer: _layerDims);
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(0, rise),
