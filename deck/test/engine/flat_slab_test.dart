@@ -1,0 +1,505 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'dart:math' as math;
+
+import 'package:astruct/engine/design/slab/flat_slab.dart';
+
+FlatSlabInput slab({
+  double thickness = 200,
+  double reaction = 300,
+  double fcu = 30,
+  double fy = 420,
+  double spanX = 6,
+  double spanY = 5,
+  double column = 400,
+  int panelsX = 3,
+  int panelsY = 3,
+  double live = 3,
+  double dead = 5,
+  double adjacentDiff = 0.05,
+  FlatSlabEdge edge = FlatSlabEdge.interior,
+  bool drop = false,
+  double? panelDepth,
+  double? panelWidth,
+  bool circular = false,
+}) => FlatSlabInput(
+  spanXM: spanX,
+  spanYM: spanY,
+  thicknessMm: thickness,
+  coverMm: 25,
+  barDiaMm: 12,
+  columnXmm: column,
+  columnYmm: column,
+  columnReactionKn: reaction,
+  fcu: fcu,
+  fy: fy,
+  panelsX: panelsX,
+  panelsY: panelsY,
+  liveLoadKnm2: live,
+  deadLoadKnm2: dead,
+  adjacentSpanDiff: adjacentDiff,
+  edge: edge,
+  hasDropPanel: drop,
+  dropPanelDepthMm: panelDepth,
+  dropPanelWidthMm: panelWidth,
+  circularColumn: circular,
+);
+
+void main() {
+  group('table 6-3, p.6-18: the divisor is the steel grade and the panel', () {
+    test('the interior column and the drop panel read as printed', () {
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 420,
+          edge: FlatSlabEdge.interior,
+          hasDropPanel: false,
+        ),
+        33,
+      );
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 420,
+          edge: FlatSlabEdge.interior,
+          hasDropPanel: true,
+        ),
+        36,
+      );
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 350,
+          edge: FlatSlabEdge.exteriorWithoutBeam,
+          hasDropPanel: false,
+        ),
+        32,
+      );
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 700,
+          edge: FlatSlabEdge.exteriorWithBeam,
+          hasDropPanel: true,
+        ),
+        24,
+      );
+    });
+
+    test('a grade the table does not print is not interpolated', () {
+      expect(
+        flatSlabThicknessDivisor(
+          fy: 460,
+          edge: FlatSlabEdge.interior,
+          hasDropPanel: false,
+        ),
+        isNull,
+      );
+      final r = flatSlabDesign(slab(fy: 460));
+      final check = r.checks.firstWhere((c) => c.name == 'minimum thickness');
+      expect(check.state, FlatSlabState.notComputed);
+      expect(check.note, contains('not one of them'));
+    });
+
+    test('a 200 mm slab passes Ln/33 on a 4.6 m clear span, 130 does not', () {
+      final ok = flatSlabDesign(slab(thickness: 200));
+      final okCheck = ok.checks.firstWhere(
+        (c) => c.name == 'minimum thickness',
+      );
+      // The short clear span is the one the table divides: 5.0 m less the
+      // 400 mm column, not the 6.0 m span.
+      expect(okCheck.limit!, closeTo(4600 / 33, 0.5));
+      expect(okCheck.state, FlatSlabState.pass);
+
+      // 130 mm against the 139 mm the table asks for at this span.
+      final thin = flatSlabDesign(slab(thickness: 130));
+      final thinCheck = thin.checks.firstWhere(
+        (c) => c.name == 'minimum thickness',
+      );
+      expect(thinCheck.state, FlatSlabState.fail);
+    });
+  });
+
+  test('6-2-5-2-b: the column is a twentieth of the panel, a fifteenth of the storey or 300', () {
+    final r = flatSlabDesign(slab(column: 400));
+    final check = r.checks.firstWhere((c) => c.name == 'column dimension');
+    expect(check.limit, closeTo(300, 1e-9));
+    expect(check.state, FlatSlabState.pass);
+
+    final small = flatSlabDesign(slab(column: 250));
+    expect(
+      small.checks.firstWhere((c) => c.name == 'column dimension').state,
+      FlatSlabState.fail,
+    );
+  });
+
+  test(
+    'a drop panel has to be a quarter of the slab deep and a sixth each way',
+    () {
+      final ok = flatSlabDesign(
+        slab(drop: true, panelDepth: 60, panelWidth: 2200),
+      );
+      expect(
+        ok.checks.firstWhere((c) => c.name == 'drop panel depth').state,
+        FlatSlabState.pass,
+      );
+      expect(
+        ok.checks.firstWhere((c) => c.name == 'drop panel width').state,
+        FlatSlabState.pass,
+      );
+
+      final thin = flatSlabDesign(
+        slab(drop: true, panelDepth: 40, panelWidth: 1500),
+      );
+      expect(
+        thin.checks.firstWhere((c) => c.name == 'drop panel depth').state,
+        FlatSlabState.fail,
+      );
+      expect(
+        thin.checks.firstWhere((c) => c.name == 'drop panel width').state,
+        FlatSlabState.fail,
+      );
+    },
+  );
+
+  test('the approximate method\'s conditions are checked one by one', () {
+    final ok = flatSlabDesign(slab());
+    expect(
+      ok.checks
+          .where((c) => c.name.startsWith('condition'))
+          .every(
+            (c) =>
+                c.state == FlatSlabState.pass ||
+                c.state == FlatSlabState.notApplicable,
+          ),
+      isTrue,
+      reason: '3 x 3 panels, 6 by 5 m, live 3 against dead 5',
+    );
+
+    // Two rows, a 6 by 4 panel and a live load over 4 kN/m2.
+    final bad = flatSlabDesign(slab(panelsX: 2, spanY: 4, live: 4.5));
+    final states = {
+      for (final c in bad.checks.where((c) => c.name.startsWith('condition')))
+        c.name: c.state,
+    };
+    expect(states['condition 1: three rows each way'], FlatSlabState.fail);
+    expect(states['condition 1: the panel ratio'], FlatSlabState.fail);
+    expect(states['condition 4: the live load'], FlatSlabState.fail);
+  });
+
+  test('the static moment is computed only while the six conditions hold', () {
+    final ok = flatSlabDesign(slab());
+    expect(ok.staticMomentXKnm, isNotNull);
+    expect(ok.staticMomentXKnm!, greaterThan(0));
+    final moment = ok.checks.firstWhere((c) => c.name == 'static moment');
+    expect(moment.state, FlatSlabState.pass);
+    expect(moment.note, contains('6-18'));
+    // And the split that follows it is table 6-5's, printed on its own row.
+    final split = ok.checks.firstWhere((c) => c.name == 'strip moments');
+    expect(split.note, contains('table 6-5'));
+
+    final blocked = flatSlabDesign(slab(panelsX: 2));
+    expect(blocked.staticMomentXKnm, isNull);
+    final blockedCheck = blocked.checks.firstWhere(
+      (c) => c.name == 'static moment',
+    );
+    expect(blockedCheck.state, FlatSlabState.notComputed);
+    expect(blockedCheck.note, contains('equivalent frame'));
+  });
+
+  test('the column strip is half the smaller panel', () {
+    final r = flatSlabDesign(slab(spanX: 6, spanY: 5));
+    expect(r.columnStripWidthMm, closeTo(2500, 1e-9));
+  });
+
+  test('the punching row is the reaction in kN against the capacity in kN', () {
+    final r = flatSlabDesign(slab(reaction: 300));
+    final check = r.checks.firstWhere((c) => c.name == 'punching');
+    expect(check.value, closeTo(300, 1e-9));
+    expect(check.limit, closeTo(r.punching!.capacityKn, 1e-9));
+
+    final heavy = flatSlabDesign(slab(reaction: 3000));
+    expect(
+      heavy.checks.firstWhere((c) => c.name == 'punching').state,
+      FlatSlabState.fail,
+    );
+  });
+
+  // The round column: the workbook has no circular section anywhere - the
+  // Formula Audit sheet, row 6771, says so in its own words - so the perimeter
+  // is read off Fig 4-13's figure, and the numbers here are the arithmetic of
+  // that figure, not a cell of his.
+  group('a round column punches on a round perimeter', () {
+    test('pi (D + d), not the box that would fit round it', () {
+      final r = flatSlabDesign(slab(circular: true));
+      final d = r.effectiveDepthMm;
+      expect(d, closeTo(169, 1e-9)); // 200 - 25 - 12/2
+      expect(r.punching!.boMm, closeTo(math.pi * (400 + d), 1e-9));
+      expect(r.punching!.boMm, closeTo(1787.566, 1e-3));
+      expect(r.punching!.capacityKn, closeTo(426.9243, 1e-3));
+
+      // The same column as a 400 mm box: the four sides are longer than the
+      // circle by exactly 4/pi, so the box carries 4/pi of the capacity.
+      final box = flatSlabDesign(slab());
+      expect(box.punching!.boMm, closeTo(2276, 1e-9));
+      expect(box.punching!.capacityKn, closeTo(543.5770, 1e-3));
+      expect(
+        r.punching!.capacityKn / box.punching!.capacityKn,
+        closeTo(math.pi / 4, 1e-12),
+      );
+    });
+
+    test('the row prints the perimeter it measured on', () {
+      final r = flatSlabDesign(slab(circular: true));
+      final check = r.checks.firstWhere((c) => c.name == 'punching');
+      expect(check.note, contains('1788'));
+      expect(check.note, contains('169'));
+    });
+  });
+
+  test('no grade means no punching design, and it says why', () {
+    final r = flatSlabDesign(slab(fcu: 0));
+    expect(r.punching, isNull);
+    final check = r.checks.firstWhere((c) => c.name == 'punching');
+    expect(check.state, FlatSlabState.notComputed);
+  });
+
+  group('table 6-5, p.6-24: the moments in each strip', () {
+    test('the four rows of the table, as printed', () {
+      FlatSlabMomentShare share(FlatSlabPanel p, FlatSlabSupport s, bool col) =>
+          flatSlabMomentShare(panel: p, support: s, columnStrip: col);
+
+      // Column strip, edge panel: exterior negative 25 (أ) / 20 (ب),
+      // positive 30, interior negative 50.
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.a, true).exteriorNegative,
+        25,
+      );
+      expect(share(FlatSlabPanel.edge, FlatSlabSupport.a, true).positive, 30);
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.a, true).interiorNegative,
+        50,
+      );
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.b, true).exteriorNegative,
+        20,
+      );
+      // Middle strip, edge panel: 5 (أ) / 10 (ب), positive 20, interior 20.
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.a, false).exteriorNegative,
+        5,
+      );
+      expect(
+        share(FlatSlabPanel.edge, FlatSlabSupport.b, false).exteriorNegative,
+        10,
+      );
+      expect(share(FlatSlabPanel.edge, FlatSlabSupport.a, false).positive, 20);
+      // Interior panel: 45 and 25 on the column strip, 15 and 15 on the middle.
+      expect(
+        share(FlatSlabPanel.interior, FlatSlabSupport.a, true).interiorNegative,
+        45,
+      );
+      expect(
+        share(FlatSlabPanel.interior, FlatSlabSupport.a, true).positive,
+        25,
+      );
+      expect(
+        share(
+          FlatSlabPanel.interior,
+          FlatSlabSupport.a,
+          false,
+        ).interiorNegative,
+        15,
+      );
+      expect(
+        share(FlatSlabPanel.interior, FlatSlabSupport.a, false).positive,
+        15,
+      );
+    });
+
+    test('the interior panel adds up to the whole static moment', () {
+      final column = flatSlabMomentShare(
+        panel: FlatSlabPanel.interior,
+        support: FlatSlabSupport.a,
+        columnStrip: true,
+      );
+      final middle = flatSlabMomentShare(
+        panel: FlatSlabPanel.interior,
+        support: FlatSlabSupport.a,
+        columnStrip: false,
+      );
+      expect(
+        column.interiorNegative +
+            column.positive +
+            middle.interiorNegative +
+            middle.positive,
+        closeTo(100, 1e-9),
+      );
+    });
+
+    test('the design turns the shares into moments, both directions', () {
+      final r = flatSlabDesign(slab());
+      expect(r.stripMoments, isNotEmpty);
+      // Four moments per direction: exterior negative and positive and interior
+      // negative on each strip, less the interior panel's zero exterior one.
+      expect(r.stripMoments.length, 8);
+      final columnPositive = r.stripMoments.firstWhere(
+        (m) =>
+            m.direction == 'X' &&
+            m.strip == 'column strip' &&
+            m.kind == 'positive',
+      );
+      expect(columnPositive.share, 25);
+      expect(
+        columnPositive.momentKnm,
+        closeTo(r.staticMomentXKnm! * 0.25, 1e-9),
+      );
+    });
+
+    test('no static moment means no strip moments, and it says why', () {
+      final blocked = flatSlabDesign(slab(panelsX: 2));
+      expect(blocked.stripMoments, isEmpty);
+      final check = blocked.checks.firstWhere((c) => c.name == 'strip moments');
+      expect(check.state, FlatSlabState.notComputed);
+      expect(check.note, contains('table 6-5'));
+    });
+  });
+
+  group('the steel comes from the app\'s own bar rules', () {
+    test('every strip moment gets bars, and none is short', () {
+      final r = flatSlabDesign(slab());
+      expect(r.steel.length, r.stripMoments.length);
+      expect(r.steel.every((s) => s.ok), isTrue);
+      final check = r.checks.firstWhere((c) => c.name == 'steel');
+      expect(check.state, FlatSlabState.pass);
+      // The bars are on the 25 mm grid and inside the 200 mm cap.
+      for (final s in r.steel) {
+        expect(s.spacingMm % 25, 0);
+        expect(s.spacingMm, lessThanOrEqualTo(200));
+        expect(s.spacingMm, greaterThanOrEqualTo(50));
+      }
+    });
+
+    test(
+      'the biggest moment gets the most steel, and the floor is the code\'s',
+      () {
+        final r = flatSlabDesign(slab());
+        final biggest = r.steel.reduce(
+          (a, b) => a.moment.momentKnm > b.moment.momentKnm ? a : b,
+        );
+        final smallest = r.steel.reduce(
+          (a, b) => a.moment.momentKnm < b.moment.momentKnm ? a : b,
+        );
+        expect(biggest.asRequiredMm2, greaterThan(smallest.asRequiredMm2));
+        // 0.0015 x 1000 x t is one of the four floors of cl 6-2-1-2-3.
+        expect(
+          smallest.asRequiredMm2,
+          greaterThanOrEqualTo(0.0015 * 1000 * 200),
+        );
+      },
+    );
+
+    test('a thin slab fails on steel rather than passing quietly', () {
+      final r = flatSlabDesign(slab(thickness: 140, reaction: 200));
+      final check = r.checks.firstWhere((c) => c.name == 'steel');
+      expect(
+        check.state,
+        r.steel.every((s) => s.ok) ? FlatSlabState.pass : FlatSlabState.fail,
+      );
+      if (r.steel.any((s) => !s.ok)) {
+        expect(r.state, FlatSlabState.fail);
+      }
+    });
+  });
+
+  test('a panel the method is not allowed on is not computed, not failed', () {
+    // 8 by 6 m is a ratio of 1.33, and 6-2-5-5-1 allows 1.2. The condition row
+    // says it failed; the slab's own state is that nothing was computed, because
+    // the equivalent frame that would answer it is not implemented.
+    final r = flatSlabDesign(
+      slab(spanX: 8, spanY: 6, column: 500, thickness: 250),
+    );
+    expect(r.staticMomentXKnm, isNull);
+    expect(r.state, FlatSlabState.notComputed);
+    final ratio = r.checks.firstWhere(
+      (c) => c.name == 'condition 1: the panel ratio',
+    );
+    expect(ratio.state, FlatSlabState.fail);
+    expect(ratio.value!, closeTo(8 / 6, 1e-9));
+  });
+
+  test('the long direction carries the bigger moment and governs the steel', () {
+    // 7 by 6 m, 500 mm columns, 250 mm slab: the static moment in the 7 m
+    // direction is the larger, and its column strip's interior negative is the
+    // row that asks for the most steel.
+    final r = flatSlabDesign(
+      slab(spanX: 7, spanY: 6, column: 500, thickness: 250, reaction: 400),
+    );
+    expect(r.state, FlatSlabState.pass);
+    expect(r.staticMomentXKnm!, greaterThan(r.staticMomentYKnm!));
+    final governing = r.steel.reduce(
+      (a, b) => a.asRequiredMm2 > b.asRequiredMm2 ? a : b,
+    );
+    expect(governing.moment.direction, 'X');
+    expect(governing.moment.kind, 'interior negative');
+    expect(governing.moment.strip, 'column strip');
+    // The strip widths are the panel's across the direction of bending: the
+    // middle strip is 3.0 m across a 6 m panel and 4.0 m across a 7 m one.
+    final xMiddle = r.stripMoments.firstWhere(
+      (m) => m.direction == 'X' && m.strip == 'middle strip',
+    );
+    final yMiddle = r.stripMoments.firstWhere(
+      (m) => m.direction == 'Y' && m.strip == 'middle strip',
+    );
+    expect(xMiddle.stripWidthM, closeTo(3.0, 1e-9));
+    expect(yMiddle.stripWidthM, closeTo(4.0, 1e-9));
+  });
+
+  test('a project with no cover has no effective depth and no design', () {
+    final r = flatSlabDesign(
+      FlatSlabInput(
+        spanXM: 6,
+        spanYM: 5,
+        thicknessMm: 200,
+        coverMm: -1, // not entered
+        barDiaMm: 12,
+        columnXmm: 400,
+        columnYmm: 400,
+        columnReactionKn: 300,
+        fcu: 30,
+        fy: 420,
+        panelsX: 3,
+        panelsY: 3,
+        liveLoadKnm2: 3,
+        deadLoadKnm2: 5,
+        adjacentSpanDiff: 0.05,
+      ),
+    );
+    final cover = r.checks.firstWhere((c) => c.name == 'cover');
+    expect(cover.state, FlatSlabState.notComputed);
+    expect(r.effectiveDepthMm, 0);
+    expect(r.state, isNot(FlatSlabState.pass));
+  });
+
+  test('a column that carries nothing has no punching verdict', () {
+    final r = flatSlabDesign(
+      FlatSlabInput(
+        spanXM: 6,
+        spanYM: 5,
+        thicknessMm: 200,
+        coverMm: 20,
+        barDiaMm: 12,
+        columnXmm: 400,
+        columnYmm: 400,
+        columnReactionKn: 0,
+        fcu: 30,
+        fy: 420,
+        panelsX: 3,
+        panelsY: 3,
+        liveLoadKnm2: 3,
+        deadLoadKnm2: 5,
+        adjacentSpanDiff: 0.05,
+      ),
+    );
+    final punching = r.checks.firstWhere((c) => c.name == 'punching');
+    expect(punching.state, FlatSlabState.notComputed);
+    expect(punching.value, isNull);
+    expect(punching.limit, isNull);
+  });
+}
