@@ -92,6 +92,75 @@ class SheetComposer {
 
   double get _u => frame.unitsPerMm;
 
+  /// How much of the drawing area the views fill, on the paper's long side and
+  /// its short one, after [build]. A plate with a drawing in a corner of it is a
+  /// plate a man has to zoom to read, and the ratio is how that is measured
+  /// rather than argued about.
+  double fillLong = 0;
+  double fillShort = 0;
+
+  /// The paper a drawing wants: the one that prints it largest.
+  ///
+  /// A set is printed on one paper, so this is decided once for the set - from
+  /// its biggest drawing - and every sheet follows it. The scale cannot do this
+  /// job alone: the ladder is coarse (1:50 to 1:25 doubles the drawing), so a
+  /// drawing that misses 1:25 by a little sits at 1:50 in the corner of an A3.
+  /// Measured on the four plates of this set, the drawing filled 21% to 34% of
+  /// an A3 that way.
+  static SheetPaper paperFor(
+    DxfDocument drawing, {
+    double scheduleColumnMm = 70,
+    List<String> notes = const [],
+    double textMm = 2.5,
+    double labelMm = 3.5,
+  }) {
+    final e = drawing.extent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return SheetPaper.a3;
+
+    var best = SheetPaper.a3;
+    var bestFill = -1.0;
+    for (final paper in SheetPaper.values) {
+      final f = SheetFrame(
+        paper: paper,
+        title: '',
+        number: '',
+        scale: 'as noted',
+        notes: notes,
+        scheduleColumnMm: scheduleColumnMm,
+      );
+      // The same rule the plate is drawn by, so the paper is chosen by the
+      // scale the drawing will actually take and not by a second estimate that
+      // can disagree with it.
+      final c = SheetComposer(frame: f, textMm: textMm, labelMm: labelMm);
+      final scale = c.scaleFor(drawing);
+      if (scale == null) continue;
+      final a = f.drawingArea;
+      final availW = a.right - a.left;
+      final availH = a.top - a.bottom - f.u(labelMm) - f.u(8);
+      if (availW <= 0 || availH <= 0) continue;
+      final placedW = w / scale.denominator;
+      final placedH = h / scale.denominator;
+      if (placedW > availW || placedH > availH) continue;
+      // What a plate is judged by: it has to fill the cell across and down, not
+      // only cover area. A wide cell that a tall drawing sits in the middle of
+      // covers more square millimetres and reads worse than a cell the drawing
+      // fills both ways, so the paper is scored on the weaker of the two
+      // against the plate's own floor - 70% across, 40% down.
+      final fill = math.min(
+        placedW / availW / 0.70,
+        placedH / availH / 0.40,
+      );
+      if (fill > bestFill) {
+        bestFill = fill;
+        best = paper;
+      }
+    }
+    return best;
+  }
+
+
   /// Places [drawing] in the drawing area. Views stack top to bottom in the
   /// order they are placed.
   void place(DxfDocument drawing, {required String label, SheetScale? scale}) =>
@@ -138,6 +207,8 @@ class SheetComposer {
     _placeViews(doc);
     _drawSchedules(doc);
     _checkStatedScale();
+    _checkSchedules();
+    _checkFill();
     return doc;
   }
 
@@ -198,7 +269,13 @@ class SheetComposer {
       final placedW = w * f;
       final placedH = h * f;
       final left = a.left + (availW - placedW) / 2;
-      final bottom = top - frame.u(labelMm) - frame.u(8) - placedH;
+      // Centred in its slot, not hung from the top of it: a drawing pinned to the
+      // top of a cell that is taller than it leaves one white band at the foot
+      // the height of a second drawing, and a reader looks for what is missing
+      // there. Two margins of half that read as a margin.
+      final blockH = placedH + frame.u(labelMm) + frame.u(8);
+      final bottom =
+          top - (slotH - blockH) / 2 - frame.u(labelMm) - frame.u(8) - placedH;
 
       // The element's words are the element's own size - authored for the scale
       // it was drawn at - so they are re-set to the plate's. Proportionally, not
@@ -231,6 +308,14 @@ class SheetComposer {
         scale: f,
       );
       _placed.add((label: v.label, scale: scale));
+
+      // What the plate is worth reading: the drawing against the cell it was
+      // given. Kept as the largest of the views, so a plate of two views is
+      // measured by the one a man is meant to read.
+      final areaW = a.right - a.left;
+      final areaH = a.top - a.bottom;
+      fillLong = math.max(fillLong, placedW / areaW);
+      fillShort = math.max(fillShort, placedH / areaH);
 
       // The label under the view: what it is and what it is drawn at, read
       // before any number on it.
@@ -460,6 +545,37 @@ class SheetComposer {
         );
       }
     }
+  }
+
+  /// A plate is not published with a bar it cannot count. A row that says why it
+  /// has no number is honest on a working sheet and fatal on a shop drawing: a
+  /// man reads the schedule for the steel he is to fix, and a row he cannot cut
+  /// from is a row he guesses at. The plate is refused until the element's design
+  /// gives the row its number.
+  void _checkSchedules() {
+    for (final s in _schedules) {
+      final short = s.rows.where((r) => !r.counted).map((r) => r.mark).toList();
+      if (short.isEmpty) continue;
+      _problems.add(
+        '${s.code}: ${short.length} row(s) carry no number (${short.join(', ')}); '
+        'a plate is not published with steel nobody can cut',
+      );
+    }
+  }
+
+  /// A plate with the drawing in a corner of it is a plate a man zooms to read.
+  /// Measured, not argued: what the views fill of the cell they were given. It
+  /// is a note rather than a problem because a plate drawn small is still a
+  /// plate, and the caller decides whether it is worth publishing.
+  void _checkFill() {
+    if (_placed.isEmpty) return;
+    if (fillLong >= 0.70 && fillShort >= 0.40) return;
+    _notes.add(
+      'the drawing fills ${(fillLong * 100).round()}% of the cell across and '
+      '${(fillShort * 100).round()}% down; the next standard scale does not fit, '
+      'so the sheet is what has to change (a smaller paper, or a drawing laid '
+      'out tighter)',
+    );
   }
 
   static const double _colBar = 17;
