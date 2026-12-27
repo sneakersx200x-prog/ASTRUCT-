@@ -165,6 +165,7 @@ class ShopSheet {
     int? drawingScale,
     this.notesWmm = 88.0,
     SheetPaper? paper,
+    this.columnLayout = false,
     this.notToScale = false,
     this.revision = 'A',
     this.date,
@@ -246,6 +247,20 @@ class ShopSheet {
   /// The notes column down the right-hand edge: a defined zone, not a strip at
   /// the foot. The notes are numbered downward from its top.
   double get notesW => notesWmm * scale;
+
+  /// The column layout: everything that is not the drawing - the notes, the bar
+  /// schedule and the title block - stands in one column down the right-hand
+  /// edge, and the drawing gets the full height of the sheet on the left. A
+  /// schedule strip across the foot costs the drawing a third of its height,
+  /// and a plan that has to fit in what is left cannot be drawn at 1:50.
+  final bool columnLayout;
+
+  /// The right-hand column, the notes' width and the title block's.
+  double get columnW => 185.0 * scale;
+
+  /// The notes' panel at the top of the column. The schedule takes the rest of
+  /// the column down to the title block.
+  double get notesPanelH => 90.0 * scale;
   double get titleW => 180.0 * scale;
   // 50 mm, not 40: five bands of two lines each, and a band that holds a label
   // over its value needs 10 mm for two 2.5 mm capitals and the air between them.
@@ -316,6 +331,16 @@ class ShopSheet {
     int noteCount = 3,
   }) {
     final gap = smallMm * 1;
+    if (columnLayout) {
+      // The drawing owns everything left of the column, top to bottom, less the
+      // band its own title stands in at the foot of the drawing.
+      return (
+        x0: margin,
+        y0: margin + smallMm * 4.0,
+        x1: w - margin - columnW - gap,
+        y1: h - margin,
+      );
+    }
     final notesX0 = w - margin - notesW;
     final tableTop = margin + tableStripH(barCount) + gap;
     return (x0: marginLeft, y0: tableTop, x1: notesX0 - gap, y1: h - margin);
@@ -374,9 +399,9 @@ class ShopSheet {
 
   void _titleBlock(DxfDocument doc) => drawTitleBlock(
     doc,
-    x: w - margin - titleW,
+    x: columnLayout ? w - margin - columnW : w - margin - titleW,
     y: margin,
-    width: titleW,
+    width: columnLayout ? columnW : titleW,
     height: titleH,
     projectName: projectName,
     number: number,
@@ -400,6 +425,82 @@ class ShopSheet {
     // A sheet with no bars carries no schedule and no placeholder for one: a
     // heading over an empty panel is a sheet saying the steel is missing.
     if (bars.isEmpty) return;
+    if (columnLayout) {
+      // The schedule fills the column between the notes and the title block.
+      final x0c = w - margin - columnW;
+      final topC = h - margin - notesPanelH - smallMm * 1.0;
+      // The panel is its rows: a box drawn to the foot of the column over a
+      // hand's width of empty paper says the schedule is missing rows.
+      final panelHc = smallMm * 7.2 + (bars.length + 3.6) * smallMm * 2.1;
+      doc.rect(x0c, topC - panelHc, columnW, panelHc, layer: 'SHEET');
+      doc.text(
+        'BAR SCHEDULE',
+        x: x0c + smallMm * 1.2,
+        y: topC - smallMm * 1.8,
+        heightMm: textMm,
+        layer: DxfLayers.title,
+      );
+      doc.text(
+        translations['BAR SCHEDULE']!,
+        x: x0c + columnW - smallMm * 1.2,
+        y: topC - smallMm * 1.8,
+        heightMm: textMm,
+        layer: DxfLayers.title,
+        align: DxfAlign.right,
+      );
+      doc.line(x0c, topC - smallMm * 4.6, x0c + columnW, topC - smallMm * 4.6,
+          layer: DxfLayers.concrete);
+      final rowHc = smallMm * 2.1;
+      var yc = topC - smallMm * 7.2;
+      // One block: the column is 185 mm and a second block beside the first
+      // would halve a 2.5 mm row into nothing.
+      void head(String s, double at, {bool right = false}) => doc.text(
+        s,
+        x: x0c + columnW * at,
+        y: yc + rowHc * 0.35,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+        align: right ? DxfAlign.right : DxfAlign.left,
+      );
+      head('MARK', 0.01);
+      head('BAR', 0.30);
+      head('No', 0.44, right: true);
+      head('SPACING', 0.48);
+      head('CUT', 0.66, right: true);
+      head('kg', 0.84, right: true);
+      if (sheetNumbers != null) head('SHEET', 0.83);
+      yc -= rowHc;
+      doc.line(x0c, yc + rowHc * 0.9, x0c + columnW, yc + rowHc * 0.9,
+          layer: DxfLayers.concrete);
+      var total = 0.0;
+      for (final r in bars) {
+        yc -= rowHc;
+        doc.text(r.printedMark, x: x0c + columnW * 0.01, y: yc + rowHc * 0.35,
+            heightMm: smallMm, layer: DxfLayers.text);
+        doc.text('phi ${r.diaMm.toStringAsFixed(0)}',
+            x: x0c + columnW * 0.30, y: yc + rowHc * 0.35,
+            heightMm: smallMm, layer: DxfLayers.text);
+        doc.text('${r.count}', x: x0c + columnW * 0.44, y: yc + rowHc * 0.35,
+            heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
+        doc.text(r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
+            x: x0c + columnW * 0.48, y: yc + rowHc * 0.35,
+            heightMm: smallMm, layer: DxfLayers.text);
+        doc.text(r.lengthMm.toStringAsFixed(0),
+            x: x0c + columnW * 0.66, y: yc + rowHc * 0.35,
+            heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
+        doc.text(r.weightKg.toStringAsFixed(1),
+            x: x0c + columnW * 0.84, y: yc + rowHc * 0.35,
+            heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
+        total += r.weightKg;
+      }
+      yc -= rowHc;
+      doc.line(x0c, yc + rowHc * 0.9, x0c + columnW, yc + rowHc * 0.9,
+          layer: DxfLayers.concrete);
+      doc.text('TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
+          x: x0c + columnW * 0.01, y: yc, heightMm: smallMm,
+          layer: DxfLayers.title);
+      return;
+    }
     final panelH = tableStripH(bars.length);
     final top = margin + panelH;
     final bottom = margin;
@@ -592,9 +693,12 @@ class ShopSheet {
     String? levelLine,
     String? coverLine,
   }) {
-    final x0 = w - margin - notesW;
+    final x0 = columnLayout ? w - margin - columnW : w - margin - notesW;
+    final panelW = columnLayout ? columnW : notesW;
     final yTop = h - margin;
-    final y0 = margin + titleH + smallMm * 2;
+    final y0 = columnLayout
+        ? h - margin - notesPanelH
+        : margin + titleH + smallMm * 2;
     // The panel is drawn last, round the lines it actually holds: a box that
     // runs to the title block over a hand's width of empty paper is a box that
     // says the notes are missing.
@@ -603,7 +707,7 @@ class ShopSheet {
     doc.text('NOTES', x: x, y: y, heightMm: textMm, layer: DxfLayers.title);
     doc.text(
       translations['NOTES']!,
-      x: x + notesW - smallMm * 2.4,
+      x: x + panelW - smallMm * 2.4,
       y: y,
       heightMm: textMm,
       layer: DxfLayers.title,
@@ -612,12 +716,12 @@ class ShopSheet {
     doc.line(
       x0,
       y - smallMm * 1.0,
-      x0 + notesW,
+      x0 + panelW,
       y - smallMm * 1.0,
       layer: DxfLayers.concrete,
     );
     y -= smallMm * 2.4;
-    final charsPerLine = ((notesW - smallMm * 9) / (smallMm * 0.64))
+    final charsPerLine = ((panelW - smallMm * 9) / (smallMm * 0.64))
         .floor()
         .clamp(14, 200);
     List<String> wrap(String s) {
@@ -732,7 +836,9 @@ class ShopSheet {
       doc.text(
         b.text,
         // Arabic sits on the column's right edge, where a reader looks for it.
-        x: b.arabic ? x + notesW - smallMm * 2.4 - smallMm * b.indent : x + smallMm * b.indent,
+        x: b.arabic
+            ? x + panelW - smallMm * 2.4 - smallMm * b.indent
+            : x + smallMm * b.indent,
         y: y,
         heightMm: smallMm,
         layer: DxfLayers.text,

@@ -594,6 +594,10 @@ DxfDocument columnPlanSheet({
     number: 'S-04',
     title: 'COLUMN PLAN',
     scale: 100,
+    // The column layout: the schedule and the notes stand in the column down
+    // the right, so the plan gets the sheet's full height and can be drawn at
+    // 1:50.
+    columnLayout: true,
     drawingScale: planDrawingScale(model, SheetPaper.a2),
     revision: revision,
     date: date,
