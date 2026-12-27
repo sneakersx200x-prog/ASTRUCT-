@@ -113,8 +113,8 @@ lib/engine/design/aggregate/aggregate_engine.dart:957
 lib/engine/design/aggregate/aggregate_engine.dart:987
 lib/engine/design/aggregate/aggregate_engine.dart:988
 lib/engine/design/aggregate/aggregate_engine.dart:989
-lib/engine/design/beam/beam_design.dart:759
-lib/engine/design/beam/beam_design.dart:760
+lib/engine/design/beam/beam_design.dart:810
+lib/engine/design/beam/beam_design.dart:811
 lib/engine/design/beam/beam_engine.dart:1063
 lib/engine/design/beam/beam_engine.dart:1166
 lib/engine/design/beam/beam_engine.dart:524
@@ -1229,7 +1229,7 @@ lib/engine/results/check.dart:61
 lib/engine/results/pending_clauses.dart:16
 lib/engine/results/pending_clauses.dart:32
 lib/engine/results/punch_state.dart:17
-lib/engine/results/punch_state.dart:29
+lib/engine/results/punch_state.dart:42
 lib/engine/results/source_ref.dart:159
 lib/engine/results/source_ref.dart:161
 lib/engine/results/source_ref.dart:163
