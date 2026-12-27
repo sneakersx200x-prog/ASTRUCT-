@@ -22,6 +22,11 @@ void _project({String language = 'ar'}) {
     },
   );
   AppState.instance.revision.value++;
+  // The screen reads the language the app is set to, not the project's own key:
+  // a test that writes `app.language` and stops there leaves every sentence in
+  // English and then looks for Arabic that was never rendered. Setting it is the
+  // same call the app makes when it opens a project.
+  AppState.instance.setLanguage(language);
 }
 
 /// The worked building of the chapter, as the engine's own test states it:
