@@ -27,6 +27,7 @@ class PunchInput {
     required this.qupKn,
     this.qKn,
     this.momentKnm,
+    this.circular = false,
   });
 
   /// 1 interior, 2 edge, 3 corner (C270).
@@ -50,6 +51,19 @@ class PunchInput {
 
   /// The unbalanced moment M (M287). Blank in his own sheet.
   final double? momentKnm;
+
+  /// True when the column is a round one, and `aMm` is then its diameter D.
+  ///
+  /// This is not a port: the workbook has no circular section anywhere. The
+  /// Formula Audit sheet, row 6771, says so in its own words - the column
+  /// dimensions AP/AQ are rectangular b/h and no circular section was
+  /// inspected - and the Inputs sheet carries the round type only as the flag
+  /// in row 1838. The perimeter is read off Fig 4-13's figure of the critical
+  /// perimeter, which for a round column is the circle at d from the face:
+  /// pi (D + d). The rest of the block is unchanged, because Eq 4-46's three
+  /// capacities are written over bo and over the ratio of the two column sides,
+  /// and a circle's ratio is one.
+  final bool circular;
 
   /// The design, or null when `config` is missing the grade.
   PunchDesign? design(PunchConfig config) => designPunching(this, config);
@@ -140,12 +154,16 @@ class PunchDesign {
 /// prints, it sorts, it exports, and it is wrong.
 PunchDesign? designPunching(PunchInput i, PunchConfig config) {
   if (config.missing.isNotEmpty) return null;
-  // C275, Fig 4-13.
-  final bo = switch (i.columnType) {
-    1 => 2 * (i.aMm + i.bMm + 2 * i.dMm),
-    2 => 2 * i.aMm + i.bMm + 2 * i.dMm,
-    _ => i.aMm + i.bMm + i.dMm,
-  };
+  // C275, Fig 4-13. A round column's perimeter is the circle at d from its
+  // face, pi (D + d), whatever its position: the rectangular formulas count the
+  // straight sides and the corner radii of a box.
+  final bo = i.circular
+      ? math.pi * (i.aMm + i.dMm)
+      : switch (i.columnType) {
+          1 => 2 * (i.aMm + i.bMm + 2 * i.dMm),
+          2 => 2 * i.aMm + i.bMm + 2 * i.dMm,
+          _ => i.aMm + i.bMm + i.dMm,
+        };
   // C276.
   final alpha = switch (i.columnType) {
     1 => 4.0,
@@ -157,11 +175,13 @@ PunchDesign? designPunching(PunchInput i, PunchConfig config) {
   final root = math.sqrt(config.fcu! / config.gammaC);
   // C278 to C280.
   final qa = 0.8 * lambdaS * (alpha * i.dMm / bo + 0.2) * root;
-  final qb =
-      0.316 *
-      lambdaS *
-      (0.5 + math.min(i.aMm, i.bMm) / math.max(i.aMm, i.bMm)) *
-      root;
+  // The side ratio of Eq 4-46's second term. A circle has one side, so the
+  // ratio is one and the bracket is 1.5 - and it is taken from the shape, not
+  // from two numbers a caller happened to hand in equal.
+  final sideRatio = i.circular
+      ? 1.0
+      : math.min(i.aMm, i.bMm) / math.max(i.aMm, i.bMm);
+  final qb = 0.316 * lambdaS * (0.5 + sideRatio) * root;
   final qc = 0.316 * lambdaS * root;
   // C281, the 1.70 cap.
   final qcup = math.min(math.min(qa, qb), math.min(qc, 1.70));
@@ -178,8 +198,12 @@ PunchDesign? designPunching(PunchInput i, PunchConfig config) {
   final ratioSimplified = qSimplified == null ? null : qSimplified / qcup;
   final maxQ = qcup * bo * i.dMm / beta / 1000;
 
-  // M288 to M293, gated exactly where the sheet gates them.
-  final active = i.columnType == 1;
+  // M288 to M293, gated exactly where the sheet gates them - and not applied
+  // to a round column, whose b1, b2 and J_cy the print does not give: Eqs 6-20
+  // to 6-23 are written for a rectangle's two sides, and C_CD follows by
+  // swapping c1 and c2, which a circle has not. Feeding the block a square of
+  // the same diameter would be a number nothing on the page supports.
+  final active = i.columnType == 1 && !i.circular;
   double? b1, b2, gf, gv, jcy, termOne, qExact;
   if (active) {
     b1 = i.aMm + i.dMm; // M288 = c1 + d
@@ -203,19 +227,28 @@ PunchDesign? designPunching(PunchInput i, PunchConfig config) {
     }
   }
 
-  // M294, branch for branch.
+  // M294, branch for branch. The round column's own branch is the one the
+  // sheet has no cell for: with a moment entered the exact block cannot run,
+  // so the design is a REVIEW with the sentence saying why - never a pass on
+  // the concentric ratio while a moment goes unmeasured.
   final verdict = i.columnType != 1
       ? punchInteriorOnly
       : (i.momentKnm == null
             ? punchMNotHeld
-            : (qExact != null && qExact <= qcup ? punchQOk : punchQOver));
+            : (i.circular
+                  ? punchCircularMoment
+                  : (qExact != null && qExact <= qcup
+                        ? punchQOk
+                        : punchQOver)));
   final state = i.columnType != 1
       ? PunchState.review
       : (i.momentKnm == null
             ? PunchState.notComputed
-            : (qExact != null && qExact <= qcup
-                  ? PunchState.pass
-                  : PunchState.fail));
+            : (i.circular
+                  ? PunchState.review
+                  : (qExact != null && qExact <= qcup
+                        ? PunchState.pass
+                        : PunchState.fail)));
 
   return PunchDesign(
     input: i,
