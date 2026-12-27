@@ -177,12 +177,20 @@ class ColumnsConfig {
     this.firstStoreyFactor = 0.90,
     this.floorFactor = 1.00,
     this.fireHours = 2,
+    // How many times the sizing loop may grow a section before it has to stop.
+    // Six is enough for every building this app has designed, and it is an
+    // argument rather than a constant so the stop can be tested from outside:
+    // a cap nobody can reach is a guard nobody has seen work.
+    this.settlePassCap = 6,
   });
 
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
   final double? fcu;
   final double? fy;
+
+  /// The most passes the sizing loop may take. See [settlePassCap] above.
+  final int settlePassCap;
 
   /// What this config is missing, named one at a time.
   List<String> get missing => [
@@ -554,6 +562,8 @@ class ColumnGroupResult {
     required this.clearHeightM,
     required this.reactionKN,
     required this.storeyLoadKN,
+    required this.settled,
+    required this.settlePasses,
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
@@ -616,6 +626,27 @@ class ColumnGroupResult {
   final double clearHeightM;
   final double reactionKN;
   final double storeyLoadKN;
+
+  /// Whether the sizing loop stopped because nothing moved, rather than because
+  /// it ran out of passes.
+  final bool settled;
+
+  /// How many passes it took. Six is the cap; a row that used all six and was
+  /// still moving did not settle.
+  final int settlePasses;
+
+  /// The row's convergence in the sheet's own words, and the refusal when it
+  /// did not settle.
+  ///
+  /// A row that did not settle has a section sized against the pass before its
+  /// own last change, so the load on it is short and the section is small. It is
+  /// refused here rather than printed: the numbers on the row are what the loop
+  /// reached, not a design.
+  String get convergenceCheck => settled
+      ? 'OK settled in $settlePasses passes'
+      : 'REVIEW: did not settle in $settlePasses passes - the section was still '
+            'growing when the loop stopped, so the load on it is short by its '
+            'own last increment of self weight and this row is not a design';
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
@@ -747,6 +778,26 @@ class ColumnsDesign {
 
   /// True when every column in the model has an analysis result behind it.
   bool get everyColumnAnalysed => unanalysed.isEmpty;
+
+  /// The groups whose sizing loop stopped while still moving, by code.
+  ///
+  /// A group here has a section the loop reached and not a section it settled
+  /// on: the load on it is short by its own last increment of self weight. It is
+  /// named rather than dropped, because a column missing from the table reads as
+  /// a column the building does not have.
+  List<ColumnGroupResult> get unsettled =>
+      [for (final g in groups) if (!g.settled) g];
+
+  /// The sentence a design with a group that did not settle is refused with, or
+  /// null when every group settled.
+  String? get convergenceRefusal {
+    final u = unsettled;
+    if (u.isEmpty) return null;
+    final names = u.map((g) => g.code).join(', ');
+    return 'the sizing loop did not settle on ${u.length} group(s): $names - '
+        'the section on each was still growing when the loop stopped, so the '
+        'load it was sized on is short by its own last increment of self weight';
+  }
 
   final ColumnsConfig config;
   final List<ColumnLocation> locations;
@@ -965,7 +1016,18 @@ class ColumnsDesign {
     // asks for is taken here on the corrected load, and the correction is
     // recomputed for the sections actually adopted, until nothing moves. It only
     // ever grows, so it settles.
-    for (var pass = 0; pass < 6; pass++) {
+    // The count and the outcome are carried out of the loop, not left inside
+    // it. A pass that ends with `moved` true changed the section, which changes
+    // the weight on it, which changes the load the section was sized on: a loop
+    // that stops on its sixth pass while still moving publishes sections sized
+    // against the previous pass's load, short by their own last increment of
+    // self weight. The old app recorded `lastSettled` and `lastSettlePasses` for
+    // exactly this; the port lost them, and a fixed count with no flag is a
+    // silent truncation.
+    var settled = false;
+    var passes = 0;
+    for (var pass = 0; pass < c.settlePassCap; pass++) {
+      passes = pass + 1;
       var moved = false;
       for (var i = 0; i < ng; i++) {
         final t = pu[i];
@@ -985,7 +1047,10 @@ class ColumnsDesign {
           up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
         }
       }
-      if (!moved) break;
+      if (!moved) {
+        settled = true;
+        break;
+      }
       // A group is never smaller than the group above it.
       for (var i = ng - 1; i >= 0; i--) {
         ap[i] = math.max(ap[i], i + 1 < ng ? ap[i + 1] : 0.0);
@@ -1279,6 +1344,8 @@ class ColumnsDesign {
           clearHeightM: clear[i],
           reactionKN: loc.reactionKN,
           storeyLoadKN: storeyLoad[i],
+          settled: settled,
+          settlePasses: passes,
           momentFactor: factor,
           mxKNm: loc.mxKNm,
           mxByStoreyKNm: loc.mxByStoreyKNm,
