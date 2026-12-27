@@ -17,10 +17,17 @@
 
 import 'dart:math' as math;
 
+import '../../input/text/l10n.dart';
+
 import '../../input/tools/seismic_zones.dart';
 import './seismic_detailing.dart';
 import '../../input/project/seismic_inputs.dart';
 export '../../input/project/seismic_inputs.dart';
+
+/// A required input that is not entered. The engine names the question and
+/// says the run refuses; the sentence is a key, so it reads in either language.
+const String kSeismicMissingInput =
+    'missing input: {0} — no number is computed without it.';
 
 class SeismicGate {
   const SeismicGate({
@@ -333,17 +340,65 @@ enum VerticalCase {
 /// `applies` is three-valued on purpose: true, false, and null where nothing
 /// the page names has been stated. A case nobody entered is not a «no», and a
 /// row that reads null as false has answered a question with silence.
+
+/// The vertical-component gate's reasons. A gate holds a case and its numbers;
+/// the sentence is read in the reader's language.
+const String kVerticalNonLinear = 'clause (5): a non-linear static analysis, so the clause allows the vertical component to be dropped. (The printed Arabic swaps two words and reads non-static linear; the English on the same line settles the meaning.)';
+const String kVerticalAcceleration = 'a_vg is above 0.25g, so clause (1) asks the vertical component for every building.';
+const String kVerticalLongSpan = 'the span is {0}, and the clause asks it for elements with spans of 20.0 m or more.';
+const String kVerticalCantilever = 'the cantilever is {0}, and the clause asks it for cantilevers over 50.0 m. The printed number is 50.0 m - check it.';
+const String kVerticalPrestressed = 'prestressed beams: the clause asks it for them without a condition.';
+const String kVerticalBeamColumn = 'beams carrying columns: the clause asks it for existing buildings.';
+const String kVerticalBaseIsolated = 'base-isolated buildings: the clause asks it without a condition.';
+const String kVerticalUnstated = 'none of the six cases holds on what is entered, and {0} is not entered. A case nobody entered is not a «no»: the clause is asked, not guessed.';
+const String kVerticalNoneApply = 'none of the six cases holds: a_vg ≤ 0.25g, the longest span is under 20.0 m, the longest cantilever is ≤ 50.0 m, and there are no prestressed beams, no beams carrying columns and no base isolation - so the clause does not ask the vertical component.';
+
+/// A length in the reader's units and digits.
+
+
 class VerticalGate {
   const VerticalGate({
     required this.applies,
     required this.caseName,
-    required this.reason,
+    this.spanM,
+    this.cantileverM,
+    this.nonLinear = false,
+    this.unstated = const <String>[],
     this.reviewNumber = false,
   });
 
   final bool? applies;
   final VerticalCase? caseName;
-  final String reason;
+
+  /// The inputs nobody entered, when nothing could be decided.
+  final List<String> unstated;
+
+  /// True where the clause allows the vertical component to be dropped because
+  /// the analysis is non-linear static. It is not one of the six named cases,
+  /// so it carries no case of its own.
+  final bool nonLinear;
+
+  /// The numbers the sentence carries, if the case has one.
+  final double? spanM;
+  final double? cantileverM;
+
+  /// The sentence, in the reader's language. A gate that held a sentence held
+  /// one language, so an English deck gave its reasons in Arabic.
+  String get reason => nonLinear
+      ? tr(kVerticalNonLinear)
+      : switch (caseName) {
+        VerticalCase.acceleration => tr(kVerticalAcceleration),
+        VerticalCase.longSpan => trf(kVerticalLongSpan, <String>[lengthM(spanM)]),
+        VerticalCase.cantilever => trf(kVerticalCantilever, <String>[lengthM(cantileverM)]),
+        VerticalCase.prestressed => tr(kVerticalPrestressed),
+        VerticalCase.beamCarryingColumn => tr(kVerticalBeamColumn),
+        VerticalCase.baseIsolated => tr(kVerticalBaseIsolated),
+        null => unstated.isEmpty
+            ? tr(kVerticalNoneApply)
+            : trf(kVerticalUnstated, <String>[
+                joinWords(unstated.map(tr).toList()),
+              ]),
+      };
 
   /// True where the case turns on a printed number that looks like a
   /// typographical error - the cantilever's 50.0 m. The row says the number and
@@ -419,37 +474,27 @@ class SeismicActions {
       return const VerticalGate(
         applies: false,
         caseName: null,
-        reason:
-            'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
-            'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
-            'على نفس السطر بيحسم المعنى.)',
+        nonLinear: true,
       );
     }
     if (avgOverG != null && avgOverG > 0.25) {
       return const VerticalGate(
         applies: true,
         caseName: VerticalCase.acceleration,
-        reason:
-            'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
       );
     }
     if (longestSpanM != null && longestSpanM >= 20.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.longSpan,
-        reason:
-            'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
-            'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
+        spanM: longestSpanM,
       );
     }
     if (longestCantileverM != null && longestCantileverM > 50.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.cantilever,
-        reason:
-            'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
-            'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
-            'راجعه.',
+        cantileverM: longestCantileverM,
         reviewNumber: true,
       );
     }
@@ -457,47 +502,38 @@ class SeismicActions {
       return const VerticalGate(
         applies: true,
         caseName: VerticalCase.prestressed,
-        reason: 'كمرات سابقة الإجهاد: البند بيطلبها ليها بلا شرط.',
       );
     }
     if (beamsCarryingColumns == true) {
       return const VerticalGate(
         applies: true,
         caseName: VerticalCase.beamCarryingColumn,
-        reason: 'كمرات حاملة لأعمدة: البند بيطلبها للمباني القائمة.',
       );
     }
     if (baseIsolated == true) {
       return const VerticalGate(
         applies: true,
         caseName: VerticalCase.baseIsolated,
-        reason: 'منشأ معزول زلزالياً: البند بيطلبها له بلا شرط.',
       );
     }
     final unstated = <String>[
       if (avgOverG == null) 'a_vg',
-      if (longestSpanM == null) 'أطول بحر',
-      if (longestCantileverM == null) 'أطول كابولي',
-      if (prestressedBeams == null) 'الكمرات سابقة الإجهاد',
-      if (beamsCarryingColumns == null) 'الكمرات الحاملة للأعمدة',
+      if (longestSpanM == null) 'Longest span',
+      if (longestCantileverM == null) 'Longest cantilever',
+      if (prestressedBeams == null) 'Prestressed beams',
+      if (beamsCarryingColumns == null) 'Beams carrying columns',
       if (baseIsolated == null) 'العزل الزلزالي',
     ];
     if (unstated.isNotEmpty) {
       return VerticalGate(
         applies: null,
         caseName: null,
-        reason:
-            'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
-            'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
+        unstated: unstated,
       );
     }
     return const VerticalGate(
       applies: false,
       caseName: null,
-      reason:
-          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
-          'وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
-          'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
     );
   }
 
@@ -942,49 +978,49 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: clause,
           page: page,
-          printed: what,
-          message: 'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
+          printed: tr(what),
+          message: trf(kSeismicMissingInput, <String>[tr(what)]),
           codeRefusal: false,
         ),
       );
     }
 
-    need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123');
-    need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
-    need(i.importance != null, 'مجموعة الأهمية', 'table 8-9', 'p.149');
-    need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
+    need(i.soil != null, 'Soil class', '8-4-2-2', 'p.123');
+    need(i.spectralType != null, 'Spectral type (1) or (2)', '8-4-2-1-3', 'p.120');
+    need(i.importance != null, 'Importance group', 'table 8-9', 'p.149');
+    need(i.system != null, 'Structural system', 'table 8-8', 'p.155');
     if (i.system != null && i.system!.hasDuctilityLevels) {
       need(
         i.ductility != null,
-        'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+        'Ductility level (adequate / limited / below limited)',
         '6-8-2-1',
         'p.6-81',
       );
     }
     need(
       i.use != null,
-      'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+      'Building use (residential / public / heavy-load) — it feeds ψ_EI, α and γ_I',
       'table 8-7',
       'p.134',
     );
-    need(i.storeys.isNotEmpty, 'أدوار المبنى بأحمالها', '8-7-1', 'p.134');
-    need(i.regularInPlan != null, 'انتظام المسقط الأفقي', '8-6-3-2', 'p.129');
+    need(i.storeys.isNotEmpty, 'Storeys with their loads', '8-7-1', 'p.134');
+    need(i.regularInPlan != null, 'Regularity in plan', '8-6-3-2', 'p.129');
     need(
       i.regularInElevation != null,
-      'انتظام المسقط الرأسي',
+      'Regularity in elevation',
       '8-6-3-3',
       'p.130',
     );
     if (i.periodSource == PeriodSource.analysis) {
       need(
         i.analysisPeriodS != null,
-        'الزمن الدوري من التحليل',
+        'Period from the analysis',
         '8-7-3-2-2',
         'p.137',
       );
       need(
         i.participatingMassRatio != null,
-        'نسبة الكتلة المشاركة',
+        'Participating mass ratio',
         '8-4-2-6',
         'p.126',
       );

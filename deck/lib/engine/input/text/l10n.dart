@@ -4072,6 +4072,41 @@ const Map<String, String> _ar = {
   "cl 6-8-3-2 is not calculated: it needs the clear storey height hu, and the height beside it is the wall's total height. The two are not the same number - the sheet holds hw = 15000 (total) and hu = 2800 (clear) for the same wall - and taking the limit on the total asks 1.5 m of thickness for a 15 m wall. The limit is not printed until hu is there, and the gate {0} mm is the only thickness condition for now.": 'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، والبوابة {0} مم هي شرط السمك الوحيد دلوقتي.',
   'cl 6-8-3-2 is taken as a stand-in: nobody said whether the wall is part of the seismic system, so the seismic floor {0} mm (0.1 x the clear height {1}) applies instead of the smaller gate. If the wall is stated as not seismic it goes back to the 6-5-2-1-2-ج gate ({2} mm).': 'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا لأ، فالحد الزلزالي {0} مم (٠٫١ × الارتفاع الصافي {1}) بيتطبّق بدل البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج ({2} مم).',
   'cl 6-8-3-2 is due: the wall is part of the seismic system, so the critical-region thickness is not less than 0.1 x the clear storey height = {0} mm, and the simplified method is allowed from {1} mm (6-5-2-1-2-ج).': 'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = {0} مم، والطريقة المبسطة مسموحة من {1} مم بس (6-5-2-1-2-ج).',
+  // seismic: the question each gate asks, and the sentence that says the run
+  // refuses without it. The engine names the question in a key now.
+  'missing input: {0} — no number is computed without it.': 'مُدخل ناقص: {0} — مفيش رقم بيتحسب من غيره.',
+  'Soil class': 'فئة التربة',
+  'Spectral type (1) or (2)': 'نوع الطيف (1) أو (2)',
+  'Importance group': 'مجموعة الأهمية',
+  'Structural system': 'النظام الإنشائي',
+  'Ductility level (adequate / limited / below limited)': 'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+  'Building use (residential / public / heavy-load) — it feeds ψ_EI, α and γ_I': 'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+  'Storeys with their loads': 'أدوار المبنى بأحمالها',
+  'Regularity in plan': 'انتظام المسقط الأفقي',
+  'Regularity in elevation': 'انتظام المسقط الرأسي',
+  'Period from the analysis': 'الزمن الدوري من التحليل',
+  'Longest span': 'أطول بحر',
+  'Longest cantilever': 'أطول كابولي',
+  'Participating mass ratio': 'نسبة الكتلة المشاركة',
+  'Prestressed beams': 'الكمرات سابقة الإجهاد',
+  'Beams carrying columns': 'الكمرات الحاملة للأعمدة',
+  'Frame beams, adequate ductility': 'كمرات الإطارات ذات المطاولة الكافية',
+  'Frame beams, limited ductility': 'كمرات الإطارات ذات المطاولة المحدودة',
+  'Frame columns, limited ductility': 'أعمدة الإطارات ذات المطاولة المحدودة',
+  'Frame columns, adequate ductility': 'أعمدة الإطارات ذات المطاولة الكافية',
+  'Ductility level': 'مستوى المطاولة',
+  'The building is base-isolated': 'المنشأ معزول زلزالياً',
+  // seismic: the vertical-component gate. The gate holds a case and its
+  // numbers; these are the sentences it reads.
+  'clause (5): a non-linear static analysis, so the clause allows the vertical component to be dropped. (The printed Arabic swaps two words and reads non-static linear; the English on the same line settles the meaning.)': 'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي على نفس السطر بيحسم المعنى.)',
+  'a_vg is above 0.25g, so clause (1) asks the vertical component for every building.': 'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
+  'the span is {0}, and the clause asks it for elements with spans of 20.0 m or more.': 'البحر {0}، والبند بيطلبها للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
+  'the cantilever is {0}, and the clause asks it for cantilevers over 50.0 m. The printed number is 50.0 m - check it.': 'الكابولي {0}، والبند بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — راجعه.',
+  'prestressed beams: the clause asks it for them without a condition.': 'كمرات سابقة الإجهاد: البند بيطلبها ليها بلا شرط.',
+  'beams carrying columns: the clause asks it for existing buildings.': 'كمرات حاملة لأعمدة: البند بيطلبها للمباني القائمة.',
+  'base-isolated buildings: the clause asks it without a condition.': 'منشأ معزول زلزالياً: البند بيطلبها له بلا شرط.',
+  'none of the six cases holds on what is entered, and {0} is not entered. A case nobody entered is not a «no»: the clause is asked, not guessed.': 'مفيش حالة من الستة اتحققت من اللي دخل، و{0} مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
+  'none of the six cases holds: a_vg ≤ 0.25g, the longest span is under 20.0 m, the longest cantilever is ≤ 50.0 m, and there are no prestressed beams, no beams carrying columns and no base isolation - so the clause does not ask the vertical component.': 'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4195,6 +4230,22 @@ String tr(String en) {
 /// screen set to English never draws an Arabic judgement inside an English
 /// line. A test walks every call and refuses a pair whose halves are not one
 /// sentence each.
+
+/// Digits in the reader's script. A number is the engine's; how it is written is
+/// the page's.
+String arDigits(String s) => s.replaceAllMapped(
+    RegExp(r'[0-9]'), (Match m) => '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[int.parse(m[0]!)]);
+
+/// A list of words joined the way the language joins them.
+String joinWords(List<String> parts) => parts.join(isArabic ? ' \u0648' : ' and ');
+
+/// A length with its unit, in the reader's digits and words.
+String lengthM(double? v) => v == null
+    ? '\u2014'
+    : (isArabic
+        ? '${arDigits(v.toStringAsFixed(1)).replaceAll('.', '\u066B')} \u0645'
+        : '${v.toStringAsFixed(1)} m');
+
 String pickText(String ar, String en) => isArabic ? ar : en;
 
 /// A hyphenated number inside an Arabic line.
