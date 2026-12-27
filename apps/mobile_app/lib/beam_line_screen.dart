@@ -1464,7 +1464,7 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
           ),
           DropdownButton<TorsionType>(
             value: v?.type,
-            hint: const Text('type'),
+            hint: Text(tr('type')),
             items: const [
               DropdownMenuItem(
                 value: TorsionType.compatibility,

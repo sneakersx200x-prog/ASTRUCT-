@@ -19,6 +19,7 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'type': 'النوع',
   'Load on this line: {0} kN/m from the panels, plus {1} kN/m of wall and {2} kN/m of the beam\'s own weight, both at 1.4, so {3} kN/m. The panel share is his own reduction (Beams column P), not a textbook spread': 'الحمل على الخط ده: {0} kN/m من البلاطات، و{1} kN/m حوائط، و{2} kN/m وزن الكمرة نفسها، والاتنين بمعامل 1.4، فيبقى {3} kN/m. ونصيب البلاطة تخفيضه هو (Beams عمود P)، مش توزيع من كتاب.',
   'LEVEL NOT SET: no survey datum in the project': 'المنسوب مش متحدد: مفيش مرجع مساحي في المشروع',
   'RIGIDITY': 'الصلابة',
