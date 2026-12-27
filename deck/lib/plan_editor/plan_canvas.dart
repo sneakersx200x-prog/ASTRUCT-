@@ -94,6 +94,7 @@ class PlanCanvas extends StatefulWidget {
     required this.onWallDrawn,
     required this.label,
     this.settings = const SnapSettings(),
+    this.refitToken = 0,
   });
 
   final PlanSource source;
@@ -104,6 +105,11 @@ class PlanCanvas extends StatefulWidget {
   final TextStyle label;
   final SnapSettings settings;
 
+  /// Bumped when the space the canvas has changes shape - the rows sheet opening
+  /// or closing. The drawing is fitted to the new space instead of being left
+  /// half under the sheet.
+  final int refitToken;
+
   @override
   State<PlanCanvas> createState() => PlanCanvasState();
 }
@@ -112,6 +118,7 @@ class PlanCanvasState extends State<PlanCanvas> {
   final Map<int, Offset> _pointers = <int, Offset>{};
   PlanView _view = const PlanView();
   bool _fitted = false;
+  Size _size = Size.zero;
 
   /// The point the next wall starts from: the end of the last wall drawn in this
   /// chain, or the first point of a chain that has not drawn anything yet.
@@ -135,6 +142,14 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   /// Ends the chain. The next tap starts a new wall instead of continuing this
   /// one, which is how a draughtsman says "this run is finished".
+  @override
+  void didUpdateWidget(PlanCanvas old) {
+    super.didUpdateWidget(old);
+    if (old.refitToken != widget.refitToken && _size.width > 0) {
+      _view = PlanView.fit(widget.source, _size);
+    }
+  }
+
   void done() {
     setState(() {
       _anchor = null;
@@ -296,6 +311,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
         final Size size = Size(c.maxWidth, c.maxHeight);
+        _size = size;
         if (!_fitted && size.width > 0 && size.height > 0) {
           _fitted = true;
           _view = PlanView.fit(widget.source, size);
@@ -350,8 +366,32 @@ class PlanCanvasPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _grid(canvas, size);
+    // Every band is filled first and the whole set is outlined once. Two walls
+    // that meet are one corner, not two rectangles whose end caps cross inside
+    // each other - which is what a short line above a corner looks like.
+    final List<Path> bands = <Path>[];
     for (final PlanWall w in source.walls) {
-      _wall(canvas, w);
+      final Path? band = _band(w);
+      if (band != null) bands.add(band);
+    }
+    for (final Path band in bands) {
+      canvas.drawPath(band, Paint()..color = t.text.op(0.13));
+    }
+    if (bands.isNotEmpty) {
+      Path outline = bands.first;
+      for (var i = 1; i < bands.length; i++) {
+        outline = Path.combine(PathOperation.union, outline, bands[i]);
+      }
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = t.text.op(0.75),
+      );
+    }
+    for (final PlanWall w in source.walls) {
+      _wallLabels(canvas, w, size);
     }
     for (final PlanOpening o in source.openings) {
       _opening(canvas, o);
@@ -396,40 +436,87 @@ class PlanCanvasPainter extends CustomPainter {
 
   /// A wall is a rectangle with the thickness the row carries, not a line: a
   /// 250 mm wall and a 120 mm wall are different walls and must not look alike.
-  void _wall(Canvas canvas, PlanWall w) {
+  Path? _band(PlanWall w) {
+    final (Offset ma, Offset mb) = _mitred(w);
+    final Offset a = view.toScreen(ma), b = view.toScreen(mb);
+    final double half = math.max(w.thicknessM * view.pxPerM / 2, 1.6);
+    final Offset d = b - a;
+    final double len = d.distance;
+    if (len < 0.5) return null;
+    final Offset n = Offset(-d.dy / len, d.dx / len) * half;
+    return Path()
+      ..moveTo(a.dx + n.dx, a.dy + n.dy)
+      ..lineTo(b.dx + n.dx, b.dy + n.dy)
+      ..lineTo(b.dx - n.dx, b.dy - n.dy)
+      ..lineTo(a.dx - n.dx, a.dy - n.dy)
+      ..close();
+  }
+
+  /// A wall's two ends, pulled back by half the thickness of a wall it runs into.
+  ///
+  /// Two bands that meet share their corner, and a band drawn to its own centre
+  /// line leaves its end cap inside the other one - which is the short line
+  /// above a corner. The pull-back is drawing only: the length a label states is
+  /// the row's own length, measured end to end.
+  (Offset, Offset) _mitred(PlanWall w) {
+    var a = w.a, b = w.b;
+    final double len = (b - a).distance;
+    if (len < 1e-6) return (a, b);
+    for (final PlanWall o in source.walls) {
+      if (o.id == w.id || o.horizontal == w.horizontal) continue;
+      final double half = o.thicknessM / 2;
+      if (len < half * 2.4) continue;
+      if (_onAxis(o, a)) a = a + (b - a) / len * half;
+      if (_onAxis(o, b)) b = b + (a - b) / len * half;
+    }
+    return (a, b);
+  }
+
+  /// Whether [p] stands on the wall's own axis, to the precision a snapped point
+  /// is drawn at.
+  bool _onAxis(PlanWall o, Offset p) {
+    final Offset ab = o.b - o.a;
+    final double l2 = ab.distanceSquared;
+    if (l2 < 1e-12) return false;
+    final Offset ap = p - o.a;
+    final double t = (ap.dx * ab.dx + ap.dy * ab.dy) / l2;
+    if (t < -0.05 || t > 1.05) return false;
+    final Offset foot = o.a + ab * t;
+    return (foot - p).distance <= 0.05;
+  }
+
+  /// The name and the length, a third of the way along and two thirds of the
+  /// way along: one point would put them on top of each other, and a label on
+  /// top of a label is a drawing nobody can read.
+  void _wallLabels(Canvas canvas, PlanWall w, Size size) {
     final Offset a = view.toScreen(w.a), b = view.toScreen(w.b);
     final double half = math.max(w.thicknessM * view.pxPerM / 2, 1.6);
     final Offset d = b - a;
     final double len = d.distance;
     if (len < 0.5) return;
     final Offset n = Offset(-d.dy / len, d.dx / len) * half;
-    final Path p = Path()
-      ..moveTo(a.dx + n.dx, a.dy + n.dy)
-      ..lineTo(b.dx + n.dx, b.dy + n.dy)
-      ..lineTo(b.dx - n.dx, b.dy - n.dy)
-      ..lineTo(a.dx - n.dx, a.dy - n.dy)
-      ..close();
-    canvas.drawPath(
-      p,
-      Paint()..color = t.text.op(w.designed ? 0.16 : 0.09),
-    );
-    canvas.drawPath(
-      p,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = t.text.op(0.75),
-    );
-
-    // The name and the length, a third of the way along and two thirds of the
-    // way along: one point would put them on top of each other, and a label on
-    // top of a label is a drawing nobody can read.
     final Offset u = d / len;
-    final Offset side = n.dx.abs() + n.dy.abs() == 0 ? Offset.zero : n / half * (half + 9);
+    final Offset side = n / half * (half + 16);
     final TextStyle small = label.copyWith(fontSize: 11, color: t.text, fontWeight: FontWeight.w600);
     final TextStyle dim = label.copyWith(fontSize: 11, color: t.blue, fontWeight: FontWeight.w600);
-    drawText(canvas, w.id, a + u * (len * 0.30) + side, small);
-    drawText(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim);
+    _inside(canvas, w.id, a + u * (len * 0.30) + side, small, size);
+    _inside(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim, size);
+  }
+
+  /// Text drawn where it was put, unless that puts it off the canvas: then it is
+  /// pulled back until it is inside it. A length half off the screen is a length
+  /// that is not on the drawing.
+  void _inside(Canvas canvas, String text, Offset at, TextStyle style, Size size) {
+    final TextPainter tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final double minX = tp.width / 2 + 3, maxX = math.max(minX, size.width - tp.width / 2 - 3);
+    final double minY = tp.height / 2 + 3, maxY = math.max(minY, size.height - tp.height / 2 - 3);
+    final double x = at.dx.clamp(minX, maxX);
+    final double y = at.dy.clamp(minY, maxY);
+    tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
   }
 
   /// An opening is a hole in the wall, so the wall's own band is cut out of it

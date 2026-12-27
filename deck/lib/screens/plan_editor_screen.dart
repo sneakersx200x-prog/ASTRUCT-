@@ -38,6 +38,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   Timer? _debounce;
   bool _sheetOpen = false;
 
+  /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
+  /// space it has now: a wall that was on screen before the sheet opened must not
+  /// end up under it.
+  int _refit = 0;
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -133,6 +138,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 source: src,
                 onWallDrawn: _drawWall,
                 label: ts(context, size: 12),
+                refitToken: _refit,
               ),
             ),
             _sheet(t, src),
@@ -188,7 +194,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           InkWell(
-            onTap: () => setState(() => _sheetOpen = !_sheetOpen),
+            onTap: () => setState(() {
+              _sheetOpen = !_sheetOpen;
+              _refit++;
+            }),
             child: SizedBox(
               height: 42,
               child: Row(
