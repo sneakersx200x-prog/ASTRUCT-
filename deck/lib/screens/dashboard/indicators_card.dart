@@ -9,6 +9,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_chip.dart';
+import '../../design/app_text.dart';
 
 /// Quantity indicators against usual ranges, plus the cost call-to-action.
 class IndicatorsCard extends StatelessWidget {
@@ -90,7 +91,7 @@ class _IndicatorRow extends StatelessWidget {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(
+              child: AppText(
                 ind.label(ar),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -173,14 +174,14 @@ class _CostCta extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(
+                AppText(
                   context.tr('Material cost', 'تكلفة المواد'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 13, weight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   context.tr('Enter unit prices (EGP)', 'أدخل الأسعار (جنيه)'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -199,7 +200,7 @@ class _CostCta extends StatelessWidget {
             child: SizedBox(
               height: 32,
               child: Center(
-                child: Text(
+                child: AppText(
                   context.tr('Enter prices', 'أدخل الأسعار'),
                   maxLines: 1,
                   style: ts(context, size: 12.5, weight: FontWeight.w600),

@@ -51,16 +51,35 @@ String ref(String raw) {
 /// nest isolates and the reader would see the marks.
 String display(String text, {required bool rtl}) {
   if (!rtl) return text;
-  return text.replaceAllMapped(_numberRun, (Match m) {
-    final int start = m.start;
-    final int end = m.end;
-    final String before = start > 0 ? text[start - 1] : '';
-    final String after = end < text.length ? text[end] : '';
-    final bool opened = before == '\u2066' || before == '\u2068';
-    final bool closed = after == '\u2069';
-    if (opened && closed) return m[0]!;
-    return '\u2066${m[0]}\u2069';
-  });
+  final StringBuffer out = StringBuffer();
+  int depth = 0;
+  int i = 0;
+  while (i < text.length) {
+    final String ch = text[i];
+    if (ch == '\u2066' || ch == '\u2068') {
+      depth++;
+      out.write(ch);
+      i++;
+      continue;
+    }
+    if (ch == '\u2069') {
+      if (depth > 0) depth--;
+      out.write(ch);
+      i++;
+      continue;
+    }
+    // A run is safe when it is already inside an isolate: the paragraph cannot
+    // reach it. Wrapping it again would nest the marks and move the line.
+    final Match? m = depth == 0 ? _numberRun.matchAsPrefix(text, i) : null;
+    if (m != null && m.end > i) {
+      out.write('\u2066${m[0]}\u2069');
+      i = m.end;
+      continue;
+    }
+    out.write(ch);
+    i++;
+  }
+  return out.toString();
 }
 
 /// Two or more numbers joined by a dash: a clause, a table, a page, a range.

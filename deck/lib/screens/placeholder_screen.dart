@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 /// Stand-in for modules that are not designed yet.
 class PlaceholderScreen extends StatelessWidget {
@@ -35,13 +36,13 @@ class PlaceholderScreen extends StatelessWidget {
                 child: Icon(item.icon, size: 28, color: t.muted),
               ),
               const SizedBox(height: 20),
-              Text(
+              AppText(
                 item.label(ar),
                 textAlign: TextAlign.center,
                 style: ts(context, size: 22, weight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 context.tr(
                   'This module screen is the next step. Cards, charts and tokens from the dashboard are reusable here.',
                   'شاشة هذه الوحدة هي الخطوة التالية. كروت ورسومات الداشبورد قابلة لإعادة الاستخدام هنا.',
@@ -57,7 +58,7 @@ class PlaceholderScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: t.border),
                 ),
-                child: Text(
+                child: AppText(
                   context.tr('Coming next', 'قريبًا'),
                   style: ts(context, size: 12, weight: FontWeight.w600, color: t.muted),
                 ),

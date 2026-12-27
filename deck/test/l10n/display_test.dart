@@ -37,6 +37,14 @@ void main() {
     expect(display('p.2-39', rtl: true), 'p.\u20662-39\u2069');
   });
 
+  test('a run inside a longer isolate is left alone', () {
+    // The projects list prints the saved date inside one isolate that also
+    // carries the time. The dash-joined date is already safe; wrapping it again
+    // nests the marks and moves the line by a pixel - the golden caught it.
+    const String line = '\u20662026-12-27 14:05\u2069';
+    expect(display(line, rtl: true), line);
+  });
+
   test('a line with two references isolates both', () {
     expect(
       display('جدول 2-25 / 2-26 / 2-28', rtl: true),

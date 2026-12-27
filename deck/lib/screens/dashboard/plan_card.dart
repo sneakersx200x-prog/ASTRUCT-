@@ -10,6 +10,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/tag.dart';
+import '../../design/app_text.dart';
 
 /// Structural plan with layer toggles and key figures.
 /// [fill] = true when the parent gives a bounded height (desktop row).
@@ -99,7 +100,7 @@ class _SidePanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
+        AppText(
           context.tr('LAYERS', 'الطبقات'),
           style: ts(context, size: 10.5, weight: FontWeight.w600, color: t.faint, spacing: ar ? 0 : 0.9),
         ),
@@ -132,14 +133,14 @@ class _Stat extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Text(
+            child: AppText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: ts(context, size: 12, color: t.muted),
             ),
           ),
-          Text(value, maxLines: 1, style: ts(context, size: 12, weight: FontWeight.w600, tnum: true)),
+          AppText(value, maxLines: 1, style: ts(context, size: 12, weight: FontWeight.w600, tnum: true)),
         ],
       ),
     );
@@ -202,7 +203,7 @@ class _LayerChip extends StatelessWidget {
           children: <Widget>[
             Icon(selected ? Icons.check_rounded : Icons.add_rounded, size: 13, color: selected ? t.text : t.faint),
             const SizedBox(width: 4),
-            Text(
+            AppText(
               label,
               maxLines: 1,
               style: ts(context, size: 12, weight: FontWeight.w500, color: selected ? t.text : t.muted),

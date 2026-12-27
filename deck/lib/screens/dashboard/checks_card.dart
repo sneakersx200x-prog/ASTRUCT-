@@ -7,6 +7,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_chip.dart';
+import '../../design/app_text.dart';
 
 /// "Design checks" table fed by the Warnings sheet of the workbook.
 class ChecksCard extends StatelessWidget {
@@ -95,7 +96,7 @@ class _HeaderRow extends StatelessWidget {
     final TextStyle st = ts(context, size: 10.5, weight: FontWeight.w600, color: t.faint, spacing: ar ? 0 : 0.8);
 
     Widget cell(String en, String arText, double? w, {bool end = false}) {
-      final Widget text = Text(
+      final Widget text = AppText(
         ar ? arText : en.toUpperCase(),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -151,14 +152,14 @@ class _CheckRowView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                AppText(
                   data.label(ar),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 13, weight: FontWeight.w500),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   note.isNotEmpty ? note : '${context.tr('Limit', 'الحد')} ${data.limit}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -168,7 +169,7 @@ class _CheckRowView extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(data.value, maxLines: 1, style: ts(context, size: 13, weight: FontWeight.w600, tnum: true)),
+          AppText(data.value, maxLines: 1, style: ts(context, size: 13, weight: FontWeight.w600, tnum: true)),
           const SizedBox(width: 10),
           StatusChip(status: data.status, compact: true),
         ],
@@ -191,16 +192,16 @@ class _CheckRowView extends StatelessWidget {
           ),
           SizedBox(
             width: _wValue,
-            child: Text(data.value, maxLines: 1, style: ts(context, size: 13, weight: FontWeight.w600, tnum: true)),
+            child: AppText(data.value, maxLines: 1, style: ts(context, size: 13, weight: FontWeight.w600, tnum: true)),
           ),
           SizedBox(
             width: _wLimit,
-            child: Text(data.limit, maxLines: 1, style: ts(context, size: 13, color: t.muted, tnum: true)),
+            child: AppText(data.limit, maxLines: 1, style: ts(context, size: 13, color: t.muted, tnum: true)),
           ),
           SizedBox(
             width: _wBar,
             child: data.ratio == null
-                ? Text('—', style: ts(context, size: 13, color: t.faint))
+                ? AppText('—', style: ts(context, size: 13, color: t.faint))
                 : _UtilBar(ratio: data.ratio!, color: sc),
           ),
           SizedBox(
@@ -261,7 +262,7 @@ class _UtilBar extends StatelessWidget {
         ),
         SizedBox(
           width: 38,
-          child: Text(
+          child: AppText(
             '${(ratio * 100).round()}%',
             textAlign: TextAlign.end,
             style: ts(context, size: 11.5, color: t.faint, tnum: true),

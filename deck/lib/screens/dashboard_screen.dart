@@ -11,6 +11,7 @@ import 'dashboard/donut_card.dart';
 import 'dashboard/elevation_card.dart';
 import 'dashboard/indicators_card.dart';
 import 'dashboard/plan_card.dart';
+import '../design/app_text.dart';
 
 enum _Mode { wide, medium, narrow }
 
@@ -252,12 +253,12 @@ class _TitleRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
+        AppText(
           context.tr('Dashboard', 'لوحة النتائج'),
           style: ts(context, size: narrow ? 22 : 26, weight: FontWeight.w700, spacing: ar ? 0 : -0.5, height: 1.15),
         ),
         const SizedBox(height: 4),
-        Text(
+        AppText(
           ar
               ? '${Sample.projectAr}${narrow ? '\n' : ' · '}${Sample.floors} أدوار · $size م · ${fmtDate(Sample.dateValue, isAr: ar)}'
               : '${Sample.projectEn}${narrow ? '\n' : ' · '}${Sample.floors} floors · $size m · ${fmtDate(Sample.dateValue, isAr: ar)}',
@@ -343,7 +344,7 @@ class _Pill extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 15, color: color),
           const SizedBox(width: 6),
-          Text(
+          AppText(
             text,
             maxLines: 1,
             style: ts(context, size: 12.5, weight: FontWeight.w600, color: neutral ? t.muted : color),
@@ -361,7 +362,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     return Center(
-      child: Text(
+      child: AppText(
         context.tr(
           'Preliminary-design tool. Not an execution approval.  ©  ${Sample.designerEn}',
           'أداة تصميم أولي، وليست موافقة تنفيذ.  ©  ${Sample.designerAr}',

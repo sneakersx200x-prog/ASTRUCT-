@@ -16,6 +16,7 @@ import '../widgets/segmented.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
 import '../data/models.dart';
+import '../design/app_text.dart';
 
 /// The inputs, and the two numbers the code derives from them before any design
 /// starts: the largest nominal aggregate the beam's own formwork and spacing
@@ -167,7 +168,7 @@ class _InputsScreenState extends State<InputsScreen> {
 
         if (inputs == null) {
           return Center(
-            child: Text(
+            child: AppText(
               _error == null ? '...' : trf('the project could not be read: {0}', <String>['$_error']),
               style: ts(context, size: 13, color: _error == null ? t.muted : t.fail),
             ),
@@ -221,7 +222,7 @@ class _InputsScreenState extends State<InputsScreen> {
                 child: _coverTable(context, t, covers.covers, governing),
               ),
               const SizedBox(height: 18),
-              Text(
+              AppText(
                 tr('The numbers come from the aggregate engine on the project inputs, and every row names its clause and page.'),
                 style: ts(context, size: 12, color: t.muted),
               ),
@@ -239,11 +240,11 @@ class _InputsScreenState extends State<InputsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(tr('INPUTS'), style: ts(context, size: 22, weight: FontWeight.w600)),
+        AppText(tr('INPUTS'), style: ts(context, size: 22, weight: FontWeight.w600)),
         const SizedBox(height: 4),
         Row(
           children: <Widget>[
-            Text(name, style: ts(context, size: 13, color: t.muted)),
+            AppText(name, style: ts(context, size: 13, color: t.muted)),
             const SizedBox(width: 8),
             Tag(inputs.supplied ? tr('from the project') : tr('no inputs')),
           ],
@@ -335,7 +336,7 @@ class _InputsScreenState extends State<InputsScreen> {
     return Row(
       children: <Widget>[
         Expanded(
-          child: Text(label,
+          child: AppText(label,
               style: ts(context, size: 13, weight: FontWeight.w500)),
         ),
         Segmented<String>(
@@ -426,14 +427,14 @@ class _InputsScreenState extends State<InputsScreen> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(value, style: ts(context, size: 34, weight: FontWeight.w600)),
+              AppText(value, style: ts(context, size: 34, weight: FontWeight.w600)),
               const SizedBox(width: 6),
-              Text(unitOf(unit), style: ts(context, size: 13, color: t.muted)),
+              AppText(unitOf(unit), style: ts(context, size: 13, color: t.muted)),
             ],
           ),
           if (source.isNotEmpty) ...<Widget>[
             const SizedBox(height: 6),
-            Text(source, style: ts(context, size: 11.5, color: t.faint)),
+            AppText(source, style: ts(context, size: 11.5, color: t.faint)),
           ],
         ],
       ),
@@ -455,9 +456,9 @@ class _InputsScreenState extends State<InputsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(c.title, style: ts(context, size: 13)),
+                    AppText(c.title, style: ts(context, size: 13)),
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       c.reason,
                       style: ts(context, size: 11.5, color: t.muted),
                     ),
@@ -469,7 +470,7 @@ class _InputsScreenState extends State<InputsScreen> {
                 child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
-                  Text(
+                  AppText(
                     // A row nobody could compute prints words, not a zero: '0 / 30'
                     // reads as a measured zero gap between bars.
                     c.missingInput
@@ -480,7 +481,7 @@ class _InputsScreenState extends State<InputsScreen> {
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
-                  Text('${c.clause} · ${c.page}', style: ts(context, size: 10.5, color: t.faint)),
+                  AppText('${c.clause} · ${c.page}', style: ts(context, size: 10.5, color: t.faint)),
                 ],
               ),
               ),
@@ -502,9 +503,9 @@ class _InputsScreenState extends State<InputsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: <Widget>[
-          Expanded(child: Text(what, style: ts(context, size: 12.5))),
+          Expanded(child: AppText(what, style: ts(context, size: 12.5))),
           if (governs) ...<Widget>[Tag(tr('governs')), const SizedBox(width: 8)],
-          Text(
+          AppText(
             // A spacing nobody entered is not a zero: '0 / 30' reads as a
             // measured zero, and a zero gap between bars is not a design.
             value,

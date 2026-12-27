@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 /// The ASTRUCT icon. White tile on dark theme, black tile on light theme.
 /// Falls back to a plain "A" tile if the asset is missing.
@@ -28,7 +29,7 @@ class BrandMark extends StatelessWidget {
             color: t.inverse,
             borderRadius: BorderRadius.circular(size * 0.26),
           ),
-          child: Text(
+          child: AppText(
             'A',
             style: ts(context, size: size * 0.55, weight: FontWeight.w800, color: t.onInverse),
           ),

@@ -24,6 +24,7 @@ import '../state/project_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
 import '../widgets/save_banner.dart';
+import '../design/app_text.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({Key? key}) : super(key: key);
@@ -82,7 +83,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // banner above the screen carries the same answer and stays until closed.
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(saved.ok ? '${tr('Saved')} · ${p.name}' : saved.failure!.sentence()),
+        content: AppText(saved.ok ? '${tr('Saved')} · ${p.name}' : saved.failure!.sentence()),
         backgroundColor: saved.ok ? tokens.ok : tokens.fail,
       ),
     );
@@ -111,11 +112,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final String? name = await showDialog<String>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: Text(tr('Rename project')),
+        title: AppText(tr('Rename project')),
         content: TextField(controller: c, autofocus: true, decoration: InputDecoration(labelText: tr('Project name'))),
         actions: <Widget>[
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(tr('Cancel'))),
-          TextButton(onPressed: () => Navigator.of(context).pop(c.text), child: Text(tr('Rename'))),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: AppText(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.of(context).pop(c.text), child: AppText(tr('Rename'))),
         ],
       ),
     );
@@ -131,10 +132,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final bool? sure = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: Text(trf('Delete {0}? Its file is removed from the phone.', <String>[p.name])),
+        title: AppText(trf('Delete {0}? Its file is removed from the phone.', <String>[p.name])),
         actions: <Widget>[
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(tr('Cancel'))),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(tr('Delete'))),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: AppText(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: AppText(tr('Delete'))),
         ],
       ),
     );
@@ -162,12 +163,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: <Widget>[
-                  Text(
+                  AppText(
                     tr('Projects'),
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: t.text),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  AppText(
                     tr('A project is created here and nowhere else.'),
                     style: TextStyle(fontSize: 12, color: t.muted),
                   ),
@@ -263,7 +264,7 @@ class _NewProjectField extends StatelessWidget {
           child: SizedBox(
             height: 44,
             child: Center(
-              child: Text(
+              child: AppText(
                 tr('Create'),
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.bg),
               ),
@@ -311,7 +312,7 @@ class _ProjectRow extends StatelessWidget {
               Icon(open ? Icons.folder_open : Icons.folder_outlined, size: 16, color: open ? t.ok : t.muted),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: AppText(
                   project.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -326,7 +327,7 @@ class _ProjectRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: t.ok.withOpacity(0.35)),
                   ),
-                  child: Text(
+                  child: AppText(
                     tr('Open'),
                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: t.ok),
                   ),
@@ -334,7 +335,7 @@ class _ProjectRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
+          AppText(
             building ?? _savedLine(project),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -384,7 +385,7 @@ class _SmallAction extends StatelessWidget {
       child: SizedBox(
         height: 28,
         child: Center(
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: danger ? t.fail : t.text),
           ),
@@ -408,7 +409,7 @@ class _Empty extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: t.border),
       ),
-      child: Text(
+      child: AppText(
         tr('No projects yet'),
         style: TextStyle(fontSize: 12, color: t.muted, height: 1.5),
       ),
