@@ -1881,6 +1881,7 @@ const Map<String, String> _ar = {
       'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa',
   // The pile cap's rows.
   'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
+  'Ø{0} PILES': 'خوازيق Ø{0}',
   'BARS: {0} Ø{1} @ {2}   ({3} of {4} drawn at 1:{5})':
       'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} مرسومة على 1:{5})',
   'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',

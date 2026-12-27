@@ -280,6 +280,43 @@ class PileCapDxf {
       arrowMm: _arrowMm,
       layer: _layerDims,
     );
+
+    // The chain under the overall size: the cover to the first pile, pile to
+    // pile, and the last pile to the far edge. An overall size alone says how
+    // big the cap is and nothing about where the piles stand in it, and the
+    // piles are the member the cap exists for. Every number here is a position
+    // the design already holds, so the chain cannot disagree with the drawing.
+    final xs = <double>{0, ...design.pileX, l}.toList()..sort();
+    for (var k = 0; k + 1 < xs.length; k++) {
+      doc.dimension(
+        a: DxfPoint(xs[k], 0),
+        b: DxfPoint(xs[k + 1], 0),
+        axis: DxfDimAxis.x,
+        lineAtMm: -_dimGap - 620,
+        arrowMm: _arrowMm,
+        layer: _layerDims,
+      );
+    }
+    final ys = <double>{0, ...design.pileY, w}.toList()..sort();
+    for (var k = 0; k + 1 < ys.length; k++) {
+      doc.dimension(
+        a: DxfPoint(0, ys[k]),
+        b: DxfPoint(0, ys[k + 1]),
+        axis: DxfDimAxis.y,
+        lineAtMm: -_dimGap - 620,
+        arrowMm: _arrowMm,
+        layer: _layerDims,
+      );
+    }
+    // The pile's diameter, on the pile it is: a size in the table is not a
+    // diameter on the drawing until it stands beside a pile.
+    doc.text(
+      language.say('Ø{0} PILES', [_whole(i.pileDiameterMm)]),
+      x: design.pileX.first,
+      y: design.pileY.first + i.pileDiameterMm / 2 + 160,
+      heightMm: 90,
+      layer: _layerText,
+    );
   }
 
   void _section(
