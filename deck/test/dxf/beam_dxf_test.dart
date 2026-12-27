@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/beam_dxf.dart';
+import 'package:astruct/engine/design/beam/beam_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 
@@ -21,10 +22,18 @@ void main() {
   const spacingMm = 150.0;
   const asPos = 603.0;
   const asNeg = 339.0;
-  // The engine's own floor for this section: cl 4-2-1-2-ج, mu_min b d with
-  // mu_min = 0.225 sqrt(30)/400, which is 436.7 mm2 against the 375 the
-  // percentage floor gives.
-  const asMin = 436.7;
+  // The minimum steel is the engine's, asked for rather than typed: a fixture
+  // that carries its own number tests the drawing against itself, and stays
+  // green after the truth has moved.
+  final asMin = beamAsMinMm2(
+    widthMm: widthMm,
+    effectiveDepthMm: 567,
+    depthMm: depthMm,
+    fcu: 30,
+    fy: 400,
+    asFlexMm2: asPos,
+    mildSteel: false,
+  ).mm2;
 
   final bottom = beamBarLayout(
     requiredMm2: asPos,
@@ -98,7 +107,9 @@ void main() {
     expect(dxf.contains('COVER 25 mm'), isTrue);
     expect(dxf.contains('LINKS Ø8 @ 150 c/c'), isTrue);
     expect(dxf.contains('As 603 mm2'), isTrue);
-    expect(dxf.contains('As min = 437 mm2'), isTrue);
+    // The drawing prints the engine's floor, rounded the way the note prints it.
+    expect(dxf.contains('As min = ${asMin.toStringAsFixed(0)} mm2'), isTrue,
+        reason: 'the floor on the sheet is the engine\'s ${asMin.toStringAsFixed(1)}');
     // The span is on the sheet, in metres, from the number it was handed.
     expect(dxf.contains('SPAN 6.00 m'), isTrue);
   });
