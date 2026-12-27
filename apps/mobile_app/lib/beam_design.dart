@@ -344,6 +344,7 @@ BeamDesign designBeamLine(
   BeamDesignInputs inp, {
   double serviceMomentKNm = 0,
   double serviceHoggingKNm = 0,
+  bool continuous = true,
 }) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
@@ -681,7 +682,10 @@ BeamDesign designBeamLine(
       stirrupMaxSpacingMm: 0,
       dBottomMm: 0,
       dTopMm: 0,
-      fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
+      fireLine: _fireLine(
+        inp.firePeriodHours,
+        covers: inp.covers.withGeometry(beamContinuous: continuous),
+      ),
       governing: 'not resolved',
       widthMm: 0,
       stirrupLegs: 0,
@@ -766,7 +770,10 @@ BeamDesign designBeamLine(
     stirrupMaxSpacingMm: chosen.sMax,
     dBottomMm: chosen.dBottom,
     dTopMm: chosen.dTop,
-    fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
+    fireLine: _fireLine(
+      inp.firePeriodHours,
+      covers: inp.covers.withGeometry(beamContinuous: continuous),
+    ),
     governing: governing,
     governingKey: governingKey,
     governingArgs: governingArgs,
@@ -852,9 +859,11 @@ String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
     final verdict = covers.verdictLine(f);
     if (!covers.beamWidthOk) {
       return '$verdict. The table also asks for a width of at least '
-          '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm '
-          '${covers.beamContinuous ? 'continuous' : 'simply supported'}, and this line is '
-          '${covers.beamWidthMm.toStringAsFixed(0)} mm';
+          '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm for a '
+          '${covers.beamContinuous ? 'continuous' : 'simply supported'} line, and this line is '
+          '${covers.beamWidthMm.toStringAsFixed(0)} mm. The line is '
+          '${covers.beamContinuous ? 'continuous' : 'simply supported'} from its own spans, '
+          'not from a setting';
     }
     return verdict;
   }

@@ -1491,6 +1491,10 @@ CoverReadiness coverReadinessFromAppState() {
       (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,
     ),
+    // The card's preview only. The beam checks do not read this: they ask the
+    // line whether it has more than one span, because a single span is simply
+    // supported and جدول ٢-٢٦ asks it 250 mm of width where a continuous line
+    // asks 180.
     beamContinuous: true,
   );
   return CoverReadiness(covers: covers, unset: unset, demo: p == null);

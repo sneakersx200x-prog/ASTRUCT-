@@ -620,13 +620,18 @@ class _GeometryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Space.sm),
+          // The continuity is not a project setting: a line with more than one
+          // span is one continuous member, and جدول ٢-٢٦ asks 180 mm of width
+          // for it and 250 mm for a single span. The beam checks read the
+          // line's own spans, so the card says where the number comes from
+          // instead of printing an assumption as a value.
           _line(
             p,
             tr('Beam continuity'),
-            tr(covers.beamContinuous ? 'continuous' : 'simply supported'),
-            trf('width at least {0} mm', [
-              covers.beamMinimumWidthMm.toStringAsFixed(0),
-            ]),
+            tr('from the line\'s own spans'),
+            tr(
+              'one span is simply supported and asks 250 mm at 2 h, more than one is continuous and asks 180 mm',
+            ),
           ),
           _line(
             p,
