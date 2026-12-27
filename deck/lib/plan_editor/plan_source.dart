@@ -468,6 +468,26 @@ List<DimSpan> dimensionChain(PlanWall w, List<PlanOpening> openings) {
   ];
 }
 
+/// A run moved sideways by [distanceM], on the side of the wall's own left
+/// (looking from its first end to its second) when [left] is true.
+///
+/// The offset is a new wall, not a moved one: it keeps the original's length and
+/// direction, and it carries none of its openings - an opening is measured along
+/// the wall it was cut in, and a wall that did not exist when the door was drawn
+/// has no door in it.
+(Offset, Offset) offsetRun(Offset a, Offset b, double distanceM, {bool left = true}) {
+  final Offset ab = b - a;
+  final double len = ab.distance;
+  if (len < 1e-9) return (a, b);
+  final Offset dir = ab / len;
+  // The plan is drawn with y up the page, the way a drawing is, so a wall
+  // running to the right has its left side at +y: the normal turned a quarter
+  // turn anticlockwise. This is the wall's own left, the side his left hand is
+  // on walking from its first end to its second - not the left of the screen.
+  final Offset nrm = left ? Offset(-dir.dy, dir.dx) : Offset(dir.dy, -dir.dx);
+  return (a + nrm * distanceM, b + nrm * distanceM);
+}
+
 /// The next furniture name: D1, D2 ... for desks, C1, C2 ... for chairs.
 String nextItemId(List<Map<String, dynamic>> rows, String prefix) {
   var n = 1;

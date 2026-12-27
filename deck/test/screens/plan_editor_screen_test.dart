@@ -3,6 +3,8 @@
 // Two taps draw a wall, and the row is in the project before anything else
 // happens: the canvas has no wall of its own. A number typed in the sheet is
 // written to the same row, and the drawing reads it back.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
@@ -244,6 +246,153 @@ void main() {
     // And undo puts the wall back.
     await tester.tap(find.byIcon(Icons.undo));
     await tester.pump();
+    expect(_rows(state), hasLength(1));
+  });
+
+  testWidgets('offset draws a second wall beside the held one, 0.30 m away, as its own row', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+    expect(_rows(state), hasLength(1));
+
+    // A door in the wall, so the offset has openings it must not copy.
+    state.project!.setValue('walls', 'openings', <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'O1',
+        'wallId': _rows(state).single['id'],
+        'from': 0.5,
+        'width': 1.0,
+        'height': 2.1,
+        'sill': 0,
+        'kind': 'door',
+      },
+    ]);
+
+    await tester.longPressAt(canvas.center + const Offset(70, 0));
+    await tester.pump();
+    expect(find.byIcon(Icons.content_copy), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.content_copy));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '0.30');
+    await tester.pump();
+    // The left button is the first of the two sides.
+    await tester.tap(find.byType(OutlinedButton).first);
+    await tester.pumpAndSettle();
+
+    final List<Map<String, dynamic>> rows = _rows(state);
+    expect(rows, hasLength(2));
+
+    final Map<String, dynamic> w1 = rows.first;
+    final Map<String, dynamic> w2 = rows.last;
+    expect(w1['id'], 'W1');
+    expect(w2['id'], 'W2');
+
+    // The same length, to the millimetre the row stores.
+    double num_(Map<String, dynamic> r, String k) => (r[k] as num).toDouble();
+    double len(Map<String, dynamic> r) =>
+        (num_(r, 'x1') - num_(r, 'x0')) * (num_(r, 'x1') - num_(r, 'x0')) +
+        (num_(r, 'y1') - num_(r, 'y0')) * (num_(r, 'y1') - num_(r, 'y0'));
+    expect(len(w2), closeTo(len(w1), 1e-12));
+
+    // And 0.30 m away, measured across the wall, not along it.
+    final double dx = num_(w1, 'x1') - num_(w1, 'x0');
+    final double dy = num_(w1, 'y1') - num_(w1, 'y0');
+    final double l = math.sqrt(dx * dx + dy * dy);
+    final double nx = -dy / l;
+    final double ny = dx / l;
+    final double off = (num_(w2, 'x0') - num_(w1, 'x0')) * nx + (num_(w2, 'y0') - num_(w1, 'y0')) * ny;
+    expect(off.abs(), closeTo(0.30, 1e-9));
+
+    // The door stayed where it was cut: the copy carries no opening.
+    expect((state.project!.modules['walls']!['openings'] as List<dynamic>), hasLength(1));
+
+    // Undo takes the copy away and leaves the wall it came from.
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.pump();
+    expect(_rows(state).map((Map<String, dynamic> r) => r['id']), <String>['W1']);
+  });
+
+  testWidgets('on a 360 px phone the header still fits with a wall held and its buttons out', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(360, 780);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(120, 0));
+    await tester.pump();
+    await tester.longPressAt(canvas.center + const Offset(60, 0));
+    await tester.pump();
+
+    // Both of the held wall's buttons, and the toolbar, are on a 360 px screen.
+    expect(find.byIcon(Icons.content_copy), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    // An overflow would have thrown by now; the test failing here is the report.
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('offset asks for its distance and refuses a zero', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+
+    await tester.longPressAt(canvas.center + const Offset(70, 0));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.content_copy));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.pump();
+    await tester.tap(find.byType(OutlinedButton).first);
+    await tester.pumpAndSettle();
+
+    // Still the dialog, still one wall: a wall on top of a wall is not a design.
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(_rows(state), hasLength(1));
+
+    await tester.tap(find.text('إلغاء').last);
+    await tester.pumpAndSettle();
     expect(_rows(state), hasLength(1));
   });
 

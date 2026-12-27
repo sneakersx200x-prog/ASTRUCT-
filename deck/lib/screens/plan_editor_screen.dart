@@ -25,6 +25,15 @@ import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
 
+/// A number off a row, and 0 for anything that is not one. A row is JSON that a
+/// person or an older version of the app wrote, so it can hold a string, a null
+/// or nothing at all; a missing coordinate must not crash the page that reads it.
+double _num(Object? v) {
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v) ?? 0;
+  return 0;
+}
+
 class PlanEditorScreen extends StatefulWidget {
   const PlanEditorScreen({super.key});
 
@@ -55,6 +64,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   /// True while the measuring tool is out.
   bool _measuring = false;
+
+  /// The distance typed in the offset dialog. It lives here and not inside the
+  /// dialog because the dialog is gone before its closing animation ends, and a
+  /// controller disposed while its field is still on screen is a field reading a
+  /// dead object.
+  final TextEditingController _offsetDistance = TextEditingController(text: '0.20');
 
   /// The library: what a new piece of furniture is, in metres. A door and a
   /// window are not in this list - they are openings cut in a wall, and the only
@@ -105,6 +120,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     for (final TextEditingController c in _fields.values) {
       c.dispose();
     }
+    _offsetDistance.dispose();
     super.dispose();
   }
 
@@ -297,6 +313,116 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _remember(rows);
     app.writeValue(kWallModule, kWallRowsKey, withoutWallRow(rows, id));
     setState(() => _selected = null);
+  }
+
+  /// A second wall beside the one he selected, [distanceM] away on one side.
+  ///
+  /// It is a new row, not a moved one: the wall he has keeps its name, its
+  /// openings and its steel, and the wall beside it is a wall the project knows
+  /// nothing else about yet. An opening is measured along the wall it was cut
+  /// in, so the copy starts empty - a door that appeared in a wall nobody cut it
+  /// in would be a door the drawing made up.
+  ///
+  /// The distance is asked for, not assumed: 200 mm is the usual partition, but
+  /// an offset that quietly picked its own distance would be a wall he did not
+  /// design.
+  Future<void> _offsetSelected() async {
+    final String? id = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    if (id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('hold a wall first: an offset is drawn beside it'))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> from = rows[i];
+
+    final TextEditingController dist = _offsetDistance..text = '0.20';
+    final (double, bool)? pick = await showDialog<(double, bool)>(
+      context: context,
+      builder: (BuildContext c) {
+        String? bad;
+        return StatefulBuilder(
+          builder: (BuildContext c, StateSetter setSheet) {
+            (double, bool)? read(bool left) {
+              final double? d = double.tryParse(dist.text.trim().replaceAll(',', '.'));
+              if (d == null || d <= 0) {
+                setSheet(() => bad = tr('the distance must be a number above zero'));
+                return null;
+              }
+              return (d, left);
+            }
+
+            return AlertDialog(
+              title: Text(trf('offset {0} beside itself', <String>[id])),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  TextField(
+                    controller: dist,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: tr('distance in metres'),
+                      errorText: bad,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: () {
+                      final (double, bool)? v = read(true);
+                      if (v != null) Navigator.of(c).pop(v);
+                    },
+                    child: Text(tr('Offset to the left')),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton(
+                    onPressed: () {
+                      final (double, bool)? v = read(false);
+                      if (v != null) Navigator.of(c).pop(v);
+                    },
+                    child: Text(tr('Offset to the right')),
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(tr('Cancel'))),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (pick == null || !mounted) return;
+
+    final (Offset a, Offset b) = offsetRun(
+      Offset(_num(from['x0']), _num(from['y0'])),
+      Offset(_num(from['x1']), _num(from['y1'])),
+      pick.$1,
+      left: pick.$2,
+    );
+    _remember(rows);
+    app.writeValue(
+      kWallModule,
+      kWallRowsKey,
+      withWallRow(
+        rows,
+        wallRow(
+          id: nextWallId(rows),
+          a: a,
+          b: b,
+          thicknessMm: _num(from['t']) > 0 ? _num(from['t']) : 250,
+          heightMm: _num(from['h']) > 0 ? _num(from['h']) : _storeyMm,
+          level: _num(from['level']).round(),
+        ),
+      ),
+    );
+    setState(() {});
   }
 
   /// An end dragged on the canvas. The wall keeps its name and its openings: the
@@ -544,6 +670,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 PopupMenuItem<String>(value: kind, child: Text(tr(_kindKeys[kind] ?? kind))),
             ],
           ),
+          if (_selected != null)
+            IconButton(
+              tooltip: tr('Offset the selected wall'),
+              visualDensity: VisualDensity.compact,
+              onPressed: _offsetSelected,
+              icon: const Icon(Icons.content_copy, size: 18),
+            ),
           if (_selected != null)
             IconButton(
               tooltip: tr('Delete the selected wall'),

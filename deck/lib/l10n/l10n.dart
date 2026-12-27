@@ -4367,6 +4367,14 @@ const Map<String, String> _ar = {
   'Bathtub': 'بانيو',
   'in a wall or a door swing': 'جوّه حيطة أو في مسار باب',
   'against a wall': 'لازق في حيطة',
+  'hold a wall first: an offset is drawn beside it':
+      'امسك حيطة الأول: الإزاحة بتترسم جانبها',
+  'offset {0} beside itself': 'إزاحة {0} جانب نفسه',
+  'distance in metres': 'المسافة بالمتر',
+  'Offset to the left': 'إزاحة للشمال',
+  'Offset to the right': 'إزاحة لليمين',
+  'the distance must be a number above zero': 'المسافة لازم رقم أكبر من صفر',
+  'Offset the selected wall': 'إزاحة الحيطة المختارة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -314,6 +314,68 @@ void main() {
       expect(next.single['id'], 'W1');
     });
 
+    group('offset: a wall drawn beside a wall', () {
+      test('it is the same length, the same direction, and the distance asked for', () {
+        final (Offset a, Offset b) = offsetRun(
+          const Offset(1, 1),
+          const Offset(5, 1),
+          0.3,
+        );
+        expect((b - a).distance, closeTo(4.0, 1e-9));
+        // Parallel: the run is the same vector.
+        expect(b - a, const Offset(4, 0));
+        // And every point is 0.30 m from the line it came from, measured
+        // perpendicular - the distance a man with a tape reads, not the
+        // distance between the two first ends.
+        final Offset n = Offset(-(b - a).dy, (b - a).dx) / (b - a).distance;
+        final double gap = (a - const Offset(1, 1)).dx * n.dx + (a - const Offset(1, 1)).dy * n.dy;
+        expect(gap.abs(), closeTo(0.3, 1e-9));
+      });
+
+      test('the two sides are the two sides, and they are 2 x the distance apart', () {
+        final (Offset al, Offset bl) = offsetRun(const Offset(0, 0), const Offset(4, 0), 0.25, left: true);
+        final (Offset ar, Offset br) = offsetRun(const Offset(0, 0), const Offset(4, 0), 0.25, left: false);
+        // The plan's y runs up the page, so left of a wall going right is +y.
+        expect(al.dy, closeTo(0.25, 1e-9));
+        expect(ar.dy, closeTo(-0.25, 1e-9));
+        expect((al - ar).distance, closeTo(0.5, 1e-9));
+        expect(bl.dy, closeTo(0.25, 1e-9));
+        expect(br.dy, closeTo(-0.25, 1e-9));
+      });
+
+      test('a wall that runs up the page offsets across the page, not along it', () {
+        final (Offset a, Offset b) = offsetRun(const Offset(2, 0), const Offset(2, 5), 0.4);
+        // Left of a wall running up the page is to the left of the page.
+        expect(a.dx, closeTo(1.6, 1e-9));
+        expect(b.dx, closeTo(1.6, 1e-9));
+        expect(a.dy, 0);
+        expect(b.dy, 5);
+      });
+
+      test('a wall with no length has no side, and it comes back untouched', () {
+        final (Offset a, Offset b) = offsetRun(const Offset(3, 3), const Offset(3, 3), 0.3);
+        expect(a, const Offset(3, 3));
+        expect(b, const Offset(3, 3));
+      });
+
+      test('an offset wall is a new row: the old one keeps its name and its openings', () {
+        final List<Map<String, dynamic>> rows = <Map<String, dynamic>>[_wall('W1', 0, 0, 4, 0)];
+        final (Offset a, Offset b) = offsetRun(const Offset(0, 0), const Offset(4, 0), 0.3);
+        final List<Map<String, dynamic>> next = withWallRow(
+          rows,
+          wallRow(id: nextWallId(rows), a: a, b: b),
+        );
+        expect(next, hasLength(2));
+        expect(next.first['id'], 'W1');
+        expect(next.first['y0'], 0);
+        expect(next.last['id'], 'W2');
+        // Left of a wall running right is up the page, so the copy is at y +0.3.
+        expect(next.last['y0'], closeTo(0.3, 1e-9));
+        // The openings key is untouched by an offset: the door was cut in W1.
+        expect(next.where((Map<String, dynamic> r) => r.containsKey('wallId')), isEmpty);
+      });
+    });
+
     test('a new wall is added, and a deleted one takes nothing with it', () {
       final List<Map<String, dynamic>> rows = <Map<String, dynamic>>[
         _wall('W1', 0, 0, 5, 0),

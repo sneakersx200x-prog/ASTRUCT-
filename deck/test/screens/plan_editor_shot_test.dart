@@ -197,6 +197,46 @@ void main() {
     );
   });
 
+  testWidgets('a wall offset beside a wall, and the gap measured between them', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+
+    // Hold the bottom wall and offset it 1.20 m to the inside of the room.
+    await tester.longPressAt(origin + canvas.screenOf(const Offset(4, 0)));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.content_copy));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1.20');
+    await tester.pump();
+    await tester.tap(find.byType(OutlinedButton).first);
+    await tester.pumpAndSettle();
+
+    // The gap between the wall and the wall it came from.
+    await tester.tap(find.byIcon(Icons.straighten));
+    await tester.pump();
+    final PlanCanvasState c2 = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    await tester.tapAt(origin + c2.screenOf(const Offset(4, 0)));
+    await tester.pump();
+    await tester.tapAt(origin + c2.screenOf(const Offset(4, 1.2)));
+    await tester.pump();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_offset.png'),
+    );
+  });
+
   testWidgets('the page with the sheet closed: the canvas is the page', (WidgetTester tester) async {
     await _pump(tester);
     await expectLater(
