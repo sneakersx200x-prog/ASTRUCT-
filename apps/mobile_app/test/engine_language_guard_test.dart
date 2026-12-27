@@ -53,7 +53,11 @@ const _debt = <String, int>{
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
 final _arabicDigit = RegExp(r'[\u0660-\u0669]');
-final _arabicLiteral = RegExp(r"'[^'\n]*[\u0600-\u06FF][^'\n]*'");
+/// A literal with an Arabic letter in it that is not the clause's own item
+/// letter. «(6-8-3-7 أ, p.6-93)» is an English sentence quoting a clause, and
+/// counting it as an Arabic sentence made `coupling_beam_engine` look like a
+/// file of five Arabic sentences when it holds none.
+final _arabicLiteral = RegExp(r"'[^'\n]*[\u0621-\u063A\u0641-\u06FF][^'\n]*'");
 
 /// Every engine file, plus the converted ones whatever they are called: the
 /// influence engines are `truss_custom`, `frame_model` and `frame_system`, and
@@ -172,7 +176,11 @@ void main() {
           );
         }
       } else {
-        final count = _arabicLiteral.allMatches(src).length;
+        final count = _arabicLiteral.allMatches(src).where((m) {
+          // The clause's own item letter is a reference, not a sentence.
+          final t = m.group(0)!.replaceAll(RegExp(r'[أبجد]'), '');
+          return _arabic.hasMatch(t);
+        }).length;
         final ceiling = _debt[path] ?? 0;
         if (count > ceiling) {
           problems.add(

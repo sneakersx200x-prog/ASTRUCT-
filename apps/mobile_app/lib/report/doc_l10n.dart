@@ -1338,4 +1338,13 @@ const Map<String, String> docAr = {
   'PASS': 'ناجح',
   'CLEAN': 'سليم',
   'OPEN': 'مفتوح',
+  'ECP {} · Figure {}{} p.{}': 'ECP {} · شكل {}{} ص.{}',
+  'ECP {} · Table ({}{}-b) p.{}': 'ECP {} · جدول ({}{}-b) ص.{}',
+  'ECP {} · Table ({}{}) p.{}': 'ECP {} · جدول ({}{}) ص.{}',
+  'ECP {} · eq ({}{}) p.{} and {}{}{}{} p.{}': 'ECP {} · معادلة ({}{}) ص.{} و{}{}{}{} ص.{}',
+  'ECP {} · annex {}-B p.{} and {}{}{}{} p.{}': 'ECP {} · ملحق {}-B ص.{} و{}{}{}{} ص.{}',
+  'Seismic (assumptions, continued)': 'الزلازل (الفروض، تابع)',
+  'Seismic (what this sheet does not do)': 'الزلازل (اللي الورقة دي مش بتعمله)',
+  'Every part of the chapter this sheet does not carry, with the clause and page it would have come from.': 'كل جزء من الفصل الورقة دي مش شايلاه، ومعاه البند والصفحة اللي كان هيتاخد منهم.',
+
 };

@@ -146,6 +146,9 @@ void main() {
     for (final file in done) {
       final n = missing.where((m) => m.file == file).length;
       report.writeln('  $file: $n missing');
+      for (final m in missing.where((m) => m.file == file)) {
+        report.writeln('    MISSING ${m.key}');
+      }
     }
     // ignore: avoid_print
     print(report);

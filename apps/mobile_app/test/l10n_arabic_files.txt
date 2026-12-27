@@ -1,3 +1,9 @@
+# Every file that holds Arabic today. A file with Arabic that is in neither
+# this list nor test/l10n_routed_files.txt fails l10n_routed_files_guard.
+#
+# untriaged 2026-12-27 - must shrink; every new line needs a reason.
+# A line added from today carries its reason after a tab, or it does not land.
+# The commit that routes a file removes its line.
 lib/aggregate_engine.dart
 lib/aggregate_iso.dart
 lib/aggregate_screen.dart
@@ -38,7 +44,7 @@ lib/combined_footing_cells.dart
 lib/combined_footing_guide.dart
 lib/combined_footing_screen.dart
 lib/concrete_modulus.dart
-lib/coupling_beam_engine.dart
+lib/coupling_beam_engine.dart	engine, Arabic-only sentences; its English twin is the next conversion, tracked in engine_language_guard (5 -> 0)
 lib/cover_inputs.dart
 lib/cover_text.dart
 lib/crack_width.dart
@@ -58,7 +64,7 @@ lib/design/widgets.dart
 lib/development_length.dart
 lib/dxf/footing_dxf.dart
 lib/ec_modulus.dart
-lib/ecp_modulus.dart
+lib/ecp_modulus.dart	holds the modulus name and code comments; no printed sentence, nothing to route
 lib/equation_rows.dart
 lib/error_log_screen.dart
 lib/eval/beam_sheet.dart
@@ -85,7 +91,7 @@ lib/influence/frame_model.dart
 lib/influence/frame_painter.dart
 lib/influence/frame_solver.dart
 lib/influence/frame_system.dart
-lib/influence/frame_view.dart
+lib/influence/frame_view.dart	screen labels beside numbers; converted to pickText with the frame screen, not before
 lib/influence/hall_frame.dart
 lib/influence/hall_frame_elevation.dart
 lib/influence/hall_frame_view.dart
@@ -122,7 +128,7 @@ lib/pile_cap_engine.dart
 lib/pile_cap_screen.dart
 lib/plan_editor/plan_editor_screen.dart
 lib/plan_editor/plan_legend.dart
-lib/plan_editor/plan_members_panel.dart
+lib/plan_editor/plan_members_panel.dart	panel labels; converted with the plan editor screen
 lib/plan_screen.dart
 lib/port_notice.dart
 lib/portal_frame_drawing.dart
@@ -144,7 +150,7 @@ lib/reports_screen.dart
 lib/ribbed_guide.dart
 lib/ribbed_screen.dart
 lib/ribbed_slab.dart
-lib/seismic_citation.dart
+lib/seismic_citation.dart	citation names printed as the code prints them, kept Latin on purpose
 lib/seismic_detailing.dart
 lib/seismic_engine.dart
 lib/seismic_frame_geometry.dart
@@ -182,7 +188,7 @@ lib/waffle_guide.dart
 lib/wall_engine.dart
 lib/wall_guide.dart
 lib/wall_guide_screen.dart
-lib/wall_seismic_demand.dart
+lib/wall_seismic_demand.dart	engine, Arabic-only sentences; its English twin is the next conversion, tracked in engine_language_guard
 lib/walls_engine.dart
 lib/walls_screen.dart
 lib/wind_case.dart

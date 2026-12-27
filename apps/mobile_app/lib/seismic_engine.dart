@@ -17,6 +17,8 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 import 'seismic_zones.dart';
 import 'seismic_detailing.dart';
 import 'frame3_for_model.dart';
@@ -1538,10 +1540,14 @@ extension SeismicRun on SeismicActions {
           checks.add(
             SeismicCheck(
               key: 'regularity-${c.name}-${plan.storeyNumber ?? 0}',
-              text:
-                  'الانتظام · ${c.name} = ${_n(c.value!, c.name == 'L_x/L_y' ? 2 : 3)} '
-                  'والحد ${_n(c.limit!, c.name == 'L_x/L_y' ? 2 : 3)} '
-                  '(${c.printed} · ${c.clause} · كود ٢٠١ ${c.page})',
+              text: pickText(
+                'الانتظام · ${c.name} = ${_n(c.value!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                'والحد ${_n(c.limit!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                '(${c.printed} · ${c.clause} · كود ٢٠١ ${c.page})',
+                'Regularity · ${c.name} = ${_n(c.value!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                'against a limit of ${_n(c.limit!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                '(${c.printed} · ${c.clause} · ECP 201 ${c.page})',
+              ),
               clause: c.clause,
               page: c.page,
               value: c.value!,

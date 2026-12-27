@@ -19,8 +19,20 @@ void main() {
         .map((l) => l.split('\t').first.trim())
         .where((l) => l.isNotEmpty)
         .toSet();
+    // A line carries its reason after a tab. The baseline is older than the
+    // rule, so the lines without one are counted and the count only goes down -
+    // a line added from today carries its reason or it does not land.
+    final baselineLines = _read('test/l10n_arabic_files.txt')
+        .where((l) => l.isNotEmpty && !l.startsWith('#'))
+        .toList();
     final baseline =
-        _read('test/l10n_arabic_files.txt').where((l) => l.isNotEmpty).toSet();
+        baselineLines.map((l) => l.split('\t').first.trim()).toSet();
+    final noReason = baselineLines.where((l) => !l.contains('\t')).length;
+    // ignore: avoid_print
+    print('baseline: ${baselineLines.length} files, $noReason without a reason '
+        '/ ceiling 183');
+    expect(noReason, lessThanOrEqualTo(183),
+        reason: 'a file added to the baseline carries its reason after a tab');
 
     for (final line in _read('test/l10n_routed_files.txt')) {
       if (line.trim().isEmpty) continue;
