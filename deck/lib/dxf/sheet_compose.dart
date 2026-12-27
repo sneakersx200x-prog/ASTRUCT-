@@ -493,7 +493,10 @@ class SheetComposer {
       // What the rows are counted per, wrapped to the column: a basis sentence
       // is written for a man, not measured for a 64 mm column, and an unwrapped
       // one runs out over the drawing.
-      y = _wrapped(doc, s.basis, left, y, frame.u(2.2), widthMm);
+      final basis = s.basisKey == null
+          ? s.basis
+          : frame.language.say(s.basisKey!, s.basisArgs);
+      y = _wrapped(doc, basis, left, y, frame.u(2.2), widthMm);
       y -= frame.u(4);
 
       // The header, at the x of each column's own numbers, so a number is read
@@ -574,10 +577,15 @@ class SheetComposer {
         // already written in English when it reaches the paper.
         final said = frame.language.say(r.counted ? r.role : r.cannotCount);
         final place = frame.language.say(r.position);
+        // The order is the plate's: English names the bar and then where it
+        // sits, Arabic names where it sits and then the bar. A line that ends
+        // on the place reads as though the place were an afterthought.
+        final arabic = frame.language == SheetLanguage.arabic;
         final under = place.isEmpty
             ? said
-            : '$said${frame.language == SheetLanguage.arabic ? '، ' : ', '}'
-                  '$place';
+            : arabic
+            ? '$place، $said'
+            : '$said, $place';
         y -= frame.u(3.4);
         y = _wrapped(doc, under, left, y, frame.u(1.9), widthMm);
         y -= frame.u(0.8);

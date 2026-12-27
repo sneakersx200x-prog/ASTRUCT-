@@ -1719,6 +1719,14 @@ ElementSchedule stairElementSchedule(
         sym(base.goingMm.toStringAsFixed(0)),
       ],
     ),
+    basisKey:
+        'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going',
+    basisArgs: [
+      sym('${d.flights.length}'),
+      sym(((d.space.storeyHeightMm ?? 0) / 1000).toStringAsFixed(2)),
+      sym(base.riserMm.toStringAsFixed(0)),
+      sym(base.goingMm.toStringAsFixed(0)),
+    ],
     rows: rows,
     notes: [
       // Which of the two requirements governs is a fact about this member, not

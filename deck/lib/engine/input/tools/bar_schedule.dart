@@ -418,6 +418,8 @@ class ElementSchedule {
     this.notes = const [],
     this.gap,
     this.elements = 1,
+    this.basisKey,
+    this.basisArgs = const [],
   });
 
   /// S1, X1, C1-G1, F1, PC1, CF1: the element's own name in the app.
@@ -428,6 +430,15 @@ class ElementSchedule {
 
   /// What one row set is: 'per panel', 'per column of the group', 'per footing'.
   final String basis;
+
+  /// The same sentence before its numbers went in, with the numbers in [basisArgs].
+  ///
+  /// [basis] is the English sentence a reader sees; this pair is what a plate in
+  /// another language needs, because the numbers sit where the English sentence
+  /// wants them and an Arabic one puts them elsewhere. Null when the basis is a
+  /// plain sentence with no numbers in it.
+  final String? basisKey;
+  final List<String> basisArgs;
 
   final List<BarScheduleRow> rows;
   final List<String> notes;
