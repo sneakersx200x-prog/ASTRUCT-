@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/input/project/project.dart';
+import '../../engine/input/text/l10n.dart';
 import '../../state/project_store.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -22,7 +23,7 @@ import '../../widgets/section_card.dart';
 class SoilField {
   const SoilField({
     required this.key,
-    required this.label,
+    required this.labelEn,
     required this.unit,
     required this.cell,
     this.decimals = 2,
@@ -30,7 +31,9 @@ class SoilField {
 
   /// The key inside the project's 'soil' module.
   final String key;
-  final String label;
+
+  /// The dictionary key; the Arabic lives in the dictionary, not here.
+  final String labelEn;
   final String unit;
 
   /// Where the sheet keeps it, printed beside the field so a reader can go back
@@ -40,9 +43,9 @@ class SoilField {
 }
 
 const List<SoilField> kSoilFields = <SoilField>[
-  SoilField(key: 'bearing', label: 'قدرة تحمل التربة المسموحة', unit: 'kN/m²', cell: 'Inputs!C90'),
-  SoilField(key: 'foundingDepth', label: 'عمق التأسيس', unit: 'م', cell: 'Inputs!C91'),
-  SoilField(key: 'unitWeight', label: 'وزن التربة فوق القاعدة', unit: 'kN/m³', cell: 'Inputs!C92'),
+  SoilField(key: 'bearing', labelEn: 'Allowable bearing', unit: 'kN/m²', cell: 'Inputs!C90'),
+  SoilField(key: 'foundingDepth', labelEn: 'Founding depth', unit: 'm', cell: 'Inputs!C91'),
+  SoilField(key: 'unitWeight', labelEn: 'Soil unit weight above the footing', unit: 'kN/m³', cell: 'Inputs!C92'),
 ];
 
 class SoilSection extends StatelessWidget {
@@ -68,7 +71,7 @@ class SoilSection extends StatelessWidget {
       MaterialPageRoute<double>(
         fullscreenDialog: true,
         builder: (BuildContext c) => ValueEditorScreen(
-          title: f.label,
+          title: tr(f.labelEn),
           unit: f.unit,
           cell: f.cell,
           initial: _value(f.key),
@@ -87,8 +90,8 @@ class SoilSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     return SectionCard(
-      title: 'التربة',
-      subtitle: project == null ? 'مفيش مشروع مفتوح' : 'كل قيمة وخليتها في الشيت',
+      title: tr('Soil'),
+      subtitle: project == null ? tr('No project open') : tr('Every value and its cell in the sheet'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -103,7 +106,7 @@ class SoilSection extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(f.label, style: ts(context, size: 13)),
+                          Text(tr(f.labelEn), style: ts(context, size: 13)),
                           const SizedBox(height: 2),
                           Text(f.cell, style: ts(context, size: 10.5, color: t.faint)),
                         ],
@@ -178,7 +181,7 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
     }
     final double? v = double.tryParse(raw.replaceAll(',', '.'));
     if (v == null) {
-      setState(() => _error = 'مش رقم');
+      setState(() => _error = tr('Not a number'));
       return;
     }
     Navigator.of(context).pop<double>(v);
@@ -194,7 +197,8 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('الخلية في الشيت: ${widget.cell}', style: ts(context, size: 12, color: t.muted)),
+            Text(tr('Cell in the sheet: {0}').replaceAll('{0}', widget.cell),
+                style: ts(context, size: 12, color: t.muted)),
             const SizedBox(height: 16),
             TextField(
               controller: _c,
@@ -212,7 +216,7 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
               onSubmitted: (_) => _commit(),
             ),
             const SizedBox(height: 20),
-            FilledButton(onPressed: _commit, child: const Text('حفظ')),
+            FilledButton(onPressed: _commit, child: Text(tr('Save'))),
           ],
         ),
       ),

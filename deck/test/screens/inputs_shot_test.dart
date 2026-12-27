@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
-import 'package:astruct/engine/input/project/project_inputs.dart';
-import 'package:astruct/screens/inputs_screen.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -27,7 +27,7 @@ Future<void> _fonts() async {
   }
 }
 
-Widget _app(ProjectInputs inputs) {
+Widget _app(Widget child) {
   final AppState s = AppState(webFonts: false)..isAr = true;
   return AppScope(
     state: s,
@@ -36,7 +36,12 @@ Widget _app(ProjectInputs inputs) {
       debugShowCheckedModeBanner: false,
       builder: (BuildContext c, Widget? w) =>
           Directionality(textDirection: TextDirection.rtl, child: w!),
-      home: Scaffold(body: InputsScreen(inputs: inputs)),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: child,
+        ),
+      ),
     ),
   );
 }
@@ -44,29 +49,26 @@ Widget _app(ProjectInputs inputs) {
 void main() {
   setUpAll(() async {
     await _fonts();
+    useLanguageForSession('ar');
   });
 
-  testWidgets('inputs, soil held', (WidgetTester tester) async {
+  testWidgets('soil section, values held', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    await tester.pumpWidget(_app(ProjectInputs(
+    useLanguageForSession('ar');
+    await tester.pumpWidget(_app(SoilSection(
       project: Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
         'soil': <String, dynamic>{'bearing': 250.0, 'foundingDepth': 1.5},
       }),
-      beamWidthMm: 250,
-      columnLeastDimensionMm: 300,
     )));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.scrollUntilVisible(find.text('التربة'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/inputs_soil.png'));
   });
 
-  testWidgets('inputs, nothing entered', (WidgetTester tester) async {
+  testWidgets('soil section, nothing entered', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
-    await tester.pumpWidget(_app(const ProjectInputs.empty()));
+    useLanguageForSession('ar');
+    await tester.pumpWidget(_app(SoilSection(project: Project(name: 'فيلا ٣'))));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.scrollUntilVisible(find.text('التربة'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/inputs_soil_empty.png'));
   });
 }

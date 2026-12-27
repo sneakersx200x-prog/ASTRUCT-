@@ -18,6 +18,16 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Soil': 'التربة',
+  'No project open': 'مفيش مشروع مفتوح',
+  'Founding depth': 'عمق التأسيس',
+  // The soil card on the inputs screen: three values, each with its cell.
+  'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
+  'Allowable bearing': 'قدرة تحمل التربة المسموحة',
+  'Soil unit weight above the footing': 'وزن التربة فوق القاعدة',
+  'Cell in the sheet: {0}': 'الخلية في الشيت: {0}',
+  'Save': 'حفظ',
+  'Not a number': 'مش رقم',
   // The two inputs an element adds for a check that cannot run without them,
   // and the words a field uses to say what is wrong with what was typed.
   'Service axial load on the cap': 'حمل الخدمة الرأسي على الكاب',
@@ -880,7 +890,6 @@ const Map<String, String> _ar = {
   'Two columns on one base': 'عمودان على قاعدة واحدة',
   'Add project': 'ضيف مشروع',
   '{0} modules · {1} verified': '{0} موديول · {1} متحقق',
-  'No project open': 'مفيش مشروع مفتوح',
   '{0} modules': '{0} موديول',
   'Open': 'افتح',
   'Last edited {0}': 'آخر تعديل {0}',
@@ -3808,7 +3817,6 @@ const Map<String, String> _ar = {
       'عمق الكمرة وعمق العمود بيتحسبوا من النسبة، وتقدر تثبتهم أو تغيرهم.',
   'Hall frame - the type from the soil, the depth from the ratio':
       'إطار القاعة — النوع من التربة، والعمق من النسبة',
-  'Soil': 'التربة',
   'weak (clay)': 'ضعيفة (طفلة)',
   'no data': 'مفيش بيانات',
   'stiff': 'صلبة',
@@ -3951,7 +3959,6 @@ const Map<String, String> _ar = {
   'Benchmark': 'الروبير',
   'Benchmark level': 'منسوب الروبير',
   'Backsight': 'قراية الشعاع الخلفي',
-  'Founding depth': 'عمق التأسيس',
   'Ground slope in X': 'ميل الأرض في اتجاه X',
   'Ground slope in Y': 'ميل الأرض في اتجاه Y',
   'MATERIALS AND COVER': 'المواد والغطاء',

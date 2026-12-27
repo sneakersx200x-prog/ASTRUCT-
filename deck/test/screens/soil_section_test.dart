@@ -65,12 +65,12 @@ void main() {
     )));
     await tester.pump();
 
-    await tester.tap(find.text('قدرة تحمل التربة المسموحة'));
+    await tester.tap(find.text('Allowable bearing'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Inputs!C90'), findsWidgets);
 
     await tester.enterText(find.byType(TextField), '300');
-    await tester.tap(find.text('حفظ'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(saved, isNotNull);
