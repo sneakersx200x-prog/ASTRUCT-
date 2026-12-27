@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/input/loads/load_model.dart';
+import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
@@ -144,6 +146,26 @@ class AppState extends ChangeNotifier {
   /// defaults is a building he never entered, and every number drawn from it
   /// would be a number about someone else's building. A screen with no model
   /// says which input it is waiting for.
+  /// The project's own loads when it holds all seven, and the workbook's
+  /// reference model when it does not.
+  ///
+  /// The reference is a stated stand-in, not a silent default: a design on it
+  /// is a design of a building nobody described, and this is the only place in
+  /// the app that makes that substitution. The loads screen writes the seven,
+  /// and then this returns the project's numbers and the substitution stops.
+  LoadModel _loadsFor(Project p) {
+    final double tSlab = p.maybeNumber('model', 'slabThicknessM')!;
+    final r = loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000);
+    if (r.inputs == null) return LoadModel.reference(slabThicknessM: tSlab);
+    final ref = LoadModel.reference(slabThicknessM: tSlab);
+    return LoadModel.of(
+      r.inputs!,
+      slabThicknessM: tSlab,
+      wallKnm2: ref.wallKnm2,
+      wallHeightM: ref.wallHeightM,
+    );
+  }
+
   BuildingModel? get model {
     final Project? p = _project;
     if (p == null) return null;
@@ -165,6 +187,13 @@ class AppState extends ChangeNotifier {
       columnSideM: p.maybeNumber('model', 'columnSideM')!,
       beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
       slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
+      // Named here rather than left to the model's own fallback, so the one
+      // place a design on the workbook's loads enters the app is a line
+      // somebody can find and delete. It is the reference model - live 2.00
+      // kN/m2 - and it is not this project's loads. The loads screen writes
+      // the seven into modules['loads'], and loadsInputsFromProject turns them
+      // into the LoadsInputs this line will take instead.
+      loads: _loadsFor(p),
     );
   }
 
