@@ -39,7 +39,11 @@ void main() {
       final line = int.parse(hit.group(2)!);
       final symbol = hit.group(3)!;
       final lines = File(file).readAsLinesSync();
-      final at = lines.indexWhere((l) => l.contains(symbol));
+      // A declaration sits at the left margin; a call site is indented. Take
+      // the declaration, so a pointer lands on the definition it names.
+      final decl = RegExp('^[A-Za-z_<].*\\b' + symbol + r'\s*\(');
+      var at = lines.indexWhere((l) => decl.hasMatch(l));
+      if (at < 0) at = lines.indexWhere((l) => l.contains(symbol));
       if (at < 0) {
         stale.add('$pointer -> $symbol is not in $file');
         continue;

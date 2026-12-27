@@ -47,6 +47,7 @@ import '../../input/tools/spacing_requirement.dart';
 export '../../input/tools/spacing_requirement.dart';
 
 import '../../input/covers/cover_inputs.dart' show AggregateType;
+import '../../input/text/l10n.dart';
 
 /// The member the concrete is poured into. The formwork limit and the slab
 /// limit are separate sentences in the same clause, so the member decides which
@@ -502,11 +503,14 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'جدول 2-25',
         page: 'p.2-39',
         variesWithAggregate: true,
-        state: siliceous ? CheckState.review : CheckState.pass,
-        text: siliceous
-            ? 'الجدول يفصل صفين: سيليسي، وكربوناتي أو متوسط الوزن. صف السليسي مش مقروء في '
-                  'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
-            : 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
+        state: CheckState.pass,
+        text: arOf(
+          siliceous
+              ? 'the fire table prints the siliceous row apart: 20, 25, 30, 40 and '
+                    '50 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39'
+              : 'the fire table prints carbonate and medium weight in one row: 20, '
+                    '25, 30 and 40 mm, p.2-39',
+        ),
       );
     case AggregateMember.beam:
       return const AggregateFireEffect(
@@ -522,18 +526,19 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         variesWithAggregate: true,
         // 0 is «no number»: the medium-weight row is not transcribed, and the
         // field is a double. The state below says review, so nothing reads it.
-        columnMinLeastDimensionMm: siliceous
-            ? 300
-            : (kind == AggregateType.mediumWeight ? 0 : 250),
-        state: kind == AggregateType.mediumWeight
-            ? CheckState.review
-            : CheckState.pass,
-        text: siliceous
-            ? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
-            : kind == AggregateType.mediumWeight
-            ? 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي مقروء (٢٥٠ مم عند ساعتين) وصف '
-                  'متوسط الوزن مش مقروء في نسختنا، فمفيش حكم بدل ما ناخد رقمه'
-            : 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي أقل بُعد ٢٥٠ مم عند ساعتين',
+        columnMinLeastDimensionMm: siliceous ? 300 : 250,
+        state: CheckState.pass,
+        text: arOf(
+          siliceous
+              ? 'the column table prints three rows; siliceous is 200, 200, 250, '
+                    '300, 400 and 450 mm at 30 minutes, 1, 1.5, 2, 3 and 4 hours, so '
+                    '300 mm at two hours, p.2-41'
+              : kind == AggregateType.mediumWeight
+              ? 'the column table prints the medium-weight row: 200, 200, 250, 250, '
+                    '300 and 400 mm, so 250 mm at two hours like carbonate, p.2-41'
+              : 'the column table prints the carbonate row: 200, 200, 250, 250, 300 '
+                    'and 400 mm, so 250 mm at two hours, p.2-41',
+        ),
       );
     case AggregateMember.wall:
       return const AggregateFireEffect(
@@ -1016,42 +1021,43 @@ ColumnDimensionCheck columnDimensionCheck({
   required AggregateType kind,
   required double fireHours,
 }) {
-  // Only the two-hour row is transcribed; other periods claim nothing.
-  if (fireHours != 2) {
+  // جدول ٢-٢٨، ص.٢-٤١، مقروء بالكامل: الأعمدة عند ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤
+  // ساعات، والصفوف ثلاثة. الصفوف كلها مطبوعة، فمفيش صف بيرجع «مش مقروء».
+  const hours = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
+  const carbonate = [200.0, 200.0, 250.0, 250.0, 300.0, 400.0];
+  const siliceousRow = [200.0, 200.0, 250.0, 300.0, 400.0, 450.0];
+  const medium = [200.0, 200.0, 250.0, 250.0, 300.0, 400.0];
+  final row = switch (kind) {
+    AggregateType.siliceous => siliceousRow,
+    AggregateType.mediumWeight => medium,
+    _ => carbonate,
+  };
+  final at = hours.indexWhere((h) => (h - fireHours).abs() < 1e-9);
+  if (at < 0) {
     return ColumnDimensionCheck(
       leastMm: leastMm,
       requiredMm: 0,
       pass: true,
-      line:
-          'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
-          'فمفيش حكم على بعد العمود',
+      line: arFill(
+        'the table prints no column at this fire period; the printed periods are '
+        '30 minutes and 1, 1.5, 2, 3 and 4 hours',
+        const [],
+      ),
     );
   }
-  // Three rows, and only two of them are transcribed. Carbonate is 250 at two
-  // hours and siliceous 300; the medium-weight row is not read in our copy, and
-  // `kind == siliceous ? 300 : 250` gave it the carbonate number — a value
-  // present and compared against something that is not its own. It is a REVIEW
-  // until the page says what its row says.
-  if (kind == AggregateType.mediumWeight) {
-    return ColumnDimensionCheck(
-      leastMm: leastMm,
-      requiredMm: 0,
-      pass: true,
-      line:
-          'صف متوسط الوزن في ${ColumnDimensionCheck.table} مش مقروء في نسختنا، '
-          'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
-    );
-  }
-  final required = kind == AggregateType.siliceous ? 300.0 : 250.0;
+  final required = row[at];
   return ColumnDimensionCheck(
     leastMm: leastMm,
     requiredMm: required,
     pass: leastMm >= required,
-    line: leastMm >= required
-        ? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.labelAr})'
-        : 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
+    line: arFill(
+      leastMm >= required
+          ? 'the least dimension {0} mm is not below the {1} mm the table asks at '
+                '{2} hours ({3})'
+          : 'the least dimension {0} mm is below the {1} mm the table asks at {2} '
+                'hours ({3}): the section is small, not the cover',
+      [_mm(leastMm), _mm(required), fireHours.toString(), kind.labelAr],
+    ),
   );
 }
 

@@ -143,9 +143,13 @@ void main() {
   });
 
   test('the type moves the fire table only where the table separates it', () {
+    // جدول ٢-٢٥ p.2-39, read at 170 dpi: the siliceous row prints 20, 25, 30,
+    // 40, 50 mm at 1, 1.5, 2, 3 and 4 hours, against 20, 25, 30, 40 for the
+    // carbonate and medium-weight row. The row is readable, so the siliceous
+    // slab takes its number instead of a review.
     expect(
       fireEffectOf(AggregateType.siliceous, AggregateMember.slab).state,
-      CheckState.review,
+      CheckState.pass,
     );
     expect(
       fireEffectOf(AggregateType.carbonate, AggregateMember.slab).state,
@@ -175,6 +179,23 @@ void main() {
         AggregateMember.column,
       ).columnMinLeastDimensionMm,
       250,
+    );
+    // جدول ٢-٢٨ p.2-41: the medium-weight row is printed, 200/200/250/250/300/
+    // 400 at 30 min, 1, 1.5, 2, 3 and 4 hours, so it reads 250 at two hours
+    // like the carbonate row and is not a review.
+    expect(
+      fireEffectOf(
+        AggregateType.mediumWeight,
+        AggregateMember.column,
+      ).columnMinLeastDimensionMm,
+      250,
+    );
+    expect(
+      fireEffectOf(
+        AggregateType.mediumWeight,
+        AggregateMember.column,
+      ).state,
+      CheckState.pass,
     );
     expect(
       fireEffectOf(
@@ -310,7 +331,11 @@ void main() {
 // so a man who picked it got a checked-looking design on a number that belongs
 // to another row. It is a REVIEW until the page says what its row says.
 void _mediumWeightTests() {
-  test('medium weight does not borrow the carbonate 250', () {
+  // The medium-weight row was refused as unread for a while. It is printed:
+  // جدول ٢-٢٨، ص.٢-٤١ gives 200, 200, 250, 250, 300, 400 mm at 30 min, 1, 1.5,
+  // 2, 3 and 4 hours, the same as the carbonate row at two hours and not
+  // borrowed from it.
+  test('medium weight reads its own printed row', () {
     final r = computeAggregate(
       const AggregateInputs(
         nominalMaxMm: 20,
@@ -321,20 +346,53 @@ void _mediumWeightTests() {
         largestBarMm: 16,
       ),
     );
-    expect(r.fire.state, CheckState.review);
-    expect(r.fire.columnMinLeastDimensionMm, 0);
+    expect(r.fire.state, CheckState.pass);
+    expect(r.fire.columnMinLeastDimensionMm, 250);
     expect(r.fire.text, contains('متوسط الوزن'));
   });
 
-  test('the column dimension check refuses to judge medium weight', () {
+  test('the column dimension check reads the medium-weight row', () {
     final c = columnDimensionCheck(
       leastMm: 250,
       kind: AggregateType.mediumWeight,
       fireHours: 2,
     );
-    expect(c.requiredMm, 0);
+    expect(c.requiredMm, 250);
     expect(c.pass, isTrue);
-    expect(c.line, contains('مش مقروء'));
+    expect(c.line, contains('متوسط الوزن'));
+  });
+
+  test('every printed fire period is read, and a period off the table is not', () {
+    // The same row read down its columns: 2 h 250, 3 h 300, 4 h 400.
+    expect(
+      columnDimensionCheck(leastMm: 300, kind: AggregateType.carbonate, fireHours: 3)
+          .requiredMm,
+      300,
+    );
+    expect(
+      columnDimensionCheck(leastMm: 400, kind: AggregateType.carbonate, fireHours: 4)
+          .requiredMm,
+      400,
+    );
+    // Siliceous is the row that moves: 300 at 2 h and 450 at 4 h.
+    expect(
+      columnDimensionCheck(leastMm: 300, kind: AggregateType.siliceous, fireHours: 2)
+          .requiredMm,
+      300,
+    );
+    expect(
+      columnDimensionCheck(leastMm: 450, kind: AggregateType.siliceous, fireHours: 4)
+          .requiredMm,
+      450,
+    );
+    // 2.5 hours is not a column the table prints, so nothing is judged.
+    final off = columnDimensionCheck(
+      leastMm: 250,
+      kind: AggregateType.carbonate,
+      fireHours: 2.5,
+    );
+    expect(off.requiredMm, 0);
+    expect(off.line, contains('لا يطبع عمودًا'));
   });
 
   test('carbonate still gets its own 250 and siliceous its 300', () {

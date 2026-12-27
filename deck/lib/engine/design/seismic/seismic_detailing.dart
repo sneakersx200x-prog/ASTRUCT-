@@ -251,7 +251,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'ب',
       text: 'بعد العمود في اتجاه الكمرة ≥ 20 مثل قطر أكبر سيخ ممتد عبر الوصلة',
       state: DetailingState.partial,
-      where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
+      where: 'portal_frame_engine.dart:822 _jointChecks',
       note:
           'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
           'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
@@ -260,7 +260,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'ج',
       text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > 0.04 \u2066A_g f_cu\u2069',
       state: DetailingState.partial,
-      where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
+      where: 'portal_frame_engine.dart:822 _jointChecks',
       note:
           'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل 1.2 ΣM_g على وصلة '
           'الإطار المفرد، والرقمين بيتطبعوا على الشاشة، وإطار بيقع بيسقط في '

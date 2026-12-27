@@ -4184,6 +4184,22 @@ const Map<String, String> _ar = {
       'معادلة (4-29) مضروبة في delta_dc = {0}، بسقف 0.30 sqrt(f_cu/gamma_c)، معادلة [4-56-د]',
   'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 sqrt(f_cu/gamma_c); split delta_h {0} and delta_v {1}':
       'q_su = q_u - q_cu(المتشققة)، معادلة [4-56-هـ]، بسقف 0.23 sqrt(f_cu/gamma_c)؛ والتوزيع delta_h {0} و delta_v {1}',
+  'the fire table prints the siliceous row apart: 20, 25, 30, 40 and 50 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39':
+      'الجدول يطبع صف السيليسي منفصلًا: ٢٠، ٢٥، ٣٠، ٤٠، ٥٠ مم عند ١ و١٫٥ و٢ و٣ و٤ ساعات؛ ص.٢-٣٩',
+  'the fire table prints carbonate and medium weight in one row: 20, 25, 30 and 40 mm, p.2-39':
+      'الجدول يطبع الكربوناتي ومتوسط الوزن في صف واحد: ٢٠، ٢٥، ٣٠، ٤٠ مم؛ ص.٢-٣٩',
+  'the column table prints three rows; siliceous is 200, 200, 250, 300, 400 and 450 mm at 30 minutes, 1, 1.5, 2, 3 and 4 hours, so 300 mm at two hours, p.2-41':
+      'الجدول يطبع ثلاثة صفوف؛ السيليسي ٢٠٠، ٢٠٠، ٢٥٠، ٣٠٠، ٤٠٠، ٤٥٠ مم عند ٣٠ دقيقة و١ و١٫٥ و٢ و٣ و٤ ساعات، يعني ٣٠٠ مم عند ساعتين؛ ص.٢-٤١',
+  'the column table prints the medium-weight row: 200, 200, 250, 250, 300 and 400 mm, so 250 mm at two hours like carbonate, p.2-41':
+      'الجدول يطبع صف متوسط الوزن: ٢٠٠، ٢٠٠، ٢٥٠، ٢٥٠، ٣٠٠، ٤٠٠ مم، يعني ٢٥٠ مم عند ساعتين زي الكربوناتي؛ ص.٢-٤١',
+  'the column table prints the carbonate row: 200, 200, 250, 250, 300 and 400 mm, so 250 mm at two hours, p.2-41':
+      'الجدول يطبع صف الكربوناتي: ٢٠٠، ٢٠٠، ٢٥٠، ٢٥٠، ٣٠٠، ٤٠٠ مم، يعني ٢٥٠ مم عند ساعتين؛ ص.٢-٤١',
+  'the table prints no column at this fire period; the printed periods are 30 minutes and 1, 1.5, 2, 3 and 4 hours':
+      'الجدول لا يطبع عمودًا لزمن الحريق المطلوب؛ الأزمنة المطبوعة ٣٠ دقيقة و١ و١٫٥ و٢ و٣ و٤ ساعات',
+  'the least dimension {0} mm is not below the {1} mm the table asks at {2} hours ({3})':
+      'أقل بعد {0} مم لا يقل عن {1} مم المطلوبة عند {2} ساعة ({3})',
+  'the least dimension {0} mm is below the {1} mm the table asks at {2} hours ({3}): the section is small, not the cover':
+      'أقل بعد {0} مم أقل من {1} مم المطلوبة عند {2} ساعة ({3}) — القطاع نفسه صغير، مش الغطاء',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4504,4 +4520,15 @@ String uiTextf(String en, List<String> args, {required bool ar}) {
     s = s.replaceAll('{$i}', args[i]);
   }
   return s;
+}
+
+
+/// The same lookup with the slots filled, `{0}`, `{1}` in order: an engine
+/// passes numbers and never builds a sentence of its own.
+String arFill(String en, List<String> args) {
+  var out = arOf(en);
+  for (var i = 0; i < args.length; i++) {
+    out = out.replaceAll('{$i}', args[i]);
+  }
+  return out;
 }
