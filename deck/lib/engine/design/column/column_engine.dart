@@ -908,7 +908,7 @@ class ColumnGroupResult {
 /// percentage read is 1 to 6 per cent of (Ag - As) for a composite column,
 /// 4-2-1-2-4-6 item 6, p.4-13. Recorded in specs/findings.md. It lives in one
 /// constant so a change moves the tests with it.
-/// ECP 203-2025, cl 3-4-6, printed p.6-42: «في جميع الأحوال يجب ألا يقل مقدار
+/// ECP 203-2025, cl 6-4-3, printed p.6-42: «في جميع الأحوال يجب ألا يقل مقدار
 /// اللامركزية ... عن القيمة الأكبر مما يلي: أ. 0.05 من بعد العمود في اتجاه هذا
 /// البعد. ب. 20 مم.»
 ///

@@ -1691,7 +1691,7 @@ FootingsDesign footingsForModel(
   BuildingModel model, {
   FootingsConfig config = const FootingsConfig(),
   // The end condition at each end of the columns these footings stand on,
-  // cl 1-5-4-6, p.6-45: the footing takes the column's own base numbers, and a
+  // cl 6-4-5-1, p.6-45: the footing takes the column's own base numbers, and a
   // column with no stated ends has no base numbers to take. Passed through
   // rather than defaulted, so a footing set is never sized on a ratio the
   // project did not state.

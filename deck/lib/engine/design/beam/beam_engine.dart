@@ -24,7 +24,7 @@ import '../torsion/torsion_engine.dart';
 // sits on. Both are stated with their clause, and a check whose inputs are not
 // held says so instead of passing quietly.
 
-/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-38.
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-37.
 ///
 /// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
 /// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
@@ -59,7 +59,7 @@ LateralSlenderness lateralSlendernessCheck({
 }) {
   final b = webWidthMm;
   final d = effectiveDepthMm > 0 ? effectiveDepthMm : 0.0;
-  // cl. 6-3-1-7, printed p.6-38: MIN(40 b, 200 b^2/d) for a simply supported or
+  // cl. 6-3-1-7, printed p.6-37: MIN(40 b, 200 b^2/d) for a simply supported or
   // continuous beam and MIN(20 b, 80 b^2/d) for a cantilever held against side
   // sway at its support - half the span's limit on both terms, and only for
   // that cantilever. The names carry `limit` so the ledger can see the numbers.
@@ -85,7 +85,7 @@ LateralSlenderness lateralSlendernessCheck({
   );
 }
 
-/// Bearing at a support, cl 4-2-4-1, p.4-49.
+/// Bearing at a support, cl 4-2-4-1.
 ///
 /// The ultimate bearing is 0.67 A1 (f_cu / gamma_c), multiplied by
 /// sqrt(A2/A1) capped at 2 where the resisting area A2 below the loaded area A1
@@ -344,7 +344,7 @@ class BeamResult {
     final l = lateral;
     if (l == null) {
       return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-38)';
+          '(cl 6-3-1-7, p.6-37)';
     }
     final span = l.cantilever ? 'a cantilever' : 'a span';
     final head = l.ok ? 'PASS' : 'FAIL';
@@ -354,7 +354,7 @@ class BeamResult {
               'support the beam does not have';
     return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
         '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-38): $tail';
+        '(cl 6-3-1-7, p.6-37): $tail';
   }
 
   /// What the bearing check says, in words, including when it was not
@@ -364,7 +364,7 @@ class BeamResult {
     if (b == null) {
       return 'not checked: ${kBeamSupportWidthMm.labelEn} '
           '(${kBeamSupportWidthMm.unit}) is not entered '
-          '(cl 4-2-4-1, p.4-49)';
+          '(cl 4-2-4-1)';
     }
     // A row standing on an assumed width is a REVIEW even when the comparison
     // inside it holds: the number is the app's, not the engineer's.
@@ -383,7 +383,7 @@ class BeamResult {
     return '$head | ${b.reactionKN.toStringAsFixed(1)} kN against '
         '${b.capacityKN.toStringAsFixed(1)} kN = 0.67 x '
         '${b.loadedAreaMm2.toStringAsFixed(0)} mm2 x f_cu/gamma_c '
-        '(cl 4-2-4-1, p.4-49), $area: $tail$assumed';
+        '(cl 4-2-4-1), $area: $tail$assumed';
   }
 }
 
@@ -662,7 +662,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl 4-2-1-2-ج, ص.4-10: the percentage floor on the actual concrete
+/// cl 4-2-1-2-4-ج, ص.4-10: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -693,7 +693,7 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl 4-2-1-2-ج, all three parts of it, kept separate
+/// The minimum steel of cl 4-2-1-2-4-ج, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
@@ -775,7 +775,7 @@ BeamMinSteel beamAsMinMm2({
     acMm2: acMm2,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
     note:
-        'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
+        'cl 4-2-1-2-4-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
         '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
         'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
         '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
@@ -850,7 +850,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl 4-2-1-2-ج: which steel the beam is, because the percentage floor is
+  /// cl 4-2-1-2-4-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -894,7 +894,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl 4-2-1-2-ج, all three parts of it. asMinFor is the floor for a given
+  // cl 4-2-1-2-4-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
@@ -1081,7 +1081,7 @@ BeamResult designBeam({
   final doublyNegLeft = doublyAt(muNegLeft, dT, dPrimeHogging, bottomBar);
   final doublyNegRight = doublyAt(muNegRight, dT, dPrimeHogging, bottomBar);
   // The steel each face carries: the clause's As where it was designed, and the
-  // singly reinforced answer where it was not. The minimum of cl 4-2-1-2-ج
+  // singly reinforced answer where it was not. The minimum of cl 4-2-1-2-4-ج
   // still floors the sagging face, and the clause's As is above it whenever the
   // compression steel was needed.
   final double asPos = doublyPos != null

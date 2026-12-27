@@ -67,7 +67,7 @@ class BeamDesignInputs {
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
 
-  /// cl 4-2-1-2-ج: whether this beam's bars are mild steel, because the
+  /// cl 4-2-1-2-4-ج: whether this beam's bars are mild steel, because the
   /// percentage floor is 0.25 per cent of A_c for mild and 0.15 to 0.18 per
   /// cent for deformed. It is derived from the grade at the one place the grade
   /// is read (beam_loads.dart, fy <= 240 as development_length.dart already
@@ -721,10 +721,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       shearKN: q,
       lateralLine:
           'not checked: no section was sized, so there is no section to '
-          'check for lateral slenderness (cl 6-3-1-7, p.6-38)',
+          'check for lateral slenderness (cl 6-3-1-7, p.6-37)',
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
-          'check for bearing (cl 4-2-4-1, p.4-49)',
+          'check for bearing (cl 4-2-4-1)',
       assumptions: const [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',

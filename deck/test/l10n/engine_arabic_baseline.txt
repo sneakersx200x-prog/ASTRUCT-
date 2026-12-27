@@ -92,7 +92,6 @@ lib/engine/design/aggregate/aggregate_engine.dart	what: 'الغطاء البيئ
 lib/engine/design/aggregate/aggregate_engine.dart	what: 'قطر أكبر سيخ',
 lib/engine/design/beam/beam_design.dart	'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
 lib/engine/design/beam/beam_design.dart	'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
-lib/engine/design/beam/beam_engine.dart	'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
 lib/engine/design/beam/beam_engine.dart	: 's عند الركيزة | s at support '
 lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (د), p.6-86'
 lib/engine/design/beam/beam_engine.dart	const sMaxTable = 200.0; // جداول Tables!C32, s_max
@@ -1157,6 +1156,7 @@ lib/engine/results/check.dart	notComputed('NOT COMPUTED', 'مش محسوب'),
 lib/engine/results/check.dart	pass('PASS', 'عدّى'),
 lib/engine/results/check.dart	review('REVIEW', 'مراجعة'),
 lib/engine/results/check.dart	silent('CODE SILENT', 'الكود ساكت'),
+lib/engine/results/pending_clauses.dart	'4-2-4-1 | المدخلات Inputs!A908',
 lib/engine/results/pending_clauses.dart	'4-2-5-1 | المدخلات Inputs!I466',
 lib/engine/results/pending_clauses.dart	'6-5-2-6 | the printed number of clause 6-2-5-6 (chapter-6 index: printed 6-5-2-6, app 6-2-5-6, p.6-26 «الأحمال التصميمية المؤثرة على كمرة الحافة») - the app already cites 6-2-5-6 in punching_engine, l10n and punching_screen',
 lib/engine/results/punch_state.dart	'مش مدخلة: رتبة الخرسانة f_cu | the concrete grade is not entered';

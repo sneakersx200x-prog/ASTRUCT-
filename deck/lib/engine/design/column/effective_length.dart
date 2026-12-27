@@ -1,12 +1,12 @@
-// ECP 203-2025, cl 1-5-4-6, printed p.6-45: the effective length H0 of a
+// ECP 203-2025, cl 6-4-5-1, printed p.6-45: the effective length H0 of a
 // column is its clear height times a ratio, and the ratio is read from one of
 // two printed tables by the end condition at each end.
 //
-// Table (6-1) «نسبة (H0/H) للأعمدة في المباني المقيدة» prints three columns -
+// Table (6-1-1), the number read on the page, «نسبة (H0/H) للأعمدة في المباني المقيدة» prints three columns -
 // the bottom end case 1, 2, 3 - against rows for the top end case 1, 2, 3:
 //   1: 0.75 / 0.80 / 0.90    2: 0.80 / 0.85 / 0.95    3: 0.90 / 0.95 / 1.00
 //
-// Table (6-2) «نسبة (H0/H) للأعمدة في المباني غير المقيدة» prints the same
+// Table (6-2), unverified (the second caption was not read at 900 dpi), «نسبة (H0/H) للأعمدة في المباني غير المقيدة» prints the same
 // three columns against four top rows:
 //   1: 1.20 / 1.30 / 1.60    2: 1.30 / 1.50 / 1.80
 //   3: 1.60 / 1.80 / --      4: 2.20 / -- / --
@@ -33,7 +33,7 @@
 // ordinary building. The tables are what is taken here, and the ratio always
 // names the table and the pair it came from.
 
-/// The end condition at one end of a column, cl 1-5-4-6, printed p.6-45.
+/// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
 enum ColumnEndCase {
   one(1, 'case 1: base not designed for moment'),
   two(2, 'case 2: monolithic with beams or slabs of the column side'),
