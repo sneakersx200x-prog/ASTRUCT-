@@ -1051,11 +1051,14 @@ ToppingSteel? toppingSteelFor({
   final f = slabMomentFactorFor(momentCase);
   final m = f.factor * wuKnm2 * clearBetweenRibsM * clearBetweenRibsM;
   final asFlex = flexureAs(m.abs(), d, fcd, fyd);
-  final asMin = [
-    0.6 * 1000 * toppingMm / fy,
-    0.0015 * 1000 * toppingMm,
-    rhoSFor(fy, fcu) * 1000 * toppingMm,
-  ].reduce((a, b) => a > b ? a : b);
+  // The same clause, the same function: the topping is a one-metre strip, which
+  // is the unit minimumSlabSteelPerMeterMm2 returns.
+  final asMin = minimumSlabSteelPerMeterMm2(
+    thicknessMm: toppingMm,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  )!;
   final over = asFlex.isInfinite || asFlex.isNaN;
   return ToppingSteel(
     momentKNmPerM: m,

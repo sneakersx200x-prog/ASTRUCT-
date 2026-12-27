@@ -50,4 +50,38 @@ void main() {
       expect(0.6 * 100 * 300 / 280, lessThan(rib.asMinMm2));
     });
   });
+
+  group('the topping floor is the clause, on a one-metre strip', () {
+    test('fy 420 at f_cu 30: 0.15 % of 1000 x t', () {
+      final topping = toppingSteelFor(
+        clearBetweenRibsM: 0.4,
+        toppingMm: 100,
+        coverMm: 20,
+        barMm: 8,
+        wuKnm2: 0,
+        fcu: 30,
+        fy: 420,
+        momentCase: SlabMomentCase.simplySupported,
+      )!;
+      expect(topping.asMinMm2PerM, closeTo(0.0015 * 1000 * 100, 1e-9));
+    });
+
+    test('a grade with no class takes the mild floor, the larger one', () {
+      // 320 is between the code's mild grades and its deformed ones. The clause
+      // sorts it neither way, so the function applies 0.25 % - the direction
+      // that adds steel - where the old copy took the deformed floor.
+      final topping = toppingSteelFor(
+        clearBetweenRibsM: 0.4,
+        toppingMm: 100,
+        coverMm: 20,
+        barMm: 8,
+        wuKnm2: 0,
+        fcu: 30,
+        fy: 320,
+        momentCase: SlabMomentCase.simplySupported,
+      )!;
+      expect(topping.asMinMm2PerM, closeTo(0.0025 * 1000 * 100, 1e-9));
+      expect(0.0015 * 1000 * 100, lessThan(topping.asMinMm2PerM));
+    });
+  });
 }
