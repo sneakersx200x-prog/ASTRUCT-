@@ -114,6 +114,20 @@ void main() {
       language: SheetLanguage.arabic,
     );
     final view = plan.build(sheet: false);
+    // The scale is the composer's to choose, not the caller's to force: the
+    // largest step of the ladder that fits the drawing area is the one a man
+    // reads from furthest away.
+    final probe = SheetComposer(
+      frame: SheetFrame(
+        paper: SheetPaper.a1,
+        title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
+        number: 'S-03',
+        scale: 'as noted',
+        language: SheetLanguage.arabic,
+      ),
+    );
+    final chosen = probe.scaleFor(view);
+    expect(chosen, isNotNull, reason: 'the plan fits an A1 at some scale');
     final composer = SheetComposer(
       frame: SheetFrame(
         paper: SheetPaper.a1,
@@ -128,7 +142,7 @@ void main() {
       ),
     )..place(view,
         label: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
-        scale: SheetScale.s1to100);
+        scale: chosen!);
     // One schedule per type on the plan: a schedule that covers one size of
     // twelve pads is a sheet that prices a twelfth of the job.
     for (final t in plan.types) {
