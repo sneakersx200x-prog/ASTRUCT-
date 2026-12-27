@@ -55,6 +55,7 @@ void main() {
     made.setValue('model', 'xSpans', <double>[4, 4, 4]);
     made.setValue('model', 'ySpans', <double>[5, 5]);
     made.setValue('model', 'floors', 3);
+    made.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
     made.setValue('model', 'slabThicknessM', 0.16);
     expect((await writer.saveProject()).ok, isTrue);
 
@@ -118,5 +119,21 @@ void main() {
     final SaveResult r = await app.saveProject();
     expect(r.ok, isFalse);
     expect(r.failure!.cause, contains('no project'));
+  });
+
+  test('no storey heights, no model - and no height invented in its place', () async {
+    // The design follows the storey height: a wall load rides on it. A project
+    // that never held one must not be designed on 3.1 m, and the state must say
+    // which input it is waiting for rather than hand out a building.
+    final writer = AppState(store: ProjectStore(files: files));
+    final (Project made, _) = await writer.createProject('Villa 05');
+    made.setValue('model', 'xSpans', <double>[4, 4, 4]);
+    made.setValue('model', 'ySpans', <double>[5, 5]);
+    expect((await writer.saveProject()).ok, isTrue);
+
+    expect(writer.modelGap, 'storeyHeights');
+    expect(writer.model, isNull);
+    expect(made.numbers('model', 'storeyHeights', const <double>[]), isEmpty);
+    expect(made.modules['model'].toString().contains('3.1'), isFalse);
   });
 }

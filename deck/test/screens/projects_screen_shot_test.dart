@@ -118,6 +118,7 @@ void main() {
     villa.setValue('model', 'xSpans', <double>[5, 5, 5]);
     villa.setValue('model', 'ySpans', <double>[6, 6]);
     villa.setValue('model', 'floors', 5);
+    villa.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0, 3.0, 3.0]);
     // A fixed clock: the row prints "last saved", and a golden taken at the
     // current minute fails on the next one.
     villa.modified = DateTime(2026, 12, 27, 16, 57);

@@ -151,17 +151,33 @@ class AppState extends ChangeNotifier {
     final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
     if (xSpans.isEmpty || ySpans.isEmpty) return null;
     final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
+    // No heights, no model. The storey height is an input like the spans are:
+    // standing in 3.1 m for it designs a building he never described, and the
+    // wall load follows that height. [modelGap] names what is missing so the
+    // screen can say which input it is waiting for.
+    if (heights.isEmpty) return null;
     final int floors = p.number('model', 'floors', 1).round();
     return BuildingModel(
       xSpans: xSpans,
       ySpans: ySpans,
       floors: floors < 1 ? 1 : floors,
-      storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
-      storeyHeights: heights.isEmpty ? null : heights,
+      storeyHeightM: heights.first,
+      storeyHeights: heights,
       columnSideM: p.number('model', 'columnSideM', 0.50),
       beamWidthM: p.number('model', 'beamWidthM', 0.25),
       slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
     );
+  }
+
+  /// Which input the open project is missing before a model exists. Null when
+  /// there is a model. A screen prints this instead of a design.
+  String? get modelGap {
+    final Project? p = _project;
+    if (p == null) return 'project';
+    if (p.numbers('model', 'xSpans', const <double>[]).isEmpty) return 'spans';
+    if (p.numbers('model', 'ySpans', const <double>[]).isEmpty) return 'spans';
+    if (p.numbers('model', 'storeyHeights', const <double>[]).isEmpty) return 'storeyHeights';
+    return null;
   }
 
   /// True when the project holds its own loads. The model's load model is the
