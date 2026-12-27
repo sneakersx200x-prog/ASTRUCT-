@@ -50,7 +50,9 @@ class WallDxf {
   final DateTime? date;
   final bool isDemo;
 
-  DxfDocument build() {
+  /// [sheet] false is the drawing as a view: no border and no title block of
+  /// its own, for a plate that draws those once.
+  DxfDocument build({bool sheet = true}) {
     final doc = DxfDocument(title: 'Wall ${wall.input.id}');
     _addLayers(doc);
 
@@ -71,7 +73,7 @@ class WallDxf {
     ];
     if (missing.isNotEmpty) {
       _missing(doc, missing);
-      _frameContent(doc);
+      if (sheet) _frameContent(doc);
       return doc;
     }
 
@@ -82,8 +84,10 @@ class WallDxf {
     const planY = -1400.0;
     _plan(doc, t: tMm, l: lMm, y: planY);
     _labels(doc, x: 0, y: planY - tMm - 700, t: tMm, l: lMm, h: hMm);
-    _title(doc, width: lMm + 1200, footY: planY - tMm - 3600);
-    _frameContent(doc);
+    if (sheet) {
+      _title(doc, width: lMm + 1200, footY: planY - tMm - 3600);
+      _frameContent(doc);
+    }
     return doc;
   }
 

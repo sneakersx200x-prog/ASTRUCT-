@@ -60,7 +60,9 @@ class CombinedFootingDxf {
 
   CombinedFootingInput get i => design.i;
 
-  DxfDocument build() {
+  /// [sheet] false is the drawing as a view: no border and no title block of
+  /// its own, for a plate that draws those once.
+  DxfDocument build({bool sheet = true}) {
     final doc = DxfDocument(title: 'Combined footing $mark');
     _addLayers(doc);
 
@@ -70,8 +72,10 @@ class CombinedFootingDxf {
     _plan(doc, l: l, w: w);
     _section(doc, l: l, at: -w - 1600);
     final labelsEnd = _labels(doc, y: -w - 1600 - i.thicknessMm - 1200);
-    _title(doc, width: l + 1600, at: labelsEnd - 900);
-    _frameContent(doc);
+    if (sheet) {
+      _title(doc, width: l + 1600, at: labelsEnd - 900);
+      _frameContent(doc);
+    }
     return doc;
   }
 

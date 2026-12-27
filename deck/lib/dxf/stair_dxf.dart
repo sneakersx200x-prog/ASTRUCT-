@@ -64,7 +64,13 @@ class StairDxf {
   double get _sin => math.sin(_theta);
   double get _cos => math.cos(_theta);
 
-  DxfDocument build() {
+  /// The drawing. [sheet] true draws the element as its own sheet - its border
+  /// and its own title block - which is what a file written on its own needs.
+  /// False is the drawing as a view: geometry, bars, dimensions and the labels
+  /// that go with them, and nothing of the sheet furniture, because a plate
+  /// carries one title block and one border and two of each is a drawing inside
+  /// a drawing.
+  DxfDocument build({bool sheet = true}) {
     final doc = DxfDocument(title: 'Stair $mark');
     _addLayers(doc);
 
@@ -72,12 +78,14 @@ class StairDxf {
     final sectionX = _run + math.max(2200, input.flightWidthM * 1000 + 1200);
     _transverse(doc, x: sectionX);
     final labelsEnd = _labels(doc, x: 0, y: -_t * _cos - 1500);
-    _title(
-      doc,
-      width: sectionX + input.flightWidthM * 1000 + 1400,
-      at: labelsEnd - 900,
-    );
-    _frameContent(doc);
+    if (sheet) {
+      _title(
+        doc,
+        width: sectionX + input.flightWidthM * 1000 + 1400,
+        at: labelsEnd - 900,
+      );
+      _frameContent(doc);
+    }
     return doc;
   }
 
@@ -156,8 +164,6 @@ class StairDxf {
           add(b.x, b.y, b.x, b.y);
           add(c.x, c.y, c.x, c.y);
           if (d != null) add(d.x, d.y, d.x, d.y);
-        default:
-          break;
       }
     }
     if (!l.isFinite || !b.isFinite || !r.isFinite || !t.isFinite) return;

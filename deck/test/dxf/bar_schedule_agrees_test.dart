@@ -89,7 +89,7 @@ void main() {
       sheet,
       contains(
         'TRANSVERSE: Ø${design.i.bottomBarMm.toStringAsFixed(0)} @ '
-        '${row.spacingMm!.toStringAsFixed(0)} c/c',
+        '${row.spacingMm.toStringAsFixed(0)} c/c',
       ),
       reason: 'the sheet prints the spacing the table states',
     );
@@ -108,7 +108,7 @@ void main() {
     expect(double.parse(line.group(2)!), b.diameterMm);
     expect(
       double.parse(line.group(3)!),
-      closeTo(b.spacingMm!, 0.5),
+      closeTo(b.spacingMm, 0.5),
       reason: 'the pitch on the sheet is the pitch in the table',
     );
   });
