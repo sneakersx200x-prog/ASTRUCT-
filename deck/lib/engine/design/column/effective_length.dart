@@ -55,6 +55,7 @@ class EffectiveLength {
     this.refusalArgs = const <String>[],
     this.topCase,
     this.bottomCase,
+    this.belowTable = false,
   });
 
   /// H0 / H, or null when the paper prints no ratio for this pair of ends.
