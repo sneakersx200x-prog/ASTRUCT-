@@ -522,14 +522,14 @@ const Map<String, String> _ar = {
   '{0} risers of {1} with a {2} going, 2R + T = {3}':
       '{0} قائمة ب{1} ونائمة {2}، و2R + T = {3}',
   'Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.':
-      'يدخل: {0}، {1}، جوه {2} × {3} من فتحة {4} × {5}.',
+      'يدخل: {0}، {1}، جوه {2} × {3} من فتحة {4} × {5}',
   '{0} risers of {1} with a {2} going, {3}': '{0} قائمة ب{1} ونائمة {2}، {3}',
   'one straight flight': 'قلبة واحدة مستقيمة',
   'two flights of {0} and {1} with a {2} half landing': 'قلبتين {0} و{1} وبسطة وسطية {2}',
   'three flights of {0} with a {1} landing': 'تلات قلبات {0} وبسطة وسطية {1}',
   'an arrangement this app does not model': 'ترتيب التطبيق مش بيحسبه',
   'Fits: {0}, {1}, inside {2} of the {3} opening.':
-      'يدخل: {0}، {1}، جوه {2} من فتحة {3}.',
+      'يدخل: {0}، {1}، جوه {2} من فتحة {3}',
   'Does not fit: {0}. {1}': 'مش بيدخل: {0}. {1}',
   'Does not fit: {0} needs more room than the opening gives.':
       'مش بيدخل: {0} محتاج مساحة أكتر من اللي الفتحة بتديها.',
