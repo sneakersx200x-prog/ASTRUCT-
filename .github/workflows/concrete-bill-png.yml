@@ -43,9 +43,9 @@ jobs:
       - name: the Arabic face
         run: |
           set -euo pipefail
-          curl -sSLo test/widgets/NotoNaskhArabic-Regular.ttf \
-            https://github.com/notofonts/arabic/raw/main/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Regular.ttf
-          ls -l test/widgets/NotoNaskhArabic-Regular.ttf
+          curl -fsSLo test/widgets/Amiri-Regular.ttf \
+            https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf
+          test "$(stat -c%s test/widgets/Amiri-Regular.ttf)" -gt 50000
       - name: the picture
         run: |
           set -euo pipefail

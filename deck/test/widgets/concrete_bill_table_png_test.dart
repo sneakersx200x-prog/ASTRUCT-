@@ -42,13 +42,18 @@ void main() {
     tester,
   ) async {
     // The Arabic has to come out as Arabic, not as the test font's boxes: the
-    // workflow puts Noto Naskh beside this test before it runs.
-    final font = File('test/widgets/NotoNaskhArabic-Regular.ttf');
-    if (font.existsSync()) {
-      final loader = FontLoader('NotoNaskhArabic')
-        ..addFont(Future.value(font.readAsBytesSync().buffer.asByteData()));
-      await loader.load();
+    // workflow puts a face beside this test before it runs, and a picture of
+    // boxes is not a picture of the bill.
+    final font = File('test/widgets/Amiri-Regular.ttf');
+    if (!font.existsSync() || font.lengthSync() < 50000) {
+      fail(
+        'no Arabic face at ${font.path}: the workflow fetches it before running '
+        'this test, and a picture of boxes proves nothing',
+      );
     }
+    final loader = FontLoader('Amiri')
+      ..addFont(Future.value(font.readAsBytesSync().buffer.asByteData()));
+    await loader.load();
 
     final project = Project(name: 'default model');
     project.setValue('slab', 'fcu', 30);
@@ -92,7 +97,9 @@ void main() {
     ];
 
     final key = GlobalKey();
-    tester.view.physicalSize = const Size(920, 2400);
+    // 1880 physical at 2x is 940 logical: wider than the table's own 880, so
+    // the columns are inside the picture instead of cut off at its edge.
+    tester.view.physicalSize = const Size(1880, 3000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
@@ -106,7 +113,7 @@ void main() {
               child: ConcreteBillTable(
                 board: board,
                 rows: rows,
-                fontFamily: 'NotoNaskhArabic',
+                fontFamily: 'Amiri',
               ),
             ),
           ),
