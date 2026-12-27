@@ -4167,6 +4167,39 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+
+  // The results board: the six quantity cards and the ten families. Every
+  // sentence here is a reason a figure is absent, so a reader can see which
+  // input the page is waiting for instead of reading a zero as a measurement.
+  'no project is open': 'مفيش مشروع مفتوح',
+  'm³': 'م³',
+  'pcs': 'طوبة',
+  'Families': 'العائلات',
+  'Frame joints': 'وصلات الفريم',
+  'Clear spacing': 'التباعد الصافي',
+  'Column dimensions': 'أبعاد الأعمدة',
+  'Deflections': 'الانحرافات',
+  'Ribbed spans': 'البلاطات المضلعة',
+  'no member has been designed yet': 'مفيش عنصر متصمم لسه',
+  'the grades are not entered: {0}': 'الدرجات مش مدخلة: {0}',
+  'the project has not entered {0}': 'المشروع مدخلش {0}',
+  'the takeoff has not run': 'الحصر لسه مجراش',
+  'no stair is on the plan': 'مفيش سلم على المسقط',
+  'the pile cap inputs: no cap is entered': 'مدخلات الكاب: مفيش كاب مدخل',
+  'no slab panel has been designed': 'مفيش بلاطة متصممة',
+  'no column has been designed': 'مفيش عمود متصمم',
+  'sections {0}': 'المقاطع {0}',
+  '{0} floors': '{0} أدوار',
+  'saved {0}': 'آخر حفظ {0}',
+  '{0} lines measured': '{0} بند محسوب',
+  '{0} lines not measured': '{0} بند مش محسوب',
+  '{0} m³ per built m²': '{0} م³ لكل م² مبني',
+  '{0} kg per m³': '{0} كجم/م³',
+  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مون {1} · ردم {2}',
+  'external {0} · partitions {1}': 'خارجي {0} · قواطيع {1}',
+  'Results board': 'لوحة النتائج',
+  'the concrete grade': 'رتبة الخرسانة',
+  'the steel grade': 'رتبة الحديد',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
