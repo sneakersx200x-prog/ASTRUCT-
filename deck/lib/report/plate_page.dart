@@ -279,12 +279,17 @@ class _Ink {
     return DrawingPalette.ink;
   }
 
-  double strokeOf(String layer) {
-    for (final l in doc.layers) {
-      if (l.name != layer) continue;
-      final w = l.lineWeightMm;
-      if (w != null && w > 0) return pt(w);
-    }
-    return DrawingPalette.strokeOutline;
-  }
+  /// The pen a layer prints at.
+  ///
+  /// The drawing's own pen weights are set for a file that is plotted at the
+  /// sheet's scale, and at that size the concrete edge and the pile came out
+  /// lighter than the steel inside them: the plan read as a background layer.
+  /// The paper sets the pens it prints at - the outline and the pile at the
+  /// steel's weight, the steel at its own, the mesh under both - and the file
+  /// keeps its own.
+  double strokeOf(String layer) => switch (layer) {
+        'outline' || 'mainSteel' || 'title' => DrawingPalette.strokeMain,
+        'mesh' => DrawingPalette.strokeMesh,
+        _ => DrawingPalette.strokeOutline,
+      };
 }
