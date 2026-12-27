@@ -48,6 +48,32 @@ enum CheckVerdict {
 
   /// True only for the state that says the element itself is over a limit.
   bool get isFailure => this == fail;
+
+  /// The one glyph a row carries for this state.
+  ///
+  /// Seven states need seven shapes: a screen that shows a green dot and a red
+  /// dot tells the engineer only two things, and "the code is silent" and "the
+  /// engine does not check it" are different facts that both end up looking
+  /// like a colour. Each of these is distinct at a glance and none is a letter,
+  /// so a row's state survives a black-and-white print.
+  String get mark {
+    switch (this) {
+      case CheckVerdict.pass:
+        return '\u2713'; // check
+      case CheckVerdict.fail:
+        return '\u2715'; // cross
+      case CheckVerdict.notComputed:
+        return '\u2014'; // em dash: nothing was computed
+      case CheckVerdict.review:
+        return '\u003F'; // question mark
+      case CheckVerdict.silent:
+        return '\u2205'; // empty set: the code has nothing
+      case CheckVerdict.notChecked:
+        return '\u2298'; // circled slash: the engine does not apply it
+      case CheckVerdict.notApplicable:
+        return '\u00B7'; // middle dot: not this element
+    }
+  }
 }
 
 /// How the number was verified, which is not one question but three: a number

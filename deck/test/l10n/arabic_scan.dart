@@ -12,18 +12,22 @@
 // and would hide the first real violation that lands beside a citation; this
 // cannot, because it reads the shape of the text rather than its address.
 //
-// هـ is two code points (ه then the tatweel ـ), so it is written out first in
-// the letter group: a single-character class would match the ه and leave the
-// tatweel behind as "other Arabic", which is the bug this comment is here to
-// stop someone reintroducing.
+// The letter is any one Arabic letter, not a list of the ones seen so far: the
+// clause items run past هـ (4-2-2-7-1-ك is one), and a list would fail on the
+// next item somebody cites. The pattern still needs the digits and the hyphen in
+// front of it, so a sentence cannot match it by accident.
+//
+// هـ is two code points (ه then the tatweel ـ). The class matches the ه and
+// leaves the tatweel, which is also in the Arabic block and is therefore caught
+// as "other Arabic" - so the tatweel is stripped too, right after.
 final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
 
-final RegExp _citationLetter = RegExp(r'\d+(?:-\d+)*-(?:هـ|[أبجدهوو])');
+final RegExp _citationLetter = RegExp(r'\d+(?:-\d+)*-[\u0621-\u064A]');
 
 /// True when the only Arabic on this line is a clause item's letter inside a
 /// clause number. Any other Arabic letter makes it false.
 bool onlyCitationArabic(String line) => !arabic.hasMatch(
-  line.replaceAll(_citationLetter, ''),
+  line.replaceAll(_citationLetter, '').replaceAll('\u0640', ''),
 );
 
 /// The lines of one file that carry Arabic this rule does not allow, as

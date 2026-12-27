@@ -152,6 +152,14 @@ lib/engine/design/beam/beam_engine.dart	source: 'cl $clause ${adequate ? '(و)' 
 lib/engine/design/beam/beam_engine.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+lib/engine/design/beam/corbel_engine.dart	'A_n = ${an.toStringAsFixed(0)} مم²، A_sf = ${asf.toStringAsFixed(0)} مم²',
+lib/engine/design/beam/corbel_engine.dart	'A_s = max(A_n + A_f, A_n + (2/3) A_sf)، معادلتا [4-49] و[4-50]؛ '
+lib/engine/design/beam/corbel_engine.dart	: 'خارج البند: a > d أو الميل أشد مما يسمح به البند، فده كابولي عادي',
+lib/engine/design/beam/corbel_engine.dart	? 'a <= d وارتفاع المنتصف لا يقل عن نصف ارتفاع الوش'
+lib/engine/design/beam/corbel_engine.dart	noteAr: 'A_h = 0.50 (A_s - A_n)، معادلة [4-53]، على التلتين العلويين',
+lib/engine/design/beam/corbel_engine.dart	noteAr: 'mu = A_s/(b d) لا تقل عن 0.03 f_cu/f_y',
+lib/engine/design/beam/corbel_engine.dart	noteAr: 'البند ينطبق لما N_u <= Q_u',
+lib/engine/design/beam/corbel_engine.dart	noteAr: 'مفيش بند يتستشهد بيه: الاعتراف هو الصف',
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
 lib/engine/design/beam/panelled_beams.dart	'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
@@ -521,6 +529,7 @@ lib/engine/design/loads/loads_engine.dart	const inputs = 'المدخلات Input
 lib/engine/design/loads/loads_engine.dart	const loads = 'الأحمال Loads';
 lib/engine/design/loads/loads_engine.dart	const slabs = 'البلاطات Slabs';
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-74'),
+lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-75'),
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-هـ', page: '4-75'),
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
@@ -1228,11 +1237,11 @@ lib/engine/results/punch_state.dart	const String punchInteriorOnly = 'داخلي
 lib/engine/results/source_ref.dart	'${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يراجع على المطبوع بعد)')}';
 lib/engine/results/source_ref.dart	: 'ECP 201-2012 $reference, ${_t('p.', 'ص.')} $page';
 lib/engine/results/source_ref.dart	: 'ECP 203-2025 $reference, ${_t('p.', 'ص.')} $page';
-lib/engine/results/source_ref.dart	: 'مُدخل على الشاشة: $reference';
+lib/engine/results/source_ref.dart	: 'مُدخل على الشاشة: $referenceText';
 lib/engine/results/source_ref.dart	? 'مُدخل على الشاشة'
 lib/engine/results/source_ref.dart	final tail = page.isEmpty ? '' : ', ${_t('p.', 'ص.')} $page';
 lib/engine/results/source_ref.dart	return _t('NO SOURCE', 'بلا مصدر');
-lib/engine/results/source_ref.dart	return _t('NO SOURCE: $reference', 'بلا مصدر: $reference');
+lib/engine/results/source_ref.dart	return _t('NO SOURCE: $referenceText', 'بلا مصدر: $referenceText');
 lib/engine/results/source_ref.dart	return _t('Workbook $reference', 'ورقة العمل $reference');
 lib/engine/results/source_ref.dart	return _t('book', 'كتاب');
 lib/engine/results/source_ref.dart	return _t('code 201', 'كود ٢٠١');
@@ -1240,8 +1249,8 @@ lib/engine/results/source_ref.dart	return _t('code', 'كود');
 lib/engine/results/source_ref.dart	return _t('code?', 'كود؟');
 lib/engine/results/source_ref.dart	return _t('entered', 'مُدخل');
 lib/engine/results/source_ref.dart	return _t('method', 'طريقة');
-lib/engine/results/source_ref.dart	return _t('method: $reference', 'طريقة: $reference');
-lib/engine/results/source_ref.dart	return _t('office value: $reference', 'قيمة من التطبيق: $reference');
+lib/engine/results/source_ref.dart	return _t('method: $referenceText', 'طريقة: $referenceText');
+lib/engine/results/source_ref.dart	return _t('office value: $referenceText', 'قيمة من التطبيق: $referenceText');
 lib/engine/results/source_ref.dart	return _t('office', 'قيمة من التطبيق');
 lib/engine/results/source_ref.dart	return _t('workbook', 'ورقة العمل');
 lib/engine/results/source_ref.dart	return _t('▣ book', '▣ كتاب');

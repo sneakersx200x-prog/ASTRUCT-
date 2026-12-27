@@ -4167,6 +4167,23 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+  // The two sentences a source carries when the code is silent. They print on
+  // a card and in a report, so they live here and the engine passes the key.
+  'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':
+      'الكود ساكت عن طبقة الخرسانة العادية: الأبواب ١..٩ اتفحصت ومفيش باب عنها. المقاس عُرف تنفيذي، مش فحص كود',
+  'the 2025 code has no tank or silo chapter; the previous edition is not in our hands, so its silence is not checked':
+      'كود ٢٠٢٥ مالوش باب للخزانات ولا الصوامع؛ والطبعة السابقة مش في إيدينا فسكوتها مش متحقق',
+  // The deep-beam notes: a sentence with a number in it, so a slot rather than
+  // a fixed string, and both languages here rather than in the engine.
+  'l/d = {0} is at or under {1}': 'l/d = {0} عند {1} أو أقل',
+  'l/d = {0} is over {1}: an ordinary beam, and the clause does not apply':
+      'l/d = {0} أكبر من {1}: كمرة عادية والبند ماينطبقش',
+  'q_u = Q_u/(b g) with g = {0} mm, Eq [4-56-أ]; the ceiling is Eq (4-27) times delta_d = {1}, Eq [4-56-ب]':
+      'q_u = Q_u/(b g) بحيث g = {0} مم، معادلة [4-56-أ]؛ والسقف هو معادلة (4-27) مضروبة في delta_d = {1}، معادلة [4-56-ب]',
+  'Eq (4-29) times delta_dc = {0}, capped at 0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]':
+      'معادلة (4-29) مضروبة في delta_dc = {0}، بسقف 0.30 sqrt(f_cu/gamma_c)، معادلة [4-56-د]',
+  'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 sqrt(f_cu/gamma_c); split delta_h {0} and delta_v {1}':
+      'q_su = q_u - q_cu(المتشققة)، معادلة [4-56-هـ]، بسقف 0.23 sqrt(f_cu/gamma_c)؛ والتوزيع delta_h {0} و delta_v {1}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4375,6 +4392,31 @@ String trf(String en, List<String> args) {
   // The slots are filled after the lookup, so the numbers a caller passes in
   // are covered here rather than at every call site.
   return isArabic ? ltrRefs(s) : s;
+}
+
+/// The Arabic twin of a key, with its slots filled, whatever the page's
+/// language is now.
+///
+/// [trf] answers in the reader's language, which is right for a screen and wrong
+/// for a result row that carries both sides: a `Check` built while the page was
+/// English would hold the English sentence in its Arabic field. A row that keeps
+/// both languages asks this for the Arabic one and [enf] for the English one.
+String arf(String en, List<String> args) {
+  var s = _ar[en] ?? en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
+/// The English side of a key with its slots filled: the key itself, since the
+/// dictionary is keyed by the English sentence.
+String enf(String en, List<String> args) {
+  var s = en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
 }
 
 /// An Arabic name inside a Latin sentence.

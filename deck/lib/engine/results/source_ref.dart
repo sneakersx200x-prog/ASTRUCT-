@@ -12,6 +12,7 @@
 //
 // This is the fact, not the drawing: the screen renders it, and the engine
 // never imports a widget to say where a number came from.
+import '../input/text/l10n.dart';
 import '../input/text/language.dart';
 
 bool get _arabic => currentLanguage == 'ar';
@@ -71,16 +72,27 @@ class SourceRef {
     this.reference, {
     this.page = '',
     this.note = '',
+    this.noteKey = '',
     this.part = '',
   });
 
   /// A clause read off the printed code.
-  const SourceRef.code(String clause, {String page = '', String note = ''})
-    : this._(SourceKind.code, clause, page: page, note: note);
+  const SourceRef.code(
+    String clause, {
+    String page = '',
+    String note = '',
+    String noteKey = '',
+  }) : this._(SourceKind.code, clause, page: page, note: note,
+            noteKey: noteKey);
 
   /// A clause read off the printed 201 code, clause and page.
-  const SourceRef.code201(String clause, {String page = '', String note = ''})
-    : this._(SourceKind.code201, clause, page: page, note: note);
+  const SourceRef.code201(
+    String clause, {
+    String page = '',
+    String note = '',
+    String noteKey = '',
+  }) : this._(SourceKind.code201, clause, page: page, note: note,
+            noteKey: noteKey);
 
   /// A clause number the workbook carries and nobody has checked against the
   /// print yet.
@@ -88,7 +100,9 @@ class SourceRef {
     String clause, {
     String page = '',
     String note = '',
-  }) : this._(SourceKind.codeUnverified, clause, page: page, note: note);
+    String noteKey = '',
+  }) : this._(SourceKind.codeUnverified, clause, page: page, note: note,
+            noteKey: noteKey);
 
   /// A page in one of the two books.
   const SourceRef.book(
@@ -96,16 +110,18 @@ class SourceRef {
     String part = '',
     String page = '',
     String note = '',
+    String noteKey = '',
   }) : this._(
          SourceKind.book,
          book == BookSource.elBeheiry ? 'Shaker El-Beheiry' : 'El-Leithy',
          page: page,
          note: note,
+         noteKey: noteKey,
          part: part,
        );
 
   /// A value the engineer entered on this screen: the project's own input.
-  const SourceRef.entered(String what, {String note = ''})
+  const SourceRef.entered(String what, {String note = '', String noteKey = ''})
     : this._(SourceKind.entered, what, note: note);
 
   /// A cell in his workbook.
@@ -113,16 +129,16 @@ class SourceRef {
     : this._(SourceKind.workbook, cell, note: note);
 
   /// A stated method with no clause behind it.
-  const SourceRef.method(String what, {String note = ''})
+  const SourceRef.method(String what, {String note = '', String noteKey = ''})
     : this._(SourceKind.method, what, note: note);
 
   /// A value this app chose.
-  const SourceRef.office(String what, {String note = ''})
+  const SourceRef.office(String what, {String note = '', String noteKey = ''})
     : this._(SourceKind.office, what, note: note);
 
   /// A number nobody has said the source of. The only kind that wears the red
   /// NO SOURCE badge.
-  const SourceRef.unaccounted(String what, {String note = ''})
+  const SourceRef.unaccounted(String what, {String note = '', String noteKey = ''})
     : this._(SourceKind.unaccounted, what, note: note);
 
   /// The one word or phrase in the reader's language. A citation is quoted
@@ -133,7 +149,41 @@ class SourceRef {
   final SourceKind kind;
   final String reference;
   final String page;
+  /// A note that is already a sentence in one language. It stays for the
+  /// sources written before the dictionary rule; nothing new should add to it.
   final String note;
+
+  /// The note as a dictionary key: the engine does not know the reader's
+  /// language, so a new note is a key and the screen translates it. A source
+  /// that carries this prints it in the page's language, which is what a note
+  /// on a card has to do.
+  final String noteKey;
+
+  /// The note in the reader's language, whichever of the two carried it.
+  String get noteText => noteKey.isNotEmpty ? tr(noteKey) : note;
+
+  /// The reference as the reader sees it.
+  ///
+  /// A clause, a page and a cell are printed as they are: they are addresses,
+  /// not sentences. A method, an office value, an entered input and an
+  /// unaccounted number are sentences, so they go through the dictionary - a key
+  /// with no entry comes back unchanged, which is why the older ones still read
+  /// in English instead of going blank.
+  String get referenceText {
+    switch (kind) {
+      case SourceKind.code:
+      case SourceKind.code201:
+      case SourceKind.codeUnverified:
+      case SourceKind.book:
+      case SourceKind.workbook:
+        return reference;
+      case SourceKind.entered:
+      case SourceKind.method:
+      case SourceKind.office:
+      case SourceKind.unaccounted:
+        return tr(reference);
+    }
+  }
 
   /// Which part of the book, when the book is in parts.
   final String part;
@@ -231,24 +281,24 @@ class SourceRef {
         if (_arabic) {
           return reference.isEmpty
               ? 'مُدخل على الشاشة'
-              : 'مُدخل على الشاشة: $reference';
+              : 'مُدخل على الشاشة: $referenceText';
         }
         return reference.isEmpty
             ? 'entered on this screen'
-            : 'entered: $reference';
+            : 'entered: $referenceText';
       case SourceKind.method:
-        return _t('method: $reference', 'طريقة: $reference');
+        return _t('method: $referenceText', 'طريقة: $referenceText');
       case SourceKind.office:
-        return _t('office value: $reference', 'قيمة من التطبيق: $reference');
+        return _t('office value: $referenceText', 'قيمة من التطبيق: $referenceText');
       case SourceKind.unaccounted:
-        return _t('NO SOURCE: $reference', 'بلا مصدر: $reference');
+        return _t('NO SOURCE: $referenceText', 'بلا مصدر: $referenceText');
     }
   }
 
   /// The reference with whatever else the source needs to be found: the part of
   /// a book, and any note the caller attached.
   String get labelWithNote {
-    final extra = [if (part.isNotEmpty) part, if (note.isNotEmpty) note];
+    final extra = [if (part.isNotEmpty) part, if (noteText.isNotEmpty) noteText];
     return extra.isEmpty ? label : '$label (${extra.join('; ')})';
   }
 
@@ -267,9 +317,9 @@ class SourceRef {
       case SourceKind.unaccounted:
         // The badge already carries the kind, so the line does not say it
         // twice: "NO SOURCE · NO SOURCE - office value" was the first version.
-        return '$badge  ·  $reference${note.isEmpty ? '' : ' ($note)'}';
+        return '$badge  ·  $referenceText${noteText.isEmpty ? '' : ' ($noteText)'}';
       case SourceKind.entered:
-        return '$badge  ·  $reference';
+        return '$badge  ·  $referenceText';
       default:
         return '$badge  ·  $labelWithNote';
     }
@@ -302,13 +352,13 @@ class SourceRef {
       case SourceKind.workbook:
         ref = 'Workbook $reference';
       case SourceKind.entered:
-        ref = reference;
+        ref = referenceText;
       case SourceKind.method:
       case SourceKind.office:
       case SourceKind.unaccounted:
-        ref = reference;
+        ref = referenceText;
     }
-    final extra = [if (part.isNotEmpty) part, if (note.isNotEmpty) note];
+    final extra = [if (part.isNotEmpty) part, if (noteText.isNotEmpty) noteText];
     return extra.isEmpty ? ref : '$ref (${extra.join('; ')})';
   }
 
@@ -321,10 +371,11 @@ class SourceRef {
       other.reference == reference &&
       other.page == page &&
       other.note == note &&
+      other.noteKey == noteKey &&
       other.part == part;
 
   @override
-  int get hashCode => Object.hash(kind, reference, page, note, part);
+  int get hashCode => Object.hash(kind, reference, page, note, noteKey, part);
 
   @override
   String toString() => '$badge  ·  $labelWithNote';
