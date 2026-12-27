@@ -1850,8 +1850,13 @@ ColumnsDesign modelColumnDesign(
       fyForBeams: config.fy,
       lateralCases: lateralCases,
     );
-    for (final m in e.moments) {
-      (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
+    // No loads, no frame, no moments: the envelope stays empty, and a column
+    // with no lateral moment must not read as one designed on a frame. The
+    // refusal below names the missing input.
+    if (e != null) {
+      for (final m in e.moments) {
+        (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
+      }
     }
   }
 

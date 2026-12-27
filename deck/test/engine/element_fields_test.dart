@@ -7,6 +7,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/beam/beam_engine.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
@@ -174,6 +175,10 @@ void main() {
         'build, and the column only ever stands in as a stated assumption', () {
       BeamLineDesign design({Project? project, double columnWidthM = 0.5}) {
         final BuildingModel model = BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),
           inputs: project == null
               ? const ProjectInputs.empty()
               : ProjectInputs(project: project),

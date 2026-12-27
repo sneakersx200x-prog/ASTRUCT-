@@ -53,7 +53,7 @@ class ModelFrame3 {
 /// sized on, so the frame stands for the building rather than for a share of
 /// it. The base is held against translation at every column and left free to
 /// rotate, which is what a pad footing on soil is.
-ModelFrame3 frame3ForModel(
+ModelFrame3? frame3ForModel(
   BuildingModel model, {
   // No default. E is 4700*sqrt(fcu), so a frame built on the engine's own 30
   // has the wrong stiffness and hands every column a moment for another
@@ -215,6 +215,9 @@ ModelFrame3 frame3ForModel(
     // which is what makes the two hogging moments at an interior joint unequal
     // and the column's moment real.
     final lm = model.loads;
+    // A frame with no loads is a frame for another building. The caller gets
+    // null and says which input is missing; nothing is substituted.
+    if (lm == null) return null;
     final liveShare = lm.liveKnm2;
     final fullLoad = design.frameLoadKNm;
     final livePart = (liveShare == null || fullLoad <= 0)
@@ -496,7 +499,7 @@ const double kWallCrackedStiffness = 0.5;
 /// the set that produces the interior moment, and it is a subset of the cases
 /// a column must be checked for: wind and seismic are named as missing rather
 /// than silently omitted.
-Frame3Envelope frame3Envelope(
+Frame3Envelope? frame3Envelope(
   BuildingModel model, {
   // Required, not defaulted: a concrete grade is the project's, and a frame
   // solved on the engine's own 30 is a frame of another building whose numbers
@@ -539,6 +542,9 @@ Frame3Envelope frame3Envelope(
     fcuForBeams: fcuForBeams,
     fyForBeams: fyForBeams,
   );
+  // No loads, no frame: the envelope says so rather than solving a building
+  // nobody described.
+  if (probe == null) return null;
 
   for (final c in lateralCases) {
     if (c.storeyTorsionKNm.length > model.floors) {
@@ -742,6 +748,7 @@ Frame3Envelope frame3Envelope(
       fcuForBeams: fcuForBeams,
       fyForBeams: fyForBeams,
     );
+    if (mf == null) return null;
     final r = mf.frame.solve(share: share);
     solved.add(entry.name);
     for (final m in spaceColumnMoments(mf, r, model)) {

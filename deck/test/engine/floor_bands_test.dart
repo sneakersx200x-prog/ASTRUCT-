@@ -32,6 +32,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -70,6 +71,10 @@ BuildingModel _model({List<BuildingOpening> openings = const []}) {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   return BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

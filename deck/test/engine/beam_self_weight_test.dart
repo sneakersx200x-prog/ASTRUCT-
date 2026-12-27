@@ -32,6 +32,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/misc/frame_loads.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
@@ -48,6 +49,10 @@ BuildingModel _model({
     project.setValue('slab', 'fy', 400);
   }
   return BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

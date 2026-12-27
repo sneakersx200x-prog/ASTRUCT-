@@ -13,6 +13,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 
@@ -26,7 +27,11 @@ const _config = FootingsConfig(
 
 void main() {
   test('a refused column design is recorded, not returned as an empty set', () {
-    final d = footingsForModel(BuildingModel());
+    final d = footingsForModel(BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),));
     expect(d.inputs, isEmpty);
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
@@ -38,7 +43,11 @@ void main() {
 
   test('a project with grades gets a footing under every column', () {
     final d = footingsForModel(
-      BuildingModel(),
+      BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),),
       config: _config,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
@@ -54,7 +63,11 @@ void main() {
   });
 
   test('every column in the model is either designed or named', () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),);
     final d = footingsForModel(
       model,
       config: _config,

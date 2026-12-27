@@ -146,17 +146,16 @@ class AppState extends ChangeNotifier {
   /// defaults is a building he never entered, and every number drawn from it
   /// would be a number about someone else's building. A screen with no model
   /// says which input it is waiting for.
-  /// The project's own loads when it holds all seven, and the workbook's
-  /// reference model when it does not.
+  /// The project's own loads, or null when it has not entered them.
   ///
-  /// The reference is a stated stand-in, not a silent default: a design on it
-  /// is a design of a building nobody described, and this is the only place in
-  /// the app that makes that substitution. The loads screen writes the seven,
-  /// and then this returns the project's numbers and the substitution stops.
-  LoadModel _loadsFor(Project p) {
+  /// The reference model - live 2.00 kN/m2 - is not a substitute here. A design
+  /// on it is a design of a building nobody described, and the model refuses
+  /// instead of designing on a number the engineer never typed. The seven keys
+  /// the loads screen writes are the seven this reads.
+  LoadModel? _loadsFor(Project p) {
     final double tSlab = p.maybeNumber('model', 'slabThicknessM')!;
     final r = loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000);
-    if (r.inputs == null) return LoadModel.reference(slabThicknessM: tSlab);
+    if (r.inputs == null) return null;
     final ref = LoadModel.reference(slabThicknessM: tSlab);
     return LoadModel.of(
       r.inputs!,
@@ -212,6 +211,15 @@ class AppState extends ChangeNotifier {
     if (p.maybeNumber('model', 'columnSideM') == null) gaps.add('columnSideM');
     if (p.maybeNumber('model', 'beamWidthM') == null) gaps.add('beamWidthM');
     if (p.maybeNumber('model', 'slabThicknessM') == null) gaps.add('slabThicknessM');
+    // The loads are inputs of the building, not of one design: a project that
+    // has not entered them has no model to design on, and the gaps say which
+    // key is missing rather than a design appearing on 2.00 kN/m2.
+    if (p.maybeNumber('model', 'slabThicknessM') != null) {
+      final tSlab = p.maybeNumber('model', 'slabThicknessM')!;
+      gaps.addAll(
+        loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000).missing,
+      );
+    }
     return gaps;
   }
 

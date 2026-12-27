@@ -14,6 +14,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -64,6 +65,10 @@ const MaterialInputs hisMaterials = MaterialInputs(
 );
 
 BuildingModel smallModel() => BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),
   xSpans: const <double>[4],
   ySpans: const <double>[5],
   floors: 2,
@@ -113,6 +118,10 @@ void main() {
 
     test('a slab with no thickness is missing, not zero', () {
       final none = BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         slabThicknessM: 0,
@@ -126,6 +135,10 @@ void main() {
   group('the bill of quantities', () {
     final project = projectWithHisValues();
     final model = BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),
       inputs: ProjectInputs(
         project: project,
         beamWidthMm: 250,

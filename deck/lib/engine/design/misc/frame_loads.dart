@@ -35,7 +35,10 @@ class FrameLoadInputs {
   /// The loads as they stand, or null while one of them is missing: a frame
   /// loaded from a dead load that is not entered is a frame for another
   /// building.
-  static FrameLoadInputs? ofLoads(LoadModel l) {
+  static FrameLoadInputs? ofLoads(LoadModel? l) {
+    // No loads entered is not a frame with no load: it is a building nobody
+    // described, and the caller refuses by name.
+    if (l == null) return null;
     final sdl = l.sdlKnm2;
     final live = l.liveKnm2;
     if (sdl == null || live == null) return null;
