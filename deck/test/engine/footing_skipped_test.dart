@@ -30,9 +30,8 @@ void main() {
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
     expect(d.skipped.single.column, 'all');
-    expect(d.skipped.single.reason, contains('the column design is refused'));
-    expect(d.skipped.single.reason, contains('f_cu'));
-    expect(d.skipped.single.reason, contains('f_y'));
+    // The reason is a dictionary key, not a sentence: the screen prints it.
+    expect(d.skipped.single.reason, 'footings.skipped.columnDesignRefused');
   });
 
   test('a project with grades gets a footing under every column', () {

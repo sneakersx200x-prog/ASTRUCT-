@@ -41,7 +41,10 @@ void main() {
     await tester.pumpWidget(_host(ColumnsScreen(model: _model(), config: const ColumnsConfig())));
     await tester.pump();
     expect(find.textContaining('ناقص'), findsWidgets);
-    expect(find.textContaining('f_cu'), findsWidgets);
+    // The list is Arabic on an Arabic screen: a key that reaches the text
+    // untranslated is the same defect as an English sentence.
+    expect(find.textContaining('رتبة الخرسانة'), findsWidgets);
+    expect(find.textContaining('columns.missing'), findsNothing);
   });
 
   testWidgets('with grades the groups are listed', (WidgetTester tester) async {

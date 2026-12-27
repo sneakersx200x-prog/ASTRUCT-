@@ -23,6 +23,7 @@ import '../model/building_model.dart';
 import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
+import '../../input/project/project_inputs.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -130,14 +131,22 @@ class ColumnsConfig {
     // project had no grade.
     this.fcu,
     this.fy,
-    this.coverMm = 25,
+    // Building data, so no default: a storey count, a storey height, a cover
+    // and a beam depth are the building's numbers, and an engine that invents
+    // them designs another building. [modelColumnDesign] fills them from the
+    // model; a caller that has no building states them or gets no design.
+    double? coverMm,
+    // The bar the design counts its own bars in. Kept as a default on purpose:
+    // the project has no bar-diameter input yet, so this is the design's chosen
+    // bar and not a building fact. It is the one number of the six that still
+    // has no home in the project - see deck/docs/findings.md.
     this.barDiaMm = 16,
     this.stirrupDiaMm = 8,
-    this.nFloors = 5,
+    int? nFloors,
     this.floorsPerGroup = 3,
-    this.hGroundM = 3.5,
-    this.hTypicalM = 3.0,
-    this.beamMaxDepthMm = 700,
+    double? hGroundM,
+    double? hTypicalM,
+    double? beamMaxDepthMm,
     this.brace = BraceState.unknown,
     this.braceWallsConcrete = false,
     this.braceSymmetric = false,
@@ -182,7 +191,11 @@ class ColumnsConfig {
     // argument rather than a constant so the stop can be tested from outside:
     // a cap nobody can reach is a guard nobody has seen work.
     this.settlePassCap = 6,
-  });
+  })  : _coverMm = coverMm,
+        _nFloors = nFloors,
+        _hGroundM = hGroundM,
+        _hTypicalM = hTypicalM,
+        _beamMaxDepthMm = beamMaxDepthMm;
 
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
@@ -192,10 +205,19 @@ class ColumnsConfig {
   /// The most passes the sizing loop may take. See [settlePassCap] above.
   final int settlePassCap;
 
-  /// What this config is missing, named one at a time.
+  /// What this config is missing, as dictionary keys, named one at a time.
+  ///
+  /// Keys and not sentences: the list is the most important text on the columns
+  /// screen - it is what tells the engineer what to go and enter - and a key is
+  /// the only form the screen can print in the language it is in.
   List<String> get missing => [
-    if (fcu == null) 'the concrete grade f_cu',
-    if (fy == null) 'the steel grade f_y',
+    if (fcu == null) 'columns.missing.fcu',
+    if (fy == null) 'columns.missing.fy',
+    if (_coverMm == null) 'columns.missing.cover',
+    if (_nFloors == null) 'columns.missing.floors',
+    if (_hGroundM == null) 'columns.missing.hGround',
+    if (_hTypicalM == null) 'columns.missing.hTypical',
+    if (_beamMaxDepthMm == null) 'columns.missing.beamDepth',
   ];
 
   /// The sentence a seismic project with no seismic case is refused with, or
@@ -214,14 +236,32 @@ class ColumnsConfig {
     return kSeismicCaseRefusal;
   }
 
-  final double coverMm;
+  final double? _coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
-  final int nFloors;
+  final int? _nFloors;
   final int floorsPerGroup;
-  final double hGroundM;
-  final double hTypicalM;
-  final double beamMaxDepthMm;
+  final double? _hGroundM;
+  final double? _hTypicalM;
+  final double? _beamMaxDepthMm;
+
+  /// The building facts, non-null for everything that designs.
+  ///
+  /// They are null until someone states them, and [ColumnsDesign] does not run
+  /// a design until [missing] is empty, so a read here is a read after that
+  /// gate. The read throws instead of answering 0: a column sized on a storey
+  /// height of zero is a number nobody computed, and the throw names the field
+  /// and what was missing.
+  double get coverMm => _coverMm ?? _absent('coverMm');
+  int get nFloors => _nFloors ?? _absent('nFloors');
+  double get hGroundM => _hGroundM ?? _absent('hGroundM');
+  double get hTypicalM => _hTypicalM ?? _absent('hTypicalM');
+  double get beamMaxDepthMm => _beamMaxDepthMm ?? _absent('beamMaxDepthMm');
+
+  Never _absent(String field) => throw StateError(
+    'ColumnsConfig.$field was read while the config is still missing '
+    '${missing.join(', ')}. The design runs only after that list is empty.',
+  );
 
   /// cl 6-4-2: whether the building is braced. Three states, not two: a
   /// building whose concrete walls and four conditions have not been confirmed
@@ -412,17 +452,19 @@ class ColumnsConfig {
     required int nFloors,
     required double hGroundM,
     required double hTypicalM,
+    double? coverMm,
+    double? beamMaxDepthMm,
   }) => ColumnsConfig(
     fcu: fcu,
     fy: fy,
-    coverMm: coverMm,
+    coverMm: coverMm ?? _coverMm,
     barDiaMm: barDiaMm,
     stirrupDiaMm: stirrupDiaMm,
     nFloors: nFloors,
     floorsPerGroup: floorsPerGroup,
     hGroundM: hGroundM,
     hTypicalM: hTypicalM,
-    beamMaxDepthMm: beamMaxDepthMm,
+    beamMaxDepthMm: beamMaxDepthMm ?? _beamMaxDepthMm,
     brace: brace,
     braceWallsConcrete: braceWallsConcrete,
     braceSymmetric: braceSymmetric,
@@ -1438,7 +1480,10 @@ const Map<String, (double, double)> _strainCheck = {
 };
 
 /// The workbook's current state: 12 active locations, two groups each.
-ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
+/// The workbook's own building facts are the caller's to state: the sheet's
+/// five storeys at 3.5 and 3.0 are that building's numbers, and a default here
+/// would be the engine inventing a building for a sheet that has one.
+ColumnsDesign workbookDesign(ColumnsConfig config) =>
     ColumnsDesign(config, [
       ColumnLocation(
         id: 1,
@@ -1549,6 +1594,27 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
 /// Both are the app's own arithmetic on its own grid, and the screen says so
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
+/// [config] with the building facts the model owns filled in.
+///
+/// The model is the building, so its floors, its storey heights, its column
+/// cover and its deepest beam are the values a column design runs on. A config
+/// that already states one keeps its statement. Public because a screen has to
+/// ask the same question before it draws the missing list: a screen that checks
+/// a config the design then fills in reports a missing storey count for a
+/// building that has one.
+ColumnsConfig columnsConfigForModel(BuildingModel model, ColumnsConfig config) {
+  final heights = model.heightsM;
+  if (model.floors <= 0 || heights.isEmpty) return config;
+  return config.withBuilding(
+    nFloors: model.floors,
+    hGroundM: heights.first,
+    hTypicalM: heights.length > 1 ? heights[1] : heights.first,
+    beamMaxDepthMm: model.beamDepthM * 1000,
+    // The project's own column cover, unless the caller stated one.
+    coverMm: config._coverMm ?? coverInputs(model.inputs).columnMm,
+  );
+}
+
 ColumnsDesign modelColumnDesign(
   BuildingModel model, [
   ColumnsConfig config = const ColumnsConfig(),
@@ -1564,6 +1630,12 @@ ColumnsDesign modelColumnDesign(
   // frame's gravity moment. Empty leaves the design exactly as it was.
   List<LateralCase> lateralCases = const [],
 ]) {
+  // The building's own facts come from the model, because the model is the
+  // building: its floors, its storey heights, its column cover and its deepest
+  // beam. Stated by the caller, they stay the caller's; not stated, they are
+  // the model's - never the engine's five storeys at 3.5 and 3.0.
+  config = columnsConfigForModel(model, config);
+
   // A seismic project with no seismic case has no column design at all. Not a
   // warning beside a design, and not a design on gravity: the numbers a caller
   // could read off an empty result do not exist, which is the only form of the

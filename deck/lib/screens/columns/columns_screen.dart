@@ -57,10 +57,16 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     }
 
     final MaterialsReadiness m = materialsReadiness(model.inputs);
-    final ColumnsConfig config = widget.config ?? ColumnsConfig(fcu: m.fcu, fy: m.fy);
+    // The project's own building facts, from the model: its floors, its storey
+    // heights, the column cover card and its deepest beam. A config that
+    // arrives without them is not a config of this building.
+    final ColumnsConfig config = columnsConfigForModel(
+      model,
+      widget.config ?? ColumnsConfig(fcu: m.fcu, fy: m.fy),
+    );
     final ColumnsDesign design = modelColumnDesign(model, config);
     final String? refusal = config.missing.isNotEmpty
-        ? '${tr('missing')}: ${config.missing.join(' · ')}'
+        ? '${tr('missing')}: ${config.missing.map(tr).join(' · ')}'
         : design.convergenceRefusal;
 
     return DesignScreen(

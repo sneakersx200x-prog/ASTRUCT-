@@ -1666,9 +1666,11 @@ FootingsDesign footingsForModel(
   // reason used to look like a building with no columns. It is recorded once,
   // with the column design's own words.
   if (design.locations.isEmpty) {
+    // The column design's own list is dictionary keys, so the reason here is a
+    // key too: the footings screen prints it in the language the screen is in.
     final why = design.config.missing.isNotEmpty
-        ? 'the column design is refused: ${design.config.missing.join(', ')}'
-        : 'the column design produced no columns for this model';
+        ? 'footings.skipped.columnDesignRefused'
+        : 'footings.skipped.noColumns';
     skipped.add(FootingSkipped(column: 'all', reason: why));
   }
   for (var k = 0; k < design.locations.length; k++) {
