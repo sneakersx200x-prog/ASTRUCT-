@@ -107,15 +107,19 @@ void main() {
     expect(project.value<num>('cover', 'slab'), 30,
         reason: 'the typed number should land in the project');
 
-    // The debounced write is 400 ms; wait past it, then read the file back.
+    // The debounced write is 400 ms; wait past it on the test's own clock.
     await tester.pump(const Duration(milliseconds: 600));
-    await store.flush(project);
 
-    final ProjectStore second = ProjectStore(root: root);
-    final List<Project> read = await second.list();
-    second.dispose();
-
-    expect(read.first.value<num>('cover', 'slab'), 30,
-        reason: 'the number should be in the file, not only in memory');
+    // Real file IO has to run outside the fake clock: a future that touches the
+    // disk never completes inside a widget test's FakeAsync, and awaiting one
+    // there is what held run 23 in the test step.
+    await tester.runAsync(() async {
+      await store.flush(project);
+      final ProjectStore second = ProjectStore(root: root);
+      final List<Project> read = await second.list();
+      second.dispose();
+      expect(read.first.value<num>('cover', 'slab'), 30,
+          reason: 'the number should be in the file, not only in memory');
+    });
   });
 }
