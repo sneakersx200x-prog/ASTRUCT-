@@ -924,65 +924,55 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
   }
 
-  // ---- eqs 6-19a and 6-19b: the floor under an interior span's top steel ---
+  // ---- eqs 6-19a and 6-19b: a fourth kind, at the middle of an interior span --
   //
   // Printed p.6-25: "يجب ألا تقل عزوم الانحناء السالبة في منتصف البحور الداخلية
-  // عن القيم التالية" in the case of heavy live load, p > 1.5 g -
+  // عن القيم التالية" for a heavy live load, p > 1.5 g -
   //
-  //   M = [g - (2p/3)] (L2/40)  [L1 - (2/3)D]^2   column strip, eq [6-19a]
-  //   M = [g - (2p/3)] (L2/100) [L1 - (2/3)D]^2   middle strip, eq [6-19b]
+  //   M = [g - (2p/3)] (L2/40)  [L1 - (2/3)D]^2   column strip, [6-19a]
+  //   M = [g - (2p/3)] (L2/100) [L1 - (2/3)D]^2   middle strip, [6-19b]
   //
-  // A heavy live load lifts the middle of an interior span, and the top steel
-  // there is what holds it: without this floor the span's top steel is designed
-  // for the support moment alone. The trigger is a ratio to the dead load, not
-  // an absolute intensity.
-  final liveLoad = input.liveLoadKnm2;
-  final deadLoad = input.deadLoadKnm2;
-  final heavyLive = liveLoad != null &&
-      deadLoad != null &&
-      deadLoad > 0 &&
-      liveLoad > 1.5 * deadLoad;
+  // This is not the interior negative moment of table 6-5, which sits at the
+  // support: it is a hogging moment at the middle of the span, and the steel for
+  // it is top steel in the span. Putting it in the support's row would put the
+  // bars in the wrong place on the drawing, so it is its own kind.
+  //
+  // The bracket is negative under its own trigger - p > 1.5 g makes 2p/3 > g -
+  // because the moment is hogging; the magnitude is what the steel carries.
+  // The two clauses overlap in a window: the empirical method is allowed while
+  // p <= 2 g (condition 3 of 6-2-5-6) and this floor starts at p > 1.5 g, so
+  // between 1.5 g and 2 g both apply. Above 2 g the method itself is refused and
+  // there is no design to floor, so the rows are not added to a design that does
+  // not exist.
+  final heavyLive = momentX != null &&
+      live != null &&
+      dead != null &&
+      dead > 0 &&
+      live > 1.5 * dead;
   if (heavyLive) {
-    final g = deadLoad;
-    final pLive = liveLoad;
-    final l1 = input.spanXM;
-    final l2 = input.spanYM;
-    final dD = input.columnXmm / 1000;
-    // The printed bracket is negative under its own trigger: p > 1.5 g makes
-    // 2p/3 > g. The moment it gives is a hogging moment - a negative moment at
-    // the middle of the span - so what the top steel carries is its magnitude.
-    final base =
-        (g - 2 * pLive / 3).abs() * math.pow(l1 - 2 * dD / 3, 2).toDouble();
-    for (final (strip, divisor, eq) in [
-      ('column strip', 40.0, '6-19a'),
-      ('middle strip', 100.0, '6-19b'),
+    for (final (direction, l1, l2) in [
+      ('X', input.spanXM, input.spanYM),
+      ('Y', input.spanYM, input.spanXM),
     ]) {
-      final moment = base * l2 / divisor;
-      final widthM = strip == 'column strip'
-          ? math.min(input.spanXM, input.spanYM) / 2
-          : math.min(input.spanXM, input.spanYM) / 2;
-      checks.add(
-        FlatSlabCheck(
-          name: '6-19: the minimum negative moment at the middle of the '
-              'interior span, $strip',
-          state: FlatSlabState.pass,
-          isCheck: false,
-          value: moment / (widthM <= 0 ? 1 : widthM),
-          note: _fmt(
-            'eq [$eq], p.6-25: [g - 2p/3] (L2/{0}) [L1 - 2D/3]^2 with g = {1} '
-            'and p = {2} kN/m2 (p > 1.5 g), which is {3} kNm over the {4} m '
-            'width of the strip, per metre. A computed value, not a check: it '
-            'is the floor the top steel of that span has to reach',
-            [
-              divisor.toStringAsFixed(0),
-              g.toStringAsFixed(2),
-              pLive.toStringAsFixed(2),
-              moment.toStringAsFixed(1),
-              widthM.toStringAsFixed(2),
-            ],
+      final bracket =
+          (dead - 2 * live / 3).abs() * math.pow(l1 - 2 * input.columnXmm / 3000, 2).toDouble();
+      for (final columnStrip in [true, false]) {
+        final acrossM = direction == 'X' ? input.spanYM : input.spanXM;
+        final stripWidthM = columnStrip
+            ? math.min(columnStripMm / 1000, acrossM)
+            : math.max(acrossM - columnStripMm / 1000, 0.0);
+        final divisor = columnStrip ? 40.0 : 100.0;
+        stripMoments.add(
+          FlatSlabStripMoment(
+            direction: direction,
+            strip: columnStrip ? 'column strip' : 'middle strip',
+            kind: 'interior span midspan negative',
+            share: 0,
+            momentKnm: bracket * l2 / divisor,
+            stripWidthM: stripWidthM,
           ),
-        ),
-      );
+        );
+      }
     }
   }
 

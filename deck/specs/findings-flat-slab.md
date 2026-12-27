@@ -26,10 +26,22 @@ finds it before it finds a wrong number.
 - **Table 6-3 on 6-18: twenty-nine of its thirty cells are transcribed, not
   read.** The interior row without a drop panel (Ln/33 at fy 420) was read
   against the print. The rest carry `unverified: transcribed` in the engine.
-- **The two edge-support types a and b of Table 6-5 are not defined by the
-  table.** It says "مع مراعاة ما جاء بالبند (٦-٤-٢-٦-٥)", so clause 6-4-2-6-5
-  holds the definition and it has not been read. The caller chooses a or b; the
-  engine does not choose for him.
+- **The two edge-support types a and b** are defined on p.6-25: a is no edge
+  beams, b is edge beams at least three slab thicknesses deep. The engine derives
+  the type from the edge beam depth and prints the numbers behind the answer; an
+  engineer who overrides it keeps his choice and the line says so.
+- **D in Eqs [6-18] and [6-19] for a rectangular column is not settled.** The
+  page gives D as the column dimension without saying which one, and the engine
+  uses `columnXmm` for both directions, which is right for a square column and
+  unproven for a rectangular one. The dimension along the span being bent is the
+  likely reading - it is the one that shortens the effective span - but the page
+  has not been read to say so.
+- **The two clauses overlap between 1.5 g and 2 g.** The empirical method is
+  allowed while p <= 2 g (condition 3 of 6-2-5-6) and the [6-19] floor starts at
+  p > 1.5 g, so a panel between the two has both. Above 2 g the method is
+  refused and there is no design to floor, so [6-19] is not applied to a design
+  that does not exist. A reader who needs to know which clause governs a panel
+  has the two limits on their own rows.
 
 ## The slender column
 

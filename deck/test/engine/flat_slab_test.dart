@@ -589,48 +589,73 @@ void main() {
     });
   });
 
-  // eqs 6-19a and 6-19b, printed p.6-25: the floor under the top steel of an
-  // interior span's middle, for a heavy live load (p > 1.5 g).
+  // eqs 6-19a and 6-19b, printed p.6-25: a fourth kind of strip moment, at the
+  // middle of an interior span, for a heavy live load (p > 1.5 g).
   group('6-19, p.6-25: the top steel at the middle of an interior span', () {
-    List<FlatSlabCheck> rows(FlatSlabResult r) =>
-        r.checks.where((c) => c.name.startsWith('6-19:')).toList();
+    List<FlatSlabStripMoment> rows(FlatSlabResult r) => r.stripMoments
+        .where((m) => m.kind == 'interior span midspan negative')
+        .toList();
 
-    test('a heavy live load puts the two moments on the page', () {
-      // dead 3, live 6: 6 > 4.5, so the equations apply.
-      final r = flatSlabDesign(slab(dead: 3, live: 6));
+    test('a heavy live load adds the fourth kind, in both directions', () {
+      // dead 2, live 3.5: 3.5 > 1.5 x 2 = 3 and 3.5 <= 2 x 2 = 4, so the
+      // method is allowed and the floor applies - the window where both clauses
+      // hold at once.
+      final r = flatSlabDesign(slab(dead: 2, live: 3.5));
       final found = rows(r);
-      expect(found.length, 2, reason: 'the column strip and the middle strip');
-      expect(found[0].name, contains('column strip'));
-      expect(found[1].name, contains('middle strip'));
-      // [g - 2p/3] = 3 - 4 = -1: the printed bracket is negative because the
-      // moment is hogging. What the top steel carries is its magnitude, and the
-      // row prints that per metre of strip.
-      expect(found[0].value!, greaterThan(0));
-      expect(found[0].note, contains('6-19a'));
-      expect(found[1].note, contains('6-19b'));
+      expect(found.length, 4, reason: 'two strips in two directions');
+      expect(found.where((m) => m.direction == 'X').length, 2);
+      expect(found.where((m) => m.direction == 'Y').length, 2);
+      for (final m in found) {
+        expect(m.momentKnm, greaterThan(0), reason: 'the magnitude is positive');
+        expect(m.share, 0, reason: 'it does not come from table 6-5');
+      }
     });
 
-    test('a live load at or under 1.5 g does not put them there', () {
-      final r = flatSlabDesign(slab(dead: 5, live: 7.5));
-      expect(rows(r), isEmpty, reason: '7.5 is not over 1.5 x 5');
-      final under = flatSlabDesign(slab(dead: 5, live: 4));
-      expect(rows(under), isEmpty);
+    test('a live load at or under 1.5 g adds nothing', () {
+      expect(rows(flatSlabDesign(slab(dead: 5, live: 7.5))), isEmpty);
+      expect(rows(flatSlabDesign(slab(dead: 5, live: 4))), isEmpty);
     });
 
     test('the trigger is a ratio to the dead load, not an intensity', () {
-      // The same 6 kN/m2 is heavy over a 3 kN/m2 dead load and not over 5.
+      // 6 kN/m2 is heavy over a 3 kN/m2 dead load (6 > 4.5) and not over 5
+      // (6 < 7.5).
       expect(rows(flatSlabDesign(slab(dead: 3, live: 6))), isNotEmpty);
       expect(rows(flatSlabDesign(slab(dead: 5, live: 6))), isEmpty);
     });
 
     test('the column strip takes 2.5 times the middle strip', () {
-      // L2/40 against L2/100, on the same bracket: the ratio is 100/40.
-      final r = flatSlabDesign(slab(dead: 1, live: 3));
-      final found = rows(r);
-      expect(found.length, 2);
-      final column = found[0].value!;
-      final middle = found[1].value!;
-      expect(column / middle, closeTo(2.5, 1e-9));
+      final r = flatSlabDesign(slab(dead: 2, live: 3.5));
+      final x = rows(r).where((m) => m.direction == 'X').toList();
+      final column = x.firstWhere((m) => m.strip == 'column strip');
+      final middle = x.firstWhere((m) => m.strip == 'middle strip');
+      expect(column.momentKnm / middle.momentKnm, closeTo(2.5, 1e-9));
+    });
+
+    test('the kind is its own, not the support\'s', () {
+      // The support's interior negative moment is a different row with a
+      // different number: putting the span's hogging steel there would put the
+      // bars at the support on the drawing.
+      final r = flatSlabDesign(slab(dead: 2, live: 3.5));
+      final support = r.stripMoments.where(
+        (m) => m.kind == 'interior negative',
+      );
+      expect(support, isNotEmpty);
+      expect(
+        support.any((m) => m.kind == 'interior span midspan negative'),
+        isFalse,
+      );
+    });
+
+    test('the steel of the span middle appears with the rest', () {
+      final r = flatSlabDesign(slab(dead: 2, live: 3.5));
+      final steel = r.steel
+          .where((s) => s.moment.kind == 'interior span midspan negative')
+          .toList();
+      expect(steel.length, 4);
+      for (final s in steel) {
+        expect(s.asRequiredMm2, greaterThan(0));
+        expect(s.asProvidedMm2, greaterThanOrEqualTo(s.asRequiredMm2));
+      }
     });
   });
 
