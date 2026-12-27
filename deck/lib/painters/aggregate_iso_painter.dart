@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../engine/input/text/l10n.dart';
 import '../engine/input/tools/aggregate_iso_geometry.dart';
 import '../theme/tokens.dart';
 import 'draw_utils.dart';
@@ -69,10 +70,18 @@ class AggregateIsoPainter extends CustomPainter {
     _drawCube(canvas, size, scale);
     _drawGrains(canvas, size, scale, count, perRow, rows);
 
-    _label(canvas, 'مكعب مرجعي ${referenceMm.toStringAsFixed(0)} mm',
-        Offset(size.width * 0.16, size.height * 0.90), size.width * 0.45);
-    _label(canvas, 'حبيبة ${sizeMm.toStringAsFixed(0)} mm',
-        Offset(size.width * 0.62, size.height * 0.90), size.width * 0.38);
+    _label(
+      canvas,
+      trf('reference cube {0} mm', [referenceMm.toStringAsFixed(0)]),
+      Offset(size.width * 0.16, size.height * 0.90),
+      size.width * 0.45,
+    );
+    _label(
+      canvas,
+      trf('grain {0} mm', [sizeMm.toStringAsFixed(0)]),
+      Offset(size.width * 0.62, size.height * 0.90),
+      size.width * 0.38,
+    );
   }
 
   void _drawCube(Canvas canvas, Size size, double scale) {

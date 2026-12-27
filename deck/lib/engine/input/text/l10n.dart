@@ -2128,6 +2128,10 @@ const Map<String, String> _ar = {
   'not his current file': 'ليس ملفه الحالي',
   'Bay limit': 'حد الباكية',
   'Slab min': 'أقل سمك للبلاطة',
+  // The aggregate picture: the cube the grain is compared against, and the
+  // grain itself. Units and digits stay Latin.
+  'reference cube {0} mm': 'مكعب مرجعي {0} mm',
+  'grain {0} mm': 'حبيبة {0} mm',
   'slab engine': 'محرك البلاطات',
   'static loads': 'أحمال إستاتيكية',
 
