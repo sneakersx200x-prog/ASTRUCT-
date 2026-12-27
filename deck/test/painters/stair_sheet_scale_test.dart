@@ -196,6 +196,17 @@ void main() {
       expect(ink.bottom, lessThanOrEqualTo(ph + tol),
           reason: '${c.view.title} draws ${ink.bottom.toStringAsFixed(1)} pt '
               'deep in a ${ph.toStringAsFixed(1)} pt cell');
+      // Every leader comes off a line the drawing actually has: zero distance,
+      // not close. A leader that ends in the air sends a builder looking for a
+      // bar that is not there.
+      for (final List<Offset> leader in vp.paintedLeaders) {
+        final bool onLine = vp.paintedLines.any(
+          (List<Offset> l) => _distanceToSegment(leader[0], l[0], l[1]) < 1e-6,
+        );
+        expect(onLine, isTrue,
+            reason: '${c.view.title}: a leader starts on empty paper at '
+                '${leader[0]}');
+      }
       for (final Rect r in vp.paintedLabelRects) {
         expect(r.left, greaterThanOrEqualTo(-tol), reason: c.view.title);
         expect(r.right, lessThanOrEqualTo(pw + tol),
@@ -294,4 +305,14 @@ void main() {
     );
     expect(alone.of, '1 of 1');
   });
+}
+
+/// The distance from a point to a segment, in pixels.
+double _distanceToSegment(Offset p, Offset a, Offset b) {
+  final Offset ab = b - a;
+  final double len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+  if (len2 < 1e-9) return (p - a).distance;
+  final double t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2)
+      .clamp(0.0, 1.0);
+  return (p - (a + ab * t)).distance;
 }

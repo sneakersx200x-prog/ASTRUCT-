@@ -130,6 +130,12 @@ class StairViewPainter extends CustomPainter {
   @visibleForTesting
   final List<List<Offset>> paintedLines = <List<Offset>>[];
 
+  /// Every leader drawn, as its two ends: the entity it comes off and the edge
+  /// of the label it points at. A leader whose first point is not on a line is
+  /// a leader pointing at nothing, which is what `@200 c/c` did on the detail.
+  @visibleForTesting
+  final List<List<Offset>> paintedLeaders = <List<Offset>>[];
+
   /// Everything this painter actually put ink on, in pixels of its own canvas.
   ///
   /// The cell a view is given is measured by the composer, and the composer
@@ -155,6 +161,29 @@ class StairViewPainter extends CustomPainter {
   Rect? _clip;
 
   void _seePoints(Offset a, Offset b) => _see(Rect.fromPoints(a, b));
+
+  /// The nearest point on any line the drawing has drawn, in pixels.
+  ///
+  /// Returns null when there is nothing to point at: a leader is a statement
+  /// about where something is, and a drawing with nothing there makes none.
+  Offset? _nearestOnLines(Offset p) {
+    Offset? best;
+    double bestD = double.infinity;
+    for (final List<Offset> l in paintedLines) {
+      final Offset a = l[0], b = l[1];
+      final Offset ab = b - a;
+      final double len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+      final Offset on = len2 < 1e-9
+          ? a
+          : a + ab * ((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2;
+      final double d = (on - p).distance;
+      if (d < bestD) {
+        bestD = d;
+        best = on;
+      }
+    }
+    return best;
+  }
 
   Color _colour(SheetLayer l) => switch (l) {
     SheetLayer.rebar => t.steel,
@@ -624,15 +653,37 @@ class StairViewPainter extends CustomPainter {
     // The leader is not one of the drawing's lines - it belongs to this label -
     // so it is drawn here and kept out of `paintedLines`.
     if (onLine) {
-      drawLeader(
-        canvas,
-        anchor,
-        placed,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _stroke(SheetPen.dim)
-          ..color = t.muted,
-      );
+      // The leader comes off the drawing, not off the label's anchor.
+      //
+      // It used to be drawn from the anchor - the point the label was meant to
+      // sit on - to the box the label ended up in. When the anchor was in the
+      // air, so was the leader: `@200 c/c` on the detail pointed at nothing,
+      // and a leader that points at nothing is worse than no leader, because a
+      // reader follows it and finds empty paper.
+      //
+      // So the start is snapped to the nearest line the drawing actually has,
+      // and if there is no line, there is no leader. Zero distance, not close:
+      // the reader is being told "the thing is here".
+      final Offset? snapped = _nearestOnLines(anchor);
+      // A leader longer than a few text heights is not a leader any more, it is
+      // a line drawn across the drawing. If the nearest entity is that far, the
+      // label is not about anything in this view and gets no line at all.
+      final Offset? entity =
+          snapped != null && (snapped - anchor).distance <= math.max(24, h * 4)
+              ? snapped
+              : null;
+      if (entity != null) {
+        paintedLeaders.add(<Offset>[entity, placed.center]);
+        drawLeader(
+          canvas,
+          entity,
+          placed,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = _stroke(SheetPen.dim)
+            ..color = t.muted,
+        );
+      }
     }
     final Offset pulled = Offset(
       placed.left + (align == SheetAlign.left
