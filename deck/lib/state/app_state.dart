@@ -203,12 +203,13 @@ class AppState extends ChangeNotifier {
       columnSideM: p.maybeNumber('model', 'columnSideM')!,
       beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
       slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
-      // Named here rather than left to the model's own fallback, so the one
-      // place a design on the workbook's loads enters the app is a line
-      // somebody can find and delete. It is the reference model - live 2.00
-      // kN/m2 - and it is not this project's loads. The loads screen writes
-      // the seven into modules['loads'], and loadsInputsFromProject turns them
-      // into the LoadsInputs this line will take instead.
+      // The project's own loads, or null. `_loadsFor` reads the eight keys the
+      // loads screen writes and the three the wall card writes, and returns
+      // null when one is missing - there is no fallback to the workbook's
+      // reference model here. This comment used to say the opposite, from the
+      // line that passed `LoadModel.reference()`; a reader (or a porting
+      // agent) who trusts a comment over the code reads a fallback that is
+      // gone.
       loads: _loadsFor(p),
     );
   }
