@@ -1,0 +1,51 @@
+# Findings: what the deck does not apply, and what that will cost later
+
+One entry per thing the code knowingly does not do. A finding is not a bug list:
+a bug is something the code gets wrong, a finding is something the code leaves
+out and says so. Each one names where the method stops, so a change of method
+finds it before it finds a wrong number.
+
+## The flat slab
+
+- **`I_ce = psi I_g`, Eq [6-17] on printed 6-23, is not applied.** The flat slab
+  here is the empirical method of cl. 6-2-5-6, which works from the static moment
+  of Eq [6-18] and the strip shares of Table 6-5; it never needs a reduced
+  stiffness, so nothing in it reads psi. **If the method changes to the
+  equivalent frame, this becomes required**: the frame distributes moments by
+  member stiffness, and a slab analysed on its gross `I_g` against columns on
+  theirs is a stiffer slab than the code describes, which moves moment into the
+  slab and out of the columns. The equations are on the page that was read for
+  Table 6-4 (6-23): psi = 0.6 + 0.4 (alpha L2a/L1a)(L2a/L1a)^2 for an edge
+  column, 0.3 + 0.7 (...) for an interior one, with 0.3 < psi <= 1.0 and
+  alpha L2a/L1a <= 1.0.
+- **Table 6-4 on 6-23 is not used and is not in the engine.** It distributes
+  moments between column and middle strips for slabs designed as continuous
+  slabs (75/25, 80/20, 55/45). It is not an alternative to Table 6-5: the two
+  belong to two different methods, and taking one for the other would be a flat
+  slab designed by the wrong rule.
+- **Table 6-3 on 6-18: twenty-nine of its thirty cells are transcribed, not
+  read.** The interior row without a drop panel (Ln/33 at fy 420) was read
+  against the print. The rest carry `unverified: transcribed` in the engine.
+- **The two edge-support types a and b of Table 6-5 are not defined by the
+  table.** It says "مع مراعاة ما جاء بالبند (٦-٤-٢-٦-٥)", so clause 6-4-2-6-5
+  holds the definition and it has not been read. The caller chooses a or b; the
+  engine does not choose for him.
+
+## The slender column
+
+- **Not started, and deliberately.** The braced path needs the clause that gives
+  the additional moment; the sway path needs the frame's distributed joint
+  moments, which the deck does not produce yet. Closing condition: when the
+  frame engine returns moments distributed over the joints, the slender path
+  starts. `Madd` is never to be invented: if the clause gives no approximate
+  coefficient, the row stays open and marked.
+
+## The circular column
+
+- **The workbook has no circular section.** Formula Audit, row 6771, states that
+  the column dimensions AP/AQ are rectangular b/h and that no circular section
+  was inspected; the Inputs sheet carries the round type only as the flag in row
+  1838. The circular column in this deck is therefore the first implementation,
+  cited to the printed code and to Fig 4-13, and no circular result is presented
+  as sheet-verified. Its benchmark is the section's own model worked a second
+  time outside the engine.
