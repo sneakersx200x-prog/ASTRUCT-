@@ -608,19 +608,21 @@ class _SlabSection {
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 28,
         child: _label(
-          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm', const []),
+          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm',
+              [_scaleDenominator.toStringAsFixed(0)]),
           small,
         ),
       ),
-      // The scale itself is a Latin run of its own: inside the Arabic sentence
-      // the writer laid 1:20 out as 1:201, so the number and its colon are a
-      // line apart from the words that name it.
-      pw.Positioned(
-        left: m.x0 + 2,
-        top: _top(m.dimY, height) + 36,
-        child: pw.Text('1:${_scaleDenominator.toStringAsFixed(0)}',
-            style: f.t(6, color: ReportShell.muted)),
-      ),
+      // On an Arabic sheet the scale itself is a Latin run of its own: inside
+      // the Arabic sentence the writer laid 1:20 out as 1:201, so the number and
+      // its colon stand a line apart from the words that name them.
+      if (DocLang.isArabic(lang))
+        pw.Positioned(
+          left: m.x0 + 2,
+          top: _top(m.dimY, height) + 36,
+          child: pw.Text('1:${_scaleDenominator.toStringAsFixed(0)}',
+              style: f.t(6, color: ReportShell.muted)),
+        ),
     ];
   }
 }
