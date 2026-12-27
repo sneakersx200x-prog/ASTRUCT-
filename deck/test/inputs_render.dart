@@ -102,7 +102,10 @@ void main() {
         ),
       ),
     );
-    await t.pumpAndSettle();
+    // No pumpAndSettle: a blinking cursor or a looping decoration never
+    // settles and the render step would hang instead of drawing.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/inputs_screen_ar.png'),

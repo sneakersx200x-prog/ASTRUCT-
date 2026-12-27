@@ -91,15 +91,18 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(_screen(_inputsFor(project)));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     // The field for the slab cover, found by the label above it.
     final Finder slabField = find.byType(TextField).first;
     expect(find.text('غطاء البلاطة'), findsOneWidget);
 
     // ٣٠ - what his keyboard types for thirty.
+    // No pumpAndSettle anywhere in this test: a focused field blinks its
+    // cursor forever, so settling never finishes and the run sits there.
     await tester.enterText(slabField, '٣٠');
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(project.value<num>('cover', 'slab'), 30,
         reason: 'the typed number should land in the project');
