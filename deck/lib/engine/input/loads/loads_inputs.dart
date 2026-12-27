@@ -1,3 +1,5 @@
+import '../project/project.dart';
+
 // What the areal load chain is given, and the code's own load factors.
 //
 // The engine reads this and nothing else: the project holds it, so the class it
@@ -13,6 +15,7 @@
 /// 1.6 on every project that is designed to this code, and a box for it invites
 /// a load factor to be changed by accident. They are printed on the screen with
 /// the clause and are not editable.
+
 const double kGammaDead = 1.4;
 const double kGammaLive = 1.6;
 
@@ -90,3 +93,50 @@ LoadsInputs referenceLoadsInputs() => const LoadsInputs(
   live: 2,
   roofLive: 2,
 );
+
+/// The loads the project holds, or null and the keys that are missing.
+///
+/// The keys are the field names of [LoadsInputs] under the project's `loads`
+/// module, so the screen that writes them and the engine that reads them use
+/// one spelling. The slab's thickness is not one of them: the model holds it
+/// once, and it is read from there rather than typed a second time.
+///
+/// A key that is absent is named, never filled. A load that was never entered
+/// is not zero: zero is a claim that the floor carries nothing, and every
+/// element downstream would inherit it.
+({LoadsInputs? inputs, List<String> missing}) loadsInputsFromProject(
+  Project project, {
+  required double slabThicknessMm,
+}) {
+  final missing = <String>[];
+  double? read(String key) {
+    final v = project.maybeNumber('loads', key);
+    if (v == null) missing.add('loads.$key');
+    return v;
+  }
+
+  final gConc = read('gConc');
+  final finishes = read('finishes');
+  final plaster = read('plaster');
+  final partitions = read('partitions');
+  final extra = read('extra');
+  final roofFinishes = read('roofFinishes');
+  final live = read('live');
+  final roofLive = read('roofLive');
+  if (slabThicknessMm <= 0) missing.add('model.slabThickness');
+  if (missing.isNotEmpty) return (inputs: null, missing: missing);
+  return (
+    inputs: LoadsInputs(
+      gConc: gConc!,
+      tSlab: slabThicknessMm,
+      finishes: finishes,
+      plaster: plaster,
+      partitions: partitions,
+      extra: extra,
+      roofFinishes: roofFinishes,
+      live: live,
+      roofLive: roofLive,
+    ),
+    missing: const <String>[],
+  );
+}

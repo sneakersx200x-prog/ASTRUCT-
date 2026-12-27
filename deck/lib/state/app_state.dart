@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/input/loads/load_model.dart';
+import '../engine/input/loads/loads_inputs.dart';
+import '../engine/input/loads/wall_load.dart';
+import '../engine/input/materials/material_tables.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
@@ -144,6 +148,40 @@ class AppState extends ChangeNotifier {
   /// defaults is a building he never entered, and every number drawn from it
   /// would be a number about someone else's building. A screen with no model
   /// says which input it is waiting for.
+  /// The project's own loads, or null when it has not entered them.
+  ///
+  /// The reference model - live 2.00 kN/m2 - is not a substitute here. A design
+  /// on it is a design of a building nobody described, and the model refuses
+  /// instead of designing on a number the engineer never typed. The seven keys
+  /// the loads screen writes are the seven this reads.
+  LoadModel? _loadsFor(Project p) {
+    final double tSlab = p.maybeNumber('model', 'slabThicknessM')!;
+    final r = loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000);
+    if (r.inputs == null) return null;
+    // The wall's weight is computed from the brick, the thickness and the
+    // plaster, not taken from the reference model: a single number for every
+    // wall is a wall nobody described.
+    final wall = _wallFor(p);
+    if (wall == null) return null;
+    return LoadModel.of(
+      r.inputs!,
+      slabThicknessM: tSlab,
+      wallKnm2: wall,
+      wallHeightM: LoadModel.reference(slabThicknessM: tSlab).wallHeightM,
+    );
+  }
+
+  /// The wall's weight per square metre, or null while its three inputs are
+  /// not all held.
+  double? _wallFor(Project p) {
+    final String? id = p.value<String>('wall', 'brick');
+    final BrickType? brick = id == null ? null : BrickType.byId(id);
+    final double? t = p.maybeNumber('wall', 'thicknessMm');
+    final double? plaster = p.maybeNumber('wall', 'plasterMm');
+    if (brick == null || t == null || plaster == null) return null;
+    return wallLoadKnm2(brick: brick, thicknessMm: t, plasterMm: plaster);
+  }
+
   BuildingModel? get model {
     final Project? p = _project;
     if (p == null) return null;
@@ -165,6 +203,13 @@ class AppState extends ChangeNotifier {
       columnSideM: p.maybeNumber('model', 'columnSideM')!,
       beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
       slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
+      // Named here rather than left to the model's own fallback, so the one
+      // place a design on the workbook's loads enters the app is a line
+      // somebody can find and delete. It is the reference model - live 2.00
+      // kN/m2 - and it is not this project's loads. The loads screen writes
+      // the seven into modules['loads'], and loadsInputsFromProject turns them
+      // into the LoadsInputs this line will take instead.
+      loads: _loadsFor(p),
     );
   }
 
@@ -183,6 +228,18 @@ class AppState extends ChangeNotifier {
     if (p.maybeNumber('model', 'columnSideM') == null) gaps.add('columnSideM');
     if (p.maybeNumber('model', 'beamWidthM') == null) gaps.add('beamWidthM');
     if (p.maybeNumber('model', 'slabThicknessM') == null) gaps.add('slabThicknessM');
+    // The loads are inputs of the building, not of one design: a project that
+    // has not entered them has no model to design on, and the gaps say which
+    // key is missing rather than a design appearing on 2.00 kN/m2.
+    if (p.maybeNumber('model', 'slabThicknessM') != null) {
+      final tSlab = p.maybeNumber('model', 'slabThicknessM')!;
+      gaps.addAll(
+        loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000).missing,
+      );
+      if (p.value<String>('wall', 'brick') == null) gaps.add('wall.brick');
+      if (p.maybeNumber('wall', 'thicknessMm') == null) gaps.add('wall.thicknessMm');
+      if (p.maybeNumber('wall', 'plasterMm') == null) gaps.add('wall.plasterMm');
+    }
     return gaps;
   }
 

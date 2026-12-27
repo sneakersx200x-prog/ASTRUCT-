@@ -14,6 +14,7 @@ import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
 import '../layout/layout_engine.dart';
 import '../../input/loads/load_model.dart';
+import '../../input/loads/loads_inputs.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -351,20 +352,25 @@ class BuildingModel {
     this.inputs = const ProjectInputs.empty(),
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
-       loads = loads ?? LoadModel.reference(),
+       // Not defaulted to the reference loads. A model built without its own
+       // loads is a building nobody described, and the entries below refuse it
+       // by name instead of designing on the workbook's 2.00 kN/m2.
+       // LoadModel.reference() stays for tests and demos, and is never the
+       // number a screen designs on.
+       loads = loads,
        // A design load handed in beside the loads is checked against them, not
        // stored beside them. A model that holds a number and a set of loads
        // that disagree is two answers to one question, and the element
        // designed from it inherits whichever one its author happened to read.
        designLoadConflict =
            designLoadKnm2 != null &&
-               (loads ?? LoadModel.reference()).factoredKnm2 != null &&
-               (designLoadKnm2 - (loads ?? LoadModel.reference()).factoredKnm2!)
+               loads?.factoredKnm2 != null &&
+               (designLoadKnm2 - loads!.factoredKnm2!)
                        .abs() >
                    1e-6
            ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
                  'loads give '
-                 '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
+                 '${loads!.factoredKnm2!.toStringAsFixed(3)}'
            : null;
 
   /// A copy of this building with the named fields replaced.
@@ -400,7 +406,9 @@ class BuildingModel {
 
   /// The project's one load model. A typed areal figure does not stand on its
   /// own any more: the design load is this model's own factored result.
-  final LoadModel loads;
+  /// Null when the project has not entered its loads. A design that needs a
+  /// load refuses in that case; nothing substitutes the reference model.
+  final LoadModel? loads;
 
   /// Set when a design load was handed in that its loads do not produce. The
   /// design refuses on it, with this sentence, rather than choosing between the
@@ -415,15 +423,16 @@ class BuildingModel {
   /// never a stored number. Null while a load is missing, or while the model
   /// was given a design load its loads do not produce.
   double? get designLoadKnm2 =>
-      designLoadConflict != null ? null : loads.factoredKnm2;
+      designLoadConflict != null ? null : loads?.factoredKnm2;
 
   /// Why there is no design load, in one sentence, or null when there is one.
   String? get designLoadMissing {
     if (designLoadConflict != null) {
       return 'the design load and the loads disagree: $designLoadConflict';
     }
-    if (!loads.complete) {
-      return 'the project has no ${loads.missing.join(" and ")}';
+    if (loads == null) return 'the project has no loads';
+    if (!loads!.complete) {
+      return 'the project has no ${loads!.missing.join(" and ")}';
     }
     return null;
   }
@@ -493,10 +502,16 @@ class BuildingModel {
   /// metre times the height it stands in, the same product the load chain uses.
   /// A wall weighed twice, differently, in two modules is a number nobody can
   /// trust.
-  double get wallLoadKNm => loads.wallKnm;
+  ///
+  /// Null when the project has entered no loads: a wall weighed on a wall
+  /// weight nobody entered is a load for another building.
+  double? get wallLoadKNm => loads?.wallKnm;
 
   /// His dead-load factor, Tables C9, from the load model and nowhere else.
-  double get deadFactor => loads.deadFactor;
+  /// 1.40 is the code's own factor, the same on every project designed to it,
+  /// so a model with no loads still knows it. The live factor is not read here:
+  /// a design that needs one needs the loads, and refuses without them.
+  double get deadFactor => loads?.deadFactor ?? kGammaDead;
 
   /// The sections the drawing uses, and his to set. They open on the numbers
   /// from his own workbook - his column schedule gives 500 x 500 for the lower
@@ -647,7 +662,8 @@ class BuildingModel {
     var a = g?.buildableAreaM2 ?? (widthM * depthM);
     for (final o in openings) {
       if (!o.covers(floor) || floor > floors) continue;
-      a -= polygonArea(o.polygon);
+      // An opening that crosses itself has no area, so it takes no floor out.
+      a -= polygonArea(o.polygon) ?? 0;
     }
     return a;
   }

@@ -246,7 +246,10 @@ BeamLineDesign? designBeamLineWithLoads(
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
-  final wall = exterior ? model.wallLoadKNm : 0.0;
+  // Exterior walls carry the wall load; an interior line carries none. The wall
+  // weight itself is null when the project has no loads, and the guard below
+  // returns before it is used.
+  final wall = exterior ? (model.wallLoadKNm ?? 0.0) : 0.0;
   final designLoad = model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;
@@ -255,6 +258,9 @@ BeamLineDesign? designBeamLineWithLoads(
   // splits the panel reduction into the dead part and the live part so the
   // live load can be patterned on its own.
   final lm = model.loads;
+  // The design load above comes from these loads, so a null one has already
+  // returned: a beam line with no loads is a beam line for another building.
+  if (lm == null) return null;
   final live = lm.liveKnm2;
   final lamL = designLoad <= 0 || live == null
       ? 0.0

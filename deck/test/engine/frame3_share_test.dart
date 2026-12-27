@@ -9,12 +9,17 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart';
 import 'package:astruct/engine/design/frame/frame3d.dart';
 
 void main() {
   test('a shared reduction answers exactly as its own does', () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),);
     final mf = frame3ForModel(
       model,
       fcuMpa: 30,
@@ -22,12 +27,14 @@ void main() {
       fyForBeams: 400,
     );
 
+    // The frame is built on the test's own loads, so it is there.
+    final ModelFrame3 built = mf!;
     final share = Frame3Share();
-    final first = mf.frame.solve(share: share);
-    final shared = mf.frame.solve(share: share);
+    final first = built.frame.solve(share: share);
+    final shared = built.frame.solve(share: share);
     expect(share.reuses, greaterThan(0), reason: 'the second solve reused it');
 
-    final alone = mf.frame.solve();
+    final alone = built.frame.solve();
 
     for (var m = 0; m < alone.memberForces.length; m++) {
       final a = alone.memberForces[m];
@@ -51,15 +58,20 @@ void main() {
   });
 
   test('the envelope keeps its moments when the reduction is shared', () {
-    final model = BuildingModel();
-    Frame3Envelope envelope() => frame3Envelope(
+    final model = BuildingModel(
+      // reference() here is not the project's loads: it is a fixed set so the
+      // test has a building at all. A test that checks the refusal builds one
+      // with no loads on purpose.
+      loads: LoadModel.reference(),);
+    Frame3Envelope? envelope() => frame3Envelope(
       model,
       fcuMpa: 30,
       fcuForBeams: 30,
       fyForBeams: 400,
     );
-    final a = envelope();
-    final b = envelope();
+    // The envelope is built on the test's own loads, so it is there.
+    final Frame3Envelope a = envelope()!;
+    final Frame3Envelope b = envelope()!;
     expect(b.moments.length, a.moments.length);
     for (var i = 0; i < a.moments.length; i++) {
       expect(b.moments[i].momentXKNm, a.moments[i].momentXKNm);

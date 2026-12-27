@@ -8,6 +8,7 @@ import '../screens/plan_editor_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
+import '../screens/loads/loads_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
@@ -43,13 +44,23 @@ class AppShell extends StatelessWidget {
             : app.navId == 'inputs'
             ? const InputsScreen()
             : app.navId == 'slabs'
-            ? const SlabScreen()
+            ? SlabScreen(model: app.model)
             : app.navId == 'flat_slab'
             ? const FlatSlabScreen()
             : app.navId == 'footings'
             ? const FootingsScreen()
             : app.navId == 'plan'
             ? const PlanEditorScreen()
+            : app.navId == 'loads'
+            ? LoadsScreen(
+                project: app.project,
+                slabThicknessMm: (app.project?.maybeNumber(
+                          'model',
+                          'slabThicknessM',
+                        ) ??
+                        0) *
+                    1000,
+              )
             : PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );

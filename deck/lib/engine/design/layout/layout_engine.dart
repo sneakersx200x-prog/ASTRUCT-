@@ -108,16 +108,35 @@ const double kTwoWayRatioLimit = 2.0;
 
 /// ---------------------------------------------------------------- geometry --
 
-/// Unsigned area of a closed polygon, m2.
-double polygonArea(List<SitePoint> poly) {
-  if (poly.length < 3) return 0;
+/// The area of a closed polygon in m2, or null with the reason it has none.
+///
+/// A polygon whose sides cross has no area: the shoelace sum cancels and the
+/// answer comes back 0.00, which reads like a measurement. A 10.00 m square
+/// with its corners reordered into a bow-tie is answered 0.00 m2 by the
+/// arithmetic, and that zero then flows into whatever the caller does with it.
+///
+/// So the crossing is refused here and the caller has to say what it means
+/// instead of inheriting a zero it did not ask for. The plot boundary already
+/// asks this question in problems(); the openings and the clipped cells did
+/// not, and that is what this return type is for.
+({double? area, String? refusal}) polygonAreaResult(List<SitePoint> poly) {
+  if (poly.length < 3) {
+    return (area: null, refusal: 'fewer than three corners');
+  }
+  if (!polygonIsSimple(poly)) {
+    return (area: null, refusal: 'the boundary crosses itself');
+  }
   var a = 0.0;
   for (var i = 0; i < poly.length; i++) {
     final p = poly[i], q = poly[(i + 1) % poly.length];
     a += p.x * q.y - q.x * p.y;
   }
-  return a.abs() / 2;
+  return (area: a.abs() / 2, refusal: null);
 }
+
+/// The area, or null when the polygon has none. See [polygonAreaResult] for the
+/// reason; a caller that needs to say why it refused reads that one.
+double? polygonArea(List<SitePoint> poly) => polygonAreaResult(poly).area;
 
 bool _onSegment(SitePoint a, SitePoint b, SitePoint p) {
   final cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
@@ -646,7 +665,7 @@ class SiteInput {
       out.add(
         'The plot boundary crosses itself, so it has no area to lay out.',
       );
-    } else if (polygonArea(boundary) < 1) {
+    } else if (polygonArea(boundary)! < 1) {
       out.add('The plot area is under 1 m2.');
     }
     if (floors == null || floors! < 1) out.add('Number of floors is missing.');
@@ -668,6 +687,12 @@ class SiteInput {
     }
     if (slopePercent != null && slopeDirectionDeg == null) {
       out.add('A slope was entered without the direction it falls in.');
+    }
+    for (var i = 0; i < openings.length; i++) {
+      final r = polygonAreaResult(openings[i]);
+      if (r.refusal != null) {
+        out.add('Opening ${i + 1} takes no floor out: ${r.refusal}.');
+      }
     }
     return out;
   }
@@ -1380,7 +1405,9 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   }
 
   final poly = _normaliseBoundary(input.boundary);
-  final area = polygonArea(poly);
+  // problems() ran above and refuses a boundary that crosses itself, so this
+  // one is simple and has an area.
+  final area = polygonArea(poly)!;
   final columnSide = input.columnSideM ?? kDefaultColumnSideM;
   final spacing = input.minSpacingM ?? minColumnSpacingFor(columnSide);
   final thickness = input.slabThicknessMm!;
@@ -1509,7 +1536,11 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       if (xs.isEmpty || ys.isEmpty) continue;
       final x0 = xs.reduce(math.min), x1 = xs.reduce(math.max);
       final y0 = ys.reduce(math.min), y1 = ys.reduce(math.max);
-      openingPart += polygonArea(_clipToRect(cell, x0, y0, x1, y1));
+      // A clip can come back degenerate - an opening that covers a cell edge
+      // leaves two points or a sliver that touches itself. Such a clip covers
+      // no floor, so it takes nothing out of the cell, and zero is the true
+      // answer here rather than a substitute for a missing one.
+      openingPart += polygonArea(_clipToRect(cell, x0, y0, x1, y1)) ?? 0;
     }
     cells.add(cell);
     openingParts.add(openingPart);
@@ -1544,7 +1575,10 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   for (var k = 0; k < order.length; k++) {
     final idx = order[k];
     final c = frame.candidates[idx];
-    final a = math.max(0.0, polygonArea(cells[idx]) - openingParts[idx]);
+    // The openings were clipped to this cell before they were summed, so the
+    // difference cannot be negative except by floating point, which is all this
+    // max is for. The cell itself is a clip of a simple boundary by a rectangle.
+    final a = math.max(0.0, polygonArea(cells[idx])! - openingParts[idx]);
     final offset = slope == 0
         ? 0.0
         : -(c.at.dot(slopeDir) - projMin) * slope / 100;
@@ -1606,7 +1640,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       final u0 = frame.uMin + i * frame.baysU[i], u1 = u0 + frame.baysU[i];
       final v0 = frame.vMin + j * frame.baysV[j], v1 = v0 + frame.baysV[j];
       final cell = _clipToRect(framePoly, u0, v0, u1, v1);
-      if (cell.length < 3 || polygonArea(cell) < 0.05) continue;
+      final cellArea = polygonArea(cell);
+      if (cell.length < 3 || cellArea == null || cellArea < 0.05) continue;
       rawCells[i][j] = [for (final p in cell) frame.toSite(p.x, p.y)];
       present[i][j] = true;
     }
@@ -1650,7 +1685,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         liveKnm2: live,
       );
       final tReq = t.requiredMm;
-      final cellArea = polygonArea(cell);
+      // The same clip as above, so the area is there.
+      final cellArea = polygonArea(cell)!;
       panels.add(
         LayoutPanel(
           i: i,
@@ -1890,7 +1926,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
             'it removes is not carried by the columns whose cells touch it.',
         [
           input.openings
-              .fold<double>(0, (a, o) => a + polygonArea(o))
+              .fold<double>(0, (a, o) => a + (polygonArea(o) ?? 0))
               .toStringAsFixed(2),
           '${frame.inOpening}',
         ],
@@ -2083,7 +2119,11 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     orientationsTried: orientations.length,
     trials: trials,
     levelDropM: levelDrop,
-    openingAreaM2: input.openings.fold<double>(0, (a, o) => a + polygonArea(o)),
+    // An opening that crosses itself takes no floor out and is refused in
+    // problems(); it contributes nothing here, which is why the null is read as
+    // zero in this sum only.
+    openingAreaM2:
+        input.openings.fold<double>(0, (a, o) => a + (polygonArea(o) ?? 0)),
     columnsInOpening: frame.inOpening,
     mergedCandidates: frame.merged,
     droppedNearBoundary: frame.dropped,
@@ -2107,7 +2147,9 @@ double polygonAreaInRect(
   double y1,
 ) {
   if (polygon.length < 3) return 0;
-  return polygonArea(_clipToRect(polygon, x0, y0, x1, y1));
+  // A clip can come back degenerate when the rectangle shares an edge with the
+  // polygon; such a clip covers no floor, so zero is its true area.
+  return polygonArea(_clipToRect(polygon, x0, y0, x1, y1)) ?? 0;
 }
 
 /// The area each of [points] carries: its Voronoi cell clipped to the plot, less
@@ -2134,19 +2176,25 @@ List<double> tributaryAreas({
         ci,
       );
     }
-    var area = polygonArea(cell);
+    // The cell is built from midpoints and a centroid, and a duplicate or a
+    // point on the boundary can make it touch itself. A cell with no area
+    // carries no floor, so zero is the true answer here, not a stand-in.
+    var area = polygonArea(cell) ?? 0;
     for (final o in openings) {
       final xs = [for (final p in o) p.x], ys = [for (final p in o) p.y];
       if (xs.isEmpty || ys.isEmpty) continue;
+      // A clip can come back degenerate when the opening covers an edge of the
+      // cell; such a clip covers no floor and takes nothing out.
       area -= polygonArea(
-        _clipToRect(
-          cell,
-          xs.reduce(math.min),
-          ys.reduce(math.min),
-          xs.reduce(math.max),
-          ys.reduce(math.max),
-        ),
-      );
+            _clipToRect(
+              cell,
+              xs.reduce(math.min),
+              ys.reduce(math.min),
+              xs.reduce(math.max),
+              ys.reduce(math.max),
+            ),
+          ) ??
+          0;
     }
     out.add(math.max(0.0, area));
   }

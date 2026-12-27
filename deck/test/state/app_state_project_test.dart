@@ -59,6 +59,19 @@ void main() {
     made.setValue('model', 'columnSideM', 0.50);
     made.setValue('model', 'beamWidthM', 0.25);
     made.setValue('model', 'slabThicknessM', 0.16);
+    // The loads are inputs of the building: a project with geometry and no
+    // loads has no model to design on, so this fixture carries them.
+    made.setValue('loads', 'gConc', 25);
+    made.setValue('loads', 'finishes', 1.5);
+    made.setValue('loads', 'plaster', 0.5);
+    made.setValue('loads', 'partitions', 1.0);
+    made.setValue('loads', 'extra', 0.5);
+    made.setValue('loads', 'roofFinishes', 2.0);
+    made.setValue('loads', 'live', 2.0);
+    made.setValue('loads', 'roofLive', 1.5);
+    made.setValue('wall', 'brick', 'red_25x12x6');
+    made.setValue('wall', 'thicknessMm', 250.0);
+    made.setValue('wall', 'plasterMm', 20.0);
     expect((await writer.saveProject()).ok, isTrue);
 
     final reader = AppState(store: ProjectStore(files: files));
@@ -140,4 +153,50 @@ void main() {
     expect(made.numbers('model', 'storeyHeights', const <double>[]), isEmpty);
     expect(made.modules['model'].toString().contains('3.1'), isFalse);
   });
+  test('a project with geometry and no loads has no model, and names the key', () {
+    final Project p = Project(name: 'no loads');
+    p.setValue('model', 'xSpans', <double>[4, 4, 4]);
+    p.setValue('model', 'ySpans', <double>[5, 5]);
+    p.setValue('model', 'floors', 3);
+    p.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
+    p.setValue('model', 'columnSideM', 0.50);
+    p.setValue('model', 'beamWidthM', 0.25);
+    p.setValue('model', 'slabThicknessM', 0.16);
+    final AppState state = AppState();
+    state.openProject(p);
+    // Every dimension is there and the building still cannot be designed: a
+    // model on the workbook's 2.00 kN/m2 is a building nobody described.
+    expect(state.model, isNull);
+    expect(state.modelGaps, contains('loads.live'));
+    expect(state.modelGaps, contains('loads.finishes'));
+  });
+
+  test('a project with its loads designs on them, not on the reference 2.00', () {
+    final Project p = Project(name: 'with loads');
+    p.setValue('model', 'xSpans', <double>[4, 4, 4]);
+    p.setValue('model', 'ySpans', <double>[5, 5]);
+    p.setValue('model', 'floors', 3);
+    p.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
+    p.setValue('model', 'columnSideM', 0.50);
+    p.setValue('model', 'beamWidthM', 0.25);
+    p.setValue('model', 'slabThicknessM', 0.16);
+    p.setValue('loads', 'gConc', 25);
+    p.setValue('loads', 'finishes', 1.5);
+    p.setValue('loads', 'plaster', 0.5);
+    p.setValue('loads', 'partitions', 1.0);
+    p.setValue('loads', 'extra', 0.5);
+    p.setValue('loads', 'roofFinishes', 2.0);
+    // 3.00 and not the reference's 2.00: the design load has to carry the
+    // number the engineer entered.
+    p.setValue('loads', 'live', 3.0);
+    p.setValue('loads', 'roofLive', 1.5);
+    p.setValue('wall', 'brick', 'red_25x12x6');
+    p.setValue('wall', 'thicknessMm', 250.0);
+    p.setValue('wall', 'plasterMm', 20.0);
+    final AppState state = AppState();
+    state.openProject(p);
+    expect(state.model, isNotNull);
+    expect(state.model!.loads!.liveKnm2, 3.0);
+  });
+
 }

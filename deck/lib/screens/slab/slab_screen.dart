@@ -6,7 +6,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_engine.dart';
+import '../../engine/design/slab/slab_two_way.dart';
+import '../../engine/design/slab/two_way_from_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -32,13 +35,17 @@ const List<SlabField> kSlabFields = <SlabField>[
 ];
 
 class SlabScreen extends StatefulWidget {
-  const SlabScreen({super.key, this.project, this.save});
+  const SlabScreen({super.key, this.project, this.save, this.model});
 
   /// The open project, or null when none is open.
   final Project? project;
 
   /// How a changed project is written back. Given in a test.
   final Future<SaveResult> Function(Project)? save;
+
+  /// The building the project holds. The panel's spans and its load come from
+  /// here, not from a second copy of them on this screen.
+  final BuildingModel? model;
 
   @override
   State<SlabScreen> createState() => _SlabScreenState();
@@ -103,6 +110,20 @@ class _SlabScreenState extends State<SlabScreen> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final SlabInputs? inputs = _inputs;
+    // The panel the steel is shown for: the first bay of the grid, with the
+    // grades the screen holds. Null while the model has no loads or the grades
+    // are not entered, and then the card says which one it is waiting for.
+    final TwoWayDesign? panel = widget.model == null || inputs == null
+        ? null
+        : twoWayPanelFromModel(
+            widget.model!,
+            i: 0,
+            j: 0,
+            fcu: inputs.fcu,
+            fy: inputs.fy,
+            coverMm: inputs.cover,
+            barMm: inputs.barDiameter,
+          );
     final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -203,6 +224,45 @@ class _SlabScreenState extends State<SlabScreen> {
                   ),
             ],
           ),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Two-way steel'),
+          subtitle: panel == null
+              ? tr('Not computed')
+              : tr('the first bay, with the load the project carries'),
+          child: panel == null
+              ? Text(
+                  '${tr('Not computed')} — ${tr('missing')}: '
+                  '${widget.model == null ? tr('the building and its loads') : tr('the grades')}',
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    for (final (String, double) row in <(String, double)>[
+                      ('Bottom, short span', panel.asPosShort),
+                      ('Top, short span', panel.asNegShort),
+                      ('Bottom, long span', panel.asPosLong),
+                      ('Top, long span', panel.asNegLong),
+                      ('Minimum per metre', panel.asMinPerMetreMm2),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(tr(row.$1), style: ts(context, size: 13)),
+                            ),
+                            Text(
+                              '${row.$2.toStringAsFixed(0)} mm²/m',
+                              style: ts(context, size: 14, weight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
         ),
       ],
     );

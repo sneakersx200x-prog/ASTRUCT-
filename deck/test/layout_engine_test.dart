@@ -829,6 +829,30 @@ void main() {
   });
 
   group('an opening in the slab', () {
+    // An opening whose sides cross is not a hole: it has no area, so it takes
+    // no floor out and no grid position with it. The boundary says this itself
+    // ('The plot boundary crosses itself...'), and an opening is named by its
+    // number so the person can find the one to fix.
+    test('a crossing opening is refused by name, not summed as zero', () {
+      final crossing = [
+        const SitePoint(8, 5),
+        const SitePoint(12, 10),
+        const SitePoint(12, 5),
+        const SitePoint(8, 10),
+      ];
+      final input = SiteInput(
+        boundary: rectangleBoundary(20, 15),
+        floors: 5,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 140,
+        fyMpa: 400,
+        fcuMpa: 30,
+        openings: [crossing],
+      );
+      expect(input.problems(), contains(contains('Opening 1 takes no floor out')));
+      expect(polygonArea(crossing), isNull);
+    });
+
     final opening = [
       const SitePoint(8, 5),
       const SitePoint(12, 5),
@@ -1075,6 +1099,108 @@ void main() {
     test('a span that was not entered gives 0, not a division', () {
       expect(beta(0, 6, 2, 0), 0);
       expect(beta(4, 0, 2, 0), 0);
+    });
+  });
+
+
+  // -------------------------------------------------------------------------
+  // The three geometry helpers, which the 64 moved tests never touched.
+  //
+  // polygonArea is called three times elsewhere in lib, so a wrong answer here
+  // is a wrong area on a real plot, not a wrong number in a test.
+  // -------------------------------------------------------------------------
+  group('polygonArea, distanceToBoundary and polygonIsSimple', () {
+    // A 3-4-5 triangle: base 3.00 m, height 4.00 m, area 3*4/2 = 6.00 m2.
+    const tri = [
+      SitePoint(0, 0),
+      SitePoint(3, 0),
+      SitePoint(0, 4),
+    ];
+    // A 10.00 m square: 10*10 = 100.00 m2.
+    const square = [
+      SitePoint(0, 0),
+      SitePoint(10, 0),
+      SitePoint(10, 10),
+      SitePoint(0, 10),
+    ];
+    // An L-shaped plot, the shape a real boundary takes: a 12.00 x 8.00 block
+    // plus a 7.00 x 6.00 leg, 96.00 + 42.00 = 138.00 m2.
+    const lPlot = [
+      SitePoint(0, 0),
+      SitePoint(12, 0),
+      SitePoint(12, 8),
+      SitePoint(7, 8),
+      SitePoint(7, 14),
+      SitePoint(0, 14),
+    ];
+
+    test('a triangle is base times height over two', () {
+      expect(polygonArea(tri), closeTo(6.0, 1e-9));
+    });
+
+    test('a square is its side squared', () {
+      expect(polygonArea(square), closeTo(100.0, 1e-9));
+    });
+
+    test('an L-shaped plot is the sum of its two blocks', () {
+      expect(polygonArea(lPlot), closeTo(138.0, 1e-9));
+    });
+
+    test('the winding direction does not change the area', () {
+      final reversed = lPlot.reversed.toList();
+      expect(polygonArea(reversed), closeTo(138.0, 1e-9));
+    });
+
+    // 2.00 m inside the left side of the 10.00 m square: the nearest edge is
+    // x = 0, so the distance is 2.00. At the centre it is 5.00. A point 3.00 m
+    // past the right side is 3.00 from the boundary.
+    test('the distance to the boundary is the distance to the nearest side', () {
+      expect(distanceToBoundary(square, const SitePoint(2, 5)), closeTo(2.0, 1e-9));
+      expect(distanceToBoundary(square, const SitePoint(5, 5)), closeTo(5.0, 1e-9));
+      expect(distanceToBoundary(square, const SitePoint(13, 5)), closeTo(3.0, 1e-9));
+    });
+
+    // A bow-tie: the vertices cross, so two sides meet somewhere that is not a
+    // vertex. A square and a triangle do not.
+    const bowTie = [
+      SitePoint(0, 0),
+      SitePoint(10, 10),
+      SitePoint(10, 0),
+      SitePoint(0, 10),
+    ];
+
+    test('a square and a triangle are simple, a bow-tie is not', () {
+      expect(polygonIsSimple(square), isTrue);
+      expect(polygonIsSimple(tri), isTrue);
+      expect(polygonIsSimple(bowTie), isFalse);
+    });
+
+    test('fewer than three points is not simple', () {
+      expect(polygonIsSimple(const [SitePoint(0, 0), SitePoint(1, 1)]), isFalse);
+    });
+
+    // A bow-tie has no area. The shoelace sum cancels and answers 0.00, which
+    // reads like a measurement, so the function refuses it instead: null, with
+    // the reason, and every caller has to decide what to say. The plot boundary
+    // says 'The plot boundary crosses itself, so it has no area to lay out.';
+    // an opening is named by its number in problems().
+    test('a polygon that crosses itself has no area, and says why', () {
+      expect(polygonIsSimple(bowTie), isFalse);
+      expect(polygonArea(bowTie), isNull);
+      expect(polygonAreaResult(bowTie).refusal, 'the boundary crosses itself');
+    });
+
+    test('a polygon with fewer than three corners has no area either', () {
+      expect(polygonArea(const [SitePoint(0, 0), SitePoint(3, 0)]), isNull);
+      expect(
+        polygonAreaResult(const [SitePoint(0, 0), SitePoint(3, 0)]).refusal,
+        'fewer than three corners',
+      );
+    });
+
+    test('the simple polygons still answer their area', () {
+      expect(polygonAreaResult(lPlot).refusal, isNull);
+      expect(polygonAreaResult(lPlot).area, closeTo(138.0, 1e-9));
     });
   });
 
