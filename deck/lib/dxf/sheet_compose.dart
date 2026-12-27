@@ -379,14 +379,28 @@ class SheetComposer {
       // (it is the mark a schedule is keyed by) and is drawn once.
       final scaleAr = SheetFrame.arabicOf('Scale');
       final arabicLabel = frame.language == SheetLanguage.arabic && scaleAr != null;
+      // The label is a pair on an Arabic plate, like every other label: the
+      // element's name in Arabic, and the mark's English under it. One line in
+      // Latin among pairs reads as a label somebody forgot.
+      final labelAr = frame.language.say(v.label);
       doc.text(
-        v.label,
+        labelAr,
         x: left + placedW / 2,
         y: bottom - frame.u(labelMm) * 1.5,
         heightMm: frame.u(labelMm),
         layer: _textLayer,
         align: DxfAlign.centre,
       );
+      if (labelAr != v.label) {
+        doc.text(
+          v.label,
+          x: left + placedW / 2,
+          y: bottom - frame.u(labelMm) * 2.6,
+          heightMm: frame.u(labelMm * 0.55),
+          layer: _textLayer,
+          align: DxfAlign.centre,
+        );
+      }
       doc.text(
         arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
         x: left + placedW / 2,

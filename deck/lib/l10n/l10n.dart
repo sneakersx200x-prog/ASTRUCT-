@@ -1861,6 +1861,12 @@ const Map<String, String> _ar = {
   // are already in this file for the walls' rows; these are the four headers,
   // the word for a row with no number, and the steel line.
   'MARK': 'العلامة',
+  // The views' labels: the element's name with its mark, as a pair on an
+  // Arabic plate.
+  'WALL W1': 'حيطة W1',
+  'STAIR ST1': 'قلبة ST1',
+  'COMBINED FOOTING CF1': 'قاعدة مشتركة CF1',
+  'PILE CAP PC1': 'قاعدة خازوق PC1',
   'Piles are not drawn on this sheet: the pile layout is {0}.':
       'الخوازيق مش مرسومة على اللوحة دي: تخطيط الخوازيق في اللوحة {0}.',
   // The slab's drawing.
