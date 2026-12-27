@@ -49,6 +49,13 @@ class ColumnDxf {
     required double confineLengthMm,
     required double asProvidedMm2,
     required double asMinMm2,
+
+    /// The magnified axial the minimum steel was worked out from, and the
+    /// ratio it was worked out at. A minimum printed without the load that
+    /// produced it is a number a reader cannot check: this column's floor comes
+    /// from 8,376.8 kN, not from the 1,500 kN on the card.
+    required double pdKN,
+    required double muPct,
     String revision = 'A',
     double plotScale = 20,
     DateTime? date,
@@ -108,6 +115,8 @@ class ColumnDxf {
       confineLengthMm: confineLengthMm,
       asProvided: asProvidedMm2,
       asMin: asMinMm2,
+      pdKN: pdKN,
+      muPct: muPct,
       heightM: heightM,
     );
     _titleStrip(
@@ -294,6 +303,8 @@ class ColumnDxf {
     required double confineLengthMm,
     required double asProvided,
     required double asMin,
+    required double pdKN,
+    required double muPct,
     required double heightM,
   }) {
     var at = y;
@@ -307,7 +318,13 @@ class ColumnDxf {
     row('TIES Ø${_whole(tieDia)} @ ${_whole(endSpacing)} c/c over '
         '${_whole(confineLengthMm)} mm');
     row('TIES Ø${_whole(tieDia)} @ ${_whole(midSpacing)} c/c elsewhere');
+    // The load and the ratio beside the minimum: the floor is a function of
+    // them, and a reader who has the number without them cannot check it.
     row('As ${_whole(asProvided)} mm2 provided, min ${_whole(asMin)} mm2');
+    row('(Pd ${pdKN.toStringAsFixed(1)} kN, mu ${muPct.toStringAsFixed(2)} %)');
+    // The clause is not in the engine yet, and a clause guessed from memory on
+    // a shop drawing is worse than a gap that shows.
+    row('[clause - pending]', size: 60);
     row('HEIGHT ${heightM.toStringAsFixed(2)} m');
     row('ECP 203-2025 · dimensions in mm', size: 60);
     row('bar call from the schedule', size: 60);
