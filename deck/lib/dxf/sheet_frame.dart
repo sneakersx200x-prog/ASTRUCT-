@@ -530,7 +530,7 @@ class SheetFrame {
         continue;
       }
       final last = atoms.last;
-      final afterNumber = RegExp(r'[0-9٠-٩]$').hasMatch(last);
+      final afterNumber = RegExp(r'[0-9\u0660-\u0669]$').hasMatch(last);
       if (_unit.hasMatch(w) && afterNumber) {
         // The unit stays with its number, as one atom.
         atoms[atoms.length - 1] = '$last $w';
