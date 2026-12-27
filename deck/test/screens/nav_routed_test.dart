@@ -20,14 +20,17 @@ import '../../lib/data/routed_pages.dart';
 /// This list may only shrink. When a page lands, its id leaves the list in the
 /// same commit that adds it to [kRoutedPages].
 const Set<String> kUnroutedNavIds = <String>{
-  'layout',
-  'loads',
-  'beams',
-  'columns',
-  'boq',
-  'mix',
-  'reports',
-  'tables',
+  // Every one of these is a page the port has not carried over yet. The reason
+  // is the same for all eight and it is the state of the tree, not a decision:
+  // deck/lib/screens has no file for them, so there is nothing to route to.
+  'layout',   // the grid and layout editor: not ported
+  'loads',    // the loads screen: not ported
+  'beams',    // beams: engine ported, screen not
+  'columns',  // columns: engine ported, screen not
+  'boq',      // quantities: the results board is being built
+  'mix',      // concrete mix: not ported
+  'reports',  // reports: not ported
+  'tables',   // code tables: not ported
 };
 
 void main() {
