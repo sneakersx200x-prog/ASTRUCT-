@@ -148,6 +148,11 @@ class StairViewPainter extends CustomPainter {
   @visibleForTesting
   final List<List<Offset>> paintedDims = <List<Offset>>[];
 
+  /// The points each drawn dimension measures between, in pixels: the features,
+  /// before the offset that puts the number outside the drawing.
+  @visibleForTesting
+  final List<List<Offset>> paintedDimTargets = <List<Offset>>[];
+
   /// Everything this painter actually put ink on, in pixels of its own canvas.
   ///
   /// The cell a view is given is measured by the composer, and the composer
@@ -171,6 +176,14 @@ class StairViewPainter extends CustomPainter {
   }
 
   Rect? _clip;
+
+  /// The box the drawing's own solid marks occupy - lines, circles, bars - with
+  /// the dimensions and their guides left out. A dimension is a claim about
+  /// something inside this box; one that reaches outside it is measuring a
+  /// shape the view does not show.
+  Rect? _solid;
+  @visibleForTesting
+  Rect? get solidBounds => _solid;
 
   void _seePoints(Offset a, Offset b) => _see(Rect.fromPoints(a, b));
 
@@ -282,6 +295,8 @@ class StairViewPainter extends CustomPainter {
           s.layer == SheetLayer.rebar ||
           s.layer == SheetLayer.hidden) {
         paintedLines.add(<Offset>[at(s.a), at(s.b)]);
+        final Rect r = Rect.fromPoints(at(s.a), at(s.b));
+        _solid = _solid == null ? r : _solid!.expandToInclude(r);
       }
       // The geometry's own witness lines are guides, not entities: a dimension
       // may end on one, and a witness is not something a builder builds.
@@ -521,6 +536,11 @@ class StairViewPainter extends CustomPainter {
       if (d < best) best = d;
     }
     final double limit = paper == null ? 40 : paper!.px(12);
+    // And the point has to be about this drawing: a dimension whose end sits
+    // outside the box the solid marks occupy is measuring a shape the view does
+    // not show - the SECTION's `t 150` sat at x = 1480 in a section 1100 wide.
+    final Rect? solid = _solid;
+    if (solid != null && !solid.inflate(limit).contains(measured)) return false;
     if (best > limit) return false;
     final Offset entity =
         best < 1e-6 ? measured : (_nearestOnLines(measured) ?? measured);
@@ -569,6 +589,7 @@ class StairViewPainter extends CustomPainter {
       return;
     }
     paintedDims.add(<Offset>[a2, b2]);
+    paintedDimTargets.add(<Offset>[a, b]);
     canvas.drawLine(a2, b2, paint);
     final Offset u = Offset(dir.dx / len, dir.dy / len) * 4;
     final Offset nn = Offset(-dir.dy / len, dir.dx / len) * 4;

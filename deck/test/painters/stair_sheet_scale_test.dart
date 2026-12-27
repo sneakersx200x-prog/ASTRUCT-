@@ -192,6 +192,19 @@ void main() {
         ...vp.paintedLines,
         ...vp.paintedWitnesses,
       ];
+      // Every dimension that was drawn is about something inside the view: its
+      // ends are in the box the solid marks occupy, not off measuring a shape
+      // this view does not show.
+      final Rect? solid = vp.solidBounds;
+      expect(solid, isNotNull, reason: c.view.title);
+      for (final List<Offset> target in vp.paintedDimTargets) {
+        expect(solid!.inflate(2).contains(target[0]), isTrue,
+            reason: '${c.view.title}: a dimension measures outside the drawing '
+                'at ${target[0]}');
+        expect(solid.inflate(2).contains(target[1]), isTrue,
+            reason: '${c.view.title}: a dimension measures outside the drawing '
+                'at ${target[1]}');
+      }
       for (final List<Offset> dim in vp.paintedDims) {
         expect(_onAnyLine(dim[0], guides), isTrue,
             reason: '${c.view.title}: a dimension ends on empty paper at '
