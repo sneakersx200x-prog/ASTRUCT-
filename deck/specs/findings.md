@@ -145,7 +145,7 @@ numbers: bar count x cut length x d^2/162.2, and the lap at 1.3 Ld (cl
 | Column C1-G1, main 8 x 16 mm over 9.50 m | 8 x 9.50 x 1.5783 = **119.951** | **119.951** |
 | Column C1-G1, lap 8 bars at 1.3 x Ld, Ld 0.80 m | 8 x 1.040 x 1.5783 = **13.131** | **13.131** |
 | Column C1-G1, outer ties 64 at 1.760 m | 64 x 1.760 x 0.3946 = **44.445** | **44.445** |
-| Column C1-G1, inner ties | 26.667 kg implies 1.055 m a tie, and the detail prints only the outer's 1.760 m | **26.667** |
+| Column C1-G1, inner ties | 44.445 x 0.6 x 1 = **26.667** (the sheet's allowance) | **26.667** |
 | Waste, 8 % of the four measured items | 0.08 x 30,141.89 = **2,411.35** | **2,411.4** |
 
 The first hand figure for the lap was 16.414 kg, from assuming Ld = 1.00 m. The
@@ -153,9 +153,11 @@ engine's 13.131 is 8 x 1.040 x 1.5783, i.e. Ld = 0.80 m for 16 mm at fcu 30 /
 fy 400. The difference was in the assumption, not in the engine - which is what
 a hand check is for.
 
-**One number does not hand-check: the inner ties.** `StirrupDetail` prints the
-outer tie's cut length and count, and the inner tie's weight, but not the inner
-tie's own length, so 26.667 kg cannot be reproduced from the row. It implies
-1.055 m per inner tie against the outer's 1.760 m, which is plausible - a tie
-round one bar is shorter - but plausible is not checked. The detail should carry
-the inner tie's cut length the way it carries the outer's.
+**The inner ties check, and they are an allowance, not a length.** The first
+reading of 26.667 kg was that it implies a 1.055 m tie, which the detail does not
+print; the second reading is the right one - `innerTieWeightFactor` = 0.6, so the
+inner tie counts as **0.6 of the outer tie's weight**, per the sheet, and
+44.445 x 0.6 x 1 = 26.667 exactly. That is a **weight allowance standing in for a
+length**, the same kind of assumption as the 8 % waste: the sheet does not
+measure the inner tie, it discounts the outer one. Recorded here so nobody reads
+26.667 kg as a measured tie.
