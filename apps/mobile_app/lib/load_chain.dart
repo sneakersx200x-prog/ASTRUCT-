@@ -313,7 +313,11 @@ class LoadChain {
     final own = arrivingAt(columnId)
         .where((l) => l.from == kSelfWeight)
         .fold(0.0, (a, l) => a + l.loadKN);
-    return perFloor * floors + own;
+    // The building's floors, not this chain's: a chain built with an override
+    // of one storey is still the same building, and a footing sized on one
+    // floor's load is a footing under-designed by every other floor. The stage
+    // totals above were moved to buildingFloors and this one was left behind.
+    return perFloor * buildingFloors + own;
   }
 
   List<ChainLink> arrivingAt(String id) => [
