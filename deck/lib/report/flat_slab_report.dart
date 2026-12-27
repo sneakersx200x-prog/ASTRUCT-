@@ -1,0 +1,377 @@
+/// The flat slab's sheet: what the method was allowed to do, what it produced,
+/// what the column carries, and how the bars are set out.
+///
+/// The page is written from [FlatSlabResult] and nothing else: every number is a
+/// [Check] the engine made, printed with the clause it rests on, and a row that
+/// was not computed is printed as not computed rather than left out. A sheet that
+/// leaves out the row it could not compute is a sheet that reads as complete.
+///
+/// The state on the page is the same rule the screen uses: while the project
+/// still holds the app's own default values, the design has not run, so the page
+/// says NOT COMPUTED - not FAIL. FAIL means the arithmetic ran and came out over
+/// a limit, and saying it about numbers the engineer never gave is a lie about
+/// his building.
+library;
+
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../engine/design/slab/flat_slab.dart';
+import '../engine/input/project/project.dart';
+import '../engine/results/check.dart';
+import 'doc_l10n.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+
+class FlatSlabReport {
+  FlatSlabReport({
+    required this.lang,
+    required this.project,
+    required this.input,
+    required this.result,
+    this.member = 'Flat slab panel',
+    this.revision = 'A',
+    this.isDemo = false,
+    this.date,
+    this.sheetNumber = 1,
+    this.sheetCount = 2,
+    this.defaultFields = 0,
+  });
+
+  final String lang;
+  final Project project;
+  final FlatSlabInput input;
+  final FlatSlabResult result;
+  final String member;
+  final String revision;
+  final bool isDemo;
+  final DateTime? date;
+  final int sheetNumber;
+  final int sheetCount;
+
+  /// How many fields still hold the app's own suggested value. The sheet says
+  /// what the screen says: a page of defaults is not a design.
+  final int defaultFields;
+
+  String get projectName => project.name;
+
+  String _f(double? v, [int d = 0]) =>
+      v == null ? '-' : v.toStringAsFixed(d);
+
+  /// The state the page carries, in the same order the screen uses.
+  String get stateWord {
+    if (defaultFields > 0) return docTr(lang, 'NOT COMPUTED');
+    if (result.checks.any((c) => c.verdict == CheckVerdict.fail)) {
+      return docTr(lang, 'FAIL');
+    }
+    if (result.checks.any((c) => c.verdict == CheckVerdict.notComputed)) {
+      return docTr(lang, 'NOT COMPUTED');
+    }
+    return docTr(lang, 'PASS');
+  }
+
+  String get stateNote {
+    if (defaultFields > 0) {
+      return docTrf(
+        lang,
+        '{0} fields still hold the app\'s own default values, so no design has '
+        'run on this panel: the numbers below are the app\'s suggestions and not '
+        'the engineer\'s',
+        ['$defaultFields'],
+      );
+    }
+    final missing = result.checks
+        .where((c) => c.verdict == CheckVerdict.notComputed)
+        .map((c) => c.nameEn)
+        .toList();
+    if (missing.isEmpty) {
+      return docTr(lang, 'every row was computed and compared');
+    }
+    return docTrf(
+      lang,
+      'not computed: {0}',
+      [missing.join(', ')],
+    );
+  }
+
+  /// One row of the sheet: the label, the number, its unit, and where it came
+  /// from. A row with no number prints an em dash and carries no unit, because
+  /// "not computed kN" reads as an answer in kilonewtons.
+  pw.Widget _row(ReportFonts f, Check c, {String? unit}) {
+    final v = c.value;
+    final u = v == null ? '' : (unit ?? c.unit);
+    return ReportShell.row(
+      f,
+      lang,
+      c.nameEn,
+      v == null ? '\u2014' : _f(v, v.abs() < 10 ? 2 : 0),
+      u,
+      c.note(),
+      c.verdict.en,
+    );
+  }
+
+  pw.Page page(ReportFonts f) {
+    final conditions =
+        result.checks.where((c) => c.id.startsWith('condition')).toList();
+    final numbers = result.checks.where((c) => c.qualitative).toList();
+    final punching =
+        result.checks.where((c) => c.id == 'punching').toList();
+
+    final flow = <pw.Widget>[
+      ReportShell.heading(f, lang, 'THE METHOD AND ITS CONDITIONS'),
+      pw.SizedBox(height: 2),
+      for (final c in conditions) _row(f, c),
+      pw.SizedBox(height: 8),
+      ReportShell.heading(f, lang, 'THE NUMBERS'),
+      pw.SizedBox(height: 2),
+      for (final c in numbers) _row(f, c),
+      pw.SizedBox(height: 8),
+      if (punching.isNotEmpty) ...[
+        ReportShell.heading(f, lang, 'PUNCHING'),
+        pw.SizedBox(height: 2),
+        _row(f, punching.first, unit: 'kN'),
+        pw.SizedBox(height: 8),
+      ],
+      // The bars are on the second sheet, where a fixer reads them: one sheet
+      // that carries the method and the steel at once overflows, and the shell
+      // refuses to print a page it had to squeeze.
+    ];
+
+    return ReportShell.page(
+      f: f,
+      lang: lang,
+      member: member,
+      subtitle: docTrf(
+        lang,
+        'ECP 203-2025 \u00b7 flat slab \u00b7 the empirical method 6-2-5-5 \u00b7 '
+            '{0} mm, fcu {1}, fy {2}',
+        [_f(input.thicknessMm), _f(input.fcu), _f(input.fy)],
+      ),
+      projectName: projectName,
+      revision: revision,
+      date: date ?? DateTime.now(),
+      isDemo: isDemo,
+      meta: [
+        (docTr(lang, 'State'), stateWord),
+        (docTr(lang, 'Spans'), '${_f(input.spanXM, 2)} x '
+            '${_f(input.spanYM, 2)} m'),
+        (docTr(lang, 'Column'), '${_f(input.columnXmm)} x '
+            '${_f(input.columnYmm)} mm'),
+        (docTr(lang, 'Panel'), input.edge.label),
+      ],
+      flow: flow,
+      drawing: (height) => _FlatSlabSection(
+        f: f,
+        lang: lang,
+        input: input,
+        result: result,
+      ).build(height),
+      note: stateNote,
+      documentTitle: '$member \u2014 $projectName',
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      minDrawingHeight: 150,
+    );
+  }
+
+  /// The second sheet: the bars, in the terms a fixer sets them out in.
+  pw.Page detailingPage(ReportFonts f) {
+    final top = result.steel
+        .where((s) => s.moment.kind.contains('negative'))
+        .toList();
+    final bottom = result.steel
+        .where((s) => s.moment.kind.contains('positive'))
+        .toList();
+    final spanMiddle = result.steel
+        .where((s) => s.moment.kind.contains('span midspan'))
+        .toList();
+
+    pw.Widget band(String heading, List<FlatSlabSteel> bars) => pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        ReportShell.heading(f, lang, heading),
+        pw.SizedBox(height: 2),
+        for (final s in bars)
+          ReportShell.row(
+            f,
+            lang,
+            '${s.moment.direction} \u00b7 ${s.moment.strip}',
+            '${_f(s.barDiaMm)} @ ${_f(s.spacingMm)}',
+            'mm',
+            '${_f(s.asProvidedMm2)} mm2/m provided, '
+                '${_f(s.asRequiredMm2)} mm2/m required',
+            s.ok ? 'PASS' : 'FAIL',
+          ),
+        pw.SizedBox(height: 8),
+      ],
+    );
+
+    final length = input.midspanTopLengthMm;
+    final flow = <pw.Widget>[
+      ReportShell.heading(f, lang, 'THE SECTION'),
+      pw.SizedBox(height: 2),
+      ReportShell.row(f, lang, 'Thickness', _f(input.thicknessMm), 'mm',
+          'the panel it was designed for', 'INPUT'),
+      ReportShell.row(f, lang, 'Clear cover', _f(input.coverMm), 'mm',
+          'the durability and fire cover the project holds', 'INPUT'),
+      ReportShell.row(f, lang, 'Main bar', _f(input.barDiaMm), 'mm',
+          'the diameter the steel area works out to', 'INPUT'),
+      pw.SizedBox(height: 8),
+      band('BOTTOM STEEL', bottom),
+      band('TOP STEEL AT THE COLUMN FACES \u00b7 6-5', top),
+      band('TOP STEEL AT THE MIDDLE OF THE SPAN \u00b7 6-19', spanMiddle),
+      ReportShell.row(
+        f,
+        lang,
+        'Length of the span-middle top bars',
+        length == null ? '\u2014' : _f(length),
+        length == null ? '' : 'mm',
+        length == null
+            ? 'the clause gives the moment and not the length, and none is '
+                  'entered: the bars are drawn without a length rather than with '
+                  'one the app made up'
+            : 'entered by the engineer, not computed by the clause',
+        length == null ? 'NOT COMPUTED' : 'ENTERED',
+      ),
+    ];
+
+    return ReportShell.page(
+      f: f,
+      lang: lang,
+      member: '$member \u00b7 detailing',
+      subtitle: docTrf(
+        lang,
+        'bars, cover and thickness \u00b7 {0} mm slab \u00b7 fcu {1}',
+        [_f(input.thicknessMm), _f(input.fcu)],
+      ),
+      projectName: projectName,
+      revision: revision,
+      date: date ?? DateTime.now(),
+      isDemo: isDemo,
+      meta: [
+        (docTr(lang, 'State'), stateWord),
+        (docTr(lang, 'Sheet'), docTr(lang, 'detailing')),
+      ],
+      flow: flow,
+      drawing: (height) => _FlatSlabSection(
+        f: f,
+        lang: lang,
+        input: input,
+        result: result,
+      ).build(height),
+      note: stateNote,
+      documentTitle: '$member detailing \u2014 $projectName',
+      sheetNumber: sheetNumber + 1,
+      sheetCount: sheetCount,
+      minDrawingHeight: 150,
+    );
+  }
+}
+
+/// The section, on the page: the concrete, the bars, and the two groups of top
+/// steel drawn apart with the sentence that says they are not one bar.
+class _FlatSlabSection {
+  _FlatSlabSection({
+    required this.f,
+    required this.lang,
+    required this.input,
+    required this.result,
+  });
+
+  final ReportFonts f;
+  final String lang;
+  final FlatSlabInput input;
+  final FlatSlabResult result;
+
+  pw.Widget build(double height) {
+    final span = input.spanXM <= 0 ? 1.0 : input.spanXM;
+    final mid = input.midspanTopLengthMm;
+    return pw.Container(
+          height: height,
+          alignment: pw.Alignment.center,
+          child: pw.Column(
+            mainAxisAlignment: pw.MainAxisAlignment.center,
+            children: [
+              pw.CustomPaint(
+                size: PdfPoint(520, height * 0.45),
+                painter: (canvas, size) {
+                  final w = size.x;
+                  final top = size.y * 0.45;
+                  final t = (input.thicknessMm / 1000 / span) * w * 8;
+                  final ink = PdfColor.fromInt(0xFF222222);
+                  canvas
+                    ..setStrokeColor(ink)
+                    ..setLineWidth(0.8)
+                    ..drawRect(0, top, w, t)
+                    ..strokePath();
+                  // the columns
+                  final colW = (input.columnXmm / 1000 / span) * w;
+                  for (final x in [0.0, w]) {
+                    canvas
+                      ..drawRect(x - colW / 2, top - 14, colW, 14)
+                      ..strokePath();
+                  }
+                  // bottom steel
+                  canvas
+                    ..setStrokeColor(PdfColor.fromInt(0xCC2222))
+                    ..setLineWidth(1.1)
+                    ..moveTo(0, top + 3)
+                    ..lineTo(w, top + 3)
+                    ..strokePath();
+                  // the face bars, at both columns
+                  for (final x in [0.0, w]) {
+                    final dir = x == 0 ? 1.0 : -1.0;
+                    canvas
+                      ..moveTo(x, top - 3)
+                      ..lineTo(x + dir * w * 0.18, top - 3)
+                      ..strokePath();
+                  }
+                  // the span-middle bars, their own group, at the middle
+                  canvas
+                    ..setStrokeColor(PdfColor.fromInt(0xE07B00))
+                    ..setLineWidth(1.6)
+                    ..moveTo(w / 2 - 16, top - 3)
+                    ..lineTo(w / 2 + 16, top - 3)
+                    ..strokePath();
+                  for (final dx in [-16.0, 16.0]) {
+                    canvas
+                      ..moveTo(w / 2 + dx, top - 3)
+                      ..lineTo(w / 2 + dx, top + 4)
+                      ..strokePath();
+                  }
+                },
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                docTr(
+                  lang,
+                  'the bars at the column face and the bars at the middle of '
+                  'the span are two groups - not one continuous bar',
+                ),
+                style: f.t(7),
+                textAlign: pw.TextAlign.center,
+              ),
+              pw.SizedBox(height: 2),
+              pw.Text(
+                mid == null
+                    ? docTr(
+                        lang,
+                        'span-middle top bars: length \u2014 (the clause gives '
+                        'the moment, not the length)',
+                      )
+                    : docTrf(
+                        lang,
+                        'span-middle top bars: {0} mm (entered by the engineer)',
+                        [_f(mid)],
+                      ),
+                style: f.t(7, color: ReportShell.muted),
+                textAlign: pw.TextAlign.center,
+              ),
+            ],
+          ),
+        );
+  }
+
+  String _f(double v) => v == 0 ? '0' : v.toStringAsFixed(0);
+}
