@@ -17,5 +17,8 @@ asking. Above it, someone has to say what changed and that they looked.
 
 | `exposure_review_card.png` | new master | 25 % | Recorded from the Inputs screen as it is today: the screen is **still English** while the aggregate screen beside it is Arabic. The picture is right for the tree it was recorded on, and it will move the day `inputs_screen.dart` is translated - re-record it then, and read the new picture rather than accepting the diff. | yes - the exposure conflict notice, the 0 mm durability cover and the two cover verdicts all read as they should |
 
+| `project_data_360.png` | 21.8 % | 25 % | The Exposure class row read `cover/exposure`, the name the one-home work retired: nothing writes it any more, so the row was frozen on whatever was saved before the move. It now reads `model/exposureClass` and works the name out when it draws. | partly - the sheet above the fold renders as before; the Exposure class row sits below the fold in this 360x800 crop and was not read off the pixels, so what is verified here is the source key, not the drawn row |
+| `project_data_light_360.png` | 21.8 % | 25 % | The same row, the same fix, on the light sheet. | partly - same crop, same limit |
+
 A bypass recorded here is not a judgement that the new picture is right. It is a
 record of what was decided, by whom, and whether anyone looked.

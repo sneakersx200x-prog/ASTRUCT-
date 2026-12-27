@@ -29,6 +29,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/influence/truss_custom.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/layout_screen.dart';
 import 'package:astruct/panelled_screen.dart';
 import 'package:astruct/plan_screen.dart';
@@ -80,6 +81,37 @@ Future<void> reveal(WidgetTester tester, Finder field) async {
 
 /// ٢٥٠, the number he types into a millimetre field.
 const String twoFifty = '٢٥٠';
+
+/// The five numbers the screen needs before it will suggest a grid.
+///
+/// `problems()` in layout_engine.dart lists them: floors, live load, slab
+/// thickness, steel grade and the concrete grade (the last one defaults to 30).
+/// A test that types the plot and then asks for the grid without these is
+/// asking a question the screen answers by naming what is missing - which is
+/// the right answer, not a fault.
+Future<void> fillRequirements(WidgetTester tester) async {
+  final scrollable = find.byType(Scrollable).first;
+  const values = <String, String>{
+    'Floors': '٧',
+    'Live load': '٣',
+    'Slab thickness': '١٤٠',
+    'Steel grade  fy': '٤٠٠',
+  };
+  for (final e in values.entries) {
+    await tester.scrollUntilVisible(
+      find.text(e.key),
+      300,
+      scrollable: scrollable,
+      maxScrolls: 80,
+    );
+    await tester.pump();
+    await tester.enterText(sheetFieldLabelled(e.key), e.value);
+    await tester.pump();
+  }
+  // Back to the top: the plot fields are the first rows.
+  await tester.drag(scrollable, const Offset(0, 4000));
+  await tester.pump();
+}
 
 void main() {
   late Directory tmp;
@@ -150,8 +182,18 @@ void main() {
         await tester.pump();
         await tester.enterText(sheetFieldLabelled(label), typed);
         await tester.pump();
+        // Two of these rows are not the layout's own numbers any more. The one
+        // live load is written to the loads screen's key and the slab thickness
+        // to model/slabThicknessM, because a copy under `layout/` is a number
+        // he types that nothing else can see. Reading `layout/live` here was
+        // reading the stale copy, not a field that failed to parse.
+        final stored = switch (key) {
+          'live' => AppState.instance.loadsInputs.live,
+          'thickness' => AppState.instance.slabThicknessMm,
+          _ => AppState.instance.project!.number('layout', key, 0),
+        };
         expect(
-          AppState.instance.project!.number('layout', key, 0),
+          stored,
           expected,
           reason: '$label typed as $typed must store $expected',
         );
@@ -163,6 +205,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
+      await fillRequirements(tester);
       final scrollable = find.byType(Scrollable).first;
 
       await tester.scrollUntilVisible(
@@ -187,8 +230,18 @@ void main() {
       await tester.pump();
       await tester.enterText(sheetFieldLabelled('Depth'), '٢٥');
       await tester.pump();
+      // The screen grew a row with the one-home work, so the grid section can
+      // sit below the fold; the list builds what it shows, so the finder has
+      // to bring it in before asking whether it is there.
+      await tester.scrollUntilVisible(
+        find.text(tr('THE GRID')),
+        300,
+        scrollable: scrollable,
+        maxScrolls: 80,
+      );
+      await tester.pump();
       expect(
-        find.text('THE GRID'),
+        find.text(tr('THE GRID')),
         findsOneWidget,
         reason: '٢٠ m by ٢٥ m is a plot, and a plot is gridded',
       );
@@ -199,6 +252,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
+      await fillRequirements(tester);
       final scrollable = find.byType(Scrollable).first;
 
       await tester.scrollUntilVisible(
@@ -238,7 +292,7 @@ void main() {
       await tester.enterText(corners, '٠,٠; ٢٠,٠; ٢٠,٢٥; ٠,٢٥');
       await tester.pump();
       expect(
-        find.text('THE GRID'),
+        find.text(tr('THE GRID')),
         findsOneWidget,
         reason: 'four corners typed in Arabic digits are four corners',
       );
@@ -427,7 +481,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
     await tester.pump();
     await tester.scrollUntilVisible(
-      find.text('THE GRID'),
+      find.text(tr('THE GRID')),
       300,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 80,

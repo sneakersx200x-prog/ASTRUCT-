@@ -27,6 +27,7 @@ import '../app_route.dart';
 import '../app_state.dart';
 import '../building_screen.dart';
 import '../climate_screen.dart';
+import '../cover_inputs.dart';
 import '../geotech_screen.dart';
 import '../inputs_screen.dart';
 import '../levels_screen.dart';
@@ -246,7 +247,13 @@ List<ProjectDataSection> projectDataSections() {
       ),
       line(
         'Exposure class',
-        text('cover', 'exposure'),
+        // The class has one home: the number in `model/exposureClass`, with the
+        // name worked out when it is drawn. `cover/exposure` was the older copy
+        // and nothing writes it any more, so reading it here showed whatever
+        // was saved before the move and never moved again - a row that looks
+        // alive and is frozen. The old name is read only as the fallback for a
+        // project saved before the move.
+        _exposureName(),
         target: (_) => const InputsScreen(),
       ),
       line(
@@ -345,6 +352,14 @@ String _mm(double mm) => _num(mm);
 String _m(double m) => m.toStringAsFixed(2);
 
 /// The sheet.
+
+/// The exposure class as a name, from the one home it lives in.
+String? _exposureName() {
+  final number = AppState.instance.number('model', 'exposureClass', 0);
+  if (number > 0) return exposureClassOfNumber(number.round()).name;
+  return AppState.instance.text('cover', 'exposure', '');
+}
+
 class ProjectDataScreen extends StatelessWidget {
   const ProjectDataScreen({super.key});
 
