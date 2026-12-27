@@ -1,16 +1,25 @@
-// A corbel, against hand arithmetic from pp.4-33..4-35.
+// A corbel, against hand arithmetic from pp.4-34..4-35.
 //
 // Q_u 200 kN, N_u 50 kN, a 150, d 400, b 300, f_cu 30, f_y 420, gamma_s 1.15,
-// mu_f 1.20 (cast in place), alpha_f 90 degrees:
-//   f_yd = 420/1.15 = 365.2174
-//   the N_u floor is 0.20 * 200 = 40 kN, and 50 is above it, so N_u = 50
-//   A_n  = 50000/365.2174 = 136.904 mm2                       Eq [4-52]
-//   A_sf = 200000/(365.2174*1.2) + 50000/365.2174
-//        = 456.355 + 136.904 = 593.259 mm2                   Eq [4-48-b]
-//   A_s  = max(136.904+593.259, 136.904+(2/3)*593.259)
-//        = max(730.163, 532.410) = 730.163 mm2               Eqs [4-49], [4-50]
-//   A_h  = 0.50 (730.163 - 136.904) = 296.630 mm2            Eq [4-53]
-//   mu   = 730.163/(300*400) = 0.0060847 against 0.03*30/420 = 0.0021429
+// mu_f 1.20 (cast in place), alpha_f 90 degrees. Each line is the equation, then
+// the substitution with these numbers, then the result:
+//
+//   f_yd = f_y/gamma_s = 420/1.15                    = 365.2174 N/mm2
+//   the N_u floor is 0.20 Q_u = 0.20 * 200 kN        = 40 kN, and 50 > 40
+//   A_n  = N_u/f_yd = 50000/365.2174                 = 136.904 mm2   [4-52]
+//   A_sf = Q_u/[(f_yd)(mu_f sin a_f + cos a_f)] + N_u/(f_yd sin a_f)
+//        = 200000/[365.2174*(1.20*1 + 0)] + 50000/[365.2174*1]
+//        = 200000/438.2609 + 50000/365.2174
+//        = 456.351 + 136.904                          = 593.254 mm2   [4-48-b]
+//   A_s  = max(A_n + A_sf, A_n + (2/3) A_sf)
+//        = max(136.904 + 593.254, 136.904 + 395.503)
+//        = max(730.158, 532.407)                      = 730.158 mm2   [4-49],[4-50]
+//   A_h  = 0.50 (A_s - A_n) = 0.50 (730.158 - 136.904) = 296.627 mm2   [4-53]
+//   mu   = A_s/(b d) = 730.158/(300*400)             = 0.006085
+//   floor= 0.03 f_cu/f_y = 0.03*30/420               = 0.002143
+//
+// A roughened joint takes mu_f 0.80 instead of 1.20, so
+//   A_sf = 200000/(365.2174*0.80) + 136.904 = 684.523 + 136.904 = 821.427 mm2
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/beam/corbel_engine.dart';

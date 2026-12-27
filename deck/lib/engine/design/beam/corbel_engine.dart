@@ -14,6 +14,20 @@
 // strut_and_tie/strut_and_tie_engine. This file is the clause's own arithmetic
 // and the verdicts it produces.
 //
+// The three citations this file leans on, verbatim, because a number without
+// its sentence is a number a reader has to take on trust:
+//   the f_y cap, friction shear: «هـ. يجب ألا تؤخذ قيمة f_y أكبر من 420 ن/مم².»
+//     - 4-2-2-4-هـ, ص.4-34; and again for the corbel's steel as 4-2-2-5-هـ,
+//     ص.4-35; and for the strut's longitudinal steel as 6-11-3-2-2-ب, ص.6-107.
+//   the two routes, 4-2-2-5 item 2, ص.4-34: strut and tie «طبقاً للبند (11-6)»
+//     for a corbel, and the same route permitted where a <= 2d «مع مراعاة ما جاء
+//     في البندين (أ) و(ب) من البند رقم (4) واستيفاء المعادلتين (4-48-أ)،
+//     (4-48-ب)».
+//   the N_u floor, item 4-ج on ص.4-35: «على أن تعامل القوة N_u على أساس حمل حي
+//     وألا تقل قيمتها في التصميم عن 0.20 Q_u» - a floor on the FORCE, before it
+//     is divided by f_yd to give A_n, which is why the two sides of that
+//     comparison are both newtons.
+//
 // One item has no clause at all. Item ج on ص.4-35 says the side steel is not
 // less than the minimum of «بند (3-2-4)», and chapter 3 of this edition has
 // 3-1, 3-2-1 and 3-3 - no 3-2-4. The row says so in words and carries no
