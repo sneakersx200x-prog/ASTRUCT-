@@ -1394,6 +1394,8 @@ const Map<String, String> _ar = {
   'links': 'كانات',
   'dowels': 'أسياخ الربط',
   'bottom': 'سفلي',
+  'legs': 'أذرع',
+  'Scale in the report': 'المقياس في التقرير',
   'top over the support': 'علوي عند الركيزة',
   'bottom, B direction': 'سفلي، اتجاه B',
   'bottom, L direction': 'سفلي، اتجاه L',

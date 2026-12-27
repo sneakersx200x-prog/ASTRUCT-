@@ -33,7 +33,7 @@ void main() {
   });
 
   testWidgets('a 250x600 section with 5 D16 prints its own numbers and scale', (WidgetTester t) async {
-    t.view.physicalSize = const Size(360, 300);
+    t.view.physicalSize = const Size(360, 340);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     const drawing = BeamSectionDrawing(
@@ -42,6 +42,7 @@ void main() {
       coverMm: 25,
       barDiaMm: 16,
       barCount: 5,
+      stirrupSpacingMm: 150,
     );
     final AppState s = AppState(webFonts: false, isAr: true);
     addTearDown(s.dispose);
@@ -57,7 +58,11 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 drawing,
-                Text(
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: 340,
+                  child: Text(
+                    textAlign: TextAlign.center,
                   beamSectionCaption(
                     widthMm: 250,
                     depthMm: 600,
@@ -65,9 +70,12 @@ void main() {
                     barDiaMm: 16,
                     barCount: 5,
                     topBarCount: 2,
+                    stirrupDiaMm: 8,
+                    stirrupLegs: 2,
                     scaleDenominator: drawing.scaleDenominator,
                   ),
                   style: const TextStyle(fontSize: 10, color: Color(0xFF8A8F98)),
+                ),
                 ),
               ],
             ),
