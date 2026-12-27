@@ -156,13 +156,28 @@ void main() {
     expect(two, greaterThan(one));
   });
 
-  test('the shape reaches a page as a PNG at the size it prints', () async {
+  test('the picture is made at the size it prints, not at a size it is stretched to',
+      () async {
+    // The Canvas pen is kept for anything that needs a picture. What this asks
+    // is not "did it make a file": a picture authored at one size and laid out
+    // at another takes its own weights with it, so the claim is that the pixels
+    // are the millimetres at the resolution, read from the header.
+    const double widthMm = 16, heightMm = 7, dpi = 300;
     final Uint8List? png = await barShapePng(
       shape: ScheduleShape.hookedBoth,
       diaMm: 16,
       cutMm: 1200,
+      widthMm: widthMm,
+      heightMm: heightMm,
+      dpi: dpi,
     );
     expect(png, isNotNull);
     expect(png!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+    final ByteData d = ByteData.sublistView(png);
+    final int w = d.getUint32(16);
+    final int h = d.getUint32(20);
+    final double px = dpi / 25.4;
+    expect(w, (widthMm * px).round());
+    expect(h, (heightMm * px).round());
   });
 }
