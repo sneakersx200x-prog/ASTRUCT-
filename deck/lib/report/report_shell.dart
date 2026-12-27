@@ -568,11 +568,21 @@ class ReportShell {
       // A project name in Arabic is shaped and set in the Arabic face: the
       // writer does not join letters, so an unshaped name prints as loose
       // letters in the wrong order.
-      pw.Text(
-        shapeArabic(projectName),
-        style: projectName.runes.any((c) => c >= 0x0600 && c <= 0x06FF)
-            ? f.ar(10)
-            : f.t(10, weight: pw.FontWeight.bold),
+      // The name starts at the margin its own language reads from. A Latin
+      // name in a right-to-left page was laid at the far left of the column,
+      // a page away from the label printed over it.
+      pw.Container(
+        width: double.infinity,
+        alignment: DocLang.isArabic(lang) &&
+                !projectName.runes.any((c) => c >= 0x0600 && c <= 0x06FF)
+            ? pw.Alignment.centerRight
+            : pw.Alignment.centerLeft,
+        child: pw.Text(
+          projectName.isEmpty ? '—' : shapeArabic(projectName),
+          style: projectName.runes.any((c) => c >= 0x0600 && c <= 0x06FF)
+              ? f.ar(10)
+              : f.t(10, weight: pw.FontWeight.bold),
+        ),
       ),
       if (isDemo)
         pw.Padding(

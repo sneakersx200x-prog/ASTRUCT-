@@ -5,6 +5,8 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
+import 'arabic_shape.dart';
+import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_doc.dart';
 import 'report_fonts.dart';
@@ -138,22 +140,19 @@ class SlabReport {
     projectName: projectName,
     title: 'SLAB DESIGN SHEET',
     subtitle: member,
-    meta: [
-      ReportRow(label: 'Revision', value: revision),
-      ReportRow(label: 'Sheets', value: '$sheetNumber / $sheetCount'),
-      ReportRow(
-        label: 'Date',
-        value: (date ?? DateTime.now()).toIso8601String().substring(0, 10),
-      ),
-      const ReportRow(label: 'Source', value: 'engine · slab'),
+    // Revision, date and sheet count are in the title block above this strip.
+    // Printed here as well they were two statements of the same fact, and a
+    // reader has to decide which one is current.
+    meta: const [
+      ReportRow(label: 'Source', value: 'engine · slab'),
     ],
     sections: sections,
     verdictWord: verdictWord,
     verdictNote: verdictNote,
-    drawingNote:
+    drawingNote: docTr(lang,
         'Section through the panel, drawn at the scale printed beside it: the '
         'thickness and cover it was designed for, and the bars its steel area '
-        'works out to at the entered diameter.',
+        'works out to at the entered diameter.'),
   );
 
   pw.Page page(ReportFonts f) {
@@ -179,7 +178,7 @@ class SlabReport {
       // The basis first, then the two numbers a reader checks the rest
       // against: the sheet says what code it was designed to, and on what.
       subtitle: 'ECP 203-2025 · one-way solid slab · one panel · '
-          '${_f(inputs.thickness)} mm, fcu ${_f(inputs.fcu)}, '
+          '${_f(inputs.thickness)} mm · fcu ${_f(inputs.fcu)} · '
           'fy ${_f(inputs.fy)}',
       projectName: projectName,
       revision: revision,
@@ -189,6 +188,7 @@ class SlabReport {
       flow: flow,
       drawing: (height) => _SlabSection(
         f: f,
+        lang: lang,
         inputs: inputs,
         panel: panel,
         spacingPos: spacingFor(panel.asPos),
@@ -213,6 +213,7 @@ class SlabReport {
 class _SlabSection {
   const _SlabSection({
     required this.f,
+    required this.lang,
     required this.inputs,
     required this.panel,
     required this.spacingPos,
@@ -220,6 +221,7 @@ class _SlabSection {
   });
 
   final ReportFonts f;
+  final String lang;
   final SlabInputs inputs;
   final PanelResult panel;
   final double spacingPos;
@@ -227,21 +229,23 @@ class _SlabSection {
 
   static const double _width = 519.0;
 
-  /// Room kept at the right for the thickness dimension and its number, and at
-  /// the left for the cover's: a label with no room is a number cut in half.
+  /// Room kept at the right for the thickness dimension and its number.
   static const double _rightGutter = 84.0;
-  static const double _leftGutter = 62.0;
+  static const double _leftGutter = 34.0;
 
   /// The scale the section is drawn at, as a drafting scale and not as whatever
-  /// filled the space: 1:10 puts a 180 mm slab at 18 mm on the paper, which is
-  /// how a section is read on a site. A scale chosen to fill the box changes
-  /// with every panel and cannot be measured against with a rule.
-  static const double _scaleDenominator = 10;
+  /// filled the space: a scale chosen to fill the box changes with every panel
+  /// and cannot be measured against with a rule.
+  ///
+  /// 1:10 was a scale the sheet claimed and could not deliver: 1500 mm of strip
+  /// needs 425 points and the box gives 405, so the drawing was clamped and the
+  /// bars were spread over what was left. At 1:20 the strip fits and the scale
+  /// on the sheet is the scale of the drawing.
+  static const double _scaleDenominator = 20;
 
-  /// The longest run of panel the detail shows, in millimetres. A slab has no
-  /// length the way a beam has one, so the drawing shows a strip of it; the
-  /// caption says how much of the span that strip is, because "1500 mm" beside
-  /// a 4000 mm panel reads as a 1500 mm panel.
+  /// The run of panel the detail shows, in millimetres. A slab has no length
+  /// the way a beam has one, so the drawing shows a strip of it, and the
+  /// caption says how much of the span that strip is.
   static const double _stripMm = 1500;
 
   /// How much of the panel the detail covers: the strip, unless the panel is
@@ -249,6 +253,27 @@ class _SlabSection {
   double get _shownMm {
     final span = panel.spanM * 1000;
     return span > 0 && span < _stripMm ? span : _stripMm;
+  }
+
+  /// Where the bars sit, from the cover and the spacing - not spread evenly
+  /// over the width.
+  ///
+  /// Spreading them evenly put the first bar 148 mm from the end and five bars
+  /// at 325 mm when the sheet said Ø12 @ 280. A drawing whose bars do not sit
+  /// where its own spacing says they sit is a drawing that lies about the
+  /// steel. The first bar is one cover plus half a diameter from the end, and
+  /// every bar after it is one spacing on.
+  List<double> barPositionsMm(double spacing) {
+    final cover = inputs.cover;
+    final barR = inputs.barDiameter / 2;
+    final out = <double>[];
+    if (spacing <= 0) return out;
+    for (var x = cover + barR;
+        x <= _shownMm - cover - barR + 1e-9;
+        x += spacing) {
+      out.add(x);
+    }
+    return out;
   }
 
   pw.Widget build(double height) {
@@ -274,14 +299,10 @@ class _SlabSection {
   }
 
   _Geom _geometry(double height) {
-    // Points per millimetre on the paper at the drawing's own scale.
     final ptPerMm = 72 / 25.4 / _scaleDenominator;
     final thicknessMm = inputs.thickness <= 0 ? 1.0 : inputs.thickness;
     final hMm = thicknessMm * ptPerMm;
-    final wMm = _stripMm * ptPerMm;
-    // The band is anchored to the top of the box and the dimension, the note
-    // and the scale follow under it: a drawing anchored to the bottom floats
-    // away from the heading it belongs to when the page grows.
+    final wMm = _shownMm * ptPerMm;
     final y0 = height - 26 - hMm;
     return _Geom(
       x0: _leftGutter,
@@ -289,7 +310,7 @@ class _SlabSection {
       y0: y0,
       h: hMm,
       ptPerMm: ptPerMm,
-      dimY: y0 - 24,
+      dimY: y0 - 26,
     );
   }
 
@@ -300,9 +321,27 @@ class _SlabSection {
     final h = m.h;
     final ink = DrawingPalette.ink;
     final cover = inputs.cover;
+    final k = m.ptPerMm;
 
-    // Concrete outline, open at both ends: a section through a continuous
-    // panel is not a closed box. The two breaks say the panel carries on.
+    // Concrete, hatched: a section through concrete is hatched, and a blank
+    // band reads as a space between two lines rather than as a material.
+    g
+      ..setColor(ink)
+      ..setLineWidth(0.25);
+    const hatch = 7.0;
+    for (var x = x0 - h; x < x1; x += hatch) {
+      final xa = math.max(x0, x);
+      final ya = y0 + (xa - x);
+      if (ya >= y0 + h) continue;
+      final xb = math.min(x1, xa + (y0 + h - ya));
+      g
+        ..moveTo(xa, ya)
+        ..lineTo(xb, ya + (xb - xa))
+        ..strokePath();
+    }
+
+    // The outline, open at both ends: a section through a continuous panel is
+    // not a closed box. The two breaks say the panel carries on.
     g
       ..setColor(ink)
       ..setLineWidth(DrawingPalette.strokeOutline)
@@ -321,43 +360,76 @@ class _SlabSection {
         ..strokePath();
     }
 
-    // The bars: the bottom layer in the main-steel colour, the top layer over
-    // the support, each at its own cover.
-    final barR = math.max(1.6, inputs.barDiameter / 2 * m.ptPerMm);
-    final yBottom = y0 + cover * m.ptPerMm + barR;
-    final yTop = y0 + h - cover * m.ptPerMm - barR;
-    final step = math.max(8.0, spacingPos * m.ptPerMm);
+    // The bars, where the cover and the spacing put them.
+    final barR = math.max(1.6, inputs.barDiameter / 2 * k);
+    final yBottom = y0 + cover * k + barR;
+    final yTop = y0 + h - cover * k - barR;
     g
       ..setColor(DrawingPalette.mainSteel)
       ..setLineWidth(DrawingPalette.strokeMain);
-    for (var x = x0 + step / 2; x < x1; x += step) {
+    for (final xMm in barPositionsMm(spacingPos)) {
       g
-        ..drawEllipse(x, yBottom, barR, barR)
+        ..drawEllipse(x0 + xMm * k, yBottom, barR, barR)
         ..strokePath();
     }
     if (panel.asNeg > 0) {
-      final stepTop = math.max(8.0, spacingNeg * m.ptPerMm);
-      for (var x = x0 + stepTop / 2; x < x1; x += stepTop) {
+      for (final xMm in barPositionsMm(spacingNeg)) {
         g
-          ..drawEllipse(x, yTop, barR, barR)
+          ..drawEllipse(x0 + xMm * k, yTop, barR, barR)
           ..strokePath();
       }
     }
 
-    // The length of strip the section shows, under the panel.
+    // The cover, dimensioned inside the section from the soffit to the bar: a
+    // 'c = 25' in the margin beside a dimension line that is not there is a
+    // number with no measurement.
+    final cx = x0 + 11;
     g
       ..setColor(ink)
       ..setLineWidth(DrawingPalette.strokeDim)
-      ..moveTo(x0, m.dimY)
-      ..lineTo(x1, m.dimY)
-      ..moveTo(x0, y0 - 5)
-      ..lineTo(x0, m.dimY - 4)
-      ..moveTo(x1, y0 - 5)
-      ..lineTo(x1, m.dimY - 4)
+      ..moveTo(cx, y0)
+      ..lineTo(cx, yBottom)
+      ..moveTo(cx - 3, y0)
+      ..lineTo(cx + 3, y0)
+      ..moveTo(cx - 3, yBottom)
+      ..lineTo(cx + 3, yBottom)
       ..strokePath();
 
-    // The thickness, on the right-hand break: a vertical dimension on the
-    // section itself, which is where a reader looks for it.
+    // The strip's length, under the section: a dimension line with arrow heads
+    // at both ends, its value written on it, and a projection line from each
+    // end up to the section so the reader knows what is being measured.
+    final dy = m.dimY;
+    g
+      ..moveTo(x0, dy)
+      ..lineTo(x1, dy)
+      ..strokePath();
+    for (final x in [x0, x1]) {
+      final dir = x == x0 ? 1.0 : -1.0;
+      g
+        ..moveTo(x, dy)
+        ..lineTo(x + 6 * dir, dy + 2.5)
+        ..moveTo(x, dy)
+        ..lineTo(x + 6 * dir, dy - 2.5)
+        ..moveTo(x, dy + 6)
+        ..lineTo(x, y0 - 6)
+        ..strokePath();
+    }
+
+    // A leader from each mark down to the first bar of the layer it names: a
+    // mark printed over a drawing names nothing until a line ties it to a
+    // piece of steel.
+    final barsB = barPositionsMm(spacingPos);
+    final barsT = barPositionsMm(spacingNeg);
+    for (final (list, up) in [(barsB, 14.0), (barsT, 26.0)]) {
+      if (list.isEmpty) continue;
+      final lx = x0 + list.first * k;
+      g
+        ..moveTo(lx, y0 + h + 2)
+        ..lineTo(lx, y0 + h + up)
+        ..strokePath();
+    }
+
+    // The thickness, on the right-hand break.
     final tx = x1 + 16;
     g
       ..moveTo(x1 + 5, y0)
@@ -367,17 +439,6 @@ class _SlabSection {
       ..moveTo(tx, y0)
       ..lineTo(tx, y0 + h)
       ..strokePath();
-
-    // The cover, measured from the soffit to the bottom bar, on the left.
-    final cx = x0 - 26;
-    g
-      ..moveTo(x0 - 5, y0)
-      ..lineTo(cx - 5, y0)
-      ..moveTo(x0 - 5, yBottom)
-      ..lineTo(cx - 5, yBottom)
-      ..moveTo(cx, y0)
-      ..lineTo(cx, yBottom)
-      ..strokePath();
   }
 
   /// The page's own y axis runs up from the bottom of the sheet; a stacked
@@ -386,64 +447,102 @@ class _SlabSection {
   /// line it belonged to.
   double _top(double y, double height) => height - y;
 
+  /// A label on the drawing, set in the face its language needs: the writer
+  /// joins no letters, so an Arabic label is shaped here, and nothing else in
+  /// this file has to know which way it runs.
+  pw.Widget _label(String text, pw.TextStyle style) {
+    final arabic = text.runes.any((c) => c >= 0x0600 && c <= 0x06FF);
+    return pw.Text(
+      arabic ? shapeArabic(text) : text,
+      style: arabic
+          ? pw.TextStyle(
+              font: f.arabic,
+              fontFallback: [f.latin],
+              fontSize: style.fontSize,
+            )
+          : style,
+    );
+  }
+
   List<pw.Widget> _labels(_Geom m, double height) {
     final style = f.t(7);
     final small = f.t(6, color: ReportShell.muted);
     final cover = inputs.cover;
-    final barR = math.max(1.6, inputs.barDiameter / 2 * m.ptPerMm);
-    final yBottom = m.y0 + cover * m.ptPerMm + barR;
-    final yTop = m.y0 + m.h - cover * m.ptPerMm - barR;
-    final markBottom = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
-        '${spacingPos.toStringAsFixed(0)} c/c (bottom)';
+    final k = m.ptPerMm;
+    final barR = math.max(1.6, inputs.barDiameter / 2 * k);
+    final yBottom = m.y0 + cover * k + barR;
+    final yTop = m.y0 + m.h - cover * k - barR;
+    final barsBottom = barPositionsMm(spacingPos);
+    final barsTop = barPositionsMm(spacingNeg);
+    final markBottom = docTrf(lang, 'Ø{0} @ {1} c/c (bottom)', [
+      inputs.barDiameter.toStringAsFixed(0),
+      spacingPos.toStringAsFixed(0),
+    ]);
     final markTop = panel.asNeg > 0
-        ? 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
-            '${spacingNeg.toStringAsFixed(0)} c/c (top)'
-        : 'no top steel required';
+        ? docTrf(lang, 'Ø{0} @ {1} c/c (top)', [
+            inputs.barDiameter.toStringAsFixed(0),
+            spacingNeg.toStringAsFixed(0),
+          ])
+        : docTr(lang, 'no top steel required');
+
+    // Each mark sits over the first bar of the layer it names, so the words and
+    // the steel are in the same place on the page.
+    final bottomBarX =
+        m.x0 + (barsBottom.isEmpty ? 0 : barsBottom.first * k);
+    final topBarX = m.x0 + (barsTop.isEmpty ? 0 : barsTop.first * k);
     return [
-      // The strip's length, under its dimension line.
+      pw.Positioned(
+        left: (m.x0 + m.x1) / 2 - 16,
+        top: _top(m.dimY, height) + 3,
+        child: _label(_shownMm.toStringAsFixed(0), style),
+      ),
       pw.Positioned(
         left: m.x0 + 2,
-        top: _top(m.dimY, height) + 4,
-        child: pw.Text(
-          'detail · ${_shownMm.toStringAsFixed(0)} mm of '
-          '${(panel.spanM * 1000).toStringAsFixed(0)} mm shown',
-          style: style,
+        top: _top(m.dimY, height) + 16,
+        child: _label(
+          docTrf(lang, 'detail · {0} mm of {1} mm shown', [
+            _shownMm.toStringAsFixed(0),
+            (panel.spanM * 1000).toStringAsFixed(0),
+          ]),
+          style,
         ),
       ),
-      // The thickness, beside its dimension on the right.
       pw.Positioned(
         left: m.x1 + 24,
         top: _top(m.y0 + m.h / 2, height) - 4,
-        child: pw.Text(
-          't = ${inputs.thickness.toStringAsFixed(0)}',
-          style: style,
+        child: _label('t = ${inputs.thickness.toStringAsFixed(0)}', style),
+      ),
+      // The cover, under the left break beside its own dimension: inside the
+      // band there is no room - 180 mm of slab at 1:20 is five points - and a
+      // label printed inside it landed on the bars.
+      pw.Positioned(
+        left: m.x0 + 18,
+        top: _top(m.y0, height) + 6,
+        child: _label(
+          '${docTr(lang, 'cover')} ${cover.toStringAsFixed(0)}',
+          small,
         ),
       ),
-      // The cover, beside its dimension on the left.
+      // The two marks sit over the band, one above the other, each over the
+      // first bar of the layer it names: they used to be printed inside the
+      // band, on top of each other and on top of the cover.
       pw.Positioned(
-        left: m.x0 - 58,
-        top: _top(m.y0 + cover * m.ptPerMm / 2, height) - 4,
-        child: pw.Text('c = ${cover.toStringAsFixed(0)}', style: small),
-      ),
-      // The bar marks, inside the section, on the side of the bars they name.
-      pw.Positioned(
-        left: m.x0 + 10,
-        top: _top(yBottom, height) - 13,
-        child: pw.Text(markBottom, style: style),
+        left: math.min(bottomBarX, m.x1 - 90),
+        top: _top(m.y0 + m.h, height) - 30,
+        child: _label(markBottom, style),
       ),
       pw.Positioned(
-        left: m.x0 + 10,
-        top: _top(yTop, height) + 3,
-        child: pw.Text(markTop, style: style),
+        left: math.min(topBarX, m.x1 - 90),
+        top: _top(m.y0 + m.h, height) - 18,
+        child: _label(markTop, panel.asNeg > 0 ? style : small),
       ),
-      // The scale and the units, at the foot of the drawing.
       pw.Positioned(
         left: m.x0 + 2,
-        top: _top(m.dimY, height) + 19,
-        child: pw.Text(
-          'Scale 1:${_scaleDenominator.toStringAsFixed(0)} on A4 · '
-          'dimensions in mm',
-          style: small,
+        top: _top(m.dimY, height) + 28,
+        child: _label(
+          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm',
+              [_scaleDenominator.toStringAsFixed(0)]),
+          small,
         ),
       ),
     ];

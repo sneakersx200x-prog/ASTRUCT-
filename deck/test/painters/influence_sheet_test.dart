@@ -43,6 +43,8 @@ void main() {
     set: set(),
     ordinateUnit: 'm',
     sectionX: 3.0,
+    rightOfSectionLabel: 'Q right of the section',
+    leftOfSectionLabel: 'Q left of the section',
   );
 
   test('every line of the set is on the sheet', () {
@@ -57,11 +59,13 @@ void main() {
     final moment = rows.firstWhere((r) => r[0].startsWith('M'));
     expect(moment[1], '1.50');
     expect(moment[2], 'm');
-    // One row for the section, both values on it: two rows read as two
-    // sections.
+    // Two rows for the one section, each named for its own side: a single row
+    // with '0.500 / -0.500' left the reader to guess which was which.
     final shear = rows.where((r) => r[0].startsWith('Q')).toList();
-    expect(shear.length, 1);
-    expect(shear.single[1], '0.500 / -0.500');
+    expect(shear.length, 2);
+    expect(shear[0][1], '0.500');
+    expect(shear[1][1], '-0.500');
+    expect(shear[0][0], isNot(shear[1][0]), reason: 'the two sides are named');
     final reaction = rows.firstWhere((r) => r[0].startsWith('R'));
     expect(reaction[1], '1.00');
     expect(s.moments.first.maxValue, closeTo(1.5, 1e-9));
