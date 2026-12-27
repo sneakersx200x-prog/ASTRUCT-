@@ -136,6 +136,18 @@ class StairViewPainter extends CustomPainter {
   @visibleForTesting
   final List<List<Offset>> paintedLeaders = <List<Offset>>[];
 
+  /// Every witness line this painter drew to connect a dimension to the thing
+  /// it measures, and every dimension it refused to draw because there was
+  /// nothing to measure.
+  @visibleForTesting
+  final List<List<Offset>> paintedWitnesses = <List<Offset>>[];
+  @visibleForTesting
+  final List<String> droppedDims = <String>[];
+
+  /// Every dimension drawn, as the two points it measures between, in pixels.
+  @visibleForTesting
+  final List<List<Offset>> paintedDims = <List<Offset>>[];
+
   /// Everything this painter actually put ink on, in pixels of its own canvas.
   ///
   /// The cell a view is given is measured by the composer, and the composer
@@ -270,6 +282,11 @@ class StairViewPainter extends CustomPainter {
           s.layer == SheetLayer.rebar ||
           s.layer == SheetLayer.hidden) {
         paintedLines.add(<Offset>[at(s.a), at(s.b)]);
+      }
+      // The geometry's own witness lines are guides, not entities: a dimension
+      // may end on one, and a witness is not something a builder builds.
+      if (s.layer == SheetLayer.dim) {
+        paintedWitnesses.add(<Offset>[at(s.a), at(s.b)]);
       }
       _seePoints(at(s.a), at(s.b));
       final Paint paint = Paint()
@@ -484,6 +501,38 @@ class StairViewPainter extends CustomPainter {
     return _Bounds(minX, minY, maxX, maxY);
   }
 
+  /// Makes [p] reach the drawing: true when it already touches an entity or a
+  /// witness, and when a witness line can be drawn from the nearest entity.
+  bool _connect(Canvas canvas, Offset p, Paint paint) {
+    double best = double.infinity;
+    for (final List<Offset> l in paintedLines) {
+      final double d = _distanceTo(p, l[0], l[1]);
+      if (d < best) best = d;
+    }
+    if (best < 1e-6) return true;
+    for (final List<Offset> l in paintedWitnesses) {
+      if (_distanceTo(p, l[0], l[1]) < 1e-6) return true;
+    }
+    // The nearest entity, and how far a witness may run: four millimetres of
+    // paper is a witness line, twenty is a line across the drawing.
+    final double limit = paper == null ? 24 : paper!.px(4);
+    if (best > limit) return false;
+    final Offset? entity = _nearestOnLines(p);
+    if (entity == null) return false;
+    paintedWitnesses.add(<Offset>[entity, p]);
+    canvas.drawLine(entity, p, paint);
+    return true;
+  }
+
+  static double _distanceTo(Offset p, Offset a, Offset b) {
+    final Offset ab = b - a;
+    final double len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+    if (len2 < 1e-9) return (p - a).distance;
+    final double t =
+        (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2).clamp(0.0, 1.0);
+    return (p - (a + ab * t)).distance;
+  }
+
   void _dimension(
     Canvas canvas,
     SheetDim d,
@@ -504,6 +553,17 @@ class StairViewPainter extends CustomPainter {
     final Offset n = Offset(-dir.dy / len, dir.dx / len) * d.offset;
     final Offset a2 = a + n;
     final Offset b2 = b + n;
+    // A dimension is a claim about where two things are, and a builder cuts to
+    // it. One that ends on empty paper is worse than a leader that does: the
+    // reader follows a leader and finds nothing, but he follows a dimension and
+    // cuts. So both ends have to reach something the drawing really has - on an
+    // entity, or along a witness line this painter draws from the nearest
+    // entity. When nothing is near enough, the dimension is not drawn at all.
+    if (!_connect(canvas, a2, paint) || !_connect(canvas, b2, paint)) {
+      droppedDims.add(d.text);
+      return;
+    }
+    paintedDims.add(<Offset>[a2, b2]);
     canvas.drawLine(a2, b2, paint);
     final Offset u = Offset(dir.dx / len, dir.dy / len) * 4;
     final Offset nn = Offset(-dir.dy / len, dir.dx / len) * 4;
@@ -818,6 +878,16 @@ const double kTitleBlockPt = 80;
 /// the gap between cells to nothing.
 const double kCellPadMm = 1;
 
+/// The least air between two views on the sheet, in paper millimetres.
+///
+/// The gap came down from six to five when the second row grew by the cell's
+/// own padding, and that is the same kind of move as lowering a drawing floor
+/// to make a sheet fit: it works, and it leaves nothing that says how far it
+/// may go. Five is the floor. A sheet that cannot hold five needs another
+/// scale, not a tighter pack - two drawings five millimetres apart are two
+/// drawings a reader can still tell apart.
+const double kCellGapMinMm = 5;
+
 /// The fields a shop drawing's title block carries. Not decoration: a sheet
 /// with no project name, sheet number, scale, date or `n of N` is a sheet
 /// nobody can file, and the field that goes missing is always the one nobody
@@ -902,7 +972,7 @@ class StairSheetPainter extends CustomPainter {
     required this.title,
     this.labelStyle,
     this.marginMm = 10,
-    this.gapMm = 5,
+    this.gapMm = kCellGapMinMm,
   });
 
   final StairSheets sheets;
@@ -928,6 +998,13 @@ class StairSheetPainter extends CustomPainter {
     final Map<String, StairView> byTitle = <String, StairView>{
       for (final StairView v in sheets.all) v.title: v,
     };
+    if (gapMm < kCellGapMinMm) {
+      throw StateError(
+        'the gap between views is ${gapMm.toStringAsFixed(1)} mm and the floor '
+        'is ${kCellGapMinMm.toStringAsFixed(1)} mm - a sheet packed tighter '
+        'than this needs another scale, not a smaller gap',
+      );
+    }
     final List<StairSheetCell> cells = <StairSheetCell>[];
     // The block is at the foot of the sheet and the views are packed above it:
     // the title block comes out of the same paper the drawings are on, so it is

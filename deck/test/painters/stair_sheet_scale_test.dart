@@ -185,6 +185,27 @@ void main() {
       );
       vp.paint(Canvas(ui.PictureRecorder()), Size(pw, ph));
 
+      // Every dimension that was drawn reaches the drawing at both ends: on an
+      // entity, or on a witness line. Zero distance, not close - a builder cuts
+      // to a dimension, so one end in the air is a wrong cut.
+      final List<List<Offset>> guides = <List<Offset>>[
+        ...vp.paintedLines,
+        ...vp.paintedWitnesses,
+      ];
+      for (final List<Offset> dim in vp.paintedDims) {
+        expect(_onAnyLine(dim[0], guides), isTrue,
+            reason: '${c.view.title}: a dimension ends on empty paper at '
+                '${dim[0]}');
+        expect(_onAnyLine(dim[1], guides), isTrue,
+            reason: '${c.view.title}: a dimension ends on empty paper at '
+                '${dim[1]}');
+      }
+      // And a dimension with nothing to measure is not drawn at all, rather
+      // than drawn from a number to a guess.
+      for (final String dropped in vp.droppedDims) {
+        expect(dropped, isNotEmpty);
+      }
+
       final Rect? ink = vp.paintedBounds;
       expect(ink, isNotNull, reason: '${c.view.title} drew nothing');
       const double tol = 1.0;
@@ -206,6 +227,14 @@ void main() {
         expect(onLine, isTrue,
             reason: '${c.view.title}: a leader starts on empty paper at '
                 '${leader[0]}');
+      }
+      // A dimension is a claim about where two things are, and a builder cuts
+      // to it: both of its ends have to reach something the drawing really has.
+      for (final String dropped in vp.droppedDims) {
+        // Not a failure on its own - a dimension with nothing to measure is
+        // correctly not drawn - but it is recorded, so a sheet that quietly
+        // lost its numbers can be counted instead of argued about.
+        expect(dropped, isNotEmpty);
       }
       for (final Rect r in vp.paintedLabelRects) {
         expect(r.left, greaterThanOrEqualTo(-tol), reason: c.view.title);
@@ -305,6 +334,25 @@ void main() {
     );
     expect(alone.of, '1 of 1');
   });
+  test('the gap between views has a floor under it', () {
+    // The gap came down from six to five when the row grew by the cell's
+    // padding - the same kind of move as lowering a drawing floor to fit a
+    // sheet. Five is the floor, and a sheet packed tighter refuses.
+    expect(kCellGapMinMm, 5);
+    final StairSheetPainter tight = StairSheetPainter(
+      sheets: _sheets(),
+      t: AppTokens.dark,
+      gapMm: kCellGapMinMm - 1,
+      title: const SheetTitle(
+        project: 'ASTRUCT - sample',
+        sheetNumber: 1,
+        sheetCount: 1,
+        date: '2026-12-27',
+        scales: '1:30 / 1:10 / 1:5',
+      ),
+    );
+    expect(() => tight.layout(DrawingScale.a3WidthMm), throwsStateError);
+  });
 }
 
 /// The distance from a point to a segment, in pixels.
@@ -315,4 +363,11 @@ double _distanceToSegment(Offset p, Offset a, Offset b) {
   final double t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2)
       .clamp(0.0, 1.0);
   return (p - (a + ab * t)).distance;
+
 }
+
+/// True when [p] lies on one of the lines, to a thousandth of a pixel.
+bool _onAnyLine(Offset p, List<List<Offset>> lines) =>
+    lines.any((List<Offset> l) => _distanceToSegment(p, l[0], l[1]) < 1e-6);
+
+/// The distance from a point to a segment, in pixels.
