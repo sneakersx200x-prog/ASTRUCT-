@@ -1216,7 +1216,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       // only an exemption from the deflection check while all
                       // five hold, so they are printed rather than assumed.
                       _kv(
-                        'Clause 4-82 (p. 4-66) in force',
+                        'Eq (4-82) on p. 4-66 in force',
                         tw.thicknessPath.clauseApplies
                             ? tr('yes, all five conditions pass')
                             : tr('no, see the five below'),
@@ -1412,7 +1412,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     ),
     'beta_p, Eq 4-82': SourceRef.code('4-82', page: '4-66'),
     'Continuous edges': SourceRef.entered('continuity'),
-    'Clause 4-82 (p. 4-66) in force': SourceRef.codeUnverified('4-82'),
+    'Eq (4-82) on p. 4-66 in force': SourceRef.codeUnverified('4-82'),
     'alpha, beta, Eq 6-8': SourceRef.codeUnverified('6-2-2-3'),
     'M+ code route, short / long': SourceRef.codeUnverified('6-2-2-3'),
     'M+ table route, short / long': SourceRef.codeUnverified('6-2-2-3'),
