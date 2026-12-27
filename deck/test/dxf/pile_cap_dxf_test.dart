@@ -201,7 +201,7 @@ void main() {
     return out;
   }
 
-  test('the pile is cut at the cap soffit, not hung under it', () {
+  test('the pile is a rectangle down from the soffit, not a half circle', () {
     final design = PileCapDesign.tryFrom(
       const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
@@ -213,38 +213,103 @@ void main() {
     ).build(sheet: false).toDxf();
 
     final r = design.i.pileDiameterMm / 2;
-    final arcs = entitiesOf(dxf, 'ARC')
+    final sectionX = design.i.lengthMm + 1400;
+    final lines = entitiesOf(dxf, 'LINE')
         .map((e) => (
               double.parse(e[10]!),
               double.parse(e[20]!),
-              double.parse(e[40]!),
-              double.parse(e[50]!),
-              double.parse(e[51]!),
+              double.parse(e[11]!),
+              double.parse(e[21]!),
             ))
         .toList();
 
-    // The piles are the arcs the cap's own size: one half each, all on the one
-    // soffit, one per position along the cut and not one per pile.
-    final piles = arcs.where((a) => (a.$3 - r).abs() < 0.5).toList();
-    expect(piles, isNotEmpty, reason: 'the pile is drawn, cut at the soffit');
-    final soffit = piles.first.$2;
-    for (final a in piles) {
-      expect(a.$2, closeTo(soffit, 0.5), reason: 'the cut is on the soffit');
-      expect(a.$5 - a.$4, closeTo(180, 0.5), reason: 'the half below the cap');
-    }
-    final xs = piles.map((a) => a.$1.round()).toSet();
-    expect(xs.length, piles.length, reason: 'no pile is drawn twice');
+    // The cap's soffit: the horizontal line at the foot of the section.
+    final soffit = lines
+        .where((l) =>
+            l.$2 == l.$4 && l.$1 > sectionX && l.$1 < sectionX + design.i.lengthMm)
+        .map((l) => l.$2)
+        .reduce((a, b) => a < b ? a : b);
 
-    // Nothing round hangs under that line: a full circle there is a pile
-    // standing in the air.
-    // The section's own half of the drawing: the plan's bar dots are circles
-    // too, and they are not piles.
-    final sectionX = design.i.lengthMm + 1400;
+    // The pile's two faces: vertical, of the pile's own width apart, running
+    // down from the soffit.
+    final faces = lines
+        .where((l) =>
+            l.$1 == l.$3 &&
+            (l.$2 - soffit).abs() < 0.5 &&
+            l.$4 < soffit - 1 &&
+            l.$1 > sectionX)
+        .toList();
+    expect(faces, isNotEmpty, reason: 'the pile has two faces down from the soffit');
+
+    final xs = faces.map((l) => l.$1.round()).toList()..sort();
+    final pairs = <int, int>{};
+    for (final x in xs) {
+      final match = xs.where((o) => (o - x - 2 * r).abs() < 1).toList();
+      if (match.isNotEmpty) pairs[x] = match.first;
+    }
+    expect(pairs, isNotEmpty,
+        reason: 'the two faces are the pile\'s own diameter apart');
+    expect(pairs.length, design.pileX.toSet().length,
+        reason: 'one pile per position along the cut, not one per pile');
+
+    // Nothing round hangs under the soffit: a half circle there is a pile a
+    // reader has to be told is a pile.
     final under = entitiesOf(dxf, 'CIRCLE')
         .map((e) => (double.parse(e[10]!), double.parse(e[20]!)))
         .where((c) => c.$1 > sectionX - 1 && c.$2 < soffit - 1)
         .toList();
     expect(under, isEmpty, reason: 'nothing round hangs under the soffit');
+    final arcsUnder = entitiesOf(dxf, 'ARC')
+        .map((e) => (double.parse(e[10]!), double.parse(e[20]!)))
+        .where((c) => c.$1 > sectionX - 1 && c.$2 < soffit + 1)
+        .toList();
+    expect(arcsUnder, isEmpty,
+        reason: 'the pile is not drawn as an arc under the cap');
+  });
+
+  test('the bottom mat sits inside the cover, not on the soffit', () {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build(sheet: false).toDxf();
+
+    final sectionX = design.i.lengthMm + 1400;
+    final lines = entitiesOf(dxf, 'LINE')
+        .map((e) => (
+              double.parse(e[10]!),
+              double.parse(e[20]!),
+              double.parse(e[11]!),
+              double.parse(e[21]!),
+            ))
+        .toList();
+    final soffit = lines
+        .where((l) =>
+            l.$2 == l.$4 &&
+            l.$1 > sectionX &&
+            l.$1 < sectionX + design.i.lengthMm)
+        .map((l) => l.$2)
+        .reduce((a, b) => a < b ? a : b);
+
+    // The bar's own centre is one radius above the cover, so its face is the
+    // cover: a bar drawn on the soffit has no cover on the sheet whatever the
+    // note says.
+    final circles = entitiesOf(dxf, 'CIRCLE')
+        .map((e) => (
+              double.parse(e[10]!),
+              double.parse(e[20]!),
+              double.parse(e[40]!),
+            ))
+        .where((c) => c.$1 > sectionX && c.$2 > soffit)
+        .toList();
+    expect(circles, isNotEmpty, reason: 'the section shows its mat');
+    final lowest = circles.map((c) => c.$2 - c.$3).reduce((a, b) => a < b ? a : b);
+    expect(lowest - soffit, closeTo(design.i.coverMm, 1),
+        reason: 'the bottom bar\'s face is the cover above the soffit');
   });
 
   test('a dimension line stands off the member it measures', () {

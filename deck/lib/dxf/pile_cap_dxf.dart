@@ -405,11 +405,33 @@ class PileCapDxf {
     }
     doc.line(soffit, y, x + l, y, layer: _layerOutline);
 
-    // The piles under the cap, cut at the soffit: the half below the cap is the
-    // pile, the half above it is concrete the pile is buried in, and a full
-    // circle hanging under the line reads as a pile standing in the air.
+    // The piles under the cap as what they are: a rectangle down from the
+    // soffit, two faces and a break at the foot. A half circle under the line
+    // is a shape a reader has to be told is a pile; a rectangle with two faces
+    // and a size on it is a pile. The length is not the cap's to state - the
+    // pile schedule has it - so the pile is drawn one diameter deep and broken
+    // there, and the note says where the length comes from.
+    final pileDeep = i.pileDiameterMm;
     for (final cx in cut) {
-      doc.arc(cx, y, r, startDeg: 180, endDeg: 360, layer: _layerOutline);
+      doc.line(cx - r, y, cx - r, y - pileDeep, layer: _layerOutline);
+      doc.line(cx + r, y, cx + r, y - pileDeep, layer: _layerOutline);
+      // The break: the pile goes on past the sheet, and a face that simply
+      // stops reads as a pile of that length.
+      doc.line(cx - r, y - pileDeep, cx - r + r * 0.5, y - pileDeep - 140,
+          layer: _layerOutline);
+      doc.line(cx - r + r * 0.5, y - pileDeep - 140, cx + r, y - pileDeep,
+          layer: _layerOutline);
+    }
+    if (cut.isNotEmpty) {
+      doc.text(
+        language.say('PILE Ø{0} - length per the pile schedule', [
+          _whole(i.pileDiameterMm),
+        ]),
+        x: cut.first,
+        y: y - pileDeep - 320,
+        heightMm: 90,
+        layer: _layerText,
+      );
     }
 
     // The column above, to the stub height the sheet shows.
