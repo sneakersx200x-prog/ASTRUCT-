@@ -63,6 +63,15 @@ class SheetComposer {
   /// The height of a view's label, mm of paper.
   final double labelMm;
 
+  /// The room a view's label takes under it, mm of paper: the mark, then the
+  /// scale in the plate's language and the English under it. A label of two
+  /// languages is three lines, and a block measured for one puts the last line
+  /// on the notes band - Main's rule, one line of space between lines, and the
+  /// label got a third of one.
+  double get labelBlockMm => frame.language == SheetLanguage.arabic
+      ? labelMm * 4.9
+      : labelMm * 1.6;
+
   /// The width a character takes at its own height. Used to wrap a line into
   /// the schedule column and to hold the wrapped line inside it, so the budget
   /// and the check are the same number: two different aspects would let a line
@@ -255,7 +264,7 @@ class SheetComposer {
       final w = e.maxX - e.minX;
       final h = e.maxY - e.minY;
       final availW = a.right - a.left;
-      final availH = slotH - frame.u(labelMm) - frame.u(8);
+      final availH = slotH - frame.u(labelBlockMm);
 
       if (w <= 0 || h <= 0) {
         _problems.add('${v.label}: the drawing has no geometry to place');
@@ -295,9 +304,8 @@ class SheetComposer {
       // top of a cell that is taller than it leaves one white band at the foot
       // the height of a second drawing, and a reader looks for what is missing
       // there. Two margins of half that read as a margin.
-      final blockH = placedH + frame.u(labelMm) + frame.u(8);
-      final bottom =
-          top - (slotH - blockH) / 2 - frame.u(labelMm) - frame.u(8) - placedH;
+      final blockH = placedH + frame.u(labelBlockMm);
+      final bottom = top - (slotH - blockH) / 2 - frame.u(labelBlockMm) - placedH;
 
       // The element's words are the element's own size - authored for the scale
       // it was drawn at - so they are re-set to the plate's. Proportionally, not
@@ -355,7 +363,7 @@ class SheetComposer {
       doc.text(
         v.label,
         x: left + placedW / 2,
-        y: bottom - frame.u(labelMm) * 0.85,
+        y: bottom - frame.u(labelMm) * 0.9,
         heightMm: frame.u(labelMm),
         layer: _textLayer,
         align: DxfAlign.centre,
@@ -364,7 +372,7 @@ class SheetComposer {
         arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
         x: left + placedW / 2,
         y: bottom - frame.u(labelMm) * 2.0,
-        heightMm: frame.u(labelMm * 0.72),
+        heightMm: frame.u(labelMm * 0.62),
         layer: _textLayer,
         align: DxfAlign.centre,
       );
