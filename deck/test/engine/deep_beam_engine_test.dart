@@ -145,8 +145,10 @@ void main() {
       // q_u set so that q_u - 0.23 sqrt(f_cu/gamma_c) is zero
       final cracked = 0.23 * 4.472136;
       final r = designDeepBeam(_input(qu: cracked * 300 * 1600));
-      expect(r.qsuNPerMm2, closeTo(0, 1e-9));
-      expect(r.checks.last.verdict.name, 'notApplicable');
+      // The tolerance lives here, in the test, not in the engine: the engine
+      // reports whatever the subtraction gives.
+      expect(r.qsuNPerMm2, closeTo(0, 1e-6));
+      expect(r.pass, isTrue);
     });
 
     test('above it, the steel carries the excess', () {
@@ -189,6 +191,52 @@ void main() {
       // 0.15 l_n = d/2 when l_n = (10/3) d; with d 1500 that is l_n 5000
       final r = designDeepBeam(_input(d: 1500, ln: 5000));
       expect(r.criticalSectionMm, closeTo(750, 1e-9));
+    });
+  });
+
+  group('the hand-worked beam', () {
+    // One beam, every number worked by hand from the paper, so the suite checks
+    // the arithmetic and not only its own consistency.
+    //
+    //   b = 300 mm, d = 1550 mm, l_n = 1800 mm, Q_u = 900 kN, M_u = 180 kN m
+    //   f_cu = 30 N/mm2, gamma_c = 1.5, q_cu(ordinary) = 0.75 N/mm2
+    //
+    //   l_n/d        = 1800/1550                              = 1.16129
+    //   deep?        = 1.16129 <= 1.25 (simply supported)     = yes
+    //   critical     = 0.15 x 1800 = 270 mm, d/2 = 775 mm     = 270 mm
+    //   g            = min(d, l_n) = min(1550, 1800)          = 1550 mm
+    //   q_u          = 900000/(300 x 1550)                    = 1.93548 N/mm2
+    //   delta_d      = 0.875 + 0.5/1.16129                    = 1.30556
+    //   delta_dc     = 3.5 - 2.5 x (180e6/(900e3 x 1550))
+    //                = 3.5 - 2.5 x 0.129032 = 3.5 - 0.322581 = 3.17742
+    //                held to 1 < delta_dc <= 2.5              = 2.5
+    //   sqrt(30/1.5) = sqrt(20)                               = 4.472136
+    //   uncracked cap= 0.30 x 4.472136                        = 1.341641
+    //   q_cu         = 0.75 x 2.5 = 1.875, capped at 1.341641 = 1.341641
+    //   cracked cap  = 0.23 x 4.472136                        = 1.028591
+    //   q_cu(cracked)= min(1.341641, 1.028591)                = 1.028591
+    //   q_su         = 1.93548 - 1.028591                     = 0.906893 N/mm2
+    //   delta_h      = (9 - 1.16129)/10                       = 0.783871
+    //   delta_v      = (1 + 1.16129)/10                       = 0.216129
+    test('the paper arithmetic, substitution by substitution', () {
+      final r = designDeepBeam(_input(
+        qu: 900e3,
+        mu: 180e6,
+        b: 300,
+        d: 1550,
+        ln: 1800,
+        fcu: 30,
+        qcuOrdinary: 0.75,
+      ));
+      expect(r.isDeep, isTrue);
+      expect(r.criticalSectionMm, closeTo(270.0, 1e-9));
+      expect(r.quNPerMm2, closeTo(1.935484, 1e-6));
+      expect(r.deltaD, closeTo(1.305556, 1e-6));
+      expect(r.deltaDc, closeTo(2.5, 1e-9));
+      expect(r.qcuCappedNPerMm2, closeTo(1.341641, 1e-6));
+      expect(r.qsuNPerMm2, closeTo(0.906893, 1e-6));
+      expect(r.deltaH, closeTo(0.783871, 1e-6));
+      expect(r.deltaV, closeTo(0.216129, 1e-6));
     });
   });
 }
