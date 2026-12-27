@@ -515,7 +515,14 @@ class _LayoutScreenState extends State<LayoutScreen> {
       SheetField(
         label: tr('Slab thickness'),
         unit: 'mm',
-        source: tr('what the bay is measured against'),
+        // Empty means nothing is stored - and the engine still computes on 140.
+        // A default that moves the design (140 and 175 are 5.09 m and 6.00 m of
+        // span) is not allowed to be invisible: the line under the field says
+        // which number is being used and that it is not his.
+        source: AppState.instance.slabThicknessTextMm == null
+            ? trf('no thickness entered - the engine computes on the default {0} mm',
+                [AppState.instance.slabThicknessMm.toStringAsFixed(0)])
+            : tr('what the bay is measured against'),
         controller: _thickness,
         onChanged: (v) => _touch('thickness', v),
       ),

@@ -299,9 +299,13 @@ void enterDesignInputs({String project = 'design'}) {
 /// renders carry boxes, and the difference read as "an old golden" when it was
 /// the harness that was missing a font.
 Future<void> loadAppFonts() async {
+  // The same faces the app ships, not a subset: a golden drawn without the
+  // Arabic face the theme names first is a picture of a different app.
   const files = <String, String>{
-    'Manrope': 'assets/fonts/Manrope.ttf',
+    'Manrope': 'assets/fonts/Manrope-w400.ttf',
+    'IBMPlexSansArabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
     'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
   };
   for (final entry in files.entries) {

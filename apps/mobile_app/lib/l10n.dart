@@ -2060,6 +2060,13 @@ const Map<String, String> _ar = {
   'A slope was entered without the direction it falls in.':
       'الميل اتكتب من غير الاتجاه اللي بينزل فيه.',
   'the loads screen holds the project value': 'شاشة الأحمال هي مصدر القيمة',
+  // The thickness the engines compute on when nothing is entered. It is a
+  // default, and a default that is used without being said is a number he
+  // never typed that moves his design: 140 and 175 are 5.09 m and 6.00 m of
+  // span. The field stays empty because nothing is stored; the line says the
+  // engine is still using 140.
+  'no thickness entered - the engine computes on the default {0} mm':
+      'مفيش سمك متسجل — المحرك بيحسب على الافتراضي {0} مم',
   'what the bay is measured against': 'الباكية اللي بيتقاس عليها',
   'left blank: no lower limit is applied': 'فاضية: مفيش حد أدنى',
   'blank: the plot is taken as level': 'فاضية: الأرض بتتحسب مستوية',
