@@ -46,6 +46,11 @@ void main() {
       // Without this the walk reports an Arabic sentence as missing the moment
       // someone translates it, which is the opposite of what it is for.
       if (!RegExp(r'[A-Za-z]').hasMatch(s)) return;
+      // A sentence carrying an Arabic word is already translated. It can still
+      // hold Latin - a unit, a clause number, a field name - and the first
+      // version of this line only looked for Latin, so every translated note
+      // with `mm` or `cl. 7-3-3-1` in it came back as missing: 37 of them.
+      if (RegExp(r'[\u0600-\u06FF]{2,}').hasMatch(s)) return;
       if (!keys.contains(norm(s))) missing.add(s);
     }
 

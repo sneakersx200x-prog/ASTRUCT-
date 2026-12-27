@@ -4293,6 +4293,7 @@ const Map<String, String> _ar = {
   'the support face, cl {0}, p.{1}. The half-depth case in item (٣) - the reaction bearing at the section, fig 6-22 - is not applied here, and what it would change has not been computed.': 'وش الركيزة، بند {0}، ص.{1}. وحالة نص العمق في البند (٣) — ارتكاز رد الفعل عند القطاع، شكل 6-22 — مش مطبقة هنا، واللي كانت هتغيّره مش محسوب.',
   'not applied': 'مش مطبق',
   'Same numbers as {0}. That is one project saved twice, from a rename that wrote a second file. Keep the one you went on editing and delete the other.': 'نفس أرقام {0}. ده مشروع واحد اتحفظ مرتين، من إعادة تسمية كتبت ملف تاني. سيب اللي كنت بتشتغل عليه واحذف التاني.',
+  'The percentage is practice, stated as practice, and it is shown rather than applied: no cut length above is inflated by it. The steel allowance is a part of the bill and is printed there with its own total.': 'النسبة دي ممارسة، مكتوبة على إنها ممارسة، وبتتعرض مش بتتطبق: مفيش طول قص فوق اتضخم بيها. ونسبة الحديد جزء من الحصر وبتتطبع هناك بإجماليها.',
 
 };
 
