@@ -638,10 +638,15 @@ DxfDocument columnPlanSheet({
     // prints 4 mm wide at 1:100 and the label is wider than the member.
     final labelX = cx + sheet.smallMm * 1.0;
     const labelAlign = DxfAlign.left;
+    // On the top row the callout goes below the column: above it is the axis
+    // bubble, and a callout that leans on a bubble is a callout read as part of
+    // the bubble.
+    final topRow = (cy - g.py(g.ys.last)).abs() < 1;
+    final labelY = topRow ? cy - hMm / 2 : cy + hMm / 2;
     doc.text(
       c.id,
       x: labelX,
-      y: cy + hMm / 2 + sheet.smallMm * 2.4,
+      y: labelY + sheet.smallMm * (topRow ? -2.4 : 2.4),
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
       align: labelAlign,
@@ -649,7 +654,7 @@ DxfDocument columnPlanSheet({
     doc.text(
       '${(grp?.bMm ?? 500).round()}x${(grp?.hMm ?? 500).round()}',
       x: labelX,
-      y: cy + hMm / 2 + sheet.smallMm * 1.0,
+      y: labelY + sheet.smallMm * (topRow ? -3.9 : 1.0),
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
       align: labelAlign,
