@@ -268,14 +268,16 @@ class PileCapDxf {
       a: DxfPoint(0, 0),
       b: DxfPoint(l, 0),
       axis: DxfDimAxis.x,
-      lineAtMm: -420,
+      lineAtMm: -_dimGap,
+      arrowMm: _arrowMm,
       layer: _layerDims,
     );
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(0, w),
       axis: DxfDimAxis.y,
-      lineAtMm: -340,
+      lineAtMm: -_dimGap,
+      arrowMm: _arrowMm,
       layer: _layerDims,
     );
   }
@@ -295,17 +297,28 @@ class PileCapDxf {
       heightMm: 120,
       layer: _layerText,
     );
-    doc.rect(x, y, l, t, layer: _layerOutline);
+    // The cap's box, drawn as four lines instead of a rectangle: the pile is
+    // buried in the cap, so the soffit is broken over each pile. A solid soffit
+    // across a pile says the pile stops at the cap, and it does not.
+    doc.line(x, y, x, y + t, layer: _layerOutline);
+    doc.line(x, y + t, x + l, y + t, layer: _layerOutline);
+    doc.line(x + l, y, x + l, y + t, layer: _layerOutline);
+    final r = i.pileDiameterMm / 2;
+    // One pile per position along the cut, not one per pile: the section cuts a
+    // row of them and a 3x3 cap has three x positions with three piles on each.
+    final cut = <double>{for (final p in design.pileX) x + p}.toList()..sort();
+    var soffit = x;
+    for (final cx in cut) {
+      doc.line(soffit, y, cx - r, y, layer: _layerOutline);
+      soffit = cx + r;
+    }
+    doc.line(soffit, y, x + l, y, layer: _layerOutline);
 
-    // The piles under the cap, drawn as circles cut through, so the depth the
-    // cap sits at is on the sheet.
-    for (var k = 0; k < design.pileX.length; k++) {
-      doc.circle(
-        x + design.pileX[k],
-        y - i.pileDiameterMm / 2,
-        i.pileDiameterMm / 2,
-        layer: _layerOutline,
-      );
+    // The piles under the cap, cut at the soffit: the half below the cap is the
+    // pile, the half above it is concrete the pile is buried in, and a full
+    // circle hanging under the line reads as a pile standing in the air.
+    for (final cx in cut) {
+      doc.arc(cx, y, r, startDeg: 180, endDeg: 360, layer: _layerOutline);
     }
 
     // The column above, to the stub height the sheet shows.
@@ -360,16 +373,29 @@ class PileCapDxf {
       b: DxfPoint(x + l, y),
       axis: DxfDimAxis.x,
       lineAtMm: y - i.pileDiameterMm - 500,
+      arrowMm: _arrowMm,
       layer: _layerDims,
     );
     doc.dimension(
       a: DxfPoint(x, y),
       b: DxfPoint(x, y + t),
       axis: DxfDimAxis.y,
-      lineAtMm: x - 220,
+      // Out where it reads as a dimension: 220 units put the line 11 mm off the
+      // cap at 1:20, which at a glance is the cap's own edge, and a member whose
+      // depth line lies on its edge is a member with no depth on the sheet.
+      lineAtMm: x - _dimGap,
+      arrowMm: _arrowMm,
       layer: _layerDims,
     );
   }
+
+  /// How far a dimension line stands off the member it measures, in drawing
+  /// units, and how big its arrow is.
+  ///
+  /// One number for every dimension on the drawing: two members on one plate
+  /// whose depth lines stand at different distances read as two drawings.
+  static const double _dimGap = 700;
+  static const double _arrowMm = 60;
 
   double _labels(
     DxfDocument doc, {

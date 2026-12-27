@@ -180,4 +180,90 @@ void main() {
     expect((top + bottom) / 2, closeTo(w / 2, 900),
         reason: 'the column is centred on the plan, not standing on its foot');
   });
+
+  /// The entities of one type in a written file, as their group codes.
+  List<Map<int, String>> entitiesOf(String dxf, String type) {
+    final p = dxfPairs(dxf);
+    final out = <Map<int, String>>[];
+    for (var i = 0; i < p.length; i++) {
+      if (p[i].$1 != 0 || p[i].$2.trim() != type) continue;
+      final body = <int, String>{};
+      for (var j = i + 1; j < p.length && p[j].$1 != 0; j++) {
+        body.putIfAbsent(p[j].$1, () => p[j].$2.trim());
+      }
+      out.add(body);
+    }
+    return out;
+  }
+
+  test('the pile is cut at the cap soffit, not hung under it', () {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build(sheet: false).toDxf();
+
+    final r = design.i.pileDiameterMm / 2;
+    final arcs = entitiesOf(dxf, 'ARC')
+        .map((e) => (
+              double.parse(e[10]!),
+              double.parse(e[20]!),
+              double.parse(e[40]!),
+              double.parse(e[50]!),
+              double.parse(e[51]!),
+            ))
+        .toList();
+
+    // The piles are the arcs the cap's own size: one half each, all on the one
+    // soffit, one per position along the cut and not one per pile.
+    final piles = arcs.where((a) => (a.$3 - r).abs() < 0.5).toList();
+    expect(piles, isNotEmpty, reason: 'the pile is drawn, cut at the soffit');
+    final soffit = piles.first.$2;
+    for (final a in piles) {
+      expect(a.$2, closeTo(soffit, 0.5), reason: 'the cut is on the soffit');
+      expect(a.$5 - a.$4, closeTo(180, 0.5), reason: 'the half below the cap');
+    }
+    final xs = piles.map((a) => a.$1.round()).toSet();
+    expect(xs.length, piles.length, reason: 'no pile is drawn twice');
+
+    // Nothing round hangs under that line: a full circle there is a pile
+    // standing in the air.
+    // The section's own half of the drawing: the plan's bar dots are circles
+    // too, and they are not piles.
+    final sectionX = design.i.lengthMm + 1400;
+    final under = entitiesOf(dxf, 'CIRCLE')
+        .map((e) => (double.parse(e[10]!), double.parse(e[20]!)))
+        .where((c) => c.$1 > sectionX - 1 && c.$2 < soffit - 1)
+        .toList();
+    expect(under, isEmpty, reason: 'nothing round hangs under the soffit');
+  });
+
+  test('a dimension line stands off the member it measures', () {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build(sheet: false).toDxf();
+
+    final sectionX = design.i.lengthMm + 1400;
+    final dims = entitiesOf(dxf, 'DIMENSION');
+    expect(dims, isNotEmpty);
+    // The definition point sits on the dimension line. The cap's depth is
+    // measured on its left edge, so its line has to stand clear of that edge:
+    // a depth line on the edge reads as a member with no depth on the sheet.
+    final xs = dims.map((d) => double.parse(d[10]!)).toList();
+    expect(xs.where((x) => x < sectionX - 500 && x > sectionX - 2000), isNotEmpty,
+        reason: 'the depth dimension stands out from the cap');
+    // And the arrows are in the file, as filled triangles.
+    expect(entitiesOf(dxf, 'SOLID').length, dims.length * 2,
+        reason: 'two arrowheads on every dimension');
+  });
 }
