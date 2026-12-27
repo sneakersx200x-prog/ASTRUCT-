@@ -4660,7 +4660,11 @@ const Map<String, String> _ar = {
   'WALL DETAILS': 'تفاصيل الحوائط',
   'STAIR DETAILS': 'تفاصيل السلم',
   'COMBINED FOOTING': 'قاعدة مشتركة',
-  'PILE CAP': 'لبشة الخوازيق',
+  'PILE CAP': 'قاعدة خازوق',
+  'PILE CAP DETAILS': 'تفاصيل قاعدة الخازوق',
+  'Piles are not drawn on this sheet: the pile layout is S-04.':
+      'الخوازيق مش مرسومة على اللوحة دي: توزيع الخوازيق في S-04.',
+  'FOUNDATION -1.500': 'الأساس -1.500',
   'All dimensions in millimetres unless stated otherwise.':
       'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
   'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.':
