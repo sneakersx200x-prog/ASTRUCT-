@@ -1,0 +1,156 @@
+// The six column rows, against the spec and against the engine running.
+//
+// Two things this holds that a screenshot cannot: that the row's clause is the
+// one printed on the page - 7-4-6 (أ) and (ب), not the reversed 6-4-7 the old
+// app carried - and that a row which is not computed says so instead of
+// printing a number.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/column/column_checks.dart';
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/results/check_text.dart';
+
+List<Map<String, dynamic>> _spec() =>
+    (jsonDecode(File('specs/verification-rows.json').readAsStringSync())
+            as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+
+void main() {
+  tearDown(clearLanguageOverride);
+
+  final ColumnsDesign design = workbookDesign(
+    const ColumnsConfig(fcu: 30, fy: 420),
+  );
+  // The three the old tab showed: its sheet took the first three active
+  // groups, and the spec's eighteen rows are those three.
+  final List<ColumnGroupResult> groups = design.groups
+      .where((ColumnGroupResult g) => g.active)
+      .take(3)
+      .toList();
+
+  test('a group carries the six rows the old tab carried, in its order', () {
+    expect(groups, isNotEmpty);
+    final List<ColumnCheck> rows = columnChecks(
+      groups.first,
+      lambdaLimit: design.config.lambdaLimit,
+    );
+    expect(
+      rows.map((ColumnCheck r) => r.id),
+      <String>[
+        'axial',
+        'bending_x',
+        'bending_y',
+        'steel_min',
+        'steel_pct',
+        'slenderness',
+      ],
+    );
+  });
+
+  test('every row cites the clause and the page the print gives it', () {
+    final List<String> bad = <String>[];
+    for (final ColumnGroupResult g in groups) {
+      for (final ColumnCheck row in columnChecks(
+        g,
+        lambdaLimit: design.config.lambdaLimit,
+      )) {
+        final Map<String, dynamic> spec = _spec().firstWhere(
+          (Map<String, dynamic> r) =>
+              r['element'] == 'columns' &&
+              r['id'] == row.id &&
+              r['group'] == g.code,
+        );
+        final String clause = spec['clause'] as String;
+        if (!row.source.reference.contains(clause.split(' on ').first)) {
+          bad.add('${g.code}/${row.id}: row says ${row.source.reference}, '
+              'the spec says $clause');
+        }
+        final String page = spec['page'] as String;
+        if (page.isNotEmpty && row.source.page != page) {
+          bad.add('${g.code}/${row.id}: page ${row.source.page} against $page');
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: bad.join('\n'));
+  });
+
+  test('the minimum steel is cl 7-4-6 (أ) on p.6-55, not the reversed 6-4-7',
+      () {
+    final ColumnCheck row = columnChecks(
+      groups.first,
+      lambdaLimit: design.config.lambdaLimit,
+    ).firstWhere((ColumnCheck r) => r.id == 'steel_min');
+    expect(row.source.reference, contains('7-4-6'));
+    expect(row.source.reference, contains('أ'));
+    expect(row.source.page, '6-55');
+    expect(row.source.reference, isNot(contains('6-4-7')));
+  });
+
+  test('the row says which of the two limbs governs, and both are on it', () {
+    final ColumnGroupResult g = groups.first;
+    final ColumnCheck row = columnChecks(
+      g,
+      lambdaLimit: design.config.lambdaLimit,
+    ).firstWhere((ColumnCheck r) => r.id == 'steel_min');
+    expect(row.value, g.asProvidedMm2);
+    expect(row.limit, g.asMinMm2);
+    expect(g.asMinMm2, greaterThanOrEqualTo(g.asMinFloorMm2 - 1e-9));
+    expect(g.asMinMm2, greaterThanOrEqualTo(g.asMinStrengthMm2 - 1e-9));
+    final String note = row.note();
+    expect(note, contains(g.asMinFloorMm2.toStringAsFixed(0)));
+    expect(note, contains(g.asMinStrengthMm2.toStringAsFixed(0)));
+    expect(note, anyOf(contains('0.60 % floor'), contains('strength limb')));
+  });
+
+  test('the rows print as Checks with their Arabic names and their state', () {
+    final ColumnGroupResult g = groups.first;
+    for (final ColumnCheck row in columnChecks(
+      g,
+      lambdaLimit: design.config.lambdaLimit,
+    )) {
+      final Map<String, dynamic> spec = _spec().firstWhere(
+        (Map<String, dynamic> r) =>
+            r['element'] == 'columns' &&
+            r['id'] == row.id &&
+            r['group'] == g.code,
+      );
+      final Check check = checkOfColumnRow(
+        row,
+        elementId: 'columns',
+        nameAr: spec['nameAr'] as String,
+      );
+      expect(check.name(), spec['nameEn'], reason: row.id);
+      expect(check.id, row.id);
+      final CheckText printed = CheckText.of(check);
+      expect(printed.value, isNotEmpty, reason: row.id);
+      expect(printed.limit, isNotEmpty, reason: row.id);
+      expect(printed.source, contains('ECP 203-2025'), reason: row.id);
+      useLanguageForSession('ar');
+      expect(check.name(), spec['nameAr'], reason: '${row.id} in Arabic');
+      clearLanguageOverride();
+    }
+  });
+
+  test('a row that cannot judge says so, and a slender column is a review', () {
+    final ColumnGroupResult g = groups.first;
+    // A slenderness limit of zero is the engine not having said which bracing
+    // state the building is in, and then the row cannot judge it.
+    final ColumnCheck unknown = columnChecks(g, lambdaLimit: 0)
+        .firstWhere((ColumnCheck r) => r.id == 'slenderness');
+    expect(unknown.verdict, CheckVerdict.notComputed);
+
+    // Past the table the state is a review, never a pass: the clause then
+    // raises the minimum steel and adds a moment the row cannot see.
+    final ColumnCheck slender =
+        columnChecks(g, lambdaLimit: 1).firstWhere(
+      (ColumnCheck r) => r.id == 'slenderness',
+    );
+    expect(slender.verdict, CheckVerdict.review);
+    expect(slender.atMost, isTrue, reason: 'a limit is a ceiling here');
+  });
+}

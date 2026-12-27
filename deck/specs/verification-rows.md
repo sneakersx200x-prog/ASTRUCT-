@@ -70,20 +70,20 @@ development length promoted to a thickness floor.
 | 1 | Axial capacity | PASS | Eq 4-12-a | 4-11 | CODE | — |
 | 2 | Moment in X after the biaxial factor | PASS | Eq 6-44 on p.6-52, Table 6-12-a on p.6-51 | _not read_ | CODE | — |
 | 3 | Moment in Y after the biaxial factor | PASS | Eq 6-44 on p.6-52, Table 6-12-a on p.6-51 | _not read_ | CODE | — |
-| 4 | Longitudinal steel, minimum | PASS | 6-4-7-أ | 6-55 | CODE | — |
-| 5 | Longitudinal steel ratio, ceiling | PASS | 6-4-7-ب | 6-55 | CODE | — |
+| 4 | Longitudinal steel, minimum | PASS | 7-4-6 (أ) | 6-55 | CODE | — |
+| 5 | Longitudinal steel ratio, ceiling | PASS | 7-4-6 (ب) | 6-55 | CODE | — |
 | 6 | Slenderness | PASS | Table 6-7, p.6-43 | _not read_ | CODE | — |
 | 7 | Axial capacity | PASS | Eq 4-12-a | 4-11 | CODE | — |
 | 8 | Moment in X after the biaxial factor | PASS | Eq 6-44 on p.6-52, Table 6-12-a on p.6-51 | _not read_ | CODE | — |
 | 9 | Moment in Y after the biaxial factor | PASS | Eq 6-44 on p.6-52, Table 6-12-a on p.6-51 | _not read_ | CODE | — |
-| 10 | Longitudinal steel, minimum | PASS | 6-4-7-أ | 6-55 | CODE | — |
-| 11 | Longitudinal steel ratio, ceiling | PASS | 6-4-7-ب | 6-55 | CODE | — |
+| 10 | Longitudinal steel, minimum | PASS | 7-4-6 (أ) | 6-55 | CODE | — |
+| 11 | Longitudinal steel ratio, ceiling | PASS | 7-4-6 (ب) | 6-55 | CODE | — |
 | 12 | Slenderness | PASS | Table 6-7, p.6-43 | _not read_ | CODE | — |
 | 13 | Axial capacity | PASS | Eq 4-12-a | 4-11 | CODE | — |
 | 14 | Moment in X after the biaxial factor | PASS | Eq 6-44 on p.6-52, Table 6-12-a on p.6-51 | _not read_ | CODE | — |
 | 15 | Moment in Y after the biaxial factor | PASS | Eq 6-44 on p.6-52, Table 6-12-a on p.6-51 | _not read_ | CODE | — |
-| 16 | Longitudinal steel, minimum | PASS | 6-4-7-أ | 6-55 | CODE | — |
-| 17 | Longitudinal steel ratio, ceiling | PASS | 6-4-7-ب | 6-55 | CODE | — |
+| 16 | Longitudinal steel, minimum | PASS | 7-4-6 (أ) | 6-55 | CODE | — |
+| 17 | Longitudinal steel ratio, ceiling | PASS | 7-4-6 (ب) | 6-55 | CODE | — |
 | 18 | Slenderness | PASS | Table 6-7, p.6-43 | _not read_ | CODE | — |
 
 ### slabs (5 rows)

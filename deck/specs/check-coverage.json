@@ -141,28 +141,29 @@
     ]
   },
   "columns": {
-    "engine": "lib/engine/design/column/column_engine.dart",
-    "paired": {},
-    "unpaired": [
-      "axial",
-      "bending_x",
-      "bending_y",
-      "steel_min",
-      "steel_pct",
-      "slenderness",
-      "axial",
-      "bending_x",
-      "bending_y",
-      "steel_min",
-      "steel_pct",
-      "slenderness",
-      "axial",
-      "bending_x",
-      "bending_y",
-      "steel_min",
-      "steel_pct",
-      "slenderness"
-    ]
+    "engine": "lib/engine/design/column/column_checks.dart",
+    "paired": {
+      "C1-G1/axial": "Axial capacity",
+      "C1-G1/bending_x": "Moment in X after the biaxial factor",
+      "C1-G1/bending_y": "Moment in Y after the biaxial factor",
+      "C1-G1/steel_min": "Longitudinal steel, minimum",
+      "C1-G1/steel_pct": "Longitudinal steel ratio, ceiling",
+      "C1-G1/slenderness": "Slenderness",
+      "C1-G2/axial": "Axial capacity",
+      "C1-G2/bending_x": "Moment in X after the biaxial factor",
+      "C1-G2/bending_y": "Moment in Y after the biaxial factor",
+      "C1-G2/steel_min": "Longitudinal steel, minimum",
+      "C1-G2/steel_pct": "Longitudinal steel ratio, ceiling",
+      "C1-G2/slenderness": "Slenderness",
+      "C2-G1/axial": "Axial capacity",
+      "C2-G1/bending_x": "Moment in X after the biaxial factor",
+      "C2-G1/bending_y": "Moment in Y after the biaxial factor",
+      "C2-G1/steel_min": "Longitudinal steel, minimum",
+      "C2-G1/steel_pct": "Longitudinal steel ratio, ceiling",
+      "C2-G1/slenderness": "Slenderness"
+    },
+    "unpaired": [],
+    "note": "three column groups, six rows each; the row ids repeat across groups, so the key is group/id"
   },
   "punching": {
     "engine": "lib/engine/design/punching/punching_engine.dart",

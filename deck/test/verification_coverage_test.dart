@@ -50,9 +50,11 @@ void main() {
     final List<String> bad = <String>[];
     final Map<String, List<String>> byElement = <String, List<String>>{};
     for (final Map<String, dynamic> r in rows) {
-      byElement
-          .putIfAbsent(r['element'] as String, () => <String>[])
-          .add(r['id'] as String);
+      // A row whose id repeats inside its element carries the group it belongs
+      // to: three column groups each have an `axial`, and they are three rows.
+      final String? group = r['group'] as String?;
+      final String key = group == null ? r['id'] as String : '$group/${r['id']}';
+      byElement.putIfAbsent(r['element'] as String, () => <String>[]).add(key);
     }
     expect(
       byElement.keys.toSet(),
@@ -202,14 +204,14 @@ void main() {
     // The pile cap is the first element whose every row is backed by its own
     // engine, and the only one so far. These numbers are what a report quotes,
     // and they change only with a pairing, never with a sentence.
-    expect(wired, <String>['pile_caps']);
+    expect(wired, <String>['pile_caps', 'columns']);
     final int pairedRows = coverage.values
         .map((dynamic c) =>
             ((c as Map<String, dynamic>)['paired'] as Map<String, dynamic>?)
                 ?.length ??
             0)
         .fold<int>(0, (int a, int b) => a + b);
-    expect(pairedRows, 14);
+    expect(pairedRows, 32);
     expect(rows.length, 114);
   });
 }

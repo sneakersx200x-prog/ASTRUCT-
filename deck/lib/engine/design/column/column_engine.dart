@@ -738,6 +738,8 @@ class ColumnGroupResult {
     required this.publishedCarriesDemand,
     required this.axialAsMm2,
     required this.asMinMm2,
+    required this.asMinFloorMm2,
+    required this.asMinStrengthMm2,
     required this.asProvidedMm2,
     required this.barCount,
     required this.barsPerFaceB,
@@ -852,6 +854,13 @@ class ColumnGroupResult {
   final bool publishedCarriesDemand;
   final double axialAsMm2;
   final double asMinMm2;
+
+  /// The two limbs of the minimum longitudinal steel, cl 7-4-6 (أ) on printed
+  /// p.6-55: the floor on the actual section, and the strength limb on the
+  /// factored load, which rises with the slenderness. The row says which of the
+  /// two governed, so both are kept rather than only their maximum.
+  final double asMinFloorMm2;
+  final double asMinStrengthMm2;
   final double asProvidedMm2;
   final int barCount;
   final int barsPerFaceB;
@@ -927,10 +936,41 @@ double columnMinSteelMm2({
   required double fy,
   required double muActive,
   required double areaMm2,
+}) =>
+    columnMinSteelLimbs(
+      mu: mu,
+      pdKN: pdKN,
+      k1: k1,
+      k2: k2,
+      fcu: fcu,
+      fy: fy,
+      muActive: muActive,
+      areaMm2: areaMm2,
+    ).governingMm2;
+
+/// The same minimum, with the two limbs it is the greater of.
+///
+/// cl 7-4-6 (أ) puts the minimum at a percentage of the section required by
+/// calculation, and never less than 0.60 percent of the actual section. The row
+/// that reports it has to say which of the two governed: a maximum printed
+/// without its terms is a number the reader cannot check.
+({double strengthMm2, double floorMm2, double governingMm2}) columnMinSteelLimbs({
+  required double mu,
+  required double pdKN,
+  required double k1,
+  required double k2,
+  required double fcu,
+  required double fy,
+  required double muActive,
+  required double areaMm2,
 }) {
   final fromRatio = mu * pdKN * 1000 / (k1 * fcu + mu * (k2 * fy - k1 * fcu));
   final activeFloor = muActive * areaMm2;
-  return fromRatio > activeFloor ? fromRatio : activeFloor;
+  return (
+    strengthMm2: fromRatio,
+    floorMm2: activeFloor,
+    governingMm2: fromRatio > activeFloor ? fromRatio : activeFloor,
+  );
 }
 
 double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
@@ -1333,7 +1373,8 @@ class ColumnsDesign {
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
-      final asMinTotalMm2 = columnMinSteelMm2(
+      final ({double strengthMm2, double floorMm2, double governingMm2})
+      minSteel = columnMinSteelLimbs(
         mu: mu,
         pdKN: pd,
         k1: c.k1,
@@ -1343,6 +1384,9 @@ class ColumnsDesign {
         muActive: c.muActive,
         areaMm2: area,
       );
+      final asMinStrengthMm2 = minSteel.strengthMm2;
+      final asMinFloorMm2 = minSteel.floorMm2;
+      final asMinTotalMm2 = minSteel.governingMm2;
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
@@ -1592,6 +1636,8 @@ class ColumnsDesign {
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
           asMinMm2: asMinTotalMm2,
+          asMinFloorMm2: asMinFloorMm2,
+          asMinStrengthMm2: asMinStrengthMm2,
           asProvidedMm2: asProv,
           barCount: bx,
           barsPerFaceB: barsB,

@@ -119,6 +119,8 @@ lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: A
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
 lib/engine/design/beam/panelled_beams.dart	'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
 lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
+lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (أ)', page: '6-55'),
+lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (ب)', page: '6-55'),
 lib/engine/design/column/column_engine.dart	'القوى الأفقية',
 lib/engine/design/column/column_engine.dart	'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
 lib/engine/design/column/column_engine.dart	(150.0, '150 مم'),
