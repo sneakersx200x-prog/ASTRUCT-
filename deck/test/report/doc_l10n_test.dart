@@ -7,6 +7,31 @@ import 'package:flutter_test/flutter_test.dart';
 /// open ground. These are the two things that keep it a dictionary rather than a
 /// place where a sentence can hide: every value is Arabic, and no writer beside it
 /// carries Arabic of its own.
+/// The symbols a sheet prints as themselves in both languages.
+///
+/// They are quantities and units, not words: `As` and `fy` are the same on an
+/// English sheet and an Arabic one, and translating them would be inventing a
+/// second name for a symbol the code prints. Anything not on this list that
+/// comes back unchanged from the dictionary is English that nobody translated.
+const Set<String> kDocSymbols = <String>{
+  'As',
+  'As,min',
+  'As,max',
+  'fy',
+  'fcu',
+  'qcu',
+  'qup',
+  'qcup',
+  'kN',
+  'kNm',
+  'kN.m',
+  'mm',
+  'm',
+  'MPa',
+  'Ø',
+  '°',
+};
+
 void main() {
   final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
 
@@ -24,10 +49,13 @@ void main() {
             !arabic.hasMatch(e.value) &&
             latin.hasMatch(e.value) &&
             !formula.hasMatch(e.value) &&
-            // A symbol that the dictionary hands back unchanged - 'qcu', 'As',
-            // 'fy' - is a symbol and not a sentence nobody translated. The two
-            // sides being the same string is what tells the two apart.
-            e.key != e.value)
+            // A symbol the dictionary hands back unchanged is a symbol and not
+            // a sentence nobody translated. The list is written out, not
+            // inferred from key == value: an inferred rule passes
+            // 'Geometry': 'Geometry' as a symbol, which is the one thing this
+            // test exists to catch. A new symbol is a new line here, so it is
+            // added on purpose and read by whoever reviews it.
+            !kDocSymbols.contains(e.key))
         .map((MapEntry<String, String> e) => e.key)
         .toList();
     expect(english, isEmpty,
