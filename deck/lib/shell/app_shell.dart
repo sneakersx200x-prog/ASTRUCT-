@@ -4,6 +4,7 @@ import '../data/nav_items.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/placeholder_screen.dart';
+import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/flat_slab_screen.dart';
@@ -48,6 +49,8 @@ class AppShell extends StatelessWidget {
             ? const FlatSlabScreen()
             : app.navId == 'footings'
             ? const FootingsScreen()
+            : app.navId == 'pile_cap'
+            ? const PileCapScreen()
             : app.navId == 'plan'
             ? const PlanEditorScreen()
             : PlaceholderScreen(item: Nav.byId(app.navId)),
