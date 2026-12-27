@@ -1337,6 +1337,13 @@ ElementSchedule footingsRefusedSchedule(
     if (config.fy == null) 'رتبة الحديد f_y',
     if (config.serviceRatio == null) 'نسبة الأحمال الميتة إلى الحية',
   ];
+  // Each refusal is its own sentence, so each one is looked up on its own:
+  // joined English handed to the reader in one lump cannot be translated
+  // anywhere. Translated before the template call so the call site keeps one
+  // argument per slot.
+  final refusalText = reason == null
+      ? tr('the design refuses without it')
+      : reason.split('; ').map(tr).join('؛ ');
   return ElementSchedule(
     code: 'F—0',
     kind: 'Footing',
@@ -1355,12 +1362,7 @@ ElementSchedule footingsRefusedSchedule(
           'nobody entered is a pad for another building, so none is printed.',
           [
             sym(missing.join(' · ')),
-            // Each refusal is its own sentence, so each one is looked up on
-            // its own: joined English handed to the reader in one lump cannot
-            // be translated anywhere.
-            sym(reason == null
-                ? tr('the design refuses without it')
-                : reason.split('; ').map(tr).join('؛ ')),
+            sym(refusalText),
           ],
         ),
       ),

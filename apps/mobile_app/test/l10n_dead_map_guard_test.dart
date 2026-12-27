@@ -25,6 +25,12 @@ void main() {
     final all = <String, String>{
       for (final f in Directory('lib').listSync(recursive: true))
         if (f is File && f.path.endsWith('.dart')) f.path: f.readAsStringSync(),
+      // A map a test reads is alive: `kCitationRestsOn` is checked against
+      // `kCitationStanding` by its own test, and the app never names it. Read
+      // as dead, it would be deleted along with the check that keeps the two
+      // in step.
+      for (final f in Directory('test').listSync())
+        if (f is File && f.path.endsWith('.dart')) f.path: f.readAsStringSync(),
     };
     final arabic = RegExp(r'[\u0600-\u06FF]');
     final decl = RegExp(

@@ -132,7 +132,13 @@ List<String> _mixedSentences(String line) {
   final out = <String>[];
   for (final m in _latinSentence.allMatches(line)) {
     final text = m.group(1)!;
-    final bare = text.replaceAll(_interpolation, '');
+    // The clause's own item letter is part of the reference, not a word left
+    // untranslated: «cl 4-2-1-2-4 item ج» is how the code prints that clause,
+    // and a Latin letter there would send the reader to a clause that does not
+    // exist. Taken out before counting, so the reference stays as it is.
+    final bare = text
+        .replaceAll(_interpolation, '')
+        .replaceAll(RegExp(r'[أبجد]'), '');
     final latin = _latinLetter.allMatches(bare).length;
     final arabic = _arabic.allMatches(bare).length;
     final digits = _arabicDigit.allMatches(bare).length;
