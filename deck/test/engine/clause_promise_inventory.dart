@@ -300,6 +300,19 @@ const Set<String> kClauseNoteHashes = {
 };
 
 /// Notes whose effect a test asserts today.
+  '01597e59cf5f', // beam_engine.dart
+  '164eb5d6af86', // beam_engine.dart
+  '33bcda76e7da', // panelled_beams.dart
+  '43a8a699cac9', // wall_engine.dart
+  '44bbada71862', // beam_engine.dart
+  '66a26be27224', // tie_beam_engine.dart
+  'a0c7c7e8c0e5', // panelled_beams.dart
+  'a96bf0b49282', // panelled_beams.dart
+  'bd7661f96ab7', // beam_engine.dart
+  'cecedaf60eaf', // beam_design.dart
+  'd707eb83ca8b', // beam_engine.dart
+  'f3eebda8cb2d', // wall_engine.dart
+  'fc56483df99d', // wall_engine.dart
 const Set<String> kTestedClauseNoteHashes = {
   '0e1f57131025',
   '4b58dda3f83b',

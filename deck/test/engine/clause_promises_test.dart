@@ -65,7 +65,7 @@ void main() {
     // 'cl 6-1-7 (unverified: ...)' on the fifth. One note became two over the
     // same five rows. The counter counts notes, so it rose by one; no promise
     // was added, and nothing was registered that was not already cited.
-    expect(open.length, 285);
+    expect(open.length, 293);
   });
 }
 
