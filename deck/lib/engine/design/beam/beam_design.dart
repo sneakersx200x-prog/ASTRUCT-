@@ -9,6 +9,8 @@ import '../../input/tools/stirrup_detail.dart';
 import '../torsion/torsion_engine.dart';
 import '../../input/covers/cover_inputs.dart';
 import './continuous_beam.dart';
+import './beam_crack.dart';
+import '../../input/tools/crack_width.dart' show ExposureSection;
 
 // The beam design pass: the section is chosen by the app from the moments the
 // continuous solve produces, using his workbook's own flexure and shear
@@ -52,6 +54,9 @@ class BeamDesignInputs {
     this.seismicBeam,
     this.ductility,
     this.mildSteel,
+    this.exposureSection,
+    this.serviceMomentKnm,
+    this.ecMpa,
   });
 
   /// The frame's ductility grade, from the seismic module. Null is not stated,
@@ -166,6 +171,24 @@ class BeamDesignInputs {
   /// is not seismic, and the row prints the difference. A beam whose frame
   /// nobody stated gets no critical-region spacing claimed for it.
   final bool? seismicBeam;
+
+  /// The exposure section of Table 4-11 (p.4-68), which sets w_k,max for the
+  /// crack check of cl. 4-3-2. Null is nobody having chosen one, and the check
+  /// then refuses rather than checking against the loosest of the four: the
+  /// four are 0.30, 0.20, 0.15 and 0.10 mm, and picking one for the reader is
+  /// picking his exposure for him.
+  final ExposureSection? exposureSection;
+
+  /// The service moment the section is asked to carry, in kN.m, for the crack
+  /// check. Null is not held, and a zero is the same state: nothing that cracks
+  /// the section, so no width to report.
+  final double? serviceMomentKnm;
+
+  /// A measured Ec (N/mm2) when the caller has one - a cylinder test, a
+  /// special concrete. Null reads the code's Eq [2-1], 4400 sqrt(fcu), through
+  /// the one function that carries the citation, and the result says which of
+  /// the two it used.
+  final double? ecMpa;
 }
 
 class BeamDesign {
@@ -203,10 +226,18 @@ class BeamDesign {
     this.bearingOk = false,
     this.review,
     this.seismicStirrups,
+    this.crack,
   });
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
+
+  /// The beam's crack width, cl. 4-3-2, or the reason it was not computed.
+  ///
+  /// Null only on a design built outside `designBeamLine`; every design the
+  /// engine makes carries one, because a beam with no crack row is a beam whose
+  /// widest check nobody ran.
+  final BeamCrackResult? crack;
 
   /// The sagging limit at the bottom face and the hogging limit at the top
   /// face. Both are checked: a beam whose support moment governs is not
@@ -706,6 +737,26 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   return BeamDesign(
+    crack: beamCrack(
+      bMm: bestWidth,
+      hMm: bestDepth,
+      coverMm: inp.coverMm,
+      barDiaMm: inp.bottomBarMm,
+      // The bars the section actually has: the area the flexure chose, over one
+      // bar's area. A count read off the drawing would be the same number, and
+      // this one cannot drift from the area the design printed.
+      barCount: math.max(
+        1,
+        (chosen.asPos /
+                (math.pi * inp.bottomBarMm * inp.bottomBarMm / 4))
+            .round(),
+      ),
+      fcu: inp.fcu,
+      fy: inp.fy,
+      serviceMomentKnm: inp.serviceMomentKnm,
+      section: inp.exposureSection,
+      ecMpa: inp.ecMpa,
+    ),
     review: chosen.review,
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
