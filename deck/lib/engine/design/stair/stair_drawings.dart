@@ -1617,6 +1617,14 @@ class StairDrawing {
     final cover = detail.coverMm;
     final phi = detail.barDiaMm;
     final spacing = detail.marks.isEmpty ? 0.0 : detail.marks.first.spacingMm;
+    // The distribution bar's own row, when the schedule carries it: a chain
+    // with no pitch named is a chain a fixer spaces by eye.
+    StairBarMark? dist;
+    for (final m in detail.marks) {
+      if (m.shape == 'distribution' || m.mark == 'S3') dist = m;
+    }
+    final distPhi = dist?.diameterMm ?? phi;
+    final distSpacing = dist?.spacingMm ?? spacing;
     final cantilever = detail.restraint == StairRestraint.cantilever;
 
     // One step and the waist under it, magnified. A cantilever's main bar is at
@@ -1624,7 +1632,28 @@ class StairDrawing {
     final w = tread * k;
     final th = waist * k;
     segs.addAll(_rect(0, 0, w, th));
-    segs.addAll(_rect(0, th, tread * k, rise * k));
+    // The step is an L, not a box on a box: the face that is walked on runs
+    // out over the face that is climbed, and the overhang is the nosing. Two
+    // rectangles one above the other read as two boxes, and a reader could not
+    // say which was the tread.
+    const double nose = 25;
+    segs.addAll([
+      SheetSeg(SheetPoint(0, th), SheetPoint(0, th + rise * k)),
+      SheetSeg(
+        SheetPoint(0, th + rise * k),
+        SheetPoint(tread * k + nose, th + rise * k),
+        strong: true,
+      ),
+      SheetSeg(
+        SheetPoint(tread * k + nose, th + rise * k),
+        SheetPoint(tread * k + nose, th + rise * k - nose),
+      ),
+      SheetSeg(
+        SheetPoint(tread * k + nose, th + rise * k - nose),
+        SheetPoint(tread * k, th + rise * k - nose),
+      ),
+      SheetSeg(SheetPoint(tread * k, th + rise * k - nose), SheetPoint(tread * k, th)),
+    ]);
 
     final barY = cantilever
         ? th - (cover + phi / 2) * k
@@ -1647,6 +1676,22 @@ class StairDrawing {
 
     // The two numbers the section could not print legibly, drawn at the size
     // the magnification gives them.
+    // A dimension with nothing reaching the thing it measures is a number
+    // floating beside the drawing. Both of these are measured from a face to a
+    // face: witness lines run out from the concrete's face and from the bar's
+    // own surface, so `c 20` touches the two points it is the distance between.
+    // Witness lines stop just past the dimension line they serve, and the two
+    // dimensions sit on opposite sides: run across the drawing they crossed each
+    // other, and a line through a dimension is a number a reader skips.
+    for (final y in [0.0, th]) {
+      segs.add(
+        SheetSeg(
+          SheetPoint(w, y),
+          SheetPoint(w + 80, y),
+          layer: SheetLayer.dim,
+        ),
+      );
+    }
     dims.add(
       SheetDim(
         SheetPoint(w + 70, 0),
@@ -1655,10 +1700,21 @@ class StairDrawing {
         offset: 0,
       ),
     );
+    // The cover is measured from the concrete's face to the bar's own surface,
+    // on the left where nothing else is dimensioned.
+    for (final y in [0.0, cover * k]) {
+      segs.add(
+        SheetSeg(
+          SheetPoint(0, y),
+          SheetPoint(-45, y),
+          layer: SheetLayer.dim,
+        ),
+      );
+    }
     dims.add(
       SheetDim(
-        SheetPoint(w + 190, 0),
-        SheetPoint(w + 190, cover * k),
+        SheetPoint(-55, 0),
+        SheetPoint(-55, cover * k),
         'c ${cover.round()}',
         offset: 0,
       ),
@@ -1701,6 +1757,22 @@ class StairDrawing {
     );
     // The bars are a diameter and a spacing on site; two circles alone say the
     // diameter and leave the fixer to guess the pitch.
+    // The across bars, drawn as the chain they are: four of them along the
+    // tread at the schedule's pitch, cut where they cross this section.
+    if (distSpacing > 0) {
+      for (var i = 0; i < 5; i++) {
+        final double x = i * distSpacing * k;
+        // Only the bars that cross this step: a fifth circle past the riser
+        // would be a bar in the next step, drawn where nothing is.
+        if (x > tread * k) break;
+        circles.add(
+          SheetCircle(
+            SheetPoint(x, th + rise * k - nose - distPhi),
+            distPhi * k,
+          ),
+        );
+      }
+    }
     if (circles.length > 1) {
       dims.add(
         SheetDim(
@@ -1725,7 +1797,11 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(0, th + rise * k + 40),
-        'S1 Ø${phi.round()} @ ${spacing.round()}  ·  S3 ACROSS',
+        // `S3 ACROSS` beside two circles said a chain that the drawing showed
+        // as a pair. The distribution bar's own diameter and pitch are in the
+        // schedule, so the line says them.
+        'S1 Ø${phi.round()} @ ${spacing.round()}  ·  '
+        'S3 Ø${distPhi.round()} @ ${distSpacing.round()} (ACROSS)',
         heightMm: 18,
       ),
     );
