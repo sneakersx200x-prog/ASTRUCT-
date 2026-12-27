@@ -59,6 +59,7 @@ void main() {
   );
 
   for (final (name, size, tab) in const [
+    ('flat_slab_opening', Size(430, 1400), 0),
     ('flat_slab_section', Size(430, 1200), 0),
     ('flat_slab_results', Size(430, 1200), 3),
     ('flat_slab_checks', Size(430, 1400), 4),
@@ -75,7 +76,11 @@ void main() {
           state: AppState(webFonts: false),
           child: MaterialApp(
             theme: AppTheme.build(Brightness.light, isAr: false),
-            home: FlatSlabScreen(initial: input),
+            // The opening shot is the screen as it opens: its own fields, its
+            // own defaults, and its own state line.
+            home: name == 'flat_slab_opening'
+                ? const FlatSlabScreen()
+                : FlatSlabScreen(initial: input),
           ),
         ),
       );

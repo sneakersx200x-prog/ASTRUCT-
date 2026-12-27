@@ -42,9 +42,10 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     'dead': TextEditingController(text: '5.0'),
     'live': TextEditingController(text: '3.0'),
     'panelsX': TextEditingController(text: '3'),
-    'nonAdjacentDiff': TextEditingController(text: '0.05'),
-    'edgeBay': TextEditingController(text: '4.0'),
-    'interiorBay': TextEditingController(text: '5.0'),
+    'adjacentDiff': TextEditingController(text: ''),
+    'nonAdjacentDiff': TextEditingController(text: ''),
+    'edgeBay': TextEditingController(text: ''),
+    'interiorBay': TextEditingController(text: ''),
     'panelsY': TextEditingController(text: '3'),
     'dropWidth': TextEditingController(text: ''),
     'dropDepth': TextEditingController(text: ''),
@@ -52,6 +53,11 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   };
 
   int _tab = 0;
+
+  /// The fields the engineer has actually written in. A field he has not touched
+  /// holds a suggested default, and the screen says "default" beside it: a
+  /// number he did not type must not read as a number he did.
+  final Set<String> _touched = <String>{};
 
   /// The panel's edge type. Interior until the engineer says otherwise, and the
   /// card says "default" beside it: a default nobody sees is a number the reader
@@ -90,6 +96,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         columnReactionKn: 0,
         fcu: _v('fcu'),
         fy: _v('fy'),
+        adjacentSpanDiff: _optional('adjacentDiff'),
         nonAdjacentSpanDiff: _optional('nonAdjacentDiff'),
         edgeBayM: _optional('edgeBay'),
         interiorBayM: _optional('interiorBay'),
@@ -130,7 +137,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                 // The chip is the engine's worst state, not the screen's
                 // opinion of it.
                 Text(
-                  _worst(r.checks).label(),
+                  _stateLine(r),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -213,6 +220,21 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     return compared.isEmpty ? CheckVerdict.notComputed : CheckVerdict.pass;
   }
 
+  /// The design's verdict, and then what is missing from the detailing.
+  ///
+  /// They are two different questions and a single word answers one of them: a
+  /// panel whose design passed and whose bar length was never entered is not
+  /// "PASS", and it is not "NOT COMPUTED" either. The header says both.
+  String _stateLine(FlatSlabResult r) {
+    final design = _worst(r.checks).label();
+    final missing = r.checks
+        .where((c) => c.qualitative && c.verdict == CheckVerdict.notComputed)
+        .map((c) => c.nameAr)
+        .toList();
+    if (missing.isEmpty) return design;
+    return '$design · ${tr('detailing not computed')}: ${missing.join(', ')}';
+  }
+
   Color _colour(BuildContext context, CheckVerdict v) {
     final t = context.tokens;
     if (v == CheckVerdict.pass) return t.ok;
@@ -221,14 +243,18 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     return t.muted;
   }
 
-  Widget _field(String label, String key, {String unit = '', String? hint}) =>
-      SheetField(
-        label: tr(label),
-        unit: unit,
-        hint: hint,
-        controller: _c[key]!,
-        onChanged: (_) => setState(() {}),
-      );
+  Widget _field(String label, String key, {String unit = '', String? hint}) {
+    final prefilled = _c[key]!.text.trim().isNotEmpty;
+    return SheetField(
+      label: prefilled && !_touched.contains(key)
+          ? '$label  ·  ${tr('default')}'
+          : tr(label),
+      unit: unit,
+      hint: hint ?? tr('not stated'),
+      controller: _c[key]!,
+      onChanged: (_) => setState(() => _touched.add(key)),
+    );
+  }
 
   List<Widget> _section() => [
     SectionCard(
@@ -301,6 +327,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         children: [
           _field('Rows of panels each way, L1', 'panelsX'),
           _field('Rows of panels each way, L2', 'panelsY'),
+          _field('Bays next to each other, largest difference', 'adjacentDiff'),
           _field('Bays that are not adjacent, largest difference',
               'nonAdjacentDiff'),
           _field('Edge bay span', 'edgeBay', unit: 'm'),

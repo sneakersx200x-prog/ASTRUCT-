@@ -122,6 +122,30 @@ void main() {
     );
   });
 
+  testWidgets('a field nobody typed says default, and the condition numbers '
+      'start empty', (tester) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      AppScope(
+        state: AppState(webFonts: false),
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.light, isAr: false),
+          home: const FlatSlabScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    // A pre-filled number carries the word, so a reader knows it is the app's
+    // suggestion and not his own entry.
+    expect(find.textContaining('default'), findsWidgets);
+    // The condition numbers are nobody's until he writes them: an empty field
+    // is not a zero, and 0.05 in one of them would be a number he never gave.
+    expect(find.text('0.05'), findsNothing);
+    expect(find.text('4.0'), findsNothing);
+  });
+
   testWidgets('the edge type opens on interior and says it is the default', (
     tester,
   ) async {
