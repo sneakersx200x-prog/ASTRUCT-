@@ -95,7 +95,14 @@ class BrickType {
   /// The brick's own solid volume over its module: what is brick, not mortar.
   double get solidFraction => lengthMm * widthMm * heightMm / moduleMm3;
 
-  /// Row 146. His file's external wall brick.
+  /// Row 146. His file's external wall brick, solid.
+  ///
+  /// 18 kN/m3 is the standard density of solid clay brickwork. It is NOT from
+  /// table (1-3): that table has one clay row, «طوب طفلي مثقب (تبعاً لنسبة
+  /// الفراغات) 12-15» printed p.19, and it is the perforated kind. A solid clay
+  /// brick is not covered by the table at all, so this number says what it is -
+  /// a trade figure, not a clause figure - rather than borrowing the lime-sand
+  /// 18.5 printed beside the clay rows and pretending it came from the page.
   static const BrickType red25x12x6 = BrickType(
     id: 'red_25x12x6',
     label: 'Red brick 25x12x6',
@@ -125,6 +132,35 @@ class BrickType {
     lengthMm: 400,
     widthMm: 200,
     heightMm: 200,
+    jointMm: 10,
+  );
+
+  /// The perforated clay brick of table (1-3), printed p.19: «طوب طفلي مثقب
+  /// (تبعاً لنسبة الفراغات) 12-15».
+  ///
+  /// The table gives a range because the density follows the void ratio, and
+  /// the app does not ask for the void ratio. The top of the range is taken, so
+  /// a wall weighed with this brick is never lighter than the table allows, and
+  /// the fact that it is the top of a range is on the row rather than in
+  /// somebody's head.
+  static const BrickType perforatedClay25x12x6 = BrickType(
+    id: 'perforated_clay_25x12x6',
+    label: 'Perforated clay 25x12x6',
+    densityKnM3: 15,
+    lengthMm: 250,
+    widthMm: 120,
+    heightMm: 60,
+    jointMm: 10,
+  );
+
+  /// Table (1-3) printed p.19, «طوب جيري رملي مصمت 18.5».
+  static const BrickType limeSandSolid25x12x6 = BrickType(
+    id: 'lime_sand_solid_25x12x6',
+    label: 'Lime sand solid 25x12x6',
+    densityKnM3: 18.5,
+    lengthMm: 250,
+    widthMm: 120,
+    heightMm: 60,
     jointMm: 10,
   );
 
@@ -163,6 +199,8 @@ class BrickType {
 
   static const List<BrickType> all = <BrickType>[
     red25x12x6,
+    perforatedClay25x12x6,
+    limeSandSolid25x12x6,
     solidCement20x10x6,
     hollow40x20x20,
     hollow40x10x20,
