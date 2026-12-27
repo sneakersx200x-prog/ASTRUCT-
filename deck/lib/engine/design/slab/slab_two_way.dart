@@ -531,11 +531,25 @@ TwoWayDesign? designTwoWaySolid({
 
   final dShort = thickness - coverMm - barMm / 2;
   final dLong = thickness - coverMm - barMm - barMm / 2;
-  // 6-2-1-2-6, p. 6-6: two floors on the main-direction steel, both ratios of
+  // 6-2-1-2-3, p. 6-6: two floors on the main-direction steel, both ratios of
   // the gross section Ac = 1000 t, not of the effective depth. The page prints
   // 0.6/f_y as a closed formula (there is no interpolation over f_y) and a
-  // second floor by steel type; the larger governs. See slabMinSteelRatio.
-  final asMinPerMetreMm2 = slabMinSteelRatio(fcu: fcu, fy: fy) * 1000 * thickness;
+  // second floor by steel type; the larger governs. One function for every slab
+  // in the app: minimumSlabSteelPerMeterMm2 in k_limits.dart, so this engine and
+  // the ribbed topping cannot end up with two different floors.
+  //
+  // The class comes from the grade. A grade the clause does not sort (between
+  // 280 and 360) has no class, and the function then applies the mild floor -
+  // the larger one - and slabSteelClassAssumed says it did.
+  //
+  // The null case is unreachable here: designTwoWaySolid has already refused
+  // fcu <= 0, fy <= 0 and a thickness that leaves no effective depth.
+  final asMinPerMetreMm2 = minimumSlabSteelPerMeterMm2(
+    thicknessMm: thickness,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  )!;
   double steel(double m, double d) =>
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
 
@@ -631,32 +645,4 @@ TwoWayDesign? designTwoWaySolid({
       ),
     ],
   );
-}
-
-/// The minimum main-direction steel ratio of a solid slab, cl 6-2-1-2-6, p. 6-6.
-///
-/// The page prints two floors and says the steel is not less than either:
-///   1. 0.6 / f_y of the gross concrete section Ac — a closed formula. There is
-///      no interpolation over f_y on the page; the only "linear" there is the
-///      one across f_cu, which belongs to the second floor.
-///   2. by steel type: 0.25 % for ordinary mild steel (the page's "الصلب الطري
-///      العادي"), and for high-strength ribbed steel 0.15 % at f_cu <= 30
-///      rising linearly to 0.18 % at f_cu >= 40.
-///
-/// The larger governs. Both are ratios of Ac, and the page says the actual Ac
-/// for both floors, so there is no required-versus-actual split here the way
-/// there is on the column clause.
-///
-/// The mild/high split is the page's, by steel type, not by an exact grade: the
-/// grades this app accepts are 240, 360, 400, 420 and 500, and mild steel is
-/// 240 (with 350 in the code's own tables). Everything from 360 up is treated
-/// as high-strength ribbed steel. At 240 the two floors meet exactly, because
-/// 0.6 / 240 = 0.25 %; that is a coincidence of the numbers, not a rule, and it
-/// is why the mild floor has to be written down rather than left to 0.6 / f_y.
-double slabMinSteelRatio({required double fcu, required double fy}) {
-  const mildMaxFy = 350.0;
-  final byType = fy <= mildMaxFy
-      ? 0.0025
-      : 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-  return math.max(0.6 / fy, byType);
 }
