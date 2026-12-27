@@ -1,0 +1,122 @@
+// The app state's project rules: opening loads the model, a project with no
+// geometry has no model, and a failed save is visible to the screen.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/state/project_files.dart';
+import 'package:astruct/state/project_store.dart';
+
+class _RefusingFiles implements ProjectFiles {
+  _RefusingFiles(this.inner);
+
+  final ProjectFiles inner;
+
+  @override
+  String get path => inner.path;
+
+  @override
+  Future<void> delete(String name) => inner.delete(name);
+
+  @override
+  Future<bool> exists(String name) => inner.exists(name);
+
+  @override
+  Future<List<String>> names() => inner.names();
+
+  @override
+  Future<String> read(String name) => inner.read(name);
+
+  @override
+  Future<void> write(String name, String contents) async {
+    throw const FileSystemException('no space left on device');
+  }
+}
+
+void main() {
+  late Directory dir;
+  late IoProjectFiles files;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('astruct-state-test');
+    files = IoProjectFiles(dir);
+  });
+
+  tearDown(() async {
+    if (await dir.exists()) await dir.delete(recursive: true);
+  });
+
+  test('opening a project loads the whole model, not its name', () async {
+    // Written by one state, read by another that shares only the folder.
+    final writer = AppState(store: ProjectStore(files: files));
+    final (Project made, _) = await writer.createProject('Villa 04');
+    made.setValue('model', 'xSpans', <double>[4, 4, 4]);
+    made.setValue('model', 'ySpans', <double>[5, 5]);
+    made.setValue('model', 'floors', 3);
+    made.setValue('model', 'slabThicknessM', 0.16);
+    expect((await writer.saveProject()).ok, isTrue);
+
+    final reader = AppState(store: ProjectStore(files: files));
+    expect(reader.project, isNull);
+    expect(reader.model, isNull, reason: 'no project open, no building');
+
+    final Project opened = await reader.store.read('${made.id}.json');
+    reader.openProject(opened);
+
+    expect(reader.project!.id, made.id);
+    expect(reader.store.active!.id, made.id);
+    final model = reader.model!;
+    expect(model.xSpans, <double>[4, 4, 4]);
+    expect(model.ySpans, <double>[5, 5]);
+    expect(model.floors, 3);
+    expect(model.slabThicknessM, 0.16);
+  });
+
+  test('a project with no geometry has no model, not a default building',
+      () async {
+    final app = AppState(store: ProjectStore(files: files));
+    final (Project p, _) = await app.createProject('Empty');
+    app.openProject(p);
+
+    expect(app.project, isNotNull);
+    expect(app.model, isNull, reason: 'nothing was entered, so there is no building');
+  });
+
+  test('a save that fails reaches the screen, with the step and the reason',
+      () async {
+    final app = AppState(store: ProjectStore(files: _RefusingFiles(files)));
+    final (_, SaveResult created) = await app.createProject('Villa');
+
+    expect(created.ok, isFalse);
+    expect(app.lastSave!.ok, isFalse);
+    expect(app.storageError, isNotNull);
+    expect(app.storageError!.cause, contains('no space'));
+    expect(app.lastSave!.sentence(), contains('Could not'));
+    useLanguageForSession('ar');
+    expect(app.lastSave!.sentence(), contains('مقدرتش'));
+    clearLanguageOverride();
+  });
+
+  test('a value typed is a value the file holds', () async {
+    final app = AppState(store: ProjectStore(files: files));
+    final (Project p, _) = await app.createProject('Villa');
+    app.openProject(p);
+
+    final SaveResult saved =
+        await app.writeValue('model', 'xSpans', <double>[6, 6]);
+    expect(saved.ok, isTrue);
+
+    final Project reopened = await ProjectStore(files: files).read('${p.id}.json');
+    expect(reopened.numbers('model', 'xSpans', const <double>[]), <double>[6, 6]);
+  });
+
+  test('saving with no project open is a failure that says so, not a crash',
+      () async {
+    final app = AppState(store: ProjectStore(files: files));
+    final SaveResult r = await app.saveProject();
+    expect(r.ok, isFalse);
+    expect(r.failure!.cause, contains('no project'));
+  });
+}

@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../engine/design/model/building_model.dart';
+import '../engine/input/project/project.dart';
 import '../theme/tokens.dart';
+import 'project_files.dart';
+import 'project_store.dart';
 
 /// Single source of truth for UI state (theme, language, navigation, widgets).
 class AppState extends ChangeNotifier {
-  AppState({this.isAr = false, this.themeMode = ThemeMode.dark, this.webFonts = true});
+  AppState({
+    this.isAr = false,
+    this.themeMode = ThemeMode.dark,
+    this.webFonts = true,
+    ProjectStore? store,
+  }) : store = store ?? ProjectStore();
 
   /// false in tests / offline builds: skip google_fonts.
   final bool webFonts;
@@ -24,6 +33,126 @@ class AppState extends ChangeNotifier {
   };
 
   bool get isDark => themeMode == ThemeMode.dark;
+
+  // ---------------------------------------------------------------- projects
+  //
+  // The project that is open, and the phone's store behind it.
+  //
+  // The old app kept the open project's name in one place and the numbers the
+  // engines used in another, so a screen could say a project was open while the
+  // engine held the one before it. Here the store's active project and this
+  // field are the same object: [openProject] sets both, and [model] is read
+  // from that project every time it is asked for - there is no second copy to
+  // fall out of step.
+
+  /// The phone's projects. A screen lists, creates, renames and deletes through
+  /// this, never through the file layer.
+  final ProjectStore store;
+
+  Project? _project;
+
+  /// The project that is open, or null when none is. Never a sample: a sample
+  /// that looks open is a project he did not make.
+  Project? get project => _project;
+
+  /// Bumped whenever the open project changes hands: opened, created, renamed,
+  /// deleted. A screen listens to this to rebuild, and to [valueRevision] to
+  /// follow a number being typed.
+  final ValueNotifier<int> revision = ValueNotifier<int>(0);
+  final ValueNotifier<int> valueRevision = ValueNotifier<int>(0);
+
+  /// The answer to the last save, so a banner can say "اتحفظ" or name the step
+  /// that failed. Null before the first save of this session.
+  SaveResult? lastSave;
+
+  /// Why storage is not working, in the platform's own words, or null when it
+  /// is. A project that cannot be kept says so; it does not pretend.
+  StorageFailure? get storageError => store.lastFailure;
+
+  /// Opens [p]: it becomes the active project of the store and of this state,
+  /// and everything that reads the project reads this one from now on.
+  void openProject(Project p) {
+    _project = p;
+    store.setActive(p);
+    lastSave = null;
+    revision.value++;
+    valueRevision.value++;
+    notifyListeners();
+  }
+
+  /// Creates an empty project and opens it. The answer says whether the phone
+  /// kept it: a project the list will not show is not a project that was made.
+  Future<(Project, SaveResult)> createProject(String name) async {
+    final (Project p, SaveResult saved) = await store.create(name);
+    openProject(p);
+    lastSave = saved;
+    notifyListeners();
+    return (p, saved);
+  }
+
+  /// Writes the open project. The result is the answer, and it is also kept in
+  /// [lastSave] for whatever is on screen when it lands.
+  Future<SaveResult> saveProject([Project? p]) async {
+    final Project? target = p ?? _project;
+    if (target == null) {
+      final SaveResult none = SaveResult.failed(StorageFailure(
+        'save',
+        store.folderPath ?? '(no folder)',
+        'no project is open',
+      ));
+      lastSave = none;
+      notifyListeners();
+      return none;
+    }
+    final SaveResult result = await store.save(target);
+    lastSave = result;
+    notifyListeners();
+    return result;
+  }
+
+  /// Writes a value into the open project and saves it, so what a screen shows
+  /// after a keystroke is what the phone holds. Returns the save's answer.
+  Future<SaveResult> writeValue(String module, String key, Object? value) async {
+    final Project? p = _project;
+    if (p == null) {
+      return saveProject();
+    }
+    p.setValue(module, key, value);
+    valueRevision.value++;
+    return saveProject(p);
+  }
+
+  /// The building the open project holds, read from its own saved geometry.
+  ///
+  /// Null when the project holds no geometry: a model made of the app's
+  /// defaults is a building he never entered, and every number drawn from it
+  /// would be a number about someone else's building. A screen with no model
+  /// says which input it is waiting for.
+  BuildingModel? get model {
+    final Project? p = _project;
+    if (p == null) return null;
+    final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
+    final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
+    if (xSpans.isEmpty || ySpans.isEmpty) return null;
+    final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
+    final int floors = p.number('model', 'floors', 1).round();
+    return BuildingModel(
+      xSpans: xSpans,
+      ySpans: ySpans,
+      floors: floors < 1 ? 1 : floors,
+      storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
+      storeyHeights: heights.isEmpty ? null : heights,
+      columnSideM: p.number('model', 'columnSideM', 0.50),
+      beamWidthM: p.number('model', 'beamWidthM', 0.25),
+      slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
+    );
+  }
+
+  /// True when the project holds its own loads. The model's load model is the
+  /// engine's reference one until the loads screen writes the project's own,
+  /// and a design run on reference loads is a design of a building he did not
+  /// describe - so a screen that designs asks this first.
+  bool get hasLoads => _project?.has('loads', 'live') ?? false;
 
   void toggleTheme() {
     themeMode = isDark ? ThemeMode.light : ThemeMode.dark;
