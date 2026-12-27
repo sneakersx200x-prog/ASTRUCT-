@@ -1347,6 +1347,15 @@ class StairDetailer {
       StairCheck(
         name: 'Shear in the flight',
         passes: shear.passes,
+        // The two numbers the verdict is a verdict on: the shear stress against
+        // the concrete's own capacity, both in N/mm2.
+        value: shear.quNmm2 == null
+            ? ''
+            : '${shear.quNmm2!.toStringAsFixed(3)} N/mm²',
+        limit: shear.qcuNmm2 == null
+            ? ''
+            : '${shear.qcuNmm2!.toStringAsFixed(3)} N/mm²',
+        atMost: true,
         detail: shear.reason.isEmpty
             ? '${shear.verdict}. $kStairShearAssumptions'
             : '${shear.verdict}. ${shear.reason}',
@@ -1378,6 +1387,8 @@ class StairDetailer {
       StairCheck(
         name: 'Rise from the risers',
         passes: riseShortMm.abs() <= 1,
+        value: '${riseMm.toStringAsFixed(0)} mm',
+        limit: '${riseRequiredMm.toStringAsFixed(0)} mm',
         detail: riseShortMm.abs() <= 1
             ? 'PASS  ${space.risersTotal} risers of '
                   '${space.riserMm.toStringAsFixed(1)} mm rise '
@@ -1406,6 +1417,9 @@ class StairDetailer {
       StairCheck(
         name: 'Section capacity in bending',
         passes: !d.momentOverLimit,
+        value: '${d.momentDesignKnmPerM.toStringAsFixed(1)} kN.m/m',
+        limit: '${d.momentCapacityKnmPerM.toStringAsFixed(1)} kN.m/m',
+        atMost: true,
         detail: d.momentOverLimit
             ? 'OVER LIMIT  M = ${d.momentDesignKnmPerM.toStringAsFixed(1)} '
                   'kN.m/m against the section\'s own limit of '
@@ -2387,6 +2401,11 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     return StairCheck(
       name: 'Deflection',
       passes: true,
+      // The two numbers the exemption is a comparison of: the span over the
+      // total depth, against the ratio table 4-10 allows at this steel grade.
+      value: e.ratio.toStringAsFixed(1),
+      limit: e.allowedRatio.toStringAsFixed(1),
+      atMost: true,
       detail: 'EXEMPT BY TABLE 4-10  ${e.line}. The deemed-to-satisfy ratio '
           'governs, so no deflection is calculated.',
       source: 'table 4-10 on printed 4-65 (PDF 145), read on the total depth; '
