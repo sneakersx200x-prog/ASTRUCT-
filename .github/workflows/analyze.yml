@@ -27,7 +27,13 @@ concurrency:
   # cancelled runs and no result at all, so a push now waits its turn instead of
   # killing the run in front of it: the running job finishes and reports, and
   # the newest push follows it.
-  cancel-in-progress: true
+  #
+  # Except on the release line, where a cancelled run is worse than a stale one.
+  # That run is the answer to "does this version ship", and on 27 Dec three
+  # pushes in ten minutes left it cancelled three times - the gate looked quiet
+  # rather than green or red. There the newest push waits: nothing cancels it,
+  # and the run that finishes is a real verdict on a real commit.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
 
 jobs:
   analyze:
