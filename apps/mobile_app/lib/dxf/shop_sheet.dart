@@ -106,15 +106,16 @@ class BarRow {
   /// The mark as it prints: the mark, and the count when more than one element
   /// carries it.
   String get printedMark {
-    // A mark over several elements prints the elements, not a count: a man
-    // taking off steel has to know which columns the weight belongs to, and
-    // the list is the count.
-    // The band is the same on every member (it is part of the merge key), so
-    // the list prints the column ids only: C1-G1 MAIN over C1, C2, C3, C10.
-    if (members.length > 1) {
-      final ids = members.map((m) => m.split('-').first).join(',');
-      return '$mark [$ids]';
-    }
+    // A mark over several elements prints how many of them it covers, not the
+    // list of their names. The list is 39 characters on the longest row
+    // (C2-G2 MAIN over eight columns), and a cell that long runs into the BAR
+    // column beside it - a schedule whose steel cell has swallowed its
+    // neighbour is read wrong. The man at the bench needs the count, the
+    // diameter and the length; which columns the weight belongs to is on the
+    // column plan, where every column is drawn with its own group on it, and
+    // in the coverage the schedule's own test holds: each column appears once
+    // per band and bar type.
+    if (members.length > 1) return '$mark ($quantity)';
     return quantity > 1 ? '$mark ($quantity)' : mark;
   }
 

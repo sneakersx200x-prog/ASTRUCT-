@@ -410,4 +410,51 @@ void main() {
     // Back to the set's default, so a later test is not judged on A3.
     ShopSheet.defaultPaper = SheetPaper.a2;
   });
+
+  test('no plan claims 1:50 on A3, where it cannot fit', () {
+    // A3 is a details-and-tables sheet: a 15.1 m building at 1:50 needs 302 mm
+    // of drawing and the paper has 264 mm left of its column at best. A plan
+    // that prints 1:50 on A3 is a plan that was shrunk to fit while its title
+    // kept the scale - the drawing no longer measures, and the number on it is
+    // a lie the man at the site has no way to see.
+    ShopSheet.defaultPaper = SheetPaper.a3;
+    final a3 = builtShopSheets(
+      model: model,
+      columns: convergeColumns(
+        model,
+        config: const ColumnsConfig(fcu: 30, fy: 400),
+      ).design,
+      footings: footingsForModel(model, config: sampleFootingsConfig),
+      projectName: 'Set guard',
+      levelNote: '-1.500 m',
+      coverNote: '50 mm',
+      concreteNote: 'fcu 30 N/mm2',
+      covers: covers,
+      stairSheet: stairSheetDxf(
+        detail: stair.detail,
+        projectName: 'Set guard',
+        levelNote: '3.000 m',
+        cover: stair.cover,
+        date: DateTime(2026, 12, 23),
+      ),
+      paper: SheetPaper.a3,
+      date: DateTime(2026, 12, 23),
+    );
+    for (final s in a3) {
+      final texts = readDxf(s.sheet.toDxf()).texts
+          .map((t) => t.text.trim())
+          .toList();
+      for (final t in texts) {
+        if (!t.toUpperCase().contains('PLAN')) continue;
+        if (!t.contains('1:')) continue;
+        expect(
+          t.contains('1:50'),
+          isFalse,
+          reason: '${s.number} prints "$t" on A3: a 15.1 m plan at 1:50 needs '
+              '302 mm and A3 leaves 264 mm',
+        );
+      }
+    }
+    ShopSheet.defaultPaper = SheetPaper.a2;
+  });
 }
