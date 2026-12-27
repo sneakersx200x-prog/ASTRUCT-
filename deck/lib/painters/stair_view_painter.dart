@@ -406,9 +406,11 @@ class StairViewPainter extends CustomPainter {
       SheetAlign.centre => _size.width - halfW - 2,
       SheetAlign.right => _size.width - 2,
     };
+    // Both edges: the plan's own height dimension sits at a negative model x
+    // and printed against the left edge of the sheet, half of it off the paper.
     final Offset pulled = Offset(
       hi < lo ? anchor.dx : anchor.dx.clamp(lo, hi),
-      anchor.dy,
+      anchor.dy.clamp(2 + measure.height, math.max(2 + measure.height, _size.height - 2)),
     );
     drawText(
       canvas,
