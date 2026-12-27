@@ -268,7 +268,7 @@ class PileCapDxf {
       a: DxfPoint(0, 0),
       b: DxfPoint(l, 0),
       axis: DxfDimAxis.x,
-      lineAtMm: -_dimGap,
+      lineAtMm: -_dimGap - 620,
       arrowMm: _arrowMm,
       layer: _layerDims,
     );
@@ -276,7 +276,7 @@ class PileCapDxf {
       a: DxfPoint(0, 0),
       b: DxfPoint(0, w),
       axis: DxfDimAxis.y,
-      lineAtMm: -_dimGap,
+      lineAtMm: -_dimGap - 620,
       arrowMm: _arrowMm,
       layer: _layerDims,
     );
@@ -292,7 +292,7 @@ class PileCapDxf {
         a: DxfPoint(xs[k], 0),
         b: DxfPoint(xs[k + 1], 0),
         axis: DxfDimAxis.x,
-        lineAtMm: -_dimGap - 620,
+        lineAtMm: -_dimGap,
         arrowMm: _arrowMm,
         layer: _layerDims,
       );
@@ -303,18 +303,27 @@ class PileCapDxf {
         a: DxfPoint(0, ys[k]),
         b: DxfPoint(0, ys[k + 1]),
         axis: DxfDimAxis.y,
-        lineAtMm: -_dimGap - 620,
+        lineAtMm: -_dimGap,
         arrowMm: _arrowMm,
         layer: _layerDims,
       );
     }
     // The pile's diameter, on the pile it is: a size in the table is not a
     // diameter on the drawing until it stands beside a pile.
+    // On a leader, outside the plan: a size written over the mat reads as part
+    // of the mat, and the pile it belongs to is the thing it names.
+    final leadX = design.pileX.first;
+    final leadY = design.pileY.first;
+    final r = i.pileDiameterMm / 2;
+    doc.line(leadX - r * 0.7, leadY + r * 0.7, -_dimGap - 900, leadY + r + 900,
+        layer: _layerDims);
+    doc.line(-_dimGap - 900, leadY + r + 900, -_dimGap - 300, leadY + r + 900,
+        layer: _layerDims);
     doc.text(
       language.say('Ø{0} PILES', [_whole(i.pileDiameterMm)]),
-      x: design.pileX.first,
-      y: design.pileY.first + i.pileDiameterMm / 2 + 160,
-      heightMm: 90,
+      x: -_dimGap - 280,
+      y: leadY + r + 960,
+      heightMm: 100,
       layer: _layerText,
     );
   }
