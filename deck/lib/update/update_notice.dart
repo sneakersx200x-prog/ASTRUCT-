@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_version.dart';
+import 'installed_app.dart';
 import '../diagnostics/app_log.dart';
 import '../diagnostics/crash_log.dart';
 import '../engine/input/text/l10n.dart';
@@ -55,6 +56,7 @@ class UpdateNotice extends StatefulWidget {
   const UpdateNotice({
     super.key,
     required this.release,
+    this.installed,
     this.downloadedPath,
     this.download,
     this.install,
@@ -64,6 +66,12 @@ class UpdateNotice extends StatefulWidget {
   });
 
   final ReleaseInfo release;
+
+  /// What the phone said it is running. The notice refuses to draw itself over
+  /// a release this build already has: a window that says "a new version" and
+  /// prints the same build number twice is a window that lies, and the phone
+  /// pays for it in data.
+  final InstalledBuild? installed;
 
   /// The file an earlier attempt already downloaded and that still matches the
   /// published hash. When it is here the notice opens on Install instead of
@@ -222,8 +230,23 @@ class UpdateNoticeState extends State<UpdateNotice> {
     Navigator.of(context).pop();
   }
 
+  /// True when this release is one the phone does not have. The gate already
+  /// refuses to open the notice otherwise; this is the same question asked where
+  /// the notice is drawn, so no caller can put a lie on screen.
+  bool get _isNewer {
+    final InstalledBuild? here = widget.installed;
+    if (here == null) return true;
+    return isNewerRelease(
+      widget.release.version,
+      here.version,
+      latestBuild: widget.release.build,
+      installedBuild: here.build,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!_isNewer) return const SizedBox.shrink();
     final AppTokens t = context.tokens;
     final bool ar = context.isAr;
     // A way out of every state but the download itself: while bytes are moving
@@ -254,7 +277,7 @@ class UpdateNoticeState extends State<UpdateNotice> {
               const SizedBox(height: 6),
               Text(
                 uiTextf('You have {0} · New {1}', <String>[
-                  installedStamp,
+                  widget.installed?.toString() ?? installedStamp,
                   'v${widget.release.stamp}',
                 ], ar: ar),
                 style: ts(context, size: 11.5, color: t.muted),
@@ -512,6 +535,7 @@ Future<void> showUpdateNotice(
     barrierDismissible: false,
     builder: (_) => UpdateNotice(
       release: offer.release,
+      installed: offer.installed,
       downloadedPath: offer.downloadedPath,
       download: download,
       install: install,

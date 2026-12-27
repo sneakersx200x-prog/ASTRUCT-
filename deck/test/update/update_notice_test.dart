@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:astruct/diagnostics/crash_log.dart';
+import 'package:astruct/update/installed_app.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/update/download_report.dart';
@@ -142,6 +143,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(downloads, 0);
     expect(find.text('Update available'), findsNothing);
+  });
+
+  testWidgets('the notice refuses to draw itself over the build he is running',
+      (WidgetTester tester) async {
+    // The state the first screenshot showed: a release whose build is the one
+    // on the phone. Whatever the caller hands it, this must not appear - two
+    // identical numbers under the words "a new version" is a lie.
+    await _pump(
+      tester,
+      UpdateNotice(
+        // The release the phone is already on: same name, same build.
+        release: const ReleaseInfo(
+          version: '1.0.0',
+          build: 41,
+          downloadUrl: 'https://example.test/a.apk',
+          sha256: '',
+        ),
+        installed: const InstalledBuild('1.0.0', 41),
+      ),
+    );
+    expect(find.text('Update available'), findsNothing);
+    expect(find.text('Install'), findsNothing);
+    // The button that opened the dialog is still there: the screen is not blank,
+    // the notice simply has nothing to say.
+    expect(find.text('open'), findsOneWidget);
   });
 
   testWidgets('a failed install hands him the release page instead',

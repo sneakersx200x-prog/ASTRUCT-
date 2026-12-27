@@ -16,6 +16,7 @@ dependencies:
   # ours, so they are asked for rather than built out of a guessed path.
   path_provider: ^2.1.4
   pdf: ^3.14.0
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
