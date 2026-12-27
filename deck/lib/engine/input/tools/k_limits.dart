@@ -30,3 +30,45 @@ double kKlimFor(double fy, {bool redistribution = true}) {
   final d = 0.8 * cMaxOverD;
   return d * (1 - d / 2);
 }
+
+/// The steel class the minimum-steel floor depends on, cl. 6-2-1-2-3 item 1,
+/// printed 6-6 to 6-7 (PDF 197-198).
+///
+/// The clause prints one ratio and then two floors under it, and which floor
+/// applies is decided by the **steel class**, not by the grade:
+///
+///   * the ratio shall not be less than 0.6 A_c / f_y, and not less than
+///   * **0.25% of A_c for ordinary mild steel**, or
+///   * **0.15% of A_c for high-strength deformed bars where f_cu <= 30**, and
+///     **0.18% where f_cu >= 40**, with the value taken on a straight line
+///     between the two for 30 < f_cu < 40.
+///
+/// The app has no steel-class input. It applies the deformed-bar floor, which
+/// is right for the grades its tables carry and is still an assumption: a mild
+/// slab at f_y 350 would need 0.25% and would be given 0.171%.
+enum SlabSteelClass { mild, highStrength }
+
+/// The minimum steel of a slab, per metre of width, in mm2, from cl. 6-2-1-2-3.
+///
+/// One function for the three slab engines and the ribbed topping: the clause
+/// has one ratio and two floors, and a second copy of that is how one engine
+/// ends up with a floor another does not have. The floor is on the **gross**
+/// section A_c = 1000 t, not on d.
+///
+/// Null when the steel class is not given: the class picks the floor, and a
+/// caller that has not said which steel it is has not asked a question this
+/// clause answers.
+double? minimumSlabSteelPerMeterMm2({
+  required double thicknessMm,
+  required double fy,
+  required double fcu,
+  SlabSteelClass? steelClass,
+}) {
+  if (steelClass == null || thicknessMm <= 0 || fy <= 0) return null;
+  final ac = 1000 * thicknessMm;
+  final base = 0.6 * ac / fy;
+  final floor = steelClass == SlabSteelClass.mild
+      ? 0.0025 * ac
+      : (0.0015 + 0.00003 * (fcu - 30).clamp(0.0, 10.0)) * ac;
+  return base > floor ? base : floor;
+}

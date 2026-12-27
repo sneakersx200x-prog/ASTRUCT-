@@ -258,12 +258,19 @@ PanelResult designOneWayPanel({
   // The minimum-steel floor is a ratio of the gross concrete section, 1000 t
   // for a metre strip, not of d1: clause 6-2-1-2-3 names Ac. Both terms that
   // carry a ratio use the gross section; only the flexure steel uses d.
-  final asMinPerMetreMm2 = maxOf4(
-    0.6 * 1000 * thickness / fy,
-    0.0015 * 1000 * thickness,
-    0.6 * 1000 * thickness / fy,
-    _rhoS(fy, fcu) * 1000 * thickness,
-  );
+  // One function, in k_limits.dart: the clause prints one ratio and two floors
+  // chosen by steel class. This list used to carry the ratio twice, which is
+  // the kind of copy that hides a missing floor rather than adding one.
+  //
+  // The class is not an input in this app, so the deformed-bar floor is what is
+  // applied here. That is the assumption to replace when the field exists; the
+  // mild-steel floor is 0.25% and this is 0.15 to 0.18%.
+  final asMinPerMetreMm2 = minimumSlabSteelPerMeterMm2(
+    thicknessMm: thickness,
+    fy: fy,
+    fcu: fcu,
+    steelClass: SlabSteelClass.highStrength,
+  )!;
   final ratio = otherSpanM <= 0
       ? 0.0
       : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);

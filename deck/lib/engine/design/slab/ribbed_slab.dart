@@ -42,6 +42,7 @@
 import 'dart:math' as math;
 
 import '../../input/tools/development_length.dart';
+import '../../input/tools/k_limits.dart';
 import './slab_engine.dart';
 import '../../input/tools/slab_ribbed_two_way_tables.dart';
 
@@ -860,13 +861,16 @@ RibSteel? ribSteelFor({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final mRib = momentKNmPerM * ribSpacingM;
-  // The four-term floor of 6-2-1-2-3, on the gross rib section b·t.
-  final asMin = [
-    0.6 * ribWidthMm * depthMm / fy,
-    0.0015 * ribWidthMm * depthMm,
-    0.6 * ribWidthMm * depthMm / fy,
-    rhoSFor(fy, fcu) * ribWidthMm * depthMm,
-  ].reduce((a, b) => a > b ? a : b);
+  // The floor of 6-2-1-2-3 on the gross rib section b t: the per-metre value
+  // from k_limits.dart scaled to the rib's own width. The four-term list this
+  // replaces carried the ratio twice and had no mild-steel floor either.
+  final perMetre = minimumSlabSteelPerMeterMm2(
+    thicknessMm: depthMm,
+    fy: fy,
+    fcu: fcu,
+    steelClass: SlabSteelClass.highStrength,
+  )!;
+  final asMin = perMetre * ribWidthMm / 1000;
   final asFlex = flexureAs(mRib, d, fcd, fyd, b: ribWidthMm);
   final over = asFlex.isInfinite || asFlex.isNaN;
   return RibSteel(
@@ -1064,11 +1068,12 @@ ToppingSteel? toppingSteelFor({
   final f = slabMomentFactorFor(momentCase);
   final m = f.factor * wuKnm2 * clearBetweenRibsM * clearBetweenRibsM;
   final asFlex = flexureAs(m.abs(), d, fcd, fyd);
-  final asMin = [
-    0.6 * 1000 * toppingMm / fy,
-    0.0015 * 1000 * toppingMm,
-    rhoSFor(fy, fcu) * 1000 * toppingMm,
-  ].reduce((a, b) => a > b ? a : b);
+  final asMin = minimumSlabSteelPerMeterMm2(
+    thicknessMm: toppingMm,
+    fy: fy,
+    fcu: fcu,
+    steelClass: SlabSteelClass.highStrength,
+  )!;
   final over = asFlex.isInfinite || asFlex.isNaN;
   return ToppingSteel(
     momentKNmPerM: m,
