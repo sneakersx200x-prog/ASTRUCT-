@@ -79,7 +79,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           Text(
             'مفيش مشروع مفتوح، فمفيش مبنى أقرأ منه المناسيب والبحور. '
             'افتح مشروع أو اكتب أبعاده من شاشة المشروع، والشاشة تقرا منه.',
-            style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.6),
+            style: TextStyle(color: p.textSecondary, fontSize: 12, height: lineHeight(1.6)),
           ),
         ],
       ),
@@ -250,7 +250,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
             'الأعمدة \u2066${_columnSectionsText(bf)}\u2069 مم، '
             'والكمرات \u2066${bf.beamSection.label}\u2069 مم '
             'لخط \u2066${_axis == 'X' ? 'X' : 'Y'}${line + 1}\u2069 من محرك الكمرات.',
-            style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
+            style: TextStyle(color: p.textSecondary, fontSize: 10, height: lineHeight(1.4)),
           ),
         ]),
         _card(p, [
@@ -283,7 +283,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
                       'المقاطع من المحركين: أعمدة \u2066${_columnSectionsText(bf)}\u2069، '
                       'كمرات \u2066${bf.beamSection.label}\u2069 مم.'
                 : 'الشكل غير مستقر: ${s.error}',
-            style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
+            style: TextStyle(color: p.textSecondary, fontSize: 10, height: lineHeight(1.4)),
           ),
         ]),
         _card(p, [
@@ -309,7 +309,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
-                height: 1.5,
+                height: lineHeight(1.5),
               ),
             ),
           ]),
@@ -318,7 +318,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           Text(
             'التحقق: اتزان الإطار كله (ΣR = الحمل) وباقي الاتزان، والكمرة الصلبة '
             'H·h/2، والحالات المغلقة للإطار البسيط في tool/frame_check.dart.',
-            style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.5),
+            style: TextStyle(color: p.textSecondary, fontSize: 10, height: lineHeight(1.5)),
           ),
         ]),
       ],
@@ -446,7 +446,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
         'حمل وحدة ماشي على الكمرة ${bf.model.members[member].label}، والخط هو '
         '${_ilKind == 1 ? 'القص' : 'العزم'} عند مقطع على بعد ${fmt(x)} م من أولها. '
         'كل نقطة حل إطار كامل، مش صيغة كمرة.',
-        style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
+        style: TextStyle(color: p.textSecondary, fontSize: 10, height: lineHeight(1.4)),
       ),
       const SizedBox(height: 6),
       Row(
