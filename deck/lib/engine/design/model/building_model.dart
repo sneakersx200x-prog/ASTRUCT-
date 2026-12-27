@@ -647,7 +647,8 @@ class BuildingModel {
     var a = g?.buildableAreaM2 ?? (widthM * depthM);
     for (final o in openings) {
       if (!o.covers(floor) || floor > floors) continue;
-      a -= polygonArea(o.polygon);
+      // An opening that crosses itself has no area, so it takes no floor out.
+      a -= polygonArea(o.polygon) ?? 0;
     }
     return a;
   }

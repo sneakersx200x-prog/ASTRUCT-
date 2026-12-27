@@ -233,7 +233,9 @@ ConcretePart slabPart(BuildingModel model) {
     var holes = 0.0;
     for (final o in model.openings) {
       if (!o.covers(b.$1) || b.$1 > model.floors) continue;
-      holes += polygonArea(o.polygon);
+      // An opening that crosses itself has no area and takes no concrete out;
+      // the layout refuses it by name in problems() before it gets here.
+      holes += polygonArea(o.polygon) ?? 0;
     }
     openingArea += holes;
     final perFloor = math.max(0.0, bandArea - holes);

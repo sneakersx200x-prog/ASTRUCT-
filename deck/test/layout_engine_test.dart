@@ -829,6 +829,30 @@ void main() {
   });
 
   group('an opening in the slab', () {
+    // An opening whose sides cross is not a hole: it has no area, so it takes
+    // no floor out and no grid position with it. The boundary says this itself
+    // ('The plot boundary crosses itself...'), and an opening is named by its
+    // number so the person can find the one to fix.
+    test('a crossing opening is refused by name, not summed as zero', () {
+      final crossing = [
+        const SitePoint(8, 5),
+        const SitePoint(12, 10),
+        const SitePoint(12, 5),
+        const SitePoint(8, 10),
+      ];
+      final input = SiteInput(
+        boundary: rectangleBoundary(20, 15),
+        floors: 5,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 140,
+        fyMpa: 400,
+        fcuMpa: 30,
+        openings: [crossing],
+      );
+      expect(input.problems(), contains(contains('Opening 1 takes no floor out')));
+      expect(polygonArea(crossing), isNull);
+    });
+
     final opening = [
       const SitePoint(8, 5),
       const SitePoint(12, 5),
@@ -1127,10 +1151,6 @@ void main() {
       expect(polygonArea(reversed), closeTo(138.0, 1e-9));
     });
 
-    test('fewer than three points is not a polygon', () {
-      expect(polygonArea(const [SitePoint(0, 0), SitePoint(3, 0)]), 0);
-    });
-
     // 2.00 m inside the left side of the 10.00 m square: the nearest edge is
     // x = 0, so the distance is 2.00. At the centre it is 5.00. A point 3.00 m
     // past the right side is 3.00 from the boundary.
@@ -1159,24 +1179,28 @@ void main() {
       expect(polygonIsSimple(const [SitePoint(0, 0), SitePoint(1, 1)]), isFalse);
     });
 
-    // THE DEFECT, written down so it cannot be forgotten rather than to bless
-    // it: polygonArea takes the bow-tie and answers 0.00 m2. The shoelace sum
-    // of a bow-tie cancels, so the zero is an artefact of the arithmetic, not a
-    // measurement.
-    //
-    // The plot boundary is safe: problems() asks polygonIsSimple first and says
-    // 'The plot boundary crosses itself, so it has no area to lay out.' The
-    // risk is every caller that takes polygonArea directly - the openings
-    // (openingAreaM2, layout_engine.dart:2086), the cell areas (:1547, :1653)
-    // and the clipped rectangles. A crossing opening entered there is summed as
-    // 0.00 m2 with nothing said.
-    //
-    // This test asserts what the code does today and will fail the day the
-    // function refuses the crossing instead of answering zero. That failure is
-    // the point of it.
-    test('DEFECT: a bow-tie is answered with 0.00 m2 instead of being refused', () {
+    // A bow-tie has no area. The shoelace sum cancels and answers 0.00, which
+    // reads like a measurement, so the function refuses it instead: null, with
+    // the reason, and every caller has to decide what to say. The plot boundary
+    // says 'The plot boundary crosses itself, so it has no area to lay out.';
+    // an opening is named by its number in problems().
+    test('a polygon that crosses itself has no area, and says why', () {
       expect(polygonIsSimple(bowTie), isFalse);
-      expect(polygonArea(bowTie), 0);
+      expect(polygonArea(bowTie), isNull);
+      expect(polygonAreaResult(bowTie).refusal, 'the boundary crosses itself');
+    });
+
+    test('a polygon with fewer than three corners has no area either', () {
+      expect(polygonArea(const [SitePoint(0, 0), SitePoint(3, 0)]), isNull);
+      expect(
+        polygonAreaResult(const [SitePoint(0, 0), SitePoint(3, 0)]).refusal,
+        'fewer than three corners',
+      );
+    });
+
+    test('the simple polygons still answer their area', () {
+      expect(polygonAreaResult(lPlot).refusal, isNull);
+      expect(polygonAreaResult(lPlot).area, closeTo(138.0, 1e-9));
     });
   });
 
