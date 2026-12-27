@@ -4334,6 +4334,9 @@ const Map<String, String> _ar = {
   'structural system': 'النظام الإنشائي',
   'regularity in plan': 'انتظام المسقط الأفقي',
   'regularity in elevation': 'انتظام المسقط الرأسي',
+  'the building storeys with their loads': 'أدوار المبنى بأحمالها',
+  'the period from the analysis': 'الزمن الدوري من التحليل',
+  'the participating mass ratio': 'نسبة الكتلة المشاركة',
 
 };
 

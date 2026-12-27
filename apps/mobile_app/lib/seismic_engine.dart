@@ -1512,7 +1512,7 @@ extension SeismicRun on SeismicActions {
       'table 8-7',
       'p.134',
     );
-    need(i.storeys.isNotEmpty, 'أدوار المبنى بأحمالها', '8-7-1', 'p.134');
+    need(i.storeys.isNotEmpty, tr('the building storeys with their loads'), '8-7-1', 'p.134');
     need(i.regularInPlan != null, tr('regularity in plan'), '8-6-3-2', 'p.129');
     need(
       i.regularInElevation != null,
@@ -1523,13 +1523,13 @@ extension SeismicRun on SeismicActions {
     if (i.periodSource == PeriodSource.analysis) {
       need(
         i.analysisPeriodS != null,
-        'الزمن الدوري من التحليل',
+        tr('the period from the analysis'),
         '8-7-3-2-2',
         'p.137',
       );
       need(
         i.participatingMassRatio != null,
-        'نسبة الكتلة المشاركة',
+        tr('the participating mass ratio'),
         '8-4-2-6',
         'p.126',
       );
