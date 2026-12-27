@@ -544,8 +544,27 @@ WallDesign designWall(WallInput w, WallConfig c) {
     areq = w.puKn! * 1000.0 / (0.8 * 0.35 * c.fcu * kFactor);
   }
 
-  // AB, AC: the steel limits, 0.50 % and 4 %.
-  final asMinTotalMm2 = areq != null ? 0.005 * areq : null;
+  // AB, AC: the steel limits.
+  //
+  // The minimum is the wall's own, not a column's: cl 6-5-2-6-1 printed p.6-61
+  // with table (6-14) on p.6-62. The table's flexure row is 0.15 % for
+  // fy >= 350 with f_cu <= 30 (0.18 % for f_cu >= 40, 0.25 % for fy = 240) -
+  // **provided the total is not less than 0.40 %** - and a section entirely in
+  // compression takes 0.40 %, a section entirely in tension 0.45 % for
+  // high-strength steel and 0.80 % for mild. So 0.40 % of the gross concrete
+  // area governs every case except a section wholly in tension.
+  //
+  // It used to be 0.5 % of A_s,req, which is a column's floor: on a 200 x 3000
+  // wall with 800 kN and 120 kNm it gave 554 mm2 - 0.092 % of the section, below
+  // every row of the table and below the clause's own floor. The wall screen was
+  // reading that number.
+  final mildSteel = c.fy <= 280;
+  final whollyInTension =
+      w.puKn != null && w.puKn! < 0 && w.m2Knm != null && w.m2Knm! == 0;
+  final minRatio = whollyInTension
+      ? (mildSteel ? 0.0080 : 0.0045)
+      : 0.0040;
+  final asMinTotalMm2 = ac != null ? minRatio * ac : null;
   final asMax = ac != null ? 0.04 * ac : null;
 
   // AD: the capacity of Eq 6-56 in kN.
@@ -627,10 +646,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // where high-strength steel lands at 0.15 % to 0.18 %.
   // 6-5's own minimum, from the same function the guide asks, so the
   // comparison is between two numbers in one unit. The engine's own
-  // asMinTotalMm2 is NOT used here: it carries 0.005 × areq with areq in the
-  // sheet's units (kN over MPa), which is a thousandth of the square-millimetre
-  // figure, and comparing a wall's steel against it would make every wall look
-  // governed by the seismic floor.
+  // asMinTotalMm2 now carries the wall clause's floor - 0.40 % of the gross
+  // section, or 0.45 %/0.80 % for a section wholly in tension (6-5-2-6-1 p.6-61
+  // and table 6-14 p.6-62) - so it is in square millimetres like this one, and
+  // the two can be compared directly. It used to be 0.5 % of A_s,req, a column's
+  // rule, which on a 200 x 3000 wall gave 554 mm2 where the clause asks 2400.
   final SixFiveSteel? sixFive =
       (w.t != null &&
           w.t! > 0 &&

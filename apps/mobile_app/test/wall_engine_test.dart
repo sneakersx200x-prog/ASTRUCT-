@@ -64,7 +64,15 @@ void main() {
     // this line used to pin the number without the thousand (30.5 mm2 for a
     // wall whose As,min is then 0.2 mm2).
     expect(w.areq, closeTo(800 * 1000 / (0.8 * 0.35 * 30 * kFactor), 1e-6));
-    expect(w.asMinTotalMm2, closeTo(0.005 * w.areq!, 1e-9));
+    // The minimum vertical steel of a WALL, not of a column: cl 6-5-2-6-1
+    // printed p.6-61 with table (6-14) on p.6-62 - 0.40 % of the gross concrete
+    // section for a section not wholly in tension, 0.45 % (fy >= 350) or 0.80 %
+    // (mild) when it is. This cell used to be 0.5 % of A_s,req, which is a
+    // column's floor and gave 554 mm2 = 0.092 % here: below every row of the
+    // table and below the clause's own 0.40 % floor. The workbook's AB cell
+    // carries the old rule; the clause governs.
+    expect(w.asMinTotalMm2, closeTo(0.0040 * w.ac!, 1e-9));
+    expect(w.asMinTotalMm2, closeTo(2400.0, 1e-6));
     expect(w.asMax, closeTo(24000, 1e-9));
 
     // AD, AE, AF: capacity of Eq 6-56 and its check.
