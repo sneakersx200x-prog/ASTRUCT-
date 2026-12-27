@@ -1,0 +1,117 @@
+// The pile cap's crack block, held to the one module that computes it.
+//
+// The engine's header used to claim a parity test that did not exist. What the
+// sheet and this engine share is the geometry and the flexure; what they do not
+// share is the crack width, because the sheet's form drops the
+// (M_cr/M)^2 bracket of [4-85] and this engine now applies it. Both facts are
+// asserted here, so neither can drift silently.
+import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
+import 'package:astruct/engine/input/tools/concrete_modulus.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _ninePiles = [
+  (0.15, 0.15),
+  (0.5, 0.15),
+  (0.85, 0.15),
+  (0.15, 0.5),
+  (0.5, 0.5),
+  (0.85, 0.5),
+  (0.15, 0.85),
+  (0.5, 0.85),
+  (0.85, 0.85),
+];
+
+const _fourPiles = [
+  (0.15, 0.15),
+  (0.85, 0.15),
+  (0.15, 0.85),
+  (0.85, 0.85),
+];
+
+PileCapInput _cap({
+  int columnType = 1,
+  int pileCount = 9,
+  double puKn = 6000,
+  double thicknessMm = 1500,
+  double bottomBarMm = 20,
+}) => PileCapInput(
+  fcu: 30,
+  fy: 420,
+  maxAggregateMm: 20,
+  columnType: columnType,
+  puKn: puKn,
+  thicknessMm: thicknessMm,
+  bottomBarMm: bottomBarMm,
+  pileCount: pileCount,
+  pileFractions: pileCount == 4 ? _fourPiles : _ninePiles,
+);
+
+void main() {
+  test('the cap\'s crack width is the module\'s number, not a copy', () {
+    final input = _cap();
+    final d = PileCapDesign.tryFrom(input)!;
+    final module = crackCheckForRectangularSection(
+      section: ExposureSection.second,
+      bMm: input.widthMm,
+      hMm: input.thicknessMm,
+      coverMm: input.coverMm,
+      barDiaMm: input.bottomBarMm,
+      barCount: d.barsX,
+      fcu: input.fcu!,
+      fy: input.fy!,
+      serviceMomentKnm: d.momentService,
+      ecMpa: ecMpaFromCode(fcu: input.fcu!),
+    );
+    expect(d.wk, closeTo(module.wkMm, 1e-9));
+    expect(d.leverArmMm, closeTo(module.leverArmMm, 1e-9));
+    expect(d.crackingMomentKnm, closeTo(module.crackingMomentKnm, 1e-9));
+    // The lever arm is the cracked section's, not the sheet's fixed 0.9 d:
+    // this is the whole reason the two methods give different steel.
+    expect(d.leverArmMm, isNot(closeTo(0.9 * d.flexureDepth, 0.01)));
+  });
+
+  test('a 1500 mm cap under 6000 kN is below its cracking moment', () {
+    final d = PileCapDesign.tryFrom(_cap())!;
+    expect(d.crackingMomentKnm, greaterThan(d.momentService),
+        reason: 'M_cr above the service moment is what makes the width zero');
+    expect(d.wk, 0);
+    expect(d.asCrackX, 0,
+        reason: 'no steel is required for a crack that does not open');
+  });
+
+  test('a limit that is not one of the four sections computes nothing', () {
+    final input = PileCapInput(
+      fcu: 30,
+      fy: 420,
+      maxAggregateMm: 20,
+      puKn: 6000,
+      pileCount: 9,
+      pileFractions: _ninePiles,
+      exposureWmaxMm: 0.25,
+    );
+    final d = PileCapDesign.tryFrom(input)!;
+    expect(d.exposureSection, isNull);
+    expect(d.wk.isNaN, isTrue);
+  });
+
+  test('the sweep the sheet difference was measured on', () {
+    // Bars and width per cap, as recorded in
+    // deck/specs/findings-pile-cap-crack.md. A change here is a change to a
+    // number a reader was given, so it has to be a deliberate edit.
+    final cases = <(String, PileCapInput, int, double)>[
+      ('col1/9/Pu4000', _cap(puKn: 4000), 29, 0),
+      ('col1/9/Pu6000', _cap(puKn: 6000), 44, 0),
+      ('col1/9/Pu9000', _cap(puKn: 9000), 66, 0.138),
+      ('col1/4/Pu3000', _cap(pileCount: 4, puKn: 3000), 25, 0),
+      ('col1/4/Pu4500', _cap(pileCount: 4, puKn: 4500), 38, 0),
+      ('col1/9/Pu6000/t1800', _cap(thicknessMm: 1800), 36, 0),
+      ('col1/9/Pu6000/phi25', _cap(bottomBarMm: 25), 28, 0),
+    ];
+    for (final (label, input, bars, wk) in cases) {
+      final d = PileCapDesign.tryFrom(input)!;
+      expect(d.barsX, bars, reason: '$label: bottom bars in x');
+      expect(d.wk, closeTo(wk, 0.0005), reason: '$label: crack width');
+    }
+  });
+}

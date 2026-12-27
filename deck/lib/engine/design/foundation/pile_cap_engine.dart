@@ -7,9 +7,19 @@ import '../../input/project/project.dart';
 import '../../input/text/l10n.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
-/// block, against ECP 203-2025. Every figure this engine produces is checked
-/// in `test/pile_cap_parity_test.dart` against the cell his sheet computes it
-/// in. Where his sheet leaves a value NOT COMPUTED, this engine does too.
+/// block, against ECP 203-2025. Where his sheet leaves a value NOT COMPUTED,
+/// this engine does too.
+///
+/// The crack width is the one block that is NOT his sheet's: the sheet's form
+/// computes eps_sm = f_s/E_s with no cracking-moment term, which is [4-85] with
+/// the bracket (1 - b1 b2 (M_cr/M)^2) dropped. On a 1500 mm cap that bracket is
+/// what decides the answer -- M_cr is about seven times the service moment, so
+/// the section is uncracked and there is no width to report -- and the sheet's
+/// form sized steel for a crack that does not open. The block now calls
+/// `crack_width.dart`, the module beam and stair use. The difference this makes
+/// is measured cap by cap in `deck/specs/findings-pile-cap-crack.md` and pinned
+/// in `test/pile_cap_parity_test.dart`, which also holds the geometry and
+/// flexure blocks to the sheet's cells.
 class PileCapInput {
   const PileCapInput({
     this.lengthMm = 5200,
@@ -447,6 +457,7 @@ class PileCapDesign {
       wk = double.nan;
       leverArmMm = double.nan;
       crackRatio = double.nan;
+      crackingMomentKnm = double.nan;
     } else {
       aCef = crack.aCefMm2;
       rhoR = crack.rhoR;
@@ -456,6 +467,7 @@ class PileCapDesign {
       wk = crack.wkMm;
       leverArmMm = crack.leverArmMm;
       crackRatio = crack.wkMm / i.exposureWmaxMm;
+      crackingMomentKnm = crack.crackingMomentKnm;
     }
 
     // Strut and tie, his C150 to C156: geometry and statics only.
@@ -621,7 +633,8 @@ class PileCapDesign {
       epsSm,
       wk,
       crackRatio,
-      leverArmMm;
+      leverArmMm,
+      crackingMomentKnm;
 
   /// The section of Table 4-11 the cap's exposure limit stands for, or null
   /// when the limit entered is not one of the table's four.
@@ -1275,16 +1288,51 @@ PileCapResult? designPileCap(PileCapInput input) {
           'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
         ),
       ),
-      check(
-        tr('CRACK WIDTH'),
-        d.wk,
-        input.exposureWmaxMm,
-        'mm',
-        note: tr(
-          'The tightest number on this cap, and what decides the bar size. '
-          'The margin to the limit is what is left above it.',
+      // A width of zero is not a width: it is a section at or below its
+      // cracking moment. The row prints no demand and says so, rather than
+      // "0.000 mm" beside a 0.20 mm limit, which reads as a measurement.
+      if (d.wk.isNaN)
+        CapCheck(
+          name: tr('CRACK WIDTH'),
+          verdict: CapVerdict.notComputed,
+          unit: 'mm',
+          capacity: input.exposureWmaxMm,
+          note: trf(
+            'The exposure limit {0} mm is not one of the four of table 4-12 '
+            '(0.30 / 0.20 / 0.15 / 0.10), so there is no section of table 4-11 '
+            'to check the cap against and no width is computed.',
+            [input.exposureWmaxMm.toStringAsFixed(2)],
+          ),
+        )
+      else if (d.wk == 0)
+        CapCheck(
+          name: tr('CRACK WIDTH'),
+          verdict: CapVerdict.withinLimit,
+          unit: 'mm',
+          capacity: input.exposureWmaxMm,
+          note: trf(
+            'Not cracked: the service moment is below the cracking moment, so '
+            '[4-85] has no bracket left to compute and there is no width to '
+            'report. M_cr {0} kNm against a service moment of {1} kNm. The '
+            'limit is {2} mm and no steel is required for it.',
+            [
+              d.crackingMomentKnm.toStringAsFixed(0),
+              d.momentService.toStringAsFixed(0),
+              input.exposureWmaxMm.toStringAsFixed(2),
+            ],
+          ),
+        )
+      else
+        check(
+          tr('CRACK WIDTH'),
+          d.wk,
+          input.exposureWmaxMm,
+          'mm',
+          note: tr(
+            'The tightest number on this cap, and what decides the bar size. '
+            'The margin to the limit is what is left above it.',
+          ),
         ),
-      ),
       check(
         tr('BEARING'),
         input.puKn,

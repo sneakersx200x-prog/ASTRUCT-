@@ -152,6 +152,7 @@ class CrackWidthResult {
     this.steelStressMpa = 0,
     this.leverArmMm = 0,
     this.aCefMm2 = 0,
+    this.crackingMomentKnm = 0,
   });
   final double wkMm, wMaxMm, sRmMm, epsSm, rhoR, rhoRho, beta, k1, k2;
 
@@ -162,6 +163,11 @@ class CrackWidthResult {
 
   /// The effective tension area, b x t_ef, mm2.
   final double aCefMm2;
+
+  /// The moment that first cracks the section, kNm: [4-71-a] on the gross
+  /// section. A row that says "not cracked" has to print this and the service
+  /// moment beside it, or the reader has no way to see why.
+  final double crackingMomentKnm;
 
   CrackWidthResult copyWith({double? leverArmMm}) => CrackWidthResult(
     wkMm: wkMm,
@@ -178,6 +184,7 @@ class CrackWidthResult {
     steelStressMpa: steelStressMpa,
     leverArmMm: leverArmMm ?? this.leverArmMm,
     aCefMm2: aCefMm2,
+    crackingMomentKnm: crackingMomentKnm,
   );
   final List<String> notes;
 
@@ -262,6 +269,7 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
     assumedFromScan: true,
     steelStressMpa: i.steelStressMpa,
     aCefMm2: acef,
+    crackingMomentKnm: i.crackingMomentKnm,
   );
 }
 
