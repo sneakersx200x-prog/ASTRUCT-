@@ -82,6 +82,27 @@ void main() {
     expect(bad, isEmpty, reason: bad.take(12).join('\n'));
   });
 
+  test('every extra row the engine computes carries the clause it comes from',
+      () {
+    final List<String> bare = <String>[];
+    for (final MapEntry<String, dynamic> e in coverage.entries) {
+      final Map<String, dynamic> c = e.value as Map<String, dynamic>;
+      final List<String> extra =
+          ((c['extra'] as List<dynamic>?) ?? <dynamic>[]).cast<String>();
+      final Map<String, dynamic> sources =
+          (c['extraSources'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+      for (final String name in extra) {
+        final String? clause = sources[name] as String?;
+        // A row the engine computes and the tab never showed is not a defect;
+        // a row with no clause is. The clause or the page has to be on it.
+        if (clause == null || !clause.contains('cl ') || !clause.contains('p.')) {
+          bare.add('${e.key}: $name has no clause and page');
+        }
+      }
+    }
+    expect(bare, isEmpty, reason: bare.join('\n'));
+  });
+
   test('every element names an engine file that exists', () {
     final List<String> missing = <String>[];
     for (final MapEntry<String, dynamic> e in coverage.entries) {
