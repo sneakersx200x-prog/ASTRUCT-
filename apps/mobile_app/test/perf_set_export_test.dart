@@ -83,6 +83,11 @@ Future<void> _measure(String label, BuildingModel model) async {
 }
 
 void main() {
+  // The PDF export reaches Flutter's binding (the font and the image cache), and
+  // a test that times it has to have one: without it the first stage throws
+  // "Binding has not yet been initialized" and the timing measures a failure.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
     FootingsProject.resetShared();
     installFixtureProject();

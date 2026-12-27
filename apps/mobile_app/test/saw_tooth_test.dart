@@ -125,7 +125,10 @@ void main() {
       (c) => c.name == 'Distribution steel, saw-tooth',
     );
     expect(check.passes, isTrue);
-    expect(check.detail, contains('0.0015'));
+    // The sentence prints the percentage, not the ratio: '0.150% b t_av'. The
+    // number is the same rule; the expectation was pinned to the ratio it used
+    // to be written as.
+    expect(check.detail, contains('0.150%'));
     expect(check.tag, StairTag.codeVerified);
   });
 
