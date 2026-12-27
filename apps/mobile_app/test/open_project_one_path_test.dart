@@ -1,3 +1,6 @@
+// waits on: todo-01MAJY2N3PC0CXRM395KRCFBD3 - «اختيار مشروع بيفتحه فعلاً»: this
+// guard holds the shape until that path is the only one.
+//
 // One path opens a project, and no screen writes the open project itself.
 //
 // `AppState.project = p` was written from two screens, and neither of them got
