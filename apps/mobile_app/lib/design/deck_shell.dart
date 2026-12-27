@@ -66,6 +66,11 @@ class DeckShell extends StatelessWidget {
     this.onBack,
     this.arabic = true,
     this.backBesideTitle = false,
+    this.onTheme,
+    this.onLanguage,
+    this.onFlag,
+    this.onHelp,
+    this.onNotifications,
   });
 
   final Widget child;
@@ -76,6 +81,11 @@ class DeckShell extends StatelessWidget {
   final VoidCallback? onBack;
   final bool arabic;
   final bool backBesideTitle;
+  final VoidCallback? onTheme;
+  final VoidCallback? onLanguage;
+  final VoidCallback? onFlag;
+  final VoidCallback? onHelp;
+  final VoidCallback? onNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +104,11 @@ class DeckShell extends StatelessWidget {
           compact: width < kDeckTablet,
           onBack: onBack,
           backBesideTitle: backBesideTitle,
+          onTheme: onTheme,
+          onLanguage: onLanguage,
+          onFlag: onFlag,
+          onHelp: onHelp,
+          onNotifications: onNotifications,
         ),
         Expanded(child: child),
       ],
@@ -144,6 +159,7 @@ class DeckTopBar extends StatelessWidget {
     this.onNotifications,
     this.onHelp,
     this.onLanguage,
+    this.onFlag,
   });
 
   final String title;
@@ -156,6 +172,7 @@ class DeckTopBar extends StatelessWidget {
   final VoidCallback? onNotifications;
   final VoidCallback? onHelp;
   final VoidCallback? onLanguage;
+  final VoidCallback? onFlag;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +196,7 @@ class DeckTopBar extends StatelessWidget {
           const SizedBox(width: 2),
           _IconButton(icon: Icons.help_outline_rounded, compact: compact, onTap: onHelp),
           const SizedBox(width: 2),
-          _IconButton(icon: Icons.flag_outlined, compact: compact, onTap: onLanguage),
+          _IconButton(icon: Icons.flag_outlined, compact: compact, onTap: onFlag),
           const SizedBox(width: 8),
           if (backBesideTitle) ...<Widget>[
             _BackArrow(arabic: arabic, onTap: onBack, compact: compact, pointsForward: true),

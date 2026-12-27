@@ -2,9 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/app_theme.dart';
-import 'package:astruct/design/app_bottom_bar.dart';
+import 'package:astruct/design/deck_shell.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/dashboard_palette.dart';
+
 import 'package:astruct/design/module_glyphs.dart';
 import 'package:astruct/design/tokens.dart' as palette;
 
@@ -55,20 +56,20 @@ void main() {
 
     expect(_top(t, add), lessThan(_top(t, firstModule)));
     expect(_top(t, open), lessThan(_top(t, firstModule)));
-    expect(_top(t, find.text('Riverside Tower')), lessThan(_top(t, add)));
+    expect(_top(t, find.text('Riverside Tower').first), lessThan(_top(t, add)));
   });
 
   testWidgets('the bar carries no Add project', (t) async {
     await _pumpHome(t);
-    final bar = find.byType(AppBottomBar);
+    // The bar is the deck's now: six places, named by the owner.
+    final bar = find.byType(DeckBottomBar);
     expect(bar, findsOneWidget);
-    for (final key in [
-      'bar-results',
-      'bar-projects',
-      'bar-tools',
-      'bar-settings',
-    ]) {
-      expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+    for (final place in DeckPlace.values) {
+      expect(
+        find.descendant(of: bar, matching: find.text(place.en)),
+        findsOneWidget,
+        reason: place.name,
+      );
     }
     expect(
       find.descendant(

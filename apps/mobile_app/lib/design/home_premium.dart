@@ -239,6 +239,35 @@ class _HomePremiumState extends State<HomePremium> {
       subtitle: projectName ?? AppState.instance.projectName,
       current: DeckPlace.modules,
       arabic: AppState.instance.language == 'ar',
+      onTheme: () {
+        // Theme and language are the app's own settings; the header only asks.
+        AppState.instance.setThemeMode(
+          AppState.instance.themeMode == 'dark' ? 'light' : 'dark',
+        );
+        setState(() {});
+      },
+      onLanguage: () {
+        AppState.instance.setLanguage(
+          AppState.instance.language == 'ar' ? 'en' : 'ar',
+        );
+        setState(() {});
+      },
+      onHelp: () => _deckSheet(
+        context,
+        tr('Help'),
+        tr('There is no help page in this build yet. The guide screens are '
+            'reached from each module.'),
+      ),
+      onFlag: () => _deckSheet(
+        context,
+        tr('Design code'),
+        tr('ECP 203 / 201 - preliminary, not an execution approval.'),
+      ),
+      onNotifications: () => _deckSheet(
+        context,
+        tr('Notifications'),
+        tr('Nothing to show. This build does not raise notifications yet.'),
+      ),
       onPlace: (DeckPlace place) {
         switch (place) {
           case DeckPlace.project:
@@ -405,6 +434,35 @@ class _HomePremiumState extends State<HomePremium> {
 /// MissingPluginException, in an Arabic app, in the place where a person needs
 /// the least jargon and the most reassurance. The sentence is the app's; the
 /// technical text is evidence for whoever fixes it, so it is behind a toggle.
+/// A sheet with a title and one honest sentence.
+///
+/// A header control that does nothing reads as broken. Until a page exists, the
+/// control opens this: it says plainly that the page is not here yet, which is
+/// better than a tap that lands on nothing.
+void _deckSheet(BuildContext context, String title, String body) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: context.palette.ground,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+    ),
+    builder: (BuildContext c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.palette.ink)),
+            const SizedBox(height: 8),
+            Text(body, style: TextStyle(fontSize: 13, height: 1.4, color: context.palette.muted)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _StorageBanner extends StatefulWidget {
   const _StorageBanner({required this.message});
 
