@@ -200,8 +200,16 @@ class RibbedDimensions {
 
   /// The number the spacing limit is compared against, measured the way the
   /// clause measures it: e for a ribbed slab, b + e for a waffle.
+  /// The spacing the check compares, read through the two getters that hold
+  /// what this field means for this kind of panel.
+  ///
+  /// It was `spacingIsCentres ? ribSpacingMm + ribWidthMm : ribSpacingMm`,
+  /// which is a third reading of one field: `centreSpacingMm` and
+  /// `clearSpaceMm` above already say what a waffle's `ribSpacingMm` is, and
+  /// adding the rib width to it again measured a 1400 mm waffle at 1520 and
+  /// refused it against the clause's 1500.
   double get spacingMeasuredMm =>
-      spacingIsCentres ? ribSpacingMm + ribWidthMm : ribSpacingMm;
+      spacingIsCentres ? centreSpacingMm : clearSpaceMm;
 
   /// The two floors the clause puts on the rib width and the topping: 100 mm or
   /// a fraction of the depth, 50 mm or a fraction of the spacing, whichever is

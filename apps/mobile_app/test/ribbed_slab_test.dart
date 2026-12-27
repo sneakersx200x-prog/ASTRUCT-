@@ -626,7 +626,7 @@ void main() {
           e: 1600,
           ts: 140,
         ).failures().map((f) => f.what),
-        contains('the spacing between rib centres'),
+        contains('the spacing between rib centres, b + e'),
       );
     });
 
