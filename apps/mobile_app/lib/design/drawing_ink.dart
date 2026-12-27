@@ -122,6 +122,10 @@ class DrawingInk {
     cover: Color(0xFF37474F),
     dim: Color(0xFF5C6672),
     text: Color(0xFF11161C),
+    // Paper carries no theme above it, so the sheet's own face is the default
+    // one: the ink is fixed, and a drawing that prints in the app's current
+    // theme face is a drawing whose numbers change with a settings toggle.
+    type: TextStyle(),
   );
 
   static DrawingInk of(BuildContext context) {

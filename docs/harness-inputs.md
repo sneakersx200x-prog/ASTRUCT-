@@ -59,7 +59,7 @@ frame master turned out to be pictures of refusals.
 | GAP | `zz_punch_grade_shots_test.dart` | PunchingScreen | none | 0 | yes |
 | GAP | `zz_punch_render_test.dart` | PunchingScreen | none | 0 | yes |
 | GAP | `zz_sheet_header_shot_test.dart` | InfluenceScreen, BuildingScreen | none | 0 | yes |
-| GAP | `zz_shots_test.dart` | InfluenceScreen | none | 0 | yes |
+| GAP | `zz_shots_test.dart` (missing) | InfluenceScreen | none | 0 | yes |
 | GAP | `zzz_theme_sweep_test.dart` | FootingScreen, SlabScreen, ColumnScreen, CombinedFootingScreen, BuildingScreen | none | 0 | yes |
 | GAP | `zzz_theme_toggle_test.dart` | FootingScreen, SlabScreen, ColumnScreen, CombinedFootingScreen, BuildingScreen | none | 0 | yes |
 | enters its own inputs | `column_card_render_test.dart` | ColumnScreen | enterCover, enterLoads | 0 | yes |

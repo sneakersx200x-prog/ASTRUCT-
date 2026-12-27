@@ -488,7 +488,7 @@ screens the repository no longer draws:
 
 `sheet_about_360.png`, `sheet_aggregate_360.png`, `sheet_analysis_360.png`, `sheet_bar_schedules_360.png`, `sheet_building_360.png`, `sheet_charts_360.png`, `sheet_geotech_360.png`, `sheet_influence_360.png`, `sheet_influence_frame_360.png`, `sheet_inputs_360.png`, `sheet_light_analysis_360.png`, `sheet_light_bar_schedules_360.png`, `sheet_light_geotech_360.png`, `sheet_light_inputs_360.png`, `sheet_light_reports_360.png`, `sheet_light_settings_360.png`, `sheet_new_project_360.png`, `sheet_reports_360.png`, `sheet_settings_360.png`
 
-### `test/zz_shots_test.dart` - 8
+### `test/zz_shots_test.dart` (missing) - 8
 
 `zz_beam_ar.png`, `zz_beam_dark.png`, `zz_beam_light.png`, `zz_force_header.png`, `zz_frame_ar.png`, `zz_frame_en.png`, `zz_tools_frame_door.png`, `zz_trolley.png`
 
