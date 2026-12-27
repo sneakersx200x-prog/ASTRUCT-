@@ -180,7 +180,7 @@ ModelFrame3 frame3ForModel(
       model,
       line,
       fcu: fcuForBeams,
-      fy: fyForBeams,
+      fy: fyForBeams
     );
     // A line with no design has no load to give the frame. It is skipped rather
     // than given zero: a beam carrying nothing is a beam that is not there, and

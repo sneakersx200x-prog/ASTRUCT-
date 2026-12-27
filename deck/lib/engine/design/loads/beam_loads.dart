@@ -170,8 +170,10 @@ String? beamLineRefusal(
   BeamLine line, {
   double? fcu,
   double? fy,
-  ProjectInputs inputs = const ProjectInputs.empty(),
 }) {
+  // The model carries the inputs it was built with; there is no default to
+  // forget, because a model cannot be built without one.
+  final inputs = model.inputs;
   final m = materialsReadiness(inputs);
   final f = fcu ?? m.fcu;
   final y = fy ?? m.fy;
@@ -214,8 +216,8 @@ BeamLineDesign? designBeamLineWithLoads(
   /// an unnamed type comes back as a refusal, never as compatibility.
   double torsionKnm = 0,
   TorsionType? torsionType,
-  ProjectInputs inputs = const ProjectInputs.empty(),
 }) {
+  final inputs = model.inputs;
   // A caller that does not name the grades means the project's. There is no
   // fallback past that: the section depth, the steel and the lever arm all come
   // off the two grades, and 30/400 used to stand in for them - so the beam was

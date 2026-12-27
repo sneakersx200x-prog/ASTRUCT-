@@ -221,7 +221,7 @@ LineFrameMesh buildLineFrame(
   // The live part stays the frame screen's own, because the pattern cases vary
   // it; the dead part takes the rest, so the two still add to the design load
   // and a span with its live removed is the dead case of that span.
-  final design = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy);
+  final design = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy );
   // A frame solved on a load that does not exist is not a frame: every column
   // above it is sized on nothing, and the design that comes back looks like an
   // answer. Refused by name instead, with the input it is missing, because a

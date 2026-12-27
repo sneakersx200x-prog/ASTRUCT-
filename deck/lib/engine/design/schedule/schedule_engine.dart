@@ -188,7 +188,7 @@ BarSchedule scheduleForModel(
     final d = designBeamLineWithLoads(
       model,
       line,
-      columnWidthM: model.columnSideM,
+      columnWidthM: model.columnSideM
     );
     if (d == null) continue;
     final r = d.design;

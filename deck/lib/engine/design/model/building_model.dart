@@ -6,6 +6,7 @@
 // is connectivity, so the tributary area is computed here by geometry, and the
 // area his schedule states for each column is kept beside it as the check.
 
+import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
 import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
@@ -294,6 +295,7 @@ class BuildingModel {
     this.explicitColumns,
     this.drawnColumns,
     this.drawnBeams,
+    this.inputs = const ProjectInputs.empty(),
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
        loads = loads ?? LoadModel.reference(),
@@ -340,6 +342,7 @@ class BuildingModel {
         explicitColumns: explicitColumns,
         drawnColumns: drawnColumns,
         drawnBeams: drawnBeams,
+        inputs: inputs,
       );
 
   /// The project's one load model. A typed areal figure does not stand on its
@@ -440,6 +443,11 @@ class BuildingModel {
   /// group, his 3D summary block gives 250 mm beam width and a 140 mm slab - and
   /// they are inputs, not constants: a dimension on the drawing that he did not
   /// enter is a design decision the app made for him.
+  /// What the model reads from the project: the values its designs are given.
+  /// It is handed in when the model is built and carried with it, so a getter
+  /// that designs a line can pass it on without reaching for anything global.
+  final ProjectInputs inputs;
+
   final double columnSideM;
   final double beamWidthM;
 
@@ -460,7 +468,7 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
-      final line_ = designBeamLineWithLoads(this, line);
+      final line_ = designBeamLineWithLoads(this, line );
       if (line_ == null) continue;
       final d = line_.design;
       if (d.depthMm > 0) out[line.name] = d.depthMm;

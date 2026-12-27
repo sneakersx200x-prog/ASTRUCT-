@@ -1646,7 +1646,7 @@ ColumnsDesign modelColumnDesign(
         model,
         line,
         fcu: config.fcu,
-        fy: config.fy,
+        fy: config.fy
       );
       return d == null ? null : (line, d);
     }
