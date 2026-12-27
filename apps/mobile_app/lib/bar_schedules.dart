@@ -1686,39 +1686,62 @@ ElementSchedule oneWayPanelSchedule(
   final rows = <BarScheduleRow>[];
 
   final bottom = chooseBar(r.asPos);
-  final ldBottom = anchorageLengthMm(barMm: bottom.diameter, fcu: fcu);
-  final embed = 0.75 * ldBottom;
-  rows.add(
-    BarScheduleRow(
-      mark: '${prefix}B1',
-      role: 'bottom, the span direction',
-      diameterMm: bottom.diameter,
-      spacingMm: bottom.spacingMm,
-      cutMm: shortMm + 2 * embed,
-      count: (longMm / bottom.spacingMm).floor() + 1,
-      shape: ScheduleShape.hookedBoth,
-      rule:
-          'the engine\'s sagging steel turned into bars by the app\'s slab chooser; '
-          'span + 2 x 0.75 Ld, hooked (Bars!I46)',
-    ),
-  );
+  if (!bottom.meetsRequired) {
+    // The engine cannot reinforce this slab within the code's spacing, so the
+    // schedule shows a slab that was not designed and the numbers it fell short
+    // by - not a bar an engineer might draw.
+    rows.add(
+      BarScheduleRow.uncounted(
+        mark: '${prefix}B1',
+        role: 'bottom, the span direction',
+        cannotCount: slabSpacingRefusal(bottom),
+      ),
+    );
+  } else {
+    final ldBottom = anchorageLengthMm(barMm: bottom.diameter, fcu: fcu);
+    final embed = 0.75 * ldBottom;
+    rows.add(
+      BarScheduleRow(
+        mark: '${prefix}B1',
+        role: 'bottom, the span direction',
+        diameterMm: bottom.diameter,
+        spacingMm: bottom.spacingMm,
+        cutMm: shortMm + 2 * embed,
+        count: (longMm / bottom.spacingMm).floor() + 1,
+        shape: ScheduleShape.hookedBoth,
+        rule:
+            'the engine\'s sagging steel turned into bars by the app\'s slab chooser; '
+            'span + 2 x 0.75 Ld, hooked (Bars!I46)',
+      ),
+    );
+  }
 
   if (r.asNeg > 0) {
     final top = chooseBar(r.asNeg);
-    rows.add(
-      BarScheduleRow(
-        mark: '${prefix}T1',
-        role: 'top, over the supports',
-        diameterMm: top.diameter,
-        spacingMm: top.spacingMm,
-        cutMm: shortMm / 4 + 150,
-        count: 2 * ((longMm / top.spacingMm).floor() + 1),
-        shape: ScheduleShape.hookedOne,
-        rule:
-            'the engine\'s hogging steel; span/4 + 0.15 m past the support axis, two strips '
-            '(Bars!I42)',
-      ),
-    );
+    if (!top.meetsRequired) {
+      rows.add(
+        BarScheduleRow.uncounted(
+          mark: '${prefix}T1',
+          role: 'top, over the supports',
+          cannotCount: slabSpacingRefusal(top),
+        ),
+      );
+    } else {
+      rows.add(
+        BarScheduleRow(
+          mark: '${prefix}T1',
+          role: 'top, over the supports',
+          diameterMm: top.diameter,
+          spacingMm: top.spacingMm,
+          cutMm: shortMm / 4 + 150,
+          count: 2 * ((longMm / top.spacingMm).floor() + 1),
+          shape: ScheduleShape.hookedOne,
+          rule:
+              'the engine\'s hogging steel; span/4 + 0.15 m past the support axis, two strips '
+              '(Bars!I42)',
+        ),
+      );
+    }
   } else {
     rows.add(
       BarScheduleRow.uncounted(
