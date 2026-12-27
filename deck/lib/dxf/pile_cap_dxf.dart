@@ -241,9 +241,41 @@ class PileCapDxf {
     for (final y in _drawn(across.positions, across.drawnEvery)) {
       doc.line(cover, y, l - cover, y, layer: _layerMainSteel);
     }
+    // Both directions are the same bottom mat, so both are drawn as steel: the
+    // second direction was on the mesh layer, which is the layer of a top mat,
+    // and a plan that draws half its bottom mat green says the two directions
+    // are two mats.
     for (final x in _drawn(along.positions, along.drawnEvery)) {
-      doc.line(x, cover, x, w - cover, layer: _layerMesh);
+      doc.line(x, cover, x, w - cover, layer: _layerMainSteel);
     }
+
+    // The two marks, each on a leader to the direction it names. A bar drawn
+    // without a mark is a line: a fixer cannot order steel from a line.
+    void mark(String text, double fromX, double fromY, double toX, double toY) {
+      doc.line(fromX, fromY, toX, toY, layer: _layerDims);
+      doc.line(toX, toY, toX + 120, toY, layer: _layerDims);
+      doc.text(text, x: toX + 140, y: toY - 40, heightMm: 100, layer: _layerText);
+    }
+
+    // Each leader starts on a bar of its own direction, near the plan's edge:
+    // a leader from the middle of the mat crosses the whole drawing to say
+    // which way its bars run.
+    final lastAcross = across.positions.last;
+    final firstAlong = along.positions.first;
+    mark(
+      'B1  Ø${_whole(i.bottomBarMm)} @ ${_whole(design.spacingX)}',
+      l * 0.62,
+      lastAcross,
+      l * 0.62,
+      w + 420,
+    );
+    mark(
+      'B2  Ø${_whole(i.bottomBarMm)} @ ${_whole(design.spacingY)}',
+      firstAlong,
+      w,
+      firstAlong,
+      w + 820,
+    );
 
     // The piles, at the positions the design holds.
     for (var k = 0; k < design.pileX.length; k++) {
