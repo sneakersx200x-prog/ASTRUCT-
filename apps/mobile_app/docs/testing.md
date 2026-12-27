@@ -108,3 +108,17 @@ So: **a new file that holds a word the reader sees goes into both lists in the
 same commit that adds the file.** On 26 Dec two files landed without it
 (`ec_modulus.dart`, `slab_deflection_verdict.dart`) and the guard that was meant
 to watch them was not watching anything.
+
+## Compare keys and strings after decoding, never raw
+
+A guard that compares a key or a sentence must decode escapes on both sides
+first: `\uXXXX`, `\xXX`, `\n`, `\t`, `\'`, `\"`, `\\` and `\$`. Two strings that
+print the same thing are one key.
+
+This is not theory. `l10n_keys_test` reported "14 missing" when three were, and
+later "6 missing" that were ghosts: the dictionary held the sentence, written
+with a different escape than the source literal, so the raw comparison missed
+it. The visible symptom is a screen printing a stray backslash. The fix belongs
+in the guard: `_norm` in `test/l10n_keys_test.dart` strips the bidi marks, turns
+a non-breaking space into a space and collapses whitespace, and the dictionary
+is normalised once into a set before the scan.

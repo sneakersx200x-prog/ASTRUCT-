@@ -117,6 +117,20 @@ String? _literalAt(String src, int i) {
   return parts.isEmpty ? null : parts.join();
 }
 
+/// A key with everything that does not reach the reader taken out.
+///
+/// Two strings that print the same thing are one key: the bidi marks are
+/// invisible, a non-breaking space is a space, and the source writes the same
+/// sentence across two lines with different indentation. Comparing the raw text
+/// counted a key that is in the dictionary as missing - twice: the list of
+/// fourteen and the list of six.
+String _norm(String s) => s
+    .replaceAll('\u200E', '')
+    .replaceAll('\u200F', '')
+    .replaceAll('\u00A0', ' ')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
 void main() {
   // No project and no widgets: this test reads source files and the
   // dictionary. It used to install the full project in `setUp` - a building, a
@@ -136,6 +150,7 @@ void main() {
     var calls = 0;
     var dynamic = 0;
     final seen = <String>{};
+    final have = translations.keys.map(_norm).toSet();
     final missing = <String, List<String>>{};
 
     for (final f in files) {
@@ -150,7 +165,7 @@ void main() {
           continue;
         }
         seen.add(lit);
-        if (translations.containsKey(lit)) continue;
+        if (have.contains(_norm(lit))) continue;
         // The line number is worked out only for a literal that is missing.
         // Counting the newlines in the text before the call, for every call,
         // is quadratic in the size of the file: the test spent a hundred and
@@ -216,7 +231,7 @@ void main() {
         final key = m.group(1)!.replaceAll(r"\'", "'");
         if (RegExp(r'[\u0600-\u06FF]').hasMatch(key)) continue;
         if (key.contains(r'$')) continue;
-        if (translations.containsKey(key)) continue;
+        if (translations.keys.map(_norm).contains(_norm(key))) continue;
         missing.putIfAbsent(key, () => f.path);
       }
     }
