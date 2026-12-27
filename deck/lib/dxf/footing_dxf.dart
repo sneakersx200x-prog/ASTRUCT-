@@ -53,12 +53,12 @@ class FootingDxf {
       paperHeightMm: 297,
       plotScale: plotScale,
     );
-    doc.layer(outline, 7, lineWeightMm: 0.35);
-    doc.layer(bars, 1, lineWeightMm: 0.50);
-    doc.layer(column, 5, lineWeightMm: 0.35);
-    doc.layer(dims, 7, lineWeightMm: 0.18);
-    doc.layer(notes, 30, lineWeightMm: 0.18);
-    doc.layer(title, 7, lineWeightMm: 0.25);
+    doc.layer(outline, 7, lineWeightMm: SheetPen.outline);
+    doc.layer(bars, 1, lineWeightMm: SheetPen.bar);
+    doc.layer(column, 5, lineWeightMm: SheetPen.outline);
+    doc.layer(dims, 7, lineWeightMm: SheetPen.dim);
+    doc.layer(notes, 30, lineWeightMm: SheetPen.dim);
+    doc.layer(title, 7, lineWeightMm: SheetPen.link);
 
     final b = sizeBM * 1000;
     final l = sizeLM * 1000;

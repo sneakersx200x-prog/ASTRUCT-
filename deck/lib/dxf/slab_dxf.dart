@@ -53,12 +53,12 @@ class SlabDxf {
     // The colours are the printed set's: outline and dimensions black, main
     // steel red, top steel red on its own layer so it can be frozen, notes
     // orange. Line weights follow the same order as the printed sheet.
-    doc.layer(outline, 7, lineWeightMm: 0.25);
-    doc.layer(mainSteel, 1, lineWeightMm: 0.50);
-    doc.layer(topSteel, 1, lineWeightMm: 0.50);
-    doc.layer(dims, 7, lineWeightMm: 0.18);
-    doc.layer(notes, 30, lineWeightMm: 0.18);
-    doc.layer(title, 7, lineWeightMm: 0.25);
+    doc.layer(outline, 7, lineWeightMm: SheetPen.link);
+    doc.layer(mainSteel, 1, lineWeightMm: SheetPen.bar);
+    doc.layer(topSteel, 1, lineWeightMm: SheetPen.bar);
+    doc.layer(dims, 7, lineWeightMm: SheetPen.dim);
+    doc.layer(notes, 30, lineWeightMm: SheetPen.dim);
+    doc.layer(title, 7, lineWeightMm: SheetPen.link);
 
     final spanMm = panel.spanM * 1000;
     final length = spanMm > 0 && spanMm < stripMm ? spanMm : stripMm;

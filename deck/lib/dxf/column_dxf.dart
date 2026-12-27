@@ -66,12 +66,12 @@ class ColumnDxf {
       paperHeightMm: 297,
       plotScale: plotScale,
     );
-    doc.layer(outline, 7, lineWeightMm: 0.35);
-    doc.layer(bars, 1, lineWeightMm: 0.50);
-    doc.layer(ties, 3, lineWeightMm: 0.25);
-    doc.layer(dims, 7, lineWeightMm: 0.18);
-    doc.layer(notes, 30, lineWeightMm: 0.18);
-    doc.layer(title, 7, lineWeightMm: 0.25);
+    doc.layer(outline, 7, lineWeightMm: SheetPen.outline);
+    doc.layer(bars, 1, lineWeightMm: SheetPen.bar);
+    doc.layer(ties, 3, lineWeightMm: SheetPen.link);
+    doc.layer(dims, 7, lineWeightMm: SheetPen.dim);
+    doc.layer(notes, 30, lineWeightMm: SheetPen.dim);
+    doc.layer(title, 7, lineWeightMm: SheetPen.link);
 
     final heightMm = heightM * 1000;
     _elevation(

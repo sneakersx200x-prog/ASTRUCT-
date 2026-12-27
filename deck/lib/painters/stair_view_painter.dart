@@ -23,6 +23,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../dxf/dxf_document.dart' show SheetPen;
 import '../engine/design/stair/stair_drawings.dart';
 import '../theme/tokens.dart';
 import 'draw_utils.dart';
@@ -154,7 +155,7 @@ class StairViewPainter extends CustomPainter {
       }
       final Paint paint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = _stroke(s.strong ? 0.5 : (s.dashed ? 0.25 : 0.35))
+        ..strokeWidth = _stroke(_penMm(s))
         ..color = _colour(s.layer);
       if (s.dashed) {
         drawDashedLine(canvas, at(s.a), at(s.b), paint, dash: 6, gap: 4);
@@ -169,7 +170,7 @@ class StairViewPainter extends CustomPainter {
         math.max(0.8, c.diaMm / 2 * scale),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = _stroke(0.5)
+          ..strokeWidth = _stroke(SheetPen.bar)
           ..color = _colour(c.layer),
       );
     }
@@ -181,7 +182,7 @@ class StairViewPainter extends CustomPainter {
     for (final SheetArrow a in view.arrows) {
       final Paint paint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = _stroke(0.35)
+        ..strokeWidth = _stroke(SheetPen.link)
         ..color = _colour(a.layer);
       _arrow(canvas, at(a.from), at(a.to), paint);
       if (a.label.isNotEmpty) {
@@ -262,6 +263,17 @@ class StairViewPainter extends CustomPainter {
     tp.paint(canvas, Offset(box.left, box.top));
   }
 
+  /// The pen a line is drawn with, in millimetres on paper, from the one table
+  /// the shop drawings plot at: `SheetPen`. A heavy line is the steel or a face
+  /// of concrete; a light one is a dimension or something hidden.
+  double _penMm(SheetSeg s) {
+    if (s.dashed || s.layer == SheetLayer.hidden) return SheetPen.dim;
+    if (s.layer == SheetLayer.rebar) return SheetPen.bar;
+    if (s.layer == SheetLayer.dim) return SheetPen.dim;
+    if (s.layer == SheetLayer.annotation) return SheetPen.link;
+    return s.strong ? SheetPen.outline : SheetPen.link;
+  }
+
   /// A pen weight, in millimetres on paper when a sheet is given, and in
   /// pixels on a screen - where the old numbers were a screen guess and printed
   /// as hairs.
@@ -338,7 +350,7 @@ class StairViewPainter extends CustomPainter {
     if (len < 1e-6) return;
     final Paint paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = _stroke(0.18)
+      ..strokeWidth = _stroke(SheetPen.dim)
       ..color = _colour(d.layer);
     // The sign of the offset is which side of the measured line the dimension
     // sits on, and it is kept: a run measured under a flight stays under it.

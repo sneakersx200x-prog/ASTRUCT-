@@ -28,6 +28,32 @@ import '../engine/input/tools/drawing_units.dart';
 /// would print a 400 mm column as 400 inches on a site copy.
 const int kDxfMillimetres = 4;
 
+/// The pen each layer is plotted at, in millimetres on paper.
+///
+/// One table for the whole app: the shop drawings write these into the DXF
+/// layers, and the painters that draw the same sheets on a canvas take their
+/// weights from here. Two tables would be two answers to "how heavy is a face",
+/// and a plot and a screen of the same drawing would disagree.
+abstract final class SheetPen {
+  /// Concrete: outlines, faces, the edge of a member.
+  static const double outline = 0.35;
+
+  /// The main bars.
+  static const double bar = 0.50;
+
+  /// Links, stirrups and secondary steel.
+  static const double link = 0.25;
+
+  /// Dimensions, notes and titles: light, because they are not the building.
+  static const double dim = 0.18;
+
+  /// A title, one step above a note.
+  static const double title = 0.25;
+
+  /// Nothing on a sheet is plotted thinner than this.
+  static const double thinnest = dim;
+}
+
 /// One layer: the name a man sees in AutoCAD, and its colour.
 class DxfLayer {
   const DxfLayer(
