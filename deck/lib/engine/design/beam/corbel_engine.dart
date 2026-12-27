@@ -184,8 +184,11 @@ CorbelDesign designCorbel(CorbelInput i) {
 
   // A_f of Eq [4-49]: the steel for Q_u alone, which is what its own words say.
   final af = i.quN / denom;
-  // A_sf of Eq [4-50]: the whole equation, the N_u term included.
-  final asf = af + (sin > 0 ? i.nuN / (fyd * sin) : 0);
+  // A_sf of Eq [4-50]: the whole equation, the N_u term included, and the
+  // N_u in it is the same design value the floor of [4-52] sets: «تعامل القوة
+  // N_u على أساس حمل، وألا تقل قيمتها في التصميم عن 0.20 Q_u», ص.4-35. The
+  // floor is on the force, not on A_n alone.
+  final asf = af + (sin > 0 ? nuForSteel / (fyd * sin) : 0);
 
   // Eqs [4-49] and [4-50]: the greater of A_n + A_f and A_n + (2/3) A_sf.
   final as49 = an + af;

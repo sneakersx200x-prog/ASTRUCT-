@@ -43,6 +43,7 @@ CorbelInput _input({
   double qu = 200000,
   double nu = 50000,
   double fy = 420,
+  double angle = 90,
   FrictionSurface surface = FrictionSurface.castInPlace,
   double? bearingArea,
   double? gammaC,
@@ -55,6 +56,7 @@ CorbelInput _input({
   fcuNPerMm2: 30,
   fyNPerMm2: fy,
   frictionSurface: surface,
+  frictionAngleDeg: angle,
   bearingAreaMm2: bearingArea,
   gammaCBearing: gammaC,
 );
@@ -183,6 +185,46 @@ void main() {
       expect(row.source.isPrintedCode, isFalse);
       expect(row.source.reference, contains('3-2-4'));
       expect(row.source.reference, contains('no such clause'));
+    });
+  });
+
+  group('the N_u floor of [4-52], ص.4-35', () {
+    // The clause: «تعامل القوة N_u على أساس حمل، وألا تقل قيمتها في التصميم عن
+    // 0.20 Q_u». The floor is on N_u itself, so it reaches every place N_u
+    // enters the design, not A_n alone.
+    //
+    // Q_u 200 kN, N_u 36 kN, mu_f 1.20, alpha_f 30, f_y 420, gamma_s 1.15:
+    //   floor  = 0.20 x 200                                   = 40 kN
+    //   f_yd   = 420/1.15                                     = 365.2174
+    //   sin 30 = 0.5000, cos 30 = 0.866025
+    //   denom  = 365.2174 (1.20 x 0.5000 + 0.866025)          = 535.4180
+    //   A_f    = 200000/535.4180                              = 373.540  [4-49]
+    //   A_n    = 40000/365.2174                               = 109.524  [4-52]
+    //   A_sf   = 373.540 + 40000/(365.2174 x 0.5000)
+    //          = 373.540 + 219.048                            = 592.588  [4-50]
+    //   A_s    = max(109.524 + 373.540, 109.524 + 0.6667 x 592.588)
+    //          = max(483.064, 504.582)                        = 504.582
+    //   A_h    = 0.50 (504.582 - 109.524)                     = 197.529  [4-53]
+    //
+    // With the raw N_u the same beam gives A_sf 570.683 and A_s 489.979:
+    // 14.603 mm2 less steel, 2.98 %.
+    test('the floor reaches the inclined steel and the area it governs', () {
+      final r = designCorbel(_input(qu: 200000, nu: 36000, angle: 30));
+      expect(r.afMm2, closeTo(373.540, 0.01));
+      expect(r.anMm2, closeTo(109.524, 0.01));
+      expect(r.asfMm2, closeTo(592.588, 0.01));
+      expect(r.asMm2, closeTo(504.582, 0.01));
+      expect(r.ahMm2, closeTo(197.529, 0.01));
+    });
+
+    // Vertical steel: the second branch needs N_u above 0.417 Q_u at mu_f 1.20,
+    // so inside the floor's range the first branch always governs and the floor
+    // cannot move A_s. A_s is A_n + A_f either way, and that is worth a test so
+    // nobody "fixes" a difference that cannot exist.
+    test('with vertical steel the floor moves A_n and not A_s', () {
+      final r = designCorbel(_input(qu: 200000, nu: 5000, angle: 90));
+      expect(r.anMm2, closeTo(40000 / 365.2174, 0.01));
+      expect(r.asMm2, closeTo(r.anMm2 + r.afMm2, 0.01));
     });
   });
 }

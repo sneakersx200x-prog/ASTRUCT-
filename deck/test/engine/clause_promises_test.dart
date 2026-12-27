@@ -28,7 +28,13 @@ void main() {
     final seen = <String>{};
     var occurrences = 0;
     for (final f in files) {
-      final source = f.readAsStringSync();
+      // Comments carry apostrophes that would open a false literal, so the
+      // scan reads code lines only.
+      final source = f
+          .readAsStringSync()
+          .split('\n')
+          .where((l) => !l.trimLeft().startsWith('//'))
+          .join('\n');
       for (final m in literal.allMatches(source)) {
         final note = m.group(1)!;
         if (note.length <= 25 || !clause.hasMatch(note)) continue;
@@ -53,7 +59,7 @@ void main() {
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
     expect(kTestedClauseNoteHashes.length, 7);
-    expect(open.length, 338);
+    expect(open.length, 256);
   });
 }
 
