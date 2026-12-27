@@ -1,3 +1,4 @@
+import 'dart:io';
 // The footings are fed by the chain the screen shows, and by no other one.
 //
 // Two defects this holds shut. The rows were seeded from `LoadChain.build(m)` -
@@ -52,6 +53,74 @@ void main() {
       ..touch('slab', 'fcu', 30.0)
       ..touch('slab', 'fy', 400.0);
   }
+
+  test('every sync that writes a load into a row asks whether the row is his',
+      () {
+    // The guard, not the path. There are three sync functions today and a
+    // fourth will be written by someone who never read the message that came
+    // with this one; the rule they all have to keep is one line long - a
+    // function that writes a load into a row must read `loadFromChain` first,
+    // because that flag is what says the number is his.
+    final source = File('lib/app_state.dart').readAsStringSync();
+    // Each function, from its signature to the next one at the same indent.
+    final functions = <String, String>{};
+    final lines = source.split('\n');
+    String? current;
+    final body = <String>[];
+    for (final line in lines) {
+      final m = RegExp(r'^  (?:void|bool|Future<void>|double) (\w+)\(').firstMatch(line);
+      if (m != null) {
+        if (current != null) functions[current] = body.join('\n');
+        current = m.group(1);
+        body.clear();
+        continue;
+      }
+      if (current != null) body.add(line);
+    }
+    if (current != null) functions[current] = body.join('\n');
+
+    final writers = <String>[];
+    for (final e in functions.entries) {
+      final writesLoad = RegExp(r'\.(puKN|mxKNm|myKNm) = ').hasMatch(e.value);
+      if (!writesLoad) continue;
+      writers.add(e.key);
+      expect(
+        e.value.contains('loadFromChain') || e.value.contains('momentsEntered'),
+        isTrue,
+        reason:
+            '${e.key} writes a load or a moment into a row without asking '
+            'whether the row is his: the next rebuild of the chain will write '
+            'over a number a man typed',
+      );
+    }
+    // The functions this rule is about, so a refactor that renames one of them
+    // does not silently empty the check.
+    expect(writers, contains('syncFootingsLoads'));
+    expect(writers, contains('syncFootingsLoadsFromBuilding'));
+  });
+
+  test('a load he typed survives every rebuild of the chain', () {
+    // The class this holds: the project writes a computed value into the same
+    // field a man types into, so every write path has to know when the number
+    // is his. There are two that write a load - the single-storey chain and the
+    // building's - and a test per path, because one path remembering the flag
+    // and another forgetting it is exactly how 999 became 924.349.
+    enterEverything();
+    AppState.instance.seedFootingsFromModel();
+    final project = FootingsProject.shared;
+    final i = project.columns.indexWhere((c) => c.code == 'C1');
+    expect(i, greaterThanOrEqualTo(0));
+    project.update(i, puKN: 999.0);
+    expect(project.columns[i].loadFromChain, isFalse);
+    // The building's chain, which is what a screen build reaches.
+    final building = AppState.instance.buildingChain;
+    expect(building.baseLoadOf('C1'), greaterThan(0));
+    expect(project.columns[i].puKN, 999.0, reason: 'the building chain');
+    // The single-storey chain the load screen shows.
+    AppState.instance.loadChain;
+    expect(project.columns[i].puKN, 999.0, reason: 'the storey chain');
+    expect(project.columns[i].loadFromChain, isFalse);
+  });
 
   test('a row says its load is not known when the chain did not compute one',
       () {
