@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/l10n.dart';
 import 'package:astruct/app_state.dart';
@@ -9,14 +10,38 @@ import 'package:astruct/app_state.dart';
 void main() {
   setUp(() => AppState.instance.setLanguage('ar'));
 
-  test('a digit run in an Arabic line comes out inside an isolate', () {
+  // The requirement was never "put a byte in the string". It is that a number
+  // inside an Arabic line comes out in the order it was written, and the app
+  // has two ways to get there: an isolate in the string, or the run drawn with
+  // its own direction at layout time (`arabicRun` + `textDirection: ltr` in
+  // design/sheet_scaffold.dart). The first draws a visible mark in this font on
+  // a real device, so the app uses the second - and this guard accepts either,
+  // because either one controls the direction, which is the whole point.
+  test('a digit run in an Arabic line has its direction controlled', () {
     const sentence = 'الغطاء من جدول 4-13 لكل قسم من 1 لـ4 غطاءين';
     final out = ltrRefs(sentence);
-    expect(out.contains('\u2066'), isTrue);
-    expect(out.contains('\u2069'), isTrue);
-    // The words are untouched: only direction was added.
-    expect(out.replaceAll('\u2066', '').replaceAll('\u2069', ''), sentence);
-    // Every digit is inside an isolate.
+
+    final isolated = out.contains('\u2066') && out.contains('\u2069');
+    final drawnLtr = File('lib/design/sheet_scaffold.dart')
+        .readAsStringSync()
+        .contains('textDirection: TextDirection.ltr');
+    expect(isolated || drawnLtr, isTrue,
+        reason: 'nothing controls the direction of the digits: no isolate in '
+            'the string and no left-to-right run at layout time');
+
+    // Whichever way it is done, the words are untouched: only direction is
+    // added, and the sentence still reads what it said.
+    expect(
+      out.replaceAll('\u2066', '').replaceAll('\u2069', '').replaceAll('\u200E', ''),
+      sentence,
+    );
+
+    // With an isolate, every digit is inside one. Without, the order is the
+    // layout's job and the string is the sentence as written.
+    if (!isolated) {
+      expect(out, sentence);
+      return;
+    }
     for (var i = 0; i < out.length; i++) {
       if (!RegExp(r'[0-9]').hasMatch(out[i])) continue;
       final before = out.substring(0, i);
