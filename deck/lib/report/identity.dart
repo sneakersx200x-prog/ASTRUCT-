@@ -1,0 +1,25 @@
+/// The product's own name and his credit line, as they print on paper.
+///
+/// One place, because a sheet that restates a credit line drifts from the one
+/// on the screen beside it. The Arabic line is his, character for character
+/// from his workbook; the Latin line is the same statement in Latin and is not
+/// translated.
+const String kAppName = 'ASTRUCT';
+const String kAppTagline = 'Integrated RC Design & Quantity Takeoff';
+
+class Ownership {
+  const Ownership._();
+
+  static const String copyrightAr =
+      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085';
+
+  static const String productLine = '$kAppName · RC Design Suite';
+
+  /// The Latin line as it is written. A sheet that sets it inside a Latin
+  /// style needs the Latin words, not the reader's language: routed through the
+  /// Arabic dictionary it printed a second, backwards credit line.
+  static const String developedByEnLatin =
+      'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085';
+
+  static String get developedByEn => developedByEnLatin;
+}
