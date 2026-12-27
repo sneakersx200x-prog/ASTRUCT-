@@ -1,17 +1,16 @@
-// The arithmetic the panelled-beam module stands on, kept in one file with no
-// import but dart:math.
+// The arithmetic the panelled-beam module stands on.
 //
-// Why it is a copy and not an import: the app's own versions live in
-// slab_engine.dart and beam_engine.dart, and beam_engine.dart reaches l10n.dart
-// through torsion_engine.dart, which reaches the Flutter application state. A
-// module that will be carried into a clean engine cannot import that chain, so
-// the three pieces it needs are restated here and a test compares them against
-// the app's own on a grid of values - two sources that are compared rather than
-// trusted, and a difference is a red test instead of a quiet drift.
-//
-// Nothing here is new engineering: every rule is the app's, with its clause.
+// This file used to restate the app's own rules on the argument that
+// beam_engine.dart reached the Flutter application state through
+// torsion_engine.dart, so a clean module could not import it. That is no longer
+// true - torsion_engine imports dart:math and bar_spacing and nothing else - so
+// the copies of the minimum-steel clause are gone and this file imports the one
+// implementation. Two copies compared by a test still drift between the
+// comparisons; one implementation cannot.
 
 import 'dart:math' as math;
+
+import 'beam_engine.dart';
 
 /// The square root, by Newton's method, so the engine carries no dependency on
 /// a platform maths library. Copied from slab_engine.dart.
@@ -49,31 +48,6 @@ double panelledFlexureAs(
   return fcd * b * x / fyd;
 }
 
-/// The percentage of A_c the minimum steel of a beam is taken at, from the
-/// clause's own table: 0.25 for mild steel, 0.15 for deformed steel at
-/// f_cu <= 30, 0.18 at f_cu >= 40, and linear between. Copied from
-/// beam_engine.dart.
-double panelledMinSteelPercent(double fcu, {bool? mildSteel}) {
-  if (mildSteel == null || mildSteel) return 0.25;
-  if (fcu <= 30) return 0.15;
-  if (fcu >= 40) return 0.18;
-  return 0.15 + (fcu - 30) / 10 * (0.18 - 0.15);
-}
-
-/// A_c for the percentage floor: the rectangle b x h plus the slab overhang
-/// when a flange is held and is wider than the web. Copied from
-/// beam_engine.dart, where the note explains why the floor is taken on the
-/// concrete area and not on b·d.
-double panelledConcreteAreaMm2({
-  required double widthMm,
-  required double depthMm,
-  double flangeWidthMm = 0,
-  double flangeThicknessMm = 0,
-}) {
-  final web = widthMm * depthMm;
-  if (flangeWidthMm <= widthMm || flangeThicknessMm <= 0) return web;
-  return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
-}
 
 /// The minimum steel of a beam, cl 4-2-1-2-4-ج p.4-10, all three parts of it
 /// kept separate so a caller can say which one governs.
@@ -99,16 +73,15 @@ class PanelledMinSteel {
   final String note;
 }
 
-/// The minimum steel of cl 4-2-1-2-4-ج p.4-10, copied from beam_engine.dart's
-/// beamAsMinMm2 with the same three parts:
+/// The minimum steel of cl 4-2-1-2-4-ج p.4-10.
 ///
-///  1. mu_min = max(0.225 sqrt(f_cu)/f_y, 1.1/f_y) on b·d, the root over f_cu
-///     alone (Eq 4-9).
-///  2. where the computed ratio is below mu_min, the ratio taken is the
-///     computed increased by 30 per cent of itself, and the result does not
-///     exceed mu_min: at every f_cu and f_y this app designs for the cap binds
-///     and the floor is mu_min·b·d.
-///  3. the percentage floor of the clause's table, on A_c and not on b·d.
+/// This used to be a copy of beam_engine.dart's beamAsMinMm2, with the note
+/// that beam_engine reached the application state through torsion_engine and a
+/// clean module could not import it. That reason is no longer true - torsion
+/// engine imports dart:math and bar_spacing and nothing else - so the copy is
+/// gone and this calls the one implementation. Two copies of a clause are two
+/// numbers waiting to disagree; the comment that justified them was worse than
+/// no comment, because it stopped the next reader from asking.
 PanelledMinSteel panelledAsMinMm2({
   required double widthMm,
   required double effectiveDepthMm,
@@ -120,35 +93,24 @@ PanelledMinSteel panelledAsMinMm2({
   double flangeThicknessMm = 0,
   bool? mildSteel,
 }) {
-  final bd = widthMm * effectiveDepthMm;
-  final muMin = panelledMaxOf2(0.225 * panelledSqrt(fcu) / fy, 1.1 / fy);
-  final mu = bd <= 0 ? 0.0 : asFlexMm2 / bd;
-  final ratio = mu < muMin ? panelledMinOf2(1.30 * mu, muMin) : muMin;
-  final ratioFloorMm2 = ratio * bd;
-  final acMm2 = panelledConcreteAreaMm2(
+  final BeamMinSteel r = beamAsMinMm2(
     widthMm: widthMm,
+    effectiveDepthMm: effectiveDepthMm,
     depthMm: depthMm,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
     flangeWidthMm: flangeWidthMm,
     flangeThicknessMm: flangeThicknessMm,
+    mildSteel: mildSteel,
   );
-  final percent = panelledMinSteelPercent(fcu, mildSteel: mildSteel);
-  final percentFloorMm2 = percent / 100 * acMm2;
-  final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
-  final mm2 = ratioGoverns ? ratioFloorMm2 : percentFloorMm2;
-  final steelWord = mildSteel == null
-      ? 'steel not said, so the mild 0.25 percent stands in for it'
-      : mildSteel
-      ? 'mild steel, 0.25 percent'
-      : 'deformed steel, $percent percent at f_cu $fcu';
   return PanelledMinSteel(
-    mm2: mm2,
-    ratioFloorMm2: ratioFloorMm2,
-    percentFloorMm2: percentFloorMm2,
-    muMin: muMin,
-    governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
-    note:
-        'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
-        '${ratioGoverns ? "mu_min b d" : "the percentage of A_c"}, $steelWord',
+    mm2: r.mm2,
+    ratioFloorMm2: r.ratioFloorMm2,
+    percentFloorMm2: r.percentFloorMm2,
+    muMin: r.muMin,
+    governing: r.governing,
+    note: r.note,
   );
 }
 

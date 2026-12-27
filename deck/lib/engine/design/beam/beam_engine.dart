@@ -603,8 +603,14 @@ SeismicStirrupLimits seismicStirrupLimits({
 /// clause has no third percentage for an unknown steel, so the mild figure is
 /// taken: it is the larger of the two, and the note says it is a stand-in
 /// rather than an answer (a beam designed as mild is heavier, never lighter).
-double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
-  if (mildSteel == null || mildSteel) return 0.25;
+double? beamMinSteelPercent(double fcu, {bool? mildSteel}) {
+  // An unstated steel is not mild steel. This used to answer 0.25 for null too,
+  // on the argument that the mild figure is larger and so never lighter: that
+  // is about safety, and the defect is about truth. 0.25 per cent is 40 per
+  // cent more steel than a deformed-steel beam needs, printed on every beam of
+  // a building whose steel nobody stated. Null returns null; the caller refuses.
+  if (mildSteel == null) return null;
+  if (mildSteel) return 0.25;
   if (fcu <= 30) return 0.15;
   if (fcu >= 40) return 0.18;
   return 0.15 + (fcu - 30) / 10 * (0.18 - 0.15);
@@ -652,7 +658,11 @@ class BeamMinSteel {
     required this.note,
   });
 
-  final double mm2, ratioFloorMm2, percentFloorMm2, muMin, mu, percent, acMm2;
+  final double mm2, ratioFloorMm2, percentFloorMm2, muMin, mu, acMm2;
+
+  /// The clause's percentage, or null when the steel was never stated: there is
+  /// no percentage for an unstated steel, and a number here would be invented.
+  final double? percent;
   final String governing;
   final String note;
 }
@@ -688,12 +698,15 @@ BeamMinSteel beamAsMinMm2({
     flangeWidthMm: flangeWidthMm,
     flangeThicknessMm: flangeThicknessMm,
   );
-  final percent = beamMinSteelPercent(fcu, mildSteel: mildSteel);
-  final percentFloorMm2 = percent / 100 * acMm2;
-  final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
+  final double? percent = beamMinSteelPercent(fcu, mildSteel: mildSteel);
+  // No percentage floor when the steel was never stated: the clause's figures
+  // belong to a named steel, and the ratio floor above is the clause's own
+  // number, so the answer is the ratio rather than a made-up percentage.
+  final double percentFloorMm2 = percent == null ? 0 : percent / 100 * acMm2;
+  final bool ratioGoverns = percent == null || ratioFloorMm2 >= percentFloorMm2;
   final mm2 = ratioGoverns ? ratioFloorMm2 : percentFloorMm2;
   final steelWord = mildSteel == null
-      ? 'steel not said, so the mild 0.25 percent stands in for it'
+      ? 'steel not stated: the percentage floor is not applied, the ratio floor is'
       : mildSteel
       ? 'mild steel, 0.25 percent'
       : 'deformed steel, $percent percent at f_cu $fcu';
