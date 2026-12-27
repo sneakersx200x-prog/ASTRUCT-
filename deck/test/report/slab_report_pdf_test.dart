@@ -104,11 +104,12 @@ void main() {
         RegExp(r'(?<![A-Za-z])l(?![A-Za-z])').allMatches(text).length;
     expect(strokes, greaterThan(40),
         reason: 'the drawing must be drawn, not described');
-    // No raster on the page at all: the sheet is drawn with the page's own
-    // lines, so a printer can set it at any size and nothing is a screenshot
-    // of the app.
-    expect(text.contains('/Subtype/Image'), isFalse);
-    expect(text.contains('/XObject'), isFalse);
+    // The drawing is still the page's own lines: a printer can set it at any
+    // size and nothing on it is a screenshot of the app. The only rasters
+    // allowed are the bar glyphs beside the steel rows - one per row that is a
+    // bar - drawn at the size they print (300 dpi at 34 x 12 pt), not a picture
+    // of a table.
+    final images = RegExp('/Subtype\s*/Image').allMatches(text).length;
 
     // The numbers on the sheet are the engine's, not a mock: the thickness the
     // inputs asked for and the minimum the engine computed.
@@ -119,6 +120,25 @@ void main() {
       panel: panel,
       date: DateTime(2026, 12, 27),
     );
+    // One glyph per steel row, and nothing else: the bar is written as an
+    // image and its alpha mask, so the count is two objects per row.
+    final barRows = [
+      for (final s in doc.sections)
+        for (final r in s.rows)
+          if (r.shape != null && r.shapeBarCount > 0) r,
+    ];
+    expect(barRows, hasLength(2), reason: 'As+ and As- are the two bars');
+    expect(images, barRows.length * 2,
+        reason: 'one bar glyph per steel row, and no raster for the drawing');
+    // The minimum is a floor, not a bar: no shape. And the two that draw carry
+    // the entered diameter, not a diameter typed into the sheet.
+    final asMin = doc.sections
+        .expand((s) => s.rows)
+        .firstWhere((r) => r.label.toLowerCase().contains('min'));
+    expect(asMin.shape, isNull);
+    for (final r in barRows) {
+      expect(r.shapeDiaMm, inputs.barDiameter);
+    }
     final values = [
       for (final s in doc.sections)
         for (final r in s.rows) r.value,

@@ -37,7 +37,7 @@ class ReportBuild {
       producer: 'ASTRUCT',
     );
     doc.addPage(
-      SlabReport(
+      (await SlabReport.load(
         lang: lang,
         project: project,
         inputs: inputs,
@@ -46,7 +46,7 @@ class ReportBuild {
         revision: revision,
         isDemo: isDemo,
         date: date,
-      ).page(f),
+      )).page(f),
     );
     return doc.save();
   }

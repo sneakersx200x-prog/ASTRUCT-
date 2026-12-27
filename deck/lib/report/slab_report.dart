@@ -1,10 +1,13 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/tools/bar_schedule.dart';
+import 'bar_shape.dart';
 import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_doc.dart';
@@ -48,6 +51,44 @@ class SlabReport {
   final DateTime? date;
   final int sheetNumber;
   final int sheetCount;
+
+  /// The bar drawn beside the steel rows, made once at the entered diameter.
+  /// It is not made inside [page]: a page is built synchronously and a picture
+  /// is not.
+  Uint8List? barsPng;
+
+  /// The report with its bar drawn, for a caller that prints it.
+  static Future<SlabReport> load({
+    required String lang,
+    required Project project,
+    required SlabInputs inputs,
+    required PanelResult panel,
+    String member = 'Solid slab panel',
+    String revision = 'A',
+    bool isDemo = false,
+    DateTime? date,
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) async {
+    final SlabReport r = SlabReport(
+      lang: lang,
+      project: project,
+      inputs: inputs,
+      panel: panel,
+      member: member,
+      revision: revision,
+      isDemo: isDemo,
+      date: date,
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+    );
+    r.barsPng = await barShapePng(
+      shape: ScheduleShape.straight,
+      diaMm: inputs.barDiameter,
+      cutMm: 0,
+    );
+    return r;
+  }
 
   /// The bar spacing the required steel works out to, at the entered diameter.
   /// A spacing is what a bar schedule and a fixer both need; the engine hands
@@ -106,10 +147,12 @@ class SlabReport {
     ReportSection(docTr(lang, 'Flexure'), [
       _row('M+', _f2(panel.mPos), 'kN.m/m', 'span moment'),
       _row('M-', _f2(panel.mNeg), 'kN.m/m', 'support moment'),
-      _row('As+ required', _f(panel.asPos), 'mm2/m',
-          'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm'),
-      _row('As- required', _f(panel.asNeg), 'mm2/m',
-          'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm'),
+      _barRow('As+ required', _f(panel.asPos), 'mm2/m',
+          'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm',
+          panel.asPos),
+      _barRow('As- required', _f(panel.asNeg), 'mm2/m',
+          'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm',
+          panel.asNeg),
       _row('As min', _f(panel.asMinPerMetreMm2), 'mm2/m',
           _clause(lang, '6-2-1-2-3', '')),
       _row('Moment limit', _f2(panel.muLim), 'kN.m/m', _clause(lang, '6-2-1-2', '')),
@@ -123,6 +166,21 @@ class SlabReport {
           'ARITHMETIC ONLY'),
     ]),
   ];
+
+  /// A row that is a bar: the area it prints, the call it prints beside it, and
+  /// the bar itself. A row whose area is zero is not a bar and prints without a
+  /// shape, which is the same rule the column and footing sheets keep.
+  ReportRow _barRow(String label, String value, String unit, String source,
+          double asMm2PerM) =>
+      ReportRow(
+        label: docTr(lang, label),
+        value: value,
+        unit: unit,
+        source: source,
+        shape: ScheduleShape.straight,
+        shapeDiaMm: inputs.barDiameter,
+        shapeBarCount: asMm2PerM > 0 ? 1 : 0,
+      );
 
   ReportRow _row(String label, String value, String unit, String source,
           [String tag = '']) =>
@@ -220,7 +278,16 @@ class SlabReport {
         ReportShell.heading(f, lang, s.heading),
         pw.SizedBox(height: 2),
         for (final r in s.rows)
-          ReportShell.row(f, lang, r.label, r.value, r.unit, r.source, r.tag),
+          if (r.shape case final ScheduleShape shape?)
+            ReportShell.steelRow(
+              f, lang, r.label, r.value, r.unit, r.source, r.tag,
+              shape: shape,
+              diaMm: r.shapeDiaMm,
+              barCount: r.shapeBarCount,
+              shapePng: barsPng,
+            )
+          else
+            ReportShell.row(f, lang, r.label, r.value, r.unit, r.source, r.tag),
         if (s.note.isNotEmpty)
           pw.Padding(
             padding: const pw.EdgeInsets.only(top: 2, bottom: 2),
