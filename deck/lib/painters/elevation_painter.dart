@@ -133,7 +133,15 @@ class ElevationPainter extends CustomPainter {
     for (int i = 0; i < levels.length - 1 && i < storeyLabels.length; i++) {
       final double mid = (yOf(levels[i]) + yOf(levels[i + 1])) / 2 + 3;
       final String h = (levels[i + 1] - levels[i]).toStringAsFixed(2);
-      drawText(canvas, '${storeyLabels[i]} · $h', Offset(x0 + drawW / 2, mid), st);
+      // Cleared behind: the label sits in the middle bay, over the building's
+      // own vertical lines, and a rule through the word is not a label.
+      drawText(
+        canvas,
+        '${storeyLabels[i]} · $h',
+        Offset(x0 + drawW / 2, mid),
+        st,
+        background: t.surface,
+      );
     }
 
     // level markers (right)

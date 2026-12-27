@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import '../engine/design/frame/frame_envelope.dart';
 import '../engine/design/frame/frame_solver.dart';
 import '../theme/tokens.dart';
+import 'draw_utils.dart';
 
 /// Where the model sits in the canvas, and the mapping both ways.
 class FrameBox {
@@ -117,7 +118,7 @@ class FrameSectionPainter extends CustomPainter {
         text: text,
         style: labelStyle.copyWith(color: color ?? dim, fontSize: size ?? 9.5),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: directionOf(text),
       textAlign: align,
     )..layout();
     final dx = switch (align) {

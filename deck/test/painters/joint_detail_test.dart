@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/frame/joint_design.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/painters/joint_detail_painter.dart';
 import 'package:astruct/theme/tokens.dart';
 
@@ -54,6 +55,35 @@ void main() {
     expect(d.governsBecause, isNotEmpty);
   });
 
+  test('the governing sentence is built from a key and its numbers', () {
+    final d = joint(ldhAvailableMm: 120);
+    expect(d.governsClauseKey, 'l_dh {0} mm of {1} mm available');
+    expect(d.governsClauseArgs.length, 2);
+    expect(d.governsUtilisation, greaterThan(1));
+
+    // Arabic: the sentence is translated whole, the numbers stay Latin, and so
+    // do the units. The Arabic-Indic digit was the sheet's rule for a while and
+    // it is not any more: the engineer reads a number in Latin digits whatever
+    // the sentence around it is, and a workshop reads ٢٤٩ as a different number.
+    final ar = docTrf('ar', d.governsClauseKey, [
+      for (final a in d.governsClauseArgs) docNumber('ar', a),
+    ]);
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(ar), isTrue);
+    expect(ar, contains('mm'));
+    expect(RegExp(r'[0-9]').hasMatch(ar), isTrue,
+        reason: 'an Arabic sheet prints Latin digits: $ar');
+    expect(RegExp(r'[\u0660-\u0669]').hasMatch(ar), isFalse,
+        reason: 'no Arabic-Indic digit on any sheet: $ar');
+    final util = docTrf(
+      'ar',
+      d.governsUtilisation > 1 ? '{0} of the limit, over it' : '{0} of the limit',
+      [docNumber('ar', d.governsUtilisation.toStringAsFixed(2))],
+    );
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(util), isTrue);
+    // The term is the code's own, not a free translation.
+    expect(docTr('ar', d.governs.label), isNot(d.governs.label));
+  });
+
   test('a shallow column that cannot develop the bar is governed by anchorage',
       () {
     // The same beam, with 200 mm of straight length where the hook needs more.
@@ -94,18 +124,21 @@ void main() {
     );
     expect(bytes.length, 760 * 520 * 4);
 
-    var steel = 0, tie = 0, inked = 0;
+    var steel = 0, grey = 0, inked = 0;
     for (var i = 0; i < bytes.length; i += 4) {
       if (bytes[i + 3] == 0) continue;
       inked++;
       final r = bytes[i], g = bytes[i + 1], b = bytes[i + 2];
-      // Steel is the blue series, the ties the violet one.
+      // The bars are the blue series. The ties are grey: a tie is not a bar,
+      // and on paper a second colour for it says it is.
       if (b > r + 40 && b > 120) steel++;
-      if (b > g + 20 && r > 80 && r < 190) tie++;
+      final maxC = [r, g, b].reduce((x, y) => x > y ? x : y);
+      final minC = [r, g, b].reduce((x, y) => x < y ? x : y);
+      if (maxC - minC < 24 && maxC < 210) grey++;
     }
     expect(inked, greaterThan(3000), reason: 'the detail must be drawn');
     expect(steel, greaterThan(120), reason: 'the beam bars: $steel');
-    expect(tie, greaterThan(80), reason: 'the joint ties: $tie');
+    expect(grey, greaterThan(600), reason: 'the ties and the dimension lines: $grey');
   });
 
   test('the same joint paints the same picture twice', () async {
