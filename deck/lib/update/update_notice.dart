@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_version.dart';
+import '../diagnostics/app_log.dart';
+import '../diagnostics/crash_log.dart';
 import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
@@ -143,6 +145,7 @@ class UpdateNoticeState extends State<UpdateNotice> {
     if (!mounted || _attempt != attempt) return;
     _stall?.cancel();
     if (!result.ok) {
+      _record(result.failure, result.detail);
       setState(() {
         _phase = _Phase.failed;
         _failure = result;
@@ -185,11 +188,36 @@ class UpdateNoticeState extends State<UpdateNotice> {
         setState(() => _phase = _Phase.needsPermission);
       case InstallOutcome.noInstaller:
       case InstallOutcome.failed:
+        _record(DownloadFailure.unsupported, 'the installer did not open');
         setState(() {
           _phase = _Phase.failed;
           _failure = const DownloadResult.failed(DownloadFailure.unsupported);
         });
     }
+  }
+
+  /// One line per failure, in the words a reader can act on.
+  ///
+  /// "the update failed" is not something anyone can fix. The reasons are kept
+  /// apart on purpose - a digest that does not match, a file that stopped short,
+  /// a release with no digest at all and a server that answered 404 are four
+  /// different problems, and a phone in his hand is the only place they show up.
+  void _record(DownloadFailure failure, String detail) {
+    final String reason = switch (failure) {
+      DownloadFailure.corrupt => 'digest mismatch',
+      DownloadFailure.size => 'size mismatch',
+      DownloadFailure.unverified => 'no digest published',
+      DownloadFailure.notFound => 'notfound',
+      DownloadFailure.disk => 'disk full',
+      DownloadFailure.write => 'write refused',
+      DownloadFailure.noNetwork => 'nonetwork',
+      DownloadFailure.server => 'server',
+      DownloadFailure.unsupported => 'installer did not open',
+      DownloadFailure.none => 'none',
+    };
+    final String line = detail.isEmpty ? reason : '$reason ($detail)';
+    AppLog.add('update download: $line');
+    CrashLog.record('update download failed: $line', null, kind: 'update');
   }
 
   Future<void> _askForPermission() async {

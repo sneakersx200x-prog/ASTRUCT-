@@ -1,8 +1,30 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The release key is not in this repository: a key anyone can download is a key
+// anyone can sign a fake update with. It is written to android/key.properties by
+// the build workflow, from repository secrets, and it is the same key the app
+// already installed on his phone was signed with - a different one installs over
+// nothing.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+/// A release build with no key stops here rather than producing an unsigned
+/// file: the file would install over nothing, and the install screen's "app not
+/// installed" would be the only symptom. Debug builds are left alone.
+val buildingRelease = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+
 
 android {
     namespace = "com.example.rc_design_suite_app"
@@ -44,12 +66,32 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Unsigned on purpose: the key is not in this repository, and a key
-            // anyone can download is a key anyone can sign a fake update with.
-            // The file this produces is signed afterwards, where the key is kept.
-            signingConfig = null
+            if (buildingRelease && !keystorePropertiesFile.exists()) {
+                throw GradleException(
+                    "android/key.properties is missing. A release APK has to be " +
+                        "signed with the key the app is already installed with; " +
+                        "an unsigned one installs over nothing. See the build " +
+                        "workflow's 'the release key' step.",
+                )
+            }
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                null
+            }
         }
     }
 }

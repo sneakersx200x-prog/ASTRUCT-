@@ -411,13 +411,21 @@ internal fun isNewerRelease(
 ): Boolean {
     val a = versionNumbers(latestVersion) ?: return false
     val b = versionNumbers(installedVersion) ?: return false
+    // The build is the counter and it only goes up - it is the versionCode
+    // Android holds, and Android refuses a file whose versionCode is not above
+    // the installed one. So it decides whenever both sides carry one.
+    if (latestBuild != null && installedBuild != null && latestBuild != installedBuild) {
+        return latestBuild > installedBuild
+    }
+    // No build on one side: the version decides. Compared as numbers with a
+    // missing part counted as zero, so "1.0" and "1.0.0" are one release and
+    // neither is newer than the other.
     for (i in 0 until maxOf(a.size, b.size)) {
         val x = if (i < a.size) a[i] else 0
         val y = if (i < b.size) b[i] else 0
         if (x != y) return x > y
     }
-    if (installedBuild == null) return false
-    return (latestBuild ?: 0) > installedBuild
+    return false
 }
 
 /** The newest line of the check log, as the phone's clock reads it. */

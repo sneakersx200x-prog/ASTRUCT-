@@ -227,12 +227,16 @@ int compareVersions(String a, String b) {
 
 /// True when [latest] is a release the installed build does not have.
 ///
-/// The version decides first, as it always has. When the versions are equal
-/// the build number decides, because two builds can be published under one
-/// version and a phone on the earlier one is a phone that has to be told. A
-/// tag that carries no build is build 0, so it can never claim to be ahead of
-/// a phone that has one; and a phone that cannot say its own build falls back
-/// to the version alone rather than going quiet for ever.
+/// The build number decides first, because it is the counter that only goes up:
+/// it is the same number Android holds as the versionCode, and Android itself
+/// refuses to install a file whose versionCode is not above the one on the
+/// phone. Two builds can be published under one version, and a phone on the
+/// earlier one has to be told.
+///
+/// The version decides only when a build number is missing on either side. That
+/// is what keeps "1.0" and "1.0.0" from raising a notice about the release the
+/// phone already runs: compared as numbers with a missing part counted as zero,
+/// they are the same release.
 bool isNewerRelease(
   String latest,
   String installed, {
@@ -242,8 +246,10 @@ bool isNewerRelease(
   if (parseVersion(latest) == null || parseVersion(installed) == null) {
     return false;
   }
-  final byVersion = compareVersions(latest, installed);
-  if (byVersion != 0) return byVersion > 0;
-  if (installedBuild == null) return false;
-  return (latestBuild ?? 0) > installedBuild;
+  if (latestBuild != null &&
+      installedBuild != null &&
+      latestBuild != installedBuild) {
+    return latestBuild > installedBuild;
+  }
+  return compareVersions(latest, installed) > 0;
 }

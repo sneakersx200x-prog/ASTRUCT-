@@ -93,11 +93,24 @@ void main() {
   });
 
   group('whether he is told', () {
+    test('the same release written with and without the last zero raises nothing',
+        () {
+      // The tag says 1.0 and the phone says 1.0.0. One release, not two.
+      expect(
+        UpdateGate.noticeDue(
+          _ok('v1.0+41'),
+          installedVersion: '1.0.0',
+          installedBuild: 41,
+        ),
+        isFalse,
+      );
+    });
+
     test('a newer release raises the notice', () {
       expect(
         UpdateGate.noticeDue(
-          _ok('v9.0.0+1'),
-          installedVersion: '0.1.1',
+          _ok('v9.0.0+99'),
+          installedVersion: '1.0.0',
           installedBuild: 41,
         ),
         isTrue,
@@ -107,8 +120,8 @@ void main() {
     test('the release he is running raises nothing', () {
       expect(
         UpdateGate.noticeDue(
-          _ok('v0.1.1+41'),
-          installedVersion: '0.1.1',
+          _ok('v1.0.0+41'),
+          installedVersion: '1.0.0',
           installedBuild: 41,
         ),
         isFalse,
@@ -118,8 +131,8 @@ void main() {
     test('an older release is never offered as a downgrade', () {
       expect(
         UpdateGate.noticeDue(
-          _ok('v0.1.0+40'),
-          installedVersion: '0.1.1',
+          _ok('v1.0.0+40'),
+          installedVersion: '1.0.0',
           installedBuild: 41,
         ),
         isFalse,
@@ -129,10 +142,10 @@ void main() {
     test('the version he closed the notice on stays closed this run', () {
       expect(
         UpdateGate.noticeDue(
-          _ok('v9.0.0+1'),
-          installedVersion: '0.1.1',
+          _ok('v9.0.0+99'),
+          installedVersion: '1.0.0',
           installedBuild: 41,
-          dismissed: '9.0.0+1',
+          dismissed: '9.0.0+99',
         ),
         isFalse,
       );
@@ -142,7 +155,7 @@ void main() {
       expect(
         UpdateGate.noticeDue(
           const ReleaseCheck.failed(CheckFailure.noNetwork),
-          installedVersion: '0.1.1',
+          installedVersion: '1.0.0',
           installedBuild: 41,
         ),
         isFalse,
@@ -164,14 +177,14 @@ void main() {
     test('a newer release is offered and the answer is recorded', () async {
       final UpdateOffer? offer = await UpdateGate.check(
         logPath: dir.path,
-        ask: () async => _ok('v9.0.0+1'),
+        ask: () async => _ok('v9.0.0+99'),
       );
       expect(offer, isNotNull);
-      expect(offer!.release.stamp, '9.0.0+1');
+      expect(offer!.release.stamp, '9.0.0+99');
 
       final LastCheck? last = await CheckLog.read(intoPath: dir.path);
       expect(last!.ok, isTrue);
-      expect(last.version, '9.0.0+1');
+      expect(last.version, '9.0.0+99');
       expect(last.source, 'app');
     });
 
@@ -179,7 +192,7 @@ void main() {
         () async {
       final UpdateOffer? offer = await UpdateGate.check(
         logPath: dir.path,
-        ask: () async => _ok('v0.1.1+41'),
+        ask: () async => _ok('v1.0.0+41'),
       );
       expect(offer, isNull);
       expect((await CheckLog.read(intoPath: dir.path))!.ok, isTrue);
@@ -220,14 +233,14 @@ void main() {
         logPath: dir.path,
         ask: () async {
           asked++;
-          return _ok('v9.0.0+1');
+          return _ok('v9.0.0+99');
         },
       );
       final UpdateOffer? second = await UpdateGate.check(
         logPath: dir.path,
         ask: () async {
           asked++;
-          return _ok('v9.0.0+1');
+          return _ok('v9.0.0+99');
         },
       );
       expect(second, isNull);

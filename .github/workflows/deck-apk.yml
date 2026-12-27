@@ -4,9 +4,17 @@ name: Deck APK
 # the numbers it shows are the mock data in deck/lib/data. This builds exactly
 # that, so what the phone installs is the interface and nothing else.
 #
-# The file that comes out is unsigned. The key is not in this repository, and a
-# key anyone can download is a key anyone can sign a fake update with, so the
-# APK is signed after it is downloaded, where the key is kept.
+# ONE WRITER FOR THE VERSION. The version and the build number come from
+# deck/pubspec.yaml and from nowhere else; the tag is written from them. They
+# used to live in an `env:` block as well, and the two drifted: the workflow
+# built 0.1.1+41 while the releases were tagged 1.0-41, so every phone holding
+# that build was told a newer version existed - the one it was already running.
+#
+# The APK is signed with the release key, which comes from repository secrets.
+# A run without that key stops with an error rather than producing an unsigned
+# file that someone installs over nothing: an unsigned or differently-signed APK
+# fails at the install screen with "app not installed", which is the failure
+# nobody can see from here.
 
 on:
   workflow_dispatch:
@@ -14,16 +22,8 @@ on:
     branches: [deck-main]
 
 permissions:
-  contents: read
-
-env:
-  # The version the file carries. Android refuses an update whose versionCode is
-  # not above the one installed, so this only ever moves up, and the check below
-  # fails the run when deck/pubspec.yaml disagrees with it: the last two builds
-  # went out as versionCode 1 and could not be installed over the app on his
-  # phone at all.
-  BUILD_NAME: '0.1.1'
-  BUILD_NUMBER: '41'
+  # The release step publishes the APK the app's update check reads.
+  contents: write
 
 jobs:
   apk:
@@ -34,22 +34,39 @@ jobs:
         working-directory: deck
     steps:
       - uses: actions/checkout@v4
+
+      - name: the version this run builds, from the pubspec
+        id: version
+        run: |
+          set -euo pipefail
+          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | tr -d '[:space:]')
+          echo "pubspec says '$V'"
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::deck/pubspec.yaml version '$V' carries no '+build'; the update check compares build numbers and cannot work without one"; exit 1 ;;
+          esac
+          NAME=${V%%+*}
+          NUM=${V##*+}
+          case "$NAME" in ''|*[!0-9.]*) echo "::error::version name '$NAME' is not dotted numbers"; exit 1 ;; esac
+          case "$NUM" in ''|*[!0-9]*) echo "::error::build number '$NUM' is not a number"; exit 1 ;; esac
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "build=$NUM" >> "$GITHUB_OUTPUT"
+          echo "tag=deck-$NAME-$NUM" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
+
       - name: dependencies
         run: flutter pub get
-      - name: the pubspec carries the version this run builds
-        run: |
-          set -euo pipefail
-          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1)
-          echo "pubspec $V, this run $BUILD_NAME+$BUILD_NUMBER"
-          test "$V" = "$BUILD_NAME+$BUILD_NUMBER" || {
-            echo "::error::deck/pubspec.yaml says $V and this workflow says $BUILD_NAME+$BUILD_NUMBER; the file would not install over the last one"
-            exit 1
-          }
+
       # Errors block. Warnings do not: the engine layer was carried over with
       # 285 of them (unused imports, direction code points in the dictionary)
       # and none of them is a reason to hold a build. The count is printed so
@@ -67,48 +84,107 @@ jobs:
             grep 'error •' analyze.txt | head -20
             exit 1
           fi
+
       # A real gate. This step used to end in `|| true`, so a red tree built and
       # published a green-looking APK; 15 tests passed and 1 failed on the run
       # that shipped deck-1.0-40.
       - name: the deck's own tests
         run: flutter test
+
+      # The key is not in this repository: a key anyone can download is a key
+      # anyone can sign a fake update with. It is in repository secrets, and a
+      # run without it stops here rather than shipping a file that cannot be
+      # installed.
+      - name: the release key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=""
+          for v in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            eval "val=\$$v"
+            if [ -z "$val" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::the release key is not configured (empty secrets:$missing). An APK that is not signed with the key already on his phone installs over nothing, so this run stops instead of publishing one."
+            exit 1
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
+            > android/key.properties
+          test -s "$RUNNER_TEMP/release.jks" || { echo "::error::the decoded keystore is empty"; exit 1; }
+
       - name: build
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          NUM: ${{ steps.version.outputs.build }}
         run: |
           set -o pipefail
+          attempt=0
           until flutter build apk --release \
                   --target-platform android-arm64 \
-                  --build-name "$BUILD_NAME" \
-                  --build-number "$BUILD_NUMBER"; do
+                  --build-name "$NAME" \
+                  --build-number "$NUM"; do
             if [ "$attempt" -ge 3 ]; then echo "::error::the APK build failed"; exit 1; fi
             attempt=$((attempt + 1)); sleep $((attempt * 45))
           done
-        env:
-          attempt: 0
+
       # Read back what actually came out of the build, rather than trusting the
       # flags that went in.
       - name: the file is the one that was asked for
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          NUM: ${{ steps.version.outputs.build }}
         run: |
           set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-release.apk
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           "$AAPT2" dump badging "$APK" > badging.txt
           CODE=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" badging.txt | head -1)
-          NAME=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" badging.txt | head -1)
-          echo "versionCode=$CODE versionName=$NAME"
-          test "$CODE" = "$BUILD_NUMBER" || {
-            echo "::error::versionCode is $CODE, this run asked for $BUILD_NUMBER"
-            exit 1
-          }
-          test "$NAME" = "$BUILD_NAME" || {
-            echo "::error::versionName is $NAME, this run asked for $BUILD_NAME"
-            exit 1
-          }
-          grep -E "native-code: 'arm64-v8a'$" badging.txt || {
-            echo "::error::the file is not arm64 only"
-            grep native-code badging.txt || true
-            exit 1
-          }
+          VNAME=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          echo "versionCode=$CODE versionName=$VNAME"
+          test "$CODE" = "$NUM" || { echo "::error::versionCode is $CODE, the pubspec asks for $NUM"; exit 1; }
+          test "$VNAME" = "$NAME" || { echo "::error::versionName is $VNAME, the pubspec asks for $NAME"; exit 1; }
+          grep -E "native-code: 'arm64-v8a'$" badging.txt || { echo "::error::the file is not arm64 only"; grep native-code badging.txt || true; exit 1; }
+          # Signed by the release key, not by the debug key and not by nothing.
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
+          grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
+
       - uses: actions/upload-artifact@v4
         with:
           name: deck-apk
           path: deck/build/app/outputs/flutter-apk/app-release.apk
+
+      # The update check asks the releases of this repository what the newest
+      # release is, so this step is what makes an update exist at all.
+      #
+      # The tag carries the pubspec's version and build, and it is written from
+      # them: a hand-made tag that disagrees with the build inside the APK is
+      # how every phone ended up being offered the release it was already
+      # running.
+      #
+      # A version that has already been published is not published again: the
+      # asset of that release is replaced, so re-running the workflow fixes a
+      # bad file instead of leaving two releases that claim the same build.
+      - name: publish the release the update check reads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          ASSET="ASTRUCT-$TAG.apk"
+          cp "$APK" "$RUNNER_TEMP/$ASSET"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already published: replacing its APK, not the release"
+            gh release upload "$TAG" "$RUNNER_TEMP/$ASSET" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/$ASSET" \
+              --title "ASTRUCT $TAG" \
+              --notes "Built from deck/pubspec.yaml version $TAG. Signed with the release key. The app's update check reads this release."
+          fi

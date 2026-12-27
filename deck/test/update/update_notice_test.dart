@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:astruct/diagnostics/crash_log.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/update/download_report.dart';
@@ -56,6 +59,14 @@ Future<void> _pump(WidgetTester tester, Widget child,
 }
 
 void main() {
+  setUp(() {
+    // No folder to make: a widget test's clock is not the real one, and a
+    // record whose file cannot be written costs the line, not the test.
+    CrashLog.overridePath =
+        '${Directory.systemTemp.path}/astruct-notice-faults.txt';
+    addTearDown(() => CrashLog.overridePath = null);
+  });
+
   testWidgets('a download with no room says so, and offers a retry',
       (WidgetTester tester) async {
     await _pump(
@@ -78,6 +89,31 @@ void main() {
     expect(find.text('No room on the phone for it.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
+  });
+
+  testWidgets('a download that arrives wrong is logged as a digest mismatch',
+      (WidgetTester tester) async {
+    await _pump(
+      tester,
+      UpdateNotice(
+        release: _release(sha: 'e' * 64),
+        download: (String url,
+                {required void Function(int, int) onProgress,
+                String expectedSha256 = '',
+                int expectedSize = 0}) async =>
+            const DownloadResult.failed(DownloadFailure.corrupt, 'sha256 abc'),
+      ),
+    );
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    // Four different problems that all look like "the update failed": a digest
+    // that does not match, a file that stopped short, a release with no digest,
+    // and a 404. A phone in his hand is the only place they show up, so the
+    // reason is kept apart.
+    expect(
+      CrashLog.recent.map((CrashEntry e) => e.message).join('\n'),
+      contains('digest mismatch'),
+    );
   });
 
   testWidgets('a failed install hands him the release page instead',

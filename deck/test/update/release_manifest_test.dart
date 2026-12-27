@@ -15,6 +15,14 @@ const List<List<Object?>> kBuildCases = <List<Object?>>[
   <Object?>['1.17.0', 22, '1.16.1', 20, true],
   <Object?>['1.17.0', null, '1.17.0', null, false],
   <Object?>['1.17.0', null, '1.17.0', 21, false],
+  // The build is the counter, so it decides whenever both sides carry one.
+  <Object?>['1.0.0', 42, '1.0.0', 41, true],
+  // "1.0" and "1.0.0" are the same release: compared as numbers with a missing
+  // part counted as zero, one is not newer than the other.
+  <Object?>['1.0', 41, '1.0.0', 41, false],
+  // A release whose build is below the phone's is not an update, whatever its
+  // version says: the build is the versionCode, and it only goes up.
+  <Object?>['2.0.0', 5, '1.9.0', 41, false],
 ];
 
 void main() {

@@ -43,7 +43,7 @@ FeedbackEntry _entry({String id = '1', String? note = 'the screen went blank'}) 
       subtitle: 'slab thickness',
       language: 'ar',
       theme: 'dark',
-      version: '0.1.1',
+      version: '1.0.0',
       build: 41,
       commit: '',
       shown: <String>['Slab thickness', '140'],
@@ -146,7 +146,7 @@ void main() {
       theme: 'dark',
       note: 'the thickness went back to 140',
     );
-    expect(entry.version, '0.1.1');
+    expect(entry.version, '1.0.0');
     expect(entry.build, 41);
     expect(entry.language, 'ar');
     expect(entry.note, 'the thickness went back to 140');
