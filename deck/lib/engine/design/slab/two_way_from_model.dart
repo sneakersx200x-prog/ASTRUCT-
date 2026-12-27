@@ -30,8 +30,14 @@ TwoWayDesign? twoWayPanelFromModel(
   final double? dead = loads.totalDeadKnm2;
   final double? live = loads.liveKnm2;
   if (wu == null || dead == null || live == null) return null;
-  if (i < 0 || i + 1 >= model.xSpans.length) return null;
-  if (j < 0 || j + 1 >= model.ySpans.length) return null;
+  // xSpans holds the span lengths, so the grid has one bay per span and the
+  // last bay is at index length - 1. The guard used to be `i + 1 >= length`,
+  // which refused that last bay: on a 2 x 2 grid three of the four bays came
+  // back null while the continuity line below counted their neighbours
+  // correctly, so the engine held two different ideas of how many bays there
+  // are. `i >= length` is the one that matches the continuity count.
+  if (i < 0 || i >= model.xSpans.length) return null;
+  if (j < 0 || j >= model.ySpans.length) return null;
   final double sx = model.xSpans[i];
   final double sy = model.ySpans[j];
   final double shortSpan = sx < sy ? sx : sy;
@@ -79,8 +85,14 @@ PanelResult? oneWayPanelFromModel(
   if (loads == null) return null;
   final double? wu = loads.factoredKnm2;
   if (wu == null) return null;
-  if (i < 0 || i + 1 >= model.xSpans.length) return null;
-  if (j < 0 || j + 1 >= model.ySpans.length) return null;
+  // xSpans holds the span lengths, so the grid has one bay per span and the
+  // last bay is at index length - 1. The guard used to be `i + 1 >= length`,
+  // which refused that last bay: on a 2 x 2 grid three of the four bays came
+  // back null while the continuity line below counted their neighbours
+  // correctly, so the engine held two different ideas of how many bays there
+  // are. `i >= length` is the one that matches the continuity count.
+  if (i < 0 || i >= model.xSpans.length) return null;
+  if (j < 0 || j >= model.ySpans.length) return null;
   final double sx = model.xSpans[i];
   final double sy = model.ySpans[j];
   final bool xIsShort = sx < sy;

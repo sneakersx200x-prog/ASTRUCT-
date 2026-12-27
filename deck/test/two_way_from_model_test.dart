@@ -145,4 +145,22 @@ void main() {
     expect(b.mPos, greaterThan(a.mPos));
   });
 
+  test('the last bay in each direction is a bay, not an out-of-range index', () {
+    // A 2 x 2 grid is two spans each way, so it has four bays and the last one
+    // is (1, 1). The guard was `i + 1 >= xSpans.length`, which refused every
+    // bay whose index was the last span - three of these four - while the
+    // continuity line beside it counted those same neighbours correctly.
+    final BuildingModel m = _model();
+    for (int i = 0; i < 2; i++) {
+      for (int j = 0; j < 2; j++) {
+        expect(twoWayPanelFromModel(m, i: i, j: j, fcu: 30, fy: 400),
+            isNotNull, reason: 'bay ($i, $j) must be designed');
+      }
+    }
+    // And a bay past the last span is still refused, rather than designed on a
+    // span that is not there.
+    expect(twoWayPanelFromModel(m, i: 2, j: 0, fcu: 30, fy: 400), isNull);
+    expect(oneWayPanelFromModel(m, i: 0, j: 2, fcu: 30, fy: 400), isNull);
+  });
+
 }
