@@ -140,3 +140,28 @@ goes for a reversed phrase, a missing space and a clipped word.
 The check is cheap - one crop, one zoom - and the cost of skipping it is a fix
 for a defect that does not exist, which is worse than no fix: it moves code and
 leaves the record saying a thing was wrong that was not.
+
+## An English key printed in an Arabic page is a red, not a translation gap
+
+A label reaches `tr()` two ways. The literal, `tr('Bottom, short span')`, is
+visible to a scan. The variable, `tr(l.label)`, is not - and that is how seven
+row labels printed in English on the slab screen for every bay of every project
+and nobody caught it.
+
+The damage is not the English. It is the bidi order: an English phrase inside a
+right-to-left paragraph has its words reversed, so the screen printed
+«span short Bottom,» - a phrase a reader cannot map back to the label they are
+looking for, on a table where the label is the only thing naming the row.
+
+So the rule is: **any English string a screen can print inside an Arabic page
+must be a key in the dictionary.** Not the ones that are easy to find - the ones
+that reach the dictionary through a field name, a row label, a reason key, or a
+list of column headings.
+
+The guard is `test/l10n/labels_in_dictionary_test.dart`, which scans the screen
+source for the label positions a literal-only scan cannot see, and asks the
+dictionary through `hasArabic`. It found «the grades» the first time it ran,
+which was a second missing key in the same screen.
+
+When a table grows a row, add its label to the dictionary in the same commit.
+The label is not decoration: it is what the reader uses to find the number.
