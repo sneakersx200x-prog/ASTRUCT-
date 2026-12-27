@@ -415,11 +415,17 @@ class PileCapDxf {
     for (final cx in cut) {
       doc.line(cx - r, y, cx - r, y - pileDeep, layer: _layerOutline);
       doc.line(cx + r, y, cx + r, y - pileDeep, layer: _layerOutline);
-      // The break: the pile goes on past the sheet, and a face that simply
-      // stops reads as a pile of that length.
-      doc.line(cx - r, y - pileDeep, cx - r + r * 0.5, y - pileDeep - 140,
+      // The break: a zigzag across the pile that does not touch either face.
+      // The first attempt joined the two faces to one point below them, which
+      // is not a break at all - it is a taper, and a bored pile is cut square.
+      final zig = y - pileDeep + 60;
+      final inA = cx - r + r * 0.3;
+      final inB = cx + r - r * 0.3;
+      doc.line(inA, zig, (inA + inB) / 2 - r * 0.35, zig - 120,
           layer: _layerOutline);
-      doc.line(cx - r + r * 0.5, y - pileDeep - 140, cx + r, y - pileDeep,
+      doc.line((inA + inB) / 2 - r * 0.35, zig - 120, (inA + inB) / 2 + r * 0.35,
+          zig, layer: _layerOutline);
+      doc.line((inA + inB) / 2 + r * 0.35, zig, inB, zig - 120,
           layer: _layerOutline);
     }
     if (cut.isNotEmpty) {
@@ -436,13 +442,26 @@ class PileCapDxf {
 
     // The column above, to the stub height the sheet shows.
     final stub = 400.0;
-    doc.rect(
-      x + design.colX - i.columnXMm / 2,
-      y + t,
-      i.columnXMm,
-      stub,
-      layer: _layerOutline,
-    );
+    final colLeft = x + design.colX - i.columnXMm / 2;
+    final colRight = colLeft + i.columnXMm;
+    doc.rect(colLeft, y + t, i.columnXMm, stub, layer: _layerOutline);
+
+    // The column's bars carried down into the cap: the dowels that make the
+    // column and the cap one member. They run the anchorage the engine
+    // computed, and they stop where the cap's own steel begins - a bar that
+    // stops at the soffit transfers nothing, and a section that shows a column
+    // sitting on a cap with no bar crossing the joint is a section a fixer
+    // cannot build from.
+    // Down to the cap's bottom mat: the length is not invented here. The
+    // engine's anchorage figure is the cap's own bars against the pile, not a
+    // dowel length, and a dowel drawn to a length nobody computed is a number a
+    // fixer cuts steel to. The bar is drawn as far as the geometry goes.
+    final into = t - i.coverMm - i.bottomBarMm;
+    if (into > 0) {
+      for (final bx in [colLeft + i.coverMm, colRight - i.coverMm]) {
+        doc.line(bx, y + t + stub, bx, y + t - into, layer: _layerMainSteel);
+      }
+    }
 
     // The steel, at its depth: the bottom mat as the bars it is, a dot per bar
     // at the count and spacing the design chose, and the top mat where the

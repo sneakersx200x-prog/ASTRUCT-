@@ -252,6 +252,18 @@ void main() {
     expect(pairs.length, design.pileX.toSet().length,
         reason: 'one pile per position along the cut, not one per pile');
 
+    // No line closes the pile at its foot: two faces that meet at a point are
+    // a tapered pile, and a bored pile is cut square.
+    final facesX = pairs.keys.toList();
+    for (final l in lines) {
+      if ((l.$2 - l.$4).abs() < 0.5) continue; // horizontal only
+      final a = l.$1, b = l.$3;
+      final onLeft = facesX.any((x) => (a - x).abs() < 1 || (b - x).abs() < 1);
+      final onRight = facesX.any((x) => (a - x - 2 * r).abs() < 1 || (b - x - 2 * r).abs() < 1);
+      expect(onLeft && onRight, isFalse,
+          reason: 'a line joins the two faces of one pile: that is a taper');
+    }
+
     // Nothing round hangs under the soffit: a half circle there is a pile a
     // reader has to be told is a pile.
     final under = entitiesOf(dxf, 'CIRCLE')
