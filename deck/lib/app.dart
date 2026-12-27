@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'diagnostics/feedback_capture.dart';
 import 'shell/app_shell.dart';
 import 'splash/splash_screen.dart';
 import 'state/app_state.dart';
@@ -50,7 +51,13 @@ class _AstructAppState extends State<AstructApp> {
             builder: (BuildContext context, Widget? child) {
               return Directionality(
                 textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr,
-                child: child ?? const SizedBox.shrink(),
+                // The one boundary a defect report photographs. Without it the
+                // report carries the words and the log but no picture, which is
+                // the half that shows him what he was looking at.
+                child: RepaintBoundary(
+                  key: kAppBoundaryKey,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
             home: const _SplashGate(),
