@@ -425,6 +425,8 @@ class FootingResult {
     required this.code,
     this.crackLine = '',
     this.serviceFromChain = false,
+    this.sheetServiceKN,
+    this.serviceDiffersFromSheet = false,
     required this.type,
     required this.puKN,
     required this.serviceKN,
@@ -514,6 +516,27 @@ class FootingResult {
   /// True when the service load came from the chain rather than from the
   /// project's ratio.
   final bool serviceFromChain;
+
+  /// The service load his sheet's `J = E / sfr` would give this footing. Kept
+  /// beside [serviceKN] because it is what his workbook sizes on, and it is not
+  /// the same quantity as the chain's: the weights sit at 1.0 in both chains.
+  final double? sheetServiceKN;
+
+  /// True when [sheetServiceKN] and [serviceKN] differ by more than 2 %.
+  final bool serviceDiffersFromSheet;
+
+  /// The line printed beside the service load, or an empty string when the
+  /// chain and the sheet's division agree. A pad sized on one number while the
+  /// sheet would size it on another is a pad whose figure has to be read with
+  /// its source, and this is the line that says which is which.
+  String get serviceNote {
+    final sheet = sheetServiceKN;
+    if (!serviceDiffersFromSheet || sheet == null || sheet == 0) return '';
+    final pct = (serviceKN / sheet - 1) * 100;
+    return 'chain ${serviceKN.toStringAsFixed(1)} kN against the sheet\'s '
+        'Pu/sfr ${sheet.toStringAsFixed(1)} kN, ${pct.toStringAsFixed(0)} %: '
+        'sized on the chain, the sheet divides';
+  }
 
   /// The crack check of cl. 4-3-2-2 on this footing, or the reason it did not
   /// run. Never a number taken from the ratio without saying so.
@@ -1025,12 +1048,23 @@ class FootingsDesign {
     final bM = f.columnBMm / 1000;
     final hM = f.columnHMm / 1000;
 
-    // The service load, from the chain when the chain carries it. The fallback
-    // is the sheet's global ratio, kept because it is what sizes every footing
-    // today; it is a ratio for one site, so [serviceFromChain] travels with the
-    // result and every line that rests on it says which one it used.
+    // The service load is the chain's own `psKN` when the chain carries one,
+    // and the project's ratio otherwise.
+    //
+    // His sheet takes `J = E / sfr` instead, and the two are not the same
+    // quantity: sfr is the ratio of the AREA loads only, while the beam, wall
+    // and column weights sit at 1.0 in both the service and the factored chain.
+    // Dividing a whole column load by it therefore shrinks the part that was
+    // never inflated - 881.83 kN from the chain against 707.2 kN from Pu/sfr on
+    // one column, a ratio of 1.16 where the project's is 1.4449, and the ratio
+    // moves with the column's position (1.21 at a corner, 1.40 at an interior
+    // column), so no single factor reconciles them. The pad is sized on the
+    // chain, and [serviceNote] prints the sheet's division beside it whenever
+    // the two differ by more than 2 %: the reader is told which number sized
+    // the pad and what the sheet would have said.
     final serviceFromChain = f.psKN != null;
     final service = f.psKN ?? (f.puKN / c.serviceRatio!);
+    final sheetService = f.puKN / c.serviceRatio!;
     final ex = f.puKN == 0 ? 0.0 : f.mxKNm / f.puKN;
     final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
 
@@ -1213,23 +1247,24 @@ class FootingsDesign {
       ),
     );
 
-    // The thickness is NOT sized by an anchorage length. cl 6-7-1, printed
-    // p.6-69, says a reinforced footing is at least 300 mm, not less than the
-    // smaller column dimension, and enough for punching and shear - and it
-    // says nothing about anchoring a dowel. The 40 phi of cl 4-2-5-1-ج, p.4-51
-    // is a floor on the BAR's anchorage, not on the concrete, and it used to
-    // be a term in this list: it put the sample footings at 714 mm, where the
-    // clause gives 400.
+    // The thickness is his sheet's AE, term for term:
+    //   MAX(300, MIN(F,G), ft_min, IF(fy<=280,35,ft_dev)*d_c + cov_f + 1.5*d_f,
+    //       CEILING(AD + cov_f + 1.5*d_f, 50))
     //
-    // The dowel's 40 phi does not disappear - it becomes a detailing output.
-    // [FootingResult.dowelEmbedRequiredMm] is what the bar needs below the
-    // column face, [FootingResult.dowelEmbedAvailableMm] is what the footing
-    // gives it, and [FootingResult.dowelTailMm] is the tail the detail has to
-    // state when the footing is thinner. A thicker footing is not the answer to
-    // a bar that needs a bend.
+    // The dowel term is the one that was taken out, and it is back. cl 6-7-1
+    // (p.6-69) sizes a footing on 300 mm, the smaller column dimension and
+    // punching/shear, and says nothing about anchoring a dowel - that reading is
+    // written up as a question in docs/ rather than applied silently here. What
+    // decided it is that the app contradicts itself without it: it computes
+    // [FootingResult.requiredEmbedmentMm], 40 phi of column bar plus the cover
+    // and the depth to the steel, prints 714 mm as the embedment the dowel
+    // needs, and then ships a 450 mm pad. A design that reports a requirement it
+    // does not provide is unsafe in the one number nobody would look for, and it
+    // is also why his pads are 714 where ours were 450 to 600.
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
+      c.dowelCompressionMm + c.coverMm + c.barDepthMm,
       c.minThicknessMm,
       _ceilTo(dRequired + c.coverMm + c.barDepthMm, c.minThicknessStep),
     ].reduce(math.max);
@@ -1448,6 +1483,11 @@ class FootingsDesign {
       code: f.code,
       crackLine: crackText,
       serviceFromChain: serviceFromChain,
+      sheetServiceKN: sheetService,
+      serviceDiffersFromSheet:
+          f.psKN != null &&
+          sheetService != 0 &&
+          (service / sheetService - 1).abs() > 0.02,
       type: f.type,
       puKN: f.puKN,
       serviceKN: service,

@@ -751,6 +751,21 @@ ElementVerification pileCapVerification(PileCapResult r) {
 
 // ---- footings ------------------------------------------------------------
 
+/// The clause behind the word [FootingResult.thicknessGoverns] prints.
+String _thicknessClauseAr(String governs) => switch (governs) {
+  'punching' => ' — بند 4-2-2-3 ص.4-25 (معادلات 4-46-أ/ب/ج)',
+  'shear' => ' — بند 4-2-2-2 ص.4-25 (معادلة 4-29 ص.4-19)',
+  'flexure' => ' — بند 6-7-2-3 ص.6-70',
+  _ => ' — بند 6-7-1 ص.6-69',
+};
+
+String _thicknessClauseEn(String governs) => switch (governs) {
+  'punching' => ' — cl 4-2-2-3, p.4-25 (Eq 4-46-a/b/c)',
+  'shear' => ' — cl 4-2-2-2, p.4-25 (Eq 4-29, p.4-19)',
+  'flexure' => ' — cl 6-7-2-3, p.6-70',
+  _ => ' — cl 6-7-1, p.6-69',
+};
+
 ElementVerification footingVerification(FootingResult f) {
   final rows = <VerificationCheck>[
     VerificationCheck(
@@ -821,8 +836,18 @@ ElementVerification footingVerification(FootingResult f) {
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
       source: const SourceRef.code('6-7-1 item 5', page: '6-69'),
-      noteAr: 'الحاكم على العمق: ${f.thicknessGoverns}',
-      noteEn: 'What set the depth: ${f.thicknessGoverns}',
+      // The clause that set the depth travels with the word that names it: the
+      // engineer reads «punching» here, and the punching clause is 4-2-2-3,
+      // p.4-25 (Eq 4-46-a/b/c), which cl 6-7-2-3-1 sends a footing to. The
+      // one-way shear is 4-2-2-2, p.4-25 - the slabs-and-footings item, not the
+      // beams' 4-2-2-1 - and its equation 4-29 is printed on p.4-19. A citation
+      // in a comment does not reach the screen; this one does.
+      noteAr:
+          'الحاكم على العمق: ${f.thicknessGoverns}'
+          '${_thicknessClauseAr(f.thicknessGoverns)}',
+      noteEn:
+          'What set the depth: ${f.thicknessGoverns}'
+          '${_thicknessClauseEn(f.thicknessGoverns)}',
     ),
     VerificationCheck(
       id: 'dowel_anchorage',
