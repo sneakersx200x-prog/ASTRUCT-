@@ -123,17 +123,23 @@ WallThickness wallThickness({
     );
   } else if (!stated) {
     note =
-        'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
+        pickText(
+            'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
         'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
         'الصافي ${ar(clearStoreyHeightMm!.toStringAsFixed(0))}) بيتطبّق بدل '
         'البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج '
-        '(${ar(gate.toStringAsFixed(0))} مم).';
+        '(${ar(gate.toStringAsFixed(0))} مم).',
+            '6-8-3-2 taken as the alternative: nobody said whether the wall is part of the seismic system or not, so the seismic limit of ${ar(floor.toStringAsFixed(0))} mm (0.1 × the clear storey height ${ar(clearStoreyHeightMm!.toStringAsFixed(0))}) applies instead of the smaller gate. If the wall is said not to be seismic, it falls back to the 6-5-2-1-2 (c) gate (${ar(gate.toStringAsFixed(0))} mm).',
+          );
   } else {
     note =
-        'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
+        pickText(
+            'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
         'ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
         'مم، والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
-        '(6-5-2-1-2-ج).';
+        '(6-5-2-1-2-ج).',
+            '6-8-3-2 is mandatory: the wall is part of the seismic system, so the thickness of the critical region is not less than 0.1 × the clear storey height = ${ar(floor.toStringAsFixed(0))} mm, and the simplified method is allowed from ${ar(gate.toStringAsFixed(0))} mm only (6-5-2-1-2 (c)).',
+          );
   }
   return WallThickness(
     gateMm: gate,
@@ -488,10 +494,13 @@ List<StepValue> seismicMinimumSteps(
   final vb = m.verticalBarMm, vs = m.verticalSpacingMm;
   if (vb == null || vs == null) {
     out.add(
-      const StepValue.notComputed(
+      StepValue.notComputed(
         'seismic_vertical_bar',
-        'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
+        pickText(
+            'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
             'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
+            'Needed: the vertical bar diameter and spacing (mm) - 6-8-3-3-1 (b) p.6-91: diameter ≥ 10 mm and spacing ≤ 200 mm. The reinforcement ratio alone sets neither the diameter nor the spacing.',
+          ),
       ),
     );
   } else {
@@ -527,10 +536,13 @@ List<StepValue> seismicMinimumSteps(
   final hb = m.horizontalBarMm, hs = m.horizontalSpacingMm;
   if (hb == null || hs == null) {
     out.add(
-      const StepValue.notComputed(
+      StepValue.notComputed(
         'seismic_horizontal_bar',
-        'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
+        pickText(
+            'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
             'والتباعد ≤ ٢٠٠ مم.',
+            'Needed: the horizontal bar diameter and spacing (mm) - 6-8-3-3-2 (b) p.6-91: diameter ≥ 10 mm and spacing ≤ 200 mm.',
+          ),
       ),
     );
   } else {
