@@ -149,16 +149,25 @@ class SheetScaffold extends StatelessWidget {
                       onMenu: openMenu,
                       title: title,
                       subtitle: subtitle,
+                      // The screen's own word wins: the screen knows its page,
+                      // and the strip is a display, not a verdict. A screen that
+                      // says PARTIAL and a bar that prints INVALID INPUT are two
+                      // voices saying different things about one page, and the
+                      // reader believes one of them. The order is the screen's
+                      // word, then the missing inputs, then empty - so the chip
+                      // is always there and only its word changes.
                       stateWord: nothingOfThisKind
                           ? ElementStatus.empty.label()
-                          : (unsetInputs.isEmpty
-                                ? stateWord
-                                : ElementStatus.invalid.label()),
+                          : (stateWord ??
+                                (unsetInputs.isEmpty
+                                    ? ElementStatus.empty.label()
+                                    : ElementStatus.invalid.label())),
                       stateColor: nothingOfThisKind
                           ? ElementStatus.empty.colour(context)
-                          : (unsetInputs.isEmpty
-                                ? stateColor
-                                : context.palette.fail),
+                          : (stateColor ??
+                                (unsetInputs.isEmpty
+                                    ? ElementStatus.empty.colour(context)
+                                    : context.palette.fail)),
                       stateHint: nothingOfThisKind
                           ? tr('The project holds nothing of this kind yet.')
                           : (unsetInputs.isEmpty
@@ -173,22 +182,6 @@ class SheetScaffold extends StatelessWidget {
                       ],
                     ),
                     SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
-                    if (stateWord != null && stateColor != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          20,
-                          10,
-                          20,
-                          0,
-                        ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: StateChip(
-                            word: stateWord!,
-                            color: stateColor!,
-                          ),
-                        ),
-                      ),
                     if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
                     Expanded(
                       child: Builder(
@@ -404,22 +397,37 @@ class SheetTopBar extends StatelessWidget {
                     // that room from somewhere, and it does not take it from the
                     // title: the title keeps its whole word and shrinks by the few
                     // percent it needs instead of turning 'Footings' into 'Footi…'.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        style: MTypeSheet.of(context).screen.copyWith(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const [
-                            'IBMPlexSansArabic',
-                            'NotoSansMath',
-                            'NotoSansArabic',
-                          ],
-                        ),
+                    // The name keeps a whole line and an ellipsis: a title that
+                    // shrinks to fit a chip is a title nobody reads.
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MTypeSheet.of(context).screen.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const [
+                          'IBMPlexSansArabic',
+                          'NotoSansMath',
+                          'NotoSansArabic',
+                        ],
                       ),
                     ),
+                    // The chip on a line of its own under the name. stateWord
+                    // and stateColor were parameters this bar took and never
+                    // read: a screen that named its state had the word dropped
+                    // here, and a sheet with no REVIEW on it reads as finished.
+                    // A taller bar is the price, and it is the cheap one.
+                    if (stateWord != null && stateColor != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: StateChip(
+                            word: stateWord!,
+                            color: stateColor!,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 3),
                     // One line, and it stays one line: the eyebrow names the sheet
                     // and the tab, and a wrapped eyebrow pushes the tabs down on
