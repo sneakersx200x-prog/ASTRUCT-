@@ -27,3 +27,20 @@ error rather than an inheritance.
 register gives them and the 201 numbers they cite are unlisted: a known debt,
 recorded here rather than papered over by putting 201 numbers into the 203 list,
 which would have made the concrete register read as if it had verified them.
+
+## The book is printed beside the number, not only checked against it
+
+**Decision, 27 December.** A register that knows which book a citation belongs
+to protects the file; it does not protect the man reading the paper. On paper
+«8-6-3-2» with no book beside it reads as 203's - and 203 has no seismic chapter
+at all, so that reading lands in quality control of concrete. 203's own 6-8-1
+p.6-78 sends the seismic forces to code 201, so both readings name a real clause
+and only one is the one applied.
+
+`lib/seismic_citation.dart` is now the only place a clause and its page are
+written together: `seismicCitation('8-6-3-2', 'p.129')` prints «8-6-3-2 (كود
+٢٠١) · p.129» on an Arabic page and «(ECP 201)» on an English one. The book is a
+field on `SeismicGate` and `SeismicCheck`, not something a renderer infers from
+the shape of the number - the 6-8-2-3 gate and the detailing rows say 203, and
+they are 203's. `test/seismic_citation_book_test.dart` holds it, including a
+source guard: no seismic screen may compose a clause and a page without the book.
