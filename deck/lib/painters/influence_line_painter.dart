@@ -32,6 +32,7 @@ class InfluenceLinePainter extends CustomPainter {
     this.labelStyle,
     this.arabicStyle,
     this.ordinateUnit = '',
+    this.sectionX,
   });
 
   final AppTokens t;
@@ -46,6 +47,11 @@ class InfluenceLinePainter extends CustomPainter {
   /// What the ordinates are counted in - 'm' for a moment per unit load, ''
   /// for a bare ratio.
   final String ordinateUnit;
+
+  /// Where the section sits, in metres from the left end, when the line is the
+  /// influence on a section. It is marked on the beam and dimensioned from the
+  /// left support: a label in the corner does not put the section anywhere.
+  final double? sectionX;
 
   Color get ink => t.text;
   Color get dim => t.muted;
@@ -77,6 +83,15 @@ class InfluenceLinePainter extends CustomPainter {
     if (lo.abs() > 1e-9 && (lo - line.values[iMax]).abs() > 1e-9) {
       out.add((line.positions[iMin], lo));
     }
+    // The ends are part of the shape: a moment line starts and finishes at
+    // zero, and writing the zero closes the question of where it starts.
+    for (final end in [0, line.values.length - 1]) {
+      final v = line.values[end];
+      if (v.abs() < 1e-9 &&
+          out.every((o) => (o.$1 - line.positions[end]).abs() > 1e-9)) {
+        out.add((line.positions[end], 0));
+      }
+    }
     return out;
   }
 
@@ -84,9 +99,10 @@ class InfluenceLinePainter extends CustomPainter {
   String ordinateText(double v) =>
       '${_n(v)}${ordinateUnit.isEmpty ? '' : ' $ordinateUnit'}';
 
-  TextStyle _style(Color color, double size) => (labelStyle ??
-          const TextStyle(fontFamily: 'Inter', fontSize: 9))
-      .copyWith(color: color, fontSize: math.max(size, kInfluenceMinTextPt));
+  TextStyle _style(Color color, double size, {bool arabic = false}) =>
+      ((arabic ? (arabicStyle ?? labelStyle) : labelStyle) ??
+              const TextStyle(fontFamily: 'Inter', fontSize: 9))
+          .copyWith(color: color, fontSize: math.max(size, kInfluenceMinTextPt));
 
   void _text(
     Canvas canvas,
@@ -98,7 +114,7 @@ class InfluenceLinePainter extends CustomPainter {
     bool halo = false,
   }) {
     final arabic = _isArabic(text);
-    final style = _style(color ?? dim, size);
+    final style = _style(color ?? dim, size, arabic: arabic);
     final tp = TextPainter(
       text: TextSpan(text: arabic ? shapeArabic(text) : text, style: style),
       textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
@@ -187,7 +203,9 @@ class InfluenceLinePainter extends CustomPainter {
     final ordPaint = Paint()
       ..color = dim
       ..strokeWidth = 0.7;
-    for (final (x, v) in ordinates()) {
+    final ords = ordinates();
+    for (var oi = 0; oi < ords.length; oi++) {
+      final (x, v) = ords[oi];
       final px = xPix(x), py = yPix(v);
       canvas.drawLine(Offset(px, zeroY), Offset(px, py), ordPaint);
       canvas.drawCircle(Offset(px, py), 1.6, Paint()..color = t.blue);
@@ -197,7 +215,8 @@ class InfluenceLinePainter extends CustomPainter {
       // it used to land on the label.
       _text(
         canvas,
-        ordinateText(v),
+        // The unit is written once, on the first value of the drawing.
+        oi == 0 ? ordinateText(v) : ordinateText(v).replaceAll(' $ordinateUnit', ''),
         Offset(
           px.clamp(plot.left + 20, plot.right - 20),
           above
@@ -219,6 +238,32 @@ class InfluenceLinePainter extends CustomPainter {
     }
     _text(canvas, '${_n(span)} m', Offset(plot.center.dx, dimY + 8),
         color: ink, size: 8.5);
+
+    // Where the section is, on the beam and dimensioned from the left support.
+    final sx = sectionX;
+    if (sx != null && sx > 0 && sx < span) {
+      final px = xPix(sx);
+      canvas.drawLine(
+        Offset(px, zeroY - 6),
+        Offset(px, zeroY + 6),
+        Paint()
+          ..color = ink
+          ..strokeWidth = 1.2,
+      );
+      final sy = dimY - 12;
+      canvas.drawLine(Offset(plot.left, sy), Offset(px, sy), ordPaint);
+      for (final x in [plot.left, px]) {
+        canvas.drawLine(Offset(x, sy - 3), Offset(x, sy + 3), ordPaint);
+      }
+      _text(
+        canvas,
+        '${_n(sx)} m',
+        Offset((plot.left + px) / 2, sy + 7),
+        color: ink,
+        size: 8.5,
+        halo: true,
+      );
+    }
 
     // The line's own name, at the start of the axis where it cannot sit on the
     // curve.

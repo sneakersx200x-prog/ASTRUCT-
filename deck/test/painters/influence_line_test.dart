@@ -64,10 +64,12 @@ void main() {
       ordinateUnit: 'm',
     );
     final drawn = p.ordinates();
-    expect(drawn.length, 1, reason: 'a moment line does not go below the axis');
-    expect(drawn.first.$1, closeTo(s.moments.first.xAtMaxValue, 1e-9));
-    expect(drawn.first.$2, closeTo(s.moments.first.maxValue, 1e-9));
-    expect(p.ordinateText(drawn.first.$2), '1.50 m');
+    final peak = drawn.firstWhere((o) => o.$1 == s.moments.first.xAtMaxValue);
+    expect(peak.$2, closeTo(1.5, 1e-9));
+    expect(p.ordinateText(peak.$2), '1.50 m');
+    // The ends are written as zero: the line starts at the support at nothing,
+    // and saying so is part of drawing it.
+    expect(drawn.where((o) => o.$2.abs() < 1e-9).length, 2);
   });
 
   test('the shear line is drawn with both signs, at the jump', () {
@@ -78,9 +80,9 @@ void main() {
       line: s.shears.first,
     );
     final drawn = p.ordinates();
-    expect(drawn.length, 2);
-    expect(drawn[0].$2, closeTo(0.5, 1e-6));
-    expect(drawn[1].$2, closeTo(-0.5, 1e-6));
+    expect(drawn.first.$2, closeTo(0.5, 1e-6));
+    expect(drawn.any((o) => (o.$2 + 0.5).abs() < 1e-6), isTrue,
+        reason: 'the trough is a design value: ${drawn.map((o) => o.$2)}');
   });
 
   test('the drawing is a drawing: the beam, its supports, its length, the line',
