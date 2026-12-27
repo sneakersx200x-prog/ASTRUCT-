@@ -90,6 +90,14 @@ void main() {
     // so with the panel's own L/t.
     expect(texts.where((t) => t.trim() == 'REVIEW'), isEmpty);
     expect(texts.where((t) => t.trim() == 'PARTIAL'), isNotEmpty);
+    // The rule: a page with rows that were not computed never says WORKING,
+    // whatever its computed rows say. The chip is the exact word; the rows
+    // carry their own.
+    expect(
+      texts.where((t) => t.trim() == 'WORKING'),
+      isEmpty,
+      reason: 'the strip may not claim WORKING over inputs that are not set',
+    );
     expect(
       texts.firstWhere((t) => t.contains('L/t'), orElse: () => ''),
       isNotEmpty,

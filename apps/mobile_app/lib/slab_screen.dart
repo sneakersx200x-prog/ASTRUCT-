@@ -154,6 +154,22 @@ class _SlabScreenState extends State<SlabScreen> {
       ? _panelStatus!
       : ElementStatus.fromRows(_inputs.results);
 
+  /// The strip states the worst thing on the page, never the best.
+  ///
+  /// A page whose inputs are not all set is not WORKING however clean its rows
+  /// read: the reader sees the word first and the list of what is missing
+  /// second, so a clean word over seven unset inputs is a claim the page cannot
+  /// back. Clean rows over unset inputs are PARTIAL - built in part, and the
+  /// screen names the part it did not do.
+  ElementStatus get _pageStatus {
+    final base = _status;
+    if (base == ElementStatus.working &&
+        coverReadinessFromAppState().unset.isNotEmpty) {
+      return ElementStatus.partial;
+    }
+    return base;
+  }
+
   String get _statusWord =>
       _tab == 0 && _panelWord != null ? _panelWord! : _status.label();
 
@@ -183,9 +199,9 @@ class _SlabScreenState extends State<SlabScreen> {
       // ('PARTIAL · 6 of 6') widened the chip until the eyebrow beside it
       // clipped, and an eyebrow that reads 'PANELS, THEN THE ONE-WAY DES…' is
       // worse than a count the reader can find one line down.
-      stateWord: _statusWord.split(' · ').first,
+      stateWord: _pageStatus.label(),
       stateHint: _statusHint,
-      stateColor: _status.colour(context),
+      stateColor: _pageStatus.colour(context),
       // One screen for the slabs. The first tab is every bay in the model, with
       // the one thickness the floor is built to; the three after it are the
       // solid-slab design for the panel being designed. There used to be two
