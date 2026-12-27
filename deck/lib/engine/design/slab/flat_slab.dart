@@ -34,7 +34,7 @@
 
 import 'dart:math' as math;
 
-import '../../input/text/l10n.dart';
+import '../../../l10n/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
@@ -79,7 +79,7 @@ enum FlatSlabState {
 String _failedConditions(List<Check> conditions) {
   final failed = conditions
       .where((c) => c.verdict == CheckVerdict.fail)
-      .map((c) => c.nameEn)
+      .map((c) => c.nameKey)
       .toList();
   // A condition that was never compared is not a condition that failed: the
   // project does not hold what the method needs, and a reader told "condition 2
@@ -88,7 +88,7 @@ String _failedConditions(List<Check> conditions) {
   // say so.
   final missing = conditions
       .where((c) => c.verdict == CheckVerdict.notComputed)
-      .map((c) => c.nameEn)
+      .map((c) => c.nameKey)
       .toList();
   final parts = <String>[];
   if (missing.isNotEmpty) {
@@ -125,8 +125,7 @@ Check _check({
   final clause = RegExp(r'^((?:eq )?[0-9]+-[0-9]+(?:-[0-9]+)*)').firstMatch(note);
   final page = RegExp(r'p\.([0-9]+-[0-9]+)').firstMatch(note);
   return Check(
-    nameEn: name,
-    nameAr: arOf(name),
+    nameKey: name,
     id: name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-'),
     elementId: 'flatSlab',
     qualitative: !isCheck,

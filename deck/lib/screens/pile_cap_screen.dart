@@ -14,6 +14,10 @@ import '../widgets/section_card.dart';
 /// not compute anything: every number is a [CapCheck] from [designPileCap], and
 /// a check the engine did not compute is printed with the sentence that says
 /// why.
+/// The engine's own default for the exposure limit, read from it rather than
+/// copied: a screen that invents 0.2 would disagree the day the engine changes.
+final double _defaultExposureWmaxMm = PileCapInput().exposureWmaxMm;
+
 class PileCapScreen extends StatefulWidget {
   const PileCapScreen({super.key, this.initial});
 
@@ -79,7 +83,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       fcu: _v('fcu'),
       fy: _v('fy'),
       maxAggregateMm: _v('aggregate'),
-      exposureWmaxMm: _exposure,
+      exposureWmaxMm: _exposure ?? _defaultExposureWmaxMm,
     );
   }
 

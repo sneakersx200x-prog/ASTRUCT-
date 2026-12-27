@@ -243,7 +243,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     final design = _worst(r.checks).label();
     final missing = r.checks
         .where((c) => c.qualitative && c.verdict == CheckVerdict.notComputed)
-        .map((c) => c.nameAr)
+        .map((c) => tr(c.nameKey))
         .toList();
     if (missing.isEmpty) return design;
     return '$design · ${tr('detailing not computed')}: ${missing.join(', ')}';
@@ -422,7 +422,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
             for (final c in numbers)
               SheetValue(
                 key: ValueKey('result-${c.id}'),
-                label: c.nameAr,
+                label: tr(c.nameKey),
                 value: c.value == null
                     ? SheetValue.missingValue
                     : _num(c.value!),
@@ -459,7 +459,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
             final c = rows.first;
             return SheetValue(
               key: const ValueKey('punching-summary'),
-              label: c.nameAr,
+              label: tr(c.nameKey),
               value: c.value == null ? SheetValue.missingValue : _num(c.value!),
               unit: c.value == null ? '' : 'kN',
               source: c.note(),
@@ -510,7 +510,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
           for (final c in r.checks)
             SheetValue(
               key: ValueKey('check-${c.id}'),
-              label: c.nameAr,
+              label: tr(c.nameKey),
               value: c.value == null ? SheetValue.missingValue : _num(c.value!),
               unit: c.value == null ? '' : c.unit,
               // The key first, then the row's own sentence, which names the
