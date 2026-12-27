@@ -6,6 +6,8 @@
 // page it came from; these tests hold the arithmetic, not the page.
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/design/aggregate/aggregate_engine.dart';
 import 'package:astruct/engine/input/covers/cover_inputs.dart' show AggregateType;
 
@@ -367,7 +369,24 @@ void _mediumWeightTests() {
     );
     expect(r.fire.state, CheckState.pass);
     expect(r.fire.columnMinLeastDimensionMm, 250);
-    expect(r.fire.text, contains('متوسط الوزن'));
+    // The row's text follows the page's language now: the English key on an
+    // English page, the dictionary's Arabic on an Arabic one. It used to go
+    // through arOf() and print Arabic on both. The sentence is built when the
+    // engine runs, so the Arabic case runs the engine again.
+    expect(r.fire.text, contains('medium-weight'));
+    useLanguageForSession('ar');
+    final r2 = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 20,
+        kind: AggregateType.mediumWeight,
+        member: AggregateMember.column,
+        smallestFormworkMm: 300,
+        clearSpacingMm: 60,
+        largestBarMm: 16,
+      ),
+    );
+    expect(r2.fire.text, contains('متوسط الوزن'));
+    clearLanguageOverride();
   });
 
   test('the column dimension check reads the medium-weight row', () {

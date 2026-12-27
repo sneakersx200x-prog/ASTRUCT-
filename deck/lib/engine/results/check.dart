@@ -108,6 +108,8 @@ class Check {
     this.atMost = false,
     this.qualitative = false,
     this.unit = '',
+    this.valueUnit,
+    this.limitUnit,
     this.id = '',
     this.elementId = '',
     this.fillInEn = '',
@@ -129,6 +131,27 @@ class Check {
   final double? limit;
 
   final String unit;
+
+  /// The unit of each cell, where the two are not the same one. Null means the
+  /// cell is in [unit]: a row comparing a moment with a moment says it once, and
+  /// a row comparing a shear in kN with a capacity in kNm has to say it twice or
+  /// the comparison is between two different things.
+  final String? valueUnit;
+  final String? limitUnit;
+
+  /// The unit the value is in, and the unit the limit is in.
+  String get valueUnitText => valueUnit ?? unit;
+  String get limitUnitText => limitUnit ?? unit;
+
+  /// True when both cells are stated in one unit, which is the only case in
+  /// which their ratio means anything.
+  bool get unitsAgree => valueUnitText == limitUnitText;
+
+  /// True when the row states no unit at all for a cell it fills: the row can
+  /// still be read, but a comparison in it cannot be checked against anything.
+  bool get unitsUndeclared =>
+      (value != null && valueUnitText.isEmpty) ||
+      (limit != null && limitUnitText.isEmpty);
 
   /// A stable key for this row inside its element: what a screen, a test and
   /// the spec all name the same row by, so a row can be followed when its

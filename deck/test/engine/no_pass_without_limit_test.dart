@@ -86,6 +86,8 @@ void main() {
     );
   });
 
+  _unitsGuard();
+
   test('no row passes on a limit that is a constant, not a comparison', () {
     // A limit written as a literal is the same defect wearing a number: 0.0 and
     // double.infinity both compare as a number and neither is a clause's limit
@@ -113,3 +115,70 @@ void main() {
   });
 
 }
+
+// ---- the units a row compares in -------------------------------------------
+
+/// A row whose two cells are stated in different units compares two different
+/// things: a shear in kN against a capacity in kNm reads as a ratio and means
+/// nothing. The model carries one unit for both cells unless the row names the
+/// two, so this counts what the tree has not said yet as well as failing what it
+/// said twice and differently.
+void _unitsGuard() {
+  test('no row states two different units for the two cells it compares', () {
+    final List<String> bad = <String>[];
+    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      final String source = e.readAsStringSync();
+      for (final String block in checkBlocks(source)) {
+        final RegExpMatch? value = RegExp(
+          r"valueUnit:\s*'([^']*)'",
+        ).firstMatch(block);
+        final RegExpMatch? limit = RegExp(
+          r"limitUnit:\s*'([^']*)'",
+        ).firstMatch(block);
+        if (value == null || limit == null) continue;
+        if (value.group(1) != limit.group(1)) {
+          final int at = source.indexOf(block);
+          final int line = '\n'.allMatches(source.substring(0, at)).length + 1;
+          bad.add('${e.path}:$line ${value.group(1)} against ${limit.group(1)}');
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: 'two units on one row:\n${bad.join('\n')}');
+  });
+
+  test('the rows that compare two numbers and state no unit are counted, and '
+      'the count only goes down', () {
+    var undeclared = 0;
+    var comparisons = 0;
+    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      final String source = e.readAsStringSync();
+      for (final String block in checkBlocks(source)) {
+        final bool hasValue = RegExp(r'value:\s*[^n]').hasMatch(block);
+        final bool hasLimit = RegExp(r'limit:\s*[^n]').hasMatch(block);
+        if (!hasValue || !hasLimit) continue;
+        comparisons++;
+        final bool anyUnit =
+            RegExp(r"unit:\s*'[^']+'").hasMatch(block) ||
+            RegExp(r"valueUnit:\s*'[^']+'").hasMatch(block) ||
+            RegExp(r"limitUnit:\s*'[^']+'").hasMatch(block);
+        if (!anyUnit) undeclared++;
+      }
+    }
+    // The number the tree has today. It may fall; a new row that compares two
+    // numbers without saying in what unit is a row nobody can check, and it
+    // shows up here as a rise.
+    expect(comparisons, greaterThan(0));
+    expect(
+      undeclared,
+      lessThanOrEqualTo(kRowsComparingWithoutAUnit),
+      reason: 'a new row compares two numbers and states no unit',
+    );
+  });
+}
+
+/// Rows in the tree that compare two numbers and state no unit, measured on
+/// 2026-12-27. A row may be added below this number; raising it needs a reason
+/// written beside it.
+const int kRowsComparingWithoutAUnit = 32;

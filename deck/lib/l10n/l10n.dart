@@ -4328,6 +4328,13 @@ const Map<String, String> _ar = {
       'أقل بعد {0} مم لا يقل عن {1} مم المطلوبة عند {2} ساعة ({3})',
   'the least dimension {0} mm is below the {1} mm the table asks at {2} hours ({3}): the section is small, not the cover':
       'أقل بعد {0} مم أقل من {1} مم المطلوبة عند {2} ساعة ({3}) — القطاع نفسه صغير، مش الغطاء',
+
+  'the wall table prints three rows by reinforcement ratio and one cover row, 30 minutes to 4 hours, p.2-41':
+      'جدول الحوائط يطبع ثلاثة صفوف بنسبة التسليح وصفًّا للغطاء، من ٣٠ دقيقة إلى ٤ ساعات؛ ص.٢-٤١',
+  'not permitted':
+      'غير مسموح',
+  'the fire table prints a dash: this section is not permitted at this rating':
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4388,6 +4395,7 @@ String punchStateWord(PunchState state) => switch (state) {
 /// Arabic. Decided here once instead of at three hundred call sites.
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
+
 const Map<String, String> _units = {
   'm2': 'م\u200E\u200E²',
   'kN': 'ك.ن',
@@ -4416,12 +4424,6 @@ const Map<String, String> _units = {
   'N/mm²': 'ن/مم\u200E\u200E²',
   'MPa': 'م.ب',
   'no.': '',
-  'the wall table prints three rows by reinforcement ratio and one cover row, 30 minutes to 4 hours, p.2-41':
-      'جدول الحوائط يطبع ثلاثة صفوف بنسبة التسليح وصفًّا للغطاء، من ٣٠ دقيقة إلى ٤ ساعات؛ ص.٢-٤١',
-  'not permitted':
-      'غير مسموح',
-  'the fire table prints a dash: this section is not permitted at this rating':
-      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is
