@@ -97,14 +97,13 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-/// The panel pinned to the bottom of the clip.
+/// The controls that sit over the clip, bottom of the screen, in this order
+/// from the top: the Start button, the owner line, the colour strip, then the
+/// Start line and the health dot.
 ///
-/// A fixed scrim cannot work over a clip that itself goes from black to white:
-/// it draws a hard seam across the screen. A solid surface does, because the
-/// words sit on their own ground whatever frame is behind them.
-///
-/// From the bottom up: the Start line and the dot, the Start button, the strip
-/// of module colours, then the owner line.
+/// There is no surface under them: they stand on the video, so every word
+/// carries its own shadow and the colours were checked against the clip's
+/// brightest frame, not its darkest.
 class SplashOverlay extends StatelessWidget {
   const SplashOverlay({super.key, required this.report, required this.onStart});
 
@@ -119,29 +118,53 @@ class SplashOverlay extends StatelessWidget {
       t.blue, t.violet, t.pink, t.rose, t.orange, t.amber,
       t.lime, t.green, t.teal, t.cyan, t.muted,
     ];
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: t.bg.withValues(alpha: 0.94),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-        border: Border(top: BorderSide(color: t.border)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(color: Color(0x59000000), blurRadius: 18, offset: Offset(0, -3)),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+    // White type on an unknown frame needs a halo, not just a drop shadow: on
+    // the clip's brightest frame a soft shadow leaves the words unreadable.
+    const List<Shadow> overVideo = <Shadow>[
+      Shadow(color: Color(0xE6000000), blurRadius: 4, offset: Offset(0, 0)),
+      Shadow(color: Color(0xCC000000), blurRadius: 3, offset: Offset(0, 1)),
+      Shadow(color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 1)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          SizedBox(
+            height: 48,
+            child: Material(
+              color: t.inverse,
+              borderRadius: BorderRadius.circular(10),
+              elevation: 6,
+              shadowColor: const Color(0x66000000),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onStart,
+                child: Center(
+                  child: Text(
+                    isAr ? 'ابدأ' : 'Start',
+                    style: TextStyle(
+                      color: t.onInverse,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
             kOwnerLine,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: t.text,
+            style: const TextStyle(
+              color: Color(0xFFFFFFFF),
               fontSize: 13,
               letterSpacing: 0,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
+              shadows: overVideo,
             ),
           ),
           const SizedBox(height: 10),
@@ -159,39 +182,19 @@ class SplashOverlay extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          // The word is the button. No box, no border, but the whole 56px band
-          // and its full width are tappable, so the target did not shrink with
-          // the frame around it.
-          SizedBox(
-            height: 56,
-            width: double.infinity,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onStart,
-              child: Center(
-                child: Text(
-                  isAr ? 'ابدأ' : 'Start',
-                  style: TextStyle(
-                    color: t.inverse,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0,
-                    shadows: const <Shadow>[
-                      Shadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 1)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Text(
                 isAr ? 'ابدأ التصميم' : 'Start designing',
-                style: TextStyle(color: t.faint, fontSize: 11, letterSpacing: 0),
+                style: const TextStyle(
+                  color: Color(0xFFFFFFFF),
+                  fontSize: 11,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.w500,
+                  shadows: overVideo,
+                ),
               ),
               const SizedBox(width: 8),
               HealthDot(report: report),
