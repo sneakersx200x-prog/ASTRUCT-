@@ -25,76 +25,15 @@
 
 import 'dart:math' as math;
 
+import 'sheet_geometry.dart';
+
+export 'sheet_geometry.dart';
+
 import 'stair_engine.dart';
 import 'stair_detailing.dart';
 import 'stair_space.dart';
 
-class SheetPoint {
-  const SheetPoint(this.x, this.y);
-  final double x, y;
 
-  SheetPoint operator +(SheetPoint o) => SheetPoint(x + o.x, y + o.y);
-  SheetPoint operator -(SheetPoint o) => SheetPoint(x - o.x, y - o.y);
-  SheetPoint scaled(double k) => SheetPoint(x * k, y * k);
-  double get length => math.sqrt(x * x + y * y);
-  SheetPoint get unit {
-    final l = length;
-    return l < 1e-9 ? const SheetPoint(0, 0) : SheetPoint(x / l, y / l);
-  }
-
-  @override
-  String toString() => '(${x.toStringAsFixed(1)}, ${y.toStringAsFixed(1)})';
-}
-
-/// What a piece of geometry is, so a drawer can put it on the right layer and
-/// in the right colour without guessing from its weight.
-enum SheetLayer {
-  /// Steel: the bars, and only the bars.
-  rebar,
-
-  /// Concrete: outlines, soffits, steps.
-  concrete,
-
-  /// Something above or behind the cut: the third flight over the first, the
-  /// slab's top face under the steps. Always dashed.
-  hidden,
-
-  /// Dimension lines and their ticks.
-  dim,
-
-  /// A label.
-  text,
-
-  /// An arrow or a leader: direction, a note pointing at something.
-  annotation,
-}
-
-/// A line on a sheet.
-class SheetSeg {
-  const SheetSeg(
-    this.a,
-    this.b, {
-    this.dashed = false,
-    this.strong = false,
-    this.layer = SheetLayer.concrete,
-  });
-  final SheetPoint a, b;
-  final bool dashed;
-  final bool strong;
-  final SheetLayer layer;
-
-  /// The direction of the line, in degrees from +x, for the tests that check
-  /// one view against another.
-  double get angleDeg => math.atan2(b.y - a.y, b.x - a.x) * 180 / math.pi;
-
-  /// The line's weight on paper, in millimetres, and its type as a DXF or a
-  /// drawing would name it. A drawer that receives this geometry needs both:
-  /// a heavy line is the steel, a light one is the concrete.
-  double get weightMm => strong ? 0.50 : 0.25;
-  String get lineType => dashed ? 'DASHED' : 'CONTINUOUS';
-}
-
-enum SheetAlign { left, centre, right }
 
 /// A label. [at] is the anchor, [align] says which side of it the text sits on.
 class SheetText {

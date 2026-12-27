@@ -6,6 +6,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/stair_detailing.dart';
+import 'package:astruct/design/line_weights.dart';
 import 'package:astruct/stair_drawings.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
@@ -132,11 +133,28 @@ void layers() {
     final rebar = side.segs.where((g) => g.layer == SheetLayer.rebar).toList();
     expect(rebar, isNotEmpty, reason: 'the cranked bar is steel');
     expect(rebar.every((g) => g.strong), isTrue);
-    expect(rebar.every((g) => g.weightMm >= 0.5), isTrue);
-
+    // The outline is the heaviest line and the steel one class below it: the
+    // eye reads the shape first and the bars second. This test used to demand
+    // the opposite - steel at 0.5 mm over concrete at 0.25 - which reads a
+    // plate upside down, and it held that order in place.
     final concrete = side.segs.where((g) => g.layer == SheetLayer.concrete);
     expect(concrete, isNotEmpty);
-    expect(concrete.every((g) => g.weightMm <= 0.25), isTrue);
+    expect(
+      concrete.every((g) => g.weightMm == kPlotOutlineMm),
+      isTrue,
+      reason: 'concrete is the outline class',
+    );
+    expect(
+      rebar.every((g) => g.weightMm < kPlotOutlineMm),
+      isTrue,
+      reason: 'no bar is heavier than the outline it sits in',
+    );
+    final dims = side.segs.where((g) => g.layer == SheetLayer.dim);
+    expect(
+      dims.every((g) => g.weightMm <= kPlotReinforcementMm),
+      isTrue,
+      reason: 'dimensions never outweigh the member they measure',
+    );
 
     // Everything hidden is dashed, and the third flight is hidden.
     for (final v in s.all) {

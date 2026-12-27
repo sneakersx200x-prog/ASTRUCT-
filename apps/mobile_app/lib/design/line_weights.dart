@@ -17,6 +17,18 @@
 // scheme; the greyscale renders are the check.
 library;
 
+
+/// The same three classes on paper, in millimetres. A sheet is measured in
+/// millimetres and a screen in logical pixels, so the hierarchy is written
+/// twice on purpose: the ratio is what has to hold, and it is 1.00 : 0.71 : 0.37
+/// in both. ISO 128's series runs 0.13, 0.18, 0.25, 0.35, 0.50.
+const double kPlotOutlineMm = 0.35;
+const double kPlotReinforcementMm = 0.25;
+const double kPlotThinMm = 0.13;
+
+/// A cut line, or a boundary that must be found before anything else.
+const double kPlotEmphasisMm = 0.50;
+
 /// Outline and geometry: the thickest class, and the one a reader's eye lands on
 /// first.
 const double kLineOutline = 1.2;
