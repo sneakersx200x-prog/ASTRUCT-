@@ -240,10 +240,19 @@ jobs:
             echo "::error::the built file is deck-$VNAME-$CODE and the tag this run writes is $TAG"
             exit 1
           }
-          # Signed by the release key, not by the debug key and not by nothing.
+          # Signed by the release key, not by the debug key and not by nothing -
+          # but only when a key was here to sign with. With no key the file is
+          # unsigned on purpose and is signed where the key lives, so the check
+          # that has nothing to check says so and lets the run finish. A check
+          # that fails on a file it was told not to expect is a red background,
+          # and a red background hides the next real failure.
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
-          grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
+          if [ "${{ steps.key.outputs.present }}" = "true" ]; then
+            "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed and this run had the key to sign it"; exit 1; }
+            grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
+          else
+            echo "::warning::no release key in this run: the APK is unsigned here and is signed where the key lives. This build is not published."
+          fi
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.
