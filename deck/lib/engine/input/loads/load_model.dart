@@ -114,6 +114,15 @@ class LoadModel {
   double? get wallKnm =>
       wallHeightM == null ? null : wallKnm2 * wallHeightM!;
 
+  /// Why the clear height is not known, or null when it is. A null height with
+  /// no reason beside it is a silent null, and a refusal without a reason is
+  /// not a refusal.
+  String? get wallHeightMissing => wallHeightM == null
+      ? "the wall's clear height is not known: it is the storey height less "
+          "the deepest beam on the wall's line, and the frame has not given "
+          'that depth'
+      : null;
+
   /// The total dead load, kN/m2: the slab's own weight and the four inputs.
   double? get totalDeadKnm2 {
     final sdl = sdlKnm2;

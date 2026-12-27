@@ -197,9 +197,8 @@ String? beamLineRefusal(
   // weight per square metre times the clear height it stands in. Either can be
   // missing, and neither is a zero.
   if (model.loads != null && model.wallLoadKNm == null) {
-    return 'the wall on the exterior lines has no line load yet: its weight per '
-        'square metre and the clear height it stands in are both inputs, and one '
-        'of them is not entered.';
+    return 'the wall on the exterior lines has no line load yet: '
+        '${model.loads!.wallHeightMissing ?? 'one of its two inputs is not entered'}';
   }
   return null;
 }

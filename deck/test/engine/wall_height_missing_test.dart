@@ -65,6 +65,10 @@ void main() {
       expect(m.wallLoadKNm, isNull);
       // Zero would be a wall that weighs nothing and a frame that carries it.
       expect(m.wallLoadKNm, isNot(0.0));
+      // And the null carries its reason: a height nobody worked out, named,
+      // not a silent null the reader has to go looking for.
+      expect(m.loads!.wallHeightMissing, isNotNull);
+      expect(m.loads!.wallHeightMissing, contains('clear height'));
     });
 
     test('and the frame refuses rather than loading it as no wall', () {
