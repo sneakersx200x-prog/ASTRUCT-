@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../engine/design/foundation/pile_cap_engine.dart';
+import '../engine/input/project/element_fields.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
 import '../widgets/check_row.dart';
@@ -39,6 +40,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'cover': TextEditingController(text: '75'),
     'column': TextEditingController(text: '600'),
     'pu': TextEditingController(text: '6000'),
+    // The service load, empty until the engineer enters it: the allowable pile
+    // capacity is a service value, so the row waits for his number instead of
+    // dividing the ultimate one by a factor nobody printed.
+    'ps': TextEditingController(),
     'pileDia': TextEditingController(text: '600'),
     'pileCount': TextEditingController(text: '9'),
     'pileCapacity': TextEditingController(text: '1500'),
@@ -77,6 +82,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       columnXMm: _v('column') ?? 0,
       columnYMm: _v('column') ?? 0,
       puKn: _v('pu') ?? 0,
+      psKn: _v('ps'),
       pileDiameterMm: _v('pileDia') ?? 0,
       pileCount: (_v('pileCount') ?? 0).round(),
       pileCapacityKn: _v('pileCapacity') ?? 0,
@@ -110,6 +116,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                 ['length', 'width'],
                 ['thickness', 'cover'],
                 ['column', 'pu'],
+                ['ps'],
                 ['pileDia', 'pileCount'],
                 ['pileCapacity', 'bottomBar'],
                 ['fcu', 'fy'],
@@ -194,6 +201,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   String _label(String k) => switch (k) {
+    // Read from the field's own declaration: the label, the unit and the guard
+    // live there, and a second copy here would drift from it.
+    'ps' => kCapServiceLoadKN.labelEn,
     'length' => 'Length L (mm)',
     'width' => 'Width B (mm)',
     'thickness' => 'Thickness (mm)',
