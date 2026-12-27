@@ -414,7 +414,9 @@ class BeamDiagramCard extends StatelessWidget {
           _row(
             context.palette,
             'Shear, moment case',
-            '${result.designShearAtFace(0.5).toStringAsFixed(1)} kN at the face',
+            trf('{0} kN at the face', [
+              result.designShearAtFace(0.5).toStringAsFixed(1),
+            ]),
           ),
           _row(
             context.palette,

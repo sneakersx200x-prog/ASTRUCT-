@@ -31,7 +31,12 @@ abstract class _Base extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          // Named, not left to the engine's default: a painter with no family
+          // draws in whatever the platform picks, and in a test that is the
+          // fallback face, which paints one solid box per glyph. Every
+          // dimension label on every drawing came out as boxes.
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           color: MColors.dimension,
           fontSize: size,
           height: lineHeight(1),

@@ -20,6 +20,8 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
   'Against his sheet': 'مقابل شيتّه',
+  '{0} × {1} mm': '{0} × {1} مم',
+  '{0} kN at the face': '{0} kN عند الوش',
   'no singly reinforced section carries this moment under the {0} m headroom: the section leans on compression steel (cl 4-2-1-2-4-d)': 'مفيش قطاع مسلّح سفلي بس بيشيل العزم ده تحت الارتفاع الصافي {0} م: القطاع بيعتمد على حديد ضغط (بند 4-2-1-2-4-د)',
   'not settled by flexure alone: no depth up to the limit carried the moment on flexure alone, so the section was driven by shear and the buildable stirrup spacing ({0} mm)': 'مش محسوم بالعزم لوحده: مفيش عمق لحد الحد شال العزم بالعزم لوحده، فالقطاع اتحكم بالقص وبمسافة الكانات القابلة للتنفيذ ({0} mm)',
   'so the section was driven by shear and the buildable stirrup spacing ({0} mm)': 'فالقطاع اتحكم بالقص وبمسافة الكانات القابلة للتنفيذ ({0} mm)',

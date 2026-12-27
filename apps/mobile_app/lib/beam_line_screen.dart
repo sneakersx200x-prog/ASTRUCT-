@@ -546,7 +546,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           BeamDiagramCard(
-            name: 'Beam ${line.name}',
+            name: trf('Beam {0}', [line.name]),
             result: r,
             widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
@@ -710,7 +710,10 @@ class BeamLineScreen extends StatelessWidget {
             context.palette,
             'Section',
             d.depthMm > 0
-                ? '${d.widthMm.toStringAsFixed(0)} x ${trf('{0} mm', [d.depthMm.toStringAsFixed(0)])}'
+                ? trf('{0} × {1} mm', [
+                    d.widthMm.toStringAsFixed(0),
+                    d.depthMm.toStringAsFixed(0),
+                  ])
                 : 'not sized',
           ),
           _line(
