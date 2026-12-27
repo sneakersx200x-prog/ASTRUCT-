@@ -200,6 +200,16 @@ jobs:
             attempt=$((attempt + 1)); sleep $((attempt * 45))
           done
 
+      # The file is uploaded before it is checked. A build that fails the
+      # checks is still a file someone has to sign and look at by hand: the
+      # checks stop it being published, not being kept, and an artifact that
+      # only exists when every check passes is an artifact that is missing
+      # exactly when it is needed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deck-apk
+          path: deck/build/app/outputs/flutter-apk/app-release.apk
+
       # Read back what actually came out of the build, rather than trusting the
       # flags that went in.
       - name: the file is the one that was asked for
@@ -229,11 +239,6 @@ jobs:
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
           grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: deck-apk
-          path: deck/build/app/outputs/flutter-apk/app-release.apk
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.
