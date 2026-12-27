@@ -348,59 +348,74 @@ class _FlatSlabSection {
                   final w = size.x;
                   final h = size.y;
                   final ink = PdfColor.fromInt(0xFF222222);
-                  // Real geometry sets the proportions along the span and the
-                  // column's width; the height is the sheet's, because the
-                  // slab's own thickness at true scale is a hair on A4.
-                  final t = h * 0.30;
+                  // Real geometry sets the proportions along the span; the
+                  // vertical sizes are fractions of the box the sheet gave.
+                  final t = h * 0.26;
                   final top = h * 0.52;
-                  // The column is drawn at its real width against the span, and
-                  // never thinner than a line a reader can see as a column.
                   final colW =
                       ((input.columnXmm / 1000 / span) * w).clamp(w * 0.05, w);
-                  final colH = h * 0.44;
+                  // The column is a 400 mm square: in section it passes
+                  // through the slab, half above and half below, because that
+                  // is how a slab sits on a column. Drawn under the slab only
+                  // it read as a strip hung from a slab.
+                  final colH = t * 1.6;
+                  // The slab runs from the centreline of one column to the
+                  // other, so nothing the section draws falls outside the box.
+                  final xL = colW / 2;
+                  final xR = w - colW / 2;
                   canvas
                     ..setStrokeColor(ink)
-                    ..setLineWidth(0.9)
-                    ..drawRect(0, top, w, t)
-                    ..strokePath();
-                  // the columns, under the slab at both ends
-                  for (final x in [0.0, w]) {
+                    ..setLineWidth(0.9);
+                  // the columns first, so the slab's outline crosses them
+                  for (final x in [xL, xR]) {
                     canvas
-                      ..drawRect(x - colW / 2, top - colH, colW, colH)
+                      ..drawRect(
+                        x - colW / 2,
+                        top - colH / 2,
+                        colW,
+                        colH,
+                      )
                       ..strokePath();
                   }
+                  canvas
+                    ..drawRect(xL, top, xR - xL, t)
+                    ..strokePath();
                   // bottom steel, inside the concrete
                   canvas
                     ..setStrokeColor(PdfColor.fromInt(0xCC2222))
                     ..setLineWidth(1.2)
-                    ..moveTo(0, top + t * 0.22)
-                    ..lineTo(w, top + t * 0.22)
+                    ..moveTo(xL, top + t * 0.22)
+                    ..lineTo(xR, top + t * 0.22)
                     ..strokePath();
-                  // the face bars, at both columns, their own group
-                  for (final x in [0.0, w]) {
-                    final dir = x == 0 ? 1.0 : -1.0;
+                  // the face bars, over both columns, their own group
+                  for (final x in [xL, xR]) {
+                    final dir = x == xL ? 1.0 : -1.0;
                     canvas
-                      ..moveTo(x, top + t * 0.82)
-                      ..lineTo(x + dir * w * 0.16, top + t * 0.82)
+                      ..moveTo(x, top + t * 0.78)
+                      ..lineTo(x + dir * (xR - xL) * 0.16, top + t * 0.78)
                       ..strokePath();
                   }
                   // the span-middle bars, apart from them
+                  final midX = (xL + xR) / 2;
+                  final half = (xR - xL) * 0.05;
                   canvas
                     ..setStrokeColor(PdfColor.fromInt(0xE07B00))
                     ..setLineWidth(1.8)
-                    ..moveTo(w / 2 - w * 0.05, top + t * 0.82)
-                    ..lineTo(w / 2 + w * 0.05, top + t * 0.82)
+                    ..moveTo(midX - half, top + t * 0.78)
+                    ..lineTo(midX + half, top + t * 0.78)
                     ..strokePath();
                   // A bar without a length is drawn broken: the break is the
                   // app saying it has no number, and it goes away the moment
                   // the engineer enters one.
-                  if (mid == null) canvas
-                    ..setLineWidth(2.4)
-                    ..moveTo(w / 2 - w * 0.012, top + t * 0.82)
-                    ..lineTo(w / 2 + w * 0.012, top + t * 0.82)
-                    ..setStrokeColor(PdfColor.fromInt(0xFFFFFF))
-                    ..strokePath()
-                    ..setStrokeColor(PdfColor.fromInt(0xE07B00));
+                  if (mid == null) {
+                    canvas
+                      ..setLineWidth(2.6)
+                      ..setStrokeColor(PdfColor.fromInt(0xFFFFFF))
+                      ..moveTo(midX - half * 0.15, top + t * 0.78)
+                      ..lineTo(midX + half * 0.15, top + t * 0.78)
+                      ..strokePath()
+                      ..setStrokeColor(PdfColor.fromInt(0xE07B00));
+                  }
                 },
               ),
               pw.SizedBox(height: 2),
