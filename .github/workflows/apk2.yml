@@ -26,9 +26,19 @@ permissions:
 # overwrote. A newer push on the same branch makes the older run's answer
 # worthless, so it is cancelled rather than paid for. `main` is exempt: a run
 # there is the record of what shipped, not a draft.
+# A newer push cancels the older run - except on a release branch.
+#
+# That rule was written to stop a queue of stale runs on a feature branch, and
+# on a feature branch it is right. On release/** it cost a night: every push
+# killed the run that was thirty minutes into the suite, so the red count the
+# whole team was waiting for never existed, three times over. A run that dies
+# at minute thirty has produced no number, and a number is the only thing a
+# gate is for. Release runs now run to the end; the wall clock is bounded by
+# the per-job timeout-minutes instead, and a superseded release run is a run
+# worth reading, not a run worth deleting.
 concurrency:
   group: ${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/release/') }}
 
 jobs:
   # The whole suite is thirty minutes, and every push paid for it. This job
