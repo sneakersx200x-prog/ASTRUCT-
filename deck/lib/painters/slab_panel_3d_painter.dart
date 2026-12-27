@@ -349,22 +349,32 @@ class SlabPanel3DPainter extends CustomPainter {
 
     final lowerCorner = leftCorner(plateAt(0));
     final upperCorner = leftCorner(plateAt(gap));
-    final lx = math.min(lowerCorner.dx, upperCorner.dx) - 18;
+    final lx = math.min(lowerCorner.dx, upperCorner.dx) - 22;
     final lead = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
       ..color = soft;
     canvas.drawLine(Offset(lx, upperCorner.dy), Offset(lx, lowerCorner.dy), lead);
-    canvas.drawLine(
-      Offset(lx, upperCorner.dy),
-      upperCorner + const Offset(-1, 0),
-      lead,
-    );
-    canvas.drawLine(
-      Offset(lx, lowerCorner.dy),
-      lowerCorner + const Offset(-1, 0),
-      lead,
-    );
+    // An arrowhead at each end, pointing at the face it measures to. Ticks
+    // alone leave the number hanging beside two lines: a reader cannot tell
+    // what it is the distance between.
+    void arrow(Offset at, bool up) {
+      final s = up ? -1.0 : 1.0;
+      canvas.drawPath(
+        Path()
+          ..moveTo(at.dx, at.dy)
+          ..lineTo(at.dx - 4, at.dy - 7 * s)
+          ..lineTo(at.dx + 4, at.dy - 7 * s)
+          ..close(),
+        Paint()..color = soft,
+      );
+    }
+
+    arrow(Offset(lx, upperCorner.dy), true);
+    arrow(Offset(lx, lowerCorner.dy), false);
+    // The leader's own short lines, from the arrow points to the faces.
+    canvas.drawLine(Offset(lx, upperCorner.dy), upperCorner, lead);
+    canvas.drawLine(Offset(lx, lowerCorner.dy), lowerCorner, lead);
     final tp = TextPainter(
       text: TextSpan(text: label, style: _numberStyle),
       textDirection: TextDirection.ltr,
@@ -372,7 +382,7 @@ class SlabPanel3DPainter extends CustomPainter {
     tp.paint(
       canvas,
       Offset(
-        lx - 6 - tp.width,
+        lx - 8 - tp.width,
         (upperCorner.dy + lowerCorner.dy) / 2 - tp.height / 2,
       ),
     );
@@ -433,6 +443,37 @@ class SlabPanel3DPainter extends CustomPainter {
     canvas.restore();
     canvas.drawPath(plateAt(zt), edge);
 
+    // The top steel sits over the supports, and the picture says so: a faint
+    // band along each edge at the depth the strips run. Without it the strips
+    // stop in the middle of the panel and read as a mesh with holes in it.
+    final band = Paint()..color = bar.op(0.07);
+    final zt0 = gap + plate;
+    for (final edge in [
+      (0.0, 0.0, longSpan, 0.0),
+      (0.0, shortSpan, longSpan, shortSpan),
+      (0.0, 0.0, 0.0, shortSpan),
+      (longSpan, 0.0, longSpan, shortSpan),
+    ]) {
+      final (x1, y1, x2, y2) = edge;
+      // Inward direction of this edge, in the panel's own coordinates: a
+      // horizontal edge points into the panel along y, a vertical one along x.
+      // The first version read the axis off the wrong coordinate and drew the
+      // side bands outside the plate.
+      final bool horizontal = y1 == y2;
+      final inX = horizontal ? 0.0 : (x1 == 0 ? 1.0 : -1.0);
+      final inY = horizontal ? (y1 == 0 ? 1.0 : -1.0) : 0.0;
+      final depth = horizontal ? dShort : dLong;
+      final path = Path()
+        ..moveTo(p(x1, y1, zt0).dx, p(x1, y1, zt0).dy)
+        ..lineTo(p(x2, y2, zt0).dx, p(x2, y2, zt0).dy)
+        ..lineTo(p(x2 + inX * depth, y2 + inY * depth, zt0).dx,
+            p(x2 + inX * depth, y2 + inY * depth, zt0).dy)
+        ..lineTo(p(x1 + inX * depth, y1 + inY * depth, zt0).dx,
+            p(x1 + inX * depth, y1 + inY * depth, zt0).dy)
+        ..close();
+      canvas.drawPath(path, band);
+    }
+
     // The two spans, each dimensioned along the edge it measures and offset
     // outward from the figure. A dimension drawn across the panel is a line a
     // reader takes for a bar, and the first render of this picture put the long
@@ -460,25 +501,31 @@ class SlabPanel3DPainter extends CustomPainter {
 
     void dimension(Offset a, Offset b, String text, Offset n) {
       final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
-      final angle = math.atan2(b.dy - a.dy, b.dx - a.dx);
       final offA = a + n * 22;
       final offB = b + n * 22;
       canvas.drawLine(a + n * 5, offA, dim);
       canvas.drawLine(b + n * 5, offB, dim);
       canvas.drawLine(offA, offB, dim);
+      // Short ticks across each end, the way a dimension line is closed on a
+      // drawing: two bare lines meeting read as a stray line, not a dimension.
+      for (final p0 in [offA, offB]) {
+        final t = Offset(-n.dy, n.dx) * 3;
+        canvas.drawLine(p0 - t, p0 + t, dim);
+      }
       final tp = TextPainter(
         text: TextSpan(text: text, style: _numberStyle),
         textDirection: TextDirection.ltr,
       )..layout();
-      canvas.save();
-      final at = mid + n * 34;
-      canvas.translate(at.dx, at.dy);
-      // Turn the words with the line, and turn them back when the line reads
-      // right to left, so no number on the sheet is upside down.
-      final flip = angle > math.pi / 2 || angle < -math.pi / 2;
-      canvas.rotate(flip ? angle + math.pi : angle);
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-      canvas.restore();
+      // The words are set level, not turned with the line: an engineering
+      // drawing writes its dimensions horizontally, and a number running up a
+      // slanted edge is a number a reader has to tilt his head for. The offset
+      // is measured so the text clears the line by its own height, and clears
+      // it in every direction rather than only along the normal: the vertical
+      // gap is the one a reader sees.
+      final gap = tp.height / 2 + 6;
+      final vy = math.max(n.dy.abs(), 0.35);
+      final at = mid + n * (22 + gap / vy);
+      tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
     }
 
     dimension(
