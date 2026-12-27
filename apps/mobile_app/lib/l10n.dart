@@ -176,8 +176,8 @@ const Map<String, String> _ar = {
       'الركيزة {0} مثبتة وبتتحمل شد {1} ك.ن',
   'Frames resisting sideways': 'عدد الإطارات المقاومة في الاتجاه ده',
   'Not checked against seismic actions: no seismic case reaches this calculation. This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'مش متحقق من أحمال الزلازل: مفيش حالة زلزالية وصلت للحساب ده. التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ احسب حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
-  'Seismic case: {0} kN horizontal at the beam, base shear {1} kN, column utilisation {2}. The whole storey force is on this frame - change the frame count if more than one frame resists this direction.': 'حالة زلازل: {0} ك.ن أفقي على الكمرة، دفع القاعدة {1} ك.ن، إجهاد العمود {2}. القوة كلها على الإطار ده — عدّل عدد الإطارات لو فيه أكتر من واحد مقاوم في الاتجاه ده.',
-  'Seismic case: {3} kN on the building, of which {0} kN on this frame (frames resisting sideways: {4}); base shear {1} kN, column utilisation {2}.': 'حالة زلازل: {3} ك.ن على المبنى، منها {0} ك.ن للإطار ده (عدد الإطارات المقاومة: {4})؛ دفع القاعدة {1} ك.ن، إجهاد العمود {2}.',
+  'Seismic case: {0} kN horizontal at the beam, base shear {1} kN, column utilisation {2}. The whole storey force is on this frame - change the frame count if more than one frame resists this direction.': 'حالة زلازل: {0} kN أفقي على الكمرة، دفع القاعدة {1} kN، إجهاد العمود {2}. القوة كلها على الإطار ده — عدّل عدد الإطارات لو فيه أكتر من واحد مقاوم في الاتجاه ده.',
+  'Seismic case: {3} kN on the building, of which {0} kN on this frame (frames resisting sideways: {4}); base shear {1} kN, column utilisation {2}.': 'حالة زلازل: {3} kN على المبنى، منها {0} kN للإطار ده (عدد الإطارات المقاومة: {4})؛ دفع القاعدة {1} kN، إجهاد العمود {2}.',
   'M - bending moment (kNm)': 'M — عزم الانحناء (ك.ن.م)',
   'Q - shear force (kN)': 'Q — قوة القص (ك.ن)',
   'Influence lines - a unit load travelling the span':
