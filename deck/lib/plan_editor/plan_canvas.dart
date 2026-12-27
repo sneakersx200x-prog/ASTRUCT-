@@ -93,6 +93,7 @@ class PlanCanvas extends StatefulWidget {
     required this.source,
     required this.onWallDrawn,
     required this.label,
+    this.onWallEndMoved,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
   });
@@ -101,6 +102,9 @@ class PlanCanvas extends StatefulWidget {
 
   /// A run he finished, in metres, already snapped.
   final void Function(Offset a, Offset b) onWallDrawn;
+
+  /// A wall whose end he dragged: its name, which end, and where it went.
+  final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
 
   final TextStyle label;
   final SnapSettings settings;
@@ -133,6 +137,12 @@ class PlanCanvasState extends State<PlanCanvas> {
   SnapHit? _hit;
   Offset? _downScreen;
   bool _dragging = false;
+
+  /// The end of a wall under the finger when it went down, if there was one. A
+  /// drag that starts on an end moves that wall; a drag that starts anywhere
+  /// else draws a new one. Two different jobs, and the finger says which.
+  ({String id, bool start})? _moving;
+  Offset? _moveTo;
   double? _pinchStart;
   Offset? _pinchFocal;
 
@@ -182,6 +192,45 @@ class PlanCanvasState extends State<PlanCanvas> {
     _cursor = _hit!.point;
   }
 
+  /// The end of a wall under [p], within the tolerance a snap uses: the same
+  /// finger that would catch the point catches the end.
+  ({String id, bool start})? _endAt(Offset p) {
+    final double tol = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM);
+    ({String id, bool start})? best;
+    var bestD = tol;
+    for (final PlanWall w in widget.source.walls) {
+      final double da = (w.a - p).distance, db = (w.b - p).distance;
+      if (da <= bestD) {
+        bestD = da;
+        best = (id: w.id, start: true);
+      }
+      if (db <= bestD) {
+        bestD = db;
+        best = (id: w.id, start: false);
+      }
+    }
+    return best;
+  }
+
+  /// Where a dragged end lands: the same snaps, with the wall's own other end
+  /// taken out of the endpoints, so an end cannot snap onto the end it is joined
+  /// to and leave a wall of no length.
+  Offset _snapForMove(Offset raw, ({String id, bool start}) moving) {
+    return resolveSnap(
+      raw: raw,
+      runs: <PlanRunM>[
+        for (final PlanWall w in widget.source.walls)
+          if (w.id != moving.id) PlanRunM(w.id, w.a, w.b),
+      ],
+      points: <Offset>[
+        for (final PlanWall w in widget.source.walls)
+          if (w.id != moving.id) ...<Offset>[w.a, w.b],
+      ],
+      settings: widget.settings.copyWith(ortho: false, equalRun: false, close: false),
+      pxPerM: _view.pxPerM,
+    ).point;
+  }
+
   void _commit(Offset a, Offset b) {
     if ((b - a).distance < 0.05) return;
     widget.onWallDrawn(a, b);
@@ -192,7 +241,12 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (_pointers.length == 1) {
       _downScreen = e.localPosition;
       _dragging = false;
-      setState(() => _updateCursor(e.localPosition));
+      final ({String id, bool start})? picked = _endAt(_view.toModel(e.localPosition));
+      setState(() {
+        _moving = picked;
+        _moveTo = picked == null ? null : _view.toModel(e.localPosition);
+        _updateCursor(e.localPosition);
+      });
     } else if (_pointers.length == 2) {
       final List<Offset> p = _pointers.values.toList();
       _pinchStart = (p[0] - p[1]).distance;
@@ -227,6 +281,10 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (_downScreen != null && (e.localPosition - _downScreen!).distance > 8) {
       _dragging = true;
     }
+    if (_moving != null) {
+      setState(() => _moveTo = _snapForMove(_view.toModel(e.localPosition), _moving!));
+      return;
+    }
     setState(() {
       if (_dragging && _anchor == null) {
         // A drag draws from where the finger went down, snapped like any other
@@ -254,6 +312,20 @@ class PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
     if (_pointers.isNotEmpty) return;
 
+    final ({String id, bool start})? moving = _moving;
+    final Offset? to = _moveTo;
+    if (wasSingle && moving != null) {
+      setState(() {
+        if (_dragging && to != null) {
+          widget.onWallEndMoved?.call(moving.id, moving.start, to);
+        }
+        _moving = null;
+        _moveTo = null;
+        _dragging = false;
+        _downScreen = null;
+      });
+      return;
+    }
     if (wasSingle && _hit != null) {
       final Offset? anchor = _anchor;
       if (anchor == null) {
@@ -333,6 +405,9 @@ class PlanCanvasState extends State<PlanCanvas> {
                 anchor: _anchor,
                 cursor: _cursor,
                 hit: _hit,
+                movingId: _moving?.id,
+                movingStart: _moving?.start ?? false,
+                moveTo: _moveTo,
               ),
             ),
           ),
@@ -353,6 +428,9 @@ class PlanCanvasPainter extends CustomPainter {
     this.anchor,
     this.cursor,
     this.hit,
+    this.movingId,
+    this.movingStart = false,
+    this.moveTo,
   });
 
   final AppTokens t;
@@ -362,6 +440,11 @@ class PlanCanvasPainter extends CustomPainter {
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? hit;
+
+  /// The wall whose end is being dragged, which end, and where to.
+  final String? movingId;
+  final bool movingStart;
+  final Offset? moveTo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -397,6 +480,7 @@ class PlanCanvasPainter extends CustomPainter {
       _opening(canvas, o);
     }
     _pending(canvas);
+    _movingEnd(canvas);
     _scaleBar(canvas, size);
     _readout(canvas, size);
   }
@@ -586,6 +670,43 @@ class PlanCanvasPainter extends CustomPainter {
     }
   }
 
+  /// The end being dragged: the wall ghosted to where it would go, with the
+  /// point marked and the length it would have. A wall that jumped into its new
+  /// place only on release would be a wall he moved blind.
+  void _movingEnd(Canvas canvas) {
+    final String? id = movingId;
+    final Offset? to = moveTo;
+    if (id == null || to == null) return;
+    PlanWall? wall;
+    for (final PlanWall w in source.walls) {
+      if (w.id == id) wall = w;
+    }
+    if (wall == null) return;
+    final Offset fixed = movingStart ? wall.b : wall.a;
+    final Offset fs = view.toScreen(fixed), ts = view.toScreen(to);
+    canvas.drawLine(
+      fs,
+      ts,
+      Paint()
+        ..color = t.blue.op(0.6)
+        ..strokeWidth = 2,
+    );
+    canvas.drawCircle(
+      ts,
+      8,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..color = t.blue,
+    );
+    drawText(
+      canvas,
+      '${lengthText((to - fixed).distance)} m',
+      (fs + ts) / 2,
+      label.copyWith(fontSize: 11, color: t.blue, fontWeight: FontWeight.w600),
+    );
+  }
+
   void _dashed(Canvas canvas, Offset a, Offset b, Paint p) {
     final double total = (b - a).distance;
     if (total < 1) return;
@@ -675,5 +796,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.cursor != cursor ||
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
+      old.movingId != movingId ||
+      old.moveTo != moveTo ||
       old.t != t;
 }

@@ -122,6 +122,47 @@ void main() {
     expect(_rows(state).single['x1'], 12.5);
   });
 
+  testWidgets('dragging an end moves the wall, and it is the same row', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    final Offset end = canvas.center + const Offset(140, 0);
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(end);
+    await tester.pump();
+
+    final Map<String, dynamic> drawn = _rows(state).single;
+    expect(drawn['id'], 'W1');
+    final double x1 = (drawn['x1'] as num).toDouble();
+
+    // Pick the end up and pull it back along the wall.
+    final TestGesture g = await tester.startGesture(end);
+    await tester.pump();
+    await g.moveBy(const Offset(-70, 0));
+    await tester.pump();
+    await g.up();
+    await tester.pump();
+
+    final List<Map<String, dynamic>> rows = _rows(state);
+    expect(rows, hasLength(1));
+    expect(rows.single['id'], 'W1');
+    expect((rows.single['x1'] as num).toDouble(), lessThan(x1));
+    // The other end did not move: a drag moves one end, not the wall.
+    expect(rows.single['x0'], drawn['x0']);
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {

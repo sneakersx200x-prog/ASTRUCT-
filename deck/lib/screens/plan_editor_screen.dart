@@ -77,6 +77,33 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         wallRow(id: nextWallId(rows), a: a, b: b, heightMm: _storeyMm),
       ),
     );
+    // The row is in the project now; the drawing reads it now. Waiting for the
+    // save to finish before showing it would leave a wall he drew invisible for
+    // as long as the phone takes to write the file - and a drag started in that
+    // gap would draw a second wall on top of it.
+    setState(() {});
+  }
+
+  /// An end dragged on the canvas. The wall keeps its name and its openings: the
+  /// row moves, and everything that names the row moves with it.
+  void _moveEnd(String id, bool start, Offset to) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    if (start) {
+      row['x0'] = to.dx;
+      row['y0'] = to.dy;
+    } else {
+      row['x1'] = to.dx;
+      row['y1'] = to.dy;
+    }
+    rows[i] = row;
+    app.writeValue(kWallModule, kWallRowsKey, rows);
+    setState(() {});
   }
 
   /// One number changed in the sheet. It is written to the row it belongs to and
@@ -96,6 +123,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
       app.writeValue(kWallModule, opening ? kOpeningRowsKey : kWallRowsKey, next);
+      if (mounted) setState(() {});
     });
   }
 
@@ -137,6 +165,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 key: _canvas,
                 source: src,
                 onWallDrawn: _drawWall,
+                onWallEndMoved: _moveEnd,
                 label: ts(context, size: 12),
                 refitToken: _refit,
               ),
