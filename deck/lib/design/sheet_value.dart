@@ -4,6 +4,7 @@ import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import 'sheet_number.dart';
 
 /// One number on a sheet: its label, the number, its unit, and where it came
 /// from.
@@ -42,7 +43,48 @@ class SheetValue extends StatelessWidget {
 
   /// A value nobody computed. The sheet says so in words rather than printing
   /// a zero, and the word is the caller's.
-  static const String missingValue = '\u2014';
+  static const String missingValue = SheetNumber.missingText;
+
+  /// A row whose number came from a [SheetNumber]: the number and its unit are
+  /// the caller's, the text is this widget's. Prefer this to passing a string,
+  /// because a string cannot say whether it is absent.
+  factory SheetValue.number(
+    SheetNumber number, {
+    Key? key,
+    required String label,
+    String? source,
+    String? state,
+    Color? stateColor,
+    Color? valueColor,
+  }) =>
+      SheetValue(
+        key: key,
+        label: label,
+        value: number.text,
+        unit: number.unit,
+        source: source,
+        state: state,
+        stateColor: stateColor,
+        valueColor: valueColor,
+      );
+
+  /// A row for a number nothing computed: no digits, no unit, and the reader's
+  /// words for it.
+  factory SheetValue.missing({
+    Key? key,
+    required String label,
+    String? source,
+    String? state,
+    Color? stateColor,
+  }) =>
+      SheetValue(
+        key: key,
+        label: label,
+        value: missingValue,
+        source: source,
+        state: state,
+        stateColor: stateColor,
+      );
 
   @override
   Widget build(BuildContext context) {
