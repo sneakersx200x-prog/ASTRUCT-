@@ -92,10 +92,3 @@ class AppShell extends StatelessWidget {
     );
   }
 }
-
-/// One line, on every screen: the numbers in this build are sample data.
-///
-/// The deck is the interface and nothing else - no engine, no calculation - and
-/// a figure like 417 kg/m3 that looks like a mix design is the one thing a
-/// reader could carry into a real job. The strip says which it is, and it says
-/// it on the screen the figure is on.
