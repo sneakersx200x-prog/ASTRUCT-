@@ -1,7 +1,8 @@
-import 'dart:math' as math;
-
 import '../engine/input/tools/bar_schedule.dart';
+import '../painters/drawing_scale.dart';
 import 'dxf_document.dart';
+import 'sheet_fit.dart';
+import 'sheet_fit.dart' as sheet_fit;
 import 'sheet_frame.dart';
 
 // Composing a plate: one element's drawing placed in the sheet's drawing area at
@@ -99,6 +100,11 @@ class SheetComposer {
   double fillLong = 0;
   double fillShort = 0;
 
+  /// The cell the largest view took, and the cell it was given, in paper
+  /// millimetres: the two numbers [sheet_fit.fillsFrame] is asked about.
+  SheetSize _drawnCell = const SheetSize(0, 0);
+  SheetSize _givenCell = const SheetSize(0, 0);
+
   /// The paper a drawing wants: the one that prints it largest.
   ///
   /// A set is printed on one paper, so this is decided once for the set - from
@@ -119,50 +125,67 @@ class SheetComposer {
     final h = e.maxY - e.minY;
     if (w <= 0 || h <= 0) return SheetPaper.a3;
 
-    var best = SheetPaper.a3;
-    var bestFill = -1.0;
+    // The rule is the tree's one rule, in sheet_fit.dart: the page that prints
+    // the drawing biggest, then the largest step of the ladder that fits it. The
+    // page handed in is the paper less the schedule column, because that column
+    // is not part of the cell a drawing is fitted to.
+    final fit = sheet_fit.paperFor(
+      (PaperScale sc) => _contentAt(w, h, sc, labelMm),
+      pages: [
+        for (final paper in SheetPaper.values)
+          SheetSize(paper.widthMm - scheduleColumnMm, paper.heightMm),
+      ],
+      marginMm: SheetPaper.marginMm,
+      titleBlockMm: _blockMm(notes, scheduleColumnMm),
+      gapMm: 0,
+      ladder: _ladder,
+    );
     for (final paper in SheetPaper.values) {
-      final f = SheetFrame(
-        paper: paper,
-        title: '',
-        number: '',
-        scale: 'as noted',
-        notes: notes,
-        scheduleColumnMm: scheduleColumnMm,
-      );
-      // The same rule the plate is drawn by, so the paper is chosen by the
-      // scale the drawing will actually take and not by a second estimate that
-      // can disagree with it.
-      final c = SheetComposer(frame: f, textMm: textMm, labelMm: labelMm);
-      final scale = c.scaleFor(drawing);
-      if (scale == null) continue;
-      final a = f.drawingArea;
-      final availW = a.right - a.left;
-      final availH = a.top - a.bottom - f.u(labelMm) - f.u(8);
-      if (availW <= 0 || availH <= 0) continue;
-      final placedW = w / scale.denominator;
-      final placedH = h / scale.denominator;
-      if (placedW > availW || placedH > availH) continue;
-      // What a plate is judged by: it has to fill the cell across and down, not
-      // only cover area. A wide cell that a tall drawing sits in the middle of
-      // covers more square millimetres and reads worse than a cell the drawing
-      // fills both ways, so the paper is scored on the weaker of the two
-      // against the plate's own floor - 70% across, 40% down.
-      final fill = math.min(
-        placedW / availW / 0.70,
-        placedH / availH / 0.40,
-      );
-      if (fill > bestFill) {
-        bestFill = fill;
-        best = paper;
+      if ((paper.widthMm - scheduleColumnMm - fit.page.widthMm).abs() < 0.01 &&
+          (paper.heightMm - fit.page.heightMm).abs() < 0.01) {
+        return paper;
       }
     }
-    return best;
+    return SheetPaper.a3;
   }
 
+  /// The ladder the tree prints at, as PaperScale values.
+  static final List<PaperScale> _ladder = [
+    for (final s in SheetScale.values) PaperScale(1 / s.denominator),
+  ];
 
-  /// Places [drawing] in the drawing area. Views stack top to bottom in the
-  /// order they are placed.
+  /// What the drawing takes on paper at [sc], in millimetres: its own size over
+  /// the scale, plus the label under it, which is paper and does not shrink.
+  static SheetSize _contentAt(
+    double w,
+    double h,
+    PaperScale sc,
+    double labelMm,
+  ) => SheetSize(
+    w * sc.paperPerModel,
+    h * sc.paperPerModel + labelMm + 8,
+  );
+
+  /// The title block and the notes at the foot, in paper millimetres.
+  static double _blockMm(List<String> notes, double scheduleColumnMm) {
+    final f = SheetFrame(
+      paper: SheetPaper.a3,
+      title: '',
+      number: '',
+      scale: '',
+      notes: notes,
+      scheduleColumnMm: scheduleColumnMm,
+    );
+    return 70 + f.notesHeightMm;
+  }
+
+  static SheetScale? _toSheetScale(PaperScale sc) {
+    for (final x in SheetScale.values) {
+      if ((x.denominator - 1 / sc.paperPerModel).abs() < 1e-9) return x;
+    }
+    return null;
+  }
+
   void place(DxfDocument drawing, {required String label, SheetScale? scale}) =>
       _views.add(_PendingView(drawing, label, scale));
 
@@ -175,15 +198,13 @@ class SheetComposer {
     final w = e.maxX - e.minX;
     final h = e.maxY - e.minY;
     if (w <= 0 || h <= 0) return null;
-    final availH = (a.top - a.bottom) - frame.u(labelMm) - frame.u(8);
-    if (availH <= 0) return null;
-    // The area is in model units and the drawing is in building millimetres:
-    // the paper the drawing would take is its own size over the scale, so the
-    // scale it needs is its size times the sheet's units, over the area.
-    return _scaleFor(
-      math.max(w * _u / (a.right - a.left), h * _u / availH),
-      _commonTextHeight(drawing),
+    final cell = SheetSize((a.right - a.left) / _u, (a.top - a.bottom) / _u);
+    final fit = sheet_fit.largestScaleThatFits(
+      (PaperScale sc) => _contentAt(w, h, sc, labelMm),
+      cell,
+      ladder: _ladder,
     );
+    return fit == null ? null : _toSheetScale(fit);
   }
 
   /// Lays [schedule] into the schedule column, under the ones already there.
@@ -241,18 +262,10 @@ class SheetComposer {
         continue;
       }
 
-      // The paper the drawing would take at 1:[denominator] is its own size over
-      // the denominator; the area is in model units, one paper millimetre being
-      // unitsPerMm of them. So the scale it needs is its size times the sheet's
-      // units over the area - the sheet's units cancel only when they are one,
-      // and a 1:100 plate that forgot them drew its cap a hundred times over.
-      final need = math.max(w * _u / availW, h * _u / availH);
-      // The drawing's words are authored at the size its own scale prints them
-      // at, and they are placed at that size or shrunk - never enlarged: an
-      // enlarged word runs into the line the drawing spaced under it, and a
-      // plate that re-lays out a drawing is a plate that invents one.
+      // The scale is the tree's own rule (sheet_fit.dart), measured against the
+      // cell in paper millimetres: the largest step of the ladder that fits.
       final authored = _commonTextHeight(v.drawing);
-      final scale = v.scale ?? _scaleFor(need, authored);
+      final scale = v.scale ?? scaleFor(v.drawing);
       if (scale == null) {
         _problems.add(
           '${v.label}: ${w.round()} x ${h.round()} units does not fit the '
@@ -314,8 +327,12 @@ class SheetComposer {
       // measured by the one a man is meant to read.
       final areaW = a.right - a.left;
       final areaH = a.top - a.bottom;
-      fillLong = math.max(fillLong, placedW / areaW);
-      fillShort = math.max(fillShort, placedH / areaH);
+      if (placedW / areaW > fillLong) {
+        fillLong = placedW / areaW;
+        fillShort = placedH / areaH;
+        _drawnCell = SheetSize(placedW / _u, placedH / _u);
+        _givenCell = SheetSize(areaW / _u, areaH / _u);
+      }
 
       // The label under the view: what it is and what it is drawn at, read
       // before any number on it.
@@ -341,30 +358,6 @@ class SheetComposer {
       }
       top -= slotH + gap;
     }
-  }
-
-  /// The first standard scale at least as coarse as [need].
-  static SheetScale? _standardThatFits(double need) {
-    for (final s in SheetScale.values) {
-      if (s.denominator >= need) return s;
-    }
-    return null;
-  }
-
-  /// The scale a view is drawn at when the caller states none: the finest
-  /// standard scale that still fits the drawing area and still prints the
-  /// drawing's words at the plate's size. Finest, because the plate has room
-  /// and a drawing that fills it is a drawing a man can measure from; capped by
-  /// the words, because a 1:100 view of a detail written for 1:20 is a view
-  /// whose notes are not read.
-  SheetScale? _scaleFor(double need, double authored) {
-    final cap = authored > 0 ? authored / textMm : double.infinity;
-    for (final s in SheetScale.values) {
-      if (s.denominator >= need && s.denominator <= cap) return s;
-    }
-    // Nothing satisfies both: the drawing does not fit at a scale its words
-    // survive. The coarsest that fits is drawn, and the words are reported.
-    return _standardThatFits(need);
   }
 
   /// The height most of a drawing's words are written at: the size the drawing
@@ -569,7 +562,7 @@ class SheetComposer {
   /// plate, and the caller decides whether it is worth publishing.
   void _checkFill() {
     if (_placed.isEmpty) return;
-    if (fillLong >= 0.70 && fillShort >= 0.40) return;
+    if (sheet_fit.fillsFrame(_drawnCell, _givenCell)) return;
     _notes.add(
       'the drawing fills ${(fillLong * 100).round()}% of the cell across and '
       '${(fillShort * 100).round()}% down; the next standard scale does not fit, '
