@@ -123,6 +123,34 @@ class StairDxf {
         case DxfArc(:final centre, :final radiusMm):
           add(centre.x - radiusMm, centre.y - radiusMm,
               centre.x + radiusMm, centre.y + radiusMm);
+        // A dimension's number is not an entity: it is written into the
+        // dimension's own block when the file is serialised, so a walk of the
+        // entity list does not see it and a border measured on that walk leaves
+        // the number outside. Measured here from what the writer knows: the
+        // text is the override or the measured distance, its width is the
+        // guard's own 0.7 per character, and it sits beside the dimension line.
+        case DxfDimension(
+          :final a,
+          :final b,
+          :final axis,
+          :final lineAtMm,
+          :final textHeightMm,
+          :final textOverride,
+        ):
+          final measured = axis == DxfDimAxis.x
+              ? (b.x - a.x).abs()
+              : (b.y - a.y).abs();
+          final label = textOverride ?? measured.toStringAsFixed(0);
+          final tw = label.length * textHeightMm * 0.7;
+          final midX = (a.x + b.x) / 2;
+          final midY = (a.y + b.y) / 2;
+          if (axis == DxfDimAxis.y) {
+            add(lineAtMm - 200 - textHeightMm, midY - tw / 2 - textHeightMm,
+                lineAtMm + 200, midY + tw / 2 + textHeightMm);
+          } else {
+            add(midX - tw / 2 - textHeightMm, lineAtMm - 200 - textHeightMm,
+                midX + tw / 2 + textHeightMm, lineAtMm + 200 + textHeightMm);
+          }
         case DxfSolid(:final a, :final b, :final c, :final d):
           add(a.x, a.y, a.x, a.y);
           add(b.x, b.y, b.x, b.y);
@@ -295,11 +323,16 @@ class StairDxf {
       lineAtMm: -_t * _cos - 900,
       layer: _layerDims,
     );
+    // The overall rise, and it sits close to the flight on purpose: at
+    // -bearing - 700 its number fell 53 mm outside everything else this sheet
+    // draws, so the one dimension a man cannot build without was the one a
+    // reader measuring the drawing cut off. It is moved in until its own number
+    // is inside the drawing, and the border below is measured with it in.
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(0, rise),
       axis: DxfDimAxis.y,
-      lineAtMm: -bearing - 700,
+      lineAtMm: -bearing - 250,
       layer: _layerDims,
     );
   }
