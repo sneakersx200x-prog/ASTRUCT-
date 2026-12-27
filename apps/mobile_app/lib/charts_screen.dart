@@ -272,8 +272,18 @@ class _ChartsScreenState extends State<ChartsScreen> {
       // short enough that he is not left looking at it.
       _designWait?.cancel();
       _designWait = Timer(const Duration(seconds: 8), () {
-        if (!mounted) return;
-        setState(() {});
+        if (!mounted || !_designing) return;
+        // The isolate has not come back. Repainting the same waiting line is
+        // still the freeze: the room has to stop waiting on its own, so it
+        // designs here and draws, late rather than never.
+        setState(() {
+          _convergence = convergeColumns(
+            model,
+            overrides: overrides,
+            config: config,
+          );
+          _designing = false;
+        });
       });
       await warmChartsDesign(model, overrides: overrides, config: config);
       _designWait?.cancel();
