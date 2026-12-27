@@ -15,11 +15,41 @@
 
 import '../building_model.dart';
 
+/// The concrete's four parts, m3, waste not included.
+///
+/// One object rather than one number, because two pages need the same total for
+/// two different questions: the bill wants the sum, and the dashboard's ring
+/// wants the split it is made of. Two places that each do the arithmetic are
+/// two answers waiting to disagree, so the sum is taken here and nowhere else.
+class BuildingConcreteParts {
+  const BuildingConcreteParts({
+    required this.slabsM3,
+    required this.beamsM3,
+    required this.columnsM3,
+    required this.footingsM3,
+  });
+
+  final double slabsM3, beamsM3, columnsM3, footingsM3;
+
+  double get totalM3 => slabsM3 + beamsM3 + columnsM3 + footingsM3;
+
+  bool get any => totalM3 > 0;
+}
+
 /// The RC concrete of the building, m3, waste not included.
 ///
 /// [footingsConcreteM3] is the design's own total for the pads, so the ground
 /// storey is counted once: the columns here start at the top of the footings.
 double buildingConcreteM3(
+  BuildingModel model, {
+  required double footingsConcreteM3,
+}) => buildingConcreteParts(
+  model,
+  footingsConcreteM3: footingsConcreteM3,
+).totalM3;
+
+/// The same volume, split into the parts it is summed from.
+BuildingConcreteParts buildingConcreteParts(
   BuildingModel model, {
   required double footingsConcreteM3,
 }) {
@@ -42,7 +72,12 @@ double buildingConcreteM3(
       model.storeyHeightM *
       floors;
 
-  return slab + beams + columns + footingsConcreteM3;
+  return BuildingConcreteParts(
+    slabsM3: slab,
+    beamsM3: beams,
+    columnsM3: columns,
+    footingsM3: footingsConcreteM3,
+  );
 }
 
 /// The beam soffit the plaster area is taken on: two sides of every beam above

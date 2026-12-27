@@ -103,7 +103,7 @@ List<DeckKpi> deckKpis(QuantityBoard? board, {required bool isAr}) {
       key: 'bricks',
       labelEn: 'Bricks',
       labelAr: 'الطوب',
-      value: n(board?.tile('bricks')?.value, decimals: 0),
+      value: n(board?.tile('brick')?.value, decimals: 0),
       unitEn: 'pcs',
       unitAr: 'طوبة',
     ),

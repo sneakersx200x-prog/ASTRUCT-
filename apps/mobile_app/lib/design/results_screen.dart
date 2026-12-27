@@ -22,6 +22,7 @@ import '../report/project_report_button.dart' show buildProjectReport;
 import '../materials/quantity_board.dart';
 import 'app_bottom_bar.dart';
 import 'dashboard_palette.dart';
+import 'elevation_drawing.dart';
 import 'results_board.dart';
 import 'tokens.dart';
 
@@ -2781,7 +2782,7 @@ class _ElevationPanel extends StatelessWidget {
         height: 196,
         width: double.infinity,
         child: CustomPaint(
-          painter: _ElevationPainter(
+          painter: StoreyElevationPainter(
             floors: n,
             storeyM: storeyM,
             slabM: slabM,
@@ -2797,180 +2798,4 @@ class _ElevationPanel extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ElevationPainter extends CustomPainter {
-  _ElevationPainter({
-    required this.floors,
-    required this.storeyM,
-    required this.slabM,
-    required this.padWidthM,
-    required this.padThicknessM,
-    required this.line,
-    required this.faint,
-    required this.ink,
-    required this.accent,
-    required this.surfaceTone,
-  });
-
-  final int floors;
-  final double storeyM, slabM;
-  final double? padWidthM, padThicknessM;
-  final Color line, faint, ink, accent, surfaceTone;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ground = size.height - 26;
-    final top = 18.0;
-    final bodyH = ground - top;
-    final storeyPx = bodyH / floors;
-    // The section's scale: the frame is 12 m wide on the model, and the drawing
-    // takes what the card gives it.
-    final frameW = size.width * 0.40;
-    final left = size.width * 0.24;
-    final right = left + frameW;
-
-    final blue = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = accent;
-    final inkFill = Paint()..color = ink.withValues(alpha: 0.82);
-    final groundPaint = Paint()
-      ..strokeWidth = 0.9
-      ..color = faint.withValues(alpha: 0.75);
-
-    void text(
-      String t,
-      Offset at,
-      double px,
-      Color c, {
-      bool centre = false,
-      FontWeight fw = FontWeight.w500,
-    }) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: t,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: px,
-            fontWeight: fw,
-            color: c,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, centre ? at - Offset(tp.width / 2, tp.height / 2) : at);
-    }
-
-    // The storeys: a slab band at every floor and two columns of the frame
-    // between them, each storey's height written beside it on its own line.
-    final slabPx = math.max(3.0, slabM / storeyM * storeyPx);
-    for (var i = 0; i < floors; i++) {
-      final yBottom = ground - storeyPx * i;
-      final yTop = yBottom - storeyPx;
-      // The columns of the storey.
-      canvas.drawLine(Offset(left + 4, yBottom), Offset(left + 4, yTop), blue);
-      canvas.drawLine(Offset(right - 4, yBottom), Offset(right - 4, yTop), blue);
-      // The slab at the top of the storey, drawn as the band its thickness is.
-      canvas.drawRect(
-        Rect.fromLTWH(left, yTop, frameW, slabPx),
-        Paint()..color = accent.withValues(alpha: 0.30),
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(left, yTop, frameW, slabPx),
-        blue,
-      );
-      // The slab's thickness, written on the band itself.
-      if (slabPx >= 6) {
-        text(
-          '${(slabM * 1000).round()}',
-          Offset(left + frameW / 2, yTop + slabPx / 2),
-          5.5,
-          ink.withValues(alpha: 0.85),
-          centre: true,
-        );
-      }
-      // The storey's height, written inside the storey beside the section.
-      text(
-        'h ${storeyM.toStringAsFixed(2)}',
-        Offset(left + frameW / 2, (yTop + yBottom) / 2),
-        6.5,
-        accent,
-        centre: true,
-      );
-      // The storey's own height, on a dimension line at the section's left.
-      final dimX = left - 16;
-      canvas.drawLine(Offset(dimX, yTop), Offset(dimX, yBottom), blue);
-      canvas.drawLine(Offset(dimX - 3, yTop), Offset(dimX + 3, yTop), blue);
-      canvas.drawLine(Offset(dimX - 3, yBottom), Offset(dimX + 3, yBottom), blue);
-      text(
-        storeyM.toStringAsFixed(2),
-        Offset(dimX - 19, (yTop + yBottom) / 2 - 3),
-        6.5,
-        accent,
-      );
-    }
-
-    // The ground the section stands on.
-    canvas.drawLine(
-      Offset(left - 22, ground),
-      Offset(right + 30, ground),
-      groundPaint,
-    );
-
-    // The footing: a filled pad under each column, at its own size, with the
-    // size written under it. The model's pad, not a symbol for one.
-    final padW = padWidthM == null
-        ? frameW * 0.26
-        : (padWidthM! / 12.0 * frameW).clamp(frameW * 0.18, frameW * 0.55);
-    final padH = padThicknessM == null
-        ? 9.0
-        : (padThicknessM! / storeyM * storeyPx).clamp(7.0, storeyPx * 0.5);
-    var sized = false;
-    for (final cx in [left + 4.0, right - 4.0]) {
-      final r = Rect.fromCenter(
-        center: Offset(cx, ground + padH / 2),
-        width: padW,
-        height: padH,
-      );
-      canvas.drawRect(r, inkFill);
-      canvas.drawRect(r, blue);
-      // The pad size is written once, under the first pad: repeated under every
-      // pad the figures collided at 360 px.
-      if (padWidthM != null && !sized) {
-        sized = true;
-        text(
-          '${padWidthM!.toStringAsFixed(2)} × ${padThicknessM!.toStringAsFixed(2)}',
-          Offset(cx, ground + padH + 3),
-          6,
-          faint,
-          centre: true,
-        );
-      }
-    }
-
-    // The level of every floor, on the drawing's right, and the floor limit at
-    // the top of the building.
-    for (var i = 0; i <= floors; i++) {
-      final y = ground - storeyPx * i;
-      text('${(i * storeyM).toStringAsFixed(2)}', Offset(right + 10, y + 1), 7, faint);
-    }
-    canvas.drawLine(Offset(left - 22, top), Offset(right + 30, top), blue);
-    text(
-      'FL ${(floors * storeyM).toStringAsFixed(2)}',
-      Offset(left - 22, top - 10),
-      7.5,
-      accent,
-      fw: FontWeight.w700,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ElevationPainter old) =>
-      old.floors != floors ||
-      old.storeyM != storeyM ||
-      old.slabM != slabM ||
-      old.padWidthM != padWidthM ||
-      old.padThicknessM != padThicknessM;
 }
