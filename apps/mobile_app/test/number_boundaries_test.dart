@@ -321,9 +321,11 @@ void main() {
       await tester.pump();
 
       expect(
-        AppState.instance.project!.number('layout', 'thickness', 0),
-        12500,
-        reason: '١٢٬٥٠٠ is twelve thousand five hundred, not 12 and not 0',
+        AppState.instance.project!.number('model', 'slabThicknessM', 0),
+        12.5,
+        reason: '١٢٬٥٠٠ is twelve thousand five hundred millimetres, which is '
+            'the 12.5 metres a thickness is kept in at its one home - not 12 '
+            'and not 0, and not the retired layout/thickness it used to sit in',
       );
       await tester.pump(const Duration(milliseconds: 600));
     });
@@ -391,7 +393,7 @@ void main() {
       await tester.enterText(field, '٦٫٥');
       await tester.pump();
       expect(
-        AppState.instance.project!.number('layout', 'live', 0),
+        AppState.instance.project!.number('loads', 'live', 0),
         6.5,
         reason: 'the Arabic decimal separator is a decimal point',
       );
