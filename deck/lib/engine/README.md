@@ -15,6 +15,12 @@ own screens are untouched by it.
   influence-line solvers, and the line analysis they share.
 - `results/` — the verdict and citation shapes a design hands back.
 
-A model reads `input/`, never the other way round. Where an input file still
-reaches into `design/` — a project object with a `design()` convenience on it —
-that edge is listed in the porting notes and is the next thing to cut.
+A model reads `input/`, never the other way round, and that holds with no
+exceptions left: nothing under `input/` imports anything under `design/`. The
+shared rules live in `input/tools` (the bar spacing rule, the concrete's tensile
+strength, the wind tables), the verdict state a text names lives in `results/`,
+the input classes and the enums they are made of live in `input/` beside the
+values they hold, and the one `design()` a project object used to carry is an
+extension on the design side. `test/engine/layer_guard_test.dart` holds both
+rules: it fails on a widget import anywhere in this tree, and on any
+`input`-to-`design` line at all.
