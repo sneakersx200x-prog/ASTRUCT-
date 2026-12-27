@@ -15,36 +15,36 @@
 // Nothing here prints Arabic or English prose: the reasons are enum members
 // with both, and the row's sentence is the shared `crackLine`.
 
-import '../../input/text/language.dart';
+import '../../input/text/l10n.dart';
 import '../../input/tools/concrete_modulus.dart';
 import '../../input/tools/crack_width.dart';
 
-/// Why a beam has no crack width, in the two languages the app speaks.
+/// Why a beam has no crack width.
+///
+/// The key is the dictionary's, not a sentence: `lib/engine` carries no Arabic
+/// of its own (test/l10n/engine_language_guard_test.dart), and a refusal printed
+/// in one language is a refusal the other language cannot show. `label()` asks
+/// the dictionary for the reader's words.
 enum BeamCrackRefusal {
-  section(
-    'the section is not set: a width or a depth of zero is not a beam',
-    'القطاع مش متحدد: عرض أو عمق بصفر مش كمرة',
-  ),
+  section('the section is not set: a width or a depth of zero is not a beam'),
   grades(
     'the beam has no concrete or steel grade, and the crack width follows both',
-    'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
   ),
   exposure(
     'the exposure section is not chosen: Table 4-11 gives four and the app does '
-        'not pick one',
-    'فئة التعرض مش مختارة: جدول 4-11 فيه أربعة والتطبيق مابيختارش واحد',
+    'not pick one',
   ),
   moment(
     'the service moment is not held, so there is nothing that cracks the '
-        'section',
-    'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+    'section',
   );
 
-  const BeamCrackRefusal(this.en, this.ar);
+  const BeamCrackRefusal(this.key);
 
-  final String en, ar;
+  /// The English sentence, which is also the dictionary's key.
+  final String key;
 
-  String label() => currentLanguage == 'ar' ? ar : en;
+  String label() => tr(key);
 }
 
 /// Where the modulus came from: the code's Eq [2-1], or a value the caller

@@ -4156,6 +4156,19 @@ const Map<String, String> _ar = {
       'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
   'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
+  // ---- the beam's crack width: the four refusals --------------------------
+  // The engine carries the key, not the Arabic: `lib/engine` may hold no new
+  // Arabic (test/l10n/engine_language_guard_test.dart), so the four sentences
+  // live here and the row asks for them by their English key.
+  'the section is not set: a width or a depth of zero is not a beam':
+      'القطاع مش متحدد: عرض أو عمق بصفر مش كمرة',
+  'the beam has no concrete or steel grade, and the crack width follows both':
+      'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
+  'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
+      'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
+  'the service moment is not held, so there is nothing that cracks the section':
+      'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
