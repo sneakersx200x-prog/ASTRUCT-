@@ -92,26 +92,40 @@ void main() {
       cover: 25,
     );
     final a = legacy.designWall(_legacyWall(), cfg);
-    final steps = seismic.WallsEngine.run(_seismicWall(30, 400));
+    final run = seismic.WallsEngine.runWithNumbers(_seismicWall(30, 400));
+    final steps = run.steps;
+    final numbers = run.numbers;
     final text = steps.map((s) => '${s.key}: ${s.value ?? s.reason}').join('\n');
 
-    final pairs = <(String, double?, double?)>[
-      ('k', a.k2, _after(text, 'k =')),
-      ('lambda (slenderness)', a.lambda, _after(text, 'λt =')),
-      ('he (effective height)', a.he, null),
-      ('ac (section area)', a.ac, null),
-      ('asMinTotal', a.asMinTotalMm2, null),
-      ('asProvided', a.asProvided, null),
+    // Three columns: the legacy engine's typed number, the seismic engine's
+    // typed number, and the number as it is printed on the step. The third is
+    // what keeps a second calculation from hiding inside one function: if the
+    // typed value and the printed text disagree, the same engine is computing
+    // the quantity twice.
+    final pairs = <(String, double?, double?, double?)>[
+      ('k', a.k2, numbers?.k, _after(text, 'k =')),
+      ('lambda (slenderness)', a.lambda, numbers?.slenderness,
+          _after(text, 'λt =')),
+      ('he (effective height)', a.he, numbers?.effectiveHeightMm, null),
+      ('ac (section area)', a.ac, numbers?.sectionAreaMm2, null),
+      ('asMinTotal', a.asMinTotalMm2, numbers?.minTotalSteelMm2, null),
+      ('asProvided', a.asProvided, numbers?.providedSteelMm2, null),
     ];
 
     final lines = <String>[];
-    for (final (name, left, right) in pairs) {
-      final same = left != null &&
-          right != null &&
-          (left - right).abs() <= 1e-6 * (left.abs() > 1 ? left.abs() : 1);
+    bool same(double? x, double? y) =>
+        x != null &&
+        y != null &&
+        (x - y).abs() <= 1e-6 * (x.abs() > 1 ? x.abs() : 1);
+    for (final (name, left, typed, printed) in pairs) {
+      final typedSame = same(left, typed);
+      final printedSame = printed == null ? null : same(typed, printed);
       lines.add(
-        '${name.padRight(22)} wall_engine=${left ?? "-"}  '
-        'walls_engine=${right ?? "not printed"}  ${same ? "same" : "DIFFERENT"}',
+        '${name.padRight(22)} wall_engine=${left?.toStringAsFixed(4) ?? "-"}  '
+        'walls_engine=${typed?.toStringAsFixed(4) ?? "-"}  '
+        'printed=${printed?.toStringAsFixed(4) ?? "not printed"}  '
+        '${typedSame ? "typed=legacy" : "TYPED DIFFERS"}'
+        '${printedSame == null ? "" : printedSame ? " · printed=typed" : " · PRINTED DIFFERS"}',
       );
     }
     // ignore: avoid_print
