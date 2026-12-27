@@ -1423,6 +1423,14 @@ const Map<String, String> _ar = {
   'top mesh': 'شبكة علوية',
   "Ribbed slabs are not designed in this version yet - the app does not work out the ribs, so it will not print a solid slab's design for a ribbed floor": 'البلاطات ذات الأعصاب مش متصممة في النسخة دي بعد — التطبيق مش بيحسب الأعصاب، فمش هيطبع تصميم بلاطة مصمتة لبلاطة ذات أعصاب',
   'Top mesh (cl ٩)': 'الشبكة العلوية (بند ٩)',
+  'the grades': 'الرتب (fcu و fy)',
+  'Bottom, short span': 'سفلي، البحر القصير',
+  'Top, short span': 'علوي، البحر القصير',
+  'Bottom, long span': 'سفلي، البحر الطويل',
+  'Top, long span': 'علوي، البحر الطويل',
+  'Minimum per metre': 'الحد الأدنى للمتر',
+  'Anchorage, bottom': 'طول التماسك، سفلي',
+  'Anchorage, top': 'طول التماسك، علوي',
   'the mesh the clause asks for, and the one called': 'الشبكة اللي البند بيطلبها، واللي متسمّاة',
   'Top mesh bar db': 'قطر سيخ الشبكة العلوية',
   'Top mesh spacing': 'مسافة الشبكة العلوية',
@@ -4439,6 +4447,13 @@ const Map<String, String> translations = _ar;
 /// The unit map, read-only, so a test can prove that a squared unit carries the
 /// mark that keeps its sign on its letter.
 const Map<String, String> unitMap = _units;
+
+/// Whether the dictionary holds this key. A screen that prints an English
+/// label through [tr] in an Arabic page is relying on the key being here: a
+/// missing one does not come out blank, it comes out English inside a
+/// right-to-left paragraph, where the bidi order reverses its words and
+/// «Bottom, short span» prints as «span short Bottom,».
+bool hasArabic(String key) => _ar.containsKey(key);
 
 String tr(String en) {
   final s = _ar[en] ?? en;
