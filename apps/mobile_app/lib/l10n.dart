@@ -4294,6 +4294,10 @@ const Map<String, String> _ar = {
   'not applied': 'مش مطبق',
   'Same numbers as {0}. That is one project saved twice, from a rename that wrote a second file. Keep the one you went on editing and delete the other.': 'نفس أرقام {0}. ده مشروع واحد اتحفظ مرتين، من إعادة تسمية كتبت ملف تاني. سيب اللي كنت بتشتغل عليه واحذف التاني.',
   'The percentage is practice, stated as practice, and it is shown rather than applied: no cut length above is inflated by it. The steel allowance is a part of the bill and is printed there with its own total.': 'النسبة دي ممارسة، مكتوبة على إنها ممارسة، وبتتعرض مش بتتطبق: مفيش طول قص فوق اتضخم بيها. ونسبة الحديد جزء من الحصر وبتتطبع هناك بإجماليها.',
+  '{0}, {1} Ø{2} on a {3} mm face': '{0}، {1} Ø{2} على وش {3} مم',
+  '{0}, {1}, Ø{2} at {3} mm': '{0}، {1}، Ø{2} على {3} مم',
+  'along b': 'على الاتجاه b',
+  'along h': 'على الاتجاه h',
 
 };
 

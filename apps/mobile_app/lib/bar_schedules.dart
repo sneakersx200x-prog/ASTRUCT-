@@ -289,9 +289,12 @@ ElementSchedule slabElementSchedule(
     if (r.bar.spacingMm <= 0) continue;
     spacingRows.add(
       ClearSpacingRow(
-        what:
-            '${r.mark}, ${r.role}, Ø${r.bar.diameter.toStringAsFixed(0)} at '
-            '${trf('{0} mm', [r.bar.spacingMm.toStringAsFixed(0)])}',
+        what: trf('{0}, {1}, Ø{2} at {3} mm', [
+          r.mark,
+          tr(r.role),
+          r.bar.diameter.toStringAsFixed(0),
+          r.bar.spacingMm.toStringAsFixed(0),
+        ]),
         asPerMetreMm2: r.bar.providedMm2 > 0
             ? r.bar.providedMm2
             : 1000 * barAreaMm2(r.bar.diameter) / r.bar.spacingMm,
@@ -779,9 +782,12 @@ ElementSchedule columnElementSchedule(
     ])
       if (face.bars >= 2)
         ClearSpacingRow(
-          what:
-              '${face.label}, ${face.bars} Ø${g.barDiaMm.toStringAsFixed(0)} on a '
-              '${trf('{0} mm', [face.widthMm.toStringAsFixed(0)])} face',
+          what: trf('{0}, {1} Ø{2} on a {3} mm face', [
+            tr(face.label),
+            face.bars.toString(),
+            g.barDiaMm.toStringAsFixed(0),
+            face.widthMm.toStringAsFixed(0),
+          ]),
           check: ClearSpacingCheck(
             clearMm: rowClearMm(
               widthMm: face.widthMm,
