@@ -1,9 +1,19 @@
 # What `deck/crack-width` adds that `deck-main` does not have
 
 Written to be ported **one feature at a time, onto `deck-main`**, not merged as a
-branch. Every row is a thing that exists on `deck/crack-width` (tip `e3a97eb7`)
+branch. Every row is a thing that exists on `deck/crack-width` (tip `c65da6f3`)
 and does not exist on `deck-main` (`6c01533c`), with the test that would go red
 if the port dropped it.
+
+**Most of these rows are replacements, not additions.** This branch's revision
+of the flat slab is the **newer** one, not an extra layer on top of `deck-main`:
+`flat_slab.dart` is 1,420 lines against their 1,367, its `FlatSlabInput` carries
+all 31 of their fields plus `steelClass`, and the lines that exist only on
+`deck-main` are the **older** form of lines this branch replaced - the
+pre-unification minimum steel (`rhoSFor(fy, fcu) * 1000 * thicknessMm`,
+`0.0015 * 1000 * thicknessMm`, `0.6 * 1000 * thicknessMm / fy`) and the old
+dictionary import. So the port is "this revision takes their place", and the
+test is that the numbers on the page do not move.
 
 The author column is the git author of the file on this branch, and it is
 `agent`/`Instinct Agent`/`integrator` for most of them: the branch is a shared
@@ -21,10 +31,26 @@ they are ported.
 **These two are the collision.** `deck-main` already has its own minimum-steel
 rule: `slabMinSteelRatio({fcu, fy})` in `lib/engine/design/slab/slab_two_way.dart:656`,
 with `test/engine/slab_min_steel_ratio_test.dart` and
-`test/engine/min_steel_agreement_test.dart` behind it. It reads the same clause
-and cites it as **6-2-1-2-6**; this branch cites **6-2-1-2-3**. Both cannot be
-right. Resolve the address against the printed page before porting either, then
-port one function and delete the other - not two functions that agree today.
+`test/engine/min_steel_agreement_test.dart` behind it. It reads the same rule and
+cites it as **6-2-1-2-6**; this branch cites **6-2-1-2-3**.
+
+**Resolved against the printed page: this branch is right.** Page 6-6 of ECP
+203/2025 (footer «صفحة رقم ٦-٦») carries the heading printed «٣-٢-١-٢-٦ التسليح»
+- and this edition prints its clause numbers reversed, the same way «٣-٦» on the
+thickness table means 6-3 - so the address is **6-2-1-2-3**, item ١, on the page:
+
+> يجب ألا تقل نسبة التسليح في الاتجاه الرئيسي عن 0.6/f_y من مساحة القطاع
+> الخرساني الفعلي (A_c) ولا يقل عن التالي: … في حالة إستخدام الصلب الطري
+> العادي لا تقل نسبة التسليح عن 0.25% … وفي حالة الصلب ذو النتوءات عالي
+> المقاومة: 0.15% في حالة f_cu ≤ 30 N/mm² و0.18% في حالة f_cu ≥ 40 N/mm²
+
+and page 6-7 continues it: «تؤخذ النسبة من العلاقة الخطية … في حالة
+30 < f_cu < 40 N/mm²» - the straight line this branch interpolates. There is one
+rule on these pages, not two: the neighbouring sub-clauses are two-way slabs and
+minimum thickness, different subjects.
+
+So: port this branch's one function, delete `slabMinSteelRatio`, and fix the
+address where it is cited.
 
 ## The rest, no collision
 
