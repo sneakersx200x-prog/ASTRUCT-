@@ -277,7 +277,11 @@ WallSeismicMinimums wallSeismicMinimums({
   double? horizontalSpacingMm,
 }) {
   final verticalSeismic = WallsEngine.seismicVerticalMinPct / 100.0 * acMm2;
-  final verticalRequired = math.max(vertical65Mm2, verticalSeismic);
+  // The 6-5 minimum (6-5-2-2-1-1, p.6-61) is on the TOTAL vertical steel,
+  // distributed plus concentrated, so it belongs to the total row and not to
+  // this one: measuring the distributed steel alone against it was a unit
+  // error, not severity. This row carries 6-8-3-3-1 (أ) alone, 0.25 % of Ac.
+  final verticalRequired = verticalSeismic;
   final horizontalSeismic = WallsEngine.seismicHorizontalMinPct / 100.0 * acMm2;
   final horizontal65 = horizontal65Pct / 100.0 * acMm2;
   final horizontalRequired = math.max(horizontal65, horizontalSeismic);

@@ -78,18 +78,26 @@ void main() {
   });
 
   group('the seven states are used, not collapsed into two', () {
-    test('the wall that is short of 6-5 says so on the steel rows', () {
+    test('each steel row measures its own quantity, and says which', () {
       final d = designWall(_wall(), _config);
-      // rho 0.30 % carries 1800 mm2 and 6-5 asks 2400 on this section.
-      expect(_row(d, 'steel_min').verdict, CheckVerdict.fail);
-      expect(_row(d, 'seismic_vertical').verdict, CheckVerdict.fail);
+      // The distributed row carries 6-8-3-3-1 (أ) alone: rho 0.30 % is
+      // 1800 mm2 against the 0.25 % floor of 1500 mm2, so it passes.
+      expect(_row(d, 'seismic_vertical').verdict, CheckVerdict.pass);
+      // The total row carries the 6-5 minimum on the distributed steel plus the
+      // concentrated steel at both ends: 1800 + 1608.5 = 3408.5 mm2 against the
+      // Table 6-14 row of 2400 mm2. It passes on the total, which is the
+      // quantity 6-5-2-2-1-1 asks about. Measuring the distributed steel alone
+      // against that floor was the unit error this row used to carry.
+      expect(_row(d, 'steel_min').value, closeTo(3408.5, 0.1));
+      expect(_row(d, 'steel_min').verdict, CheckVerdict.pass);
       // 6-56 is still inside: 500 kN against a 3969 kN capacity.
       expect(_row(d, 'axial_6_56').verdict, CheckVerdict.pass);
       // The ties are not applicable rather than a pass: the clause's condition
       // is not present (1800 is not over 1 % of 600000).
       expect(_row(d, 'seismic_ties').verdict, CheckVerdict.notApplicable);
-      // The concentrated steel is the engine's gap, and it says which clause.
-      expect(_row(d, 'seismic_concentrated').verdict, CheckVerdict.notChecked);
+      // The concentrated steel is now computed, and on a wall that is not part
+      // of the seismic resisting system the clause does not apply.
+      expect(_row(d, 'seismic_concentrated').verdict, CheckVerdict.notApplicable);
       expect(_row(d, 'seismic_concentrated').source.kind, SourceKind.code);
     });
 
