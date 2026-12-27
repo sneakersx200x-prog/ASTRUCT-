@@ -6,13 +6,14 @@ can stop new Arabic without a thousand-line fix in one commit. Their key is the
 file and the text of the line, not the line number: a line that moves is the
 same sentence, a line whose words change is a new one.
 
-Run this after a merge that brings new debt into the tree, and say so in the
-commit message. Run it with no arguments to rewrite, or with `--check` to only
-report - it prints what the tree has that the baseline does not, and what the
-baseline has that the tree does not, and exits 1 when either is non-empty:
+The gate runs `--check`. Rewriting is not a repair step: it makes the reference
+agree with whatever the tree holds, so a guard whose baseline is regenerated on
+every merge is not a guard. Rewrite only on the user's decision, and say the
+reason in the commit message - "the merge brought debt" is not a reason, it is
+the defect.
 
-    python3 deck/tool/arabic_baseline.py
-    python3 deck/tool/arabic_baseline.py --check
+    python3 deck/tool/arabic_baseline.py --check   # the gate
+    python3 deck/tool/arabic_baseline.py           # forbidden without a decision
 
 It writes:
     deck/test/l10n/engine_arabic_baseline.txt  lib/engine, which carries no Arabic
@@ -24,6 +25,21 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ARABIC = re.compile(r'[\u0600-\u06FF]')
 WS = re.compile(r'\s+')
+
+# A clause item's letter is part of the number it is printed in, not Arabic
+# prose: the 2025 code prints «4-2-5-1-ج» and «6-11-3-2-2-هـ», and the letter is
+# as much a part of the reference as the hyphen. test/l10n/arabic_scan.dart has
+# carried this rule since the guard was written; this tool did not, so it
+# reported three citation lines as new Arabic that the test accepts, and a
+# `--check` in the gate would have gone red on a clean tree. One rule, one
+# implementation of it: the pattern is copied here verbatim.
+CITATION_LETTER = re.compile(r'[0-9]+(?:-[0-9]+)*-([\u0621-\u064A])')
+TATWEEL = '\u0640'
+
+
+def only_citation_arabic(text):
+    stripped = CITATION_LETTER.sub('', text).replace(TATWEEL, '')
+    return not ARABIC.search(stripped)
 
 
 def key(path, line):
@@ -43,6 +59,8 @@ def collect(top, skip):
             for line in open(full, encoding='utf-8').read().split('\n'):
                 text = line.strip()
                 if text.startswith('//') or not ARABIC.search(text):
+                    continue
+                if only_citation_arabic(text):
                     continue
                 rows.add(key(rel, text))
     return sorted(rows)

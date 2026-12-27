@@ -4327,6 +4327,106 @@ const Map<String, String> _ar = {
       'أقل بعد {0} مم لا يقل عن {1} مم المطلوبة عند {2} ساعة ({3})',
   'the least dimension {0} mm is below the {1} mm the table asks at {2} hours ({3}): the section is small, not the cover':
       'أقل بعد {0} مم أقل من {1} مم المطلوبة عند {2} ساعة ({3}) — القطاع نفسه صغير، مش الغطاء',
+  // The walls: the bar detail, the seven states, and the extra M-N analysis.
+  // The engines carry the English key; the page picks the language.
+  ' · Detail: {0} each face - {1} mm2/m a face ({2} mm2/m both faces), the bar >= {3} mm and the spacing <= {4} mm ({5})':
+      ' · التفريد: {0} لكل وش — {1} مم²/م للوش ({2} مم²/م للوشين)، القطر ≥ {3} مم والتباعد ≤ {4} مم ({5})',
+  ' · No detail: the largest bar of the schedule at {0} mm gives {1} mm2/m a face, short by {2} mm2/m - the wall needs a thicker section or a smaller area':
+      ' · مفيش تفريد: أقصى ما يعطيه أكبر سيخ في الجدول عند {0} مم هو {1} مم²/م للوش، ناقص {2} مم²/م — الحائط محتاج سمك أكبر أو مساحة أقل',
+  ' · No horizontal detail: the largest bar of the schedule gives {0} mm2/m a face, short by {1} mm2/m':
+      ' · مفيش تفريد أفقي: أقصى ما يعطيه أكبر سيخ في الجدول {0} مم²/م للوش، ناقص {1} مم²/م',
+  ' · the wall is not seismic, so the ceiling that applies is {1}, and {2} would have asked for {0} mm':
+      ' · والحائط مش زلزالي، فالسقف المطبق {1}، و{2} كان هيطلب {0} مم',
+  '{8}: the arrangement in the vertical detail row, compared here - the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}{7}':
+      '{8}: الترتيب اللي في سطر تفريد الرأسي، بيتقارن هنا — القطر {1} مم ≥ {2} مم والتباعد {3} مم ≤ {4} مم ({5}) — {6}{7}',
+  '{7}: the arrangement in the horizontal detail row, compared here - the bar {1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}':
+      '{7}: الترتيب اللي في سطر تفريد الأفقي، بيتقارن هنا — القطر {1} مم ≥ {2} مم والتباعد {3} مم ≤ {4} مم ({5}) — {6}',
+  'As,h >= {0} % of the section = {1} mm2 ({2} mm2/m) · the bar >= 8 mm and not under a quarter of the vertical bar, and 10 mm for a seismic wall · the spacing <= 200 mm in both':
+      'As أفقي ≥ {0}٪ من المقطع = {1} مم² ({2} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي، و١٠ مم للحائط الزلزالي · التباعد ≤ ٢٠٠ مم في الحالتين',
+  'REVIEW: enter H (mm)':
+      'REVIEW: ادخل H (مم)',
+  'REVIEW: enter Pu (kN)':
+      'REVIEW: ادخل Pu (ك.ن)',
+  'REVIEW: enter Pu, t, L, H and k':
+      'REVIEW: ادخل Pu وt وL وH وk',
+  'REVIEW: enter k':
+      'REVIEW: ادخل k',
+  'REVIEW: enter rho %':
+      'REVIEW: ادخل rho %',
+  'REVIEW: enter t (mm)':
+      'REVIEW: ادخل t (مم)',
+  'REVIEW: enter t and L':
+      'REVIEW: ادخل t وL',
+  'REVIEW: enter t and L (mm)':
+      'REVIEW: ادخل t وL (مم)',
+  'REVIEW: enter t, H and Lf':
+      'REVIEW: ادخل t وH وLf',
+  'accepted':
+      'مقبول',
+  'an extra analysis beside the 6-56 row, not a clause; the two are read together':
+      'تحليل إضافي جنب سطر 6-56، مش بند من الكود، والاتنين بيتقروا مع بعض',
+  'enter Pu, M2 and M1':
+      'ادخل Pu وM2 وM1',
+  'enter rho %':
+      'ادخل نسبة التسليح rho',
+  'enter rho % to choose the bar':
+      'ادخل نسبة التسليح rho لاختيار السيخ',
+  'enter rho % to choose the spacing':
+      'ادخل نسبة التسليح rho لاختيار التباعد',
+  'enter t and L':
+      'ادخل t وL',
+  'enter t, H, Lf and bracing 1 or 2':
+      'ادخل t وH وLf وتقييد 1 أو 2',
+  'enter t, H, k and Pu':
+      'ادخل t وH وk وPu',
+  'enter t, L and rho':
+      'ادخل t وL وrho',
+  'enter t, L, rho and Pu':
+      'ادخل t وL وrho وPu',
+  'enter the concentrated bars at the ends':
+      'ادخل أسياخ التركيز عند النهايات',
+  'moment capacity against the design moment':
+      'سعة العزم مقابل عزم التصميم',
+  'place the concentrated bars on the wall plan and enter them':
+      'وزّع أسياخ التركيز على مخطط الحائط وأدخلها',
+  'refused':
+      'مرفوض',
+  'slenderness against Table 6-13':
+      'النحافة مقابل حد الجدول 6-13',
+  'the 4 % ceiling on the actual section':
+      'الحد الأقصى ٤٪ من المقطع الفعلي',
+  'the Eq 6-56 capacity against Pu':
+      'سعة 6-56 مقابل Pu',
+  'the distributed vertical steel against the seismic floor and 6-5':
+      'الرأسي الموزع مقابل الحد الزلزالي والحاكم مع 6-5',
+  'the engine places no concentrated bars and reads no corners: the requirement is detailed on the drawing per figure (6-43)':
+      'المحرك مش بيوزع أسياخ التركيز ولا بيقرأ الأركان والتقاطعات: الشرط يتفصّل على الرسم حسب شكل (6-43)',
+  'Vertical detail: {0} each face - {1} mm2/m a face ({2} mm2/m both faces), the bar >= {3} mm and the spacing <= {4} mm ({5})':
+      'تفريد الرأسي: {0} لكل وش — {1} مم²/م للوش ({2} مم²/م للوشين)، القطر ≥ {3} مم والتباعد ≤ {4} مم ({5})',
+  'No vertical detail: the largest bar of the schedule at {0} mm gives {1} mm2/m a face, short by {2} mm2/m - the wall needs a thicker section or a smaller area':
+      'مفيش تفريد رأسي: أقصى ما يعطيه أكبر سيخ في الجدول عند {0} مم هو {1} مم²/م للوش، ناقص {2} مم²/م — الحائط محتاج سمك أكبر أو مساحة أقل',
+  'Horizontal detail: {0} each face - {1} mm2/m a face ({2} mm2/m both faces), the bar >= {3} mm and the spacing <= {4} mm ({5})':
+      'تفريد الأفقي: {0} لكل وش — {1} مم²/م للوش ({2} مم²/م للوشين)، القطر ≥ {3} مم والتباعد ≤ {4} مم ({5})',
+  'No horizontal detail: the largest bar of the schedule gives {0} mm2/m a face, short by {1} mm2/m':
+      'مفيش تفريد أفقي: أقصى ما يعطيه أكبر سيخ في الجدول {0} مم²/م للوش، ناقص {1} مم²/م',
+  'the horizontal bar against its floor (8 mm or a quarter of the vertical bar)':
+      'قطر الأفقي مقابل الحد (٨ مم أو ربع قطر الرأسي)',
+  'the horizontal bar and spacing under 6-8-3-3-2 (b)':
+      'قطر الأفقي وتباعده حسب 6-8-3-3-2 (ب)',
+  'the horizontal spacing against the 200 mm ceiling':
+      'تباعد الأفقي مقابل سقف ٢٠٠ مم',
+  'the minimum against what the ratio carries':
+      'التسليح الأدنى مقابل اللي النسبة بتديه',
+  'the vertical bar against the 10 mm floor':
+      'قطر الرأسي مقابل حد ١٠ مم',
+  'the vertical bar and spacing under 6-8-3-3-1 (b)':
+      'قطر الرأسي وتباعده حسب 6-8-3-3-1 (ب)',
+  'the vertical spacing against the {0} ceiling':
+      'تباعد الرأسي مقابل سقف {0}',
+  'ties are required when the distributed vertical steel is over 1 % of the section':
+      'الكانات واجبة لما الرأسي الموزع يزيد عن ١٪ من المقطع',
+  'total vertical = distributed + the ends, against 0.40 % of the section':
+      'الرأسي الكلي = الموزع + التركيز عند النهايات، مقابل ٠٫٤٠٪ من المقطع',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4421,6 +4521,7 @@ const Map<String, String> _units = {
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
       'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
+
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is

@@ -16,7 +16,34 @@ import 'arabic_scan.dart';
 String keyOf(String path, String line) =>
     '$path\t${line.replaceAll(RegExp(r'\s+'), ' ')}';
 
+/// The Arabic this tree already carries, as a ceiling that only comes down.
+///
+/// The baseline is a debt, and a debt with no ceiling is a licence: the tool
+/// that rewrites it (`tool/arabic_baseline.py`) is run by hand, so any new
+/// Arabic can be absorbed by running it, and the only record is a sentence in
+/// a commit message. The number below is what the tree held when the ceiling
+/// was written (1201 lines, after the citation letters that were never
+/// Arabic came out of it). The test fails if the baseline grows past it, and
+/// a raise has to be argued for here, in this file, where the next reader
+/// finds it - not in a commit nobody opens again.
+const int _arabicCeiling = 1192;
+
 void main() {
+  test('the Arabic baseline only comes down', () {
+    final Set<String> baseline = File('test/l10n/engine_arabic_baseline.txt')
+        .readAsLinesSync()
+        .where((String l) => l.trim().isNotEmpty)
+        .toSet();
+    expect(
+      baseline.length,
+      lessThanOrEqualTo(_arabicCeiling),
+      reason: 'the baseline grew to ${baseline.length} lines against a ceiling '
+          'of $_arabicCeiling. New Arabic in an engine is what the guard below '
+          'exists to stop; if this raise is intended, say why here and raise '
+          'the ceiling in the same commit.',
+    );
+  });
+
   test('no new Arabic in lib/engine', () {
     final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
     final Set<String> baseline = File('test/l10n/engine_arabic_baseline.txt')
