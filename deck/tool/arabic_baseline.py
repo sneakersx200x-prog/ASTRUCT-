@@ -24,6 +24,17 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ARABIC = re.compile(r'[\u0600-\u06FF]')
 WS = re.compile(r'\s+')
+# The guard's own exception, and it is the guard's, not this tool's: a clause
+# item's letter is part of the number it is printed in, so 6-8-3-3-3-أ is a
+# citation and not a sentence. test/l10n/arabic_scan.dart is where the rule is
+# written; this is the same rule in Python so the baseline and the harness
+# cannot disagree about which lines count. A line whose only Arabic is a
+# citation letter is not Arabic debt and is not recorded.
+CITATION = re.compile(r'\d+(?:-\d+)*-[\u0621-\u064A]')
+
+
+def only_citation(text):
+    return not ARABIC.search(CITATION.sub('', text).replace('\u0640', ''))
 
 
 def key(path, line):
@@ -43,6 +54,8 @@ def collect(top, skip):
             for line in open(full, encoding='utf-8').read().split('\n'):
                 text = line.strip()
                 if text.startswith('//') or not ARABIC.search(text):
+                    continue
+                if only_citation(text):
                     continue
                 rows.add(key(rel, text))
     return sorted(rows)
