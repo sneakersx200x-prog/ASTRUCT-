@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/panelled_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'app_frame.dart';
 
 // The build-up, the slab, the method and the two checks are rows on the sheet,
 // and a row is a claim the engineer reads. These pump the screen with and
@@ -54,7 +55,12 @@ Future<void> _pump(WidgetTester tester, Map<String, Object?> fields) async {
   tester.view.physicalSize = const Size(1080, 4000);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(home: PanelledScreen()));
+  await tester.pumpWidget(
+    MaterialApp(
+      builder: (context, child) => appSheetScope(context, child),
+      home: const PanelledScreen(),
+    ),
+  );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 60));
 }

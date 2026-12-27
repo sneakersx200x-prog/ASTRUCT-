@@ -16,6 +16,7 @@ import 'package:astruct/project_store.dart';
 
 import 'full_project_fixture.dart';
 import 'schedule_materials_fixture.dart';
+import 'app_frame.dart';
 
 void main() {
   // The room designs on an isolate; a widget test's clock does not run one.
@@ -57,7 +58,12 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => appSheetScope(context, child),
+        home: const ChartsScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final label = find.text('b (mm)');

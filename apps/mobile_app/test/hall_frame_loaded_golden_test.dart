@@ -10,6 +10,7 @@ import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
 import 'schedule_materials_fixture.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   const files = {
@@ -29,6 +30,7 @@ Widget _wrap(Widget child) {
   final p = Palette.dark;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
+    builder: (context, child) => appSheetScope(context, child),
     theme: ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,

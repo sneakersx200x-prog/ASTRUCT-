@@ -149,7 +149,9 @@ void main() {
     expect(rows[1].cutMm, closeTo(125 + la, 1e-9));
     expect(rows[2].cutMm, closeTo(125 + la, 1e-9));
     expect(rows[5].cutMm, closeTo(slabPiMm(6000, p.mNegLong, p.mPosLong), 1e-9));
-    expect(rows[5].rule.contains('item ب'), isTrue);
+    // The row says which item it does not evaluate, in the sentence the
+    // reader sees. The capital is the sentence's, not the claim's.
+    expect(rows[5].rule.toLowerCase().contains('item ب'), isTrue);
   });
 
   test('a bar with no hook carries no hook credit', () {
@@ -162,6 +164,6 @@ void main() {
     expect(rows[1].ruleSource.contains('4-2-5-3-2'), isTrue);
     // The item this schedule does not evaluate is said on the row, not only in
     // the code: an unannounced conservatism is an error.
-    expect(rows[1].rule.contains('item ح'), isTrue);
+    expect(rows[1].rule.toLowerCase().contains('item ح'), isTrue);
   });
 }

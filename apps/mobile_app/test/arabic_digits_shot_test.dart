@@ -19,6 +19,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/layout_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -62,7 +63,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => appSheetScope(context, child),
+        home: const LayoutScreen(),
+      ),
+    );
     await tester.pump();
 
     await tester.scrollUntilVisible(
