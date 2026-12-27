@@ -653,6 +653,19 @@ const ExposureCondition kDefaultExposureCondition =
 const bool kExposureCoverConfirmed = true;
 
 /// One contributor to the cover: how much it asks for, and what it is.
+/// What sets a cover, and the table it comes from. Keys, because the screen
+/// prints them in the reader's language and an engine that stores the Arabic
+/// prints Arabic on an English page.
+const String kCoverFromFire = 'fire';
+const String kCoverFromFireTables = 'tables 2-25 / 2-26 / 2-28';
+const String kCoverFromEnvironment = 'environmental cover';
+const String kCoverFromEnvironmentTable = 'the exposure description';
+const String kCoverFromBond = 'bond';
+const String kCoverFromBondTable = 'table 4-13, by fcu';
+const String kCoverFromBarDiameter = 'the largest bar diameter';
+const String kCoverFromBarTable = 'table 4-13';
+const String kCoverNothingEntered = 'nothing entered';
+
 class CoverContributor {
   const CoverContributor({
     required this.mm,
@@ -699,33 +712,33 @@ GoverningCover coverGoverns({
     if (fireMm > 0)
       CoverContributor(
         mm: fireMm,
-        what: 'الحريق',
-        source: 'جدول 2-25 / 2-26 / 2-28',
+        what: kCoverFromFire,
+        source: kCoverFromFireTables,
       ),
     if (durabilityMm > 0)
       CoverContributor(
         mm: durabilityMm,
-        what: 'الغطاء البيئي',
-        source: '${ExposureCondition.table} — وصف التعرض',
+        what: kCoverFromEnvironment,
+        source: kCoverFromEnvironmentTable,
       ),
     if (absoluteMinMm > 0)
       CoverContributor(
         mm: absoluteMinMm,
-        what: 'التماسك',
-        source: 'جدول 4-13 — حسب fcu',
+        what: kCoverFromBond,
+        source: kCoverFromBondTable,
       ),
     if (largestBarMm > 0)
       CoverContributor(
         mm: largestBarMm,
-        what: 'قطر أكبر سيخ',
-        source: 'جدول 4-13',
+        what: kCoverFromBarDiameter,
+        source: kCoverFromBarTable,
       ),
   ];
   if (list.isEmpty) {
     return const GoverningCover(
       requiredMm: 0,
       contributors: [],
-      governing: 'مفيش مدخل',
+      governing: kCoverNothingEntered,
     );
   }
   var best = list.first;

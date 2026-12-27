@@ -100,7 +100,9 @@ class SheetField extends StatelessWidget {
           ),
           if (!empty && unit.isNotEmpty)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6),
+              // The unit sat on the field's own border: a value and its unit
+              // are two things and the gap says so.
+              padding: const EdgeInsetsDirectional.only(start: 10),
               child: Text(
                 unitOf(unit),
                 style: ts(context, size: 11, weight: FontWeight.w500, color: t.muted),

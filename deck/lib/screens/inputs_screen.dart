@@ -517,7 +517,7 @@ class _InputsScreenState extends State<InputsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         row(tr('Slab'), '${_num(c.slabMm)} ${unitOf('mm')}'),
-        row(tr('Beam'), '${_num(c.beamMm)} ${unitOf('mm')}', governs: g.governing == 'fire'),
+        row(tr('Beam'), '${_num(c.beamMm)} ${unitOf('mm')}', governs: _plain(g.governing) == _plain(kCoverFromFire)),
         row(tr('Column'), '${_num(c.columnMm)} ${unitOf('mm')}'),
         row(tr('Footing'), '${_num(c.footingMm)} ${unitOf('mm')}'),
         row(tr('Fire period'), '${_num(c.fireHours)} ${unitOf('h')}'),
@@ -540,10 +540,16 @@ class _InputsScreenState extends State<InputsScreen> {
 String _governingSource(GoverningCover g) {
   if (g.governing.isEmpty) return '';
   for (final CoverContributor c in g.contributors) {
-    if (c.what == g.governing) return '${c.what} · ${c.source}';
+    if (_plain(c.what) == _plain(g.governing)) {
+      return '${tr(c.what)} · ${tr(c.source)}';
+    }
   }
-  return g.governing;
+  return tr(g.governing);
 }
+
+/// Compare keys with their shaping marks stripped, so a key typed with a
+/// different form of the same letters is still the same key.
+String _plain(String s) => s.replaceAll(RegExp(r'[\u200B-\u200F\u2066-\u2069]'), '');
 
 String _num(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);

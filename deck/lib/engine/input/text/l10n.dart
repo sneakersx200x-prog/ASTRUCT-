@@ -1291,6 +1291,14 @@ const Map<String, String> _ar = {
   'What the tables also require': 'ما تشترطه الجداول أيضا',
   'durability': 'الديمومة',
   'fire': 'الحريق',
+  'tables 2-25 / 2-26 / 2-28': 'جداول \u20662-25\u2069 / \u20662-26\u2069 / \u20662-28\u2069',
+  'environmental cover': 'الغطاء البيئي',
+  'the exposure description': 'وصف التعرض',
+  'bond': 'التماسك',
+  'table 4-13, by fcu': 'جدول \u20664-13\u2069، حسب fcu',
+  'the largest bar diameter': 'قطر أكبر سيخ',
+  'table 4-13': 'جدول \u20664-13\u2069',
+  'nothing entered': 'مفيش مدخل',
   '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed': '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يطالب بحكم حريق',
   '{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})': '{0} {1} مم: لا يوجد صف حريق منقول عند {2} ساعة، فلا يطالب بحكم حريق ({3})',
   '{0} {1} mm: no fire requirement applies, and no fire verdict is claimed':
@@ -4239,6 +4247,14 @@ const Map<String, String> _ar = {
   'not saved in the project file, so the values below are defaults: {0}': 'مش محفوظة في ملف المشروع، فالقيم اللي تحت افتراضية: {0}',
   'every cover value is saved in the project file': 'كل قيم الغطاء محفوظة في ملف المشروع',
 
+  'the distribution of the storey forces on the resisting elements by their real stiffness, with the rigid walls': 'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية مع الحوائط الصلبة',
+  'the element forces from the earthquake are not computed here: the module gives the storey forces (F_i and V_i) and nothing more. Distributing them on the resisting elements needs the frame analysis with the real stiffnesses (8-7-3-2-3 p.137), and that is not implemented.': 'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار (F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
+  'the simplified method is allowed only for a building regular in both views': 'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+  'the building is irregular - the simplified method is refused by the text, and the alternative, a multi-mode analysis (8-7-3-3 p.139), is not implemented here. There is no base shear, no distribution and no drift from this module.': 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
+  // The cover tables, by name: the engine holds a key, and the Arabic keeps the
+  // isolate that stops the dash between the two numbers from being reordered.
+  'table 2-25': 'جدول \u20662-25\u2069',
+  'table 2-7': 'جدول \u20662-7\u2069',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

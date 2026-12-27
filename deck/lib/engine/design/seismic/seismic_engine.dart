@@ -342,6 +342,13 @@ enum VerticalCase {
 /// row that reads null as false has answered a question with silence.
 
 
+
+/// The two refusals the seismic run states about the analysis itself.
+const String kSeismicElementGapPrinted = 'the distribution of the storey forces on the resisting elements by their real stiffness, with the rigid walls';
+const String kSeismicElementGapMessage = 'the element forces from the earthquake are not computed here: the module gives the storey forces (F_i and V_i) and nothing more. Distributing them on the resisting elements needs the frame analysis with the real stiffnesses (8-7-3-2-3 p.137), and that is not implemented.';
+const String kSeismicIrregularPrinted = 'the simplified method is allowed only for a building regular in both views';
+const String kSeismicIrregularMessage = 'the building is irregular - the simplified method is refused by the text, and the alternative, a multi-mode analysis (8-7-3-3 p.139), is not implemented here. There is no base shear, no distribution and no drift from this module.';
+
 /// The refusals the seismic run states before it computes anything.
 const String kSeismicIsolationPrinted = 'the design spectrum is not enough for buildings on rubber bearings or dampers';
 const String kSeismicIsolationMessage = 'the building is base-isolated or damped, and chapter eight does not cover it: there is no calculation with a spectrum that was not made for this case.';
@@ -869,13 +876,8 @@ class SeismicColumnActions {
     // including Eq 8-18, run on to 138. The distribution this gap names is the
     // clause's own subject, so the page is the page the clause opens on.
     page: 'p.137',
-    printed:
-        'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
-        'مع الحوائط الصلبة',
-    message:
-        'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
-        '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
+    printed: kSeismicElementGapPrinted,
+    message: kSeismicElementGapMessage,
     codeRefusal: false,
   );
 
@@ -1061,11 +1063,8 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-7-3-2-1',
           page: 'p.136',
-          printed: 'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
-          message:
-              'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
-              'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
-              'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
+          printed: tr(kSeismicIrregularPrinted),
+          message: tr(kSeismicIrregularMessage),
         ),
       );
       return stop(SeismicStatus.refused);
