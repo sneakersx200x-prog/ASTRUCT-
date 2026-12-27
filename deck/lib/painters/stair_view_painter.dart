@@ -29,6 +29,27 @@ import '../theme/tokens.dart';
 import 'draw_utils.dart';
 import 'drawing_scale.dart';
 
+/// The scale each stair view is printed at, on the A3 sheet.
+///
+/// Fixed, and printed: a view that fills whatever box it is given has a
+/// different scale on every sheet, so nothing can be measured off the paper and
+/// no scale can honestly be written on it. Each number was chosen so the view
+/// fits the sheet's margin box with room for its labels, measured from the
+/// model's own extent - not fitted after the fact.
+const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
+  'PLAN': PaperScale(1 / 10),
+  'SIDE VIEW': PaperScale(1 / 25),
+  // The elevation is a storey tall: 3.00 m at 1:10 is 300 mm and the sheet has
+  // 277 mm between its margins, so it prints at 1:20 and measures 150 mm.
+  'ELEVATION': PaperScale(1 / 20),
+  'SECTION': PaperScale(1 / 5),
+  'DETAIL A': PaperScale(1 / 2),
+};
+
+/// The scale a view prints at, by its title.
+PaperScale stairSheetScale(StairView v) =>
+    kStairSheetScales[v.title] ?? const PaperScale(1 / 20);
+
 /// Draws one [StairView]. Nothing here decides what the stair is.
 class StairViewPainter extends CustomPainter {
   StairViewPainter({

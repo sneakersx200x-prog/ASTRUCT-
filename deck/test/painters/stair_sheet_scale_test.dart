@@ -1,0 +1,81 @@
+// The stair sheet: every view at its printed scale, and every view inside the
+// sheet at it.
+//
+// A view fitted to whatever box it is given has a different scale on every
+// sheet, so the scale cannot be written on the paper honestly. The scales are
+// fixed here, and the check is the drawn extent against the sheet's margin box.
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/stair/stair_detailing.dart';
+import 'package:astruct/engine/design/stair/stair_drawings.dart';
+import 'package:astruct/engine/design/stair/stair_engine.dart';
+import 'package:astruct/engine/design/stair/stair_space.dart';
+import 'package:astruct/painters/drawing_scale.dart';
+import 'package:astruct/painters/stair_view_painter.dart';
+import 'package:astruct/theme/tokens.dart';
+
+StairSheets _sheets() {
+  const StairSpaceInput space = StairSpaceInput();
+  final StairDetail d = StairDetailer.detail(
+    spaceInput: space,
+    base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+    space: StairSpaceSolver.solve(space),
+  );
+  return StairDrawing.sheets(d);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('every view fits the A3 sheet at the scale it prints', () {
+    final double w = DrawingScale.pxForMm(DrawingScale.a3WidthMm);
+    final double h = DrawingScale.pxForMm(DrawingScale.a3HeightMm);
+    const double marginMm = 10;
+    final double margin = DrawingScale.pxForMm(marginMm);
+
+    for (final StairView v in _sheets().all) {
+      final PaperScale scale = stairSheetScale(v);
+      final DrawingScale sheet = DrawingScale.onSheet(
+        widthMm: DrawingScale.a3WidthMm,
+        px: w,
+        scale: scale,
+      );
+      final StairViewPainter p = StairViewPainter(
+        view: v,
+        t: AppTokens.dark,
+        paper: sheet,
+        labelStyle: const TextStyle(fontFamily: 'Roboto'),
+      );
+      p.paint(Canvas(ui.PictureRecorder()), Size(w, h));
+
+      // The extent the view takes on paper, from the model's own numbers and
+      // the scale it prints at.
+      double minX = double.infinity, maxX = -double.infinity;
+      double minY = double.infinity, maxY = -double.infinity;
+      for (final SheetSeg s in v.segs) {
+        minX = s.a.x < minX ? s.a.x : minX;
+        maxX = s.a.x > maxX ? s.a.x : maxX;
+        minY = s.a.y < minY ? s.a.y : minY;
+        maxY = s.a.y > maxY ? s.a.y : maxY;
+      }
+      final double paperW = (maxX - minX) * scale.paperPerModel;
+      final double paperH = (maxY - minY) * scale.paperPerModel;
+      expect(
+        paperW,
+        lessThanOrEqualTo(DrawingScale.a3WidthMm - 2 * marginMm),
+        reason: '${v.title} at ${scale.label} is $paperW mm wide',
+      );
+      expect(
+        paperH,
+        lessThanOrEqualTo(DrawingScale.a3HeightMm - 2 * marginMm),
+        reason: '${v.title} at ${scale.label} is $paperH mm tall',
+      );
+      // And the sheet prints that scale, not one it worked out.
+      expect(sheet.scaleLabel, scale.label);
+      expect(margin, greaterThan(0));
+    }
+  });
+}
