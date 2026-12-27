@@ -732,26 +732,28 @@ class SlabInputs {
         'Slabs!I18',
       ),
       Computed(
-        pickText(
-                'الحد الأدنى للتسليح',
-                'Minimum steel As,min',
-              ),
-        as == null ? '—' : as.toStringAsFixed(1),
+        pickText('الحد الأدنى للتسليح', 'Minimum steel As,min'),
+        as.toStringAsFixed(1),
         'mm²/m',
         'MAX(0.6·1000·t/fy, 0.0015·1000·t, sl_k·1000·t, rho_s·1000·t)',
         // The clause is cited, and the row stays REVIEW: two points of the rule
         // are not applied as written. Saying CODE-VERIFIED here would claim a
         // rule the app does not follow.
-        as == null ? Verification.review : Verification.review,
-        as == null
-            ? pickText(
-                'فرع fy ≤ 280 غير منقول',
-                'the fy ≤ 280 branch of rho_s is not transcribed',
-              )
-            : pickText(
-                'مراجعة: رتبة الحديد بتتاخد من fy مش من نوع الحديد، وده مفتوح لحد ما قراية نوع الحديد تدخل. والمساحة هي القطاع الخرساني الفعلي Ac − 1000 t لشريط متر، زي ما البند بيقول.\nSlabs!I19 · sl_k = Tables!C22 · rho_s = Loads!C19 · cl 6-2-1-2-3 ¶1 · pp 6-6..6-7',
-                'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather than from the steel type, which is open until the steel-type read lands. The area is the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
-              ),
+        Verification.review,
+        pickText(
+          'Slabs!I19 · sl_k = Tables!C22 · rho_s = Loads!C19 · cl 6-2-1-2-3 ¶1 · pp 6-6..6-7. '
+          'مراجعة: رتبة الحديد بتتاخد من fy مش من نوع الحديد، وده مفتوح لحد ما قراية نوع الحديد تدخل. '
+          'والمساحة هي القطاع الخرساني الفعلي Ac − 1000 t لشريط متر، زي ما البند بيقول. '
+          'وفرع fy ≤ 280 في rho_s (اللي هو sl_pm في الشيت، ومش منقول) بيكتب 0.6/f_y، '
+          'وده أول حد في الـMAX ده زي ما هو واقف، فالفرع ده مش قادر يغيّر القيمة في أي اتجاه.',
+          "Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; "
+          'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
+          'than from the steel type, which is open until the steel-type read lands. The area is '
+          'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it. '
+          'The fy ≤ 280 branch of rho_s (the workbook\'s sl_pm, not transcribed) reads 0.6/f_y, '
+          'which is the first term of this MAX as it stands, so that branch cannot change the '
+          'value either way.',
+        ),
       ),
       Computed(
         pickText(
