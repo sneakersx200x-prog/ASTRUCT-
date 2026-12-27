@@ -1,3 +1,4 @@
+import 'report/doc_l10n.dart' show docAr;
 import 'app_state.dart';
 import 'punching_engine.dart';
 
@@ -4871,6 +4872,27 @@ const Map<String, String> _units = {
 /// English, which is visible on a render but invisible in a diff: this is the
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
+
+/// One phrase in the interface's language, from either dictionary.
+///
+/// Not called `localized`: that name is already the pipe helper in
+/// `design/sheet_scaffold.dart`, which splits «عربي|english» inside one string,
+/// and two functions with one name made every screen that imports both
+/// ambiguous.
+///
+/// The screen dictionaries come first and the report's second, in that order on
+/// purpose: the interface was built on `_ar`, and a sentence the report writer
+/// registered must not shadow a screen's own wording. A key that lives only in
+/// the report's dictionary still resolves here, which is what keeps a screen
+/// from falling back to English for a phrase the document already knows.
+String localizedOrDoc(String key) {
+  if (!isArabic) return key;
+  final own = _ar[key];
+  if (own != null) return own.contains('{') ? own : ltrRefs(own);
+  final doc = docAr[key];
+  if (doc != null) return doc.contains('{') ? doc : ltrRefs(doc);
+  return key;
+}
 
 String tr(String en) {
   final s = _ar[en] ?? en;
