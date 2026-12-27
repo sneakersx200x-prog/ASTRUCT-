@@ -83,42 +83,42 @@ class SlabReport {
   }
 
   List<ReportSection> get sections => [
-    ReportSection('Geometry', [
-      _row('Clear span, short direction', _f(panel.spanM * 1000), 'mm',
-          'inputs'),
-      _row('Panel ratio', _f2(panel.ratio), '', 'long / short'),
-      _row('Thickness entered', _f(inputs.thickness), 'mm', 'inputs'),
-      _row('Cover', _f(inputs.cover), 'mm', 'inputs'),
-      _row('Bar diameter', _f(inputs.barDiameter), 'mm', 'inputs'),
+    ReportSection(say('Geometry'), [
+      _row(say('Clear span, short direction'), _f(panel.spanM * 1000), 'mm',
+          say('inputs')),
+      _row(say('Panel ratio'), _f2(panel.ratio), '', say('long / short')),
+      _row(say('Thickness entered'), _f(inputs.thickness), 'mm', say('inputs')),
+      _row(say('Cover'), _f(inputs.cover), 'mm', say('inputs')),
+      _row(say('Bar diameter'), _f(inputs.barDiameter), 'mm', say('inputs')),
     ]),
-    ReportSection('Materials', [
-      _row('Concrete fcu', _f(inputs.fcu), 'MPa', 'inputs', 'CODE-VERIFIED'),
-      _row('Steel fy', _f(inputs.fy), 'MPa', 'inputs', 'CODE-VERIFIED'),
+    ReportSection(say('Materials'), [
+      _row(say('Concrete fcu'), _f(inputs.fcu), 'MPa', say('inputs'), 'CODE-VERIFIED'),
+      _row(say('Steel fy'), _f(inputs.fy), 'MPa', say('inputs'), 'CODE-VERIFIED'),
     ]),
-    ReportSection('Minimum thickness', [
-      _row('Required', _f(panel.minThickness.requiredMm), 'mm',
+    ReportSection(say('Minimum thickness'), [
+      _row(say('Required'), _f(panel.minThickness.requiredMm), 'mm',
           panel.minThickness.clause),
-      _row('Table 4-10 waiver at', _f(panel.waiverRequiredMm), 'mm',
-          panel.waiverApplies ? 'applies to this panel' : 'not reached'),
-      _row('Thickness check', panel.thicknessOk ? 'PASS' : 'FAIL', '',
+      _row(say('Table 4-10 waiver at'), _f(panel.waiverRequiredMm), 'mm',
+          panel.waiverApplies ? say('applies to this panel') : say('not reached')),
+      _row(say('Thickness check'), panel.thicknessOk ? say('PASS') : say('FAIL'), '',
           panel.minThickness.verdict(inputs.thickness), 'CODE-VERIFIED'),
     ]),
-    ReportSection('Flexure', [
-      _row('M+', _f2(panel.mPos), 'kN.m/m', 'span moment'),
-      _row('M-', _f2(panel.mNeg), 'kN.m/m', 'support moment'),
-      _row('As+ required', _f(panel.asPos), 'mm2/m',
+    ReportSection(say('Flexure'), [
+      _row(say('M+'), _f2(panel.mPos), 'kN.m/m', say('span moment')),
+      _row(say('M-'), _f2(panel.mNeg), 'kN.m/m', say('support moment')),
+      _row(say('As+ required'), _f(panel.asPos), 'mm2/m',
           'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm'),
-      _row('As- required', _f(panel.asNeg), 'mm2/m',
+      _row(say('As- required'), _f(panel.asNeg), 'mm2/m',
           'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm'),
-      _row('As min', _f(panel.asMinPerMetreMm2), 'mm2/m', 'cl. 6-2-1-2-3'),
-      _row('Moment limit', _f2(panel.muLim), 'kN.m/m', 'cl. 6-2-1-2'),
-      _row('Flexure check', panel.flexureOk ? 'PASS' : 'FAIL', '', '',
+      _row(say('As min'), _f(panel.asMinPerMetreMm2), 'mm2/m', 'cl. 6-2-1-2-3'),
+      _row(say('Moment limit'), _f2(panel.muLim), 'kN.m/m', 'cl. 6-2-1-2'),
+      _row(say('Flexure check'), panel.flexureOk ? say('PASS') : say('FAIL'), '', '',
           'ARITHMETIC ONLY'),
     ]),
-    ReportSection('Shear', [
-      _row('q', _f2(panel.q), 'N/mm2', 'at d from the face'),
-      _row('qcu', _f2(panel.qcu), 'N/mm2', 'cl. 6-2-1-2-4'),
-      _row('Shear check', panel.shearOk ? 'PASS' : 'FAIL', '', '',
+    ReportSection(say('Shear'), [
+      _row(say('q'), _f2(panel.q), 'N/mm2', say('at d from the face')),
+      _row(say('qcu'), _f2(panel.qcu), 'N/mm2', 'cl. 6-2-1-2-4'),
+      _row(say('Shear check'), panel.shearOk ? say('PASS') : say('FAIL'), '', '',
           'ARITHMETIC ONLY'),
     ]),
   ];
@@ -133,18 +133,23 @@ class SlabReport {
         tag: tag,
       );
 
+  /// The sheet's words, from the dictionary: a page that is Arabic says
+  /// 'الانحناء', not 'Flexure', and this writer does not carry its own copy of
+  /// the language.
+  String say(String key) => docTr(lang, key);
+
   static String _f(double v) => v.toStringAsFixed(0);
   static String _f2(double v) => v.toStringAsFixed(2);
 
   ReportDoc get doc => ReportDoc(
     projectName: projectName,
-    title: 'SLAB DESIGN SHEET',
-    subtitle: member,
+    title: say('SLAB DESIGN SHEET'),
+    subtitle: say(member),
     // Revision, date and sheet count are in the title block above this strip.
     // Printed here as well they were two statements of the same fact, and a
     // reader has to decide which one is current.
-    meta: const [
-      ReportRow(label: 'Source', value: 'engine · slab'),
+    meta: [
+      ReportRow(label: say('Source'), value: say('engine · slab')),
     ],
     sections: sections,
     verdictWord: verdictWord,
@@ -174,12 +179,15 @@ class SlabReport {
     return ReportShell.page(
       f: f,
       lang: lang,
-      member: member,
+      member: say(member),
       // The basis first, then the two numbers a reader checks the rest
       // against: the sheet says what code it was designed to, and on what.
-      subtitle: 'ECP 203-2025 · one-way solid slab · one panel · '
-          '${_f(inputs.thickness)} mm · fcu ${_f(inputs.fcu)} · '
-          'fy ${_f(inputs.fy)}',
+      subtitle: docTrf(
+        lang,
+        'ECP 203-2025 · one-way solid slab · one panel · {0} mm · fcu {1} · '
+            'fy {2}',
+        [_f(inputs.thickness), _f(inputs.fcu), _f(inputs.fy)],
+      ),
       projectName: projectName,
       revision: revision,
       date: date ?? DateTime.now(),
