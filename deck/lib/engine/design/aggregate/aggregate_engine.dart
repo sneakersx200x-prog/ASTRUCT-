@@ -720,7 +720,10 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: absoluteMinMm,
         what: 'التماسك',
-        source: 'جدول 4-13 — حسب fcu',
+        // TODO: clause not identified. جدول ٤-١٣ is a cover by exposure class;
+        // it has no bond row and no f_cu decision column, so this contributor
+        // cites no clause until one is found. It is fed 0 from the only caller.
+        source: 'clause not identified (TODO)',
       ),
     if (largestBarMm > 0)
       CoverContributor(
@@ -969,22 +972,57 @@ class CoverRequirement {
   bool get barGoverns => barMm > tableMm;
 }
 
-/// Exposure class 1 to 4 and fcu give the table's cover: 20/20, 20/25, 25/30,
-/// 35/40 for fcu above 25 and at or below 25. The cover is never less than the
-/// largest bar.
-CoverRequirement codeCover({
+/// جدول (٤-١٣) ص.٤-٧٢ «الحد الأدنى لسمك الغطاء الخرساني», read at 400 and
+/// 600 dpi from PDF 152. Two column pairs, and each is a separate function:
+///
+///   general column — «عام لجميع العناصر عدا الحوائط والبلاطات المصمتة»:
+///     class 1: 25/20 · class 2: 30/25 · class 3: 35/30 · class 4: 45/40
+///   walls and solid slabs column — «للحوائط والبلاطات المصمتة»:
+///     class 1: 20/20 · class 2: 25/20 · class 3: 30/25 · class 4: 40/35
+///
+/// Each pair is written f_cu at or below 25 / above 25. The general column is
+/// five millimetres more than the walls column in seven of the eight cells; the
+/// exception is class 1 above 25, where both print 20.
+/// The footnote binds both columns: the cover is never less than the largest
+/// bar diameter.
+CoverRequirement generalCodeCover({
   required int exposure,
   required double fcu,
   required double largestBarMm,
+}) =>
+    _codeCoverFrom(
+      exposure: exposure,
+      fcu: fcu,
+      largestBarMm: largestBarMm,
+      below25: const [25.0, 30.0, 35.0, 45.0],
+      above25: const [20.0, 25.0, 30.0, 40.0],
+    );
+
+/// The walls and solid slabs column of جدول (٤-١٣) ص.٤-٧٢. See
+/// [generalCodeCover] for the table as printed.
+CoverRequirement wallsCodeCover({
+  required int exposure,
+  required double fcu,
+  required double largestBarMm,
+}) =>
+    _codeCoverFrom(
+      exposure: exposure,
+      fcu: fcu,
+      largestBarMm: largestBarMm,
+      below25: const [20.0, 25.0, 30.0, 40.0],
+      above25: const [20.0, 20.0, 25.0, 35.0],
+    );
+
+CoverRequirement _codeCoverFrom({
+  required int exposure,
+  required double fcu,
+  required double largestBarMm,
+  required List<double> below25,
+  required List<double> above25,
 }) {
   final e = exposure.clamp(1, 4);
   final above = fcu > 25;
-  final table = switch (e) {
-    1 => 20.0,
-    2 => above ? 20.0 : 25.0,
-    3 => above ? 25.0 : 30.0,
-    _ => above ? 35.0 : 40.0,
-  };
+  final table = (above ? above25 : below25)[e - 1];
   final required = math.max(table, largestBarMm);
   return CoverRequirement(
     tableMm: table,

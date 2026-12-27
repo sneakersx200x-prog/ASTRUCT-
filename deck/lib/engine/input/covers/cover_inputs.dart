@@ -79,6 +79,7 @@ class CoverField {
     required this.sourceCell,
     this.durabilityMinimumMm = 0,
     this.fireValueTranscribed = true,
+    this.fireNotPermitted = false,
     this.tableName = '',
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
@@ -130,6 +131,11 @@ class CoverField {
   final String sourceCell;
 
   bool get fireApplies => fireMinimumMm > 0;
+
+  /// The table prints a dash here: the element and period are not a permitted
+  /// combination at all. This is a verdict of its own, not a missing number —
+  /// a bigger cover does not buy a rating the table does not grant.
+  final bool fireNotPermitted;
 
   /// The equivalent cover the plaster adds, per the note: 0.6 of its thickness
   /// for cement mortar, capped at 25 mm for lightweight insulating plaster.
@@ -266,6 +272,7 @@ class CoverInputs {
       plasterMm: beamPlasterMm,
       plasterType: beamPlasterType,
       fireMinimumMm: _beamFireCoverMm,
+      fireNotPermitted: beamTwoHourImpossible,
       fireValueTranscribed: _beamFireCoverMm > 0,
       durabilityMinimumMm: durabilityCoverMm,
       table: _beamTableText,
@@ -396,6 +403,23 @@ class CoverInputs {
 
   /// Prestressed members use their own rows, which are not transcribed.
   bool get fireVerdictAvailable => !prestressed;
+
+  /// The fire cover the tables ask of the members this project holds: the
+  /// largest of the rows, because one entered cover has to satisfy all of them.
+  /// The screen reads this, not a member's entered cover — the entered value is
+  /// what the engineer typed, not what the table asks.
+  double get governingFireMinimumMm {
+    if (fireHours <= 0) return 0;
+    var mm = 0.0;
+    for (final f in fields) {
+      if (f.fireMinimumMm > mm) mm = f.fireMinimumMm;
+    }
+    return mm;
+  }
+
+  /// True where the table prints a dash for a member this project holds: the
+  /// member and the period are not a combination the table permits.
+  bool get anyFireNotPermitted => fields.any((f) => f.fireNotPermitted);
 
   CoverField get slab => fields[0];
   CoverField get beam => fields[1];

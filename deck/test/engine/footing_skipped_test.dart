@@ -14,6 +14,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/design/column/effective_length.dart';
 
 const _config = FootingsConfig(
   qAllow: 250,
@@ -36,7 +37,12 @@ void main() {
   });
 
   test('a project with grades gets a footing under every column', () {
-    final d = footingsForModel(BuildingModel(), config: _config);
+    final d = footingsForModel(
+      BuildingModel(),
+      config: _config,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
     expect(d.missing, isEmpty);
     expect(d.skipped, isEmpty);
     expect(d.results, isNotEmpty);
@@ -49,7 +55,12 @@ void main() {
 
   test('every column in the model is either designed or named', () {
     final model = BuildingModel();
-    final d = footingsForModel(model, config: _config);
+    final d = footingsForModel(
+      model,
+      config: _config,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
     final designed = d.inputs.map((i) => i.code.split('-').first).toSet();
     final named = d.skipped.map((s) => s.column).toSet();
     // No column is both, and the union covers what the column design produced.

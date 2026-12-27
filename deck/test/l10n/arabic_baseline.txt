@@ -41,35 +41,23 @@ lib/engine/design/aggregate/aggregate_engine.dart	'${_mm(table)} مم من ال�
 lib/engine/design/aggregate/aggregate_engine.dart	'${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
 lib/engine/design/aggregate/aggregate_engine.dart	'${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
 lib/engine/design/aggregate/aggregate_engine.dart	'${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
-lib/engine/design/aggregate/aggregate_engine.dart	'(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
 lib/engine/design/aggregate/aggregate_engine.dart	'(${req.governing}) — الحديد ده مش هيتصب';
 lib/engine/design/aggregate/aggregate_engine.dart	'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
 lib/engine/design/aggregate/aggregate_engine.dart	'البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
 lib/engine/design/aggregate/aggregate_engine.dart	'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
 lib/engine/design/aggregate/aggregate_engine.dart	'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من $governing. '
-lib/engine/design/aggregate/aggregate_engine.dart	'بدل ما نستعير صف عنصر تاني',
 lib/engine/design/aggregate/aggregate_engine.dart	'بيدخل جوه ${_mm(0)} — القطاع نفسه محتاج مراجعة';
 lib/engine/design/aggregate/aggregate_engine.dart	'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
-lib/engine/design/aggregate/aggregate_engine.dart	'صف متوسط الوزن في ${ColumnDimensionCheck.table} مش مقروء في نسختنا، '
 lib/engine/design/aggregate/aggregate_engine.dart	'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
 lib/engine/design/aggregate/aggregate_engine.dart	'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
 lib/engine/design/aggregate/aggregate_engine.dart	'غالبا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
 lib/engine/design/aggregate/aggregate_engine.dart	'غالبا متوسط الوزن (طفلة ممددة أو خبث) — يتأكد من التقرير',
-lib/engine/design/aggregate/aggregate_engine.dart	'فمفيش حكم على بعد العمود',
-lib/engine/design/aggregate/aggregate_engine.dart	'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
 lib/engine/design/aggregate/aggregate_engine.dart	'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
-lib/engine/design/aggregate/aggregate_engine.dart	'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
-lib/engine/design/aggregate/aggregate_engine.dart	'متوسط الوزن مش مقروء في نسختنا، فمفيش حكم بدل ما ناخد رقمه'
 lib/engine/design/aggregate/aggregate_engine.dart	'مفيش حل بالمقاسات المتاحة: مش صفوف ولا قطر أصغر ولا توسيع '
-lib/engine/design/aggregate/aggregate_engine.dart	'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
-lib/engine/design/aggregate/aggregate_engine.dart	'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
 lib/engine/design/aggregate/aggregate_engine.dart	'هيعشّش بين الأسياخ.',
 lib/engine/design/aggregate/aggregate_engine.dart	'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
 lib/engine/design/aggregate/aggregate_engine.dart	: 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
-lib/engine/design/aggregate/aggregate_engine.dart	: 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
 lib/engine/design/aggregate/aggregate_engine.dart	: 'أقل مسافة صافية بين الأسياخ (b)',
-lib/engine/design/aggregate/aggregate_engine.dart	: 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي أقل بُعد ٢٥٠ مم عند ساعتين',
-lib/engine/design/aggregate/aggregate_engine.dart	: 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
 lib/engine/design/aggregate/aggregate_engine.dart	: 'الحد الأقصى في الخرسانة المسلحة',
 lib/engine/design/aggregate/aggregate_engine.dart	: 'المسافة الصافية ${_iso(_mm(actual))} مم أقل من المطلوب '
 lib/engine/design/aggregate/aggregate_engine.dart	: 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
@@ -77,11 +65,7 @@ lib/engine/design/aggregate/aggregate_engine.dart	: 'المقاس ${_mm(i.nomina
 lib/engine/design/aggregate/aggregate_engine.dart	: 'تلتين المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
 lib/engine/design/aggregate/aggregate_engine.dart	: 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
-lib/engine/design/aggregate/aggregate_engine.dart	? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'أقل مسافة صافية بين الحزم (a)'
-lib/engine/design/aggregate/aggregate_engine.dart	? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
-lib/engine/design/aggregate/aggregate_engine.dart	? 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي مقروء (٢٥٠ مم عند ساعتين) وصف '
-lib/engine/design/aggregate/aggregate_engine.dart	? 'الجدول يفصل صفين: سيليسي، وكربوناتي أو متوسط الوزن. صف السليسي مش مقروء في '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
 lib/engine/design/aggregate/aggregate_engine.dart	? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
@@ -122,7 +106,6 @@ lib/engine/design/aggregate/aggregate_engine.dart	reason: 'المسافة الص
 lib/engine/design/aggregate/aggregate_engine.dart	reason: 'سمك البلاطة غير مُدخل، فالحد مش محسوب',
 lib/engine/design/aggregate/aggregate_engine.dart	source: '${ExposureCondition.table} — وصف التعرض',
 lib/engine/design/aggregate/aggregate_engine.dart	source: 'جدول 2-25 / 2-26 / 2-28',
-lib/engine/design/aggregate/aggregate_engine.dart	source: 'جدول 4-13 — حسب fcu',
 lib/engine/design/aggregate/aggregate_engine.dart	source: 'جدول 4-13',
 lib/engine/design/aggregate/aggregate_engine.dart	static const String clause = 'جدول 4-13';
 lib/engine/design/aggregate/aggregate_engine.dart	static const String table = 'جدول 2-21';
@@ -976,7 +959,7 @@ lib/engine/design/walls/walls_engine.dart	' · والشيت مفيهوش خان�
 lib/engine/design/walls/walls_engine.dart	' · والغطاء ${fmt(cReq, 0)} مم مقابل ${fmt(clearCover, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
 lib/engine/design/walls/walls_engine.dart	' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
 lib/engine/design/walls/walls_engine.dart	' · ولو زاد: كانتون مغلق ≥ ٨ مم أو ٠٫٢٥ من قطر السيخ الرأسي أيهما أكبر، مخترق لسمك الحائط، '
-lib/engine/design/walls/walls_engine.dart	' · و٢٥ مم دي بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+lib/engine/design/walls/walls_engine.dart	' · و٢٥ مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList',
 lib/engine/design/walls/walls_engine.dart	' — ${ok ? "مقبول" : "مرفوض"}',
 lib/engine/design/walls/walls_engine.dart	'${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} ك.ن أقل من 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن (6-8-3-5-ب، p.6-93)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} ك.ن ≥ 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن، فالشرط اللي بيسمح بإهمالها مش متحقق (6-8-3-5-ب، p.6-93)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
 lib/engine/design/walls/walls_engine.dart	'${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
@@ -1047,7 +1030,7 @@ lib/engine/design/walls/walls_engine.dart	'للزلازل (6-8-3-1(ب))، فشر
 lib/engine/design/walls/walls_engine.dart	'ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
 lib/engine/design/walls/walls_engine.dart	'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
 lib/engine/design/walls/walls_engine.dart	'محتاج: Q_u — قوة القص التصميمية (ك.ن). مفيش خانة قص في الشيت، والقيمة من التحليل',
-lib/engine/design/walls/walls_engine.dart	'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+lib/engine/design/walls/walls_engine.dart	'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList لفئات ١-٤',
 lib/engine/design/walls/walls_engine.dart	'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
 lib/engine/design/walls/walls_engine.dart	'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
 lib/engine/design/walls/walls_engine.dart	'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول 2-29 p.2-41',
@@ -1362,6 +1345,7 @@ lib/screens/inputs_screen.dart	subtitle: 'الركام الاسمي ${_num(input
 lib/screens/inputs_screen.dart	title: 'الغطاء',
 lib/screens/inputs_screen.dart	title: 'فحوص الركام',
 lib/screens/inputs_screen.dart	unit: 'مم',
+lib/screens/inputs_screen.dart	unit: refused ? '' : 'مم',
 lib/screens/placeholder_screen.dart	'شاشة هذه الوحدة هي الخطوة التالية. كروت ورسومات الداشبورد قابلة لإعادة الاستخدام هنا.',
 lib/screens/placeholder_screen.dart	context.tr('Coming next', 'قريبًا'),
 lib/shell/app_shell.dart	'بيانات تجريبية — مش حساب تصميم',

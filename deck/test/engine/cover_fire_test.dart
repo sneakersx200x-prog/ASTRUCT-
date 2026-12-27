@@ -71,4 +71,43 @@ void main() {
     expect(beamCover(300, true), 30);
     expect(beamCover(300, false), 30);
   });
+
+  // A dash in جدول ٢-٢٦ is not a missing number, it is a refusal: the section
+  // and the period are not a combination the table permits. A verdict of its
+  // own, so a screen can say so instead of printing a larger cover.
+  test('a dash is a verdict, not a zero', () {
+    CoverField beam(double width, bool continuous) => CoverInputs(
+      beamWidthMm: width,
+      beamContinuous: continuous,
+      fireHours: 2,
+    ).fields.firstWhere((f) => f.key == 'beam');
+
+    final refused = beam(200, false);
+    expect(refused.fireNotPermitted, isTrue);
+    expect(refused.fireApplies, isFalse);
+    expect(refused.fireMinimumMm, 0);
+
+    final allowed = beam(200, true);
+    expect(allowed.fireNotPermitted, isFalse);
+    expect(allowed.fireApplies, isTrue);
+    expect(allowed.fireMinimumMm, 30);
+
+    // A period the table does not print at all is not a refusal either.
+    final off = CoverInputs(beamWidthMm: 200, fireHours: 3)
+        .fields
+        .firstWhere((f) => f.key == 'beam');
+    expect(off.fireNotPermitted, isFalse);
+  });
+
+  // The screen used to read the beam cover the engineer typed as the fire
+  // requirement, so the tables never reached the card. The engine now answers
+  // for the members the project holds, and this pins the number it gives.
+  test('the governing fire cover comes from the tables, not the entered value', () {
+    const entered = CoverInputs(slabMm: 20, beamMm: 25, columnMm: 25);
+    expect(entered.governingFireMinimumMm, 40); // the column row asks 40 at 2 h
+    expect(entered.beamMm, 25); // what was typed, and not the requirement
+    expect(entered.anyFireNotPermitted, isFalse);
+    // No period entered is not a two-hour building.
+    expect(const CoverInputs(fireHours: 0).governingFireMinimumMm, 0);
+  });
 }

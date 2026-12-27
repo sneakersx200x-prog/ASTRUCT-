@@ -237,12 +237,31 @@ void main() {
     expect(unknown.review, isTrue);
   });
 
-  test('the cover comes from table 4-13 and never falls under the bar', () {
-    expect(codeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
-    expect(codeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);
-    expect(codeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 25);
-    expect(codeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 40);
-    final byBar = codeCover(exposure: 1, fcu: 30, largestBarMm: 25);
+  test('both columns of table 4-13, all eight cells, and the bar footnote', () {
+    // جدول (٤-١٣) ص.٤-٧٢ (PDF 152), read at 400 and 600 dpi. Each cell is
+    // general then walls, f_cu <= 25 then > 25:
+    // class 1: 25/20 general, 20/20 walls
+    expect(generalCodeCover(exposure: 1, fcu: 20, largestBarMm: 12).requiredMm, 25);
+    expect(generalCodeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
+    expect(wallsCodeCover(exposure: 1, fcu: 20, largestBarMm: 12).requiredMm, 20);
+    expect(wallsCodeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
+    // class 2: 30/25 general, 25/20 walls
+    expect(generalCodeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 30);
+    expect(generalCodeCover(exposure: 2, fcu: 30, largestBarMm: 12).requiredMm, 25);
+    expect(wallsCodeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);
+    expect(wallsCodeCover(exposure: 2, fcu: 30, largestBarMm: 12).requiredMm, 20);
+    // class 3: 35/30 general, 30/25 walls
+    expect(generalCodeCover(exposure: 3, fcu: 25, largestBarMm: 12).requiredMm, 35);
+    expect(generalCodeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 30);
+    expect(wallsCodeCover(exposure: 3, fcu: 25, largestBarMm: 12).requiredMm, 30);
+    expect(wallsCodeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 25);
+    // class 4: 45/40 general, 40/35 walls
+    expect(generalCodeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 45);
+    expect(generalCodeCover(exposure: 4, fcu: 40, largestBarMm: 12).requiredMm, 40);
+    expect(wallsCodeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 40);
+    expect(wallsCodeCover(exposure: 4, fcu: 40, largestBarMm: 12).requiredMm, 35);
+    // The footnote: 25 mm bar over a 20 mm cell -> 25 governs.
+    final byBar = generalCodeCover(exposure: 1, fcu: 30, largestBarMm: 25);
     expect(byBar.requiredMm, 25);
     expect(byBar.barGoverns, isTrue);
   });

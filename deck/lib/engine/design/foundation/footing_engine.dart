@@ -1,5 +1,6 @@
 import '../model/building_model.dart';
 import '../column/column_engine.dart';
+import '../column/effective_length.dart';
 import '../misc/frame3_for_model.dart';
 import '../../input/tools/development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
@@ -1634,6 +1635,13 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
 FootingsDesign footingsForModel(
   BuildingModel model, {
   FootingsConfig config = const FootingsConfig(),
+  // The end condition at each end of the columns these footings stand on,
+  // cl 1-5-4-6, p.6-45: the footing takes the column's own base numbers, and a
+  // column with no stated ends has no base numbers to take. Passed through
+  // rather than defaulted, so a footing set is never sized on a ratio the
+  // project did not state.
+  ColumnEndCase? topEndCase,
+  ColumnEndCase? bottomEndCase,
   // The lateral cases the column design inside this takes. Empty keeps the
   // design on gravity, which is what a project with no seismic case gets; a
   // project that has one gets the same sections here as on the column screen,
@@ -1651,6 +1659,8 @@ FootingsDesign footingsForModel(
       fcu: config.fcu,
       fy: config.fy,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
+      topEndCase: topEndCase,
+      bottomEndCase: bottomEndCase,
     ),
     const {},
     null,

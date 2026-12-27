@@ -23,6 +23,7 @@ import '../model/building_model.dart';
 import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
+import 'effective_length.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -158,7 +159,15 @@ class ColumnsConfig {
     this.areaRatio = 1.0,
     this.deadFactor = 1.4,
     this.concreteDensity = 25,
-    this.effectiveLengthFactor = 1.2,
+    // The end condition at the top and at the bottom, from the project: table
+    // 6-1 and table 6-2 on p.6-45 read H0/H from that pair and from nothing
+    // else. There is no default. 1.2 used to stand here, and 1.2 is not one of
+    // the ratios table 6-1 prints for a braced building - it is table 6-2's
+    // (1,1), the loosest cell of the table a braced building is not in. A
+    // column whose ends nobody stated is refused rather than designed on the
+    // loosest cell of the wrong table.
+    this.topEndCase,
+    this.bottomEndCase,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
@@ -310,7 +319,8 @@ class ColumnsConfig {
   final double areaRatio;
   final double deadFactor;
   final double concreteDensity;
-  final double effectiveLengthFactor;
+  final ColumnEndCase? topEndCase;
+  final ColumnEndCase? bottomEndCase;
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;
@@ -383,6 +393,13 @@ class ColumnsConfig {
 
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
+  /// H0/H, from the pair of end cases, by the table the building is in.
+  EffectiveLength get effectiveLength => effectiveLengthRatio(
+    braced: isBraced,
+    top: topEndCase,
+    bottom: bottomEndCase,
+  );
+
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
 
@@ -443,7 +460,8 @@ class ColumnsConfig {
     areaRatio: areaRatio,
     deadFactor: deadFactor,
     concreteDensity: concreteDensity,
-    effectiveLengthFactor: effectiveLengthFactor,
+    topEndCase: topEndCase,
+    bottomEndCase: bottomEndCase,
     stirrupFactor: stirrupFactor,
     stirrupMaxMm: stirrupMaxMm,
     stirrupEndMm: stirrupEndMm,
@@ -552,6 +570,122 @@ double confinementRegionMm({
 /// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
 double confinementSpacingElsewhere(double s0Mm) => math.min(2 * s0Mm, 200.0);
 
+/// ECP 203-2025, tables 6-7 and 6-8 on p.6-43 and the exception table 6-9-a
+/// on the same page, for a rectangular column.
+///
+/// Table 6-7 prints the boundary between a short and a slender column: 15 for
+/// a braced building, 10 for an unbraced one, against lambda_b. Table 6-8
+/// prints the largest slenderness a slender column may have at all: 30 braced,
+/// 23 unbraced. Table 6-9-a lifts that cap to 35 braced and 25 unbraced when
+/// e/t is not over 0.05 and Pu,applied/Pu is not over 0.50.
+///
+/// The engine read neither cap: lambda was computed and compared with table
+/// 6-7 only to decide whether a second-order term is added, so a column at
+/// lambda 40 in a braced building was designed and printed as if the paper had
+/// no ceiling for it.
+///
+/// The third row of table 6-9-a (30 at 0.30) is not applied. Its column-case
+/// cell is printed empty, and a relaxation read off an empty cell is a number
+/// the paper does not print; the tighter cap stands, and the note says so.
+enum SlendernessState { short, slender, refused }
+
+class SlendernessVerdict {
+  const SlendernessVerdict({
+    required this.ratio,
+    required this.shortLimit,
+    required this.maxLimit,
+    required this.allowedLimit,
+    required this.state,
+    this.noteKey,
+    this.noteArgs = const <String>[],
+  });
+
+  final double ratio;
+  final double shortLimit;
+  final double maxLimit;
+  final double allowedLimit;
+  final SlendernessState state;
+  final String? noteKey;
+  final List<String> noteArgs;
+
+  bool get refused => state == SlendernessState.refused;
+}
+
+const String kSlendernessTable69Applied =
+    'Table 6-9-a lifts the cap to {0}: e/t is {1} against 0.05 and '
+    'Pu,applied/Pu is {2} against 0.50, so the column is designed as slender.';
+
+const String kSlendernessOverTable68 =
+    'The slenderness ratio {0} is over the cap of {1} in table 6-8 (p.6-43) and '
+    'the column is refused: e/t is {2} against 0.05 and Pu,applied/Pu is {3} '
+    'against 0.50, so the exception of table 6-9-a does not reach it.';
+
+const String kSlendernessTable69RowNotApplied =
+    'table 6-9-a prints a third row (30 at 0.30) with its column-case cell '
+    'empty; it is not applied, and the tighter cap stands';
+
+/// The verdict for one column, from lambda_b, the larger of e/t on the two
+/// axes, and Pu,applied/Pu. The larger e/t governs: the clause prints one
+/// ratio and a biaxial column has two, and reading it as one direction would
+/// widen the exception. That is this engine's reading, not the page's words.
+SlendernessVerdict slendernessVerdict({
+  required double lambda,
+  required bool braced,
+  required double eOverT,
+  required double loadRatio,
+}) {
+  final shortLimit = braced ? 15.0 : 10.0;
+  final maxLimit = braced ? 30.0 : 23.0;
+  if (lambda <= shortLimit) {
+    return SlendernessVerdict(
+      ratio: lambda,
+      shortLimit: shortLimit,
+      maxLimit: maxLimit,
+      allowedLimit: shortLimit,
+      state: SlendernessState.short,
+    );
+  }
+  if (lambda <= maxLimit) {
+    return SlendernessVerdict(
+      ratio: lambda,
+      shortLimit: shortLimit,
+      maxLimit: maxLimit,
+      allowedLimit: maxLimit,
+      state: SlendernessState.slender,
+    );
+  }
+  final lifted = braced ? 35.0 : 25.0;
+  if (eOverT <= 0.05 + 1e-9 && loadRatio <= 0.50 + 1e-9 && lambda <= lifted) {
+    return SlendernessVerdict(
+      ratio: lambda,
+      shortLimit: shortLimit,
+      maxLimit: maxLimit,
+      allowedLimit: lifted,
+      state: SlendernessState.slender,
+      noteKey: kSlendernessTable69Applied,
+      noteArgs: [
+        lifted.toStringAsFixed(0),
+        eOverT.toStringAsFixed(4),
+        loadRatio.toStringAsFixed(3),
+      ],
+    );
+  }
+  return SlendernessVerdict(
+    ratio: lambda,
+    shortLimit: shortLimit,
+    maxLimit: maxLimit,
+    allowedLimit: maxLimit,
+    state: SlendernessState.refused,
+    noteKey: kSlendernessOverTable68,
+    noteArgs: [
+      lambda.toStringAsFixed(2),
+      maxLimit.toStringAsFixed(0),
+      eOverT.toStringAsFixed(4),
+      loadRatio.toStringAsFixed(3),
+    ],
+  );
+}
+
 class ColumnGroupResult {
   ColumnGroupResult({
     required this.code,
@@ -575,6 +709,7 @@ class ColumnGroupResult {
     required this.mEqYKNm,
     required this.puKN,
     required this.lambda,
+    required this.slenderness,
     required this.requiredAreaMm2,
     required this.computedBMm,
     required this.computedHMm,
@@ -667,6 +802,9 @@ class ColumnGroupResult {
   final double mEqYKNm;
   final double puKN;
   final double lambda;
+
+  /// Lambda against tables 6-7, 6-8 and 6-9-a: short, slender, or refused.
+  final SlendernessVerdict slenderness;
   final double requiredAreaMm2;
   final double computedBMm;
   final double computedHMm;
@@ -747,6 +885,40 @@ class ColumnGroupResult {
   String get barLayout => '$barCountΦ${barDiaMm.round()}';
 }
 
+/// The minimum longitudinal steel of a column: the clause's percentage of the
+/// section resolved through the same resistance equation the design uses,
+/// floored by the active minimum.
+///
+/// The percentage is a constant with a source question still open: `muMin`
+/// defaults to 0.008 and **no printed clause read so far gives it** — the only
+/// percentage read is 1 to 6 per cent of (Ag - As) for a composite column,
+/// 4-2-1-2-4-6 item 6, p.4-13. Recorded in specs/findings.md. It lives in one
+/// constant so a change moves the tests with it.
+/// ECP 203-2025, cl 3-4-6, printed p.6-42: «في جميع الأحوال يجب ألا يقل مقدار
+/// اللامركزية ... عن القيمة الأكبر مما يلي: أ. 0.05 من بعد العمود في اتجاه هذا
+/// البعد. ب. 20 مم.»
+///
+/// The two branches of the engine disagreed about it. The P e_min branch read
+/// max(0.05 b, 20); the eccentricity that feeds the amplified load read 0.05 b
+/// alone, so a 250 mm column was reduced by 12.5 mm on one line and 20 mm on
+/// the next. One function, both branches.
+double minEccentricityMm(double sideMm) => math.max(0.05 * sideMm, 20);
+
+double columnMinSteelMm2({
+  required double mu,
+  required double pdKN,
+  required double k1,
+  required double k2,
+  required double fcu,
+  required double fy,
+  required double muActive,
+  required double areaMm2,
+}) {
+  final fromRatio = mu * pdKN * 1000 / (k1 * fcu + mu * (k2 * fy - k1 * fcu));
+  final activeFloor = muActive * areaMm2;
+  return fromRatio > activeFloor ? fromRatio : activeFloor;
+}
+
 double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
 double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
 
@@ -790,6 +962,14 @@ class ColumnsDesign {
 
   /// The sentence a design with a group that did not settle is refused with, or
   /// null when every group settled.
+  /// H0/H and the table it came from, or why there is none. A design whose
+  /// ends were never stated has no groups, and this is the sentence that says
+  /// so: the card prints it instead of an empty schedule.
+  EffectiveLength get effectiveLength => config.effectiveLength;
+
+  /// True when the column has no effective length and therefore no design.
+  bool get effectiveLengthRefused => !config.effectiveLength.ok;
+
   String? get convergenceRefusal {
     final u = unsettled;
     if (u.isEmpty) return null;
@@ -837,6 +1017,11 @@ class ColumnsDesign {
   List<ColumnGroupResult> _designLocation(ColumnLocation loc) {
     if (!loc.active) return const [];
     final c = config;
+    // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
+    // computed, and every number below - the section, the steel, the verdict -
+    // is sized on it.
+    final ho = c.effectiveLength;
+    if (!ho.ok) return const [];
     final ng = c.groupCount;
 
     final height = List<double>.filled(8, 0);
@@ -912,13 +1097,13 @@ class ColumnsDesign {
                 6 *
                     math.max(
                       0,
-                      ex + secondOrder(lam, b0, math.min(b0, h0)) - 0.05 * b0,
+                      ex + secondOrder(lam, b0, math.min(b0, h0)) - minEccentricityMm(b0),
                     ) /
                     b0 +
                 6 *
                     math.max(
                       0,
-                      ey + secondOrder(lam, h0, math.min(b0, h0)) - 0.05 * h0,
+                      ey + secondOrder(lam, h0, math.min(b0, h0)) - minEccentricityMm(h0),
                     ) /
                     h0),
       );
@@ -934,7 +1119,7 @@ class ColumnsDesign {
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
-      final lam = c.effectiveLengthFactor * clear[i] * 1000;
+      final lam = ho.ratio! * clear[i] * 1000;
       final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
       final ey = t > 0 ? share * loc.myKNm * 1000 / t : 0.0;
       final z = t * factor * 1000 / c.sizingDenominator;
@@ -1034,7 +1219,7 @@ class ColumnsDesign {
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
         final share = i + 1 == ng ? 1.0 : 0.5;
-        final lam = c.effectiveLengthFactor * clear[i] * 1000;
+        final lam = ho.ratio! * clear[i] * 1000;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
         var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
@@ -1104,18 +1289,18 @@ class ColumnsDesign {
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
-      final lamMm = c.effectiveLengthFactor * clear[i] * 1000;
+      final lamMm = ho.ratio! * clear[i] * 1000;
       final lambda = lamMm / math.min(b, h);
       final slender = lambda > lambdaLimit;
       final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
       final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
       final ex = math.max(
         0,
-        share * loc.mxKNm * 1000 / pu[i] + secondX - 0.05 * b,
+        share * loc.mxKNm * 1000 / pu[i] + secondX - minEccentricityMm(b),
       );
       final ey = math.max(
         0,
-        share * loc.myKNm * 1000 / pu[i] + secondY - 0.05 * h,
+        share * loc.myKNm * 1000 / pu[i] + secondY - minEccentricityMm(h),
       );
       final pd = math.max(
         pu[i] * factor,
@@ -1129,9 +1314,15 @@ class ColumnsDesign {
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
-      final asMinTotalMm2 = math.max(
-        mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!)),
-        c.muActive * area,
+      final asMinTotalMm2 = columnMinSteelMm2(
+        mu: mu,
+        pdKN: pd,
+        k1: c.k1,
+        k2: c.k2,
+        fcu: c.fcu!,
+        fy: c.fy!,
+        muActive: c.muActive,
+        areaMm2: area,
       );
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
@@ -1161,11 +1352,11 @@ class ColumnsDesign {
         math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu!) / 2),
       );
       final mdX = math.max(
-        math.max(0.05 * b, 20) * pu[i] / 1000,
+        minEccentricityMm(b) * pu[i] / 1000,
         share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0),
       );
       final mdY = math.max(
-        math.max(0.05 * h, 20) * pu[i] / 1000,
+        minEccentricityMm(h) * pu[i] / 1000,
         share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0),
       );
       final majorX = mdX / depthX > mdY / depthY;
@@ -1220,6 +1411,15 @@ class ColumnsDesign {
       final pCap =
           (c.k1 * c.fcu! * (area - asProv) + c.k2 * c.fy! * asProv) / 1000;
       final axialUtil = pd / pCap;
+      // Tables 6-7, 6-8 and 6-9-a, p.6-43. The larger of e/t on the two axes
+      // governs, and Pu,applied/Pu is the applied axial over the section's
+      // resistance, not the magnified one.
+      final slenderVerdict = slendernessVerdict(
+        lambda: lambda,
+        braced: c.isBraced,
+        eOverT: math.max(ex / b, ey / h),
+        loadRatio: pCap > 0 ? pu[i] / pCap : 0.0,
+      );
 
       // The size the demand asks for at the size that is published. This is the
       // check the row carries: the size printed beside the demand has to be the
@@ -1260,7 +1460,8 @@ class ColumnsDesign {
           requiredAtSize.$1 <= b + 1e-9 &&
           requiredAtSize.$2 <= h + 1e-9 &&
           pd <= pCap + 1e-9 &&
-          bendingUtil <= 1.0 + 1e-9;
+          bendingUtil <= 1.0 + 1e-9 &&
+          !slenderVerdict.refused;
 
       final sMidOrdinary = _floorTo(
         math.min(
@@ -1357,6 +1558,7 @@ class ColumnsDesign {
           myKNm: loc.myKNm,
           puKN: pu[i],
           lambda: lambda,
+          slenderness: slenderVerdict,
           requiredAreaMm2: zReq[i],
           computedBMm: an[i],
           computedHMm: ao[i],

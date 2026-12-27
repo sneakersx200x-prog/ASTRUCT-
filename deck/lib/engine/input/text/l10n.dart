@@ -1269,6 +1269,22 @@ const Map<String, String> _ar = {
   // character: a key that drifts is a sentence that prints in English on an
   // Arabic screen and nobody notices until a user does.
   'The project is seismic and the seismic case has not been computed for the frame, so the column is not designed on gravity alone: the seismic moment is what a column in a swaying building is designed for.': 'المشروع زلزالي وحالة الزلازل مش محسوبة للإطار، فالعمود مش هيتصمم على الجاذبية وحدها: عزم الزلازل هو اللي بيتصمم عليه العمود في مبنى بيتحرك أفقيا.',
+  // The column engine's refusals for an effective length the paper does not
+  // give: table 6-1 and table 6-2 on p.6-45 read H0/H from the pair of end
+  // cases, and three cells of table 6-2 are printed as a dash. Keys are the
+  // engine's constants in effective_length.dart, character for character.
+  'The end condition at the top and at the bottom of the column are not declared, so the effective length H0 has no ratio to take: table 6-1 (braced) and table 6-2 (unbraced) on p.6-45 both read it from that pair, and no column is designed until the project states both.': 'حالة الطرف العلوي وحالة الطرف السفلي للعمود مش معلنة، فطول الانبعاج H0 مالوش نسبة ياخدها: الجدول (٦-١) للمباني المقيدة والجدول (٦-٢) للمباني غير المقيدة في ص.٦-٤٥ بيقروا النسبة من الحالتين دول، ومفيش عمود بيتصمم قبل ما المشروع يعلن الاتنين.',
+  'Table 6-2 prints a dash for top end case {0} with bottom end case {1}: the paper gives no H0/H for that pair, so the column is refused rather than designed on a ratio it does not print.': 'الجدول (٦-٢) فيه شرطة لحالة الطرف العلوي {0} مع حالة الطرف السفلي {1}: الورق مبيحطش نسبة H0/H للحالة دي، فالعمود بيترفض بدل ما يتصمم على نسبة مش مطبوعة.',
+  'Table 6-1 (braced buildings) prints end cases 1 to 3 only, and this column states case 4 at its top end: the ratio is not in that table, so no H0 is taken from it.': 'الجدول (٦-١) للمباني المقيدة بيطبع حالات الطرف من ١ إلى ٣ بس، والعمود ده حالته ٤ عند طرفه العلوي: النسبة مش في الجدول ده، فمفيش H0 بيتاخد منه.',
+  'Table 6-1 and table 6-2 both print the bottom end case as 1 to 3 only, and this column states case 4 at its bottom end: the ratio is not in either table, so no H0 is taken from it.': 'الجدولان (٦-١) و(٦-٢) بيطبعوا حالة الطرف السفلي من ١ إلى ٣ بس، والعمود ده حالته ٤ عند طرفه السفلي: النسبة مش في الجدولين، فمفيش H0 بيتاخد منها.',
+  'table 6-1 (braced)': 'جدول ٦-١ (مقيد)',
+  'table 6-2 (unbraced)': 'جدول ٦-٢ (غير مقيد)',
+  // The column engine's slenderness verdict, tables 6-7/6-8/6-9-a, p.6-43.
+  // Keys are the engine's constants in column_engine.dart, character for
+  // character.
+  'Table 6-9-a lifts the cap to {0}: e/t is {1} against 0.05 and Pu,applied/Pu is {2} against 0.50, so the column is designed as slender.': 'جدول ٦-٩-أ يرفع السقف إلى {0}: نسبة e/t هي {1} مقابل 0.05 ونسبة Pu,applied/Pu هي {2} مقابل 0.50، فالعمود بيتصمم كعمود نحيف.',
+  'The slenderness ratio {0} is over the cap of {1} in table 6-8 (p.6-43) and the column is refused: e/t is {2} against 0.05 and Pu,applied/Pu is {3} against 0.50, so the exception of table 6-9-a does not reach it.': 'نسبة النحافة {0} أعلى من السقف {1} في جدول ٦-٨ (ص.٦-٤٣) والعمود مرفوض: نسبة e/t هي {2} مقابل 0.05 ونسبة Pu,applied/Pu هي {3} مقابل 0.50، فاستثناء جدول ٦-٩-أ لا يشمله.',
+  'table 6-9-a prints a third row (30 at 0.30) with its column-case cell empty; it is not applied, and the tighter cap stands': 'جدول ٦-٩-أ فيه صف تالت (٣٠ عند ٠٫٣٠) وخانة حالة العمود فيه فاضية؛ الصف ده مش مطبّق والسقف الأضيق هو اللي شغال',
   '{0} durability {1} mm ({2}, {3} to {4}: {5}) against fire {6} mm, so {7} governs at {8} mm': 'ديمومة {0} {1} مم ({2}، {3} إلى {4}: {5}) مقابل الحريق {6} مم، فيحكم {7} عند {8} مم',
   'fire period {0} h': 'مدة مقاومة الحريق {0} ساعة',
   'width at least {0} mm': 'عرض لا يقل عن {0} مم',
@@ -4290,6 +4306,10 @@ const Map<String, String> _units = {
   'no.': '',
   'the wall table prints three rows by reinforcement ratio and one cover row, 30 minutes to 4 hours, p.2-41':
       'جدول الحوائط يطبع ثلاثة صفوف بنسبة التسليح وصفًّا للغطاء، من ٣٠ دقيقة إلى ٤ ساعات؛ ص.٢-٤١',
+  'not permitted':
+      'غير مسموح',
+  'the fire table prints a dash: this section is not permitted at this rating':
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is

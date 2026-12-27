@@ -245,3 +245,14 @@ List<WaterCardRow> waterSectionCard({
     ),
   ];
 }
+
+/// The minimum steel of a tank wall, 4-3-2-7 item هـ, p.4-75: 0.15 per cent of
+/// the section where the wall is thinner than 200 mm and 0.30 per cent where it
+/// is thicker than 600 mm, and the clause says to interpolate between the two
+/// on the thickness. Read off the print, which gives the two ends and the
+/// straight line between them.
+double tankWallMinRatioPercent(double thicknessMm) {
+  if (thicknessMm <= 200) return 0.15;
+  if (thicknessMm >= 600) return 0.30;
+  return 0.15 + (thicknessMm - 200) / 400 * (0.30 - 0.15);
+}

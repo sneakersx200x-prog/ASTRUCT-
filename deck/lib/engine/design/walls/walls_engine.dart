@@ -1211,11 +1211,21 @@ class WallsEngine {
     // ١٣ — durability cover, Table 4-13 p.4-72, the walls and solid slabs
     // column. The sheet's 25 mm is a constant, never checked against a class.
     final cls = i.exposureClass;
+    // The walls column of جدول (٤-١٣) ص.٤-٧٢, by f_cu, and what the sheet's
+    // constant 25 mm passes. Computed, not written: at f_cu > 25 the column is
+    // 20/20/25/35, so 25 passes classes 1, 2 and 3, where at f_cu <= 25 it is
+    // 20/25/30/40 and 25 passes only classes 1 and 2.
+    const lowGrade = [20.0, 25.0, 30.0, 40.0]; // f_cu ≤ 25
+    const highGrade = [20.0, 20.0, 25.0, 35.0]; // f_cu > 25
+    final need = i.fcu <= 25.0 ? lowGrade : highGrade;
+    final needList = need.map((v) => fmt(v, 0)).join('/');
+    final gradeWord = i.fcu <= 25.0 ? '≤' : '>';
+    final passes = [1, 2, 3, 4].where((c) => 25.0 >= need[c - 1]).length;
     if (cls == null) {
       out.add(
-        const StepValue.notComputed(
+        StepValue.notComputed(
           'cover',
-          'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+          'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList لفئات ١-٤',
         ),
       );
     } else if (cls < 1 || cls > 4) {
@@ -1226,9 +1236,7 @@ class WallsEngine {
         ),
       );
     } else {
-      const lowGrade = [20.0, 25.0, 30.0, 40.0]; // fcu ≤ 25
-      const highGrade = [20.0, 20.0, 25.0, 35.0]; // fcu > 25
-      final req = (i.fcu <= 25.0 ? lowGrade : highGrade)[cls - 1];
+      final req = need[cls - 1];
       final ok = clearCover >= req;
       out.add(
         StepValue.computed(
@@ -1236,7 +1244,7 @@ class WallsEngine {
           'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
               ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
               ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
-              ' · و٢٥ مم دي بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+              ' · و٢٥ مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList',
           StepBasis.code,
         ),
       );
