@@ -223,7 +223,7 @@ List<ElementSchedule> beamElementSchedules(
       final hookedNeed = 0.75 * ld + 0.3 * dEff;
       final hookedShort = hookedNeed - have;
       final rule =
-          '4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
+          '4-2-5-3-أ, printed 4-54: L_d + 0.30d = '
           '${need.toStringAsFixed(0)} mm past the critical section at the support face';
       return (
         cut: spanMm,
@@ -752,7 +752,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
             'the engine\'s own dowel count and length: the thickness less the cover and two '
             'bar diameters, plus the compression development length into the column '
             '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
-            'where 12 d gave 192). The 640 is the floor item ج of 4-2-5-1 sets on printed '
+            'where 12 d gave 192). The 640 is the floor 4-2-5-1-ج sets on printed '
             '4-51, 40 φ, not a development length worked out for this bar',
       ),
     ],
@@ -825,10 +825,10 @@ ElementSchedule footingsRefusedSchedule(
   String? reason,
 }) {
   final missing = [
-    if (config.qAllow == null) 'قدرة التحمّل من تقرير الجسات',
-    if (config.fcu == null) 'رتبة الخرسانة f_cu',
-    if (config.fy == null) 'رتبة الحديد f_y',
-    if (config.serviceRatio == null) 'نسبة الأحمال الميتة إلى الحية',
+    if (config.qAllow == null) tr('the bearing capacity from the soil report'),
+    if (config.fcu == null) tr('the concrete grade f_cu'),
+    if (config.fy == null) tr('the steel grade f_y'),
+    if (config.serviceRatio == null) tr('the dead-to-live load ratio'),
   ];
   return ElementSchedule(
     code: 'F—0',
@@ -878,8 +878,8 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
         [
           sym(
             [
-              if (i.fcu == null) 'رتبة الخرسانة f_cu',
-              if (i.fy == null) 'رتبة الحديد f_y',
+              if (i.fcu == null) tr('the concrete grade f_cu'),
+              if (i.fy == null) tr('the steel grade f_y'),
             ].join(' · '),
           ),
         ],
@@ -910,9 +910,9 @@ ElementSchedule noCombinedFootingValuesSchedule(
         [
           sym(
             [
-              if (i.qAllKnm2 == null) 'قدرة التحمّل من تقرير الجسات',
-              if (i.fcu == null) 'رتبة الخرسانة f_cu',
-              if (i.fy == null) 'رتبة الحديد f_y',
+              if (i.qAllKnm2 == null) tr('the bearing capacity from the soil report'),
+              if (i.fcu == null) tr('the concrete grade f_cu'),
+              if (i.fy == null) tr('the steel grade f_y'),
             ].join(' · '),
           ),
         ],
@@ -1418,7 +1418,7 @@ ElementSchedule combinedFootingElementSchedule(
           role: 'transverse',
           gap: GapKind.noBarCall,
           cannotCount: trf(
-            'the engine sizes the transverse steel by area only, {0} mm2/m, and chooses no bar '
+            'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar '
             'and no spacing, so there is no count here',
             [sym(d.asTransverseAdoptedPerM.toStringAsFixed(0))],
           ),
@@ -1442,119 +1442,96 @@ ElementSchedule combinedFootingElementSchedule(
 /// made.
 ElementSchedule wallElementSchedule(WallDesign w) {
   final i = w.input;
-  final perFace = w.asPerFace;
   final id = i.id.isEmpty ? 'W' : i.id;
+  final lengthMm = i.length ?? 0;
+  final heightMm = i.height ?? 0;
+  final vDia = w.barDiaMm, vSp = w.barSpacingMm;
+  final hDia = w.horizontalBarDiaMm, hSp = w.horizontalBarSpacingMm;
+
+  // The engine chooses the bars now (wall_bars.dart), so this schedule reads
+  // its calls and never chooses one of its own: a table that picks its own bar
+  // is a table the sheet can disagree with, and the sheet is the one a man
+  // builds from.
+  BarScheduleRow row({
+    required String mark,
+    required String role,
+    required double? dia,
+    required double? spacing,
+    required double cutMm,
+    required double runMm,
+    required String what,
+    required String note,
+  }) {
+    if (dia == null || spacing == null || spacing <= 0 || runMm <= 0) {
+      return BarScheduleRow.uncounted(
+        mark: mark,
+        role: role,
+        gap: GapKind.noBarCall,
+        cannotCount: note,
+      );
+    }
+    final perFace = (runMm / spacing).ceil() + 1;
+    return BarScheduleRow(
+      mark: mark,
+      role: role,
+      diameterMm: dia,
+      spacingMm: spacing,
+      cutMm: cutMm,
+      count: 2 * perFace,
+      shape: ScheduleShape.straight,
+      rule: trf(
+        'the wall engine\'s own call: phi {0} at {1} mm, {2} bars a face over '
+        'the {3} m {4}, both faces; {5}',
+        [
+          sym(dia.toStringAsFixed(0)),
+          sym(spacing.toStringAsFixed(0)),
+          sym('$perFace'),
+          sym((runMm / 1000).toStringAsFixed(2)),
+          what,
+          note,
+        ],
+      ),
+    );
+  }
+
   return ElementSchedule(
     code: id,
     kind: 'Wall',
     basis: trf('per wall, {0} mm thick, {1} m long, {2} m high', [
       sym((i.t ?? 0).toStringAsFixed(0)),
-      sym(((i.length ?? 0) / 1000).toStringAsFixed(2)),
-      sym(((i.height ?? 0) / 1000).toStringAsFixed(2)),
+      sym((lengthMm / 1000).toStringAsFixed(2)),
+      sym((heightMm / 1000).toStringAsFixed(2)),
     ]),
     rows: [
-      // The chooser: the engine gives the area each face has to carry, and this
-      // picks the bar and the spacing that carry it, the way the slab chooser
-      // does. Smallest bar first, spacing floored to 25 mm, capped at 300, and
-      // the row prints the area it came from so the call can be checked.
-      if (perFace == null || perFace <= 0)
-        BarScheduleRow.uncounted(
-          mark: '$id-V',
-          role: 'vertical, each face',
-          gap: GapKind.noBarCall,
-          cannotCount: tr(
-            'the wall design produced no steel area, so there is nothing to choose a bar from',
-          ),
-        )
-      else
-        ...() {
-          final lengthMm = i.length ?? 0;
-          // The engine's As/face is the total for the face, not per metre: it is
-          // half of rho% times the section's concrete area. The chooser works per
-          // metre, so the total is spread over the wall's length first.
-          final perMetre = lengthMm > 0 ? perFace / (lengthMm / 1000) : perFace;
-          final pick = chooseWallBar(perMetre);
-          final heightMm = i.height ?? 0;
-          final perFaceCount = (lengthMm / pick.spacingMm).ceil() + 1;
-          return [
-            BarScheduleRow(
-              mark: '$id-V',
-              role: 'vertical, each face',
-              diameterMm: pick.diaMm,
-              spacingMm: pick.spacingMm,
-              cutMm: heightMm,
-              count: 2 * perFaceCount,
-              shape: ScheduleShape.straight,
-              rule: trf(
-                'the chooser\'s call from the engine\'s steel each face, {0} mm² in all, {6} mm² a '
-                'metre over the {4} m length: phi {1} at {2} '
-                'mm, {3} bars a face over the {4} m length, both faces. The area the call puts in '
-                'is {5} mm², which is what the engine asked for or more',
-                [
-                  sym(perFace.toStringAsFixed(0)),
-                  sym(pick.diaMm.toStringAsFixed(0)),
-                  sym(pick.spacingMm.toStringAsFixed(0)),
-                  sym('$perFaceCount'),
-                  sym((lengthMm / 1000).toStringAsFixed(2)),
-                  sym(pick.providedMm2.toStringAsFixed(0)),
-                  sym(perMetre.toStringAsFixed(0)),
-                ],
-              ),
-            ),
-          ];
-        }(),
+      row(
+        mark: '$id-V',
+        role: 'vertical, each face',
+        dia: vDia,
+        spacing: vSp,
+        cutMm: heightMm,
+        runMm: lengthMm,
+        what: 'length',
+        note: vDia == null
+            ? 'the engine placed no vertical bar; the wall sheet carries the '
+                'reason and its numbers'
+            : 'the engine\'s own call against the '
+                '${w.asPerFace == null ? 'area' : '${w.asPerFace!.toStringAsFixed(0)} mm2'} '
+                'it requires a face',
+      ),
+      row(
+        mark: '$id-H',
+        role: 'horizontal, each face',
+        dia: hDia,
+        spacing: hSp,
+        cutMm: lengthMm,
+        runMm: heightMm,
+        what: 'height',
+        note: hDia == null
+            ? 'the engine placed no horizontal bar; the wall sheet carries the '
+                'reason and its numbers'
+            : 'the engine\'s own call against the horizontal area it requires',
+      ),
     ],
-  );
-}
-
-/// A wall bar call chosen from the area the engine asks for.
-///
-/// The engine gives As each face and chooses no diameter and no spacing; this is
-/// the one place that choice is made, so the drawing and the schedule print the
-/// same call. Smallest bar first, because a wall's steel is usually a minimum and
-/// a small bar at a close spacing is what a wall is built from; the spacing is
-/// floored to 25 mm and never wider than 300, which is the width a wall bar has
-/// to hold. The area the call provides is computed from the bar and the spacing,
-/// never copied from the requirement.
-class WallBarChoice {
-  const WallBarChoice({
-    required this.diaMm,
-    required this.spacingMm,
-    required this.providedMm2,
-  });
-
-  final double diaMm;
-  final double spacingMm;
-  final double providedMm2;
-}
-
-WallBarChoice chooseWallBar(double asPerFaceMm2) {
-  // The smallest bar that still carries the area at the widest spacing a wall
-  // bar may have. The other way round - the widest spacing first - would put a
-  // 16 mm bar at 100 mm in every wall, because a small bar at 300 mm "fails" a
-  // spacing test it should never have been given.
-  const sizes = [8.0, 10.0, 12.0, 16.0];
-  const widest = 300.0;
-  for (final dia in sizes) {
-    final barArea = math.pi * dia * dia / 4;
-    if (barArea * 1000 / widest < asPerFaceMm2) continue;
-    final raw = barArea * 1000 / asPerFaceMm2;
-    final spacing = math.min(widest, (raw / 25).floorToDouble() * 25);
-    return WallBarChoice(
-      diaMm: dia,
-      spacingMm: spacing,
-      providedMm2: barArea * 1000 / spacing,
-    );
-  }
-  // Too much steel for a 100 mm spacing on the largest bar: the closest spacing
-  // a wall can be built at, and the row prints what it provides so the reader
-  // sees the call is short rather than being told a spacing that does not fit.
-  const dia = 16.0;
-  final barArea = math.pi * dia * dia / 4;
-  return WallBarChoice(
-    diaMm: dia,
-    spacingMm: 100,
-    providedMm2: barArea * 1000 / 100,
   );
 }
 
@@ -1787,7 +1764,7 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
           'the stair bars are chosen by the app\'s own stair engine; this row carries no length '
           'and no weight yet, because the stair\'s marks and their cut lengths are not wired into '
           'this schedule. That is a wiring gap, not a missing design; his workbook designs '
-          'stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, '
+          'stairs on tab 29 "Stairs", a real design sheet that cites 6-2-1-1-1, '
           '6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in '
           'the app, not a feature the product never had',
     ),

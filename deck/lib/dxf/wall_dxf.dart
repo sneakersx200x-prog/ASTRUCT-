@@ -21,6 +21,8 @@ import 'dxf_document.dart';
 // them: the drawer owns the vocabulary and will unify it. The weights keep the
 // printed order - the member heaviest, the dimensions thinnest.
 const String _layerOutline = 'outline';
+const String _layerSteel = 'mainSteel';
+const String _layerMesh = 'mesh';
 const String _layerDims = 'dims';
 const String _layerText = 'text';
 const String _layerTitle = 'title';
@@ -39,12 +41,18 @@ class WallDxf {
   const WallDxf({
     required this.wall,
     required this.projectName,
+    required this.coverMm,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
   });
 
   final WallDesign wall;
+
+  /// The cover the wall's own config states, mm. The drawing does not carry a
+  /// default: a bar drawn at a cover nobody chose is a bar placed by the
+  /// drawing, and the cover is the design's.
+  final double coverMm;
   final String projectName;
   final String revision;
   final DateTime? date;
@@ -103,10 +111,30 @@ class WallDxf {
     );
     doc.rect(0, 0, l, h, layer: _layerOutline);
 
-    // No steel grid is drawn. The engine states an area per face and chooses no
-    // bar, so a grid at a spacing this drawing worked out would be a bar call
-    // the design never made - and a 75 mm grid over a four-metre wall is a black
-    // rectangle, not a drawing. The requirement is printed beside the wall.
+    // The steel, at the engine's own bar and spacing. The cover is to the face,
+    // so a bar's centre stands half a diameter inside it: a mat laid on the
+    // cover line puts the bar's own surface outside the concrete it is meant to
+    // be protected by.
+    final cover = coverMm;
+    final vDia = wall.barDiaMm;
+    final vSpacing = wall.barSpacingMm;
+    final hDia = wall.horizontalBarDiaMm;
+    final hSpacing = wall.horizontalBarSpacingMm;
+
+    if (vDia != null && vSpacing != null && vSpacing > 0) {
+      final x0 = cover + vDia / 2;
+      for (var x = x0; x <= l - x0 + 0.01; x += vSpacing) {
+        doc.line(x, cover + vDia / 2, x, h - cover - vDia / 2,
+            layer: _layerSteel);
+      }
+    }
+    if (hDia != null && hSpacing != null && hSpacing > 0) {
+      final y0 = cover + hDia / 2;
+      for (var y = y0; y <= h - y0 + 0.01; y += hSpacing) {
+        doc.line(cover + hDia / 2, y, l - cover - hDia / 2, y,
+            layer: _layerMesh);
+      }
+    }
 
     doc.dimension(
       a: DxfPoint(0, 0),
@@ -139,6 +167,15 @@ class WallDxf {
       layer: _layerText,
     );
     doc.rect(0, y, l, t, layer: _layerOutline);
+    // The two faces' vertical bars, in section: one line a face, a cover and
+    // half a bar inside each face.
+    final cover = coverMm;
+    final d = wall.barDiaMm;
+    if (d != null) {
+      doc.line(0, y + cover + d / 2, l, y + cover + d / 2, layer: _layerSteel);
+      doc.line(0, y + t - cover - d / 2, l, y + t - cover - d / 2,
+          layer: _layerSteel);
+    }
     doc.dimension(
       a: DxfPoint(0, y),
       b: DxfPoint(0, y + t),
@@ -176,6 +213,16 @@ class WallDxf {
       'As min: ${wall.asMinTotalMm2 == null ? 'not computed' : '${_whole(wall.asMinTotalMm2!)} mm2/m'}',
     );
     row('Slenderness: ${_oneLanguage(wall.slendernessCheck)}');
+    final vDia = wall.barDiaMm, vSp = wall.barSpacingMm;
+    final hDia = wall.horizontalBarDiaMm, hSp = wall.horizontalBarSpacingMm;
+    if (vDia != null && vSp != null) {
+      row('VERTICAL: phi ${_whole(vDia)} @ ${_whole(vSp)} c/c, both faces',
+          size: 130);
+    }
+    if (hDia != null && hSp != null) {
+      row('HORIZONTAL: phi ${_whole(hDia)} @ ${_whole(hSp)} c/c, both faces',
+          size: 130);
+    }
     if (wall.asPerFace == null || wall.asProvided == null) {
       // The drawing is not empty by accident: the engine states an area and
       // chooses no bar, so there is nothing to draw. The sheet says which, in

@@ -39,6 +39,7 @@ void main() {
   final design = designWall(input, config);
   final text = WallDxf(
     wall: design,
+    coverMm: config.cover,
     projectName: 'Test project',
     date: DateTime(2026, 12, 27),
   ).build().toDxf();
@@ -84,6 +85,7 @@ void main() {
     const bare = WallInput(id: 'W2');
     final bareText = WallDxf(
       wall: designWall(bare, config),
+      coverMm: config.cover,
       projectName: 'Test project',
       date: DateTime(2026, 12, 27),
     ).build().toDxf();

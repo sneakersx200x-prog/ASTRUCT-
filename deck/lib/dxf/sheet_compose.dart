@@ -168,15 +168,24 @@ class SheetComposer {
 
   /// The title block and the notes at the foot, in paper millimetres.
   static double _blockMm(List<String> notes, double scheduleColumnMm) {
-    final f = SheetFrame(
-      paper: SheetPaper.a3,
-      title: '',
-      number: '',
-      scale: '',
-      notes: notes,
-      scheduleColumnMm: scheduleColumnMm,
-    );
-    return 70 + f.notesHeightMm;
+    // The notes wrap to the page, so a narrow page carries more lines than a
+    // wide one: measured on the widest paper, a page was offered 6 mm of cell it
+    // did not have and the plate came out a scale coarser than the paper could
+    // take. The tallest block of any page is the one no page is promised more
+    // than it has.
+    var tallest = 0.0;
+    for (final paper in SheetPaper.values) {
+      final f = SheetFrame(
+        paper: paper,
+        title: '',
+        number: '',
+        scale: '',
+        notes: notes,
+        scheduleColumnMm: scheduleColumnMm,
+      );
+      if (f.notesHeightMm > tallest) tallest = f.notesHeightMm;
+    }
+    return 70 + tallest;
   }
 
   static SheetScale? _toSheetScale(PaperScale sc) {

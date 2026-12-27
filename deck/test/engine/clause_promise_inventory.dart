@@ -6,6 +6,15 @@
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
   '009248a3b0c6', // stair_detailing.dart
+  '0b654cdea59e', // bar_schedules.dart
+  '19ee4051e1c9', // bar_schedules.dart
+  '21ab97733368', // bar_schedules.dart
+  '5134b99d4327', // bar_schedules.dart
+  '5544164f46aa', // bar_schedules.dart
+  '811e5ecbb52f', // bar_schedules.dart
+  '849093fe5fc9', // bar_schedules.dart
+  'ccb80a203229', // bar_schedules.dart
+  'f1fac80f8904', // bar_schedules.dart
   '0096687145a6', // wall_engine.dart
   '0098491c3553', // combination_engine.dart
   '00de04e24a72', // ribbed_slab.dart

@@ -81,6 +81,7 @@ void main() {
       length: 5000,
       height: 3200,
       qU: 40,
+      rhoPct: 0.5,
       puKn: 500,
       k: 1.0,
       m1Knm: 10,
@@ -100,6 +101,7 @@ void main() {
     File('${out.path}/wall-W1.dxf').writeAsStringSync(
       WallDxf(
         wall: designWall(wallInput, wallConfig),
+        coverMm: wallConfig.cover,
         projectName: project.name,
         date: DateTime(2026, 12, 27),
       ).build().toDxf(),
