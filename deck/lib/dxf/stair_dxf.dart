@@ -423,8 +423,14 @@ class StairDxf {
   /// one design rather than two.
   double _labels(DxfDocument doc, {required double x, required double y}) {
     var at = y;
+    // The rows are collected and drawn at the end, because an Arabic block is
+    // flush right: an RTL line's first word sits at the right end of its box,
+    // so a block anchored on its left edge reads ragged on the side the eye
+    // starts from. English keeps its left edge; Arabic is anchored on the right
+    // edge of the block, which is the same x plus the block's own width.
+    final rows = <(String, double)>[];
     void row(String s, {double size = 90}) {
-      doc.text(s, x: x, y: at, heightMm: size, layer: _layerText);
+      rows.add((s, size));
       at -= size * 1.8;
     }
 
@@ -488,6 +494,24 @@ class StairDxf {
       size: 65,
     );
     row(language.say('under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.'), size: 65);
+
+    final arabic = language == SheetLanguage.arabic;
+    final width = rows.fold<double>(
+      0,
+      (w, r) => math.max(w, r.$1.length * r.$2 * 0.7),
+    );
+    var pen = y;
+    for (final (text, size) in rows) {
+      doc.text(
+        text,
+        x: arabic ? x + width : x,
+        y: pen,
+        heightMm: size,
+        layer: _layerText,
+        align: arabic ? DxfAlign.right : DxfAlign.left,
+      );
+      pen -= size * 1.8;
+    }
     return at;
   }
 
