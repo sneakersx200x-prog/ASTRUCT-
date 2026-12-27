@@ -96,6 +96,21 @@ a sentence that reaches the reader.
 past 360 px at a 3.0 scale: the chip does not shrink inside the strip and the
 title pays for it.
 
+## setUpAll builds on air
+
+**open — harness, 77 files registered.** `test/flutter_test_config.dart`
+registers `setUp(_freshState)` for every test, and `_freshState` sets
+`AppState.instance.project = null`. Anything a file builds in `setUpAll` is
+gone before its first test runs, so the test reads the app's default project
+instead of the one the file thought it built. `building_frame_test` was exactly
+that and cost two hours of looking for an engine defect that was not there.
+
+`test/setupall_guard_test.dart` is the guard: it scans the `setUpAll` bodies and
+fails on a file that touches the app inside one, and it fails on a file that
+stops doing it without coming off `test/setupall_register.txt`. The register
+may shrink; it may not grow. The app itself is fine — a project that holds
+floors 3 / 3.0 m / fcu 30 answers exactly that from `AppState.instance.model`.
+
 ## A frame built on beam sections where its columns should be
 
 **open — engine, silent fallback.** `buildBuildingFrame` asks
