@@ -3986,7 +3986,7 @@ const Map<String, String> _ar = {
   'Reinforcing steel': 'حديد التسليح',
   'Cement': 'أسمنت',
   'Sand': 'رمل',
-  'Gravel / dolomite': 'زلط / دولومايت',
+  'Gravel / dolomite': 'زلط / دولوميت',
   'Bricks': 'طوب',
   'LIVE PLAN': 'المخطط',
   'QUANTITIES': 'الكميات',
@@ -4121,7 +4121,7 @@ const Map<String, String> _ar = {
   'Column group': 'مجموعة أعمدة',
   'Blinding under': 'خرسانة النظافة تحت',
   'lean concrete': 'خرسانة نظافة',
-  'Concrete, member by member': 'الخرسانة، عضواً عضواً',
+  'Concrete, member by member': 'الخرسانة، عضواً عضوًا',
   "Steel, with the sheet's own measure": 'الحديد، ومعه مقياس الشيت',
   "Concrete, the sheet's method": 'الخرسانة، بطريقة الشيت',
   'Concrete, by the calculation': 'الخرسانة، بالحساب الصح',
@@ -4188,15 +4188,15 @@ const Map<String, String> _ar = {
   'm³': 'م³',
   'pcs': 'طوبة',
   'Families': 'العائلات',
-  'Frame joints': 'وصلات الفريم',
-  'Clear spacing': 'التباعد الصافي',
+  'Frame joints': 'وصلات الإطار',
+  'Clear spacing': 'التباعد الصافي بين الأسياخ',
   'Column dimensions': 'أبعاد الأعمدة',
   'Deflections': 'الانحرافات',
   'Ribbed spans': 'البلاطات المضلعة',
   'no member has been designed yet': 'مفيش عنصر متصمم لسه',
   'the project has no grid yet: no spans are entered':
       'المشروع لسه من غير شبكة: مفيش بحور مدخلة',
-  'the grades are not entered: {0}': 'الدرجات مش مدخلة: {0}',
+  'the grades are not entered: {0}': 'الرتب مش مدخلة: {0}',
   'the project has not entered {0}': 'المشروع مدخلش {0}',
   'the takeoff has not run': 'الحصر لسه مجراش',
   'the aggregate inputs: the nominal maximum size, the type and the member it is checked in':
@@ -4206,11 +4206,11 @@ const Map<String, String> _ar = {
   'the ductility level and the joint capacities the column design does not hand out':
       'مستوى المطاولة وقدرات الوصلة، وتصميم الأعمدة مش بيطلعهم',
   'no stair is on the plan': 'مفيش سلم على المسقط',
-  'the pile cap inputs: no cap is entered': 'مدخلات الكاب: مفيش كاب مدخل',
+  'the pile cap inputs: no cap is entered': 'مدخلات القاعدة الخازوقية: مفيش قاعدة مدخلة',
   'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
       'عدد الأسياخ في الصف لكل مقطع: الجدول بيطبع الأسياخ كنص، مش ترتيب صفوف',
   'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
-      'صف الانحراف بعد التشطيبات مذكور (معادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح في الشيت، فمفيش رقم بيتقال',
+      'صف الانحراف بعد التشطيبات مذكور في الشيت (المعادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح، فمفيش رقم بيتقال',
   'no slab panel has been designed': 'مفيش بلاطة متصممة',
   'the seismic page: the overturning and sliding factors are not entered':
       'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
@@ -4218,13 +4218,13 @@ const Map<String, String> _ar = {
   'sections {0}': 'المقاطع {0}',
   '{0} floors': '{0} أدوار',
   'saved {0}': 'آخر حفظ {0}',
-  '{0} lines measured': '{0} بند محسوب',
-  '{0} lines not measured': '{0} بند مش محسوب',
+  '{0} lines measured': '{0} بنود محسوبة',
+  '{0} lines not measured': '{0} بنود مش محسوبة',
   '{0} m³ per built m²': '{0} م³ لكل م² مبني',
   '{0} kg per m³': '{0} كجم/م³',
-  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مون {1} · ردم {2}',
+  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مونة {1} · ردم {2}',
   "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
-  'external {0} · partitions {1}': 'خارجي {0} · قواطيع {1}',
+  'external {0} · partitions {1}': 'حوائط خارجية {0} · قواطيع {1}',
   'Preliminary-design tool. Not an execution approval.':
       'أداة تصميم أولي، وليست موافقة تنفيذ.',
 
@@ -4244,6 +4244,9 @@ const Map<String, String> _ar = {
       'يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر',
   'the bill has no member: nothing in the model is designed yet':
       'الحصر ملهوش عضو: مفيش حاجة في الموديل متصممة لسه',
+
+  '{0} line counted': '{0} بند محسوب',
+  '{0} line not counted': '{0} بند مش محسوب',
 
 };
 

@@ -136,13 +136,13 @@ class _Head extends StatelessWidget {
         _Pill(
           icon: Icons.check_circle_outline_rounded,
           color: t.ok,
-          text: trf('{0} lines measured', <String>['${data.measuredLines}']),
+          text: _lineCount(data.measuredLines, measured: true),
         ),
       if (data.missingLines > 0)
         _Pill(
           icon: Icons.warning_amber_rounded,
           color: t.warn,
-          text: trf('{0} lines not measured', <String>['${data.missingLines}']),
+          text: _lineCount(data.missingLines, measured: false),
         ),
     ];
 
@@ -534,6 +534,19 @@ class _Footer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A count of the bill's lines, in the number the Arabic counts with.
+///
+/// Three to ten take the plural ("7 بنود محسوبة"); eleven and up take the
+/// singular ("13 بند محسوب"), which is the form an Egyptian engineer writes and
+/// the one the first draft got wrong on every run that had thirteen.
+String _lineCount(int n, {required bool measured}) {
+  final bool few = n >= 3 && n <= 10;
+  final String key = measured
+      ? (few ? '{0} lines measured' : '{0} line counted')
+      : (few ? '{0} lines not measured' : '{0} line not counted');
+  return trf(key, <String>['$n']);
 }
 
 Color _colorOf(String id, AppTokens t) => switch (id) {
