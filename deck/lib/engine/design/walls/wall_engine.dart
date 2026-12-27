@@ -273,6 +273,15 @@ class WallDesign {
     required this.mcb,
     required this.p0,
     required this.mCap,
+    required this.shearAlphaC,
+    required this.shearQMax,
+    required this.shearQAct,
+    required this.shearDemand,
+    required this.shearCapacity,
+    required this.shearOk,
+    required this.shearCapped,
+    required this.shearConcreteDropped,
+    required this.shearCheck,
     required this.momentCheck,
     required this.steelMaxCheck,
     required this.barDiaMm,
@@ -376,6 +385,19 @@ class WallDesign {
   final double? mCap;
 
   /// حكم مسار العزم, AQ.
+  /// The shear of the wall, cl 6-8-3-5. Null where the clause cannot be applied
+  /// - no Q_u entered, or a wall outside its class - and then [shearCheck] says
+  /// which, rather than a pass.
+  final double? shearAlphaC;
+  final double? shearQMax;
+  final double? shearQAct;
+  final double? shearDemand;
+  final double? shearCapacity;
+  final bool? shearOk;
+  final bool shearCapped;
+  final bool shearConcreteDropped;
+  final String shearCheck;
+
   final String momentCheck;
 
   /// فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1, printed p.6-61.
@@ -865,6 +887,76 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // Shear of a shear wall, cl 6-8-3-5, printed pp.6-92/6-93 (PDF 285/286).
+  //
+  // The engine never checked shear. The sheet has no shear column at all, so the
+  // demand comes from the analysis - and a wall designed with no shear check is a
+  // wall with a verdict on every requirement except the one that cracks it.
+  //
+  // The capacity is the clause's own:
+  //   q_max = 0.9 alpha_c sqrt(f_cu/gamma_c) + mu_st f_y/gamma_s, capped at
+  //   0.55 sqrt(f_cu/gamma_c) - the cap is the plain concrete number, no alpha_c.
+  //   alpha_c = 0.18 at hw/lw <= 1.5, 0.133 at >= 2.0, linear between.
+  // The demand: q_u = Q_u / (t Lw) on the gross section, and for a wall with the
+  // required ductility the clause takes «مرة وربع» - one and a quarter - on it
+  // (6-8-3-5-b, printed 6-93), and lets the concrete in the critical region be
+  // ignored while the axial load is under 0.05 f_cu A_c. The multiple is on the
+  // demand, not an amplification of a capacity.
+  //
+  // Outside the clause's scope it refuses rather than passing: no Q_u is no
+  // check, and a wall with no vertical steel is the plain concrete class of 6-5-3,
+  // which this engine does not design.
+  final ductile = w.seismicWall == true;
+  final aspect = (w.height != null && w.length != null && w.length! > 0)
+      ? w.height! / w.length!
+      : null;
+  double? shearAlphaC;
+  double? shearSteelTerm;
+  double? shearQMax;
+  double? shearQAct;
+  double? shearDemand;
+  double? shearCapacity;
+  bool? shearOk;
+  bool shearCapped = false;
+  bool shearConcreteDropped = false;
+  String shearCheck;
+  if (w.t == null || w.length == null || w.t! <= 0 || w.length! <= 0) {
+    shearCheck = 'REVIEW: enter t and L | enter t and L (mm)';
+  } else if (aspect == null) {
+    shearCheck = 'REVIEW: enter H | enter H (mm)';
+  } else if (w.qU == null) {
+    shearCheck =
+        'REVIEW: Q_u is not entered - the sheet has no shear column and the '
+        'demand comes from the analysis (6-8-3-5, p.6-92)';
+  } else if (w.rhoPct == null || w.rhoPct! <= 0) {
+    shearCheck =
+        'REVIEW: a wall with no vertical steel is the plain concrete class of '
+        '6-5-3, which this engine does not design';
+  } else {
+    shearAlphaC = aspect <= 1.5
+        ? 0.18
+        : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
+    final sq = math.sqrt(c.fcu / 1.5);
+    shearSteelTerm = w.rhoPct! / 100 * c.fy / 1.15;
+    final firstTerm = 0.9 * shearAlphaC! * sq + shearSteelTerm;
+    final cap = 0.55 * sq;
+    shearCapped = firstTerm > cap;
+    shearQMax = shearCapped ? cap : firstTerm;
+    final area = w.t! * w.length!;
+    shearQAct = w.qU! * 1000 / area;
+    shearDemand = ductile ? 1.25 * shearQAct : shearQAct;
+    shearConcreteDropped = ductile && w.puKn != null
+        ? w.puKn! * 1000 < 0.05 * c.fcu * area
+        : false;
+    shearCapacity = shearConcreteDropped ? shearSteelTerm : shearQMax;
+    shearOk = shearDemand! <= shearCapacity!;
+    shearCheck = shearOk
+        ? 'OK ${shearDemand!.toStringAsFixed(3)} <= '
+              '${shearCapacity!.toStringAsFixed(3)} N/mm2 (6-8-3-5, p.6-93)'
+        : 'FAIL ${shearDemand!.toStringAsFixed(3)} > '
+              '${shearCapacity!.toStringAsFixed(3)} N/mm2 (6-8-3-5, p.6-93)';
+  }
+
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
   String momentCheck;
   if (ac == null) {
@@ -913,6 +1005,15 @@ WallDesign designWall(WallInput w, WallConfig c) {
     mcb: mcb,
     p0: p0,
     mCap: mCap,
+    shearAlphaC: shearAlphaC,
+    shearQMax: shearQMax,
+    shearQAct: shearQAct,
+    shearDemand: shearDemand,
+    shearCapacity: shearCapacity,
+    shearOk: shearOk,
+    shearCapped: shearCapped,
+    shearConcreteDropped: shearConcreteDropped,
+    shearCheck: shearCheck,
     momentCheck: momentCheck,
     steelMaxCheck: steelMaxCheck,
     barDiaMm: barDiaMm,
