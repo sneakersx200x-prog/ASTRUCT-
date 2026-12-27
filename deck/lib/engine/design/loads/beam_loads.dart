@@ -11,6 +11,7 @@ import '../../input/tools/flange_width.dart';
 import '../beam/continuous_beam.dart';
 import '../slab/slab_load_distribution.dart';
 import '../torsion/torsion_engine.dart';
+import '../slab/slab_self_weight.dart';
 
 // The slab load a beam carries: his Beams sheet's P and Q, which live in one
 // place, slab_load_distribution.dart, because the beams and the columns both
@@ -52,6 +53,7 @@ BeamLineLoads? computeBeamLineLoads(
     // third floor is not a hole in the slab the beam under it carries.
     panels: model.slabPanelsOn(line.fromFloor),
     wuKnm2: wu,
+    oneWayBySystem: model.slabKind == SlabKind.hollowBlock,
     // The line's own spans, not the grid's bays: where a column is missing the
     // beam crosses the bay and carries every panel it runs past.
     spans: [for (final b in line.beams) (b.startM, b.endM)],

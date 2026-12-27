@@ -101,6 +101,7 @@ SlabBeamShare slabShareOnBeam({
   required double panelWidthM,
   required double panelDepthM,
   required bool beamAlongX,
+  bool oneWayBySystem = false,
 }) {
   final s = math.min(panelWidthM, panelDepthM);
   final l = math.max(panelWidthM, panelDepthM);
@@ -110,9 +111,12 @@ SlabBeamShare slabShareOnBeam({
   final shortIsX = panelWidthM <= panelDepthM;
   final beamAlongShort = beamAlongX == shortIsX;
   final r = l / s;
-  // Slabs!S, the one-way flag, at sys_i <> 2: a panel twice as long as it is
-  // wide spans the short way and gives the long beams nothing.
-  if (r >= 2) {
+  // Slabs!S24, `IF(OR(sys_i = 2, K > 2), 1, 0)`: a panel twice as long as it is
+  // wide spans the short way and gives the long beams nothing, and a ribbed
+  // floor (sys_i = 2) spans the short way whatever its ratio. The two halves of
+  // that OR are separate: [oneWayBySystem] is the first, the ratio is the
+  // second, and neither stands in for the other.
+  if (oneWayBySystem || r >= 2) {
     final w = beamAlongShort ? 0.0 : wuKnm2 * s / 2;
     return SlabBeamShare(momentKnm: w, shearKnm: w, fromPanels: true);
   }
@@ -170,6 +174,7 @@ List<SlabBeamShare> beamLineShares({
   required List<SlabPanelGeometry> panels,
   required double? wuKnm2,
   List<(double, double)>? spans,
+  bool oneWayBySystem = false,
 }) {
   // The beams run along one set of grid lines and sit on a line of the other:
   // an X beam spans between X lines and stands on a Y line.
@@ -218,6 +223,7 @@ List<SlabBeamShare> beamLineShares({
         panelWidthM: p.widthM,
         panelDepthM: p.depthM,
         beamAlongX: alongX,
+        oneWayBySystem: oneWayBySystem,
       );
       final weight =
           (length > 1e-9 ? overlap / length : 0.0) * p.loadFraction;

@@ -12,6 +12,7 @@ import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
 import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
+import '../slab/slab_self_weight.dart';
 import '../layout/layout_engine.dart';
 import '../../input/loads/load_model.dart';
 import '../../input/loads/loads_inputs.dart';
@@ -338,6 +339,7 @@ class BuildingModel {
     this.columnSideM = 0.50,
     this.beamWidthM = 0.25,
     this.slabThicknessM = 0.14,
+    this.slabKind = SlabKind.solid,
     this.stairI,
     this.stairJ,
     this.walls,
@@ -390,6 +392,7 @@ class BuildingModel {
         columnSideM: columnSideM,
         beamWidthM: beamWidthM,
         slabThicknessM: slabThicknessM ?? this.slabThicknessM,
+        slabKind: slabKind,
         stairI: stairI,
         stairJ: stairJ,
         walls: walls,
@@ -558,6 +561,18 @@ class BuildingModel {
   /// The slab thickness, his to set. It opens on the 140 mm his 3D summary
   /// block states.
   final double slabThicknessM;
+
+  /// The floor's construction, which the sheet carries as `sys_i` (Inputs!C133).
+  /// It sits here beside the thickness because it is the same kind of input: a
+  /// number the engineer sets that everything downstream reads.
+  ///
+  /// The sheet's one-way flag is `IF(OR(sys_i = 2, K > 2), 1, 0)` on Slabs!S24 -
+  /// a ribbed floor spans one way whatever its ratio, and every other floor
+  /// spans one way past a ratio of 2. **Both halves of that OR are read**: this
+  /// field is the first, the ratio is the second, and neither replaces the
+  /// other. A hollow-block panel that also has a ratio over 2 is still one-way,
+  /// and a solid panel is not one-way until its ratio says so.
+  final SlabKind slabKind;
 
   /// The bay he marked for the stair, by its two grid indices. Null when he has
   /// marked none: a drawing shows what is here and says so when it is not.
@@ -1084,6 +1099,7 @@ class BuildingModel {
       panels: floorPanels,
       wuKnm2: designLoadKnm2,
       spans: spans,
+      oneWayBySystem: slabKind == SlabKind.hollowBlock,
     );
     final beams = <BeamNode>[
       for (var s = 0; s < spans.length; s++)
