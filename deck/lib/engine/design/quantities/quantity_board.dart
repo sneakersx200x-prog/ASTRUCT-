@@ -527,28 +527,16 @@ class QuantityBoard {
   /// design that produced the number, because the bill's rule is that a figure
   /// can be walked back to the member it came from.
   static String _steelSource(SteelItem item, SteelQuantities steel) {
-    final beams = steel.rowsOf('Beams').length;
-    final columns = steel.rowsOf('Columns').length;
-    final footings = steel.rowsOf('Footings').length;
     return switch (item) {
-      SteelItem.main =>
-        'the bars the schedule chose over $beams beam lines, the '
-            '${columns} column groups over their own heights, and the mesh of '
-            'the $footings footings - each at the length its own design cut it',
-      SteelItem.stirrups =>
-        'the links the beam and the column built, counted once in each '
-            'design: the beam tie used to be outside the schedule\'s total',
-      SteelItem.laps =>
-        'the storey splice inside the column\'s own steel, split out, plus any '
-            'bar longer than the '
-            '${barStockLengthM.toStringAsFixed(0)} m stock (1.3 Ld, '
-            'cl 4-2-5-4-1)',
-      SteelItem.anchorage =>
-        'Ld + 0.30 d at each end that stops (cl 4-2-5-3-a) on the beams\' bars, '
-            'and the footings\' dowels, which are the column\'s anchorage',
-      SteelItem.waste =>
-        '${steel.wastePercent.toStringAsFixed(0)} % of main, stirrups, laps '
-            'and anchorage, Tables!C81',
+      // Generated from the rows the number is the sum of: a sentence written
+      // by hand beside a number goes stale the day the number changes, and a
+      // stale sentence is worse than none - it lends the number a confidence
+      // nothing checked.
+      SteelItem.main => _mainSource(steel),
+      SteelItem.stirrups => _itemSource(steel, SteelItem.stirrups),
+      SteelItem.laps => _itemSource(steel, SteelItem.laps),
+      SteelItem.anchorage => _itemSource(steel, SteelItem.anchorage),
+      SteelItem.waste => _itemSource(steel, SteelItem.waste),
     };
   }
 
@@ -650,4 +638,36 @@ String concreteDifferenceNote(
         'الافتراضي، ومبنى الشيت نفسه لسه محتاج توصيل',
     const [],
   );
+}
+
+/// What the main steel is made of, read off the rows it is the sum of.
+String _mainSource(SteelQuantities steel) {
+  final families = steel.byElement;
+  if (families.isEmpty) return 'no member has been designed';
+  final parts = families
+      .map((f) => '${f.element} ${f.mainKg.toStringAsFixed(1)} kg')
+      .join(' · ');
+  return "the bars each member's own design cut, added up by family: $parts";
+}
+
+/// One item of the steel, read off the families that carry it: the same rows
+/// the number is the sum of, so the sentence cannot describe a different bill.
+String _itemSource(SteelQuantities steel, SteelItem item) {
+  final families = steel.byElement.where((f) => f.kgOf(item) > 0).toList();
+  if (families.isEmpty) return 'no member carries this item';
+  final parts = families
+      .map((f) => '${f.element} ${f.kgOf(item).toStringAsFixed(1)} kg')
+      .join(' · ');
+  final head = switch (item) {
+    SteelItem.main => "the bars each member's own design cut",
+    SteelItem.stirrups => 'the links each member built',
+    SteelItem.laps => 'the splices and the bars longer than the '
+        '${barStockLengthM.toStringAsFixed(0)} m stock (1.3 Ld, cl 4-2-5-4-1)',
+    SteelItem.anchorage =>
+      'Ld + 0.30 d at each end that stops (cl 4-2-5-3-a), and the dowels',
+    SteelItem.waste =>
+      '${steel.wastePercent.toStringAsFixed(0)} % of the four measured items, '
+          'Tables!C81',
+  };
+  return '$head, added up by family: $parts';
 }

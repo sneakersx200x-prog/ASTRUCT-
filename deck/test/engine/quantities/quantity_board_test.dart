@@ -315,6 +315,25 @@ void main() {
       );
     });
 
+    test('the steel by family adds up to the bill, and the families sum', () {
+      // The same rows added up the other way: what each element's own schedule
+      // comes to. The families must add up to the bill, because they are the
+      // same rows and not a second measure of them.
+      final byElement = board.steel.byElement;
+      expect(byElement.length, greaterThan(1));
+      final total = byElement.fold<double>(0.0, (a, f) => a + f.totalKg);
+      expect(total, closeTo(board.steel.totalKg, 1e-6));
+      // And item by item, the families are the bill's items.
+      for (final item in SteelItem.values) {
+        final sum = byElement.fold<double>(0.0, (a, f) => a + f.kgOf(item));
+        if (item == SteelItem.waste) {
+          // The allowance is a share of each family, worked out in the family.
+          continue;
+        }
+        expect(sum, closeTo(board.steel.kgOf(item), 1e-6), reason: item.name);
+      }
+    });
+
     test('the steel is the five items, and the allowance is on four of them',
         () {
       final steel = board.steel;

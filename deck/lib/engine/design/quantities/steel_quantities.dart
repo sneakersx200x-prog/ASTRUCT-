@@ -230,9 +230,45 @@ class SteelQuantities {
 
   double get totalTonnes => totalKg / 1000;
 
+
   /// The rows of one family.
   List<SteelRow> rowsOf(String element) =>
       rows.where((r) => r.element == element).toList(growable: false);
+
+  /// The same rows added up by family instead of by item: what each element's
+  /// own schedule comes to. The allowance is that family's share of the four
+  /// measured items, so the families add up to the whole bill.
+  List<SteelElementTotal> get byElement {
+    final order = <String>[];
+    final byFamily = <String, List<SteelRow>>{};
+    for (final r in rows) {
+      // The allowance is not a family: it is a share of each family's measured
+      // items, and it is worked out per family below.
+      if (r.element == 'Waste') continue;
+      if (!byFamily.containsKey(r.element)) order.add(r.element);
+      byFamily.putIfAbsent(r.element, () => <SteelRow>[]).add(r);
+    }
+    return <SteelElementTotal>[
+      for (final element in order)
+        () {
+          final family = byFamily[element]!;
+          double sum(SteelItem item) =>
+              family.fold<double>(0.0, (a, r) => a + r.kgOf(item));
+          final measured = sum(SteelItem.main) +
+              sum(SteelItem.stirrups) +
+              sum(SteelItem.laps) +
+              sum(SteelItem.anchorage);
+          return SteelElementTotal(
+            element: element,
+            mainKg: sum(SteelItem.main),
+            stirrupsKg: sum(SteelItem.stirrups),
+            lapsKg: sum(SteelItem.laps),
+            anchorageKg: sum(SteelItem.anchorage),
+            wasteKg: measured * wastePercent / 100,
+          );
+        }(),
+    ];
+  }
 
   /// The steel of one building, from the designs it has made.
   static SteelQuantities of({
@@ -533,4 +569,42 @@ class SteelQuantities {
       wastePercent: steelWastePercentFromSheet,
     );
   }
+}
+
+/// One family's steel, item by item, from the rows that belong to it.
+///
+/// The bill prints five items over the whole building, which a man cannot match
+/// against the bar schedules page by page. This is the same rows added up the
+/// other way: one line per family, with the same items in it, so the beam
+/// schedule's total can be found in the bill. The families add up to the five
+/// items because they are the same rows, not a second measure of them.
+class SteelElementTotal {
+  const SteelElementTotal({
+    required this.element,
+    required this.mainKg,
+    required this.stirrupsKg,
+    required this.lapsKg,
+    required this.anchorageKg,
+    required this.wasteKg,
+  });
+
+  final String element;
+  final double mainKg;
+  final double stirrupsKg;
+  final double lapsKg;
+  final double anchorageKg;
+  final double wasteKg;
+
+  /// The four measured items of this family, before the allowance.
+  double get measuredKg => mainKg + stirrupsKg + lapsKg + anchorageKg;
+
+  double get totalKg => measuredKg + wasteKg;
+
+  double kgOf(SteelItem item) => switch (item) {
+    SteelItem.main => mainKg,
+    SteelItem.stirrups => stirrupsKg,
+    SteelItem.laps => lapsKg,
+    SteelItem.anchorage => anchorageKg,
+    SteelItem.waste => wasteKg,
+  };
 }
