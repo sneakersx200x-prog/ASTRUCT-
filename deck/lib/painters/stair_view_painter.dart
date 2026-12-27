@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import '../engine/design/stair/stair_drawings.dart';
 import '../theme/tokens.dart';
 import 'draw_utils.dart';
+import 'drawing_scale.dart';
 
 /// Draws one [StairView]. Nothing here decides what the stair is.
 class StairViewPainter extends CustomPainter {
@@ -34,6 +35,7 @@ class StairViewPainter extends CustomPainter {
     required this.t,
     this.labelStyle,
     this.ground,
+    this.paper,
   });
 
   final StairView view;
@@ -52,9 +54,25 @@ class StairViewPainter extends CustomPainter {
   /// The width the labels may run to, in pixels: the drawing's own width.
   double _boxWidth = 320;
 
+  /// The sheet this drawing is going onto, when it is going onto paper.
+  ///
+  /// A painter on a screen has no sheet: it is fitted to a card and its text is
+  /// sized to be read on that card. A painter that is plotting an A3 gives the
+  /// paper scale here, and every size on the drawing becomes a millimetre on
+  /// paper with the floors enforced. Same drawing, two scales.
+  final DrawingScale? paper;
+
   /// The canvas being painted, so a label that would run off the sheet can be
   /// pulled back onto it.
   Size _size = Size.zero;
+
+  /// Every text size and pen weight this painter actually used, in pixels, for
+  /// the test that holds the sheet to its floors. A drawing is not checked by
+  /// reading the code that draws it: it is checked on what came out.
+  @visibleForTesting
+  final List<double> paintedTextPx = <double>[];
+  @visibleForTesting
+  final List<double> paintedStrokePx = <double>[];
 
   Color _colour(SheetLayer l) => switch (l) {
     SheetLayer.rebar => t.steel,
@@ -114,7 +132,7 @@ class StairViewPainter extends CustomPainter {
     for (final SheetSeg s in view.segs) {
       final Paint paint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = s.strong ? 2.0 : (s.dashed ? 0.9 : 1.1)
+        ..strokeWidth = _stroke(s.strong ? 0.5 : (s.dashed ? 0.25 : 0.35))
         ..color = _colour(s.layer);
       if (s.dashed) {
         drawDashedLine(canvas, at(s.a), at(s.b), paint, dash: 6, gap: 4);
@@ -129,7 +147,7 @@ class StairViewPainter extends CustomPainter {
         math.max(0.8, c.diaMm / 2 * scale),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
+          ..strokeWidth = _stroke(0.5)
           ..color = _colour(c.layer),
       );
     }
@@ -141,7 +159,7 @@ class StairViewPainter extends CustomPainter {
     for (final SheetArrow a in view.arrows) {
       final Paint paint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
+        ..strokeWidth = _stroke(0.35)
         ..color = _colour(a.layer);
       _arrow(canvas, at(a.from), at(a.to), paint);
       if (a.label.isNotEmpty) {
@@ -222,6 +240,16 @@ class StairViewPainter extends CustomPainter {
     tp.paint(canvas, Offset(box.left, box.top));
   }
 
+  /// A pen weight, in millimetres on paper when a sheet is given, and in
+  /// pixels on a screen - where the old numbers were a screen guess and printed
+  /// as hairs.
+  double _stroke(double mm) {
+    final DrawingScale? sheet = paper;
+    final double v = sheet == null ? mm * 2.6 : sheet.strokePx(mm);
+    paintedStrokePx.add(v);
+    return v;
+  }
+
   TextStyle _style(double size, {bool bold = false}) => (labelStyle ??
           TextStyle(fontFamilyFallback: const <String>['NotoSansArabic']))
       .copyWith(
@@ -288,7 +316,7 @@ class StairViewPainter extends CustomPainter {
     if (len < 1e-6) return;
     final Paint paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
+      ..strokeWidth = _stroke(0.18)
       ..color = _colour(d.layer);
     // The sign of the offset is which side of the measured line the dimension
     // sits on, and it is kept: a run measured under a flight stays under it.
@@ -349,12 +377,19 @@ class StairViewPainter extends CustomPainter {
     // then draws `t 150` across a third of the card: the number that was meant
     // to be small enough to sit beside a line becomes the biggest thing on the
     // drawing. Clamped, the detail and the plan are read the same way.
-    final double size = (heightMm * scale).clamp(7.0, bold ? 15.0 : 12.0);
+    final double raw = heightMm * scale;
+    final DrawingScale? sheet = paper;
+    // On paper the size is a millimetre with a floor; on a screen it is a
+    // pixel band that can be read on a phone. The two are the same drawing.
+    final double size = sheet == null
+        ? raw.clamp(7.0, bold ? 15.0 : 12.0)
+        : sheet.textPx(raw / sheet.pxPerMm);
     final TextStyle style = _style(size, bold: bold).copyWith(color: colour);
     // A dimension label that stands outside its own line runs off the sheet on
     // the section, where the drawing is wide and the label sits past its last
     // tick: `t 150` printed as `t 15`. The label is pulled back onto the canvas
     // instead of being cut by it.
+    paintedTextPx.add(size);
     final TextPainter measure = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: directionOf(text),

@@ -25,6 +25,7 @@ import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/covers/cover_inputs.dart';
 import 'package:astruct/engine/input/covers/stair_cover.dart';
+import 'package:astruct/painters/drawing_scale.dart';
 import 'package:astruct/painters/stair_view_painter.dart';
 import 'package:astruct/theme/tokens.dart';
 
@@ -197,5 +198,71 @@ void main() {
       direction: 0,
     );
     expect(await _ink(blank), greaterThan(0.0005));
+  });
+
+  test('on an A3 sheet every size is a millimetre, and never under the floor',
+      () async {
+    // The drawing is plotted at 300 dpi on A3, and then read: a text under
+    // 2.5 mm and a line under 0.18 mm do not survive the plot, and a painter
+    // that writes pixels cannot know that. The scale is the sheet's.
+    final DrawingScale sheet = DrawingScale.forSheet(
+      widthMm: DrawingScale.a3WidthMm,
+      px: DrawingScale.pxForMm(DrawingScale.a3WidthMm),
+    );
+    expect(sheet.pxPerMm, closeTo(DrawingScale.printDpi / 25.4, 1e-9));
+
+    for (final StairView v in _sheets().all) {
+      final ui.PictureRecorder rec = ui.PictureRecorder();
+      final Canvas canvas = Canvas(rec);
+      final StairViewPainter p = StairViewPainter(
+        view: v,
+        t: AppTokens.dark,
+        paper: sheet,
+        labelStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontFamilyFallback: <String>['IBM Plex Sans Arabic'],
+        ),
+      );
+      p.paint(
+        canvas,
+        Size(
+          DrawingScale.pxForMm(DrawingScale.a3WidthMm),
+          DrawingScale.pxForMm(DrawingScale.a3HeightMm),
+        ),
+      );
+      expect(p.paintedTextPx, isNotEmpty, reason: v.title);
+      for (final double px in p.paintedTextPx) {
+        expect(
+          px / sheet.pxPerMm,
+          greaterThanOrEqualTo(DrawingScale.minTextMm - 1e-9),
+          reason: '${v.title}: a label under 2.5 mm on paper',
+        );
+      }
+      for (final double px in p.paintedStrokePx) {
+        expect(
+          px / sheet.pxPerMm,
+          greaterThanOrEqualTo(DrawingScale.minStrokeMm - 1e-9),
+          reason: '${v.title}: a line thinner than 0.18 mm',
+        );
+      }
+    }
+  });
+
+  test('the sheet and the screen take their sizes from one place', () {
+    // Two sheets, two pixel widths, the same millimetres: the sizes are the
+    // paper's, not the device's.
+    final DrawingScale a3 = DrawingScale.forSheet(
+      widthMm: DrawingScale.a3WidthMm,
+      px: DrawingScale.pxForMm(DrawingScale.a3WidthMm),
+    );
+    final DrawingScale half = DrawingScale.forSheet(
+      widthMm: DrawingScale.a3WidthMm,
+      px: DrawingScale.pxForMm(DrawingScale.a3WidthMm) / 2,
+    );
+    expect(a3.px(DrawingScale.minTextMm) / a3.pxPerMm, closeTo(2.5, 1e-12));
+    expect(half.px(DrawingScale.minTextMm) / half.pxPerMm, closeTo(2.5, 1e-12));
+    // And the points the report draws in are the same millimetres.
+    expect(DrawingScale.pt(DrawingScale.minTextMm) * 25.4 / 72, closeTo(2.5, 1e-12));
+    expect(DrawingScale.mmOfPt(6), lessThan(DrawingScale.minTextMm));
   });
 }
