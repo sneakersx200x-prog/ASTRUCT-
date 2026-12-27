@@ -20,7 +20,10 @@ import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/design/quantities/project_cost.dart';
 import 'package:astruct/engine/design/quantities/project_materials.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
+import 'package:astruct/engine/design/quantities/steel_quantities.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
+import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
+import 'package:astruct/engine/design/slab/slab_schedule.dart';
 import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
@@ -69,6 +72,12 @@ BuildingModel smallModel() => BuildingModel(
   slabThicknessM: 0.15,
   columnSideM: 0.4,
   beamWidthM: 0.25,
+  beamWidthMmPerLine: const <String, double>{
+    'X1': 250,
+    'X2': 250,
+    'Y1': 250,
+    'Y2': 250,
+  },
 );
 
 Project projectWithHisValues() {
@@ -119,6 +128,121 @@ void main() {
       final slab = slabPart(none);
       expect(slab.volumeM3, isNull);
       expect(slab.missing, contains('thickness'));
+    });
+  });
+
+
+  group('the slabs, panel by panel', () {
+    final project = projectWithHisValues();
+    project.setValue('cover', 'slab', 20);
+    final model = BuildingModel(
+      inputs: ProjectInputs(
+        project: project,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+    );
+    final slabs = slabPanelsForModel(model);
+
+    test('every panel of the grid is designed, with its own continuity', () {
+      expect(slabs.missing, isEmpty);
+      expect(slabs.refused, isEmpty);
+      expect(slabs.panels.length, 6, reason: '3 x 2 bays');
+      // An interior panel's edges are all shared; the corner's are not.
+      final interior = slabs.panels.firstWhere((p) => p.i == 1 && p.j == 1);
+      expect(interior.design.continuousEdgeCount, greaterThan(0));
+    });
+
+    test('a panel with no slab cover is named, not designed on a stand-in', () {
+      final bare = Project(name: 'bare');
+      bare.setValue('slab', 'fcu', 30);
+      bare.setValue('slab', 'fy', 400);
+      final none = slabPanelsForModel(
+        BuildingModel(inputs: ProjectInputs(project: bare)),
+      );
+      expect(none.panels, isEmpty);
+      expect(none.missing, contains('the slab cover'));
+    });
+
+    test('one panel\'s bars are four rows, added up by hand', () {
+      final d = slabs.panels.first.design;
+      final rows = slabBarSchedule(d).whereType<SlabBarRow>().toList();
+      expect(
+        rows.map((r) => r.role).join(' | '),
+        'bottom, short | top, short | bottom, long | top, long',
+      );
+      // B1: 38 bars of 10 mm at 5,750 mm on the sheet's 5 mm grid:
+      // 38 x 5.750 x 0.6167 = 134.7 kg.
+      expect(rows[0].number, 38);
+      expect(rows[0].cutMm, closeTo(5750, 1e-9));
+      expect(rows[0].weightKg, closeTo(38 * 5.75 * 0.6167, 0.1));
+      // The panel's four rows are its whole steel: 404.8 kg over 30 m2.
+      final total = rows.fold<double>(0.0, (a, r) => a + r.weightKg);
+      expect(total, closeTo(404.8, 0.5));
+    });
+
+    test('the bill carries the slabs over every floor, once', () {
+      final footings = footingsForModel(
+        model,
+        config: const FootingsConfig(
+          qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+        ),
+      );
+      final columns = modelColumnDesign(
+        model,
+        ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+      );
+      final schedule = scheduleForModel(model);
+      final board = QuantityBoard.of(
+        model: model,
+        columns: columns,
+        footings: footings,
+        schedule: schedule,
+        panels: slabs.panels.map((p) => p.forSchedule).toList(),
+      );
+      final perFloor = scheduleWithPanels(
+        schedule,
+        slabs.panels.map((p) => p.forSchedule).toList(),
+      ).slabSteelKg;
+      expect(
+        board.steel.rowsOf('Slabs').fold<double>(
+          0.0,
+          (a, r) => a + r.totalKg,
+        ),
+        closeTo(perFloor * model.floors, 1e-9),
+      );
+      expect(board.steel.missing, isEmpty, reason: 'every family is measured');
+      expect(board.steelKg, closeTo(board.steel.totalKg, 1e-12));
+
+      // The comparison lines: the same design by the sheet's own formula,
+      // printed beside the execution line and never added into the total.
+      final comparison = board.steel.sheetMethod.single;
+      expect(comparison.executionKg, closeTo(13398.3, 0.5));
+      expect(comparison.sheetMethodKg, closeTo(10202.3, 0.5));
+      expect(comparison.ratio, closeTo(1.31, 0.01));
+      expect(comparison.differenceKg, closeTo(3196.0, 1.0));
+      // The whole difference against the sheet's formula splits in two, and
+      // the two halves are the whole: the method, then the thickness.
+      final method = comparison.methodDifferenceKg;
+      final thickness = comparison.thicknessDifferenceKg!;
+      expect(method, closeTo(3023.1, 1.0));
+      expect(thickness, closeTo(1657.6, 1.0));
+      expect(
+        method + thickness,
+        closeTo(comparison.sheetDifferenceKg!, 1.0),
+        reason: 'the split has no remainder',
+      );
+      final section = board.sectionById('steel')!;
+      expect(section.comparisons.length, 2);
+      expect(
+        section.partsSum,
+        closeTo(board.steelKg, 1e-9),
+        reason: 'a comparison line is not a part of the bill',
+      );
     });
   });
 
@@ -180,37 +304,161 @@ void main() {
               footings.results.fold<double>(0.0, (a, r) => a + r.leanM3) +
               columns.concreteM3 +
               slabPart(model).volumeM3! +
-              beamPart(model, model.beamDepthPerLine).volumeM3!,
+              // The sections the design produced, carried into the model: the
+              // measure reads designed sections, never the inputs he typed.
+              beamPart(
+                model.withDesign(),
+                model.beamDepthPerLine,
+              ).volumeM3!,
           1e-9,
         ),
       );
     });
 
-    test('the steel total is the parts, with one storey made into five', () {
-      final columnSteel =
-          columns.groups.fold<double>(0.0, (a, g) => a + g.steelKg);
+    test('the steel by family adds up to the bill, and the families sum', () {
+      // The same rows added up the other way: what each element's own schedule
+      // comes to. The families must add up to the bill, because they are the
+      // same rows and not a second measure of them.
+      final byElement = board.steel.byElement;
+      expect(byElement.length, greaterThan(1));
+      final total = byElement.fold<double>(0.0, (a, f) => a + f.totalKg);
+      expect(total, closeTo(board.steel.totalKg, 1e-6));
+      // And item by item, the families are the bill's items.
+      for (final item in SteelItem.values) {
+        final sum = byElement.fold<double>(0.0, (a, f) => a + f.kgOf(item));
+        if (item == SteelItem.waste) {
+          // The allowance is a share of each family, worked out in the family.
+          continue;
+        }
+        expect(sum, closeTo(board.steel.kgOf(item), 1e-6), reason: item.name);
+      }
+    });
+
+    test('the steel is the five items, and the allowance is on four of them',
+        () {
+      final steel = board.steel;
+      // main: the footings' mesh + the columns' bars over their own heights +
+      // the schedule's bars over the floors. Each is the design's own number.
+      final footingMesh =
+          footings.results.fold<double>(0.0, (a, r) => a + r.kgMesh);
+      final columnMain =
+          columns.groups.fold<double>(0.0, (a, g) => a + g.mainNetKg);
       expect(
-        board.steelKg,
-        closeTo(
-          footings.totalSteelKg +
-              columnSteel +
-              schedule.steelKg * model.floors,
-          1e-9,
-        ),
+        steel.kgOf(SteelItem.main),
+        closeTo(footingMesh + columnMain + schedule.steelKg * model.floors, 1e-9),
       );
+      // stirrups: the column ties, and the beam tie the schedule left out.
+      final columnTies =
+          columns.groups.fold<double>(0.0, (a, g) => a + g.stirrupSteelKg);
+      // The schedule is one storey, so the beam tie is multiplied by the floor
+      // count in the same place the bars are.
+      final beamTies = schedule.rows.fold<double>(
+            0.0,
+            (a, r) => a + r.stirrupKg * r.spanCount,
+          ) *
+          model.floors;
+      expect(
+        steel.kgOf(SteelItem.stirrups),
+        closeTo(columnTies + beamTies, 1e-9),
+      );
+      // laps: the column's storey splice, inside its own steel and split out.
+      final columnLaps =
+          columns.groups.fold<double>(0.0, (a, g) => a + g.lapKg);
+      expect(steel.kgOf(SteelItem.laps), closeTo(columnLaps, 1e-9));
+      // anchorage: the footings' dowels plus the beams' Ld + 0.30 d.
+      final dowels =
+          footings.results.fold<double>(0.0, (a, r) => a + r.kgDowels);
+      expect(steel.kgOf(SteelItem.anchorage), greaterThan(dowels));
+      // the allowance is a percentage of the four measured items, once.
+      expect(
+        steel.kgOf(SteelItem.waste),
+        closeTo(steel.measuredKg * 0.08, 1e-9),
+      );
+      expect(steel.totalKg, closeTo(steel.measuredKg + steel.kgOf(SteelItem.waste), 1e-9));
+      expect(board.steelKg, closeTo(steel.totalKg, 1e-12));
+    });
+
+    test('a beam bar is cut at its net length plus its anchorage, by hand', () {
+      // 2 T16 over one 5 m span, Ld 800 mm from the row's own code length:
+      // anchorage = 2 bars x 2 ends x (0.800 + 0.30 x 0.016) x 16^2/162.2
+      //           = 2 x 2 x 0.8048 x 1.5783 = 5.081 kg
+      final row = ScheduleRow(
+        mark: 'B1',
+        member: 'Beam B1',
+        section: '250×500',
+        bottomBars: '2 T16',
+        topBars: '2 T12 cont',
+        topLayers: 1,
+        stirrups: 'T8@200',
+        steelKg: 2 * 5 * 1.5783 + 2 * 5 * 0.8881,
+        status: '',
+        ldBottomMm: 800,
+        ldTopMm: 800,
+        availableMm: 0,
+        ldCodeMm: 800,
+        ldRequiredMm: 800,
+        ldLeftMm: 0,
+        anchorage: '',
+        bars: const <ScheduleBarGroup>[
+          ScheduleBarGroup(
+            position: 'bottom',
+            count: 2,
+            diameterMm: 16,
+            lengthM: 5,
+            netKg: 15.783,
+          ),
+          ScheduleBarGroup(
+            position: 'top continuous',
+            count: 2,
+            diameterMm: 12,
+            lengthM: 5,
+            netKg: 8.881,
+          ),
+        ],
+        stirrupKg: 6.5,
+        spanCount: 1,
+        spanM: 5,
+      );
+      final steel = SteelQuantities.of(
+        model: model,
+        columns: ColumnsDesign(const ColumnsConfig(), const <ColumnLocation>[]),
+        footings: FootingsDesign(
+          const FootingsConfig(),
+          const <FootingInput>[],
+        ),
+        schedule: BarSchedule(rows: <ScheduleRow>[row], note: ''),
+        fy: 400,
+        storeys: 1,
+      );
+      final beam = steel.rowsOf('Beams').single;
+      expect(beam.kgOf(SteelItem.main), closeTo(row.steelKg, 1e-9));
+      expect(beam.kgOf(SteelItem.stirrups), closeTo(6.5, 1e-9));
+      // 2 x 2 x 0.8048 x 1.5783 = 5.0809 for the bottom, and the same rule on
+      // the T12: 2 x 2 x (0.800 + 0.0036) x 0.8877 = 2.8525.
+      expect(beam.kgOf(SteelItem.anchorage), closeTo(5.0803 + 2.8537, 0.01));
+      expect(beam.kgOf(SteelItem.laps), 0,
+          reason: '5 m plus anchorage is inside the 12 m stock');
     });
 
     test('a family with no design is named, and adds nothing', () {
       final slabs = board
           .sectionById('steel')!
           .parts
-          .firstWhere((l) => l.id == 'steel_slabs');
+          .firstWhere((l) => l.id == 'steel_missing_slabs');
       expect(slabs.amount, isNull);
       expect(slabs.missing, contains('no slab panel has been designed'));
       expect(slabs.counted, 0);
       final cap = board.concrete.byId('pile_cap')!;
       expect(cap.designed, isFalse);
       expect(cap.missing, isNotNull);
+      // A family the engine does not design at all: its own line, with the
+      // sheet's figure named, so a negative in the comparison has a reason.
+      final ties = board
+          .sectionById('steel')!
+          .parts
+          .firstWhere((l) => l.id == 'steel_tie_beams');
+      expect(ties.amount, isNull);
+      expect(ties.missing, contains('622.50'));
     });
 
     test('a bill with nothing designed has no totals at all', () {
@@ -225,6 +473,7 @@ void main() {
       );
       expect(empty.concreteM3, closeTo(6.0, 1e-12), reason: 'the slab still is');
       expect(empty.steelKg, closeTo(0, 1e-12));
+      expect(empty.steel.missing, isNotEmpty, reason: 'every family is named');
       expect(
         empty.sectionById('steel')!.totalLine!.amount,
         isNull,
