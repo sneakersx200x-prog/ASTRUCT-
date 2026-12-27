@@ -460,12 +460,20 @@ class PileCapDesign {
     anchorageRatio = ldAdopted / availableAnchorage;
 
     // Quantities, his C287 to C291.
+    //
+    // Both directions, each with its own count and its own cut length. The line
+    // used to be `barsX * 2 * (width - 2 cover)`: the 2 stood for "two
+    // directions" and both of them were weighed as X bars cut to the width. A
+    // rectangular cap came out with one direction's steel counted twice, and the
+    // direction it left out was the one whose bars are longer.
+    //
+    // Which cut length belongs to which count is fixed by the spacing above:
+    // barsX are spread across the width, so they run along the length, and barsY
+    // are spread along the length, so they run across the width.
+    final bottomKgPerM = _barArea(i.bottomBarMm) / 1e6 * 7850;
     steelBottomKg =
-        barsX *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
-        1000 *
-        (_barArea(i.bottomBarMm) / 1e6 * 7850);
+        barsX * (i.lengthMm - 2 * i.coverMm) / 1000 * bottomKgPerM +
+        barsY * (i.widthMm - 2 * i.coverMm) / 1000 * bottomKgPerM;
     // cl. 6-7-2-2-6: 0.10% of the gross section, each way, for shrinkage and
     // temperature steel. The area is the clause's; the diameter is chosen from
     // it at the largest spacing that still provides it, so no bar size is
@@ -484,14 +492,17 @@ class PileCapDesign {
     // the diameter beside it is the engine's is a number with no single source.
     barsTopFromSpacing =
         ((i.widthMm - 2 * i.coverMm) / topSpacingMm).floor() + 1;
+    // The top mat, the same way: one count each way, and the length each
+    // direction's bars are actually cut to.
+    final topKgPerM = _barArea(topBarMmChosen) / 1e6 * 7850;
     steelTopKg =
-        barsTopEachWay *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
-        1000 *
-        (_barArea(topBarMmChosen) / 1e6 * 7850);
+        barsTopEachWay * (i.lengthMm - 2 * i.coverMm) / 1000 * topKgPerM +
+        barsTopEachWay * (i.widthMm - 2 * i.coverMm) / 1000 * topKgPerM;
     concreteM3 = i.lengthMm * i.widthMm * i.thicknessMm / 1e9;
-    formworkM2 = 4 * i.lengthMm * i.thicknessMm / 1e6;
+    // The formwork is the cap's four sides, so the whole perimeter: the line
+    // read `4 * length`, which is the perimeter of a square cap and a short
+    // count on every rectangular one.
+    formworkM2 = 2 * (i.lengthMm + i.widthMm) * i.thicknessMm / 1e6;
 
     // Validation block, his C47 to C60.
     minEdgeDistance = math.min(
