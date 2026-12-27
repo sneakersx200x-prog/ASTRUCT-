@@ -140,18 +140,34 @@ class FrameSectionPainter extends CustomPainter {
     // The slab over the top beams, drawn as the band it is: the frame is a
     // section through a building, and a frame drawn without the slab it carries
     // reads as a bare skeleton.
+    //
+    // It sits on the beams' top face, not on their axis: the nodes are at the
+    // beam's centreline, and a band drawn from there covered the top half of the
+    // beam and printed a lighter strip inside it.
     if (slabThicknessM > 0 && frame.nodes.isNotEmpty) {
       final topY = frame.nodes.map((n) => n.y).reduce(math.max);
       final xs = frame.nodes
           .where((n) => (n.y - topY).abs() < 1e-9)
           .map((n) => n.x);
       if (xs.length > 1) {
+        // The depth of the beams at that level, from the sections.
+        var beamDepthM = 0.0;
+        for (var k = 0; k < frame.members.length; k++) {
+          final m = frame.members[k];
+          final a = frame.nodes[m.i], b = frame.nodes[m.j];
+          final horizontal = (b.x - a.x).abs() >= (b.y - a.y).abs();
+          final atTop = (a.y - topY).abs() < 1e-9 && (b.y - topY).abs() < 1e-9;
+          if (!horizontal || !atTop) continue;
+          final (_, bh) = k < sections.length ? sections[k] : (0.3, 0.6);
+          beamDepthM = math.max(beamDepthM, bh);
+        }
         final a = box.at(xs.reduce(math.min), topY);
         final b = box.at(xs.reduce(math.max), topY);
         final slabH = math.max(4.0, slabThicknessM * box.scale);
+        final beamTop = a.dy - beamDepthM * box.scale / 2;
         canvas.drawRect(
-          Rect.fromLTRB(a.dx, a.dy - slabH, b.dx, b.dy),
-          Paint()..color = dim.op(0.20),
+          Rect.fromLTRB(a.dx, beamTop - slabH, b.dx, beamTop),
+          Paint()..color = dim.op(0.16),
         );
         _label(
           canvas,
@@ -227,19 +243,47 @@ class FrameSectionPainter extends CustomPainter {
       }
 
       // The envelope on the member: the largest end moment it has to carry,
-      // written beside the member's middle and clear of its own section, with
-      // the case it came from named under the drawing.
+      // written at the end that carries it and just inside the member. At the
+      // middle of the span it read as a sagging moment over the whole span,
+      // which is the opposite of what a support moment is.
       final e = envelope?.of(i);
       if (e != null) {
-        final at = e.maxM.abs() >= e.minM.abs() ? e.maxM : e.minM;
-        final side = mid.dx < centreX ? 1.0 : -1.0;
+        final useMax = e.maxM.abs() >= e.minM.abs();
+        final at = useMax ? e.maxM : e.minM;
+        final atJ = useMax ? e.maxMAtJ : !e.maxMAtJ;
+        final end = atJ ? pb : pa;
+        final other = atJ ? pa : pb;
+        final dirToOther = (other - end) / math.max(len, 1e-6);
+        // Outward normal: away from the frame's own middle, which for a beam is
+        // up and for a column is to the side it sits on.
+        var normal = Offset(-dirToOther.dy, dirToOther.dx);
+        final frameMid = box.at(
+          frame.nodes.map((n) => n.x).reduce((a, b) => a + b) /
+              frame.nodes.length,
+          frame.nodes.map((n) => n.y).reduce((a, b) => a + b) /
+              frame.nodes.length,
+        );
+        if (vertical) {
+          // A column's number goes on the side facing the frame's middle: on
+          // the outside it runs off the edge of the drawing.
+          if ((frameMid - mid).dx * normal.dx +
+                  (frameMid - mid).dy * normal.dy <
+              0) {
+            normal = -normal;
+          }
+        } else if ((mid - frameMid).dx * normal.dx +
+                (mid - frameMid).dy * normal.dy <
+            0) {
+          // A beam's goes above it, clear of the slab band.
+          normal = -normal;
+        }
+        final at2 = end +
+            dirToOther * math.min(len * 0.16, 60) +
+            normal * (math.max(thickness, 3) / 2 + 10);
         _label(
           canvas,
           '${_fmt(at)} kN.m',
-          Offset(
-            mid.dx + side * (math.max(thickness, 3) / 2 + 40),
-            mid.dy - (vertical ? 26 : 0),
-          ),
+          at2,
           color: accent,
           size: 8.5,
         );
