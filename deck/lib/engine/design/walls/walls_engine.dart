@@ -738,7 +738,7 @@ class WallInput {
   /// stand-in for it, because a 15 m wall would then demand a 1.5 m thickness.
   final double? huMm;
 
-  /// cl 6-8-3-1(ب), printed p.6-99: whether this wall is part of the
+  /// cl 6-8-3-1(ب), printed p.6-90: whether this wall is part of the
   /// seismic-resisting system. The clause says the provisions of 6-5 may be
   /// used only within the limits of 6-8.
   /// Null is nobody having said, and it is not false: false is someone having
@@ -1532,6 +1532,38 @@ class WallsEngine {
         rhoPct: i.rho,
         seismicWall: i.seismicWall,
         chosenBars: bars,
+      ),
+    );
+
+    // 6-8-3-6, printed p.6-93: an element that is not part of the seismic
+    // resisting system is not exempt. The clause asks for a minimum ductility,
+    // a design for the moments and shears produced by the lateral
+    // displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-3, so a plastic
+    // hinge can form in it. This engine designs the in-plane forces and the
+    // 6-5 minimums; it designs none of the three.
+    out.add(
+      StepValue.notComputed(
+        'non_seismic_element',
+        'cl 6-8-3-6, p.6-93 not computed: where the wall is stated as not part '
+            'of the seismic resisting system the clause still holds - a minimum '
+            'ductility, a design for the moments and shears from the lateral '
+            'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-3. This '
+            'engine designs the in-plane forces and the 6-5 minimums only.',
+      ),
+    );
+
+    // 6-8-3-7, printed p.6-93: a tie beam between coupled shear walls. Clear
+    // span over total depth 4 or more follows 6-8-2-3-1; 2 or less takes two
+    // crossing sets of symmetric diagonal steel about mid-span, figure 6-44.
+    // Items ج and د are on p.6-94 and are not quoted here.
+    out.add(
+      StepValue.notComputed(
+        'coupling_beams',
+        'cl 6-8-3-7, p.6-93 not computed: each wall is designed on its own and '
+            'no tie beam span, total depth or diagonal steel is entered. At a '
+            'clear span over total depth of 4 or more the beam follows '
+            '6-8-2-3-1; at 2 or less it takes two crossing sets of symmetric '
+            'diagonal steel about mid-span, figure 6-44.',
       ),
     );
 
