@@ -6,6 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/slab_two_way.dart';
 
 void main() {
+  test('no slab bar is called wider than the clause allows', () {
+    // cl 6-2-1-2-3: 200 mm for a solid slab's main steel. A required area small
+    // enough to want 250 mm still gets 200, and the area it provides at 200 is
+    // still above what was asked for.
+    final line = chooseBar(300);
+    expect(line.spacingMm, kSlabMaxSpacingMm);
+    expect(line.providedMm2, greaterThanOrEqualTo(300));
+    // And a panel with no required area is not called at the old 250 either.
+    expect(chooseBar(0).spacingMm, kSlabMaxSpacingMm);
+    // Nothing chooseBar returns is above the limit, whatever it is asked for.
+    for (final required in [0.0, 100.0, 300.0, 600.0, 1200.0, 4000.0]) {
+      expect(
+        chooseBar(required).spacingMm,
+        lessThanOrEqualTo(kSlabMaxSpacingMm),
+        reason: 'required $required',
+      );
+    }
+  });
+
   final d = designTwoWaySolid(
     shortSpan: 5,
     longSpan: 6,
@@ -91,7 +110,7 @@ void main() {
       expect(b[2].providedMm2, greaterThanOrEqualTo(d.asPosLong));
       expect(b[3].providedMm2, greaterThanOrEqualTo(d.asNegLong));
       for (final line in b) {
-        expect(line.spacingMm, inInclusiveRange(75, 250));
+        expect(line.spacingMm, inInclusiveRange(75, kSlabMaxSpacingMm));
         expect(kSlabBars, contains(line.diameter));
       }
       expect(d.steelKgPerM2Provided, greaterThan(d.steelKgPerM2));

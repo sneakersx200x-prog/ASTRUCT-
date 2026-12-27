@@ -346,6 +346,12 @@ class BarLine {
 /// The diameters his schedule carries, smallest first.
 const List<double> kSlabBars = [10, 12, 16];
 
+/// The widest bar spacing a slab may be called at: cl 6-2-1-2-3, 200 mm for the
+/// main steel of a solid slab. It was written as a bare 250 in two places in
+/// `chooseBar`, which is the sheet's flexural limit for a different element and
+/// was corrected on the sheet at build112; the engine had gone back to it.
+const double kSlabMaxSpacingMm = 200;
+
 /// The tension anchorage length, from his own workbook (أشكال الحديد Bars,
 /// L39 and L40): a floor of 40 diameters and 300 mm, and a factor on the
 /// diameter that tightens as the concrete weakens, 60 at fcu 20 down to 40 at
@@ -385,12 +391,12 @@ BarLine chooseBar(double requiredMm2) {
     if (requiredMm2 <= 0)
       return BarLine(
         diameter: d,
-        spacingMm: 250,
-        providedMm2: 1000 / 250 * area,
+        spacingMm: kSlabMaxSpacingMm,
+        providedMm2: 1000 / kSlabMaxSpacingMm * area,
       );
     final spacing = (1000 * area / requiredMm2 / 25).floorToDouble() * 25;
     if (spacing < 75) continue;
-    final s = math.min(spacing, 250.0);
+    final s = math.min(spacing, kSlabMaxSpacingMm);
     return BarLine(diameter: d, spacingMm: s, providedMm2: 1000 / s * area);
   }
   // The largest diameter at the tightest allowed spacing.
