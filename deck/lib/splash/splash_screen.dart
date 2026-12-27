@@ -84,6 +84,7 @@ class _SplashScreenState extends State<SplashScreen> {
             )
           else
             const ColoredBox(color: Colors.black),
+          const SplashBottomFade(),
           SafeArea(
             top: false,
             child: Align(
@@ -92,6 +93,34 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A short fade at the foot of the clip, so the controls have ground without
+/// a panel and without a seam. A fifth of the screen, not half: the clip keeps
+/// the rest of the frame.
+class SplashBottomFade extends StatelessWidget {
+  const SplashBottomFade({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: FractionallySizedBox(
+        heightFactor: 0.22,
+        child: const SizedBox.expand(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0x00000000), Color(0xB8000000)],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -118,13 +147,6 @@ class SplashOverlay extends StatelessWidget {
       t.blue, t.violet, t.pink, t.rose, t.orange, t.amber,
       t.lime, t.green, t.teal, t.cyan, t.muted,
     ];
-    // White type on an unknown frame needs a halo, not just a drop shadow: on
-    // the clip's brightest frame a soft shadow leaves the words unreadable.
-    const List<Shadow> overVideo = <Shadow>[
-      Shadow(color: Color(0xE6000000), blurRadius: 4, offset: Offset(0, 0)),
-      Shadow(color: Color(0xCC000000), blurRadius: 3, offset: Offset(0, 1)),
-      Shadow(color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 1)),
-    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
       child: Column(
@@ -135,9 +157,10 @@ class SplashOverlay extends StatelessWidget {
             height: 48,
             child: Material(
               color: t.inverse,
-              borderRadius: BorderRadius.circular(10),
-              elevation: 6,
-              shadowColor: const Color(0x66000000),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(color: t.border),
+              ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: onStart,
@@ -164,7 +187,6 @@ class SplashOverlay extends StatelessWidget {
               fontSize: 13,
               letterSpacing: 0,
               fontWeight: FontWeight.w600,
-              shadows: overVideo,
             ),
           ),
           const SizedBox(height: 10),
@@ -189,11 +211,10 @@ class SplashOverlay extends StatelessWidget {
               Text(
                 isAr ? 'ابدأ التصميم' : 'Start designing',
                 style: const TextStyle(
-                  color: Color(0xFFFFFFFF),
+                  color: Color(0xF2FFFFFF),
                   fontSize: 11,
                   letterSpacing: 0,
                   fontWeight: FontWeight.w500,
-                  shadows: overVideo,
                 ),
               ),
               const SizedBox(width: 8),

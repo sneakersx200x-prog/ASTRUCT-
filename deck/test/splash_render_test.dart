@@ -68,6 +68,7 @@ void main() {
             fit: StackFit.expand,
             children: <Widget>[
               RawImage(image: still, fit: BoxFit.cover),
+              const SplashBottomFade(),
               SafeArea(
                 top: false,
                 child: Align(
