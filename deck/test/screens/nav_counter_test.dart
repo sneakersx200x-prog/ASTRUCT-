@@ -1,0 +1,65 @@
+// The dashboard's counter, held to the shell.
+//
+// The card used to count a list written beside it: nineteen rows named after the
+// old tree, four of them true. A page could be connected and marked not
+// connected (the footings page), and a page connected and missing from the list
+// altogether (the dashboard, the flat slab, the plan). This test compares the
+// three things that have to agree - the nav, the routes the shell opens, and the
+// old tree's list - and fails when one of them drifts.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/data/models.dart';
+import 'package:astruct/data/nav_items.dart';
+import 'package:astruct/data/routed_pages.dart';
+import 'package:astruct/screens/dashboard_screen.dart';
+
+void main() {
+  test('every route the shell opens is a nav item', () {
+    for (final String id in kRoutedPages.keys) {
+      expect(
+        Nav.all.any((NavItem i) => i.id == id),
+        isTrue,
+        reason: '$id is routed by the shell and is not in the nav, so nothing '
+            'can navigate to it',
+      );
+    }
+  });
+
+  test('the counter is the routes over the nav, not a number beside them', () {
+    // The two numbers as they stand today. A page added without its nav item
+    // changes the first; a nav item added without a page changes the second;
+    // either way this test says which, instead of the card quietly printing a
+    // fraction over a list nobody re-read.
+    expect(Nav.all.length, 16, reason: 'the nav holds sixteen items');
+    expect(routedPageCount, 8, reason: 'eight of them have a page');
+    expect(routedPageCount, lessThanOrEqualTo(Nav.all.length));
+  });
+
+  test('a page the old list calls connected is a page the shell opens', () {
+    for (final OldScreen s in kOldScreens) {
+      if (s.deckPage == null || s.deckPage == 'splash') continue;
+      expect(
+        kRoutedPages.containsKey(s.deckPage),
+        isTrue,
+        reason: '${s.file} names ${s.deckPage} and the shell does not open it',
+      );
+      expect(
+        Nav.all.any((NavItem i) => i.id == s.deckPage),
+        isTrue,
+        reason: '${s.file} names ${s.deckPage}, which is not a nav id',
+      );
+    }
+  });
+
+  test('the old list is the twenty-seven files read off the old tree', () {
+    // Not docs/screens.md's nineteen: that file is older than the tree it
+    // describes and its line counts are stale too.
+    expect(kOldScreens.length, 27);
+    for (final OldScreen s in kOldScreens) {
+      expect(s.lines, greaterThan(0), reason: s.file);
+      expect(s.file.endsWith('_screen.dart'), isTrue, reason: s.file);
+    }
+    // Seven of the twenty-seven have a page here and reach it today.
+    expect(oldScreensConnected, 7);
+  });
+}

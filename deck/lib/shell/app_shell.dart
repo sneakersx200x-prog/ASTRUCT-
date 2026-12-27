@@ -1,15 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/nav_items.dart';
-import '../screens/dashboard_screen.dart';
-import '../screens/inputs_screen.dart';
+import '../data/routed_pages.dart';
 import '../screens/placeholder_screen.dart';
-import '../screens/pile_cap_screen.dart';
-import '../screens/plan_editor_screen.dart';
-import '../screens/projects_screen.dart';
-import '../screens/flat_slab_screen.dart';
-import '../screens/foundation/footings_screen.dart';
-import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
 import '../widgets/save_banner.dart';
@@ -37,23 +30,11 @@ class AppShell extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey<String>(app.navId),
-        child: app.navId == 'projects'
-            ? const ProjectsScreen()
-            : app.navId == 'dashboard'
-            ? const DashboardScreen()
-            : app.navId == 'inputs'
-            ? const InputsScreen()
-            : app.navId == 'slabs'
-            ? const SlabScreen()
-            : app.navId == 'flat_slab'
-            ? const FlatSlabScreen()
-            : app.navId == 'footings'
-            ? const FootingsScreen()
-            : app.navId == 'pile_cap'
-            ? const PileCapScreen()
-            : app.navId == 'plan'
-            ? const PlanEditorScreen()
-            : PlaceholderScreen(item: Nav.byId(app.navId)),
+        // One map, not a chain of ternaries: the dashboard counts the pages the
+        // shell opens by reading the same map, so a page cannot be counted as
+        // connected while the shell falls through to the placeholder.
+        child: kRoutedPages[app.navId] ??
+            PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
 
