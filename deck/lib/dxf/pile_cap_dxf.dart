@@ -377,15 +377,17 @@ class PileCapDxf {
   }) {
     final i = design.i;
     final t = i.thicknessMm;
+    // One label, one text: the word and the cut's letter. Set as two texts
+    // they parted company - the word stood over the view and the letter landed
+    // 270 mm to its right, in the schedule column - and a section with a letter
+    // that is not beside it is a section a reader cannot find the cut for.
     doc.text(
-      language.say('SECTION'),
+      '${language.say('SECTION')} A-A',
       x: x,
       y: y + t + 520,
       heightMm: 120,
       layer: _layerText,
     );
-    // Which cut this section is: the letter the plan carries.
-    doc.text('A-A', x: x + l + 260, y: y + t + 520, heightMm: 120, layer: _layerText);
     // The cap's box, drawn as four lines instead of a rectangle: the pile is
     // buried in the cap, so the soffit is broken over each pile. A solid soffit
     // across a pile says the pile stops at the cap, and it does not.
