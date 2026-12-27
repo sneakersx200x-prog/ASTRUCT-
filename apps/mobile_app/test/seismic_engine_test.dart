@@ -459,7 +459,8 @@ void main() {
         ),
       );
       expect(r.values!.stability, isNull);
-      expect(r.notes.join(' '), contains('الانقلاب'));
+      // The note hands over both languages; the test reads the English half.
+      expect(r.notes.join(' '), contains('Overturning'));
     });
 
     test('no friction coefficient is not a zero friction coefficient', () {
@@ -483,7 +484,7 @@ void main() {
       final st = r.values!.stability!;
       expect(st.frictionKN, 0);
       expect(st.slidingPass, isFalse);
-      expect(r.notes.join(' '), contains('معامل الاحتكاك'));
+      expect(r.notes.join(' '), contains('friction coefficient'));
     });
   });
 
