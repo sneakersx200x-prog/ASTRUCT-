@@ -140,6 +140,44 @@ void main() {
     });
   });
 
+  group('a piece of furniture standing on a wall', () {
+    final PlanWall wall = PlanWall(
+      id: 'W1',
+      a: const Offset(0, 0),
+      b: const Offset(6, 0),
+      thicknessM: 0.25,
+      heightM: 3,
+      level: 0,
+      designed: false,
+    );
+
+    PlanItem desk(Offset at, {double angle = 0}) => PlanItem(
+      id: 'D1',
+      kind: 'desk',
+      at: at,
+      angleDeg: angle,
+      wM: 1.4,
+      dM: 0.7,
+    );
+
+    test('a desk over the wall is reported', () {
+      expect(itemOverlapsWall(desk(const Offset(3, 0)), wall), isTrue);
+    });
+
+    test('a desk beside the wall is not', () {
+      expect(itemOverlapsWall(desk(const Offset(3, 1.5)), wall), isFalse);
+    });
+
+    test('a desk turned across the wall is reported', () {
+      expect(itemOverlapsWall(desk(const Offset(3, 0.5), angle: 90), wall), isTrue);
+    });
+
+    test('a desk just short of the wall is not', () {
+      // 0.35 half the short side + 0.125 half the wall: 0.5 m away clears it.
+      expect(itemOverlapsWall(desk(const Offset(3, 0.52)), wall), isFalse);
+    });
+  });
+
   group('writing a wall back', () {
     test('the next name is the first one the project is not using', () {
       expect(nextWallId(<Map<String, dynamic>>[]), 'W1');

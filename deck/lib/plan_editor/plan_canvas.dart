@@ -16,6 +16,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
@@ -99,6 +100,8 @@ class PlanCanvas extends StatefulWidget {
     this.onItemSelected,
     this.onItemMoved,
     this.selectedItemId,
+    this.overlappingItems = const <String>{},
+    this.measuring = false,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
   });
@@ -123,6 +126,15 @@ class PlanCanvas extends StatefulWidget {
   final void Function(String itemId)? onItemSelected;
   final void Function(String itemId, Offset to)? onItemMoved;
   final String? selectedItemId;
+
+  /// The pieces that stand on a wall. They are drawn in warning, and nothing
+  /// else happens to them: the app says it, it does not move or delete.
+  final Set<String> overlappingItems;
+
+  /// True while the measuring tool is out: a tap puts a point, a second tap
+  /// measures between them, and a third starts again. A measurement is a
+  /// reading, not an element, and it never becomes a row.
+  final bool measuring;
 
   final TextStyle label;
   final SnapSettings settings;
@@ -170,6 +182,18 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// The piece of furniture being dragged, and where its centre is going.
   String? _movingItem;
   Offset? _itemTo;
+
+  /// The two ends of the measurement being taken, if the tool is out.
+  Offset? _mA;
+  Offset? _mB;
+
+  /// Clears the measurement: the tool leaves nothing behind.
+  void clearMeasure() {
+    setState(() {
+      _mA = null;
+      _mB = null;
+    });
+  }
   double? _pinchStart;
   Offset? _pinchFocal;
 
@@ -391,6 +415,17 @@ class PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
     if (_pointers.isNotEmpty) return;
 
+    if (wasSingle && widget.measuring && _hit != null) {
+      setState(() {
+        if (_mA == null || _mB != null) {
+          _mA = _hit!.point;
+          _mB = null;
+        } else {
+          _mB = _hit!.point;
+        }
+      });
+      return;
+    }
     if (_held) {
       setState(() {
         _held = false;
@@ -529,6 +564,9 @@ class PlanCanvasState extends State<PlanCanvas> {
                 moveTo: _moveTo,
                 selectedId: widget.selectedId,
                 selectedItemId: widget.selectedItemId,
+                overlappingItems: widget.overlappingItems,
+                measureA: _mA,
+                measureB: _mB,
               ),
             ),
           ),
@@ -555,6 +593,9 @@ class PlanCanvasPainter extends CustomPainter {
     this.moveTo,
     this.selectedId,
     this.selectedItemId,
+    this.overlappingItems = const <String>{},
+    this.measureA,
+    this.measureB,
   });
 
   final AppTokens t;
@@ -576,6 +617,10 @@ class PlanCanvasPainter extends CustomPainter {
 
   /// The piece of furniture the page is acting on.
   final String? selectedItemId;
+
+  final Set<String> overlappingItems;
+  final Offset? measureA;
+  final Offset? measureB;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -628,6 +673,7 @@ class PlanCanvasPainter extends CustomPainter {
     for (final PlanItem it in source.items) {
       _item(canvas, it);
     }
+    _measure(canvas, size);
     _pending(canvas);
     _movingEnd(canvas);
     _scaleBar(canvas, size);
@@ -826,13 +872,18 @@ class PlanCanvasPainter extends CustomPainter {
     canvas.translate(c.dx, c.dy);
     canvas.rotate(-it.angleDeg * math.pi / 180);
     final Rect r = Rect.fromCenter(center: Offset.zero, width: w, height: d);
-    canvas.drawRect(r, Paint()..color = t.violet.op(0.18));
+    final bool clash = overlappingItems.contains(it.id);
+    canvas.drawRect(r, Paint()..color = (clash ? t.rose : t.violet).op(0.18));
     canvas.drawRect(
       r,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = it.id == selectedItemId ? 2.4 : 1.1
-        ..color = it.id == selectedItemId ? t.amber : t.violet.op(0.85),
+        ..strokeWidth = it.id == selectedItemId ? 2.4 : (clash ? 1.8 : 1.1)
+        ..color = it.id == selectedItemId
+            ? t.amber
+            : clash
+            ? t.rose
+            : t.violet.op(0.85),
     );
     canvas.restore();
     drawText(
@@ -841,6 +892,58 @@ class PlanCanvasPainter extends CustomPainter {
       c,
       label.copyWith(fontSize: 10, color: t.violet, fontWeight: FontWeight.w600),
     );
+  }
+
+  /// The measurement: the two points, the line between them, and the reading.
+  /// It is drawn away from the line and never on top of another line, because a
+  /// measurement nobody can read is a measurement nobody took.
+  void _measure(Canvas canvas, Size size) {
+    final Offset? a = measureA;
+    final Offset? b = measureB;
+    if (a == null) return;
+    final Offset as = view.toScreen(a);
+    final Paint mark = Paint()
+      ..color = t.green
+      ..strokeWidth = 1.6;
+    canvas.drawCircle(as, 5, Paint()..color = t.green);
+    if (b == null) return;
+    final Offset bs = view.toScreen(b);
+    canvas.drawCircle(bs, 5, Paint()..color = t.green);
+    _dashed(canvas, as, bs, mark);
+    final Offset mid = (as + bs) / 2;
+    // The length is the drawing's, in metres - not the distance on the glass.
+    // A measurement in pixels is a number about the phone, not about the room.
+    final Offset d = bs - as;
+    final double len = (b - a).distance;
+    final Offset n = len < 1e-6 ? const Offset(0, -1) : Offset(-d.dy / len, d.dx / len);
+    final double dx = b.dx - a.dx, dy = b.dy - a.dy;
+    final String text =
+        '${lengthText(len)} m · ${angleText(segmentAngleDeg(a, b))}° · Δx ${lengthText(dx.abs())} · Δy ${lengthText(dy.abs())}';
+    final TextPainter tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: label.copyWith(fontSize: 12, color: t.green, fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: size.width - 28);
+    final Offset at = mid + n * 26;
+    final double x = at.dx.clamp(tp.width / 2 + 8, math.max(tp.width / 2 + 8, size.width - tp.width / 2 - 8));
+    final double y = at.dy.clamp(tp.height / 2 + 8, math.max(tp.height / 2 + 8, size.height - tp.height / 2 - 8));
+    final RRect r = RRect.fromRectAndRadius(
+      Rect.fromLTWH(x - tp.width / 2 - 8, y - tp.height / 2 - 4, tp.width + 16, tp.height + 8),
+      const Radius.circular(7),
+    );
+    canvas.drawRRect(r, Paint()..color = t.surface.op(0.95));
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = t.green.op(0.6),
+    );
+    tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
   }
 
   void _pending(Canvas canvas) {
@@ -996,6 +1099,9 @@ class PlanCanvasPainter extends CustomPainter {
       old.hit?.point != hit?.point ||
       old.selectedId != selectedId ||
       old.selectedItemId != selectedItemId ||
+      old.measureA != measureA ||
+      old.measureB != measureB ||
+      !setEquals(old.overlappingItems, overlappingItems) ||
       old.movingId != movingId ||
       old.moveTo != moveTo ||
       old.t != t;

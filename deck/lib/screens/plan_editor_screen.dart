@@ -53,6 +53,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The desk or chair he held his finger on.
   String? _selectedItem;
 
+  /// True while the measuring tool is out.
+  bool _measuring = false;
+
   /// The library: what a new piece of furniture is, in metres. A door and a
   /// window are not in this list - they are openings cut in a wall, and the only
   /// thing that makes them is a row in `walls`/`openings`.
@@ -389,6 +392,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   _selected = null;
                 }),
                 onItemMoved: _moveItem,
+                measuring: _measuring,
+                overlappingItems: _overlapping(src),
                 label: ts(context, size: 12),
                 refitToken: _refit,
               ),
@@ -399,6 +404,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       ),
     );
   }
+
+  /// The pieces that stand on a wall: a reading, shown on the piece and on its
+  /// row. Nothing is moved or deleted because of it.
+  Set<String> _overlapping(PlanSource src) => <String>{
+    for (final PlanItem it in src.items)
+      if (src.walls.any((PlanWall w) => itemOverlapsWall(it, w))) it.id,
+  };
 
   Widget _header(AppTokens t, PlanSource src) {
     // The counts are two pairs and not one sentence: a number and its word in
@@ -423,9 +435,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               ],
             ],
           );
+    // The bar carries seven controls and a count on a phone 360 px wide. The
+    // title goes first: the sidebar already says which page this is, and a
+    // button that cannot be reached is worse than a heading that is not there.
+    final bool wide = MediaQuery.sizeOf(context).width >= 400;
     return Container(
       height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 6),
       decoration: BoxDecoration(
         color: t.surface,
         border: Border(bottom: BorderSide(color: t.border)),
@@ -433,9 +449,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       child: Row(
         children: <Widget>[
           Icon(Icons.architecture, size: 18, color: t.blue),
-          const SizedBox(width: 8),
-          Text(tr('Plan drawing'), style: ts(context, size: 13, weight: FontWeight.w700)),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
+          if (wide) ...<Widget>[
+            Text(tr('Plan drawing'), style: ts(context, size: 13, weight: FontWeight.w700)),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -484,6 +502,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               onPressed: _deleteSelected,
               icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
             ),
+          IconButton(
+            tooltip: tr('Measure between two points'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              setState(() => _measuring = !_measuring);
+              if (!_measuring) _canvas.currentState?.clearMeasure();
+            },
+            icon: Icon(Icons.straighten, size: 18, color: _measuring ? t.green : null),
+          ),
           IconButton(
             tooltip: tr('Undo'),
             visualDensity: VisualDensity.compact,
@@ -569,7 +596,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   if (src.openings.isNotEmpty) _section(t, tr('Openings')),
                   for (final PlanOpening o in src.openings) _openingRow(t, o),
                   if (src.items.isNotEmpty) _section(t, tr('Items')),
-                  for (final PlanItem it in src.items) _itemCard(t, it),
+                  for (final PlanItem it in src.items) _itemCard(t, it, _overlapping(src).contains(it.id)),
                   if (src.hanging.isNotEmpty) _section(t, tr('not drawn')),
                   for (final PlanHanging h in src.hanging)
                     Padding(
@@ -656,7 +683,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// A desk or a chair in the sheet: the same row the drawing reads, with its
   /// position and its angle typed where they can be typed, and a delete that
   /// takes it off the drawing because it takes the row away.
-  Widget _itemCard(AppTokens t, PlanItem it) {
+  Widget _itemCard(AppTokens t, PlanItem it, bool onWall) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
@@ -674,7 +701,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${tr(it.kind == 'desk'
+                  '${onWall ? '${tr('on a wall')} · ' : ''}${tr(it.kind == 'desk'
                       ? 'Desk'
                       : it.kind == 'chair'
                       ? 'Chair'

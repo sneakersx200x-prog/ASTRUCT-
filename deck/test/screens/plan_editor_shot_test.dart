@@ -158,6 +158,37 @@ void main() {
     );
   });
 
+  testWidgets('a measurement between two points, and a desk standing on a wall', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    // A desk put on the bottom wall, which is a mistake the drawing should say.
+    state.project!.setValue('plan', 'items', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 5.5, 'y': 0, 'angle': 0, 'w': 1.4, 'd': 0.7},
+    ]);
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tap(find.byIcon(Icons.straighten));
+    await tester.pump();
+    // Two points on the drawing: the two ends of the left wall.
+    await tester.tapAt(Offset(canvas.left + 34, canvas.top + 380));
+    await tester.pump();
+    await tester.tapAt(Offset(canvas.left + 34, canvas.top + 560));
+    await tester.pump();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_measure.png'),
+    );
+  });
+
   testWidgets('the page with the sheet closed: the canvas is the page', (WidgetTester tester) async {
     await _pump(tester);
     await expectLater(

@@ -4355,6 +4355,8 @@ const Map<String, String> _ar = {
   'x (m)': 'x (م)',
   'y (m)': 'y (م)',
   'angle (deg)': 'الزاوية (درجة)',
+  'Measure between two points': 'قيس بين نقطتين',
+  'on a wall': 'على جسم حيطة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

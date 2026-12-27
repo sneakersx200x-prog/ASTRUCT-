@@ -12,6 +12,7 @@
 // survives a save, and a field added by another screen is read the moment it is
 // written.
 
+import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import '../engine/input/project/project.dart';
@@ -305,6 +306,66 @@ PlanSource planSourceOf(Project? p) {
   }
 
   return PlanSource(walls: walls, openings: openings, hanging: hanging, items: items);
+}
+
+/// Whether a piece of furniture stands on a wall's body.
+///
+/// It is a reading and not a rule: nothing is deleted, moved or blocked because
+/// of it. A desk drawn over a wall is a mistake in the drawing, and the app says
+/// so and lets him fix it - it does not fix it for him.
+bool itemOverlapsWall(PlanItem it, PlanWall w) {
+  final double a = it.angleDeg * math.pi / 180;
+  final Offset u = Offset(math.cos(a), math.sin(a));
+  final Offset v = Offset(-math.sin(a), math.cos(a));
+  final List<Offset> corners = <Offset>[
+    it.at + u * (it.wM / 2) + v * (it.dM / 2),
+    it.at + u * (it.wM / 2) - v * (it.dM / 2),
+    it.at - u * (it.wM / 2) + v * (it.dM / 2),
+    it.at - u * (it.wM / 2) - v * (it.dM / 2),
+  ];
+
+  final Offset ab = w.b - w.a;
+  final double len = ab.distance;
+  if (len < 1e-9) return false;
+  final Offset dir = ab / len;
+  final Offset nrm = Offset(-dir.dy, dir.dx);
+  final double half = w.thicknessM / 2;
+
+  bool insideWall(Offset p) {
+    final Offset d = p - w.a;
+    final double along = d.dx * dir.dx + d.dy * dir.dy;
+    final double across = d.dx * nrm.dx + d.dy * nrm.dy;
+    return along >= 0 && along <= len && across.abs() <= half;
+  }
+
+  for (final Offset c in corners) {
+    if (insideWall(c)) return true;
+  }
+  // The wall's own corners inside the piece: a short wall lying wholly on a desk.
+  for (final Offset c in <Offset>[w.a + nrm * half, w.a - nrm * half, w.b + nrm * half, w.b - nrm * half]) {
+    final Offset d = c - it.at;
+    final double x = d.dx * u.dx + d.dy * u.dy;
+    final double y = d.dx * v.dx + d.dy * v.dy;
+    if (x.abs() <= it.wM / 2 && y.abs() <= it.dM / 2) return true;
+  }
+  // And the two outlines crossing without a corner inside either.
+  for (var i = 0; i < 4; i++) {
+    final Offset p1 = corners[i], p2 = corners[(i + 1) % 4];
+    final Offset q1 = w.a + nrm * half, q2 = w.b + nrm * half;
+    final Offset q3 = w.b - nrm * half, q4 = w.a - nrm * half;
+    for (final (Offset, Offset) edge in <(Offset, Offset)>[(q1, q2), (q2, q3), (q3, q4), (q4, q1)]) {
+      if (_crosses(p1, p2, edge.$1, edge.$2)) return true;
+    }
+  }
+  return false;
+}
+
+bool _crosses(Offset a, Offset b, Offset c, Offset d) {
+  double cross(Offset o, Offset p, Offset q) =>
+      (p.dx - o.dx) * (q.dy - o.dy) - (p.dy - o.dy) * (q.dx - o.dx);
+  final double d1 = cross(c, d, a), d2 = cross(c, d, b);
+  final double d3 = cross(a, b, c), d4 = cross(a, b, d);
+  return ((d1 > 0) != (d2 > 0)) && ((d3 > 0) != (d4 > 0));
 }
 
 /// The next furniture name: D1, D2 ... for desks, C1, C2 ... for chairs.

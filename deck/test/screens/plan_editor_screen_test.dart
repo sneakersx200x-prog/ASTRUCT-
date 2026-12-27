@@ -363,6 +363,39 @@ void main() {
     expect(state.project!.modules['walls']?['rows'], isNull);
   });
 
+  testWidgets('measuring between two points writes nothing into the project', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tap(find.byIcon(Icons.straighten));
+    await tester.pump();
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(120, 60));
+    await tester.pump();
+
+    // A measurement is a reading: no wall, no opening, no item was written.
+    expect(state.project!.modules['walls']?['rows'], isNull);
+    expect(state.project!.modules['walls']?['openings'], isNull);
+    expect(state.project!.modules['plan']?['items'], isNull);
+
+    // Turning the tool off takes the reading with it.
+    await tester.tap(find.byIcon(Icons.straighten));
+    await tester.pump();
+    expect(state.project!.modules['walls']?['rows'], isNull);
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {
