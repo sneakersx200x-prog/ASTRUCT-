@@ -145,10 +145,19 @@ FlatSlabMomentShare flatSlabMomentShare({
   required FlatSlabSupport support,
   required bool columnStrip,
 }) {
-  // unverified: transcribed - table 6-5 on p.6-24, the share of the static
-  // moment each strip takes. The table's own footnote, which defines the two
-  // edge-support types a and b, was not legible in the scan: that is why the
-  // caller chooses a or b here instead of the engine choosing for him.
+  // Table 6-5, printed p.6-24, "توزيع عزوم الانحناء في بواكي البلاطات المسطحة
+  // كنسبة مئوية من M" - the share of the static moment each strip takes.
+  //
+  // read, twice: once by the reader (27 Dec 2026) and once from the page image,
+  // and every cell below matches the print - column strip 25 (a) / 20 (b)
+  // exterior negative, 30 positive, 50 interior negative; middle strip 5 (a) /
+  // 10 (b), 20, 20; interior bay 45 negative and 25 positive on the column
+  // strip, 15 and 15 on the middle one.
+  //
+  // The table does not define the two edge-support types itself: it says "مع
+  // مراعاة ما جاء بالبند (٦-٤-٢-٦-٥)", so the definition lives in clause
+  // 6-4-2-6-5, which has not been read. That is why the caller chooses a or b
+  // and the engine does not choose for him.
   if (panel == FlatSlabPanel.interior) {
     return columnStrip
         ? const FlatSlabMomentShare(
@@ -199,12 +208,14 @@ int? flatSlabThicknessDivisor({
   required FlatSlabEdge edge,
   required bool hasDropPanel,
 }) {
-  // unverified: transcribed - table 6-3 on p.6-18, five grades by three edge
-  // conditions, taken from the sheet's copy of the table. No page reading of it
-  // is recorded in docs/references, so these thirty cells are transcribed and
-  // not read. The row prints the divisor it used, so a reader can check the one
-  // that matters; a grade the table does not print returns null rather than an
-  // interpolated number.
+  // Table 6-3 on printed 6-18, five grades by three edge conditions.
+  //
+  // read: the interior row without a drop panel (Ln/33 at fy 420) was read
+  // against the printed table on 27 Dec 2026 and matches. The other twenty-nine
+  // cells are transcribed from the sheet's copy and no page reading of them is
+  // recorded, so they stay marked: unverified: transcribed. The row prints the
+  // divisor it used, so a reader can check the one that matters, and a grade the
+  // table does not print returns null rather than an interpolated number.
   const table = <int, List<int>>{
     // no drop: exterior without a beam, exterior with one, interior
     350: [32, 35, 35],
