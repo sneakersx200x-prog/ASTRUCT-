@@ -17,6 +17,7 @@ import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
+import '../../input/project/project_inputs.dart';
 import '../schedule/schedule_engine.dart';
 import '../slab/slab_panels_for_model.dart';
 import '../slab/slab_schedule.dart';
@@ -174,6 +175,59 @@ class QuantityBoard {
   /// slab marks - and it is multiplied by [BuildingModel.floors] here, once.
   /// The columns and the footings already carry the whole building, so their
   /// steel is not multiplied again.
+  /// The bill of a building, built from the model and nothing else.
+  ///
+  /// One call, so a screen does not have to know the order the designs run in:
+  /// the columns, the footings, the beam schedule and the slab panels are made
+  /// here and handed to [of]. A screen that built them itself would be a second
+  /// place that decides which design feeds the bill, and the day one of them
+  /// changed the two would disagree about the same building.
+  ///
+  /// Nothing is assumed: the grades, the bearing pressure, the founding depth
+  /// and the service ratio come from the project the model was built from. A
+  /// project that has not entered one of them gets a design that says so, not a
+  /// default, and the bill prints the gap.
+  static QuantityBoard forModel(
+    BuildingModel model, {
+    ColumnsConfig? columnsConfig,
+    FootingsConfig? footingsConfig,
+    PileCapDesign? pileCap,
+  }) {
+    final inputs = model.inputs;
+    final columns = modelColumnDesign(
+      model,
+      columnsConfig ??
+          ColumnsConfig(
+            fcu: inputs.number('slab', 'fcu', 0),
+            fy: inputs.number('slab', 'fy', 0),
+            nFloors: model.floors,
+          ),
+    );
+    final footings = footingsForModel(
+      model,
+      config:
+          footingsConfig ??
+          FootingsConfig(
+            // Null when the project has not entered them: a bearing pressure
+            // from an indicative table is a footing for another building.
+            qAllow: _entered(inputs, 'foundation', 'qAllow'),
+            foundingDepth: _entered(inputs, 'foundation', 'foundingDepth'),
+            fcu: inputs.number('slab', 'fcu', 0),
+            fy: inputs.number('slab', 'fy', 0),
+            serviceRatio: _entered(inputs, 'foundation', 'serviceRatio'),
+          ),
+    );
+    final panels = slabPanelsForModel(model);
+    return of(
+      model: model,
+      columns: columns,
+      footings: footings,
+      schedule: scheduleForModel(model),
+      pileCap: pileCap,
+      panels: panels.panels.map((p) => p.forSchedule).toList(),
+    );
+  }
+
   static QuantityBoard of({
     required BuildingModel model,
     required ColumnsDesign columns,
@@ -699,4 +753,10 @@ String _itemSource(SteelQuantities steel, SteelItem item) {
           'Tables!C81',
   };
   return '$head, added up by family: $parts';
+}
+
+/// A number the project holds, or null when it holds none.
+double? _entered(ProjectInputs inputs, String module, String key) {
+  final v = inputs.project?.modules[module]?[key];
+  return v is num ? v.toDouble() : null;
 }

@@ -326,6 +326,30 @@ void main() {
       }
     });
 
+    test('one call builds the same bill the designs built by hand', () {
+      // The screen's entry point: a model and nothing else. It must be the same
+      // bill, to the kilogram - a second path that decides which design feeds
+      // the bill would disagree with this one the day either changed.
+      final byCall = QuantityBoard.forModel(
+        model.copyWith(),
+        columnsConfig: ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+        footingsConfig: const FootingsConfig(
+          qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+        ),
+      );
+      expect(byCall.concreteM3, closeTo(board.concreteM3, 1e-9));
+      expect(byCall.steelKg, closeTo(board.steelKg, 1e-6));
+      expect(byCall.inventory.counted.length, board.inventory.counted.length);
+      expect(
+        byCall.inventory.notRepresented.length,
+        board.inventory.notRepresented.length,
+      );
+    });
+
     test('the concrete total is the parts, and the bill\'s own number', () {
       expect(board.concreteM3, closeTo(board.concrete.totalM3, 1e-12));
       expect(
