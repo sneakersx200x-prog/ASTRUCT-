@@ -454,8 +454,12 @@ class _GroupHeader extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(child: Container(height: 1, color: p.hairline)),
         const SizedBox(width: 8),
+        // "12" beside a group's name reads as "12 modules in the app" - the
+        // page already says 36 / 39 at the top, and two numbers for one
+        // question is how a reader stops trusting both. The word makes it the
+        // group's count, and the count itself is still navEntriesIn.
         Text(
-          arDigits('$count'),
+          trf('{0} in this group', [arDigits('$count')]),
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,

@@ -2610,6 +2610,7 @@ const Map<String, String> _ar = {
   // what has been entered so far, and a reader takes a number under a section
   // as a design.
   'PROVISIONAL': 'مبدئي',
+  '{0} in this group': '{0} في القسم',
   'Every number below is worked out on the inputs entered so far, and is not '
           'a design.':
       'كل رقم تحت محسوب على المدخلات اللي اتكتبت لحد دلوقتي، ومش تصميم.',
