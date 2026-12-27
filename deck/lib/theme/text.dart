@@ -1,7 +1,6 @@
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../state/app_state.dart';
 
@@ -26,16 +25,9 @@ TextStyle ts(
     letterSpacing: spacing,
     fontFeatures: tnum ? const <FontFeature>[FontFeature.tabularFigures()] : null,
   );
-  if (app.webFonts) {
-    try {
-      return GoogleFonts.getFont(
-        app.isAr ? 'IBM Plex Sans Arabic' : 'Inter',
-        textStyle: style,
-        fontWeight: weight,
-      );
-    } catch (_) {
-      // Family unknown to this google_fonts version: use the theme font.
-    }
-  }
-  return style.copyWith(fontWeight: weight);
+  return style.copyWith(
+    fontWeight: weight,
+    fontFamily: app.isAr ? 'IBM Plex Sans Arabic' : 'Inter',
+    fontFamilyFallback: const <String>['IBM Plex Sans Arabic', 'Inter'],
+  );
 }

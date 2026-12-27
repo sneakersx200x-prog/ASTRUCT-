@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
 
@@ -12,14 +11,6 @@ class AppTheme {
 
     final TextTheme base = ThemeData(brightness: brightness, useMaterial3: true).textTheme;
     TextTheme tt = base;
-    if (webFonts) {
-      // IBM Plex Sans Arabic ships Latin + Arabic in one family.
-      try {
-        tt = GoogleFonts.getTextTheme(isAr ? 'IBM Plex Sans Arabic' : 'Inter', base);
-      } catch (_) {
-        tt = base; // unknown family: keep the platform font
-      }
-    }
     tt = tt.apply(bodyColor: t.text, displayColor: t.text);
 
     // fromSeed + copyWith works on every stable Flutter 3.x.
@@ -33,6 +24,14 @@ class AppTheme {
       surface: t.surface,
       onSurface: t.text,
       outline: t.border,
+    );
+
+    // The faces are bundled, not fetched: the app has to work with no network,
+    // and a page whose words depend on a download is a page of empty boxes the
+    // first time it is opened offline.
+    tt = tt.apply(
+      fontFamily: isAr ? 'IBM Plex Sans Arabic' : 'Inter',
+      fontFamilyFallback: const <String>['IBM Plex Sans Arabic', 'Inter'],
     );
 
     return ThemeData(

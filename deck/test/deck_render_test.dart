@@ -20,9 +20,9 @@ import 'package:astruct/theme/app_theme.dart';
 /// layout and the language, not the letter shapes.
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
-    'Inter': 'assets/Manrope.ttf',
-    'IBM Plex Sans Arabic': 'assets/NotoSansArabic-Regular.ttf',
-    'Roboto': 'assets/Manrope.ttf',
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'Roboto': 'assets/fonts/Inter.ttf',
     'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
   };
   for (final MapEntry<String, String> e in faces.entries) {
@@ -34,7 +34,7 @@ Future<void> _loadFonts() async {
     // Arabic face is registered there too: otherwise every Arabic word is a row
     // of empty boxes and the render says nothing about the page.
     if (e.key == 'Roboto') {
-      final File ar = File('assets/NotoSansArabic-Regular.ttf');
+      final File ar = File('assets/fonts/IBMPlexSansArabic-Regular.ttf');
       if (ar.existsSync()) {
         l.addFont(Future<ByteData>.value(ByteData.sublistView(ar.readAsBytesSync())));
       }
