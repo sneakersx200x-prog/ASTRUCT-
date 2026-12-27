@@ -20,6 +20,7 @@ import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/design/quantities/project_cost.dart';
 import 'package:astruct/engine/design/quantities/project_materials.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
+import 'package:astruct/engine/design/quantities/steel_quantities.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
 import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
@@ -186,25 +187,117 @@ void main() {
       );
     });
 
-    test('the steel total is the parts, with one storey made into five', () {
-      final columnSteel =
-          columns.groups.fold<double>(0.0, (a, g) => a + g.steelKg);
+    test('the steel is the five items, and the allowance is on four of them',
+        () {
+      final steel = board.steel;
+      // main: the footings' mesh + the columns' bars over their own heights +
+      // the schedule's bars over the floors. Each is the design's own number.
+      final footingMesh =
+          footings.results.fold<double>(0.0, (a, r) => a + r.kgMesh);
+      final columnMain =
+          columns.groups.fold<double>(0.0, (a, g) => a + g.mainNetKg);
       expect(
-        board.steelKg,
-        closeTo(
-          footings.totalSteelKg +
-              columnSteel +
-              schedule.steelKg * model.floors,
-          1e-9,
-        ),
+        steel.kgOf(SteelItem.main),
+        closeTo(footingMesh + columnMain + schedule.steelKg * model.floors, 1e-9),
       );
+      // stirrups: the column ties, and the beam tie the schedule left out.
+      final columnTies =
+          columns.groups.fold<double>(0.0, (a, g) => a + g.stirrupSteelKg);
+      // The schedule is one storey, so the beam tie is multiplied by the floor
+      // count in the same place the bars are.
+      final beamTies = schedule.rows.fold<double>(
+            0.0,
+            (a, r) => a + r.stirrupKg * r.spanCount,
+          ) *
+          model.floors;
+      expect(
+        steel.kgOf(SteelItem.stirrups),
+        closeTo(columnTies + beamTies, 1e-9),
+      );
+      // laps: the column's storey splice, inside its own steel and split out.
+      final columnLaps =
+          columns.groups.fold<double>(0.0, (a, g) => a + g.lapKg);
+      expect(steel.kgOf(SteelItem.laps), closeTo(columnLaps, 1e-9));
+      // anchorage: the footings' dowels plus the beams' Ld + 0.30 d.
+      final dowels =
+          footings.results.fold<double>(0.0, (a, r) => a + r.kgDowels);
+      expect(steel.kgOf(SteelItem.anchorage), greaterThan(dowels));
+      // the allowance is a percentage of the four measured items, once.
+      expect(
+        steel.kgOf(SteelItem.waste),
+        closeTo(steel.measuredKg * 0.08, 1e-9),
+      );
+      expect(steel.totalKg, closeTo(steel.measuredKg + steel.kgOf(SteelItem.waste), 1e-9));
+      expect(board.steelKg, closeTo(steel.totalKg, 1e-12));
+    });
+
+    test('a beam bar is cut at its net length plus its anchorage, by hand', () {
+      // 2 T16 over one 5 m span, Ld 800 mm from the row's own code length:
+      // anchorage = 2 bars x 2 ends x (0.800 + 0.30 x 0.016) x 16^2/162.2
+      //           = 2 x 2 x 0.8048 x 1.5783 = 5.081 kg
+      final row = ScheduleRow(
+        mark: 'B1',
+        member: 'Beam B1',
+        section: '250×500',
+        bottomBars: '2 T16',
+        topBars: '2 T12 cont',
+        topLayers: 1,
+        stirrups: 'T8@200',
+        steelKg: 2 * 5 * 1.5783 + 2 * 5 * 0.8881,
+        status: '',
+        ldBottomMm: 800,
+        ldTopMm: 800,
+        availableMm: 0,
+        ldCodeMm: 800,
+        ldRequiredMm: 800,
+        ldLeftMm: 0,
+        anchorage: '',
+        bars: const <ScheduleBarGroup>[
+          ScheduleBarGroup(
+            position: 'bottom',
+            count: 2,
+            diameterMm: 16,
+            lengthM: 5,
+            netKg: 15.783,
+          ),
+          ScheduleBarGroup(
+            position: 'top continuous',
+            count: 2,
+            diameterMm: 12,
+            lengthM: 5,
+            netKg: 8.881,
+          ),
+        ],
+        stirrupKg: 6.5,
+        spanCount: 1,
+        spanM: 5,
+      );
+      final steel = SteelQuantities.of(
+        model: model,
+        columns: ColumnsDesign(const ColumnsConfig(), const <ColumnLocation>[]),
+        footings: FootingsDesign(
+          const FootingsConfig(),
+          const <FootingInput>[],
+        ),
+        schedule: BarSchedule(rows: <ScheduleRow>[row], note: ''),
+        fy: 400,
+        storeys: 1,
+      );
+      final beam = steel.rowsOf('Beams').single;
+      expect(beam.kgOf(SteelItem.main), closeTo(row.steelKg, 1e-9));
+      expect(beam.kgOf(SteelItem.stirrups), closeTo(6.5, 1e-9));
+      // 2 x 2 x 0.8048 x 1.5783 = 5.0809 for the bottom, and the same rule on
+      // the T12: 2 x 2 x (0.800 + 0.0036) x 0.8877 = 2.8525.
+      expect(beam.kgOf(SteelItem.anchorage), closeTo(5.0803 + 2.8537, 0.01));
+      expect(beam.kgOf(SteelItem.laps), 0,
+          reason: '5 m plus anchorage is inside the 12 m stock');
     });
 
     test('a family with no design is named, and adds nothing', () {
       final slabs = board
           .sectionById('steel')!
           .parts
-          .firstWhere((l) => l.id == 'steel_slabs');
+          .firstWhere((l) => l.id == 'steel_missing_slabs');
       expect(slabs.amount, isNull);
       expect(slabs.missing, contains('no slab panel has been designed'));
       expect(slabs.counted, 0);
@@ -225,6 +318,7 @@ void main() {
       );
       expect(empty.concreteM3, closeTo(6.0, 1e-12), reason: 'the slab still is');
       expect(empty.steelKg, closeTo(0, 1e-12));
+      expect(empty.steel.missing, isNotEmpty, reason: 'every family is named');
       expect(
         empty.sectionById('steel')!.totalLine!.amount,
         isNull,

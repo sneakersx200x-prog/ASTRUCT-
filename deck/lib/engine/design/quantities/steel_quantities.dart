@@ -1,0 +1,356 @@
+// The steel a building takes: every bar at the length it is cut at, and the
+// five things a bill has to show apart.
+//
+// The schedule prints bars as designed. A bar as built is longer than that:
+// it is anchored into its support (cl 4-2-5-3-a, Ld + 0.30 d), it is spliced
+// when the stock length cannot reach (cl 4-2-5-4-1, Ld or 1.3 Ld), it carries
+// hooks and links, and the order is cut with a waste allowance on top. The old
+// schedule said so in a note and left the numbers out, so its total was a
+// design total printed where a quantity total was wanted.
+//
+// This file adds them, and it adds them from the designs' own numbers:
+//
+//   * main     - the bars the schedule chose, at the lengths it chose them at.
+//                The beams' main bars come from `BarSchedule`; the columns'
+//                from their own group, net of the lap; the footings' mesh and
+//                the cap's mesh from their own designs.
+//   * stirrups - the links, from the tie the beam and the column built. The
+//                beam's tie used to be outside the schedule's total; it is a
+//                field on the beam's design now and is read, not recounted.
+//   * laps     - the storey splice of a column (inside the column's own steel
+//                and split out here), and any splice a bar needs because the
+//                stock length cannot reach it.
+//   * anchorage- Ld + 0.30 d at each end that stops, for the beams' bars; the
+//                footings' dowels, which are the column's anchorage and are
+//                designed on the footing's own page.
+//   * waste    - the sheet's allowance, at a written percentage, on the four
+//                lines above it and on nothing else.
+//
+// One rule throughout: a number here is read from the design that produced it
+// or computed from that design's own bar. Nothing is estimated, and where a
+// number is absent the element is named rather than counted as zero.
+import '../../input/materials/material_tables.dart';
+import '../../input/text/l10n.dart';
+import '../../input/tools/bar_schedule.dart'
+    show barKgPerM, lapLengthM, stoppedBarExtensionM;
+import '../column/column_engine.dart';
+import '../foundation/footing_engine.dart';
+import '../foundation/pile_cap_engine.dart';
+import '../model/building_model.dart';
+import '../schedule/schedule_engine.dart';
+
+/// The five things a reinforcement bill shows apart.
+enum SteelItem { main, stirrups, laps, anchorage, waste }
+
+extension SteelItemWords on SteelItem {
+  /// The label the bill prints. Already in the page's language.
+  String get label => switch (this) {
+    SteelItem.main => tr('Main steel'),
+    SteelItem.stirrups => tr('Stirrups'),
+    SteelItem.laps => tr('Laps'),
+    SteelItem.anchorage => tr('Anchorage'),
+    SteelItem.waste => tr('Waste'),
+  };
+}
+
+/// One member's steel, item by item.
+class SteelRow {
+  const SteelRow({
+    required this.element,
+    required this.member,
+    required this.section,
+    required this.kg,
+    this.notes = const <String>[],
+  });
+
+  /// The family the row belongs to: Beams, Columns, Footings, Pile cap.
+  final String element;
+
+  /// The member itself: the beam line, the column group, the footing.
+  final String member;
+
+  /// The section it was designed to, in words. A quantity row that does not
+  /// name its section cannot be walked back to the drawing that made it.
+  final String section;
+
+  /// The weight of each item, kg. An item the member has none of is absent,
+  /// which is not the same as zero.
+  final Map<SteelItem, double> kg;
+
+  /// What the row has to say about itself: a lap it does not carry, an
+  /// anchorage counted on another page.
+  final List<String> notes;
+
+  double get totalKg =>
+      kg.values.fold<double>(0.0, (a, v) => a + v);
+
+  double kgOf(SteelItem item) => kg[item] ?? 0;
+}
+
+/// A family this building has no design for, and why.
+class SteelGap {
+  const SteelGap(this.element, this.reason);
+
+  /// 'Beams', 'Columns', 'Footings', 'Slabs' - the label a bill prints.
+  final String element;
+
+  /// The reason there is no amount, in words.
+  final String reason;
+}
+
+/// The steel of one building, member by member and item by item.
+class SteelQuantities {
+  SteelQuantities(
+    this.rows, {
+    this.missing = const <SteelGap>[],
+    this.wastePercent = steelWastePercentFromSheet,
+  });
+
+  final List<SteelRow> rows;
+
+  /// The allowance applied to the four measured items, per cent.
+  final double wastePercent;
+
+  /// The families this building has no design for, named with the reason.
+  final List<SteelGap> missing;
+
+  /// The weight of one item over the whole building, kg.
+  double kgOf(SteelItem item) =>
+      rows.fold<double>(0.0, (a, r) => a + r.kgOf(item));
+
+  /// Every item, in the order a bill prints them.
+  Map<SteelItem, double> get byItem => <SteelItem, double>{
+    for (final i in SteelItem.values) i: kgOf(i),
+  };
+
+  /// The four measured items before the allowance.
+  double get measuredKg => rows.fold<double>(
+    0.0,
+    (a, r) =>
+        a +
+        r.kgOf(SteelItem.main) +
+        r.kgOf(SteelItem.stirrups) +
+        r.kgOf(SteelItem.laps) +
+        r.kgOf(SteelItem.anchorage),
+  );
+
+  /// The whole bill: the measured items and the allowance.
+  double get totalKg => measuredKg + kgOf(SteelItem.waste);
+
+  double get totalTonnes => totalKg / 1000;
+
+  /// The rows of one family.
+  List<SteelRow> rowsOf(String element) =>
+      rows.where((r) => r.element == element).toList(growable: false);
+
+  /// The steel of one building, from the designs it has made.
+  static SteelQuantities of({
+    required BuildingModel model,
+    required ColumnsDesign columns,
+    required FootingsDesign footings,
+    required BarSchedule schedule,
+    PileCapDesign? pileCap,
+    required double fy,
+    required int storeys,
+  }) {
+    final out = <SteelRow>[];
+    final missing = <SteelGap>[];
+
+    // --- beams -------------------------------------------------------------
+    for (final row in schedule.rows) {
+      // The schedule carries one storey of beams: the same bars are fixed on
+      // every floor, so the row's own weight is multiplied by the storey count
+      // here, once.
+      final kg = <SteelItem, double>{SteelItem.main: row.steelKg * storeys};
+      final notes = <String>[];
+
+      var anchorage = 0.0;
+      var laps = 0.0;
+      final ldM = row.ldCodeMm / 1000;
+      for (final g in row.bars) {
+        if (g.count <= 0 || g.diameterMm <= 0) continue;
+        final kgPerM = barKgPerM(g.diameterMm);
+        final extension = stoppedBarExtensionM(ldM: ldM, dMm: g.diameterMm);
+        anchorage += g.count * 2 * extension * kgPerM * row.spanCount * storeys;
+        // The bar as it is cut: its own length plus the anchorage at both ends.
+        final cutM = g.lengthM + 2 * extension;
+        if (cutM <= barStockLengthM) continue;
+        // A bar longer than the stock is spliced. 1.3 Ld is the case where the
+        // section holds less than twice what is required - the condition the
+        // clause makes a longer lap - and it is stated on the line rather than
+        // chosen quietly.
+        final lapM = lapLengthM(
+          tension: true,
+          memberInAxialTension: false,
+          ldTensionM: ldM,
+          ldCompressionM: ldM,
+          phiMm: g.diameterMm,
+          // The tension lap does not read fy: the grade only enters the
+          // compression branch of cl 4-2-5-4-1. It is passed so the two cannot
+          // disagree if that branch is ever used here.
+          fy: fy,
+          moreThanHalfSpliced: true,
+        );
+        if (lapM == null) continue;
+        final splices = (cutM / barStockLengthM).ceil() - 1;
+        laps += g.count * splices * lapM * kgPerM * row.spanCount * storeys;
+      }
+      if (anchorage > 0) kg[SteelItem.anchorage] = anchorage;
+      if (laps > 0) kg[SteelItem.laps] = laps;
+      final stirrups = row.stirrupKg * row.spanCount * storeys;
+      if (stirrups > 0) kg[SteelItem.stirrups] = stirrups;
+
+      notes.add(
+        'Ld ${row.ldCodeMm.toStringAsFixed(0)} mm + 0.30 d at each end that '
+        'stops (cl 4-2-5-3-a); stock ${barStockLengthM.toStringAsFixed(0)} m, '
+        'so ${laps > 0 ? "spliced at 1.3 Ld (cl 4-2-5-4-1)" : "no splice"}',
+      );
+      out.add(
+        SteelRow(
+          element: 'Beams',
+          member: row.mark,
+          section: row.section,
+          kg: Map<SteelItem, double>.unmodifiable(kg),
+          notes: List<String>.unmodifiable(notes),
+        ),
+      );
+    }
+
+    // --- columns -----------------------------------------------------------
+    for (final g in columns.groups) {
+      final kg = <SteelItem, double>{
+        SteelItem.main: g.mainNetKg,
+        if (g.lapKg > 0) SteelItem.laps: g.lapKg,
+        if (g.stirrupSteelKg > 0) SteelItem.stirrups: g.stirrupSteelKg,
+      };
+      out.add(
+        SteelRow(
+          element: 'Columns',
+          member: g.code,
+          section:
+              '${g.bMm.toStringAsFixed(0)}×${g.hMm.toStringAsFixed(0)}',
+          kg: Map<SteelItem, double>.unmodifiable(kg),
+          notes: <String>[
+            '${g.barCount} T${g.barDiaMm.toStringAsFixed(0)} over '
+                '${g.groupHeightM.toStringAsFixed(2)} m, with a '
+                '${(kColumnLapPerBarM * 1000).toStringAsFixed(0)} mm lap at the '
+                'storey above',
+            'its anchorage into the footing is the footing\'s dowels, counted '
+                'on the footing\'s own row',
+          ],
+        ),
+      );
+    }
+
+    // --- footings ----------------------------------------------------------
+    for (final f in footings.results) {
+      final kg = <SteelItem, double>{
+        if (f.kgMesh > 0) SteelItem.main: f.kgMesh,
+        if (f.kgDowels > 0) SteelItem.anchorage: f.kgDowels,
+      };
+      out.add(
+        SteelRow(
+          element: 'Footings',
+          member: f.code,
+          section:
+              '${f.sizeBM.toStringAsFixed(2)}×${f.sizeLM.toStringAsFixed(2)}'
+              '×${f.thicknessMm.toStringAsFixed(0)}',
+          kg: Map<SteelItem, double>.unmodifiable(kg),
+          notes: const <String>[
+            'the mesh is one length each way: no splice',
+            'the dowels are the column\'s anchorage, from the footing\'s design',
+          ],
+        ),
+      );
+    }
+
+    // --- the pile cap ------------------------------------------------------
+    if (pileCap != null) {
+      final kg = <SteelItem, double>{
+        if (pileCap.steelBottomKg + pileCap.steelTopKg > 0)
+          SteelItem.main: pileCap.steelBottomKg + pileCap.steelTopKg,
+      };
+      out.add(
+        SteelRow(
+          element: 'Pile cap',
+          member: 'Cap',
+          section:
+              '${pileCap.i.lengthMm.toStringAsFixed(0)}×'
+              '${pileCap.i.widthMm.toStringAsFixed(0)}×'
+              '${pileCap.i.thicknessMm.toStringAsFixed(0)}',
+          kg: Map<SteelItem, double>.unmodifiable(kg),
+          notes: const <String>['bottom and top mesh, from the cap\'s design'],
+        ),
+      );
+    }
+
+    if (schedule.rows.isEmpty) {
+      missing.add(
+        const SteelGap(
+          'Beams',
+          'no beam line has been designed, so the schedule has no rows',
+        ),
+      );
+    }
+    if (columns.groups.isEmpty) {
+      missing.add(
+        const SteelGap(
+          'Columns',
+          'no column has been designed, so no column steel is counted',
+        ),
+      );
+    }
+    if (footings.results.isEmpty) {
+      missing.add(
+        const SteelGap(
+          'Footings',
+          'no footing has been designed, so no footing steel is counted',
+        ),
+      );
+    }
+    if (schedule.slabMarks.isEmpty) {
+      missing.add(
+        const SteelGap(
+          'Slabs',
+          'no slab panel has been designed, so no slab steel is counted',
+        ),
+      );
+    }
+
+    // The allowance is applied once, here, to the four measured items of every
+    // row: a percentage added per row and again at the foot would be two
+    // allowances for one order.
+    final measured = out.fold<double>(
+      0.0,
+      (a, r) =>
+          a +
+          r.kgOf(SteelItem.main) +
+          r.kgOf(SteelItem.stirrups) +
+          r.kgOf(SteelItem.laps) +
+          r.kgOf(SteelItem.anchorage),
+    );
+    if (measured > 0) {
+      final waste = measured * steelWastePercentFromSheet / 100;
+      out.add(
+        SteelRow(
+          element: 'Waste',
+          member: 'Allowance',
+          section: '—',
+          kg: Map<SteelItem, double>.unmodifiable(<SteelItem, double>{
+            SteelItem.waste: waste,
+          }),
+          notes: <String>[
+            '${steelWastePercentFromSheet.toStringAsFixed(0)} % of the four '
+                'measured items, Tables!C81',
+          ],
+        ),
+      );
+    }
+
+    return SteelQuantities(
+      List<SteelRow>.unmodifiable(out),
+      missing: List<SteelGap>.unmodifiable(missing),
+      wastePercent: steelWastePercentFromSheet,
+    );
+  }
+}

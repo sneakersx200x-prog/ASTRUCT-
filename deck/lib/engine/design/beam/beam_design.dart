@@ -203,6 +203,8 @@ class BeamDesign {
     this.bearingOk = false,
     this.review,
     this.seismicStirrups,
+    this.stirrupKg = 0,
+    this.linkBarLengthM = 0,
   });
 
   final double depthMm;
@@ -213,6 +215,13 @@ class BeamDesign {
   /// accepted on its span moment alone.
   final double muLimKNm, muLimHogKNm, muKNm;
   final double qMPa, qcuMPa;
+
+  /// The stirrups of ONE span, kg, and the cut length of one link, m: the
+  /// beam's own tie, carried from [BeamResult] so the quantity can print the
+  /// stirrup weight the schedule used to leave outside its total. A second
+  /// count of the same links would be a second number for one bar.
+  final double stirrupKg;
+  final double linkBarLengthM;
 
   /// Eq 4-27's ceiling on the shear stress, shown beside q on the card whether
   /// or not it governs, so the margin (or its absence) is visible.
@@ -645,6 +654,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       qUmaxMPa: 0,
       stirrupSpacingMm: 0,
       stirrupMaxSpacingMm: 0,
+      stirrupKg: 0,
+      linkBarLengthM: 0,
       dBottomMm: 0,
       dTopMm: 0,
       fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
@@ -727,6 +738,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     qcuMPa: chosen.qcu,
     stirrupSpacingMm: spacing,
     stirrupMaxSpacingMm: chosen.sMax,
+    stirrupKg: chosen.stirrupKg,
+    linkBarLengthM: chosen.linkBarLength,
     dBottomMm: chosen.dBottom,
     dTopMm: chosen.dTop,
     fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),

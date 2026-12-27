@@ -4107,6 +4107,8 @@ const Map<String, String> _ar = {
   'Excavation': 'الحفر',
   'Backfill': 'الردم',
   'Footing plan area': 'مساحة القواعد في المسقط',
+  'Laps': 'التشريك',
+  'Waste': 'الهالك',
   'Red brick 25x12x6': 'طوب أحمر 25×12×6',
   'Solid cement 20x10x6': 'طوب أسمنتي مصمت 20×10×6',
   'Hollow 40x20x20': 'طوب أسمنتي مفرغ 40×20×20',

@@ -11,6 +11,7 @@
 // line with no amount, the reason it has none, and the total says how many
 // lines it left out. A bill that quietly omits a family looks complete and is
 // not.
+import '../../input/materials/material_tables.dart';
 import '../../input/text/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
@@ -18,6 +19,7 @@ import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
 import 'concrete_quantities.dart';
+import 'steel_quantities.dart';
 
 /// One line of the bill.
 class QuantityLine {
@@ -97,11 +99,16 @@ class QuantitySection {
 class QuantityBoard {
   QuantityBoard({
     required this.concrete,
+    required this.steel,
     required this.sections,
     required this.storeys,
   });
 
   final ConcreteQuantities concrete;
+
+  /// The steel, member by member and item by item: main, stirrups, laps,
+  /// anchorage and the allowance, each with its own number.
+  final SteelQuantities steel;
   final List<QuantitySection> sections;
 
   /// How many storeys the one-storey figures were multiplied by.
@@ -113,8 +120,9 @@ class QuantityBoard {
   /// cost card are given this number; neither re-derives one.
   double get concreteM3 => _section('concrete').partsSum;
 
-  /// The reinforcement total, kg: the sum of the parts of its section.
-  double get steelKg => _section('steel').partsSum;
+  /// The reinforcement total, kg: the measured items plus the allowance, and
+  /// the sum of the lines printed in its section.
+  double get steelKg => steel.totalKg;
 
   double get steelTonnes => steelKg / 1000;
 
@@ -160,16 +168,6 @@ class QuantityBoard {
       pileCap: pileCap,
     );
 
-    final footingSteel = footings.totalSteelKg;
-    final columnSteel = columns.groups.fold<double>(
-      0.0,
-      (a, g) => a + g.steelKg,
-    );
-    final capSteel = pileCap == null
-        ? null
-        : pileCap.steelBottomKg + pileCap.steelTopKg;
-    final beamSteel = schedule.steelKg * storeys;
-    final slabSteel = schedule.slabSteelKg * storeys;
 
     final concreteSection = QuantitySection(
       id: 'concrete',
@@ -196,83 +194,51 @@ class QuantityBoard {
       ],
     );
 
+    final steel = SteelQuantities.of(
+      model: model,
+      columns: columns,
+      footings: footings,
+      schedule: schedule,
+      pileCap: pileCap,
+      storeys: storeys,
+      // The grade the laps are measured against. Absent is not an error here:
+      // the tension lap of cl 4-2-5-4-1 does not read it.
+      fy: model.inputs.number('slab', 'fy', 0),
+    );
+
     final steelSection = QuantitySection(
       id: 'steel',
       heading: tr('REINFORCEMENT'),
       unit: 'kg',
       lines: <QuantityLine>[
-        QuantityLine(
-          id: 'steel_footings',
-          label: tr('Footings'),
-          unit: 'kg',
-          amount: footings.results.isEmpty ? null : footingSteel,
-          source: 'bars, dowels and mesh, summed from the Footings pages',
-          missing: footings.results.isEmpty
-              ? 'no footing has been designed, so no footing steel is counted'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_columns',
-          label: tr('Columns'),
-          unit: 'kg',
-          amount: columns.groups.isEmpty ? null : columnSteel,
-          source: 'main steel and stirrups, summed from the Column pages',
-          missing: columns.groups.isEmpty
-              ? 'no column has been designed, so no column steel is counted'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_pile_cap',
-          label: tr('Pile cap'),
-          unit: 'kg',
-          amount: capSteel,
-          source: pileCap == null
-              ? 'not designed'
-              : 'bottom ${pileCap.steelBottomKg.toStringAsFixed(1)} and top '
-                    '${pileCap.steelTopKg.toStringAsFixed(1)}, from the Pile cap page',
-          missing: pileCap == null
-              ? 'the project has set no cap, so no cap steel is counted'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_beams',
-          label: tr('Beams'),
-          unit: 'kg',
-          amount: schedule.rows.isEmpty ? null : beamSteel,
-          source:
-              'the bar schedule is one storey: '
-              '${schedule.steelKg.toStringAsFixed(1)} kg x $storeys storeys; '
-              'the stirrups are outside that schedule',
-          missing: schedule.rows.isEmpty
-              ? 'no beam line has been designed, so the schedule has no rows'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_slabs',
-          label: tr('Slabs'),
-          unit: 'kg',
-          amount: schedule.slabMarks.isEmpty ? null : slabSteel,
-          source:
-              'the slab marks are one floor: '
-              '${schedule.slabSteelKg.toStringAsFixed(1)} kg x $storeys floors',
-          missing: schedule.slabMarks.isEmpty
-              ? 'no slab panel has been designed, so no slab steel is counted'
-              : null,
-        ),
+        for (final item in SteelItem.values)
+          QuantityLine(
+            id: 'steel_${item.name}',
+            label: item.label,
+            unit: 'kg',
+            amount: steel.rows.isEmpty ? null : steel.kgOf(item),
+            source: _steelSource(item, steel),
+            missing: steel.rows.isEmpty
+                ? 'nothing has been designed yet, so there is no steel to count'
+                : null,
+          ),
+        for (final gap in steel.missing)
+          QuantityLine(
+            id: 'steel_missing_${gap.element.toLowerCase()}',
+            label: tr(gap.element),
+            unit: 'kg',
+            amount: null,
+            source: 'not measured',
+            missing: gap.reason,
+          ),
         QuantityLine(
           id: 'steel_total',
           label: tr('Steel, total'),
           unit: 'kg',
-          amount: _sumOf(<double?>[
-            footings.results.isEmpty ? null : footingSteel,
-            columns.groups.isEmpty ? null : columnSteel,
-            capSteel,
-            schedule.rows.isEmpty ? null : beamSteel,
-            schedule.slabMarks.isEmpty ? null : slabSteel,
-          ]),
+          amount: steel.rows.isEmpty ? null : steel.totalKg,
           source:
-              'the lines above, added; laps are in no page of this set, and a '
-              'line with no amount adds nothing',
+              'the measured items above, plus the ${steel.wastePercent.toStringAsFixed(0)} % '
+              'allowance; a family with no amount adds nothing and says why',
           isTotal: true,
         ),
       ],
@@ -385,6 +351,7 @@ class QuantityBoard {
 
     return QuantityBoard(
       concrete: concrete,
+      steel: steel,
       storeys: storeys,
       sections: List<QuantitySection>.unmodifiable(<QuantitySection>[
         concreteSection,
@@ -407,6 +374,35 @@ class QuantityBoard {
       sum += p;
     }
     return any ? sum : null;
+  }
+
+  /// Where one item of the steel comes from, in words. Each sentence names the
+  /// design that produced the number, because the bill's rule is that a figure
+  /// can be walked back to the member it came from.
+  static String _steelSource(SteelItem item, SteelQuantities steel) {
+    final beams = steel.rowsOf('Beams').length;
+    final columns = steel.rowsOf('Columns').length;
+    final footings = steel.rowsOf('Footings').length;
+    return switch (item) {
+      SteelItem.main =>
+        'the bars the schedule chose over $beams beam lines, the '
+            '${columns} column groups over their own heights, and the mesh of '
+            'the $footings footings - each at the length its own design cut it',
+      SteelItem.stirrups =>
+        'the links the beam and the column built, counted once in each '
+            'design: the beam tie used to be outside the schedule\'s total',
+      SteelItem.laps =>
+        'the storey splice inside the column\'s own steel, split out, plus any '
+            'bar longer than the '
+            '${barStockLengthM.toStringAsFixed(0)} m stock (1.3 Ld, '
+            'cl 4-2-5-4-1)',
+      SteelItem.anchorage =>
+        'Ld + 0.30 d at each end that stops (cl 4-2-5-3-a) on the beams\' bars, '
+            'and the footings\' dowels, which are the column\'s anchorage',
+      SteelItem.waste =>
+        '${steel.wastePercent.toStringAsFixed(0)} % of main, stirrups, laps '
+            'and anchorage, Tables!C81',
+    };
   }
 
   static String _sumNote(List<ConcretePart> parts) {
