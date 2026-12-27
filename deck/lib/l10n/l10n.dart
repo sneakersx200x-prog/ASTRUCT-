@@ -1495,6 +1495,7 @@ const Map<String, String> _ar = {
   'Steel provided per metre': 'الحديد المقدم لكل متر',
   'Pile load, ultimate': 'حمل الخازوق، الأقصى',
   'Anchorage': 'التماسك',
+  'Flat slabs': 'البلاطات المسطحة',
   // The cap and the flat slab print these under their check rows. The English
   // is the key the engine hands to tr/trf; the Arabic is the same sentence in
   // the app's voice. specs/arabic-notes-batch.md is the batch they came in.
