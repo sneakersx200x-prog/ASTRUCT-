@@ -33,13 +33,24 @@ void main() {
       files++;
       refs += n;
     }
-    // Measured on 7db64aca: 24 files, 68 references. A sweep took it to zero
-    // and every test still passed, which is why this one exists. The number
-    // may go up; it may not fall to nothing.
+    // Exact numbers, and they only go down. A floor of "twenty files" would
+    // let two big files lose every isolate and still pass: the count is the
+    // measurement, so it is written down and lowered in the commit that
+    // removes any - the same discipline as the isolate ceiling.
+    //
+    // measured 2026-12-27 after the restore: 22 files / 141 references
+    // (24 files / 68 escape references on 7db64aca, before the sweep)
+    const filesNow = 22;
+    const refsNow = 141;
     // ignore: avoid_print
-    print('isolate escapes: $files files / $refs references');
-    expect(files, greaterThanOrEqualTo(20),
-        reason: 'the isolate escapes are disappearing from the code: '
-            '$files files hold them, 24 did on 7db64aca');
+    print('isolate escapes: $files files / $refs references '
+        '/ ceiling: $filesNow files / $refsNow references');
+    expect(files, lessThanOrEqualTo(filesNow),
+        reason: 'more files carry the isolates than the recorded $filesNow');
+    expect(refs, lessThanOrEqualTo(refsNow),
+        reason: 'more isolate references than the recorded $refsNow');
+    expect(files, greaterThanOrEqualTo(filesNow),
+        reason: 'the isolates are disappearing from the code: $files files '
+            'hold them, $filesNow did on the day they were restored');
   });
 }

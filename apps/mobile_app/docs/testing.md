@@ -122,3 +122,21 @@ it. The visible symptom is a screen printing a stray backslash. The fix belongs
 in the guard: `_norm` in `test/l10n_keys_test.dart` strips the bidi marks, turns
 a non-breaking space into a space and collapses whitespace, and the dictionary
 is normalised once into a set before the scan.
+
+## A sweep on control characters is scoped by kind, not by file
+
+The characters that carry direction - U+2066 … U+2069 - appear in two very
+different places: in the text a reader sees, and in the code that builds that
+text. A sweep that removes them by search-and-replace does not know the
+difference. One did exactly that on 2026-12-27: it emptied `ltrRefs`,
+`ltrIsolate` and `expr`, took the protection out of 24 files, and every test
+stayed green. `ltrIsolate('250')` returned the three digits and nothing else.
+
+Two rules come out of it:
+
+- **A sweep on control characters is scoped by kind**: display text only, or
+  code only, never "everywhere". The dictionary's values are display text; the
+  builder that wraps a run is code.
+- **The guard that counts them has to exist before the sweep**, not after. A
+  guard added afterwards proves the damage is repaired; it does not prove it
+  cannot happen again.

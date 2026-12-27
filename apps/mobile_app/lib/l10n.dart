@@ -4298,6 +4298,9 @@ const Map<String, String> _ar = {
   '{0}, {1}, Ø{2} at {3} mm': '{0}، {1}، Ø{2} على {3} مم',
   'along b': 'على الاتجاه b',
   'along h': 'على الاتجاه h',
+  'the design refuses without it': 'التصميم بيرفض من غيرها',
+  'the allowable bearing pressure is not entered: it is read from the soil report, and no indicative table is filled in for it. A value at or below zero is not an entry: a negative pressure puts the utilisation below 1 and passes a check it should fail': 'قدرة التحمل المسموحة مش مدخلة: بتتقرا من تقرير الجسات، ومفيش جدول استرشادي متسجل لها. والقيمة صفر أو أقل مش مدخلة: الضغط السالب بينزّل نسبة الاستغلال تحت 1 ويعدّي فحص كان المفروض يفشل',
+  'the founding depth is not entered: it is the overburden the net pressure is taken with, and the excavation the quantities are counted on': 'عمق التأسيس مش مدخل: هو الحمل الترابي اللي الضغط الصافي بيتاخد عليه، والحفر اللي الكميات بتتحسب عليه',
 
 };
 

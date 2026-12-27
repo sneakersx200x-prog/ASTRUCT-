@@ -1355,7 +1355,12 @@ ElementSchedule footingsRefusedSchedule(
           'nobody entered is a pad for another building, so none is printed.',
           [
             sym(missing.join(' · ')),
-            sym(reason ?? 'the design refuses without it'),
+            // Each refusal is its own sentence, so each one is looked up on
+            // its own: joined English handed to the reader in one lump cannot
+            // be translated anywhere.
+            sym(reason == null
+                ? tr('the design refuses without it')
+                : reason.split('; ').map(tr).join('؛ ')),
           ],
         ),
       ),
