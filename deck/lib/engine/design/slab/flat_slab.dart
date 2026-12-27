@@ -269,6 +269,7 @@ class FlatSlabInput {
     this.hasDropPanel = false,
     this.dropPanelWidthMm,
     this.dropPanelDepthMm,
+    this.midspanTopLengthMm,
     this.columnType = 1,
     this.unbalancedMomentKnm,
     this.panel = FlatSlabPanel.interior,
@@ -328,6 +329,12 @@ class FlatSlabInput {
   final bool hasDropPanel;
   final double? dropPanelWidthMm;
   final double? dropPanelDepthMm;
+
+  /// The length the engineer gives the top bars at the middle of an interior
+  /// span. The clause gives the moment and not the length, so this is the
+  /// engineer's number and never the app's: null means none was entered, and the
+  /// row says so instead of the drawing showing a length nobody chose.
+  final double? midspanTopLengthMm;
 
   /// 1 interior, 2 edge, 3 corner - the same code the punching engine reads.
   final int columnType;
@@ -1011,6 +1018,28 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         );
       }
     }
+  }
+
+  // The length of the span-middle top bars is not in the clause: [6-19] gives the
+  // moment. So the row carries the engineer's length when there is one and says
+  // it is missing when there is not, rather than a drawing with an invented
+  // length on it.
+  if (heavyLive) {
+    final len = input.midspanTopLengthMm;
+    checks.add(
+      FlatSlabCheck(
+        name: 'span-middle top bar length',
+        state: len == null ? FlatSlabState.notComputed : FlatSlabState.pass,
+        isCheck: false,
+        value: len,
+        note: len == null
+            ? '6-19, p.6-25 gives the moment at the middle of the span and not '
+                  'the length of the bar: no length is entered, so the drawing '
+                  'shows none rather than a number the app made up'
+            : 'the length of the span-middle top bars is the engineer\'s: '
+                  '6-19, p.6-25 gives the moment only',
+      ),
+    );
   }
 
   // ---- the steel, by the app's own bar rules -----------------------------

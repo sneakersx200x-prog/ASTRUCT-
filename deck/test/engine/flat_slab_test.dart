@@ -13,6 +13,7 @@ FlatSlabInput slab({
   double spanY = 5,
   double column = 400,
   double? columnY,
+  double? midspanLength,
   int panelsX = 3,
   int panelsY = 3,
   double live = 3,
@@ -44,6 +45,7 @@ FlatSlabInput slab({
   edge: edge,
   hasDropPanel: drop,
   dropPanelDepthMm: panelDepth,
+  midspanTopLengthMm: midspanLength,
   dropPanelWidthMm: panelWidth,
   circularColumn: circular,
   storeyHeightM: storeyHeight,
@@ -681,6 +683,32 @@ void main() {
       );
       expect(midspanMomentX(deep), closeTo(midspanMomentX(narrow), 1e-9));
       expect(midspanMomentY(deep), lessThan(midspanMomentY(narrow)));
+    });
+  });
+
+  group('6-19: the length of the span-middle top bars is not the clause\'s', () {
+    test('no length entered is not computed, and the row says why', () {
+      final r = flatSlabDesign(slab(dead: 4, live: 6.5));
+      final row = r.checks
+          .firstWhere((c) => c.name == 'span-middle top bar length');
+      expect(row.state, FlatSlabState.notComputed);
+      expect(row.value, isNull);
+    });
+
+    test('an entered length is carried and does not govern', () {
+      final r = flatSlabDesign(slab(dead: 4, live: 6.5, midspanLength: 1800));
+      final row = r.checks
+          .firstWhere((c) => c.name == 'span-middle top bar length');
+      expect(row.value, 1800);
+      expect(row.isCheck, isFalse);
+    });
+
+    test('no heavy live load means no length row at all', () {
+      final r = flatSlabDesign(slab(dead: 5, live: 2));
+      expect(
+        r.checks.where((c) => c.name == 'span-middle top bar length'),
+        isEmpty,
+      );
     });
   });
 
