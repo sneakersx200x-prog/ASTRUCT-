@@ -5,9 +5,13 @@ dictionary, on the ASTRUCT design deck.
 
 ## What is here
 
-- `apps/mobile_app/lib` — the engineering code carried over from the previous
-  tree: the design engines, the PDF and DXF exports, and `l10n.dart`. It does
-  not include the interface, which is being built again on the deck.
+- `deck/lib/engine` — the design engines, the clause tables, the dictionary and
+  the verdict shapes. This is the only copy: the carried-over tree that the
+  engines were ported out of (`apps/mobile_app`) was deleted once nothing under
+  `deck/` imported it, because two copies of a design engine with nothing
+  comparing them is how a correct number on one screen and a wrong one on
+  another ships.
+- `deck/lib` — the interface, rebuilt on the ASTRUCT design deck.
 - `packages/` — the workspace the app already declared: engineering_core,
   engineering_units and validation carry code; the rest are placeholders.
 

@@ -16,4 +16,3 @@ workspace:
   - packages/reporting
   - packages/local_database
   - packages/licensing
-  - apps/mobile_app
