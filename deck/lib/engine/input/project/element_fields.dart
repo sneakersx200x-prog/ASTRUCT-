@@ -11,6 +11,7 @@
 // states a service load or a bearing width, and the numbers below say what the
 // app will take rather than what the code requires. They are stated here, once,
 // so a screen, a test and a message cannot disagree about them.
+import '../../results/check.dart';
 import '../text/l10n.dart';
 import 'project.dart';
 
@@ -82,6 +83,38 @@ class ElementField {
     return double.tryParse('$raw'.trim().replaceAll(',', '.'));
   }
 }
+
+/// How a row's input was obtained.
+///
+/// The rule for every element, not only the two below: a value the engineer
+/// entered is a reading and the row may pass or fail on it; a value the app
+/// stood in for is an assumption, and an assumption may stand in for a reading
+/// but may never pass as one; a value nobody has is not a verdict on the element
+/// at all. An assumption that passes as if it were a reading is the defect, and
+/// so is a check that could run and does not.
+enum FieldStanding {
+  /// Typed by the engineer, or read off the project.
+  entered,
+
+  /// Not entered, and something else stands in for it.
+  assumed,
+
+  /// Not entered, and nothing stands in for it.
+  missing,
+}
+
+/// The state a row may read when its input was obtained in [standing].
+///
+/// A failure is never softened: an assumed width that comes out over the limit
+/// is still a FAIL, because the assumption is the app's guess about the input
+/// and not about the result.
+CheckVerdict verdictUnder(CheckVerdict compared, FieldStanding standing) =>
+    switch (standing) {
+      FieldStanding.entered => compared,
+      FieldStanding.assumed =>
+        compared == CheckVerdict.fail ? CheckVerdict.fail : CheckVerdict.review,
+      FieldStanding.missing => CheckVerdict.notComputed,
+    };
 
 /// A number as a reader writes it: no trailing zeros on a whole number, so a
 /// range reads 1 to 500000 and not 1.0 to 500000.0.

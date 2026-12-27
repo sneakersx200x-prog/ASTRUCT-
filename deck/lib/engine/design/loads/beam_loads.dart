@@ -344,12 +344,17 @@ BeamLineDesign? designBeamLineWithLoads(
           1000,
       columnWidthM: columnWidthM,
       // The bearing length is the width the beam actually bears on, which is a
-      // typed input: the column in the model is not it. A 300 x 600 column
-      // carrying a beam on its 300 face bears on 300, and a beam landing on a
-      // wall bears on something else again, so the number is the engineer's.
-      // Absent, the bearing row says it is not entered instead of comparing
-      // against a length nobody stated.
-      supportWidthMm: kBeamSupportWidthMm.read(inputs.project) ?? 0,
+      // typed input: the column in the model is not that length, because a
+      // 300 x 600 column carrying a beam on its 300 face bears on 300 and a
+      // beam landing on a wall bears on something else again. Absent, the
+      // column's own width stands in - stated on the row as an assumption and
+      // held in REVIEW, never as a PASS: an assumption that passes as if it
+      // were a reading is the defect, and a check nobody can run is the other.
+      supportWidthMm:
+          kBeamSupportWidthMm.read(inputs.project) ??
+          (columnWidthM > 0 ? columnWidthM * 1000 : 0),
+      supportWidthAssumed:
+          kBeamSupportWidthMm.read(inputs.project) == null && columnWidthM > 0,
       firePeriodHours: firePeriodHours,
       seismicBeam: seismicBeam,
       ductility: ductility,
