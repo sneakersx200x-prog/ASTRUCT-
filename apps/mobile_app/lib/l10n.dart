@@ -2714,7 +2714,7 @@ const Map<String, String> _ar = {
   'no alpha, no beta': 'مفيش ألفا ولا بيتا',
   'Table': 'جدول',
   'Centre to centre': 'من المحور للمحور',
-  'not set': 'مش مكتوب',
+  'not set': 'ناقص',
   'alpha': 'ألفا',
   'beta': 'بيتا',
   'M short': 'M القصير',
