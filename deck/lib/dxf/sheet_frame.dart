@@ -33,7 +33,15 @@ enum SheetPaper {
   a4(210, 297),
   a3(420, 297),
   a2(594, 420),
-  a1(841, 594);
+  a1(841, 594),
+
+  /// The same papers stood on end. A tall drawing - a wall elevation with its
+  /// notes under it, a stair with two sections - fills a portrait sheet and
+  /// wastes half of a landscape one: measured on this set, the wall filled 33%
+  /// of an A3 across and 94% down, and 68% of an A2 across when it was stood up.
+  a3Portrait(297, 420),
+  a2Portrait(420, 594),
+  a1Portrait(594, 841);
 
   const SheetPaper(this.widthMm, this.heightMm);
 
