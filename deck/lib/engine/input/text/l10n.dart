@@ -4305,6 +4305,52 @@ const Map<String, String> _ar = {
       'أقل بعد {0} مم لا يقل عن {1} مم المطلوبة عند {2} ساعة ({3})',
   'the least dimension {0} mm is below the {1} mm the table asks at {2} hours ({3}): the section is small, not the cover':
       'أقل بعد {0} مم أقل من {1} مم المطلوبة عند {2} ساعة ({3}) — القطاع نفسه صغير، مش الغطاء',
+  // The pages that have no screen yet: what each one is waiting for. The
+  // English is the key and the sentence is the page's own line, so an
+  // Arabic reader reads why his page is empty instead of an English
+  // paragraph. Read by lib/data/module_status.dart.
+  'The layout engine is in the repo: layout_engine.dart in engine/design/layout suggests column positions inside the site polygon.':
+      'محرك التخطيط موجود: layout_engine.dart في engine/design/layout بيقترح أماكن الأعمدة جوه حدود الأرض.',
+  'The screen that draws the site and the grid it suggests. No test reads this engine yet, so its suggestions have not been checked.':
+      'الشاشة اللي بترسم الأرض والشبكة اللي بيقترحها. ومفيش تست بيقرا المحرك ده لسه، فاقتراحاته محدش راجعها.',
+  'The loads engine is in the repo: engine/design/loads holds the load cases and the combination engine, and one test file reads it.':
+      'محرك الأحمال موجود: engine/design/loads فيه حالات التحميل ومحرك التركيبات، ومعه ملف تست بيقراه.',
+  'The screen: the load cases, their combinations, and which one governs.':
+      'الشاشة: حالات التحميل وتركيباتها، وأنهي تركيبة هي اللي بتحكم.',
+  'The slab engines are in the repo: engine/design/slab holds the solid slab, the ribbed slab and their checks.':
+      'محركات البلاطات موجودة: engine/design/slab فيه البلاطة الصلدة والبلاطة المعصبة وفحوصاتها.',
+  'The screen: the spans, the bars it picks, and the checks it runs.':
+      'الشاشة: البحر والحديد اللي بيختاره والفحوصات اللي بيشغلها.',
+  'The beam engine is in the repo: engine/design/beam holds the design, the crack width, the deflection and the torsion interaction, with its own tests.':
+      'محرك الكمرات موجود: engine/design/beam فيه التصميم وعرض الشرخ والترخيم وتفاعل الالتواء، ومعه ملفات تست.',
+  'The screen: the section, the bars it picks, and the checks it runs.':
+      'الشاشة: القطاع والحديد اللي بيختاره والفحوصات اللي بيشغلها.',
+  'The column engine is in the repo: engine/design/column holds the design, the two-axis check, the circular column and the seismic detailing.':
+      'محرك الأعمدة موجود: engine/design/column فيه التصميم وفحص المحورين والعمود الدايري وتفصيل الزلازل.',
+  'The screen: the column, its bars, and the two-axis check.':
+      'الشاشة: العمود وحديده وفحص المحورين.',
+  'The footing engines are in the repo: engine/design/foundation holds the isolated, combined, bearing, fence-pad and pile-cap engines. The pile cap already has a screen.':
+      'محركات القواعد موجودة: engine/design/foundation فيه المنفصلة والمشتركة والتربة والسياج والكاب الخازوقي. والكاب الخازوقي له شاشة.',
+  'The screens for the isolated, combined and fence-pad footings.':
+      'شاشات القواعد المنفصلة والمشتركة وقواعد السياج.',
+  'The quantity engines are in the repo: engine/design/quantities holds the concrete parts, the takeoff, the materials and the project cost.':
+      'محركات الكميات موجودة: engine/design/quantities فيه أجزاء الخرسانة والحصر والمواد وتكلفة المشروع.',
+  'The screen: the BOQ rows, the waste, and the project cost.':
+      'الشاشة: صفوف الحصر والهالك وتكلفة المشروع.',
+  'The mix and aggregate engines are in the repo: mix_design.dart in engine/design/quantities and aggregate_engine.dart in engine/design/aggregate.':
+      'محرك الخلطة والركام موجود: mix_design.dart في engine/design/quantities و aggregate_engine.dart في engine/design/aggregate.',
+  'The screen: the mix, its trial quantities, and the aggregate grading.':
+      'الشاشة: الخلطة وكمياتها التجريبية وتدرج الركام.',
+  'The report builders are in the repo: lib/report builds the PDF sheets and the Arabic shaping they need, and two sheets are tested.':
+      'بواني التقارير موجودة: lib/report بيبني أوراق PDF وتشكيل العربي اللي محتاجاه، وفيه ورقتين عليهم تست.',
+  'The screen: the project sheets in one list, and the way out of the app to a file.':
+      'الشاشة: أوراق المشروع في قايمة واحدة، والطريق من التطبيق لملف.',
+  'There is no table module. Each code table sits inside the engine that uses it: the ribbed slab tables in slab_ribbed_two_way_tables.dart, the bar area in bar_spacing.dart, and the rest in their own engines.':
+      'مفيش موديول جداول. كل جدول في الكود قاعد جوه المحرك اللي بيستخدمه: جداول البلاطة المعصبة في slab_ribbed_two_way_tables.dart، ومساحة السيخ في bar_spacing.dart، والباقي جوه محركاته.',
+  'Both the module and the screen: one place that holds a table once with the page it was read from, so a number on a screen can point at it.':
+      'الموديول والشاشة مع بعض: مكان واحد بيمسك الجدول مرة واحدة ومعاه الصفحة اللي اتقرا منها، عشان أي رقم على الشاشة يقدر يشاور عليه.',
+  'Still missing':
+      'الناقص',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
