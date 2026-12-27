@@ -133,7 +133,9 @@ class BeamDxf {
       doc.text(
         'ELEVATION',
         x: 0,
-        y: depth + _t(320),
+        // Above the link-spacing dimension and its number: at depth + 320 the
+        // title sat exactly where that dimension writes "200".
+        y: depth + _t(900),
         heightMm: _t(120),
         layer: DxfLayers.text,
       );
@@ -183,9 +185,12 @@ class BeamDxf {
     // The link spacing, dimensioned at the left end where it is set out: the
     // note says the spacing, the dimension shows which gap it is measured over.
     if (spacing > 0 && spacing * 2 < length) {
+      // At the right end, not the left: at the left its extension lines ran
+      // through the top bar callout, and a number read through a line is a
+      // number nobody reads.
       doc.dimension(
-        a: DxfPoint(inset, depth),
-        b: DxfPoint(inset + spacing, depth),
+        a: DxfPoint(length - inset - spacing, depth),
+        b: DxfPoint(length - inset, depth),
         axis: DxfDimAxis.x,
         lineAtMm: depth + _t(300),
         layer: DxfLayers.dims,
@@ -198,8 +203,8 @@ class BeamDxf {
     // The cut line for the section beside it: the two views are one detail, and
     // the letter at each end is what says the section is this beam cut here.
     final mid = length / 2;
-    doc.line(mid, -_t(150), mid, depth + _t(150), layer: DxfLayers.dims);
-    for (final y in [depth + _t(150), -_t(150)]) {
+    doc.line(mid, -_t(400), mid, depth + _t(150), layer: DxfLayers.dims);
+    for (final y in [depth + _t(150), -_t(400)]) {
       doc.text(
         'A',
         x: mid + _t(60),
@@ -286,7 +291,9 @@ class BeamDxf {
     doc.text(
       'SECTION A-A',
       x: x,
-      y: y - _t(700),
+      // Under the section's own bottom dimension and above the label rows: at
+      // 700 it landed on the first row of labels.
+      y: y - _t(600),
       heightMm: dt,
       layer: DxfLayers.text,
     );

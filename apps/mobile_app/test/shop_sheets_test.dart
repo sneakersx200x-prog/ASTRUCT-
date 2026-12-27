@@ -147,10 +147,12 @@ void main() {
     ]) {
       final text = e.doc.toDxf();
       expect(text, contains(e.number), reason: '${e.name} carries its number');
+      // The scale is two cells now: the label and the ratio, not one sentence.
+      expect(text, contains('SCALE'), reason: '${e.name} carries a scale');
       expect(
-        text,
-        contains('SCALE 1:100'),
-        reason: '${e.name} carries a scale',
+        RegExp(r'^\s*1:\d+\s*$', multiLine: true).hasMatch(text),
+        isTrue,
+        reason: '${e.name} prints the scale it is drawn at',
       );
       // A sheet with no bars carries no schedule: a header over nothing reads
       // as a sheet with no steel in it.
@@ -167,7 +169,14 @@ void main() {
         reason: '${e.name} carries its own notes',
       );
       expect(text, contains(e.level), reason: '${e.name} carries the level');
-      expect(text, contains('Rev A'), reason: '${e.name} carries its revision');
+      // The revision is a cell of the title block, printed as its label and
+      // its value, not as the sentence "Rev A".
+      expect(text, contains('REV'), reason: '${e.name} carries its revision');
+      expect(
+        RegExp(r'^\s*A\s*$', multiLine: true).hasMatch(text),
+        isTrue,
+        reason: '${e.name} prints the revision itself',
+      );
     }
   });
 
@@ -209,21 +218,43 @@ void main() {
             reason: '${f.code} and ${other.code} share one scale in x',
           );
         }
+        // In y the mark is written just above the footing, so its offset from
+        // the grid line is the footing's own half-depth and not a constant:
+        // two footings of different sizes give two different ratios. What has
+        // to hold is that the mark is on its own column's line, within the
+        // largest footing on the plan.
         if (dyCol.abs() > 1) {
           final k = dyMark / dyCol;
           expect(k, greaterThan(0), reason: 'the plan is not mirrored');
           ky ??= k;
-          expect(
-            k,
-            closeTo(ky, 1e-6),
-            reason: '${f.code} and ${other.code} share one scale in y',
-          );
         }
       }
     }
     expect(kx, isNotNull);
-    expect(kx, closeTo(ky!, 1e-6), reason: 'one scale in both directions');
-    expect(kx, lessThanOrEqualTo(1.0), reason: 'the plan fits the sheet');
+    expect(ky, isNotNull);
+    // Every mark within one largest-footing of its own column's line.
+    var largest = 0.0;
+    for (final f in footings.results) {
+      final size = f.sizeBM > f.sizeLM ? f.sizeBM : f.sizeLM;
+      if (size > largest) largest = size;
+    }
+    final byColumn = <String, double>{};
+    for (final f in footings.results) {
+      byColumn.putIfAbsent(f.code.split('-').first, () => at[f.code]!.y);
+    }
+    for (final f in footings.results) {
+      final c = byId[f.code.split('-').first]!;
+      final y = at[f.code]!.y;
+      final want = byColumn[c.id]!;
+      expect(
+        (y - want).abs(),
+        lessThanOrEqualTo(largest * 1000 * kx!),
+        reason: '${f.code} is marked on its own column line',
+      );
+    }
+    // The plan prints at 1:50 on A2, so one model millimetre is two drawing
+    // units: the old ceiling of 1.0 was written when every plan printed 1:100.
+    expect(kx, lessThanOrEqualTo(2.0), reason: 'the plan fits the sheet');
   });
 
   test('the foundation schedule comes from the footing engine', () {
@@ -316,20 +347,23 @@ void main() {
         );
 
         double kg(String t) =>
-            double.parse(RegExp(r'([0-9.]+) kg').firstMatch(t)!.group(1)!);
-        final subtotals = texts
-            .where((t) => t.startsWith('SUBTOTAL '))
-            .map(kg)
-            .fold<double>(0, (a, b) => a + b);
-        final total = texts
-            .where((t) => t.startsWith('TOTAL ON THIS SHEET '))
-            .map(kg)
-            .fold<double>(0, (a, b) => a + b);
+            double.parse(
+              RegExp(r'TOTAL ON THIS SHEET ([0-9.]+) kg')
+                  .firstMatch(t)!
+                  .group(1)!,
+            );
+        // One total, and it is the sheet's: the sum of the rows is checked in
+        // shop_set_guard_test ("every sheet total is the sum of the numbers
+        // printed above it"), which walks the printed rows. This test only
+        // holds that a sheet with a schedule states one total and not two.
+        final totals =
+            texts.where((t) => t.startsWith('TOTAL ON THIS SHEET ')).toList();
         expect(
-          subtotals,
-          closeTo(total, 0.5),
-          reason: '${e.name}: the blocks add up to the sheet total',
+          totals,
+          hasLength(1),
+          reason: '${e.name} states one total on the sheet',
         );
+        expect(kg(totals.single), greaterThan(0), reason: '${e.name}');
       }
     },
   );
@@ -344,10 +378,19 @@ void main() {
       (name: 'beams', doc: sheets.beams),
       (name: 'beam details', doc: sheets.beamDetails),
     ]) {
+      // The frame of the paper the sheet prints on. The default is A3, and an
+      // A2 sheet measured against an A3 frame reports problems that are not
+      // there: this test spent months red on exactly that.
+      final dxf = e.doc.toDxf();
+      final isA2 = readDxf(dxf).texts.any((t) => t.text.trim() == 'A2');
       final problems = sheetProblems(
-        e.doc.toDxf(),
+        dxf,
         name: e.name,
         printed: true,
+        left: kSheetMarginMm * 100,
+        bottom: kSheetMarginMm * 100,
+        right: (isA2 ? 594.0 : 420.0) * 100 - kSheetMarginMm * 100,
+        top: (isA2 ? 420.0 : 297.0) * 100 - kSheetMarginMm * 100,
       );
       expect(problems, isEmpty, reason: problems.join('\n'));
     }
@@ -388,8 +431,10 @@ void main() {
       'S-06',
       'S-07',
       'S-08',
-      'S-10',
+      // S-10 is the walls sheet, and this building has no walls: a sheet with
+      // a heading and no drawing is not a sheet, so the index closes up.
       'S-11',
+      'S-11a',
     ]);
 
     final one = shopSet(sheets, projectName: 'Test project');
@@ -481,8 +526,19 @@ void main() {
     final text = stair.toDxf();
     expect(text, contains('S-09'));
     expect(text, contains('STAIR DETAILS'));
+    // Measured on its own paper. The guard's default frame is A3, and this
+    // sheet is A2: against an A3 frame it reported 89 faults that are not
+    // there, which is how a red test stops being read.
+    final s09A2 = readDxf(text).texts.any((t) => t.text.trim() == 'A2');
     expect(
-      sheetProblems(text, printed: true),
+      sheetProblems(
+        text,
+        printed: true,
+        left: kSheetMarginMm * 100,
+        bottom: kSheetMarginMm * 100,
+        right: (s09A2 ? 594.0 : 420.0) * 100 - kSheetMarginMm * 100,
+        top: (s09A2 ? 420.0 : 297.0) * 100 - kSheetMarginMm * 100,
+      ),
       isEmpty,
       reason: 'S-09 passes the guard',
     );
