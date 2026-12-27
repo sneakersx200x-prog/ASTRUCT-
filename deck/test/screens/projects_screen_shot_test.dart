@@ -46,9 +46,7 @@ Future<void> _loadFonts() async {
 /// The folder, in memory: no disk, so every read completes on the next
 /// microtask and the screen's first frame is the frame the golden records.
 class _MemoryFiles implements ProjectFiles {
-  _MemoryFiles({this.refuseWrites = false});
-
-  bool refuseWrites;
+  bool refuseWrites = false;
   final Map<String, String> held = <String, String>{};
 
   @override
@@ -68,27 +66,6 @@ class _MemoryFiles implements ProjectFiles {
   }
 
   void put(Project p) => held['${p.id}.json'] = jsonEncode(p.toJson());
-}
-
-/// A file layer that refuses every write, the way a full disk does.
-class _RefusingFiles implements ProjectFiles {
-  _RefusingFiles(this.inner);
-  final ProjectFiles inner;
-
-  @override
-  String get path => inner.path;
-  @override
-  Future<void> delete(String name) => inner.delete(name);
-  @override
-  Future<bool> exists(String name) => inner.exists(name);
-  @override
-  Future<List<String>> names() => inner.names();
-  @override
-  Future<String> read(String name) => inner.read(name);
-  @override
-  Future<void> write(String name, String contents) async {
-    throw const FileSystemException('no space left on device');
-  }
 }
 
 void main() {
@@ -141,9 +118,14 @@ void main() {
     villa.setValue('model', 'xSpans', <double>[5, 5, 5]);
     villa.setValue('model', 'ySpans', <double>[6, 6]);
     villa.setValue('model', 'floors', 5);
-    await store.save(villa);
+    // A fixed clock: the row prints "last saved", and a golden taken at the
+    // current minute fails on the next one.
+    villa.modified = DateTime(2026, 12, 27, 16, 57);
+    files.put(villa);
     final (Project other, _) = await store.create('عمارة المعادي');
     expect(other.id, isNot(villa.id));
+    other.modified = DateTime(2026, 12, 26, 9, 12);
+    files.put(other);
 
     final AppState state = AppState(
       isAr: true,
