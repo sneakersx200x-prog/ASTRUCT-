@@ -108,6 +108,12 @@ const _symbols = <String>{
   'HB', 'WF', 'ST', 'PC', 'CF', 'CUT', 'AXT', 'TK', 'WASTE',
 };
 
+/// Labels of controls that name a language or a keyboard, not words to
+/// translate: the toggle that switches the app to English reads `EN` in either
+/// language, and an Arabic screen that said «إنجليزي» on a chip two letters
+/// wide would be the defect, not the fix.
+const _uiLabels = <String>{'EN', 'AR'};
+
 String outsideIsolation(String s) => s
     .replaceAll(RegExp(r'\u2066[^\u2069]*\u2069'), '')
     .replaceAll(RegExp(r'\u2067[^\u2069]*\u2069'), '')
@@ -124,7 +130,7 @@ List<String> latinWords(String s) => RegExp(r'[A-Za-z]{2,}')
           .replaceAll(RegExp(r'\b[A-Z]{2,6}(?:-[A-Z0-9]+)+'), ' '),
     )
     .map((m) => m.group(0)!)
-    .where((w) => !_symbols.contains(w))
+    .where((w) => !_symbols.contains(w) && !_uiLabels.contains(w))
     .toList();
 
 List<String> rendered(WidgetTester tester) {
@@ -160,6 +166,13 @@ void main() {
     final p = fullFixtureProject();
     p.setValue('app', 'language', 'ar');
     AppState.instance.project = p;
+    // The project's own value is not enough: `language` returns a session
+    // override first, and that override is set once for the process by
+    // whatever ran before - so every test after the first read English over
+    // an Arabic project, and these two screens were red for that and not for
+    // their words. The override is set here, which is the same thing the
+    // settings screen does when the reader picks a language.
+    AppState.instance.setLanguage('ar');
   });
 
   /// The lines still English on a screen that is otherwise Arabic, by the
@@ -170,10 +183,10 @@ void main() {
   /// The bar schedule's element names and gap words are set in the engine and
   /// printed from there; they need the dictionary entry at the print site, which
   /// is the next pass.
-  // Empty, and it is meant to be: the bar schedule's element names are
-  // translated at the print site now, so 'Slabs' prints «البلاطات» and the
-  // workbook-tab note is no longer drawn on that screen. Both fragments were
-  // removed with the lines they recorded, which is what the rule below asks for.
+  // Empty: the two lines that were recorded here - the workbook's tab names
+  // inside two notes - no longer print, so they are translated and their
+  // entries are stale. A recorded line that stops printing is removed; the map
+  // stays, because the next screen added here may need it.
   const knownEnglish = <String, List<String>>{};
 
   final screens = <String, Widget>{

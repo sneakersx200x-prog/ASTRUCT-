@@ -513,7 +513,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       if (_missing.isNotEmpty) {
         return trf('{0}: the project has not set {1}', [
           p.id,
-          _missing.map(tr).join(', '),
+          _missing.join('، '),
         ]);
       }
       final lx = p.x1 - p.x0, ly = p.y1 - p.y0;

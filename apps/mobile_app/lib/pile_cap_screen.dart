@@ -229,7 +229,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           'Governing',
           worst == null ? '\u2014' : worstRatio.toStringAsFixed(2),
           '',
-          worst == null ? 'no check computed' : englishOnly(worst.name),
+          worst == null ? 'no check computed' : localized(worst.name),
           p.ink,
         ),
         (

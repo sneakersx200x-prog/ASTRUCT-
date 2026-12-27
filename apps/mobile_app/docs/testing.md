@@ -64,6 +64,22 @@ The two lists are not meant to be equal - a file may hold both kinds - but a
 file in the second list and not the first is rule 3 broken, and a file in the
 first whose tests never reach `matchesGoldenFile` is rule 2 broken.
 
+## A picture offered as evidence is a picture of entered inputs
+
+A screen shot on an empty project proves the empty state and nothing else. The
+stairs screen shot that way printed «غير مصمم» in its own chip and English notes
+under it, and the notes looked like a translation fault when the fault was that
+the picture had no stair in it.
+
+- Enter the inputs the screen designs from before the shot: `enterDesignInputs()`
+  from `test/app_frame.dart`, plus whatever the element keeps in its own object
+  (`StairsProject.shared`, `PileCapProject.shared`, the footings' haunch).
+- The exception is a picture that is meant to prove the empty or refused state.
+  Then say so in the report, in the same sentence as the picture: «صورة الحالة
+  الفاضية» is a claim about the state, not a picture of a working screen.
+- A screenshot that throws a layout overflow still renders, and the stripes are
+  part of what the picture shows. Take it, look at it, and report the overflow;
+  do not drain the exception and call the screen sound.
 ## When the compiler exits unexpectedly, look at the memory
 
 `flutter test` printing `The Dart compiler exited unexpectedly` while

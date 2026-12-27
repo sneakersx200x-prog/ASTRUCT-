@@ -427,7 +427,7 @@ class BeamLineScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     if (_lineDesign == null) {
       return SheetBodyScaffold(
-        title: 'Beam ${line.name}',
+        title: trf('Beam {0}', [line.name]),
         subtitle: tr('BEAM LINE / NOT DESIGNED'),
         // The chip in the body is this screen's own refusal; the bar carries
         // the same word.
@@ -447,8 +447,10 @@ class BeamLineScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'This line is not designed: '
-                '${beamLineRefusal(model, line) ?? "the loads are not entered"}.',
+                trf('This line is not designed: {0}.', [
+                  withoutFullStop(beamLineRefusal(model, line) ??
+                      tr('the loads are not entered'))
+                ]),
                 style: TextStyle(color: context.palette.review, height: 1.5),
               ),
             ],
@@ -461,8 +463,8 @@ class BeamLineScreen extends StatelessWidget {
     final review = reviewLine;
     final spans = line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ');
     return SheetBodyScaffold(
-      title: 'Beam ${line.name}',
-      subtitle: 'BEAM LINE / $spans m',
+      title: trf('Beam {0}', [line.name]),
+      subtitle: trf('BEAM LINE / {0} m', [spans]),
       // The body's own list keeps its padding: this screen's rows are drawn to
       // its own measure, and the bar is the only thing that changes here.
       body: ListView(
@@ -660,8 +662,16 @@ class BeamLineScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            '$spans m, continuous over ${line.beams.length + 1} supports',
-            style: const TextStyle(fontSize: 11.5, color: Color(0xFF9FB2C7)),
+            // The spans are Latin numbers in a sentence: the template keeps
+            // them, the words come from the dictionary.
+            trf('{0} m, continuous over {1} supports',
+                [spans, '${line.beams.length + 1}']),
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              color: Color(0xFF9FB2C7),
+            ),
           ),
           const SizedBox(height: 16),
           // Above the results, not beside them: a row the engine could not
@@ -701,10 +711,15 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Service moment',
-            'M+ ${trf('{0} kN.m', [d.serviceMomentKNm.toStringAsFixed(1)])}  ·  '
-                'M- ${trf('{0} kN.m', [d.serviceHoggingKNm.toStringAsFixed(1)])}, from the same '
-                'spans with the loads before the factors. The section above is '
-                'designed on the factored moments; the crack check runs on these',
+            trf(
+              'M+ {0} kN.m  ·  M- {1} kN.m, from the same spans with the loads '
+              'before the factors. The section above is designed on the '
+              'factored moments; the crack check runs on these',
+              [
+                d.serviceMomentKNm.toStringAsFixed(1),
+                d.serviceHoggingKNm.toStringAsFixed(1),
+              ],
+            ),
           ),
           _line(
             context.palette,
@@ -715,24 +730,42 @@ class BeamLineScreen extends StatelessWidget {
             _line(
               context.palette,
               'Redistribution',
-              '${(lineDesign.redistributionFraction * 100).toStringAsFixed(1)} % on the '
-                  'interior supports  ·  the design moment is the redistributed one: '
-                  '${trf('{0} kN.m', [lineDesign.redistributedMomentKNm.toStringAsFixed(1)])}, against '
-                  '${trf('{0} kN.m', [lineDesign.elasticMomentKNm.toStringAsFixed(1)])} before it '
-                  '(${lineDesign.redistributedMomentKNm == lineDesign.elasticMomentKNm ? 'unchanged' : '${((lineDesign.redistributedMomentKNm - lineDesign.elasticMomentKNm) / lineDesign.elasticMomentKNm * 100).toStringAsFixed(1)} %'})',
+              trf(
+                '{0} % on the interior supports  ·  the design moment is the '
+                'redistributed one: {1} kN.m, against {2} kN.m before it ({3})',
+                [
+                  (lineDesign.redistributionFraction * 100).toStringAsFixed(1),
+                  lineDesign.redistributedMomentKNm.toStringAsFixed(1),
+                  lineDesign.elasticMomentKNm.toStringAsFixed(1),
+                  lineDesign.redistributedMomentKNm ==
+                          lineDesign.elasticMomentKNm
+                      ? tr('unchanged')
+                      : trf('{0} %', [
+                          ((lineDesign.redistributedMomentKNm -
+                                      lineDesign.elasticMomentKNm) /
+                                  lineDesign.elasticMomentKNm *
+                                  100)
+                              .toStringAsFixed(1),
+                        ]),
+                ],
+              ),
             ),
             _line(
               context.palette,
               'Redistribution, hogging',
-              '${trf('{0} kN.m', [lineDesign.redistributedHoggingKNm.toStringAsFixed(1)])} after, '
-                  '${trf('{0} kN.m', [lineDesign.elasticHoggingKNm.toStringAsFixed(1)])} before',
+              trf('{0} kN.m after, {1} kN.m before', [
+                lineDesign.redistributedHoggingKNm.toStringAsFixed(1),
+                lineDesign.elasticHoggingKNm.toStringAsFixed(1),
+              ]),
             ),
             if (lineDesign.redistributionCappedBySection)
               _line(
                 context.palette,
                 'Why less than the ten percent',
-                'the section\'s reinforcement ratio allows no more, so the '
-                    'requested fraction was reduced to what it permits',
+                tr(
+                  'the section\'s reinforcement ratio allows no more, so the '
+                  'requested fraction was reduced to what it permits',
+                ),
               ),
           ],
           // The moment this steel was sized for, and the one it was sized for
@@ -743,19 +776,34 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Steel, sagging',
-            '${trf('{0} mm2', [d.asPosMm2.toStringAsFixed(0)])} for M+ '
-                '${trf('{0} kN.m', [d.saggingKNm.toStringAsFixed(1)])}'
-                '${lineDesign.redistributionApplied ? ', against ${trf('{0} kN.m', [lineDesign.elasticSaggingKNm.toStringAsFixed(1)])} before it' : ', the elastic span moment'}'
-                ', at d ${trf('{0} mm', [d.dBottomMm.toStringAsFixed(0)])}',
+            trf('{0} mm2 for M+ {1} kN.m{2}, at d {3} mm', [
+              d.asPosMm2.toStringAsFixed(0),
+              d.saggingKNm.toStringAsFixed(1),
+              lineDesign.redistributionApplied
+                  ? trf(', against {0} kN.m before it',
+                      [lineDesign.elasticSaggingKNm.toStringAsFixed(1)])
+                  : tr(', the elastic span moment'),
+              d.dBottomMm.toStringAsFixed(0),
+            ]),
           ),
           _line(
             context.palette,
             'Steel, hogging',
             d.asNegMm2 < d.asMinMm2
-                ? '${trf('{0} mm2', [d.asMinMm2.toStringAsFixed(0)])}, As,min governs, and the moment '
-                      'requires ${trf('{0} mm2', [d.asNegMm2.toStringAsFixed(0)])} at d ${trf('{0} mm', [d.dTopMm.toStringAsFixed(0)])}'
-                : '${trf('{0} mm2', [d.asNegMm2.toStringAsFixed(0)])} for M- ${trf('{0} kN.m', [d.hoggingKNm.toStringAsFixed(1)])} '
-                      'at d ${trf('{0} mm', [d.dTopMm.toStringAsFixed(0)])}',
+                ? trf(
+                    '{0} mm2, As,min governs, and the moment requires {1} mm2 '
+                    'at d {2} mm',
+                    [
+                      d.asMinMm2.toStringAsFixed(0),
+                      d.asNegMm2.toStringAsFixed(0),
+                      d.dTopMm.toStringAsFixed(0),
+                    ],
+                  )
+                : trf('{0} mm2 for M- {1} kN.m at d {2} mm', [
+                    d.asNegMm2.toStringAsFixed(0),
+                    d.hoggingKNm.toStringAsFixed(1),
+                    d.dTopMm.toStringAsFixed(0),
+                  ]),
           ),
           _line(
             context.palette,
@@ -765,14 +813,23 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Shear, depth',
-            'd ${trf('{0} mm', [d.dBottomMm.toStringAsFixed(0)])} at the bottom steel, which is '
-                'the depth the shear is checked at; the top steel is at d ${trf('{0} mm', [d.dTopMm.toStringAsFixed(0)])}',
+            trf(
+              'd {0} mm at the bottom steel, which is the depth the shear is '
+              'checked at; the top steel is at d {1} mm',
+              [
+                d.dBottomMm.toStringAsFixed(0),
+                d.dTopMm.toStringAsFixed(0),
+              ],
+            ),
           ),
           _line(
             context.palette,
             'Shear',
-            '${trf('{0} kN', [d.shearKN.toStringAsFixed(0)])} at the face of a '
-                '${trf('{0} mm', [(d.columnWidthM * 1000).toStringAsFixed(0)])} column  ·  ${d.shearLine}',
+            trf('{0} kN at the face of a {1} mm column  ·  {2}', [
+              d.shearKN.toStringAsFixed(0),
+              (d.columnWidthM * 1000).toStringAsFixed(0),
+              d.shearLine,
+            ]),
           ),
           // The critical section is a choice, not a detail: cl 6-3-1-6, p.6-37
           // puts it at the support face (item ٢) and only moves it to half the
@@ -782,10 +839,12 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Critical section, shear',
-            'the support face, cl 6-3-1-6 (2), p.6-37. The half-depth case in '
-                'item (3) - the reaction bearing at the section, fig 6-22 - is '
-                'not applied here, and what it would change has not been '
-                'computed.',
+            trf(
+              'the support face, cl {0}, p.{1}. The half-depth case in item (٣) '
+              '- the reaction bearing at the section, fig 6-22 - is not applied '
+              'here, and what it would change has not been computed.',
+              ['6-3-1-6', '6-37'],
+            ),
           ),
           _line(
             context.palette,
@@ -832,8 +891,9 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'Seismic frame geometry, cl 6-8-2-1 (b), p.6-81',
-            markClauses(
+            'Seismic frame geometry',
+            'cl 6-8-2-1 (ب), p.6-81\n' +
+                markClauses(
                   seismicFrameWidth(
                     beamWidthMm: d.widthMm,
                     beamDepthMm: d.depthMm,
@@ -861,7 +921,10 @@ class BeamLineScreen extends StatelessWidget {
             _line(
               context.palette,
               row.requirement,
-              '${row.value}  ·  ${row.source}',
+              // The clause on its own line: beside the value, a Latin
+              // reference inside an Arabic paragraph prints its parts in the
+              // order the paragraph gives them, not the order it was written.
+              '${row.value}\n${row.source}',
             ),
           _line(
             context.palette,
@@ -1050,7 +1113,7 @@ class BeamLineScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 1),
               child: Text(
-                r.note,
+                tr(r.note),
                 style: TextStyle(
                   fontSize: 10.5,
                   height: lineHeight(1.3),
@@ -1083,6 +1146,10 @@ class BeamLineScreen extends StatelessWidget {
 /// couple of words wide and breaks the name mid-word - "Lateral sl / endernes /
 /// s" - so there the value goes under the name it belongs to. Same words, same
 /// numbers, one column instead of two.
+/// Whether a line of a row carries an Arabic letter. A line that does not is
+/// Latin and is laid out left to right whatever the sheet's language.
+bool _hasArabic(String v) => RegExp(r'[\u0600-\u06FF]').hasMatch(v);
+
 class _SheetLine extends StatelessWidget {
   const _SheetLine({
     required this.palette,
@@ -1099,9 +1166,35 @@ class _SheetLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: 11.5);
-    final name = Text(label, style: style.copyWith(color: palette.muted));
-    final reading = Text(value, style: style.copyWith(color: palette.ink));
+    final style = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 11.5,
+    );
+    // Both halves are display parameters: they printed as written, so an
+    // Arabic sheet carried the English row. `tr` on a finished string with a
+    // number in it finds no key and prints the English back, which is what the
+    // rows that are still English are waiting on.
+    // `**` is how the notes mark a word in the source text. It is markup, and
+    // a reader who sees it printed reads a defect: the marks come off here,
+    // where every line of every sheet passes.
+    final name = Text(
+      tr(label).replaceAll('**', ''),
+      style: style.copyWith(color: palette.muted),
+    );
+    // A line that is a reference - it starts with `cl` or a page - is drawn
+    // left to right whatever the sheet's language: inside an Arabic paragraph
+    // the clause number and its item letter print in the paragraph's order,
+    // not the order they were written in.
+    final reading = Text(
+      tr(value).replaceAll('**', ''),
+      style: style.copyWith(color: palette.ink),
+      // A value with no Arabic in it is a Latin sentence, and in an Arabic
+      // paragraph bidi prints its numbers in the paragraph's order: the
+      // redistribution row read «89.0- kN.m after, -98.9». Laid out left to
+      // right, it reads the way it was written.
+      textDirection: _hasArabic(value) ? null : TextDirection.ltr,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
       child: LayoutBuilder(
@@ -1396,8 +1489,11 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
 String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
   if (d.crackLine.isNotEmpty) return d.crackLine;
   if (d.depthMm <= 0 || d.serviceMomentKNm <= 0) {
-    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
-        'There is no service moment on this line yet';
+    return trf(
+      'REVIEW | beam line {0}: crack width not checked. There is no service '
+      'moment on this line yet',
+      [inp.elementLabel],
+    );
   }
   // The steel the section was sized with, as bars of the project's diameter:
   // As is the number the design produced, so the count is read back from it
@@ -1413,8 +1509,11 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
   final area = math.pi * inp.bottomBarMm * inp.bottomBarMm / 4;
   final count = (d.asPosMm2 / area).round();
   if (count <= 0) {
-    return 'REVIEW | beam line ${inp.elementLabel}: crack width not checked. '
-        'The sagging steel is zero, so there is no section to check';
+    return trf(
+      'REVIEW | beam line {0}: crack width not checked. The sagging steel is '
+      'zero, so there is no section to check',
+      [inp.elementLabel],
+    );
   }
   final r = crackCheckForRectangularSection(
     section: inp.section!,
@@ -1427,7 +1526,13 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
     fy: inp.fy,
     serviceMomentKnm: d.serviceMomentKNm,
   );
-  return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
-      'read back from As ${trf('{0} mm2', [d.asPosMm2.toStringAsFixed(0)])}, at the service '
-      'moment above  ·  ${ec.ecSourceLine(overridden: false)}';
+  return trf(
+    '{0}  ·  on {1} T{2} read back from As {3} mm2, at the service moment above',
+    [
+      crackLine(r),
+      '$count',
+      inp.bottomBarMm.toStringAsFixed(0),
+      d.asPosMm2.toStringAsFixed(0),
+    ],
+  );
 }

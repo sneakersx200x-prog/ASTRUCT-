@@ -60,9 +60,16 @@ void main() {
     // A beam's load comes off the slabs, and the slabs' load is the project's
     // own: without the survey and the seven loads there is no design load, and
     // the screen says so instead of printing a line designed on nothing.
+    // The grades too: a line with no f_cu and f_y is refused before it is
+    // designed, and a refused row carries no section for the row to show. The
+    // test wants the row the engine designed, so the project has to be one the
+    // engine can design.
     AppState.instance.startProjectIfNone('beams standalone');
     enterSurvey();
     enterLoads();
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 400.0);
+    AppState.instance.touch('slab', 'barDia', 10.0);
     await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
     // The loads were written just before this frame and the project store
     // saves them on a timer; let it run so the test does not end with a timer

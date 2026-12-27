@@ -48,14 +48,30 @@ Widget guideText(String s, TextStyle style, {int? maxLines, TextAlign? align}) {
   );
 }
 
-Widget citeText(String s, TextStyle style) => Text(citeNumber(s), style: style);
+/// A clause reference is Latin and left to right, even on an Arabic sheet: the
+/// code prints 4-66 with the 4 on the left, and an Arabic word sitting next to
+/// a Latin number is the one run bidi cannot keep in order - «معادلة 4-66»
+/// printed as «معادلة 66-4», which is a different clause.
+String latinRef(String s) => s
+    .replaceAll('معادلة', 'Eq')
+    .replaceAll('جدول', 'Table')
+    .replaceAll('شكل', 'Fig')
+    .replaceAll('بند', 'cl')
+    .replaceAll('ص.', 'p.')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+Widget citeText(String s, TextStyle style) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: Text(latinRef(s), style: style, textAlign: TextAlign.left),
+);
 
 /// The guide data carries ** around emphasised words. The cards do not render
 /// markdown, so the marks are dropped rather than shown to the reader as stars.
 String plain(String s) => s.replaceAll('**', '');
 
 String citeLine(String ref, String page) =>
-    '${citeNumber(ref)} · p ${citeNumber(page)}';
+    '${latinRef(ref)} · p ${latinRef(page).replaceAll('p.', '')}';
 
 /// Where a step's number comes from. The words and the colours are the walls
 /// guide's own, so the three guides read the same.
@@ -507,15 +523,36 @@ class GuideMoveCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            plain(tr(move.now)),
-            style: TextStyle(
-              fontSize: 12,
-              height: lineHeight(1.5),
-              fontWeight: FontWeight.w600,
-              color: p.ink,
-            ),
-          ),
+          // One sentence per line, each with its own page under it: a move that
+          // names two clauses is two statements, and read as one they carried
+          // two pages in the middle of an Arabic sentence.
+          for (final line in plain(tr(move.now)).split('\n'))
+            if (line.trim().isNotEmpty) ...[
+              Text(
+                checkSentence(line),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12,
+                  height: 1.5,
+                  fontWeight: FontWeight.w600,
+                  color: p.ink,
+                ),
+              ),
+              if (checkReference(line) case final ref?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: citeText(
+                    ref,
+                    const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: Color(0xFF6B6B6B),
+                    ),
+                  ),
+                ),
+            ],
         ],
       ),
     );
@@ -685,15 +722,29 @@ class GuideStepCard extends StatelessWidget {
           // and the line breaks are kept: joined into a paragraph they reorder
           // into an order the formula does not have.
           for (final line in plain(tr(step.check)).split('\n'))
-            guideText(
-              line,
-              TextStyle(
-                fontFamilyFallback: arabic,
-                fontSize: 11.5,
-                height: lineHeight(1.45),
-                color: p.inkSoft,
+            if (line.trim() != '—' && line.trim() != '-') ...[
+              guideText(
+                checkSentence(line),
+                TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: arabic,
+                  fontSize: 11.5,
+                  height: 1.45,
+                  color: p.inkSoft,
+                ),
               ),
-            ),
+              if (checkReference(line) case final ref?)
+                citeText(
+                  ref,
+                  TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: arabic,
+                    fontSize: 10,
+                    height: 1.3,
+                    color: p.muted,
+                  ),
+                ),
+            ],
           if (step.eq != null) ...[
             const SizedBox(height: 8),
             EqCard(
@@ -707,14 +758,21 @@ class GuideStepCard extends StatelessWidget {
                   : citeLine(step.eq!.ref, step.eq!.page),
             ),
           ],
-          if (step.cell != null) ...[
+          if (step.cell != null &&
+              step.cell!.trim() != '—' &&
+              step.cell!.trim() != '-') ...[
             const SizedBox(height: 5),
-            guideText(
-              plain(step.cell!),
+            // A cell that is a formula is a left-to-right run of its own: an
+            // equation inside an Arabic paragraph is read from the wrong end.
+            Directionality(
+              textDirection: directionOf(plain(step.cell!)),
+              child: guideText(
+                plain(step.cell!),
               TextStyle(
                 fontFamilyFallback: arabic,
                 fontSize: 10.5,
                 color: p.muted,
+              ),
               ),
             ),
           ],
@@ -785,18 +843,41 @@ class GuideStepCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        // A word as well as a colour: orange reads as
-                        // "warning" to one reader and "error" to another, and a
-                        // colour is a label only for people who already know
-                        // the convention.
-                        '${num.label} · ${num.cite}'
-                        '${num.kind == NumberKind.refused ? ' · مرفوض' : ''}',
-                        style: TextStyle(
-                          fontFamilyFallback: arabic,
-                          fontSize: 9.5,
-                          color: p.muted,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            // A word as well as a colour: orange reads as
+                            // "warning" to one reader and "error" to another,
+                            // and a colour is a label only for people who
+                            // already know the convention.
+                            '${num.label}'
+                            '${num.kind == NumberKind.refused ? ' · مرفوض' : ''}',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: arabic,
+                              fontSize: 9.5,
+                              color: p.muted,
+                            ),
+                          ),
+                          if (num.cite.trim().isNotEmpty)
+                            // The reference is Latin and left to right on a
+                            // line of its own: inside the Arabic line bidi
+                            // printed the page at the wrong end and reversed
+                            // the digits of the clause it names.
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: citeText(
+                                num.cite,
+                                TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontFamilyFallback: arabic,
+                                  fontSize: 9,
+                                  color: p.muted,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ],
@@ -879,4 +960,30 @@ class _FoldableNoteState extends State<_FoldableNote> {
       },
     );
   }
+}
+
+/// A check sentence that carries its page inside it, split in two.
+///
+/// The guide data writes «... 4 للداخلي و3 للطرفي و2 للركن — p.4-28»: an
+/// Arabic sentence with a Latin page at its end. In an Arabic paragraph bidi
+/// moves the page to the wrong end of the line and reverses the digits of the
+/// clause beside it, so the sentence is read alone and the reference gets its
+/// own left-to-right line under it.
+final RegExp _trailingReference = RegExp(
+  r'\s+[—–-]\s+((?:(?:cl|Eq|Table|Fig|p)\.?\s*)?[0-9٠-٩][^\n]*)$',
+);
+
+String checkSentence(String line) =>
+    line.replaceFirst(_trailingReference, '').trim();
+
+String? checkReference(String line) {
+  final m = _trailingReference.firstMatch(line);
+  if (m == null) return null;
+  final ref = m.group(1)!.trim();
+  // A sentence that ends in a number is not a reference: the page has a mark
+  // of its own (p., cl, Eq, Table, Fig) or a page-shaped run like 6-75.
+  if (!RegExp(r'[0-9٠-٩]-[0-9٠-٩]').hasMatch(ref)) {
+    return null;
+  }
+  return latinRef(ref);
 }

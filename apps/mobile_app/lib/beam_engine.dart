@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'ribbed_solid_part.dart' show kTable44;
 import 'slab_engine.dart';
 import 'k_limits.dart';
@@ -637,12 +638,21 @@ SeismicStirrupLimits seismicStirrupLimits({
     endMm: end,
     midMm: mid,
     governing: governing,
-    note:
-        'cl $clause, p.$page: first link 50 mm from the face of the support; '
-        'critical region <= ${end.toStringAsFixed(0)} mm (set by $governing, '
-        'the least of h/4, $barTermName, 24 d_s and ${cap.toStringAsFixed(0)}); '
-        'rest of the span <= ${mid.toStringAsFixed(0)} mm (the lesser of h/2 '
-        'and 200).',
+    note: trf(
+      'cl {0}, p.{1}: first link {2} mm from the face of the support; critical '
+      'region <= {3} mm (set by {4}, the least of h/4, {5}, 24 d_s and {6}); '
+      'rest of the span <= {7} mm (the lesser of h/2 and 200).',
+      [
+        clause,
+        page,
+        SeismicStirrupLimits.firstFromFaceMm.toStringAsFixed(0),
+        end.toStringAsFixed(0),
+        governing,
+        barTermName,
+        cap.toStringAsFixed(0),
+        mid.toStringAsFixed(0),
+      ],
+    ),
     table: [
       SeismicStirrupRow(
         requirement: 'first link from the face of the support',
@@ -651,41 +661,47 @@ SeismicStirrupLimits seismicStirrupLimits({
       ),
       SeismicStirrupRow(
         requirement: 'critical-region link spacing, the least of',
-        value:
-            'h/4 = ${quarter.toStringAsFixed(0)}, $barTermName = '
-            '${barTerm.toStringAsFixed(0)}, 24 d_s = '
-            '${twentyFourLinks.toStringAsFixed(0)}, cap '
-            '${cap.toStringAsFixed(0)} -> ${end.toStringAsFixed(0)} mm',
+        value: trf('h/4 = {0}, {1} = {2}, 24 d_s = {3}, cap {4} -> {5} mm', [
+          quarter.toStringAsFixed(0),
+          barTermName,
+          barTerm.toStringAsFixed(0),
+          twentyFourLinks.toStringAsFixed(0),
+          cap.toStringAsFixed(0),
+          end.toStringAsFixed(0),
+        ]),
         source: 'cl $clause ${adequate ? '(ه)' : '(د)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'link spacing over the rest of the span',
-        value: 'the lesser of h/2 and 200 -> ${mid.toStringAsFixed(0)} mm',
+        value: trf('the lesser of h/2 and 200 -> {0} mm',
+            [mid.toStringAsFixed(0)]),
         source: 'cl $clause ${adequate ? '(و)' : '(ه)'}, p.$page',
       ),
       SeismicStirrupRow(
         requirement: 'concrete shear resistance in the critical region',
         value: adequate
-            ? 'neglected: the shear is carried by the links alone'
-            : 'counted, as the ordinary shear check does',
+            ? tr('neglected: the shear is carried by the links alone')
+            : tr('counted, as the ordinary shear check does'),
         source: adequate
             ? 'cl 6-8-2-3-1 (د), p.6-86'
-            : 'cl 6-8-2-2-2 has no such item; the shear check stands',
+            : tr('cl 6-8-2-2-2 has no such item; the shear check stands'),
       ),
       SeismicStirrupRow(
         requirement: 'beam width and depth',
         value: adequate
-            ? 'b >= 300 mm, h >= 250 mm'
-            : 'not applicable: the clause sets no minimum section',
+            ? tr('b >= 300 mm, h >= 250 mm')
+            : tr('not applicable: the clause sets no minimum section'),
         source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
       ),
       SeismicStirrupRow(
         requirement: 'laps',
         value: adequate
-            ? 'all laps on a tension basis; links in the lap at the lesser of '
-                  'h/4 and 100 mm; no lap inside the beam-column connection or '
-                  'the critical regions'
-            : 'not applicable: the clause sets no lap rule',
+            ? tr(
+                'all laps on a tension basis; links in the lap at the lesser of '
+                'h/4 and 100 mm; no lap inside the beam-column connection or '
+                'the critical regions',
+              )
+            : tr('not applicable: the clause sets no lap rule'),
         source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
       ),
       // The line below is the one that keeps getting reapplied to beams. It is
@@ -695,9 +711,10 @@ SeismicStirrupLimits seismicStirrupLimits({
       // difference instead of re-deriving the confusion.
       SeismicStirrupRow(
         requirement: 'half the smallest section dimension',
-        value:
-            'not applicable: this is a column rule, cl 6-8-2-2-3(a), '
-            'p.6-84; it does not apply to beams',
+        value: tr(
+          'not applicable: this is a column rule, cl 6-8-2-2-3(a), p.6-84; it '
+          'does not apply to beams',
+        ),
         source: 'cl 6-8-2-2-3 (أ), p.6-84',
       ),
     ],
@@ -803,10 +820,11 @@ BeamMinSteel beamAsMinMm2({
   final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
   final mm2 = ratioGoverns ? ratioFloorMm2 : percentFloorMm2;
   final steelWord = mildSteel == null
-      ? 'steel not said, so the mild 0.25 percent stands in for it'
+      ? tr('steel not said, so the mild 0.25 percent stands in for it')
       : mildSteel
-      ? 'mild steel, 0.25 percent'
-      : 'deformed steel, $percent percent at f_cu $fcu';
+      ? tr('mild steel, 0.25 percent')
+      : trf('deformed steel, {0} percent at f_cu {1}',
+          [percent.toString(), fcu.toString()]);
   return BeamMinSteel(
     mm2: mm2,
     ratioFloorMm2: ratioFloorMm2,
@@ -816,12 +834,19 @@ BeamMinSteel beamAsMinMm2({
     percent: percent,
     acMm2: acMm2,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
-    note:
-        'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
-        '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
-        'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
-        '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
-        '${acMm2.toStringAsFixed(0)} mm2 (${percentFloorMm2.toStringAsFixed(0)} mm2)',
+    note: trf(
+      'cl 4-2-1-2-4 item ج: {0} mm2, set by {1}: mu_min {2} percent of b·d '
+      '({3} mm2) against {4} of A_c {5} mm2 ({6} mm2)',
+      [
+        mm2.toStringAsFixed(0),
+        ratioGoverns ? tr('mu_min b·d') : tr('the percentage floor'),
+        (muMin * 100).toStringAsFixed(3),
+        ratioFloorMm2.toStringAsFixed(0),
+        steelWord,
+        acMm2.toStringAsFixed(0),
+        percentFloorMm2.toStringAsFixed(0),
+      ],
+    ),
   );
 }
 

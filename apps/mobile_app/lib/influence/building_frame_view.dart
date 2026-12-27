@@ -252,9 +252,9 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           const SizedBox(height: 4),
           Text(
             'المقاطع من محركي التصميم، لا من رقم مكتوب هنا: '
-            'الأعمدة \u2066${_columnSectionsText(bf)}\u2069 مم، '
-            'والكمرات \u2066${bf.beamSection.label}\u2069 مم '
-            'لخط \u2066${_axis == 'X' ? 'X' : 'Y'}${line + 1}\u2069 من محرك الكمرات.',
+            'الأعمدة \u200E${_columnSectionsText(bf)}\u200E مم، '
+            'والكمرات \u200E${bf.beamSection.label}\u200E مم '
+            'لخط \u200E${_axis == 'X' ? 'X' : 'Y'}${line + 1}\u200E من محرك الكمرات.',
             style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
           ),
         ]),
@@ -283,10 +283,10 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           const SizedBox(height: 6),
           Text(
             s.ok
-                ? 'الحل: \u2066${bf.model.members.length}\u2069 عضو · '
-                      '\u2066${bf.model.nodes.length}\u2069 عقدة · '
-                      'المقاطع من المحركين: أعمدة \u2066${_columnSectionsText(bf)}\u2069، '
-                      'كمرات \u2066${bf.beamSection.label}\u2069 مم.'
+                ? 'الحل: \u200E${bf.model.members.length}\u200E عضو · '
+                      '\u200E${bf.model.nodes.length}\u200E عقدة · '
+                      'المقاطع من المحركين: أعمدة \u200E${_columnSectionsText(bf)}\u200E، '
+                      'كمرات \u200E${bf.beamSection.label}\u200E مم.'
                 : 'الشكل غير مستقر: ${s.error}',
             style: TextStyle(color: p.textSecondary, fontSize: 10, height: 1.4),
           ),
@@ -497,8 +497,8 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
         ),
       ),
       Text(
-        '\u2066max ${fmt(values.reduce(math.max))}\u2069 · '
-        '\u2066min ${_nz(values.reduce(math.min))}\u2069',
+        '\u200Emax ${fmt(values.reduce(math.max))}\u200E · '
+        '\u200Emin ${_nz(values.reduce(math.min))}\u200E',
         style: TextStyle(color: p.textSecondary, fontSize: 10),
       ),
     ]);

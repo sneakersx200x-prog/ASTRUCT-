@@ -958,8 +958,8 @@ class _FrameViewState extends State<FrameView> {
           ),
         ),
         Text(
-          '$kind: \u2066max ${fmt(kind == 'M' ? il.maxM : il.maxQ)}\u2069 · '
-          '\u2066min ${fmt(kind == 'M' ? il.minM : il.minQ)}\u2069',
+          '$kind: \u200Emax ${fmt(kind == 'M' ? il.maxM : il.maxQ)}\u200E · '
+          '\u200Emin ${fmt(kind == 'M' ? il.minM : il.minQ)}\u200E',
           style: TextStyle(color: p.textSecondary, fontSize: 10),
         ),
       ],

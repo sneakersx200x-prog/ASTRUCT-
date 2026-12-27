@@ -360,8 +360,14 @@ class StairPdfReport {
       ..drawString(
         font,
         minPt,
-        'ECP 203-2025 has no design clause for stairs: the flight is designed as '
-        'a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.',
+        // Through the sheet's own language: the sentence a reader signs over
+        // is Arabic on an Arabic sheet, and a dictionary entry that nothing
+        // draws is a translation nobody reads.
+        ReportShell.say(
+          lang,
+          'ECP 203-2025 has no design clause for stairs: the flight is designed '
+          'as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.',
+        ),
         0,
         58,
       );
@@ -376,9 +382,12 @@ class StairPdfReport {
       ..drawString(
         font,
         minPt,
-        'Geometry limits: ${StairRules.buildingCode} (the building code, not '
-        'ECP 203). Top steel over a support: the moment there is negative. '
-        'Ld = ${detail.ldMm.round()} mm.',
+        ReportShell.say(
+          lang,
+          'Geometry limits: ${StairRules.buildingCode} (the building code, not '
+          'ECP 203). Top steel over a support: the moment there is negative. '
+          'Ld = ${detail.ldMm.round()} mm.',
+        ),
         0,
         44,
       );
@@ -1019,8 +1028,9 @@ class StairPdfReport {
   }
 
   /// The note the pack prints under its title block.
-  String get notes =>
-      'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
+  String get notes => ReportShell.say(
+        lang,
+        'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
       'over a support is at the top face: the moment there is negative. '
@@ -1028,6 +1038,7 @@ class StairPdfReport {
       '${detail.ldHookedMm.round()} mm with a '
       '${detail.hookAngleDeg.round()} deg hook, '
       '${detail.availableMm.round()} mm available (bearing '
-      '${detail.bearingMm.round()} plus a ${detail.supportMm.round()} mm '
-      'support).';
+        '${detail.bearingMm.round()} plus a ${detail.supportMm.round()} mm '
+        'support).',
+      );
 }

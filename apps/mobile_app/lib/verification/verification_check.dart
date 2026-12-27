@@ -93,6 +93,7 @@ class VerificationCheck {
     this.limit = '',
     this.noteAr = '',
     this.noteEn = '',
+    this.warning = '',
     this.atMost = false,
     this.qualitative = false,
   });
@@ -133,9 +134,28 @@ class VerificationCheck {
   /// a screen set to English never draws an Arabic judgement inside it.
   final String noteAr, noteEn;
 
-  String name() => pickText(nameAr, nameEn);
+  /// The row's name, in the sheet's language.
+  ///
+  /// A row whose Arabic is missing, or is the English text written twice (an
+  /// engine that set `nameAr: x.name, nameEn: x.name`), used to print English
+  /// on an Arabic sheet. The dictionary is the app's one place where a display
+  /// sentence becomes Arabic, so it is asked before the English is printed.
+  /// A caveat about the source itself, drawn as its own line in the review
+  /// colour: a clause read off a second-hand copy of the code is not the same
+  /// thing as a clause read off the print, and a caveat buried in a parenthesis
+  /// at the end of a citation is a caveat nobody reads.
+  final String warning;
 
-  String note() => pickText(noteAr, noteEn);
+  String name() => _inSheetLanguage(nameAr, nameEn);
+
+  String note() => _inSheetLanguage(noteAr, noteEn);
+
+  static String _inSheetLanguage(String ar, String en) {
+    final arabic = ar.trim();
+    final english = en.trim();
+    if (arabic.isEmpty || arabic == english) return tr(english);
+    return pickText(ar, en);
+  }
 
   /// The two numbers the row prints, parsed. Null when the cell holds no
   /// number, which is not the same as a zero.

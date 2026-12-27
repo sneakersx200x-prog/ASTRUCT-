@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'k_limits.dart';
@@ -395,21 +396,39 @@ class BeamDesign {
       // The ceiling of Eq 4-27 is 0.70 sqrt(fcu/gamma_c). With no fcu the
       // ceiling is not computed, and the old line fell through to "concrete
       // alone carries it" - a pass on a number nobody worked out.
-      return 'q ${qMPa.toStringAsFixed(2)} MPa, and the ceiling of Eq 4-27 is '
-          'not computed (no fcu), so the shear verdict is partial: the section '
-          'is not cleared and it is not failed';
+      return trf(
+        'q {0} MPa, and the ceiling of Eq 4-27 is not computed (no fcu), so '
+        'the shear verdict is partial: the section is not cleared and it is not '
+        'failed',
+        [qMPa.toStringAsFixed(2)],
+      );
     }
     if (qMPa > qUmaxMPa) {
-      return 'q ${qMPa.toStringAsFixed(2)} MPa over q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa '
-          '(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
-          'shear, and no stirrup spacing is given for it';
+      return trf(
+        'q {0} MPa over q_umax {1} MPa (ratio {2}, Eq 4-27): the section is too '
+        'small in shear, and no stirrup spacing is given for it',
+        [
+          qMPa.toStringAsFixed(2),
+          qUmaxMPa.toStringAsFixed(2),
+          (qMPa / qUmaxMPa).toStringAsFixed(2),
+        ],
+      );
     }
     final carried = qMPa <= qcuMPa
-        ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
-        : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
-              'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
+        ? trf('{0} MPa against {1} MPa, concrete alone carries it',
+            [qMPa.toStringAsFixed(2), qcuMPa.toStringAsFixed(2)])
+        : trf(
+            '{0} MPa against {1} MPa, stirrups carry the excess at {2} mm '
+            'centres',
+            [
+              qMPa.toStringAsFixed(2),
+              qcuMPa.toStringAsFixed(2),
+              stirrupSpacingMm.toStringAsFixed(0),
+            ],
+          );
     return qUmaxMPa > 0
-        ? '$carried · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)'
+        ? trf('{0} · q_umax {1} MPa (Eq 4-27)',
+            [carried, qUmaxMPa.toStringAsFixed(2)])
         : carried;
   }
 
@@ -1059,16 +1078,15 @@ String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
 /// The refusal names the element and the field, so it says which beam to set.
 String _crackRefusal(BeamDesignInputs inp) {
   final who = inp.elementLabel.isEmpty
-      ? 'this element'
-      : 'beam line ${inp.elementLabel}';
+      ? tr('this element')
+      : trf('beam line {0}', [inp.elementLabel]);
   if (inp.section == null) {
-    return 'REVIEW | $who: crack width not checked. Exposure section is not set '
-        '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for $who; '
-        'the mildest section is not assumed';
+    return trf(
+      'REVIEW | {0}: crack width not checked. Exposure section is not set '
+      '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for {0}; '
+      'the mildest section is not assumed',
+      [who],
+    );
   }
-  // Ec is no longer a refusal: Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» gives it, and
-  // lib/ec_modulus.dart holds it once. A project can still override the field;
-  // what it cannot do any more is leave the check unrun for want of a number
-  // that has a page.
-  return '';
+    return '';
 }

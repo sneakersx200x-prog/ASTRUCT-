@@ -140,6 +140,36 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'Geometry limits: Egyptian Building Code 119/2008, art. 100 (the building code, not ECP 203). Top steel over a support: the moment there is negative. Ld = 660 mm.':
+      'حدود الهندسة: كود المباني المصري 119/2008، مادة 100 (كود المباني، مش ECP 203). الحديد العلوي فوق السند: العزم هناك سالب. Ld = 660 mm.',
+  'Each line prints its own arithmetic and the parts add up to the total: the slab figure is already factored, and the wall and the beam self weight are each multiplied by the dead factor on the row itself. The shear side is a different slab load, his Q, which reproduces the panel shear and sizes the stirrups; printing it beside the moment load without saying so is what made the two look like they should agree.':
+      'كل سطر بيطبع حسابته بنفسه والأجزاء بتجمع للإجمالي: رقم البلاطة داخل عليه المعامل أصلاً، ووزن الحيطة ووزن الكمرة الذاتي كل واحد منهم مضروب في معامل الحمل الميت على السطر نفسه. وناحية القص دي حمل بلاطة تاني، هو الـQ بتاعه، اللي بيعيد إنتاج قص البانل وببيحدد الكانات؛ وطبعها جنب حمل العزم من غير ما يتقال ده هو اللي خلّى الاتنين يبانوا كأنهم لازم يتفقوا.',
+  'ECP {}{} has no stair clause: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}. Geometry limits: {} (the building code, not ECP {}). The steel over a support is at the top face: the moment there is negative. Landing bars: Ld = {} mm straight, {} mm with a {} deg hook, {} mm available (bearing {} plus a {} mm support).':
+      'ECP {}{} مافيهاش بند للسلالم: القلبة بتتصمم كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{}، و{}{}{}{}، و{}{}{}{}. حدود الهندسة: {} (كود المباني، مش ECP {}). حديد السند في الوش العلوي: العزم هناك سالب. أسياخ البسطة: Ld = {} mm مستقيم، و{} mm بجنش {} درجة، و{} mm متاح (ارتكاز {} زائد سند {} mm).',
+  'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. Ld = {} mm.':
+      'حدود الهندسة: {} (كود المباني، مش ECP {}). الحديد العلوي فوق السند: العزم هناك سالب. Ld = {} mm.',
+  'Foundation and piles (soil profile)':
+      'الأساسات والخوازيق (قطاع التربة)',
+  'Borehole {} · the layers the capacity was taken from':
+      'جسة {} · الطبقات اللي اتحسبت منها القدرة',
+  '{} of the log':
+      '{} من سجل الجسة',
+  'Loads (each beam line)':
+      'الأحمال (كل خط كمرة)',
+  'the load every beam line was designed against, moment and shear':
+      'الحمل اللي كل خط كمرة اتصمم عليه، عزماً وقصاً',
+  'Sections and bars (beams)':
+      'القطاعات والأسياخ (الكمرات)',
+  'every beam line the set designs, with the bars it was given':
+      'كل خط كمرة الطقم بيصممه، بالأسياخ اللي اداها',
+  'on the sheet before this one':
+      'في الشيت اللي قبل ده',
+  'One row per beam line, with the bars that line was designed with. The column groups are on the sheet before this one; the footings are on the sheet after it.':
+      'سطر لكل خط كمرة، بالأسياخ اللي الخط اتصمم بيها. مجموعات الأعمدة في الشيت اللي قبل ده؛ والقواعد في الشيت اللي بعده.',
+  'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.':
+      'الشيت ده مالوش اسم مشروع، فمش ممكن يتأرشف ولا يترد على مشروع. ادّي المشروع اسم والشيت هيطبعه في بلوك العنوان.',
+  'Every layer here is the borehole log as entered, in the order it was entered, with the level the founding depth gives it. The capacity on the first sheet is the sum of these layers; nothing on this page is a design.':
+      'كل طبقة هنا هي سجل الجسة زي ما اتكتب، بالترتيب اللي اتكتب بيه، وبالمنسوب اللي عمق التأسيس بيديه. والقدرة في الشيت الأول هي مجموع الطبقات دي؛ ومفيش أي حاجة في الصفحة دي تصميم.',
   'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.': 'الورقة دي مفيهاش اسم مشروع، فمش ممكن تتحفظ في ملف ولا ترجع لحاجة. سمّي المشروع، والورقة هتطبعه في بلوك العنوان.',
   'REVIEW: a check on this wall has no verdict at all, so the wall is not closed':
       'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',

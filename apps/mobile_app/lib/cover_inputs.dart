@@ -19,6 +19,8 @@
 // at 25 mm for lightweight insulating plaster. So 25 mm of concrete plus 25 mm
 // of cement plaster reaches the 40 mm the column table asks for.
 
+import 'l10n.dart';
+
 enum PlasterType {
   none,
   cementMortar,
@@ -381,7 +383,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _slabTableName => '\u2068جدول 2-25\u2069';
+  String get _slabTableName => '\u200Eجدول 2-25\u200E';
 
   String get _beamTableText => fireHours == null
       ? 'no fire period is set in the project, so no cover row applies'
@@ -391,7 +393,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-2, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _beamTableName => '\u2068جدول 2-26\u2069';
+  String get _beamTableName => '\u200Eجدول 2-26\u200E';
 
   String get _columnTableText => switch (fireHours) {
     null => 'no fire period is set in the project, so no cover row applies',
@@ -399,7 +401,7 @@ class CoverInputs {
     _ => 'no cover row is transcribed for $periodText h',
   };
 
-  String get _columnTableName => '\u2068جدول 2-28\u2069';
+  String get _columnTableName => '\u200Eجدول 2-28\u200E';
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
@@ -459,15 +461,25 @@ class CoverInputs {
 
   /// The citation, clause and table name together, for the lines that carry
   /// both.
-  String _cite(CoverField f) =>
-      f.tableName.isEmpty ? f.table : '${f.table}, ${f.tableName}';
+  /// The reference as the second line prints it: Latin and left to right, with
+  /// the table word in the Latin form the clause lines use everywhere else. An
+  /// Arabic word beside a Latin number is the one run bidi cannot keep.
+  String _cite(CoverField f) {
+    final table = f.tableName
+        .replaceAll('جدول', 'Table')
+        .replaceAll('شكل', 'Fig')
+        .replaceAll('بند', 'cl')
+        .replaceAll('ص.', 'p.');
+    final cited = table.trim();
+    return f.tableName.isEmpty ? f.table : '${f.table}, $cited';
+  }
 
   /// One line per element: his value, the requirement, and which route closes
   /// it, if any.
   String verdictLine(CoverField f) {
     if (prestressed) {
       return '${f.label}: prestressed member. The reinforced rows do not apply: '
-          'its fire rows are the lower block of \u2068جدول 2-25\u2069 and \u2068جدول 2-7\u2069, '
+          'its fire rows are the lower block of \u200Eجدول 2-25\u200E and \u200Eجدول 2-7\u200E, '
           'neither of which is transcribed, so no fire verdict is claimed';
     }
     if (fireHours == null) {
@@ -484,17 +496,45 @@ class CoverInputs {
     }
     final req = f.fireMinimumMm.toStringAsFixed(0);
     final got = f.mm.toStringAsFixed(0);
+    // The sentence and its reference are two things: the clause, the fire
+    // period and the table number go on a second line of their own, left to
+    // right, because inside the Arabic sentence bidi moves them to the wrong
+    // end and reverses the digits of the clause. The line breaks here, at the
+    // sentence, and the widget that prints it keeps the second line LTR.
     if (f.meetsOnPlainCover) {
-      return '${f.label} $got mm meets the $req mm required at 2 h on plain cover (${_cite(f)})';
+      return trf(
+            '{0} {1} mm meets the {2} mm required at 2 h on plain cover\n{3}',
+            [tr(f.label), got, req, _cite(f)],
+          );
     }
     if (f.meetsWithPlaster) {
-      return '${f.label} $got mm is below the $req mm required at 2 h, and closes only through plaster: '
-          '${f.plasterMm.toStringAsFixed(0)} mm of ${f.plasterType.label} adds '
-          '${f.plasterEquivalentMm.toStringAsFixed(1)} mm, so ${f.effectiveCoverMm.toStringAsFixed(1)} mm '
-          'equivalent against $req mm (${_cite(f)})';
+      return trf(
+        '{0} {1} mm is below the {2} mm required at 2 h, and closes only '
+        'through plaster: {3} mm of {4} adds {5} mm, so {6} mm equivalent '
+        'against {2} mm\n{7}',
+        [
+          tr(f.label),
+          got,
+          req,
+          f.plasterMm.toStringAsFixed(0),
+          tr(f.plasterType.label),
+          f.plasterEquivalentMm.toStringAsFixed(1),
+          f.effectiveCoverMm.toStringAsFixed(1),
+          _cite(f),
+        ],
+      );
     }
-    return '${f.label} $got mm is below the $req mm required at 2 h, and plaster does not close it: '
-        '${f.effectiveCoverMm.toStringAsFixed(1)} mm equivalent against $req mm (${_cite(f)})';
+    return trf(
+      '{0} {1} mm is below the {2} mm required at 2 h, and plaster does not '
+      'close it: {3} mm equivalent against {2} mm\n{4}',
+      [
+        tr(f.label),
+        got,
+        req,
+        f.effectiveCoverMm.toStringAsFixed(1),
+        _cite(f),
+      ],
+    );
   }
 
   CoverInputs withValue(String key, double mm) => _copy(key: key, mm: mm);
@@ -674,7 +714,7 @@ class CoverInputs {
   /// '21-2 دجـة' - a clause reference that reads as noise, in a note whose
   /// whole point is that 25 mm is short of 40 mm at 2 hours.
   static String _tableRef(String number) =>
-      '\u2066جدول\u2069 \u2066$number\u2069';
+      '\u200Eجدول\u200E \u200E$number\u200E';
 
   /// The durability line for one element: the class, the range the table
   /// prints, the value the user read off it, and which of the two requirements
@@ -699,7 +739,7 @@ class CoverInputs {
   /// which does not name it.
   String get coverMeasurementPoint =>
       'Cover is measured to the outside of the links: the code says '
-      '\u2068الغطاء الخرساني خارج الكانات\u2069.';
+      '\u200Eالغطاء الخرساني خارج الكانات\u200E.';
 
   /// Note (أ) on p 2-41, carried as a requirement rather than accepted silently.
   String? meshRuleLine(CoverField f) => f.meshRuleTriggered

@@ -141,6 +141,29 @@ enum StairTag {
 }
 
 /// A check with a verdict and the numbers behind it.
+/// A note with its slots filled and nothing translated: the sentence as the
+/// design wrote it, kept for the English sheet and for the record.
+String _fillNote(String template, List<String> args) {
+  var s = template;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
+/// The unit as the row prints it.
+///
+/// `risers` and `goings` are words and are Arabic on an Arabic sheet. `mm`, `m`
+/// and `mm²/m` are marks, the same in both languages, and the dictionary's
+/// «مم» must not reach a cell: an Arabic unit beside a Latin figure is the one
+/// thing the number rule forbids - «170 مم» reads as a different quantity from
+/// «170 mm», and every other figure on the sheet is Latin.
+String _unitWord(String unit) => switch (unit) {
+  'risers' => 'قائمة',
+  'goings' => 'نائمة',
+  _ => unit,
+};
+
 class StairCheck {
   const StairCheck({
     required this.name,
@@ -154,7 +177,33 @@ class StairCheck {
     this.atMost = false,
     this.qualitative = false,
     this.notApplicable = false,
+    this.warning = '',
+    this.detailTemplate = '',
+    this.detailArgs = const [],
+    this.sourceNote = '',
   });
+
+  /// The sentence about the source, when the source is a clause and the
+  /// sentence is prose: `Eq 4-66 (4-50)` is the mark, «طول التثبيت بيتحسب من وش
+  /// السند» is what it says. Kept apart so the tab can print the marks as a
+  /// left-to-right line and the sentence under it, instead of one paragraph in
+  /// which bidi swaps their ends.
+  final String sourceNote;
+
+  /// The note with its slots unfilled.
+  ///
+  /// [detail] is finished when the stair is designed, and the language the app
+  /// is in at that moment is baked into it: switch the sheet to Arabic and the
+  /// row reads Arabic with an English note under it. The template is kept so
+  /// the tab can say the sentence in the language it is being read in.
+  final String detailTemplate;
+  final List<String> detailArgs;
+
+  /// A caveat about the source, not about the stair: the 119/2008 text this app
+  /// holds came from two web copies and not from the official gazette. It used
+  /// to be a parenthesis inside the citation, which is where a caveat goes to
+  /// be skipped.
+  final String warning;
 
   final String name;
 
@@ -626,9 +675,11 @@ class StairDetailer {
         passes: asMain + 1e-6 >= d.asRequired,
         value: '${asMain.toStringAsFixed(0)} mm²/m',
         limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
-        detail:
-            '${asMain.toStringAsFixed(0)} mm2/m provided, '
-            '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
+        detail: _fillNote('{0} provided, {1} required for w L^2/2', ['${asMain.toStringAsFixed(0)} mm2/m',
+          '${d.asRequired.toStringAsFixed(0)} mm2/m',]),
+            detailTemplate: '{0} provided, {1} required for w L^2/2',
+            detailArgs: ['${asMain.toStringAsFixed(0)} mm2/m',
+          '${d.asRequired.toStringAsFixed(0)} mm2/m',],
         source: tr('6-2-1-1-1 to 6-2-1-3, on the cantilever moment'),
       ),
       StairCheck(
@@ -637,7 +688,11 @@ class StairDetailer {
         value: '${d.spacingMm.toStringAsFixed(0)} mm',
         limit: '200 mm',
         atMost: true,
-        detail: '${d.spacingMm.toStringAsFixed(0)} mm c/c against 200 mm',
+        detail: _fillNote('{0} c/c against {1}', ['${d.spacingMm.toStringAsFixed(0)} mm',
+          '200 mm',]),
+            detailTemplate: '{0} c/c against {1}',
+            detailArgs: ['${d.spacingMm.toStringAsFixed(0)} mm',
+          '200 mm',],
         source: tr('6-2-1-3 item 4'),
       ),
       StairCheck(
@@ -1214,20 +1269,37 @@ class StairDetailer {
       String comparison,
     ) {
       final secondary = rule.source == StairRuleSource.code
-          ? ' (secondary copy: the 119/2008 text held here came from two web '
-                'sources, not the official gazette)'
+          ? 'the 119/2008 text this app holds came from two web copies, not '
+                'from the official gazette'
           : '';
       checks.add(
         StairCheck(
           name: name,
           passes: passes,
-          value: '${value.toStringAsFixed(0)} ${rule.unit}',
-          limit: '${rule.value.round()} ${rule.unit}',
+          // A unit that is a word - risers, goings - is Arabic on an Arabic
+          // sheet; mm and m are the same mark in both languages and come back
+          // unchanged.
+          value: '${value.toStringAsFixed(0)} ${_unitWord(rule.unit)}',
+          limit: '${rule.value.round()} ${_unitWord(rule.unit)}',
           atMost: comparison == 'not more than',
-          detail:
-              '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
-              '${rule.value.round()} ${rule.unit}',
-          source: '${rule.citation}$secondary',
+          detail: _fillNote(
+            comparison == 'not more than'
+                ? '{0} not more than {1}'
+                : '{0} not less than {1}',
+            [
+              '${value.toStringAsFixed(0)} ${_unitWord(rule.unit)}',
+              '${rule.value.round()} ${_unitWord(rule.unit)}',
+            ],
+          ),
+          detailTemplate: comparison == 'not more than'
+              ? '{0} not more than {1}'
+              : '{0} not less than {1}',
+          detailArgs: [
+            '${value.toStringAsFixed(0)} ${_unitWord(rule.unit)}',
+            '${rule.value.round()} ${_unitWord(rule.unit)}',
+          ],
+          source: rule.citation,
+          warning: secondary,
         ),
       );
     }
@@ -1259,10 +1331,13 @@ class StairDetailer {
             '${StairRules.comfortMin.value.round()}-'
             '${StairRules.comfortMax.value.round()} mm',
         qualitative: true,
-        detail:
-            '${space.comfortMm.toStringAsFixed(0)} mm inside '
-            '${StairRules.comfortMin.value.round()} to '
-            '${StairRules.comfortMax.value.round()} mm',
+        detail: _fillNote('{0} inside {1} to {2}', ['${space.comfortMm.toStringAsFixed(0)} mm',
+          '${StairRules.comfortMin.value.round()} mm',
+          '${StairRules.comfortMax.value.round()} mm',]),
+            detailTemplate: '{0} inside {1} to {2}',
+            detailArgs: ['${space.comfortMm.toStringAsFixed(0)} mm',
+          '${StairRules.comfortMin.value.round()} mm',
+          '${StairRules.comfortMax.value.round()} mm',],
         source: StairRules.comfortMin.citation,
       ),
     );
@@ -1430,9 +1505,11 @@ class StairDetailer {
           passes: asMain + 1e-6 >= d.asRequired,
           value: '${asMain.toStringAsFixed(0)} mm²/m',
           limit: '${d.asRequired.toStringAsFixed(0)} mm²/m',
-          detail:
-              '${asMain.toStringAsFixed(0)} mm2/m provided, '
-              '${d.asRequired.toStringAsFixed(0)} mm2/m required',
+          detail: _fillNote('{0} provided, {1} required', ['${asMain.toStringAsFixed(0)} mm2/m',
+            '${d.asRequired.toStringAsFixed(0)} mm2/m',]),
+            detailTemplate: '{0} provided, {1} required',
+            detailArgs: ['${asMain.toStringAsFixed(0)} mm2/m',
+            '${d.asRequired.toStringAsFixed(0)} mm2/m',],
           source: tr('6-2-1-1-1 to 6-2-1-3'),
         ),
       );
@@ -1443,7 +1520,11 @@ class StairDetailer {
           value: '${spacingMain.toStringAsFixed(0)} mm',
           limit: '200 mm',
           atMost: true,
-          detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
+          detail: _fillNote('{0} c/c against {1}', ['${spacingMain.toStringAsFixed(0)} mm',
+            '200 mm',]),
+            detailTemplate: '{0} c/c against {1}',
+            detailArgs: ['${spacingMain.toStringAsFixed(0)} mm',
+            '200 mm',],
           source: tr('6-2-1-3 item 4'),
         ),
       );
@@ -1453,9 +1534,11 @@ class StairDetailer {
           passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
           value: '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm²/m',
           limit: '${asTop.toStringAsFixed(0)} mm²/m',
-          detail:
-              '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
-              'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
+          detail: _fillNote('{0} provided, {1} required at the top', ['${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m',
+            '${asTop.toStringAsFixed(0)} mm2/m',]),
+            detailTemplate: '{0} provided, {1} required at the top',
+            detailArgs: ['${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m',
+            '${asTop.toStringAsFixed(0)} mm2/m',],
           source: tr('6-2-1-3 item 5, placed at the top face'),
         ),
       );
@@ -1465,9 +1548,11 @@ class StairDetailer {
           passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
           value: '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm²/m',
           limit: '${asDist.toStringAsFixed(0)} mm²/m',
-          detail:
-              '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
-              'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
+          detail: _fillNote('{0} provided, {1} required', ['${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m',
+            '${asDist.toStringAsFixed(0)} mm2/m',]),
+            detailTemplate: '{0} provided, {1} required',
+            detailArgs: ['${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m',
+            '${asDist.toStringAsFixed(0)} mm2/m',],
           source: tr('6-2-1-3 item 7'),
         ),
       );
@@ -1479,9 +1564,11 @@ class StairDetailer {
         passes: clearance + 1e-6 >= StairRules.headroomMin.value,
         value: '${clearance.toStringAsFixed(0)} mm',
         limit: '${StairRules.headroomMin.value.round()} mm',
-        detail:
-            '${clearance.toStringAsFixed(0)} mm of clear height against the '
-            '${StairRules.headroomMin.value.round()} mm the building code asks',
+        detail: _fillNote('{0} of clear height against the {1} the building code asks', ['${clearance.toStringAsFixed(0)} mm',
+          '${StairRules.headroomMin.value.round()} mm',]),
+            detailTemplate: '{0} of clear height against the {1} the building code asks',
+            detailArgs: ['${clearance.toStringAsFixed(0)} mm',
+          '${StairRules.headroomMin.value.round()} mm',],
         source: StairRules.buildingCode,
       ),
     );
@@ -1493,9 +1580,10 @@ class StairDetailer {
             '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm²/m',
         limit: '${asLandingTop.toStringAsFixed(0)} mm²/m',
         detail:
-            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
-            'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
-            'top of the landing edge',
+            trf('{0} provided, {1} required at the top of the landing edge', [
+              '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m',
+              '${asLandingTop.toStringAsFixed(0)} mm2/m',
+            ]),
         source:
             'engineering judgement: the landing edge is a support, so the '
             'moment there is negative',
@@ -1564,6 +1652,21 @@ class StairDetailer {
             ldMm: ld,
             ldHookedMm: ldHooked,
           );
+    // The question this row asks when the support width is missing carries four
+    // numbers inside it, so it is kept as a template like every other sentence
+    // the tab has to say in two languages.
+    const supportQuestion =
+        'the width of the support the landing sits on is not stated. '
+        'Ld runs from the support face: {0} straight, {1} with a '
+        '{2} deg hook, measured from the bearing ({3}) into the '
+        'beam or wall. Enter that width in the project and the '
+        'check judges it.';
+    final supportArgs = [
+      '${ld.toStringAsFixed(0)} mm',
+      '${ldHooked.toStringAsFixed(0)} mm',
+      '${hookAngleDeg.toStringAsFixed(0)}',
+      '${base.bearingMm.toStringAsFixed(0)} mm',
+    ];
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
@@ -1648,6 +1751,12 @@ class StairDetailer {
         name: 'Beam at the landing level',
         passes:
             support == LandingSupport.beam || support == LandingSupport.wall,
+        // Nothing stated is not a design that failed: the landing may well sit
+        // on a beam the project has simply not said. Red says "go back and
+        // redesign" to an engineer reading a design tool, and what this row
+        // actually asks for is one answer in the project - so it reads as NOT
+        // COMPUTED, in grey, with the missing field named in the line below.
+        unverified: support == LandingSupport.notStated,
         // A condition on a stated input, not a number: both cells hold the
         // thing stated and the thing the reference asks for.
         value: switch (support) {
@@ -1703,10 +1812,22 @@ class StairDetailer {
         value: '${depthNeeded.toStringAsFixed(0)} mm',
         limit: '${designT.toStringAsFixed(0)} mm',
         atMost: true,
-        detail:
-            '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
-            'bend, ${designT.toStringAsFixed(0)} mm '
-            '${saw ? 'section' : 'waist'}',
+        detail: _fillNote(
+          saw
+              ? '{0} needed with cover, bar and bend, {1} section'
+              : '{0} needed with cover, bar and bend, {1} waist',
+          [
+            '${depthNeeded.toStringAsFixed(0)} mm',
+            '${designT.toStringAsFixed(0)} mm',
+          ],
+        ),
+        detailTemplate: saw
+            ? '{0} needed with cover, bar and bend, {1} section'
+            : '{0} needed with cover, bar and bend, {1} waist',
+        detailArgs: [
+          '${depthNeeded.toStringAsFixed(0)} mm',
+          '${designT.toStringAsFixed(0)} mm',
+        ],
         source:
             'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
             '4 phi at a 240 grade, 8 phi from 25 mm',
@@ -2151,10 +2272,21 @@ class StairDetailer {
       StairCheck(
         name: 'Hanger bend fits inside the tooth',
         passes: hangerDepth + 1e-6 <= designT,
-        detail:
-            '${hangerDepth.toStringAsFixed(0)} mm needed with cover, bar and a '
-            '${hangerBend.toStringAsFixed(0)} mm bend, t_av '
+        detail: _fillNote(
+          '{0} needed with cover, bar and a {1} bend, t_av {2}',
+          [
+            '${hangerDepth.toStringAsFixed(0)} mm',
+            '${hangerBend.toStringAsFixed(0)} mm',
             '${designT.toStringAsFixed(0)} mm',
+          ],
+        ),
+        detailTemplate:
+            '{0} needed with cover, bar and a {1} bend, t_av {2}',
+        detailArgs: [
+          '${hangerDepth.toStringAsFixed(0)} mm',
+          '${hangerBend.toStringAsFixed(0)} mm',
+          '${designT.toStringAsFixed(0)} mm',
+        ],
         source: 'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm',
       ),
     );

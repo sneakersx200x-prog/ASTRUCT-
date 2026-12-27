@@ -358,10 +358,10 @@ class _SlabScreenState extends State<SlabScreen> {
       const SizedBox(height: 6),
       for (final r in results)
         SheetValue(
-          label: englishOnly(r.label),
-          value: r.value,
+          label: localized(r.label),
+          value: tr(localized(r.value)),
           unit: r.unit,
-          source: englishOnly(r.note),
+          source: localized(r.note),
           state: r.state.label,
           stateColor: _stateColor(r.state),
           // A check the engine reports as failing is red; a pass stays neutral,

@@ -76,13 +76,16 @@ FrameGeometry seismicFrameWidth({
     limitMm: limit,
     governingTerm: term,
     note:
-        'cl 6-8-2-1(ب) p.6-81: عرض الكمرة ${beamWidthMm.toStringAsFixed(0)} مم '
+        'عرض الكمرة ${beamWidthMm.toStringAsFixed(0)} مم '
         'مقابل ${limit.toStringAsFixed(0)} مم = الأقل من '
         '(${sum.toStringAsFixed(0)} = عرض العمود ${columnWidthMm.toStringAsFixed(0)} '
         '+ عمق الكمرة ${beamDepthMm.toStringAsFixed(0)}) و'
         '(${twice.toStringAsFixed(0)} = ٢ × عرض العمود) — الحاكم: $term · '
         'بُعد العمود المستخدم هو العمودي على محور الكمرة (الكمرة على محور $axis)'
-        '${ok ? "" : " · الإطار ده بره 6-8-2، فمستوى المطاولة وقيمة R مش مثبتين له، والتطبيق مش المفروض يصممه في صمت"}',
+        '${ok ? "" : " · الإطار ده بره 6-8-2، فمستوى المطاولة وقيمة R مش مثبتين له، والتطبيق مش المفروض يصممه في صمت"}'
+        // The clause is a reference: it reads left to right on its own line,
+        // never inside the Arabic sentence.
+        '\ncl 6-8-2-1(ب), p.6-81',
   );
 }
 
@@ -94,8 +97,9 @@ FrameGeometry seismicFrameWidth({
 /// check**, and a row that printed "accepted" for it would be a pass nobody
 /// tested - which is the failure this file exists to avoid.
 const String seismicFrameOffsetNotRepresented =
-    'cl 6-8-2-1(أ) p.6-81: الشرط إن المسافة بين محور الكمرة ومنتصف قطاع '
+    'الشرط إن المسافة بين محور الكمرة ومنتصف قطاع '
     'العمود ما تزيدش على ربع بُعد العمود في الاتجاه العمودي على المحور. '
     '**الموديل مابيمثّلش إزاحة عمود عن محور الكمرة** — الكمرات على خطوط '
     'الشبكة والأعمدة على تقاطعاتها، فالمسافة صفر بالبناء ومش بالفحص. '
-    'الشرط مش متحقق، هو مش قابل للفحص لحد ما يبقى فيه مدخل للإزاحة.';
+    'الشرط مش متحقق، هو مش قابل للفحص لحد ما يبقى فيه مدخل للإزاحة.'
+    '\ncl 6-8-2-1(أ), p.6-81';

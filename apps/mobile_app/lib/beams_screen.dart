@@ -243,7 +243,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
       stateHint: worst == null
           ? (lines.isEmpty
                 ? null
-                : 'not designed: ${beamLineRefusal(model, lines.first) ?? 'the loads are not entered'}.')
+                : trf('not designed: {0}.', [
+                    withoutFullStop(beamLineRefusal(model, lines.first) ??
+                        tr('the loads are not entered'))
+                  ]))
           : '${worst.verdict.en}: ${worst.reason}. '
                 '${failing.isEmpty ? 'All ${verdicts.length} lines pass.' : '${failing.length} of ${verdicts.length} lines ask something; the first is: ${failing.first.reason}.'}',
       tabs: const ['BEAMS', 'CHECKS AND TESTS'],
@@ -327,7 +330,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
                   Text(
                     loadKnm2 == null
                         ? tr('not entered')
-                        : '${trf('{0} kN/m²', [loadKnm2!.toStringAsFixed(3)])}',
+                        : '${loadKnm2!.toStringAsFixed(3)} kN/m²',
+                    // Value then unit, one LTR run: in the Arabic paragraph
+                    // bidi printed kN/m² 12.860, unit first.
+                    textDirection: TextDirection.ltr,
                     style: Type.value(p).copyWith(fontSize: 13),
                   ),
                 ],
@@ -472,12 +478,12 @@ class _RefusedLineRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Beam ${line.name}',
+              trf('Beam {0}', [line.name]),
               style: Type.value(p).copyWith(fontSize: 13),
             ),
             const SizedBox(height: 2),
             Text(
-              trf('not designed: {0}', [why]),
+              trf('not designed: {0}.', [withoutFullStop(why)]),
               style: Type.caption(p)
                   .copyWith(color: p.textPrimary, height: 1.4),
             ),
@@ -558,7 +564,9 @@ class _LineRow extends StatelessWidget {
                   _num(d.asNegMm2.toStringAsFixed(0)),
                 ],
               ),
-              style: Type.caption(p),
+              // Two lines, not one: the Arabic row ran out of width and the
+              // last unit dropped alone to a third line.
+              style: Type.caption(p).copyWith(height: 1.5),
             ),
             if (d.governing.isNotEmpty)
               Padding(

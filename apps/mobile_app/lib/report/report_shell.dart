@@ -105,7 +105,7 @@ class ReportShell {
     // face, so the writer asked for one and drew a box. The paper gets its
     // direction from the layout instead: a Latin run in its own box, an Arabic
     // sentence in an Arabic box.
-    final clean = text.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final clean = text.replaceAll(RegExp(r'[\u200E-\u200E]'), '');
     var out = DocLang.isArabic(lang)
         ? shapeArabic(docTrSentence(lang, clean))
         : clean;

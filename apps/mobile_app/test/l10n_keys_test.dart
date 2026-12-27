@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/l10n.dart';
 
-import 'full_project_fixture.dart';
 
 // Every literal a screen hands to tr() is a key, or the screen prints English
 // in Arabic.
@@ -119,10 +118,11 @@ String? _literalAt(String src, int i) {
 }
 
 void main() {
-  // The design and the screens read the project: with no grades, cover, loads
-  // or building they refuse, and a refusal is not what these tests check.
-  setUp(installFullProject);
-  tearDown(clearFullProject);
+  // No project and no widgets: this test reads source files and the
+  // dictionary. It used to install the full project in `setUp` - a building, a
+  // survey, the loads, the footings - for a scan that never looks at any of
+  // them, and that setUp is where the test sat for a hundred seconds and died
+  // without reaching its assertion.
   test('every literal a screen translates is in the dictionary', () {
     final files =
         Directory('lib')
@@ -151,6 +151,11 @@ void main() {
         }
         seen.add(lit);
         if (translations.containsKey(lit)) continue;
+        // The line number is worked out only for a literal that is missing.
+        // Counting the newlines in the text before the call, for every call,
+        // is quadratic in the size of the file: the test spent a hundred and
+        // five seconds in this loop and never reached the assertion, and a
+        // guard that does not finish protects nothing.
         final line = '\n'.allMatches(src.substring(0, m.start)).length + 1;
         missing.putIfAbsent(lit, () => []).add('${f.path}:$line');
       }
@@ -176,6 +181,51 @@ void main() {
       reason:
           '${missing.length} literals have no Arabic entry:\n'
           '${rows.map((e) => '${e.value.first}  ${e.key}').join('\n')}',
+    );
+  });
+
+  // The header a screen hands the scaffold is not a `tr()` call site: the
+  // scaffold translates it, so the literal is a key that no scan of `tr(`
+  // would ever see. Two screens were shipping an English subtitle over an
+  // Arabic body for exactly that reason.
+  test('every header literal a screen hands the scaffold is in the dictionary',
+      () {
+    final files =
+        Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))
+            .where((f) => !f.path.endsWith('l10n.dart'))
+            // The top bar of a screen, and the guide registry that feeds it.
+            // A PDF and a shop drawing carry a title block of their own: those
+            // are printed sheets, not the app's header, and they are not this
+            // test's business.
+            .where(
+              (f) =>
+                  f.path.endsWith('_screen.dart') ||
+                  f.path.endsWith('guide_registry.dart'),
+            )
+            .toList();
+    final missing = <String, String>{};
+    final rx = RegExp(
+      r"(?:title|subtitle|stateHint|stateWord):\s*'((?:[^'\\\n]|\\.)*)'",
+    );
+    for (final f in files) {
+      final src = f.readAsStringSync();
+      for (final m in rx.allMatches(src)) {
+        final key = m.group(1)!.replaceAll(r"\'", "'");
+        if (RegExp(r'[\u0600-\u06FF]').hasMatch(key)) continue;
+        if (key.contains(r'$')) continue;
+        if (translations.containsKey(key)) continue;
+        missing.putIfAbsent(key, () => f.path);
+      }
+    }
+    expect(
+      missing.keys,
+      isEmpty,
+      reason:
+          '${missing.length} header literals have no Arabic entry:\n'
+          '${missing.entries.map((e) => '${e.value}  ${e.key}').join('\n')}',
     );
   });
 }

@@ -24,6 +24,7 @@ import '../stair_engine.dart';
 import '../wall_engine.dart';
 import '../walls_engine.dart' show WallsEngine;
 import '../l10n.dart';
+import '../design/sheet_scaffold.dart';
 import '../source_ref.dart';
 import 'site_tests.dart';
 import 'verification_check.dart';
@@ -1147,6 +1148,18 @@ ElementVerification combinedFootingVerification(CombinedFootingDesign d) {
 /// The engine's own rows carry their clause and page inside the note, and the
 /// state it gave each one. Nothing is recomputed here: a row the engine marked
 /// REVIEW stays a review, and a row it could not compute stays unevaluated.
+/// The Arabic half of a note the engine wrote as "Arabic | English".
+///
+/// The slab engine keeps both halves in one string, and a row that copied it
+/// whole printed the Arabic sentence with the English one after it. `localized`
+/// picks a half by the app's current language, which is right on a screen that
+/// rebuilds; a row stores both halves, so it needs the split and not the choice.
+String _arHalf(String s) {
+  if (!s.contains('|')) return s;
+  final ar = s.split('|').first.trim();
+  return ar.isEmpty ? englishOnly(s) : ar;
+}
+
 ElementVerification slabVerification(SlabInputs i) {
   final rows = <VerificationCheck>[];
 
@@ -1174,6 +1187,14 @@ ElementVerification slabVerification(SlabInputs i) {
       value: minSteel == null || minSteel.value == '—'
           ? ''
           : '${minSteel.value} ${minSteel.unit}',
+      // The row states a requirement, not a comparison: this screen has the
+      // area the clause asks for and not the area the design provides, so there
+      // is no second number to put beside it. A limit cell that said «مفيش حد»
+      // next to a REVIEW told the engineer to check a row without telling him
+      // against what - so the cell names where the requirement comes from, and
+      // the note says which question is still open.
+      qualitative: true,
+      limit: 'من البند 6-2-1-2-3',
       verdict: minSteel == null
           ? CheckVerdict.notComputed
           : (minSteel.value == '—'
@@ -1225,8 +1246,8 @@ ElementVerification slabVerification(SlabInputs i) {
         '2-4-4-3-2-1, Table 2-25',
         page: '2-38, 2-39',
       ),
-      noteAr: fireRow?.note ?? '',
-      noteEn: fireRow?.note ?? '',
+      noteAr: _arHalf(fireRow?.note ?? ''),
+      noteEn: englishOnly(fireRow?.note ?? ''),
     ),
   );
   rows.add(
@@ -1242,8 +1263,8 @@ ElementVerification slabVerification(SlabInputs i) {
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
       source: const SourceRef.code('Tables 2-1 to 2-3', page: '2-1 to 2-5'),
-      noteAr: durabilityRow?.note ?? '',
-      noteEn: durabilityRow?.note ?? '',
+      noteAr: _arHalf(durabilityRow?.note ?? ''),
+      noteEn: englishOnly(durabilityRow?.note ?? ''),
     ),
   );
   rows.add(
@@ -1712,10 +1733,13 @@ ElementVerification stairVerification(StairResult r, StairDetail detail) {
         qualitative: c.qualitative,
         verdict: stairVerdict(c),
         source: c.tag == StairTag.codeVerified
-            ? SourceRef.code(c.source)
-            : SourceRef.method(c.source),
-        noteAr: c.detail,
+            ? SourceRef.code(c.source, note: c.sourceNote)
+            : SourceRef.method(c.source, note: c.sourceNote),
+        noteAr: c.detailTemplate.isEmpty
+            ? c.detail
+            : trf(c.detailTemplate, c.detailArgs),
         noteEn: c.detail,
+        warning: c.warning,
       ),
     );
   }

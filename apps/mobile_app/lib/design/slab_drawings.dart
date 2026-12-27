@@ -7,6 +7,8 @@ import '../design/tokens.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
+
 import '../levels.dart';
 import 'drawing_ink.dart';
 
@@ -373,7 +375,9 @@ class _SlabPainter extends CustomPainter {
     if (k > 1.001) {
       _label(
         canvas,
-        'vertical scale x${k.toStringAsFixed(1)}',
+        // A sentence on the drawing is read by the engineer, so it is Arabic on
+        // an Arabic sheet. The scale itself is a figure and stays Latin.
+        trf('vertical scale x{0}', [k.toStringAsFixed(1)]),
         Offset(plate.center.dx, plate.bottom + 52),
         small: true,
       );

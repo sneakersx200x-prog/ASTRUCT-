@@ -325,15 +325,12 @@ class SeismicPdfReport {
     // its last rows is worse than a page that does not claim them.
     final limits = seismicLimitRows(t: (s) => s);
 
-    // The screen wraps every Latin run in an isolate pair so the bidi
-    // algorithm cannot reorder it. Neither report font has those code points,
-    // so on paper they would print as boxes; they are formatting, not text.
+    // The marks the screen puts round a Latin run are formatting, not text,
+    // and neither report font has a glyph for them.
     String paper(String s) => shapeArabic(
       s
-          .replaceAll('\u2066', '')
-          .replaceAll('\u2067', '')
-          .replaceAll('\u2068', '')
-          .replaceAll('\u2069', '')
+          .replaceAll('\u200E', '')
+          .replaceAll('\u200E', '')
           .replaceAll('\u200e', '')
           .replaceAll('\u200f', ''),
     );

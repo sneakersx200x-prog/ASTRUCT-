@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'project_store.dart';
@@ -83,24 +84,29 @@ void writeBeamTorsion(Project p, String lineName, BeamTorsionInput v) {
 /// that prints a number instead would be answering a question nobody asked.
 String torsionInputLine(BeamTorsionInput? v) {
   if (v == null) {
-    return 'no torsion entered for this line: the design runs on the shear '
-        'alone. This is an empty input, not a design for T = 0, and the two are '
-        'printed differently on purpose.';
+    return tr(
+      'no torsion entered for this line: the design runs on the shear alone. '
+      'This is an empty input, not a design for T = 0, and the two are printed '
+      'differently on purpose.',
+    );
   }
   final t = v.tKNm.toStringAsFixed(2);
   final from = v.source == TorsionInputSource.manual
-      ? 'typed here'
-      : 'computed from the model';
+      ? tr('typed here')
+      : tr('computed from the model');
   if (v.needsType) {
-    return 'REVIEW | torsion type not named: T = $t kN.m ($from). Compatibility '
-        'reduces the torque to the cracking value and equilibrium carries it '
-        'whole, so the type decides the steel. Nothing is designed until it is '
-        'named.';
+    return trf(
+      'REVIEW | torsion type not named: T = {0} kN.m ({1}). Compatibility '
+      'reduces the torque to the cracking value and equilibrium carries it '
+      'whole, so the type decides the steel. Nothing is designed until it is '
+      'named.',
+      [t, from],
+    );
   }
   final type = v.type == TorsionType.compatibility
-      ? 'compatibility: the torque is reduced to the cracking value'
-      : 'equilibrium: the whole torque is carried';
-  return 'T = $t kN.m ($from), $type.';
+      ? tr('compatibility: the torque is reduced to the cracking value')
+      : tr('equilibrium: the whole torque is carried');
+  return trf('T = {0} kN.m ({1}), {2}.', [t, from, type]);
 }
 
 /// The torsion design for a line, from the inputs the line was designed with.

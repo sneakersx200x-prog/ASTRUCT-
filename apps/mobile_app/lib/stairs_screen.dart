@@ -967,23 +967,50 @@ class _StairsScreenState extends State<StairsScreen> {
             spacing: 16,
             runSpacing: 6,
             children: [
-              _kv(context, 'Bar', 'phi ${m.diameterMm.round()}'),
+              // The bar is written with its own sign, not with the word: «phi
+              // 12» is a word where the drawing has a symbol, and a man reading
+              // a schedule off the screen reads the sign.
+              _kv(context, 'Bar', '\u03C612'),
               _kv(context, 'Spacing', '${m.spacingMm.round()} mm'),
               _kv(context, 'Count', '${m.count}'),
               _kv(
                 context,
-                'Cut',
-                m.lengthBreakdown == null
-                    ? '${m.cutLengthMm.round()} mm'
-                    : '${m.cutLengthMm.round()} mm = ${m.lengthBreakdown}',
-              ),
-              _kv(
-                context,
                 'Area',
-                m.areaPerMetre <= 0 ? '—' : '${m.areaPerMetre.round()} mm2/m',
+                m.areaPerMetre <= 0
+                    ? '\u2014'
+                    : '${m.areaPerMetre.round()} mm\u00B2/m',
               ),
               _kv(context, 'Mass', '${m.massKg.toStringAsFixed(1)} kg'),
             ],
+          ),
+          // The cut, on its own line: a bar with a breakdown is a sum, and the
+          // sum overflowed the row it sat in by 54 px with the longest mark.
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${tr('Cut')} ',
+                  style: TextStyle(fontSize: 10, color: context.palette.muted),
+                ),
+                Expanded(
+                  child: Text(
+                    m.lengthBreakdown == null
+                        ? '${m.cutLengthMm.round()} mm'
+                        : '${m.cutLengthMm.round()} mm = ${m.lengthBreakdown}',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: context.palette.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1008,6 +1035,7 @@ class _StairsScreenState extends State<StairsScreen> {
       ),
       Text(
         v,
+        textDirection: TextDirection.ltr,
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],

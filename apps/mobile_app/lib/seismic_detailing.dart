@@ -52,7 +52,7 @@ const double kUngradedResponseFactor = kLimitedResponseFactor * kUngradedFactor;
 /// work: the reader saw exactly that, and read 0.80 where the sentence said 5.0.
 /// The isolate is the same mark `sym` in l10n.dart puts on a symbol, kept here
 /// so the engine does not import the app's string table.
-String _ltr(String s) => '\u2068$s\u2069';
+String _ltr(String s) => '\u200E$s\u200E';
 
 /// How much of one requirement of a grade this build carries.
 enum DetailingState { applied, partial, missing }
@@ -136,7 +136,7 @@ const DetailingClause limitedBeamClause = DetailingClause(
     ),
     DetailingItem(
       item: 'د',
-      text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم',
+      text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u200Eh/4\u200E و\u200E8d_b\u200E و\u200E24d_s\u200E و200 مم',
       state: DetailingState.applied,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
@@ -160,8 +160,8 @@ const DetailingClause limitedColumnClause = DetailingClause(
     DetailingItem(
       item: 'أ',
       text:
-          'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u2066d_b\u2069 لصلب 420 '
-          'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
+          'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u200Ed_b\u200E لصلب 420 '
+          'أو 6\u200Ed_b\u200E لصلب 500، و24\u200Ed\u200E الكانة، ونصف أصغر بعد، و150 مم',
       state: DetailingState.partial,
       where:
           'frame_joint_checks.dart · portal_frame_engine.dart '
@@ -208,7 +208,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
     ),
     DetailingItem(
       item: 'ه',
-      text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
+      text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u200Eh/4\u200E و\u200E8d_b\u200E و\u200E24d_s\u200E و150 مم',
       state: DetailingState.partial,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
       note:
@@ -258,7 +258,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
     ),
     DetailingItem(
       item: 'ج',
-      text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > 0.04 \u2066A_g f_cu\u2069',
+      text: '\u200EΣM_c ≥ 1.2 ΣM_g\u200E حيث الضغط المحوري > 0.04 \u200EA_g f_cu\u200E',
       state: DetailingState.partial,
       where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
       note:

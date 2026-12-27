@@ -1116,13 +1116,26 @@ class SheetValue extends StatelessWidget {
         'NotoSansArabic',
       ],
     );
-    final valueText = missing ? 'not read' : value;
+    final valueText = missing ? 'not computed' : value;
+    // The unit follows the number in both languages. On an Arabic sheet the two
+    // were separate widgets, and the unit sat to the left of the value: «mm
+    // 115.0», which reads as the unit first. As one run the number comes first
+    // and the unit after it, which is how a quantity is read either way.
+    final arabicRun = isArabic && !missing && unit.isNotEmpty;
+    final shownValue = arabicRun ? '$valueText\u00A0$unit' : valueText;
     final Widget unitBox = SheetUnit(unit, style: unitStyle);
     final double unitWidth = SheetUnit.widthOf(
       context,
       unitOf(unit),
       unitStyle,
     );
+
+    // A row with no number is not a number waiting for a review: it is a number
+    // nobody computed, and the sheet's own word for the other case - REVIEW -
+    // tells the reader to go and check a figure that is not there.
+    final stateWord = missing && (state == 'REVIEW' || state == 'مراجعة')
+        ? 'not computed'
+        : state;
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
     // figures so digits line up down the column, the unit sits quieter than the
@@ -1145,9 +1158,9 @@ class SheetValue extends StatelessWidget {
                   box.maxWidth,
                   label: tr(label),
                   labelStyle: labelStyle,
-                  value: valueText,
+                  value: shownValue,
                   valueStyle: valueStyle,
-                  unitWidth: unitWidth,
+                  unitWidth: arabicRun ? 0 : unitWidth,
                 )) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -1156,11 +1169,12 @@ class SheetValue extends StatelessWidget {
                       Expanded(child: Text(tr(label), style: labelStyle)),
                       const SizedBox(width: 12),
                       Text(
-                        valueText,
+                        shownValue,
                         textAlign: TextAlign.end,
+                        textDirection: arabicRun ? TextDirection.ltr : null,
                         style: valueStyle,
                       ),
-                      unitBox,
+                      if (!arabicRun) unitBox,
                     ],
                   );
                 }
@@ -1175,12 +1189,13 @@ class SheetValue extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            valueText,
+                            shownValue,
                             textAlign: TextAlign.end,
+                            textDirection: arabicRun ? TextDirection.ltr : null,
                             style: valueStyle,
                           ),
                         ),
-                        unitBox,
+                        if (!arabicRun) unitBox,
                       ],
                     ),
                   ],
@@ -1195,7 +1210,7 @@ class SheetValue extends StatelessWidget {
                     // The state word is a note on the value, not a badge: no box,
                     // no border, just the word in the colour that carries meaning.
                     Text(
-                      tr(state!),
+                      tr(stateWord!),
                       style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const [
@@ -1205,15 +1220,19 @@ class SheetValue extends StatelessWidget {
                         ],
                         letterSpacing: track(1.0),
                         fontWeight: FontWeight.w700,
-                        color: (stateColor ?? tone).withValues(alpha: 0.95),
+                        // Grey with the value it belongs to: a row nobody
+                        // computed is not a row to act on, and the amber of a
+                        // review is the colour of a number that is there.
+                        color: (missing ? context.palette.muted : (stateColor ?? tone))
+                            .withValues(alpha: 0.95),
                       ),
                     ),
                     const SizedBox(width: 8),
                   ],
                   Expanded(
-                    child: Text(
-                      [?source, ?note].map(tr).join('   '),
-                      style: MTypeSheet.of(context).meta.copyWith(
+                    child: _noteText(
+                      [?source, ?note].map(localized).map(tr).join('   '),
+                      MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: const [
                           'IBMPlexSansArabic',
@@ -1231,6 +1250,79 @@ class SheetValue extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The reason line under a value, with its cell and clause references read
+/// left to right.
+///
+/// An Arabic line reverses a hyphenated reference: «6-2-1-2-3» printed
+/// «3-2-1-2-6», and a reader cannot tell which clause the sheet cites. A bidi
+/// isolate would hold the order and the font draws its mark on the page, so the
+/// order is carried by the layout instead: each reference is its own left-to-
+/// right run inside the Arabic line, and no control character is printed.
+Widget _noteText(String text, TextStyle style) {
+  if (!isArabic) return Text(text, style: style);
+  // A reason line is two things: a sentence in Arabic and a list of cells and
+  // clauses. Mixed on one line the Arabic reorders the Latin - «Slabs!!19»,
+  // «و2-38» - and no arrangement of the same line fixes it. The sentence reads
+  // first, the references are a line of their own, left to right, where they
+  // can also be copied.
+  final parts = text.split('\n');
+  if (parts.length > 1) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < parts.length; i++)
+          if (i == 0)
+            _noteText(parts[0], style)
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                parts[i],
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.left,
+                // A step smaller: a reference that wraps to two lines reads as
+                // two references, and the clause line is the one place a
+                // tighter setting earns its keep.
+                style: style.copyWith(
+                  fontFamily: 'Manrope',
+                  fontSize: (style.fontSize ?? 11) - 1,
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+  // A Latin separator beside Arabic takes the paragraph's direction and lands
+  // on the wrong side of the word before it: «Slabs!I19 ;sl_k» printed the
+  // semicolon at the start of the next line. The separators an Arabic line uses
+  // are the Arabic comma and the middle dot, and neither has a direction.
+  final line = text
+      .replaceAll(';', '·')
+      .replaceAll('؛', '·')
+      .replaceAll(',', '،');
+  final refs = RegExp(r'[A-Za-z]+![A-Za-z0-9]+|\d+(?:-\d+)+');
+  final spans = <InlineSpan>[];
+  var at = 0;
+  for (final m in refs.allMatches(line)) {
+    if (m.start > at) {
+      spans.add(TextSpan(text: line.substring(at, m.start)));
+    }
+    spans.add(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(m.group(0)!, style: style),
+        ),
+      ),
+    );
+    at = m.end;
+  }
+  if (at < line.length) spans.add(TextSpan(text: line.substring(at)));
+  return Text.rich(TextSpan(style: style, children: spans));
 }
 
 class SheetFixed extends StatelessWidget {
@@ -1356,6 +1448,22 @@ BoxDecoration sheetCard(SheetPalette p) => BoxDecoration(
   ),
   border: Border.all(color: p.fill.withValues(alpha: 0.10)),
 );
+
+/// The half of an engine label the sheet shows.
+///
+/// Engine labels are written "Arabic | English". The sheet used to take the
+/// English half whatever the language was, so every row on an Arabic sheet
+/// named itself in English. This takes the Arabic half when the sheet is
+/// Arabic, the English half otherwise, and returns a label with no separator
+/// as it is.
+String localized(String s) {
+  if (!s.contains('|')) return s;
+  final parts = s.split('|');
+  final ar = parts.first.trim();
+  final en = parts.last.trim();
+  if (isArabic) return ar.isEmpty ? en : ar;
+  return en.isEmpty ? ar : en;
+}
 
 /// Engine labels in this app are written "Arabic | English"; the screen shows
 /// the English half only, and leaves a label that has no English as it is.

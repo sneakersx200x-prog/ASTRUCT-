@@ -68,6 +68,21 @@ enum SourceKind {
 /// The books the engineer named, in the order he named them.
 enum BookSource { elBeheiry, elLeithy }
 
+/// The English words that sit inside a clause reference: `6-2-1-2-3 item 1`,
+/// `Tables 2-1 to 2-3`, `Table 2-25`. The clause number, the equation number and
+/// the page mark stay Latin; the word that says what kind of mark it is does
+/// not, because it is a word and the sheet is Arabic.
+/// A clause reference is a mark, and it stays Latin.
+///
+/// The words inside it - `item`, `Table`, `to` - were translated here for one
+/// build, and the result was a clause printed in the wrong order: the number
+/// beside an Arabic word takes the paragraph's direction, and «6-2-1-2-3 item 1»
+/// came out as «بند 1 6-2-1-2-3». A reference that reads back to front is worse
+/// than one that carries two English words, so the line is left as the code
+/// prints it. What the clause says in Arabic belongs in the note under it, which
+/// is where the tab puts it.
+String _clauseWords(String s) => s;
+
 class SourceRef {
   const SourceRef._(
     this.kind,
@@ -315,6 +330,35 @@ class SourceRef {
     return extra.isEmpty ? ref : '$ref (${extra.join('; ')})';
   }
 
+  /// The same source with its words in the sheet's language.
+  ///
+  /// A clause number has no translation and comes back unchanged. A method's
+  /// sentence, a practice note, a warning - those are prose, and prose is
+  /// Arabic on an Arabic sheet. Translating where the source is drawn rather
+  /// than where it is made is what makes one entry work for every engine that
+  /// cites it: the stair, the slab and the beam all name the same clause, and
+  /// none of them should have to remember to wrap it.
+  SourceRef localized() => SourceRef._(
+    kind,
+    _clauseWords(tr(reference)),
+    page: page,
+    note: tr(note),
+    part: tr(part),
+  );
+
+  /// True when the reference carries Arabic words, so the line is read right
+  /// to left like the rest of the page. A bare clause number is Latin and keeps
+  /// its left-to-right run.
+  bool get hasArabicWords {
+    // Arabic letters in the result, and nothing else. The test used to be
+    // `tr(reference) != reference`, which `tr` satisfies without translating a
+    // word: it marks every hyphenated number with U+200E, so a clause reference
+    // that stayed English counted as Arabic and the line was laid out right to
+    // left - «ECP 203-2025 Eq 4-1, p.4-4» printed as «p.4-4, Eq 4-1 ECP
+    // 203-2025».
+    return RegExp(r'[\u0600-\u06FF]').hasMatch(tr(reference));
+  }
+
   /// The colour the badge prints in. It is never the same colour as a verified
   /// clause, so an office value cannot be mistaken for one at a glance.
   Color colour(SheetPalette p) {
@@ -391,6 +435,39 @@ class SourceBadge extends StatelessWidget {
 /// One line under a number: the badge, then the reference, in the kind's own
 /// colour. The badge is text, not an icon, so it survives a screen reader and a
 /// black-and-white print.
+/// A Latin run inside an Arabic sentence.
+///
+/// A method's line carries both: an Arabic sentence about where the number came
+/// from and the clause's own marks - `Eq 4-66 (4-50)`, `ECP p.3-5`,
+/// `6-2-1-3-2`. Set as one paragraph, bidi takes the brackets and the hyphens
+/// and reorders the ends of the run, and the row printed «(51-4)» where the
+/// clause says «(4-51)». Each Latin run is isolated, which keeps its own order
+/// without lifting it out of the sentence.
+/// A run may begin with a mark and not only with a letter: «ص.3-5» is a page
+/// number in Arabic dress, and left to the paragraph its `.3-5` was reordered
+/// to `5-3.` - a page that does not exist.
+final RegExp _latinRun = RegExp(
+  r"[A-Za-z0-9.][A-Za-z0-9 .,;:()\[\]/+\-–—_·%]*[A-Za-z0-9)]",
+);
+
+bool _hasArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
+
+/// A divided expression - `span / 30`, `Lc / 10`, `As/3`.
+///
+/// The slash is neutral, so the paragraph is free to lay the two halves out in
+/// its own direction and «span / 30» printed «30 / span»: a length divided by a
+/// number, read as a number divided by a length. Marked left to right, which is
+/// invisible and takes the choice away from the paragraph.
+final RegExp _dividedRun = RegExp(r'[A-Za-z_]+\s*/\s*[A-Za-z0-9_]+');
+
+String _ltrIslands(String s) => s
+    .replaceAllMapped(_dividedRun, (m) => '\u200E${m[0]}\u200E')
+    // Marks, not isolates. U+2066..U+2069 hold a run together and draw a
+    // visible glyph in this font: a note reading «على عمق 638 mm» printed a dot
+    // before the number, and every reader took it for a decimal point - «0.638
+    // mm». The left-to-right mark is invisible and keeps the run's order.
+    .replaceAllMapped(_latinRun, (m) => '\u200E${m[0]}\u200E');
+
 class SourceLine extends StatelessWidget {
   const SourceLine(this.source, {super.key, this.dense = false});
 
@@ -418,11 +495,85 @@ class SourceLine extends StatelessWidget {
         Text(source.badge, style: style),
         const SizedBox(width: 5),
         Expanded(
-          child: Text(
-            source.referenceWithNote,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.left,
-            style: style,
+          child: Builder(
+            builder: (context) {
+              final shown = source.localized();
+              final arabic = source.hasArabicWords;
+              // A method is a sentence and a practice note is a sentence: once
+              // it is Arabic it is read right to left like every other line on
+              // the page. A clause reference has no Arabic in it and stays a
+              // left-to-right run, which is what keeps 6-8-2-2-2 from printing
+              // as 2-2-8-6.
+              final note = shown.note.trim();
+              if (arabic && note.isEmpty) {
+                return Text(
+                  _ltrIslands(shown.referenceWithNote),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                  style: style,
+                );
+              }
+              if (arabic) {
+                // The sentence and what it says about the clause are two
+                // thoughts. In one paragraph the parenthesis ran to three lines
+                // on a phone and buried the sentence it belonged to, so the
+                // sentence keeps its line and the parenthesis gets its own.
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _ltrIslands(shown.reference),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      style: style,
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      _ltrIslands(note),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      style: style.copyWith(
+                        color: style.color?.withValues(alpha: 0.78),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              // A clause's marks and a sentence about the clause are two
+              // things, and set as one paragraph bidi swaps their ends: the row
+              // printed «ECP p.3-5» as «5-3.ص» and moved the Arabic sentence's
+              // full stop into the reference. The marks keep the line they have
+              // always had, and the sentence that explains them goes under it,
+              // in the page's own direction.
+              final marks = shown.referenceWithNote;
+              if (note.isEmpty || !_hasArabic(note)) {
+                return Text(
+                  marks,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  style: style,
+                );
+              }
+              final withoutNote = marks.replaceAll('($note)', '').trimRight();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    withoutNote,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.left,
+                    style: style,
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    _ltrIslands(note),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: style,
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],

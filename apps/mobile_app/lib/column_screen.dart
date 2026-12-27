@@ -536,8 +536,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final sizes = tally.entries
         .map(
           (e) => trf('{0} at {1}', [
-            isArabic ? '\u2068${e.value}\u2069' : '${e.value}',
-            isArabic ? '\u2068${e.key}\u2069' : e.key,
+            isArabic ? '\u200E${e.value}\u200E' : '${e.value}',
+            isArabic ? '\u200E${e.key}\u200E' : e.key,
           ]),
         )
         .join(isArabic ? '، ' : ', ');
@@ -622,7 +622,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final c = coverInputsFromAppState();
     return trf(
       'Every group is REVIEW for one reason, and it is the cover, not the section: '
-      '{0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of '
+      '{0} mm provided against the {1} mm \u200Eجدول 2-28\u200E asks at {2} h. The arithmetic of '
       'each section passes; the cover is short.',
       [
         sym(c.columnMm.toStringAsFixed(0)),

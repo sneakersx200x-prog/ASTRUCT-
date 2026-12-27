@@ -6,6 +6,7 @@ import 'beam_patterns.dart';
 import 'cover_inputs.dart';
 import 'app_state.dart';
 import 'building_model.dart';
+import 'l10n.dart';
 import 'flange_width.dart';
 import 'continuous_beam.dart';
 import 'slab_load_distribution.dart';
@@ -238,10 +239,18 @@ String? beamLineRefusal(
   final f = fcu ?? m.fcu;
   final y = fy ?? m.fy;
   if (f == null || y == null) {
-    final missing = [if (f == null) 'f_cu', if (y == null) 'f_y'].join(' and ');
-    return 'the concrete and steel grades are not entered ($missing), and the '
-        'section depth and the steel come off them. Enter the grades on the '
-        'project and this page designs itself.';
+    // The two grade marks are Latin, and inside an Arabic sentence an
+    // underscore-bearing name is exactly the run bidi likes to move. Marked
+    // left to right on both sides, they stay where they were written.
+    final missing = [if (f == null) 'f_cu', if (y == null) 'f_y']
+        .map((s) => isArabic ? '\u200E$s\u200E' : s)
+        .join(tr(' and '));
+    return trf(
+      'the concrete and steel grades are not entered ({0}), and the section '
+      'depth and the steel come off them. Enter the grades on the project and '
+      'this page designs itself.',
+      [missing],
+    );
   }
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';

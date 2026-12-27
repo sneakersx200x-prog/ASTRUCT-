@@ -8,6 +8,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../continuous_beam.dart';
+import '../l10n.dart';
+import '../text/bidi.dart';
 import 'drawing_ink.dart';
 import 'tokens.dart';
 
@@ -381,7 +383,9 @@ class BeamDiagramCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '${w.toStringAsFixed(1)} kN/m over every span, from the model',
+            trf('{0} kN/m over every span, from the model', [
+              w.toStringAsFixed(1),
+            ]),
             style: TextStyle(color: context.palette.muted, fontSize: 11),
           ),
           const SizedBox(height: 6),
@@ -452,13 +456,31 @@ class BeamDiagramCard extends StatelessWidget {
       children: [
         SizedBox(
           width: 104,
-          child: Text(k, style: TextStyle(color: p.muted, fontSize: 11)),
+          // The name of the quantity, in the sheet's language: this row printed
+          // it as written, so the Arabic sheet carried «Max sagging».
+          child: Text(tr(k), style: TextStyle(color: p.muted, fontSize: 11)),
         ),
         Expanded(
-          child: Text(
-            v,
-            textAlign: TextAlign.right,
-            style: TextStyle(color: p.ink, fontSize: 11),
+          // A value that carries a reference is two things: the number, then the
+          // clause and page on a line of their own, left to right. Value and
+          // unit stay one left-to-right run - in the Arabic paragraph bidi
+          // printed «kN.m 79.1», the unit in front of the number.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final (i, part) in tr(v).split('\n').indexed)
+                Text(
+                  part,
+                  textDirection: i == 0
+                      ? directionOf(part)
+                      : TextDirection.ltr,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: i == 0 ? p.ink : p.muted,
+                    fontSize: i == 0 ? 11 : 9.5,
+                  ),
+                ),
+            ],
           ),
         ),
       ],

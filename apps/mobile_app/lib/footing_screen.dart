@@ -194,7 +194,7 @@ class _FootingScreenState extends State<FootingScreen> {
       // is not a word the sheet uses.
       FamilyVerdictStrip(
         verdict: FamilyVerdict.of(rows.map(_statusOf)),
-        label: '${rows.length} footings',
+        label: trf('{0} footings', ['${rows.length}']),
         hideZeroCounts: true,
       ),
       // The screen's numbers are not checked against seismic actions, and it
@@ -413,8 +413,13 @@ class _FootingScreenState extends State<FootingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // One left-to-right run, value then unit: in an Arabic
+                  // paragraph bidi moved the unit in front of the number and
+                  // read 1.45 x 1.50 m as m - t 400 mm 1.45 x 1.50.
                   Text(
-                    '${trf('{0} m', [sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))])}   ·   t ${trf('{0} mm', [f.thicknessMm.toStringAsFixed(0)])}',
+                    '${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.left,
                     style: TextStyle(
                       fontSize: 10.5,
                       color: context.palette.inkSoft,
@@ -427,6 +432,8 @@ class _FootingScreenState extends State<FootingScreen> {
                       f.maxPressure.toStringAsFixed(0),
                       f.netAllowable.toStringAsFixed(0),
                     ]),
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.left,
                     style: TextStyle(
                       fontSize: 8.5,
                       letterSpacing: track(0.5),

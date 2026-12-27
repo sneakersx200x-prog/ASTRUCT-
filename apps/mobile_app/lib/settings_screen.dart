@@ -418,8 +418,8 @@ class _LastCheckLine extends StatelessWidget {
         installedBuild: kAppBuild,
       );
       final version = newer
-          ? '\u2066v${published.isEmpty ? '?' : published}\u2069'
-          : '\u2066$installedStamp\u2069';
+          ? '\u200Ev${published.isEmpty ? '?' : published}\u200E'
+          : '\u200E$installedStamp\u200E';
       final template = newer
           ? t(
               'A new version is published · {0} · {1}',

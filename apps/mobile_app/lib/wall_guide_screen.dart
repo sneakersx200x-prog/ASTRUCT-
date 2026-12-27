@@ -18,6 +18,7 @@ import 'design/eq_view.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'guide_steps.dart';
+import 'l10n.dart';
 import 'wall_guide.dart';
 import 'walls_engine.dart';
 
@@ -231,7 +232,12 @@ class WallGuideScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  s.title,
+                  // The guide is generated from the code's own text, and the
+                  // dictionary is where its words are translated: the file
+                  // keeps the code's English, the screen asks for the reader's
+                  // language and falls back to the English when there is no
+                  // entry yet.
+                  tr(s.title),
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
@@ -245,7 +251,7 @@ class WallGuideScreen extends StatelessWidget {
           if (s.cell != null) _row(g, 'الخانة', s.cell!),
           for (final c in s.clauses)
             _row(g, 'الكود', '${c.ref} — ص. ${c.page}'),
-          _row(g, 'الفحص', isolateRuns(s.check)),
+          _row(g, 'الفحص', isolateRuns(tr(s.check))),
           if (s.eq != null)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 2),
@@ -278,7 +284,7 @@ class WallGuideScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 7),
               child: _note(
-                isolateRuns(s.note!),
+                isolateRuns(tr(s.note!)),
                 g.tint(s.assumption ? g.violet : g.p.review),
                 s.assumption ? g.violet : g.p.review,
                 s.assumption ? g.violet : g.p.review,

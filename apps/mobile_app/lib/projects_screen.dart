@@ -180,7 +180,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final ok = await showDialog<Object?>(
       context: context,
       builder: (c) => SheetDialog(
-        title: 'Delete ${p.name}?',
+        title: trf('Delete {0}?', [p.name]),
         body:
             'The inputs saved for this project are removed. The workbook is not touched, '
             'and the numbers in it stay exactly as they are.',

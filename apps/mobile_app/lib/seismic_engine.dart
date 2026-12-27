@@ -1611,7 +1611,7 @@ extension SeismicRun on SeismicActions {
         );
         notes.add(
           'a_g = ${_g(ag!)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
-          '· \u2066${entry.governorate}\u2069',
+          '· \u200E${entry.governorate}\u200E',
         );
       } else if (table != null && (table - ag!).abs() > 0.000001) {
         notes.add(
@@ -1622,13 +1622,13 @@ extension SeismicRun on SeismicActions {
         );
         notes.add(
           'a_g typed = ${_g(ag)} g · table (8-2-a) p.116 = ${_g(table)} g · '
-          '\u2066${entry.governorate}\u2069',
+          '\u200E${entry.governorate}\u200E',
         );
       } else {
         notes.add(
           'The a_g typed matches table (8-2-a) p.116 for this governorate.',
         );
-        notes.add('a_g = ${_g(ag!)} g · \u2066${entry.governorate}\u2069');
+        notes.add('a_g = ${_g(ag!)} g · \u200E${entry.governorate}\u200E');
       }
     } else {
       ag = entry.agG;
@@ -1642,7 +1642,7 @@ extension SeismicRun on SeismicActions {
         );
         notes.add(
           'a_g = ${_g(ag)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
-          '· \u2066${entry.governorate}\u2069',
+          '· \u200E${entry.governorate}\u200E',
         );
       } else if (ag != null) {
         // A row that names one zone prints one value, and until now the sheet

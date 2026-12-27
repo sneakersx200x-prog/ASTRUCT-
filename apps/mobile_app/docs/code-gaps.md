@@ -45,6 +45,53 @@ Until that is fixed the row can print INSIDE for a section nobody can cast.
 `SteelLimit` (`lib/column_interaction.dart`), read from the row's `ColumnType`.
 The engine's `muMax` is still 4% flat.
 
+## The crank angle of the stair's main bar is printed, never checked
+
+The stair note says «cranked at the bottom kink: 28.2 degrees, a 4 phi bend».
+Both numbers are read from the geometry: `space.slopeDeg` and the bend diameter
+from table 4-7 (4φ for 240 steel, 6φ or 25 mm for high-yield up to 25 mm). No
+clause limit is applied to either, and no check in the engine reads them: the
+angle is stated as the geometry made it, and the app has no maximum bend angle
+of its own to hold it to. Recorded as a gap, not as a pass - a printed number
+that nothing checks reads as a checked one.
+
+## Two tests were red before this work started, and neither is mine
+
+`test/engine_language_guard_test.dart` fails on `lib/slab_engine.dart`: 19
+Arabic sentences against a ceiling of 12. The base commit `29e3eeaf` held 12
+and the tip before this work, `95e71a72`, held 19, so the two commits that
+added them are `1ab41df0` (five, the cover sentences written «عربي | إنجليزي»
+in one string) and `550d8de8` (two). The other engines are at or under their
+ceilings, and `beam_engine.dart` is at 13 of 13, unchanged since the base. The
+fix that lowers the debt rather than raising the ceiling is to write those four
+combined strings as `pickText(ar, en)` pairs, which the guard already accepts.
+
+`test/beams_standalone_test.dart`, "a line row carries the engine's own load
+and section", expects a line row to print the word "bottom". No screen prints
+it: the only "bottom" left in the beam screens is a bar position. The test is
+red at `4ab58482`, before the beam work in `8a1b5113`, and the file is not
+touched by any commit on this branch - so it is a stale expectation, not a
+regression. Left alone and recorded here.
+
+## The test harness does not read the project's language, and the tests live on it
+
+`AppState.language` returns a session override first and the project's own value
+second. The override is set once for the process - by any test that calls
+`setLanguage`, and by the settings screen in the app - so every test that runs
+after it reads English over a project that says `ar`. Sixty-eight test files
+render a screen and assert on it without ever setting the language; they pass
+because of the leak.
+
+The fix is one place: `appFrame` adopts the project's own language when the
+caller did not name one (`AppState.adoptProjectLanguage`, written and reverted
+in this work). It cannot land alone, because the same files assert English text
+on a screen the app draws in Arabic - `ribbed_screen_test` looks for "Top steel
+at the support", and that screen prints Arabic. So the change and the finders
+move together, one pass, starting with the files that fail under it.
+
+Two of those files are red today with or without the change, and were red before
+this work: `ribbed_screen_test` (two tests) and `pile_cap_screen_test` (three).
+They are not evidence about the harness either way.
 ## 2. The redistribution ceiling is described but never computed
 
 **Found:** 26 Dec 2026, chasing why a beam sheet printed one moment twice.

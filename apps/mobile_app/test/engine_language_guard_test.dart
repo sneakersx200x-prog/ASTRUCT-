@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///     digit, which is the half that prints as a broken line on an English
 ///     screen, and a pair with no Arabic half at all.
 const _converted = [
+  'lib/slab_engine.dart',
   'lib/influence/truss_custom.dart',
   'lib/influence/frame_model.dart',
   'lib/influence/frame_system.dart',
@@ -45,7 +46,6 @@ const _debt = <String, int>{
   'lib/portal_frame_engine.dart': 2,
   'lib/punching_engine.dart': 2,
   'lib/seismic_engine.dart': 160,
-  'lib/slab_engine.dart': 12,
   'lib/torsion_engine.dart': 1,
   'lib/wall_engine.dart': 15,
   'lib/walls_engine.dart': 143,

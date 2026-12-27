@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'k_limits.dart';
 import 'slab_thickness_path.dart'
     show
@@ -444,10 +445,10 @@ PanelResult designOneWayPanel({
       ratio: ratio,
       applicable: false,
       note:
-          'لوح اتجاهين | two-way panel (L/S < 2): outside this module. '
-          'Thickness checked against a/${minThickness.divisor.toStringAsFixed(0)} '
-          '(cl. ${minThickness.clause}, p ${minThickness.page}); '
-          'the load distribution and the moments are not designed here.',
+          pickText(
+                'لوح اتجاهين',
+                'two-way panel (L/S < 2): outside this module. Thickness checked against a/${minThickness.divisor.toStringAsFixed(0)} (cl. ${minThickness.clause}, p ${minThickness.page}); the load distribution and the moments are not designed here.',
+              ),
       mPos: 0,
       mNeg: 0,
       asPos: 0,
@@ -691,14 +692,17 @@ class SlabInputs {
 
   List<Computed> get results {
     if (!isValid) {
-      return const [
+      return [
         Computed(
           'Inputs',
           '',
           '',
           '',
           Verification.invalid,
-          'كل القيم لازم تكون أكبر من صفر | every value must be greater than zero',
+          pickText(
+                'كل القيم لازم تكون أكبر من صفر',
+                'every value must be greater than zero',
+              ),
         ),
       ];
     }
@@ -706,7 +710,10 @@ class SlabInputs {
     final as = asMinPerMetreMm2;
     return [
       Computed(
-        'العمق الفعال | Effective depth d',
+        pickText(
+                'العمق الفعال',
+                'Effective depth d',
+              ),
         d.toStringAsFixed(1),
         'mm',
         'd = t - cover - db/2',
@@ -714,7 +721,10 @@ class SlabInputs {
         'Slabs!I17',
       ),
       Computed(
-        'العمق d1 لمعادلة الحد الأدنى | d1 for minimum steel',
+        pickText(
+                'العمق d1 لمعادلة الحد الأدنى',
+                'd1 for minimum steel',
+              ),
         d1.toStringAsFixed(1),
         'mm',
         'd1 = d - db',
@@ -722,66 +732,109 @@ class SlabInputs {
         'Slabs!I18',
       ),
       Computed(
-        'الحد الأدنى للتسليح | Minimum steel As,min',
-        as.toStringAsFixed(1),
+        pickText(
+                'الحد الأدنى للتسليح',
+                'Minimum steel As,min',
+              ),
+        as == null ? '—' : as.toStringAsFixed(1),
         'mm²/m',
         'MAX(0.6·1000·t/fy, 0.0015·1000·t, sl_k·1000·t, rho_s·1000·t)',
         // The clause is cited, and the row stays REVIEW: two points of the rule
         // are not applied as written. Saying CODE-VERIFIED here would claim a
         // rule the app does not follow.
-        Verification.review,
-        'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
-        'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
-        'than from the steel type, which is open until the steel-type read lands. The area is '
-        'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it. '
-        'The fy ≤ 280 branch of rho_s (the workbook\'s sl_pm, not transcribed) reads 0.6/f_y, '
-        'which is the first term of this MAX as it stands, so that branch cannot change the '
-        'value either way.',
+        as == null ? Verification.review : Verification.review,
+        as == null
+            ? pickText(
+                'فرع fy ≤ 280 غير منقول',
+                'the fy ≤ 280 branch of rho_s is not transcribed',
+              )
+            : pickText(
+                'مراجعة: رتبة الحديد بتتاخد من fy مش من نوع الحديد، وده مفتوح لحد ما قراية نوع الحديد تدخل. والمساحة هي القطاع الخرساني الفعلي Ac − 1000 t لشريط متر، زي ما البند بيقول.\nSlabs!I19 · sl_k = Tables!C22 · rho_s = Loads!C19 · cl 6-2-1-2-3 ¶1 · pp 6-6..6-7',
+                'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather than from the steel type, which is open until the steel-type read lands. The area is the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
+              ),
       ),
       Computed(
-        'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
+        pickText(
+                'الغطاء المطلوب لفترة الحريق',
+                'Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
+              ),
         covReq == null ? '—' : covReq.toStringAsFixed(0),
         'mm',
         'CHOOSE(fire band, 20,25,30,40,50)',
         covReq == null ? Verification.review : Verification.codeVerified,
         covReq == null
-            ? 'السلسلة لم تحل | the cover chain did not resolve'
-            : 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
-                  'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
-                  'the operative one.',
+            ? pickText(
+                'السلسلة لم تحل',
+                'the cover chain did not resolve',
+              )
+            : pickText(
+                'النص في 2-38 بيقول 30 مم تعطي ساعتين والجدول بيعطي 25 مم للركام الكربوناتي عند ساعتين؛ والجدول هو الحاكم.\nInputs!C1886 · cl 2-4-4-3-2-1 · Table 2-25 · pp 2-38..2-39',
+                'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is the operative one.',
+              ),
       ),
       Computed(
-        'الغطاء المطلوب للدوام | Required cover, durability',
+        pickText(
+                'الغطاء المطلوب للدوام',
+                'Required cover, durability',
+              ),
         durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? '—'
             : durabilityCoverMm!.toStringAsFixed(0),
         'mm',
         durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'not set in this project'
-            : 'Tables 2-1 to 2-3 for the exposure class; the cover card holds it',
+            ? pickText(
+                'مش متحدد في المشروع',
+                'not set in this project',
+              )
+            : pickText(
+                'جداول 2-1 إلى 2-3 حسب رتبة التعرض؛ وكارت الغطاء هو اللي بيحتفظ بيه',
+                'Tables 2-1 to 2-3 for the exposure class; the cover card holds it',
+              ),
         durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? Verification.review
             : Verification.codeVerified,
         durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'الغطاء للدوام غير محدد في المشروع، فمقارنة الغطاء بالحد الأكبر بين الدوام والحريق مش ممكنة | the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire'
-            : 'cov_s = MAX(durability, fire), cl 2-4-4-3-2-1',
+            ? pickText(
+                'الغطاء للدوام غير محدد في المشروع، فمقارنة الغطاء بالحد الأكبر بين الدوام والحريق مش ممكنة',
+                'the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire',
+              )
+            : pickText(
+                'cov_s = الأكبر من (الدوام، الحريق)، بند 2-4-4-3-2-1',
+                'cov_s = MAX(durability, fire), cl 2-4-4-3-2-1',
+              ),
       ),
       Computed(
-        'حكم الغطاء | Cover verdict',
+        pickText(
+                'حكم الغطاء',
+                'Cover verdict',
+              ),
+        // A verdict nobody computed is not a verdict: the word REVIEW in the
+        // value cell says a figure is there to be checked, and there is no
+        // figure. The cell stays empty and the sheet prints its own word for
+        // that - «مش محسوب» - with the note naming the field it waits for.
         governingCover == null
-            ? 'REVIEW'
+            ? ''
             : (cover >= governingCover!
                   ? 'PASS'
                   : 'FAIL  $cover < ${governingCover!.toStringAsFixed(0)}'),
         '',
         governingCover == null
-            ? 'cover ≥ MAX(durability, fire), one leg unknown'
-            : 'cover ≥ MAX(durability, fire)',
+            ? pickText(
+                'الغطاء ≥ الأكبر من (الدوام، الحريق)، ورِجل واحدة مجهولة',
+                'cover ≥ MAX(durability, fire), one leg unknown',
+              )
+            : pickText(
+                'الغطاء ≥ الأكبر من (الدوام، الحريق)',
+                'cover ≥ MAX(durability, fire)',
+              ),
         governingCover == null
             ? Verification.review
             : Verification.codeVerified,
         governingCover == null
-            ? 'حكم الغطاء موقوف: الغطاء للدوام غير محدد | the cover verdict is held open because the durability cover is not set'
+            ? pickText(
+                'حكم الغطاء موقوف: الغطاء للدوام غير محدد',
+                'the cover verdict is held open because the durability cover is not set',
+              )
             : 'Slabs!M13; the comparison is cover against the greater of Tables 2-1 to 2-3 and Table 2-25, cl 2-4-4-3-2-1',
       ),
     ];

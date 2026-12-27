@@ -7,6 +7,7 @@
 // area his schedule states for each column is kept beside it as the check.
 
 import 'beam_loads.dart';
+import 'l10n.dart';
 import 'design/site_geometry.dart';
 import 'slab_load_distribution.dart';
 import 'layout_engine.dart';
@@ -375,11 +376,16 @@ class BuildingModel {
 
   /// Why there is no design load, in one sentence, or null when there is one.
   String? get designLoadMissing {
+    // Read at the moment it is drawn, so the sentence is in the language the
+    // screen is set to. A getter is not a note baked at design time: nothing
+    // is stored, and the next draw picks the other language.
     if (designLoadConflict != null) {
-      return 'the design load and the loads disagree: $designLoadConflict';
+      return trf('the design load and the loads disagree: {0}',
+          [designLoadConflict!]);
     }
     if (!loads.complete) {
-      return 'the project has no ${loads.missing.join(" and ")}';
+      return trf('the project has no {0}',
+          [loads.missing.map(tr).join(tr(' and '))]);
     }
     return null;
   }

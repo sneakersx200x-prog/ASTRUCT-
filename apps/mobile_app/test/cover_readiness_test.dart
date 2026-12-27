@@ -48,13 +48,21 @@ void main() {
       'column': 30,
       'footing': 50,
       'fireHours': 2,
-      'slabThickness': 140,
     }.entries) {
       AppState.instance.touch('cover', kv.key, kv.value);
     }
+    // The thickness is the model's number, not a cover key: the slab screen
+    // writes model.slabThicknessM and clears the old key, so a project with a
+    // floor had its thickness named unset on every sheet.
+    AppState.instance.setSlabThicknessMm(140);
     AppState.instance.touch('cover', 'exposure', 'carbonation');
     AppState.instance.touch('cover', 'aggregate', 'carbonate');
     final r = coverReadinessFromAppState();
+    // The guard for the whole class: the thickness is written where the app
+    // writes it, and the sheet must not name it missing. Reading a cover key
+    // here - which nothing in the tree writes - made every project with a floor
+    // say «مش محسوب: سمك البلاطة مش متحدد» over numbers it had just computed.
+    expect(r.unset, isNot(contains('slab thickness')));
     expect(r.demo, isFalse);
     expect(r.complete, isTrue);
     expect(r.covers.slabMm, 25);
