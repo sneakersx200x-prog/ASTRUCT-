@@ -59,7 +59,10 @@ void main() {
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
     expect(kTestedClauseNoteHashes.length, 7);
-    expect(open.length, 286);
+    // 287: the top mesh's requirement line and its verdict line are two new
+    // promises, and one entry whose note no longer exists in any engine was
+    // removed, so 286 + 2 - 1.
+    expect(open.length, 287);
   });
 }
 
