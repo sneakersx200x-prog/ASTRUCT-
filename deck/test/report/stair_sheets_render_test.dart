@@ -33,7 +33,7 @@ void main() {
       'S-03': stairSheet03(d: d, block: stairSetBlock, notes: stairSetNotes),
       'S-04': stairSheet04(d: d, block: stairSetBlock, notes: stairSetNotes),
       'S-05': stairSheet05(d: d, block: stairSetBlock, notes: stairSetNotes),
-      'S-06': stairSheet06(d: d, block: stairSetBlock, notes: stairSetNotes),
+      'S-06': stairSheet06(d: d, block: stairSetBlock, siteNotes: stairSetNotes),
     };
     Directory('build/sheets').createSync(recursive: true);
     for (final e in sheets.entries) {
