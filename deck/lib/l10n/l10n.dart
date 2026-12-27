@@ -1868,7 +1868,7 @@ const Map<String, String> _ar = {
   'a1 = {0}   a2 = {1}   centres = {2}   e = {3}':
       'a1 = {0}   a2 = {1}   المسافات = {2}   e = {3}',
   'q avg = {0}   q max = {1}   q min = {2} kN/m2   utilisation = {3}':
-      'q متوسط = {0}   q أقصى = {1}   q أدنى = {2} kN/m2   الاستغلال = {3}',
+      'متوسط الإجهاد \u2066{0}\u2069   أقصى \u2066{1}\u2069   أدنى \u2066{2}\u2069 kN/m2   الاستغلال \u2066{3}\u2069',
   // The combined footing's rows.
   '{0}   COMBINED FOOTING   {1} x {2} x {3}': '{0}   قاعدة مشتركة   {1} × {2} × {3}',
   'COMBINED FOOTING {0}   PLAN AND SECTION   (mm)':
