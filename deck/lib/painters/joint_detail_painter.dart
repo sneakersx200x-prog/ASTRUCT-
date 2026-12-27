@@ -257,10 +257,15 @@ class JointDetailPainter extends CustomPainter {
     // The model's own extent: the column, plus the beam leaving it. A beam
     // deeper than the column hangs below it, and the view has to have the room
     // to draw the overhang it is going to dimension.
-    final beamStubMm = design.beamDepthMm * 0.85;
+    // A stub long enough to show the bars leaving, short enough that reserving
+    // the dimension margin does not cost the view a scale step.
+    final beamStubMm = design.beamDepthMm * 0.55;
     final modelW = design.columnWidthMm + beamStubMm;
     final modelH = math.max(design.columnDepthMm, design.beamDepthMm);
-    final (denom, k) = _fitScale(modelW, modelH, room.width - 8, room.height - 44);
+    // The margin is measured on the widest thing in the view, and the widest
+    // thing is not the concrete: it is the dimension that has to sit outside
+    // it, with its number readable.
+    final (denom, k) = _fitScale(modelW, modelH, room.width - 46, room.height - 44);
     _viewTitle(canvas, box, title, denom, rtl);
 
     final colW = design.columnWidthMm * k;
@@ -290,14 +295,13 @@ class JointDetailPainter extends CustomPainter {
       );
     }
 
-    // The slab line over the beam.
-    canvas.drawRect(
-      Rect.fromLTRB(beamRect.left, beamRect.top - slabT, beamRect.right, beamRect.top),
-      Paint()..color = dim.op(0.14),
-    );
+    // The slab over the beam and on over the column: it is one slab, and a band
+    // that stops at the column's face reads as a slab that stops there.
+    final slabRect = Rect.fromLTRB(ox, oy - slabT, beamRect.right, oy);
+    canvas.drawRect(slabRect, Paint()..color = dim.op(0.14));
     canvas.drawLine(
-      Offset(beamRect.left, beamRect.top - slabT),
-      Offset(beamRect.right, beamRect.top - slabT),
+      Offset(slabRect.left, slabRect.top),
+      Offset(slabRect.right, slabRect.top),
       Paint()
         ..color = ink
         ..strokeWidth = 0.9,
@@ -313,24 +317,32 @@ class JointDetailPainter extends CustomPainter {
     // The beam's two bars, in their cover, running into the column and ending
     // inside the beam with a cut mark: a bar drawn to the end of its member
     // reads as a bar that carries on into the next one.
+    // Both bars start at the column's face and end inside the beam. They used
+    // to start inside the column, which drew the bottom bar running under it -
+    // a bar in the wrong member. What the top bar does once it is inside the
+    // column is the anchorage view's business, not this one's.
     for (final top in [true, false]) {
       final y = top
           ? beamRect.top + cover + barR
           : beamRect.bottom - cover - barR;
       final xStart = beamRect.right - cover - barR;
-      canvas.drawLine(Offset(xStart, y), Offset(ox + cover + barR, y), barPaint);
+      canvas.drawLine(Offset(ox + colW, y), Offset(xStart, y), barPaint);
       _cutMark(canvas, Offset(xStart, y), k, top ? 1 : -1);
     }
 
-    // The column's own bars, in their cover.
+    // The column's own bars: grey and thin, like the ties, because the bar
+    // being designed is the only heavy line on the sheet. They run past the
+    // member on both sides - a column's steel does not stop at the joint - so
+    // they leave the view instead of stopping in mid-air.
     final colBarR = math.max(1.4, 16 / 2 * k);
+    final colBarPaint = Paint()
+      ..color = dim
+      ..strokeWidth = 0.9;
     for (final x in [ox + cover + colBarR, ox + colW - cover - colBarR]) {
       canvas.drawLine(
-        Offset(x, oy + cover + colBarR),
-        Offset(x, oy + colD - cover - colBarR),
-        Paint()
-          ..color = steel
-          ..strokeWidth = math.max(1.2, 16 * k),
+        Offset(x, oy - slabT - 8),
+        Offset(x, oy + colD + 8),
+        colBarPaint,
       );
     }
 
@@ -343,12 +355,15 @@ class JointDetailPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final tieL = ox + cover, tieR = ox + colW - cover;
     final tieTop = oy + cover, tieBot = oy + colD - cover;
-    canvas.drawLine(Offset(tieL, tieTop), Offset(tieL, tieBot), tiePaint);
-    canvas.drawLine(Offset(tieR, tieTop), Offset(tieR, tieBot), tiePaint);
+    // Each tie is a closed rectangle: two legs the depth of the column and two
+    // horizontals. Drawn as a horizontal line with the legs left implied, it
+    // read as a line between two bars, which is not a hoop.
     var y = tieTop;
     var first = true;
+    var prevY = tieTop;
     while (y <= tieBot + 0.1) {
-      canvas.drawLine(Offset(tieL, y), Offset(tieR, y), tiePaint);
+      canvas.drawRect(Rect.fromLTRB(tieL, prevY, tieR, y), tiePaint);
+      prevY = y;
       y += first ? design.tieFirstMm * k : design.tieSpacingMm * k;
       first = false;
     }
@@ -366,10 +381,12 @@ class JointDetailPainter extends CustomPainter {
         ),
         tiePaint,
       );
+      // Under the top bar, where the beam is empty: below the member it ran
+      // into the bottom bar's own mark and the two read as one number.
       _text(
         canvas,
         'Ø${_n(design.phiTieMm)} @ ${_n(design.tieSpacingMm)}',
-        Offset(s1 + 4, beamRect.bottom + 9),
+        Offset(s1 + 5, beamRect.top + cover + 20),
         align: TextAlign.left,
         color: ink,
         size: 8.5,
@@ -397,7 +414,7 @@ class JointDetailPainter extends CustomPainter {
     // The beam's depth, and - when it is the deeper of the two - how far it
     // hangs below the column's face. A sentence saying so is not a drawing
     // saying so: the overhang is on the sheet with its own dimension.
-    final rx = math.min(beamRect.right + 10, room.right - 10);
+    final rx = math.min(beamRect.right + 9, room.right - 26);
     canvas.drawLine(Offset(rx, beamRect.top), Offset(rx, beamRect.bottom), dimPaint);
     for (final y2 in [beamRect.top, beamRect.bottom]) {
       canvas.drawLine(Offset(rx - 3, y2), Offset(rx + 3, y2), dimPaint);
@@ -405,7 +422,7 @@ class JointDetailPainter extends CustomPainter {
     _text(canvas, _n(design.beamDepthMm), Offset(rx + 4, (beamRect.top + beamRect.bottom) / 2),
         align: TextAlign.left, size: 8.5);
     if (design.beamDeeperThanColumn) {
-      final ex = math.min(rx + 26, room.right - 4);
+      final ex = math.min(rx + 24, room.right - 10);
       canvas.drawLine(Offset(ex, oy + colD), Offset(ex, beamRect.bottom), dimPaint);
       for (final y2 in [oy + colD, beamRect.bottom]) {
         canvas.drawLine(Offset(ex - 3, y2), Offset(ex + 3, y2), dimPaint);
@@ -413,8 +430,8 @@ class JointDetailPainter extends CustomPainter {
       _text(
         canvas,
         _n(design.beamDepthMm - design.columnDepthMm),
-        Offset(ex + 3, (oy + colD + beamRect.bottom) / 2),
-        align: TextAlign.left,
+        Offset(ex - 4, (oy + colD + beamRect.bottom) / 2),
+        align: TextAlign.right,
         color: ink,
         size: 8.5,
       );
