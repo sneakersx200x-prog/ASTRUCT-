@@ -83,7 +83,12 @@ void main() {
       onScreen.withPlaster('slab', 25, PlasterType.cementMortar),
     );
 
-    expect(written, {'slabPlaster'});
+    // The type is its own key and it changed with the thickness, so it is
+    // written too. What this test holds is the sentence above: the plaster
+    // goes beside the cover, and the cover itself is not rewritten from the
+    // stale copy the screen was built with.
+    expect(written, {'slabPlaster', 'slabPlasterType'});
+    expect(written, isNot(contains('slab')));
     expect(stored('slabPlaster'), 25);
     expect(stored('slab'), 30);
   });

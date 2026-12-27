@@ -258,10 +258,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   Future<void> _designOffThread() async {
     final model = widget.model ?? AppState.instance.model;
-    final config = ColumnsConfig(
-      fcu: materialsFromAppState().fcu,
-      fy: materialsFromAppState().fy,
-    );
+    // The project's whole config, not two grades off it: the cover, the
+    // confinement floor and the fire row come from the same place the column
+    // screen takes them, and a chart drawn on a 25 mm default cover is a chart
+    // of a section this project does not have.
+    final config = columnsConfigFromAppState();
     final overrides = _overrides;
     ColumnConvergence? design;
     try {
