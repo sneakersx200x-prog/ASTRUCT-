@@ -123,7 +123,7 @@ jobs:
           echo "errors=$E warnings=$W infos=$I"
           if [ "$CODE" -eq 1 ]; then
             echo "::error::$E analyzer errors"
-            grep 'error •' analyze.txt | head -20 || true
+            grep 'error •' analyze.txt || true
             exit 1
           fi
           if [ "$CODE" -ne 0 ]; then
@@ -133,7 +133,7 @@ jobs:
           fi
           if [ "$E" -ne 0 ]; then
             echo "::error::$E analyzer errors, and the analyzer exited 0"
-            grep 'error •' analyze.txt | head -20 || true
+            grep 'error •' analyze.txt || true
             exit 1
           fi
       - name: the deck's own tests
