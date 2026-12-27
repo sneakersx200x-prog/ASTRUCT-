@@ -1,0 +1,592 @@
+// The canvas: the drawing he puts his finger on.
+//
+// It is the whole screen while he draws, because a table that takes half the
+// phone is half a drawing. The rows are a sheet he opens when he wants numbers;
+// the canvas does not shrink to make room for them, it is covered and uncovered.
+//
+// Two ways to draw a wall, both of them what a draughtsman expects: tap its start
+// and tap its end, or press at the start and let go at the end. The finger is
+// never the last word - every point goes through [resolveSnap], which returns
+// where the drawing wants it and what caught it, and the status line says which.
+//
+// The canvas owns no wall. It draws what [PlanSource] hands it and reports a run
+// it finished; the screen writes that run into the project, and the next frame
+// reads it back. A canvas that kept its own copy of the walls would show a
+// building the project does not have the first time a row was edited.
+
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
+import '../painters/draw_utils.dart';
+import '../state/app_state.dart';
+import '../theme/tokens.dart';
+import 'plan_geometry.dart';
+import 'plan_source.dart';
+
+/// Where the drawing sits on the glass, and how big a metre is.
+class PlanView {
+  const PlanView({this.pxPerM = 40, this.origin = Offset.zero});
+
+  final double pxPerM;
+
+  /// The screen point that is the drawing's (0, 0). Y is up in the drawing and
+  /// down on the screen, so the flip is here and nowhere else.
+  final Offset origin;
+
+  Offset toScreen(Offset m) => Offset(origin.dx + m.dx * pxPerM, origin.dy - m.dy * pxPerM);
+
+  Offset toModel(Offset s) =>
+      Offset((s.dx - origin.dx) / pxPerM, (origin.dy - s.dy) / pxPerM);
+
+  PlanView panned(Offset d) => PlanView(pxPerM: pxPerM, origin: origin + d);
+
+  /// Zoom about a point on the glass, so the drawing grows under the fingers
+  /// that pinched it instead of around the corner of the screen.
+  PlanView scaled(double factor, Offset focal) {
+    final double next = (pxPerM * factor).clamp(6.0, 400.0);
+    final double k = next / pxPerM;
+    return PlanView(
+      pxPerM: next,
+      origin: Offset(focal.dx - (focal.dx - origin.dx) * k, focal.dy - (focal.dy - origin.dy) * k),
+    );
+  }
+
+  /// The drawing, fitted into [size] with a margin, or a 12 m square when the
+  /// project holds nothing yet.
+  static PlanView fit(PlanSource src, Size size, {double pad = 34}) {
+    var minX = 0.0, minY = 0.0, maxX = 12.0, maxY = 9.0;
+    if (src.walls.isNotEmpty) {
+      minX = double.infinity;
+      minY = double.infinity;
+      maxX = -double.infinity;
+      maxY = -double.infinity;
+      for (final PlanWall w in src.walls) {
+        for (final Offset p in <Offset>[w.a, w.b]) {
+          minX = math.min(minX, p.dx);
+          minY = math.min(minY, p.dy);
+          maxX = math.max(maxX, p.dx);
+          maxY = math.max(maxY, p.dy);
+        }
+      }
+    }
+    final double w = math.max(maxX - minX, 2.0), h = math.max(maxY - minY, 2.0);
+    final double availW = math.max(size.width - pad * 2, 40);
+    final double availH = math.max(size.height - pad * 2, 40);
+    final double s = math.min(availW / w, availH / h).clamp(6.0, 200.0);
+    return PlanView(
+      pxPerM: s,
+      origin: Offset(
+        pad + (availW - w * s) / 2 - minX * s,
+        size.height - pad - (availH - h * s) / 2 + minY * s,
+      ),
+    );
+  }
+}
+
+/// The canvas widget. Its state is reachable so the page's own DONE button can
+/// end a chain: the drawing and the bar above it are one tool, not two.
+class PlanCanvas extends StatefulWidget {
+  const PlanCanvas({
+    super.key,
+    required this.source,
+    required this.onWallDrawn,
+    required this.label,
+    this.settings = const SnapSettings(),
+  });
+
+  final PlanSource source;
+
+  /// A run he finished, in metres, already snapped.
+  final void Function(Offset a, Offset b) onWallDrawn;
+
+  final TextStyle label;
+  final SnapSettings settings;
+
+  @override
+  State<PlanCanvas> createState() => PlanCanvasState();
+}
+
+class PlanCanvasState extends State<PlanCanvas> {
+  final Map<int, Offset> _pointers = <int, Offset>{};
+  PlanView _view = const PlanView();
+  bool _fitted = false;
+
+  /// The point the next wall starts from: the end of the last wall drawn in this
+  /// chain, or the first point of a chain that has not drawn anything yet.
+  Offset? _anchor;
+
+  /// The first point of the chain, which is what a closed shape closes on. It is
+  /// kept apart from [_anchor] because after one wall they are different points,
+  /// and closing on the last point drawn would be a wall of no length.
+  Offset? _chainFirst;
+
+  Offset? _cursor;
+  SnapHit? _hit;
+  Offset? _downScreen;
+  bool _dragging = false;
+  double? _pinchStart;
+  Offset? _pinchFocal;
+
+  /// The first point of the run being drawn: what closing the shape closes on.
+  Offset? get chainStart => _chainFirst;
+  bool get isDrawing => _anchor != null;
+
+  /// Ends the chain. The next tap starts a new wall instead of continuing this
+  /// one, which is how a draughtsman says "this run is finished".
+  void done() {
+    setState(() {
+      _anchor = null;
+      _chainFirst = null;
+      _cursor = null;
+      _hit = null;
+    });
+  }
+
+  void _updateCursor(Offset screen) {
+    final Offset raw = _view.toModel(screen);
+    final Offset? anchor = _anchor;
+    _hit = resolveSnap(
+      raw: raw,
+      anchor: anchor,
+      runs: <PlanRunM>[
+        for (final PlanWall w in widget.source.walls) PlanRunM(w.id, w.a, w.b),
+      ],
+      points: <Offset>[
+        for (final PlanWall w in widget.source.walls) ...<Offset>[w.a, w.b],
+      ],
+      settings: widget.settings,
+      pxPerM: _view.pxPerM,
+      chainStart: _chainFirst,
+      // A chain of one point is not a shape yet: closing on the point he just
+      // pressed would be a tap that never moved, not a closed loop.
+      chainCanClose:
+          _chainFirst != null && anchor != null && (_chainFirst! - anchor).distance > 1e-9,
+    );
+    _cursor = _hit!.point;
+  }
+
+  void _commit(Offset a, Offset b) {
+    if ((b - a).distance < 0.05) return;
+    widget.onWallDrawn(a, b);
+  }
+
+  void _onDown(PointerDownEvent e) {
+    _pointers[e.pointer] = e.localPosition;
+    if (_pointers.length == 1) {
+      _downScreen = e.localPosition;
+      _dragging = false;
+      setState(() => _updateCursor(e.localPosition));
+    } else if (_pointers.length == 2) {
+      final List<Offset> p = _pointers.values.toList();
+      _pinchStart = (p[0] - p[1]).distance;
+      _pinchFocal = (p[0] + p[1]) / 2;
+      _dragging = false;
+      _downScreen = null;
+    }
+  }
+
+  void _onMove(PointerMoveEvent e) {
+    if (!_pointers.containsKey(e.pointer)) return;
+    final Offset before = _pointers[e.pointer]!;
+    _pointers[e.pointer] = e.localPosition;
+
+    if (_pointers.length >= 2) {
+      final List<Offset> p = _pointers.values.toList();
+      final double d = (p[0] - p[1]).distance;
+      final Offset focal = (p[0] + p[1]) / 2;
+      final double? start = _pinchStart;
+      final Offset? startFocal = _pinchFocal;
+      setState(() {
+        if (start != null && start > 1 && d > 1) {
+          _view = _view.scaled(d / start, focal);
+        }
+        if (startFocal != null) _view = _view.panned(focal - startFocal);
+        _pinchStart = d;
+        _pinchFocal = focal;
+      });
+      return;
+    }
+
+    if (_downScreen != null && (e.localPosition - _downScreen!).distance > 8) {
+      _dragging = true;
+    }
+    setState(() {
+      if (_dragging && _anchor == null) {
+        // A drag draws from where the finger went down, snapped like any other
+        // point: the start of a wall is a point on the drawing, not a pixel.
+        _anchor = resolveSnap(
+          raw: _view.toModel(_downScreen!),
+          runs: <PlanRunM>[
+            for (final PlanWall w in widget.source.walls) PlanRunM(w.id, w.a, w.b),
+          ],
+          points: <Offset>[
+            for (final PlanWall w in widget.source.walls) ...<Offset>[w.a, w.b],
+          ],
+          settings: widget.settings,
+          pxPerM: _view.pxPerM,
+        ).point;
+        _chainFirst = _anchor;
+      }
+      _updateCursor(e.localPosition);
+    });
+    if (before == e.localPosition) return;
+  }
+
+  void _onUp(PointerUpEvent e) {
+    final bool wasSingle = _pointers.length == 1;
+    _pointers.remove(e.pointer);
+    if (_pointers.isNotEmpty) return;
+
+    if (wasSingle && _hit != null) {
+      final Offset? anchor = _anchor;
+      if (anchor == null) {
+        // A tap with nothing being drawn: this is the start of a wall, and the
+        // second tap is its end. Two taps is what a phone can do; press and drag
+        // is the other way, and both are here.
+        setState(() {
+          _anchor = _hit!.point;
+          _chainFirst = _hit!.point;
+          _cursor = _hit!.point;
+        });
+        return;
+      }
+      if (anchor != null) {
+        final SnapHit hit = _hit!;
+        if (hit.kind == SnapKind.close) {
+          setState(() {
+            _commit(anchor, hit.point);
+            _anchor = null;
+            _chainFirst = null;
+            _cursor = null;
+            _hit = null;
+          });
+          return;
+        }
+        setState(() {
+          _commit(anchor, hit.point);
+          // The chain continues from the point just drawn to: that is how an
+          // outline is drawn in one go, and DONE is how it stops.
+          _anchor = hit.point;
+          _cursor = hit.point;
+        });
+        return;
+      }
+    }
+    setState(() {
+      _dragging = false;
+      _downScreen = null;
+      _pinchStart = null;
+      _pinchFocal = null;
+    });
+  }
+
+  void _onCancel(PointerCancelEvent e) {
+    _pointers.remove(e.pointer);
+    setState(() {
+      _dragging = false;
+      _downScreen = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final Size size = Size(c.maxWidth, c.maxHeight);
+        if (!_fitted && size.width > 0 && size.height > 0) {
+          _fitted = true;
+          _view = PlanView.fit(widget.source, size);
+        }
+        return Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _onDown,
+          onPointerMove: _onMove,
+          onPointerUp: _onUp,
+          onPointerCancel: _onCancel,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              size: size,
+              painter: PlanCanvasPainter(
+                t: t,
+                view: _view,
+                source: widget.source,
+                label: widget.label,
+                anchor: _anchor,
+                cursor: _cursor,
+                hit: _hit,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Paints the drawing: the grid, the walls with their thickness, the openings
+/// cut into them, the names and the lengths, and the run in progress.
+class PlanCanvasPainter extends CustomPainter {
+  PlanCanvasPainter({
+    required this.t,
+    required this.view,
+    required this.source,
+    required this.label,
+    this.anchor,
+    this.cursor,
+    this.hit,
+  });
+
+  final AppTokens t;
+  final PlanView view;
+  final PlanSource source;
+  final TextStyle label;
+  final Offset? anchor;
+  final Offset? cursor;
+  final SnapHit? hit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _grid(canvas, size);
+    for (final PlanWall w in source.walls) {
+      _wall(canvas, w);
+    }
+    for (final PlanOpening o in source.openings) {
+      _opening(canvas, o);
+    }
+    _pending(canvas);
+    _scaleBar(canvas, size);
+    _readout(canvas, size);
+  }
+
+  void _grid(Canvas canvas, Size size) {
+    final double step = 1.0;
+    final double px = step * view.pxPerM;
+    final Paint minor = Paint()
+      ..color = t.text.op(t.isDark ? 0.10 : 0.08)
+      ..strokeWidth = 0.7;
+    final Paint major = Paint()
+      ..color = t.text.op(t.isDark ? 0.16 : 0.13)
+      ..strokeWidth = 1.0;
+
+    if (px >= 6) {
+      final double x0 = view.toModel(Offset.zero).dx.floorToDouble();
+      final double x1 = view.toModel(Offset(size.width, 0)).dx.ceilToDouble();
+      for (double x = x0; x <= x1; x += step) {
+        final double sx = view.toScreen(Offset(x, 0)).dx;
+        canvas.drawLine(Offset(sx, 0), Offset(sx, size.height), x % 5 == 0 ? major : minor);
+      }
+      final double y0 = view.toModel(Offset(0, size.height)).dy.floorToDouble();
+      final double y1 = view.toModel(Offset(0, 0)).dy.ceilToDouble();
+      for (double y = y0; y <= y1; y += step) {
+        final double sy = view.toScreen(Offset(0, y)).dy;
+        canvas.drawLine(Offset(0, sy), Offset(size.width, sy), y % 5 == 0 ? major : minor);
+      }
+    }
+    // The drawing's own origin, so a wall's numbers can be read off the picture.
+    final Offset o = view.toScreen(Offset.zero);
+    final Paint axis = Paint()
+      ..color = t.blue.op(0.45)
+      ..strokeWidth = 1.1;
+    if (o.dx >= 0 && o.dx <= size.width) canvas.drawLine(Offset(o.dx, 0), Offset(o.dx, size.height), axis);
+    if (o.dy >= 0 && o.dy <= size.height) canvas.drawLine(Offset(0, o.dy), Offset(size.width, o.dy), axis);
+  }
+
+  /// A wall is a rectangle with the thickness the row carries, not a line: a
+  /// 250 mm wall and a 120 mm wall are different walls and must not look alike.
+  void _wall(Canvas canvas, PlanWall w) {
+    final Offset a = view.toScreen(w.a), b = view.toScreen(w.b);
+    final double half = math.max(w.thicknessM * view.pxPerM / 2, 1.6);
+    final Offset d = b - a;
+    final double len = d.distance;
+    if (len < 0.5) return;
+    final Offset n = Offset(-d.dy / len, d.dx / len) * half;
+    final Path p = Path()
+      ..moveTo(a.dx + n.dx, a.dy + n.dy)
+      ..lineTo(b.dx + n.dx, b.dy + n.dy)
+      ..lineTo(b.dx - n.dx, b.dy - n.dy)
+      ..lineTo(a.dx - n.dx, a.dy - n.dy)
+      ..close();
+    canvas.drawPath(
+      p,
+      Paint()..color = t.text.op(w.designed ? 0.16 : 0.09),
+    );
+    canvas.drawPath(
+      p,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = t.text.op(0.75),
+    );
+
+    // The name and the length, a third of the way along and two thirds of the
+    // way along: one point would put them on top of each other, and a label on
+    // top of a label is a drawing nobody can read.
+    final Offset u = d / len;
+    final Offset side = n.dx.abs() + n.dy.abs() == 0 ? Offset.zero : n / half * (half + 9);
+    final TextStyle small = label.copyWith(fontSize: 11, color: t.text, fontWeight: FontWeight.w600);
+    final TextStyle dim = label.copyWith(fontSize: 11, color: t.blue, fontWeight: FontWeight.w600);
+    drawText(canvas, w.id, a + u * (len * 0.30) + side, small);
+    drawText(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim);
+  }
+
+  /// An opening is a hole in the wall, so the wall's own band is cut out of it
+  /// and the two jambs are drawn: a rectangle laid over the wall would read as a
+  /// window lying on top of a wall.
+  void _opening(Canvas canvas, PlanOpening o) {
+    PlanWall? wall;
+    for (final PlanWall w in source.walls) {
+      if (w.id == o.wallId) wall = w;
+    }
+    if (wall == null) return;
+    final double len = wall.lengthM;
+    if (len <= 0) return;
+    final Offset u = (wall.b - wall.a) / len;
+    final Offset from = wall.a + u * o.fromM;
+    final Offset to = wall.a + u * (o.fromM + o.widthM);
+    final Offset fs = view.toScreen(from), ts = view.toScreen(to);
+    final double half = math.max(wall.thicknessM * view.pxPerM / 2, 1.6);
+    final Offset d = ts - fs;
+    final double l = d.distance;
+    if (l < 0.5) return;
+    final Offset n = Offset(-d.dy / l, d.dx / l) * (half + 1.4);
+    final Path hole = Path()
+      ..moveTo(fs.dx + n.dx, fs.dy + n.dy)
+      ..lineTo(ts.dx + n.dx, ts.dy + n.dy)
+      ..lineTo(ts.dx - n.dx, ts.dy - n.dy)
+      ..lineTo(fs.dx - n.dx, fs.dy - n.dy)
+      ..close();
+    canvas.drawPath(hole, Paint()..color = t.bg);
+    final Paint jamb = Paint()
+      ..color = t.text.op(0.75)
+      ..strokeWidth = 1.2;
+    canvas.drawLine(fs + n, fs - n, jamb);
+    canvas.drawLine(ts + n, ts - n, jamb);
+    if (l > 34) {
+      drawText(
+        canvas,
+        lengthText(o.widthM),
+        (fs + ts) / 2 - n * 1.9,
+        label.copyWith(fontSize: 10, color: t.muted, fontWeight: FontWeight.w600),
+      );
+    }
+  }
+
+  void _pending(Canvas canvas) {
+    final Offset? a = anchor;
+    final Offset? c = cursor;
+    if (a == null || c == null) return;
+    final Offset as = view.toScreen(a), cs = view.toScreen(c);
+    final Paint p = Paint()
+      ..color = t.blue
+      ..strokeWidth = 1.6;
+    _dashed(canvas, as, cs, p);
+    canvas.drawCircle(as, 4, Paint()..color = t.blue);
+    // The point the drawing will actually take, marked as such.
+    canvas.drawCircle(
+      cs,
+      7,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = t.blue,
+    );
+    final SnapHit? h = hit;
+    if (h != null && h.kind != SnapKind.free) {
+      canvas.drawCircle(cs, 2.2, Paint()..color = t.blue);
+    }
+  }
+
+  void _dashed(Canvas canvas, Offset a, Offset b, Paint p) {
+    final double total = (b - a).distance;
+    if (total < 1) return;
+    final Offset u = (b - a) / total;
+    for (double d = 0; d < total; d += 9) {
+      final double e = math.min(d + 5, total);
+      canvas.drawLine(a + u * d, a + u * e, p);
+    }
+  }
+
+  void _scaleBar(Canvas canvas, Size size) {
+    final double m = view.pxPerM > 60 ? 1 : (view.pxPerM > 25 ? 2 : 5);
+    final double px = m * view.pxPerM;
+    final double y = size.height - 18;
+    final Paint p = Paint()
+      ..color = t.muted
+      ..strokeWidth = 1.2;
+    canvas.drawLine(Offset(14, y), Offset(14 + px, y), p);
+    canvas.drawLine(Offset(14, y - 4), Offset(14, y + 4), p);
+    canvas.drawLine(Offset(14 + px, y - 4), Offset(14 + px, y + 4), p);
+    drawText(
+      canvas,
+      '${m.toStringAsFixed(0)} m',
+      Offset(14 + px / 2, y - 9),
+      label.copyWith(fontSize: 10, color: t.muted),
+    );
+  }
+
+  /// The words that have to arrive before he lifts his finger: what caught the
+  /// point, the length and the angle it is at, and the two hints that only mean
+  /// anything while the run is still being drawn.
+  void _readout(Canvas canvas, Size size) {
+    final Offset? a = anchor;
+    final Offset? c = cursor;
+    final SnapHit? h = hit;
+    if (a == null || c == null || h == null) return;
+
+    final List<(String, Color)> lines = <(String, Color)>[];
+    final double len = (c - a).distance;
+    final String word = tr(snapWord(h.kind));
+    // The numbers first and the Arabic word last: the chip is laid out left to
+    // right, so a word in front of the numbers would sit at the wrong end of
+    // them once the right-to-left run was resolved.
+    lines.add(('${lengthText(len)} m · ${angleText(segmentAngleDeg(a, c))}° · $word', t.blue));
+
+    if (h.kind == SnapKind.close) {
+      lines.add((tr('the shape closes here'), t.green));
+    }
+    if (h.kind == SnapKind.equalRun && h.lengthM != null) {
+      lines.add((
+        trf('this wall is now as long as {0} ({1} m)', <String>[h.targetId ?? '', lengthText(h.lengthM!)]),
+        t.amber,
+      ));
+    }
+
+    var y = 14.0;
+    for (final (String text, Color color) in lines) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(text: text, style: label.copyWith(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: size.width - 28);
+      final RRect r = RRect.fromRectAndRadius(
+        Rect.fromLTWH(14, y, tp.width + 16, tp.height + 8),
+        const Radius.circular(7),
+      );
+      canvas.drawRRect(r, Paint()..color = t.surface.op(0.94));
+      canvas.drawRRect(
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = color.op(0.55),
+      );
+      tp.paint(canvas, Offset(22, y + 4));
+      y += tp.height + 14;
+    }
+  }
+
+  @override
+  bool shouldRepaint(PlanCanvasPainter old) =>
+      old.view.pxPerM != view.pxPerM ||
+      old.view.origin != view.origin ||
+      old.source != source ||
+      old.anchor != anchor ||
+      old.cursor != cursor ||
+      old.hit?.kind != hit?.kind ||
+      old.hit?.point != hit?.point ||
+      old.t != t;
+}

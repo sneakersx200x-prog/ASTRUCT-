@@ -1,0 +1,377 @@
+// The drawing page: the canvas, and the rows it writes.
+//
+// The canvas is the page. It takes the whole screen because he draws on a phone
+// and a table that holds half of it is half a drawing. The rows are a sheet at
+// the bottom: closed, it is one bar; open, it is the walls and the openings with
+// their numbers, and a number typed there moves the line on the drawing above it.
+//
+// The sheet and the canvas are two views of one thing. A wall drawn on the
+// canvas is a row in the project the moment he lifts his finger; a number typed
+// in the sheet is the same row; neither of them keeps a copy of the other. The
+// page reads the project every time it draws, so there is nothing to keep in
+// step.
+
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../engine/input/project/project.dart';
+import '../l10n/l10n.dart';
+import '../plan_editor/plan_canvas.dart';
+import '../plan_editor/plan_geometry.dart';
+import '../plan_editor/plan_source.dart';
+import '../state/app_state.dart';
+import '../theme/text.dart';
+import '../theme/tokens.dart';
+
+class PlanEditorScreen extends StatefulWidget {
+  const PlanEditorScreen({super.key});
+
+  @override
+  State<PlanEditorScreen> createState() => _PlanEditorScreenState();
+}
+
+class _PlanEditorScreenState extends State<PlanEditorScreen> {
+  final GlobalKey<PlanCanvasState> _canvas = GlobalKey<PlanCanvasState>();
+  final Map<String, TextEditingController> _fields = <String, TextEditingController>{};
+  Timer? _debounce;
+  bool _sheetOpen = false;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    for (final TextEditingController c in _fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// The wall height a new wall starts at: the storey the project holds, in
+  /// millimetres. A wall drawn with a made-up height is a wall whose design was
+  /// never asked for, so this is read from the project and not from the app.
+  double get _storeyMm {
+    final Project? p = context.app.project;
+    final List<double> heights = p?.numbers('model', 'storeyHeights', const <double>[]) ?? const <double>[];
+    if (heights.isNotEmpty) return heights.first * 1000;
+    final double? one = p?.maybeNumber('model', 'storeyHeightM');
+    if (one != null && one > 0) return one * 1000;
+    return 3000;
+  }
+
+  void _drawWall(Offset a, Offset b) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    app.writeValue(
+      kWallModule,
+      kWallRowsKey,
+      withWallRow(
+        rows,
+        wallRow(id: nextWallId(rows), a: a, b: b, heightMm: _storeyMm),
+      ),
+    );
+  }
+
+  /// One number changed in the sheet. It is written to the row it belongs to and
+  /// nowhere else: the drawing reads the row on the next frame, so the line moves
+  /// because the row moved, not because the screen told it to.
+  void _write(String rowId, String key, String text, {required bool opening}) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final double? v = double.tryParse(text.trim().replaceAll('٫', '.'));
+    if (v == null) return;
+    final List<Map<String, dynamic>> rows = opening ? openingRows(p) : wallRows(p);
+    final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
+      for (final Map<String, dynamic> r in rows)
+        if ('${r['id']}' == rowId) <String, dynamic>{...r, key: v} else r,
+    ];
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      app.writeValue(kWallModule, opening ? kOpeningRowsKey : kWallRowsKey, next);
+    });
+  }
+
+  /// Why a row is not on the drawing, in the language the page is read in.
+  String _reason(PlanHanging h) => switch (h.kind) {
+    HangKind.notNumber => tr('not a number'),
+    HangKind.noLength => tr('no length'),
+    HangKind.wallGone => trf('its wall was deleted ({0})', <String>[h.detail]),
+    HangKind.outsideWall => trf('outside the wall ({0} m)', <String>[h.detail]),
+  };
+
+  String _fmt(Object? v) {
+    final double? d = v is num ? v.toDouble() : double.tryParse('$v');
+    if (d == null) return '';
+    if ((d - d.roundToDouble()).abs() < 1e-9) return d.toStringAsFixed(0);
+    return d.toStringAsFixed(2);
+  }
+
+  TextEditingController _controller(String key, String text) =>
+      _fields.putIfAbsent(key, () => TextEditingController(text: text));
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Project? p = context.app.project;
+    final PlanSource src = planSourceOf(p);
+
+    return Scaffold(
+      backgroundColor: t.bg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _header(t, src),
+            // The canvas, as big as the page allows. Nothing shares its space.
+            Expanded(
+              child: PlanCanvas(
+                key: _canvas,
+                source: src,
+                onWallDrawn: _drawWall,
+                label: ts(context, size: 12),
+              ),
+            ),
+            _sheet(t, src),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header(AppTokens t, PlanSource src) {
+    final String count = src.walls.isEmpty
+        ? tr('no walls yet: tap twice to draw one')
+        : trf('{0} walls · {1} openings', <String>['${src.walls.length}', '${src.openings.length}']);
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(bottom: BorderSide(color: t.border)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.architecture, size: 18, color: t.blue),
+          const SizedBox(width: 8),
+          Text(tr('Plan drawing'), style: ts(context, size: 14, weight: FontWeight.w700)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              count,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(context, size: 11, color: t.muted),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => _canvas.currentState?.done(),
+            icon: const Icon(Icons.check, size: 16),
+            label: Text(tr('DONE'), style: ts(context, size: 12, weight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sheet(AppTokens t, PlanSource src) {
+    final int rows = src.walls.length + src.openings.length + src.hanging.length;
+    return Container(
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(top: BorderSide(color: t.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          InkWell(
+            onTap: () => setState(() => _sheetOpen = !_sheetOpen),
+            child: SizedBox(
+              height: 42,
+              child: Row(
+                children: <Widget>[
+                  const SizedBox(width: 12),
+                  Icon(_sheetOpen ? Icons.expand_more : Icons.expand_less, size: 20, color: t.muted),
+                  const SizedBox(width: 8),
+                  Text(
+                    trf('rows ({0})', <String>['$rows']),
+                    style: ts(context, size: 12, weight: FontWeight.w700),
+                  ),
+                  const Spacer(),
+                  Text(tr('walls and openings'), style: ts(context, size: 11, color: t.muted)),
+                  const SizedBox(width: 12),
+                ],
+              ),
+            ),
+          ),
+          if (_sheetOpen)
+            SizedBox(
+              height: math.min(MediaQuery.sizeOf(context).height * 0.42, 340),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                children: <Widget>[
+                  if (src.walls.isNotEmpty) _section(t, tr('Walls')),
+                  for (final PlanWall w in src.walls) _wallRow(t, w),
+                  if (src.openings.isNotEmpty) _section(t, tr('Openings')),
+                  for (final PlanOpening o in src.openings) _openingRow(t, o),
+                  if (src.hanging.isNotEmpty) _section(t, tr('not drawn')),
+                  for (final PlanHanging h in src.hanging)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        '${h.id}: ${_reason(h)}',
+                        style: ts(context, size: 11, color: t.rose),
+                      ),
+                    ),
+                  if (rows == 0)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        tr('draw a wall on the canvas and its row appears here'),
+                        style: ts(context, size: 12, color: t.muted),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _section(AppTokens t, String title) => Padding(
+    padding: const EdgeInsets.only(top: 10, bottom: 4),
+    child: Text(
+      title.toUpperCase(),
+      style: ts(context, size: 10, weight: FontWeight.w700, color: t.muted, spacing: 0.6),
+    ),
+  );
+
+  Widget _wallRow(AppTokens t, PlanWall w) {
+    final Map<String, dynamic> row = <String, dynamic>{
+      'x0': w.a.dx,
+      'y0': w.a.dy,
+      'x1': w.b.dx,
+      'y1': w.b.dy,
+      't': (w.thicknessM * 1000).round(),
+      'h': (w.heightM * 1000).round(),
+    };
+    return _rowCard(
+      t,
+      title: w.id,
+      subtitle: '${lengthText(w.lengthM)} m${w.designed ? '' : ' · ${tr('drawn, not designed')}'}',
+      fields: <(String, String)>[
+        ('x0', tr('X0 (m)')),
+        ('y0', tr('Y0 (m)')),
+        ('x1', tr('X1 (m)')),
+        ('y1', tr('Y1 (m)')),
+        ('t', tr('t (mm)')),
+        ('h', tr('h (mm)')),
+      ],
+      row: row,
+      id: w.id,
+      opening: false,
+    );
+  }
+
+  Widget _openingRow(AppTokens t, PlanOpening o) {
+    final Map<String, dynamic> row = <String, dynamic>{
+      'from': o.fromM,
+      'width': o.widthM,
+      'height': o.heightM,
+      'sill': o.sillM,
+    };
+    return _rowCard(
+      t,
+      title: o.id,
+      subtitle: '${o.wallId} · ${tr('in the wall')}',
+      fields: <(String, String)>[
+        ('from', tr('from (m)')),
+        ('width', tr('width (m)')),
+        ('height', tr('height (m)')),
+        ('sill', tr('sill (m)')),
+      ],
+      row: row,
+      id: o.id,
+      opening: true,
+    );
+  }
+
+  Widget _rowCard(
+    AppTokens t, {
+    required String title,
+    required String subtitle,
+    required List<(String, String)> fields,
+    required Map<String, dynamic> row,
+    required String id,
+    required bool opening,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(title, style: ts(context, size: 12, weight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 10, color: t.muted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final (String key, String label) in fields)
+                SizedBox(
+                  width: 78,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(label, style: ts(context, size: 9, color: t.faint)),
+                      SizedBox(
+                        height: 30,
+                        child: TextField(
+                          controller: _controller('$id:$key', _fmt(row[key])),
+                          style: ts(context, size: 12, tnum: true),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                            filled: true,
+                            fillColor: t.bg,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(6),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                          ),
+                          onChanged: (String v) => _write(id, key, v, opening: opening),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

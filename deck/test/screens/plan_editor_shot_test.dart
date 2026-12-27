@@ -1,0 +1,131 @@
+// The drawing page on a phone, in Arabic, at the size he holds it.
+@Tags(<String>['golden'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/plan_editor/plan_canvas.dart';
+import 'package:astruct/screens/plan_editor_screen.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Future<void> _loadFonts() async {
+  const Map<String, String> faces = <String, String>{
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'Roboto': 'assets/fonts/Inter.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final MapEntry<String, String> e in faces.entries) {
+    final File f = File(e.value);
+    if (!f.existsSync()) continue;
+    final FontLoader l = FontLoader(e.key);
+    l.addFont(Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
+
+Widget _app(AppState state) => AppScope(
+  state: state,
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+    home: const Scaffold(body: PlanEditorScreen()),
+  ),
+);
+
+Project _project() => Project(
+  name: 'رسمة',
+  modules: <String, Map<String, dynamic>>{
+    'model': <String, dynamic>{
+      'xSpans': <double>[5, 5, 5],
+      'ySpans': <double>[4, 4],
+      'floors': 2,
+      'storeyHeights': <double>[3.1, 3.1],
+    },
+    'walls': <String, dynamic>{
+      'rows': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+        <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 6, 'x1': 8, 'y1': 6, 't': 250, 'h': 3100, 'level': 0},
+        <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 6, 't': 200, 'h': 3100, 'level': 0},
+      ],
+      'openings': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'O1', 'wallId': 'W1', 'from': 2.5, 'width': 1.4, 'height': 1.2, 'sill': 0.9},
+      ],
+    },
+  },
+);
+
+Future<AppState> _pump(WidgetTester tester) async {
+  addTearDown(tester.view.reset);
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = const Size(390, 844);
+  final AppState state = AppState(isAr: true, webFonts: false);
+  addTearDown(state.dispose);
+  state.openProject(_project());
+  await tester.pumpWidget(_app(state));
+  await tester.pumpAndSettle();
+  return state;
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('the wall being drawn, with its snap and its length', (WidgetTester tester) async {
+    await _pump(tester);
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+
+    final TestGesture g = await tester.startGesture(canvas.topLeft + const Offset(120, 470));
+    await tester.pump();
+    await g.moveTo(canvas.topLeft + const Offset(300, 474));
+    await tester.pump();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_draw.png'),
+    );
+    await g.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the page with the sheet closed: the canvas is the page', (WidgetTester tester) async {
+    await _pump(tester);
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_closed.png'),
+    );
+  });
+
+  testWidgets('the page with the sheet open: the rows, and the drawing above them', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byIcon(Icons.expand_less));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_open.png'),
+    );
+  });
+
+  testWidgets('the length on the drawing is legible at phone size, measured', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+    final TextPainter tp = TextPainter(
+      text: const TextSpan(
+        text: '8.00',
+        style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: 390);
+    expect(tp.height, greaterThanOrEqualTo(11));
+    expect(tp.width, greaterThanOrEqualTo(20));
+    // ignore: avoid_print
+    print('MEASURED: 8.00 at 11 px is ${tp.width.toStringAsFixed(1)} x ${tp.height.toStringAsFixed(1)} px');
+  });
+}

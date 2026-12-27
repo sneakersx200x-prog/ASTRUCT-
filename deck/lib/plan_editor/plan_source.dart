@@ -1,0 +1,290 @@
+// Where the drawing reads its walls from, and the only place it writes them to.
+//
+// The drawing is a view. The rows in the project are the building: a wall on the
+// plan is the same row the walls screen prints, and an opening is the same row
+// the openings screen prints. Drawing a wall writes a row; dragging its end
+// writes the same row; typing a number in the rows sheet writes the same row and
+// the line on the plan moves. There is no geometry kept beside the rows, because
+// two copies of one wall is two walls the first time one of them is edited.
+//
+// The rows are read as the maps the project stores, not as a second type that
+// has to be kept in step with them: a field this file does not know about
+// survives a save, and a field added by another screen is read the moment it is
+// written.
+
+import 'dart:ui' show Offset;
+
+import '../engine/input/project/project.dart';
+
+/// The project key the walls screen writes: `walls` / `rows`.
+const String kWallModule = 'walls';
+const String kWallRowsKey = 'rows';
+const String kOpeningRowsKey = 'openings';
+
+/// A wall as the drawing needs it: where it runs, how thick, how high, and
+/// whether anybody has designed it.
+class PlanWall {
+  const PlanWall({
+    required this.id,
+    required this.a,
+    required this.b,
+    required this.thicknessM,
+    required this.heightM,
+    required this.level,
+    required this.designed,
+  });
+
+  final String id;
+  final Offset a, b;
+
+  /// The thickness the plan is drawn at, metres. A wall row that carries no
+  /// thickness is drawn at the 250 mm the walls sheet starts from, and the row
+  /// itself is not changed by being drawn.
+  final double thicknessM;
+  final double heightM;
+
+  /// The storey it stands on, 0 for the ground floor.
+  final int level;
+
+  /// True when the row carries a design. A line drawn on the plan starts with no
+  /// loads, and a wall with no loads has not been designed: it is a place, not a
+  /// member. This is what tells the two apart on the drawing.
+  final bool designed;
+
+  double get lengthM => (b - a).distance;
+  Offset get mid => (a + b) / 2;
+  bool get horizontal => (b.dy - a.dy).abs() < 1e-9;
+}
+
+/// An opening as the drawing needs it: a hole in a named wall, measured from
+/// that wall's own first end.
+class PlanOpening {
+  const PlanOpening({
+    required this.id,
+    required this.wallId,
+    required this.fromM,
+    required this.widthM,
+    required this.heightM,
+    required this.sillM,
+  });
+
+  final String id;
+  final String wallId;
+  final double fromM, widthM, heightM, sillM;
+}
+
+/// Why a row is not on the drawing.
+enum HangKind {
+  /// A coordinate that is not a number.
+  notNumber,
+
+  /// Two ends in the same place: a point is not a wall.
+  noLength,
+
+  /// An opening whose wall is gone.
+  wallGone,
+
+  /// An opening that runs past the end of its wall. This is what a wall looks
+  /// like after it is shortened on the drawing, and it is the reason the opening
+  /// row is kept rather than removed.
+  outsideWall,
+}
+
+/// A row the drawing cannot place, and why. The row is still in the project: the
+/// app does not delete what he typed because it cannot draw it.
+class PlanHanging {
+  const PlanHanging(this.id, this.kind, [this.detail = '']);
+  final String id;
+  final HangKind kind;
+
+  /// The wall that is gone, or the wall's length in metres, depending on [kind].
+  final String detail;
+}
+
+/// What the plan draws, and what it cannot.
+class PlanSource {
+  const PlanSource({
+    required this.walls,
+    required this.openings,
+    required this.hanging,
+  });
+
+  final List<PlanWall> walls;
+  final List<PlanOpening> openings;
+  final List<PlanHanging> hanging;
+
+  bool get isEmpty => walls.isEmpty;
+
+  static const PlanSource none = PlanSource(
+    walls: <PlanWall>[],
+    openings: <PlanOpening>[],
+    hanging: <PlanHanging>[],
+  );
+}
+
+double _num(Object? v) {
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v.trim()) ?? double.nan;
+  return double.nan;
+}
+
+/// The walls the project holds, in the order the rows are in.
+///
+/// A row without both ends is not drawn: a wall in an invented place is worse
+/// than a wall missing, and the walls screen is where a row that has no place
+/// says so. A row with no length is a point and is not drawn either.
+List<Map<String, dynamic>> wallRows(Project? p) {
+  final Object? raw = p?.modules[kWallModule]?[kWallRowsKey];
+  if (raw is! List) return <Map<String, dynamic>>[];
+  return <Map<String, dynamic>>[
+    for (final Object? r in raw)
+      if (r is Map) Map<String, dynamic>.from(r),
+  ];
+}
+
+List<Map<String, dynamic>> openingRows(Project? p) {
+  final Object? raw = p?.modules[kWallModule]?[kOpeningRowsKey];
+  if (raw is! List) return <Map<String, dynamic>>[];
+  return <Map<String, dynamic>>[
+    for (final Object? r in raw)
+      if (r is Map) Map<String, dynamic>.from(r),
+  ];
+}
+
+/// Read the project into what the drawing shows.
+PlanSource planSourceOf(Project? p) {
+  final List<Map<String, dynamic>> rows = wallRows(p);
+  final List<PlanWall> walls = <PlanWall>[];
+  final List<PlanHanging> hanging = <PlanHanging>[];
+
+  for (final Map<String, dynamic> r in rows) {
+    final String id = '${r['id'] ?? ''}';
+    final double x0 = _num(r['x0']), y0 = _num(r['y0']);
+    final double x1 = _num(r['x1']), y1 = _num(r['y1']);
+    if (id.isEmpty) continue;
+    if (x0.isNaN || y0.isNaN || x1.isNaN || y1.isNaN) {
+      hanging.add(PlanHanging(id, HangKind.notNumber));
+      continue;
+    }
+    final Offset a = Offset(x0, y0), b = Offset(x1, y1);
+    if ((b - a).distance < 1e-9) {
+      hanging.add(PlanHanging(id, HangKind.noLength));
+      continue;
+    }
+    final double t = _num(r['t']), h = _num(r['h']);
+    final double level = _num(r['level']);
+    walls.add(
+      PlanWall(
+        id: id,
+        a: a,
+        b: b,
+        thicknessM: t.isNaN || t <= 0 ? 0.25 : t / 1000.0,
+        heightM: h.isNaN || h <= 0 ? 3.0 : h / 1000.0,
+        level: level.isNaN ? 0 : level.round(),
+        designed: _num(r['pu']).isFinite ||
+            _num(r['m2']).isFinite ||
+            _num(r['m1']).isFinite,
+      ),
+    );
+  }
+
+  final Map<String, PlanWall> byId = <String, PlanWall>{
+    for (final PlanWall w in walls) w.id: w,
+  };
+
+  final List<PlanOpening> openings = <PlanOpening>[];
+  for (final Map<String, dynamic> r in openingRows(p)) {
+    final String id = '${r['id'] ?? 'O'}';
+    final String wallId = '${r['wallId'] ?? ''}';
+    final double from = _num(r['from']);
+    final double w = _num(r['width']);
+    final double h = _num(r['height']);
+    final double sill = _num(r['sill']);
+    if (from.isNaN || w.isNaN || h.isNaN || sill.isNaN) {
+      hanging.add(PlanHanging(id, HangKind.notNumber));
+      continue;
+    }
+    final PlanWall? wall = byId[wallId];
+    if (wall == null) {
+      hanging.add(PlanHanging(id, HangKind.wallGone, wallId));
+      continue;
+    }
+    // An opening that runs past the end of its wall is not drawn and is not
+    // removed. It is the same rule the openings screen applies, in the same
+    // words, and it is what happens when a wall is shortened on the drawing.
+    if (from < -1e-9 || from + w > wall.lengthM + 1e-9) {
+      hanging.add(PlanHanging(id, HangKind.outsideWall, wall.lengthM.toStringAsFixed(2)));
+      continue;
+    }
+    openings.add(
+      PlanOpening(
+        id: id,
+        wallId: wallId,
+        fromM: from,
+        widthM: w,
+        heightM: h,
+        sillM: sill,
+      ),
+    );
+  }
+
+  return PlanSource(walls: walls, openings: openings, hanging: hanging);
+}
+
+/// The next wall name the project has not used: W1, W2, ... The name is the
+/// project's, not the drawing's, so a wall drawn here is the wall the walls
+/// screen prints.
+String nextWallId(List<Map<String, dynamic>> rows) {
+  var n = 1;
+  final Set<String> taken = <String>{for (final Map<String, dynamic> r in rows) '${r['id']}'};
+  while (taken.contains('W$n')) {
+    n++;
+  }
+  return 'W$n';
+}
+
+/// One wall row, as the project stores it. Numbers in metres on the plan and in
+/// millimetres on the row, which is the sheet's own unit.
+Map<String, dynamic> wallRow({
+  required String id,
+  required Offset a,
+  required Offset b,
+  double thicknessMm = 250,
+  double heightMm = 3000,
+  int level = 0,
+}) => <String, dynamic>{
+  'id': id,
+  'x0': a.dx,
+  'y0': a.dy,
+  'x1': b.dx,
+  'y1': b.dy,
+  't': thicknessMm,
+  'h': heightMm,
+  'level': level,
+};
+
+/// The rows with [row] written in place of the row of the same name, or added.
+///
+/// A wall keeps its name when it moves: the openings cut into it name it, the
+/// schedule prints it, and a move that renamed the wall would leave every
+/// opening pointing at a wall that no longer exists.
+List<Map<String, dynamic>> withWallRow(
+  List<Map<String, dynamic>> rows,
+  Map<String, dynamic> row,
+) {
+  final List<Map<String, dynamic>> out = <Map<String, dynamic>>[
+    for (final Map<String, dynamic> r in rows) if ('${r['id']}' == '${row['id']}') row else r,
+  ];
+  if (!out.any((Map<String, dynamic> r) => '${r['id']}' == '${row['id']}')) {
+    out.add(row);
+  }
+  return out;
+}
+
+/// The rows without the wall named [id]. Its openings are left where they are:
+/// they become hanging rows that say which wall went, and the building stops
+/// carrying them. Removing them here would be the app deleting what he typed.
+List<Map<String, dynamic>> withoutWallRow(List<Map<String, dynamic>> rows, String id) =>
+    <Map<String, dynamic>>[
+      for (final Map<String, dynamic> r in rows) if ('${r['id']}' != id) r,
+    ];
