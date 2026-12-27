@@ -49,7 +49,7 @@ class _PendingView {
 class SheetComposer {
   SheetComposer({
     required this.frame,
-    this.textMm = 2.5,
+    this.textMm = 2.8,
     this.labelMm = 3.5,
     this.publishWithGaps = false,
   });
@@ -136,7 +136,7 @@ class SheetComposer {
     DxfDocument drawing, {
     double scheduleColumnMm = 70,
     List<String> notes = const [],
-    double textMm = 2.5,
+    double textMm = 2.8,
     double labelMm = 3.5,
   }) {
     final e = drawing.extent;

@@ -177,6 +177,10 @@ class PlatePage {
   static void _dash(PdfGraphics g, DxfEntity e) {
     if (e.lineType == 'DASHED') {
       g.setLineDashPattern([3, 2]);
+    } else if (e.lineType == 'CENTER') {
+      // Long dash, dot, long dash: the axis pattern, so an axis is never read as
+      // an edge of concrete.
+      g.setLineDashPattern([6, 1.6, 1, 1.6]);
     } else {
       g.setLineDashPattern();
     }

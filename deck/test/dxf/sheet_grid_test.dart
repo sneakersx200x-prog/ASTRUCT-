@@ -44,6 +44,23 @@ void main() {
         .toList();
     expect(vertical.length, xs.length);
     expect(horizontal.length, ys.length);
+    // Every axis is a centre line in the file: an axis drawn continuous is an
+    // axis a reader can take for an edge of concrete, and a file that says
+    // CENTER while the page prints solid is the page a man believes.
+    final pairs = dxfPairs(doc.toDxf());
+    var lineCount = 0;
+    for (var i = 0; i < pairs.length; i++) {
+      if (pairs[i].$1 != 0 || pairs[i].$2.trim() != 'LINE') continue;
+      lineCount++;
+      final body = <int, String>{};
+      for (var j = i + 1; j < pairs.length && pairs[j].$1 != 0; j++) {
+        body.putIfAbsent(pairs[j].$1, () => pairs[j].$2.trim());
+      }
+      expect(body[6], 'CENTER',
+          reason: 'an axis line is not a centre line in the file');
+    }
+    expect(lineCount, xs.length + ys.length);
+
     // A fixed room past the plan, not the sheet's edge: 320 units on every axis.
     for (final l in vertical) {
       final low = l.y1 < l.y2 ? l.y1 : l.y2;

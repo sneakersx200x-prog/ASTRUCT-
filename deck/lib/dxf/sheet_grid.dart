@@ -24,7 +24,9 @@ class SheetGrid {
     required this.xs,
     required this.ys,
     this.bubbleMm = 300,
-    this.textHeightMm = 120,
+    // 180 units: the plate re-sets a drawing's words to its own size, and at
+    // 120 an axis letter printed 1.8 mm - under the 2 mm a workshop reads.
+    this.textHeightMm = 180,
     this.overshootMm = 900,
     this.axisRoomMm = 320,
   });
@@ -77,11 +79,13 @@ class SheetGrid {
 
     // The lines first, so a bubble is drawn over its own axis and not under the
     // next one.
+    // A centre line, not a continuous one: the axis of a member is drawn broken
+    // so it is never mistaken for an edge of concrete.
     for (final x in xs) {
-      doc.line(x, bottomTo, x, topTo, layer: layer);
+      doc.line(x, bottomTo, x, topTo, layer: layer, lineType: 'CENTER');
     }
     for (final y in ys) {
-      doc.line(leftTo, y, rightTo, y, layer: layer);
+      doc.line(leftTo, y, rightTo, y, layer: layer, lineType: 'CENTER');
     }
 
     // A bubble at each end of each axis: the reader standing at the head of a
