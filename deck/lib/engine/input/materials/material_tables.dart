@@ -45,6 +45,18 @@ class MortarMix {
   }
 }
 
+/// Cement mortar's density, kN/m3.
+///
+/// ECP 201/2012 table (1-3) «الأوزان النوعية للمواد المختلفة», printed p.20,
+/// under «المونة»: مونة الأسمنت 21 kN/m3 (2100 kg/m3). The rows beside it are
+/// lime 18, cement-and-lime 19, gypsum 14-18 and bitumen-with-sand 17, so the
+/// cement figure is the one a wall's plaster and bedding are weighed with when
+/// the mix is cement; a lime mix is 19 and a gypsum mix is 14-18.
+///
+/// Read on the page image, 2026-12-27. The PDF is a scan with no text layer,
+/// so the row was read from the picture, not from extracted text.
+const double kMortarDensityKnM3 = 21;
+
 /// A brick from `جداول Tables` B146:G151.
 ///
 /// The sheet names its three size columns length, width and height and puts
