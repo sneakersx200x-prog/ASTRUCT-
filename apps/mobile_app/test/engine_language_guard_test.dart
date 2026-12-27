@@ -49,7 +49,7 @@ const _debt = <String, int>{
   // when the eleven system names moved to the dictionary. It only goes down - a
   // guard that is red at its base cannot report the growth it exists to catch.
   // todo-01MATJYK5YT2FTPK5EY2R3BNK6
-  'lib/seismic_engine.dart': 175,
+  'lib/seismic_engine.dart': 155,
   'lib/torsion_engine.dart': 1,
   'lib/wall_engine.dart': 15,
   // 143 -> 138 on 2026-12-27: the two clause 6-8-3-2 notes now go through the

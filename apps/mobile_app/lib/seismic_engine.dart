@@ -737,12 +737,12 @@ List<RegularityCriterion> planRegularity(StoreyPlanGeometry plan) {
       value: shortSide <= 0 ? null : longSide / shortSide,
       limit: 4.00,
       atMost: true,
-      printed: 'L_x/L_y لا يزيد على 4.00',
+      printed: tr('L_x/L_y not more than 4.00'),
     ),
   );
   out.add(
     RegularityCriterion(
-      name: 'البروزات',
+      name: tr('projections'),
       clause: '8-6-3-2',
       page: 'p.130',
       value: plan.projectionAreaM2 == null || plan.storeyAreaM2 <= 0
@@ -750,12 +750,12 @@ List<RegularityCriterion> planRegularity(StoreyPlanGeometry plan) {
           : plan.projectionAreaM2! / plan.storeyAreaM2,
       limit: 0.05,
       atMost: true,
-      printed: 'البروزات لا تزيد على 5٪ من مساحة الدور',
+      printed: tr('projections not more than 5% of the floor area'),
     ),
   );
   out.add(
     RegularityCriterion(
-      name: 'اللامركزية e_o',
+      name: tr('eccentricity e_o'),
       clause: '8-6-3-2',
       page: 'p.130',
       value: plan.eccentricityXM == null || plan.eccentricityYM == null
@@ -766,12 +766,12 @@ List<RegularityCriterion> planRegularity(StoreyPlanGeometry plan) {
             ),
       limit: 0.15,
       atMost: true,
-      printed: 'e_o بين مركز الكتلة ومركز الجساءة لا يزيد على 15٪ من البُعد',
+      printed: tr('e_o between the centre of mass and the centre of stiffness not more than 15% of the dimension'),
     ),
   );
   out.add(
     RegularityCriterion(
-      name: 'جساءة البلاطة',
+      name: tr('slab stiffness'),
       clause: '8-6-3-2',
       page: 'p.130',
       value: plan.diaphragmStiffEnough == null
@@ -779,7 +779,7 @@ List<RegularityCriterion> planRegularity(StoreyPlanGeometry plan) {
           : (plan.diaphragmStiffEnough! ? 1.0 : 0.0),
       limit: 1.0,
       atMost: false,
-      printed: 'بلاطة جساءتها كافية بحيث لا تؤثر على توزيع الأحمال',
+      printed: tr('a slab stiff enough not to affect the load distribution'),
     ),
   );
   return out;
@@ -924,33 +924,33 @@ class SeismicActions {
       );
     }
     if (prestressedBeams == true) {
-      return const VerticalGate(
+      return VerticalGate(
         applies: true,
         caseName: VerticalCase.prestressed,
-        reason: 'كمرات سابقة الإجهاد: البند بيطلبها ليها بلا شرط.',
+        reason: tr('prestressed beams: the clause asks for it with no condition.'),
       );
     }
     if (beamsCarryingColumns == true) {
-      return const VerticalGate(
+      return VerticalGate(
         applies: true,
         caseName: VerticalCase.beamCarryingColumn,
-        reason: 'كمرات حاملة لأعمدة: البند بيطلبها للمباني القائمة.',
+        reason: tr('beams carrying columns: the clause asks for it in existing buildings.'),
       );
     }
     if (baseIsolated == true) {
-      return const VerticalGate(
+      return VerticalGate(
         applies: true,
         caseName: VerticalCase.baseIsolated,
-        reason: 'منشأ معزول زلزالياً: البند بيطلبها له بلا شرط.',
+        reason: tr('a seismically isolated structure: the clause asks for it with no condition.'),
       );
     }
     final unstated = <String>[
       if (avgOverG == null) 'a_vg',
-      if (longestSpanM == null) 'أطول بحر',
-      if (longestCantileverM == null) 'أطول كابولي',
-      if (prestressedBeams == null) 'الكمرات سابقة الإجهاد',
-      if (beamsCarryingColumns == null) 'الكمرات الحاملة للأعمدة',
-      if (baseIsolated == null) 'العزل الزلزالي',
+      if (longestSpanM == null) tr('longest span'),
+      if (longestCantileverM == null) tr('longest cantilever'),
+      if (prestressedBeams == null) tr('prestressed beams'),
+      if (beamsCarryingColumns == null) tr('beams carrying columns'),
+      if (baseIsolated == null) tr('seismic isolation'),
     ];
     if (unstated.isNotEmpty) {
       return VerticalGate(
@@ -1494,10 +1494,10 @@ extension SeismicRun on SeismicActions {
       );
     }
 
-    need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123');
+    need(i.soil != null, tr('soil class'), '8-4-2-2', 'p.123');
     need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
-    need(i.importance != null, 'مجموعة الأهمية', 'table 8-9', 'p.149');
-    need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
+    need(i.importance != null, tr('importance group'), 'table 8-9', 'p.149');
+    need(i.system != null, tr('structural system'), 'table 8-8', 'p.155');
     if (i.system != null && i.system!.hasDuctilityLevels) {
       need(
         i.ductility != null,
@@ -1513,10 +1513,10 @@ extension SeismicRun on SeismicActions {
       'p.134',
     );
     need(i.storeys.isNotEmpty, 'أدوار المبنى بأحمالها', '8-7-1', 'p.134');
-    need(i.regularInPlan != null, 'انتظام المسقط الأفقي', '8-6-3-2', 'p.129');
+    need(i.regularInPlan != null, tr('regularity in plan'), '8-6-3-2', 'p.129');
     need(
       i.regularInElevation != null,
-      'انتظام المسقط الرأسي',
+      tr('regularity in elevation'),
       '8-6-3-3',
       'p.130',
     );
