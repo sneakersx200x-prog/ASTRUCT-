@@ -191,7 +191,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       _ProjectRow(
                         project: p,
                         open: app.project?.id == p.id,
-                        building: app.project?.id == p.id ? _buildingLine(app) : null,
+                        building: app.project?.id == p.id ? _buildingLine(app, p).dims : null,
+                        mark: app.project?.id == p.id ? _buildingLine(app, p).mark : null,
                         onOpen: _busy ? null : () => _open(p),
                         onRename: _busy ? null : () => _rename(p),
                         onDelete: _busy ? null : () => _delete(p),
@@ -208,20 +209,44 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
   }
 
-  /// The building behind the open project, from its own model. This is the
-  /// line that proves the store loaded the project and not just its name.
-  String _buildingLine(AppState app) {
-    final m = app.model;
-    if (m == null) return tr('No building yet: the project holds no geometry');
+  /// The building behind the open project, from the project's own record.
+  ///
+  /// Not from `AppState.model`: that returns null while the project has not
+  /// entered its loads, and this card used to replace a man's dimensions with
+  /// that refusal. A man opening his list of projects wants to see his
+  /// projects; a missing load is a mark beside the dimensions, not their place.
+  ///
+  /// The geometry is read from the same keys `AppState.model` reads, so the
+  /// card and the design cannot disagree about how many floors there are.
+  ({String dims, String? mark}) _buildingLine(AppState app, Project p) {
+    final List<double> x = p.numbers('model', 'xSpans', const <double>[]);
+    final List<double> y = p.numbers('model', 'ySpans', const <double>[]);
+    final double? floors = p.maybeNumber('model', 'floors');
+    if (x.isEmpty || y.isEmpty || floors == null) {
+      return (
+        dims: tr('No building yet: the project holds no geometry'),
+        mark: null,
+      );
+    }
+    final double width = x.fold(0.0, (double a, double b) => a + b);
+    final double depth = y.fold(0.0, (double a, double b) => a + b);
     // Width and depth are named, not multiplied. "15.0 × 12.0" in an Arabic row
     // turns over - the two numbers and the sign are all neutral, so the run
     // takes the paragraph's direction and reads as the other building - and a
     // dimension read backwards is a wrong dimension.
-    return trf('Floors {0} · width {1} m · depth {2} m', <String>[
-      '${m.floors}',
-      m.widthM.toStringAsFixed(1),
-      m.depthM.toStringAsFixed(1),
+    final String dims = trf('Floors {0} · width {1} m · depth {2} m', <String>[
+      floors.round().toString(),
+      width.toStringAsFixed(1),
+      depth.toStringAsFixed(1),
     ]);
+    // The reason, by key, so the mark says what is missing rather than that
+    // something is. The geometry is here, so every remaining gap is an input
+    // the design needs and the project has not entered.
+    final List<String> gaps = app.modelGaps;
+    return (
+      dims: dims,
+      mark: gaps.isEmpty ? null : '${tr('loads missing')}: ${gaps.join(' · ')}',
+    );
   }
 }
 
@@ -280,6 +305,7 @@ class _ProjectRow extends StatelessWidget {
     required this.project,
     required this.open,
     required this.building,
+    this.mark,
     required this.onOpen,
     required this.onRename,
     required this.onDelete,
@@ -289,6 +315,10 @@ class _ProjectRow extends StatelessWidget {
   final Project project;
   final bool open;
   final String? building;
+
+  /// What the design is still waiting for, beside the dimensions: the project
+  /// has its geometry and has not entered a load, and the card says which.
+  final String? mark;
   final VoidCallback? onOpen;
   final VoidCallback? onRename;
   final VoidCallback? onDelete;
@@ -340,6 +370,15 @@ class _ProjectRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 11, color: t.muted, height: 1.35),
           ),
+          if (mark != null) ...<Widget>[
+            const SizedBox(height: 3),
+            Text(
+              mark!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10.5, color: t.amber, height: 1.3),
+            ),
+          ],
           const SizedBox(height: 6),
           Row(
             children: <Widget>[

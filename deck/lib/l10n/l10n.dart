@@ -1598,6 +1598,7 @@ const Map<String, String> _ar = {
   'from the brick density, the thickness and the plaster on both faces':
       'من كثافة الطوب والسماكة والمحارة على الوشين',
   'not said': 'مش متقال',
+  'loads missing': 'أحمال ناقصة',
   'from the kind and the thickness': 'من النوع والسماكة',
   'Topping ts': 'التسميكة ts',
   'Rib width b': 'عرض العصب b',
