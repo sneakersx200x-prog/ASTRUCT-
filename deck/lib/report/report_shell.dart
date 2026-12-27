@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'identity.dart';
 import 'arabic_shape.dart';
+import 'citation.dart';
 import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
@@ -763,9 +764,18 @@ class ReportShell {
     String value,
     String unit,
     String source,
-    String tag,
-  ) {
+    String tag, {
+    /// Where the number came from. A row that says nothing is a number the
+    /// reader has to take on trust, so the default is the honest one: not
+    /// established, printed as a dash.
+    SourceKind sourceKind = SourceKind.engine,
+  }) {
     final arabic = DocLang.isArabic(lang);
+    final String sourceCell = Citation(
+      kind: sourceKind,
+      clause: '',
+      detail: source,
+    ).forLang(lang);
     final boxes = <pw.Widget>[
       pw.SizedBox(
         // An Arabic label is longer than the English it translates, and at the
