@@ -1652,7 +1652,7 @@ extension SeismicRun on SeismicActions {
         // is what makes that visible on the paper.
         notes.add(
           'a_g = ${_g(ag)} g · table (8-2-a) p.116 «${_zoneCell(entry.zone)}» '
-          '· \u2066${entry.governorate}\u2069',
+          '· \u200E${entry.governorate}\u200E',
         );
       }
     }

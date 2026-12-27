@@ -464,9 +464,9 @@ class Levels {
             // of digits and signs around it reorder: it printed as
             // "15.500 = 13.334 + 28.834". Each run is isolated left to right
             // so the line reads roof, minus, floor, equals, difference.
-            : '\u2066${levelText(roof)} \u2212 ${levelText(ffl)} = '
-                  '${readingText(roof - ffl)} m\u2069 against the sum of the '
-                  'heights, \u2066${readingText(sum)} m\u2069'
+            : '\u200E${levelText(roof)} \u2212 ${levelText(ffl)} = '
+                  '${readingText(roof - ffl)} m\u200E against the sum of the '
+                  'heights, \u200E${readingText(sum)} m\u200E'
                   '${closes == true ? '' : ': the two do not agree'}',
       ),
     );

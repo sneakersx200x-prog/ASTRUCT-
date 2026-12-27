@@ -276,7 +276,7 @@ TextStyle _sub(SheetPalette p) => TextStyle(fontSize: 11, color: p.muted);
 /// Wraps a cell's text in a first-strong isolate: the cell's own direction
 /// follows its content, so a mixed value like «0 من 12» keeps the reading
 /// order the string was written in, whatever the column's direction is.
-String _iso(String text) => '\u2068$text\u2069';
+String _iso(String text) => '\u200E$text\u200E';
 
 /// Shrinks a cell's text to fit its column instead of cutting it off: a
 /// column that ends in an ellipsis reads as work that stopped halfway.
@@ -306,7 +306,7 @@ class _Row extends StatelessWidget {
         // The figure and its unit are one left-to-right run inside the
         // Arabic word, so a limit never reads "kN·m 112.5".
         : '${tr(check.rule == BoardRule.floor ? 'min' : 'max')} '
-              '\u2066$rawLimit\u2069';
+              '\u200E$rawLimit\u200E';
     final label = TextStyle(fontSize: 13, color: p.ink);
     final value = label.copyWith(fontWeight: FontWeight.w800);
     final small = TextStyle(fontSize: 11, color: p.muted);

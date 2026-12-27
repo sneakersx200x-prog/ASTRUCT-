@@ -300,7 +300,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
               // the working reads backwards, so the line is isolated left to
               // right: the words and the numbers stay in the order they were
               // written.
-              source: '\u2066${c.detail}\u2069',
+              source: '\u200E${c.detail}\u200E',
             ),
         ],
         if (_tab == 1) ...[

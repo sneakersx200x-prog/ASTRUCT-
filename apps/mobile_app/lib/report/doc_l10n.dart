@@ -170,7 +170,7 @@ const Map<String, String> docAr = {
       'الشيت ده مالوش اسم مشروع، فمش ممكن يتأرشف ولا يترد على مشروع. ادّي المشروع اسم والشيت هيطبعه في بلوك العنوان.',
   'Every layer here is the borehole log as entered, in the order it was entered, with the level the founding depth gives it. The capacity on the first sheet is the sum of these layers; nothing on this page is a design.':
       'كل طبقة هنا هي سجل الجسة زي ما اتكتب، بالترتيب اللي اتكتب بيه، وبالمنسوب اللي عمق التأسيس بيديه. والقدرة في الشيت الأول هي مجموع الطبقات دي؛ ومفيش أي حاجة في الصفحة دي تصميم.',
-  'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.': 'الورقة دي مفيهاش اسم مشروع، فمش ممكن تتحفظ في ملف ولا ترجع لحاجة. سمّي المشروع، والورقة هتطبعه في بلوك العنوان.',
+  
   'REVIEW: a check on this wall has no verdict at all, so the wall is not closed':
       'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',
 
@@ -196,10 +196,8 @@ const Map<String, String> docAr = {
       'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',
   'from the column bars, cl {}{}{}{}-c, p {}{}':
       'من أسياخ العمود، البند {}{}{}{}-c، ص {}{}',
-  'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. Ld = {} mm.':
-      'حدود الهندسة: {} (كود البناء، مش ECP {}). الحديد العلوي فوق الركيزة: العزم هناك سالب. Ld = {} مم.',
-  'ECP {}{} has no stair clause: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}. Geometry limits: {} (the building code, not ECP {}). The steel over a support is at the top face: the moment there is negative. Landing bars: Ld = {} mm straight, {} mm with a {} deg hook, {} mm available (bearing {} plus a {} mm support).':
-      'ECP {}{} مفيش فيه بند للسلم: القلبة بتتصمم كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}. حدود الهندسة: {} (كود البناء، مش ECP {}). حديد فوق الركيزة بيبقى في الوش العلوي: العزم هناك سالب. أسياخ الهبوط: Ld = {} مم مستقيم، و{} مم بخطاف {} درجة، والمتاح {} مم (ارتكاز {} زائد {} مم ركيزة).',
+  
+  
   "Bars, links, section and cover are the section schedule's own row for {}. The bar mark on this drawing is the mark on that row.": 'الحديد والكانات والقطاع والغطاء هم نفس صف جدول القطاعات للعنصر {}. وعلامة السيخ على الرسم هي العلامة اللي على الصف ده.',
   'Dimension lines print the section in millimetres. The link is the dashed line; the bars are the filled circles, each at the cover, the link and half a bar from the face.': 'خطوط الأبعاد بتحط القطاع بالمليمتر. الكانة هي الخط المتقطع، والأسياخ هي الدواير المليانة، كل سيخ على الغطاء والكانة ونص قطر من الوش.',
   'Column drawing {}': 'رسم العمود {}',
@@ -636,19 +634,16 @@ const Map<String, String> docAr = {
   // The split sheets, in Arabic: the titles and captions the page split added
   // printed English on an Arabic set until these lines existed, and the
   // coverage test that guards them was the one test nobody ran.
-  'Sections and bars (beams)': 'القطاعات والأسياخ (كمرات)',
-  'every beam line the set designs, with the bars it was given':
-      'كل خط كمرة المجموعة صممته، بالأسياخ اللي اتاخدت له',
-  'on the sheet before this one': 'في الورقة اللي قبل دي',
+  
+  
+  
   'One row per beam line, with its bars. Column groups: the sheet before. Footings: the sheet after.': 'صف لكل خط كمرة، بأسياكه. مجموعات الأعمدة: الورقة اللي قبل. القواعد: الورقة اللي بعد.',
-  'Foundation and piles (soil profile)': 'الأساسات والخوازيق (قطاع التربة)',
-  'Borehole {} · the layers the capacity was taken from':
-      'الجسة {} · الطبقات اللي القدرة اتاخدت منها',
+  
+  
   'The log as entered, with the founding level. Sheet one\'s capacity is their sum; nothing here is a design.': 'السجل زي ما اتسجل بمنسوب التأسيس. قدرة الورقة الأولى مجموعهم؛ ومفيش هنا تصميم.',
-  '{} of the log': '{} من السجل',
-  'Loads (each beam line)': 'الأحمال (كل خط كمرة)',
-  'the load every beam line was designed against, moment and shear':
-      'الحمل اللي كل خط كمرة اتصمم عليه، عزم وقص',
+  
+  
+  
   'Each line\'s arithmetic adds up. Shear uses his Q, a different slab load: it sizes the stirrups.':
       'حساب كل سطر بيجمع. القص بحمله الـQ، حمل بلاطة تاني: بيسيّز الكانات.',
   'after the {} % redistribution on this line':
