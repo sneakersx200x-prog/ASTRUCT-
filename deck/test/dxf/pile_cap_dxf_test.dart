@@ -260,7 +260,9 @@ void main() {
     // measured on its left edge, so its line has to stand clear of that edge:
     // a depth line on the edge reads as a member with no depth on the sheet.
     final xs = dims.map((d) => double.parse(d[10]!)).toList();
-    expect(xs.where((x) => x < sectionX - 500 && x > sectionX - 2000), isNotEmpty,
+    // Clear of the member by more than an arrow is long, and near enough that
+    // it reads as that member's dimension rather than a frame around the view.
+    expect(xs.where((x) => x < sectionX - 250 && x > sectionX - 900), isNotEmpty,
         reason: 'the depth dimension stands out from the cap');
     // And the arrows are in the file, as filled triangles.
     expect(entitiesOf(dxf, 'SOLID').length, dims.length * 2,

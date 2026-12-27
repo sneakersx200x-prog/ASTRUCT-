@@ -1942,7 +1942,7 @@ const Map<String, String> _ar = {
   'upper landing bottom, straight into the flight':
       'بسطة علوية سفلية، داخلة في القلبة على استقامتها',
   'BAR': 'السيخ',
-  'CUT': 'الطول',
+  'CUT': 'طول القص',
   'not counted': 'غير معدود',
   'steel {0} kg': 'الحديد {0} kg',
   'horizontal, each face': 'أفقي، كل وش',

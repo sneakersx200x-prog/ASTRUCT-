@@ -394,7 +394,7 @@ class PileCapDxf {
   ///
   /// One number for every dimension on the drawing: two members on one plate
   /// whose depth lines stand at different distances read as two drawings.
-  static const double _dimGap = 700;
+  static const double _dimGap = 350;
   static const double _arrowMm = 60;
 
   double _labels(
