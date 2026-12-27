@@ -1693,7 +1693,8 @@ ElementSchedule stairElementSchedule(
     for (final m in d.marks)
       BarScheduleRow(
         mark: '$code-${m.mark}',
-        role: '${m.role}, ${m.position}',
+        role: m.role,
+        position: m.position,
         diameterMm: m.diameterMm,
         spacingMm: m.spacingMm,
         cutMm: m.cutLengthMm,

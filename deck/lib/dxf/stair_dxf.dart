@@ -306,7 +306,7 @@ class StairDxf {
     // a label nobody reads. It goes in the band between the top of the flight
     // and the SECTION A-A title.
     doc.text(
-      'THETA ${design.thetaDeg.toStringAsFixed(2)} deg',
+      language.say('THETA {0} deg', [design.thetaDeg.toStringAsFixed(2)]),
       x: run * 0.34,
       y: rise + 420,
       heightMm: 75,
@@ -330,7 +330,7 @@ class StairDxf {
       layer: _layerDims,
     );
     doc.text(
-      'WAIST t = ${_whole(t)}',
+      language.say('WAIST t = {0}', [_whole(t)]),
       x: shoulder.x,
       y: shoulder.y - 60,
       heightMm: 75,
@@ -445,9 +445,16 @@ class StairDxf {
       size: 150,
     );
     row(
-      'THETA ${design.thetaDeg.toStringAsFixed(2)} deg   '
-      'RISE ${_whole(_rise)}   RUN ${_whole(_run)}   '
-      'GOING ${_whole(_g)}   RISER ${_whole(_r)}',
+      language.say(
+        'THETA {0} deg   RISE {1}   RUN {2}   GOING {3}   RISER {4}',
+        [
+          design.thetaDeg.toStringAsFixed(2),
+          _whole(_rise),
+          _whole(_run),
+          _whole(_g),
+          _whole(_r),
+        ],
+      ),
     );
 
     final main = StairBars.main(input, design);

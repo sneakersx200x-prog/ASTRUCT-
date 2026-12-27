@@ -7,21 +7,8 @@
 # the engine (stair_bars.dart, stair_detailing.dart) and need the same language
 # parameter the drawing now takes.
 #
-# 17 lines, 27 December 2026.
-THETA 29.88 deg
-THETA 29.88 deg   RISE 1750   RUN 3000   GOING 300   RISER 175
-WAIST t = 150
-bottom
-clause, nosing
-distribution, across the flight, bottom
-flight, bottom
+# 4 lines, 27 December 2026.
 going
-kink, horizontal in the top landing,
-landing bottom, both ways, bottom
-landing top over the flight edge, top
 main bottom, cranked up at the bottom
-nosing bar, one per step, practice — no
 per stair, 2 flights, 3.20 m floor
 to floor, 175 mm riser and 300 mm
-top over the support, both ends, top
-upper landing bottom, straight into the

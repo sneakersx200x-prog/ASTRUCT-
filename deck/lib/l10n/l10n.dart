@@ -1861,6 +1861,14 @@ const Map<String, String> _ar = {
   // are already in this file for the walls' rows; these are the four headers,
   // the word for a row with no number, and the steel line.
   'MARK': 'العلامة',
+  'THETA {0} deg': 'زاوية الميل {0} deg',
+  'WAIST t = {0}': 'سمك الشاحط t = {0}',
+  'THETA {0} deg   RISE {1}   RUN {2}   GOING {3}   RISER {4}':
+      'زاوية الميل {0} deg   ارتفاع القلبة {1}   النائم {2}   النائمة {3}   القائمة {4}',
+  'going': 'النائمة',
+  'main bottom, cranked up at the bottom':
+      'رئيسي سفلي، مرفوع عند القاع',
+  'nosing': 'نائمة',
   // The stair's rows: where each bar sits, in the drawing's own words.
   'distribution, across the flight': 'توزيع، بعرض القلبة',
   'hanger at each riser, two per step': 'معلّق عند كل قائمة، اتنين لكل درجة',

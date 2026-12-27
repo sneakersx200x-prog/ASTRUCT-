@@ -313,6 +313,7 @@ class BarScheduleRow {
   const BarScheduleRow({
     required this.mark,
     required this.role,
+    this.position = '',
     required this.diameterMm,
     required this.shape,
     required this.cutMm,
@@ -329,6 +330,7 @@ class BarScheduleRow {
   const BarScheduleRow.uncounted({
     required this.mark,
     required this.role,
+    this.position = '',
     required this.cannotCount,
     this.rule = '',
     this.gap,
@@ -345,6 +347,13 @@ class BarScheduleRow {
 
   /// Where the bar sits, in words: 'bottom, short', 'main, per column'.
   final String role;
+
+  /// Where the bar sits, when the element names it separately from the role:
+  /// a stair's mark says 'main bottom, cranked up at the bottom' and then
+  /// 'bottom'. The two are kept apart so the plate joins them in its own
+  /// language and its own order - a row that arrives already joined is a row
+  /// whose word order was decided in English.
+  final String position;
 
   final double diameterMm;
 

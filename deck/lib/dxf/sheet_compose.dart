@@ -569,9 +569,15 @@ class SheetComposer {
         // exists; the plate asks the dictionary for it. One key per role, shared
         // by every element's column, so a beam and a wall do not name the same
         // bar two ways.
-        final under = frame.language.say(
-          r.counted ? r.role : r.cannotCount,
-        );
+        // The plate joins the role and the place, in its own order and with its
+        // own comma: the engine hands them over apart so the sentence is not
+        // already written in English when it reaches the paper.
+        final said = frame.language.say(r.counted ? r.role : r.cannotCount);
+        final place = frame.language.say(r.position);
+        final under = place.isEmpty
+            ? said
+            : '$said${frame.language == SheetLanguage.arabic ? '، ' : ', '}'
+                  '$place';
         y -= frame.u(3.4);
         y = _wrapped(doc, under, left, y, frame.u(1.9), widthMm);
         y -= frame.u(0.8);
