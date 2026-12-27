@@ -77,6 +77,34 @@ void main() {
     composer.schedule(schedule);
 
     final doc = composer.build();
+
+    // The paper the site gets, in Arabic, written beside the DXF so the layout
+    // can be looked at. It is never the delivered DXF: AutoCAD breaks the
+    // Arabic encoding, so the file of record stays English and this one is a
+    // preview of the printed sheet.
+    if (!refused) {
+      final preview = Directory('/tmp/astruct-dxf/preview')
+        ..createSync(recursive: true);
+      final ar = SheetComposer(
+        frame: SheetFrame(
+          paper: paper,
+          title: title,
+          number: number,
+          scale: scale!.label,
+          project: 'Building A',
+          date: DateTime(2026, 12, 27),
+          level: level,
+          notes: [
+            for (final n in notes) SheetFrame.arabicOf(n) ?? n,
+          ],
+          unitsPerMm: scale.denominator,
+          language: SheetLanguage.arabic,
+        ),
+      )..place(view, label: label, scale: scale);
+      ar.schedule(schedule);
+      File('${preview.path}/$number-ar.dxf')
+          .writeAsStringSync(ar.build().toDxf());
+    }
     if (refused) {
       // The element's design has not given every row a number yet, so the plate
       // is written for the record and is not a plate of the set.
