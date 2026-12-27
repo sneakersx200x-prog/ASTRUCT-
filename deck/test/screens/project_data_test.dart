@@ -40,9 +40,9 @@ void main() {
     )));
     await tester.pump();
 
-    await tester.tap(find.text('350').first);
+    await tester.tap(find.text('35').first);
     await tester.pump();
-    expect(p.maybeNumber('slab', 'fcu'), 350);
+    expect(p.maybeNumber('slab', 'fcu'), 35);
 
     await tester.tap(find.text('420').first);
     await tester.pump();
@@ -50,7 +50,7 @@ void main() {
 
     // The engines read the same keys.
     final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));
-    expect(m.fcu, 350);
+    expect(m.fcu, 35);
     expect(m.fy, 420);
   });
 

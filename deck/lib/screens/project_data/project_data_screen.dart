@@ -20,6 +20,17 @@ import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 
+/// The grades, in MPa.
+///
+/// Egypt says 250 and 300 for concrete, and those numbers are kg/cm2: 250
+/// kg/cm2 is 24.5 MPa. A field declared in MPa with kg/cm2 choices is a field
+/// that designs on 250 MPa - concrete that does not exist - for a reader who
+/// pressed a button he read as 25. The engine reads MPa, so the choices are MPa.
+const List<double> kConcreteGradesMpa = <double>[20, 25, 30, 35, 40, 45, 50];
+const List<double> kSteelGradesMpa = <double>[240, 400, 420, 500];
+const List<double> kBarDiametersMm = <double>[10, 12, 16, 20, 25];
+const List<double> kColumnCoversMm = <double>[25, 30, 35, 40, 50];
+
 /// One project value: the common values as choices, and the field for a grade
 /// that comes from the design rather than from the list.
 class ProjectChoice extends StatefulWidget {
@@ -296,7 +307,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 label: tr('Concrete grade'),
                 module: 'slab',
                 keyName: 'fcu',
-                choices: const <double>[250, 300, 350, 400],
+                choices: kConcreteGradesMpa,
                 unit: 'MPa',
                 project: p,
                 save: widget.save,
@@ -306,7 +317,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 label: tr('Steel grade'),
                 module: 'slab',
                 keyName: 'fy',
-                choices: const <double>[240, 400, 420, 500],
+                choices: kSteelGradesMpa,
                 unit: 'MPa',
                 project: p,
                 save: widget.save,
@@ -316,7 +327,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 label: tr('Bar diameter'),
                 module: 'slab',
                 keyName: 'barDia',
-                choices: const <double>[10, 12, 16, 20, 25],
+                choices: kBarDiametersMm,
                 unit: 'mm',
                 project: p,
                 save: widget.save,
@@ -326,7 +337,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 label: tr('Column cover'),
                 module: 'cover',
                 keyName: 'column',
-                choices: const <double>[25, 30, 35, 40, 50],
+                choices: kColumnCoversMm,
                 unit: 'mm',
                 project: p,
                 save: widget.save,
