@@ -114,8 +114,8 @@ SpacingRequirement spacingRequirement({
       ? 'الحزمة: المطلوب أكبر من القطر المكافئ ${_iso(_mm(bundleEquivalentMm))}، ومن '
             '${_iso('١٫٥')} × المقاس ${_iso(_mm(byAgg))}، ومن المقاس زائد ${_iso('١٥')} '
             'مم. الحاكم ${_iso(_mm(required))} مم.'
-      : 'السيخ المفرد: المطلوب أكبر من قطر السيخ ${_iso(_mm(byBar))}، ومن ${_iso('١٫٥')} '
-            '× المقاس ${_iso(_mm(byAgg))}. الحاكم ${_iso(_mm(required))} مم.';
+      : 'المطلوب أكبر من قطر السيخ (${_iso(_mm(byBar))} مم) وأكبر من ${_iso('١٫٥')} × '
+            'المقاس الاسمي (${_iso(_mm(byAgg))} مم) ← ${_iso(_mm(required))} مم.';
 
   return SpacingRequirement(
     requiredMm: _ceilRequirement(required),

@@ -4059,13 +4059,13 @@ const Map<String, String> _ar = {
   'Fire resistance period': 'مدة مقاومة الحريق',
   'Nominal aggregate size': 'مقاس الركام الاسمي',
   'Least column dimension': 'أقل بعد للعمود',
-  'Inputs C32 · table 2-25': 'Inputs C32 · جدول ٢-٢٥',
-  'Inputs C33 · table 2-26': 'Inputs C33 · جدول ٢-٢٦',
-  'Inputs C34 · table 2-28': 'Inputs C34 · جدول ٢-٢٨',
+  'Inputs C32 · table 2-25': 'Inputs C32 · جدول \u20662-25\u2069',
+  'Inputs C33 · table 2-26': 'Inputs C33 · جدول \u20662-26\u2069',
+  'Inputs C34 · table 2-28': 'Inputs C34 · جدول \u20662-28\u2069',
   'Inputs C35': 'Inputs C35',
-  'the fire rule 2-39': 'قاعدة الإطفاء ٢-٣٩',
-  'table 2-26': 'جدول ٢-٢٦',
-  'table 2-28': 'جدول ٢-٢٨',
+  'the fire rule 2-39': 'قاعدة الإطفاء \u20662-39\u2069',
+  'table 2-26': 'جدول \u20662-26\u2069',
+  'table 2-28': 'جدول \u20662-28\u2069',
   // The four wall-thickness notes: the engine holds the keys now, so the same
   // sentence reads in either language.
   'cl 6-8-3-2 is not due: the wall is stated as not part of the seismic-resisting system (6-8-3-1(b)), so the only thickness condition is the simplified-method gate 6-5-2-1-2-ج: {0} mm': 'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة 6-5-2-1-2-ج: {0} مم.',
@@ -4137,6 +4137,8 @@ const Map<String, String> _ar = {
   'passes': 'مطابق',
   'fails': 'مش مطابق',
   'review': 'مراجعة',
+  'not saved in the project file, so the values below are defaults: {0}': 'مش محفوظة في ملف المشروع، فالقيم اللي تحت افتراضية: {0}',
+  'every cover value is saved in the project file': 'كل قيم الغطاء محفوظة في ملف المشروع',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -212,8 +212,12 @@ class _InputsScreenState extends State<InputsScreen> {
               SectionCard(
                 title: tr('COVER'),
                 subtitle: covers.complete
-                    ? tr('every cover value is in the project')
-                    : trf('missing: {0}', <String>[covers.unset.map(tr).join(' · ')]),
+                    ? tr('every cover value is saved in the project file')
+                    : trf(
+                        'not saved in the project file, so the values below are '
+                        'defaults: {0}',
+                        <String>[covers.unset.map(tr).join(' · ')],
+                      ),
                 child: _coverTable(context, t, covers.covers, governing),
               ),
               const SizedBox(height: 18),
@@ -466,7 +470,13 @@ class _InputsScreenState extends State<InputsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    c.limitMm == null ? '—' : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                    // A row nobody could compute prints words, not a zero: '0 / 30'
+                    // reads as a measured zero gap between bars.
+                    c.missingInput
+                        ? tr('not computed')
+                        : (c.limitMm == null
+                              ? '—'
+                              : '${_num(c.actualMm)} / ${_num(c.limitMm!)}'),
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
@@ -494,7 +504,12 @@ class _InputsScreenState extends State<InputsScreen> {
         children: <Widget>[
           Expanded(child: Text(what, style: ts(context, size: 12.5))),
           if (governs) ...<Widget>[Tag(tr('governs')), const SizedBox(width: 8)],
-          Text(value, style: ts(context, size: 12.5, color: t.muted)),
+          Text(
+            // A spacing nobody entered is not a zero: '0 / 30' reads as a
+            // measured zero, and a zero gap between bars is not a design.
+            value,
+            style: ts(context, size: 12.5, color: t.muted),
+          ),
         ],
       ),
     );
