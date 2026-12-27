@@ -1640,6 +1640,74 @@ DxfDocument columnDetailsSheet({
   return doc;
 }
 
+
+/// The support zone of one beam, at 1:20: the tight link spacing over the
+/// confine zone and the wide one beyond it, with the zone dimensioned.
+///
+/// This is the one view the elevation and the section cannot give: the section
+/// says how many legs a link has, the elevation says the beam runs, and neither
+/// says where the spacing changes. A bender who cannot see the change sets the
+/// tight spacing over the whole span, or the wide one over the support.
+void _supportZoneDetail(
+  DxfDocument doc, {
+  required ShopSheet sheet,
+  required double atX,
+  required double atY,
+  required double widthMm,
+  required double depthMm,
+  required double sSupMm,
+  required double sMaxMm,
+  required double btMm,
+  required double barMm,
+  required String label,
+}) {
+  const scale = 20.0;
+  final k = 100 / scale;
+  final w = btMm * k;
+  final h = depthMm * k;
+  // The beam over the support, and the support itself under it.
+  doc.rect(atX, atY, w, h, layer: DxfLayers.concrete);
+  doc.rect(atX - 150 * k * 0.5, atY - 300 * k * 0.5, 150 * k, 300 * k * 0.5,
+      layer: DxfLayers.concrete);
+  // The links: at the tight spacing over the zone, and the first wide one past
+  // it, so the change is drawn and not only written.
+  final inset = 25 * k;
+  for (var at = sSupMm; at <= btMm; at += sSupMm) {
+    doc.line(atX + at * k, atY + inset, atX + at * k, atY + h - inset,
+        layer: DxfLayers.links);
+  }
+  if (sMaxMm > 0) {
+    for (var at = btMm + sMaxMm; at <= btMm + sMaxMm * 2; at += sMaxMm) {
+      doc.line(atX + at * k, atY + inset, atX + at * k, atY + h - inset,
+          layer: DxfLayers.links);
+    }
+  }
+  // The bars, top and bottom.
+  doc.line(atX, atY + inset, atX + w, atY + inset, layer: DxfLayers.bars);
+  doc.line(atX, atY + h - inset, atX + w, atY + h - inset,
+      layer: DxfLayers.bars);
+  // The zone, dimensioned, and what changes at its end.
+  doc.dimension(
+    a: DxfPoint(atX, atY),
+    b: DxfPoint(atX + w, atY),
+    axis: DxfDimAxis.x,
+    lineAtMm: atY - 120 * k,
+    layer: DxfLayers.dims,
+    textHeightMm: sheet.smallMm,
+    arrowMm: sheet.smallMm * 0.6,
+    // The drawing is at 1:20, so the measured length is five times the zone:
+    // the number printed is the zone itself, in millimetres.
+    textOverride: btMm.toStringAsFixed(0),
+  );
+  doc.text(
+    label,
+    x: atX,
+    y: atY + h + sheet.smallMm * 2.0,
+    heightMm: sheet.smallMm,
+    layer: DxfLayers.title,
+  );
+}
+
 /// S-07: the beam details. One elevation and section for each distinct beam
 /// size, drawn from the element module's own drawing at 1:1 and scaled onto the
 /// sheet, with every beam line's bars in the sheet's schedule.
@@ -1682,21 +1750,69 @@ DxfDocument beamDetailsSheet({
         purpose: 'top bars',
       ),
     );
-    rows.add(
-      BarRow(
-        mark: '${line.name} LINKS',
-        diaMm: d.design.stirrupBarMm,
-        count: (spanMm / d.design.stirrupSpacingMm).ceil(),
-        spacingMm: d.design.stirrupSpacingMm,
-        lengthMm:
-            2 * (d.design.widthMm + d.design.depthMm) +
-            2 * 10 * d.design.stirrupBarMm,
-        purpose: 'links',
-        shape: BarShape.stirrup,
-        legsMm: [d.design.widthMm, d.design.depthMm],
-        hookMm: 10 * d.design.stirrupBarMm,
-      ),
-    );
+    // The links in two rows, because the beam has two spacings and the engine
+    // designs two: the tight one over the confine zone at each support, the
+    // wide one between. One row over the whole span at the tight spacing is a
+    // quantity the design never made - it pays for steel that is not there and
+    // it tells the bender there is one spacing where there are two.
+    final sSup = d.design.stirrupSpacingMm;
+    final sMax = d.design.stirrupMaxSpacingMm > 0
+        ? d.design.stirrupMaxSpacingMm
+        : sSup;
+    final clearSpanMm = spanMm;
+    // The confine zone at a support: the lesser of half the clear span and
+    // twice the beam's depth. The engine computes it; the plate states it.
+    final btMm = math.min(clearSpanMm / 2, 2 * d.design.depthMm);
+    final cutMm =
+        2 * (d.design.widthMm + d.design.depthMm) +
+        2 * 10 * d.design.stirrupBarMm;
+    final twoZones = sSup > 0 && sMax > 0 && (sMax - sSup).abs() > 0.5;
+    if (!twoZones && sSup > 0) {
+      rows.add(
+        BarRow(
+          mark: '${line.name} LINKS',
+          diaMm: d.design.stirrupBarMm,
+          count: (clearSpanMm / sSup).ceil(),
+          spacingMm: sSup,
+          lengthMm: cutMm,
+          purpose: 'links, one spacing over the span',
+          shape: BarShape.stirrup,
+          legsMm: [d.design.widthMm, d.design.depthMm],
+          hookMm: 10 * d.design.stirrupBarMm,
+        ),
+      );
+    }
+    if (twoZones) {
+      rows.add(
+        BarRow(
+          mark: '${line.name} LINK-S',
+          diaMm: d.design.stirrupBarMm,
+          count: (2 * (btMm / sSup).ceil()).toInt(),
+          spacingMm: sSup,
+          lengthMm: cutMm,
+          purpose: 'links, support zone',
+          shape: BarShape.stirrup,
+          legsMm: [d.design.widthMm, d.design.depthMm],
+          hookMm: 10 * d.design.stirrupBarMm,
+        ),
+      );
+    }
+    final midRun = clearSpanMm - 2 * btMm;
+    if (twoZones && midRun > 0) {
+      rows.add(
+        BarRow(
+          mark: '${line.name} LINK-M',
+          diaMm: d.design.stirrupBarMm,
+          count: (midRun / sMax).ceil(),
+          spacingMm: sMax,
+          lengthMm: cutMm,
+          purpose: 'links, between the support zones',
+          shape: BarShape.stirrup,
+          legsMm: [d.design.widthMm, d.design.depthMm],
+          hookMm: 10 * d.design.stirrupBarMm,
+        ),
+      );
+    }
   }
 
   final sheet = ShopSheet(
@@ -1852,15 +1968,47 @@ DxfDocument beamDetailsSheet({
       layer: DxfLayers.text,
     );
     ly -= labelH * 1.6;
+    // What the links are: one spacing when the design gives one, two when it
+    // gives two. A caption that promises a change the schedule does not carry
+    // is a bender looking for a zone that is not there.
+    final linksText =
+        (d.design.stirrupMaxSpacingMm - d.design.stirrupSpacingMm).abs() <= 0.5
+        ? 'LINKS Ø${d.design.stirrupBarMm.round()} @ '
+              '${d.design.stirrupSpacingMm.round()} c/c over the span   '
+              'As min ${d.design.asMinMm2.round()} mm2'
+        : 'LINKS Ø${d.design.stirrupBarMm.round()} @ '
+              '${d.design.stirrupSpacingMm.round()} c/c over the support zone, '
+              '@ ${d.design.stirrupMaxSpacingMm.round()} between   '
+              'As min ${d.design.asMinMm2.round()} mm2';
     doc.text(
-      'LINKS Ø${d.design.stirrupBarMm.round()} @ '
-      '${d.design.stirrupSpacingMm.round()} c/c   '
-      'As min ${d.design.asMinMm2.round()} mm2',
+      linksText,
       x: cx,
       y: ly,
       heightMm: labelH,
       layer: DxfLayers.text,
     );
+
+    // The third view, in the space under the elevation: where the spacing
+    // changes. Drawn once, on the beam that governs its size.
+    final hasTwoZones = (d.design.stirrupMaxSpacingMm - d.design.stirrupSpacingMm).abs() > 0.5;
+    if (i == 0 && hasTwoZones) {
+      final btMm = math.min(spanMm, 2 * d.design.depthMm);
+      _supportZoneDetail(
+        doc,
+        sheet: sheet,
+        atX: cx,
+        atY: cy - labelH * 12,
+        widthMm: d.design.widthMm,
+        depthMm: d.design.depthMm,
+        sSupMm: d.design.stirrupSpacingMm,
+        sMaxMm: d.design.stirrupMaxSpacingMm,
+        btMm: btMm,
+        barMm: d.design.stirrupBarMm,
+        label: '${d.name}   SUPPORT ZONE 1:20   '
+            'LINKS @ ${d.design.stirrupSpacingMm.round()} over '
+            '${btMm.round()}, @ ${d.design.stirrupMaxSpacingMm.round()} beyond',
+      );
+    }
   }
 
   return doc;
