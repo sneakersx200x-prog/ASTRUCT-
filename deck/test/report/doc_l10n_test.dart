@@ -11,8 +11,13 @@ void main() {
   final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
 
   test('every value in the report dictionary is Arabic', () {
+    // A formula or a unit is not a sentence and has no language: 'As,min / As,max'
+    // and '{} kN / {} N/mm²' are the same on both sides. What must not appear is a
+    // value with Latin words in it and no Arabic - a sentence nobody translated.
+    final RegExp latin = RegExp(r'[A-Za-z]{3,}');
     final List<String> english = docAr.entries
-        .where((MapEntry<String, String> e) => !arabic.hasMatch(e.value))
+        .where((MapEntry<String, String> e) =>
+            !arabic.hasMatch(e.value) && latin.hasMatch(e.value))
         .map((MapEntry<String, String> e) => e.key)
         .toList();
     expect(english, isEmpty,
@@ -24,6 +29,10 @@ void main() {
     for (final FileSystemEntity e in Directory('lib/report').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       if (e.path.endsWith('doc_l10n.dart')) continue;
+      // identity.dart carries his credit line character for character from the
+      // workbook, and deliberately does not go through the dictionary: routed
+      // through it, the sheet printed a second, backwards credit line.
+      if (e.path.endsWith('report/identity.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;
