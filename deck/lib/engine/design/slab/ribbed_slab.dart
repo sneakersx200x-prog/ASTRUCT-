@@ -868,9 +868,9 @@ RibSteel? ribSteelFor({
     thicknessMm: depthMm,
     fy: fy,
     fcu: fcu,
-    steelClass: SlabSteelClass.highStrength,
-  )!;
-  final asMin = perMetre * ribWidthMm / 1000;
+    steelClass: slabSteelClassForFy(fy),
+  );
+  final asMin = (perMetre ?? 0) * ribWidthMm / 1000;
   final asFlex = flexureAs(mRib, d, fcd, fyd, b: ribWidthMm);
   final over = asFlex.isInfinite || asFlex.isNaN;
   return RibSteel(
@@ -1072,22 +1072,28 @@ ToppingSteel? toppingSteelFor({
     thicknessMm: toppingMm,
     fy: fy,
     fcu: fcu,
-    steelClass: SlabSteelClass.highStrength,
-  )!;
+    steelClass: slabSteelClassForFy(fy),
+  );
   final over = asFlex.isInfinite || asFlex.isNaN;
+  // A grade with no steel class has no floor, and a topping sized without one
+  // is a topping sized by the smaller of two floors nobody chose.
+  final minPerM = asMin ?? 0;
   return ToppingSteel(
     momentKNmPerM: m,
     asFlexureMm2PerM: over ? double.infinity : asFlex,
-    asMinMm2PerM: asMin,
-    governedByMinimum: !over && asFlex <= asMin,
+    asMinMm2PerM: minPerM,
+    governedByMinimum: !over && asFlex <= minPerM,
     distributionMeshMm2PerM: 3 * 3.141592653589793 * 3 * 3,
     basis:
         'topping: the app flexureAs on a one-metre strip spanning the clear '
         'space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per '
         'metre',
-    missing:
-        'the distribution steel perpendicular to the ribs is the distribution-steel rule of 6-1 (one clause with lettered items, no numbered sub-clauses) and '
-        'that clause is not read in this app, so it is not included',
+    missing: asMin == null
+        ? 'the minimum steel is not computed: f_y ${fy.toStringAsFixed(0)} is '
+              'not a grade the code sorts into mild or high-strength steel, and '
+              'the class decides the floor'
+        : 'the distribution steel perpendicular to the ribs is the distribution-steel rule of 6-1 (one clause with lettered items, no numbered sub-clauses) and '
+              'that clause is not read in this app, so it is not included',
   );
 }
 

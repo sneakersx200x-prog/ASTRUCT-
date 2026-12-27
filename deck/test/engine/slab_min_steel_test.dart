@@ -104,6 +104,69 @@ void main() {
     expect(b / a, closeTo(300 / 200, 1e-9));
   });
 
+  group('the class comes from the grade', () {
+    test('240 and 280 are mild, 360 and above are deformed', () {
+      expect(slabSteelClassForFy(240), SlabSteelClass.mild);
+      expect(slabSteelClassForFy(280), SlabSteelClass.mild);
+      expect(slabSteelClassForFy(360), SlabSteelClass.highStrength);
+      expect(slabSteelClassForFy(420), SlabSteelClass.highStrength);
+      expect(slabSteelClassForFy(500), SlabSteelClass.highStrength);
+    });
+
+    test('a grade between 280 and 360 has no class', () {
+      expect(slabSteelClassForFy(300), isNull);
+      expect(slabSteelClassForFy(320), isNull);
+      expect(slabSteelClassForFy(359), isNull);
+    });
+
+    test('fy 280 at 200 mm is 500 mm2/m, not 428.6', () {
+      final a = minimumSlabSteelPerMeterMm2(
+        thicknessMm: 200,
+        fy: 280,
+        fcu: 30,
+        steelClass: slabSteelClassForFy(280),
+      )!;
+      expect(a, closeTo(500, 1e-9));
+      // What the app applied before the class existed: 0.6 A_c / f_y.
+      expect(0.6 * 1000 * 200 / 280, closeTo(428.571, 0.001));
+    });
+
+    test('fy 240 at 200 mm is 500 either way', () {
+      final mild = minimumSlabSteelPerMeterMm2(
+        thicknessMm: 200,
+        fy: 240,
+        fcu: 30,
+        steelClass: slabSteelClassForFy(240),
+      )!;
+      expect(mild, closeTo(500, 1e-9));
+      expect(0.6 * 1000 * 200 / 240, closeTo(500, 1e-9));
+    });
+
+    test('fy 400 is 300 at fcu 30 and 360 at fcu 40', () {
+      for (final (fcu, expected) in [(30.0, 300.0), (40.0, 360.0)]) {
+        final v = minimumSlabSteelPerMeterMm2(
+          thicknessMm: 200,
+          fy: 400,
+          fcu: fcu,
+          steelClass: slabSteelClassForFy(400),
+        )!;
+        expect(v, closeTo(expected, 1e-9), reason: 'fcu $fcu');
+      }
+    });
+
+    test('fy 320 has no class and so no minimum', () {
+      expect(
+        minimumSlabSteelPerMeterMm2(
+          thicknessMm: 200,
+          fy: 320,
+          fcu: 30,
+          steelClass: slabSteelClassForFy(320),
+        ),
+        isNull,
+      );
+    });
+  });
+
   test('the sweep: the function agrees with the four-term max it replaced', () {
     // The old form, term for term, with the duplicated 0.6 A_c / f_y kept: the
     // point of the sweep is that the duplicate was dead and that removing it

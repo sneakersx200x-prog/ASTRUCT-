@@ -48,6 +48,22 @@ double kKlimFor(double fy, {bool redistribution = true}) {
 /// slab at f_y 350 would need 0.25% and would be given 0.171%.
 enum SlabSteelClass { mild, highStrength }
 
+/// The steel class a grade implies, or null when the grade is not one the code
+/// prints a class for.
+///
+/// The clause divides the world in two: ordinary mild steel at 0.25%, and
+/// high-strength deformed bars at 0.15 to 0.18%. The grades of the code's own
+/// table are 240 and 280 (mild) and 360 and above (deformed). A grade between
+/// 280 and 360 is not one of the code's, and a slab on it is refused with the
+/// reason rather than given the smaller floor: 0.6/320 is 0.188% and the mild
+/// floor is 0.25%, so guessing here under-designs the slab by a quarter.
+SlabSteelClass? slabSteelClassForFy(double fy) {
+  if (fy <= 0) return null;
+  if (fy <= 280) return SlabSteelClass.mild;
+  if (fy >= 360) return SlabSteelClass.highStrength;
+  return null;
+}
+
 /// The minimum steel of a slab, per metre of width, in mm2, from cl. 6-2-1-2-3.
 ///
 /// One function for the three slab engines and the ribbed topping: the clause

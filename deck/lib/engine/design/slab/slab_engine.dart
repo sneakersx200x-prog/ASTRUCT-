@@ -269,8 +269,8 @@ PanelResult designOneWayPanel({
     thicknessMm: thickness,
     fy: fy,
     fcu: fcu,
-    steelClass: SlabSteelClass.highStrength,
-  )!;
+    steelClass: slabSteelClassForFy(fy),
+  );
   final ratio = otherSpanM <= 0
       ? 0.0
       : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
@@ -318,6 +318,30 @@ PanelResult designOneWayPanel({
   final c = continuity.clamp(0, 2);
   final mPos = wu * spanM * spanM / kOcPos[c];
   final mNeg = c == 0 ? 0.0 : wu * spanM * spanM / kOcNeg[c];
+  if (asMinPerMetreMm2 == null) {
+    // The class decides the floor and the grade has no class: 0.25% for mild,
+    // 0.15 to 0.18% for high-strength. A grade between 280 and 360 is not one
+    // of the code's, and the panel is refused rather than given the smaller.
+    return PanelResult(
+      spanM: spanM,
+      ratio: ratio,
+      applicable: true,
+      note:
+          'the minimum steel is not computed: f_y ${fy.toStringAsFixed(0)} is '
+          'not a grade the code sorts into mild or high-strength steel, and the '
+          'class decides whether the floor is 0.25% or 0.15 to 0.18% of A_c',
+      mPos: mPos,
+      mNeg: mNeg,
+      asPos: 0,
+      asNeg: 0,
+      asMinPerMetreMm2: 0,
+      muLim: kKlimFor(fy) * fcd * 1000 * d * d / 1e6,
+      q: 0,
+      qcu: 0,
+      minThickness: minThickness,
+      thickness: thickness,
+    );
+  }
   final asPos = maxOf2(flexureAs(mPos, d, fcd, fyd), asMinPerMetreMm2);
   final asNeg = mNeg <= 0
       ? 0.0

@@ -612,12 +612,31 @@ FlatSlabSteel flatSlabSteelFor({
   // cl. 6-2-1-2-3 through the one function in k_limits.dart. The deformed-bar
   // floor is applied because the app has no steel-class input; the mild-steel
   // floor is 0.25% and is not applied.
+  final steelClass = slabSteelClassForFy(fy);
   final asMin = minimumSlabSteelPerMeterMm2(
     thicknessMm: thicknessMm,
     fy: fy,
     fcu: fcu,
-    steelClass: SlabSteelClass.highStrength,
-  )!;
+    steelClass: steelClass,
+  );
+  if (asMin == null) {
+    // The grade is not one the clause prints a class for, and the class picks
+    // the floor: 0.25% for mild, 0.15 to 0.18% for deformed. A grade between
+    // them is refused rather than given the smaller of the two.
+    return FlatSlabSteel(
+      moment: moment,
+      asRequiredMm2: 0,
+      asProvidedMm2: 0,
+      barDiaMm: 0,
+      spacingMm: 0,
+      note: _fmt(
+        'the minimum steel is not computed: f_y {0} is not a grade the code '
+        'sorts into mild or high-strength steel, and the class decides whether '
+        'the floor is 0.25% or 0.15 to 0.18% of A_c',
+        [fy.toStringAsFixed(0)],
+      ),
+    );
+  }
   final asFlex = flexureAs(moment.momentPerMetreKnm, dMm, fcd, fyd);
   if (asFlex.isInfinite) {
     return FlatSlabSteel(
