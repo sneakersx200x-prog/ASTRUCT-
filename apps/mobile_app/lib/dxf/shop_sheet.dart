@@ -82,6 +82,13 @@ class BarRow {
     return areaM2 * (lengthMm / 1000) * 7850 * count * quantity;
   }
 
+  /// The diameter prints as Ø, never as the word 'phi'. The sheet's Latin face
+  /// carries Ø, so it prints as the symbol a bar schedule is read with; the
+  /// word 'phi' was what got written while the writer had no symbol for it, and
+  /// a man on site reads 'phi 16' as a word, not as a bar. One symbol for the
+  /// whole set: the schedule, the callouts, the notes and the bending schedule
+  /// all print Ø, so the same bar is never written two ways on one sheet.
+  ///
   /// The mark as it prints: the mark, and the count when more than one element
   /// carries it.
   String get printedMark {
