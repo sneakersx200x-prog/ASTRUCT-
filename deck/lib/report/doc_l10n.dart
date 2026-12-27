@@ -176,6 +176,7 @@ const Map<String, String> docAr = {
   'reaction influence line': 'خط تأثير رد الفعل',
   'influence lines of the beam': 'خطوط تأثير الكمرة',
   'values read off the lines above': 'القيم مقروءة من الخطوط فوق',
+  'values at the section {0} m': 'القيم عند القطاع {0} m',
   'line': 'الخط',
   'max': 'أقصى',
   'min': 'أدنى',

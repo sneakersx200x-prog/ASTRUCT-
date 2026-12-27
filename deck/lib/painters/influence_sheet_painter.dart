@@ -66,22 +66,21 @@ class InfluenceSheetPainter extends CustomPainter {
     return v.toStringAsFixed(3);
   }
 
-  /// The table as it is drawn: what the line is, its extreme value, the unit.
-  /// A line that goes below the axis gets a second row, because the trough of a
-  /// shear line is a design value and not a detail of the picture.
+  /// The table as it is drawn: what the line is, its value, its unit.
+  ///
+  /// A line that jumps at the section is one line with two values, not two
+  /// lines: written as two rows it reads as two sections.
   List<List<String>> tableRows() {
     final rows = <List<String>>[];
-    // The unit belongs to the quantity, not to the sheet: a moment is counted
-    // in metres per unit load, a shear and a reaction are a ratio of one load
-    // and carry no unit at all.
-    String unitOf(InfluenceLine l) =>
-        l.label.startsWith('M') ? ordinateUnit : '';
     for (final l in lines) {
-      rows.add([l.label, _n(l.maxValue), unitOf(l)]);
-      if (l.minValue.abs() > 1e-9 &&
-          (l.minValue - l.maxValue).abs() > 1e-9) {
-        rows.add([l.label, _n(l.minValue), unitOf(l)]);
-      }
+      final unit = l.label.startsWith('M') ? ordinateUnit : '';
+      final jumps = l.minValue.abs() > 1e-9 &&
+          (l.minValue - l.maxValue).abs() > 1e-9;
+      rows.add([
+        l.label,
+        jumps ? '${_n(l.maxValue)} / ${_n(l.minValue)}' : _n(l.maxValue),
+        unit,
+      ]);
     }
     return rows;
   }
@@ -155,30 +154,31 @@ class InfluenceSheetPainter extends CustomPainter {
       ..strokeWidth = 0.7;
     var y = tableTop;
     if (tableTitle != null) {
-      _text(canvas, tableTitle!, Offset(size.width - pad, y + 6),
-          align: TextAlign.right, color: t.text, size: 10);
-      y += 14;
+      _text(canvas, tableTitle!, Offset(size.width - pad, y + 7),
+          align: TextAlign.right, color: t.text, size: 9.5);
+      y += 16;
     }
     final heads = tableHeadings.length == 3
         ? tableHeadings
-        : const ['section', 'value', 'unit'];
-    // A table in Arabic runs the other way: the name column at the right and
-    // the numbers to its left. Laid out left to right, the Arabic headings sat
-    // over the wrong columns.
+        : const ['line', 'value', 'unit'];
+    // One direction for the whole table: the headings sit exactly over the
+    // columns they name, and in Arabic the name column is the right-hand one.
     final rtl = heads.any(_isArabic);
-    final colX = rtl
-        ? [size.width - pad, size.width * 0.45, size.width * 0.25]
-        : [pad, size.width * 0.55, size.width * 0.75];
-    final cellAlign = rtl ? TextAlign.right : TextAlign.left;
+    final anchors = rtl
+        ? [size.width - pad, size.width * 0.62, size.width * 0.26]
+        : [pad, size.width * 0.44, size.width * 0.80];
+    final aligns = rtl
+        ? const [TextAlign.right, TextAlign.right, TextAlign.right]
+        : const [TextAlign.left, TextAlign.left, TextAlign.left];
     for (var r = 0; r <= rows.length; r++) {
       final ry = y + r * rowH;
       final cells = r == 0 ? heads : rows[r - 1];
-      for (var c = 0; c < cells.length && c < colX.length; c++) {
+      for (var c = 0; c < cells.length && c < anchors.length; c++) {
         _text(
           canvas,
           cells[c],
-          Offset(colX[c], ry + rowH / 2),
-          align: cellAlign,
+          Offset(anchors[c], ry + rowH / 2),
+          align: aligns[c],
           color: r == 0 ? t.muted : t.text,
           size: 8.5,
         );
