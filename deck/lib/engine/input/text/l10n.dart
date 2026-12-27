@@ -4327,6 +4327,7 @@ const Map<String, String> _units = {
   'N/mm²': 'ن/مم\u200E\u200E²',
   'MPa': 'م.ب',
   'no.': '',
+  'h': 'ساعة',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is
