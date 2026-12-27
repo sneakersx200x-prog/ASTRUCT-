@@ -94,8 +94,10 @@ class PileCapDxf {
     // The title follows the notes instead of standing at a fixed -2600: the
     // seismic sentence grew a line, and the title rule crossed its last line.
     final labelsEnd = _labels(doc, x: sectionX, y: 0, l: l, w: w, along: along);
-    _title(doc, width: sectionX + l + 900, at: labelsEnd - 500);
-    _frameContent(doc);
+    if (sheet) {
+      _title(doc, width: sectionX + l + 900, at: labelsEnd - 500);
+      _frameContent(doc);
+    }
 
     return doc;
   }
