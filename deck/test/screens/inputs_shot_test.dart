@@ -9,7 +9,9 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/inputs/floors_section.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/screens/beams/beams_screen.dart';
+import 'package:astruct/screens/columns/columns_screen.dart';
 import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
@@ -116,6 +118,29 @@ void main() {
     )));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/beams_screen.png'));
+  });
+
+  testWidgets('columns screen, no grades', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    useLanguageForSession('ar');
+    await tester.pumpWidget(_app(SizedBox(
+      height: 860,
+      child: ColumnsScreen(
+        model: BuildingModel(
+          xSpans: <double>[5, 5],
+          ySpans: <double>[6],
+          floors: 2,
+          storeyHeightM: 3.5,
+          storeyHeights: <double>[3.5, 3.0],
+          columnSideM: 0.5,
+          beamWidthM: 0.25,
+          slabThicknessM: 0.14,
+        ),
+        config: const ColumnsConfig(),
+      ),
+    )));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/columns_screen.png'));
   });
 
   testWidgets('floors section, storeys that differ', (WidgetTester tester) async {

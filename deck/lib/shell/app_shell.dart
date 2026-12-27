@@ -6,6 +6,7 @@ import '../screens/inputs_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/beams/beams_screen.dart';
+import '../screens/columns/columns_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
@@ -44,6 +45,8 @@ class AppShell extends StatelessWidget {
             ? const SlabScreen()
             : app.navId == 'beams'
             ? const BeamsScreen()
+            : app.navId == 'columns'
+            ? const ColumnsScreen()
             : PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
