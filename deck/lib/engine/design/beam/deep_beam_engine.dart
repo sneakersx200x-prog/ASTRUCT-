@@ -157,10 +157,10 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
   // Eq [4-56-هـ] with the cracked limit of 0.23 sqrt(f_cu/gamma_c).
   final crackedCap = 0.23 * _sqrt(i.fcuNPerMm2 / i.gammaC);
   final qcuCracked = qcuCapped < crackedCap ? qcuCapped : crackedCap;
-  // A q_su under a pascal is zero: the demand sits on the cracked capacity and
-  // what is left is the arithmetic, not a steel requirement.
-  final qsuRaw = qu - qcuCracked;
-  final qsu = qsuRaw.abs() < 1e-6 ? 0.0 : qsuRaw;
+  // Reported as it comes out, never clamped: a q_su at or under zero says the
+  // concrete alone carries the shear, and a negative one is a real reading
+  // about the section, not an arithmetic leftover to be tidied away.
+  final qsu = qu - qcuCracked;
 
   final deltaH = deepBeamDeltaH(spanToDepth);
   final deltaV = deepBeamDeltaV(spanToDepth);
