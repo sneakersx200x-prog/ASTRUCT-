@@ -148,12 +148,27 @@ void main() {
       final text = e.doc.toDxf();
       expect(text, contains(e.number), reason: '${e.name} carries its number');
       // The scale is two cells now: the label and the ratio, not one sentence.
+      // A sheet whose views each carry their own scale says AS NOTED instead,
+      // and then every view on it has to name its scale.
       expect(text, contains('SCALE'), reason: '${e.name} carries a scale');
+      final hasRatio =
+          RegExp(r'^\s*1:\d+\s*$', multiLine: true).hasMatch(text);
+      final asNoted = RegExp(r'^\s*AS NOTED\s*$', multiLine: true)
+          .hasMatch(text);
       expect(
-        RegExp(r'^\s*1:\d+\s*$', multiLine: true).hasMatch(text),
+        hasRatio || asNoted,
         isTrue,
-        reason: '${e.name} prints the scale it is drawn at',
+        reason: '${e.name} prints the scale it is drawn at, or AS NOTED',
       );
+      if (asNoted) {
+        final views = RegExp(r'(ELEVATION|SECTION|PLAN|DETAIL) 1:\d+')
+            .allMatches(text);
+        expect(
+          views,
+          isNotEmpty,
+          reason: '${e.name} says AS NOTED and names no view scale',
+        );
+      }
       // A sheet with no bars carries no schedule: a header over nothing reads
       // as a sheet with no steel in it.
       if (e.name != 'cover' && e.name != 'notes') {

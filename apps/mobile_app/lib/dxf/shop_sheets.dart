@@ -1822,6 +1822,9 @@ DxfDocument beamDetailsSheet({
     number: page == 0 ? 'S-07' : 'S-07${String.fromCharCode(96 + page)}',
     title: page == 0 ? 'BEAM DETAILS' : 'BEAM DETAILS (CONT.)',
     scale: 100,
+    // Every view on this sheet is dimensioned at its own scale, and each one
+    // says which beside it.
+    viewsHaveOwnScales: true,
     revision: revision,
     date: date,
     isDemo: isDemo,

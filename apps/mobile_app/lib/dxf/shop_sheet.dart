@@ -232,6 +232,7 @@ class ShopSheet {
     required this.number,
     required this.title,
     required this.scale,
+    this.viewsHaveOwnScales = false,
     int? drawingScale,
     this.notesWmm = 88.0,
     SheetPaper? paper,
@@ -257,6 +258,10 @@ class ShopSheet {
 
   /// 1:100 is [scale] = 100.
   final int scale;
+
+  /// True when the views on this sheet each print their own scale, so the
+  /// title block says AS NOTED instead of naming one ratio for all of them.
+  final bool viewsHaveOwnScales;
 
   /// The scale the drawing on this sheet is actually drawn at, printed in the
   /// title block: 50 means 1:50. [scale] is units per printed millimetre and
@@ -480,6 +485,7 @@ class ShopSheet {
     drawingScale: drawingScale,
     paper: paper,
     notToScale: notToScale,
+    viewsHaveOwnScales: viewsHaveOwnScales,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -981,6 +987,7 @@ void drawTitleBlock(
   required int scale,
   SheetPaper paper = SheetPaper.a3,
   bool notToScale = false,
+  bool viewsHaveOwnScales = false,
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
@@ -1104,8 +1111,14 @@ void drawTitleBlock(
   cell(3, 0, 0.34, 'الراسم / DRAWN', kAppName);
   cell(3, 0.34, 0.67, 'المراجع / CHECKED', '—');
   cell(3, 0.67, 1.0, 'التاريخ / DATE', stamp);
+  // A sheet whose views each carry their own scale states that, and not one
+  // ratio: S-07 draws an elevation at 1:50 and its section at 1:10 on the same
+  // plate, and a title block reading "1:100" beside them is a number the sheet
+  // contradicts three lines up.
   cell(4, 0, 0.34, 'مقياس الرسم / SCALE',
-      notToScale ? 'N.T.S.' : '1:${drawingScale ?? scale}');
+      notToScale
+          ? 'N.T.S.'
+          : (viewsHaveOwnScales ? 'AS NOTED' : '1:${drawingScale ?? scale}'));
   cell(4, 0.34, 0.67, 'رقم اللوحة / SHEET No.', number);
   cell(4, 0.67, 1.0, 'الإصدار / REV', revision);
   cell(5, 0, 0.5, 'الكود / CODE', 'ECP 203-2025');
