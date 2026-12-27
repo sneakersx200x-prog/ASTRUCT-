@@ -1251,16 +1251,34 @@ class FootingsDesign {
     //   MAX(300, MIN(F,G), ft_min, IF(fy<=280,35,ft_dev)*d_c + cov_f + 1.5*d_f,
     //       CEILING(AD + cov_f + 1.5*d_f, 50))
     //
-    // The dowel term is the one that was taken out, and it is back. cl 6-7-1
-    // (p.6-69) sizes a footing on 300 mm, the smaller column dimension and
-    // punching/shear, and says nothing about anchoring a dowel - that reading is
-    // written up as a question in docs/ rather than applied silently here. What
-    // decided it is that the app contradicts itself without it: it computes
-    // [FootingResult.requiredEmbedmentMm], 40 phi of column bar plus the cover
-    // and the depth to the steel, prints 714 mm as the embedment the dowel
-    // needs, and then ships a 450 mm pad. A design that reports a requirement it
-    // does not provide is unsafe in the one number nobody would look for, and it
-    // is also why his pads are 714 where ours were 450 to 600.
+    // TWO CLAUSES, and the thickness takes the larger of them. They were read
+    // as one, and that is what took this term out and put it back.
+    //
+    //   cl 6-7-1 item 5, p.6-69: a reinforced footing is at least 300 mm, never
+    //   less than the smaller column dimension, and enough for the shear
+    //   (4-2-2-1) and the punching (4-2-2-3-3). It says NOTHING about anchoring
+    //   a dowel, so the reading of it that gives 400 mm is a correct reading of
+    //   6-7-1 and not the whole rule for a thickness.
+    //
+    //   cl 4-2-5-1 (ج), p.4-51 with Table 4-9 on p.4-53: the development length
+    //   of a deformed bar in tension or compression is 40 phi or 300 mm,
+    //   whichever is greater - 640 mm on a 16 mm column bar. That is a
+    //   requirement on the LENGTH the bar is embedded, and the concrete below
+    //   the column face is what provides it.
+    //
+    // A 450 mm pad gives 450 - 50 - 24 = 376 mm below the column face against
+    // the 640 mm the dowel needs, and the app knew it: [FootingResult.
+    // requiredEmbedmentMm] printed 640 and the report printed "the dowel is bent
+    // and the tail is 264 mm" while the pad shipped at 450. A design that
+    // reports a requirement it does not provide is unsafe in the one number
+    // nobody would look for. The term below is what closes it, it is his
+    // sheet's own AE term, and at 40 phi it makes the straight dowel work:
+    // 714 - 50 - 24 = 640, exactly what 4-2-5-1 asks.
+    //
+    // A BENT dowel with alpha from Table 4-7 is the alternative the code allows
+    // and would let a 450 mm pad work. That is a design decision, not a default,
+    // and it is not taken here: a straight dowel is simpler, safer, and what his
+    // sheet builds.
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
@@ -1616,6 +1634,11 @@ class FootingsDesign {
       'punching': punch,
       'shear': shear,
       'flexure': flex,
+      // The dowel's development length, cl 4-2-5-1 (ج) with Table 4-9: 40 phi
+      // plus the cover and the depth to the steel. It is a candidate for the
+      // same reason the other three are - the thickness takes the largest - and
+      // naming it here is what lets the row say which clause set the depth.
+      'anchorage': c.dowelCompressionMm + c.coverMm + c.barDepthMm,
       'minimum': math.max(
         300,
         math.max(c.minThicknessMm, math.min(f.columnBMm, f.columnHMm)),

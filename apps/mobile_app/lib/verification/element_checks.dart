@@ -756,6 +756,7 @@ String _thicknessClauseAr(String governs) => switch (governs) {
   'punching' => ' — بند 4-2-2-3 ص.4-25 (معادلات 4-46-أ/ب/ج)',
   'shear' => ' — بند 4-2-2-2 ص.4-25 (معادلة 4-29 ص.4-19)',
   'flexure' => ' — بند 6-7-2-3 ص.6-70',
+  'anchorage' => ' — بند 4-2-5-1 (ج) ص.4-51 وجدول 4-9 ص.4-53 (40φ)',
   _ => ' — بند 6-7-1 ص.6-69',
 };
 
@@ -763,6 +764,7 @@ String _thicknessClauseEn(String governs) => switch (governs) {
   'punching' => ' — cl 4-2-2-3, p.4-25 (Eq 4-46-a/b/c)',
   'shear' => ' — cl 4-2-2-2, p.4-25 (Eq 4-29, p.4-19)',
   'flexure' => ' — cl 6-7-2-3, p.6-70',
+  'anchorage' => ' — cl 4-2-5-1 (ج), p.4-51 with Table 4-9, p.4-53 (40 φ)',
   _ => ' — cl 6-7-1, p.6-69',
 };
 

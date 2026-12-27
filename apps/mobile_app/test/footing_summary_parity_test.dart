@@ -122,33 +122,31 @@ void main() {
         expect(r.code, code);
         expect(r.sizeBM, closeTo(_hisSizeB[i], 0.005), reason: '$code B');
         expect(r.sizeLM, closeTo(_hisSizeL[i], 0.005), reason: '$code L');
-        // Old: 714 on every one of his footings, and d 640. New: the clause's
-        // maximum, 450-550, and d with it. The sheet's numbers stay visible.
+        // His 714 and his d: 40 phi of dowel (cl 4-2-5-1 ج, Table 4-9) plus
+        // the cover and the depth to the steel, against 6-7-1's 300 mm,
+        // column, shear and punching. The larger governs and it is the dowel.
         expect(
           r.thicknessMm,
-          lessThan(_hisThickness[i] - 100),
-          reason:
-              '$code thickness: engine ${r.thicknessMm}, his sheet '
-              '${_hisThickness[i]} - the 200 mm his sheet added was the '
-              "dowel's 40 phi, which cl 6-7-1 does not put in the thickness",
+          closeTo(_hisThickness[i].toDouble(), 1e-9),
+          reason: '$code thickness: engine ${r.thicknessMm}, his ${_hisThickness[i]}',
         );
         expect(
           r.dActualMm,
-          lessThan(_hisDepth[i].toDouble()),
+          closeTo(_hisDepth[i].toDouble(), 1e-9),
           reason:
               '$code d actual: engine ${r.dActualMm}, his sheet '
               '${_hisDepth[i]}',
         );
-        // The steel is not smaller: the shallower section carries less moment,
-        // so flexure governs where the minimum used to. Both numbers named.
+        // And the steel areas are his: on the same thickness the section
+        // carries the same moment, so nothing is left to differ.
         expect(
           (r.asB - _hisAsB[i]).abs(),
-          greaterThan(1.0),
+          lessThan(1.0),
           reason: '$code As B: engine ${r.asB}, his sheet ${_hisAsB[i]}',
         );
         expect(
           (r.asL - _hisAsL[i]).abs(),
-          greaterThan(1.0),
+          lessThan(1.0),
           reason: '$code As L: engine ${r.asL}, his sheet ${_hisAsL[i]}',
         );
       }

@@ -76,22 +76,30 @@ void main() {
       ],
     ).results.single;
 
-    // The thickness is the same at every class: 500 mm, the column's own
-    // dimension, which is the clause's governing term here.
-    for (final cls in [1, 2, 3, 4]) {
-      expect(design(cls).thicknessMm, 500, reason: 'class $cls thickness');
-    }
-    // The cover still costs the dowel depth: a thicker cover leaves less room
-    // below the column face, so the tail grows class by class.
-    final tails = [1, 2, 3, 4].map((c) => design(c).dowelTailMm).toList();
-    for (var i = 1; i < tails.length; i++) {
+    // The cover moves the thickness, and the embedment stays. 4-2-5-1 (ج) asks
+    // for 40 phi = 640 mm below the column face; the thickness is 640 plus the
+    // cover and the depth to the steel, so a bigger cover is a thicker footing
+    // for the same bar - 676 mm at class 1 against 681 at class 4 on a 16 mm
+    // dowel. The old assertion had the cover eating the tail because the
+    // thickness was fixed at the column's 500 mm, which left 640 - 376 = 264 mm
+    // of a bent bar on every row.
+    final thicknesses = [1, 2, 3, 4].map((c) => design(c).thicknessMm).toList();
+    for (var i = 1; i < thicknesses.length; i++) {
       expect(
-        tails[i],
-        greaterThan(tails[i - 1]),
+        thicknesses[i],
+        greaterThanOrEqualTo(thicknesses[i - 1]),
         reason:
-            'class ${i + 1} tail ${tails[i]} against class $i ${tails[i - 1]}'
-            ' - a bigger cover leaves less depth for the same bar',
+            'class ${i + 1} thickness ${thicknesses[i]} against class $i '
+            '${thicknesses[i - 1]} - a bigger cover is a thicker footing',
       );
+    }
+    for (final cls in [1, 2, 3, 4]) {
+      expect(
+        design(cls).dowelEmbedAvailableMm,
+        640,
+        reason: 'class $cls gives the dowel its 40 phi',
+      );
+      expect(design(cls).dowelBent, isFalse, reason: 'class $cls is straight');
     }
     // And the anchorage itself does not change with the cover: 640 mm is 40 phi
     // of the column's 16 mm bar.

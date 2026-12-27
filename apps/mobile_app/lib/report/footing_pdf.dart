@@ -473,14 +473,14 @@ class FootingPdfReport {
               'Dowel anchorage into the footing',
               _f(g.anchorageMm, 0),
               'mm',
-              // The length of the BAR, not the thickness of the CONCRETE. The
-              // two were one number in this engine and it put 714 mm on a
-              // footing the code gives 400: cl 4-2-5-1-ج sizes the bar,
-              // cl 6-7-1 sizes the footing, and neither may stand in for the
-              // other. The floor governs; eq 4-66's own value is named beside
-              // it so a reader who computes it finds it acknowledged.
-              '40 φ of cl 4-2-5-1-ج, p.4-51 governs; eq 4-66 (β 0.45 in '
-                  'compression, Table 4-8 p.4-53) gives '
+              // Two clauses, two subjects: cl 6-7-1 item 5 sizes the CONCRETE
+              // (300 mm, the column, shear and punching) and cl 4-2-5-1 (ج)
+              // sizes the BAR's embedment (40 phi, Table 4-9). The thickness
+              // takes the larger of the two, which is why the dowel term is in
+              // the thickness list; the embedment below is the room the footing
+              // actually gives the bar.
+              '40 φ of cl 4-2-5-1-ج, p.4-51 with Table 4-9 p.4-53 governs; eq '
+                  '4-66 (β 0.45 in compression, Table 4-8 p.4-53) gives '
                   '${_f(g.dowelCompressionMm, 0)} mm and only beats the floor '
                   'below about fcu 18. The footing gives '
                   '${_f(g.dowelEmbedAvailableMm, 0)} mm below the column face'
