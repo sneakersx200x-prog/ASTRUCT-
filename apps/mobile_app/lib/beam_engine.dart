@@ -244,7 +244,13 @@ class BeamResult {
 
   bool get shearOk => q <= qcu;
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk => muLimTop > 0;
+  // A `flexureOk => muLimTop > 0` stood here: "the limit exists", not "the
+  // moment is inside it", so every beam passed a flexure check whatever its
+  // moment. It had one reader - the stair's landing beam, `passes: sectionOk
+  // && flexureOk` - and that reader holds its own moment, so the comparison
+  // moved there (`stair_detailing.dart`). The row carries the limits and not
+  // the moment it was made for, so it cannot answer the question itself, and a
+  // getter that answers half of it is worse than none.
   bool get lateralOk => lateral?.ok ?? false;
   bool get bearingOk => bearing?.ok ?? false;
 

@@ -762,7 +762,11 @@ class StairDetailer {
         shearKn: q,
         asMm2: r.asPos,
         stirrupSpacingMm: r.sSupport ?? 0,
-        passes: r.sectionOk && r.flexureOk,
+        // The sagging moment against the limit at the bottom face, which is
+        // the face that carries it. This used to read `r.flexureOk`, whose
+        // test was "the limit exists", so a landing passed whatever its
+        // moment.
+        passes: r.sectionOk && r.muLimBottom >= mu,
       );
     }
 
