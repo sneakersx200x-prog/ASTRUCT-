@@ -69,11 +69,17 @@ import 'support/memory_store.dart';
 /// The screens this audit covers, counted as screen types: a screen two routes
 /// lead to is one screen. The number is part of the deliverable, so a report
 /// cannot claim the audit without it moving.
-const int kScreens = 38;
+///
+/// 37, not 38: the panel table page has no route in the app any more. Its
+/// button was taken off the slab screen on purpose - the page's own header
+/// reads NOT VERIFIED - DO NOT USE FOR FINAL DESIGN - and the audit counts the
+/// screens a person can get to.
+const int kScreens = 37;
 
 /// The walks. Two routes to one screen are two walks, because each route is a
-/// control that can break on its own.
-const int kWalks = 40;
+/// control that can break on its own. 39 for the same reason: the panel table
+/// walk is now the test below that holds the button's removal.
+const int kWalks = 39;
 
 /// How a control is found.
 enum _Kind { key, text, contains, tooltip, fill, pick }
@@ -364,11 +370,6 @@ void main() {
     // it is disabled until the five inputs on the other three are valid. The
     // walk taps the tab and then the button, which is what a man does: it
     // proves the gate opens, not that a control is present.
-    _Walk(PanelScreen, 'the slab panel table', [
-      const _Step.key('home-page-slabs'),
-      const _Step.text('RESULTS'),
-      const _Step.text('Panel table'),
-    ]),
     _Walk(LayoutScreen, 'the empty model', [
       const _Step.key('home-page-model'),
       const _Step.text('Suggest a grid from the plot'),
@@ -385,6 +386,21 @@ void main() {
       const _Step.contains('Design guide'),
     ]),
   ];
+
+  // The panel table used to be a button beside a result, and this walk reached
+  // the page through it. The page's own header reads NOT VERIFIED - DO NOT USE
+  // FOR FINAL DESIGN, and a button beside a result is an invitation to press
+  // it, so the button was taken off the slab screen on purpose. The walk is
+  // turned round rather than deleted: it now holds that decision, and
+  // no_panel_route_test holds the other half - that nothing in lib/ names the
+  // page again.
+  testWidgets('the slab screen no longer offers the panel table', (t) async {
+    await _home(t);
+    await _press(t, const _Step.key('home-page-slabs'));
+    await _press(t, const _Step.text('RESULTS'));
+    expect(find.text('Panel table'), findsNothing);
+    expect(find.byType(PanelScreen), findsNothing);
+  });
 
   for (final w in walks) {
     testWidgets(w.name, (t) async {
