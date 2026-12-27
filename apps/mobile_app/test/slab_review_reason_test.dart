@@ -52,14 +52,8 @@ void main() {
     // 60 mm on a 5 by 6 m panel: under the code floor and under the required
     // thickness, so the sheet must not read as a pass.
     await open(tester, thickness: '60');
-    final texts = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? '')
-        .toList();
-    // ignore: avoid_print
-    print(
-      'TEXTS: ${texts.where((t) => t.contains('mm') || t.contains('S1')).take(8).toList()}',
-    );
+    // The page, read the whole way down: a list builds only what it can see.
+    final texts = await screenWords(tester);
     expect(texts.where((t) => t.trim() == 'REVIEW'), isNotEmpty);
     final reason = texts.firstWhere(
       (t) => RegExp(r'S\d+: ').hasMatch(t),
@@ -73,10 +67,8 @@ void main() {
     tester,
   ) async {
     await open(tester, thickness: '140');
-    final texts = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? '')
-        .toList();
+    // The page, read the whole way down: a list builds only what it can see.
+    final texts = await screenWords(tester);
     // 140 mm carries the thickness, so the sheet is not REVIEW: what is left is
     // the deflection path the app does not compute, which is PARTIAL and says
     // so with the panel's own L/t.
