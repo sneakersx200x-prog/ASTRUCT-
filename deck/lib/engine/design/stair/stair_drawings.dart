@@ -1648,14 +1648,19 @@ class StairDrawing {
     // the top face, as in the section.
     final w = tread * k;
     final th = waist * k;
-    segs.addAll(_rect(0, 0, w, th));
+    // Every face of concrete is a heavy line: the soffit, the ends, the tread,
+    // the riser and the nosing. One heavy face among thin ones reads as a
+    // different kind of thing, not as a face.
+    segs.addAll([
+      for (final s in _rect(0, 0, w, th)) SheetSeg(s.a, s.b, strong: true),
+    ]);
     // The step is an L, not a box on a box: the face that is walked on runs
     // out over the face that is climbed, and the overhang is the nosing. Two
     // rectangles one above the other read as two boxes, and a reader could not
     // say which was the tread.
     const double nose = 25;
     segs.addAll([
-      SheetSeg(SheetPoint(0, th), SheetPoint(0, th + rise * k)),
+      SheetSeg(SheetPoint(0, th), SheetPoint(0, th + rise * k), strong: true),
       SheetSeg(
         SheetPoint(0, th + rise * k),
         SheetPoint(tread * k + nose, th + rise * k),
@@ -1664,10 +1669,12 @@ class StairDrawing {
       SheetSeg(
         SheetPoint(tread * k + nose, th + rise * k),
         SheetPoint(tread * k + nose, th + rise * k - nose),
+        strong: true,
       ),
       SheetSeg(
         SheetPoint(tread * k + nose, th + rise * k - nose),
         SheetPoint(tread * k, th + rise * k - nose),
+        strong: true,
       ),
       // The riser is a face of concrete, like the tread: a heavy line, not a
       // thin one. The carpenter sets the shutter off which face is which.
