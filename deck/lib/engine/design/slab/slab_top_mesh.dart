@@ -56,17 +56,34 @@ class SlabTopMeshRequirement {
   /// True where the 20 % share, not the 5 φ8 floor, set the number.
   bool get fractionGoverns => applies && fractionMm2PerM > floorMm2PerM;
 
-  /// The line the screen prints, with the substitution written out.
-  String get line {
+  /// The line the screen prints, with the substitution written out: Arabic
+  /// first and its English twin beside it, because the screen is one language at
+  /// a time and this sentence carries numbers in both.
+  String get lineAr {
     if (!applies) {
       return 'مفيش شبكة علوية من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم';
     }
-    final which = fractionGoverns
-        ? '٢٠٪ من الرئيسي ${_f(fractionMm2PerM)} أكبر من أرضية ٥ أسياخ ٨ مم/م ${_f(floorMm2PerM)}'
-        : 'أرضية ٥ أسياخ ٨ مم/م ${_f(floorMm2PerM)} أكبر من ٢٠٪ من الرئيسي ${_f(fractionMm2PerM)}';
-    return 'شبكة علوية بند ٩ (ص.٦-٧): مطلوب ${_f(requiredMm2PerM)} مم²/م — $which '
-        '(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > ١٦٠). '
-        'و«الرئيسي» هنا قراية: التسليح الموجب في منتصف البحر، مش نص الورق';
+    // Every number carries its own unit and its own equals sign: a bare figure
+    // after a unit label reads as part of that label, and «٥ أسياخ ٨ مم/م 251.3»
+    // is two numbers with one unit between them.
+    final String which = fractionGoverns ? 'النسبة' : 'الأرضية';
+    return 'شبكة علوية بند ٩ (ص.٦-٧): مطلوب ${_f(requiredMm2PerM)} مم²/م. '
+        'الشرطان: ٢٠٪ من الرئيسي = ${_f(fractionMm2PerM)} مم²/م، '
+        'وأرضية ٥ أسياخ ٨ مم/م = ${_f(floorMm2PerM)} مم²/م، والحاكم $which. '
+        '(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > ١٦٠ مم. '
+        'و«الرئيسي» هنا قراية: التسليح الموجب في منتصف البحر، مش نص الورق)';
+  }
+
+  String get lineEn {
+    if (!applies) {
+      return 'No top mesh from clause 9: thickness ${_f(thicknessMm)} mm is not over 160 mm';
+    }
+    final String which = fractionGoverns ? 'share' : 'floor';
+    return 'Top mesh, clause 9 (p.6-7): required ${_f(requiredMm2PerM)} mm²/m. '
+        'Its two legs: 20% of the main steel = ${_f(fractionMm2PerM)} mm²/m, '
+        'and the 5 φ8/m floor = ${_f(floorMm2PerM)} mm²/m, and the $which governs. '
+        '(main ${_f(mainMm2PerM)} mm²/m, thickness ${_f(thicknessMm)} mm > 160 mm. '
+        'Main here is a reading: the sagging steel at mid-span, not half the page)';
   }
 
   static String _f(double v) => v.toStringAsFixed(1);
@@ -147,8 +164,9 @@ class SlabTopMeshVerdict {
   final double shortfallMm2PerM;
   final SlabTopMeshMissing? missing;
 
-  /// The line the screen prints, with the substitution written out.
-  String get line => switch (state) {
+  /// The verdict as the screen prints it: Arabic, and its English twin beside
+  /// it, so a page set to English never draws an Arabic judgement.
+  String get lineAr => switch (state) {
     SlabTopMeshState.notRequired =>
       'مفيش حكم من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم',
     SlabTopMeshState.cannotBeChecked =>
@@ -160,6 +178,21 @@ class SlabTopMeshVerdict {
     SlabTopMeshState.fails =>
       'الشبكة العلوية ${_f(providedMm2PerM!)} مم²/م أقل من المطلوب ${_f(requiredMm2PerM)} مم²/م '
           '— ناقص ${_f(shortfallMm2PerM)} مم²/م (بند ٩، ص.٦-٧)',
+  };
+
+  String get lineEn => switch (state) {
+    SlabTopMeshState.notRequired =>
+      'No verdict from clause 9: thickness ${_f(thicknessMm)} mm is not over 160 mm',
+    SlabTopMeshState.cannotBeChecked =>
+      'No verdict: the top mesh is not entered, and the clause asks '
+          '${_f(requiredMm2PerM)} mm²/m (clause 9, p.6-7)',
+    SlabTopMeshState.meets =>
+      'Top mesh ${_f(providedMm2PerM!)} mm²/m ≥ the required '
+          '${_f(requiredMm2PerM)} mm²/m - meets clause 9 (p.6-7)',
+    SlabTopMeshState.fails =>
+      'Top mesh ${_f(providedMm2PerM!)} mm²/m is below the required '
+          '${_f(requiredMm2PerM)} mm²/m - short ${_f(shortfallMm2PerM)} mm²/m '
+          '(clause 9, p.6-7)',
   };
 
   static String _f(double v) => v.toStringAsFixed(1);
