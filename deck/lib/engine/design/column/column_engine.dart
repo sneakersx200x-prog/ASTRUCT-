@@ -304,8 +304,34 @@ class ColumnsConfig {
   final double muMax;
   final double minDimMm;
   final double maxDimMm;
+  /// The three numbers the sizing formula is made of:
+  ///
+  ///   A_req = P_u / (k1 f_cu + rho_trial (k2 f_y - k1 f_cu))
+  ///
+  /// NO SOURCE IS RECORDED FOR ANY OF THEM. That is a defect in its own right:
+  /// they decide the section of every column in the building, and nobody can say
+  /// which sheet cell they came from or which clause, if any, stands behind them.
+  ///
+  /// What the numbers say about k1 in particular: on the sheet's own reactions
+  /// (workbookDesign) k1 = 0.35 gives 36.71 m3 of concrete over the twelve
+  /// columns, and the sheet's own total is 47.73 m3. k1 = 0.20 gives 47.49 m3,
+  /// within half a per cent, and its largest side is 600 against the sheet's
+  /// 550. None of the config's other knobs - seismic, brace state, fire period,
+  /// the moment coefficients, the minimum dimension - moves the concrete total
+  /// at all, so the gap is this coefficient and not those defaults.
+  ///
+  /// It is NOT changed here. A sheet that sizes on a service load, or on a
+  /// coefficient the code does not print, is a reference and not a source: the
+  /// sizing cell has to be read before either number is adopted, and until then
+  /// 0.35 stays and this comment is the record that it is unsourced.
   final double k1;
+
+  /// k2, the steel term's coefficient. Unsourced, like [k1]: see above.
   final double k2;
+
+  /// The trial steel ratio the sizing formula assumes, 1.2 %. Unsourced, and it
+  /// moves the answer in the opposite direction to [k1]: at 2.0 % the concrete
+  /// total falls to 31.91 m3 on the same reactions.
   final double rhoTrial;
   final double areaRatio;
   final double deadFactor;
