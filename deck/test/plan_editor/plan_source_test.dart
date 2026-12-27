@@ -140,7 +140,7 @@ void main() {
     });
   });
 
-  group('a piece of furniture standing on a wall', () {
+  group('a piece of furniture against a wall, and one inside it', () {
     final PlanWall wall = PlanWall(
       id: 'W1',
       a: const Offset(0, 0),
@@ -151,30 +151,131 @@ void main() {
       designed: false,
     );
 
-    PlanItem desk(Offset at, {double angle = 0}) => PlanItem(
-      id: 'D1',
-      kind: 'desk',
-      at: at,
-      angleDeg: angle,
-      wM: 1.4,
-      dM: 0.7,
+    PlanItem piece(Offset at, {double angle = 0, double w = 1.4, double d = 0.7}) =>
+        PlanItem(id: 'D1', kind: 'desk', at: at, angleDeg: angle, wM: w, dM: d);
+
+    test('a piece pushed up to the wall is against it, not in it', () {
+      // Half the wall is 0.125; the piece's own half side is 0.35.
+      final PlanItem it = piece(const Offset(3, 0.475));
+      expect(itemWallPenetration(it, wall), 0);
+      expect(itemInsideWall(it, wall), isFalse);
+      expect(itemAgainstWall(it, wall), isTrue);
+    });
+
+    test('a piece whose side is inside the wall is in it', () {
+      final PlanItem it = piece(const Offset(3, 0.35));
+      expect(itemWallPenetration(it, wall), greaterThan(0.02));
+      expect(itemInsideWall(it, wall), isTrue);
+      expect(itemAgainstWall(it, wall), isFalse);
+    });
+
+    test('a piece turned across the wall and through it is in it', () {
+      final PlanItem it = piece(const Offset(3, 0.6), angle: 90);
+      expect(itemInsideWall(it, wall), isTrue);
+    });
+
+    test('a piece a metre away is neither', () {
+      final PlanItem it = piece(const Offset(3, 1.4));
+      expect(itemWallPenetration(it, wall), 0);
+      expect(itemInsideWall(it, wall), isFalse);
+      expect(itemAgainstWall(it, wall), isFalse);
+    });
+  });
+
+  group('a door that would open into a piece of furniture', () {
+    final PlanWall wall = PlanWall(
+      id: 'W1',
+      a: const Offset(0, 0),
+      b: const Offset(6, 0),
+      thicknessM: 0.25,
+      heightM: 3,
+      level: 0,
+      designed: false,
+    );
+    const PlanOpening door = PlanOpening(
+      id: 'O1',
+      wallId: 'W1',
+      fromM: 2,
+      widthM: 0.9,
+      heightM: 2.1,
+      sillM: 0,
+      kind: 'door',
+    );
+    const PlanOpening window = PlanOpening(
+      id: 'O2',
+      wallId: 'W1',
+      fromM: 2,
+      widthM: 0.9,
+      heightM: 1.2,
+      sillM: 0.9,
+      kind: 'window',
     );
 
-    test('a desk over the wall is reported', () {
-      expect(itemOverlapsWall(desk(const Offset(3, 0)), wall), isTrue);
+    test('a piece in the swing is reported', () {
+      const PlanItem it = PlanItem(id: 'B1', kind: 'bed', at: Offset(2.5, 0.6), angleDeg: 0, wM: 1.6, dM: 2.0);
+      expect(itemInDoorSwing(it, wall, door), isTrue);
     });
 
-    test('a desk beside the wall is not', () {
-      expect(itemOverlapsWall(desk(const Offset(3, 1.5)), wall), isFalse);
+    test('a piece clear of the swing is not', () {
+      const PlanItem it = PlanItem(id: 'B1', kind: 'bed', at: Offset(5.0, 1.6), angleDeg: 0, wM: 1.6, dM: 2.0);
+      expect(itemInDoorSwing(it, wall, door), isFalse);
     });
 
-    test('a desk turned across the wall is reported', () {
-      expect(itemOverlapsWall(desk(const Offset(3, 0.5), angle: 90), wall), isTrue);
+    test('a window has no swing to stand in', () {
+      const PlanItem it = PlanItem(id: 'B1', kind: 'bed', at: Offset(2.5, 0.6), angleDeg: 0, wM: 1.6, dM: 2.0);
+      expect(itemInDoorSwing(it, wall, window), isFalse);
+    });
+  });
+
+  group('the dimension chain of a wall', () {
+    const PlanWall w = PlanWall(
+      id: 'W1',
+      a: Offset(0, 0),
+      b: Offset(8, 0),
+      thicknessM: 0.25,
+      heightM: 3,
+      level: 0,
+      designed: false,
+    );
+
+    PlanOpening opening(double from, double width, {String id = 'O1'}) =>
+        PlanOpening(id: id, wallId: 'W1', fromM: from, widthM: width, heightM: 1.2, sillM: 0);
+
+    test('a wall with nothing in it is one span, the wall', () {
+      final List<DimSpan> chain = dimensionChain(w, const <PlanOpening>[]);
+      expect(chain, hasLength(1));
+      expect(chain.single.fromM, 0);
+      expect(chain.single.toM, 8);
     });
 
-    test('a desk just short of the wall is not', () {
-      // 0.35 half the short side + 0.125 half the wall: 0.5 m away clears it.
-      expect(itemOverlapsWall(desk(const Offset(3, 0.52)), wall), isFalse);
+    test('a door breaks the chain at its two jambs, and the spans add up', () {
+      final List<DimSpan> chain = dimensionChain(w, <PlanOpening>[opening(3.4, 0.9)]);
+      expect(chain.map((DimSpan s) => double.parse(s.lengthM.toStringAsFixed(6))), <double>[3.4, 0.9, 3.7]);
+      final double sum = chain.fold<double>(0, (double a, DimSpan s) => a + s.lengthM);
+      expect(sum, closeTo(w.lengthM, 1e-9));
+    });
+
+    test('two openings are two breaks, in order', () {
+      final List<DimSpan> chain = dimensionChain(w, <PlanOpening>[
+        opening(5.0, 1.2, id: 'O2'),
+        opening(1.0, 0.9),
+      ]);
+      expect(
+        chain.map((DimSpan s) => double.parse(s.lengthM.toStringAsFixed(6))),
+        <double>[1.0, 0.9, 3.1, 1.2, 1.8],
+      );
+      expect(chain.fold<double>(0, (double a, DimSpan s) => a + s.lengthM), closeTo(8.0, 1e-9));
+    });
+
+    test('an opening at the wall end does not make a span of nothing', () {
+      final List<DimSpan> chain = dimensionChain(w, <PlanOpening>[opening(0, 0.9)]);
+      expect(chain.map((DimSpan s) => double.parse(s.lengthM.toStringAsFixed(6))), <double>[0.9, 7.1]);
+    });
+
+    test('an opening that runs past the end stops at the wall', () {
+      final List<DimSpan> chain = dimensionChain(w, <PlanOpening>[opening(7.5, 1.0)]);
+      expect(chain.last.toM, 8.0);
+      expect(chain.fold<double>(0, (double a, DimSpan s) => a + s.lengthM), closeTo(8.0, 1e-9));
     });
   });
 

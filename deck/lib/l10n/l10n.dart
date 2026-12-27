@@ -4365,6 +4365,8 @@ const Map<String, String> _ar = {
   'Sink': 'حوض',
   'WC': 'قاعدة حمام',
   'Bathtub': 'بانيو',
+  'in a wall or a door swing': 'جوّه حيطة أو في مسار باب',
+  'against a wall': 'لازق في حيطة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

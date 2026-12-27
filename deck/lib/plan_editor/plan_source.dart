@@ -308,12 +308,14 @@ PlanSource planSourceOf(Project? p) {
   return PlanSource(walls: walls, openings: openings, hanging: hanging, items: items);
 }
 
-/// Whether a piece of furniture stands on a wall's body.
+/// How deep a piece of furniture goes into a wall's body, in metres. Zero when
+/// it does not touch the wall at all.
 ///
-/// It is a reading and not a rule: nothing is deleted, moved or blocked because
-/// of it. A desk drawn over a wall is a mistake in the drawing, and the app says
-/// so and lets him fix it - it does not fix it for him.
-bool itemOverlapsWall(PlanItem it, PlanWall w) {
+/// Touching is not the same as going into: a bed pushed against a wall is a bed
+/// against a wall, and a bed with its side inside the wall is a bed in a wall.
+/// The difference is this number, and the drawing says which one it is instead
+/// of colouring both.
+double itemWallPenetration(PlanItem it, PlanWall w) {
   final double a = it.angleDeg * math.pi / 180;
   final Offset u = Offset(math.cos(a), math.sin(a));
   final Offset v = Offset(-math.sin(a), math.cos(a));
@@ -326,46 +328,144 @@ bool itemOverlapsWall(PlanItem it, PlanWall w) {
 
   final Offset ab = w.b - w.a;
   final double len = ab.distance;
-  if (len < 1e-9) return false;
+  if (len < 1e-9) return 0;
   final Offset dir = ab / len;
   final Offset nrm = Offset(-dir.dy, dir.dx);
   final double half = w.thicknessM / 2;
 
-  bool insideWall(Offset p) {
-    final Offset d = p - w.a;
+  double deepest = 0;
+  for (final Offset c in corners) {
+    final Offset d = c - w.a;
     final double along = d.dx * dir.dx + d.dy * dir.dy;
     final double across = d.dx * nrm.dx + d.dy * nrm.dy;
-    return along >= 0 && along <= len && across.abs() <= half;
+    if (along < 0 || along > len) continue;
+    final double into = half - across.abs();
+    if (into > deepest && into > 1e-6) deepest = into;
   }
-
-  for (final Offset c in corners) {
-    if (insideWall(c)) return true;
-  }
-  // The wall's own corners inside the piece: a short wall lying wholly on a desk.
-  for (final Offset c in <Offset>[w.a + nrm * half, w.a - nrm * half, w.b + nrm * half, w.b - nrm * half]) {
-    final Offset d = c - it.at;
-    final double x = d.dx * u.dx + d.dy * u.dy;
-    final double y = d.dx * v.dx + d.dy * v.dy;
-    if (x.abs() <= it.wM / 2 && y.abs() <= it.dM / 2) return true;
-  }
-  // And the two outlines crossing without a corner inside either.
+  // A piece long enough to cross the wall without any corner of it inside: the
+  // two outlines cross, and the depth is the wall's own half thickness - the
+  // piece is through it.
   for (var i = 0; i < 4; i++) {
     final Offset p1 = corners[i], p2 = corners[(i + 1) % 4];
     final Offset q1 = w.a + nrm * half, q2 = w.b + nrm * half;
     final Offset q3 = w.b - nrm * half, q4 = w.a - nrm * half;
     for (final (Offset, Offset) edge in <(Offset, Offset)>[(q1, q2), (q2, q3), (q3, q4), (q4, q1)]) {
-      if (_crosses(p1, p2, edge.$1, edge.$2)) return true;
+      if (_crosses(p1, p2, edge.$1, edge.$2)) {
+        if (half > deepest) deepest = half;
+      }
     }
+  }
+
+  // A wall short enough to lie wholly on the piece: the wall's own corners are
+  // the ones that are inside, and the penetration is the whole half thickness.
+  for (final Offset c in <Offset>[w.a + nrm * half, w.a - nrm * half, w.b + nrm * half, w.b - nrm * half]) {
+    final Offset d = c - it.at;
+    final double x = d.dx * u.dx + d.dy * u.dy;
+    final double y = d.dx * v.dx + d.dy * v.dy;
+    if (x.abs() < it.wM / 2 - 1e-6 && y.abs() < it.dM / 2 - 1e-6) {
+      if (half > deepest) deepest = half;
+    }
+  }
+  return deepest;
+}
+
+/// True when the piece stands against a wall without going into it: it does not
+/// penetrate, and it is within [tolM] of the wall's face. A bed against a wall
+/// is a room; the same bed 50 mm inside the wall is a mistake.
+bool itemAgainstWall(PlanItem it, PlanWall w, {double tolM = 0.03}) {
+  if (itemWallPenetration(it, w) > 0) return false;
+  final double a = it.angleDeg * math.pi / 180;
+  final Offset u = Offset(math.cos(a), math.sin(a));
+  final Offset v = Offset(-math.sin(a), math.cos(a));
+  final double len = w.lengthM;
+  if (len < 1e-9) return false;
+  final Offset dir = (w.b - w.a) / len;
+  final Offset nrm = Offset(-dir.dy, dir.dx);
+  final double half = w.thicknessM / 2;
+  for (final (double su, double sv) in <(double, double)>[(1, 1), (1, -1), (-1, 1), (-1, -1)]) {
+    final Offset c = it.at + u * (su * it.wM / 2) + v * (sv * it.dM / 2);
+    final Offset d = c - w.a;
+    final double along = (d.dx * dir.dx + d.dy * dir.dy).clamp(0.0, len);
+    final double across = (d.dx * nrm.dx + d.dy * nrm.dy).abs();
+    final Offset onBand = w.a + dir * along + nrm * (across <= half ? across : half);
+    if ((c - onBand).distance <= tolM) return true;
   }
   return false;
 }
 
-bool _crosses(Offset a, Offset b, Offset c, Offset d) {
-  double cross(Offset o, Offset p, Offset q) =>
-      (p.dx - o.dx) * (q.dy - o.dy) - (p.dy - o.dy) * (q.dx - o.dx);
-  final double d1 = cross(c, d, a), d2 = cross(c, d, b);
-  final double d3 = cross(a, b, c), d4 = cross(a, b, d);
-  return ((d1 > 0) != (d2 > 0)) && ((d3 > 0) != (d4 > 0));
+/// True when the piece is inside the wall rather than against it: a side of it
+/// is in the wall's body by more than [tolM].
+bool itemInsideWall(PlanItem it, PlanWall w, {double tolM = 0.02}) =>
+    itemWallPenetration(it, w) > tolM;
+
+/// Whether a door's swing runs into a piece of furniture.
+///
+/// A door opens: the quarter circle it sweeps is space nobody may put a bed in,
+/// and a plan that draws a door opening through a bathtub is a plan in which the
+/// door does not open. The swing is taken on the side the door is drawn on, and
+/// the piece is measured against it in the piece's own frame.
+bool itemInDoorSwing(PlanItem it, PlanWall w, PlanOpening o) {
+  if (!o.isDoor) return false;
+  final double len = w.lengthM;
+  if (len < 1e-9) return false;
+  final Offset dir = (w.b - w.a) / len;
+  final Offset nrm = Offset(-dir.dy, dir.dx);
+  final Offset hinge = w.a + dir * o.fromM;
+  final double radius = o.widthM;
+  final double a = it.angleDeg * math.pi / 180;
+  final Offset u = Offset(math.cos(a), math.sin(a));
+  final Offset v = Offset(-math.sin(a), math.cos(a));
+  final Offset d = hinge - it.at;
+  final double cx = d.dx * u.dx + d.dy * u.dy;
+  final double cy = d.dx * v.dx + d.dy * v.dy;
+  // The point of the piece nearest the hinge, back in the drawing's own frame.
+  final double px = cx.clamp(-it.wM / 2, it.wM / 2);
+  final double py = cy.clamp(-it.dM / 2, it.dM / 2);
+  final Offset nearest = it.at + u * px + v * py;
+  final Offset e = nearest - hinge;
+  final double along = e.dx * dir.dx + e.dy * dir.dy;
+  final double across = e.dx * nrm.dx + e.dy * nrm.dy;
+  // The leaf sweeps the quarter between the wall it is hung on and the side it
+  // opens into. A piece behind the hinge, or on the other side of the wall, is
+  // not in the way of a door that does not go there.
+  if (along < -0.02 || across < -0.02) return false;
+  return e.distance <= radius;
+}
+
+/// One piece of a dimension chain: where it starts and ends along the wall, in
+/// metres from the wall's own first end.
+class DimSpan {
+  const DimSpan(this.fromM, this.toM);
+  final double fromM, toM;
+  double get lengthM => toM - fromM;
+}
+
+/// The dimension chain of a wall: every point on it a dimension can be taken
+/// from, in order, and the spans between them.
+///
+/// A plan without dimensions is not a drawing. The chain runs the wall's own
+/// length and breaks it where something actually is: the two jambs of every
+/// opening cut in it. The spans add up to the wall, and the wall's length is
+/// taken from its own two ends - so a chain that does not add up is a chain that
+/// is wrong, and it can be checked.
+List<DimSpan> dimensionChain(PlanWall w, List<PlanOpening> openings) {
+  final double len = w.lengthM;
+  final List<double> cuts = <double>[0, len];
+  for (final PlanOpening o in openings) {
+    if (o.wallId != w.id) continue;
+    final double a = o.fromM, b = o.fromM + o.widthM;
+    if (a > 1e-9 && a < len - 1e-9) cuts.add(a);
+    if (b > 1e-9 && b < len - 1e-9) cuts.add(b);
+  }
+  cuts.sort();
+  final List<double> unique = <double>[];
+  for (final double c in cuts) {
+    if (unique.isEmpty || (c - unique.last).abs() > 1e-6) unique.add(c);
+  }
+  return <DimSpan>[
+    for (var i = 1; i < unique.length; i++)
+      if (unique[i] - unique[i - 1] > 1e-6) DimSpan(unique[i - 1], unique[i]),
+  ];
 }
 
 /// The next furniture name: D1, D2 ... for desks, C1, C2 ... for chairs.
@@ -470,3 +570,14 @@ List<Map<String, dynamic>> withoutWallRow(List<Map<String, dynamic>> rows, Strin
     <Map<String, dynamic>>[
       for (final Map<String, dynamic> r in rows) if ('${r['id']}' != id) r,
     ];
+
+/// Whether the segment a→b crosses the segment c→d.
+bool _crosses(Offset a, Offset b, Offset c, Offset d) {
+  double cross(Offset o, Offset p, Offset q) =>
+      (p.dx - o.dx) * (q.dy - o.dy) - (p.dy - o.dy) * (q.dx - o.dx);
+  final double d1 = cross(c, d, a), d2 = cross(c, d, b);
+  final double d3 = cross(a, b, c), d4 = cross(a, b, d);
+  // A point exactly on the line is touching, not crossing: a piece pushed up
+  // against a wall shares an edge with it, and a shared edge is not a hole.
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}

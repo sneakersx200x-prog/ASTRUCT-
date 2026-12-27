@@ -102,6 +102,7 @@ class PlanCanvas extends StatefulWidget {
     this.selectedItemId,
     this.overlappingItems = const <String>{},
     this.measuring = false,
+    this.showDimensions = true,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
   });
@@ -130,6 +131,10 @@ class PlanCanvas extends StatefulWidget {
   /// The pieces that stand on a wall. They are drawn in warning, and nothing
   /// else happens to them: the app says it, it does not move or delete.
   final Set<String> overlappingItems;
+
+  /// True when the dimension chains are on: every wall broken where something
+  /// actually is, and the wall's own length beside the chain.
+  final bool showDimensions;
 
   /// True while the measuring tool is out: a tap puts a point, a second tap
   /// measures between them, and a third starts again. A measurement is a
@@ -591,6 +596,7 @@ class PlanCanvasState extends State<PlanCanvas> {
                 overlappingItems: widget.overlappingItems,
                 measureA: _mA,
                 measureB: _mB,
+                showDimensions: widget.showDimensions,
               ),
             ),
           ),
@@ -620,6 +626,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.overlappingItems = const <String>{},
     this.measureA,
     this.measureB,
+    this.showDimensions = true,
   });
 
   final AppTokens t;
@@ -645,6 +652,7 @@ class PlanCanvasPainter extends CustomPainter {
   final Set<String> overlappingItems;
   final Offset? measureA;
   final Offset? measureB;
+  final bool showDimensions;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -697,6 +705,7 @@ class PlanCanvasPainter extends CustomPainter {
     for (final PlanItem it in source.items) {
       _item(canvas, it);
     }
+    if (showDimensions) _dimensions(canvas);
     _measure(canvas, size);
     _pending(canvas);
     _movingEnd(canvas);
@@ -875,7 +884,7 @@ class PlanCanvasPainter extends CustomPainter {
           ..color = t.muted.op(0.8),
       );
     }
-    if (l > 34) {
+    if (l > 34 && !showDimensions) {
       drawText(
         canvas,
         lengthText(o.widthM),
@@ -910,12 +919,117 @@ class PlanCanvasPainter extends CustomPainter {
             : t.violet.op(0.85),
     );
     canvas.restore();
-    drawText(
-      canvas,
-      it.id,
-      c,
-      label.copyWith(fontSize: 10, color: t.violet, fontWeight: FontWeight.w600),
-    );
+    // The name stays inside the piece it names. A label wider than the block it
+    // belongs to is a label that sits on the wall beside it, and a plan whose
+    // names are outside their own furniture cannot be read.
+    final double room = math.min(w, d) - 3;
+    for (final double size in <double>[10, 8]) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: it.id,
+          style: label.copyWith(fontSize: size, color: t.violet, fontWeight: FontWeight.w600),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      if (tp.width <= room) {
+        tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+        break;
+      }
+    }
+  }
+
+  /// The dimension chains: one per wall, outside the room it bounds, broken at
+  /// every jamb in that wall, and the wall's own length on a second line.
+  ///
+  /// A span too short to hold its own number keeps its ticks and drops the
+  /// number: a number printed over the line beside it is a number nobody reads,
+  /// and the chain still adds up without it.
+  void _dimensions(Canvas canvas) {
+    if (source.walls.isEmpty) return;
+    // The plan's own middle, so the chain goes on the outside of the room.
+    var cx = 0.0, cy = 0.0;
+    for (final PlanWall w in source.walls) {
+      cx += w.mid.dx;
+      cy += w.mid.dy;
+    }
+    cx /= source.walls.length;
+    cy /= source.walls.length;
+    final Offset centre = Offset(cx, cy);
+
+    final Paint line = Paint()
+      ..color = t.blue.op(0.9)
+      ..strokeWidth = 0.9;
+    final TextStyle dim = label.copyWith(fontSize: 10, color: t.blue, fontWeight: FontWeight.w600);
+
+    for (final PlanWall w in source.walls) {
+      final double len = w.lengthM;
+      if (len < 1e-6) continue;
+      final Offset dir = (w.b - w.a) / len;
+      Offset nrm = Offset(-dir.dy, dir.dx);
+      final Offset mid = w.mid;
+      if ((mid - centre).dx * nrm.dx + (mid - centre).dy * nrm.dy < 0) nrm = -nrm;
+
+      final double out1 = w.thicknessM / 2 * view.pxPerM + 34;
+      final double out2 = out1 + 20;
+      final Offset as = view.toScreen(w.a), bs = view.toScreen(w.b);
+      final Offset ns = Offset(nrm.dx, -nrm.dy); // screen space: y is down
+
+      final List<DimSpan> spans = dimensionChain(w, source.openings);
+      for (final DimSpan sp in spans) {
+        final Offset p1 = view.toScreen(w.a + dir * sp.fromM) + ns * out1;
+        final Offset p2 = view.toScreen(w.a + dir * sp.toM) + ns * out1;
+        canvas.drawLine(p1, p2, line);
+        // The extension lines run back to the wall, so a span is tied to what it
+        // measures instead of floating beside it.
+        canvas.drawLine(view.toScreen(w.a + dir * sp.fromM) + ns * (out1 - 6), p1, line);
+        canvas.drawLine(view.toScreen(w.a + dir * sp.toM) + ns * (out1 - 6), p2, line);
+        _tick(canvas, p1, ns, line);
+        _tick(canvas, p2, ns, line);
+        final String text = lengthText(sp.lengthM);
+        final TextPainter tp = TextPainter(
+          text: TextSpan(text: text, style: dim),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout();
+        if ((p2 - p1).distance >= tp.width + 8) {
+          final Offset at = (p1 + p2) / 2 + ns * 8;
+          final double angle = math.atan2(p2.dy - p1.dy, p2.dx - p1.dx);
+          _labelAlong(canvas, tp, at, angle);
+        }
+      }
+
+      // The wall's own length, on its own line outside the chain.
+      final Offset t1 = as + ns * out2, t2 = bs + ns * out2;
+      canvas.drawLine(t1, t2, line);
+      _tick(canvas, t1, ns, line);
+      _tick(canvas, t2, ns, line);
+      final TextPainter total = TextPainter(
+        text: TextSpan(text: lengthText(len), style: dim.copyWith(fontWeight: FontWeight.w700)),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      _labelAlong(canvas, total, (t1 + t2) / 2 + ns * 8, math.atan2(t2.dy - t1.dy, t2.dx - t1.dx));
+    }
+  }
+
+  /// A dimension's end: the short stroke across the line that a drawing uses in
+  /// place of an arrowhead.
+  void _tick(Canvas canvas, Offset at, Offset normal, Paint p) {
+    final Offset d = Offset(-normal.dy, normal.dx);
+    canvas.drawLine(at - d * 4 + normal * 4, at + d * 4 - normal * 4, p);
+  }
+
+  /// A number written along its own line, never across it.
+  void _labelAlong(Canvas canvas, TextPainter tp, Offset at, double angle) {
+    var a = angle;
+    if (a > math.pi / 2) a -= math.pi;
+    if (a < -math.pi / 2) a += math.pi;
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.rotate(a);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
   }
 
   /// The measurement: the two points, the line between them, and the reading.
@@ -1127,6 +1241,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.hit?.point != hit?.point ||
       old.selectedId != selectedId ||
       old.selectedItemId != selectedItemId ||
+      old.showDimensions != showDimensions ||
       old.measureA != measureA ||
       old.measureB != measureB ||
       !setEquals(old.overlappingItems, overlappingItems) ||

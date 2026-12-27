@@ -423,7 +423,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 }),
                 onItemMoved: _moveItem,
                 measuring: _measuring,
-                overlappingItems: _overlapping(src),
+                overlappingItems: _clashing(src),
                 label: ts(context, size: 12),
                 refitToken: _refit,
               ),
@@ -435,11 +435,29 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-  /// The pieces that stand on a wall: a reading, shown on the piece and on its
-  /// row. Nothing is moved or deleted because of it.
-  Set<String> _overlapping(PlanSource src) => <String>{
+  /// The pieces the drawing has something to say about, and what it says.
+  ///
+  /// Two different readings, and they are not the same mistake: a piece *inside*
+  /// a wall is wrong, a piece *against* a wall is a room. A piece in a door's
+  /// swing is a door that does not open. None of them is moved or deleted: the
+  /// drawing says it and he fixes it.
+  Set<String> _clashing(PlanSource src) {
+    final Set<String> out = <String>{};
+    for (final PlanItem it in src.items) {
+      for (final PlanWall w in src.walls) {
+        if (itemInsideWall(it, w)) out.add(it.id);
+        for (final PlanOpening o in src.openings) {
+          if (o.wallId == w.id && itemInDoorSwing(it, w, o)) out.add(it.id);
+        }
+      }
+    }
+    return out;
+  }
+
+  Set<String> _touching(PlanSource src) => <String>{
     for (final PlanItem it in src.items)
-      if (src.walls.any((PlanWall w) => itemOverlapsWall(it, w))) it.id,
+      if (src.walls.any((PlanWall w) => itemAgainstWall(it, w)))
+        it.id,
   };
 
   Widget _header(AppTokens t, PlanSource src) {
@@ -627,7 +645,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   if (src.openings.isNotEmpty) _section(t, tr('Openings')),
                   for (final PlanOpening o in src.openings) _openingRow(t, o),
                   if (src.items.isNotEmpty) _section(t, tr('Items')),
-                  for (final PlanItem it in src.items) _itemCard(t, it, _overlapping(src).contains(it.id)),
+                  for (final PlanItem it in src.items)
+                    _itemCard(
+                      t,
+                      it,
+                      _clashing(src).contains(it.id),
+                      _touching(src).contains(it.id),
+                    ),
                   if (src.hanging.isNotEmpty) _section(t, tr('not drawn')),
                   for (final PlanHanging h in src.hanging)
                     Padding(
@@ -714,7 +738,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// A desk or a chair in the sheet: the same row the drawing reads, with its
   /// position and its angle typed where they can be typed, and a delete that
   /// takes it off the drawing because it takes the row away.
-  Widget _itemCard(AppTokens t, PlanItem it, bool onWall) {
+  Widget _itemCard(AppTokens t, PlanItem it, bool clashing, bool touching) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
@@ -732,7 +756,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${onWall ? '${tr('on a wall')} · ' : ''}${tr(_kindKeys[it.kind] ?? it.kind)} · ${tr('drawn, not designed')}',
+                  '${clashing
+                      ? '${tr('in a wall or a door swing')} · '
+                      : touching
+                      ? '${tr('against a wall')} · '
+                      : ''}${tr(_kindKeys[it.kind] ?? it.kind)} · ${tr('drawn, not designed')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 10, color: t.muted),
