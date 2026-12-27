@@ -13,6 +13,7 @@
 // type the design refuses and says why.
 
 import 'dart:math' as math;
+import '../../input/tools/bar_spacing.dart';
 
 /// Where a number came from. Four kinds, because "I do not know" is useful
 /// information only when it says which kind of not-knowing it is:
@@ -853,7 +854,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
   );
   final beforeRounding = math.min(sFromSteel, sMax);
   var spacing = math.min(sFromSteel, sMax);
-  spacing = (spacing / 25).floorToDouble() * 25;
+  // 5 mm: the stirrup grid of the workbook's Beams sheet (Beams!BP8 and BS8
+  // both FLOOR to 5). The torsion block prints M_tu but no spacing of its own,
+  // so it follows the beam stirrup rule it shares a sheet with.
+  spacing = roundDownToGrid(spacing, BarGrid.practice5);
   q.add(
     TorsionQuantity(
       'spacing, after rounding down',
