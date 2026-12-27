@@ -138,14 +138,14 @@ const DetailingClause limitedBeamClause = DetailingClause(
       item: 'د',
       text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:357 seismicStirrupLimits',
+      where: 'beam_engine.dart:422 seismicStirrupLimits',
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
     ),
     DetailingItem(
       item: 'ه',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:357 seismicStirrupLimits',
+      where: 'beam_engine.dart:422 seismicStirrupLimits',
     ),
   ],
 );
@@ -210,7 +210,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       item: 'ه',
       text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
       state: DetailingState.partial,
-      where: 'beam_engine.dart:357 seismicStirrupLimits',
+      where: 'beam_engine.dart:422 seismicStirrupLimits',
       note:
           'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
           'الدرجة المحدودة على كمرة كافية.',
@@ -219,7 +219,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       item: 'و',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:357 seismicStirrupLimits',
+      where: 'beam_engine.dart:422 seismicStirrupLimits',
     ),
   ],
 );
@@ -242,7 +242,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'أ',
       text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
       state: DetailingState.partial,
-      where: 'dxf/column_dxf.dart:646, report/shop_sheets.dart:1801',
+      where: 'column/column_seismic_detail.dart:198 columnSeismicDetail',
       note:
           'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
           'واحد منهم بيرفض القطاع.',
