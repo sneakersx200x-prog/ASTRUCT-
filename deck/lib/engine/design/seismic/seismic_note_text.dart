@@ -1,3 +1,5 @@
+import '../../../report/doc_l10n.dart' show docTr;
+
 // The one sentence about seismic actions, in a file with no Flutter import so
 // the screens, the PDF sheets and the DXF drawings can all carry the same
 // words. It was in the widget before this, which the drawings cannot import.
@@ -31,8 +33,11 @@ const String kSeismicNoteDxf =
 /// The same sentence cut into drawing lines. A DXF text entity has one line, so
 /// a long note has to be wrapped where it is printed, and the words still come
 /// from [kSeismicNote] and nowhere else.
-List<String> seismicNoteLines({int maxChars = 46}) {
-  final words = kSeismicNoteDxf.split(' ');
+List<String> seismicNoteLines({int maxChars = 46, String lang = 'en'}) {
+  // The sentence is a key: the drawing asks the dictionary for it in its own
+  // language and wraps the answer. Wrapping the English and translating the
+  // lines afterwards would cut the sentence where English wants the cut.
+  final words = docTr(lang, kSeismicNoteDxf).split(' ');
   final lines = <String>[];
   var line = '';
   for (final w in words) {

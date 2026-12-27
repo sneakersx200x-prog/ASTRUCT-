@@ -1861,6 +1861,10 @@ const Map<String, String> _ar = {
   // are already in this file for the walls' rows; these are the four headers,
   // the word for a row with no number, and the steel line.
   'MARK': 'العلامة',
+  'The two columns are set out from the grid on {0}.':
+      'العمودين متحددين من الشبكة على اللوحة {0}.',
+  'This design carries the vertical loads alone because the seismic module is built but not yet connected to the calculation, so the seismic case has to be checked separately until it is.':
+      'التصميم ده شايل الأحمال الرأسية بس، لأن وحدة الزلازل مبنية بس لسه مش موصولة بالحساب، فحالة الزلازل لازم تتشيك لوحدها لحد ما توصل.',
   'a1 = {0}   a2 = {1}   centres = {2}   e = {3}':
       'a1 = {0}   a2 = {1}   المسافات = {2}   e = {3}',
   'q avg = {0}   q max = {1}   q min = {2} kN/m2   utilisation = {3}':

@@ -257,7 +257,7 @@ void main() {
     final notes = const [
       'All dimensions in millimetres unless stated otherwise.',
       'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
-      'The two columns are set out from the grid on S-04.',
+      'The two columns are set out from the grid on {0}.',
     ];
     final paper = SheetComposer.paperFor(view, notes: notes);
     final probe = SheetComposer(

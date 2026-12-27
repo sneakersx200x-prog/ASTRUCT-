@@ -447,7 +447,10 @@ class CombinedFootingDxf {
     // footing and the pile cap use: a reader who has learned where the caveat
     // sits on those two must not have to hunt for it on this one.
     at -= 40;
-    for (final line in seismicNoteLines()) {
+    for (final line in seismicNoteLines(
+      maxChars: language == SheetLanguage.arabic ? 40 : 46,
+      lang: language == SheetLanguage.arabic ? 'ar' : 'en',
+    )) {
       row(line, size: 55);
     }
 

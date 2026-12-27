@@ -453,9 +453,15 @@ class SheetFrame {
     final maxChars =
         ((widthMm - 2 * SheetPaper.marginMm - scheduleColumnMm) / (3.2 * 0.7))
             .floor();
+    // A note is a sentence, not a value: one that names a sheet carries its
+    // number as a slot, so the plate fills it and the dictionary can hold the
+    // sentence. A note with no slot is unchanged.
     return [
       for (var i = 0; i < notes.length; i++)
-        ...wrap('${i + 1}. ${notes[i]}', maxChars),
+        ...wrap(
+          '${i + 1}. ${language.say(notes[i], [number])}',
+          maxChars,
+        ),
     ];
   }
 
