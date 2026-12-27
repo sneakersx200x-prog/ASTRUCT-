@@ -37,3 +37,31 @@ String ref(String raw) {
   out.write('\u2069');
   return out.toString();
 }
+
+/// The one place a finished line is made safe to print.
+///
+/// A reference written in Latin digits inside an Arabic line comes back with
+/// its dash flipped - `4-8` prints as `8-4` - because the dash is a neutral
+/// character and the right-to-left paragraph decides where it sits. Isolating
+/// the run stops that. Arabic-Indic digits do not flip, but they are not used
+/// here any more, so every line that can reach a page goes through this.
+///
+/// Pure: a string in, a string out. English is returned untouched, and a run
+/// that is already isolated is left exactly as it is - wrapping it twice would
+/// nest isolates and the reader would see the marks.
+String display(String text, {required bool rtl}) {
+  if (!rtl) return text;
+  return text.replaceAllMapped(_numberRun, (Match m) {
+    final int start = m.start;
+    final int end = m.end;
+    final String before = start > 0 ? text[start - 1] : '';
+    final String after = end < text.length ? text[end] : '';
+    final bool opened = before == '\u2066' || before == '\u2068';
+    final bool closed = after == '\u2069';
+    if (opened && closed) return m[0]!;
+    return '\u2066${m[0]}\u2069';
+  });
+}
+
+/// Two or more numbers joined by a dash: a clause, a table, a page, a range.
+final RegExp _numberRun = RegExp(r'[0-9]+(?:-[0-9]+)+');
