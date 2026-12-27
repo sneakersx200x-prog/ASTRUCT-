@@ -878,8 +878,12 @@ class ReportShell {
       // over. A fixed column makes the source's `Expanded` shrink and wrap
       // instead, which is the behaviour the rest of the row already relies on.
       if (tag.isNotEmpty)
-        pw.SizedBox(
-          width: 66,
+        pw.ConstrainedBox(
+          // A ceiling, not a width: a short tag takes the width of its own text
+          // and a long one wraps at 66. A fixed 66 would take 66 points out of
+          // the source column on every row on the sheet, including the rows
+          // whose tag is three words.
+          constraints: const pw.BoxConstraints(maxWidth: 66),
           child: pw.Container(
           padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 0.6),
           decoration: pw.BoxDecoration(

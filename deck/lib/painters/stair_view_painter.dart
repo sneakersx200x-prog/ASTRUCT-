@@ -773,17 +773,42 @@ class SheetTitle {
   const SheetTitle({
     required this.project,
     required this.sheetNumber,
-    required this.of,
+    required this.sheetCount,
     required this.date,
     required this.scales,
   });
 
-  final String project, sheetNumber, of, date, scales;
+  final String project;
+  final String date, scales;
+
+  /// Which sheet of the set this is, and how many the set has.
+  ///
+  /// Both come from the set, never from the sheet. A sheet that writes its own
+  /// total is a sheet that lies the moment the set grows a page - `1 of 1` on
+  /// the first page of a four-page set reads as complete. The painter is given
+  /// the set's count; it does not count itself.
+  final int sheetNumber, sheetCount;
+
+  /// The number as it prints, and empty when there is no number to print: a
+  /// sheet that has not been given one says so instead of printing `00`.
+  String get sheetNumberText =>
+      sheetNumber > 0 ? sheetNumber.toString().padLeft(2, '0') : '';
+
+  /// `2 of 3`, from the set's own count.
+  String get of => sheetNumber > 0 && sheetCount > 0
+      ? '$sheetNumber of $sheetCount'
+      : '';
+
+  /// True when the set the sheet belongs to makes sense: a sheet numbered above
+  /// the set's own count is a sheet from another set, and a count of zero is a
+  /// sheet nobody counted.
+  bool get setIsConsistent =>
+      sheetNumber > 0 && sheetCount > 0 && sheetNumber <= sheetCount;
 
   /// The block's five lines, by field. The order is [kTitleBlockFields].
   Map<String, String> get fields => <String, String>{
     'PROJECT': project,
-    'SHEET': sheetNumber,
+    'SHEET': sheetNumberText,
     'SCALE': scales,
     'DATE': date,
     'OF': of,

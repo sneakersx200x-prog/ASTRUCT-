@@ -130,8 +130,8 @@ void main() {
       t: AppTokens.dark,
       title: const SheetTitle(
         project: 'ASTRUCT - sample',
-        sheetNumber: 'ST-01',
-        of: 'ST-01 of ST-01',
+        sheetNumber: 1,
+        sheetCount: 1,
         date: '2026-12-27',
         scales: '1:30 / 1:10 / 1:5',
       ),
@@ -161,8 +161,8 @@ void main() {
       t: AppTokens.dark,
       title: const SheetTitle(
         project: 'ASTRUCT - sample',
-        sheetNumber: 'ST-01',
-        of: 'ST-01 of ST-01',
+        sheetNumber: 1,
+        sheetCount: 1,
         date: '2026-12-27',
         scales: '1:30 / 1:10 / 1:5',
       ),
@@ -214,8 +214,8 @@ void main() {
       t: AppTokens.dark,
       title: const SheetTitle(
         project: 'ASTRUCT - sample',
-        sheetNumber: 'ST-01',
-        of: 'ST-01 of ST-01',
+        sheetNumber: 1,
+        sheetCount: 1,
         date: '2026-12-27',
         scales: '1:30 / 1:10 / 1:5',
       ),
@@ -239,8 +239,8 @@ void main() {
     // so dropping one to make room fails this test, whatever the sheet does.
     const SheetTitle full = SheetTitle(
       project: 'ASTRUCT - sample',
-      sheetNumber: 'ST-01',
-      of: 'ST-01 of ST-01',
+      sheetNumber: 1,
+      sheetCount: 1,
       date: '2026-12-27',
       scales: '1:30 / 1:10 / 1:5',
     );
@@ -253,11 +253,45 @@ void main() {
     // complete on the paper.
     const SheetTitle missing = SheetTitle(
       project: 'ASTRUCT - sample',
-      sheetNumber: '  ',
-      of: 'ST-01 of ST-01',
+      sheetNumber: 0,
+      sheetCount: 3,
       date: '2026-12-27',
       scales: '1:30 / 1:10 / 1:5',
     );
     expect(missing.missingField, 'SHEET');
+  });
+
+  test('the set counts the sheets, not the sheet', () {
+    // `1 of 1` on the first page of a four-page set reads as a complete set.
+    // The count is the set's, so a sheet cannot print a total of its own.
+    const SheetTitle second = SheetTitle(
+      project: 'ASTRUCT - sample',
+      sheetNumber: 2,
+      sheetCount: 3,
+      date: '2026-12-27',
+      scales: '1:30 / 1:10 / 1:5',
+    );
+    expect(second.of, '2 of 3');
+    expect(second.fields['OF'], '2 of 3');
+    expect(second.setIsConsistent, isTrue);
+
+    // A sheet numbered above its set's count is a sheet from another set.
+    const SheetTitle beyond = SheetTitle(
+      project: 'ASTRUCT - sample',
+      sheetNumber: 4,
+      sheetCount: 3,
+      date: '2026-12-27',
+      scales: '1:30 / 1:10 / 1:5',
+    );
+    expect(beyond.setIsConsistent, isFalse);
+    // And a set of one still says one, rather than leaving the field blank.
+    const SheetTitle alone = SheetTitle(
+      project: 'ASTRUCT - sample',
+      sheetNumber: 1,
+      sheetCount: 1,
+      date: '2026-12-27',
+      scales: '1:30 / 1:10 / 1:5',
+    );
+    expect(alone.of, '1 of 1');
   });
 }

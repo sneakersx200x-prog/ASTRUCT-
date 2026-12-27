@@ -39,6 +39,27 @@ void main() {
     expect(ReportShell.kMinDrawingHeightPt, 150);
   });
 
+  test('the tag column is a ceiling, not a fixed width', () {
+    // A fixed 66 pt column takes 66 points off the source on every row on the
+    // sheet, including the rows whose tag is short. The badge gets a maximum
+    // and takes its own width under it.
+    final pw.Widget row = ReportShell.row(
+      fonts,
+      'en',
+      'Bar S1',
+      '12',
+      'mm',
+      'top bars',
+      'ARITHMETIC ONLY',
+    );
+    final pw.Widget? badge = (row as pw.Padding).child;
+    final pw.Row r = badge! as pw.Row;
+    final pw.Widget last = r.children.last;
+    expect(last, isA<pw.ConstrainedBox>());
+    expect((last as pw.ConstrainedBox).constraints.maxWidth, 66);
+    expect(last.constraints.minWidth, 0);
+  });
+
   test('the sheet that cannot reach the floor refuses, it does not shrink', () {
     // The end-to-end side of this number lives in `arabic_page_gate_test.dart`:
     // the Arabic slab sheet is built at the real floor, and it failed at 129,
