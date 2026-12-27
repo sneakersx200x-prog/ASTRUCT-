@@ -322,6 +322,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     HangKind.outsideWall => trf('outside the wall ({0} m)', <String>[h.detail]),
   };
 
+  /// One number of a piece of furniture changed in the sheet. It is written to
+  /// the item's own row, and the drawing reads the row on the next frame - the
+  /// same way a wall typed in the sheet moves on the canvas.
+  void _writeItem(String id, String key, String text) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final double? v = double.tryParse(text.trim().replaceAll('٫', '.'));
+    if (v == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
+      for (final Map<String, dynamic> r in rows)
+        if ('${r['id']}' == id) <String, dynamic>{...r, key: v} else r,
+    ];
+    _typedFrom ??= _snapshot(itemRows(p));
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      final List<Map<String, dynamic>>? from = _typedFrom;
+      _typedFrom = null;
+      if (from != null) _remember(from);
+      app.writeValue(kPlanModule, kItemRowsKey, next);
+      if (mounted) setState(() {});
+    });
+  }
+
   String _fmt(Object? v) {
     final double? d = v is num ? v.toDouble() : double.tryParse('$v');
     if (d == null) return '';
@@ -543,6 +568,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   for (final PlanWall w in src.walls) _wallRow(t, w),
                   if (src.openings.isNotEmpty) _section(t, tr('Openings')),
                   for (final PlanOpening o in src.openings) _openingRow(t, o),
+                  if (src.items.isNotEmpty) _section(t, tr('Items')),
+                  for (final PlanItem it in src.items) _itemCard(t, it),
                   if (src.hanging.isNotEmpty) _section(t, tr('not drawn')),
                   for (final PlanHanging h in src.hanging)
                     Padding(
@@ -623,6 +650,102 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       row: row,
       id: o.id,
       opening: true,
+    );
+  }
+
+  /// A desk or a chair in the sheet: the same row the drawing reads, with its
+  /// position and its angle typed where they can be typed, and a delete that
+  /// takes it off the drawing because it takes the row away.
+  Widget _itemCard(AppTokens t, PlanItem it) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(it.id, style: ts(context, size: 12, weight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${tr(it.kind == 'desk'
+                      ? 'Desk'
+                      : it.kind == 'chair'
+                      ? 'Chair'
+                      : it.kind)} · ${tr('drawn, not designed')}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 10, color: t.muted),
+                ),
+              ),
+              IconButton(
+                tooltip: tr('Delete the selected item'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () {
+                  final String? keep = _selectedItem;
+                  _selectedItem = it.id;
+                  _deleteItem();
+                  _selectedItem = keep;
+                },
+                icon: Icon(Icons.delete_outline, size: 16, color: t.rose),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final (String key, String label) in <(String, String)>[
+                ('x', tr('x (m)')),
+                ('y', tr('y (m)')),
+                ('angle', tr('angle (deg)')),
+              ])
+                SizedBox(
+                  width: 78,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(label, style: ts(context, size: 9, color: t.faint)),
+                      SizedBox(
+                        height: 30,
+                        child: TextField(
+                          controller: _controller(
+                            '${it.id}:$key',
+                            key == 'x'
+                                ? _fmt(it.at.dx)
+                                : key == 'y'
+                                ? _fmt(it.at.dy)
+                                : _fmt(it.angleDeg),
+                          ),
+                          style: ts(context, size: 12, tnum: true),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                            filled: true,
+                            fillColor: t.bg,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(6),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                          ),
+                          onChanged: (String v) => _writeItem(it.id, key, v),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

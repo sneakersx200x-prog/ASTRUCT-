@@ -4351,6 +4351,10 @@ const Map<String, String> _ar = {
       'امسك حيطة الأول: الباب بيتقطع في حيطة',
   'the wall is {0} m and the opening is {1} m': 'الحيطة {0} م والفتحة {1} م',
   'furniture': 'أثاث',
+  'Items': 'العناصر',
+  'x (m)': 'x (م)',
+  'y (m)': 'y (م)',
+  'angle (deg)': 'الزاوية (درجة)',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

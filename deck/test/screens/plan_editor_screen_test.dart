@@ -329,6 +329,40 @@ void main() {
     expect(turned['angle'], 90);
   });
 
+  testWidgets('the sheet carries the furniture too: a number typed there moves it', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('plan', 'items', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 2, 'y': 3, 'angle': 0, 'w': 1.4, 'd': 0.7},
+    ]);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.expand_less));
+    await tester.pumpAndSettle();
+
+    expect(find.text('D1'), findsOneWidget);
+    // The three fields of the item are the last three on the page: x, y, angle.
+    final int n = find.byType(TextField).evaluate().length;
+    await tester.enterText(find.byType(TextField).at(n - 1), '45');
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final Map<String, dynamic> item = Map<String, dynamic>.from(
+      (state.project!.modules['plan']!['items'] as List<dynamic>).single as Map,
+    );
+    expect(item['angle'], 45);
+    // Still furniture, still out of the walls.
+    expect(state.project!.modules['walls']?['rows'], isNull);
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {

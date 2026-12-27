@@ -137,6 +137,27 @@ void main() {
     );
   });
 
+  testWidgets('the furniture in the sheet, where it can be typed and deleted', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_furnished());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.expand_less));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -620));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_items_sheet.png'),
+    );
+  });
+
   testWidgets('the page with the sheet closed: the canvas is the page', (WidgetTester tester) async {
     await _pump(tester);
     await expectLater(
