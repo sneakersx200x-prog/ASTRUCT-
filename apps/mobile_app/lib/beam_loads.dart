@@ -245,7 +245,9 @@ BeamLineDesign? designBeamLineWithLoads(
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
-  final wall = exterior ? model.wallLoadKNm : 0.0;
+  // A project with no wall entered has no wall on its exterior lines; the
+  // chain states the missing input, and the design does not invent one.
+  final wall = exterior ? (model.wallLoadKNm ?? 0.0) : 0.0;
   final designLoad = model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;

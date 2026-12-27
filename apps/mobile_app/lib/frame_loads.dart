@@ -42,7 +42,8 @@ class FrameLoadInputs {
       slabDeadKnm2: self,
       finishesDeadKnm2: sdl,
       liveKnm2: live,
-      wallKnm: l.wallKnm,
+      // No wall entered is no wall on the frame, not the reference 11.024.
+      wallKnm: l.wallKnm ?? 0,
       deadFactor: l.deadFactor,
       liveFactor: l.liveFactor,
     );

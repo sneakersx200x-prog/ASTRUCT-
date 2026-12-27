@@ -425,8 +425,15 @@ class AppState {
   LoadModel get loads => LoadModel.of(
     loadsInputs,
     slabThicknessM: number('model', 'slabThicknessM', 0.14),
-    wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
-    wallHeightM: number('loads', 'wallHeight', 2.96),
+    // No default: a project that has not entered its walls has none, and the
+    // 11.024 the reference model carries is the sheet's line load, not this
+    // project's. A missing input is null here and the readers say so.
+    wallKnm2: hasInput('loads', 'wallKnm2')
+        ? number('loads', 'wallKnm2', 0)
+        : null,
+    wallHeightM: hasInput('loads', 'wallHeight')
+        ? number('loads', 'wallHeight', 0)
+        : null,
     // The floor this building has, and - on a hollow-block one - the geometry
     // the ribbed panel already holds and the block density he entered there.
     // One home per number: this reads the panel's own keys, it does not keep a
@@ -859,9 +866,14 @@ class AppState {
       openings: openings,
       // The wall is one input on the Loads screen - a weight per square metre
       // and a height - and the chain, the beams and the frame all read the
-      // product. The height falls back to the levels when the input is zero.
-      wallKnm2: loads.wallKnm2,
-      wallHeightM: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
+      // product. No input is no wall: a zero weight is what the chain reads as
+      // "this line has no wall", and it says so instead of adding one. The
+      // height falls back to the levels when the input is zero, which cannot
+      // make a wall out of a weight nobody entered.
+      wallKnm2: loads.wallKnm2 ?? 0,
+      wallHeightM: (loads.wallHeightM ?? 0) > 0
+          ? loads.wallHeightM!
+          : clearHeight,
       // The piles the pile cap screen designs, when this project stands on
       // them. Its capacity is the geotechnical report's number; a cap screen
       // with none leaves it null and the chain prints the share without
