@@ -290,14 +290,14 @@ class _ClimateScreenState extends State<ClimateScreen> {
         _Chips<WindExposure>(
           label: tr('Exposure, table (7-3) p.7-88'),
           options: WindExposure.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _exposure,
           onPick: (v) => setState(() => _exposure = v),
         ),
         _Chips<WindTerrain>(
           label: tr('Topography, table (7-2) p.7-87'),
           options: WindTerrain.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _terrain,
           onPick: (v) => setState(() => _terrain = v),
         ),

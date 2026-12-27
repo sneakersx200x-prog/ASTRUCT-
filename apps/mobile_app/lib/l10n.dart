@@ -4525,6 +4525,13 @@ const Map<String, String> _ar = {
   'm rise': 'م ارتفاع',
   'art. 100 at {0} units on the floor': 'مادة 100 عند {0} وحدة في الدور',
   'Stair width, 0 = code': 'عرض السلم، 0 = الكود',
+  'Flat, slope not over 5 percent for a radius of at least 1 km': 'مستوي، الميل مش أكتر من ٥٪ في نصف قطر كيلومتر على الأقل',
+  'Uneven, slope 5 to 10 percent': 'غير مستوي، الميل من ٥ لـ١٠٪',
+  'Uneven, slope 10 to 15 percent': 'غير مستوي، الميل من ١٠ لـ١٥٪',
+  'Uneven, slope 15 to 20 percent': 'غير مستوي، الميل من ١٥ لـ٢٠٪',
+  'Uneven, slope over 20 percent': 'غير مستوي، الميل أكتر من ٢٠٪',
+  'Foothills of mountains and plateaus': 'سفوح الجبال والهضاب',
+  'Mountain peaks and the tops of cliffs': 'قمم الجبال وأعالي الجروف',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
