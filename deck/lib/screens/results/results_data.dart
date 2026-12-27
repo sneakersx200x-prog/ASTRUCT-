@@ -1,0 +1,467 @@
+// The results board's numbers: six quantity cards and ten families, each one
+// either a figure the engine produced for the open project or the input that
+// figure is waiting for.
+//
+// Nothing here invents a number. The chain is the app's own: the project's
+// grid becomes a building, the building is designed by the column, footing and
+// schedule engines, those designs become the bill of quantities, and the bill's
+// concrete total becomes the material takeoff. A card whose link in that chain
+// did not answer prints «مش محسوب» and names the link, which is what the old
+// page could not do: it printed `Sample` - 275 m3, 25.6 t, 4186 bags - and a
+// reader had no way to tell a sample from his own building.
+import '../../data/models.dart' show fmtNum;
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/quantities/project_materials.dart';
+import '../../engine/design/quantities/quantity_board.dart';
+import '../../engine/design/schedule/schedule_engine.dart';
+import '../../engine/input/materials/material_inputs.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
+import '../../engine/input/text/l10n.dart';
+import '../../state/app_state.dart';
+
+/// One of the six cards at the top of the page.
+class ResultCard {
+  const ResultCard({
+    required this.id,
+    required this.label,
+    required this.unit,
+    this.value,
+    this.decimals = 1,
+    this.note,
+    this.missing,
+  });
+
+  final String id;
+
+  /// The card's name, already in the page's language.
+  final String label;
+
+  /// `m³`, `t`, `pcs`, or the word the count is in.
+  final String unit;
+
+  /// Null when the engine produced no figure. Never a zero in its place.
+  final double? value;
+
+  final int decimals;
+
+  /// A rate the card adds beside its figure, from the same engine numbers.
+  final String? note;
+
+  /// Why there is no figure, in the reader's language: the input that is
+  /// missing, named.
+  final String? missing;
+
+  bool get computed => value != null;
+
+  /// The figure as the card prints it, or the words that stand in for it.
+  String get valueText => computed ? fmtNum(value!, decimals) : tr('not computed');
+}
+
+/// One of the ten families below the cards.
+class FamilyRow {
+  const FamilyRow({
+    required this.id,
+    required this.label,
+    required this.unit,
+    this.value,
+    this.decimals = 1,
+    this.note,
+    this.missing,
+  });
+
+  final String id;
+  final String label;
+  final String unit;
+  final double? value;
+  final int decimals;
+  final String? note;
+
+  /// The input or the engine this family is waiting for. Required: a row with
+  /// no number and no reason is the thing this page exists to stop.
+  final String? missing;
+
+  bool get computed => value != null;
+
+  String get valueText => computed ? fmtNum(value!, decimals) : tr('not computed');
+}
+
+/// Everything the results page prints, read once from the open project.
+class ResultsData {
+  const ResultsData({
+    this.projectName,
+    this.subtitle,
+    this.cards = const <ResultCard>[],
+    this.families = const <FamilyRow>[],
+    this.measuredLines = 0,
+    this.missingLines = 0,
+    this.emptyReason,
+  });
+
+  /// Null when no project is open: the page then says so instead of naming one.
+  final String? projectName;
+
+  /// Floors, spans and the saved date, from the project's own values.
+  final String? subtitle;
+
+  final List<ResultCard> cards;
+  final List<FamilyRow> families;
+
+  /// Lines of the bill that carry a figure, and lines that do not.
+  final int measuredLines;
+  final int missingLines;
+
+  /// Why the page has nothing: no project, or a project with no grid yet.
+  final String? emptyReason;
+
+  bool get hasProject => projectName != null;
+
+  /// The board, the materials and the designs, for the open project.
+  ///
+  /// Expensive - the column design solves every beam line and the footings
+  /// design runs the whole chain - so the screen reads this once per change of
+  /// the project's values, not once per rebuild.
+  static ResultsData read(AppState app) {
+    final Project? project = app.project;
+    if (project == null) {
+      return ResultsData(
+        cards: _cards(null, null, why: tr('no project is open')),
+        families: _families(null, why: tr('no project is open')),
+        emptyReason: tr('no project is open'),
+      );
+    }
+
+    final BuildingModel? model = app.model;
+    final String name = project.name;
+    if (model == null) {
+      final String why = tr('the project has no grid yet: no spans are entered');
+      return ResultsData(
+        projectName: name,
+        subtitle: _subtitle(project, null),
+        cards: _cards(null, null, why: why),
+        families: _families(null, why: why),
+        emptyReason: why,
+      );
+    }
+
+    final ProjectInputs inputs = ProjectInputs(
+      project: project,
+      beamWidthMm: model.beamWidthM * 1000,
+      columnLeastDimensionMm: model.columnSideM * 1000,
+    );
+    final MaterialsReadiness grades = materialsReadiness(inputs);
+
+    // No grade, no design: a column designed on a default 30 is a column of a
+    // building nobody described. The engine refuses on its own, and the card
+    // says which two values it is waiting for.
+    final String? noGrades = grades.complete
+        ? null
+        : trf('the grades are not entered: {0}', <String>[
+            grades.unset.map(_gradeName).join(' · '),
+          ]);
+
+    QuantityBoard? board;
+    ProjectMaterials? materials;
+    ColumnsDesign? columns;
+    FootingsDesign? footings;
+    if (noGrades == null) {
+      columns = modelColumnDesign(
+        model,
+        ColumnsConfig(fcu: grades.fcu, fy: grades.fy),
+      );
+      footings = footingsForModel(
+        model,
+        config: FootingsConfig(fcu: grades.fcu, fy: grades.fy),
+      );
+      final BarSchedule schedule = scheduleForModel(model);
+      board = QuantityBoard.of(
+        model: model,
+        columns: columns,
+        footings: footings,
+        schedule: schedule,
+      );
+      materials = projectMaterials(
+        model: model,
+        board: board,
+        inputs: MaterialInputs.read(project),
+      );
+    }
+
+    return ResultsData(
+      projectName: name,
+      subtitle: _subtitle(project, model),
+      cards: _cards(board, materials, builtArea: model.planAreaM2 * model.floors, why: noGrades),
+      families: _families(columns, why: noGrades),
+      measuredLines: board == null
+          ? 0
+          : board.sections.fold<int>(0, (int a, QuantitySection s) => a + s.parts.where((QuantityLine l) => l.measured).length),
+      missingLines: board == null
+          ? 0
+          : board.notMeasured.length,
+      emptyReason: noGrades,
+    );
+  }
+
+  /// `5 floors · 15.0 × 12.0 m · saved 2026-12-26 09:12`, from the project.
+  static String? _subtitle(Project project, BuildingModel? model) {
+    final parts = <String>[];
+    if (model != null) {
+      parts.add(trf('{0} floors', <String>['${model.floors}']));
+      parts.add(
+        '${model.widthM.toStringAsFixed(1)} × ${model.depthM.toStringAsFixed(1)} m',
+      );
+    }
+    parts.add(
+      trf('saved {0}', <String>[
+        '${project.modified.year}-${_two(project.modified.month)}-'
+            '${_two(project.modified.day)} ${_two(project.modified.hour)}:'
+            '${_two(project.modified.minute)}',
+      ]),
+    );
+    return parts.join(' · ');
+  }
+
+  static String _two(int v) => v < 10 ? '0$v' : '$v';
+
+  /// The two grades as the page names them: the word, not the cell's key.
+  static String _gradeName(String key) => switch (key) {
+    'f_cu' => tr('the concrete grade'),
+    'f_y' => tr('the steel grade'),
+    _ => tr(key),
+  };
+
+  // ------------------------------------------------------------------ cards
+
+  /// The six cards, in the deck's order, from the bill and the takeoff.
+  static List<ResultCard> _cards(
+    QuantityBoard? board,
+    ProjectMaterials? materials, {
+    double? builtArea,
+    String? why,
+  }) {
+    final String notDesigned = why ?? tr('no member has been designed yet');
+
+    final double? concrete = board?.concreteM3;
+    final double? steelKg = board?.steelKg;
+    final takeoff = materials?.takeoff;
+
+    // The members the bill could not measure, named: the card says which
+    // designs are missing instead of a generic sentence.
+    String concreteMissing = notDesigned;
+    String steelMissing = notDesigned;
+    if (board != null) {
+      final List<String> unmeasured = board
+          .sectionById('concrete')!
+          .notMeasured
+          .map((QuantityLine l) => l.label)
+          .toList();
+      if (unmeasured.isNotEmpty) {
+        concreteMissing = trf('not designed: {0}', <String>[unmeasured.join(' · ')]);
+      }
+      final List<String> unmeasuredSteel = board
+          .sectionById('steel')!
+          .notMeasured
+          .map((QuantityLine l) => l.label)
+          .toList();
+      if (unmeasuredSteel.isNotEmpty) {
+        steelMissing = trf('not designed: {0}', <String>[unmeasuredSteel.join(' · ')]);
+      }
+    }
+
+    String materialsMissing = notDesigned;
+    if (materials != null && materials.missing.isNotEmpty) {
+      materialsMissing = trf('the project has not entered {0}', <String>[
+        materials.missing.map(tr).join(' · '),
+      ]);
+    } else if (materials != null) {
+      materialsMissing = tr('the takeoff has not run');
+    }
+
+    return <ResultCard>[
+      ResultCard(
+        id: 'concrete',
+        label: tr('RC concrete'),
+        unit: tr('m³'),
+        value: concrete,
+        note: concrete == null || builtArea == null || builtArea <= 0
+            ? null
+            : trf('{0} m³ per built m²', <String>[
+                fmtNum(concrete / builtArea, 3),
+              ]),
+        missing: concreteMissing,
+      ),
+      ResultCard(
+        id: 'steel',
+        label: tr('Reinforcing steel'),
+        unit: tr('t'),
+        value: steelKg == null ? null : steelKg / 1000,
+        decimals: 2,
+        note: steelKg == null || concrete == null || concrete <= 0
+            ? null
+            : trf('{0} kg per m³', <String>[
+                fmtNum(steelKg / concrete, 1),
+              ]),
+        missing: steelMissing,
+      ),
+      ResultCard(
+        id: 'cement',
+        label: tr('Cement'),
+        unit: tr('t'),
+        value: takeoff?.cementTotalT,
+        note: takeoff == null
+            ? null
+            : trf('{0} bags of 50 kg', <String>[
+                fmtNum(takeoff.cementBags, 0),
+              ]),
+        missing: materialsMissing,
+      ),
+      ResultCard(
+        id: 'sand',
+        label: tr('Sand'),
+        unit: tr('m³'),
+        value: takeoff?.sandTotalM3,
+        note: takeoff == null
+            ? null
+            : trf('concrete {0} · mortars {1} · fill {2}', <String>[
+                fmtNum(takeoff.sandConcreteM3, 1),
+                fmtNum(takeoff.sandMortarsM3, 1),
+                fmtNum(takeoff.sandFillM3, 1),
+              ]),
+        missing: materialsMissing,
+      ),
+      ResultCard(
+        id: 'gravel',
+        label: tr('Gravel / dolomite'),
+        unit: tr('m³'),
+        value: takeoff?.gravelM3,
+        note: takeoff == null
+            ? null
+            : tr('the concrete mix\'s coarse aggregate'),
+        missing: materialsMissing,
+      ),
+      ResultCard(
+        id: 'bricks',
+        label: tr('Bricks'),
+        unit: tr('pcs'),
+        value: takeoff?.bricksTotal,
+        decimals: 0,
+        note: takeoff == null
+            ? null
+            : trf('external {0} · partitions {1}', <String>[
+                fmtNum(takeoff.bricksExternal, 0),
+                fmtNum(takeoff.bricksInternal, 0),
+              ]),
+        missing: materialsMissing,
+      ),
+    ];
+  }
+
+  // --------------------------------------------------------------- families
+
+  /// The ten families the board does not reach yet, each with the input or the
+  /// engine it is waiting for.
+  static List<FamilyRow> _families(ColumnsDesign? columns, {String? why}) {
+    // Column dimensions: a real design result when the columns were designed.
+    double? columnCount;
+    String? columnNote;
+    String columnMissing = why ?? tr('no column has been designed');
+    if (columns != null) {
+      final active = columns.groups.where((ColumnGroupResult g) => g.active).toList();
+      if (active.isNotEmpty) {
+        columnCount = active.length.toDouble();
+        final sections = <String>[];
+        for (final g in active) {
+          final s = '${g.bMm.round()}×${g.hMm.round()}';
+          if (!sections.contains(s)) sections.add(s);
+        }
+        columnNote = trf('sections {0}', <String>[sections.join(' · ')]);
+        columnMissing = '';
+      }
+    }
+
+    return <FamilyRow>[
+        FamilyRow(
+          id: 'aggregate',
+          label: tr('Aggregate'),
+          unit: '',
+          missing: tr(
+            'the aggregate inputs: the nominal maximum size, the type and the '
+            'member it is checked in',
+          ),
+        ),
+        FamilyRow(
+          id: 'seismic',
+          label: tr('Seismic'),
+          unit: '',
+          missing: tr(
+            'the seismic page: no zone, soil or ductility level is entered',
+          ),
+        ),
+        FamilyRow(
+          id: 'frame_joints',
+          label: tr('Frame joints'),
+          unit: '',
+          missing: tr(
+            'the ductility level and the joint capacities the column design '
+            'does not hand out',
+          ),
+        ),
+        FamilyRow(
+          id: 'stairs',
+          label: tr('Stairs'),
+          unit: '',
+          missing: tr('no stair is on the plan'),
+        ),
+        FamilyRow(
+          id: 'pile_cap',
+          label: tr('Pile cap'),
+          unit: '',
+          missing: tr('the pile cap inputs: no cap is entered'),
+        ),
+        FamilyRow(
+          id: 'clear_spacing',
+          label: tr('Clear spacing'),
+          unit: '',
+          missing: tr(
+            'the bars per row in each section: the schedule prints the bars as '
+            'text, not a row-by-row arrangement',
+          ),
+        ),
+        FamilyRow(
+          id: 'column_dimensions',
+          label: tr('Column dimensions'),
+          unit: tr('columns'),
+          value: columnCount,
+          decimals: 0,
+          note: columnNote,
+          missing: columnMissing.isEmpty ? null : columnMissing,
+        ),
+        FamilyRow(
+          id: 'deflections',
+          label: tr('Deflections'),
+          unit: '',
+          missing: tr(
+            'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and '
+            'left open in the sheet, so no number is claimed',
+          ),
+        ),
+        FamilyRow(
+          id: 'ribbed_spans',
+          label: tr('Ribbed spans'),
+          unit: '',
+          missing: tr('no slab panel has been designed'),
+        ),
+        FamilyRow(
+          id: 'stability',
+          label: tr('Stability'),
+          unit: '',
+          missing: tr(
+            'the seismic page: the overturning and sliding factors are not '
+            'entered',
+          ),
+        ),
+      ];
+  }
+}

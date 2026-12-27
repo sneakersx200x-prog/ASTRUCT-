@@ -4145,6 +4145,58 @@ const Map<String, String> _ar = {
   'the maximum water/cement ratio': 'أقصى نسبة ماء إلى أسمنت',
   'the admixture percentage': 'نسبة الإضافات',
 
+  // The results board: the six quantity cards and the ten families. Every
+  // sentence here is a reason a figure is absent, so a reader can see which
+  // input the page is waiting for instead of reading a zero as a measurement.
+  'no project is open': 'مفيش مشروع مفتوح',
+  'm³': 'م³',
+  'pcs': 'طوبة',
+  'Families': 'العائلات',
+  'Frame joints': 'وصلات الفريم',
+  'Clear spacing': 'التباعد الصافي',
+  'Column dimensions': 'أبعاد الأعمدة',
+  'Deflections': 'الانحرافات',
+  'Ribbed spans': 'البلاطات المضلعة',
+  'no member has been designed yet': 'مفيش عنصر متصمم لسه',
+  'the project has no grid yet: no spans are entered':
+      'المشروع لسه من غير شبكة: مفيش بحور مدخلة',
+  'the grades are not entered: {0}': 'الدرجات مش مدخلة: {0}',
+  'the project has not entered {0}': 'المشروع مدخلش {0}',
+  'the takeoff has not run': 'الحصر لسه مجراش',
+  'the aggregate inputs: the nominal maximum size, the type and the member it is checked in':
+      'مدخلات الركام: أقصى مقاس اسمي، والنوع، والعنصر اللي بيتفحص فيه',
+  'the seismic page: no zone, soil or ductility level is entered':
+      'صفحة الزلازل: مفيش منطقة ولا تربة ولا مستوى مطاولة مدخلين',
+  'the ductility level and the joint capacities the column design does not hand out':
+      'مستوى المطاولة وقدرات الوصلة، وتصميم الأعمدة مش بيطلعهم',
+  'no stair is on the plan': 'مفيش سلم على المسقط',
+  'the pile cap inputs: no cap is entered': 'مدخلات الكاب: مفيش كاب مدخل',
+  'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
+      'عدد الأسياخ في الصف لكل مقطع: الجدول بيطبع الأسياخ كنص، مش ترتيب صفوف',
+  'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
+      'صف الانحراف بعد التشطيبات مذكور (معادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح في الشيت، فمفيش رقم بيتقال',
+  'no slab panel has been designed': 'مفيش بلاطة متصممة',
+  'the seismic page: the overturning and sliding factors are not entered':
+      'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
+  'no column has been designed': 'مفيش عمود متصمم',
+  'sections {0}': 'المقاطع {0}',
+  '{0} floors': '{0} أدوار',
+  'saved {0}': 'آخر حفظ {0}',
+  '{0} lines measured': '{0} بند محسوب',
+  '{0} lines not measured': '{0} بند مش محسوب',
+  '{0} m³ per built m²': '{0} م³ لكل م² مبني',
+  '{0} kg per m³': '{0} كجم/م³',
+  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مون {1} · ردم {2}',
+  "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
+  'external {0} · partitions {1}': 'خارجي {0} · قواطيع {1}',
+  'Preliminary-design tool. Not an execution approval.':
+      'أداة تصميم أولي، وليست موافقة تنفيذ.',
+
+
+  'Results board': 'لوحة النتائج',
+  'the concrete grade': 'رتبة الخرسانة',
+  'the steel grade': 'رتبة الحديد',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

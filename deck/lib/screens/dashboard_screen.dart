@@ -1,266 +1,119 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
-import '../data/models.dart';
+import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
-import '../widgets/kpi_card.dart';
-import 'dashboard/checks_card.dart';
-import 'dashboard/donut_card.dart';
-import 'dashboard/elevation_card.dart';
-import 'dashboard/indicators_card.dart';
 import 'dashboard/plan_card.dart';
+import 'results/results_data.dart';
 
-enum _Mode { wide, medium, narrow }
-
-/// Project dashboard. Layout adapts to the width of the content area:
-/// wide (>= 1100) fixed-height rows, medium (>= 860) two rows + stacked tables,
-/// narrow everything stacked.
-class DashboardScreen extends StatelessWidget {
+/// The results board: the six quantity cards, then the ten families, then the
+/// structural plan.
+///
+/// Every figure on this page comes from the open project's own engines - the
+/// bill of quantities and the material takeoff - and a figure that did not
+/// answer prints «مش محسوب» with the input it is waiting for. The page used to
+/// print `Sample` numbers under a project name nobody had opened; a reader
+/// could not tell his building from the demo's, which is why the page reads
+/// nothing that is not his.
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints box) {
-        final double w = box.maxWidth;
-        final double padH = w >= 1100 ? 28 : (w >= 640 ? 20 : 16);
-        final double inner = w - padH * 2;
-        final _Mode mode = inner >= 1100 ? _Mode.wide : (inner >= 860 ? _Mode.medium : _Mode.narrow);
-        final double gap = mode == _Mode.narrow && inner < 640 ? 12 : 18;
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(padH, inner < 640 ? 16 : 22, padH, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _TitleRow(narrow: mode == _Mode.narrow, wide: mode == _Mode.wide),
-              SizedBox(height: gap),
-              _kpiSection(context, mode, inner, gap),
-              SizedBox(height: gap),
-              _midSection(mode, inner, gap),
-              SizedBox(height: gap),
-              _bottomSection(mode, gap),
-              const SizedBox(height: 18),
-              const _Footer(),
-            ],
-          ),
+class _DashboardScreenState extends State<DashboardScreen> {
+  ResultsData? _data;
+  int? _key;
+
+  /// The page's numbers, read once per set of values.
+  ///
+  /// The column design solves every beam line and the footings design runs the
+  /// whole chain, so a rebuild - a theme, a language, a scroll - must not pay
+  /// them again. A value written into the project bumps `valueRevision`, and
+  /// that is the key: the page follows an input the moment it changes.
+  ResultsData _dataFor(AppState app) {
+    final int key = Object.hash(app.revision.value, app.valueRevision.value);
+    if (_data == null || _key != key) {
+      _data = ResultsData.read(app);
+      _key = key;
+    }
+    return _data!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState app = context.app;
+    return ValueListenableBuilder<int>(
+      valueListenable: app.valueRevision,
+      builder: (BuildContext context, int _, Widget? __) {
+        final ResultsData data = _dataFor(app);
+        return LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final double w = box.maxWidth;
+            final double padH = w >= 1100 ? 28 : (w >= 640 ? 20 : 16);
+            final double inner = w - padH * 2;
+            final int cols = inner >= 1100 ? 6 : (inner >= 860 ? 3 : (inner >= 600 ? 3 : 2));
+            final double gap = inner < 640 ? 12 : 18;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(padH, inner < 640 ? 16 : 22, padH, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _Head(data: data, narrow: inner < 640),
+                  SizedBox(height: gap),
+                  _CardGrid(cards: data.cards, cols: cols, gap: gap),
+                  SizedBox(height: gap),
+                  _FamilyTable(rows: data.families, narrow: inner < 640),
+                  SizedBox(height: gap),
+                  // The plan is the other agent's card: the page gives it the
+                  // room and does not touch its drawing.
+                  PlanCard(fill: false, drawingHeight: inner < 640 ? 250 : 300),
+                  const SizedBox(height: 18),
+                  const _Footer(),
+                ],
+              ),
+            );
+          },
         );
       },
     );
   }
 }
 
-// ---------------------------------------------------------------- sections
+/// The page's head: the open project's name, its numbers, and what the bill
+/// could and could not measure.
+class _Head extends StatelessWidget {
+  const _Head({Key? key, required this.data, required this.narrow}) : super(key: key);
 
-Widget _grid(List<Widget> items, int cols, double gap, double height) {
-  final List<Widget> rows = <Widget>[];
-  for (int i = 0; i < items.length; i += cols) {
-    final List<Widget> cells = <Widget>[];
-    for (int j = 0; j < cols; j++) {
-      if (j > 0) cells.add(SizedBox(width: gap));
-      final int idx = i + j;
-      cells.add(Expanded(child: idx < items.length ? items[idx] : const SizedBox.shrink()));
-    }
-    if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
-    rows.add(
-      SizedBox(
-        height: height,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
-      ),
-    );
-  }
-  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
-}
-
-Widget _kpiSection(BuildContext context, _Mode mode, double inner, double gap) {
-  final List<Widget> k = _kpis(context);
-  if (mode == _Mode.wide) return _grid(k, 6, gap, 128);
-  if (mode == _Mode.medium) return _grid(k, 3, gap, 128);
-  if (inner >= 600) return _grid(k, 3, gap, 128);
-  return _grid(k, 2, gap, 124);
-}
-
-Widget _midSection(_Mode mode, double inner, double gap) {
-  if (mode == _Mode.wide) {
-    return SizedBox(
-      height: 344,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          const Expanded(flex: 10, child: PlanCard()),
-          SizedBox(width: gap),
-          const Expanded(flex: 6, child: DonutCard()),
-          SizedBox(width: gap),
-          const Expanded(flex: 6, child: ElevationCard()),
-        ],
-      ),
-    );
-  }
-  if (mode == _Mode.medium) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const SizedBox(height: 344, child: PlanCard()),
-        SizedBox(height: gap),
-        SizedBox(
-          height: 344,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              const Expanded(child: DonutCard()),
-              SizedBox(width: gap),
-              const Expanded(child: ElevationCard()),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      PlanCard(fill: false, drawingHeight: inner < 640 ? 250 : 300),
-      SizedBox(height: gap),
-      const DonutCard(fill: false),
-      SizedBox(height: gap),
-      const ElevationCard(fill: false, drawingHeight: 290),
-    ],
-  );
-}
-
-Widget _bottomSection(_Mode mode, double gap) {
-  if (mode == _Mode.wide) {
-    return SizedBox(
-      height: 344,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          const Expanded(flex: 14, child: ChecksCard()),
-          SizedBox(width: gap),
-          const Expanded(flex: 8, child: IndicatorsCard()),
-        ],
-      ),
-    );
-  }
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      const ChecksCard(fill: false),
-      SizedBox(height: gap),
-      const IndicatorsCard(fill: false),
-    ],
-  );
-}
-
-// -------------------------------------------------------------------- KPIs
-
-List<Widget> _kpis(BuildContext context) {
-  final AppTokens t = context.tokens;
-  final bool ar = context.isAr;
-
-  List<double> vals(List<Slice> s) => s.map((Slice e) => e.value).toList();
-
-  final double gravelRatio = Sample.gravelM3 / Sample.sandByUse.first.value;
-  final int extPct = (Sample.bricksSplit.first.value / Sample.bricks * 100).round();
-  final int intPct = (Sample.bricksSplit.last.value / Sample.bricks * 100).round();
-
-  return <Widget>[
-    KpiCard(
-      color: t.concrete,
-      icon: Icons.view_in_ar_outlined,
-      label: ar ? 'الخرسانة المسلحة' : 'RC concrete',
-      value: fmtNum(Sample.concreteM3, 1),
-      unit: ar ? 'م³' : 'm³',
-      sub: ar
-          ? '${Sample.concretePerM2.toStringAsFixed(3)} م³ لكل م² مبني'
-          : '${Sample.concretePerM2.toStringAsFixed(3)} m³ per built m²',
-      parts: vals(Sample.concreteByElement),
-    ),
-    KpiCard(
-      color: t.steel,
-      icon: Icons.grid_4x4,
-      label: ar ? 'حديد التسليح' : 'Reinforcing steel',
-      value: fmtNum(Sample.steelT, 2),
-      unit: ar ? 'طن' : 't',
-      sub: ar
-          ? '${Sample.steelPerM3.toStringAsFixed(1)} كجم/م³ · ${Sample.steelPerM2.toStringAsFixed(1)} كجم/م²'
-          : '${Sample.steelPerM3.toStringAsFixed(1)} kg/m³ · ${Sample.steelPerM2.toStringAsFixed(1)} kg/m²',
-      parts: vals(Sample.steelByDiameter),
-    ),
-    KpiCard(
-      color: t.cement,
-      icon: Icons.inventory_2_outlined,
-      label: ar ? 'الأسمنت' : 'Cement',
-      value: fmtNum(Sample.cementBags, 0),
-      unit: ar ? 'شيكارة' : 'bags',
-      sub: ar
-          ? '${Sample.cementT.toStringAsFixed(1)} طن · شيكارة 50 كجم'
-          : '${Sample.cementT.toStringAsFixed(1)} t · 50 kg bags',
-      parts: vals(Sample.cementByUse),
-    ),
-    KpiCard(
-      color: t.sand,
-      icon: Icons.terrain,
-      label: ar ? 'الرمل' : 'Sand',
-      value: fmtNum(Sample.sandM3, 1),
-      unit: ar ? 'م³' : 'm³',
-      sub: ar
-          ? '${Sample.sandByUse.first.value.toStringAsFixed(1)} م³ للخرسانة'
-          : '${Sample.sandByUse.first.value.toStringAsFixed(1)} m³ in concrete',
-      parts: vals(Sample.sandByUse),
-    ),
-    KpiCard(
-      color: t.gravel,
-      icon: Icons.scatter_plot,
-      label: ar ? 'الزلط / الدولوميت' : 'Gravel / dolomite',
-      value: fmtNum(Sample.gravelM3, 1),
-      unit: ar ? 'م³' : 'm³',
-      sub: ar
-          ? 'رمل : زلط = 1 : ${gravelRatio.toStringAsFixed(2)}'
-          : 'Sand : gravel = 1 : ${gravelRatio.toStringAsFixed(2)}',
-      parts: vals(Sample.aggregates),
-    ),
-    KpiCard(
-      color: t.bricks,
-      icon: Icons.view_module_outlined,
-      label: ar ? 'الطوب' : 'Bricks',
-      value: fmtNum(Sample.bricks, 0),
-      unit: ar ? 'طوبة' : 'pcs',
-      sub: ar ? '$extPct% خارجي · $intPct% قواطيع' : '$extPct% ext. · $intPct% int.',
-      parts: vals(Sample.bricksSplit),
-    ),
-  ];
-}
-
-// -------------------------------------------------------------- title row
-
-class _TitleRow extends StatelessWidget {
-  const _TitleRow({Key? key, required this.narrow, required this.wide}) : super(key: key);
-
+  final ResultsData data;
   final bool narrow;
-  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final bool ar = context.isAr;
-    final String size = '${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)}';
 
-    final Widget titleBlock = Column(
+    final Widget title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          context.tr('Dashboard', 'لوحة النتائج'),
-          style: ts(context, size: narrow ? 22 : 26, weight: FontWeight.w700, spacing: ar ? 0 : -0.5, height: 1.15),
+          tr('Results board'),
+          style: ts(
+            context,
+            size: narrow ? 22 : 26,
+            weight: FontWeight.w700,
+            spacing: context.isAr ? 0 : -0.5,
+            height: 1.15,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
-          ar
-              ? '${Sample.projectAr}${narrow ? '\n' : ' · '}${Sample.floors} أدوار · $size م · ${fmtDate(Sample.dateValue, isAr: ar)}'
-              : '${Sample.projectEn}${narrow ? '\n' : ' · '}${Sample.floors} floors · $size m · ${fmtDate(Sample.dateValue, isAr: ar)}',
+          data.hasProject
+              ? '${data.projectName}${data.subtitle == null ? '' : ' · ${data.subtitle}'}'
+              : data.emptyReason ?? tr('no project is open'),
           maxLines: narrow ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           style: ts(context, size: 13, color: t.muted, height: 1.3),
@@ -268,47 +121,290 @@ class _TitleRow extends StatelessWidget {
       ],
     );
 
-    final Widget pills = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: <Widget>[
-        _Pill(
-          icon: Icons.warning_amber_rounded,
-          color: t.warn,
-          text: context.tr('Review required · ${Sample.reviewCount}', 'مراجعة مطلوبة · ${Sample.reviewCount}'),
-        ),
+    final List<Widget> pills = <Widget>[
+      if (data.measuredLines > 0)
         _Pill(
           icon: Icons.check_circle_outline_rounded,
           color: t.ok,
-          text: context.tr('${Sample.numericFailures} numeric failures', 'لا فشل عددي'),
+          text: trf('{0} lines measured', <String>['${data.measuredLines}']),
         ),
-        if (wide)
-          _Pill(
-            icon: Icons.fact_check_outlined,
-            color: t.muted,
-            neutral: true,
-            text: context.tr('Live QA ${Sample.qa}', 'فحص حي ${Sample.qa}'),
-          ),
-      ],
-    );
+      if (data.missingLines > 0)
+        _Pill(
+          icon: Icons.warning_amber_rounded,
+          color: t.warn,
+          text: trf('{0} lines not measured', <String>['${data.missingLines}']),
+        ),
+    ];
 
-    if (narrow) {
+    if (narrow || pills.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          titleBlock,
-          const SizedBox(height: 12),
-          pills,
+          title,
+          if (pills.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: pills),
+          ],
         ],
       );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Expanded(child: titleBlock),
+        Expanded(child: title),
         const SizedBox(width: 16),
-        pills,
+        Wrap(spacing: 8, runSpacing: 8, children: pills),
       ],
+    );
+  }
+}
+
+/// The six cards, in rows of [cols].
+class _CardGrid extends StatelessWidget {
+  const _CardGrid({Key? key, required this.cards, required this.cols, required this.gap})
+      : super(key: key);
+
+  final List<ResultCard> cards;
+  final int cols;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> rows = <Widget>[];
+    for (int i = 0; i < cards.length; i += cols) {
+      final List<Widget> cells = <Widget>[];
+      for (int j = 0; j < cols; j++) {
+        if (j > 0) cells.add(SizedBox(width: gap));
+        final int idx = i + j;
+        cells.add(
+          Expanded(
+            child: idx < cards.length
+                ? _QuantityCard(card: cards[idx])
+                : const SizedBox.shrink(),
+          ),
+        );
+      }
+      if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
+        ),
+      );
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+/// One card: its name, its figure, and either a rate or the input it waits for.
+class _QuantityCard extends StatelessWidget {
+  const _QuantityCard({Key? key, required this.card}) : super(key: key);
+
+  final ResultCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Color color = _colorOf(card.id, t);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: color.op(0.14),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: color.op(0.32)),
+                ),
+                child: Icon(_iconOf(card.id), size: 15, color: color),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  card.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 12, weight: FontWeight.w600, color: t.muted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  card.valueText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(
+                    context,
+                    size: card.computed ? 24 : 15,
+                    weight: FontWeight.w700,
+                    height: 1.1,
+                    color: card.computed ? t.text : t.warn,
+                  ),
+                ),
+              ),
+              if (card.computed && card.unit.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 4),
+                Text(card.unit, style: ts(context, size: 12, color: t.muted)),
+              ],
+            ],
+          ),
+          if (card.computed && card.note != null) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              card.note!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: ts(context, size: 11, color: t.muted, height: 1.3),
+            ),
+          ],
+          if (!card.computed) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              card.missing ?? '',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: ts(context, size: 10.5, color: t.faint, height: 1.3),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The ten families, one row each: what it is, its figure, or the input the
+/// figure is waiting for.
+class _FamilyTable extends StatelessWidget {
+  const _FamilyTable({Key? key, required this.rows, required this.narrow})
+      : super(key: key);
+
+  final List<FamilyRow> rows;
+  final bool narrow;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Container(
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Text(
+              tr('Families'),
+              style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
+            ),
+          ),
+          for (int i = 0; i < rows.length; i++) ...<Widget>[
+            if (i > 0) Divider(height: 1, color: t.border),
+            _FamilyTile(row: rows[i], narrow: narrow),
+          ],
+          const SizedBox(height: 6),
+        ],
+      ),
+    );
+  }
+}
+
+class _FamilyTile extends StatelessWidget {
+  const _FamilyTile({Key? key, required this.row, required this.narrow})
+      : super(key: key);
+
+  final FamilyRow row;
+  final bool narrow;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+
+    final Widget value = row.computed
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Text(
+                row.valueText,
+                style: ts(context, size: 15, weight: FontWeight.w700, color: t.text),
+              ),
+              if (row.unit.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 4),
+                Text(row.unit, style: ts(context, size: 11, color: t.muted)),
+              ],
+            ],
+          )
+        : Text(
+            row.valueText,
+            style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.warn),
+          );
+
+    final Widget label = Text(
+      row.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.text),
+    );
+
+    final Widget detail = Text(
+      row.computed ? (row.note ?? '') : (row.missing ?? ''),
+      maxLines: narrow ? 3 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: ts(context, size: 10.5, color: t.faint, height: 1.35),
+    );
+
+    if (narrow) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(child: label),
+                const SizedBox(width: 8),
+                value,
+              ],
+            ),
+            const SizedBox(height: 3),
+            detail,
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(width: 150, child: label),
+          const SizedBox(width: 12),
+          SizedBox(width: 92, child: value),
+          const SizedBox(width: 12),
+          Expanded(child: detail),
+        ],
+      ),
     );
   }
 }
@@ -319,24 +415,21 @@ class _Pill extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.text,
-    this.neutral = false,
   }) : super(key: key);
 
   final IconData icon;
   final Color color;
   final String text;
-  final bool neutral;
 
   @override
   Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
     return Container(
       height: 30,
       padding: const EdgeInsetsDirectional.only(start: 9, end: 12),
       decoration: BoxDecoration(
-        color: neutral ? t.surface : color.op(0.10),
+        color: color.op(0.10),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: neutral ? t.border : color.op(0.30)),
+        border: Border.all(color: color.op(0.30)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -346,7 +439,7 @@ class _Pill extends StatelessWidget {
           Text(
             text,
             maxLines: 1,
-            style: ts(context, size: 12.5, weight: FontWeight.w600, color: neutral ? t.muted : color),
+            style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
           ),
         ],
       ),
@@ -362,13 +455,30 @@ class _Footer extends StatelessWidget {
     final AppTokens t = context.tokens;
     return Center(
       child: Text(
-        context.tr(
-          'Preliminary-design tool. Not an execution approval.  ©  ${Sample.designerEn}',
-          'أداة تصميم أولي، وليست موافقة تنفيذ.  ©  ${Sample.designerAr}',
-        ),
+        tr('Preliminary-design tool. Not an execution approval.'),
         textAlign: TextAlign.center,
         style: ts(context, size: 11.5, color: t.faint, height: 1.5),
       ),
     );
   }
 }
+
+Color _colorOf(String id, AppTokens t) => switch (id) {
+  'concrete' => t.concrete,
+  'steel' => t.steel,
+  'cement' => t.cement,
+  'sand' => t.sand,
+  'gravel' => t.gravel,
+  'bricks' => t.bricks,
+  _ => t.muted,
+};
+
+IconData _iconOf(String id) => switch (id) {
+  'concrete' => Icons.view_in_ar_outlined,
+  'steel' => Icons.grid_4x4,
+  'cement' => Icons.inventory_2_outlined,
+  'sand' => Icons.terrain,
+  'gravel' => Icons.scatter_plot,
+  'bricks' => Icons.view_module_outlined,
+  _ => Icons.insights_outlined,
+};
