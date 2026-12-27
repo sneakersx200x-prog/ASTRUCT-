@@ -152,14 +152,19 @@ class SplashOverlay extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              for (int i = 0; i < strip.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 2),
-                Container(width: 14, height: 6, color: strip[i]),
+          // The palette is content, not language: it reads in the same order in
+          // both directions, so the strip is not mirrored in Arabic.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                for (int i = 0; i < strip.length; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(width: 2),
+                  Container(width: 14, height: 6, color: strip[i]),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 20),
           SizedBox(
