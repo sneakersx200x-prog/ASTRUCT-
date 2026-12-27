@@ -1253,14 +1253,14 @@ PileCapResult? designPileCap(PileCapInput input) {
         input.puKn,
         d.bearingCapacityKn,
         'kN',
-        note: 'cl 4-2-4-1 with the factor of 2.',
+        note: tr('cl 4-2-4-1 with the factor of 2.'),
       ),
       check(
         tr('ANCHORAGE'),
         d.ldAdopted,
         d.availableAnchorage,
         'mm',
-        note: 'L_d against the length from the column face to the cap edge less the cover.',
+        note: tr('L_d against the length from the column face to the cap edge less the cover.'),
       ),
       CapCheck(
         name: tr('STRUT AND TIE'),
@@ -1273,14 +1273,21 @@ PileCapResult? designPileCap(PileCapInput input) {
         // one and says so. It used to cite 6-7-4-4, which is the same digits
         // read the wrong way round: the print is Arabic and its clause numbers
         // render right to left, so the clause number appears reversed on the page.
-        note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
+        // The sentence is in the dictionary under its English key: a note that
+        // never went through tr() printed English on the Arabic page, and the
+        // Arabic it was already written in was never read by anyone.
+        note: tr(
+          'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
+        ),
       ),
       check(
         tr('PILE SPACING'),
         input.pileDiameterMm * 3,
         d.minSpacing,
         'mm',
-        note: '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.',
+        note: tr(
+          '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.',
+        ),
       ),
       // cl 6-7-1 item 2, printed p.6-69: the least tensile steel, against what
       // the bottom of this cap actually carries. The minimum is the larger of
