@@ -101,6 +101,12 @@ void main() {
         reason: 'a detail that does not say how much it shows is a shape');
     expect(dxf.contains('COVER 25 mm'), isTrue);
     expect(dxf.contains('As+ ${panel.asPos.toStringAsFixed(0)} mm2/m'), isTrue);
+    // The minimum is on the file as well as the required areas: a man who opens
+    // the DXF and never opens the report still has the code's floor.
+    expect(
+        dxf.contains('As min ${panel.asMinPerMetreMm2.toStringAsFixed(0)} mm2/m'),
+        isTrue,
+        reason: 'the minimum steel is on the drawing, not only in the report');
   });
 
   test('an unentered panel still produces a readable file', () {
