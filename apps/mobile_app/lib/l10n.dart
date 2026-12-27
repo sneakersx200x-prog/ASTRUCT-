@@ -1043,7 +1043,7 @@ const Map<String, String> _ar = {
   'kg/m², top steel at 0.4': 'كجم/m²، والحديد العلوي ب 0.4',
   'INVALID': 'غير صالح',
   'OK': 'سليم',
-  'FAIL': 'راسب',
+  'FAIL': 'فشل',
   'BLOCKED': 'موقوف',
   'READY': 'جاهز',
   'NOT VERIFIED': 'غير متحقق',
@@ -1739,7 +1739,7 @@ const Map<String, String> _ar = {
   'demand against capacity': 'الطلب مقابل القدرة',
   'beam end moment': 'عزم نهاية الكمرة',
   'Six storeys': 'ستة أدوار',
-  'PASS': 'ناجح',
+  'PASS': 'عدّى',
   'CLEAN': 'سليم',
   'EMPTY': 'فارغ',
 
@@ -4603,6 +4603,11 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 const Map<String, String> _units = {
+  // A count of stair parts is a unit the sheet prints, not a symbol: it reads
+  // as a word, so it is a word in the reader's language.
+  'risers': 'قائمة',
+  'goings': 'نائمة',
+  'm rise': 'م ارتفاع',
   
   
   

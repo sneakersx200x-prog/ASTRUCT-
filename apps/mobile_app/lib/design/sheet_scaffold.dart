@@ -1131,7 +1131,7 @@ class SheetValue extends StatelessWidget {
     // 115.0», which reads as the unit first. As one run the number comes first
     // and the unit after it, which is how a quantity is read either way.
     final arabicRun = isArabic && !missing && unit.isNotEmpty;
-    final shownValue = arabicRun ? '$valueText\u00A0$unit' : valueText;
+    final shownValue = arabicRun ? '$valueText\u00A0${unitOf(unit)}' : valueText;
     final Widget unitBox = SheetUnit(unit, style: unitStyle);
     final double unitWidth = SheetUnit.widthOf(
       context,
