@@ -257,7 +257,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
                       'والكمرات \u2066${bf.beamSection.label}\u2069 مم '
                       'لخط \u2066${_axis == 'X' ? 'X' : 'Y'}${line + 1}\u2069 من محرك الكمرات.',
             style: TextStyle(
-              color: bf.refusal != null ? p.review : p.textSecondary,
+              color: bf.refusal != null ? p.warning : p.textSecondary,
               fontSize: 10,
               height: lineHeight(1.4),
             ),
