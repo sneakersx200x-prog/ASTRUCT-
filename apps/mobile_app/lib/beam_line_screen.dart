@@ -886,8 +886,14 @@ class BeamLineScreen extends StatelessWidget {
                     'this row would print is the minimum fallback',
                   )
                 : d.stirrupLegs > 0
-                ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                      '${trf('{0} mm', [d.stirrupSpacingMm.toStringAsFixed(0)])} centres, sized for the shear above'
+                ? trf(
+                    '{0} legs T{1} at {2} mm centres, sized for the shear above',
+                    [
+                      d.stirrupLegs.toStringAsFixed(0),
+                      d.stirrupBarMm.toStringAsFixed(0),
+                      d.stirrupSpacingMm.toStringAsFixed(0),
+                    ],
+                  )
                 : 'not sized',
           ),
           _line(
@@ -944,7 +950,9 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Headroom',
-            '${trf('{0} m', [d.headroomM.toStringAsFixed(2)])} clear under the soffit',
+            trf('{0} m clear under the soffit', [
+              d.headroomM.toStringAsFixed(2),
+            ]),
           ),
           _line(context.palette, 'Depth set by', d.governing),
           if (clauseFootnote(
