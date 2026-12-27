@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/panelled_beams.dart';
+import 'package:astruct/beam_engine.dart' show beamAsMinMm2;
+import 'package:astruct/panelled_math.dart';
 
 /// The lecture's first worked example, 10.5 x 12.0 m, ts = 100 mm, fcu 25,
 /// fy 360, wAverage 13.87 kN/m2, B1 at 4.00 m with t = 700 and b = 250.
@@ -162,6 +164,10 @@ void main() {
   _averageLoad();
   _slab();
   _method();
+  _depthSuggestion();
+  _slabSteel();
+  _continuous();
+  _minSteelCrossCheck();
   _shakerTable();
 }
 
@@ -598,6 +604,170 @@ void _method() {
       expect(panelledMethodFor(liveKnm2: 5.0)!.method, 'table');
       expect(panelledMethodFor(liveKnm2: -1), isNull);
       expect(panelledMethodFor(liveKnm2: double.nan), isNull);
+    });
+  });
+}
+
+void _depthSuggestion() {
+  group('the depth the lecture suggests', () {
+    test('both worked examples come back as the lecture draws them', () {
+      // Slide 9: t = L/16. 10.5 m gives 656 and the lecture's own beam is 700;
+      // 9.0 m gives 562.5 and slide 51 takes 60 cm.
+      expect(panelledBeamDepthSuggestionMm(spanM: 10.5), 700);
+      expect(panelledBeamDepthSuggestionMm(spanM: 9.0), 600);
+      expect(panelledBeamDepthSuggestionMm(spanM: 12.0), 750);
+    });
+
+    test('a span that is not a number is not a depth', () {
+      expect(panelledBeamDepthSuggestionMm(spanM: 0), isNull);
+      expect(panelledBeamDepthSuggestionMm(spanM: -4), isNull);
+      expect(panelledBeamDepthSuggestionMm(spanM: double.nan), isNull);
+    });
+  });
+}
+
+void _slabSteel() {
+  group('the slab steel per metre', () {
+    test('the lecture own section comes back as 293 mm2/m', () {
+      // Slide 26: Mu = 6.96 kN.m/m on d = 80, fcu 25, fy 360, and the page
+      // prints As = 293 mm2/m before detailing 5 phi 10/m.
+      final as = panelledSlabAsMm2PerM(
+        momentKNmPerM: 6.96,
+        dMm: 80,
+        fcu: 25,
+        fy: 360,
+      )!;
+      expect(as, closeTo(293.0, 0.5));
+    });
+
+    test('the lecture 5 phi 10 is heavier than the design asks for', () {
+      final as = panelledSlabAsMm2PerM(
+        momentKNmPerM: 6.96,
+        dMm: 80,
+        fcu: 25,
+        fy: 360,
+      )!;
+      // 392.7 provided against 293 required: the lecture details more than its
+      // own number, which is why the sheet prints both.
+      expect(panelledSlabSteelMm2PerM, greaterThan(as));
+      expect(panelledSlabSteelMm2PerM / as, closeTo(1.34, 0.02));
+    });
+
+    test('no moment and no depth are not a steel area', () {
+      expect(
+        panelledSlabAsMm2PerM(momentKNmPerM: -1, dMm: 80, fcu: 25, fy: 360),
+        isNull,
+      );
+      expect(
+        panelledSlabAsMm2PerM(momentKNmPerM: 6.96, dMm: 0, fcu: 25, fy: 360),
+        isNull,
+      );
+      expect(
+        panelledSlabAsMm2PerM(
+          momentKNmPerM: double.nan,
+          dMm: 80,
+          fcu: 25,
+          fy: 360,
+        ),
+        isNull,
+      );
+    });
+  });
+}
+
+void _continuous() {
+  group('a beam over several bays', () {
+    // w = 20 kN/m on 10.0 m spans. The closed-form elastic results for equal
+    // spans under a uniform load are wL^2/8 at a support with two spans and
+    // wL^2/10 with three or more, and 9wL^2/128 sagging in a two-span beam.
+    // The solver has to land on those, because there is no coefficient table
+    // behind it to be wrong in a different way.
+    test('one bay is the simply supported wL^2/8', () {
+      final m = panelledContinuousMoments(
+        bays: 1,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxSaggingKNm, closeTo(250.0, 2.0));
+      expect(m.maxHoggingKNm, closeTo(0.0, 1.0));
+      expect(m.designMomentKNm, closeTo(250.0, 2.0));
+      expect(m.designShearKN, closeTo(100.0, 1.0));
+    });
+
+    test('two bays give wL^2/8 over the middle support', () {
+      final m = panelledContinuousMoments(
+        bays: 2,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxHoggingKNm, closeTo(-250.0, 2.0));
+      expect(m.maxSaggingKNm, closeTo(9 * 20.0 * 100 / 128, 2.0));
+      expect(m.designMomentKNm, closeTo(250.0, 2.0));
+    });
+
+    test('three bays give wL^2/10 at the interior support', () {
+      final m = panelledContinuousMoments(
+        bays: 3,
+        spanM: 10.0,
+        lineLoadKNm: 20.0,
+      )!;
+      expect(m.maxHoggingKNm, closeTo(-200.0, 2.0));
+      expect(m.designMomentKNm, closeTo(200.0, 2.0));
+      expect(m.basis, contains('slide 4'));
+      expect(m.basis, contains('6-2-4'));
+    });
+
+    test('no bay and no load are not a beam', () {
+      expect(
+        panelledContinuousMoments(bays: 0, spanM: 10, lineLoadKNm: 20),
+        isNull,
+      );
+      expect(
+        panelledContinuousMoments(bays: 2, spanM: 10, lineLoadKNm: 0),
+        isNull,
+      );
+    });
+  });
+}
+
+void _minSteelCrossCheck() {
+  group('the copied minimum steel agrees with the app own', () {
+    // The module carries its own copy of the clause because beam_engine.dart
+    // reaches the Flutter application state through torsion_engine.dart, and a
+    // module for a clean engine cannot import that. Two sources that are
+    // compared are safe; two that are trusted are a drift waiting to happen.
+    test('a grid of fcu, fy and sections gives the same number', () {
+      for (final fcu in [20.0, 25.0, 30.0, 35.0, 40.0, 45.0]) {
+        for (final fy in [240.0, 280.0, 360.0, 400.0, 420.0, 500.0]) {
+          for (final bd in [(250.0, 550.0), (300.0, 700.0), (400.0, 900.0)]) {
+            for (final ratio in [0.0005, 0.002, 0.004, 0.010]) {
+              final asFlex = ratio * bd.$1 * bd.$2;
+              final ours = panelledAsMinMm2(
+                widthMm: bd.$1,
+                effectiveDepthMm: bd.$2,
+                depthMm: bd.$2 + 50,
+                fcu: fcu,
+                fy: fy,
+                asFlexMm2: asFlex,
+              );
+              final theirs = beamAsMinMm2(
+                widthMm: bd.$1,
+                effectiveDepthMm: bd.$2,
+                depthMm: bd.$2 + 50,
+                fcu: fcu,
+                fy: fy,
+                asFlexMm2: asFlex,
+              );
+              expect(
+                ours.mm2,
+                closeTo(theirs.mm2, 1e-6),
+                reason: 'fcu $fcu fy $fy b ${bd.$1} d ${bd.$2} ratio $ratio',
+              );
+              expect(ours.governing, theirs.governing);
+            }
+          }
+        }
+      }
     });
   });
 }
