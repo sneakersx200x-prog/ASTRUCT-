@@ -120,4 +120,26 @@ void main() {
         reason: 'every view is on a row, and none twice');
     expect(totalH, lessThanOrEqualTo(sheetH), reason: 'the rows stack');
   });
+
+  test('the composer places every view inside the sheet', () {
+    // The packing test works on the geometry's own numbers; this one reads the
+    // cells the painter actually lays out, so a change to the rows or the gap
+    // cannot slip past it.
+    final StairSheetPainter painter = StairSheetPainter(
+      sheets: _sheets(),
+      t: AppTokens.dark,
+    );
+    final List<StairSheetCell> cells = painter.layout(DrawingScale.a3WidthMm);
+    expect(cells.length, 5);
+    for (final StairSheetCell c in cells) {
+      expect(c.leftMm, greaterThanOrEqualTo(10 - 1e-9), reason: c.view.title);
+      expect(c.topMm, greaterThanOrEqualTo(10 - 1e-9), reason: c.view.title);
+      expect(c.rightMm, lessThanOrEqualTo(DrawingScale.a3WidthMm - 10 + 1e-9),
+          reason: c.view.title);
+      expect(c.bottomMm, lessThanOrEqualTo(DrawingScale.a3HeightMm - 10 + 1e-9),
+          reason: c.view.title);
+      // And the scale it is placed at is the one it prints.
+      expect(c.scale, stairSheetScale(c.view));
+    }
+  });
 }

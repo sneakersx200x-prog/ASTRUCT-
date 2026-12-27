@@ -68,6 +68,7 @@ class StairViewPainter extends CustomPainter {
     this.labelStyle,
     this.ground,
     this.paper,
+    this.frameMarginMm = 10,
   });
 
   final StairView view;
@@ -93,6 +94,11 @@ class StairViewPainter extends CustomPainter {
   /// paper scale here, and every size on the drawing becomes a millimetre on
   /// paper with the floors enforced. Same drawing, two scales.
   final DrawingScale? paper;
+
+  /// The margin this view keeps inside its own frame, in millimetres of paper.
+  /// A view on a sheet of its own keeps ten; a view placed in a cell of a sheet
+  /// that already has margins keeps none, or the two margins add up.
+  final double frameMarginMm;
 
   /// The canvas being painted, so a label that would run off the sheet can be
   /// pulled back onto it.
@@ -159,7 +165,7 @@ class StairViewPainter extends CustomPainter {
     // The drawing is fitted inside the margin, not inside the canvas: a label
     // that lands on the trim is a label that has to be pushed back, and pushing
     // it back puts it on top of the one above it. Fit where the paper allows.
-    final double edge = paper == null ? 4.0 : paper!.px(10);
+    final double edge = paper == null ? 4.0 : paper!.px(frameMarginMm);
     final Rect box = Rect.fromLTWH(
       edge,
       edge,
@@ -493,7 +499,7 @@ class StairViewPainter extends CustomPainter {
     )..layout(maxWidth: _boxWidth);
     // A margin from the sheet's edge, not zero: a dimension printed against the
     // trim is a dimension the guillotine takes.
-    final double edge = paper == null ? 4.0 : paper!.px(10);
+    final double edge = paper == null ? 4.0 : paper!.px(frameMarginMm);
 
     // The label is fitted by its own box, not by its anchor. Clamping the
     // anchor assumed a direction - `PLAN` printed with its top edge ten
@@ -683,4 +689,135 @@ class _Bounds {
   final double minX, minY, maxX, maxY;
   double get width => maxX - minX;
   double get height => maxY - minY;
+}
+
+
+/// The five views composed on one sheet: the rows of [kStairSheetRows], each
+/// view at its printed scale, placed by the extent its own geometry gives it.
+///
+/// The painter draws a view; this places views. The difference matters: a view
+/// that fits itself to whatever rectangle it is handed has no scale to print,
+/// and a sheet that hands each view its rectangle at its scale does.
+class StairSheetPainter extends CustomPainter {
+  StairSheetPainter({
+    required this.sheets,
+    required this.t,
+    this.labelStyle,
+    this.marginMm = 10,
+    this.gapMm = 6,
+  });
+
+  final StairSheets sheets;
+  final AppTokens t;
+  final TextStyle? labelStyle;
+  final double marginMm, gapMm;
+
+  /// The sheet this painter is drawing onto, when it has one.
+  final DrawingScale? paper = null;
+
+  /// Where each view sits and how big it is on the paper, in paper millimetres.
+  /// Exposed because the test that checks the packing reads the same numbers.
+  List<StairSheetCell> layout(double paperWidthMm) {
+    final Map<String, StairView> byTitle = <String, StairView>{
+      for (final StairView v in sheets.all) v.title: v,
+    };
+    final List<StairSheetCell> cells = <StairSheetCell>[];
+    double y = marginMm;
+    for (final List<String> row in kStairSheetRows) {
+      double x = marginMm;
+      double rowH = 0;
+      for (final String title in row) {
+        final StairView? found = byTitle[title];
+        if (found == null) continue;
+        final StairView v = found;
+        final PaperScale scale = stairSheetScale(v);
+        final _Extent e = _extentOf(v);
+        final double w = e.widthMm * scale.paperPerModel;
+        final double h = e.heightMm * scale.paperPerModel;
+        cells.add(StairSheetCell(
+          view: v,
+          scale: scale,
+          leftMm: x,
+          topMm: y,
+          widthMm: w,
+          heightMm: h,
+        ));
+        x += w + gapMm;
+        rowH = h > rowH ? h : rowH;
+      }
+      y += rowH + gapMm;
+    }
+    return cells;
+  }
+
+  static _Extent _extentOf(StairView v) {
+    double minX = double.infinity, maxX = -double.infinity;
+    double minY = double.infinity, maxY = -double.infinity;
+    for (final SheetSeg s in v.segs) {
+      minX = s.a.x < minX ? s.a.x : minX;
+      maxX = s.a.x > maxX ? s.a.x : maxX;
+      minY = s.a.y < minY ? s.a.y : minY;
+      maxY = s.a.y > maxY ? s.a.y : maxY;
+    }
+    if (!minX.isFinite) return const _Extent(1, 1);
+    return _Extent(maxX - minX, maxY - minY);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The sheet is A3: the canvas is a rendering of that page at whatever
+    // resolution it was given, so one millimetre of paper is this many pixels.
+    final DrawingScale sheet = DrawingScale.forSheet(
+      widthMm: DrawingScale.a3WidthMm,
+      px: size.width,
+    );
+    for (final StairSheetCell c in layout(size.width)) {
+      final double px = sheet.px(c.leftMm);
+      final double py = sheet.px(c.topMm);
+      final double pw = sheet.px(c.widthMm);
+      final double ph = sheet.px(c.heightMm);
+      canvas.save();
+      canvas.translate(px, py);
+      StairViewPainter(
+        view: c.view,
+        t: t,
+        labelStyle: labelStyle,
+        paper: DrawingScale.onSheet(
+          widthMm: c.widthMm,
+          px: pw,
+          scale: c.scale,
+        ),
+        frameMarginMm: 0,
+      ).paint(canvas, Size(pw, ph));
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant StairSheetPainter old) =>
+      !identical(old.sheets, sheets) || old.t != t;
+}
+
+/// One view's place on the sheet, in paper millimetres.
+class StairSheetCell {
+  const StairSheetCell({
+    required this.view,
+    required this.scale,
+    required this.leftMm,
+    required this.topMm,
+    required this.widthMm,
+    required this.heightMm,
+  });
+
+  final StairView view;
+  final PaperScale scale;
+  final double leftMm, topMm, widthMm, heightMm;
+
+  double get rightMm => leftMm + widthMm;
+  double get bottomMm => topMm + heightMm;
+}
+
+class _Extent {
+  const _Extent(this.widthMm, this.heightMm);
+  final double widthMm, heightMm;
 }
