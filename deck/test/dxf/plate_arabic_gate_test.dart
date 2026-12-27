@@ -11,6 +11,8 @@ import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/dxf/stair_dxf.dart';
+import 'package:astruct/dxf/combined_footing_dxf.dart';
+import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 
 import '../engine/stair_project_test_support.dart';
 
@@ -173,6 +175,12 @@ void main() {
     RegExp(r'^Level: FLOOR'), // the level's own name, handed in as data
     RegExp(r'^As = '), // symbols and numbers, no English word
     RegExp(r'^Lc = '),
+    RegExp(r'^CF1'), // the footing's marks
+    RegExp(r'^COMBINED FOOTING CF1$'), // the view's label: the mark
+    RegExp(r'^COMBINED FOOTING DETAILS$'), // the plate's title, data
+    RegExp(r'^S-06-combined-footing$'),
+    RegExp(r'^Sheet S-06-combined-footing$'),
+    RegExp(r'^Level: FOUNDATION'),
   ];
 
 
@@ -231,6 +239,57 @@ void main() {
     composer.schedule(stairElementSchedule(detail, space: space, base: base));
     expect(composer.problems, isEmpty,
         reason: 'S-09-stair: ${composer.problems.join('; ')}');
+    return readDxf(composer.build().toDxf()).texts;
+  }
+
+
+  /// The Arabic combined footing plate.
+  List<DxfText> arabicFootingPlate() {
+    final cf = CombinedFootingDesign.tryFrom(
+      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+    )!;
+    final view = CombinedFootingDxf(
+      design: cf,
+      projectName: 'Building A',
+      date: DateTime(2026, 12, 27),
+      language: SheetLanguage.arabic,
+    ).build(sheet: false);
+    final notes = const [
+      'All dimensions in millimetres unless stated otherwise.',
+      'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
+      'The two columns are set out from the grid on S-04.',
+    ];
+    final paper = SheetComposer.paperFor(view, notes: notes);
+    final probe = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'COMBINED FOOTING DETAILS',
+        number: 'S-06-combined-footing',
+        scale: 'as noted',
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'FOUNDATION -1.500',
+        notes: notes,
+      ),
+    );
+    final scale = probe.scaleFor(view)!;
+    final composer = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'COMBINED FOOTING DETAILS',
+        number: 'S-06-combined-footing',
+        scale: scale.label,
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'FOUNDATION -1.500',
+        notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
+        unitsPerMm: scale.denominator,
+        language: SheetLanguage.arabic,
+      ),
+    )..place(view, label: 'COMBINED FOOTING CF1', scale: scale);
+    composer.schedule(combinedFootingElementSchedule(cf));
+    expect(composer.problems, isEmpty,
+        reason: 'S-06: ${composer.problems.join('; ')}');
     return readDxf(composer.build().toDxf()).texts;
   }
 
@@ -298,5 +357,11 @@ void main() {
   test('the Arabic stair plate carries no English the allowlist does not name',
       () {
     holdToBaseline(arabicStairPlate(), 'test/dxf/plate_arabic_baseline_stair.txt');
+  });
+
+  test('the Arabic combined footing plate carries no English the allowlist does not name',
+      () {
+    holdToBaseline(arabicFootingPlate(),
+        'test/dxf/plate_arabic_baseline_footing.txt');
   });
 }

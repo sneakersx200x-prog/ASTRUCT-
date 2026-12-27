@@ -1323,6 +1323,12 @@ ElementSchedule combinedFootingElementSchedule(
     code: 'CF1',
     kind: 'Combined footing',
     gap: fromCells == null ? GapKind.sampleInput : null,
+    basisKey: 'per footing, {0} × {1} × {2} m',
+    basisArgs: [
+      sym((i.widthMm / 1000).toStringAsFixed(2)),
+      sym((d.lengthMm / 1000).toStringAsFixed(2)),
+      sym((i.thicknessMm / 1000).toStringAsFixed(2)),
+    ],
     basis: trf('per footing, {0} × {1} × {2} m', [
       sym((i.widthMm / 1000).toStringAsFixed(2)),
       sym((d.lengthMm / 1000).toStringAsFixed(2)),

@@ -10,7 +10,10 @@ import '../engine/design/foundation/combined_footing_engine.dart';
 import '../engine/design/seismic/seismic_note_text.dart';
 import '../engine/input/tools/bar_spacing.dart';
 import '../report/identity.dart';
+import 'dart:math' as math;
+
 import 'dxf_document.dart';
+import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this drawing uses, named as the slab and stair sheets name them:
 // the drawer owns the vocabulary in this folder, and a writer takes a name
@@ -43,7 +46,11 @@ class CombinedFootingDxf {
     this.date,
     this.isDemo = true,
     this.plotDenominator = 50,
+    this.language = SheetLanguage.english,
   });
+
+  /// The language the sheet prints in: a parameter, as on every other writer.
+  final SheetLanguage language;
 
   /// The scale the sheet is plotted at, as the denominator: 50 for 1:50. It
   /// decides one thing only - whether the bars are drawn one by one or every
@@ -166,7 +173,8 @@ class CombinedFootingDxf {
     // Above the dimension string, not inside it: at w + 420 the title sat in
     // the band the 1675 and 5000 dimensions occupy, and a title where the
     // dimensions are is read as one of them.
-    doc.text('PLAN', x: 0, y: w + 900, heightMm: 120, layer: _layerText);
+    doc.text(language.say('PLAN'),
+        x: 0, y: w + 900, heightMm: 120, layer: _layerText);
     doc.rect(0, 0, l, w, layer: _layerOutline);
 
     // The two columns, at the stations the engine puts them: column 1 at a1
@@ -232,7 +240,7 @@ class CombinedFootingDxf {
   void _section(DxfDocument doc, {required double l, required double at}) {
     final t = i.thicknessMm;
     doc.text(
-      'SECTION A-A',
+      language.say('SECTION A-A'),
       x: 0,
       y: at + t + 520,
       heightMm: 120,
@@ -261,7 +269,10 @@ class CombinedFootingDxf {
       layer: _layerDims,
     );
     doc.text(
-      'BOTTOM ${longitudinal.callLine}   COVER ${i.coverMm.toStringAsFixed(0)}',
+      language.say('BOTTOM {0}   COVER {1}', [
+        longitudinal.callLine,
+        i.coverMm.toStringAsFixed(0),
+      ]),
       x: 0,
       y: at - 320,
       heightMm: 80,
@@ -346,8 +357,10 @@ class CombinedFootingDxf {
 
   double _labels(DxfDocument doc, {required double y}) {
     var at = y;
+    // Collected, because an Arabic block is anchored on its right edge.
+    final rows = <(String, double)>[];
     void row(String s, {double size = 90}) {
-      doc.text(s, x: 0, y: at, heightMm: size, layer: _layerText);
+      rows.add((s, size));
       at -= size * 1.8;
     }
 
@@ -356,53 +369,78 @@ class CombinedFootingDxf {
     final top = _topCall();
 
     row(
-      '$mark   COMBINED FOOTING   ${_whole(design.lengthMm)} x '
-      '${_whole(i.widthMm)} x ${_whole(i.thicknessMm)}',
+      language.say('{0}   COMBINED FOOTING   {1} x {2} x {3}', [
+        mark,
+        _whole(design.lengthMm),
+        _whole(i.widthMm),
+        _whole(i.thicknessMm),
+      ]),
       size: 150,
     );
     row(
-      'a1 = ${_whole(design.a1Mm)}   a2 = ${_whole(design.a2Mm)}   '
-      'centres = ${_whole(i.spacingMm)}   '
-      'e = ${_whole(design.eccentricityMm)}',
+      language.say('a1 = {0}   a2 = {1}   centres = {2}   e = {3}', [
+        _whole(design.a1Mm),
+        _whole(design.a2Mm),
+        _whole(i.spacingMm),
+        _whole(design.eccentricityMm),
+      ]),
     );
     row(
-      'q avg = ${design.qAvgKnm2.toStringAsFixed(1)}   '
-      'q max = ${design.qMaxKnm2.toStringAsFixed(1)}   '
-      'q min = ${design.qMinKnm2.toStringAsFixed(1)} kN/m2   '
-      'utilisation = ${design.utilisation.toStringAsFixed(3)}',
+      language.say(
+          'q avg = {0}   q max = {1}   q min = {2} kN/m2   utilisation = {3}', [
+        design.qAvgKnm2.toStringAsFixed(1),
+        design.qMaxKnm2.toStringAsFixed(1),
+        design.qMinKnm2.toStringAsFixed(1),
+        design.utilisation.toStringAsFixed(3),
+      ]),
     );
     row(
-      'LONGITUDINAL: ${longitudinal.count} Ø${_whole(longitudinal.dia)} '
-      '@ ${_whole(longitudinal.spacingMm)} c/c   '
-      '(${_whole(longitudinal.provided)} provided, '
-      '${_whole(longitudinal.required)} required)',
+      language.say('LONGITUDINAL: {0} Ø{1} @ {2} c/c   ({3} provided, {4} required)', [
+        '${longitudinal.count}',
+        _whole(longitudinal.dia),
+        _whole(longitudinal.spacingMm),
+        _whole(longitudinal.provided),
+        _whole(longitudinal.required),
+      ]),
     );
     row(
-      'TRANSVERSE: Ø${_whole(transverse.dia)} '
-      '@ ${_whole(transverse.spacingMm)} c/c   '
-      '(${_whole(transverse.provided)} provided, '
-      '${_whole(transverse.required)} required)',
+      language.say('TRANSVERSE: Ø{0} @ {1} c/c   ({2} provided, {3} required)', [
+        _whole(transverse.dia),
+        _whole(transverse.spacingMm),
+        _whole(transverse.provided),
+        _whole(transverse.required),
+      ]),
     );
     row(
       top == null
-          ? 'TOP: none'
-          : 'TOP: ${top.count} Ø${_whole(top.dia)} '
-                '@ ${_whole(top.spacingMm)} c/c   '
-                '(${_whole(top.provided)} provided, '
-                '${_whole(top.required)} required)',
+          ? language.say('TOP: none')
+          : language.say('TOP: {0} Ø{1} @ {2} c/c   ({3} provided, {4} required)', [
+              '${top.count}',
+              _whole(top.dia),
+              _whole(top.spacingMm),
+              _whole(top.provided),
+              _whole(top.required),
+            ]),
     );
     row(
-      'Punching ratio ${design.punchingRatio.toStringAsFixed(3)}   '
-      'shear ${design.shearRatioLongitudinal.toStringAsFixed(3)}   '
-      'rigid: ${design.rigid ? 'yes' : 'no'}',
+      language.say('Punching ratio {0}   shear {1}   rigid: {2}', [
+        design.punchingRatio.toStringAsFixed(3),
+        design.shearRatioLongitudinal.toStringAsFixed(3),
+        language.say(design.rigid ? 'yes' : 'no'),
+      ]),
     );
     row(
-      'Strap: ${design.strapRequired ? 'required' : 'not required'}'
-      '${design.strapRequired ? ', M = ${design.strapMomentKnm.toStringAsFixed(1)} kN.m, '
-                'As = ${_whole(design.asStrapMm2)} mm2' : ''}',
+      language.say('Strap: {0}{1}', [
+        language.say(design.strapRequired ? 'required' : 'not required'),
+        design.strapRequired
+            ? ', M = ${design.strapMomentKnm.toStringAsFixed(1)} kN.m, '
+                  'As = ${_whole(design.asStrapMm2)} mm2'
+            : '',
+      ]),
     );
     row(
-      'Strap section adequate: ${design.strapSectionAdequate ? 'yes' : 'no'}',
+      language.say('Strap section adequate: {0}',
+          [language.say(design.strapSectionAdequate ? 'yes' : 'no')]),
       size: 80,
     );
     // The same sentence the screen and the sheet carry, at the same anchor the
@@ -412,20 +450,38 @@ class CombinedFootingDxf {
     for (final line in seismicNoteLines()) {
       row(line, size: 55);
     }
+
+    final arabic = language == SheetLanguage.arabic;
+    final width = rows.fold<double>(
+      0,
+      (w, r) => math.max(w, r.$1.length * r.$2 * 0.7),
+    );
+    var pen = y;
+    for (final (text, size) in rows) {
+      doc.text(
+        text,
+        x: arabic ? width : 0,
+        y: pen,
+        heightMm: size,
+        layer: _layerText,
+        align: arabic ? DxfAlign.right : DxfAlign.left,
+      );
+      pen -= size * 1.8;
+    }
     return at;
   }
 
   void _title(DxfDocument doc, {required double width, required double at}) {
     doc.line(0, at, width, at, layer: _layerTitle);
     doc.text(
-      'COMBINED FOOTING $mark   PLAN AND SECTION   (mm)',
+      language.say('COMBINED FOOTING {0}   PLAN AND SECTION   (mm)', [mark]),
       x: 0,
       y: at - 300,
       heightMm: 150,
       layer: _layerTitle,
     );
     doc.text(
-      'Project: $projectName',
+      language.say('Project: {0}', [projectName]),
       x: 0,
       y: at - 480,
       heightMm: 90,
@@ -437,7 +493,7 @@ class CombinedFootingDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp',
+      language.say('Rev {0}   {1}', [revision, stamp]),
       x: 0,
       y: at - 620,
       heightMm: 75,

@@ -1,0 +1,15 @@
+# English on the Arabic combined footing plate (S-06), held here so it can only
+# shrink.
+#
+# Six of these seven lines are one sentence: the seismic caveat the engine
+# returns as wrapped lines (seismicNoteLines), which the plate prints as it gets
+# them. The seventh is the caller's own note about the grid on S-04, which is
+# data handed in, not a word the drawing chose.
+#
+# 7 lines, 27 December 2026.
+3. The two columns are set out from the grid on S-04.
+This design carries the vertical loads alone
+because the seismic module is built but not
+seismic case has to be checked separately
+until it is.
+yet connected to the calculation, so the

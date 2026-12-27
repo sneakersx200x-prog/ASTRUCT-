@@ -246,6 +246,12 @@ void main() {
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
       ).build(sheet: false),
+      viewAr: CombinedFootingDxf(
+        design: cf,
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+        language: SheetLanguage.arabic,
+      ).build(sheet: false),
       label: 'COMBINED FOOTING CF1',
       schedule: combinedFootingElementSchedule(cf),
       notes: const [

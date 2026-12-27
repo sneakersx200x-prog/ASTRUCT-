@@ -1861,6 +1861,28 @@ const Map<String, String> _ar = {
   // are already in this file for the walls' rows; these are the four headers,
   // the word for a row with no number, and the steel line.
   'MARK': 'العلامة',
+  'a1 = {0}   a2 = {1}   centres = {2}   e = {3}':
+      'a1 = {0}   a2 = {1}   المسافات = {2}   e = {3}',
+  'q avg = {0}   q max = {1}   q min = {2} kN/m2   utilisation = {3}':
+      'q متوسط = {0}   q أقصى = {1}   q أدنى = {2} kN/m2   الاستغلال = {3}',
+  // The combined footing's rows.
+  '{0}   COMBINED FOOTING   {1} x {2} x {3}': '{0}   قاعدة مشتركة   {1} × {2} × {3}',
+  'COMBINED FOOTING {0}   PLAN AND SECTION   (mm)':
+      'قاعدة مشتركة {0}   مسقط وقطاع   (mm)',
+  'BOTTOM {0}   COVER {1}': 'سفلي {0}   الغطاء {1}',
+  'LONGITUDINAL: {0} Ø{1} @ {2} c/c   ({3} provided, {4} required)':
+      'طولي: {0} Ø{1} كل {2}   ({3} موجود، {4} مطلوب)',
+  'TRANSVERSE: Ø{0} @ {1} c/c   ({2} provided, {3} required)':
+      'عرضي: Ø{0} كل {1}   ({2} موجود، {3} مطلوب)',
+  'TOP: {0} Ø{1} @ {2} c/c   ({3} provided, {4} required)':
+      'علوي: {0} Ø{1} كل {2}   ({3} موجود، {4} مطلوب)',
+  'TOP: none': 'علوي: لا يوجد',
+  'Punching ratio {0}   shear {1}   rigid: {2}':
+      'نسبة الثقب {0}   القص {1}   جامد: {2}',
+  'Strap: {0}{1}': 'شداد: {0}{1}',
+  'Strap section adequate: {0}': 'قطاع الشداد كافٍ: {0}',
+  'required': 'مطلوب',
+  'not required': 'غير مطلوب',
   'main bottom, cranked up at the bottom kink, horizontal in the top landing':
       'رئيسي سفلي، مرفوع عند كسر القاع، أفقي في البسطة العلوية',
   'THETA {0} deg': 'زاوية الميل {0} deg',
