@@ -345,33 +345,35 @@ class SheetComposer {
 
       // The label under the view: what it is and what it is drawn at, read
       // before any number on it.
-      // The label under the view, in the plate's language: the Arabic with the
-      // English under it at two thirds, or the English alone on a DXF.
-      final labelEn = '${v.label}    SCALE ${scale.label}';
+      // The label under the view: the element's name once, then the scale in
+      // the plate's language. Main's catch: the Arabic line and the English line
+      // each carried the name and the ratio, so one sentence was printed twice
+      // in two languages instead of once in each. The name is Latin on both
+      // (it is the mark a schedule is keyed by) and is drawn once.
       final scaleAr = SheetFrame.arabicOf('Scale');
-      if (frame.language == SheetLanguage.arabic && scaleAr != null) {
+      final arabicLabel = frame.language == SheetLanguage.arabic && scaleAr != null;
+      doc.text(
+        v.label,
+        x: left + placedW / 2,
+        y: bottom - frame.u(labelMm) * 0.85,
+        heightMm: frame.u(labelMm),
+        layer: _textLayer,
+        align: DxfAlign.centre,
+      );
+      doc.text(
+        arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
+        x: left + placedW / 2,
+        y: bottom - frame.u(labelMm) * 2.0,
+        heightMm: frame.u(labelMm * 0.72),
+        layer: _textLayer,
+        align: DxfAlign.centre,
+      );
+      if (arabicLabel) {
         doc.text(
-          '${v.label}    $scaleAr ${scale.label}',
+          'SCALE ${scale.label}',
           x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) * 0.85,
-          heightMm: frame.u(labelMm),
-          layer: _textLayer,
-          align: DxfAlign.centre,
-        );
-        doc.text(
-          labelEn,
-          x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) * 2.0,
-          heightMm: frame.u(labelMm * 0.62),
-          layer: _textLayer,
-          align: DxfAlign.centre,
-        );
-      } else {
-        doc.text(
-          labelEn,
-          x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) - frame.u(3),
-          heightMm: frame.u(labelMm),
+          y: bottom - frame.u(labelMm) * 2.0 - frame.u(labelMm) * 0.72,
+          heightMm: frame.u(labelMm * 0.55),
           layer: _textLayer,
           align: DxfAlign.centre,
         );

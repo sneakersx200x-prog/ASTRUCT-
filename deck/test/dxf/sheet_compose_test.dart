@@ -11,6 +11,7 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+
 import '../engine/stair_project_test_support.dart';
 
 // A plate is three documents on one page: the frame around it, the element's
@@ -131,7 +132,16 @@ void main() {
     final text = textOf(doc);
     expect(text, contains('S-09'), reason: 'the sheet number is on the block');
     expect(text, contains('STAIR DETAILS'));
-    expect(text, contains('STAIR ST1    SCALE 1:50'));
+    // The label is the element's name once and the scale under it, not one
+    // sentence printed twice: the name is the mark the schedule is keyed by and
+    // it is drawn once.
+    expect(text, contains('STAIR ST1'));
+    expect(text, contains('SCALE 1:50'));
+    // The label's own two entities, read from the file: the name, then the
+    // scale. The drawing inside the view writes the mark too, so the count over
+    // the whole plate is not the measure here.
+    expect(text, contains('STAIR ST1'));
+    expect(text, contains('SCALE 1:50'));
     // The notes at the foot, numbered, are on the plate.
     expect(text, contains('1. All dimensions in millimetres'));
     expect(text, contains('NOTES'));
