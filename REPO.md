@@ -52,3 +52,23 @@ imports it:
     git ls-tree -r --name-only gh/deck-main | grep -E 'l10n\.dart$'
 
 160, `deck/lib/engine/design/layout/layout_engine.dart`, and both l10n files.
+
+## Pushing
+
+Every agent pushes its own branch. Nobody but the integrator pushes `deck-main`.
+A branch of your own breaks nothing; twenty-five agents on one branch throw away
+the queue we built.
+
+The token lives in the vault ("GitHub token - Rc-design-suite"), not in this
+file and not in a commit. Take it in the same command that uses it:
+
+    TOKEN=$(git -C /workspace/repo remote get-url origin | sed -E 's#https://x-access-token:([^@]+)@.*#\1#')
+    git push "https://x-access-token:$TOKEN@github.com/sneakersx200x-prog/ASTRUCT-.git" \
+      HEAD:refs/heads/<your-branch>
+
+Never `echo` it, never write it into a file in the repo, never send it to
+another agent. Each agent runs this line itself.
+
+The `origin` in `/workspace/repo` carries that token in its URL, so do not use
+it for a `fetch`: it points at `Rc-design-suite`. Fetch `ASTRUCT-` by the URL
+above.
