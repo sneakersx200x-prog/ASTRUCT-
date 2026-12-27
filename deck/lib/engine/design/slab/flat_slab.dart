@@ -39,7 +39,8 @@ import '../../input/tools/bar_spacing.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../punching/punching_engine.dart';
-import 'slab_engine.dart' show flexureAs, rhoSFor, maxOf4;
+import '../../input/tools/k_limits.dart';
+import 'slab_engine.dart' show flexureAs;
 
 /// A sentence with its slots filled.
 ///
@@ -607,12 +608,15 @@ FlatSlabSteel flatSlabSteelFor({
   // unverified: transcribed
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  final asMin = maxOf4(
-    0.6 * 1000 * thicknessMm / fy,
-    0.0015 * 1000 * thicknessMm,
-    0.6 * 1000 * thicknessMm / fy,
-    rhoSFor(fy, fcu) * 1000 * thicknessMm,
-  );
+  // The minimum steel of 6-2-1-2-3 on the gross section, from the one function
+  // that holds the clause for every slab in the app. This list was the fifth
+  // copy, with the 0.6 A_c / f_y term written twice.
+  final asMin = minimumSlabSteelPerMeterMm2(
+    thicknessMm: thicknessMm,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  )!;
   final asFlex = flexureAs(moment.momentPerMetreKnm, dMm, fcd, fyd);
   if (asFlex.isInfinite) {
     return FlatSlabSteel(
