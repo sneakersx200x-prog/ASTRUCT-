@@ -45,3 +45,15 @@ part's total, the two measures of the concrete with the whole difference named,
 the steel's five items with the sheet's method beside the execution one, the tie
 beams' reason, and the inventory - counted 6, short 2, not represented in the
 model 5.
+
+## The steel's 8 % is the sheet's number, not a structural one
+
+`جداول Tables`!C81 is one cell: 8 %, applied to the sheet's reinforcement
+total. The bill applies the same rate, and gives each family its share of it -
+beams 8 % of their four measured items, footings 8 % of theirs - so the
+families add up to the bill. That is **agreement with the sheet, not a claim
+that one rate is right for every member**: a footing's steel is a mesh and
+dowels, a beam's is bars and links, and their waste is not obviously the same
+number. The sheet has no per-member rate to follow, and none is invented here.
+If a per-member rate is wanted, it needs a source, and this line is the place
+to record it.

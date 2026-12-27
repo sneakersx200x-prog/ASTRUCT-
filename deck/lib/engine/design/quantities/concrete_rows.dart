@@ -185,16 +185,24 @@ List<ConcreteRow> footingRows(FootingsDesign footings) => [
       id: 'footing_${r.code}',
       partId: 'footings_rc',
       member: '${tr('Footing')} ${r.code}',
+      // Metres throughout, one unit at the end. A footing's plan size is in
+      // metres and its thickness in millimetres, so printing them side by side
+      // under one "mm" read "2 × 2 × 450 mm" for a 2.25 x 2.25 x 0.45 m pad:
+      // two different numbers in one row, and the reader has no way to tell
+      // which one the volume came from.
       section:
-          '${r.sizeBM.toStringAsFixed(0)} × ${r.sizeLM.toStringAsFixed(0)} × '
-          '${r.thicknessMm.toStringAsFixed(0)} mm',
+          '${r.sizeBM.toStringAsFixed(2)} × ${r.sizeLM.toStringAsFixed(2)} × '
+          '${(r.thicknessMm / 1000).toStringAsFixed(2)} m',
       volumeM3: r.concreteM3,
     ),
     ConcreteRow(
       id: 'footing_${r.code}_lean',
       partId: 'footings_lean',
       member: '${tr('Blinding under')} ${r.code}',
-      section: tr('lean concrete'),
+      // The blinding's own plan: the pad plus 100 mm on each side, which is
+      // the rule the engine's volume uses. Its thickness is the volume over
+      // that plan, so the row can be checked with a division.
+      section: _blindingSection(r),
       volumeM3: r.leanM3,
     ),
   ],
@@ -221,3 +229,15 @@ double rowsSum(Iterable<ConcreteRow> rows) =>
     rows.fold(0.0, (a, r) => a + r.volumeM3);
 
 String _m(double v) => v.toStringAsFixed(2);
+
+/// The blinding under a footing, as the size the design gives it: the pad plus
+/// 100 mm a side, at the thickness the volume implies.
+String _blindingSection(FootingResult r) {
+  final b = r.sizeBM + 0.2;
+  final l = r.sizeLM + 0.2;
+  final area = b * l;
+  if (area <= 0) return tr('lean concrete');
+  final t = r.leanM3 / area;
+  return '${b.toStringAsFixed(2)} × ${l.toStringAsFixed(2)} × '
+      '${t.toStringAsFixed(2)} m';
+}

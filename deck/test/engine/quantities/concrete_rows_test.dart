@@ -192,6 +192,62 @@ void main() {
       expect(inv.summary, contains('${inv.notRepresented.length}'));
     });
 
+    test('a row\'s printed dimensions multiply to its own volume', () {
+      // The guard against a row that reads two different numbers: a footing
+      // printed "2 x 2 x 450 mm" for a 2.25 x 2.25 x 0.45 pad. If the section
+      // as printed does not produce the volume beside it, one of them is wrong
+      // and the reader cannot tell which.
+      final model = smallModel();
+      final footings = footingsForModel(
+        model,
+        config: const FootingsConfig(
+          qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+        ),
+      );
+      final rows = footingRows(footings);
+      expect(rows, isNotEmpty);
+      for (final r in rows.where((r) => r.id.endsWith('_lean') == false)) {
+        final parts = r.section
+            .replaceAll('m', '')
+            .split('×')
+            .map((t) => double.parse(t.trim()))
+            .toList();
+        expect(parts.length, 3, reason: r.member);
+        expect(
+          parts[0] * parts[1] * parts[2],
+          closeTo(r.volumeM3, 1e-6),
+          reason: '${r.member}: ${r.section} does not make ${r.volumeM3}',
+        );
+      }
+      for (final r in rows.where((r) => r.id.endsWith('_lean'))) {
+        final parts = r.section
+            .replaceAll('m', '')
+            .split('×')
+            .map((t) => double.parse(t.trim()))
+            .toList();
+        expect(parts[0] * parts[1] * parts[2], closeTo(r.volumeM3, 1e-6),
+            reason: r.member);
+      }
+      // And a column: its section times its height.
+      final columns = modelColumnDesign(
+        model,
+        ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+      );
+      for (final r in columnRows(columns)) {
+        final mm = r.section
+            .replaceAll('mm', '')
+            .split('×')
+            .map((t) => double.parse(t.trim()) / 1000)
+            .toList();
+        expect(mm[0] * mm[1] * r.lengthM!, closeTo(r.volumeM3, 1e-6),
+            reason: r.member);
+      }
+    });
+
     test('no cap designed means no cap row, not a row of zero', () {
       expect(pileCapRows(null), isEmpty);
     });
