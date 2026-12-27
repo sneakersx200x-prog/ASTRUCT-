@@ -220,6 +220,7 @@ void main() {
       length: 5000,
       height: 3200,
       qU: 40,
+      rhoPct: 0.5,
       puKn: 500,
       k: 1.0,
       m1Knm: 10,
@@ -243,13 +244,16 @@ void main() {
       level: 'TYPICAL FLOOR',
       view: WallDxf(
         wall: wall,
+        coverMm: wallConfig.cover,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
       ).build(sheet: false),
       label: 'WALL W1',
       schedule: wallElementSchedule(wall),
-      // The wall engine chooses no bar yet: no diameter, no spacing, no row.
-      refused: true,
+      // The wall engine chooses its bars now (wall_bars.dart), so the plate is
+      // a plate of the set: vertical and horizontal, both faces, at the engine's
+      // own diameter and spacing.
+      refused: false,
       notes: const [
         'All dimensions in millimetres unless stated otherwise.',
         'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
