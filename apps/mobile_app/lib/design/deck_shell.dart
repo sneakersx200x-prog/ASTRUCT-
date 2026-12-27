@@ -140,6 +140,10 @@ class DeckTopBar extends StatelessWidget {
     this.arabic = true,
     this.onBack,
     this.backBesideTitle = false,
+    this.onTheme,
+    this.onNotifications,
+    this.onHelp,
+    this.onLanguage,
   });
 
   final String title;
@@ -148,6 +152,10 @@ class DeckTopBar extends StatelessWidget {
   final bool arabic;
   final VoidCallback? onBack;
   final bool backBesideTitle;
+  final VoidCallback? onTheme;
+  final VoidCallback? onNotifications;
+  final VoidCallback? onHelp;
+  final VoidCallback? onLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -165,13 +173,13 @@ class DeckTopBar extends StatelessWidget {
           // and the page's name follows them, with the way back at the far end.
           _Chip(text: arabic ? 'EN' : 'ع'),
           const SizedBox(width: 2),
-          _IconButton(icon: Icons.dark_mode_outlined, compact: compact),
+          _IconButton(icon: Icons.dark_mode_outlined, compact: compact, onTap: onTheme),
           const SizedBox(width: 2),
-          _IconButton(icon: Icons.notifications_none_rounded, compact: compact, dot: true),
+          _IconButton(icon: Icons.notifications_none_rounded, compact: compact, dot: true, onTap: onNotifications),
           const SizedBox(width: 2),
-          _IconButton(icon: Icons.help_outline_rounded, compact: compact),
+          _IconButton(icon: Icons.help_outline_rounded, compact: compact, onTap: onHelp),
           const SizedBox(width: 2),
-          _IconButton(icon: Icons.flag_outlined, compact: compact),
+          _IconButton(icon: Icons.flag_outlined, compact: compact, onTap: onLanguage),
           const SizedBox(width: 8),
           if (backBesideTitle) ...<Widget>[
             _BackArrow(arabic: arabic, onTap: onBack, compact: compact, pointsForward: true),

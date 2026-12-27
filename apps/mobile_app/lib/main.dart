@@ -291,6 +291,10 @@ QuantityBoard _emptyBoard() => QuantityBoard.of(
   builtAreaM2: 0,
 );
 
+/// The app's dashboard, built from the engines, for a frame that wants to open
+/// it: the modules page is the first route, so the dashboard needs a way in.
+Widget buildAppDashboard() => _dashboard();
+
 Widget _dashboard() {
   final key =
       '${identityHashCode(AppState.instance.project)}'

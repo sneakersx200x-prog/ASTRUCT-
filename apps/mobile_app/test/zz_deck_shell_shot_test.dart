@@ -76,7 +76,8 @@ Widget _body(Palette p) => Padding(
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester t, String name, Size size, Brightness b) async {
+  Future<void> shoot(WidgetTester t, String name, Size size, Brightness b,
+      {bool backBesideTitle = false}) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
@@ -92,6 +93,7 @@ void main() {
             subtitle: 'عمارة سكنية نموذجية · ٥ أدوار',
             current: DeckPlace.modules,
             arabic: true,
+            backBesideTitle: backBesideTitle,
             child: _body(Palette.of(b)),
           ),
         ),
@@ -107,5 +109,15 @@ void main() {
 
   testWidgets('phone 360 light', (WidgetTester t) async {
     await shoot(t, 'deck_shell_ar_360_light', const Size(360, 780), Brightness.light);
+  });
+
+  testWidgets('phone 360, back beside the title', (WidgetTester t) async {
+    await shoot(t, 'deck_shell_ar_360_beside', const Size(360, 780), Brightness.dark,
+        backBesideTitle: true);
+  });
+
+  testWidgets('phone 360 light, back beside the title', (WidgetTester t) async {
+    await shoot(t, 'deck_shell_ar_360_beside_light', const Size(360, 780), Brightness.light,
+        backBesideTitle: true);
   });
 }

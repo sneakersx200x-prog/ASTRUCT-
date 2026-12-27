@@ -10,13 +10,16 @@ import '../project_store.dart';
 import '../bar_schedules_screen.dart';
 import '../inputs_screen.dart';
 import '../settings_screen.dart';
+import '../projects_screen.dart';
+import '../main.dart' show buildAppDashboard;
+import 'project_data_screen.dart';
+import 'deck_shell.dart';
 import '../aggregate_screen.dart';
 import '../building_screen.dart';
 import '../combined_footing_screen.dart';
 import '../ribbed_screen.dart';
 import '../geotech_screen.dart';
 import '../slab_screen.dart';
-import 'app_bottom_bar.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
 import 'module_drawer.dart';
@@ -228,13 +231,31 @@ class _HomePremiumState extends State<HomePremium> {
   }
 
   Widget _page(BuildContext context, VoidCallback openMenu) {
-    return Scaffold(
-      backgroundColor: context.palette.ground,
-      // Not const: a const child is the same instance on every rebuild, so the
-      // element is never rebuilt and the bar kept the language it was first
-      // built in - English labels under Arabic tiles.
-      bottomNavigationBar: AppBottomBar(current: 'home'),
-      body: Container(
+    // The frame is the deck's: a neutral header with six controls, a bar of six
+    // places at the foot, and a 280 sidebar on a wide window. What is inside is
+    // this screen, unchanged - the frame moves, the app does not.
+    return DeckShell(
+      title: tr('Modules'),
+      subtitle: projectName ?? AppState.instance.projectName,
+      current: DeckPlace.modules,
+      arabic: AppState.instance.language == 'ar',
+      onPlace: (DeckPlace place) {
+        switch (place) {
+          case DeckPlace.project:
+            Navigator.of(context).push(appRoute<void>((_) => const ProjectsScreen()));
+          case DeckPlace.projectData:
+            Navigator.of(context).push(appRoute<void>((_) => const ProjectDataScreen()));
+          case DeckPlace.modules:
+            Navigator.of(context).popUntil((Route<void> r) => r.isFirst);
+          case DeckPlace.dashboard:
+            Navigator.of(context).push(appRoute<void>((_) => buildAppDashboard()));
+          case DeckPlace.tools:
+            Navigator.of(context).push(appRoute<void>((_) => const ToolsScreen()));
+          case DeckPlace.settings:
+            Navigator.of(context).push(appRoute<void>((_) => const SettingsScreen()));
+        }
+      },
+      child: Container(
         // The gradient is the app's face. It is the palette's own three
         // grounds, so on paper it is a pale blue page shading into white and on
         // navy it is the blueprint: the same face, printed on the other stock.
