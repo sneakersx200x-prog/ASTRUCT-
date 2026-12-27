@@ -4054,6 +4054,18 @@ const Map<String, String> _ar = {
   'Eccentricity': 'اللامركزية',
   "the project's grade": 'رتبة المشروع',
   'written to the sheet': 'مكتوب في الشيت',
+  // The Inputs screen's numbers: the labels were typed into the screen in
+  // Arabic, so the English mode showed Arabic and the key table never saw them.
+  'Fire resistance period': 'مدة مقاومة الحريق',
+  'Nominal aggregate size': 'مقاس الركام الاسمي',
+  'Least column dimension': 'أقل بعد للعمود',
+  'Inputs C32 · table 2-25': 'Inputs C32 · جدول ٢-٢٥',
+  'Inputs C33 · table 2-26': 'Inputs C33 · جدول ٢-٢٦',
+  'Inputs C34 · table 2-28': 'Inputs C34 · جدول ٢-٢٨',
+  'Inputs C35': 'Inputs C35',
+  'the fire rule 2-39': 'قاعدة الإطفاء ٢-٣٩',
+  'table 2-26': 'جدول ٢-٢٦',
+  'table 2-28': 'جدول ٢-٢٨',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4133,6 +4145,7 @@ const Map<String, String> _units = {
   'cm': 'سم',
   'm': 'م',
   'kg': 'كجم',
+  'h': 'ساعة',
   'ton': 'طن',
   // A squared unit is a letter and a sign: the sign is a European Number and
   // is pulled onto the letter beside it without the mark, so «م²» prints as a

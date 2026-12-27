@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../engine/input/text/language.dart';
+
 import '../data/models.dart';
 import '../theme/tokens.dart';
 
 /// Single source of truth for UI state (theme, language, navigation, widgets).
 class AppState extends ChangeNotifier {
-  AppState({this.isAr = false, this.themeMode = ThemeMode.dark, this.webFonts = true});
+  AppState({this.isAr = false, this.themeMode = ThemeMode.dark, this.webFonts = true}) {
+    // The dictionary and the unit map read the language the engine holds, not
+    // this object: an app that switched one and not the other drew an Arabic
+    // layout full of English words, and an English layout full of Arabic ones.
+    currentLanguage = isAr ? 'ar' : 'en';
+  }
 
   /// false in tests / offline builds: skip google_fonts.
   final bool webFonts;
@@ -33,6 +40,7 @@ class AppState extends ChangeNotifier {
   void setArabic(bool value) {
     if (isAr == value) return;
     isAr = value;
+    currentLanguage = value ? 'ar' : 'en';
     notifyListeners();
   }
 

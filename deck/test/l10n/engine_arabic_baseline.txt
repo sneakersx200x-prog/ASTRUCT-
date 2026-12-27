@@ -35,17 +35,20 @@
 '${(areaFraction * 100).toStringAsFixed(0)}٪ من مسقط المنشأ — القواعد هتتلامس، واللبشة '
 '${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
 '${_iso('${deltaTotalImmediateMm.toStringAsFixed(1)} mm')}، والفوري تحت '
+'${_iso('١٫٥')} × المقاس ${_iso(_mm(byAgg))}، ومن المقاس زائد ${_iso('١٥')} '
 '${_iso((sustainedShare * 100).toStringAsFixed(0))}٪ مستمر؛ '
+'${_iso(_mm(limit))} مم فقط، والركام ${_iso(_mm(i.nominalMaxMm))} مم '
+'${_iso(_mm(limit))} مم، والمقاس ${_iso(_mm(i.nominalMaxMm))} مم يدخل.'
+'${_iso(_mm(req.requiredMm))} مم. ${req.note}'
+'${_iso(_mm(req.requiredMm))} مم. ${req.note}',
 '${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
-'${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
-'${_mm(i.nominalMaxMm)} هيعشّش بين الأسياخ',
-'${_mm(i.nominalMaxMm)} يدخل'
 '${_mm(n * area)} لا تقل عن ${_mm(requiredAreaMm2)} مم²',
 '${_mm(table)} مم من الجدول'
 '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
 '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
 '${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
 '${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
+'${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يراجع على المطبوع بعد)')}';
 '${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
 '${applies ? '' : '، وجدول 4-10 مش بينطبق على البحر ده'}';
 '${barRow.toStringAsFixed(0)} مم لصلب ٤٢٠';
@@ -212,6 +215,7 @@
 '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.٤-٦٨)، على عزم '
 '{0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 3-4-1 بيتحسب. {2}. '
 '«${list.map((c) => c.name).join("» و«")}». '
+'× المقاس ${_iso(_mm(byAgg))}. الحاكم ${_iso(_mm(required))} مم.';
 'ΣF_i = ${_n(sumForces, 2)} ك.ن وF_b = ${_n(baseShear, 2)} ك.ن — '
 'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
 'α = ${alpha!.toStringAsFixed(2)} من نوع المنشأ (٢٠٣ ص.٣-٣) — '
@@ -289,7 +293,6 @@
 'الجسة $holeId: في فجوة من '
 'الجسة ${a.id} عند ${d.toStringAsFixed(2)} م: ${layer.kind.labelAr}، '
 'الجستان مش متفقين، راجع أنهي واحدة تحكم قبل ما تعتمد.',
-'الحاكم $governing';
 'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
 'الحالة «${c.name}» ناقصة: ${c.reason ?? "من غير سبب"}. '
 'الحد الأدنى للتسليح | Minimum steel As,min',
@@ -372,6 +375,7 @@
 'المعامل {3} وعزم القصور المتشقق تحليل إنشائي مش قيم كود؛ والرحلة '
 'المعامل نفسه مدى من 1.11 لـ1.25 حسب θ، فبيتحسب بالـθ الفعلي مش برقم ثابت.',
 'المعطاة بالمعادلة (٣-١)» — الحاكم هو الأعلى.',
+'المعلومين فقط، والحكم مراجعة حتى يتقرأ.'
 'المنسوب ده بتاخد كمرتها حتى لو مش شايلة حمل السلم',
 'المنسوب ده. اكتب عمق التأسيس من رسومات المشروع أو من قرار المهندس، وساعتها '
 'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، '
@@ -476,7 +480,6 @@
 'فتتصبوا مشتركة',
 'فشل — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}: '
 'فشل — مراكز التداخل {0} مقابل الحد {1} (1.3 × تداخل {2}): ناقص {3}',
-'فقط — الحكم مراجعة حتى يتقرأ'
 'فمفيش ترخيم بيتحسب.',
 'فمفيش حكم على بعد العمود',
 'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
@@ -575,6 +578,7 @@
 'مقاس الركام (مرة ونصف ${_mm(nominalMaxAggMm)} = ${_mm(byAgg)})';
 'مقاومة الأعمدة فوق وتحت كل وصلة مش محسوب في موديل المبنى.',
 'مقاومة الكمرات أو الحمل المحوري أو مساحة المقطع الإجمالية أو f_cu '
+'مم. الحاكم ${_iso(_mm(required))} مم.'
 'مم، والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
 'من المحرك',
 'من تقرير الجسات قبل ما تعتمد الرقم',
@@ -597,6 +601,7 @@
 'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
 'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
 'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
+'هيعشّش بين الأسياخ.',
 'و I_cr = ${_iso('${(icrMm4 / 1e6).toStringAsFixed(1)}e6')}، '
 'و I_e = ${_iso('${(ieMm4 / 1e6).toStringAsFixed(1)}e6 mm4')}؛ '
 'و M_a = ${_iso('${(maNmm / 1e6).toStringAsFixed(1)} kNm')}، '
@@ -674,6 +679,8 @@
 : '$noteCommon المسافة المدخلة '
 : '${n(totalLoadKN)} kN على ${n(count.toDouble())} خازوق = '
 : '6-5-2-1-2-ج';
+: 'ECP 201-2012 $reference, ${_t('p.', 'ص.')} $page';
+: 'ECP 203-2025 $reference, ${_t('p.', 'ص.')} $page';
 : 'FAIL cl. 7-3-3-1 item ب: $numbers - the bars as detailed cannot be '
 : 'FAIL cl. 7-3-3-1 item ب: {0} - the bars as detailed cannot be '
 : 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45)'
@@ -686,10 +693,10 @@
 : 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
 : 'الحد الأقصى في الخرسانة المسلحة',
 : 'الحد ٨ مم، و٠٫٢٥ × قطر السيخ ${fmt(WallsEngine.seismicTieBarFraction * m.verticalBarMm!, 1)} مم أقل منه');
-: 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
-: 'المسافة الصافية ${_mm(actual)} أقل من ${_mm(req.requiredMm)} المطلوبة — ${req.note}',
+: 'السيخ المفرد: المطلوب أكبر من قطر السيخ ${_iso(_mm(byBar))}، ومن ${_iso('١٫٥')} '
+: 'المسافة الصافية ${_iso(_mm(actual))} مم أقل من المطلوب '
+: 'المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم تسمح بمقاس '
 : 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
-: 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
 : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
 : 'بعد العمود ${columnDepthAlongBeamMm.toStringAsFixed(0)} مم مقابل '
 : 'تركيب خطي على خط التأثير ($n محور × ${axleKN.toStringAsFixed(1)} kN، مسافة '
@@ -705,6 +712,7 @@
 : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده.';
 : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده: '
 : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
+: 'مُدخل على الشاشة: $reference';
 : '٢s_o = ${(2 * so!).toStringAsFixed(0)} مم، والحد ٢٠٠ مم، '
 : (table != null && adopted == table ? 'جدول 4-9' : 'معادلة 4-66');
 : tpl('FAIL', 'فشل', const []);
@@ -734,15 +742,15 @@
 ? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
 ? 'الحد في باقي الارتفاع مبني على s_o، وs_o مش محسوبة.'
 ? 'الحد ٨ مم؛ و٠٫٢٥ × قطر السيخ مش معروف لأن القطر مش مُدخل'
-? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
-? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_mm(required)} من الشرطين المعلومين '
+? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_iso(_mm(required))} من الشرطين '
+? 'الحزمة: المطلوب أكبر من القطر المكافئ ${_iso(_mm(bundleEquivalentMm))}، ومن '
 ? 'السلسلة لم تحل | the cover chain did not resolve'
 ? 'الغطاء للدوام غير محدد في المشروع، فمقارنة الغطاء بالحد الأكبر بين الدوام والحريق مش ممكنة | the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire'
 ? 'القطر المكافئ للحزمة'
-? 'المسافة الصافية ${_mm(actual)} لا تقل عن ${_mm(req.requiredMm)} — ${req.note}'
+? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
+? 'المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم تسمح بمقاس '
 ? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
-? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
-? 'المسافة الصافية غير مُدخلة؛ المطلوب ${_mm(req.requiredMm)} — ${req.note}'
+? 'المسافة الصافية غير مُدخلة، فالمطلوب ${_iso(_mm(req.requiredMm))} مم. '
 ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
 ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
 ? 'النسبة ${ratio.toStringAsFixed(2)} على قطاع '
@@ -762,6 +770,7 @@
 ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} kPa '
 ? 'مفيش سعة عند الطول المكتوب — مفيش عدد يتقال'
 ? 'مفيش طبقة مسجلة عند منسوب التأسيس '
+? 'مُدخل على الشاشة'
 ? '٠٫٢٥ × قطر السيخ ${fmt(m.verticalBarMm!, 0)} = ${fmt(m.tieMinMm, 0)} مم، أكبر من ٨ مم'
 ? (comparison == 'not more than' ? 'مش أكتر من' : 'مش أقل من')
 ? (riseShortMm > 0 ? 'قبل' : 'بعد')
@@ -865,6 +874,7 @@ bearingWallsReinforcedMasonry(3.5, 'حوائط حاملة — مباني مسل�
 bearingWallsUnreinforcedMasonry(2.0, 'حوائط حاملة — مباني غير مسلحة'),
 cairo('Cairo', 33, 'القاهرة'),
 calc.ok ? tpl('PASS', 'عدّى', const []) : tpl('FAIL', 'فشل', const []),
+calculation('CALCULATION', 'حساب'),
 capacityCheck = 'REVIEW: ادخل H | enter H (mm)';
 capacityCheck = 'REVIEW: ادخل Pu | enter Pu (kN)';
 capacityCheck = 'REVIEW: ادخل Pu و t و L و H و k | enter Pu, t, L, H and k';
@@ -882,6 +892,7 @@ clause: 'توزيع متماثل تقريبا في المسقط',
 clause: 'لا تغير فجائي في الجساءة على الارتفاع',
 clause: 'لا فتحات كبيرة تؤثر على تشكلات القص',
 coastalAreas('The coastal areas', 36, 'المناطق الساحلية'),
+code('CODE', 'كود'),
 code: '6-4-2 · و',
 code: '6-4-2 · ١',
 code: '6-4-2 · ٢',
@@ -917,6 +928,7 @@ elDabaa('El Dabaa', 42, 'الضبعة'),
 elSalloum('El Salloum', 39, 'السلوم'),
 elZafarana('El Zafarana', 42, 'الزعفرانة'),
 error: 'الجمالون مش ثابت: الأعضاء أو الركائز مش مانعة الحركة.',
+fail('FAIL', 'فشل'),
 fayoum('Fayoum', 30, 'الفيوم'),
 final clauses = detailingClauses(level).map((c) => c.clause).join(' و');
 final double? horizontalBarMm; // 6-8-3-3-2 (ب)
@@ -926,6 +938,7 @@ final double? verticalSpacingMm; // 6-8-3-3-1 (ب)
 final name = tpl('Crack width', 'عرض الشرخ', const []);
 final noteCommon = 's_o = الأصغر من: ${parts.join('، ')}.';
 final percent = _ltr('${(kUngradedFactor * 100).toStringAsFixed(0)}٪');
+final tail = page.isEmpty ? '' : ', ${_t('p.', 'ص.')} $page';
 final term = governsSum ? 'عرض العمود + عمق الكمرة' : 'ضعف عرض العمود';
 final unitAr = rule.unit == 'risers' ? 'قائمة' : rule.unit;
 formula: 'أكبر من [6-57a] و[6-57b]',
@@ -974,6 +987,7 @@ labelAr: 'مدقوقة سابقة الصب',
 labelAr: 'مصبوبة بقاعدة موسعة',
 labelAr: 'مصبوبة في المكان',
 labelAr: 'ميكرو',
+laboratory('LABORATORY', 'معمل');
 latticeTowers(3.0, 'أبراج شبكية'),
 limit: 'كمرة أو حيطة',
 luxor('Luxor', 33, 'الأقصر'),
@@ -1018,6 +1032,9 @@ need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123');
 need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
 need(i.storeys.isNotEmpty, 'أدوار المبنى بأحمالها', '8-7-1', 'p.134');
 need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
+notApplicable('NOT APPLICABLE', 'مش منطبق');
+notChecked('NOT CHECKED BY THE ENGINE', 'المحرك مابيفحصه'),
+notComputed('NOT COMPUTED', 'مش محسوب'),
 note: 'الأوجه فيها $barsPerFace سيخ، والحد ٣.',
 note: 'القص اللي على السطر هو قص التحليل، مش المغلف ده.',
 note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
@@ -1036,6 +1053,7 @@ out.add(('دائم + حيّ على البحر ${s + 1}', [...dead, ...onSpan]));
 out.add(('دائم + حيّ كامل', [...dead, ...live]));
 out.add(('دائم فقط', [...dead]));
 page: 'بند 2-3-4-4',
+pass('PASS', 'عدّى'),
 printed: 'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
 printed: 'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
 printed: 'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
@@ -1066,7 +1084,32 @@ return 'كل اشتراطات $clauses محققة في هذه النسخة، ف�
 return '⚠ قصير';
 return LoadPath(ids, label: 'الوتر السفلي');
 return LoadPath(onLine, label: 'من العقدة $a للعقدة $b');
+return _t('NO SOURCE', 'بلا مصدر');
+return _t('NO SOURCE: $reference', 'بلا مصدر: $reference');
+return _t('Workbook $reference', 'ورقة العمل $reference');
+return _t('book', 'كتاب');
+return _t('code 201', 'كود ٢٠١');
+return _t('code', 'كود');
+return _t('code?', 'كود؟');
+return _t('entered', 'مُدخل');
+return _t('method', 'طريقة');
+return _t('method: $reference', 'طريقة: $reference');
+return _t('office value: $reference', 'قيمة من التطبيق: $reference');
+return _t('office', 'قيمة من التطبيق');
+return _t('workbook', 'ورقة العمل');
+return _t('▣ book', '▣ كتاب');
+return _t('▷ entered', '▷ مُدخل');
+return _t('◆ method', '◆ طريقة');
+return _t('◇ NO SOURCE', '◇ بلا مصدر');
+return _t('◇ office', '◇ قيمة من التطبيق');
+return _t('○ workbook', '○ ورقة العمل');
+return _t('● code 201', '● كود ٢٠١');
+return _t('● code', '● كود');
+return _t('◐ code, not verified', '◐ كود، غير مُتحقَّق');
+return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';
+review('REVIEW', 'مراجعة'),
 s.replaceAllMapped(RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
+silent('CODE SILENT', 'الكود ساكت'),
 simpleFramesBracedFrames(4.5, 'إطارات بسيطة — إطارات بشكالات'),
 simpleFramesRcShearFrames(5.0, 'إطارات بسيطة — إطارات قص خرسانة مسلحة'),
 simpleFramesReinforcedMasonryWalls(4.5, 'إطارات بسيطة — حوائط مباني مسلحة'),

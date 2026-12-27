@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
@@ -79,9 +78,6 @@ class SheetField extends StatelessWidget {
               onChanged: onChanged,
               keyboardType: keyboardType ??
                   const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\u0660-\u0669-]')),
-              ],
               textAlign: TextAlign.end,
               // A minus typed into the field is part of the number: the field
               // reads left to right even when the row around it does not.

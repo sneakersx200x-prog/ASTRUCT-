@@ -7,7 +7,9 @@ import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/project_store.dart';
 import '../engine/input/tools/number_input.dart';
 import '../state/app_state.dart';
+import '../design/sheet_field.dart';
 import '../theme/text.dart';
+import '../engine/input/text/l10n.dart';
 import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import '../widgets/segmented.dart';
@@ -302,57 +304,16 @@ class _InputsScreenState extends State<InputsScreen> {
   }
 
   Widget _numRow(BuildContext context, AppTokens t, _NumField f, Project? p) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(f.label,
-                  style: ts(context, size: 13, weight: FontWeight.w500)),
-              if (f.note.isNotEmpty)
-                Text(f.note, style: ts(context, size: 11.5, color: t.faint)),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 96,
-          child: TextField(
-            controller: _fields['${f.module}.${f.key}'],
-            enabled: p != null,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-            textAlign: TextAlign.center,
-            style: ts(context,
-                size: 13.5, weight: FontWeight.w600, tnum: true),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: _num(f.fallback),
-              hintStyle: ts(context, size: 13, color: t.faint),
-              filled: true,
-              fillColor: t.surface,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: t.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: t.border),
-              ),
-            ),
-            onChanged: (String raw) => _onEdit(f, raw),
-          ),
-        ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 34,
-          child: Text(f.unit, style: ts(context, size: 12, color: t.muted)),
-        ),
-      ],
+    // One shared field for every number on the deck: the unit comes from the
+    // unit map, the number sits on the right of it in Arabic, and a field with
+    // no value carries no unit because a refusal is not a quantity.
+    return SheetField(
+      label: f.label,
+      controller: _fields['${f.module}.${f.key}']!,
+      unit: f.unit,
+      source: f.note.isEmpty ? null : f.note,
+      hint: _num(f.fallback),
+      onChanged: (String raw) => _onEdit(f, raw),
     );
   }
 
@@ -463,7 +424,7 @@ class _InputsScreenState extends State<InputsScreen> {
             children: <Widget>[
               Text(value, style: ts(context, size: 34, weight: FontWeight.w600)),
               const SizedBox(width: 6),
-              Text(unit, style: ts(context, size: 13, color: t.muted)),
+              Text(unitOf(unit), style: ts(context, size: 13, color: t.muted)),
             ],
           ),
           if (source.isNotEmpty) ...<Widget>[
@@ -608,13 +569,13 @@ class _NumField {
 /// The keys the cover rule and the aggregate engine read by name. Every one of
 /// them is in `project_inputs.dart`; the defaults are his Inputs sheet's.
 const List<_NumField> _kFields = <_NumField>[
-  _NumField('cover', 'slab', 'غطاء البلاطة', 'Inputs C32 · جدول ٢-٢٥', 20, 'مم'),
-  _NumField('cover', 'beam', 'غطاء الكمرة', 'Inputs C33 · جدول ٢-٢٦', 25, 'مم'),
-  _NumField('cover', 'column', 'غطاء العمود', 'Inputs C34 · جدول ٢-٢٨', 25, 'مم'),
-  _NumField('cover', 'footing', 'غطاء القاعدة', 'Inputs C35', 50, 'مم'),
-  _NumField('cover', 'slabThickness', 'سماكة البلاطة', '', 140, 'مم'),
-  _NumField('cover', 'fireHours', 'مدة مقاومة الحريق', 'قاعدة الإطفاء ٢-٣٩', 2, 'ساعة'),
-  _NumField('cover', 'aggregateSize', 'مقاس الركام الاسمي', '', 20, 'مم'),
-  _NumField('beam', 'width', 'عرض الكمرة', 'جدول ٢-٢٦', 250, 'مم'),
-  _NumField('cover', 'columnLeast', 'أقل بعد للعمود', 'جدول ٢-٢٨', 300, 'مم'),
+  _NumField('cover', 'slab', 'Slab cover', 'Inputs C32 · table 2-25', 20, 'mm'),
+  _NumField('cover', 'beam', 'Beam cover', 'Inputs C33 · table 2-26', 25, 'mm'),
+  _NumField('cover', 'column', 'Column cover', 'Inputs C34 · table 2-28', 25, 'mm'),
+  _NumField('cover', 'footing', 'Footing cover', 'Inputs C35', 50, 'mm'),
+  _NumField('cover', 'slabThickness', 'Slab thickness', '', 140, 'mm'),
+  _NumField('cover', 'fireHours', 'Fire resistance period', 'the fire rule 2-39', 2, 'h'),
+  _NumField('cover', 'aggregateSize', 'Nominal aggregate size', '', 20, 'mm'),
+  _NumField('beam', 'width', 'Beam width', 'table 2-26', 250, 'mm'),
+  _NumField('cover', 'columnLeast', 'Least column dimension', 'table 2-28', 300, 'mm'),
 ];
