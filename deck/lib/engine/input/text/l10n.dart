@@ -4109,19 +4109,20 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 const Map<String, String> _units = {
+  'm2': 'م\u200E\u200E²',
   'kN': 'ك.ن',
   'kN/m': 'ك.ن/م',
-  'kN/m²': 'ك.ن/م²',
-  'kN/m³': 'ك.ن/م³',
+  'kN/m²': 'ك.ن/م\u200E²',
+  'kN/m³': 'ك.ن/م\u200E³',
   'kN·m': 'ك.ن·م',
   'kN.m': 'ك.ن·م',
   'kNm': 'ك.ن·م',
-  'mm²': 'مم²',
-  'mm2': 'مم\u200E²',
-  'cm²': 'سم²',
-  'cm2': 'سم\u200E²',
-  'm²': 'م²',
-  'm³': 'م³',
+  'mm²': 'مم\u200E²',
+  'mm2': 'مم\u200E\u200E²',
+  'cm²': 'سم\u200E²',
+  'cm2': 'سم\u200E\u200E²',
+  'm²': 'م\u200E²',
+  'm³': 'م\u200E³',
   'mm': 'مم',
   'cm': 'سم',
   'm': 'م',
@@ -4130,9 +4131,9 @@ const Map<String, String> _units = {
   // A squared unit is a letter and a sign: the sign is a European Number and
   // is pulled onto the letter beside it without the mark, so «م²» prints as a
   // digit run inside the Arabic.
-  'kN/m2': 'ك.ن/م\u200E²',
-  'N/mm2': 'ن/مم\u200E²',
-  'N/mm²': 'ن/مم\u200E²',
+  'kN/m2': 'ك.ن/م\u200E\u200E²',
+  'N/mm2': 'ن/مم\u200E\u200E²',
+  'N/mm²': 'ن/مم\u200E\u200E²',
   'MPa': 'م.ب',
   'no.': '',
 };
@@ -4144,6 +4145,10 @@ const Map<String, String> _units = {
 /// English, which is visible on a render but invisible in a diff: this is the
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
+
+/// The unit map, read-only, so a test can prove that a squared unit carries the
+/// mark that keeps its sign on its letter.
+const Map<String, String> unitMap = _units;
 
 String tr(String en) {
   final s = _ar[en] ?? en;
