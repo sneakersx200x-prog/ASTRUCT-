@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
+import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
@@ -28,6 +29,7 @@ const Map<String, Widget> kRoutedPages = <String, Widget>{
   'slabs': SlabScreen(),
   'flat_slab': FlatSlabScreen(),
   'footings': FootingsScreen(),
+  'tie_beams': TieBeamsScreen(),
   'pile_cap': PileCapScreen(),
   'plan': PlanEditorScreen(),
 };
