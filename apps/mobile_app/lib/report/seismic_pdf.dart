@@ -133,24 +133,24 @@ class SeismicPdfReport {
       SeismicRow(
         label: 'The place',
         value: i.place ?? 'read from the map',
-        source: i.place == null ? 'Figure 8-1 p.118' : 'Table (8-2-b) p.119',
+        source: i.place == null ? 'ECP 201 · Figure 8-1 p.118' : 'ECP 201 · Table (8-2-b) p.119',
       ),
       SeismicRow(
         label: 'The soil class',
         value: soil == null ? '-' : soil.name.toUpperCase(),
-        source: 'Table (8-3) p.123',
+        source: 'ECP 201 · Table (8-3) p.123',
       ),
       SeismicRow(
         label: 'The importance group',
         value: imp == null ? '-' : const ['I', 'II', 'III', 'IV'][imp.index],
-        source: 'Table (8-9) p.149',
+        source: 'ECP 201 · Table (8-9) p.149',
       ),
       SeismicRow(
         label: 'The spectral type',
         value: type == null
             ? '-'
             : (type == SpectralType.type1 ? '(1)' : '(2)'),
-        source: '8-4-2-1-3 p.120',
+        source: 'ECP 201 · 8-4-2-1-3 p.120',
       ),
       SeismicRow(
         label: 'The ductility',
@@ -161,22 +161,22 @@ class SeismicPdfReport {
                 DuctilityLevel.limited => 'limited',
                 DuctilityLevel.belowLimited => 'below limited',
               },
-        source: 'Table (8-8) p.155',
+        source: 'ECP 201 · Table (8-8) p.155',
       ),
-      SeismicRow(label: 'The storeys', value: storeys, source: '8-7-1 p.134'),
+      SeismicRow(label: 'The storeys', value: storeys, source: 'ECP 201 · 8-7-1 p.134'),
       SeismicRow(
         label: 'The plan',
         value: l == null || b == null
             ? '-'
             : 'L ${l.toStringAsFixed(1)} x B ${b.toStringAsFixed(1)} m',
-        source: 'eq (8-15) p.135 and 8-8-2-6 p.152',
+        source: 'ECP 201 · eq (8-15) p.135 and 8-8-2-6 p.152',
       ),
       SeismicRow(
         label: 'The period from',
         value: i.periodSource == PeriodSource.codeFormula
             ? 'the code formula'
             : 'the analysis',
-        source: 'annex 8-B p.156 and 8-4-2-6 p.126',
+        source: 'ECP 201 · annex 8-B p.156 and 8-4-2-6 p.126',
       ),
     ];
   }

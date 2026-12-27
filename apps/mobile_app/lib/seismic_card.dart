@@ -10,6 +10,7 @@
 // not 203, and a citation that names the wrong code is worse than none.
 
 import 'l10n.dart';
+import 'seismic_citation.dart';
 import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 
@@ -74,7 +75,7 @@ String seismicCheckNote(SeismicCheck c) {
       ? c.limit.toStringAsFixed(2)
       : '${(c.limit * 1000).toStringAsFixed(2)} mm';
   return '${c.pass ? 'PASS' : 'FAIL'}: $value ${c.atLeast ? '>=' : '<='} $limit '
-      '(${c.clause} · ${c.page})';
+      '(${seismicClauseLabel(c.clause, book: c.book)} · ${c.page})';
 }
 
 /// The checks the run made, each with its clause and its limit.
@@ -87,7 +88,7 @@ List<SeismicRow> seismicCheckRows(
     SeismicRow(
       label: seismicCheckLabel(c.key, t: t),
       value: seismicCheckValue(c),
-      source: '${c.clause} · ${c.page}',
+      source: seismicCitation(c.clause, c.page, book: c.book),
       note: latinNote ? seismicCheckNote(c) : c.text,
       kind: c.pass ? SeismicRowKind.value : SeismicRowKind.refused,
     ),
@@ -158,7 +159,7 @@ List<SeismicRow> seismicStoreyTableRows(
           'V ${f.shearKN.toStringAsFixed(2)} · '
           'θ ${f.theta == null ? '—' : f.theta!.toStringAsFixed(3)}',
         ),
-        source: '8-18 · p.138',
+        source: seismicCitation('8-18', 'p.138'),
         note: '',
       ),
   ];
@@ -194,7 +195,7 @@ List<SeismicRow> seismicChainRows(SeismicReport report, {Translate t = tr}) {
   final v = report.values!;
   String cite(String key) {
     for (final s in report.steps) {
-      if (s.key == key) return '${s.clause ?? ''} · ${s.page ?? ''}';
+      if (s.key == key) return seismicCitation(s.clause ?? '', s.page ?? '');
     }
     return '';
   }
@@ -209,7 +210,7 @@ List<SeismicRow> seismicChainRows(SeismicReport report, {Translate t = tr}) {
     SeismicRow(
       label: t('a_g'),
       value: sym('${v.agG.toStringAsFixed(3)} g'),
-      source: '8-4-1-1 · p.116',
+      source: seismicCitation('8-4-1-1', 'p.116'),
       note: v.agFloored
           ? _fill(
               t,
@@ -307,7 +308,7 @@ List<SeismicRow> seismicChainRows(SeismicReport report, {Translate t = tr}) {
     SeismicRow(
       label: t('The design base shear'),
       value: sym('${v.designBaseShearKN.toStringAsFixed(2)} kN'),
-      source: '8-8-2-2 · p.151',
+      source: seismicCitation('8-8-2-2', 'p.151'),
       note: v.amplification == null
           // Equal to F_b here, and the row says why rather than leaving two
           // identical numbers a reader has to explain to himself.
@@ -337,7 +338,7 @@ List<SeismicRow> seismicChainRows(SeismicReport report, {Translate t = tr}) {
       SeismicRow(
         label: t('The other type at T₁'),
         value: sym('${v.altTypeSdG!.toStringAsFixed(4)} g'),
-        source: '8-4-2-1-3 · p.120',
+        source: seismicCitation('8-4-2-1-3', 'p.120'),
         note: t(
           'A coastal site is run on both types and the worse one governs',
         ),
@@ -358,7 +359,7 @@ List<SeismicRow> seismicStoreyRows(SeismicReport report, {Translate t = tr}) {
       SeismicRow(
         label: t('The accidental eccentricity'),
         value: sym('${e.toStringAsFixed(2)} m'),
-        source: '8-15 · p.135',
+        source: seismicCitation('8-15', 'p.135'),
         // One left-to-right run of symbols: a note that alternates Arabic
         // words with two Latin runs is a note the bidi algorithm can put
         // back to front, and this one is read by its symbols.
@@ -370,12 +371,12 @@ List<SeismicRow> seismicStoreyRows(SeismicReport report, {Translate t = tr}) {
     );
   } else {
     rows.add(
-      const SeismicRow(
+      SeismicRow(
         label: 'The accidental eccentricity',
         // A word, not a blank: an empty value beside a label reads as a number
         // that failed to print.
         value: 'NOT ENTERED',
-        source: '8-15 · p.135',
+        source: seismicCitation('8-15', 'p.135'),
         note:
             'Plan length L is not entered, so e_ai and the torsional '
             'moment of every storey are not computed.',
@@ -390,7 +391,7 @@ List<SeismicRow> seismicStoreyRows(SeismicReport report, {Translate t = tr}) {
       value: drift == null
           ? ''
           : sym('${(drift * 1000).toStringAsFixed(2)} mm'),
-      source: '8-25 · p.146',
+      source: seismicCitation('8-25', 'p.146'),
       note: drift == null
           ? t('The elastic drift is not entered')
           : sym(
@@ -422,7 +423,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'Seismic actions on the foundations',
     value: '',
-    source: '8-8-2-6 · p.152',
+    source: seismicCitation('8-8-2-6', 'p.152'),
     note:
         'No seismic force reaches a footing, a combined footing or '
         'a pile cap: the loads engine carries no seismic case, so '
@@ -433,7 +434,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The vertical spectrum',
     value: '',
-    source: '8-5 · p.124',
+    source: seismicCitation('8-5', 'p.124'),
     note:
         'The spectrum has its own table, T_C 0.15 s and a factor of 3.0 '
         'against the horizontal 0.25-0.6 and 2.5, and it is not computed '
@@ -448,7 +449,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The multimodal method',
     value: '',
-    source: '8-7-3-3 · p.139',
+    source: seismicCitation('8-7-3-3', 'p.139'),
     note:
         'An irregular building is refused above, and the method '
         'the chapter sends it to is not implemented, so it gets no '
@@ -458,7 +459,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The P-Delta analysis',
     value: '',
-    source: '8-8-2-2 · p.151',
+    source: seismicCitation('8-8-2-2', 'p.151'),
     note:
         'The chapter asks for a second-order analysis above theta '
         '0.20; the module has P_tot and V_tot, not the displacement.',
@@ -467,7 +468,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The elastic drift',
     value: '',
-    source: '8-7-4 · p.146',
+    source: seismicCitation('8-7-4', 'p.146'),
     note:
         'The module runs no analysis: d_e per storey is the '
         "engineer's number from his own model, and without it "
@@ -477,7 +478,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The map of figure 8-1',
     value: '',
-    source: '8-4-1 · p.118',
+    source: seismicCitation('8-4-1', 'p.118'),
     note:
         'The contours are not digitised. A place table (8-2-b) '
         'does not name needs a_g typed from the map.',
@@ -486,7 +487,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The numbers the project already holds',
     value: '',
-    source: '8-7-1 · p.134',
+    source: seismicCitation('8-7-1', 'p.134'),
     // Short on purpose: a note that wraps to five lines pushes the last row
     // of the sheet into the footnote at the foot of the page.
     note:
@@ -498,7 +499,7 @@ List<SeismicRow> seismicLimitRows({Translate t = tr}) => [
   SeismicRow(
     label: 'The element actions',
     value: '',
-    source: '6-8-2-3 · p.6-86',
+    source: seismicCitation('6-8-2-3', 'p.6-86'),
     note:
         'The column moments, the joint capacity and the two '
         'directions are in the engine and on no screen yet.',
@@ -531,8 +532,8 @@ List<SeismicRow> seismicDetailingRows(
             DetailingState.missing => t('not implemented'),
           },
           source: i.where.isEmpty
-              ? '${c.clause} · p.${c.page}'
-              : '${c.clause} · p.${c.page} · ${i.where}',
+              ? seismicCitation(c.clause, 'p.${c.page}', book: '203')
+              : '${seismicCitation(c.clause, 'p.${c.page}', book: '203')} · ${i.where}',
           note: i.note,
           kind: switch (i.state) {
             DetailingState.applied => SeismicRowKind.value,

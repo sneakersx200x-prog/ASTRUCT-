@@ -19,6 +19,7 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'seismic_citation.dart';
 import 'number_input.dart';
 import 'seismic_card.dart';
 import 'seismic_detailing.dart';
@@ -455,7 +456,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
                     row: SeismicRow(
                       label: seismicCheckLabel(c.key),
                       value: seismicCheckValue(c),
-                      source: '${c.clause} · ${c.page}',
+                      source: seismicCitation(c.clause, c.page, book: c.book),
                       note: c.text,
                       kind: c.pass
                           ? SeismicRowKind.value

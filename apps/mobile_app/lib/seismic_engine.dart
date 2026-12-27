@@ -272,11 +272,18 @@ class SeismicGate {
     required this.printed,
     required this.message,
     this.codeRefusal = true,
+    this.book = '201',
   });
 
   /// The clause as the print numbers it.
   final String clause;
   final String page;
+
+  /// Which code the clause is in: '201' the loads code, '203' the concrete
+  /// code. A gate that cites 203's 6-8-2-3 must not read as a chapter-8 clause
+  /// of 201, and 203 prints its chapter-6 numbers with the groups reversed, so
+  /// the number alone cannot say which book it is.
+  final String book;
 
   /// The clause and the page as one line, and nothing at all when there is no
   /// clause to point at. A gate may refuse without a number - an unread citation
@@ -284,7 +291,7 @@ class SeismicGate {
   String get source {
     final parts = clause.split(' ');
     final hasCode = parts.length > 1 && int.tryParse(parts.first) != null;
-    final code = hasCode ? 'ECP ${parts.first}' : '';
+    final code = hasCode ? 'ECP ${parts.first}' : 'ECP $book';
     final number = hasCode ? parts.sublist(1).join(' ') : clause;
     return [
       if (code.isNotEmpty) code,
@@ -1272,12 +1279,17 @@ class SeismicCheck {
     required this.value,
     required this.limit,
     this.atLeast = false,
+    this.book = '201',
   });
 
   final String key;
   final String text;
   final String clause;
   final String page;
+
+  /// '201' for the loads code's chapter 8, '203' for the concrete code. See
+  /// [SeismicGate.book]: the number alone does not name the book.
+  final String book;
   final double value;
   final double limit;
 
@@ -1495,7 +1507,7 @@ extension SeismicRun on SeismicActions {
               text:
                   'الانتظام · ${c.name} = ${_n(c.value!, c.name == 'L_x/L_y' ? 2 : 3)} '
                   'والحد ${_n(c.limit!, c.name == 'L_x/L_y' ? 2 : 3)} '
-                  '(${c.printed} · ${c.clause} ${c.page})',
+                  '(${c.printed} · ${c.clause} · كود ٢٠١ ${c.page})',
               clause: c.clause,
               page: c.page,
               value: c.value!,
@@ -1671,6 +1683,7 @@ extension SeismicRun on SeismicActions {
       gates.add(
         const SeismicGate(
           clause: '6-8-2-3',
+          book: '203',
           page: 'p.6-86',
           printed: 'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
           message:
