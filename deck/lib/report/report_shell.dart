@@ -11,6 +11,10 @@ import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
 
+/// What a printed steel value says about a bar: there is one, there is none
+/// because the count came back zero, or there is no count at all.
+enum BarReading { bar, none, notComputed }
+
 /// The parts every report sheet shares: the page box, the title block, the
 /// table rows and the footer.
 ///
@@ -786,11 +790,19 @@ class ReportShell {
     double cutMm = 0,
     Uint8List? shapePng,
     SourceKind sourceKind = SourceKind.engine,
+    int? barCount,
   }) {
     // A row whose value is zero has no bar in it: a shape beside it says "this
     // steel is there", which is a lie on a sheet a bender works from. The same
     // rule for a minimum, which describes a floor and not a bar.
-    if (!_hasBar(value)) {
+    //
+    // A row that carries a call like `34 Ø16` has no single number in its value
+    // cell, so the caller hands the count in: without it the cell would read as
+    // "not computed" and the bars would go undrawn.
+    final bool has = barCount != null
+        ? barCount > 0
+        : readBar(value) == BarReading.bar;
+    if (!has) {
       return row(f, lang, label, value, unit, source, tag, sourceKind: sourceKind);
     }
     final pw.Widget shapeBox = shapePng == null
@@ -826,18 +838,33 @@ class ReportShell {
     );
   }
 
-  /// Whether a printed value is a bar's quantity: a number above zero. The
-  /// value arrives as text, in either digit set.
-  static bool hasBar(String value) => _hasBar(value);
+  /// Whether a printed value is a bar's quantity: a number above zero, in
+  /// either digit set.
+  ///
+  /// Three states, not two: a bar, no bar, and a value that is not a number at
+  /// all - `—`, or an empty cell. The third is not a zero and not a bar: the
+  /// sheet prints it because the number was never computed, and a shape beside
+  /// it would claim steel that nobody counted.
+  static bool hasBar(String value) => readBar(value) == BarReading.bar;
 
-  static bool _hasBar(String value) {
+  /// What a printed value says about a bar, in three states rather than two.
+  ///
+  /// [notComputed] is the cell that never got a number - `—`, or an empty
+  /// string - and it is not the same fact as [none]. A zero is a count that came
+  /// back zero: the steel is not there. A dash is a count nobody made. Both print
+  /// without a shape, and a sheet that mixed them up would let an unrun
+  /// calculation read as a passed one.
+  static BarReading readBar(String value) {
     final String latin = value.replaceAllMapped(
       RegExp('[\u0660-\u0669]'),
       (m) => '${m.group(0)!.codeUnitAt(0) - 0x0660}',
     );
     final double? n = double.tryParse(latin.trim());
-    return n != null && n > 0;
+    if (n == null) return BarReading.notComputed;
+    return n > 0 ? BarReading.bar : BarReading.none;
   }
+
+  static bool _hasBar(String value) => readBar(value) == BarReading.bar;
 
   static pw.Widget row(
     ReportFonts f,

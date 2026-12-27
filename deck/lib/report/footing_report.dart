@@ -5,8 +5,10 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/foundation/footing_engine.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/tools/bar_schedule.dart';
 import '../painters/footing_plan_painter.dart';
 import '../theme/tokens.dart';
+import 'bar_shape.dart';
 import 'doc_digits.dart';
 import 'doc_l10n.dart';
 import 'report_fonts.dart';
@@ -195,6 +197,20 @@ class FootingSheet {
     return FootingPlanDrawn(png, bandNote: bandNote);
   }
 
+  /// The rows of [rows] that are a bar, by label: the shape, the diameter and
+  /// the count of bars the row describes.
+  ///
+  /// The footing's two directions are two bars, each its own count - never one
+  /// shape shared by both because both are called steel.
+  static Map<String, (ScheduleShape, double, int)> barRows(
+    FootingResult r, {
+    required double barDiaMm,
+  }) =>
+      <String, (ScheduleShape, double, int)>{
+        'Steel  B direction': (ScheduleShape.straight, barDiaMm, r.barsB),
+        'Steel  L direction': (ScheduleShape.straight, barDiaMm, r.barsL),
+      };
+
   static pw.Page page({
     required ReportFonts f,
     required String lang,
@@ -209,6 +225,7 @@ class FootingSheet {
     int sheetNumber = 1,
     int sheetCount = 1,
     FootingPlan? plan,
+    Uint8List? barsPng,
   }) {
     return ReportShell.page(
       f: f,
@@ -292,11 +309,13 @@ class FootingSheet {
                 lang,
                 'B is the short direction of the pad, L is the long one',
               ),
-              style: pw.TextStyle(
-                font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
-                fontSize: 7,
-                color: PdfColors.black,
-              ),
+              // Set through the fonts' own styles, which carry the other face
+              // behind the one they lead with: this line says B and L, and an
+              // Arabic face has no Latin letters in it, so a style that names
+              // only the Arabic face printed the two letters as nothing.
+              style: ReportShell.isArabic(lang)
+                  ? f.ar(7, color: PdfColors.black)
+                  : f.t(7, color: PdfColors.black),
             ),
           ],
         ),
@@ -308,9 +327,20 @@ class FootingSheet {
                 f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),
         ReportShell.section(f, lang, 'DESIGN', <pw.Widget>[
-          for (final r in rows(result, barDiaMm: barDiaMm).skip(5).take(6))
-            ReportShell.row(
-                f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
+          for (final (String, String, String, String, String) r
+              in rows(result, barDiaMm: barDiaMm).skip(5).take(6))
+            if (barRows(result, barDiaMm: barDiaMm)[r.$1]
+                case (ScheduleShape shape, double dia, int n)?)
+              ReportShell.steelRow(
+                f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5,
+                shape: shape,
+                diaMm: dia,
+                barCount: n,
+                shapePng: barsPng,
+              )
+            else
+              ReportShell.row(
+                  f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),
         ReportShell.section(f, lang, 'QUANTITIES', <pw.Widget>[
           for (final r in rows(result, barDiaMm: barDiaMm).skip(11))
@@ -361,6 +391,11 @@ class FootingSheet {
       result: result,
       coverMm: coverMm,
       barDiaMm: barDiaMm,
+      barsPng: await barShapePng(
+        shape: ScheduleShape.straight,
+        diaMm: barDiaMm,
+        cutMm: 0,
+      ),
       member: member,
       revision: revision,
       date: date,

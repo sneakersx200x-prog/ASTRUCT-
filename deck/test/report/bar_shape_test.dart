@@ -70,6 +70,56 @@ void main() {
     expect(barKgPerMeter(16), closeTo(1.578, 0.001));
   });
 
+  test('a cell with no number in it is not a zero, and neither one draws', () {
+    // Three states, not two. A dash is a count nobody made; a zero is a count
+    // that came back empty. Both print without a shape, and the sheet can tell
+    // which it was printing.
+    expect(ReportShell.readBar('\u2014'), BarReading.notComputed);
+    expect(ReportShell.readBar(''), BarReading.notComputed);
+    expect(ReportShell.readBar('   '), BarReading.notComputed);
+    expect(ReportShell.readBar('n/a'), BarReading.notComputed);
+    expect(ReportShell.readBar('0'), BarReading.none);
+    expect(ReportShell.readBar('\u0660'), BarReading.none);
+    expect(ReportShell.readBar('683'), BarReading.bar);
+    expect(ReportShell.hasBar('\u2014'), isFalse);
+    expect(ReportShell.hasBar(''), isFalse);
+  });
+
+  test('two diameters never share a drawing, and one row draws one shape',
+      () async {
+    // What keeps a shape from repeating inside a row, and from being borrowed by
+    // a row of a different diameter: the drawing is made from the bar, so two
+    // diameters are two drawings, byte for byte.
+    final Uint8List? a = await barShapePng(
+      shape: ScheduleShape.straight,
+      diaMm: 12,
+      cutMm: 0,
+    );
+    final Uint8List? b = await barShapePng(
+      shape: ScheduleShape.straight,
+      diaMm: 16,
+      cutMm: 0,
+    );
+    final Uint8List? c = await barShapePng(
+      shape: ScheduleShape.straight,
+      diaMm: 25,
+      cutMm: 0,
+    );
+    expect(a, isNotNull);
+    expect(b, isNotNull);
+    expect(c, isNotNull);
+    expect(a, isNot(equals(b)));
+    expect(b, isNot(equals(c)));
+    expect(a, isNot(equals(c)));
+    // A tie is not a straight bar, whatever its diameter.
+    final Uint8List? tie = await barShapePng(
+      shape: ScheduleShape.closedLink,
+      diaMm: 12,
+      cutMm: 0,
+    );
+    expect(tie, isNot(equals(a)));
+  });
+
   test('the shape reaches a page as a PNG at the size it prints', () async {
     final Uint8List? png = await barShapePng(
       shape: ScheduleShape.hookedBoth,

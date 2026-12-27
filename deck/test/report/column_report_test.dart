@@ -16,6 +16,7 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/column_section_painter.dart';
+import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/column_report.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
@@ -43,6 +44,36 @@ void main() {
   setUpAll(() {
     expect(design.groups, isNotEmpty,
         reason: 'the engine refused the design and sized no group');
+  });
+
+  test('only the bar rows draw, one each, and each its own diameter', () {
+    // The sheet drew a 16 mm bar beside the steel area, because a position in
+    // the row list said "this one". The rows that are a bar are named, and the
+    // two of them are the bars and the tie - nothing else, once each.
+    final List<String> labels = ColumnSheet.rows(group).map((r) => r.$1).toList();
+    final Map<String, (ScheduleShape, double, int)> bars =
+        ColumnSheet.barRows(group);
+    expect(bars.keys.toSet(), <String>{'Bars', 'Ties'});
+    for (final String k in bars.keys) {
+      expect(labels.where((l) => l == k).length, 1,
+          reason: '$k appears once in the row list, so its shape is drawn once');
+    }
+    // The two rows are different bars: a straight 16 and a closed 8, so neither
+    // can take the other's drawing.
+    final (ScheduleShape sBars, double dBars, int nBars) = bars['Bars']!;
+    final (ScheduleShape sTies, double dTies, int nTies) = bars['Ties']!;
+    expect(sBars, ScheduleShape.straight);
+    expect(sTies, ScheduleShape.closedLink);
+    expect(dBars, group.barDiaMm);
+    expect(dTies, group.stirrupDiaMm);
+    expect(dBars, isNot(equals(dTies)));
+    expect(nBars, group.barCount);
+    expect(nTies, 1);
+    // And no row that is not in the map may draw: the steel area is square
+    // millimetres, and a bar beside it is a lie.
+    for (final String k in <String>['Steel provided  As', 'Steel ratio  \u03bc']) {
+      expect(bars.containsKey(k), isFalse, reason: '$k is not a bar');
+    }
   });
 
   test('every number on the sheet is the group\'s own field', () {

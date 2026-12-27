@@ -31,11 +31,15 @@ void paintBarShape(
 ) {
   if (box.width <= 0 || box.height <= 0) return;
   // The pen follows the bar: a 16 mm bar draws heavier than a 12 mm one, and
-  // the floor keeps a 10 mm bar from printing as a rule between two rows.
+  // the floor keeps a 4 mm wire from printing as a hairline.
+  //
+  // The weight is linear in the diameter with no upper clamp, because the shape
+  // box is a fixed 34 x 12 pt: a term that saturates would draw a 12 mm bar and
+  // a 16 mm one with the same pen, and the two rows would carry the same
+  // drawing. That is what a floor-only rule did - both fell on the floor.
   final Paint ink = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth =
-        math.max(box.height * 0.08, box.height * (diaMm / 250))
+    ..strokeWidth = math.max(0.06, 0.05 + 0.0025 * diaMm) * box.height
     ..strokeCap = StrokeCap.round
     ..color = const Color(0xFF11161C);
 

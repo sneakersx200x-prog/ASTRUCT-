@@ -7,8 +7,10 @@ import 'package:pdf/widgets.dart' as pw;
 import '../engine/design/column/circular_column.dart';
 import '../engine/design/column/column_engine.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/tools/bar_schedule.dart';
 import '../painters/column_section_painter.dart';
 import '../theme/tokens.dart';
+import 'bar_shape.dart';
 import 'doc_digits.dart';
 import 'doc_l10n.dart';
 import 'report_fonts.dart';
@@ -129,6 +131,24 @@ class ColumnSheet {
         ),
       ];
 
+  /// The rows of [rows] that are a bar, by label: the shape, the diameter and
+  /// the count that decides whether the row draws at all.
+  ///
+  /// One bar per row, and every row that is a bar is here: a shape drawn twice
+  /// in a row, or two rows sharing one drawing, both come from a second place
+  /// deciding what a bar is.
+  static Map<String, (ScheduleShape, double, int)> barRows(
+    ColumnGroupResult group,
+  ) =>
+      <String, (ScheduleShape, double, int)>{
+        'Bars': (ScheduleShape.straight, group.barDiaMm, group.barCount),
+        'Ties': (
+          ScheduleShape.closedLink,
+          group.stirrupDiaMm,
+          group.stirrupDiaMm > 0 ? 1 : 0,
+        ),
+      };
+
   /// What the sheet must say when a check did not pass, in one sentence, or
   /// null when every check passed. A sheet that prints bars without saying a
   /// check failed is a sheet that lies to the man who builds it.
@@ -173,6 +193,8 @@ class ColumnSheet {
     int sheetNumber = 1,
     int sheetCount = 1,
     Uint8List? sectionPng,
+    Uint8List? barsPng,
+    Uint8List? tiesPng,
   }) {
     return ReportShell.page(
       f: f,
@@ -260,17 +282,41 @@ class ColumnSheet {
               r.$5,
             ),
         ]),
+        // The two steel rows are the only rows on this sheet that are a bar,
+        // so they are the only ones that draw one: the bars themselves, and
+        // the tie that holds them. Each carries its shape and its weight per
+        // metre together, and its own diameter - a 25 mm bar and a 10 mm tie
+        // never share a drawing.
+        // The steel section draws a shape only on the rows that are a bar: the
+        // bars themselves and the tie that holds them, found by their label.
+        //
+        // Not by position. An index said row 8 and row 9, and row 8 is the steel
+        // area - a square millimetre count, not a bar - so the sheet drew a 16 mm
+        // bar beside an area and left the ties undrawn. A row is a bar because it
+        // says it is, and a test holds that the two that draw are exactly those
+        // two and no others.
+        // The steel section draws a shape only on the rows that are a bar: the
+        // bars themselves and the tie that holds them, found by their label.
+        //
+        // Not by position. An index said row 8 and row 9, and row 8 is the steel
+        // area - a square millimetre count, not a bar - so the sheet drew a 16 mm
+        // bar beside an area and left the ties undrawn. [barRows] is the one
+        // place that says which row is which bar, and a test holds it.
         ReportShell.section(f, lang, 'STEEL', <pw.Widget>[
-          for (final r in rows(group).skip(8))
-            ReportShell.row(
-              f,
-              lang,
-              r.$1,
-              docNumber(lang, r.$2),
-              r.$3,
-              r.$4,
-              r.$5,
-            ),
+          for (final (String, String, String, String, String) r
+              in rows(group).skip(8))
+            if (barRows(group)[r.$1]
+                case (ScheduleShape shape, double dia, int n)?)
+              ReportShell.steelRow(
+                f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5,
+                shape: shape,
+                diaMm: dia,
+                barCount: n,
+                shapePng: shape == ScheduleShape.straight ? barsPng : tiesPng,
+              )
+            else
+              ReportShell.row(
+                  f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),
         if (verdict(group) != null)
           pw.Container(
@@ -526,6 +572,16 @@ class ColumnSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
+      barsPng: await barShapePng(
+        shape: ScheduleShape.straight,
+        diaMm: group.barDiaMm,
+        cutMm: 0,
+      ),
+      tiesPng: await barShapePng(
+        shape: ScheduleShape.closedLink,
+        diaMm: group.stirrupDiaMm,
+        cutMm: 0,
+      ),
       sectionPng: await ColumnSectionPainter.png(
         bMm: group.bMm,
         hMm: group.hMm,

@@ -245,6 +245,12 @@ const Map<String, String> docAr = {
   'DRAWN SECTION, WITH ITS DIMENSIONS AND ITS BARS':
       'قطاع مرسوم، بأبعاده وأسياخه',
   'MAIN BARS': 'الحديد الرئيسي',
+  // The rows a bar is drawn beside. A row label that stayed English on an
+  // Arabic sheet was a bar with no name in the reader's language.
+  'Bars': 'الحديد الطولي',
+  'Ties': 'الكانات',
+  'Steel  B direction': 'الحديد اتجاه B',
+  'Steel  L direction': 'الحديد اتجاه L',
   '{} mm to the links': '{} مم للكانات',
   'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-c':
       'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',
