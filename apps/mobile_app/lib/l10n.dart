@@ -4337,6 +4337,9 @@ const Map<String, String> _ar = {
   'the building storeys with their loads': 'أدوار المبنى بأحمالها',
   'the period from the analysis': 'الزمن الدوري من التحليل',
   'the participating mass ratio': 'نسبة الكتلة المشاركة',
+  'إطار عادي — من غير تفاصيل 6-8-2-2': 'ordinary frame - without detailing 6-8-2-2',
+  'إطار متوسط — مطاولية محدودة 6-8-2-2': 'intermediate frame - limited ductility 6-8-2-2',
+  'إطار خاص — مطاولية كافية 6-8-2-3': 'special frame - adequate ductility 6-8-2-3',
 
 };
 

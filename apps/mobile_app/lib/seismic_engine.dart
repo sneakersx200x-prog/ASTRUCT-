@@ -1386,27 +1386,20 @@ class SeismicCheck {
 /// ductility levels plus 203's discount, and the mapping is printed beside each
 /// value so the number is never separated from its clause.
 enum BeamFrameType {
-  ordinary(
-    'إطار عادي — من غير تفاصيل 6-8-2-2',
-    kUngradedResponseFactor,
-    '6-8-2-1',
-    'p.6-81',
-  ),
-  intermediate(
-    'إطار متوسط — مطاولية محدودة 6-8-2-2',
-    kLimitedResponseFactor,
-    '8-8',
-    'p.155',
-  ),
-  special(
-    'إطار خاص — مطاولية كافية 6-8-2-3',
-    kAdequateResponseFactor,
-    '8-8',
-    'p.155',
-  );
+  ordinary(kUngradedResponseFactor, '6-8-2-1', 'p.6-81'),
+  intermediate(kLimitedResponseFactor, '8-8', 'p.155'),
+  special(kAdequateResponseFactor, '8-8', 'p.155');
 
-  const BeamFrameType(this.label, this.r, this.clause, this.page);
-  final String label;
+  const BeamFrameType(this.r, this.clause, this.page);
+
+  /// The row's name in the page's language: a getter, because an enum's
+  /// arguments are const and `tr` is not.
+  String get label => switch (this) {
+    BeamFrameType.ordinary => tr('ordinary frame - without detailing 6-8-2-2'),
+    BeamFrameType.intermediate =>
+      tr('intermediate frame - limited ductility 6-8-2-2'),
+    BeamFrameType.special => tr('special frame - adequate ductility 6-8-2-3'),
+  };
   final double r;
   final String clause;
 
