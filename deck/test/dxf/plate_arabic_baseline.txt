@@ -9,12 +9,11 @@
 # strings (bar_schedules.dart) and need the same language parameter the wall's
 # drawing now takes, and the plate's title, which the caller hands in as data.
 #
-# 10 lines, 27 December 2026.
+# 9 lines, 27 December 2026 (No. left: it is a symbol, not a word).
 3.20 m high
 BAR
 CUT
 MARK
-No.
 WALL DETAILS
 horizontal, each face
 per wall, 200 mm thick, 5.00 m long,

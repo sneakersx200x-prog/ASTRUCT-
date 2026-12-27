@@ -1857,6 +1857,24 @@ const Map<String, String> _ar = {
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
   'ELEVATION': 'الواجهة',
+  'The 2025 print has no design clause for stairs: the flight is a one-way solid slab':
+      'طبعة ٢٠٢٥ مالهاش بند تصميم للسلالم: القلبة بلاطة صلبة باتجاه واحد',
+  'under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.':
+      'تحت البنود 6-2-1-1-1 و6-2-1-2 و6-2-1-3.',
+  'BOTTOM OVER SUPPORTS': 'شبكة سفلية على الركائز',
+  'FLIGHT {0} x {1}': 'قلبة {0} × {1}',
+  '{0}   FLIGHT {1} x {2}   WAIST {3}   WIDTH {4}':
+      '{0}   قلبة {1} × {2}   سمك {3}   عرض {4}',
+  'SECTION A-A': 'قطاع A-A',
+  'SECTION B-B': 'قطاع B-B',
+  'STAIR {0}   SECTIONS   (mm)': 'قلبة {0}   قطاعات   (mm)',
+  'MAIN: {0}': 'رئيسي: {0}',
+  'DIST: {0}': 'توزيع: {0}',
+  'TOP MESH {0}': 'شبكة علوية {0}',
+  'TOP MESH: {0}': 'شبكة علوية: {0}',
+  'TOP MESH: none (waist {0} <= 160)': 'شبكة علوية: لا يوجد (السمك {0} ≤ 160)',
+  'Required: DIST {0} mm2/m, over supports {1} mm2/m':
+      'المطلوب: توزيع {0} mm2/m، على الركائز {1} mm2/m',
   'ELEVATION AND PLAN': 'واجهة ومسقط',
   'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
   'Project: {0}': 'المشروع: {0}',

@@ -1,0 +1,31 @@
+# English on the Arabic stair plate (S-09), held here so it can only shrink.
+#
+# Three of these are the drawing's own: THETA, WAIST, and the RISE/RUN/GOING/
+# RISER row, which are waiting on a term the owner has not settled - FLIGHT he
+# settled as قلبة, and the rest of the stair's vocabulary with it. The other
+# eighteen are the schedule column: the bar roles and the element line come from
+# the engine (stair_bars.dart, stair_detailing.dart) and need the same language
+# parameter the drawing now takes.
+#
+# 21 lines, 27 December 2026.
+BAR
+CUT
+MARK
+THETA 29.88 deg
+THETA 29.88 deg   RISE 1750   RUN 3000   GOING 300   RISER 175
+WAIST t = 150
+bottom
+clause, nosing
+distribution, across the flight, bottom
+flight, bottom
+going
+kink, horizontal in the top landing,
+landing bottom, both ways, bottom
+landing top over the flight edge, top
+main bottom, cranked up at the bottom
+nosing bar, one per step, practice — no
+per stair, 2 flights, 3.20 m floor
+steel 140.9 kg
+to floor, 175 mm riser and 300 mm
+top over the support, both ends, top
+upper landing bottom, straight into the

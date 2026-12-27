@@ -14,6 +14,7 @@ import '../engine/design/stair/stair_bars.dart';
 import '../engine/design/stair/stair_engine.dart';
 import '../report/identity.dart';
 import 'dxf_document.dart';
+import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this sheet uses, named as the slab sheet names them: the drawer
 // owns the vocabulary in this folder, and a writer that needs a name takes one
@@ -45,7 +46,12 @@ class StairDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.language = SheetLanguage.english,
   });
+
+  /// The language the sheet prints in: a parameter, and the DXF of record hands
+  /// English whatever the app is set to.
+  final SheetLanguage language;
 
   final StairInput input;
   final StairResult design;
@@ -280,7 +286,7 @@ class StairDxf {
       final b = DxfPoint(run + topInset * nx, rise + topInset * ny);
       doc.line(a.x, a.y, b.x, b.y, layer: _layerMainSteel);
       doc.text(
-        'TOP MESH ${top.call}',
+        language.say('TOP MESH {0}', [top.call]),
         x: run * from,
         y: rise * from + 760,
         heightMm: 70,
@@ -289,7 +295,7 @@ class StairDxf {
     }
 
     doc.text(
-      'SECTION A-A',
+      language.say('SECTION A-A'),
       x: 0,
       y: rise + 700,
       heightMm: 120,
@@ -365,7 +371,7 @@ class StairDxf {
     final w = input.flightWidthM * 1000;
     final t = _t;
     doc.text(
-      'SECTION B-B',
+      language.say('SECTION B-B'),
       x: x,
       y: t + 520,
       heightMm: 120,
@@ -423,8 +429,13 @@ class StairDxf {
     }
 
     row(
-      '$mark   FLIGHT ${_whole(_run)} x ${_whole(_rise)}   '
-      'WAIST ${_whole(_t)}   WIDTH ${_whole(input.flightWidthM * 1000)}',
+      language.say('{0}   FLIGHT {1} x {2}   WAIST {3}   WIDTH {4}', [
+        mark,
+        _whole(_run),
+        _whole(_rise),
+        _whole(_t),
+        _whole(input.flightWidthM * 1000),
+      ]),
       size: 150,
     );
     row(
@@ -437,14 +448,16 @@ class StairDxf {
     final dist = StairBars.distribution(input, design);
     final top = StairBars.topMesh(input, design);
     final over = StairBars.overSupports(input, design);
-    row('MAIN: ${main.withArea}');
-    row('DIST: ${dist.withArea}');
+    row(language.say('MAIN: {0}', [main.withArea]));
+    row(language.say('DIST: {0}', [dist.withArea]));
     row(
       top == null
-          ? 'TOP MESH: none (waist ${_whole(_t)} <= 160)'
-          : 'TOP MESH: ${top.withArea}',
+          ? language.say('TOP MESH: none (waist {0} <= 160)', [_whole(_t)])
+          : language.say('TOP MESH: {0}', [top.withArea]),
     );
-    if (over != null) row('${over.what}: ${over.withArea}');
+    if (over != null) {
+      row(language.say('{0}: {1}', [language.say(over.what), over.withArea]));
+    }
 
     row(
       'Lc = ${design.clearSpanM.toStringAsFixed(3)} m   '
@@ -462,16 +475,19 @@ class StairDxf {
       'As min = ${_whole(design.asMinPerMetreMm2)}',
     );
     row(
-      'Required: DIST ${_whole(design.distribution)} mm2/m, '
-      'over supports ${_whole(design.bottomAtSupports)} mm2/m',
+      language.say('Required: DIST {0} mm2/m, over supports {1} mm2/m', [
+        _whole(design.distribution),
+        _whole(design.bottomAtSupports),
+      ]),
       size: 80,
     );
     row(
-      'The 2025 print has no design clause for stairs: the flight is a '
-      'one-way solid slab',
+      language.say(
+          'The 2025 print has no design clause for stairs: the flight is a '
+          'one-way solid slab'),
       size: 65,
     );
-    row('under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.', size: 65);
+    row(language.say('under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.'), size: 65);
     return at;
   }
 
@@ -479,14 +495,14 @@ class StairDxf {
     final y = at;
     doc.line(0, y, width, y, layer: _layerTitle);
     doc.text(
-      'STAIR $mark   SECTIONS   (mm)',
+      language.say('STAIR {0}   SECTIONS   (mm)', [mark]),
       x: 0,
       y: y - 300,
       heightMm: 150,
       layer: _layerTitle,
     );
     doc.text(
-      'Project: $projectName',
+      language.say('Project: {0}', [projectName]),
       x: 0,
       y: y - 480,
       heightMm: 90,
@@ -498,7 +514,7 @@ class StairDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp',
+      language.say('Rev {0}   {1}', [revision, stamp]),
       x: 0,
       y: y - 620,
       heightMm: 75,

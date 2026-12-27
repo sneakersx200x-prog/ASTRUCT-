@@ -6,7 +6,13 @@ import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
+import 'package:astruct/engine/design/stair/stair_detailing.dart';
+import 'package:astruct/engine/design/stair/stair_engine.dart';
+import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
+import 'package:astruct/dxf/stair_dxf.dart';
+
+import '../engine/stair_project_test_support.dart';
 
 import 'dxf_guard.dart';
 
@@ -127,6 +133,19 @@ void main() {
   final arabicScript = RegExp(r'[\u0600-\u06FF]');
   final latinWord = RegExp(r'[A-Za-z]{2,}');
 
+  /// The Latin a drawing uses as a symbol rather than as a word: a unit, a
+  /// grade, a mark's letter. A line made only of these and numbers is not an
+  /// English line, and holding it as debt would hide the lines that are.
+  const symbols = <String>{
+    'mm', 'm', 'cm', 'kN', 'kNm', 'MPa', 'N', 'mm2', 'm2', 'kg', 'deg', 'c',
+    'cc', 'Ø', 'fcu', 'fy', 'As', 'Lc', 'L', 'd', 't', 'M', 'wu', 'tmin',
+    'req', 'min', 'A', 'B', 'R', 'D', 'T', 'X', 'Y', 'ST', 'No',
+  };
+  bool onlySymbols(String text) {
+    final words = RegExp(r'[A-Za-z]+').allMatches(text).map((m) => m.group(0)!);
+    return words.every(symbols.contains);
+  }
+
   /// What may stand in Latin on an Arabic plate, and nothing else: the mark,
   /// the sheet's number, the project's name, the code, a unit, and the English
   /// twin of a line whose Arabic is on the same plate.
@@ -144,7 +163,105 @@ void main() {
     RegExp(r'^ASTRUCT   ECP 203-2025'), // the code, and the app's name
     RegExp(r'^NOTES$'), // the English twin of ملاحظات
     RegExp(r'^BAR SCHEDULE$'), // the English twin of جدول التسليح
+    RegExp(r'^ST1'), // the stair's mark, and the rows keyed by it
+    RegExp(r'^S-09-stair$'),
+    RegExp(r'^Sheet S-09-stair$'),
+    RegExp(r'^SCALE 1:25$'),
+    RegExp(r'^Scale 1:25$'),
+    RegExp(r'^STAIR DETAILS$'), // the plate's title, handed in as data
+    RegExp(r'^STAIR ST1$'), // the view's label: the mark
+    RegExp(r'^Level: FLOOR'), // the level's own name, handed in as data
+    RegExp(r'^As = '), // symbols and numbers, no English word
+    RegExp(r'^Lc = '),
   ];
+
+
+  /// The Arabic stair plate, composed as the export composes it.
+  List<DxfText> arabicStairPlate() {
+    const base = StairInput(fcu: 30, fy: 400, coverMm: 20);
+    const space = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
+    final project = stairProjectAtStoreyHeightMm(3200);
+    final solved = StairSpaceSolver.solve(space, project: project);
+    final detail = StairDetailer.detail(
+      spaceInput: space,
+      base: base,
+      space: solved,
+    );
+    final flight = detail.flights.first;
+    final view = StairDxf(
+      input: base,
+      design: flight.design,
+      projectName: 'Building A',
+      date: DateTime(2026, 12, 27),
+      language: SheetLanguage.arabic,
+    ).build(sheet: false);
+    final notes = const [
+      'All dimensions in millimetres unless stated otherwise.',
+      'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
+      'Bar marks refer to the schedule on the right of this sheet.',
+    ];
+    final paper = SheetComposer.paperFor(view, notes: notes);
+    final probe = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'STAIR DETAILS',
+        number: 'S-09-stair',
+        scale: 'as noted',
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'FLOOR +0.000',
+        notes: notes,
+      ),
+    );
+    final scale = probe.scaleFor(view)!;
+    final composer = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'STAIR DETAILS',
+        number: 'S-09-stair',
+        scale: scale.label,
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'FLOOR +0.000',
+        notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
+        unitsPerMm: scale.denominator,
+        language: SheetLanguage.arabic,
+      ),
+    )..place(view, label: 'STAIR ST1', scale: scale);
+    composer.schedule(stairElementSchedule(detail, space: space, base: base));
+    expect(composer.problems, isEmpty,
+        reason: 'S-09-stair: ${composer.problems.join('; ')}');
+    return readDxf(composer.build().toDxf()).texts;
+  }
+
+  /// The English on one Arabic plate against its baseline: a line added fails,
+  /// a line that has been translated fails too, so the list can only shrink.
+  void holdToBaseline(List<DxfText> texts, String baselinePath) {
+    final english = <String>[
+      for (final t in texts)
+        if (!arabicScript.hasMatch(t.text) &&
+            latinWord.hasMatch(t.text) &&
+            !onlySymbols(t.text) &&
+            !allowed.any((r) => r.hasMatch(t.text.trim())))
+          t.text.trim(),
+    ]..sort();
+    final file = File(baselinePath);
+    final baseline = file.existsSync()
+        ? (file.readAsLinesSync()
+              .map((l) => l.trim())
+              .where((l) => l.isNotEmpty && !l.startsWith('#'))
+              .toList()
+            ..sort())
+        : <String>[];
+    final added = english.where((e) => !baseline.contains(e)).toList();
+    final gone = baseline.where((b) => !english.contains(b)).toList();
+    expect(added, isEmpty,
+        reason: 'English on the Arabic plate, and not in the baseline:\n'
+            '${added.join('\n')}');
+    expect(gone, isEmpty,
+        reason: 'these lines are no longer English on the plate; take them out '
+            'of $baselinePath so the list keeps shrinking:\n${gone.join('\n')}');
+  }
 
   test('the Arabic plate carries no English the allowlist does not name', () {
     final texts = arabicPlate();
@@ -152,6 +269,7 @@ void main() {
       for (final t in texts)
         if (!arabicScript.hasMatch(t.text) &&
             latinWord.hasMatch(t.text) &&
+            !onlySymbols(t.text) &&
             !allowed.any((r) => r.hasMatch(t.text.trim())))
           t.text.trim(),
     ]..sort();
@@ -175,5 +293,10 @@ void main() {
         reason: 'these lines are no longer English on the plate; take them out '
             'of plate_arabic_baseline.txt so the list keeps shrinking:\n'
             '${gone.join('\n')}');
+  });
+
+  test('the Arabic stair plate carries no English the allowlist does not name',
+      () {
+    holdToBaseline(arabicStairPlate(), 'test/dxf/plate_arabic_baseline_stair.txt');
   });
 }

@@ -186,6 +186,13 @@ void main() {
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
       ).build(sheet: false),
+      viewAr: StairDxf(
+        input: base,
+        design: flight.design,
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+        language: SheetLanguage.arabic,
+      ).build(sheet: false),
       label: 'STAIR ST1',
       schedule: stairElementSchedule(detail, space: space, base: base),
       notes: const [

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../l10n/l10n.dart' show translations;
+import '../report/doc_l10n.dart' show DocLang, docTrf;
 import '../report/identity.dart';
 import 'dxf_document.dart';
 
@@ -537,13 +538,7 @@ enum SheetLanguage {
   /// line, which is the thing this language parameter exists to stop. A
   /// sentence the dictionary does not hold prints English, and the plate's gate
   /// names it.
-  String say(String english, [List<String> slots = const []]) {
-    var out = this == SheetLanguage.arabic
-        ? (SheetFrame.arabicOf(english) ?? english)
-        : english;
-    for (var i = 0; i < slots.length; i++) {
-      out = out.replaceAll('{$i}', slots[i]);
-    }
-    return out;
-  }
+  String say(String english, [List<String> slots = const []]) =>
+      docTrf(this == SheetLanguage.arabic ? DocLang.arabic : DocLang.english,
+          english, slots);
 }
