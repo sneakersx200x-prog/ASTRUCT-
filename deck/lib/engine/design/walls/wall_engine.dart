@@ -249,6 +249,7 @@ class WallConfig {
 class WallDesign {
   WallDesign({
     required this.input,
+    required this.coverMm,
     required this.r,
     required this.k2,
     required this.he,
@@ -299,6 +300,11 @@ class WallDesign {
   });
 
   final WallInput input;
+
+  /// The cover the design was made with, to the face. The sheet places every
+  /// bar a cover and a half diameter in from the face, and the schedule counts
+  /// the bars the sheet places, so both read this one number.
+  final double coverMm;
 
   /// r = H / Lf, M.
   final double? r;
@@ -1296,6 +1302,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
 
   return WallDesign(
     input: w,
+    coverMm: c.cover,
     r: r,
     k2: k2,
     he: he,

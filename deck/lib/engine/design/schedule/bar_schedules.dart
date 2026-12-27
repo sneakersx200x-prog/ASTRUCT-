@@ -14,6 +14,7 @@ import '../../input/tools/bar_spacing.dart';
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
 import '../column/column_engine.dart';
+import '../walls/wall_bars.dart';
 import '../../input/covers/cover_inputs.dart';
 import '../../input/tools/development_length.dart';
 import '../stair/stair_detailing.dart';
@@ -1470,7 +1471,17 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         cannotCount: note,
       );
     }
-    final perFace = (runMm / spacing).ceil() + 1;
+    // The bars the sheet draws, counted by the sheet's own rule: the first bar
+    // a cover and half a diameter in, the last the same distance from the far
+    // end. ceil(run/spacing)+1 counted one bar more than the drawing holds on
+    // the S-12 plate (35 against 33), and the cut length was the run itself
+    // with no cover taken off it.
+    final perFace = wallBarCount(
+      lengthMm: runMm,
+      coverMm: w.coverMm,
+      diaMm: dia,
+      spacingMm: spacing,
+    );
     return BarScheduleRow(
       mark: mark,
       role: role,
@@ -1508,7 +1519,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         role: 'vertical, each face',
         dia: vDia,
         spacing: vSp,
-        cutMm: heightMm,
+        cutMm: heightMm - 2 * w.coverMm,
         runMm: lengthMm,
         what: 'length',
         note: vDia == null
@@ -1523,7 +1534,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         role: 'horizontal, each face',
         dia: hDia,
         spacing: hSp,
-        cutMm: lengthMm,
+        cutMm: lengthMm - 2 * w.coverMm,
         runMm: heightMm,
         what: 'height',
         note: hDia == null
