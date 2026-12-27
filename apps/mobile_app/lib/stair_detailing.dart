@@ -1304,7 +1304,7 @@ class StairDetailer {
     checks.add(_lapStaggerRow(base: base));
 
     // ---- Crack width -------------------------------------------------------
-    // cl. 4-3-3: w_k = beta s_rm eps_sm (Eq [4-83]), with s_rm from
+    // cl. 4-3-2 (cracking, p.4-66): w_k = beta s_rm eps_sm (Eq [4-83]), with s_rm from
     // Eq [4-84] and eps_sm from Eq [4-85]. Two inputs the module refuses to
     // invent: the exposure section of table 4-11 (p.4-68), which sets w_max, and
     // Ec, which is Eq [2-1] on p.2-23 - the code's own number, wired here
@@ -2359,7 +2359,7 @@ class StairDetailer {
 /// The deflection row: table 4-10's ratio, and what happens when it is over.
 ///
 /// Above the ratio the member is exempt and the row says so with the ratio and
-/// the table number. Below it the calculation of cl. 3-4-1 is required, and this
+/// the table number. Below it the calculation of cl. 4-3-1 is required, and this
 /// app does not make it yet: the sustained share of the live load is not an input
 /// on the stair, and the long-term term of Eq [4-73] cannot be formed without it.
 /// The row says that by name rather than printing a verdict, and it names the
@@ -2394,7 +2394,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           'printed 6-4',
     );
   }
-  // The table does not exempt the member, so cl. 3-4-1 asks for the
+  // The table does not exempt the member, so cl. 4-3-1 asks for the
   // calculation. It needs the sustained share of the live load, which is a
   // field on the stair and not a number this row may choose.
   final share = base.liveSustainedShare;
@@ -2436,7 +2436,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       passes: false,
       detail: tpl(
         'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and '
-            'cl. 3-4-1 requires the calculation: total deflection under all '
+            'cl. 4-3-1 requires the calculation: total deflection under all '
             'loads not more than L/250 (Eq [4-74]), L/450 for a cantilever '
             '(Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) '
             '(Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: '
@@ -2465,7 +2465,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           why,
         ],
       ),
-      source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
+      source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1 on printed 4-62 '
           'and 4-63, Eq [4-73] to [4-76]',
     );
   }
@@ -2473,12 +2473,12 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     name: 'Deflection',
     passes: calc.ok,
     detail: '${calc.ok ? 'PASS' : 'FAIL'}  ${e.line}, so table 4-10 does not '
-        'exempt this member and cl. 3-4-1 is calculated. ${calc.line}. The '
+        'exempt this member and cl. 4-3-1 is calculated. ${calc.line}. The '
         'coefficient ${calc.elasticFactor == 5 / 384 ? '5/384' : '1/8'} and the '
         'cracked inertia are structural analysis, not code values; the flight is '
         'treated as a one-way member on its horizontal span at its waist '
         'section, which is this app\'s reading and not a clause.',
-    source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
+    source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1 on printed 4-62 '
         'and 4-63, Eq [4-73] to Eq [4-76]; Eq [4-70] and Eq [4-71] for I_e '
         'and M_cr; '
         'Ec from Eq [2-1] on printed 2-23',
@@ -2491,9 +2491,9 @@ StairCheck _crackWidthRow({
 }) {
   const name = 'Crack width';
   const source =
-      'cl. 4-3-3: Eq [4-83] w_k, Eq [4-84] s_rm, Eq [4-85] eps_sm; '
-      'table 4-11 (old table 4-68) for the section, table 4-12 '
-      '(old table 4-69) for w_max; Ec from Eq [2-1] on printed 2-23';
+      'cl. 4-3-2 (cracking, p.4-66): Eq [4-83] w_k, Eq [4-84] s_rm, '
+      'Eq [4-85] eps_sm (p.4-67); tables 4-11 and 4-12 for the section and '
+      'w_max; Ec from Eq [2-1] on printed 2-23';
   final section = base.exposureSection;
   if (section == null) {
     return const StairCheck(

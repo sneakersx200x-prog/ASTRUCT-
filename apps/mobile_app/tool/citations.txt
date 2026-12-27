@@ -12,6 +12,25 @@
 #   short clause with no numbered items, read on p.4-1.
 
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.4-66 at 900 dpi: «٢-٣-٤ حالات حدود التشخير - Limit
+#   States of Cracking» is 4-3-2, with 4-3-2-1, 4-3-2-2 and 4-3-2-3 under it.
+#   There is no 4-3-3 in the print or in the index. Its equations are on p.4-67
+#   under 4-3-2-3: Eq [4-83] w_k, Eq [4-84] s_rm, Eq [4-85] eps_sm.
+4-3-2
+4-83
+4-84
+4-85
+# verified - read on printed p.4-60 at 900 dpi: under «٣-٤ حالات حدود التشغيل»
+#   the print carries «١-٣-٤ حالات حدود التشكل والترخيم (سهم الانحناء)». The
+#   digits are printed reversed, so the clause the app means is 4-3-1. It had
+#   been written 3-4-1 - the printed digits copied without the reversal, and
+#   with the three groups in print order rather than reversed.
+4-3-1
+# verified - read on printed p.6-15 (PDF 206) at 900 dpi: «٣-٢-٦ البلاطات ذات
+#   الأعصاب والفراغات», and its first item allows the clear spacing between rib
+#   axes (b+e), figure (٦-٥), up to 1.50 m. Cited by the waffle guide and by the
+#   ribbed slab engine's spacing check.
+6-2-3-1
 # verified - read on printed p.6-78 at 900 dpi: the print runs ٨-٦ -> ١-٨-٦ ->
 #   ١-١-٨-٦, and the full reversal is 6-8-1-1 - the number the app wrote,
 #   6-1-1-8-6, is a copy of the printed digits without the reversal and appears

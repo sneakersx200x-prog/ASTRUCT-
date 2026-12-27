@@ -14,7 +14,7 @@
 // the part that cannot be misread.
 //
 // The app had no source for Ec at all: BeamDesignInputs.concreteModulusMpa was
-// declared, never assigned by any screen, and the crack check of cl. 4-3-3
+// declared, never assigned by any screen, and the crack check of cl. 4-3-2
 // refused to run without it - so no member's crack width has ever been
 // computed. That is a wiring defect, not a missing input: the number is in the
 // code and was never connected to it. A user told to "enter Ec" would be doing
