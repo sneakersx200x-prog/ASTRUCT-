@@ -1641,6 +1641,62 @@ DxfDocument columnDetailsSheet({
 }
 
 
+
+/// The links of one beam line, as the schedule carries them.
+///
+/// Two rows when the design has two spacings - the tight one over the confine
+/// zone at each support, the wide one between - and one row when it has one.
+/// A single row over the whole span at the tight spacing is a quantity the
+/// design never made: it pays for steel that is not there, and it tells the
+/// bender there is one spacing where there are two.
+///
+/// Extracted so the two-zone case can be tested: no beam in the fixture
+/// building has two spacings, so the branch would otherwise never run.
+List<BarRow> beamLinkRows({
+  required String lineName,
+  required double spanMm,
+  required double widthMm,
+  required double depthMm,
+  required double sSupMm,
+  required double sMaxMm,
+  required double barMm,
+}) {
+  final out = <BarRow>[];
+  final sSup = sSupMm;
+  final sMax = sMaxMm > 0 ? sMaxMm : sSup;
+  // The confine zone at a support: the lesser of half the clear span and
+  // twice the beam's depth. The engine computes it; the plate states it.
+  final btMm = math.min(spanMm / 2, 2 * depthMm);
+  final cutMm = 2 * (widthMm + depthMm) + 2 * 10 * barMm;
+  final twoZones = sSup > 0 && sMax > 0 && (sMax - sSup).abs() > 0.5;
+  BarRow row(String mark, int count, double spacing, String purpose) => BarRow(
+    mark: mark,
+    diaMm: barMm,
+    count: count,
+    spacingMm: spacing,
+    lengthMm: cutMm,
+    purpose: purpose,
+    shape: BarShape.stirrup,
+    legsMm: [widthMm, depthMm],
+    hookMm: 10 * barMm,
+  );
+  if (!twoZones) {
+    if (sSup > 0) {
+      out.add(row('$lineName LINKS', (spanMm / sSup).ceil(), sSup,
+          'links, one spacing over the span'));
+    }
+    return out;
+  }
+  out.add(row('$lineName LINK-S', (2 * (btMm / sSup).ceil()).toInt(), sSup,
+      'links, support zone'));
+  final midRun = spanMm - 2 * btMm;
+  if (midRun > 0) {
+    out.add(row('$lineName LINK-M', (midRun / sMax).ceil(), sMax,
+        'links, between the support zones'));
+  }
+  return out;
+}
+
 /// The support zone of one beam, at 1:20: the tight link spacing over the
 /// confine zone and the wide one beyond it, with the zone dimensioned.
 ///
@@ -1648,7 +1704,7 @@ DxfDocument columnDetailsSheet({
 /// says how many legs a link has, the elevation says the beam runs, and neither
 /// says where the spacing changes. A bender who cannot see the change sets the
 /// tight spacing over the whole span, or the wide one over the support.
-void _supportZoneDetail(
+void supportZoneDetail(
   DxfDocument doc, {
   required ShopSheet sheet,
   required double atX,
@@ -1750,69 +1806,15 @@ DxfDocument beamDetailsSheet({
         purpose: 'top bars',
       ),
     );
-    // The links in two rows, because the beam has two spacings and the engine
-    // designs two: the tight one over the confine zone at each support, the
-    // wide one between. One row over the whole span at the tight spacing is a
-    // quantity the design never made - it pays for steel that is not there and
-    // it tells the bender there is one spacing where there are two.
-    final sSup = d.design.stirrupSpacingMm;
-    final sMax = d.design.stirrupMaxSpacingMm > 0
-        ? d.design.stirrupMaxSpacingMm
-        : sSup;
-    final clearSpanMm = spanMm;
-    // The confine zone at a support: the lesser of half the clear span and
-    // twice the beam's depth. The engine computes it; the plate states it.
-    final btMm = math.min(clearSpanMm / 2, 2 * d.design.depthMm);
-    final cutMm =
-        2 * (d.design.widthMm + d.design.depthMm) +
-        2 * 10 * d.design.stirrupBarMm;
-    final twoZones = sSup > 0 && sMax > 0 && (sMax - sSup).abs() > 0.5;
-    if (!twoZones && sSup > 0) {
-      rows.add(
-        BarRow(
-          mark: '${line.name} LINKS',
-          diaMm: d.design.stirrupBarMm,
-          count: (clearSpanMm / sSup).ceil(),
-          spacingMm: sSup,
-          lengthMm: cutMm,
-          purpose: 'links, one spacing over the span',
-          shape: BarShape.stirrup,
-          legsMm: [d.design.widthMm, d.design.depthMm],
-          hookMm: 10 * d.design.stirrupBarMm,
-        ),
-      );
-    }
-    if (twoZones) {
-      rows.add(
-        BarRow(
-          mark: '${line.name} LINK-S',
-          diaMm: d.design.stirrupBarMm,
-          count: (2 * (btMm / sSup).ceil()).toInt(),
-          spacingMm: sSup,
-          lengthMm: cutMm,
-          purpose: 'links, support zone',
-          shape: BarShape.stirrup,
-          legsMm: [d.design.widthMm, d.design.depthMm],
-          hookMm: 10 * d.design.stirrupBarMm,
-        ),
-      );
-    }
-    final midRun = clearSpanMm - 2 * btMm;
-    if (twoZones && midRun > 0) {
-      rows.add(
-        BarRow(
-          mark: '${line.name} LINK-M',
-          diaMm: d.design.stirrupBarMm,
-          count: (midRun / sMax).ceil(),
-          spacingMm: sMax,
-          lengthMm: cutMm,
-          purpose: 'links, between the support zones',
-          shape: BarShape.stirrup,
-          legsMm: [d.design.widthMm, d.design.depthMm],
-          hookMm: 10 * d.design.stirrupBarMm,
-        ),
-      );
-    }
+    rows.addAll(beamLinkRows(
+      lineName: line.name,
+      spanMm: spanMm,
+      widthMm: d.design.widthMm,
+      depthMm: d.design.depthMm,
+      sSupMm: d.design.stirrupSpacingMm,
+      sMaxMm: d.design.stirrupMaxSpacingMm,
+      barMm: d.design.stirrupBarMm,
+    ));
   }
 
   final sheet = ShopSheet(
@@ -1993,7 +1995,7 @@ DxfDocument beamDetailsSheet({
     final hasTwoZones = (d.design.stirrupMaxSpacingMm - d.design.stirrupSpacingMm).abs() > 0.5;
     if (i == 0 && hasTwoZones) {
       final btMm = math.min(spanMm, 2 * d.design.depthMm);
-      _supportZoneDetail(
+      supportZoneDetail(
         doc,
         sheet: sheet,
         atX: cx,
