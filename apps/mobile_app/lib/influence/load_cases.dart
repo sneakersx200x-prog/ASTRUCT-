@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'beam_model.dart';
 import 'beam_solver.dart';
+import '../l10n.dart';
 
 /// One solved case.
 class LoadCaseResult {
@@ -67,8 +68,11 @@ List<(String, List<BeamLoad>)> beamCases(
 ) {
   final ends = model.spanEnds;
   final out = <(String, List<BeamLoad>)>[];
-  out.add(('دائم فقط', [...dead]));
-  out.add(('دائم + حيّ كامل', [...dead, ...live]));
+  out.add((pickText('دائم فقط', 'dead only'), [...dead]));
+  out.add((
+    pickText('دائم + حيّ كامل', 'dead + full live'),
+    [...dead, ...live],
+  ));
   // with one span the "live on this span" case is the full case again, so it is
   // not listed twice: alternating live needs at least two spans
   for (var s = 0; s < (ends.length > 2 ? ends.length - 1 : 0); s++) {
@@ -99,7 +103,13 @@ List<(String, List<BeamLoad>)> beamCases(
       (l) => l.kind == LoadKind.point || l.w1.abs() > 1e-9 || l.w2.abs() > 1e-9,
     );
     if (hasLive)
-      out.add(('دائم + حيّ على البحر ${s + 1}', [...dead, ...onSpan]));
+      out.add((
+        pickText(
+          'دائم + حيّ على البحر ${s + 1}',
+          'dead + live on span ${s + 1}',
+        ),
+        [...dead, ...onSpan],
+      ));
   }
   return out;
 }

@@ -17,7 +17,6 @@ import 'influence_line.dart';
   double minValue,
   double minAtM,
   double trainLengthM,
-  String method,
 })
 trainSweep({
   required InfluenceLine il,
@@ -63,10 +62,6 @@ trainSweep({
     minValue: minValue,
     minAtM: minAt,
     trainLengthM: trainLength,
-    method: last <= 0
-        ? 'طول العربية أكبر من البحر — مفيش مواضع للمسح'
-        : 'تركيب خطي على خط التأثير ($n محور × ${axleKN.toStringAsFixed(1)} kN، مسافة '
-              '${spacingM.toStringAsFixed(2)} م) — مسح ${count + 1} موضع',
   );
 }
 

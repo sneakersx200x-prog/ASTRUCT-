@@ -58,8 +58,10 @@ void main() {
       axleKN: 10,
     );
     expect(s.trainLengthM, 12);
-    expect(s.method, contains('أكبر من البحر'));
+    // No position to sweep: one entry at zero, and the screen says why in the
+    // reader's own language instead of the engine writing prose.
     expect(s.values.length, 1);
+    expect(s.positions.single, 0);
   });
 
   test('الاستجابة في موضع واحد = مجموع (P × IL)', () {
