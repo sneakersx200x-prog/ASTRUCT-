@@ -54,16 +54,19 @@ void main() {
     final stages = {for (final s in chain.stages) s.name: s};
     // 180 m2 x 12.853 = 2313.54 a floor, and the beams' own weight on top of
     // it, at the depth the design gives.
-    final beams = beamWeightPerFloor(m);
+    // At the dead factor: the beams' own weight is dead load and the chain
+    // carries it at 1.4, where it used to enter at 1.0.
+    final beams = m.deadFactor * beamWeightPerFloor(m);
     final slab = 5 * 180 * 12.853;
     expect(stages['Slab']!.totalKN, closeTo(slab, 1e-6));
     expect(stages['Beams']!.totalKN, closeTo(slab + 5 * beams, 1e-6));
     // The columns carry what the beams hand them: nothing is added or lost
     // between two stages that are the same load.
     expect(stages['Columns']!.totalKN, closeTo(slab + 5 * beams, 1e-6));
-    // 12 columns x 0.25 x 16.729 x 25 = 1254.675: the levels are his, and the
-    // length runs from the top of a 681 mm footing to the roof.
-    const columnsOwn = 1254.675;
+    // 12 columns x 0.25 x 16.729 x 25 = 1254.675 of concrete, which is 1756.545
+    // at the dead factor the chain now carries it at: the levels are his, and
+    // the length runs from the top of a 681 mm footing to the roof.
+    const columnsOwn = 1756.545;
     expect(stages["Columns' own weight"]!.totalKN, closeTo(columnsOwn, 1e-6));
     expect(
       stages['Footings']!.totalKN,
@@ -101,7 +104,12 @@ void main() {
     // What the columns take with nothing under them is still named, to the kN.
     expect(
       chain.unfoundedBaseKN,
-      closeTo(5 * 180 * 12.853 + 5 * beamWeightPerFloor(m) + 1254.675, 1e-6),
+      closeTo(
+        5 * 180 * 12.853 +
+            5 * m.deadFactor * beamWeightPerFloor(m) +
+            1756.545,
+        1e-6,
+      ),
     );
   });
 }

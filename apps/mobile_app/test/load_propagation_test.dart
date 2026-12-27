@@ -70,8 +70,9 @@ void main() {
       final inA = a.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
       final inB = b.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
       // The panel share grows by 6.25 x 0.7 = 4.375, and the beam's own weight
-      // falls by 0.25 x 0.02 x 25 x 5 = 0.625 over the same span: 3.75 net.
-      expect(inB - inA, closeTo(3.75, 1e-6));
+      // falls by 0.25 x 0.02 x 25 x 5 = 0.625 of concrete over the same span,
+      // which is 1.4 x 0.625 = 0.875 in the design chain: 3.5 net.
+      expect(inB - inA, closeTo(3.5, 1e-6));
       // A corner column, 7.5 m2: +5.25 kN a floor.
       // A column's reaction grows with the same 0.7 on the area it takes from
       // the two lines it ends.
@@ -80,11 +81,12 @@ void main() {
       // Two effects, in opposite directions, and the chain carries both: the
       // thicker slab adds 0.7 kN/m2 to what the column takes, and it also
       // leaves 20 mm less beam below it, so the beam's own weight falls by
-      // 0.25 x 0.02 x 25 = 0.125 kN/m over the column's share of the line. The
-      // slab's part alone would be 4.375 kN; the beam's own weight takes back
-      // 0.859375 of it through the reaction, so the column ends up 3.515625
-      // heavier - the two effects, as the chain computes them.
-      expect(colB - colA, closeTo(3.515625, 1e-6));
+      // 0.25 x 0.02 x 25 = 0.125 kN/m over the column's share of the line -
+      // which is dead load, so the chain carries it at 1.4. The two lines hand
+      // the column +1.4 and +1.903125, 3.303125 together: each line's share of
+      // the extra 0.7 less the beam's own weight it no longer carries. It was
+      // 3.515625 while that weight entered at 1.0.
+      expect(colB - colA, closeTo(3.303125, 1e-6));
       // The footing and the soil take the whole difference over five floors.
       // The slabs add 630 kN over five floors, and the beams give some of it
       // back: the thicker slab leaves 20 mm less net depth under it, so the
@@ -93,8 +95,12 @@ void main() {
       // the lines, so it is worked from the two models rather than written
       // down: 58.125 at the provisional 700 mm, and 34.6875 at the 500 mm the
       // number here used to be pinned to.
+      // At the dead factor, because that weight is dead load and the chain now
+      // carries it at 1.4: 1.4 x 58.125 = 81.375 at the provisional 700 mm.
       final giveBack =
-          5 * (beamWeightPerFloor(thin) - beamWeightPerFloor(thick));
+          5 *
+          thin.deadFactor *
+          (beamWeightPerFloor(thin) - beamWeightPerFloor(thick));
       expect(giveBack, greaterThan(0));
       expect(b.soilTotalKN - a.soilTotalKN, closeTo(630 - giveBack, 1e-6));
       expect(a.differenceKN, closeTo(0, 1e-6));
