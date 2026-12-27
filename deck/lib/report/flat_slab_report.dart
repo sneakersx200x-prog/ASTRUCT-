@@ -100,13 +100,21 @@ class FlatSlabReport {
   pw.Widget _row(ReportFonts f, Check c, {String? unit}) {
     final v = c.value;
     final u = v == null ? '' : (unit ?? c.unit);
+    // The sheet prints the note's first sentence. The engine keeps the whole
+    // paragraph, but a row four lines deep pushes the drawing off the page, and
+    // a sheet that hides its drawing to print a note has its priorities wrong.
+    final note = c.note();
+    final stop = note.indexOf('. ', 40);
+    final source = note.length > 130
+        ? '${note.substring(0, stop > 0 ? stop + 1 : 130)}'
+        : note;
     return ReportShell.row(
       f,
       lang,
       c.nameEn,
       v == null ? '\u2014' : _f(v, v.abs() < 10 ? 2 : 0),
       u,
-      c.note(),
+      source,
       c.verdict.en,
     );
   }
@@ -114,7 +122,11 @@ class FlatSlabReport {
   pw.Page page(ReportFonts f) {
     final conditions =
         result.checks.where((c) => c.id.startsWith('condition')).toList();
-    final numbers = result.checks.where((c) => c.qualitative).toList();
+    // The column strip's width is stated on the strip-width row's own note; as
+    // its own row it costs two lines of the sheet and repeats it.
+    final numbers = result.checks
+        .where((c) => c.qualitative && c.id != 'column-strip')
+        .toList();
     final punching =
         result.checks.where((c) => c.id == 'punching').toList();
 
@@ -130,7 +142,20 @@ class FlatSlabReport {
       if (punching.isNotEmpty) ...[
         ReportShell.heading(f, lang, 'PUNCHING'),
         pw.SizedBox(height: 2),
-        _row(f, punching.first, unit: 'kN'),
+        // The engine's note is a paragraph; on a sheet the row carries the
+        // comparison and the sentence that says whose number it is.
+        ReportShell.row(
+          f,
+          lang,
+          punching.first.nameEn,
+          punching.first.value == null
+              ? '\u2014'
+              : _f(punching.first.value!),
+          punching.first.value == null ? '' : 'kN',
+          'capacity ${_f(punching.first.limit)} kN \u00b7 the app\'s own '
+              'demand over the column\'s share of the panel',
+          punching.first.verdict.en,
+        ),
         pw.SizedBox(height: 8),
       ],
       // The bars are on the second sheet, where a fixer reads them: one sheet
@@ -294,10 +319,11 @@ class _FlatSlabSection {
             mainAxisAlignment: pw.MainAxisAlignment.center,
             children: [
               pw.CustomPaint(
-                size: PdfPoint(520, height * 0.45),
+                size: PdfPoint(520, height * 0.55),
                 painter: (canvas, size) {
                   final w = size.x;
-                  final top = size.y * 0.45;
+                  // y = 0 is the top of the canvas in this painter.
+                  final top = size.y * 0.28;
                   final t = (input.thicknessMm / 1000 / span) * w * 8;
                   final ink = PdfColor.fromInt(0xFF222222);
                   canvas
