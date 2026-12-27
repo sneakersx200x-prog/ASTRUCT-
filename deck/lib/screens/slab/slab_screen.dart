@@ -170,8 +170,20 @@ class _SlabScreenState extends State<SlabScreen> {
                 )
               else
                 for (final Computed r in rows)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
+                  Container(
+                    // A failing row is marked, not only worded: the eye has to
+                    // find it without reading it. A tinted row and a bar on the
+                    // reading side, in the same red as its verdict.
+                    decoration: r.state == Verification.fail
+                        ? BoxDecoration(
+                            color: t.rose.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(8),
+                            border: BorderDirectional(
+                              start: BorderSide(color: t.rose, width: 3),
+                            ),
+                          )
+                        : null,
+                    padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -181,7 +193,8 @@ class _SlabScreenState extends State<SlabScreen> {
                             children: <Widget>[
                               Text(_arabicOnly(r.label), style: ts(context, size: 13)),
                               if (r.formula.isNotEmpty)
-                                Text(r.formula, style: ts(context, size: 10.5, color: t.faint)),
+                                Text(trKey(r.formula),
+                                    style: ts(context, size: 10.5, color: t.faint)),
                             ],
                           ),
                         ),
@@ -195,7 +208,12 @@ class _SlabScreenState extends State<SlabScreen> {
                             // a number with no unit.
                             Text(
                               _pair(_valueText(r), r.unit),
-                              style: ts(context, size: 14, weight: FontWeight.w600),
+                              style: ts(
+                                context,
+                                size: 14,
+                                weight: FontWeight.w600,
+                                color: r.state == Verification.fail ? t.rose : null,
+                              ),
                             ),
                             if (r.state != Verification.definition)
                               Text(
@@ -248,6 +266,8 @@ class _SlabScreenState extends State<SlabScreen> {
         return t.muted;
       case Verification.review:
         return t.amber;
+      case Verification.fail:
+        return t.rose;
       case Verification.invalid:
         return t.rose;
     }

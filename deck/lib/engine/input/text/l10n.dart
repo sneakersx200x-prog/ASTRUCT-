@@ -4052,6 +4052,12 @@ const Map<String, String> _ar = {
   'columns.missing.fy': 'رتبة الحديد f_y',
   'columns.missing.cover': 'الغطاء الخرساني للأعمدة',
   'columns.missing.barDia': 'قطر حديد التسليح',
+  'slab.cover.durabilityNotSet': 'مش محدد في المشروع ده',
+  'slab.cover.chainNotResolved': 'سلسلة الغطا مش محلولة',
+  'slab.cover.fireRequirement': 'الغطاء ≥ المطلوب لفترة الحريق',
+  'slab.cover.durabilityRequirement': 'الغطاء ≥ المطلوب للدوام',
+  'slab.cover.bothLegs': 'الغطاء ≥ الأكبر بين الدوام والحريق',
+  'slab.cover.oneLegUnknown': 'الغطاء ≥ الأكبر بين الدوام والحريق، ورجل واحدة مش محددة',
   'columns.missing.floors': 'عدد الأدوار',
   'columns.missing.hGround': 'ارتفاع الدور الأرضي',
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
@@ -4358,6 +4364,17 @@ const Map<String, String> translations = _ar;
 /// The unit map, read-only, so a test can prove that a squared unit carries the
 /// mark that keeps its sign on its letter.
 const Map<String, String> unitMap = _units;
+
+/// The dictionary's Arabic when [text] is a key in it, and [text] untouched
+/// when it is not.
+///
+/// For a field that carries both: a formula line holds an equation
+/// ('CHOOSE(fire band, 20,25,30,40,50)') and a sentence ('not set in this
+/// project'), and only the sentence is in the dictionary. Passing an equation
+/// through [tr] is not harmless - tr isolates its result for right-to-left, and
+/// an isolated 'CHOOSE(...)' prints with its bracket on the wrong side. This
+/// asks the dictionary first, so an equation is printed exactly as written.
+String trKey(String text) => _ar.containsKey(text) ? tr(text) : text;
 
 String tr(String en) {
   final s = _ar[en] ?? en;

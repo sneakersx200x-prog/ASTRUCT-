@@ -30,20 +30,23 @@ SlabInputs _slab({required double cover, double? durability}) => SlabInputs(
 void main() {
   test('a cover short of the fire requirement fails, with the durability leg unset', () {
     final Computed v = _verdict(_slab(cover: 20));
-    expect(v.value, startsWith('FAIL'));
-    expect(v.formula, contains('fire'));
-    expect(v.state, Verification.codeVerified);
+    // The number and the state are separate fields now: the row prints
+    // '20.0 < 25' in red with FAIL under it, instead of a FAIL word inside a
+    // value the screen then has to colour by reading.
+    expect(v.value, '20.0 < 25');
+    expect(v.state, Verification.fail);
+    expect(v.formula, 'slab.cover.fireRequirement');
   });
 
   test('a cover that meets the fire leg, with durability unset, stays open', () {
     final Computed v = _verdict(_slab(cover: 30));
     expect(v.value, 'REVIEW');
-    expect(v.formula, contains('one leg unknown'));
+    expect(v.formula, 'slab.cover.oneLegUnknown');
     expect(v.state, Verification.review);
   });
 
   test('the durability leg decides too, and passes when both are met', () {
-    expect(_verdict(_slab(cover: 30, durability: 35)).value, startsWith('FAIL'));
+    expect(_verdict(_slab(cover: 30, durability: 35)).state, Verification.fail);
     expect(_verdict(_slab(cover: 40, durability: 35)).value, 'PASS');
   });
 }

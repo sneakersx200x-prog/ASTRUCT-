@@ -383,6 +383,12 @@ enum Verification {
   definition('DEFINITION'),
   arithmeticOnly('ARITHMETIC ONLY'),
   review('REVIEW'),
+
+  /// A row whose own numbers decide it against the section. It is not a
+  /// question like [review] and not a note like [definition]: it is the answer
+  /// that something has to change, and the screen marks it so an eye finds it
+  /// without reading the row.
+  fail('FAIL'),
   invalid('INVALID INPUT');
 
   const Verification(this.label);
@@ -598,7 +604,7 @@ class SlabInputs {
         'CHOOSE(fire band, 20,25,30,40,50)',
         covReq == null ? Verification.review : Verification.codeVerified,
         covReq == null
-            ? 'السلسلة لم تحل | the cover chain did not resolve'
+            ? 'slab.cover.chainNotResolved'
             : 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
                   'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
                   'the operative one.',
@@ -610,7 +616,7 @@ class SlabInputs {
             : durabilityCoverMm!.toStringAsFixed(0),
         'mm',
         durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'not set in this project'
+            ? 'slab.cover.durabilityNotSet'
             : 'Tables 2-1 to 2-3 for the exposure class; the cover card holds it',
         durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? Verification.review
@@ -622,17 +628,21 @@ class SlabInputs {
       Computed(
         'حكم الغطاء | Cover verdict',
         shortCoverLeg != null
-            ? 'FAIL  $cover < ${knownCoverLegs[shortCoverLeg]!.toStringAsFixed(0)}'
+            ? '$cover < ${knownCoverLegs[shortCoverLeg]!.toStringAsFixed(0)}'
             : (knownCoverLegs.length == 2 ? 'PASS' : 'REVIEW'),
         '',
         shortCoverLeg != null
-            ? 'cover ≥ the $shortCoverLeg requirement'
+            ? (shortCoverLeg == 'fire'
+                  ? 'slab.cover.fireRequirement'
+                  : 'slab.cover.durabilityRequirement')
             : (knownCoverLegs.length == 2
-                  ? 'cover ≥ MAX(durability, fire)'
-                  : 'cover ≥ MAX(durability, fire), one leg unknown'),
-        shortCoverLeg != null || knownCoverLegs.length == 2
-            ? Verification.codeVerified
-            : Verification.review,
+                  ? 'slab.cover.bothLegs'
+                  : 'slab.cover.oneLegUnknown'),
+        shortCoverLeg != null
+            ? Verification.fail
+            : (knownCoverLegs.length == 2
+                  ? Verification.codeVerified
+                  : Verification.review),
         shortCoverLeg != null
             ? 'the cover provided is short of the $shortCoverLeg requirement, and the other leg cannot make it up: MAX takes the greater of the two'
             : (knownCoverLegs.length == 2
