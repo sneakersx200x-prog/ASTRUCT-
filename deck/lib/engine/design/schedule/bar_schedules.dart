@@ -983,6 +983,13 @@ ElementSchedule pileCapElementSchedule(
   code: 'PC1',
   kind: 'Pile cap',
   gap: GapKind.sampleInput,
+  basisKey: 'per cap, {0} × {1} × {2} m, {3} piles',
+  basisArgs: [
+    sym((i.b / 1000).toStringAsFixed(2)),
+    sym((i.l / 1000).toStringAsFixed(2)),
+    sym((i.t / 1000).toStringAsFixed(2)),
+    sym('${i.pileCount}'),
+  ],
   basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
     sym((i.b / 1000).toStringAsFixed(2)),
     sym((i.l / 1000).toStringAsFixed(2)),

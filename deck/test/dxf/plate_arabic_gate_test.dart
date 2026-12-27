@@ -17,6 +17,7 @@ import 'package:astruct/dxf/slab_dxf.dart';
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
+import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 
 import '../engine/stair_project_test_support.dart';
@@ -185,6 +186,12 @@ void main() {
     RegExp(r'^PC1'), // the cap's mark and its dimensions
     RegExp(r'^ECP 203-2025 · t = '), // the code and the grades: symbols
     RegExp(r'^Solid slab panel — '), // the member's own name, handed in
+    RegExp(r'^PILE CAP DETAILS$'), // the plate's title, handed in
+    RegExp(r'^PILE CAP PC1$'), // the view's label: the mark
+    RegExp(r'^S-05-pilecap$'),
+    RegExp(r'^Sheet S-05-pilecap$'),
+    RegExp(r'^SCALE 1:20$'),
+    RegExp(r'^Scale 1:20$'),
     RegExp(r'^ECP 203-2025   ASTRUCT$'), // the code and the app's name
     RegExp(r'^COMBINED FOOTING CF1$'), // the view's label: the mark
     RegExp(r'^COMBINED FOOTING DETAILS$'), // the plate's title, data
@@ -352,6 +359,60 @@ void main() {
     ).texts;
   }
 
+
+  /// The Arabic pile cap plate, which is published with its gaps stated rather
+  /// than withheld.
+  List<DxfText> arabicPileCapPlate() {
+    const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    final cap = PileCapDesign.tryFrom(capInput)!;
+    final capResult = designPileCap(capInput)!;
+    final view = PileCapDxf(
+      design: cap,
+      name: 'PC1',
+      projectName: 'Building A',
+      date: DateTime(2026, 12, 27),
+      language: SheetLanguage.arabic,
+    ).build(sheet: false);
+    final notes = const [
+      'All dimensions in millimetres unless stated otherwise.',
+      'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
+      'Piles are not drawn on this sheet: the pile layout is {0}.',
+    ];
+    final paper = SheetComposer.paperFor(view, notes: notes);
+    final probe = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'PILE CAP DETAILS',
+        number: 'S-05-pilecap',
+        scale: 'as noted',
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'FOUNDATION -1.500',
+        notes: notes,
+      ),
+    );
+    final scale = probe.scaleFor(view)!;
+    final composer = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: 'PILE CAP DETAILS',
+        number: 'S-05-pilecap',
+        scale: scale.label,
+        project: 'Building A',
+        date: DateTime(2026, 12, 27),
+        level: 'FOUNDATION -1.500',
+        notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
+        unitsPerMm: scale.denominator,
+        language: SheetLanguage.arabic,
+      ),
+      publishWithGaps: true,
+    )..place(view, label: 'PILE CAP PC1', scale: scale);
+    composer.schedule(pileCapElementSchedule(capInput, capResult));
+    expect(composer.problems, isEmpty,
+        reason: 'S-05: ${composer.problems.join('; ')}');
+    return readDxf(composer.build().toDxf()).texts;
+  }
+
   /// The English on one Arabic plate against its baseline: a line added fails,
   /// a line that has been translated fails too, so the list can only shrink.
   void holdToBaseline(List<DxfText> texts, String baselinePath) {
@@ -434,5 +495,11 @@ void main() {
       () {
     holdToBaseline(arabicSlabDrawing(),
         'test/dxf/plate_arabic_baseline_slab.txt');
+  });
+
+  test('the Arabic pile cap plate carries no English the allowlist does not name',
+      () {
+    holdToBaseline(arabicPileCapPlate(),
+        'test/dxf/plate_arabic_baseline_pilecap_plate.txt');
   });
 }

@@ -45,6 +45,10 @@ void main() {
     DxfDocument? viewAr,
     DxfDocument? panelAr,
     bool refused = false,
+    // A plate that states its own gaps is published, not withheld: the owner's
+    // rule, a plate missing from the set is worse than one that says what it
+    // does not have.
+    bool publishWithGaps = false,
   }) {
     // The paper the drawing wants: the one that prints it largest. A set is
     // printed on one size in practice; this is the per-drawing answer, and the
@@ -79,6 +83,7 @@ void main() {
         notes: notes,
         unitsPerMm: scale.denominator,
       ),
+      publishWithGaps: publishWithGaps,
     )..place(view, label: label, scale: scale);
     composer.schedule(schedule);
     if (panel != null) composer.panel(panel);
@@ -107,6 +112,7 @@ void main() {
           unitsPerMm: scale.denominator,
           language: SheetLanguage.arabic,
         ),
+        publishWithGaps: publishWithGaps,
       )..place(viewAr ?? view, label: label, scale: scale);
       ar.schedule(schedule);
       if (panelAr != null) ar.panel(panelAr);
@@ -222,8 +228,17 @@ void main() {
       label: 'PILE CAP PC1',
       schedule: pileCapElementSchedule(capInput, capResult!),
       // The cap's top mesh is counted by area and not by bar: the row has no
-      // number until the engine gives it bars.
-      refused: true,
+      // number until the engine gives it bars. The plate is drawn and states
+      // that in the row's own place, because a plate missing from the set is
+      // worse than one that says what it does not have.
+      publishWithGaps: true,
+      viewAr: PileCapDxf(
+        design: cap,
+        name: 'PC1',
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+        language: SheetLanguage.arabic,
+      ).build(sheet: false),
       notes: const [
         'All dimensions in millimetres unless stated otherwise.',
         'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',

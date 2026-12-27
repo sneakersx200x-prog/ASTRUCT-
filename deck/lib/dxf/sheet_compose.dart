@@ -51,7 +51,17 @@ class SheetComposer {
     required this.frame,
     this.textMm = 2.5,
     this.labelMm = 3.5,
+    this.publishWithGaps = false,
   });
+
+  /// Whether a plate may be published with rows that carry no number.
+  ///
+  /// A plate is not published with steel nobody can cut - but a plate that is
+  /// missing from the set is worse than one that says, row by row, what it does
+  /// not have. The rows print their own reason in the place their numbers would
+  /// be, so the sheet states the gap where a man looks for the number; this flag
+  /// lets that sheet be drawn and counted.
+  final bool publishWithGaps;
 
   final SheetFrame frame;
 
@@ -663,10 +673,15 @@ class SheetComposer {
     for (final s in _schedules) {
       final short = s.rows.where((r) => !r.counted).map((r) => r.mark).toList();
       if (short.isEmpty) continue;
-      _problems.add(
-        '${s.code}: ${short.length} row(s) carry no number (${short.join(', ')}); '
-        'a plate is not published with steel nobody can cut',
-      );
+      final message =
+          '${s.code}: ${short.length} row(s) carry no number '
+          '(${short.join(', ')}); a plate is not published with steel nobody '
+          'can cut';
+      if (publishWithGaps) {
+        _notes.add('$message - each row prints why in place of its number');
+      } else {
+        _problems.add(message);
+      }
     }
   }
 
