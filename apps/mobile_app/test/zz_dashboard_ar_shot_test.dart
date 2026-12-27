@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
@@ -44,6 +45,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.dark),
+        debugShowCheckedModeBanner: false,
         // The app root sets the direction from the language; a shot that skips
         // it draws an Arabic screen laid out left to right.
         home: Directionality(

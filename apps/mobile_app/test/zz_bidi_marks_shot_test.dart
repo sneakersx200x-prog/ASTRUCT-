@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_frame.dart';
@@ -48,6 +49,7 @@ Future<void> _shot(WidgetTester tester, String text, String name) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      theme: appTheme(Brightness.dark),
       debugShowCheckedModeBanner: false,
       home: Directionality(
         textDirection: TextDirection.rtl,

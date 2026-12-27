@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
@@ -65,6 +66,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.dark),
+        debugShowCheckedModeBanner: false,
         builder: (context, child) => appSheetScope(context, child),
         home: const LayoutScreen(),
       ),
@@ -91,9 +94,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(
-      AppState.instance.project!.number('layout', 'thickness', 0),
-      250,
-      reason: 'the picture is of a field that reached the project',
+      AppState.instance.project!.number('model', 'slabThicknessM', 0),
+      0.25,
+      reason: 'the field reached the project at the one home a thickness has: '
+          'metres under model/, not the retired layout/thickness it used to '
+          'carry',
     );
 
     await expectLater(

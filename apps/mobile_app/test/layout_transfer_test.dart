@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
@@ -82,7 +83,7 @@ Future<void> _suggestAndTake(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 3400);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+  await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: const PlanScreen()));
   await tester.pump();
 
   await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
@@ -175,7 +176,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 3400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: const PlanScreen()));
       await tester.pump();
       await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
       await tester.tap(find.text('L shape'));
@@ -244,7 +245,7 @@ void main() {
       );
       expect(gridOnly.columns.length, lessThan(declared));
       // The screen builds the polygon plan for it.
-      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: const PlanScreen()));
       await tester.pumpAndSettle();
       // The list kept the scroll position from the button it was left at. Back to
       // the top: the plot is what he looks at first, and it has to be whole.
@@ -285,7 +286,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 3400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: const PlanScreen()));
       await tester.pump();
       await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
       await tester.tap(find.text('Triangle'));
@@ -296,7 +297,7 @@ void main() {
       );
       final b = AppState.instance.text('layout', 'appliedBoundary', '');
       expect(b.split(';').length, 3);
-      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: const PlanScreen()));
       await tester.pumpAndSettle();
       final vertical = find
           .descendant(
@@ -380,7 +381,7 @@ void main() {
     // A rebuild - which is what every later visit to the screen is - writes
     // nothing back: there is no path that re-runs the suggestion over a grid he
     // has changed since.
-    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: const PlanScreen()));
     await tester.pumpAndSettle();
     expect(AppState.instance.text('layout', 'appliedSpans', ''), applied);
 

@@ -22,3 +22,4 @@ asking. Above it, someone has to say what changed and that they looked.
 
 A bypass recorded here is not a judgement that the new picture is right. It is a
 record of what was decided, by whom, and whether anyone looked.
+| cost_card_view.png | 25.8% | 25% | The harness now hands `MaterialApp` the app's own theme instead of Material's default, so the card is drawn on the app's dark ground instead of white. Nothing in the card moved; the ground did. | yes - before and after read side by side |

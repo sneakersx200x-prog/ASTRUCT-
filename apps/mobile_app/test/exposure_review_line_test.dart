@@ -46,6 +46,7 @@ Future<void> _pump(WidgetTester t, Widget screen) async {
   await t.pumpWidget(
     MaterialApp(
       theme: appTheme(Brightness.dark),
+      debugShowCheckedModeBanner: false,
       builder: (c, child) => appSheetScope(c, child),
       home: screen,
     ),

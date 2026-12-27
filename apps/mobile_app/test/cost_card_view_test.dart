@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/materials/cost_card.dart';
 import 'package:astruct/materials/cost_card_view.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  home: Scaffold(body: Center(child: SizedBox(width: 380, child: child))),
+import 'app_frame.dart';
+
+Widget _host(Widget child) => appFrame(
+  Scaffold(body: Center(child: SizedBox(width: 380, child: child))),
 );
 
 void main() {
