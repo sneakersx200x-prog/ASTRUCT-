@@ -65,6 +65,15 @@ bill inherits that: 8 % is not a check on anything, it is the sheet's own
 assumption applied to the app's own measured items. **One source, one failure -
 and no second crossing to check it against.**
 
+**A support is dropped in silence.** `BuildingModel.columns` skips a column
+when its grid intersection falls outside the site polygon or inside an opening.
+The beam lines are built from the grid, not from the columns, so the beam that
+crossed that intersection keeps its span and its design still treats the end as
+supported: **a beam counted as supported on a column that is not there**. The
+cantilever entry in `member-inventory.md` is the same fault seen from the other
+side. It is dormant on the default building (12 intersections, 12 columns), and
+it is not dormant on any plan with a set-back, a void or a balcony.
+
 **The bill says a quantity, not how to cut it.** Waste taken as a percentage of
 weight means the bill never tells the man that a bar cut at 11.4 m off a 12 m
 stock loses half a metre, or how many such cuts there are. The better answer is

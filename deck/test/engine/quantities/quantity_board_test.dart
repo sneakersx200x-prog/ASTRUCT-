@@ -295,6 +295,37 @@ void main() {
       }
     });
 
+    test('a comparison line is never added to the total beside it', () {
+      // The trap this guards: the slabs appear as a comparison pair
+      // ("execution" and "the sheet's method") while their steel is already
+      // inside the main line. A reader who adds the pair to the total gets a
+      // number that is neither the bill nor the design, and nothing on the page
+      // stops him. So the total must equal the parts, and must NOT equal the
+      // parts plus the comparisons.
+      for (final s in board.sections) {
+        final total = s.totalLine;
+        if (total == null) continue;
+        final comparisons = s.comparisons.fold<double>(
+          0.0,
+          (a, l) => a + l.counted,
+        );
+        if (comparisons == 0) continue;
+        expect(
+          total.amount,
+          closeTo(s.partsSum, 1e-9),
+          reason: '${s.heading}: the total is not the parts',
+        );
+        final withComparisons = (total.amount ?? 0) - (s.partsSum + comparisons);
+        expect(
+          withComparisons.abs() > 1e-6,
+          isTrue,
+          reason:
+              '${s.heading}: the comparisons are being added to the total - '
+              'they are a second reading of the same members, not more members',
+        );
+      }
+    });
+
     test('the concrete total is the parts, and the bill\'s own number', () {
       expect(board.concreteM3, closeTo(board.concrete.totalM3, 1e-12));
       expect(
