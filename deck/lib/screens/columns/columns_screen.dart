@@ -83,7 +83,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             )
           : Center(
               child: Text(
-                '${design.groups.length} × ${tr('groups')}',
+                '${ltrIsolate('${design.groups.length} ×')} ${tr('groups')}',
                 style: ts(context, size: 18, weight: FontWeight.w600, color: t.muted),
               ),
             ),
@@ -106,7 +106,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                       Expanded(
                         child: Text(
                           '${tr('group')} ${g.group} · '
-                          '${g.groupHeightM.toStringAsFixed(2)} m',
+                          '${ltrIsolate('${g.groupHeightM.toStringAsFixed(2)} m')}',
                           style: ts(context, size: 11.5, color: t.muted),
                         ),
                       ),

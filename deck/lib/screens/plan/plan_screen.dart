@@ -133,20 +133,25 @@ class _PlanScreenState extends State<PlanScreen> {
           // The dimensions are one run of left-to-right text each: printed bare
           // in a right-to-left paragraph, '12.00 x 15.00 m' comes out with the
           // unit in front of the numbers.
+          // Each dimension is one isolated run, number and unit together. Two
+          // runs - '180.0' and 'm' - are two isolates, and in an Arabic
+          // paragraph the second lands in front of the first: 'm 180.0'.
           subtitle:
-              '\u2066${model.widthM.toStringAsFixed(2)} × ${model.depthM.toStringAsFixed(2)} m\u2069 · '
-              '\u2066${model.planAreaM2.toStringAsFixed(1)} m²\u2069',
+              '${ltrIsolate('${model.widthM.toStringAsFixed(2)} × '
+                        '${model.depthM.toStringAsFixed(2)} m')} · '
+              '${ltrIsolate('${model.planAreaM2.toStringAsFixed(1)} m²')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               PlanDrawing(model: model),
               const SizedBox(height: 10),
               Text(
-                '\u2066${model.xSpans.length} × ${model.ySpans.length}\u2069 '
-                '${tr('spans')} · ${cols.length} ${tr('columns')} · '
-                '${model.floors} ${tr('floors')} × '
-                '\u2066${model.storeyHeightM.toStringAsFixed(2)} m = '
-                '${model.heightM.toStringAsFixed(2)} m\u2069',
+                '${ltrIsolate('${model.xSpans.length} × ${model.ySpans.length}')} ${tr('bays')} · '
+                '${cols.length} ${tr('columns')} · ${model.floors} ${tr('floors')} · '
+                '${ltrIsolate('${model.widthM.toStringAsFixed(2)} × '
+                              '${model.depthM.toStringAsFixed(2)} m')} · '
+                '${ltrIsolate('${model.storeyHeightM.toStringAsFixed(2)} m')} '
+                '${tr('per storey')}',
                 style: ts(context, size: 11.5, color: t.muted),
               ),
             ],
@@ -162,8 +167,10 @@ class _PlanScreenState extends State<PlanScreen> {
               for (final ColumnNode c in cols) _ColumnRow(c: c, model: model, t: t),
               const SizedBox(height: 8),
               Text(
-                '${tr('Tributary areas sum to')} ${tributarySum.toStringAsFixed(2)} m² '
-                '${tr('against a plan of')} ${model.planAreaM2.toStringAsFixed(2)} m²',
+                '${tr('Tributary areas sum to')} '
+                '${ltrIsolate('${tributarySum.toStringAsFixed(2)} m²')} '
+                '${tr('against a plan of')} '
+                '${ltrIsolate('${model.planAreaM2.toStringAsFixed(2)} m²')}',
                 style: ts(context, size: 11, color: t.faint),
               ),
             ],
@@ -193,14 +200,14 @@ class _GridCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _SpanField(
-            label: tr('X spans'),
+            label: '${tr('X spans')} ${ltrIsolate('(m)')}',
             controller: x,
             onChanged: (String v) => onChanged('xSpans', v),
             t: t,
           ),
           const SizedBox(height: 10),
           _SpanField(
-            label: tr('Y spans'),
+            label: '${tr('Y spans')} ${ltrIsolate('(m)')}',
             controller: y,
             onChanged: (String v) => onChanged('ySpans', v),
             t: t,
@@ -242,11 +249,10 @@ class _SpanField extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               hintText: tr('5 · 5 · 6'),
-              // The unit sits in the field, not in a column of its own: in a
-              // right-to-left row a trailing 'm' is pushed to the far left and
-              // reads as the previous line's unit.
-              suffixText: tr('m'),
-              suffixStyle: ts(context, size: 11, color: t.faint),
+              // The unit is in the label, not beside the field: in a
+              // right-to-left row a trailing unit is pushed to the far left of
+              // the line and reads as a stray glyph.
+              
             ),
             onChanged: onChanged,
           ),
@@ -277,27 +283,28 @@ class _ColumnRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              '${tr(c.kind)} · ${c.tributaryM2.toStringAsFixed(2)} m²',
+              '${tr(c.kind)} · ${ltrIsolate('${c.tributaryM2.toStringAsFixed(2)} m²')}',
               style: ts(context, size: 11.5, color: t.muted),
             ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
+              // The number and its unit are one isolated run: in an Arabic
+              // paragraph a bare number followed by a separate 'kN' prints the
+              // unit in front of the number.
               Text(
-                base == null ? '—' : base.toStringAsFixed(1),
+                base == null ? '—' : ltrIsolate('${base.toStringAsFixed(1)} kN'),
                 style: ts(context, size: 14, weight: FontWeight.w600),
               ),
               Text(
                 per == null
                     ? tr('no load on this column')
-                    : '${model.floors} × ${per.toStringAsFixed(1)} kN',
+                    : ltrIsolate('${model.floors} × ${per.toStringAsFixed(1)} kN'),
                 style: ts(context, size: 10, color: t.faint),
               ),
             ],
           ),
-          const SizedBox(width: 6),
-          SizedBox(width: 30, child: Text('kN', style: ts(context, size: 10.5, color: t.faint))),
         ],
       ),
     );

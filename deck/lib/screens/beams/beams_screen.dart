@@ -140,7 +140,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
                         Expanded(
                           child: Text(
                             '${lines[i].beams.length} ${tr('spans')} · '
-                            '${lines[i].totalSpanM.toStringAsFixed(2)} m',
+                            '${ltrIsolate('${lines[i].totalSpanM.toStringAsFixed(2)} m')}',
                             style: ts(context, size: 11.5, color: t.muted),
                           ),
                         ),

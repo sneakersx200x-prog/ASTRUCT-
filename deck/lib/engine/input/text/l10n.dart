@@ -922,6 +922,8 @@ const Map<String, String> _ar = {
   'from the grid': 'من الشبكة',
   'Beam lines': 'خطوط الكمرات',
   'spans': 'بحور',
+  'bays': 'بحور',
+  'per storey': 'للدور',
   'refused': 'مرفوض',
   'Design': 'التصميم',
   'Design load': 'حمل التصميم',

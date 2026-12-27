@@ -206,9 +206,10 @@ class ProjectStore {
       'storeyHeights',
       List<double>.filled(floors < 1 ? 1 : floors, storeyHeightM),
     );
-    p.setValue('model', 'columnSideM', 0.50);
-    p.setValue('model', 'beamWidthM', 0.25);
-    p.setValue('model', 'slabThicknessM', 0.14);
+    // The column side, the beam width and the slab thickness are not written
+    // here. A project created with a 500 mm column nobody chose is designed on
+    // 500 mm, and the user never sees the choice being made: the screen says
+    // 'not defined' instead, and the design names what it is missing.
     await save(p);
     setActive(p);
     return p;

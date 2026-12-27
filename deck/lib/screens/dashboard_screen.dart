@@ -66,8 +66,10 @@ class DashboardScreen extends StatelessWidget {
                       context,
                       t,
                       tr('Bays'),
-                      '${p.numbers('model', 'xSpans', const <double>[]).length} × '
-                          '${p.numbers('model', 'ySpans', const <double>[]).length}',
+                      ltrIsolate(
+                        '${p.numbers('model', 'xSpans', const <double>[]).length} × '
+                        '${p.numbers('model', 'ySpans', const <double>[]).length}',
+                      ),
                     ),
                     if (app.modelGaps.isNotEmpty)
                       Padding(
