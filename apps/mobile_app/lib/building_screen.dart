@@ -81,7 +81,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
     // The project's own soil and grades, the same config every other footing
     // path takes: this line carried a literal 250 kPa and a 30/400 fallback.
     final footings = footingsForModel(
-      covers: coverInputsFromAppState(),
+      columnCovers: coverInputsFromAppState(),
       model,
       config: footingsConfigFromAppState(),
       lateralCases: AppState.instance.lateralCasesForFrame,

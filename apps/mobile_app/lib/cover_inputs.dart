@@ -215,7 +215,19 @@ class CoverInputs {
     this.fireProtectivePaint = false,
   });
 
-  final double slabMm, beamMm, columnMm, footingMm;
+  final double slabMm, beamMm, columnMm;
+
+  /// The cover card's footing cover, and only the card's.
+  ///
+  /// It is read by the footing row of the cover card (the fire and durability
+  /// verdict it prints), by the drift check on the building screen that holds
+  /// the card and the footing design to the same number, and by the inputs
+  /// screen that writes it. It is **not** the cover the pad is designed on:
+  /// that one is FootingsConfig.coverOverrideMm, and it is the one that moves
+  /// the thickness, the bars and the bill. This field used to look like the
+  /// design's cover because it sits next to the column cover that does reach a
+  /// design - see the note on footingsForModel's columnCovers.
+  final double footingMm;
   final double slabPlasterMm, beamPlasterMm, columnPlasterMm, footingPlasterMm;
   final PlasterType slabPlasterType,
       beamPlasterType,

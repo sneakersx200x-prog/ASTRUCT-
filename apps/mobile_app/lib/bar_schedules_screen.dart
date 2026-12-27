@@ -856,7 +856,7 @@ _ScheduleSet _buildScheduleSet(
   // the depth and the steel of the smaller pad. The value is the one entered on
   // the footings screen from the soil report, or there is no pad at all.
   final footingDesign = footingsForModel(
-    covers: coverInputsFromAppState(),
+    columnCovers: coverInputsFromAppState(),
     model,
     config: footingsConfigFromAppState(),
     lateralCases: AppState.instance.lateralCasesForFrame,

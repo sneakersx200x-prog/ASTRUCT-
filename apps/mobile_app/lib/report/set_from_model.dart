@@ -172,7 +172,7 @@ SetPdfReport setForModel(
     config: footingsConfigFromAppState(),
   );
   final footingsForSheets = footingsForModel(
-    covers: covers,
+    columnCovers: covers,
     model,
     config: footingsConfigFromAppState(),
   );

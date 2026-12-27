@@ -1893,7 +1893,13 @@ FootingsDesign footingsForModel(
   // those columns, and a column designed on the engine's own 25 mm is a column
   // for another building: the caller hands in the project's, the way it hands
   // in the grades and the lateral cases.
-  CoverInputs covers = const CoverInputs(),
+  //
+  // It is named for the one element it covers, because that is all it reaches:
+  // this reads columnMm and fireHours and nothing else. The cover of the pad
+  // itself is config.coverOverrideMm, on FootingsConfig, not a field here - a
+  // caller that passed CoverInputs expecting covers.footingMm to thicken the
+  // pad was reading a number this function never opens.
+  CoverInputs columnCovers = const CoverInputs(),
   // The lateral cases the column design inside this takes. Empty keeps the
   // design on gravity, which is what a project with no seismic case gets; a
   // project that has one gets the same sections here as on the column screen,
@@ -1910,8 +1916,8 @@ FootingsDesign footingsForModel(
     ColumnsConfig(
       fcu: config.fcu,
       fy: config.fy,
-      coverMm: covers.columnMm,
-      fireHours: covers.fireHours,
+      coverMm: columnCovers.columnMm,
+      fireHours: columnCovers.fireHours,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
     ),
     const {},

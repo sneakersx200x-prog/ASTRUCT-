@@ -1,213 +1,20 @@
-// The set for the project that is open: every element the app designs, on one
-// DXF sheet, from the app's own engines.
-//
-// It mirrors set_for_app.dart, which builds the PDF set: the same models, the
-// same designs, so the two sets describe the same building. A member the app
-// cannot design is left out rather than drawn empty.
+// The shop drawing set for the project that is open: the sheets that exist
+// today, built from the app's own engines and assembled in the order the set
+// reads them. A member the app cannot design is left out rather than drawn
+// empty.
 
 import '../app_state.dart';
-import '../beam_loads.dart';
-import '../building_model.dart';
 import '../column_convergence.dart';
 import '../footing_engine.dart';
-import '../report/set_from_model.dart' show twoWayDesignFor;
-import '../combined_footing_engine.dart';
-import '../combined_footing_project.dart';
-import '../pile_cap_engine.dart';
-import '../pile_cap_project.dart';
 import '../stairs_project.dart';
 import '../wall_engine.dart';
 import '../walls_store.dart';
-import '../bar_schedules.dart';
-import 'beam_dxf.dart';
-import 'combined_footing_dxf.dart';
 import 'dxf_set_sources.dart';
 import 'column_dxf.dart';
-import 'dxf_set.dart';
 import 'dxf_document.dart';
 import 'shop_set.dart';
 import 'stair_sheet.dart';
 import 'shop_sheets.dart';
-import 'footing_dxf.dart';
-import 'pile_cap_dxf.dart';
-import 'slab_dxf.dart';
-import 'stair_dxf.dart';
-import 'wall_dxf.dart';
-
-/// The set for the open project, in millimetres, as one drawing.
-DxfSet appDxfSet({DateTime? date}) {
-  final model = AppState.instance.model;
-  final name = AppState.instance.projectName ?? 'Default model (demo)';
-  final isDemo = AppState.instance.project == null;
-  final stamp = date ?? DateTime.now();
-
-  final set = DxfSet(projectName: name, columns: 0);
-
-  final columns = convergeColumns(
-    model,
-    overrides: AppState.instance.columnOverrides,
-    config: columnsConfigFromAppState(),
-  );
-  for (final g in columns.design.groups) {
-    set.add(
-      'Column ${g.code}',
-      ColumnDxf.fromGroup(
-        group: g,
-        config: columns.design.config,
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  }
-
-  for (final line in model.beamLines) {
-    final design = designBeamLineWithLoads(model, line);
-    // No design load in the project: the line is not drawn, because a section
-    // drawn on a number nobody gave is a drawing of another building.
-    if (design == null) continue;
-    // The call the drawing writes is the call the bar schedule prints. A
-    // schedule with no counted row - no aggregate in the project, so the row
-    // names the input - has no marks, and the line is not drawn rather than
-    // drawn with a call nobody produced.
-    final schedules = beamElementSchedules(
-      model,
-      line,
-      design,
-      nominalMaxAggMm: projectAggregateMm(),
-    );
-    if (schedules.isEmpty || schedules.first.countedRows == 0) continue;
-    final calls = drawnBeamCalls(schedules.first);
-    set.add(
-      'Beam ${line.name}',
-      BeamDxf(
-        line: line,
-        design: design.design,
-        inputs: design.inputs,
-        calls: calls,
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  }
-
-  final footings = footingsForModel(
-    covers: coverInputsFromAppState(),
-    model,
-    config: footingsConfigFromAppState(),
-  );
-  for (final f in footings.results) {
-    set.add(
-      'Footing ${f.code}',
-      FootingDxf(
-        footing: f,
-        config: footings.config,
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  }
-
-  final walls = designWalls(
-    projectWalls() ?? const <WallInput>[],
-    wallConfigFromAppState(),
-  );
-  for (final w in walls) {
-    set.add(
-      'Wall ${w.input.id}',
-      WallDxf(wall: w, projectName: name, date: stamp, isDemo: isDemo).build(),
-    );
-  }
-
-  final slab = slabSettingsFromAppState();
-  for (final p in model.panels) {
-    final d = twoWayDesignFor(model, p, slab: slab);
-    if (d == null) continue;
-    // No cover entered, no slab drawn. This read `slab.cover ?? 20`, and 20 mm
-    // is the number no table asked for: the panel would be drawn to a cover
-    // the cover card does not hold, on a sheet that looks finished. The cover
-    // is the card's - module 'cover', key 'slab' - and a project that has not
-    // set one gets no slab on the set, the same way a beam with no design load
-    // is left out rather than drawn on a number nobody gave.
-    // The demo building is the app's own and says so on every sheet, so its
-    // slabs keep the app's cover; a project that has not entered one gets no
-    // slab drawing, not a drawing at 20.
-    final slabCover = slab.cover ?? (isDemo ? DemoMaterials.coverMm : null);
-    if (slabCover == null) continue;
-    set.add(
-      'Slab ${p.id}',
-      SlabDxf(
-        design: d,
-        coverMm: slabCover,
-        panel: p.id,
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  }
-
-  // The three the engineer designs on their own screens. Each is drawn only
-  // when he has set it: the untouched starter is not his building.
-  final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
-  // A cap with no grades has no plan to draw, and drawing one anyway would put
-  // a pad on a shop drawing for a cap nobody designed.
-  if (pileCapIsSet() && capDesign != null) {
-    set.add(
-      'Pile cap',
-      PileCapDxf(
-        design: capDesign,
-        name: 'PC1',
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  }
-
-  final combined = CombinedFootingProject.shared.input;
-  final combinedDesign = CombinedFootingDesign.tryFrom(combined);
-  if (combinedDesign != null) {
-    set.add(
-      'Combined footing',
-      CombinedFootingDxf(
-        design: combinedDesign,
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  } else if (CombinedFootingProject.shared.edited) {
-    // Set and not buildable: the member stays in the set and says what it is
-    // waiting for. Dropping it silently is a man who thinks he sent it.
-    set.add(
-      'Combined footing',
-      combinedFootingRefusalSheet(
-        missing: combined.missing,
-        projectName: name,
-        date: stamp,
-      ),
-    );
-  }
-
-  if (stairIsSet()) {
-    final project = StairsProject.shared;
-    set.add(
-      'Stair ST1',
-      StairDxf(
-        input: project.input,
-        design: project.design,
-        projectName: name,
-        date: stamp,
-        isDemo: isDemo,
-      ).build(),
-    );
-  }
-
-  return set;
-}
 
 /// The building's shop drawing set, from the open project: the sheets that
 /// exist today, assembled in their order, with the cover built from that same
@@ -226,7 +33,7 @@ List<({String number, String title, DxfDocument sheet})> appShopSheets({
   final isDemo = AppState.instance.project == null;
   final stamp = date ?? DateTime.now();
   final footings = footingsForModel(
-    covers: coverInputsFromAppState(),
+    columnCovers: coverInputsFromAppState(),
     model,
     config: footingsConfigFromAppState(),
   );
