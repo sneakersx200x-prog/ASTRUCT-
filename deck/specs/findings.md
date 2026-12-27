@@ -219,6 +219,9 @@ with that sentence and the count of members not represented goes from 5 to 6.
 
 ## ناقص في الموديل — model gaps, not bill gaps
 
+**In one line each: the stair is missing and says so; the cantilever is designed
+wrong; the column that is not there leaves a span standing on air.**
+
 Three things the bill cannot count because the model cannot hold them. They are
 recorded here, apart from the inventory, because the answer to each is a change
 in `BuildingModel`, not in the quantities.
@@ -245,6 +248,16 @@ crossed that intersection keeps its span and is still designed as supported - a
 beam standing on a column that is not there. Dormant on the default building
 (12 intersections, 12 columns), live on any plan with a set-back, a void or a
 balcony.
+
+**Checked, not assumed.** A 4 x 5 m bay with an opening over the corner
+intersection (4, 5): columns go from 4 to 3, and the beam spans stay exactly as
+they were - 4 spans, X1 still 4.0 m - so the beam at that corner is designed as
+supported where no column exists. That makes the third item worse than a model
+gap: the beam's supports are decided from the **grid**, not from the columns
+that exist, so nothing lengthens the span and nothing moves the reaction to a
+neighbour. The geometry is right for the grid and the support is not there. The
+answer is in the beam and column chain - a beam's supports should be the columns
+it has - not in a field on `BeamNode`.
 
 All three are dormant on the default building and none of them is dormant in
 general. The inventory names the first two as members the model cannot
