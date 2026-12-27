@@ -1012,15 +1012,28 @@ class StairDetailer {
     // rather than bend: the flight's bars run into the landing (S1) and the
     // landing's bars run into the flight (S1A), and each passes the corner by
     // Ld, so the two lengths overlap and the corner is tied without a bend.
+    final landingHoldsLd = landing >= ld;
+    final s1aCut = landingHoldsLd
+        ? landing - base.coverMm
+        : landing - base.coverMm + (ld - landing) - bendProjection;
     marks.add(
       StairBarMark(
         mark: 'S1A',
-        role: 'upper landing bottom, straight into the flight',
+        role: landingHoldsLd
+            ? 'upper landing bottom, straight, the landing holds Ld'
+            : 'upper landing bottom, one crank at the kink: the landing is '
+                'shorter than Ld',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
         count: mainCount * flightCount,
-        cutLengthMm: legTop + math.min(ld, landing),
-        shape: 'straight',
+        cutLengthMm: s1aCut,
+        // The shape is a RESULT of the landing, not a choice. A bar that
+        // crosses the kink at the landing's bottom level leaves the concrete
+        // there - the flight's soffit has already risen - so a landing long
+        // enough to hold the bar keeps it straight inside the landing, and a
+        // landing too short to hold it makes the bar turn at the kink and run
+        // down the flight for the rest.
+        shape: landingHoldsLd ? 'straight' : 'one crank',
         position: 'bottom',
         areaPerMetre: asMain,
         source:

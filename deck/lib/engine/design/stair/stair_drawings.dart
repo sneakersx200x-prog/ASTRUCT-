@@ -1322,16 +1322,12 @@ class StairDrawing {
     // behind the bar is not pushed off by its thrust.
     final s1a = _markOrNull(detail, 'S1A');
     if (s1a != null) {
-      final run = math.min(detail.ldMm, landing);
+      final ld = detail.ldMm;
+      final straight = s1a.shape == 'straight';
       for (final f in flights) {
         final x = f.x1;
         final barY = soffitAt(f, x) + barLine;
         segs.add(
-          // It stops at the kink. Past it the flight's soffit has already
-          // risen, so a bar at the landing's bottom level would hang in the
-          // air above the steps - the defect the user circled. Its cut length
-          // carries the L_d past the kink; the drawing shows the bar where the
-          // concrete holds it.
           SheetSeg(
             SheetPoint(x + landing - cover, barY),
             SheetPoint(x - cover, barY),
@@ -1340,11 +1336,29 @@ class StairDrawing {
             mark: 'S1A',
           ),
         );
+        if (!straight) {
+          // A landing too short to hold Ld: the bar turns at the kink and runs
+          // down the flight for the rest, which is the only way it stays in
+          // the concrete.
+          final rest = math.max(0.0, ld - landing);
+          segs.add(
+            SheetSeg(
+              SheetPoint(x - cover, barY),
+              SheetPoint(
+                x - cover - rest * cosT,
+                barY - rest * math.sin(theta),
+              ),
+              strong: true,
+              layer: SheetLayer.rebar,
+              mark: 'S1A',
+            ),
+          );
+        }
       }
       texts.add(
         SheetText(
           SheetPoint(flights.first.x1 + landing * 0.1, soffitAt(flights.first, flights.first.x1) + barLine - 150),
-          'S1A · ${s1a.count} BARS · STRAIGHT INTO THE FLIGHT, Ld = ${run.round()} mm PAST THE KINK',
+          'S1A · ${s1a.count} BARS · ${straight ? "STRAIGHT IN THE LANDING, Ld = ${ld.round()} mm" : "ONE CRANK AT THE KINK: THE LANDING IS SHORTER THAN Ld"}',
           heightMm: 38,
         ),
       );
