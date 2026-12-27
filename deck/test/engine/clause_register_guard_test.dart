@@ -82,6 +82,15 @@ void main() {
             'remove them so the list keeps meaning what it says:\n${stale.join('\n')}');
   });
 
+  test('the guard prints its own counts', () {
+    final c = cited();
+    print('clause guard: cited=${c.length} register=${register().length} '
+        'read=${readClauses().length} drift=${kCitedNotRegistered.length}');
+    expect(kCitedNotRegistered.length, kDriftSize,
+        reason: 'the drift list changed size; update kDriftSize with it');
+    expect(c.length, greaterThan(0));
+  });
+
   test('the register holds no address that no code cites', () {
     final never = register().difference(cited()).toList()..sort();
     expect(never, kRegisteredNeverCited,
@@ -92,6 +101,9 @@ void main() {
 /// Cited in `lib` on 28 Dec 2026, in neither the register nor the page reads.
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
+/// The drift list's size, pinned so a silent edit shows up in a run.
+const int kDriftSize = 142;
+
 const List<String> kCitedNotRegistered = <String>[
   '2-2-2-1',
   '2-3-2-1',
@@ -232,19 +244,9 @@ const List<String> kCitedNotRegistered = <String>[
   '8-8-2-4',
   '8-8-2-6',
   '8-8-3-2',
-  '٣-٤-١',
-  '٤-٢-١-٢-٤-ج',
-  '٤-٢-٤-١',
-  '٤-٢-٥-٣-أ',
-  '٤-٣-٢-٢',
-  '٦-٢-٥-٢-ب',
-  '٦-٢-٥-٢-ه',
-  '٦-٢-٥-٥',
-  '٦-٢-٥-٥-٦',
-  '٦-٢-٥-٦',
-  '٦-٧-٢-٤',
-  '٦-٨-٢-٢-٣',
-  '٦-٨-٢-٣-٢',
+  '4-2-4-1',
+  '6-8-2-2-3',
+  '6-8-2-3-2',
 ];
 
 /// In the register, cited by nothing.
