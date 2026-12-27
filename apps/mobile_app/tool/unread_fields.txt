@@ -54,3 +54,11 @@ FootingResult.momentL              kind=display  the moment in L
 FootingResult.netAllowableSheet    kind=display  the sheet's own allowable, for the comparison
 FootingResult.steelGovernsB        kind=display  which limb set the steel in B
 FootingResult.steelGovernsL        kind=display  which limb set the steel in L
+# Read inside their own class only: the guard looks for a reader in another
+# file, and these are the class's own working values.
+BeamResult.muNegRightMm              kind=input    read at its own right-face hogging check, beam_engine.dart
+BeamResult.compressionStirrupLimitMm kind=input    read by compressionStirrupsBuildable and the tie spacing, beam_engine.dart
+ColumnGroupResult.sheetHalved        kind=input    read by designMxKNm and designMyKNm, column_engine.dart
+# Computed and read by nothing at all. To be shown or deleted.
+BeamResult.unbracedNote              kind=dead     the sentence that says the unbraced length was a stand-in is computed and printed nowhere
+BeamResult.stirrupCountKnown         kind=dead     the stirrup weight prints 0 without saying "not known" when the clear span was not held

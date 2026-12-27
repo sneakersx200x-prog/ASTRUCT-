@@ -36,10 +36,14 @@ void main() {
     expect(base.withFireHours(2).column.fireMinimumMm, 40);
     expect(base.withFireHours(3).column.fireMinimumMm, 45);
     expect(base.withFireHours(4).column.fireMinimumMm, 50);
+    // The one-hour row is transcribed too: جدول ٢-٢٨ prints 25 mm at 1 h, and
+    // the table was read whole on p.2-41 after this line was written against a
+    // partial one.
+    expect(base.withFireHours(1).column.fireMinimumMm, 25);
     // A period with no transcribed row claims nothing rather than borrowing.
-    expect(base.withFireHours(1).column.fireMinimumMm, 0);
+    expect(base.withFireHours(5).column.fireMinimumMm, 0);
     expect(
-      base.withFireHours(1).verdictLine(base.withFireHours(1).column),
+      base.withFireHours(5).verdictLine(base.withFireHours(5).column),
       contains('no fire verdict'),
     );
   });

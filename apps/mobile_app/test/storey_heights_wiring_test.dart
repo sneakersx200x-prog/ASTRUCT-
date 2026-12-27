@@ -63,6 +63,11 @@ void main() {
       'new_project_screen.dart', // a new project opens on one height
       'slabs_screen.dart', // standalone demo model, owned elsewhere
       'bar_schedules_screen.dart', // standalone demo model, owned elsewhere
+      // A project made from the plan editor: createProject takes one storey
+      // height because a drawing made with nothing open opens on one storey at
+      // 3.0 m, the same as the new-project form. It builds a project, not a
+      // BuildingModel, and the model it later reads carries the list.
+      'plan_editor_screen.dart',
     };
     final offenders = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {
