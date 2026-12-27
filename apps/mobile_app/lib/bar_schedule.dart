@@ -13,6 +13,8 @@
 
 import 'aggregate_engine.dart' show spacingRequirement;
 
+import 'l10n.dart';
+
 // ---- anchorage and laps, cl. 4-2-5 ----------------------------------------
 // Transcribed from ECP 203-2025:
 //   Ld itself comes from lib/influence/development_length.dart, which carries
@@ -227,6 +229,17 @@ enum ScheduleShape {
 }
 
 extension ScheduleShapeLetter on ScheduleShape {
+  /// What the sheet's reader reads in the shape column. A two-letter Latin
+  /// abbreviation is a word on an Arabic sheet, so the word is printed there
+  /// and the code stays underneath for anything that classifies a row.
+  String get label => switch (this) {
+    ScheduleShape.straight => pickText('مستقيم', 'ST'),
+    ScheduleShape.hookedOne => 'L',
+    ScheduleShape.hookedBoth => 'U',
+    ScheduleShape.closedLink => pickText('مقفولة', 'CL'),
+    ScheduleShape.cranked => pickText('مكسوح', 'CR'),
+  };
+
   String get letter => switch (this) {
     ScheduleShape.straight => 'ST',
     ScheduleShape.hookedOne => 'L',

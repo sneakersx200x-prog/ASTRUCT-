@@ -243,7 +243,7 @@ class BarScheduleTable extends StatelessWidget {
           SizedBox(
             width: _shapeW,
             child: Text(
-              r.shape.letter,
+              r.shape.label,
               style: _cell(p).copyWith(color: p.muted, fontSize: 9),
             ),
           ),

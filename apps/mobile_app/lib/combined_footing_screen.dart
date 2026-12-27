@@ -541,7 +541,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: tr('Bottom steel required'),
         value: _f(d.asBottomRequiredMm2, 0),
-        unit: unitOf('mm²'),
+        unit: 'mm²',
         note:
             trf('minimum {0} mm², strip minimum {1} mm²', [_f(d.asMinMm2, 0), _f(d.stripMinMm2, 0)]),
       ),
@@ -555,7 +555,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       SheetValue(
         label: tr('Top steel required'),
         value: _f(d.asTopRequiredMm2, 0),
-        unit: unitOf('mm²'),
+        unit: 'mm²',
         note:
             trf('from the hogging moment, d {0} mm from the top face', [_f(d.topDepthMm, 0)]),
       ),

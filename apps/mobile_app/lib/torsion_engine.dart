@@ -428,7 +428,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'mm',
       const TorsionSource.cell('Beams!DA8 (stirrup centreline)'),
       decimals: 1,
-      note: 'b - 2(cover + phi_st/2)',
+      note: pickText('b − 2(الغطاء + phi_st/2)', 'b - 2(cover + phi_st/2)'),
     ),
   );
   q.add(
@@ -438,7 +438,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'mm',
       const TorsionSource.cell('Beams!DA8 (stirrup centreline)'),
       decimals: 1,
-      note: 'h - 2(cover + phi_st/2)',
+      note: pickText('h − 2(الغطاء + phi_st/2)', 'h - 2(cover + phi_st/2)'),
     ),
   );
   q.add(
@@ -448,7 +448,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       unitOf('mm2'),
       const TorsionSource.cell('Beams!DA8'),
       decimals: 0,
-      note: 'area enclosed by the stirrup centreline',
+      note: pickText('المساحة المحصورة داخل محور الكانة', 'area enclosed by the stirrup centreline'),
     ),
   );
   q.add(
@@ -458,7 +458,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'mm',
       const TorsionSource.cell('Beams!DB8'),
       decimals: 0,
-      note: 'perimeter of the stirrup centreline',
+      note: pickText('محيط محور الكانة', 'perimeter of the stirrup centreline'),
     ),
   );
   q.add(
@@ -482,12 +482,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'q_tu',
       qtu,
       'N/mm2',
-      const TorsionSource.clause(
+      TorsionSource.clause(
         'Eq. 4-57',
         page: '4-43',
-        note: 'M_tu / (2 A_o t_e), with A_o = 0.85 A_oh and t_e = A_oh/p_h; the workbook computes the same expression in Beams!DD8 and Inputs!C341',
+        note: pickText('M_tu / (2 A_o t_e)، بحيث A_o = 0.85 A_oh و t_e = A_oh/p_h؛ الورك بوك بيحسب نفس التعبير في Beams!DD8 و Inputs!C341', 'M_tu / (2 A_o t_e), with A_o = 0.85 A_oh and t_e = A_oh/p_h; the workbook computes the same expression in Beams!DD8 and Inputs!C341'),
       ),
-      note: 'T x 10^6 / (2 x 0.85 A_oh t_e)',
+      note: 'T × 10^6 / (2 × 0.85 A_oh t_e)',
     ),
   );
 
@@ -497,7 +497,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       i.shearStressMpa,
       'N/mm2',
       const TorsionSource.cell('Beams!BM8, read from the shear engine'),
-      note: 'the same number the shear row prints',
+      note: pickText('نفس الرقم اللي سطر القص بيطبعه', 'the same number the shear row prints'),
     ),
   );
 
@@ -508,7 +508,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       qumax,
       'N/mm2',
       const TorsionSource.clause('Eq. 4-27, Table 4-3', page: '4-19'),
-      note: 'MIN(0.7 sqrt(fcu/gamma_c), 4.4), Inputs!C185',
+      note: 'MIN(0.7 sqrt(fcu/gamma_c), 4.4) · Inputs!C185',
     ),
   );
 
@@ -524,9 +524,9 @@ TorsionDesign designTorsion(TorsionInputs i) {
       combined,
       'N/mm2',
       i.isHollow
-          ? const TorsionSource.clause(
+          ? TorsionSource.clause(
               'Eq. 4-59',
-              note: 'hollow section: the stresses add, they do not combine as a root',
+              note: pickText('مقطع مجوّف: الإجهادات بتتجمع بالجمع مش بالجذر', 'hollow section: the stresses add, they do not combine as a root'),
             )
           : const TorsionSource.clause('Eq. 4-58'),
     ),
@@ -539,10 +539,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
       qcuTorsion,
       'N/mm2',
       i.isHollow
-          ? const TorsionSource.clause(
+          ? TorsionSource.clause(
               'Eq. 4-29',
               page: '4-19',
-              note: 'hollow sections use the uncracked 0.16 sqrt; the workbook marks this reading REVIEW',
+              note: pickText('المقاطع المجوّفة بتستخدم 0.16 sqrt على المقطع غير المشروخ؛ والورك بوك بيعلّم القراءة دي REVIEW', 'hollow sections use the uncracked 0.16 sqrt; the workbook marks this reading REVIEW'),
             )
           : const TorsionSource.clause('Eq. 4-30', page: '4-21'),
       note: i.isHollow
@@ -557,25 +557,11 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'q_t,ignore',
       threshold,
       'N/mm2',
-      const TorsionSource.clause(
+      TorsionSource.clause(
         'cl 4-2-3-3, table (4-5)',
         page: '4-45',
         note:
-            'Table (4-5) on printed p.4-45, under cl 4-2-3-3, prints '
-            '0.06 sqrt(fcu/gamma_c) as the switch between the two cases: at or '
-            'below it the section takes the minimum web steel the shear clause '
-            'asks for, above it the steel is designed for the torsion shear. The '
-            'minimum web steel is not cited to a clause number here: the number '
-            'that stood here is not printed: 4-2-1-2 has lettered sub-clauses '
-            'only, and the item 4 on p.4-2 is 4-2-1-1-4 - design steel stresses '
-            'must satisfy the cracking limit state of the cracking clause in '
-            'chapter two, which it points at rather than states - so it says '
-            'nothing about minimum steel and was removed rather than swapped '
-            'for a guess. The register keeps the removed number and the reason. '
-            'The same '
-            'coefficient is printed again in Eq. 4-28, p.4-18, and cl 4-2-3-2 '
-            '(e), p.4-44, refers to it - both are real, but the table is what '
-            'sets the case on a torsion member, so it is the citation here.',
+            pickText('جدول (4-5) في ص.4-45 المطبوعة، تحت البند 4-2-3-3، بيطبع 0.06 sqrt(fcu/gamma_c) كالحد الفاصل بين الحالتين: عندها أو أقل منها المقطع بياخد الحد الأدنى لحديد الويب اللي بند القص بيطلبه، وفوقها الحديد بيتصمم لقص اللف. الحد الأدنى لحديد الويب مش منسوب لبند هنا: الرقم اللي كان مكتوب هنا مش مطبوع: 4-2-1-2 عنده بنود فرعية بحروف بس، والبند رقم ٤ في ص.4-2 هو 4-2-1-1-4، إجهادات التصميم للحديد لازم تحقق حالة حد الشرخ في بند الشرخ بالفصل التاني، وهو بيشير ليه مش بيقوله، فمبيقولش حاجة عن الحد الأدنى للحديد واتشال بدل ما يتبدل بتخمين. السجل محتفظ بالرقم المشال والسبب. نفس المعامل مطبوع تاني في Eq. 4-28، ص.4-18، والبند 4-2-3-2 (e)، ص.4-44، بيشير ليه، والاتنين حقيقيين، بس الجدول هو اللي بيحدد الحالة في عضو لف، فهو الإسناد هنا.', 'Table (4-5) on printed p.4-45, under cl 4-2-3-3, prints 0.06 sqrt(fcu/gamma_c) as the switch between the two cases: at or below it the section takes the minimum web steel the shear clause asks for, above it the steel is designed for the torsion shear. The minimum web steel is not cited to a clause number here: the number that stood here is not printed: 4-2-1-2 has lettered sub-clauses only, and the item 4 on p.4-2 is 4-2-1-1-4 - design steel stresses must satisfy the cracking limit state of the cracking clause in chapter two, which it points at rather than states - so it says nothing about minimum steel and was removed rather than swapped for a guess. The register keeps the removed number and the reason. The same coefficient is printed again in Eq. 4-28, p.4-18, and cl 4-2-3-2 (e), p.4-44, refers to it - both are real, but the table is what sets the case on a torsion member, so it is the citation here.'),
       ),
       note: '0.06 sqrt(fcu/gamma_c)',
     ),
@@ -593,7 +579,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         'the torsion that reaches the 0.06 sqrt(fcu/gamma_c) limit: the same threshold read as a moment',
       ),
       note:
-          'used only for compatibility torsion, and only when the type says so',
+          pickText('بيتستخدم في لف التوافق بس، ولما النوع يقول كده', 'used only for compatibility torsion, and only when the type says so'),
     ),
   );
 
@@ -669,7 +655,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         const TorsionSource.origin(
           'compatibility torsion designed at the reduced moment, not the elastic one',
         ),
-        note: 'the number the steel below is sized from',
+        note: pickText('الرقم اللي الحديد اللي تحت بيتحدد منه', 'the number the steel below is sized from'),
       ),
     );
   }
@@ -699,16 +685,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'A_str/s,min',
       astrSMin,
       'mm2/mm',
-      const TorsionSource.cell(
+      TorsionSource.cell(
         'Inputs!K189',
         note:
-            'the floor A_str/s >= (1/6)(b/f_yst). The expression is the '
-            'workbook\'s and the number is unchanged, but the page that prints it '
-            'has not been read, so no clause number is claimed: p.4-47 was read as '
-            'cl 4-2-3-4, redistribution of torsion moments in statically '
-            'indeterminate structures, not a stirrup floor. This is the one number '
-            'on the card whose code source is missing, and it is counted as a '
-            'workbook value for that reason.',
+            pickText('الحد الأدنى A_str/s >= (1/6)(b/f_yst). التعبير بتاع الورك بوك والرقم ما اتغيرش، بس الصفحة اللي بتطبعه متقراتش، فمفيش رقم بند بينسب: ص.4-47 اتقرت كالبند 4-2-3-4، إعادة توزيع عزوم اللف في المنشآت غير المحددة استاتيكيًا، مش حد أدنى للكانات. ده الرقم الوحيد على الكارت اللي مصدره من الكود ناقص، وبيتحسب كقيمة ورك بوك عشان كده.', 'the floor A_str/s >= (1/6)(b/f_yst). The expression is the workbook\'s and the number is unchanged, but the page that prints it has not been read, so no clause number is claimed: p.4-47 was read as cl 4-2-3-4, redistribution of torsion moments in statically indeterminate structures, not a stirrup floor. This is the one number on the card whose code source is missing, and it is counted as a workbook value for that reason.'),
       ),
       note: 'b / (6 f_yst)',
     ),
@@ -738,7 +718,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         astrSRequired,
         'mm2/mm',
         const TorsionSource.clause('p. 4-47', page: '4-47'),
-        note: 'the floor governs here, not the computed value',
+        note: pickText('الحد الأدنى هو الحاكم هنا، مش القيمة المحسوبة', 'the floor governs here, not the computed value'),
       ),
     );
   }
@@ -752,7 +732,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         'Eq. 4-62',
         note: '(2 A_str + A_st) >= 0.4 s b / f_yst, taken per millimetre',
       ),
-      note: 'MAX(2 A_str/s + shear, 0.4 b / f_yst); a closed stirrup carries the torsion on both legs',
+      note: pickText('MAX(2 A_str/s + القص، 0.4 b / f_yst)؛ الكانة المقفولة بتحمل اللف على الرجلين', 'MAX(2 A_str/s + shear, 0.4 b / f_yst); a closed stirrup carries the torsion on both legs'),
     ),
   );
 
@@ -762,10 +742,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
       's_max',
       sMax,
       'mm',
-      const TorsionSource.clause(
+      TorsionSource.clause(
         'cl 4-2-3-3',
         page: '4-46',
-        note: 'p_h/8 or 200 mm, whichever is smaller; the workbook prints the same limit and labels it Eq. 4-61',
+        note: pickText('p_h/8 أو 200 مم، الأصغر؛ والورك بوك بيطبع نفس الحد ويسميه Eq. 4-61', 'p_h/8 or 200 mm, whichever is smaller; the workbook prints the same limit and labels it Eq. 4-61'),
       ),
       note: 'MIN(p_h/8, 200)',
     ),
@@ -789,7 +769,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       aslA,
       unitOf('mm2'),
       const TorsionSource.clause('Eq. 4-63-a', page: '4-46'),
-      note: 'A_str/s x p_h x f_yst / f_y; the workbook computes the same in Inputs!C193',
+      note: pickText('A_str/s × p_h × f_yst / f_y؛ والورك بوك بيحسب نفس الحاجة في Inputs!C193', 'A_str/s x p_h x f_yst / f_y; the workbook computes the same in Inputs!C193'),
     ),
   );
   q.add(
@@ -813,7 +793,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       const TorsionSource.clause(
         'Eq. 4-63-a and Eq. 4-63-b, the greater of the two',
       ),
-      note: 'additional longitudinal steel, added to the bending steel, not instead of it',
+      note: pickText('حديد طولي إضافي، بيتضاف لحديد الانحناء مش بدل منه', 'additional longitudinal steel, added to the bending steel, not instead of it'),
     ),
   );
 
@@ -830,7 +810,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         'two legs of the chosen bar over the total area per millimetre above',
       ),
       decimals: 1,
-      note: 'the closest spacing the steel itself allows',
+      note: pickText('أقرب مسافات يسمح بيها الحديد نفسه', 'the closest spacing the steel itself allows'),
     ),
   );
   q.add(
@@ -840,17 +820,17 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'mm',
       const TorsionSource.clause('cl 4-2-3-3', page: '4-46'),
       decimals: 1,
-      note: 'p_h = ${ph.toStringAsFixed(0)} mm for this section',
+      note: pickText('p_h = ${ph.toStringAsFixed(0)} مم للقطاع ده', 'p_h = ${ph.toStringAsFixed(0)} mm for this section'),
     ),
   );
   q.add(
-    const TorsionQuantity(
+    TorsionQuantity(
       's_max, the code ceiling',
       200,
       'mm',
       TorsionSource.clause('cl 4-2-3-3', page: '4-46'),
       decimals: 0,
-      note: '200 mm, whichever of the two is smaller',
+      note: pickText('٢٠٠ مم، الأصغر من الاتنين', '200 mm, whichever of the two is smaller'),
     ),
   );
   final beforeRounding = math.min(sFromSteel, sMax);
@@ -866,8 +846,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       ),
       decimals: 0,
       note:
-          'the closer of ${sFromSteel.toStringAsFixed(1)} mm from the steel and ${sMax.toStringAsFixed(1)} mm '
-          'from p_h/8, rounded down from ${beforeRounding.toStringAsFixed(1)} mm',
+          pickText('الأقرب من ${sFromSteel.toStringAsFixed(1)} مم من الحديد و${sMax.toStringAsFixed(1)} مم من p_h/8، مقرّب لتحت من ${beforeRounding.toStringAsFixed(1)} مم', 'the closer of ${sFromSteel.toStringAsFixed(1)} mm from the steel and ${sMax.toStringAsFixed(1)} mm from p_h/8, rounded down from ${beforeRounding.toStringAsFixed(1)} mm'),
     ),
   );
   if (spacing < 75) {
@@ -894,7 +873,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       TorsionSource.origin(
         'the bar and spacing chosen above: ${legs.toStringAsFixed(0)} legs of T${i.stirrupBarMm.toStringAsFixed(0)} at $spacing mm',
       ),
-      note: 'compared with the required value, not assumed to pass',
+      note: pickText('بيتقارن بالقيمة المطلوبة، مش مفترض إنه بيعدي', 'compared with the required value, not assumed to pass'),
     ),
   );
 
@@ -920,8 +899,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         'p. 4-47',
         page: '4-47',
         note:
-            'the greater of stirrup spacing/15 and 12 mm; at ${spacing.toStringAsFixed(0)} mm spacing that is '
-            'T${minLongBar.toStringAsFixed(0)}',
+            pickText('الأكبر من مسافات الكانة/١٥ و١٢ مم؛ عند مسافات ${spacing.toStringAsFixed(0)} مم يبقى T${minLongBar.toStringAsFixed(0)}', 'the greater of stirrup spacing/15 and 12 mm; at ${spacing.toStringAsFixed(0)} mm spacing that is T${minLongBar.toStringAsFixed(0)}'),
       ),
       decimals: 1,
     ),
@@ -952,9 +930,9 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'clear spacing, longitudinal',
       clearSpacing,
       'mm',
-      const TorsionSource.clause(
+      TorsionSource.clause(
         'Table 4-5',
-        note: 'clear spacing not less than 8 mm, and the spacing around the perimeter not more than 300 mm',
+        note: pickText('الصافي بين الأسياخ مش أقل من ٨ مم، والمسافات على المحيط مش أكتر من ٣٠٠ مم', 'clear spacing not less than 8 mm, and the spacing around the perimeter not more than 300 mm'),
       ),
       decimals: 1,
     ),
@@ -1032,7 +1010,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         'the region plus the effective depth it runs past it',
       ),
       decimals: 3,
-      note: 'this part is settled',
+      note: pickText('الجزء ده محسوم', 'this part is settled'),
     ),
   );
   q.add(
@@ -1040,13 +1018,13 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'bar length, plus Ld',
       ldDetail / 1000,
       'm',
-      const TorsionSource.unverified(
+      TorsionSource.unverified(
         'Table 4-9',
         page: '4-53',
-        note: 'his workbook\'s ld_tens lookup; the table itself has not been read in this build',
+        note: pickText('من جدول ld_tens بتاع الورك بوك؛ والجدول نفسه متقراش في البيلد ده', 'his workbook\'s ld_tens lookup; the table itself has not been read in this build'),
       ),
       decimals: 3,
-      note: 'this part is not verified, and is printed separately so a detailer knows which part is',
+      note: pickText('الجزء ده مش متحقق منه، وبيتطبع لوحده عشان الرسّام يعرف أنهي جزء هو', 'this part is not verified, and is printed separately so a detailer knows which part is'),
     ),
   );
   // The sum is carried for the weight and the schedule, and it is never shown
@@ -1061,8 +1039,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       ),
       decimals: 3,
       note:
-          'not printed on its own: the row above it is settled and the one before that is not, and the '
-          'weight below carries both',
+          pickText('مش بيتطبع لوحده: السطر اللي فوقه محسوم واللي قبله مش محسوم، والوزن اللي تحت بيحمل الاتنين', 'not printed on its own: the row above it is settled and the one before that is not, and the weight below carries both'),
     ),
   );
   q.add(
@@ -1088,12 +1065,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
         '$count x T${i.longBarMm.toStringAsFixed(0)} placed around the perimeter, one in each corner at least',
       ),
       note:
-          'perimeter spacing ${(ph / count).toStringAsFixed(0)} mm, limit '
-          '${i.perimeterBarSpacingLimitMm.toStringAsFixed(0)} mm. The area required is ${asl.toStringAsFixed(0)} mm2; '
-          'the perimeter limit needs $count bars, and at T${i.longBarMm.toStringAsFixed(0)} that is '
-          '${providedAsl.toStringAsFixed(0)} mm2. With T${smallerBar.toStringAsFixed(0)} the same '
-          '$smallerCount bars would give '
-          '${(smallerCount * math.pi * smallerBar * smallerBar / 4).toStringAsFixed(0)} mm2 and still satisfy it',
+          pickText('مسافات المحيط ${(ph / count).toStringAsFixed(0)} مم، والحد ${i.perimeterBarSpacingLimitMm.toStringAsFixed(0)} مم. المساحة المطلوبة ${asl.toStringAsFixed(0)} مم²؛ وحد المحيط محتاج $count سيخ، وعند T${i.longBarMm.toStringAsFixed(0)} يبقى ${providedAsl.toStringAsFixed(0)} مم². وبـT${smallerBar.toStringAsFixed(0)} نفس الـ$smallerCount سيخ بيدّي ${(smallerCount * math.pi * smallerBar * smallerBar / 4).toStringAsFixed(0)} مم² ولسه محقق الحد', 'perimeter spacing ${(ph / count).toStringAsFixed(0)} mm, limit ${i.perimeterBarSpacingLimitMm.toStringAsFixed(0)} mm. The area required is ${asl.toStringAsFixed(0)} mm2; the perimeter limit needs $count bars, and at T${i.longBarMm.toStringAsFixed(0)} that is ${providedAsl.toStringAsFixed(0)} mm2. With T${smallerBar.toStringAsFixed(0)} the same $smallerCount bars would give ${(smallerCount * math.pi * smallerBar * smallerBar / 4).toStringAsFixed(0)} mm2 and still satisfy it'),
     ),
   );
   q.add(
@@ -1102,7 +1074,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       ph / count,
       'mm',
       const TorsionSource.cell('Inputs!C723'),
-      note: '300 mm in the workbook; the clause behind it was not recorded, so it is printed as the workbook value',
+      note: pickText('٣٠٠ مم في الورك بوك؛ والبند اللي وراها مش مسجل، فبتتطبع كقيمة الورك بوك', '300 mm in the workbook; the clause behind it was not recorded, so it is printed as the workbook value'),
     ),
   );
 
@@ -1127,13 +1099,13 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'Ld',
       ld,
       'mm',
-      const TorsionSource.unverified(
+      TorsionSource.unverified(
         'Table 4-9',
         page: '4-53',
-        note: 'his workbook\'s own lookup (ld_tens): 38..35 phi for fy <= 280, 60..40 phi above it, by fcu',
+        note: pickText('من جدول الورك بوك نفسه (ld_tens): 38..35 phi لحد fy ≤ 280، و60..40 phi فوق كده، حسب fcu', 'his workbook\'s own lookup (ld_tens): 38..35 phi for fy <= 280, 60..40 phi above it, by fcu'),
       ),
       decimals: 0,
-      note: 'anchorage of the longitudinal torsion bar beyond the section that needs it',
+      note: pickText('تثبيت سيخ اللف الطولي بعد القطاع اللي محتاجه', 'anchorage of the longitudinal torsion bar beyond the section that needs it'),
     ),
   );
   q.add(
