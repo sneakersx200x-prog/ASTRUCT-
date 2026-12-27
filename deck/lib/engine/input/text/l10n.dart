@@ -2032,7 +2032,6 @@ const Map<String, String> _ar = {
   // and the word a row carries when its input is missing. These are the labels
   // the schedule table prints; a role is a bar's job, not a word of prose.
   'hollow-block slab': 'بلاطة بلوك مفرغ',
-  'Stair': 'سلم',
   'NO LOADS': 'مفيش أحمال',
   'the project carries no design load, so no steel is printed for that element until the loads are entered': 'المشروع مفيهوش حمل تصميم، فمفيش حديد مطبوع للعنصر ده لحد ما الأحمال تتكتب',
   'an input the element is designed from is not entered in the project, and the row names which one':
@@ -4126,6 +4125,14 @@ const Map<String, String> _ar = {
   "Steel, with the sheet's own measure": 'الحديد، ومعه مقياس الشيت',
   "Concrete, the sheet's method": 'الخرسانة، بطريقة الشيت',
   'Concrete, by the calculation': 'الخرسانة، بالحساب الصح',
+  'Stair': 'سلم',
+  'Neck columns': 'ميدات',
+  'short': 'ناقص',
+  'not represented in the model': 'غير ممثَّل في الموديل',
+  'Parapet': 'برابيت (حائط السطح)',
+  'Water tank': 'خزان مياه',
+  'Lift shaft': 'بئر أسانسير',
+  'Retaining walls': 'حوائط ساندة',
   'Item': 'البند',
   'Member': 'العضو',
   'Section': 'القطاع',

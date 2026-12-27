@@ -14,6 +14,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/design/quantities/concrete_rows.dart';
+import 'package:astruct/engine/design/quantities/member_inventory.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
 
 BuildingModel smallModel() => BuildingModel(
@@ -145,6 +146,52 @@ void main() {
       expect(beamPart(smallModel(), depths).volumeM3, closeTo(2.05, 1e-12));
     });
 
+    test('the inventory names the three states, and the absent are absent', () {
+      final model = smallModel();
+      final columns = modelColumnDesign(
+        model,
+        ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+      );
+      final concrete = ConcreteQuantities.of(
+        model: model,
+        columns: columns,
+        footings: footingsForModel(
+          model,
+          config: const FootingsConfig(
+            qAllow: 250,
+            foundingDepth: 1.5,
+            fcu: 30,
+            fy: 400,
+            serviceRatio: 1.44496908375492,
+          ),
+        ),
+      );
+      final inv = memberInventoryOf(concrete);
+      // A member with a number is counted; one without is short; the members
+      // the model has no element for are neither, and are named.
+      expect(inv.counted.map((e) => e.id), contains('slabs'));
+      expect(inv.counted.map((e) => e.id), contains('neck_columns'));
+      expect(inv.short.map((e) => e.id), contains('pile_cap'));
+      expect(inv.short.map((e) => e.id), contains('stairs'));
+      for (final id in const <String>[
+        'tie_beams',
+        'parapet',
+        'water_tank',
+        'lift_shaft',
+        'retaining_walls',
+      ]) {
+        expect(inv.notRepresented.map((e) => e.id), contains(id));
+      }
+      // Nothing the model cannot represent carries a number.
+      for (final e in inv.notRepresented) {
+        expect(e.amountM3, isNull);
+        expect(e.reason, isNotNull);
+      }
+      // The summary is three numbers, not one.
+      expect(inv.summary, contains('${inv.counted.length}'));
+      expect(inv.summary, contains('${inv.notRepresented.length}'));
+    });
+
     test('no cap designed means no cap row, not a row of zero', () {
       expect(pileCapRows(null), isEmpty);
     });
@@ -161,3 +208,8 @@ void main() {
 //   the sheet's way = 6.000 - 2.050 + 3.280       = 7.230 m3
 //   the difference  = 3.280 - 2.050               = 1.230 m3, all of it the
 //                     strip of slab inside the beams
+
+// The inventory: the building's members, and the model's account of them. The
+// third state is the one a total cannot show on its own - a member the model
+// has no element for is not a gap in the total, it is a member that is not
+// there to be counted.

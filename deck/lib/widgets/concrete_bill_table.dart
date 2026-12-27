@@ -84,6 +84,7 @@ class ConcreteBillTable extends StatelessWidget {
               _steelRow(base, bold, line),
             ..._notes(base, board),
             ..._comparisonNotes(base, board),
+            ..._inventory(base, board),
           ],
         ),
       ),
@@ -138,6 +139,32 @@ class ConcreteBillTable extends StatelessWidget {
       '',
       line.amount == null ? '—' : line.amount!.toStringAsFixed(1),
     ]);
+  }
+
+  /// What the building has and what the model has of it, under the table: the
+  /// counted, the short, and the ones the model cannot represent at all. The
+  /// last group is the reason the total cannot be read as complete.
+  List<Widget> _inventory(TextStyle base, QuantityBoard board) {
+    final style = base.copyWith(fontSize: 12, color: const Color(0xFF333333));
+    final head = style.copyWith(fontWeight: FontWeight.bold);
+    final inv = board.inventory;
+    return [
+      const SizedBox(height: 12),
+      Text(inv.summary, style: head),
+      for (final e in inv.short)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text('• ${tr('short')}: ${e.label} — ${e.reason ?? ''}', style: style),
+        ),
+      for (final e in inv.notRepresented)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text(
+            '• ${tr('not represented in the model')}: ${e.label}',
+            style: style,
+          ),
+        ),
+    ];
   }
 
   /// The sentences the comparison lines carry, under the table: the split of a

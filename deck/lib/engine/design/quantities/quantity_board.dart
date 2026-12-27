@@ -23,6 +23,7 @@ import '../slab/slab_schedule.dart';
 import '../slab/slab_two_way.dart';
 import 'concrete_quantities.dart';
 import 'concrete_rows.dart';
+import 'member_inventory.dart';
 import 'steel_quantities.dart';
 
 /// One line of the bill.
@@ -114,12 +115,17 @@ class QuantitySection {
 class QuantityBoard {
   QuantityBoard({
     required this.concrete,
+    required this.inventory,
     required this.steel,
     required this.sections,
     required this.storeys,
   });
 
   final ConcreteQuantities concrete;
+
+  /// What the building has, and what the model has of it: the members that are
+  /// counted, the ones that are short, and the ones the model cannot represent.
+  final MemberInventory inventory;
 
   /// The steel, member by member and item by item: main, stirrups, laps,
   /// anchorage and the allowance, each with its own number.
@@ -195,6 +201,8 @@ class QuantityBoard {
     );
 
 
+    final inventory = memberInventoryOf(concrete);
+
     final concreteSection = QuantitySection(
       id: 'concrete',
       heading: tr('CONCRETE'),
@@ -214,7 +222,7 @@ class QuantityBoard {
           label: tr('Concrete, total'),
           unit: 'm3',
           amount: concrete.totalM3,
-          source: _sumNote(concrete.parts),
+          source: '${_sumNote(concrete.parts)}. ${inventory.summary}',
           isTotal: true,
         ),
         // The two measures of the same concrete, side by side, and the whole of
@@ -470,6 +478,7 @@ class QuantityBoard {
 
     return QuantityBoard(
       concrete: concrete,
+      inventory: inventory,
       steel: steel,
       storeys: storeys,
       sections: List<QuantitySection>.unmodifiable(<QuantitySection>[

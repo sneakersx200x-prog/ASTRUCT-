@@ -532,6 +532,16 @@ lib/engine/design/quantities/concrete_quantities.dart	'لا عمود مصمَّ�
 lib/engine/design/quantities/concrete_quantities.dart	'لا قاعدة مصمَّمة: الأعمدة التي تقف عليها ليس لها تصميم بعد، أو '
 lib/engine/design/quantities/concrete_quantities.dart	'لا قاعدة مصمَّمة، فلا نظافة تحتها',
 lib/engine/design/quantities/concrete_quantities.dart	: tpl('the plan has no area yet', 'المسقط ليس له مساحة بعد', const []),
+lib/engine/design/quantities/member_inventory.dart	'${notRepresented.isEmpty ? '' : 'not represented in the model, so not counted at all: ${notRepresented.map((e) => e.label).join('، ')}'}',
+lib/engine/design/quantities/member_inventory.dart	'${notRepresented.isEmpty ? '' : 'غير ممثَّل في الموديل فلا يُحسب أصلاً: ${notRepresented.map((e) => e.label).join('، ')}'}',
+lib/engine/design/quantities/member_inventory.dart	'${short.isEmpty ? '' : 'short: ${short.map((e) => e.label).join('، ')}. '}'
+lib/engine/design/quantities/member_inventory.dart	'${short.isEmpty ? '' : 'ناقص: ${short.map((e) => e.label).join('، ')}. '}'
+lib/engine/design/quantities/member_inventory.dart	'الموديل فيه خلية السلم والمحرك يصمّم قلبة، لكن لا سلم يُبنى من الموديل '
+lib/engine/design/quantities/member_inventory.dart	'الموديل ليس فيه عنصر له، فلا يُحسب منه شيء هنا',
+lib/engine/design/quantities/member_inventory.dart	'الموديل: ${notRepresented.length}',
+lib/engine/design/quantities/member_inventory.dart	'داخل الأعمدة: المجموعة السفلية تمتد من القاعدة لأعلى',
+lib/engine/design/quantities/member_inventory.dart	'محسوب: ${counted.length} عناصر · ناقص: ${short.length} · غير ممثَّل في '
+lib/engine/design/quantities/member_inventory.dart	'ولا يصل إلى الحصر',
 lib/engine/design/quantities/quantity_board.dart	'${beams.counted.toStringAsFixed(3)} م3 محسوبة تحت البلاطة و'
 lib/engine/design/quantities/quantity_board.dart	'${diff.toStringAsFixed(3)} م3 هو هذا الشريط ويخصّ عضواً واحداً: الكمرات '
 lib/engine/design/quantities/quantity_board.dart	'${full.toStringAsFixed(3)} م3 بعمقها كله. و$same أرقامها واحدة في '
