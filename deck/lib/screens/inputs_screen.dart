@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
+import 'inputs/floors_section.dart';
 import 'inputs/soil_section.dart';
 import '../data/models.dart';
 
@@ -138,6 +139,11 @@ class _InputsScreenState extends State<InputsScreen> {
               ),
               const SizedBox(height: 18),
               SoilSection(
+                project: inputs.project,
+                onChanged: () => setState(() {}),
+              ),
+              const SizedBox(height: 18),
+              FloorsSection(
                 project: inputs.project,
                 onChanged: () => setState(() {}),
               ),
