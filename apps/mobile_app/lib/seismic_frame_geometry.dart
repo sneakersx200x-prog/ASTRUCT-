@@ -16,7 +16,10 @@
 ///
 /// A frame outside these is outside 6-8-2 altogether, so the app must refuse it
 /// rather than design it and print a ductility level the code does not support.
+
 library;
+
+import 'l10n.dart' show pickText;
 
 /// The verdict for one beam line.
 class FrameGeometry {
@@ -53,15 +56,19 @@ FrameGeometry seismicFrameWidth({
   required bool alongX,
 }) {
   if (beamWidthMm <= 0 || beamDepthMm <= 0 || columnWidthMm <= 0) {
-    return const FrameGeometry(
+    return FrameGeometry(
       ok: false,
       limitMm: 0,
-      governingTerm: 'not computed',
-      note:
-          'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the '
-          'column dimension perpendicular to the beam axis. One of them was not '
-          'held, so no limit is printed rather than a limit with a guessed term '
-          'in it.',
+      governingTerm: pickText('مش محسوب', 'not computed'),
+      note: pickText(
+        'cl 6-8-2-1(b) p.6-81: محتاج عرض الكمرة وعمقها وبُعد العمود العمودي '
+            'على محور الكمرة. واحد منهم مش متاح، فمفيش حد مطبوع بدل حد فيه '
+            'حد مخمّن.',
+        'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the '
+            'column dimension perpendicular to the beam axis. One of them was not '
+            'held, so no limit is printed rather than a limit with a guessed term '
+            'in it.',
+      ),
     );
   }
   final sum = columnWidthMm + beamDepthMm;

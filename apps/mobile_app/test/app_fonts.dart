@@ -61,6 +61,17 @@ Future<void> loadAppFonts() async {
           ],
   );
   await load('NotoSansArabic', ['assets/fonts/NotoSansArabic-Regular.ttf']);
+  // The theme's first fallback face. Without it every Arabic string that takes
+  // its style from the theme drew one solid box per glyph in the renders: the
+  // sheet's rows were boxes while a paragraph in the default family was
+  // readable, which read as "the row is still English" when it was Arabic that
+  // never got a face.
+  await load('IBMPlexSansArabic', [
+    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+  ]);
   // The maths face. Without it every symbol in an equation card is drawn in
   // the test's fallback face, which paints one solid box per glyph: the
   // goldens showed four filled rectangles where q, b, f and gamma belong.

@@ -103,12 +103,21 @@ List<String> _engines() {
 /// inside sentences like "(i, j)".
 List<(int, int, String, String)> _pairs(String src) {
   final out = <(int, int, String, String)>[];
-  for (
-    var at = src.indexOf('pickText(');
-    at >= 0;
-    at = src.indexOf('pickText(', at + 1)
-  ) {
-    final open = at + 'pickText'.length;
+  // `pickText(ar, en)` and `tpl(en, ar, args)` are both a sentence written in
+  // two languages in one place. The guard read only the first, so every `tpl`
+  // pair counted as bare Arabic debt that had already been paid.
+  final starts = <int>[
+    for (var at = src.indexOf('pickText(');
+        at >= 0;
+        at = src.indexOf('pickText(', at + 1))
+      at,
+    for (var at = src.indexOf('tpl(');
+        at >= 0;
+        at = src.indexOf('tpl(', at + 1))
+      at,
+  ]..sort();
+  for (final at in starts) {
+    final open = src.indexOf('(', at);
     var i = open;
     var depth = 0;
     var comma = -1;
@@ -262,16 +271,30 @@ void main() {
       }
 
       for (final (a, _, first, second) in pairs) {
-        if (!_arabic.hasMatch(first)) {
+        // `pickText(ar, en)` writes the Arabic half first and `tpl(en, ar,
+        // args)` writes it second. Which half carries it is the call's shape,
+        // not a fault: the pair is wrong when neither half is Arabic, or when
+        // the English half has Arabic letters left in it.
+        final firstAr = _arabic.hasMatch(first);
+        final secondAr = _arabic.hasMatch(second);
+        final ar = firstAr ? first : second;
+        final en = firstAr ? second : first;
+        if (!firstAr && !secondAr) {
           problems.add('$path: a pair with no Arabic half at $a');
         }
-        if (second.trim().isEmpty) {
+        if (ar.trim().isEmpty) {
+          problems.add('$path: a pair with an empty Arabic half at $a');
+        }
+        if (en.trim().isEmpty) {
           problems.add('$path: a pair with no English half at $a');
         }
-        if (_arabic.hasMatch(second)) {
+        if (firstAr && secondAr) {
+          problems.add('$path: both halves of a pair carry Arabic at $a');
+        }
+        if (_arabic.hasMatch(en)) {
           problems.add('$path: an English half carries Arabic letters at $a');
         }
-        if (_arabicDigit.hasMatch(second)) {
+        if (_arabicDigit.hasMatch(en)) {
           problems.add(
             '$path: an English half carries an Arabic-Indic digit at $a',
           );

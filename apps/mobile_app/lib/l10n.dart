@@ -20,6 +20,14 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
   'Against his sheet': 'مقابل شيتّه',
+  'no singly reinforced section carries this moment under the {0} m headroom: the section leans on compression steel (cl 4-2-1-2-4-d)': 'مفيش قطاع مسلّح سفلي بس بيشيل العزم ده تحت الارتفاع الصافي {0} م: القطاع بيعتمد على حديد ضغط (بند 4-2-1-2-4-د)',
+  'not settled by flexure alone: no depth up to the limit carried the moment on flexure alone, so the section was driven by shear and the buildable stirrup spacing ({0} mm)': 'مش محسوم بالعزم لوحده: مفيش عمق لحد الحد شال العزم بالعزم لوحده، فالقطاع اتحكم بالقص وبمسافة الكانات القابلة للتنفيذ ({0} mm)',
+  'so the section was driven by shear and the buildable stirrup spacing ({0} mm)': 'فالقطاع اتحكم بالقص وبمسافة الكانات القابلة للتنفيذ ({0} mm)',
+  '{0} kN.m against Mu,lim {1}': '{0} ك.ن.م مقابل Mu,lim {1}',
+  '[6-27a] p 6-38: the least of the spacing, b plus 16 t_s and b plus L/5':
+      '[6-27a] ص 6-38: الأقل من المسافة، وb + 16 t_s وb + L/5',
+  '[6-27b] p 6-39: an L section or a sloped flange, the least of the spacing, b plus 6 t_s and b plus L/12':
+      '[6-27b] ص 6-39: قطاع L أو جناح مائل، الأقل من المسافة، وb + 6 t_s وb + L/12',
   'T-beam flange, design': 'جناح T، التصميم',
   'his X1 prints Q = 95.61 kN at the support; this beam takes {0} kN at the face. The two differ, and no cause is claimed here: his frame is continuous into the columns and this one has pinned ends, but the size of that effect has not been computed': 'شيتّه X1 بيطبع Q = 95.61 kN عند الارتكاز، والكمرة دي بتاخد {0} kN عند الوش. الاتنين مختلفين، ومفيش سبب بيتقال هنا: إطاره متصل في الأعمدة ودي أطرافها مفصّلة، بس حجم الأثر ده مش محسوب',
   '{0} mm, from his own AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. The width is MIN(spacing, b + 2 k1 t_s, b + k2 L), the effective flange width of clause 6-3-1-8, {1}. His row for this line prints 650, and his cell Beams!CK8 prints the same rule with the clause number mirrored. The positive steel is the only thing it is used for': '{0} مم، من معادلة AQ8 بتاعته: الويب زائد نص أقل بحر مجاور، و16 hf و0.2 alpha L، بحد أقصى 6 hf، alpha 1.0 لبحر واحد، و0.8 للأبحار الطرفية، و0.7 للوسطانية. العرض هو MIN(spacing, b + 2 k1 t_s, b + k2 L)، عرض الجناح الفعّال للبند 6-3-1-8، {1}. وسطره للخط ده بيطبع 650، وخلية Beams!CK8 عنده بتطبع نفس القاعدة ورقم البند معكوس. والحديد الموجب هو الحاجة الوحيدة اللي بتتستخدم فيها',
@@ -4335,7 +4343,7 @@ const Map<String, String> _ar = {
   '{0}, on each of {1} storeys\$floors': '{0}، في كل دور من {1} دور',
   'q {0} MPa, and the ceiling of Eq 4-27 is not computed (no fcu), so the shear verdict is partial: the section is not cleared and it is not failed': 'q {0} MPa، وسقف معادلة 4-27 مش محسوب (مفيش fcu)، فحكم القص جزئي: القطاع مش مبرّأ ومش راسب',
   'q {0} MPa over q_umax {1} MPa (ratio {2}, Eq 4-27): the section is too small in shear, and no stirrup spacing is given for it': 'q {0} MPa فوق q_umax {1} MPa (النسبة {2}، معادلة 4-27): القطاع صغير على القص، ومفيش تباعد كانات متعطي ليه',
-  'REVIEW | {0}: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2). Set it for {0}; the mildest section is not assumed': 'مراجعة · {0}: اتساع الشرخ مش مفحوص. رتبة التعرض مش متحددة (BeamDesignInputs.section، جدول 4-11 من البند 4-3-2). حدّدها لـ{0}؛ وأخف رتبة مش مفترضة.',
+  'REVIEW | {0}: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2). Set it for {0}; the mildest section is not assumed': 'مراجعة · {0}: اتساع الشرخ مش مفحوص. رتبة التعرض مش متحددة (حقل رتبة التعرض في مدخلات الكمرة، جدول 4-11 من البند 4-3-2). حدّدها لـ{0}؛ وأخف رتبة مش مفترضة.',
   'cl {0}, p.{1}: first link {2} mm from the face of the support; critical region <= {3} mm (set by {4}, the least of h/4, {5}, 24 d_s and {6}); rest of the span <= {7} mm (the lesser of h/2 and 200).': 'بند {0}، ص.{1}: أول كانة على {2} mm من وش الركيزة؛ والمنطقة الحرجة ≤ {3} mm (بيحكمها {4}، الأقل من h/4 و{5} و24 d_s و{6})؛ وباقي البحر ≤ {7} mm (الأقل من h/2 و200).',
   'all laps on a tension basis; links in the lap at the lesser of h/4 and 100 mm; no lap inside the beam-column connection or the critical regions': 'كل التراكبات على أساس الشد؛ والكانات في منطقة التراكب على الأقل من h/4 و100 mm؛ ومفيش تراكب جوه وصلة الكمرة بالعمود ولا في المناطق الحرجة',
   'M+ {0} kN.m  ·  M- {1} kN.m, from the same spans with the loads before the factors. The section above is designed on the factored moments; the crack check runs on these': 'M+ {0} kN.m · M- {1} kN.m، من نفس البحور بأحمال قبل معاملات الأمان. القطاع اللي فوق مصمم على العزوم المضروبة، وفحص الشرخ بيمشي على دول.',

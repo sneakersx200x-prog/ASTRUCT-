@@ -716,7 +716,10 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Design moment',
-            '${trf('{0} kN.m', [d.muKNm.toStringAsFixed(1)])} against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
+            trf('{0} kN.m against Mu,lim {1}', [
+              d.muKNm.toStringAsFixed(1),
+              d.muLimKNm.toStringAsFixed(1),
+            ]),
           ),
           // The unfactored moment beside the factored one, and the crack check
           // that runs on it. Both numbers come from the same beam: the second
@@ -966,7 +969,17 @@ class BeamLineScreen extends StatelessWidget {
               d.headroomM.toStringAsFixed(2),
             ]),
           ),
-          _line(context.palette, 'Depth set by', d.governing),
+          // The engine keeps the sentence as a key and its numbers as slots,
+          // so the row can say it in the page's language. Printing
+          // `d.governing` printed the English the key was written in, with the
+          // numbers already baked in and no way back to the Arabic.
+          _line(
+            context.palette,
+            'Depth set by',
+            d.governingKey.isEmpty
+                ? d.governing
+                : trf(d.governingKey, d.governingArgs),
+          ),
           if (clauseFootnote(
                 d.lateralLine + d.bearingLine + flangeWidths.clause,
               ) !=
@@ -1003,10 +1016,14 @@ class BeamLineScreen extends StatelessWidget {
               [
                 flangeWidths.designMm.toStringAsFixed(0),
                 flangeWidths.section == FlangeSection.t
-                    ? '[6-27a] p 6-38: the least of the spacing, b plus 16 t_s '
-                          'and b plus L/5'
-                    : '[6-27b] p 6-39: an L section or a sloped flange, the '
-                          'least of the spacing, b plus 6 t_s and b plus L/12',
+                    ? tr(
+                        '[6-27a] p 6-38: the least of the spacing, b plus 16 '
+                        't_s and b plus L/5',
+                      )
+                    : tr(
+                        '[6-27b] p 6-39: an L section or a sloped flange, the '
+                        'least of the spacing, b plus 6 t_s and b plus L/12',
+                      ),
               ],
             ),
           ),

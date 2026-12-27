@@ -588,63 +588,82 @@ SeismicStirrupLimits seismicStirrupLimits({
   required double stirrupMm,
 }) {
   if (seismic == null) {
-    return const SeismicStirrupLimits(
+    return SeismicStirrupLimits(
       endMm: null,
       midMm: null,
       governing: null,
-      note:
-          'cl 6-8-2-2-2: the beam is not stated as part of a seismic frame, so '
-          'the critical-region spacing is not claimed. Stating it is what '
-          'brings the check in.',
+      note: pickText(
+        'cl 6-8-2-2-2: الكمرة مش معلنة كجزء من إطار زلزالي، فمسافة المنطقة '
+            'الحرجة مش محسوبة. الإعلان هو اللي بيدخّل الفحص.',
+        'cl 6-8-2-2-2: the beam is not stated as part of a seismic frame, so '
+            'the critical-region spacing is not claimed. Stating it is what '
+            'brings the check in.',
+      ),
     );
   }
   if (!seismic) {
-    return const SeismicStirrupLimits(
+    return SeismicStirrupLimits(
       endMm: null,
       midMm: null,
       governing: null,
-      note:
-          'cl 6-8-2-2-2: not a seismic beam, so the critical-region spacing '
-          'does not apply. The ordinary shear spacing is the one on the row.',
+      note: pickText(
+        'cl 6-8-2-2-2: الكمرة مش زلزالية، فمسافة المنطقة الحرجة مش منطبقة. '
+            'مسافة القص العادية هي اللي على السطر.',
+        'cl 6-8-2-2-2: not a seismic beam, so the critical-region spacing '
+            'does not apply. The ordinary shear spacing is the one on the row.',
+      ),
     );
   }
   if (depthMm <= 0 || smallestLongitudinalMm <= 0 || stirrupMm <= 0) {
     final missing = <String>[
       if (depthMm <= 0) 'h',
-      if (smallestLongitudinalMm <= 0) 'smallest longitudinal diameter',
-      if (stirrupMm <= 0) 'link diameter',
+      if (smallestLongitudinalMm <= 0)
+        pickText('أصغر قطر لحديد طولي', 'smallest longitudinal diameter'),
+      if (stirrupMm <= 0) pickText('قطر الكانة', 'link diameter'),
     ].join(', ');
     return SeismicStirrupLimits(
       endMm: null,
       midMm: null,
       governing: null,
-      note:
-          'cl 6-8-2-2-2: needs $missing, which the section did not hold. No '
-          'spacing is printed rather than a spacing with a guessed term in it.',
+      note: pickText(
+        'cl 6-8-2-2-2: محتاج $missing، والقطاع مش حاملها. مفيش مسافة مطبوعة '
+            'بدل مسافة فيها حد مخمّن.',
+        'cl 6-8-2-2-2: needs $missing, which the section did not hold. No '
+            'spacing is printed rather than a spacing with a guessed term in it.',
+      ),
     );
   }
   if (ductility == null) {
-    return const SeismicStirrupLimits(
+    return SeismicStirrupLimits(
       endMm: null,
       midMm: null,
       governing: null,
-      note:
-          'the beam is stated as seismic, but the frame ductility grade is not '
-          'stated: cl 6-8-2-2-2 (limited) caps the critical region at 200 mm '
-          'and cl 6-8-2-3-1 (adequate) at 150 mm, and the engine will not pick '
-          'one of two clauses for the reader.',
+      note: pickText(
+        'الكمرة معلنة زلزالية، لكن درجة مطاولة الإطار مش معلنة: '
+            'cl 6-8-2-2-2 (محدودة) بتحدد المنطقة الحرجة بـ 200 مم '
+            'وcl 6-8-2-3-1 (كافية) بـ 150 مم، والمحرك مش بيختار بند من '
+            'اتنين بدل القارئ.',
+        'the beam is stated as seismic, but the frame ductility grade is not '
+            'stated: cl 6-8-2-2-2 (limited) caps the critical region at 200 mm '
+            'and cl 6-8-2-3-1 (adequate) at 150 mm, and the engine will not pick '
+            'one of two clauses for the reader.',
+      ),
     );
   }
   if (ductility == DuctilityLevel.belowLimited) {
-    return const SeismicStirrupLimits(
+    return SeismicStirrupLimits(
       endMm: null,
       midMm: null,
       governing: null,
-      note:
-          'the frame is detailed below limited ductility, so neither beam '
-          'clause applies: cl 6-8-2-2-2 is written for limited ductility '
-          'frames and cl 6-8-2-3-1 for adequate ones. The ordinary shear '
-          'spacing is the one on the row.',
+      note: pickText(
+        'الإطار مفصّل تحت المطاولة المحدودة، فمفيش بند كمرة بينطبق: '
+            'cl 6-8-2-2-2 مكتوب للإطارات محدودة المطاولة وcl 6-8-2-3-1 '
+            'للكافية. مسافة القص العادية هي اللي على السطر.',
+        'the frame is detailed below limited ductility, so neither beam '
+            'clause applies: cl 6-8-2-2-2 is written for limited ductility '
+            'frames and cl 6-8-2-3-1 for adequate ones. The ordinary shear '
+            'spacing is the one on the row.',
+      ),
     );
   }
 
