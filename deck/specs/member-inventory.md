@@ -1,0 +1,40 @@
+# Member inventory — what the building has, and what the model has
+
+A quantity bill is only as complete as the list of members it was written
+against. A member that is missing from the model does not appear as a gap: it
+does not appear at all, and the total then reads as complete while it is short.
+This file is that list, written down once, so a gap is a recorded fact instead
+of a silence.
+
+**The rule.** Nothing here is fixed by being listed. The list is the record; the
+order of work is decided after it, by the effect of each gap.
+
+Read on the default building (15 × 12 m, 5 floors, 900 m² of floor, 140 mm slab,
+250 mm beams) at `c21bb19c`. Concrete in m³.
+
+| # | Member | In the model | Where it is decided | Concrete |
+|---|---|---|---|---|
+| 1 | Tie beams (كمرات ربط) | **no** | no such family in `BuildingModel`; the sheet carries 622.50 kg of steel for them | not counted anywhere |
+| 2 | Stair (سلم) | **partial** | the model holds a stair cell (`stairI`, `stairJ`) and `lib/engine/design/stair/` designs a flight, but nothing builds a stair from the model and no stair reaches the bill | not counted |
+| 3 | Roof slab (بلاطة السطح) | **yes, implicitly** | the model counts `floors` slabs, so the roof is one of them; it is not distinguished as a roof | inside the 126.000 |
+| 4 | Parapet | **no** (as concrete) | counted as external wall area in `material_takeoff` (`الكميات BOQ`!D56), not as concrete | not counted as concrete |
+| 5 | Water tank (خزان) | **no** | `water_section_engine.dart` is the clause 4-3-2-7 section check against cracking, not a tank's volume | not counted |
+| 6 | Lift shaft (بئر أسانسير) | **no** | no element in the model | not counted |
+| 7 | Retaining walls (حوائط ساندة) | **no** | `wall_quantities.dart` states it carries no concrete and no steel; `layout_engine.dart` states foundations, slopes and retaining walls are outside the module | not counted |
+| 8 | Neck columns (ميدات) | **partial** | inside the column's own volume: the bottom group runs from the footing up | inside the 33.623 |
+| 9 | Plain concrete (خرسانة عادية) | **yes** | `footing_engine` `leanM3`, one row per footing | 9.257 |
+| 10 | Footings (قواعد) | **yes** | `footing_engine` `concreteM3`, one row per footing | 40.805 |
+| 11 | Columns (أعمدة) | **yes** | `column_engine` `ColumnGroupResult.concreteM3`, one row per group, per group's own section | 33.623 |
+| 12 | Beams (كمرات) | **yes** | `concrete_rows.beamRows`: the line's designed width × its depth below the slab × the clear length | 45.963 |
+| 13 | Slabs (بلاطات) | **yes** | `concrete_rows.slabRows`: panel area × thickness × floors, openings taken out | 126.000 |
+| 14 | Openings (فتحات) | **yes**, slabs only | the slab's opening polygons are subtracted; wall openings are handled in the materials | inside the 126.000 |
+
+**What this list implies for the bill.** The bill can say "not counted" only for
+a member the model knows. Rows 1, 2, 4, 5, 6 and 7 are not in the model, so no
+line of the bill can be short by them — the total reads as complete while it is
+missing six members. That is the gap this file exists to keep visible, and the
+reason the total line now leads with what it knows is missing.
+
+**Not in this list on purpose.** Formwork, earthwork, masonry and plaster are
+carried by their own sections of the bill and are not concrete members; the
+inventory is about the concrete a building has and the model does not.
