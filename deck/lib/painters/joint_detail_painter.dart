@@ -83,10 +83,19 @@ class JointDetailPainter extends CustomPainter {
     );
   }
 
+  /// The one shaping path for text on this sheet.
+  ///
+  /// The line reaches the writer in logical order with a right-to-left
+  /// direction, and the writer shapes it: pre-shaping it here and then handing
+  /// it over right-to-left reversed it a second time, and a word reversed twice
+  /// still looks like a word, which is why the headings survived it and the
+  /// sentences did not.
+  static String shapedText(String text) => text;
+
   TextPainter _lay(String text, TextStyle style, {double? maxWidth}) {
     final arabic = _isArabic(text);
     return TextPainter(
-      text: TextSpan(text: arabic ? shapeArabic(text) : text, style: style),
+      text: TextSpan(text: shapedText(text), style: style),
       textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
       textAlign: arabic ? TextAlign.right : TextAlign.left,
     )..layout(maxWidth: maxWidth ?? double.infinity);

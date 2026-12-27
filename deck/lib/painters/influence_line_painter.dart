@@ -116,7 +116,7 @@ class InfluenceLinePainter extends CustomPainter {
     final arabic = _isArabic(text);
     final style = _style(color ?? dim, size, arabic: arabic);
     final tp = TextPainter(
-      text: TextSpan(text: arabic ? shapeArabic(text) : text, style: style),
+      text: TextSpan(text: text, style: style),
       textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
     )..layout();
     final dx = arabic || align == TextAlign.right

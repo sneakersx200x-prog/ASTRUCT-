@@ -32,7 +32,8 @@ class InfluenceSheetPainter extends CustomPainter {
     this.arabicStyle,
     this.ordinateUnit = '',
     this.sectionX,
-    this.tableNote,
+    this.rightOfSectionLabel,
+    this.leftOfSectionLabel,
   });
 
   final AppTokens t;
@@ -52,14 +53,12 @@ class InfluenceSheetPainter extends CustomPainter {
   /// end, when the set was built for one.
   final double? sectionX;
 
-  /// One line under the table, in the sheet's language, saying how to read a
-  /// line that has two numbers on it.
-  ///
-  /// Naming the two sides inside the cell was worse than useless: the cell is a
-  /// Latin number in an Arabic sheet, and the shaper reverses the line, so
-  /// 'before 0.500 / after -0.500' came out with its two halves swapped. The
-  /// words belong in a sentence of their own, where the shaper can set them.
-  final String? tableNote;
+  /// The two sides of a section, as the table names them. A shear line carries
+  /// two values on one section, and a row that says only '0.500 / -0.500'
+  /// leaves the reader to guess which side each belongs to - the guess being
+  /// the number he would design with. Two rows, two names, no note needed.
+  final String? rightOfSectionLabel;
+  final String? leftOfSectionLabel;
 
   /// Every line on the sheet, in drawing order.
   List<InfluenceLine> get lines => [
@@ -86,20 +85,41 @@ class InfluenceSheetPainter extends CustomPainter {
       final unit = l.label.startsWith('M') ? ordinateUnit : '';
       final jumps = l.minValue.abs() > 1e-9 &&
           (l.minValue - l.maxValue).abs() > 1e-9;
-      rows.add([
-        l.label,
-        jumps
-            ? '${_n(l.maxValue)} / ${_n(l.minValue)}'
-            : _n(l.maxValue),
-        // An empty cell reads as a forgotten one; a dash says there is no
-        // unit to write.
-        unit.isEmpty ? '—' : unit,
-      ]);
+      if (jumps) {
+        rows.add([
+          rightOfSectionLabel ?? '${l.label} (right)',
+          _n(l.maxValue),
+          unit.isEmpty ? '—' : unit,
+        ]);
+        rows.add([
+          leftOfSectionLabel ?? '${l.label} (left)',
+          _n(l.minValue),
+          unit.isEmpty ? '—' : unit,
+        ]);
+      } else {
+        rows.add([
+          l.label,
+          _n(l.maxValue),
+          // An empty cell reads as a forgotten one; a dash says there is no
+          // unit to write.
+          unit.isEmpty ? '—' : unit,
+        ]);
+      }
     }
     return rows;
   }
 
   static bool _isArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
+
+  /// The one shaping path for text on this sheet.
+  ///
+  /// `shapeArabic` returns the line in visual order, ready for a left-to-right
+  /// writer, and it keeps a run of Latin text whole while doing it. The painter
+  /// used to shape the line and then hand it to the writer as right-to-left as
+  /// well, which reversed it a second time: the headings survived it because a
+  /// single word reversed twice still looks like a word, and the sentence under
+  /// the table did not.
+  static String shapedText(String text) => text;
 
   void _text(
     Canvas canvas,
@@ -117,7 +137,7 @@ class InfluenceSheetPainter extends CustomPainter {
           fontSize: math.max(size, kInfluenceMinTextPt),
         );
     final tp = TextPainter(
-      text: TextSpan(text: arabic ? shapeArabic(text) : text, style: style),
+      text: TextSpan(text: shapedText(text), style: style),
       textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
     )..layout();
     final dx = arabic || align == TextAlign.right
@@ -143,9 +163,7 @@ class InfluenceSheetPainter extends CustomPainter {
     // squeezed into what is left of the sheet is a table nobody reads.
     final rows = tableRows();
     const rowH = 11.5;
-    final tableH = rowH * (rows.length + 1) +
-        (tableTitle == null ? 0 : 14) +
-        (tableNote == null ? 0 : 11);
+    final tableH = rowH * (rows.length + 1) + (tableTitle == null ? 0 : 14);
     final tableTop = size.height - pad - 4 - tableH;
 
     final panelH = math.max(40.0, (tableTop - top - 4) / ls.length);
@@ -204,16 +222,6 @@ class InfluenceSheetPainter extends CustomPainter {
         );
       }
       canvas.drawLine(Offset(x0, ry + rowH), Offset(x1, ry + rowH), rule);
-    }
-    if (tableNote != null) {
-      _text(
-        canvas,
-        tableNote!,
-        Offset(x1, y + (rows.length + 1) * rowH + 7),
-        align: TextAlign.right,
-        color: t.muted,
-        size: 8,
-      );
     }
   }
 
