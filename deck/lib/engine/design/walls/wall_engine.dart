@@ -273,6 +273,9 @@ class WallDesign {
     required this.mcb,
     required this.p0,
     required this.mCap,
+    required this.coverRequiredMm,
+    required this.coverOk,
+    required this.coverCheck,
     required this.shearAlphaC,
     required this.shearQMax,
     required this.shearQAct,
@@ -385,6 +388,13 @@ class WallDesign {
   final double? mCap;
 
   /// حكم مسار العزم, AQ.
+  /// The durability cover of Table 4-13 (p.4-72) for the exposure class, and
+  /// whether the cover in use meets it. Null where the class is absent or
+  /// outside 1 to 4, and then [coverCheck] says which.
+  final double? coverRequiredMm;
+  final bool? coverOk;
+  final String coverCheck;
+
   /// The shear of the wall, cl 6-8-3-5. Null where the clause cannot be applied
   /// - no Q_u entered, or a wall outside its class - and then [shearCheck] says
   /// which, rather than a pass.
@@ -887,6 +897,35 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // Durability cover, Table 4-13 on printed p.4-72 (the walls and solid slabs
+  // column). The sheet's 25 mm is a constant, never checked against a class: it
+  // passes classes 1 and 2 and fails 3 and 4, and nothing said which it was.
+  //
+  // Two rows, split at f_cu 25: 20/25/30/40 mm at or below it, 20/20/25/35 above
+  // it, for exposure classes 1 to 4. The class is an input and is refused when it
+  // is absent or outside 1 to 4 rather than assumed.
+  double? coverRequiredMm;
+  bool? coverOk;
+  String coverCheck;
+  final cls = w.exposureClass;
+  if (cls == null) {
+    coverCheck =
+        'REVIEW: the exposure class is not entered - Table 4-11 p.4-68 and '
+        'Table 4-13 p.4-72; the sheet\'s 25 mm passes classes 1 and 2 only';
+  } else if (cls < 1 || cls > 4) {
+    coverCheck = 'REVIEW: the exposure class is 1 to 4 - Table 4-13 p.4-72';
+  } else {
+    const lowGrade = [20.0, 25.0, 30.0, 40.0]; // f_cu <= 25
+    const highGrade = [20.0, 20.0, 25.0, 35.0]; // f_cu > 25
+    coverRequiredMm = (c.fcu <= 25 ? lowGrade : highGrade)[cls - 1];
+    coverOk = c.cover >= coverRequiredMm;
+    coverCheck = coverOk
+        ? 'OK ${_n(c.cover)} >= ${_n(coverRequiredMm)} mm '
+              '(Table 4-13, p.4-72, class ${_n(cls.toDouble())})'
+        : 'FAIL ${_n(c.cover)} < ${_n(coverRequiredMm)} mm '
+              '(Table 4-13, p.4-72, class ${_n(cls.toDouble())})';
+  }
+
   // Shear of a shear wall, cl 6-8-3-5, printed pp.6-92/6-93 (PDF 285/286).
   //
   // The engine never checked shear. The sheet has no shear column at all, so the
@@ -1005,6 +1044,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
     mcb: mcb,
     p0: p0,
     mCap: mCap,
+    coverRequiredMm: coverRequiredMm,
+    coverOk: coverOk,
+    coverCheck: coverCheck,
     shearAlphaC: shearAlphaC,
     shearQMax: shearQMax,
     shearQAct: shearQAct,
