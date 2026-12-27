@@ -1857,6 +1857,32 @@ const Map<String, String> _ar = {
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
   'ELEVATION': 'الواجهة',
+  // The schedule column's own words. The roles (bottom, links, main, dowels…)
+  // are already in this file for the walls' rows; these are the four headers,
+  // the word for a row with no number, and the steel line.
+  'MARK': 'العلامة',
+  // The stair's rows: where each bar sits, in the drawing's own words.
+  'distribution, across the flight': 'توزيع، بعرض القلبة',
+  'hanger at each riser, two per step': 'معلّق عند كل قائمة، اتنين لكل درجة',
+  'landing bottom, both ways': 'بسطة سفلية، في الاتجاهين',
+  'landing top over the flight edge': 'بسطة علوية على حرف القلبة',
+  'main bars, two per step, along the slope, into both landings':
+      'أسياخ رئيسية، اتنين لكل درجة، على الميل، وداخلة في البسطتين',
+  'main top over the support, turned down at the free end':
+      'رئيسي علوي على الركيزة، متنزّل عند الطرف الحر',
+  'nominal bottom mesh, no sagging moment in a cantilever':
+      'شبكة سفلية اسمية، مفيش عزم موجب في الكابولي',
+  'nosing bar, one per step, practice — no clause':
+      'سيخ نائمة، واحد لكل درجة، عُرف — مفيش بند',
+  'top distribution, across the flight': 'توزيع علوي، بعرض القلبة',
+  'top over the support, both ends': 'علوي على الركيزة، الطرفين',
+  'upper landing bottom, straight into the flight':
+      'بسطة علوية سفلية، داخلة في القلبة على استقامتها',
+  'BAR': 'السيخ',
+  'CUT': 'الطول',
+  'not counted': 'غير معدود',
+  'steel {0} kg': 'الحديد {0} kg',
+  'horizontal, each face': 'أفقي، كل وش',
   'The 2025 print has no design clause for stairs: the flight is a one-way solid slab':
       'طبعة ٢٠٢٥ مالهاش بند تصميم للسلالم: القلبة بلاطة صلبة باتجاه واحد',
   'under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.':

@@ -483,7 +483,7 @@ class SheetComposer {
         return;
       }
       doc.text(
-        '${s.code} - ${s.kind}',
+        frame.language.say('{0} - {1}', [s.code, frame.language.say(s.kind)]),
         x: left,
         y: y,
         heightMm: frame.u(3.6),
@@ -498,23 +498,24 @@ class SheetComposer {
 
       // The header, at the x of each column's own numbers, so a number is read
       // under its own word.
-      doc.text('MARK', x: left, y: y, heightMm: frame.u(2.2), layer: _textLayer);
+      doc.text(frame.language.say('MARK'),
+          x: left, y: y, heightMm: frame.u(2.2), layer: _textLayer);
       doc.text(
-        'BAR',
+        frame.language.say('BAR'),
         x: left + frame.u(_colBar),
         y: y,
         heightMm: frame.u(2.2),
         layer: _textLayer,
       );
       doc.text(
-        'CUT',
+        frame.language.say('CUT'),
         x: left + frame.u(_colCut),
         y: y,
         heightMm: frame.u(2.2),
         layer: _textLayer,
       );
       doc.text(
-        'No.',
+        frame.language.say('No.'),
         x: left + frame.u(_colNo),
         y: y,
         heightMm: frame.u(2.2),
@@ -537,7 +538,7 @@ class SheetComposer {
         y -= frame.u(4.2);
         doc.text(r.mark, x: left, y: y, heightMm: frame.u(2.4), layer: _textLayer);
         doc.text(
-          r.counted ? r.barLabel : 'not counted',
+          r.counted ? r.barLabel : frame.language.say('not counted'),
           x: left + frame.u(_colBar),
           y: y,
           heightMm: frame.u(2.4),
@@ -564,7 +565,13 @@ class SheetComposer {
         }
         // Where the bar sits, under its own mark: a row read off the table is
         // placed on the drawing by this line, not by the mark alone.
-        final under = r.counted ? r.role : r.cannotCount;
+        // The engine writes the role in English and does not know a language
+        // exists; the plate asks the dictionary for it. One key per role, shared
+        // by every element's column, so a beam and a wall do not name the same
+        // bar two ways.
+        final under = frame.language.say(
+          r.counted ? r.role : r.cannotCount,
+        );
         y -= frame.u(3.4);
         y = _wrapped(doc, under, left, y, frame.u(1.9), widthMm);
         y -= frame.u(0.8);
@@ -572,7 +579,7 @@ class SheetComposer {
 
       y = _wrapped(
         doc,
-        'steel ${s.totalKg.toStringAsFixed(1)} kg',
+        frame.language.say('steel {0} kg', [s.totalKg.toStringAsFixed(1)]),
         left,
         y,
         frame.u(2.2),

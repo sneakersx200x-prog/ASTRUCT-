@@ -11,11 +11,5 @@
 #
 # 9 lines, 27 December 2026 (No. left: it is a symbol, not a word).
 3.20 m high
-BAR
-CUT
-MARK
 WALL DETAILS
-horizontal, each face
 per wall, 200 mm thick, 5.00 m long,
-steel 278.8 kg
-vertical, each face
