@@ -18,6 +18,53 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The two inputs an element adds for a check that cannot run without them,
+  // and the words a field uses to say what is wrong with what was typed.
+  'Service axial load on the cap': 'حمل الخدمة الرأسي على الكاب',
+  'Bearing width of the support': 'عرض ركيزة الارتكاز',
+  'No {0}: the check that needs it is not computed.': 'مفيش {0}: الفحص اللي محتاجه مش محسوب.',
+  '{0} is not a number.': '{0} مش رقم.',
+  'The value {0} of {1} is outside the range {2} to {3} {4}.': 'القيمة {0} من {1} خارج المدى من {2} لـ{3} {4}.',
+  'The project has not entered what this design needs: {0}':
+      'المشروع مامدخلش اللي التصميم ده محتاجه: \u2068{0}\u2069',
+  'Not enough capacity at the spacing the clause allows: needed {0}, the spacing gives {1}, short {2}':
+      'السعة مش كفاية على المسافة اللي البند بيسمح بها: المطلوب \u2068{0}\u2069، والمسافة بتوفر \u2068{1}\u2069، والنقص \u2068{2}\u2069',
+  'The sizing loop did not settle in {0} passes of {1}: the section was still growing, so the load on it is short by its own last increment':
+      'حلقة التحجيم ماستقرتش في \u2068{0}\u2069 باش من \u2068{1}\u2069: القطاع كان لسه بيكبر، فالحمل عليه ناقص بآخر زيادة وزن ذاتي',
+  'The value {0} is outside the range this design works in, up to {1}':
+      'القيمة \u2068{0}\u2069 خارج المدى اللي التصميم بيشتغل فيه، لحد \u2068{1}\u2069',
+  'There is nothing to design this member from: {0}':
+      'مفيش حاجة يتصمم منها العنصر ده: \u2068{0}\u2069',
+  'The design is refused: {0}': 'التصميم مرفوض: \u2068{0}\u2069',
+  'Workspace': 'مساحة العمل',
+  'Output': 'المخرجات',
+  'Grid & layout': 'الشبكة والمسقط',
+  'Quantities (BOQ)': 'حصر الكميات',
+  'Concrete mix': 'الخلطة الخرسانية',
+  'Code tables': 'جداول الكود',
+  'Details': 'تفاصيل',
+  'Hide details': 'اخفي التفاصيل',
+  'No space left on the phone. Free some space, then save again.':
+      'مفيش مساحة على الموبايل. فضّي شوية مساحة وجرّب تحفظ تاني.',
+  'The app is not allowed to write to that folder.': 'التطبيق مش مسموح له يكتب في المجلد ده.',
+  'The folder is not there any more.': 'المجلد مش موجود خلاص.',
+  'The save did not complete.': 'الحفظ مكملش.',
+  // The projects screen: the one place a project is made, opened, renamed or
+  // deleted.
+  'Create': 'إنشاء',
+  'Rename': 'غيّر الاسم',
+  'Cancel': 'إلغاء',
+  'Dismiss': 'اقفل',
+  'Rename project': 'غيّر اسم المشروع',
+  'Last saved {0}': 'آخر حفظ {0}',
+  'A project is created here and nowhere else.': 'المشروع بيتعمل من هنا وبس.',
+  'No building yet: the project holds no geometry': 'لسه مفيش مبنى: المشروع مفيهوش هندسة',
+  'Floors {0} · width {1} m · depth {2} m': 'أدوار {0} · العرض {1} م · العمق {2} م',
+  'Delete {0}? Its file is removed from the phone.': 'تمسح {0}؟ الملف هيتشال من الموبايل.',
+  // The project store: a save's own words, and the name a project gets before
+  // he names it.
+  'Saved': 'اتحفظ',
+  'Could not {0}. Path: {1}. Reason: {2}': 'مقدرتش أكمل: {0}. المسار: {1}. السبب: {2}',
   'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 3-4-1 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74]), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
       'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'Common practice, not a clause: residential stairs usually 25 to 30 per cent, commercial 30 to 40. The number is yours to set.': 'ممارسة شائعة مش بند: السلم السكني عادةً ٢٥ لـ٣٠ في المية، والإداري ٣٠ لـ٤٠. والرقم اختيارك.',
@@ -449,8 +496,8 @@ const Map<String, String> _ar = {
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu is not known: the Loads screen has a box empty, so no panel is designed here': 'غير متحقق — لا يستخدم للتصميم النهائي\nwu غير معروف: في شاشة الأحمال خانة فارغة، فلا تصمم بلاطة هنا',
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², the project\'s own design load': 'غير متحقق — لا يستخدم للتصميم النهائي\n\u2068wu\u2069 = {0} ك.نيوتن/م²، حمل التصميم الخاص بالمشروع',
   'Q max at the service load against Q allowable. The allowable is a geotechnical input and the service load is an input, so nothing here is converted.': 'أقصى Q عند حمل الخدمة مقابل Q المسموح. المسموح مدخل جيوتقني وحمل الخدمة مدخل، فلا شيء هنا محول.',
-  'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
-  'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
+  'No {0} ({1}): the allowable capacity is a service value and the ultimate load is not one. Q max is {2} kN at the ultimate load. Enter it on the cap screen; converting P_u is a guessed service load.': 'مفيش {0} ({1}): القدرة المسموحة قيمة خدمة والحمل النهائي مش قيمة خدمة. أقصى Q هو {2} ك.نيوتن عند الحمل النهائي. أدخله على شاشة الكاب؛ تحويل P_u حمل خدمة مخمن.',
+  'No {0} ({1}), so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'مفيش {0} ({1})، فمش ممكن قراءة الرفع. الحمل النهائي كمان مابيحسمهاش: الرفع ظاهرة خدمة.',
   'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel for the tension moment, and this engine does not design it: the cap is not checked until that steel is designed or the uplift is removed.': 'خازوق تحت رفع مقداره {0} ك.نيوتن. البند 6-7-5-1-3 يطلب حديدا علويا لعزم الشد، وهذا المحرك لا يصممه: القاعدة لا تفحص حتى يصمم ذلك الحديد أو يزال الرفع.',
   'the member {0} ends at ({1}, {2}) with no column there: nothing carries that end':
       'العضو {0} ينتهي عند ({1}, {2}) ولا عمود هناك: لا شيء يحمل هذه النهاية',
@@ -732,9 +779,9 @@ const Map<String, String> _ar = {
       'نسبة الأحمال الميتة إلى الحية، من صفحة الأحمال',
   'the footing haunch thickness': 'شطفة القاعدة',
   'The concrete grade is the project\'s, entered once and read by every element: it is on the slab screen with f_y. The cover is the cover module\'s, on the inputs screen. Enter the grade and the flight is designed; nothing here is designed on a default.': 'رتبة الخرسانة هي رتبة المشروع، تدخل مرة ويقرأها كل عنصر: هي على شاشة البلاطة مع fy، والغطاء غطاء وحدة الغطاء على شاشة المدخلات. أدخل الرتبة فيصمم القلبة؛ ولا شيء هنا يصمم على قيمة افتراضية.',
-  'مش مدخلة: {0}.\nNo footing is designed yet: the depth, the steel and the pressure all come from these values. Enter them and the design appears; the haunch thickness is on the INPUTS tab.': 'مش مدخلة: \u2068{0}\u2069.\nلا تصمم قاعدة بعد: العمق والحديد والضغط كلها تأتي من هذه القيم. أدخلها فيظهر التصميم؛ وسمك الحوش على تبويب المدخلات.',
+  'No footing is designed yet: the depth, the steel and the pressure all come from these values. Enter them and the design appears; the haunch thickness is on the INPUTS tab.': 'مش مدخلة: \u2068{0}\u2069.\nلا تصمم قاعدة بعد: العمق والحديد والضغط كلها تأتي من هذه القيم. أدخلها فيظهر التصميم؛ وسمك الحوش على تبويب المدخلات.',
   'This stair is not detailed: {0} is not entered. The grade is the project\'s and the cover is the cover module\'s, so the stair waits for them rather than designing on a number of its own.': 'هذا السلم غير مفصل: \u2068{0}\u2069 غير مدخل. الرتبة رتبة المشروع والغطاء من وحدة الغطاء، فالسلم ينتظرهما بدل أن يصمم على رقم من عنده.',
-  'مش مدخلة: {0}. No footing is scheduled, because a footing is sized on a number the project does not hold: {1}. The bearing pressure comes from the soil report and the grades from the project, and both are entered on the footings screen. A pad printed on a value nobody entered is a pad for another building, so none is printed.': 'مش مدخلة: \u2068{0}\u2069. لا تجدول قاعدة، لأن القاعدة تقدر على رقم لا يحمله المشروع: \u2068{1}\u2069. ضغط التحمل من تقرير التربة والرتب من المشروع، وكلاهما يدخل على شاشة القواعد. قاعدة تطبع على قيمة لم يدخلها أحد هي قاعدة لمبنى آخر، فلا تطبع.',
+  'No footing is scheduled, because a footing is sized on a number the project does not hold: {1}. The bearing pressure comes from the soil report and the grades from the project, and both are entered on the footings screen. A pad printed on a value nobody entered is a pad for another building, so none is printed.': 'مش مدخلة: \u2068{0}\u2069. لا تجدول قاعدة، لأن القاعدة تقدر على رقم لا يحمله المشروع: \u2068{1}\u2069. ضغط التحمل من تقرير التربة والرتب من المشروع، وكلاهما يدخل على شاشة القواعد. قاعدة تطبع على قيمة لم يدخلها أحد هي قاعدة لمبنى آخر، فلا تطبع.',
   'fcu {0} and fy {1} are this project\'s grades, the same two the beams and columns of this set are designed on.': 'fcu \u2068{0}\u2069 و fy \u2068{1}\u2069 هما رتبتا هذا المشروع، وهما نفس الرتبتين اللتين صممت عليهما كمرات وأعمدة هذا الجدول.',
   'fcu {0} and fy {1} are this project\'s grades: the same two the beams, columns and slabs of this set are designed on, not a stair default.': 'fcu \u2068{0}\u2069 و fy \u2068{1}\u2069 هما رتبتا هذا المشروع: نفس الرتبتين اللتين صممت عليهما كمرات وأعمدة وبلاطات هذا الجدول، لا قيمة افتراضية للسلم.',
   'elements counted': 'عناصر محسوبة',
@@ -1114,7 +1161,7 @@ const Map<String, String> _ar = {
   'Tie cut length, one': 'طول الكانة الواحدة',
   'THE TIE': 'الكانة',
   'LAP': 'تراكب',
-  'The first tie sits half an end spacing off the face - {0} mm here - so it is not on the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited clause; it changes no quantity, because the zone takes the same number of ties.': 'أول كانة على نصف تباعد الطرف من الوجه — {0} مم هنا — عشان ما تبقاش على وش الكمرة اللي بيعدي فيه حديد الكمرة نفسه. والنسخة المطبوعة اللي عندنا من 2025 مش بتحدد البعد ده صريح، فهو أصل تفصيل مش بند كود، ومش بيغير أي كمية لأن المنطقة بتاخد نفس عدد الكانات.',
+  'The first tie sits half an end spacing off the face - {0} mm here - so it is not on the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no explicit dimension for this, so it is a detailing principle (a detailing principle), not a cited clause; it changes no quantity, because the zone takes the same number of ties.': 'أول كانة على نصف تباعد الطرف من الوجه — {0} مم هنا — عشان ما تبقاش على وش الكمرة اللي بيعدي فيه حديد الكمرة نفسه. والنسخة المطبوعة اللي عندنا من 2025 مش بتحدد البعد ده صريح، فهو أصل تفصيل مش بند كود، ومش بيغير أي كمية لأن المنطقة بتاخد نفس عدد الكانات.',
   'tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m':
       'كانة {0} بتباعد {1}/{2}   ·   عدد {3}   ·   {4} م',
   'square': 'مربعة',
@@ -1122,13 +1169,13 @@ const Map<String, String> _ar = {
   'circular': 'دائرية',
   '{0} closed tie, {1} x {2} mm outside, {3} mm cover, hooked on the corner bar.': 'كانة مقفولة {0}، {1} × {2} مم من الخارج، غطاء {3} مم، والقفل ملفوف على سيخ الركن.',
   'closed tie, {0}, hook {1}°': 'كانة مقفولة {0}، الخطاف {1}°',
-  '{0} at {1} centres in the middle of the storey and {2} over the confinement length at each end, {3} ties in all, which is the lap zone at the bottom of every storey. The hooks change corner from one tie to the next, so the column is not tied on one face all the way up (أصل تفصيل).': '{0} بتباعد {1} في وسط الدور و{2} على طول الإحاطة عند كل طرف، و{3} كانة في العمود كله، وهو منطقة وصل الحديد في أسفل كل دور. والقفل بيتنقل ركن من كانة للتانية، فمافيش وش عمود مربوط على طول (أصل تفصيل).',
+  '{0} at {1} centres in the middle of the storey and {2} over the confinement length at each end, {3} ties in all, which is the lap zone at the bottom of every storey. The hooks change corner from one tie to the next, so the column is not tied on one face all the way up (a detailing principle).': '{0} بتباعد {1} في وسط الدور و{2} على طول الإحاطة عند كل طرف، و{3} كانة في العمود كله، وهو منطقة وصل الحديد في أسفل كل دور. والقفل بيتنقل ركن من كانة للتانية، فمافيش وش عمود مربوط على طول (أصل تفصيل).',
   'Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a storey; {5} storeys plus the closing tie is {6}, the count above.': 'في الدور الواحد: {0} كانة في كل منطقة تكثيف بتباعد {1} مم، و{2} في الوسط بتباعد {3} مم، أي {4} كانة للدور؛ و{5} أدوار زائد كانة الغلق تساوي {6}، وهو العدد في الجدول فوق.',
   'inner tie, weight only': 'كانة داخلية، وزن فقط',
   'inner ties, {0} per set at 0.6 of the outer':
       'كانات داخلية، {0} في كل طقم، 0.6 من وزن الخارجية',
   'The hook: a closed tie with a 135° bend and a 10Ø straight return, ECP 203-2025 fig. 4-24, page 4-54. His workbook keeps a 75 mm floor on the return as well; it does not bind at the Ø8 tie these columns use, and it is carried so the cut length is his cell\'s number.': 'القفل: كانة مقفولة بزاوية \u2068135°\u2069 وطول رجوع \u206810Ø\u2069، الكود المصري \u2068203-2025\u2069 شكل \u20684-24\u2069 صفحة \u20684-54\u2069. وشيت المهندس يحتفظ بحد أدنى \u206875\u2069 مم للرجوع أيضا، وهو لا يحكم عند كانة \u2068Ø8\u2069 المستخدمة في هذه الأعمدة، ومحمول هنا حتى يكون طول القص هو رقم خانته هو لا رقما آخر.',
-  'The net width and depth are the section less two covers, measured on the outside face of the tie. That is a detailing convention (أصل تفصيل), not a code clause: measured on the bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long rather than short, which is the safe direction for a tie that has to close.': 'العرض والعمق الصافي هو القطاع ناقص غطاءين، مقاسا على الوجه الخارجي للكانة. وهذا أصل تفصيل وليس بندا في الكود: لو قيس على محور السيخ لكان القص أقصر بمقدار \u20684Ø\u2069. والمقاس من الخارج يجعل طول القص أطول لا أقصر، وهو الاتجاه الآمن لكانة لازم تقفل.',
+  'The net width and depth are the section less two covers, measured on the outside face of the tie. That is a detailing convention (a detailing principle), not a code clause: measured on the bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long rather than short, which is the safe direction for a tie that has to close.': 'العرض والعمق الصافي هو القطاع ناقص غطاءين، مقاسا على الوجه الخارجي للكانة. وهذا أصل تفصيل وليس بندا في الكود: لو قيس على محور السيخ لكان القص أقصر بمقدار \u20684Ø\u2069. والمقاس من الخارج يجعل طول القص أطول لا أقصر، وهو الاتجاه الآمن لكانة لازم تقفل.',
   'The spacings and the count are the column engine\'s, from the code\'s spacing limits; this detail does not re-derive them. The cover is the cover cell above, and the fire check against Table 2-28 is the one on this card.': 'التباعدات والعدد من محرك الأعمدة، من حدود التباعد في الكود؛ وهذا التفصيل لا يعيد اشتقاقها. والغطاء هو خانة الغطاء أعلاه، وفحص الحريق على جدول \u20682-28\u2069 هو المكتوب على هذا الكارت.',
   'The inner ties carry no printed length: his workbook counts each one as 0.6 of the outer tie\'s weight rather than as a length of bar, and this table reproduces his number instead of inventing a length that would disagree with his steel total.': 'الكانات الداخلية بلا طول مطبوع: شيت المهندس يحسب كل واحدة \u20680.6\u2069 من وزن الكانة الخارجية، لا كطول سيخ، وهذا الجدول ينقل رقمه بدل اختراع طول يخالف إجمالي حديده.',
   'Concrete': 'الخرسانة',
@@ -1335,7 +1382,7 @@ const Map<String, String> _ar = {
   'SAMPLE INPUT': 'مدخلات عيّنة',
   'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}: short {2} mm, so it needs a hook the app has not detailed: REVIEW.': 'بطول التماسك في الكود يحتاج نفس السيخ \u2068{0}\u2069 مم عند \u2068η 1.30\u2069 والمتاح \u2068{1}\u2069: ناقص \u2068{2}\u2069 مم، فهو يحتاج خطافا لم يفصله التطبيق: مراجعة.',
   'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}, so it clears it.': 'بطول التماسك في الكود يحتاج نفس السيخ \u2068{0}\u2069 مم عند \u2068η 1.30\u2069 والمتاح \u2068{1}\u2069، فهو يجتازه.',
-  'the app has no stair design, so there is no bar to count; his workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يعد؛ وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية تستشهد ب \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069) وتخرج حكما، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no stair design, so there is no bar to count; his workbook designs stairs on tab 29, a real design sheet that cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يعد؛ وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية تستشهد ب \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069) وتخرج حكما، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
   'A stair module would need four things the app does not have: the flight geometry, the loads, the design itself, and the bar layout rules.': 'موديول السلالم يحتاج أربعة أشياء ليست في التطبيق: هندسة القلبة، والأحمال، والتصميم نفسه، وقواعد توزيع الحديد.',
   'A row that prints no number says which of these it is, in the label it carries:': 'السطر الذي لا يطبع رقما يقول أي واحد من هؤلاء هو، في العلامة التي يحملها:',
   'the app has no design for that element yet, and the row names the workbook tab where his does design it': 'التطبيق ليس عنده تصميم لهذا العنصر بعد، والسطر يسمي ورقة الشيت التي يصممها عليها هو',
@@ -1354,10 +1401,10 @@ const Map<String, String> _ar = {
   'The cap\'s bottom bars are counted in one direction only: the engine sizes one direction, and a second direction would be a number this file invented.': 'حديد القاع محسوب في اتجاه واحد فقط: المحرك يصمم اتجاها واحدا، واتجاه ثان سيكون رقما من تأليف هذا الملف.',
   'The top marks are two strips, one at each support the bars serve, so the count of a top row is the strip count times two.': 'حديد العلو شريحتان، واحدة عند كل ركيزة يخدمها الحديد، فعدد سطر العلو ضعف عدد الشرائح.',
   'This cap is the app\'s sample input, not a cap in the building: the app has no pile-cap geometry from the model yet, so these bars are the engine\'s answer for that sample and do not pass for the building\'s own.': 'هذه القاعدة مدخل عيّنة داخل التطبيق، لا قاعدة في المبنى: التطبيق ليس عنده هندسة قاعدة خازوقية من الموديل بعد، فهذا الحديد جواب المحرك عن تلك العيّنة ولا يصلح أن يمر كأنه حديد المبنى.',
-  'neither product designs a tank: his workbook has no tank design sheet at all, only an isolated calculator inside tab 23 «\u2068\u2068Engineering Formula Library\u2069\u2069» whose own header says it reads from and feeds nothing (tab 26 «\u2068Chart\u2069» displays it and tab 16 «القطاعات \u2068Sections\u2069» draws it). There is nothing to schedule in either product, and no number is invented for it': 'لا أحد من المنتجين يصمم خزانا: شيت المستخدم ليس فيه ورقة تصميم خزان أصلا، بل حاسبة منفصلة داخل تبويب \u206823\u2069 «\u2068\u2068Engineering Formula Library\u2069\u2069» ورأسها نفسه يقول إنها تقرأ من غيرها ولا تغذي شيئا (تبويب \u206826\u2069 «\u2068Chart\u2069» يعرضها وتبويب \u206816\u2069 «القطاعات \u2068Sections\u2069» يرسمها). فلا شيء يجدول في أي من المنتجين، ولا يؤلف له رقم.',
+  'neither product designs a tank: his workbook has no tank design sheet at all, only an isolated calculator inside tab 23 whose own header says it reads from and feeds nothing (tab 26 displays it and tab 16 draws it). There is nothing to schedule in either product, and no number is invented for it': 'لا أحد من المنتجين يصمم خزانا: شيت المستخدم ليس فيه ورقة تصميم خزان أصلا، بل حاسبة منفصلة داخل تبويب \u206823\u2069 «\u2068\u2068Engineering Formula Library\u2069\u2069» ورأسها نفسه يقول إنها تقرأ من غيرها ولا تغذي شيئا (تبويب \u206826\u2069 «\u2068Chart\u2069» يعرضها وتبويب \u206816\u2069 «القطاعات \u2068Sections\u2069» يرسمها). فلا شيء يجدول في أي من المنتجين، ولا يؤلف له رقم.',
   'the wall design produced no steel area, so there is nothing to count; the row is blocked on the wall chooser as well': 'تصميم الحافة لم ينتج مساحة حديد، فلا يوجد ما يعد؛ والسطر موقوف على منتقي الحوائط كذلك',
-  'the app has no hollow-block slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات \u2068Slabs\u2069», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم بلاطة هولوك بلوك بعد، فلا يوجد ما يعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات \u2068Slabs\u2069»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
-  'the app has no waffle slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات \u2068Slabs\u2069», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم بلاطة وافل بعد، فلا يوجد ما يعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات \u2068Slabs\u2069»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no hollow-block slab design yet, so there is nothing to count; his workbook designs it on tab 6, one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم بلاطة هولوك بلوك بعد، فلا يوجد ما يعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات \u2068Slabs\u2069»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no waffle slab design yet, so there is nothing to count; his workbook designs it on tab 6, one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم بلاطة وافل بعد، فلا يوجد ما يعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات \u2068Slabs\u2069»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
   'the app has no slab panel design yet for this panel, so there is nothing to count; his workbook designs slab systems on {0}, so this is a gap in the app': 'التطبيق ليس عنده تصميم بلاطة لهذه اللوحة بعد، فلا يوجد ما يعد؛ وشيته يصمم أنظمة البلاطات على {0}، فهذه ثغرة في التطبيق',
   'Pile cap': 'قاعدة خازوقية',
   'Deflection, total': 'الترخيم، الكلي',
@@ -2638,11 +2685,11 @@ const Map<String, String> _ar = {
       'مفيش حاجة فوق حدها؛ {0} ما اتحسبوش وكل واحد منهم مذكور تحت.',
   'Every check is within its limit, and every one is named below.':
       'كل الفحوصات جوه حدودها، وكل واحد منها مذكور تحت.',
-  'مش مدخلة: {0}. No cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.': 'مش مدخلة: ⁨{0}⁩. مفيش هامة خوازيق بتتجدول: قدرة التحمل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فهامة من غير رتبها مفيش حديد يتعد. تدخلهم من شاشة هامة الخوازيق.',
-  'مش مدخلة: {0}. No combined footing is scheduled: its size comes from the soil report\'s bearing pressure and its steel from the two grades, and the project holds none of them for it yet.': 'مش مدخلة: ⁨{0}⁩. مفيش قاعدة مشتركة بتتجدول: مقاسها جاي من ضغط التحمل في تقرير الجسات وحديدها من الرتبتين، والمشروع لسه مش حامل ولا واحدة منهم.',
-  'مش مدخلة: {0}.\nNo combined footing is designed. The bearing pressure is the soil report\'s and the project holds it once, on the footings screen; the two grades are the project\'s. A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until they are entered.': 'مش مدخلة: ⁨{0}⁩.\nمفيش قاعدة مشتركة متصممة. ضغط التحمل بتاع تقرير الجسات والمشروع حامله مرة واحدة على شاشة القواعد؛ والرتبتين بتوع المشروع. قاعدة متقاسة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش حاجة بتترسم لحد ما تدخلهم.',
+  'No cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.': 'مش مدخلة: ⁨{0}⁩. مفيش هامة خوازيق بتتجدول: قدرة التحمل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فهامة من غير رتبها مفيش حديد يتعد. تدخلهم من شاشة هامة الخوازيق.',
+  'No combined footing is scheduled: its size comes from the soil report\'s bearing pressure and its steel from the two grades, and the project holds none of them for it yet.': 'مش مدخلة: ⁨{0}⁩. مفيش قاعدة مشتركة بتتجدول: مقاسها جاي من ضغط التحمل في تقرير الجسات وحديدها من الرتبتين، والمشروع لسه مش حامل ولا واحدة منهم.',
+  'No combined footing is designed. The bearing pressure is the soil report\'s and the project holds it once, on the footings screen; the two grades are the project\'s. A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until they are entered.': 'مش مدخلة: ⁨{0}⁩.\nمفيش قاعدة مشتركة متصممة. ضغط التحمل بتاع تقرير الجسات والمشروع حامله مرة واحدة على شاشة القواعد؛ والرتبتين بتوع المشروع. قاعدة متقاسة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش حاجة بتترسم لحد ما تدخلهم.',
   'q allowable: entered by you — the soil report\'s value belongs here. f_cu, f_y: the project\'s. gamma_f 1.4, gamma_c 1.5: the code\'s, not yours to set.': 'ضغط التحمل المسموح: بتدخله إنت، وقيمة تقرير الجسات مكانها هنا. fcu و fy: بتوع المشروع. γf = 1.4 و γc = 1.5: بتوع الكود، مش من حقك تغيرها.',
-  'مش مدخلة: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: ⁨{0}⁩.\nمفيش هامة خوازيق متصممة: قدرة التحمل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. تدخلهم من شاشة البلاطة مع fy، والفحوص تتملي.',
+  'No pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: ⁨{0}⁩.\nمفيش هامة خوازيق متصممة: قدرة التحمل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. تدخلهم من شاشة البلاطة مع fy، والفحوص تتملي.',
   // The tools section. Every label on it, because it is the one page whose
   // whole content is words: a card whose subtitle stayed English in an Arabic
   // app would be the page half-translated in the place that is easiest to read.
@@ -4048,6 +4095,95 @@ const Map<String, String> _ar = {
   'Structural plan': 'المسقط الإنشائي',
   'Material cost': 'تكلفة المواد',
 
+  // The quantities and materials layer: the bill's five families and the lines
+  // under them, the cost card's six materials, the bricks of
+  // جدول Tables B146:G151, and the inputs a new project must enter before it
+  // has a bill. The English side is the key, so the label a test asserts on is
+  // the label the page prints.
+  'CONCRETE': 'الخرسانة',
+  'FORMWORK': 'الشدات',
+  'EARTHWORK': 'الحفر والردم',
+  'SETTING OUT': 'التوقيع',
+  'Footings, reinforced': 'القواعد المسلحة',
+  'Footings, plain (lean)': 'القواعد العادية (النظافة)',
+  'Concrete, total': 'إجمالي الخرسانة',
+  'Steel, total': 'إجمالي حديد التسليح',
+  'Formwork, footings': 'شدات القواعد',
+  'Formwork, pile cap': 'شدات قاعدة الخازوق',
+  'Formwork, total': 'إجمالي الشدات',
+  'Excavation': 'الحفر',
+  'Backfill': 'الردم',
+  'Footing plan area': 'مساحة القواعد في المسقط',
+  'Red brick 25x12x6': 'طوب أحمر 25×12×6',
+  'Solid cement 20x10x6': 'طوب أسمنتي مصمت 20×10×6',
+  'Hollow 40x20x20': 'طوب أسمنتي مفرغ 40×20×20',
+  'Hollow 40x10x20': 'طوب أسمنتي مفرغ 40×10×20',
+  'AAC 60x20x25': 'طوب خفيف AAC 60×20×25',
+  'Hollow red 25x12x12': 'طوب أحمر مفرغ 25×12×12',
+  // What a new project has to enter, in his workbook's own words:
+  // المدخلات Inputs C71 to C87, C122 and C123.
+  'the openings percentage': 'نسبة الفتحات',
+  'the external wall brick': 'نوع طوب الحوائط الخارجية',
+  'the internal wall brick': 'نوع طوب الحوائط الداخلية',
+  'the external wall thickness': 'سمك الحوائط الخارجية',
+  'the internal wall thickness': 'سمك الحوائط الداخلية',
+  'the wall height': 'ارتفاع الحائط',
+  'the internal wall length per square metre':
+      'طول الحوائط الداخلية لكل متر مربع من البلاطة',
+  'the plaster thickness': 'سمك المحارة',
+  'the floor mortar thickness': 'سمك مونة الأرضيات',
+  'the sand fill thickness': 'سمك رمل الردم تحت البلاط',
+  'the masonry mortar': 'مونة المباني',
+  'the plaster mortar': 'مونة المحارة',
+  'the concrete mix': 'خلطة الخرسانة',
+  // The mix block, المدخلات Inputs C108:C121.
+  'the slump class': 'درجة التشغيل (الهبوط)',
+  'the maximum aggregate size': 'أقصى مقاس للركام',
+  'the standard deviation': 'الانحراف المعياري',
+  'the sand percentage': 'نسبة الرمل',
+  'the minimum cement content': 'أقل محتوى أسمنت',
+  'the cement specific gravity': 'الكثافة النوعية للأسمنت',
+  'the sand specific gravity': 'الكثافة النوعية للرمل',
+  'the gravel specific gravity': 'الكثافة النوعية للزلط',
+  'the sand bulk density': 'الكثافة الظاهرية للرمل',
+  'the gravel bulk density': 'الكثافة الظاهرية للزلط',
+  'the entrapped air': 'نسبة الهواء المحبوس',
+  'the k of f_cm': 'المعامل k في f_cm',
+  'the maximum water/cement ratio': 'أقصى نسبة ماء إلى أسمنت',
+  'the admixture percentage': 'نسبة الإضافات',
+
+  'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 4-3-1-3 on p.4-63 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74], 4-3-1-4 on p.4-63), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
+      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
+  'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
+  'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
+  'Tie capacity': 'مقاومة الشداد',
+  'Node capacity': 'مقاومة العقدة',
+  'Strut angle to the member axis': 'زاوية ميل الضاغط على محور العنصر',
+  'the strut is not steeper than 26 degrees to the axis':
+      'يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر',
+  'the beam has no concrete or steel grade, and the crack width follows both':
+      'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
+  'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
+      'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
+  'the service moment is not held, so there is nothing that cracks the section':
+      'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+  // The two sentences a source carries when the code is silent. They print on
+  // a card and in a report, so they live here and the engine passes the key.
+  'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':
+      'الكود ساكت عن طبقة الخرسانة العادية: الأبواب ١..٩ اتفحصت ومفيش باب عنها. المقاس عُرف تنفيذي، مش فحص كود',
+  'the 2025 code has no tank or silo chapter; the previous edition is not in our hands, so its silence is not checked':
+      'كود ٢٠٢٥ مالوش باب للخزانات ولا الصوامع؛ والطبعة السابقة مش في إيدينا فسكوتها مش متحقق',
+  // The deep-beam notes: a sentence with a number in it, so a slot rather than
+  // a fixed string, and both languages here rather than in the engine.
+  'l/d = {0} is at or under {1}': 'l/d = {0} عند {1} أو أقل',
+  'l/d = {0} is over {1}: an ordinary beam, and the clause does not apply':
+      'l/d = {0} أكبر من {1}: كمرة عادية والبند ماينطبقش',
+  'q_u = Q_u/(b g) with g = {0} mm, Eq [4-56-أ]; the ceiling is Eq (4-27) times delta_d = {1}, Eq [4-56-ب]':
+      'q_u = Q_u/(b g) بحيث g = {0} مم، معادلة [4-56-أ]؛ والسقف هو معادلة (4-27) مضروبة في delta_d = {1}، معادلة [4-56-ب]',
+  'Eq (4-29) times delta_dc = {0}, capped at 0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]':
+      'معادلة (4-29) مضروبة في delta_dc = {0}، بسقف 0.30 sqrt(f_cu/gamma_c)، معادلة [4-56-د]',
+  'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 sqrt(f_cu/gamma_c); split delta_h {0} and delta_v {1}':
+      'q_su = q_u - q_cu(المتشققة)، معادلة [4-56-هـ]، بسقف 0.23 sqrt(f_cu/gamma_c)؛ والتوزيع delta_h {0} و delta_v {1}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4258,6 +4394,31 @@ String trf(String en, List<String> args) {
   return isArabic ? ltrRefs(s) : s;
 }
 
+/// The Arabic twin of a key, with its slots filled, whatever the page's
+/// language is now.
+///
+/// [trf] answers in the reader's language, which is right for a screen and wrong
+/// for a result row that carries both sides: a `Check` built while the page was
+/// English would hold the English sentence in its Arabic field. A row that keeps
+/// both languages asks this for the Arabic one and [enf] for the English one.
+String arf(String en, List<String> args) {
+  var s = _ar[en] ?? en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
+/// The English side of a key with its slots filled: the key itself, since the
+/// dictionary is keyed by the English sentence.
+String enf(String en, List<String> args) {
+  var s = en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
 /// An Arabic name inside a Latin sentence.
 ///
 /// Wrapped in a right-to-left isolate (U+2067 ... U+2069) with a left-to-right
@@ -4287,6 +4448,14 @@ String sizePair(Object w, Object h) =>
 /// gone; an equation is set on its own line where it needs to stand apart. See
 /// [ltrRefs].
 String sym(String s) => s;
+
+/// The Arabic twin of a dictionary key, whatever the page's language is now.
+///
+/// `tr` answers in the reader's language, which is right for a screen and wrong
+/// for a result type that carries both sides: a `Check` built while the page was
+/// English would hold the English string in its Arabic field and print English
+/// on an Arabic screen. A row that stores both sides asks this instead.
+String arOf(String en) => _ar[en] ?? en;
 
 // ---------------------------------------------------------------------------
 // The words of the app's own systems.

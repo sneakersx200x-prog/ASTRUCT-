@@ -1,0 +1,244 @@
+// The material inputs a project carries, read from the project and named when
+// they are absent.
+//
+// Ported from the old app's `materials/material_inputs.dart`, with one change
+// that is the whole point of the port: the old reader fell back to the
+// workbook's own values one key at a time, so a project that had entered
+// nothing still produced a bill - of a building nobody had described. Here an
+// absent key is absent. The takeoff then says which input it is missing, in
+// words, and prints no quantity for it.
+//
+// What is *not* a project input: the two waste allowances and the bag mass come
+// from `جداول Tables` (C88, C82, C105) and are the sheet's constants. A waste
+// allowance is a property of how the work is measured, not of the building.
+import '../project/project.dart';
+import 'material_tables.dart';
+import 'mix_inputs.dart';
+
+/// The inputs the material takeoff needs, in the sheet's own units.
+class MaterialInputs {
+  const MaterialInputs({
+    required this.openingsPercent,
+    required this.externalBrick,
+    required this.internalBrick,
+    required this.brickWastePercent,
+    required this.externalThicknessMm,
+    required this.internalThicknessMm,
+    required this.wallHeightM,
+    required this.internalWallLengthPerM2,
+    required this.plasterThicknessMm,
+    required this.floorMortarThicknessMm,
+    required this.sandFillThicknessMm,
+    required this.masonryMortar,
+    required this.plasterMortar,
+    required this.mix,
+  });
+
+  /// `المدخلات Inputs`!C83, per cent.
+  final double openingsPercent;
+
+  /// `المدخلات Inputs`!C81.
+  final BrickType externalBrick;
+
+  /// `المدخلات Inputs`!C85.
+  final BrickType internalBrick;
+
+  /// `جداول Tables`!C88, per cent.
+  final double brickWastePercent;
+
+  /// `المدخلات Inputs`!C80, mm.
+  final double externalThicknessMm;
+
+  /// `المدخلات Inputs`!C86, mm.
+  final double internalThicknessMm;
+
+  /// `المدخلات Inputs`!C82.
+  final double wallHeightM;
+
+  /// `المدخلات Inputs`!C87, m of internal wall per m2 of floor.
+  final double internalWallLengthPerM2;
+
+  /// `المدخلات Inputs`!C84, mm per face.
+  final double plasterThicknessMm;
+
+  /// `المدخلات Inputs`!C71, mm.
+  final double floorMortarThicknessMm;
+
+  /// `المدخلات Inputs`!C73, mm.
+  final double sandFillThicknessMm;
+
+  /// `المدخلات Inputs`!C122.
+  final MortarMix masonryMortar;
+
+  /// `المدخلات Inputs`!C123.
+  final MortarMix plasterMortar;
+
+  /// The mix block, `المدخلات Inputs` C108:C121.
+  final MixInputs mix;
+
+  /// The project module these inputs are stored under.
+  static const String module = 'materials';
+
+  static const String openingsKey = 'openingsPercent';
+  static const String externalBrickKey = 'externalBrick';
+  static const String internalBrickKey = 'internalBrick';
+  static const String brickWasteKey = 'brickWastePercent';
+  static const String externalThicknessKey = 'externalThicknessMm';
+  static const String internalThicknessKey = 'internalThicknessMm';
+  static const String wallHeightKey = 'wallHeightM';
+  static const String internalLengthKey = 'internalWallLengthPerM2';
+  static const String plasterKey = 'plasterThicknessMm';
+  static const String floorMortarKey = 'floorMortarThicknessMm';
+  static const String sandFillKey = 'sandFillThicknessMm';
+  static const String masonryMortarKey = 'masonryMortar';
+  static const String plasterMortarKey = 'plasterMortar';
+  static const String mixKey = 'mix';
+
+  /// What each key is called when the project does not hold it.
+  static const Map<String, String> keyLabels = <String, String>{
+    openingsKey: 'the openings percentage',
+    externalBrickKey: 'the external wall brick',
+    internalBrickKey: 'the internal wall brick',
+    externalThicknessKey: 'the external wall thickness',
+    internalThicknessKey: 'the internal wall thickness',
+    wallHeightKey: 'the wall height',
+    internalLengthKey: 'the internal wall length per square metre',
+    plasterKey: 'the plaster thickness',
+    floorMortarKey: 'the floor mortar thickness',
+    sandFillKey: 'the sand fill thickness',
+    masonryMortarKey: 'the masonry mortar',
+    plasterMortarKey: 'the plaster mortar',
+    mixKey: 'the concrete mix',
+  };
+
+  /// Stores these inputs in the project, one key each.
+  void saveTo(Project project) {
+    project.setValue(module, openingsKey, openingsPercent);
+    project.setValue(module, externalBrickKey, externalBrick.id);
+    project.setValue(module, internalBrickKey, internalBrick.id);
+    project.setValue(module, brickWasteKey, brickWastePercent);
+    project.setValue(module, externalThicknessKey, externalThicknessMm);
+    project.setValue(module, internalThicknessKey, internalThicknessMm);
+    project.setValue(module, wallHeightKey, wallHeightM);
+    project.setValue(module, internalLengthKey, internalWallLengthPerM2);
+    project.setValue(module, plasterKey, plasterThicknessMm);
+    project.setValue(module, floorMortarKey, floorMortarThicknessMm);
+    project.setValue(module, sandFillKey, sandFillThicknessMm);
+    project.setValue(module, masonryMortarKey, masonryMortar.id);
+    project.setValue(module, plasterMortarKey, plasterMortar.id);
+    project.setValue(module, mixKey, mix.toMap());
+  }
+
+  /// Takes every key this module owns out of the project, so [read] answers
+  /// with all of them missing again. Nothing else in the project is touched.
+  static void clearFrom(Project project) {
+    for (final key in <String>[
+      openingsKey,
+      externalBrickKey,
+      internalBrickKey,
+      brickWasteKey,
+      externalThicknessKey,
+      internalThicknessKey,
+      wallHeightKey,
+      internalLengthKey,
+      plasterKey,
+      floorMortarKey,
+      sandFillKey,
+      masonryMortarKey,
+      plasterMortarKey,
+      mixKey,
+    ]) {
+      project.clear(module, key);
+    }
+  }
+
+  /// The inputs a project holds, or the keys it does not hold.
+  ///
+  /// A project with no material inputs is not a project with zero walls: the
+  /// result carries no [MaterialInputs] at all and names every key, which is
+  /// what the screen has to show and what the takeoff refuses on.
+  static MaterialInputsRead read(Project? project) {
+    if (project == null) {
+      return MaterialInputsRead(null, <String>[
+        for (final k in keyLabels.keys) keyLabels[k]!,
+      ]);
+    }
+    final missing = <String>[];
+
+    double? num_(String key) {
+      final v = project.value<num>(module, key)?.toDouble();
+      if (v == null) missing.add(keyLabels[key] ?? key);
+      return v;
+    }
+
+    T? pick_<T>(String key, T? Function(String id) parse) {
+      final v = project.value<String>(module, key);
+      final parsed = v == null ? null : parse(v);
+      if (parsed == null) missing.add(keyLabels[key] ?? key);
+      return parsed;
+    }
+
+    final externalBrick = pick_(externalBrickKey, BrickType.byId);
+    final internalBrick = pick_(internalBrickKey, BrickType.byId);
+    final masonryMortar = pick_(masonryMortarKey, MortarMix.byId);
+    final plasterMortar = pick_(plasterMortarKey, MortarMix.byId);
+
+    final mix = MixInputs.read(project.value<Object?>(module, mixKey));
+    if (!mix.complete) {
+      // One entry for the block, not fifteen: the screen has a mix card and the
+      // card is what is missing.
+      missing.add(keyLabels[mixKey]!);
+    }
+
+    final openings = num_(openingsKey);
+    final externalThickness = num_(externalThicknessKey);
+    final internalThickness = num_(internalThicknessKey);
+    final wallHeight = num_(wallHeightKey);
+    final internalLength = num_(internalLengthKey);
+    final plaster = num_(plasterKey);
+    final floorMortar = num_(floorMortarKey);
+    final sandFill = num_(sandFillKey);
+
+    // A waste allowance is a table constant, not the building's: stored when he
+    // has changed it, the sheet's 5 % when he has not.
+    final brickWaste =
+        project.value<num>(module, brickWasteKey)?.toDouble() ??
+        brickWastePercentFromSheet;
+
+    if (missing.isNotEmpty) return MaterialInputsRead(null, missing);
+
+    return MaterialInputsRead(
+      MaterialInputs(
+        openingsPercent: openings!,
+        externalBrick: externalBrick!,
+        internalBrick: internalBrick!,
+        brickWastePercent: brickWaste,
+        externalThicknessMm: externalThickness!,
+        internalThicknessMm: internalThickness!,
+        wallHeightM: wallHeight!,
+        internalWallLengthPerM2: internalLength!,
+        plasterThicknessMm: plaster!,
+        floorMortarThicknessMm: floorMortar!,
+        sandFillThicknessMm: sandFill!,
+        masonryMortar: masonryMortar!,
+        plasterMortar: plasterMortar!,
+        mix: mix.inputs!,
+      ),
+      const <String>[],
+    );
+  }
+}
+
+/// The inputs, or the keys the project does not hold.
+class MaterialInputsRead {
+  const MaterialInputsRead(this.inputs, this.missing);
+
+  /// Null when any key is missing. The half-read object is never handed out:
+  /// a takeoff on a zero openings percentage is a bill for a sealed box.
+  final MaterialInputs? inputs;
+
+  /// The keys that are absent, in words.
+  final List<String> missing;
+
+  bool get complete => inputs != null;
+}

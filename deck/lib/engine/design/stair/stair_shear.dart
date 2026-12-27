@@ -1,17 +1,21 @@
 // Shear in a stair flight, and the fact that the code has no clause for it.
 //
-// The slab rule is printed 4-25 (PDF 105), 4-2-3-2 'Slabs and Footings': a slab
+// The slab rule is printed 4-25 (PDF 105), 4-2-2-2 'Slabs and Footings': a slab
 // is designed on the basis that the concrete ALONE resists the shear, per
 // Eq [4-29] - shear reinforcement is not counted in a slab. Eq [4-29] is on
-// printed 4-19 (PDF 99):
+// printed 4-19 (PDF 99), and 4-2-2-2 was read on printed 4-25: «تصمم البلاطات
+// والقواعد ويحدد سمكها على أساس أن تتم مقاومة القص بواسطة الخرسانة فقط وطبقاً
+// للمعادلة (4-29)».
 //
 //   q_cu(uncracked) = 0.16 sqrt(f_cu / gamma_c)  N/mm2        Eq [4-29]
 //
-// and the critical section is d/2 from the face of the support, fig (4-6) on
-// printed 4-20 (PDF 100). Its two cases for a concentrated load, d/2 <= a <= 2d
-// and a < d/2, are written for a beam.
+// and the critical section is d/2 from the face of the support, fig (4-9) on
+// printed 4-20 (PDF 100), captioned «توزيع إجهادات القص والقطاعات الحرجة في
+// الكمرات»: case (a) a distributed load, case (b) a concentrated load between
+// d/2 and 2d from the face, case (c) a concentrated load closer than d/2. The
+// two concentrated-load cases are written for a beam.
 //
-// What the code does not say: nothing in 4-2-3 is written for an inclined
+// What the code does not say: nothing in 4-2-2 is written for an inclined
 // member. The four assumptions below are therefore this module's own, and they
 // are printed with the result rather than left in the code, so an engineer can
 // object to the one he disagrees with:
@@ -24,7 +28,7 @@
 //   3. the vertical reaction is resolved onto the section, V = R cos(theta) -
 //      the same cos(theta) the moment of the flight already carries;
 //   4. this model has no concentrated load on the flight, so the two cases of
-//      fig (4-6) are not reached here. A point load added to the stair later
+//      fig (4-9) are not reached here. A point load added to the stair later
 //      has to bring its own case with it.
 //
 // Table (4-4) on printed 4-19 prints q_umax, the crushing limit, and its own
@@ -90,8 +94,8 @@ const String kStairShearAssumptions =
     '1/cos of the slope); the critical section is d/2 from the landing face '
     'measured along that axis; the reaction is resolved onto the section, '
     'V = R cos(slope); and the flight carries no concentrated load in this '
-    'model, so the two concentrated-load cases of fig (4-6) are not reached. '
-    'ECP 203 4-2-3 is written for a horizontal slab: these are the assumptions '
+    'model, so the two concentrated-load cases of fig (4-9) are not reached. '
+    'ECP 203 4-2-2 is written for a horizontal slab: these are the assumptions '
     'the inclined member needs, not clauses.';
 
 const String kStairShearAssumptionsAr =
@@ -99,7 +103,7 @@ const String kStairShearAssumptionsAr =
     'ده (مش السماكة الأفقية، اللي أكبر بـ 1/cos الميل)؛ والمقطع الحرج على مسافة '
     'd/2 من وش البسطة على المحور ده؛ ورد الفعل بيتحلل على المقطع، '
     'V = R cos(الميل)؛ والرحلة مفيهاش حمل مركّز في الموديل ده، فحالتين الحمل '
-    'المركّز في شكل (4-6) مش واصلين. البند 4-2-3 في الكود مكتوب لبلاطة أفقية: دي '
+    'المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة أفقية: دي '
     'افتراضات العنصر المايل، مش بنود.';
 
 /// A number and its unit kept left to right inside an Arabic sentence.
@@ -211,10 +215,10 @@ StairShearResult stairShearCheck({
       ? ''
       : tpl(
           '  a waist of {0} mm would pass - the concrete carries the shear in '
-              'a slab (4-2-3-2), so the thickness is what moves, not shear '
+              'a slab (4-2-2-2), so the thickness is what moves, not shear '
               'links',
           '  سماكة {0} mm كانت هتعدّي — الخرسانة هي اللي شايلة القص في البلاطة '
-              '(4-2-3-2)، فاللي بيتحرك هو السماكة مش الكانات',
+              '(4-2-2-2)، فاللي بيتحرك هو السماكة مش الكانات',
           [iso(required!.toStringAsFixed(0))],
         );
   return StairShearResult(
@@ -227,11 +231,11 @@ StairShearResult stairShearCheck({
     reason: '',
     verdict: tpl(
       '{0}  q_u = {1} N/mm2 against q_cu = {2} N/mm2 (0.16 sqrt(f_cu/gamma_c), '
-          'Eq [4-29] on 4-19; slabs resist shear in the concrete alone, 4-2-3-2 '
+          'Eq [4-29] on 4-19; slabs resist shear in the concrete alone, 4-2-2-2 '
           'on 4-25). V = {3} kN at d/2 from the face, d = {4} mm normal to the '
           'slope ({5} deg), f_cu = {6}{7}',
       '{0} — q_u = {1} N/mm2 مقابل q_cu = {2} N/mm2 (0.16 جذر(f_cu/gamma_c)، '
-          'معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-3-2 '
+          'معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-2-2 '
           'في 4-25). V = {3} kN على d/2 من الوش، و d = {4} mm عمودي على الميل '
           '({8})، و f_cu = {6}{7}',
       [

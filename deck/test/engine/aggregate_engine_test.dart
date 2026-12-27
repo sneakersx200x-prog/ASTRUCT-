@@ -26,12 +26,15 @@ void main() {
       expect(r.state, CheckState.pass);
       expect(r.failures, isEmpty);
       expect(r.checks.firstWhere((c) => c.id == 'formwork').limitMm, 50);
+      // Two thirds of 45 mm, cl. 2-2-2-1 p.2-3 sub-item «و», where the fraction
+      // is printed as a word. It was three quarters here, which is the ACI
+      // practice rule with an ECP clause number beside it.
       expect(
         r.checks.firstWhere((c) => c.id == 'clear').limitMm,
-        closeTo(33.7, 1e-9),
+        closeTo(30.0, 1e-9),
       );
       expect(r.checks.firstWhere((c) => c.id == 'spacing').limitMm, 30);
-      expect(r.governingLimitMm, closeTo(33.7, 1e-9));
+      expect(r.governingLimitMm, closeTo(30.0, 1e-9));
     },
   );
 
@@ -48,9 +51,10 @@ void main() {
     );
     expect(r.state, CheckState.fail);
     expect(r.failures.map((c) => c.id).toList(), ['clear', 'spacing']);
-    // 3/4 of 30 = 22.5, rounded down to 22.5; the required spacing is
-    // 1.5 x 25 = 37.5, rounded up.
-    expect(r.checks.firstWhere((c) => c.id == 'clear').limitMm, 22.5);
+    // Two thirds of 30 = 20.0, cl. 2-2-2-1 p.2-3 sub-item «و»; the required
+    // spacing is 1.5 x 25 = 37.5, rounded up. The two agree from both sides:
+    // 30 / 1.5 = 20.
+    expect(r.checks.firstWhere((c) => c.id == 'clear').limitMm, 20.0);
     expect(r.checks.firstWhere((c) => c.id == 'spacing').limitMm, 37.5);
   });
 

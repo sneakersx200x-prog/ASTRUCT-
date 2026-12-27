@@ -15,6 +15,7 @@ dependencies:
   # fault record into the app's support folder. Both are the platform's, not
   # ours, so they are asked for rather than built out of a guessed path.
   path_provider: ^2.1.4
+  pdf: ^3.14.0
 
 dev_dependencies:
   flutter_test:
@@ -32,3 +33,4 @@ flutter:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
   assets:
     - assets/brand/
+    - assets/fonts/

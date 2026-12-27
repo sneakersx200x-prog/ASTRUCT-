@@ -1,29 +1,39 @@
 import 'package:flutter/material.dart';
 
+import '../engine/input/text/l10n.dart';
 import 'models.dart';
+
+/// A label, from the key table.
+///
+/// The nav used to carry its Arabic beside its English, so every item was a
+/// word no translator saw and the Arabic guard had to baseline. The words are
+/// the dictionary's now: one place, both languages, and a new item adds a key
+/// instead of a line of debt.
+String _ar(String en) => translations[en] ?? en;
 
 /// Sidebar structure. Ids follow the modules (sheets) of the Excel workbook.
 class Nav {
   Nav._();
 
-  static const List<NavGroup> groups = <NavGroup>[
-    NavGroup('Workspace', 'مساحة العمل', <NavItem>[
-      NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'لوحة النتائج'),
-      NavItem('inputs', Icons.tune, 'Inputs', 'المدخلات'),
-      NavItem('layout', Icons.grid_on, 'Grid & layout', 'الشبكة والمسقط'),
-      NavItem('loads', Icons.south, 'Loads', 'الأحمال'),
+  static final List<NavGroup> groups = <NavGroup>[
+    NavGroup('Workspace', _ar('Workspace'), <NavItem>[
+      NavItem('projects', Icons.folder_outlined, 'Projects', _ar('Projects')),
+      NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
+      NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
+      NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
+      NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
     ]),
-    NavGroup('Design', 'التصميم', <NavItem>[
-      NavItem('slabs', Icons.view_agenda_outlined, 'Slabs', 'البلاطات'),
-      NavItem('beams', Icons.straighten, 'Beams', 'الكمرات'),
-      NavItem('columns', Icons.view_column_outlined, 'Columns', 'الأعمدة'),
-      NavItem('footings', Icons.vertical_align_bottom, 'Footings', 'القواعد'),
+    NavGroup('Design', _ar('Design'), <NavItem>[
+      NavItem('slabs', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
+      NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
+      NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
+      NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
     ]),
-    NavGroup('Output', 'المخرجات', <NavItem>[
-      NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', 'حصر الكميات'),
-      NavItem('mix', Icons.science_outlined, 'Concrete mix', 'الخلطة الخرسانية'),
-      NavItem('reports', Icons.description_outlined, 'Reports', 'التقارير'),
-      NavItem('tables', Icons.table_chart_outlined, 'Code tables', 'جداول الكود'),
+    NavGroup('Output', _ar('Output'), <NavItem>[
+      NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),
+      NavItem('mix', Icons.science_outlined, 'Concrete mix', _ar('Concrete mix')),
+      NavItem('reports', Icons.description_outlined, 'Reports', _ar('Reports')),
+      NavItem('tables', Icons.table_chart_outlined, 'Code tables', _ar('Code tables')),
     ]),
   ];
 

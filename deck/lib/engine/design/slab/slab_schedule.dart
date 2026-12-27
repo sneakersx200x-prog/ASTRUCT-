@@ -39,7 +39,25 @@ enum BarShape {
   hookedOne,
 }
 
-class SlabBarRow {
+/// One row of a panel's place in the schedule.
+///
+/// A panel the app could not reinforce has no bars to count, and its place in
+/// the table is not a missing row: [SlabNotDesignedRow] stands there with what
+/// it needed, what the spacing could give and the shortfall. Before this the
+/// refused bars were dropped from the list, the schedule indexed four and got
+/// three, and one un-reinforceable panel took the whole schedule down with a
+/// RangeError.
+sealed class SlabScheduleRow {
+  const SlabScheduleRow();
+
+  String get mark;
+
+  /// The steel this row accounts for, kg. Zero for a panel that was not
+  /// designed, because no bar of it was chosen.
+  double get weightKg;
+}
+
+class SlabBarRow extends SlabScheduleRow {
   const SlabBarRow({
     required this.mark,
     required this.role,
@@ -54,6 +72,7 @@ class SlabBarRow {
   });
 
   /// B1 to B4, the same marks the drawing and the panel use.
+  @override
   final String mark;
 
   /// bottom, short / top, short / bottom, long / top, long.
@@ -79,7 +98,41 @@ class SlabBarRow {
   double get barKg =>
       cutMm / 1000 * _kgPerMm2M * math.pi * bar.diameter * bar.diameter / 4;
 
+  @override
   double get weightKg => number * barKg;
+}
+
+/// The place a panel takes in the schedule when it could not be reinforced
+/// within the clause's spacing.
+class SlabNotDesignedRow extends SlabScheduleRow {
+  const SlabNotDesignedRow({
+    required this.mark,
+    required this.requiredMm2,
+    required this.providedMm2,
+    required this.shortfallMm2,
+  });
+
+  @override
+  final String mark;
+
+  /// What the panel's governing bar line needs, mm2/m.
+  final double requiredMm2;
+
+  /// The most any bar of the schedule provides at its tightest buildable
+  /// spacing, mm2/m.
+  final double providedMm2;
+
+  /// What is missing: required - provided.
+  final double shortfallMm2;
+
+  @override
+  double get weightKg => 0;
+
+  /// The row in one line, for a table cell: not designed, and the three numbers.
+  String get note =>
+      'not designed: needs ${requiredMm2.toStringAsFixed(0)} mm2/m, '
+      'the spacing gives ${providedMm2.toStringAsFixed(0)}, '
+      'short ${shortfallMm2.toStringAsFixed(0)}';
 }
 
 /// The bars of one panel, in his order, each with its cut length and its rule.
@@ -87,7 +140,20 @@ class SlabBarRow {
 /// The count of a bottom bar is one layer across the panel; a top bar is a strip
 /// at each of the two supports it serves, which is why it carries both a
 /// per-strip count and the number of strips.
-List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
+List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
+  // A panel no bar of the schedule can carry gets its place in the table and
+  // nothing else: no bars, no cut lengths, no weight.
+  final refusal = d.barRefusal;
+  if (refusal != null) {
+    return [
+      SlabNotDesignedRow(
+        mark: 'B1-B4',
+        requiredMm2: refusal.requiredMm2,
+        providedMm2: refusal.maxProvidedMm2,
+        shortfallMm2: refusal.shortfallMm2,
+      ),
+    ];
+  }
   final b = d.bars;
   final shortMm = d.shortSpan * 1000;
   final longMm = d.longSpan * 1000;
@@ -114,7 +180,7 @@ List<SlabBarRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
   // The top strips are one at each of the two supports the bars serve.
   const topStrips = 2;
 
-  final rows = <SlabBarRow>[
+  final rows = <SlabScheduleRow>[
     SlabBarRow(
       mark: 'B1',
       role: 'bottom, short',
@@ -174,10 +240,17 @@ class SlabAnchorage {
   final double topMm;
 }
 
-SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(
-  bottomMm: anchorageLengthMm(barMm: d.bars[0].diameter, fcu: fcu),
-  topMm: anchorageLengthMm(barMm: d.bars[1].diameter, fcu: fcu, top: true),
-);
+/// The anchorage the panel's bars were checked against. Null when the panel was
+/// not designed: there are no bars to anchor, and a zero here would read as a
+/// bar that needs no anchorage.
+SlabAnchorage? slabAnchorage(TwoWayDesign d, {double fcu = 30}) {
+  final b = d.bars;
+  if (b.length < 4) return null;
+  return SlabAnchorage(
+    bottomMm: anchorageLengthMm(barMm: b[0].diameter, fcu: fcu),
+    topMm: anchorageLengthMm(barMm: b[1].diameter, fcu: fcu, top: true),
+  );
+}
 
 /// The schedule's own total, kg, and what that is over the panel's area.
 class SlabScheduleTotal {
@@ -191,7 +264,7 @@ class SlabScheduleTotal {
   final double areaM2;
 }
 
-SlabScheduleTotal scheduleTotal(List<SlabBarRow> rows, double areaM2) {
+SlabScheduleTotal scheduleTotal(List<SlabScheduleRow> rows, double areaM2) {
   final kg = rows.fold<double>(0, (a, r) => a + r.weightKg);
   return SlabScheduleTotal(
     kg: kg,

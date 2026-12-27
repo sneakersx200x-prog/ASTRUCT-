@@ -2,26 +2,29 @@ import 'dart:math' as math;
 
 import 'concrete_strength.dart' show fctrNmm2;
 
-// Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشريخ» (p.4-66 to p.4-70).
-// The equations sit under 2-3-4-2-3 «أسس اختيار العوامل التي تؤثر على التحكم
-// في التشريخ»; there is no heading «حساب اتساع الشروخ» on these pages.
+// Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشخير» (p.4-66 to p.4-70).
+// The equations of p.4-67 sit under 4-3-2-2 «استيفاء حالة حد التشخير»; there is
+// no heading «حساب اتساع الشروخ» on these pages.
 //
 //   [4-83] p.4-67  w_k   = beta * s_rm * eps_sm
 //   [4-84] p.4-67  s_rm  = 50 + 0.25 k1 k2 (phi / rho_r)
-//   [4-85] p.4-67  eps_srm = (sigma_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2)
-//                   as printed; the code's ratio is the moment form, which is
-//                   a question for the owner and not a citation change.
+//   [4-85] p.4-67  eps_sm = (f_s/Es)(1 - beta1 beta2 (f_sr/f_s)^2), read from
+//                   the equation at 400 dpi; f_sr/f_s is M_cr/M because p.4-70
+//                   defines both stresses on the cracked section, each under
+//                   its own moment.
 //   [4-71-a] p.4-61 M_cr = f_ctr I_g / y_t, f_ctr = 0.6 sqrt(fcu) for fy <= 500
 //   Table 4-11 p.4-68: four exposure sections
 //   Table 4-12 p.4-69: w_kmax = 0.30 / 0.20 / 0.15 / 0.10 mm for sections 1..4
 //                   (the table's own name is w_kmax; w_k shall not exceed it)
 //
-// Two things the scan does not settle, and this file does not invent either:
-//   1. On p.4-67 the lower part of the page is blank in the scan. sigma_s is
-//      printed after the bracket of [4-85] and the surrounding text is not
-//      legible, so multiplying the whole bracket by sigma_s is read from the
-//      shape of the equation, not from a sentence. Every result says so.
-//   2. The same page says f_s shall not exceed "the value given in Table
+// One thing the code leaves open, and one the scan needed a second pass on:
+//   1. [4-85] is eps_sm = (f_s/E_s)(1 - beta1 beta2 (f_sr/f_s)^2): the bracket
+//      is multiplied by f_s/E_s, read from the printed equation at 400 dpi (at
+//      200 dpi the subscripts are not clear). p.4-70 defines f_s and f_sr as the
+//      steel stress on the cracked section under the service loads and under
+//      the loads that caused the first crack, so f_sr/f_s is M_cr/M, the ratio
+//      this file computes.
+//   2. p.4-70 says f_s shall not exceed "the value given in Table
 //      4-11", but Table 4-11 is the exposure classification, not a stress
 //      table. No stress cap is applied on that sentence; the result carries it
 //      as an open note.
@@ -141,6 +144,10 @@ class CrackWidthResult {
   final bool assumedFromScan;
 
   bool get passes => wkMm <= wMaxMm;
+
+  /// True when the section did not crack: the bracket of [4-85] went to zero or
+  /// below, so eps_sm and the width are computed zeroes and not measurements.
+  bool get uncracked => epsSm <= 0;
 }
 
 /// Crack width of a section in bending, cl. 4-3-2.
@@ -180,8 +187,10 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   final epsSm = bracket * i.steelStressMpa / 200000;
   if (bracket <= 0) {
     notes.add(
-      'M_cr/M >= 1: the section is at or below its cracking moment, so '
-      'no crack is computed and the width below is an upper bound',
+      'M_cr/M >= 1: the service moment is at or below the cracking moment, so '
+      'the section is not cracked and there is no crack width to report. This '
+      'is the code saying the cracked-section hypothesis does not apply here, '
+      'not a missing number',
     );
   }
   final wk = beta * sRm * (epsSm < 0 ? 0 : epsSm);
@@ -192,9 +201,9 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
     'the reference is carried as an open question, not as a limit',
   );
   notes.add(
-    'sigma_s enters [4-85] as a multiplier of the whole bracket, which '
-    'is read from the printed shape: the lower half of p.4-67 is blank in '
-    'the scan',
+    'f_s enters [4-85] as a multiplier of the whole bracket, as printed on '
+    'p.4-67; f_sr / f_s is taken as M_cr / M, which p.4-70 makes the same '
+    'ratio by defining both stresses on the cracked section',
   );
 
   return CrackWidthResult(
@@ -219,6 +228,15 @@ String crackLine(CrackWidthResult r) {
   final scan = r.assumedFromScan
       ? ' [reading of p.4-67 assumed from the scan]'
       : '';
+  // A width of zero is not a width: it is the section at or below its cracking
+  // moment. Printing "0.000 mm" beside a 0.30 mm limit reads as a member that
+  // passed a measurement nobody made.
+  if (r.uncracked) {
+    return '$verdict | no crack: the section is at or below its cracking '
+        'moment (M_cr/M >= 1), so no width is computed; the limit is '
+        '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
+        'w_kmax p.4-69)$scan';
+  }
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
       '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
 }

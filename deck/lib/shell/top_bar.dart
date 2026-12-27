@@ -9,6 +9,20 @@ import '../widgets/brand_mark.dart';
 import '../widgets/pressable.dart';
 import '../widgets/segmented.dart';
 
+/// The bar names the page, not the nav item.
+///
+/// A nav item is short because the sidebar has to hold it; the page says its own
+/// title at the top and the bar has to agree with it. The bar used to borrow the
+/// nav's word, so renaming a nav item silently renamed a page.
+String _pageTitle(BuildContext context, String navId, bool ar) {
+  switch (navId) {
+    case 'dashboard':
+      return context.tr('Dashboard', 'لوحة النتائج');
+    default:
+      return Nav.byId(navId).label(ar);
+  }
+}
+
 /// Top bar. [compact] = phone layout (brand + title + two actions).
 class TopBar extends StatelessWidget {
   const TopBar({Key? key, required this.compact}) : super(key: key);
@@ -21,7 +35,7 @@ class TopBar extends StatelessWidget {
     final AppState app = context.app;
     final bool ar = context.isAr;
     final double width = MediaQuery.sizeOf(context).width;
-    final String page = Nav.byId(app.navId).label(ar);
+    final String page = _pageTitle(context, app.navId, ar);
 
     final Widget themeBtn = _IconBtn(
       icon: t.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,

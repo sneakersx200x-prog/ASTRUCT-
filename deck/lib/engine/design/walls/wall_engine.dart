@@ -22,6 +22,7 @@
 import 'dart:math' as math;
 
 import '../../input/text/l10n.dart';
+import '../../input/tools/outcome.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
@@ -935,7 +936,26 @@ WallDesign designWall(WallInput w, WallConfig c) {
 /// A null config is the project's answer when it has not entered its grades: a
 /// wall designed on the app's own 30/400 is a wall for another building, so the
 /// call returns no rows and the caller says which input is missing.
-List<WallDesign> designWalls(List<WallInput> walls, WallConfig? config) => [
-  if (config != null)
-    for (final w in walls) designWall(w, config),
-];
+/// Every wall designed, or the reason none was.
+///
+/// It used to return an empty list when the config was null, with the intent
+/// written in a comment and no caller to read it: the first caller that wrote
+/// `designWalls(...)[0]` would have repeated the slab schedule's crash. The
+/// answer is an [Outcome], so a caller that has not handled the refusal does not
+/// compile.
+Outcome<List<WallDesign>> designWalls(
+  List<WallInput> walls,
+  WallConfig? config,
+) {
+  if (config == null) {
+    // A wall is designed on the project's grades and its code's coefficients,
+    // and none of them has a default here: a wall designed on the engine's own
+    // numbers is a wall for another building.
+    return Refused<List<WallDesign>>(
+      code: RefusalCode.missingInputs,
+      numbers: {RefusalKeys.requested: walls.length.toDouble()},
+      detail: 'the wall config carries fcu, fy, fcd, dc, dcs, ka, cbd and cover',
+    );
+  }
+  return Settled([for (final w in walls) designWall(w, config)]);
+}

@@ -15,6 +15,25 @@ own screens are untouched by it.
   influence-line solvers, and the line analysis they share.
 - `results/` — the verdict and citation shapes a design hands back.
 
+`design/quantities/` is the takeoff, and it is held by two rules that are not
+style preferences:
+
+- **One source per quantity.** The bill's concrete total is the sum of its own
+  parts, by construction, so it cannot disagree with the lines printed beside
+  it. The footings, the columns and the pile cap are read from their own
+  designs and never re-derived; the slabs and the beams - the two no design
+  rolled up - are measured once, in `concrete_quantities.dart`. The materials
+  takeoff is handed the bill's concrete figure and applies the sheet's 3 % to
+  it, and the cost card multiplies what the bill printed. Nothing else in the
+  tree knows a volume, and the old app's two concrete totals for one project are
+  the reason.
+- **An absent input is absent.** The material inputs are read from the project
+  and named, one by one, when the project does not hold them. There is no
+  fallback to the workbook's values, and one is not to be added back as a
+  convenience: a bill for a building nobody described is worse than a screen
+  that says what to enter. A member with no design is a line with no amount and
+  the reason it has none - never a zero, which is a number somebody computed.
+
 A model reads `input/`, never the other way round, and that holds with no
 exceptions left: nothing under `input/` imports anything under `design/`. The
 shared rules live in `input/tools` (the bar spacing rule, the concrete's tensile

@@ -377,4 +377,28 @@ void ld() {
       expect(c.source, contains('1.50'));
     }
   });
+
+  test('the bottom steel at the supports is printed with both areas', () {
+    final d = _detail();
+    final row = d.checks.firstWhere(
+      (c) => c.name == 'Bottom steel at the supports',
+    );
+    // Item 5 of 6-2-1-2-3 is a rule about the BOTTOM bars reaching the
+    // supports, printed 6-7. It used to be borrowed for the top steel; this row
+    // is the one that rule actually belongs to.
+    expect(row.source, contains('6-2-1-2-3 item 5'));
+    expect(row.source, contains('6-7'));
+    expect(row.tag, StairTag.codeVerified);
+    expect(row.notApplicable, isFalse);
+    expect(row.passes, isTrue);
+    expect(row.value, contains('mm'));
+    expect(row.limit, contains('mm'));
+    double area(String s) =>
+        double.parse(s.replaceAll(RegExp(r'[^0-9.]'), ''));
+    expect(area(row.value), greaterThanOrEqualTo(area(row.limit) - 1e-6));
+    // The requirement is a third of the positive steel, and the row says so
+    // with the number it took the third of.
+    expect(row.detail, contains('third'));
+  });
+
 }
