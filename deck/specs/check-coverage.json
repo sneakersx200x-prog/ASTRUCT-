@@ -93,7 +93,7 @@
       "pile_in_uplift": "PILE IN UPLIFT",
       "punching_column": "PUNCHING AT COLUMN",
       "punching_pile": "PUNCHING AT PILE",
-      "one_way_shear": "ONE-WAY SHEAR",
+      "one_way_shear": "ONE-WAY SHEAR X",
       "flexure_x": "FLEXURE X",
       "flexure_y": "FLEXURE Y",
       "clear_spacing": "CLEAR SPACING",
@@ -105,12 +105,14 @@
       "steel_min": "MINIMUM TENSILE STEEL"
     },
     "unpaired": [],
-    "note": "the four bilingual names now go through tr(); MINIMUM THICKNESS is a check the deck makes that ar6 did not (cl 6-7-1 item 5, p.6-69), so it is recorded as an extra rather than added to the 114",
+    "note": "the cap makes two one-way shear rows now, one per axis; the spec has one row from ar6, so X is paired with it and Y is an extra",
     "extra": [
-      "MINIMUM THICKNESS"
+      "MINIMUM THICKNESS",
+      "ONE-WAY SHEAR Y"
     ],
     "extraSources": {
-      "MINIMUM THICKNESS": "cl 6-7-1 item 5, p.6-69 - 400 mm or the smaller column dimension, whichever is larger"
+      "MINIMUM THICKNESS": "cl 6-7-1 item 5, p.6-69 - 400 mm or the smaller column dimension, whichever is larger",
+      "ONE-WAY SHEAR Y": "cl 4-2-2-2, p.4-19 - the section at right angles to Y, on the cap length; the old tab carried one row for both axes"
     }
   },
   "combined_footings": {

@@ -686,7 +686,6 @@ class PileCapDesign {
   bool get edgeOk => minEdgeDistance >= i.pileDiameterMm / 2 + 100;
   bool get flexureOk => momentX <= muMaxX && momentY <= muMaxY;
   bool get punchingOk => punchingRatio <= 1 && pilePunchingRatio <= 1;
-  bool get shearOk => shearRatioX <= 1 && shearRatioY <= 1;
   bool get bearingOk => bearingRatio <= 1;
   bool get anchorageOk => anchorageRatio <= 1;
   bool get crackOk => crackRatio <= 1;
@@ -1172,14 +1171,41 @@ PileCapResult? designPileCap(PileCapInput input) {
           d.pilePerimeter.toStringAsFixed(1),
         ]),
       ),
+      // One-way shear is two sections, not one: the plane at right angles to X
+      // carries the piles beyond it on the cap's width, and the plane at right
+      // angles to Y carries its own on the cap's length. One row printing
+      // shearStressX and saying "the cap is square so both axes give the same
+      // figure" was a sentence that stopped being true the moment the cap was
+      // not square - and the row was the only verdict on the screen.
       check(
-        tr('ONE-WAY SHEAR'),
+        tr('ONE-WAY SHEAR X'),
         d.shearStressX,
         d.qCu,
         'N/mm²',
         note: trf(
-          'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.',
-          [d.shearSectionRight.toStringAsFixed(0)],
+          'Section at {0} mm from the column face in X, carrying {1} kN of pile '
+          'on a width of {2} mm; the capacity is the concrete shear of cl '
+          '4-2-2-2.',
+          [
+            d.shearSectionRight.toStringAsFixed(0),
+            d.shearX.toStringAsFixed(0),
+            input.widthMm.toStringAsFixed(0),
+          ],
+        ),
+      ),
+      check(
+        tr('ONE-WAY SHEAR Y'),
+        d.shearStressY,
+        d.qCu,
+        'N/mm²',
+        note: trf(
+          'Section at {0} mm from the column face in Y, carrying {1} kN of pile '
+          'on a length of {2} mm; the same clause, the other direction.',
+          [
+            d.shearSectionTop.toStringAsFixed(0),
+            d.shearY.toStringAsFixed(0),
+            input.lengthMm.toStringAsFixed(0),
+          ],
         ),
       ),
       check(

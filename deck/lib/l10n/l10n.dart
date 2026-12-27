@@ -1908,6 +1908,8 @@ const Map<String, String> _ar = {
       'مفيش أسعار مدخلة، فالكارت مفيهوش فلوس يعرضها. الكميات من التصميم نفسه؛ تدخل سعر لكل مادة والتكلفة تتبعها.',
   'ONE-WAY SHEAR X': 'قص باتجاه واحد X',
   'ONE-WAY SHEAR Y': 'قص باتجاه واحد Y',
+  'Section at {0} mm from the column face in X, carrying {1} kN of pile on a width of {2} mm; the capacity is the concrete shear of cl 4-2-2-2.': 'مقطع على {0} مم من وش العمود في الاتجاه X، شايل {1} ك.نيوتن من الخوازيق على عرض {2} مم؛ والمقاومة هي قص الخرسانة في البند 4-2-2-2.',
+  'Section at {0} mm from the column face in Y, carrying {1} kN of pile on a length of {2} mm; the same clause, the other direction.': 'مقطع على {0} مم من وش العمود في الاتجاه Y، شايل {1} ك.نيوتن من الخوازيق على طول {2} مم؛ نفس البند في الاتجاه التاني.',
   'Section at {0} mm from the cap edge.': 'المقطع على {0} مم من حرف الكاب.',
   'Section at {0} mm from the cap edge, the other direction.':
       'المقطع على {0} مم من حرف الكاب، الاتجاه التاني.',
