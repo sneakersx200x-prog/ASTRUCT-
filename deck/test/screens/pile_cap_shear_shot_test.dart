@@ -131,13 +131,11 @@ void main() {
     expect(lines[iy + 1], '0.6 / 0.7 N/mm²');
     expect(lines[iy + 2], 'داخل الحد');
 
-    // Nothing on an Arabic page may print an English sentence. These two have
-    // no key in the dictionary, so they are named here rather than translated:
-    // the count is what tells a new one from the ones already reported.
-    const Set<String> kNoKeyYet = <String>{
-      "Every field is the engineer's: the app suggests none",
-      'FAIL: a check is over its limit',
-    };
+    // Nothing on an Arabic page may print an English sentence. A sentence that
+    // needs a key gets one; this catches the one nobody gave a key to.
+    // Empty: the two sentences that were here got their keys, and the register
+    // stays so the next one that prints English on this page has a name.
+    const Set<String> kNoKeyYet = <String>{};
     final RegExp prose = RegExp(r'\b[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){3,}\b');
     final List<String> english = lines
         .where((String s) => prose.hasMatch(s) && !kNoKeyYet.contains(s))

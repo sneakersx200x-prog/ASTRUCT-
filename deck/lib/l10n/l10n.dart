@@ -1532,6 +1532,31 @@ const Map<String, String> _ar = {
   'L_d against the length from the column face to the cap edge less the cover.': 'L_d مقابل الطول من وش العمود لحرف الكاب ناقص الغطاء.',
   'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.': 'إجهاد الشديلة والعقدة مش محسوب: الطبعة دي مش بتطبع حد إجهاد للشديلة ولا للعقدة، والبند ٦-٧-٢-٤ (البند الفرعي ٣، مطبوع ص.٦-٧٣) بيسمح بالموديل من غير حد. والشدادة متحسبة من الاتزان بس.',
   '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.': '٣ φ مقابل المسافة بين المراكز؛ والنسبة المطبوعة طلب على سعة، يعني ١٨٢٠ على ١٨٠٠.',
+  '3 φ = {0} mm between pile centres; {1} mm available.':
+      '٣ φ = {0} مم بين مراكز الخوازيق؛ والمتاح {1} مم.',
+  // The cap page's own lines. Each one was printing English on the Arabic
+  // page because no key existed: a sentence the app generates needs a key
+  // whether or not anyone has written it down yet.
+  'Every field is the engineer\'s: the app suggests none':
+      'كل خانة من المهندس: التطبيق مش بيقترح حاجة',
+  'FAIL: a check is over its limit': 'فشل: فيه فحص فوق حده',
+  'REVIEW: {0} check(s) not computed, so the cap is not closed':
+      'مراجعة: {0} فحص غير محسوب، فالكاب مش مقفول',
+  'PASS: every check computed and within limit':
+      'سليم: كل الفحوص محسوبة وداخل الحد',
+  'Length L (mm)': 'الطول L (مم)',
+  'Width B (mm)': 'العرض B (مم)',
+  'Thickness (mm)': 'السمك (مم)',
+  'Cover (mm)': 'الغطاء (مم)',
+  'Column (mm)': 'مقاس العمود (مم)',
+  'Axial load Pu (kN)': 'الحمل الرأسي Pu (ك.ن)',
+  'Bottom bar (mm)': 'السيخ السفلي (مم)',
+  'Pile capacity (kN)': 'قدرة الخازوق (ك.ن)',
+  'fcu (MPa)': 'fcu (ميجا باسكال)',
+  'fy (MPa)': 'fy (ميجا باسكال)',
+  'Aggregate (mm)': 'أقصى مقاس ركام (مم)',
+  'Exposure section': 'قسم التعرض',
+  'Not set': 'مش محدد',
   'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول ٦-٣، ص.٦-١٨: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
   '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '٦-٢-٥-٢-ب، ص.٦-١٨: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و٢٠٠ مم',
   '6-2-5-6, p.6-24: three rows of panels at least in both directions': '٦-٢-٥-٦، ص.٦-٢٤: تلات صفوف بلاطات على الأقل في الاتجاهين',

@@ -208,6 +208,14 @@ class _PileCapScreenState extends State<PileCapScreen> {
     _ => 'Aggregate (mm)',
   };
 
+  /// One number, alone: a value and its unit are one direction, so they are
+  /// isolated from the Arabic around them and cannot reorder into a sentence.
+  String _iso(String s) => '\u2068$s\u2069';
+
+  /// A check on the page: the name, the number, and the verdict, three cells
+  /// and not one line of prose. The row used to let the name expand to the
+  /// value's edge, so on a wide page the number sat inside the Arabic title and
+  /// read as part of it. Nothing here puts a number in a sentence.
   Widget _row(CapCheck c) {
     final demand = c.demand;
     final capacity = c.capacity;
@@ -219,25 +227,48 @@ class _PileCapScreenState extends State<PileCapScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The engine's own word: it went through tr() already, so a
-              // second lookup would be the screen translating a translation.
-              Expanded(child: Text(c.name)),
-              Text(value, style: const TextStyle(fontFeatures: [
-                FontFeature.tabularFigures(),
-              ])),
-              const SizedBox(width: 12),
-              Text(_verdict(c.verdict)),
+              // [name]
+              Expanded(flex: 6, child: Text(_iso(c.name))),
+              const SizedBox(width: 16),
+              // [value] in its own column, right-aligned against the name
+              Expanded(
+                flex: 4,
+                child: Text(
+                  _iso(value),
+                  // A value is a number, a slash and a unit, and it reads left
+                  // to right in every language. Left to the Arabic paragraph it
+                  // printed capacity first and demand second - "15960.0 /
+                  // 31810.0 kN.m" - which is a row read backwards.
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              // [verdict] in a column of its own, so a pass and a failure start
+              // at the same place down the page and the eye can run the column.
+              SizedBox(
+                width: 104,
+                child: Text(
+                  _iso(_verdict(c.verdict)),
+                  textAlign: TextAlign.end,
+                ),
+              ),
             ],
           ),
           if (c.note != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: 4, right: 24, left: 24),
               child: Text(
-                c.note!,
+                _iso(c.note!),
+                textAlign: TextAlign.right,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

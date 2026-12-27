@@ -954,11 +954,13 @@ class PileCapResult {
   /// FAIL when anything is over, REVIEW while anything is uncomputed, PASS
   /// only when every check on the list is computed and within.
   String get overall {
-    if (overLimit > 0) return 'FAIL: a check is over its limit';
+    if (overLimit > 0) return tr('FAIL: a check is over its limit');
     if (notComputed > 0) {
-      return 'REVIEW: $notComputed check(s) not computed, so the cap is not closed';
+      return trf('REVIEW: {0} check(s) not computed, so the cap is not closed', <
+        String
+      >['$notComputed']);
     }
-    return 'PASS: every check computed and within limit';
+    return tr('PASS: every check computed and within limit');
   }
 }
 
@@ -1285,9 +1287,15 @@ PileCapResult? designPileCap(PileCapInput input) {
         input.pileDiameterMm * 3,
         d.minSpacing,
         'mm',
-        note: tr(
-          '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.',
-        ),
+        // The numbers are this row's. The sentence used to print "1820 over
+        // 1800" on every cap, which was another cap's row: a note that carries
+        // numbers must carry the ones beside it or say none.
+        note: trf('3 φ = {0} mm between pile centres; {1} mm available.', <
+          String
+        >[
+          (input.pileDiameterMm * 3).toStringAsFixed(0),
+          d.minSpacing.toStringAsFixed(0),
+        ]),
       ),
       // cl 6-7-1 item 2, printed p.6-69: the least tensile steel, against what
       // the bottom of this cap actually carries. The minimum is the larger of
