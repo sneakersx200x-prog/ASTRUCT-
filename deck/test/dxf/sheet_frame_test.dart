@@ -267,4 +267,26 @@ void main() {
     }
   });
 
+  // Main's catch on the view label: the same sentence was printed twice, once
+  // in each language, with the name and the ratio on both lines. Two lines are
+  // not two copies. A block that writes the same words twice is a block that
+  // will do it again on the next field, so the guard counts them.
+  test('no block writes the same words twice', () {
+    for (final language in SheetLanguage.values) {
+      final texts = readDxf(plateIn(language).toDxf())
+          .texts
+          .map((t) => t.text.trim())
+          .where((t) => t.length > 4)
+          .toList();
+      final seen = <String, int>{};
+      for (final t in texts) {
+        seen[t] = (seen[t] ?? 0) + 1;
+      }
+      final twice = seen.entries.where((e) => e.value > 1).toList();
+      expect(twice, isEmpty,
+          reason: '$language: written twice on one plate: '
+              '${twice.map((e) => '"${e.key}" x${e.value}').join(', ')}');
+    }
+  });
+
 }
