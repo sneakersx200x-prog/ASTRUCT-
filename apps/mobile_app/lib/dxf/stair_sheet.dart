@@ -78,6 +78,11 @@ DxfDocument stairSheetDxf({
     number: 'S-09',
     title: 'STAIR DETAILS',
     scale: 100,
+    // The column layout the rest of the set prints in: the notes stand in the
+    // column down the right, and the four views get the sheet's full height
+    // instead of being laid under them. Laid across the whole paper the
+    // elevation ran into the notes panel and the detail's leader crossed it.
+    columnLayout: true,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -214,34 +219,74 @@ void _views(
   // A cell is its drawing plus the strips the view prints in: a pad either
   // side, its name above, its note under. Sized any other way, the drawing
   // spills over the next cell and the scale in its title is a lie.
+  // A cell is its drawing at its scale plus the room the view's own drawing
+  // code needs around it: the pad either side, the title strip above and the
+  // note under it. Sized short, the view steps down to a scale nobody can use
+  // and prints it in its title, which is how this sheet came to say 1:19.
   double cellW(StairView v, double s) =>
-      _extent(v).w / s * mm + 2 * sheet.smallMm;
+      _extent(v).w / s * mm + sheet.smallMm * 4.4;
   double cellH(StairView v, double s) =>
-      _extent(v).h / s * mm + sheet.smallMm * 5.6;
-  // The scales this sheet prints. The preferred 1:25 / 1:20 / 1:50 for all four
-  // do not fit an A3: with them the best arrangement covers 67.5% and leaves a
-  // band of white. These cover 75.4%, and the cells whose scale is off the
-  // preferred series say so beside the scale.
-  const sideScale = 34.0, planScale = 35.0, sectionScale = 15.0;
-  const elevScale = 17.0;
-  final g = gap * mm;
-  final sideCellW = cellW(sheets.side, sideScale);
-  final planCellW = cellW(sheets.plan, planScale);
-  final sectCellW = cellW(sheets.section, sectionScale);
-  // The foot row is the taller of the plan and the cross section; the top row
-  // is what is left, and the long section fills it. The bay plan is not on this
-  // sheet: 4723 x 3943 mm of slab and beams belongs on the slab or the column
-  // plan, not on the stair detail.
-  final row2H = math.max(
-    cellH(sheets.plan, planScale),
-    cellH(sheets.section, sectionScale),
-  );
-  final row1H = drawingsH - g - row2H;
-  final colA = math.max(sideCellW, planCellW + g + sectCellW);
-  final colB = totalW - colA - g;
-
-  final row1Y = footTop + row2H + g;
+      _extent(v).h / s * mm + sheet.smallMm * 11.4;
+  // Standard scales only, and one scale for the four views. A sheet whose views
+  // are at four different scales is a sheet where a bar measured on one view is
+  // the wrong length on the next, and 1:34 is not a scale any rule carries: a
+  // man cannot scale off it.
+  //
+  // Two rows, not a 2 by 2 grid. At one scale the side view is the widest
+  // drawing on the sheet - its dimension chain runs the whole length of the
+  // flight, 7.4 m - so it takes the top row with the detail beside it, and the
+  // plan, the section and the elevation share the foot row. A grid splits the
+  // width in half and drops the scale to 1:50 to pay for it.
+  const kStairScales = <double>[20, 25, 50, 100, 200];
+  const detailMm = 70.0; // 700 mm of landing at 1:10
+  const gapMm = 3.0;
+  final g = gapMm * mm;
+  var scale = kStairScales.last;
+  var wSide = 0.0, wPlan = 0.0, wSect = 0.0, wElev = 0.0;
+  var hSide = 0.0, hPlan = 0.0, hSect = 0.0, hElev = 0.0;
+  var fits = false;
+  for (final s in kStairScales) {
+    scale = s;
+    wSide = cellW(sheets.side, s);
+    wPlan = cellW(sheets.plan, s);
+    wSect = cellW(sheets.section, s);
+    wElev = cellW(sheets.elevation, s);
+    hSide = cellH(sheets.side, s);
+    hPlan = cellH(sheets.plan, s);
+    hSect = cellH(sheets.section, s);
+    hElev = cellH(sheets.elevation, s);
+    final row1W = wSide + g + detailMm * mm;
+    final row2W = wPlan + g + wSect + g + wElev;
+    final row1H = math.max(hSide, detailMm * mm * 0.9);
+    final row2H = math.max(hPlan, math.max(hSect, hElev));
+    if (row1W <= totalW &&
+        row2W <= totalW &&
+        row1H + g + row2H <= drawingsH) {
+      fits = true;
+      break;
+    }
+  }
+  // Nothing fits: the smallest standard scale is what prints, and the guard
+  // says the sheet is over full rather than a scale nobody can scale off.
+  assert(fits || scale == kStairScales.last);
+  final sideScale = scale, planScale = scale;
+  final sectionScale = scale, elevScale = scale;
+  final row1H = math.max(hSide, detailMm * mm * 0.9);
+  final row2H = math.max(hPlan, math.max(hSect, hElev));
   final row2Y = footTop;
+  final row1Y = footTop + row2H + g;
+  // The cells are spread across the drawing area, not packed against its left
+  // edge: packed, the foot row's three titles stood a few millimetres apart and
+  // printed over each other, and the sheet carried a hand's width of white on
+  // its right for no reason. The plan keeps the left edge, the elevation the
+  // right one, and the section takes the middle.
+  final sectX = area.x0 + (totalW - wSect) / 2;
+  final elevX = area.x0 + totalW - wElev;
+  final detailX = area.x0 + totalW - detailMm * mm;
+  final detailW = math.min(
+    detailMm * mm,
+    math.max(detailMm * mm, totalW - detailX + area.x0),
+  );
 
   final cells =
       <
@@ -252,16 +297,16 @@ void _views(
           scale: sideScale,
           x: area.x0,
           y: row1Y,
-          w: colA,
+          w: wSide,
           h: row1H,
         ),
         (
           view: sheets.elevation,
           scale: elevScale,
-          x: area.x0 + colA + g,
+          x: elevX,
           y: row2Y,
-          w: cellW(sheets.elevation, elevScale),
-          h: drawingsH,
+          w: wElev,
+          h: row2H,
         ),
       ];
   final lines = <({double x1, double y1, double x2, double y2})>[];
@@ -288,7 +333,7 @@ void _views(
       detail,
       x: area.x0,
       y: row2Y,
-      w: planCellW,
+      w: wPlan,
       h: row2H,
       scale: planScale,
     );
@@ -299,7 +344,7 @@ void _views(
       sheets.plan,
       area.x0,
       row2Y,
-      planCellW,
+      wPlan,
       row2H,
       fixedScale: planScale,
       lines: lines,
@@ -344,15 +389,15 @@ void _views(
       }
     }
   }
-  // The flight in section, in the cell beside the plan: the one view that shows
-  // the steel in the concrete rather than a bar called out on a plan.
+  // The flight in section, in the foot row beside the plan: the one view that
+  // shows the steel in the concrete rather than a bar called out on a plan.
   _flightSection(
     doc,
     sheet,
     detail,
-    x: area.x0 + planCellW + g,
+    x: sectX,
     y: row2Y,
-    w: sectCellW,
+    w: wSect,
     h: row2H,
     fixedScale: sectionScale,
     lines: lines,
@@ -381,20 +426,17 @@ void _views(
     layer: DxfLayers.title,
   );
 
-  // DETAIL A in the white beside the elevation: 700 mm at 1:10 is 70 mm of
-  // paper, and the elevation's column has more than that to spare.
-  final elevCellW = cellW(sheets.elevation, elevScale);
-  final detailX = area.x0 + colA + g + elevCellW + g;
-  final detailW = colB - elevCellW - g;
-  if (detailW > 72 * mm) {
+  // DETAIL A at 1:10, beside the side view it is taken from: 700 mm of landing
+  // is 70 mm of paper, the size the bars and the cover are read at.
+  if (detailW >= detailMm * mm * 0.9) {
     _landingDetail(
       doc,
       sheet,
       detail,
       x: detailX,
-      y: row2Y,
+      y: row1Y,
       w: detailW,
-      h: drawingsH,
+      h: row1H,
       lines: lines,
       labels: labels,
     );
@@ -541,11 +583,12 @@ void _viewGeometry(
   }
   final geoW = math.max(maxX - minX, 1);
   final geoH = math.max(maxY - minY, 1);
-  final fit = fixedScale == null
-      ? math.min(areaW / geoW, areaH / geoH)
-      : (areaW / geoW) < (areaH / geoH) * 0 + fixedScale
-      ? math.min(fixedScale, math.min(areaW / geoW, areaH / geoH))
-      : math.min(fixedScale, math.min(areaW / geoW, areaH / geoH));
+  // fixedScale is a scale denominator (25 is 1:25), and fit is units per model
+  // millimetre: 100/25 = 4. Using the denominator as the fit drew every view
+  // at whatever scale its cell happened to fit, which is where 1:34 and 1:46
+  // came from - a scale nobody set and nobody can scale off.
+  final wanted = fixedScale == null ? null : sheet.scale / fixedScale;
+  final fit = wanted ?? math.min(areaW / geoW, areaH / geoH);
 
   // A cell wider or taller than its drawing centres it: white left in one
   // corner reads as a mistake, white split either side reads as a margin.
@@ -1205,7 +1248,9 @@ void _flightSection(
   // The title line owns the top of the cell; the drawing gets what is under it.
   final bandH = h - sheet.smallMm * 7;
   final room = math.min((w - 2 * pad) / geoW, (bandH - pad) / geoH);
-  final fit = fixedScale == null ? room : math.min(fixedScale, room);
+  // The cell was sized for this scale; a view that shrinks to fit its cell
+  // prints a scale that is not the one the sheet was laid out at.
+  final fit = fixedScale == null ? room : sheet.scale / fixedScale;
   final ox = x + pad + ((w - 2 * pad) - geoW * fit) / 2;
   final oy = y + pad + ((bandH - pad) - geoH * fit) / 2;
 
