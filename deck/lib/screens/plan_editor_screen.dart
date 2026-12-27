@@ -47,6 +47,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// debounce fires so a word typed is one undo, not eight.
   List<Map<String, dynamic>>? _typedFrom;
 
+  /// The wall he held his finger on: the one the delete button would remove.
+  String? _selected;
+
   /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
   /// space it has now: a wall that was on screen before the sheet opened must not
   /// end up under it.
@@ -111,6 +114,35 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // as long as the phone takes to write the file - and a drag started in that
     // gap would draw a second wall on top of it.
     setState(() {});
+  }
+
+  /// Delete the wall he selected.
+  ///
+  /// It asks first: a wall taken by mistake is a row, its openings and its steel
+  /// gone in one press. The openings are not deleted with it - they stay in the
+  /// project and say which wall went, the same rule the openings screen applies.
+  Future<void> _deleteSelected() async {
+    final String? id = _selected;
+    if (id == null) return;
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: Text(tr('Delete this wall?')),
+        content: Text(tr('The row goes, and its openings stay in the project marked as hanging. Undo puts the row back.')),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.of(c).pop(true), child: Text(tr('Delete'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, withoutWallRow(rows, id));
+    setState(() => _selected = null);
   }
 
   /// An end dragged on the canvas. The wall keeps its name and its openings: the
@@ -200,6 +232,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 source: src,
                 onWallDrawn: _drawWall,
                 onWallEndMoved: _moveEnd,
+                selectedId: _selected,
+                onWallSelected: (String id) => setState(() => _selected = id),
                 label: ts(context, size: 12),
                 refitToken: _refit,
               ),
@@ -236,6 +270,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               style: ts(context, size: 11, color: t.muted),
             ),
           ),
+          if (_selected != null)
+            IconButton(
+              tooltip: tr('Delete the selected wall'),
+              onPressed: _deleteSelected,
+              icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
+            ),
           IconButton(
             tooltip: tr('Undo'),
             onPressed: _history.isEmpty ? null : _undo,
@@ -262,10 +302,25 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           InkWell(
-            onTap: () => setState(() {
-              _sheetOpen = !_sheetOpen;
-              _refit++;
-            }),
+            onTap: () {
+              setState(() {
+                _sheetOpen = !_sheetOpen;
+                _refit++;
+              });
+              // The wall he is working on is what the sheet must not cover: the
+              // drawing is re-fitted, and the selected wall is put in the middle
+              // of what is left of the canvas.
+              final String? id = _selected;
+              if (_sheetOpen && id != null) {
+                final PlanSource src = planSourceOf(context.app.project);
+                for (final PlanWall w in src.walls) {
+                  if (w.id != id) continue;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _canvas.currentState?.focusOn(w.mid);
+                  });
+                }
+              }
+            },
             child: SizedBox(
               height: 42,
               child: Row(

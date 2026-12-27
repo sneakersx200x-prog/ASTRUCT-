@@ -4337,6 +4337,10 @@ const Map<String, String> _ar = {
   '{0} walls · {1} openings': 'حيطة {0} · فتحة {1}',
   'draw a wall on the canvas and its row appears here':
       'ارسم حيطة على القماش وصفها هيظهر هنا',
+  'Delete this wall?': 'تحذف الحيطة دي؟',
+  'The row goes, and its openings stay in the project marked as hanging. Undo puts the row back.':
+      'الصف بيتشال، وفتحاته تفضل في المشروع معلّقة بسببها. والـundo بيرجّع الصف.',
+  'Delete the selected wall': 'احذف الحيطة المختارة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

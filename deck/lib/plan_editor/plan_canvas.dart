@@ -94,6 +94,8 @@ class PlanCanvas extends StatefulWidget {
     required this.onWallDrawn,
     required this.label,
     this.onWallEndMoved,
+    this.onWallSelected,
+    this.selectedId,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
   });
@@ -105,6 +107,14 @@ class PlanCanvas extends StatefulWidget {
 
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
+
+  /// The wall he held his finger on. Selecting is a hold and not a tap: a tap on
+  /// a wall is where the next wall starts, and taking that gesture away would
+  /// make the drawing harder to draw on.
+  final void Function(String wallId)? onWallSelected;
+
+  /// The wall the page is acting on, drawn as such.
+  final String? selectedId;
 
   final TextStyle label;
   final SnapSettings settings;
@@ -143,6 +153,11 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// else draws a new one. Two different jobs, and the finger says which.
   ({String id, bool start})? _moving;
   Offset? _moveTo;
+
+  /// True between a long press being recognised and the finger coming up. The
+  /// release of a hold is not a tap: without this, holding a wall to select it
+  /// would also finish the wall that was being drawn, and a hold would draw.
+  bool _held = false;
   double? _pinchStart;
   Offset? _pinchFocal;
 
@@ -190,6 +205,32 @@ class PlanCanvasState extends State<PlanCanvas> {
           _chainFirst != null && anchor != null && (_chainFirst! - anchor).distance > 1e-9,
     );
     _cursor = _hit!.point;
+  }
+
+  /// The wall under [p]: a point inside its band, widened by half the snap's
+  /// tolerance, so a finger on the edge of a wall still means the wall.
+  String? _wallAt(Offset p) {
+    final double pad = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM) / 2;
+    for (final PlanWall w in widget.source.walls) {
+      final Offset ab = w.b - w.a;
+      final double l2 = ab.distanceSquared;
+      if (l2 < 1e-12) continue;
+      final Offset ap = p - w.a;
+      final double t = ((ap.dx * ab.dx + ap.dy * ab.dy) / l2).clamp(0.0, 1.0);
+      final Offset foot = w.a + ab * t;
+      if ((foot - p).distance <= w.thicknessM / 2 + pad) return w.id;
+    }
+    return null;
+  }
+
+  /// Puts [model] in the middle of the canvas: used when the rows sheet opens,
+  /// so the wall being edited is not left under it.
+  void focusOn(Offset model) {
+    final Size s = _size;
+    if (s.width <= 0 || s.height <= 0) return;
+    setState(() {
+      _view = _view.panned(Offset(s.width / 2, s.height / 2) - _view.toScreen(model));
+    });
   }
 
   /// The end of a wall under [p], within the tolerance a snap uses: the same
@@ -241,6 +282,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (_pointers.length == 1) {
       _downScreen = e.localPosition;
       _dragging = false;
+      _held = false;
       final ({String id, bool start})? picked = _endAt(_view.toModel(e.localPosition));
       setState(() {
         _moving = picked;
@@ -312,6 +354,16 @@ class PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
     if (_pointers.isNotEmpty) return;
 
+    if (_held) {
+      setState(() {
+        _held = false;
+        _dragging = false;
+        _downScreen = null;
+        _moving = null;
+        _moveTo = null;
+      });
+      return;
+    }
     final ({String id, bool start})? moving = _moving;
     final Offset? to = _moveTo;
     if (wasSingle && moving != null) {
@@ -388,7 +440,17 @@ class PlanCanvasState extends State<PlanCanvas> {
           _fitted = true;
           _view = PlanView.fit(widget.source, size);
         }
-        return Listener(
+        return GestureDetector(
+          onLongPressStart: (LongPressStartDetails d) {
+            final String? id = _wallAt(_view.toModel(d.localPosition));
+            if (id == null) return;
+            _held = true;
+            // Holding a wall ends the run being drawn: the finger is naming a
+            // wall, not adding to one.
+            done();
+            widget.onWallSelected?.call(id);
+          },
+          child: Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: _onDown,
           onPointerMove: _onMove,
@@ -408,8 +470,10 @@ class PlanCanvasState extends State<PlanCanvas> {
                 movingId: _moving?.id,
                 movingStart: _moving?.start ?? false,
                 moveTo: _moveTo,
+                selectedId: widget.selectedId,
               ),
             ),
+          ),
           ),
         );
       },
@@ -431,6 +495,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.movingId,
     this.movingStart = false,
     this.moveTo,
+    this.selectedId,
   });
 
   final AppTokens t;
@@ -445,6 +510,10 @@ class PlanCanvasPainter extends CustomPainter {
   final String? movingId;
   final bool movingStart;
   final Offset? moveTo;
+
+  /// The wall the page is acting on: drawn with a heavier edge, so the row the
+  /// delete button would remove is the wall he can see.
+  final String? selectedId;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -472,6 +541,21 @@ class PlanCanvasPainter extends CustomPainter {
           ..strokeWidth = 1.2
           ..color = t.text.op(0.75),
       );
+    }
+    final String? selected = selectedId;
+    if (selected != null) {
+      for (final PlanWall w in source.walls) {
+        if (w.id != selected) continue;
+        final Path? band = _band(w);
+        if (band == null) continue;
+        canvas.drawPath(
+          band,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4
+            ..color = t.amber,
+        );
+      }
     }
     for (final PlanWall w in source.walls) {
       _wallLabels(canvas, w, size);
@@ -796,6 +880,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.cursor != cursor ||
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
+      old.selectedId != selectedId ||
       old.movingId != movingId ||
       old.moveTo != moveTo ||
       old.t != t;

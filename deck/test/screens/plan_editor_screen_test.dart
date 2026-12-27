@@ -188,6 +188,65 @@ void main() {
     expect(_rows(state), isEmpty);
   });
 
+  testWidgets('a held wall is deleted on asking, its openings hang, and undo brings it back', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+    expect(_rows(state), hasLength(1));
+
+    // An opening on the wall, so the delete has something to leave behind.
+    final Map<String, dynamic> wall = _rows(state).single;
+    final List<Map<String, dynamic>> openings = <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'O1',
+        'wallId': wall['id'],
+        'from': 0.5,
+        'width': 1.0,
+        'height': 1.2,
+        'sill': 0.9,
+      },
+    ];
+    state.project!.setValue('walls', 'openings', openings);
+
+    // Hold the wall: that is what selects it, a tap would start a new one.
+    await tester.longPressAt(canvas.center + const Offset(70, 0));
+    await tester.pump();
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    // It asks before it deletes.
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)).last,
+    );
+    await tester.pumpAndSettle();
+
+    expect(_rows(state), isEmpty);
+    // The opening is still a row, and it now says its wall went.
+    expect((state.project!.modules['walls']!['openings'] as List<dynamic>), hasLength(1));
+
+    // And undo puts the wall back.
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.pump();
+    expect(_rows(state), hasLength(1));
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {
