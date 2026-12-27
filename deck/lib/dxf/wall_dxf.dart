@@ -282,7 +282,7 @@ class WallDxf {
         : '${_whole(total / lengthM)} mm2/m';
     if (wall.asPerFace != null) {
       row(language.say(
-          'As per face: {0} mm2 total over {1} m = {2} mm2/m', [
+          'As per face: {0} mm2 total over {1} m = {2}', [
         _whole(wall.asPerFace!),
         lengthM.toStringAsFixed(2),
         perMetre(wall.asPerFace),
@@ -301,7 +301,7 @@ class WallDxf {
       row(language.say('As rho states: none entered'));
     }
     if (wall.asProvidedPerFaceMm2 != null) {
-      row(language.say('As the bars give: {0} mm2 a face = {1} mm2/m', [
+      row(language.say('As the bars give: {0} mm2 a face = {1}', [
         _whole(wall.asProvidedPerFaceMm2!),
         perMetre(wall.asProvidedPerFaceMm2),
       ]));

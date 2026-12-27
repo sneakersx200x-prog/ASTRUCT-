@@ -524,7 +524,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (lambda == null) {
     slendernessCheck = tr('REVIEW: enter t, H and Lf');
   } else if (lambdaLimit == null) {
-    slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
+    slendernessCheck = 'تقييد 1 أو 2 | REVIEW: bracing 1 or 2';
   } else if (lambda <= lambdaLimit) {
     slendernessCheck = 'OK λ ${lambda.toStringAsFixed(2)} ≤ ${_n(lambdaLimit)}';
   } else {

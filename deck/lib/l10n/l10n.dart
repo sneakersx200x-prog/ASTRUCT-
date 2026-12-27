@@ -1862,23 +1862,23 @@ const Map<String, String> _ar = {
   'Project: {0}': 'المشروع: {0}',
   'Rev {0}   {1}': 'الإصدار {0}   {1}',
   'LAP {0} - {1} item c - joint level set on site':
-      'التراكب {0} - البند {1} ج - منسوب الصب عند الوصلة',
-  'As per face: {0} mm2 total over {1} m = {2} mm2/m':
-      'لكل وجه: {0} mm2 إجمالي على {1} m = {2} mm2/m',
+      'التراكب \u2066{0}\u2069 - البند \u2066{1}\u2069 ج - منسوب الصب عند الوصلة',
+  'As per face: {0} mm2 total over {1} m = {2}':
+      'لكل وجه: \u2066{0} mm2\u2069 إجمالي على \u2066{1} m\u2069 = \u2066{2}\u2069',
   'As per face: not computed': 'لكل وجه: لم يُحسب',
   'As rho states: {0} mm2 total ({1} % of Ac {2} mm2)':
-      'حسب نسبة التسليح: {0} mm2 إجمالي ({1} % من Ac {2} mm2)',
+      'حسب نسبة التسليح: \u2066{0} mm2\u2069 إجمالي (\u2066{1} %\u2069 من \u2066Ac {2} mm2\u2069)',
   'As rho states: none entered': 'حسب نسبة التسليح: لا يوجد مُدخل',
-  'As the bars give: {0} mm2 a face = {1} mm2/m':
-      'حسب الأسياخ: {0} mm2 للوجه = {1} mm2/m',
+  'As the bars give: {0} mm2 a face = {1}':
+      'حسب الأسياخ: \u2066{0} mm2\u2069 للوجه = \u2066{1}\u2069',
   'As min: {0} mm2 = 0.5 % of A_creq {1} mm2':
-      'الحد الأدنى: {0} mm2 = 0.5 % من A_creq {1} mm2',
+      'الحد الأدنى: \u2066{0} mm2\u2069 = \u20660.5 %\u2069 من \u2066A_creq {1} mm2\u2069',
   'As min: not computed': 'الحد الأدنى: لم يُحسب',
   'Slenderness: {0}': 'النحافة: {0}',
   'VERTICAL: phi {0} @ {1} c/c, both faces':
-      'رأسي: Ø{0} كل {1} mm في الوجهين',
+      'رأسي: \u2066Ø{0}\u2069 كل \u2066{1} mm\u2069 في الوجهين',
   'HORIZONTAL: phi {0} @ {1} c/c, both faces':
-      'أفقي: Ø{0} كل {1} mm في الوجهين',
+      'أفقي: \u2066Ø{0}\u2069 كل \u2066{1} mm\u2069 في الوجهين',
   'REINFORCEMENT: none selected': 'التسليح: لم يُختَر',
   'the engine states an area per face and no diameter or spacing,':
       'المحرك يعطي مساحة لكل وجه ولا يعطي قطراً ولا مسافة،',
