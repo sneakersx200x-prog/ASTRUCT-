@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'shell/app_shell.dart';
+import 'splash/splash_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
@@ -43,10 +44,28 @@ class _AstructAppState extends State<AstructApp> {
                 child: child ?? const SizedBox.shrink(),
               );
             },
-            home: const AppShell(),
+            home: const _SplashGate(),
           );
         },
       ),
     );
+  }
+}
+
+/// Shows the intro once per cold start, then the app.
+class _SplashGate extends StatefulWidget {
+  const _SplashGate();
+
+  @override
+  State<_SplashGate> createState() => _SplashGateState();
+}
+
+class _SplashGateState extends State<_SplashGate> {
+  bool _seen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_seen) return const AppShell();
+    return SplashScreen(onDone: () => setState(() => _seen = true));
   }
 }
