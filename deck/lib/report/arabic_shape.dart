@@ -210,3 +210,60 @@ bool _isNeutral(int c) =>
     c == 0x29 ||
     c == 0x2F ||
     c == 0x3D;
+
+/// One paragraph broken into the lines the sheet draws, in reading order.
+///
+/// The writer wraps left to right, so an Arabic paragraph printed its first
+/// line at the bottom of the block and the reader met the last sentence first.
+/// The wrap has to happen before the writer sees the text: each line is shaped
+/// on its own, because a letter takes its form from its neighbours and a line
+/// break ends the join.
+///
+/// A token is never broken: `549 mm²/m`, `6-3-1-2` and `T12@200` are one word
+/// even when they are wider than the space left, because half a number on a
+/// line is a different number to the man reading it.
+List<String> wrapArabic(
+  String text, {
+  required double maxWidth,
+  required double Function(String line) widthOf,
+  bool shape = true,
+}) {
+  final tokens = _glueUnits(text.split(' ').where((t) => t.isNotEmpty).toList());
+  final lines = <String>[];
+  var current = <String>[];
+  double widthOfTokens(List<String> t) {
+    final joined = t.join(' ');
+    return widthOf(shape ? shapeArabic(joined) : joined);
+  }
+
+  for (final token in tokens) {
+    final candidate = [...current, token];
+    if (current.isEmpty || widthOfTokens(candidate) <= maxWidth) {
+      current = candidate;
+      continue;
+    }
+    lines.add(current.join(' '));
+    current = [token];
+  }
+  if (current.isNotEmpty) lines.add(current.join(' '));
+  return <String>[for (final l in lines) shape ? shapeArabic(l) : l];
+}
+
+/// A number and the unit after it are one word.
+///
+/// `549 mm²/m` broken across a line reads as two different numbers, and on a
+/// bar schedule that is a quantity someone orders.
+List<String> _glueUnits(List<String> tokens) {
+  final out = <String>[];
+  for (final t in tokens) {
+    final bool glue = out.isNotEmpty &&
+        RegExp(r'[0-9]$').hasMatch(out.last) &&
+        RegExp(r'^[A-Za-z%°\u00B0/]').hasMatch(t);
+    if (glue) {
+      out[out.length - 1] = '${out.last} $t';
+    } else {
+      out.add(t);
+    }
+  }
+  return out;
+}
