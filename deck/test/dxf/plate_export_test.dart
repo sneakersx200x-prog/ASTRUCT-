@@ -38,10 +38,15 @@ void main() {
     required String label,
     required ElementSchedule schedule,
     required List<String> notes,
+    bool refused = false,
   }) {
+    // The paper the drawing wants: the one that prints it largest. A set is
+    // printed on one size in practice; this is the per-drawing answer, and the
+    // cost of one size for all four is in the report.
+    final paper = SheetComposer.paperFor(view, notes: notes);
     final probe = SheetComposer(
       frame: SheetFrame(
-        paper: SheetPaper.a3,
+        paper: paper,
         title: title,
         number: number,
         scale: 'as noted',
@@ -58,7 +63,7 @@ void main() {
     // 1:1 and its dimensions measure what they print.
     final composer = SheetComposer(
       frame: SheetFrame(
-        paper: SheetPaper.a3,
+        paper: paper,
         title: title,
         number: number,
         scale: scale!.label,
@@ -72,9 +77,54 @@ void main() {
     composer.schedule(schedule);
 
     final doc = composer.build();
+    if (refused) {
+      // The element's design has not given every row a number yet, so the plate
+      // is written for the record and is not a plate of the set.
+      expect(composer.problems.join('; '), contains('carry no number'),
+          reason: '$number should be refused until its steel is settled');
+      return doc;
+    }
     expect(composer.problems, isEmpty,
         reason: '$number: ${composer.problems.join('; ')}');
+    // The drawing has to be worth reading: it fills the cell it was given, and
+    // the next standard scale up does not fit - which is what makes this the
+    // largest scale there is for it.
+    expect(composer.fillLong, greaterThan(0.70),
+        reason: '$number: the drawing fills only '
+            '${(composer.fillLong * 100).round()}% of the cell across');
+    expect(composer.fillShort, greaterThan(0.40),
+        reason: '$number: the drawing fills only '
+            '${(composer.fillShort * 100).round()}% of the cell down');
+
+    // And this is the largest scale the drawing has on this paper: the next one
+    // up the ladder does not fit. A plate at 1:100 whose drawing would fit at
+    // 1:50 is a plate somebody chose the scale of by hand.
+    final finer = SheetScale.values
+        .where((x) => x.denominator < scale.denominator)
+        .fold<SheetScale?>(null, (a, b) => b);
+    if (finer != null) {
+      final e = view.extent;
+      final a = composer.frame.drawingArea;
+      // The cell in paper millimetres: the frame draws it in the sheet's own
+      // units, so the label and the gap come off in those units and the rest is
+      // divided back.
+      final u = composer.frame.unitsPerMm;
+      final cellW = (a.right - a.left) / u;
+      final cellH = (a.top - a.bottom - composer.frame.u(3.5) -
+              composer.frame.u(8)) /
+          u;
+      final fits = (e.maxX - e.minX) / finer.denominator <= cellW &&
+          (e.maxY - e.minY) / finer.denominator <= cellH;
+      expect(fits, isFalse,
+          reason: '$number is drawn at ${scale.label} but would fit at '
+              '${finer.label}: the largest scale that fits is the one to use');
+    }
     File('${out.path}/$number.dxf').writeAsStringSync(doc.toDxf());
+    // ignore: avoid_print
+    print('PLATE $number on ${paper.name} at ${scale.label}: fills '
+        '${(composer.fillLong * 100).round()}% across, '
+        '${(composer.fillShort * 100).round()}% down, '
+        '${doc.paperWidthMm.round()}x${doc.paperHeightMm.round()} mm');
     return doc;
   }
 
@@ -128,6 +178,9 @@ void main() {
       ).build(sheet: false),
       label: 'PILE CAP PC1',
       schedule: pileCapElementSchedule(capInput, capResult!),
+      // The cap's top mesh is counted by area and not by bar: the row has no
+      // number until the engine gives it bars.
+      refused: true,
       notes: const [
         'All dimensions in millimetres unless stated otherwise.',
         'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
@@ -195,6 +248,8 @@ void main() {
       ).build(sheet: false),
       label: 'WALL W1',
       schedule: wallElementSchedule(wall),
+      // The wall engine chooses no bar yet: no diameter, no spacing, no row.
+      refused: true,
       notes: const [
         'All dimensions in millimetres unless stated otherwise.',
         'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
