@@ -244,4 +244,27 @@ void main() {
         reason: 'the date is drawn as its own Latin run');
   });
 
+  // Main's catch on the Arabic plate: the view label's Arabic line and its
+  // English line took the same vertical space, and the Rev and Date cells did
+  // too. The rule behind both is that two lines need the height of two lines,
+  // so the guard is general: no two words on a plate may overlap.
+  test('no two words on a plate overlap, in either language', () {
+    for (final language in SheetLanguage.values) {
+      final texts = readDxf(plateIn(language).toDxf()).texts;
+      for (var i = 0; i < texts.length; i++) {
+        final a = texts[i].box;
+        for (var j = i + 1; j < texts.length; j++) {
+          final b = texts[j].box;
+          final overlapX = a.l < b.r - 0.05 && b.l < a.r - 0.05;
+          final overlapY = a.b < b.t - 0.05 && b.b < a.t - 0.05;
+          expect(overlapX && overlapY, isFalse,
+              reason: '$language: "${texts[i].text}" at '
+                  '(${a.l.round()}..${a.r.round()}, ${a.b.round()}..${a.t.round()}) '
+                  'sits on "${texts[j].text}" at '
+                  '(${b.l.round()}..${b.r.round()}, ${b.b.round()}..${b.t.round()})');
+        }
+      }
+    }
+  });
+
 }

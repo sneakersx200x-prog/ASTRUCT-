@@ -185,7 +185,7 @@ class SheetFrame {
     // Six millimetres of air above the notes: a view that fills its cell puts
     // its own label on the band's edge without it, and a label on top of the
     // word NOTES is a label nobody reads.
-    final blockTop = _m + u(_titleBlockHeightMm) + notesHeightMm +
+    final blockTop = _m + u(_blockMm) + notesHeightMm +
         (notes.isEmpty ? 0 : u(notesAirMm));
     return (
       left: _m,
@@ -230,6 +230,21 @@ class SheetFrame {
   static String? arabicOf(String en) => translations[en];
 
   static const double _titleBlockHeightMm = 70;
+
+  /// The title block's height when the plate carries both languages: every row
+  /// holds two lines instead of one, so the block holds two lines' worth of
+  /// rows. Main's rule, and the reason the Rev and Date cells read as one line
+  /// squeezed into another.
+  static const double _titleBlockHeightBilingualMm = 78;
+
+  /// The block's height for a language, and the number the composer measures a
+  /// page against: the taller of the two, so a page that fits the bilingual
+  /// block fits the English one as well.
+  static const double blockHeightMm = _titleBlockHeightBilingualMm;
+
+  double get _blockMm => _bothLanguages
+      ? _titleBlockHeightBilingualMm
+      : _titleBlockHeightMm;
   static const double _noteLineMm = 6.4;
 
   /// Air between the drawing area's foot and the notes band, mm. The composer
@@ -275,9 +290,9 @@ class SheetFrame {
     final blockW = math.min(u(190), widthUnits - 2 * _m - u(scheduleColumnMm));
     final left = _m;
     final bottom = _m;
-    final top = bottom + u(_titleBlockHeightMm);
+    final top = bottom + u(_blockMm);
 
-    doc.rect(left, bottom, blockW, u(_titleBlockHeightMm), layer: frameLayer);
+    doc.rect(left, bottom, blockW, u(_blockMm), layer: frameLayer);
 
     // The title in a band across the top of the block: what a man reads from
     // across the table before he reads anything else.
@@ -285,10 +300,13 @@ class SheetFrame {
     doc.line(left, titleRule, left + blockW, titleRule, layer: frameLayer);
     final titleAr = arabicOf(title);
     if (_bothLanguages && titleAr != null) {
+      // Two lines need the height of two lines: at 6 mm on a 16 mm band the
+      // Arabic's own top crossed the block's edge, so the pair is 5.2 over 3.0
+      // with a millimetre of air between them.
       doc.text(titleAr,
-          x: left + u(3), y: titleRule + u(11), heightMm: u(6), layer: textLayer);
+          x: left + u(3), y: titleRule + u(10.4), heightMm: u(5.2), layer: textLayer);
       doc.text(title,
-          x: left + u(3), y: titleRule + u(4.4), heightMm: u(3.6), layer: textLayer);
+          x: left + u(3), y: titleRule + u(4.2), heightMm: u(3.0), layer: textLayer);
     } else {
       doc.text(title,
           x: left + u(3), y: titleRule + u(5), heightMm: u(6), layer: textLayer);
@@ -316,10 +334,21 @@ class SheetFrame {
     void value(String s, double x, double rowTop, {String? ar}) {
       final a = _bothLanguages ? (ar ?? arabicOf(s)) : null;
       if (a != null) {
+        // The Arabic sits on the row's upper line and the English on the lower
+        // one, both measured from the row's own height so neither line crosses
+        // the rule under it: 0.36 of the row for the Arabic's baseline, 0.84 for
+        // the English's, and the English's top stays inside the row.
+        final rowMm = rowH / u(1);
         doc.text(a,
-            x: x, y: rowTop - u(5.0), heightMm: u(3.4), layer: textLayer);
+            x: x,
+            y: rowTop - u(rowMm * 0.36),
+            heightMm: u(rowMm * 0.30),
+            layer: textLayer);
         doc.text(s,
-            x: x, y: rowTop - u(9.2), heightMm: u(2.2), layer: textLayer);
+            x: x,
+            y: rowTop - u(rowMm * 0.84),
+            heightMm: u(rowMm * 0.19),
+            layer: textLayer);
       } else {
         doc.text(s,
             x: x, y: rowTop - u(7.5), heightMm: u(3.6), layer: textLayer);
@@ -345,20 +374,21 @@ class SheetFrame {
     // 27-12-2026. Two entities, and the layout carries the order.
     final dateAr = _bothLanguages ? arabicOf('Date') : null;
     if (dateAr != null) {
+      final rowMm = rowH / u(1);
       doc.text(dateAr,
           x: mid + u(3),
-          y: rowsTop - rowH * 3 - u(5.0),
-          heightMm: u(3.4),
+          y: rowsTop - rowH * 3 - u(rowMm * 0.36),
+          heightMm: u(rowMm * 0.30),
           layer: textLayer);
       doc.text(_dateOnly(),
-          x: mid + u(30),
-          y: rowsTop - rowH * 3 - u(5.0),
-          heightMm: u(3.4),
+          x: mid + u(24),
+          y: rowsTop - rowH * 3 - u(rowMm * 0.36),
+          heightMm: u(rowMm * 0.30),
           layer: textLayer);
       doc.text(_dateLine(),
           x: mid + u(3),
-          y: rowsTop - rowH * 3 - u(9.2),
-          heightMm: u(2.2),
+          y: rowsTop - rowH * 3 - u(rowMm * 0.84),
+          heightMm: u(rowMm * 0.19),
           layer: textLayer);
     } else {
       value(_dateLine(), mid + u(3), rowsTop - rowH * 3);
@@ -417,7 +447,7 @@ class SheetFrame {
   void _notes(DxfDocument doc) {
     if (notes.isEmpty) return;
     final left = _m + u(4);
-    final top = _m + u(_titleBlockHeightMm) + notesHeightMm;
+    final top = _m + u(_blockMm) + notesHeightMm;
     final notesAr = _bothLanguages ? arabicOf('NOTES') : null;
     if (notesAr != null) {
       doc.text(notesAr, x: left, y: top - u(5), heightMm: u(4), layer: textLayer);
