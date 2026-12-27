@@ -4161,6 +4161,12 @@ const Map<String, String> _ar = {
   'Strut angle to the member axis': 'زاوية ميل الضاغط على محور العنصر',
   'the strut is not steeper than 26 degrees to the axis':
       'يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر',
+  'the beam has no concrete or steel grade, and the crack width follows both':
+      'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
+  'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
+      'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
+  'the service moment is not held, so there is nothing that cracks the section':
+      'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

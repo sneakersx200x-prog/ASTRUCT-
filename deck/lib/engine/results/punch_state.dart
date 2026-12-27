@@ -19,6 +19,19 @@ const String punchMNotHeld = 'M not held';
 const String punchQOk = 'q ≤ qcup';
 const String punchQOver = 'q > qcup';
 
+/// The round column's branch, which the workbook has no cell for.
+///
+/// The workbook carries a circular column only as an input flag - the Formula
+/// Audit sheet, row 6771, says the column dimensions are rectangular b/h and
+/// that no circular section was inspected - so there is no perimeter and no
+/// moment-transfer block to read for it. The concentric capacity is the same
+/// equation over the circle's own perimeter, and Eqs 6-20 to 6-23 are not
+/// applied to a round section, so a moment that is entered cannot be measured.
+/// That is a review, not a pass.
+const String punchCircularMoment =
+    'round column: the moment transfer is not applied - Eqs 6-20 to 6-23 are '
+    'written for a rectangle, and the workbook has no circular section to read';
+
 /// The refusal, when the grade the block divides by is not the project's.
 ///
 /// Capacity goes with sqrt(fcu), so the number this block prints is not a
