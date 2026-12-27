@@ -29,6 +29,35 @@ const Map<String, String> _ar = {
   'There is nothing to design this member from: {0}':
       'مفيش حاجة يتصمم منها العنصر ده: \u2068{0}\u2069',
   'The design is refused: {0}': 'التصميم مرفوض: \u2068{0}\u2069',
+  'Workspace': 'مساحة العمل',
+  'Output': 'المخرجات',
+  'Grid & layout': 'الشبكة والمسقط',
+  'Quantities (BOQ)': 'حصر الكميات',
+  'Concrete mix': 'الخلطة الخرسانية',
+  'Code tables': 'جداول الكود',
+  'Details': 'تفاصيل',
+  'Hide details': 'اخفي التفاصيل',
+  'No space left on the phone. Free some space, then save again.':
+      'مفيش مساحة على الموبايل. فضّي شوية مساحة وجرّب تحفظ تاني.',
+  'The app is not allowed to write to that folder.': 'التطبيق مش مسموح له يكتب في المجلد ده.',
+  'The folder is not there any more.': 'المجلد مش موجود خلاص.',
+  'The save did not complete.': 'الحفظ مكملش.',
+  // The projects screen: the one place a project is made, opened, renamed or
+  // deleted.
+  'Create': 'إنشاء',
+  'Rename': 'غيّر الاسم',
+  'Cancel': 'إلغاء',
+  'Dismiss': 'اقفل',
+  'Rename project': 'غيّر اسم المشروع',
+  'Last saved {0}': 'آخر حفظ {0}',
+  'A project is created here and nowhere else.': 'المشروع بيتعمل من هنا وبس.',
+  'No building yet: the project holds no geometry': 'لسه مفيش مبنى: المشروع مفيهوش هندسة',
+  'Floors {0} · width {1} m · depth {2} m': 'أدوار {0} · العرض {1} م · العمق {2} م',
+  'Delete {0}? Its file is removed from the phone.': 'تمسح {0}؟ الملف هيتشال من الموبايل.',
+  // The project store: a save's own words, and the name a project gets before
+  // he names it.
+  'Saved': 'اتحفظ',
+  'Could not {0}. Path: {1}. Reason: {2}': 'مقدرتش أكمل: {0}. المسار: {1}. السبب: {2}',
   'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 3-4-1 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74]), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
       'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'Common practice, not a clause: residential stairs usually 25 to 30 per cent, commercial 30 to 40. The number is yours to set.': 'ممارسة شائعة مش بند: السلم السكني عادةً ٢٥ لـ٣٠ في المية، والإداري ٣٠ لـ٤٠. والرقم اختيارك.',
