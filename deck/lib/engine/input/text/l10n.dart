@@ -1791,6 +1791,7 @@ const Map<String, String> _ar = {
   // The pile cap's crack row, after the block moved to cl. 4-3-2 in full. Two
   // sentences a reader needs: why no width is computed, and why a zero is not
   // a width.
+  'No exposure section is set, so there is no w_kmax of table 4-12 to check the cap against and no width is computed. Table 4-11 sorts a member by how exposed its tension face is; the app does not choose one for the engineer, and the mildest section is not assumed.': 'قطاع التعرض مش متحدد، فمفيش ‎w_kmax‎ من جدول ٤-١٢ يتحقق عليه الكاب، ومفيش عرض شرخ بيتحسب. جدول ٤-١١ بيرتّب العنصر حسب تعرض وشه المشدود؛ والتطبيق مش بيختار بدل المهندس، وأخف قطاع مش مفترض.',
   'The exposure limit {0} mm is not one of the four of table 4-12 (0.30 / 0.20 / 0.15 / 0.10), so there is no section of table 4-11 to check the cap against and no width is computed.': 'حد التعرض \u2068{0}\u2069 مم مش واحد من الأربعة في جدول ٤-١٢ (٠٫٣٠ / ٠٫٢٠ / ٠٫١٥ / ٠٫١٠)، فمفيش قطاع من جدول ٤-١١ يتحقق عليه الكاب، ومفيش عرض شرخ بيتحسب.',
   'Not cracked: the service moment is below the cracking moment, so [4-85] has no bracket left to compute and there is no width to report. M_cr {0} kNm against a service moment of {1} kNm. The limit is {2} mm and no steel is required for it.': 'مش متشقق: عزم الخدمة أقل من عزم التشقق، فقوس \u2068[4-85]\u2069 مش فاضل منه حاجة تتحسب، ومفيش عرض شرخ يتقال. عزم التشقق \u2068{0}\u2069 كN.م مقابل عزم خدمة \u2068{1}\u2069 كN.م. الحد \u2068{2}\u2069 مم، ومفيش حديد مطلوب له.',
   'CALCULATION': 'حساب',

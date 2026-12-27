@@ -68,7 +68,7 @@ class PileCapInput {
     this.bottomBarMm = 20,
     this.topBarMm,
     this.maxAggregateMm,
-    this.exposureWmaxMm = 0.2,
+    this.exposureWmaxMm,
   });
 
   final double lengthMm, widthMm, thicknessMm, coverMm;
@@ -102,7 +102,13 @@ class PileCapInput {
   final double pileDiameterMm, pileCapacityKn;
   final int pileCount;
   final List<(double, double)> pileFractions;
-  final double bottomBarMm, exposureWmaxMm;
+  final double bottomBarMm;
+
+  /// The crack limit, w_kmax of table 4-12. Null until the engineer picks an
+  /// exposure section of table 4-11: it was 0.20 mm, which is the app choosing
+  /// section 2 for a member it has never seen. The crack row says "not set"
+  /// instead, the way the beam's does.
+  final double? exposureWmaxMm;
 
   /// The nominal maximum aggregate size, mm. It comes from the project's cover
   /// inputs; it has no default here, because a floor computed on an invented
@@ -466,7 +472,7 @@ class PileCapDesign {
       epsSm = crack.epsSm;
       wk = crack.wkMm;
       leverArmMm = crack.leverArmMm;
-      crackRatio = crack.wkMm / i.exposureWmaxMm;
+      crackRatio = crack.wkMm / i.exposureWmaxMm!;
       crackingMomentKnm = crack.crackingMomentKnm;
     }
 
@@ -1031,7 +1037,11 @@ class PileCapResult {
   final double mX, mY, dFlex, asFlexure, muMax, asCrack, asMin, asTop;
   final int barCount;
   final double barSpacing, asProvidedPerM, clearSpacing;
-  final double sRm, fs, wk, wMax, wkFlexureOnly;
+  final double sRm, fs, wk, wkFlexureOnly;
+
+  /// The limit the width was compared with, or null when no exposure section
+  /// has been entered.
+  final double? wMax;
   final double bearingCapacity, ld, ldAvailable;
   final double strutArm, strutTan, strutTension;
   final double minEdge, minSpacing;
@@ -1291,7 +1301,20 @@ PileCapResult? designPileCap(PileCapInput input) {
       // A width of zero is not a width: it is a section at or below its
       // cracking moment. The row prints no demand and says so, rather than
       // "0.000 mm" beside a 0.20 mm limit, which reads as a measurement.
-      if (d.wk.isNaN)
+      if (input.exposureWmaxMm == null)
+        CapCheck(
+          name: tr('CRACK WIDTH'),
+          verdict: CapVerdict.notComputed,
+          unit: 'mm',
+          note: tr(
+            'No exposure section is set, so there is no w_kmax of table 4-12 '
+            'to check the cap against and no width is computed. Table 4-11 '
+            'sorts a member by how exposed its tension face is; the app does '
+            'not choose one for the engineer, and the mildest section is not '
+            'assumed.',
+          ),
+        )
+      else if (d.wk.isNaN)
         CapCheck(
           name: tr('CRACK WIDTH'),
           verdict: CapVerdict.notComputed,
@@ -1301,7 +1324,7 @@ PileCapResult? designPileCap(PileCapInput input) {
             'The exposure limit {0} mm is not one of the four of table 4-12 '
             '(0.30 / 0.20 / 0.15 / 0.10), so there is no section of table 4-11 '
             'to check the cap against and no width is computed.',
-            [input.exposureWmaxMm.toStringAsFixed(2)],
+            [input.exposureWmaxMm!.toStringAsFixed(2)],
           ),
         )
       else if (d.wk == 0)
@@ -1318,7 +1341,7 @@ PileCapResult? designPileCap(PileCapInput input) {
             [
               d.crackingMomentKnm.toStringAsFixed(0),
               d.momentService.toStringAsFixed(0),
-              input.exposureWmaxMm.toStringAsFixed(2),
+              input.exposureWmaxMm!.toStringAsFixed(2),
             ],
           ),
         )
@@ -1326,7 +1349,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         check(
           tr('CRACK WIDTH'),
           d.wk,
-          input.exposureWmaxMm,
+          input.exposureWmaxMm!,
           'mm',
           note: tr(
             'The tightest number on this cap, and what decides the bar size. '

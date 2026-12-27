@@ -43,6 +43,9 @@ PileCapInput _cap({
   puKn: puKn,
   thicknessMm: thicknessMm,
   bottomBarMm: bottomBarMm,
+  // The exposure section is an engineer's choice now, so a test of the crack
+  // path names one: section 2 of table 4-11, w_kmax 0.20 mm.
+  exposureWmaxMm: 0.20,
   pileCount: pileCount,
   pileFractions: pileCount == 4 ? _fourPiles : _ninePiles,
 );
@@ -93,6 +96,24 @@ void main() {
     final d = PileCapDesign.tryFrom(input)!;
     expect(d.exposureSection, isNull);
     expect(d.wk.isNaN, isTrue);
+  });
+
+  test('no exposure section means no width, not the mildest section', () {
+    final input = PileCapInput(
+      fcu: 30,
+      fy: 420,
+      maxAggregateMm: 20,
+      puKn: 6000,
+      pileCount: 9,
+      pileFractions: _ninePiles,
+    );
+    final d = PileCapDesign.tryFrom(input)!;
+    expect(d.exposureSection, isNull);
+    expect(d.wk.isNaN, isTrue);
+    final result = designPileCap(input)!;
+    final crack = result.checks.firstWhere((c) => c.name.contains('CRACK'));
+    expect(crack.verdict, CapVerdict.notComputed);
+    expect(crack.note, contains('No exposure section is set'));
   });
 
   test('the sweep the sheet difference was measured on', () {

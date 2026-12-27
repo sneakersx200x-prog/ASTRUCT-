@@ -40,6 +40,7 @@ PileCapInput cap({
   puKn: puKn,
   thicknessMm: thicknessMm,
   bottomBarMm: bottomBarMm,
+  exposureWmaxMm: 0.20,
   pileCount: pileCount,
   pileFractions: pileCount == 4 ? fourPiles : ninePiles,
 );

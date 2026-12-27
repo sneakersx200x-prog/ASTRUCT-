@@ -85,7 +85,8 @@ enum ExposureSection {
 /// the two agree. A limit the table does not print is not rounded to the nearest
 /// section: 0.25 mm is nobody's w_kmax, and calling it section 2 would put a
 /// limit on the page that the code never wrote.
-ExposureSection? exposureSectionFor(double wMaxMm) {
+ExposureSection? exposureSectionFor(double? wMaxMm) {
+  if (wMaxMm == null) return null;
   for (final s in ExposureSection.values) {
     if ((s.wMaxMm - wMaxMm).abs() < 1e-9) return s;
   }
