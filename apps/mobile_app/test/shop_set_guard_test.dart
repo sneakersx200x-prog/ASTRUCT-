@@ -271,25 +271,37 @@ void main() {
     expect(bad, isEmpty, reason: 'Arabic-Indic digits print on: $bad');
   });
 
-  test('the stair level table prints a value under every head', () {
-    // A table whose columns have slipped is read as data: the head over a
-    // number is the number's meaning. Six heads, six cells in every row, and
-    // no dash standing where a count belongs.
+  test('the stair level table prints a value where it has one, and a dash where it has not', () {
+    // A landing is not a flight: it has a level and nothing else. Printing the
+    // arriving flight's riser height on the landing's row says the landing has
+    // one, and a reader takes it. The rule is the distinction, not the shape:
+    // every cell that has a value prints it, every cell that has none prints a
+    // dash, and every row has a cell under every head.
     final stair = sheets.firstWhere((s) => s.number == 'S-09');
     final texts = readDxf(stair.sheet.toDxf()).texts
         .map((t) => t.text.trim())
         .toList();
-    for (final head in ['LEVEL', 'TOP (m)', 'No.', 'RISE', 'GOING', '2R+T']) {
+    final heads = ['STATION', 'TOP (m)', 'No.', 'RISE (mm)', 'GOING (mm)',
+      '2R+T (mm)'];
+    for (final head in heads) {
       expect(texts, contains(head), reason: 'S-09 does not print the head $head');
     }
-    // The bottom landing has no riser of its own: its count prints 0, not a
-    // dash that reads as an empty cell.
-    final row = texts.indexOf('BOTTOM LANDING');
-    expect(row, greaterThanOrEqualTo(0), reason: 'S-09 prints no levels row');
-    final after = texts.skip(row + 1).take(6).toList();
-    expect(after.length, 6, reason: 'the bottom landing row is short: $after');
-    expect(after, isNot(contains('-')), reason: 'a cell prints a dash: $after');
-    expect(after[0], '0.000', reason: 'the level cell: $after');
-    expect(after[1], '0', reason: 'the riser count cell: $after');
+    // The bottom landing: a level, and dashes where a flight's numbers go.
+    final bottom = texts.indexOf('BOTTOM LANDING');
+    expect(bottom, greaterThanOrEqualTo(0), reason: 'no bottom landing row');
+    final bottomCells = texts.skip(bottom + 1).take(heads.length - 1).toList();
+    expect(bottomCells.length, heads.length - 1,
+        reason: 'the bottom landing row is short: $bottomCells');
+    expect(bottomCells.first, '0.000', reason: 'the level cell: $bottomCells');
+    for (final cell in bottomCells.skip(1)) {
+      expect(cell, '-', reason: 'a landing prints a flight number: $bottomCells');
+    }
+    // The flight that arrives at the top landing: every cell has a value.
+    final top = texts.indexWhere((t) => t.startsWith('TOP LANDING'));
+    expect(top, greaterThanOrEqualTo(0), reason: 'no top landing row');
+    final topCells = texts.skip(top + 1).take(heads.length - 1).toList();
+    expect(topCells, isNot(contains('-')),
+        reason: 'the arriving flight prints a dash: $topCells');
+    expect(topCells[1], isNotEmpty, reason: 'the riser count cell: $topCells');
   });
 }

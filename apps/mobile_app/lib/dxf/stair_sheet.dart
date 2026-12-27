@@ -199,13 +199,15 @@ void _views(
   final drawingsH = area.y1 - footTop;
   const gap = 4.0; // mm between cells
 
+  // 0.30 of the row, not 0.32: the 2R+T head ran into the BAR MARKS table's
+  // first head, and two tables whose heads touch read as one table.
   _levelsTable(
     doc,
     sheet,
     detail,
     x: area.x0,
     y: area.y0,
-    w: totalW * 0.32,
+    w: totalW * 0.30,
     h: footMm * mm,
   );
   _barMarks(
@@ -1147,7 +1149,7 @@ void _levelsTable(
   final top = y + h - rowH * 0.6;
 
   doc.text(
-    'LEVELS (mm)',
+    'LEVELS',
     x: x,
     y: top + rowH * 0.2,
     heightMm: sheet.smallMm * 1.2,
@@ -1156,14 +1158,18 @@ void _levelsTable(
 
   // The stations, as fractions of the cell: a table that runs off its cell is
   // a table nobody reads the end of.
-  final cols = [0.0, 0.30, 0.46, 0.60, 0.72, 0.86];
-  // One word per column, and every column holds what its head says: the count
-  // of risers, the height of one riser, the going, the comfort sum. "RISERS"
-  // over a riser height, and a dash where the count is none, read as a table
-  // whose columns have slipped - and a slipped column is read as data.
-  // Short enough to stand in its own column and long enough to say what it
-  // holds: the count of risers, the riser height, the going, the comfort sum.
-  final heads = ['LEVEL', 'TOP (m)', 'No.', 'RISE', 'GOING', '2R+T'];
+  final cols = [0.0, 0.32, 0.46, 0.57, 0.73, 0.92];
+  // Every head carries its own unit, and the title carries none: a table headed
+  // "LEVELS (mm)" over a column of metres is a table whose reader has to check
+  // each number before he trusts it. No. is a count and has no unit.
+  final heads = [
+    'STATION',
+    'TOP (m)',
+    'No.',
+    'RISE (mm)',
+    'GOING (mm)',
+    '2R+T (mm)',
+  ];
   var ry = top - rowH * 0.8;
   for (var i = 0; i < heads.length; i++) {
     doc.text(
@@ -1183,15 +1189,26 @@ void _levelsTable(
   );
   ry -= rowH;
 
+  // One row per station, and the numbers on a station's row belong to the
+  // flight that arrives at it - the flight is named on the row, so a count of
+  // risers is never read as a property of the landing it lands on. The bottom
+  // landing is arrived at by nothing: its flight cells print a dash, because a
+  // landing has no riser height and no going, and printing the flight's numbers
+  // there says it has.
   final risers = space.risersPerFlight;
   final landings = <(String, double, int)>[];
   var level = 0.0;
   landings.add(('BOTTOM LANDING', level, 0));
   for (var f = 0; f < risers.length; f++) {
     level += risers[f] * space.riserMm / 1000;
+    // The station and the flight that arrives at it, in the station's own cell:
+    // the flight is what the row's numbers belong to, and a row whose numbers
+    // are two columns away from what they describe is a row read wrong.
     final name = f == risers.length - 1
-        ? 'TOP LANDING'
-        : 'HALF LANDING ${f + 1}';
+        ? 'TOP LANDING F${f + 1}'
+        : (risers.length == 2
+              ? 'HALF LANDING F${f + 1}'
+              : 'HALF LANDING ${f + 1} F${f + 1}');
     landings.add((name, level, risers[f]));
   }
 
@@ -1199,10 +1216,12 @@ void _levelsTable(
     final cells = [
       name,
       lvl.toStringAsFixed(3),
-      '$count',
-      _riser(space).toStringAsFixed(_riser(space) % 1 == 0 ? 0 : 1),
-      _tread(space).toStringAsFixed(0),
-      _comfortText(space),
+      count == 0 ? '-' : '$count',
+      count == 0
+          ? '-'
+          : _riser(space).toStringAsFixed(_riser(space) % 1 == 0 ? 0 : 1),
+      count == 0 ? '-' : _tread(space).toStringAsFixed(0),
+      count == 0 ? '-' : _comfortText(space),
     ];
     for (var i = 0; i < cells.length; i++) {
       doc.text(
