@@ -344,12 +344,12 @@ class _StairsScreenState extends State<StairsScreen> {
         value: '${l.totalRisers}',
         source: l.risersPerFlight.isEmpty
             ? 'not arranged'
-            : 'flight by flight: ${l.risersPerFlight.join(' + ')}',
+            : trf('flight by flight: {0}', [l.risersPerFlight.join(' + ')]),
       ),
       SheetValue(
         label: 'Slope',
         value: l.slopeDeg.toStringAsFixed(1),
-        unit: 'deg',
+        unit: tr('deg'),
         source: 'from the riser and the going',
       ),
       SheetValue(
@@ -374,7 +374,7 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Stair width',
         value: l.widthMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'art. 100 at ${space.unitsPerFloor} units on the floor',
+        source: trf('art. 100 at {0} units on the floor', ['${space.unitsPerFloor}']),
       ),
       const SizedBox(height: 14),
       const SectionLabel(
@@ -569,7 +569,7 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Clear span',
         value: worst.spanMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'goings × going, flight ${worst.index}',
+        source: trf('goings × going, flight {0}', ['${worst.index + 1}']),
       ),
       SheetValue(
         label: 'Effective span',
@@ -1128,11 +1128,11 @@ class _StairsScreenState extends State<StairsScreen> {
 
   /// How the flight is held: the one choice that changes where the steel goes.
   Widget _restraintRow(BuildContext context) {
-    const labels = {
-      StairRestraint.simplySupported: 'Simply supported',
-      StairRestraint.continuousOneEnd: 'Held one end',
-      StairRestraint.continuousBothEnds: 'Held both ends',
-      StairRestraint.cantilever: 'Cantilever',
+    final labels = {
+      StairRestraint.simplySupported: tr('Simply supported'),
+      StairRestraint.continuousOneEnd: tr('Held one end'),
+      StairRestraint.continuousBothEnds: tr('Held both ends'),
+      StairRestraint.cantilever: tr('Cantilever'),
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -1290,7 +1290,7 @@ class _StairsScreenState extends State<StairsScreen> {
       ],
       _numField(
         context,
-        'Opening length',
+        tr('Opening length'),
         space.openingLengthMm,
         (v) => _setSpace(space.copyWith(openingLengthMm: v)),
         'mm',
@@ -1304,7 +1304,7 @@ class _StairsScreenState extends State<StairsScreen> {
       ),
       _numField(
         context,
-        'Floor to floor',
+        tr('Floor to floor'),
         space.floorHeightMm,
         (v) => _setSpace(space.copyWith(floorHeightMm: v)),
         'mm',
@@ -1312,14 +1312,14 @@ class _StairsScreenState extends State<StairsScreen> {
       _storeyAgainstRise(context),
       _numField(
         context,
-        'Units on the floor',
+        tr('Units on the floor'),
         space.unitsPerFloor.toDouble(),
         (v) => _setSpace(space.copyWith(unitsPerFloor: v.round())),
         'no.',
       ),
       _numField(
         context,
-        'Stair width, 0 = code',
+        tr('Stair width, 0 = code'),
         space.stairWidthMm,
         (v) => _setSpace(space.copyWith(stairWidthMm: v)),
         'mm',
@@ -1347,7 +1347,7 @@ class _StairsScreenState extends State<StairsScreen> {
       if (!base.isSawTooth)
         _numField(
           context,
-          'Waist thickness',
+          tr('Waist thickness'),
           base.thicknessMm,
           (v) => _setBase(base.copyWith(thicknessMm: v)),
           'mm',
@@ -1383,14 +1383,14 @@ class _StairsScreenState extends State<StairsScreen> {
       ],
       _numField(
         context,
-        'Bearing at each end',
+        tr('Bearing at each end'),
         base.bearingMm,
         (v) => _setBase(base.copyWith(bearingMm: v)),
         'mm',
       ),
       _numField(
         context,
-        'Support width at the landing',
+        tr('Support width at the landing'),
         base.supportWidthMm ?? 0,
         (v) => _setBase(
           v <= 0
@@ -1489,7 +1489,7 @@ class _StairsScreenState extends State<StairsScreen> {
       ),
       _numField(
         context,
-        'Bar diameter',
+        tr('Bar diameter'),
         base.barMm,
         (v) => _setBase(base.copyWith(barMm: v)),
         'mm',

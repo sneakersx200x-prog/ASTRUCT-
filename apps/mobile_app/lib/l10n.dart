@@ -4510,6 +4510,21 @@ const Map<String, String> _ar = {
   'Top of footing below the ground floor': 'ظهر القاعدة تحت الأرضي',
   'no ground floor level': 'مفيش منسوب للأرضي',
   'Storey heights add up to the roof': 'ارتفاعات الأدوار بتجمع للسطح',
+  'Opening length': 'طول الفتحة',
+  'Floor to floor': 'من أرضية لأرضية',
+  'Units on the floor': 'عدد الوحدات في الدور',
+  'Simply supported': 'بسيط الارتكاز',
+  'Held one end': 'مثبت من طرف واحد',
+  'Held both ends': 'مثبت من الطرفين',
+  'Waist thickness': 'سمك الكعب',
+  'Bearing at each end': 'الارتكاز عند الطرفين',
+  'Support width at the landing': 'عرض الارتكاز عند البسطة',
+  'Bar diameter': 'قطر السيخ',
+  'goings × going, flight {0}': 'النوائم × النائمة، الدور {0}',
+  'deg': '°',
+  'm rise': 'م ارتفاع',
+  'art. 100 at {0} units on the floor': 'مادة 100 عند {0} وحدة في الدور',
+  'Stair width, 0 = code': 'عرض السلم، 0 = الكود',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
