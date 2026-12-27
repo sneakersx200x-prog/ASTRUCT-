@@ -10,6 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// and that debt is recorded in `arabic_baseline.txt` rather than fixed in one
 /// commit that would touch a thousand lines. This test fails on a line that is
 /// not in the baseline, so the debt cannot grow.
+/// One baseline entry: the file, then the text of the line, whitespace
+/// collapsed so that re-indenting a block is not a new sentence.
+String keyOf(String path, String line) =>
+    '$path\t${line.replaceAll(RegExp(r'\s+'), ' ')}';
+
 void main() {
   test('no Arabic literal outside the dictionary and outside the baseline', () {
     final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
@@ -29,7 +34,9 @@ void main() {
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;
         if (!arabic.hasMatch(lines[i])) continue;
-        final String at = '${e.path}:${i + 1}';
+        // Keyed by the line's own text, not by its number: an insertion
+        // above an Arabic line is not new Arabic. See tool/arabic_baseline.py.
+        final String at = keyOf(e.path, lines[i].trim());
         if (!baseline.contains(at)) fresh.add(at);
       }
     }

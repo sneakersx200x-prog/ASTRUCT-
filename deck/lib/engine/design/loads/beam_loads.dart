@@ -4,6 +4,7 @@ import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
 import '../../input/covers/cover_inputs.dart';
+import '../../input/project/element_fields.dart';
 import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
 import '../../input/tools/flange_width.dart';
@@ -342,10 +343,18 @@ BeamLineDesign? designBeamLineWithLoads(
               2.1) *
           1000,
       columnWidthM: columnWidthM,
-      // The bearing length is the column the beam lands on, taken from the
-      // model's own column, not typed again on each beam. When the model has no
-      // column, the engine says so with a review instead of assuming one.
-      supportWidthMm: columnWidthM > 0 ? columnWidthM * 1000 : 0,
+      // The bearing length is the width the beam actually bears on, which is a
+      // typed input: the column in the model is not that length, because a
+      // 300 x 600 column carrying a beam on its 300 face bears on 300 and a
+      // beam landing on a wall bears on something else again. Absent, the
+      // column's own width stands in - stated on the row as an assumption and
+      // held in REVIEW, never as a PASS: an assumption that passes as if it
+      // were a reading is the defect, and a check nobody can run is the other.
+      supportWidthMm:
+          kBeamSupportWidthMm.read(inputs.project) ??
+          (columnWidthM > 0 ? columnWidthM * 1000 : 0),
+      supportWidthAssumed:
+          kBeamSupportWidthMm.read(inputs.project) == null && columnWidthM > 0,
       firePeriodHours: firePeriodHours,
       seismicBeam: seismicBeam,
       ductility: ductility,

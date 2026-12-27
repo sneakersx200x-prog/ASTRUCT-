@@ -678,6 +678,12 @@ Frame3Envelope frame3Envelope(
 
   final best = <String, ColumnEnvelopeMoment>{};
   final solved = <String>[];
+  // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
+  // every case below shares them. The matrix is the same for all of them and
+  // only the load vector changes, so the elimination is done once and each case
+  // after it is a substitution - the difference between a design that takes
+  // seconds and one that takes a moment.
+  final share = Frame3Share();
   for (final entry in cases) {
     final mf = frame3ForModel(
       model,
@@ -690,7 +696,7 @@ Frame3Envelope frame3Envelope(
       fcuForBeams: fcuForBeams,
       fyForBeams: fyForBeams,
     );
-    final r = mf.frame.solve();
+    final r = mf.frame.solve(share: share);
     solved.add(entry.name);
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';

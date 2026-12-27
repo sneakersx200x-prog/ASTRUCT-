@@ -82,6 +82,12 @@ class Check {
     this.atMost = false,
     this.qualitative = false,
     this.unit = '',
+    this.id = '',
+    this.elementId = '',
+    this.fillInEn = '',
+    this.fillInAr = '',
+    this.valueText = '',
+    this.limitText = '',
   });
 
   final String nameEn, nameAr;
@@ -95,6 +101,31 @@ class Check {
   final double? limit;
 
   final String unit;
+
+  /// A stable key for this row inside its element: what a screen, a test and
+  /// the spec all name the same row by, so a row can be followed when its
+  /// wording changes. It is a key and not a cell, and no screen prints it.
+  final String id;
+
+  /// The element family the row belongs to. A screen already is that element,
+  /// so this is not printed either; it is what groups rows and what a lookup
+  /// of the fill-in line keys on.
+  final String elementId;
+
+  /// What would make this row computable, when the engine cannot compute it: a
+  /// field the element does not hold, or a value the project has not entered.
+  /// The row stays not computed and says what it waits on, rather than a blank.
+  final String fillInEn, fillInAr;
+
+  /// A cell that holds words instead of a number: the name of the method that
+  /// governs, a condition on a stated input, or the word that says the check
+  /// does not apply here. When it is filled it is what the cell prints, and
+  /// [value] stays the number the arithmetic used.
+  final String valueText;
+
+  /// The same for the limit's cell: a limit the clause states in words rather
+  /// than as a number, such as the item of a table.
+  final String limitText;
 
   final CheckVerdict verdict;
 
@@ -117,6 +148,18 @@ class Check {
   final bool qualitative;
 
   String name() => currentLanguage == 'ar' ? nameAr : nameEn;
+
+  /// True when the row says what it waits on, which is what turns a not
+  /// computed row from a complaint into a step.
+  bool get hasFillIn => fillInEn.isNotEmpty || fillInAr.isNotEmpty;
+
+  /// The fill-in line in the page's language. A row that carries one language
+  /// only prints that one rather than nothing: a line in the other language is
+  /// still the step, and a blank line is worse than a red mark.
+  String fillIn() =>
+      currentLanguage == 'ar'
+          ? (fillInAr.isNotEmpty ? fillInAr : fillInEn)
+          : (fillInEn.isNotEmpty ? fillInEn : fillInAr);
 
   String note() => currentLanguage == 'ar' ? noteAr : noteEn;
 

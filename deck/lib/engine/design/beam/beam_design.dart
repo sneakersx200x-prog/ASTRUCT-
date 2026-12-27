@@ -35,6 +35,7 @@ class BeamDesignInputs {
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
     this.supportWidthMm = 0,
+    this.supportWidthAssumed = false,
     this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
@@ -91,6 +92,13 @@ class BeamDesignInputs {
   /// face bears on 300, and taking 500 there makes the capacity larger than the
   /// real one.
   final double supportWidthMm;
+
+  /// True when [supportWidthMm] was not entered and the column's own width
+  /// stands in for it. The check still runs, and the row says on its line that
+  /// the width is assumed and which field would settle it, and it is held in
+  /// REVIEW: an assumption may stand in for a reading, but it may never pass as
+  /// one.
+  final bool supportWidthAssumed;
 
   /// cl 6-3-1-7: the distance between the points that restrain the compression
   /// zone. 0 means it was not held, and the longest span stands in for it with
@@ -486,6 +494,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           unbracedLengthMm: unbracedMm,
           unbracedAssumed: !unbracedHeld,
           supportWidthMm: inp.supportWidthMm,
+          supportWidthAssumed: inp.supportWidthAssumed,
           bearingReactionKN: bearingKN,
           dBottomOverride: dB,
           dTopOverride: dT,
