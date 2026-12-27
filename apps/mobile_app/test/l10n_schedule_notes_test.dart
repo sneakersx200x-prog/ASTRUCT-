@@ -36,13 +36,25 @@ const _allowedLatin = {
 
 /// True when every Latin run in the sentence is on the allowed list or is a
 /// number, a reference like `7-3-3-1`, or a bar mark like `B2a` / `X1-1`.
-bool _latinIsAllowed(String s) {
-  for (final m in RegExp(r'[A-Za-zØ][A-Za-zØ._/-]*').allMatches(s)) {
-    final w = m.group(0)!;
+bool _latinIsAllowed(String text) {
+  // A name inside «…» is a name: a workbook tab, a table, a printed sheet.
+  // It is quoted because it is the thing itself, and translating it would
+  // send the reader looking for a tab that does not exist.
+  final s = text.replaceAll(RegExp(r'«[^»]*»'), ' ');
+  // A token runs through its digits: read as letters only, `B2a` split into
+  // `B` and `a`, and every bar mark then looked like an English word.
+  for (final m in RegExp(r'[A-Za-zØ][A-Za-zØ0-9._/-]*').allMatches(s)) {
+    // A trailing dot belongs to the sentence, not to the word: `S6.` is the
+    // mark S6 and a full stop, and `cl.` is the clause. Both were read as one
+    // token and both looked like English.
+    final w = m.group(0)!.replaceAll(RegExp(r'[./]+$'), '');
     if (_allowedLatin.contains(w)) continue;
     if (RegExp(r'^[A-Za-z]{1,3}\d+[A-Za-z]?$').hasMatch(w)) continue; // B2a, X1
     if (RegExp(r'^Ø\d+$').hasMatch(w)) continue; // Ø10, a bar diameter
     if (RegExp(r'^[A-Za-z]\d+(-\d+)*$').hasMatch(w)) continue; // X1-1
+    if (RegExp(r'^[A-Za-z]{1,3}\d+(-[A-Za-z]{1,3}\d+)+$').hasMatch(w)) {
+      continue; // C1-G1, S2-B3: an element mark, not a word
+    }
     return false;
   }
   return true;

@@ -927,18 +927,18 @@ _ScheduleSet _buildScheduleSet(
     notDesignedElementSchedule(
       'hollow-block slab',
       'HB1',
-      note:
+      note: tr(
           'the app has no hollow-block slab design yet, so there is nothing to count; his '
           'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
-          'branches on, so this is a gap in the app, not a feature the product never had',
+          'branches on, so this is a gap in the app, not a feature the product never had'),
     ),
     notDesignedElementSchedule(
       'waffle slab',
       'WF1',
-      note:
+      note: tr(
           'the app has no waffle slab design yet, so there is nothing to count; his workbook '
           'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
-          'on, so this is a gap in the app, not a feature the product never had',
+          'on, so this is a gap in the app, not a feature the product never had'),
     ),
     // The same two grades the beams and columns above were designed on: one
     // set, one concrete. It used to take the engine's 30/400 defaults here
@@ -971,12 +971,12 @@ _ScheduleSet _buildScheduleSet(
       'tank',
       'TK1',
       gap: GapKind.notInEither,
-      note:
+      note: tr(
           'neither product designs a tank: his workbook has no tank design sheet at all, '
           'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
           'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
           'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
-          'product, and no number is invented for it',
+          'product, and no number is invented for it'),
     ),
   ];
 
