@@ -33,6 +33,7 @@ library;
 import 'dart:math' as math;
 
 import 'beam_engine.dart' show BeamMinSteel, beamAsMinMm2;
+import 'continuous_beam.dart';
 import 'slab_engine.dart' show flexureAs, maxOf2;
 
 /// Where the effective depth comes from, in words for the sheet.
@@ -940,5 +941,96 @@ panelledMethodFor({required double liveKnm2}) {
               'coefficients. 6-2-4 p.6-16 prints no rule.'
         : 'live $live kN/m2 is above the lecture 5.0 (slide 7), so the '
               'Grashoff formulas apply. 6-2-4 p.6-16 prints no rule.',
+  );
+}
+
+/// The beam depth the lecture suggests, in mm: the beam's own span over 16,
+/// rounded up to the next 50 mm.
+///
+/// Slide 9 prints t = L/16 and its third example takes 900/16 = 56.25 cm as
+/// 60 cm; the first example's 10.5 m beam is 700 mm, which is the same rule.
+/// 6-2-4 p.6-16 prints no depth for the grid, so this is PRACTICE: the sheet
+/// offers it beside the field and never replaces a depth the engineer entered.
+double? panelledBeamDepthSuggestionMm({required double spanM}) {
+  if (!spanM.isFinite || spanM <= 0) return null;
+  final raw = spanM * 1000 / 16;
+  return (raw / 50).ceilToDouble() * 50;
+}
+
+/// The slab's steel per metre of width, in mm2/m, for a given moment.
+///
+/// The slab is designed as a beam on a 1000 mm strip, which is how the lecture
+/// runs it: its first worked example takes Mu = 6.96 kN.m per metre on d = 80
+/// with fcu 25 and fy 360, prints As = 293 mm2/m, and details 5 phi 10/m
+/// (slide 26). This reproduces the 293.0 to the decimal.
+///
+/// The moment is not produced here. It comes from the panel's own analysis,
+/// which this module does not run, and a slab steel with a moment invented
+/// inside it would be a number nobody can trace.
+double? panelledSlabAsMm2PerM({
+  required double momentKNmPerM,
+  required double dMm,
+  required double fcu,
+  required double fy,
+}) {
+  if (!momentKNmPerM.isFinite ||
+      !dMm.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
+    return null;
+  }
+  if (momentKNmPerM < 0 || dMm <= 0 || fcu <= 0 || fy <= 0) return null;
+  final as = flexureAs(
+    momentKNmPerM,
+    dMm,
+    0.67 * fcu / 1.5,
+    fy / 1.15,
+    b: 1000,
+  );
+  return as.isFinite ? as : null;
+}
+
+/// The moments and the one-sided shear of a panelled beam that runs over
+/// [bays] equal bays, from the app's own elastic solution.
+///
+/// The lecture lists the continuous grid (slide 4) and prints no coefficients
+/// for it, and 6-2-4 p.6-16 is silent on continuity too. So nothing is taken
+/// from a coefficient table: the three-moment equation is solved on [bays]
+/// equal spans carrying the same line load, and the numbers come back from
+/// that solution. Two spans give wL^2/8 over the middle support and three give
+/// wL^2/10, which is what the elastic solution gives - the tests check that
+/// against the closed-form values, not against a remembered coefficient.
+///
+/// The panel's own deflection-shape reduction (RF) is not applied here: it
+/// belongs to the single panel's crossing geometry, and the lecture prints
+/// nothing for a continuous grid. A caller that wants it applies it itself and
+/// says so on the row.
+({
+  double maxSaggingKNm,
+  double maxHoggingKNm,
+  double designMomentKNm,
+  double designShearKN,
+  String basis,
+})?
+panelledContinuousMoments({
+  required int bays,
+  required double spanM,
+  required double lineLoadKNm,
+}) {
+  if (bays < 1 || !spanM.isFinite || !lineLoadKNm.isFinite) return null;
+  if (spanM <= 0 || lineLoadKNm <= 0) return null;
+  final solved = ContinuousBeam([
+    for (var i = 0; i < bays; i++)
+      BeamSpan(lengthM: spanM, wKnm: lineLoadKNm),
+  ]).solve();
+  return (
+    maxSaggingKNm: solved.maxSagging,
+    maxHoggingKNm: solved.maxHogging,
+    designMomentKNm: solved.designMoment,
+    designShearKN: solved.designShearOneSide,
+    basis:
+        'the app elastic solution of $bays equal spans (three-moment '
+        'equation, continuous_beam.dart). The lecture lists the continuous '
+        'grid on slide 4 and prints no coefficients; 6-2-4 p.6-16 is silent.',
   );
 }

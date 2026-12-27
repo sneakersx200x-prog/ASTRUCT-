@@ -172,6 +172,40 @@ class _PanelledScreenState extends State<PanelledScreen> {
               '$chosenName apply. 6-2-4 p.6-16 prints no such rule.';
   }
 
+  /// The moments of a beam running over the bays the engineer enters, or null
+  /// when there is one bay or no number: one bay is the panel this sheet
+  /// already designs.
+  ({
+    double maxSaggingKNm,
+    double maxHoggingKNm,
+    double designMomentKNm,
+    double designShearKN,
+    String basis,
+  })?
+  get _continuous {
+    final bays = _in('bays');
+    final w = _w;
+    final short = _in('shortSpanM');
+    final spacing = _in('b1SpacingM');
+    if (bays == null || bays < 2 || w == null || short == null) return null;
+    if (spacing == null) return null;
+    final shares = _shares().shares;
+    if (shares == null) return null;
+    return panelledContinuousMoments(
+      bays: bays.round(),
+      spanM: short,
+      lineLoadKNm: w * shares.alpha * spacing,
+    );
+  }
+
+  /// The depth the lecture's L/16 gives for the short-direction beam, or null
+  /// when its span is not entered.
+  double? get _depthSuggestionMm {
+    final short = _in('shortSpanM');
+    if (short == null) return null;
+    return panelledBeamDepthSuggestionMm(spanM: short);
+  }
+
   /// The panel's area, computed from the two spans. It is not an input: a
   /// typed area that disagrees with the spans is a second truth.
   double? get _areaM2 {
@@ -436,6 +470,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ? tr('alpha + beta = 1 by the formula, not by the code')
             : tr('multiplies W_av for the beams spanning the long way'),
       ),
+      SheetValue(
+        label: tr('Which method, and why'),
+        value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
+        source: _methodOverridden
+            ? (isArabic ? 'اختيار المستخدم' : "the user's choice")
+            : 'PRACTICE | lecture 2 slide 7',
+        note: _methodNote(),
+      ),
       if (_average != null) ...[
         const SizedBox(height: 10),
         SectionLabel(tr('THE PANEL LOAD'), trailing: '3-2-1-1 p.3-2'),
@@ -492,6 +534,20 @@ class _PanelledScreenState extends State<PanelledScreen> {
           value: panelledSlabSteelMm2PerM.toStringAsFixed(0),
           unit: unitOf('mm²/m'),
           source: panelledSlabSteelBasis,
+        ),
+      ],
+      if (_continuous != null) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('OVER SEVERAL BAYS'), trailing: 'continuous_beam.dart'),
+        const SizedBox(height: 4),
+        SheetValue(
+          label: tr('Governing moment'),
+          value: _continuous!.designMomentKNm.toStringAsFixed(1),
+          unit: unitOf('kNm'),
+          source: _continuous!.basis,
+          note: isArabic
+              ? 'موجب ${_continuous!.maxSaggingKNm.toStringAsFixed(1)} وسالب ${_continuous!.maxHoggingKNm.toStringAsFixed(1)} عند الركيزة، والقص من ناحية واحدة ${_continuous!.designShearKN.toStringAsFixed(1)} kN. الكمرات اللي فوق مصممة على باكية واحدة. معامل التخفيف RF مش مطبّق: الكود والمحاضرة مابيوصفوش شكل الترخيم في شبكة مستمرة — لو عايزه، طبّقه إنت على الناتج.'
+              : 'sagging ${_continuous!.maxSaggingKNm.toStringAsFixed(1)} and hogging ${_continuous!.maxHoggingKNm.toStringAsFixed(1)} at the support, one-sided shear ${_continuous!.designShearKN.toStringAsFixed(1)} kN. The beams above are designed on one bay. The panel reduction RF is not applied: the code and the lecture describe no deflection shape for a continuous grid - if you want it, apply it to this result yourself.',
         ),
       ],
       const SizedBox(height: 10),
@@ -707,6 +763,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
           _num('Grid length m', 'totalBeamLengthM'),
           _num('Short span m', 'shortSpanM'),
           _num('Long span m', 'longSpanM'),
+          _num('Bays in the grid', 'bays'),
           _num('B1 spacing m', 'b1SpacingM'),
           _num('B2 spacing m', 'b2SpacingM'),
         ],
@@ -735,17 +792,6 @@ class _PanelledScreenState extends State<PanelledScreen> {
             ),
         ],
       ),
-      if (_ruleMethod != null || _storedMethod != null) ...[
-        const SizedBox(height: 6),
-        SheetValue(
-          label: tr('Which method, and why'),
-          value: _method == 'grashoff' ? tr('Grashoff') : tr('Shaker table'),
-          source: _methodOverridden
-              ? (isArabic ? 'اختيار المستخدم' : "the user's choice")
-              : 'PRACTICE | lecture 2 slide 7',
-          note: _methodNote(),
-        ),
-      ],
       const SizedBox(height: 6),
       _block(
         isArabic
@@ -775,6 +821,22 @@ class _PanelledScreenState extends State<PanelledScreen> {
           _num('fy', 'fy'),
         ],
       ),
+      if (_depthSuggestionMm != null) ...[
+        const SizedBox(height: 6),
+        SheetValue(
+          label: tr('Depth the lecture suggests'),
+          value: _depthSuggestionMm!.toStringAsFixed(0),
+          unit: 'mm',
+          source: isArabic
+              ? 'المحاضرة سلايد ٩ — L/16، PRACTICE، مش بند'
+              : 'lecture slide 9 - L/16, PRACTICE, not a clause',
+          note: isArabic
+              ? 'مقترح للبحر ${_in('shortSpanM')!.toStringAsFixed(1)} m (B1). '
+                    'البرنامج مابيغيّرش العمق اللي إنت كتبته.'
+              : 'offered for the ${_in('shortSpanM')!.toStringAsFixed(1)} m span '
+                    '(B1). The depth you entered is not changed.',
+        ),
+      ],
       const SizedBox(height: 12),
       SectionLabel(tr('THE PERIMETER BEAM'), trailing: 'PRACTICE | slide 21'),
       const SizedBox(height: 8),
