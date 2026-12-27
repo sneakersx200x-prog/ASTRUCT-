@@ -78,14 +78,21 @@ void main() {
       // the two lines it ends.
       final colA = a.arrivingAt('C1').fold(0.0, (x, l) => x + l.loadKN);
       final colB = b.arrivingAt('C1').fold(0.0, (x, l) => x + l.loadKN);
-      // Two effects, in opposite directions, and the chain carries both: the
-      // thicker slab adds 0.7 kN/m2 to what the column takes, and it also
-      // leaves 20 mm less beam below it, so the beam's own weight falls by
-      // 0.25 x 0.02 x 25 = 0.125 kN/m over the column's share of the line -
-      // which is dead load, so the chain carries it at 1.4. The two lines hand
-      // the column +1.4 and +1.903125, 3.303125 together: each line's share of
-      // the extra 0.7 less the beam's own weight it no longer carries. It was
-      // 3.515625 while that weight entered at 1.0.
+      // Two effects, in opposite directions, and the chain carries both. Worked
+      // from the geometry, line by line:
+      //
+      //   X line (5 m spans): the corner takes one 45 degree triangle a span,
+      //   6.25 m2, so the extra 0.7 adds 0.7 x 6.25 = 4.375 kN over 5 m, which
+      //   is 0.875 kN/m; the end reaction is 0.4 w L = +1.75 kN. The beam's own
+      //   weight falls by 0.25 x 0.02 x 25 = 0.125 kN/m, at the dead factor
+      //   0.175, which is 0.4 x 0.175 x 5 = -0.35. Net +1.4.
+      //   Y line (6 m spans): the trapezoid is 8.75 m2, so 0.7 x 8.75 = 6.125
+      //   over 6 m, 1.0208333 kN/m; the end reaction is 0.375 w L = +2.296875.
+      //   The same 0.175 kN/m gives 0.375 x 0.175 x 6 = -0.39375. Net
+      //   +1.903125.
+      //
+      // 1.4 + 1.903125 = 3.303125. It was 3.515625 while the beam's own weight
+      // entered at 1.0, when the giveback was 0.859375 instead of 1.203125.
       expect(colB - colA, closeTo(3.303125, 1e-6));
       // The footing and the soil take the whole difference over five floors.
       // The slabs add 630 kN over five floors, and the beams give some of it

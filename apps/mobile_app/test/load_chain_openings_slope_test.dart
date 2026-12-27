@@ -151,8 +151,12 @@ void main() {
     expect(chain.noPathKN, closeTo(0, 1e-9));
     expect(chain.soilTotalKN, closeTo(inKN, 1e-6));
     expect(chain.differenceKN, closeTo(0, 1e-6));
-    // The self weight is real, not zero: twelve columns of 16.7 to 17 m, which
-    // is 1265.9 kN of concrete and 1772.3 at the dead factor it now enters at.
+    // The self weight is real, not zero, and worked from the geometry: the
+    // ground falls 0.02 m a metre across 15 m, so the four x positions stand
+    // 16.729, 16.829, 16.929 and 17.029 m of column, three columns each,
+    // 202.548 m of 0.25 m2 concrete in all. That is 0.25 x 202.548 x 25 =
+    // 1265.925 kN, and at the dead factor it now enters at, 1772.295. The
+    // bounds bracket that number, they are not it.
     expect(chain.selfWeightKN, greaterThan(1700));
     expect(chain.selfWeightKN, lessThan(1800));
   });
