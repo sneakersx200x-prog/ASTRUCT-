@@ -1391,12 +1391,14 @@ ElementSchedule noCombinedFootingValuesSchedule(
         'from the soil report\'s bearing pressure and its steel from the '
         'two grades, and the project holds none of them for it yet.',
         [
+          // The engine's own list: the three names here were a copy of
+          // CombinedFootingInput.missing, and a copy drifts - the cap's copy had
+          // already lost a name and was printing the grades for a pile layout
+          // that did not match.
           sym(
-            [
-              if (i.qAllKnm2 == null) 'قدرة التحمل من تقرير الجسات',
-              if (i.fcu == null) 'رتبة الخرسانة f_cu',
-              if (i.fy == null) 'رتبة الحديد f_y',
-            ].join(' · '),
+            i.missing.isEmpty
+                ? 'the combined footing\'s own numbers'
+                : i.missing.join(' · '),
           ),
         ],
       ),
