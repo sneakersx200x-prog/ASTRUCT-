@@ -396,21 +396,28 @@ class StairViewPainter extends CustomPainter {
       maxLines: 1,
     )..layout(maxWidth: _boxWidth);
     final double halfW = measure.width / 2;
+    // A margin from the sheet's edge, not zero: a dimension printed against the
+    // trim is a dimension the guillotine takes. Ten millimetres on paper, and a
+    // few pixels on a card that has no paper.
+    final double edge = paper == null ? 4.0 : paper!.px(10);
     final double lo = switch (align) {
-      SheetAlign.left => 2.0,
-      SheetAlign.centre => 2 + halfW,
-      SheetAlign.right => 2 + measure.width,
+      SheetAlign.left => edge,
+      SheetAlign.centre => edge + halfW,
+      SheetAlign.right => edge + measure.width,
     };
     final double hi = switch (align) {
-      SheetAlign.left => _size.width - measure.width - 2,
-      SheetAlign.centre => _size.width - halfW - 2,
-      SheetAlign.right => _size.width - 2,
+      SheetAlign.left => _size.width - measure.width - edge,
+      SheetAlign.centre => _size.width - halfW - edge,
+      SheetAlign.right => _size.width - edge,
     };
     // Both edges: the plan's own height dimension sits at a negative model x
     // and printed against the left edge of the sheet, half of it off the paper.
     final Offset pulled = Offset(
       hi < lo ? anchor.dx : anchor.dx.clamp(lo, hi),
-      anchor.dy.clamp(2 + measure.height, math.max(2 + measure.height, _size.height - 2)),
+      anchor.dy.clamp(
+        edge + measure.height,
+        math.max(edge + measure.height, _size.height - edge),
+      ),
     );
     drawText(
       canvas,

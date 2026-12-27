@@ -559,8 +559,14 @@ class StairDrawing {
       SheetText(
         SheetPoint(0, -245),
         space.flights > 1
-            ? 'EACH FLIGHT: ${space.goingsPerFlightList.join(' + ')} GOINGS, '
-                  '${space.risersPerFlight.join(' + ')} RISERS'
+            // `8 + 8 GOINGS, 9 + 9 RISERS` reads as sixteen goings and
+            // eighteen risers: the two lists sat side by side and nothing said
+            // which number belonged to which flight. Each flight says its own.
+            ? [
+                for (var i = 0; i < space.flights; i++)
+                  'FLIGHT ${i + 1}: ${space.goingsPerFlightList[i]} GOINGS / '
+                      '${space.risersPerFlight[i]} RISERS',
+              ].join('  ·  ')
             : 'ONE FLIGHT: ${space.goingsPerFlight} GOINGS',
         heightMm: 42,
       ),
