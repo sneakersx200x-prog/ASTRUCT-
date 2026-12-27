@@ -6,6 +6,14 @@
 // numbers. Neither invents a branch it cannot justify - 6-8-3-7's middle range
 // is refused with the ratio and the two limits rather than being assigned to one
 // side.
+//
+// PROVISIONAL. Both were written from the clause text the guide carries
+// verbatim, not from the page: the guide has already been wrong once today - it
+// said «once and a half» for the shear amplification where the page says «once
+// and a quarter» - so these two are provisional until the page is read at
+// 900 dpi for 6-8-3-6, 6-8-3-7 and Eq [6-66]. Nothing here should be treated as
+// verified until then: the branch ratios 4 and 2, the four bars a group, and the
+// 0.7 sqrt(f_cu/gamma_c) ceiling all come from the guide's transcription.
 import 'dart:math' as math;
 
 import '../../input/tools/outcome.dart';

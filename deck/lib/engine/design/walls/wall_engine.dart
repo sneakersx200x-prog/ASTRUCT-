@@ -1149,6 +1149,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
         ? 0.18
         : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
     final sq = math.sqrt(c.fcu / 1.5);
+    // OPEN QUESTION, and the highest-risk number in this file: Eq [4-34] is
+    // where mu_st comes from, and this line takes it as the distributed steel
+    // ratio rho directly. If 4-34 defines mu_st as anything else - a ratio on a
+    // different area, or with a factor - then every wall shear capacity in the
+    // app is out by that factor. It is not to be "tidied" into certainty: the
+    // page has to answer first. See the note in seismic_elements.dart.
     shearSteelTerm = w.rhoPct! / 100 * c.fy / 1.15;
     final firstTerm = 0.9 * shearAlphaC! * sq + shearSteelTerm;
     final cap = 0.55 * sq;
