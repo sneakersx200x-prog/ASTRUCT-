@@ -142,6 +142,14 @@ class _PileCapScreenState extends State<PileCapScreen> {
                   Expanded(
                     child: DropdownButtonFormField<double?>(
                       initialValue: _exposure,
+                      // The field is inside an Expanded, but the dropdown lays
+                      // its own row out at intrinsic width: the selected label
+                      // plus the arrow. On a 360 wide phone the Arabic label
+                      // 'مقطع التعرض · 1.00 mm' is wider than the slot and the
+                      // inner row overflows by 32 px - content the user cannot
+                      // see. isExpanded makes that row take the width it is
+                      // given instead of the width it wants.
+                      isExpanded: true,
                       isDense: true,
                       decoration: InputDecoration(
                         labelText: _ar('Exposure section'),

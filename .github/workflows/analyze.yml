@@ -112,5 +112,18 @@ jobs:
             grep 'error •' analyze.txt | head -20 || true
             exit 1
           fi
+      # A golden that fails leaves its diff on the runner and nowhere else, so
+      # the only person who can say what changed in the pixels is the person who
+      # can read the log - and the log carries a percentage, not a picture.
+      # Uploading the failure images makes "what changed" an answerable question
+      # from outside the run.
+      - name: the golden failures, so a pixel diff can be looked at
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: deck/test/failures
+          if-no-files-found: ignore
+
       - name: the deck's own tests
         run: flutter test
