@@ -6,7 +6,7 @@
 // engineer cannot check against the section it has to fit into.
 import 'package:flutter/material.dart';
 
-import '../engine/input/text/l10n.dart';
+import '../l10n/l10n.dart';
 import '../theme/text.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';

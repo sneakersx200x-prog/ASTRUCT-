@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/nav_items.dart';
-import '../engine/input/text/l10n.dart';
+import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';

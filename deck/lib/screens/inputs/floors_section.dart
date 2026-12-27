@@ -10,7 +10,7 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/input/project/project.dart';
-import '../../engine/input/text/l10n.dart';
+import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
 import '../../theme/text.dart';

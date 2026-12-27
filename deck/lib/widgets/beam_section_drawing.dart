@@ -11,7 +11,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../engine/input/text/l10n.dart';
+import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
