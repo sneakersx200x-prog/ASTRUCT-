@@ -129,6 +129,19 @@ class Project {
     return fallback;
   }
 
+  /// The project's own list of words, or [fallback] when it holds none.
+  ///
+  /// The sibling of [numbers], for a list that is not arithmetic: the columns
+  /// taken off the grid are 'i,j' grid keys, and a grid key is a name.
+  List<String> strings(String module, String key, List<String> fallback) {
+    final v = modules[module]?[key];
+    if (v is List) {
+      final out = v.whereType<String>().toList();
+      if (out.isNotEmpty) return out;
+    }
+    return fallback;
+  }
+
   /// Takes a key out of the project, so [has] answers false for it again.
   /// An emptied field is an input he withdrew, not an input of zero.
   void clear(String module, String key) {

@@ -84,6 +84,26 @@ class _PlanScreenState extends State<PlanScreen> {
     return out;
   }
 
+  /// The columns taken off, from the project: a list of 'i,j' grid keys.
+  Set<String> _off(Project? p) => <String>{
+    for (final String k in p?.strings('model', 'columnsOff', const <String>[]) ?? const <String>[])
+      k,
+  };
+
+  /// Takes a column off the model, or puts it back. Saved with the project, so
+  /// the toggle survives closing it: a switch that resets is a switch that lied.
+  void _toggleColumn(ColumnNode c) {
+    final Project? p = widget.project ?? context.app.project;
+    if (p == null) return;
+    final Set<String> off = _off(p);
+    final String key = '${c.i},${c.j}';
+    if (!off.remove(key)) off.add(key);
+    p.setValue('model', 'columnsOff', off.toList()..sort());
+    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
+    writer(p);
+    setState(() {});
+  }
+
   void _write(String key, String raw) {
     final Project? p = widget.project ?? context.app.project;
     setState(() {});
@@ -120,6 +140,8 @@ class _PlanScreenState extends State<PlanScreen> {
       );
     }
 
+    final Project? project = widget.project ?? app.project;
+    final Set<String> off = _off(project);
     final List<ColumnNode> cols = model.columns;
     final double tributarySum = cols.fold(0.0, (double a, ColumnNode c) => a + c.tributaryM2);
 
@@ -143,7 +165,7 @@ class _PlanScreenState extends State<PlanScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              PlanDrawing(model: model),
+              PlanDrawing(model: model, off: off),
               const SizedBox(height: 10),
               Text(
                 '${ltrIsolate('${model.xSpans.length} × ${model.ySpans.length}')} ${tr('bays')} · '
@@ -164,7 +186,14 @@ class _PlanScreenState extends State<PlanScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (final ColumnNode c in cols) _ColumnRow(c: c, model: model, t: t),
+              for (final ColumnNode c in cols)
+                _ColumnRow(
+                  c: c,
+                  model: model,
+                  t: t,
+                  off: off.contains('${c.i},${c.j}'),
+                  onToggle: () => _toggleColumn(c),
+                ),
               const SizedBox(height: 8),
               Text(
                 '${tr('Tributary areas sum to')} '
@@ -263,11 +292,19 @@ class _SpanField extends StatelessWidget {
 }
 
 class _ColumnRow extends StatelessWidget {
-  const _ColumnRow({required this.c, required this.model, required this.t});
+  const _ColumnRow({
+    required this.c,
+    required this.model,
+    required this.t,
+    required this.off,
+    required this.onToggle,
+  });
 
   final ColumnNode c;
   final BuildingModel model;
   final AppTokens t;
+  final bool off;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +316,15 @@ class _ColumnRow extends StatelessWidget {
         children: <Widget>[
           SizedBox(
             width: 46,
-            child: Text(c.id, style: ts(context, size: 13, weight: FontWeight.w600)),
+            child: Text(
+              c.id,
+              style: ts(
+                context,
+                size: 13,
+                weight: FontWeight.w600,
+                color: off ? t.faint : null,
+              ),
+            ),
           ),
           Expanded(
             child: Text(
@@ -298,12 +343,31 @@ class _ColumnRow extends StatelessWidget {
                 style: ts(context, size: 14, weight: FontWeight.w600),
               ),
               Text(
-                per == null
-                    ? tr('no load on this column')
-                    : ltrIsolate('${model.floors} × ${per.toStringAsFixed(1)} kN'),
-                style: ts(context, size: 10, color: t.faint),
+                off
+                    ? tr('taken off the model')
+                    : per == null
+                        ? tr('no load on this column')
+                        : ltrIsolate('${model.floors} × ${per.toStringAsFixed(1)} kN'),
+                style: ts(context, size: 10, color: off ? t.rose : t.faint),
               ),
             ],
+          ),
+          // The toggle is named on the row it acts on: 'take off' is a state a
+          // reader can check before pressing it, and the row says so after.
+          SizedBox(
+            width: 70,
+            child: TextButton(
+              onPressed: onToggle,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 28),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                off ? tr('put back') : tr('take off'),
+                style: ts(context, size: 10.5, color: off ? t.rose : t.muted),
+              ),
+            ),
           ),
         ],
       ),

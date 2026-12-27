@@ -17,6 +17,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/beam_section_drawing.dart';
 import '../../widgets/design_screen.dart';
+import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 
 class BeamsScreen extends StatefulWidget {
@@ -58,9 +59,22 @@ class _BeamsScreenState extends State<BeamsScreen> {
           SectionCard(
             title: tr('Beams'),
             subtitle: tr('Not computed'),
-            child: Text(
-              '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
-              style: ts(context, size: 12.5, color: t.amber),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+                  style: ts(context, size: 12.5, color: t.amber),
+                ),
+                const SizedBox(height: 10),
+                ModelSizeField(
+                  label: tr('Beam width'),
+                  module: 'model',
+                  keyName: 'beamWidthM',
+                  project: app.project,
+                  onSaved: () => setState(() {}),
+                ),
+              ],
             ),
           ),
         ],
@@ -117,6 +131,17 @@ class _BeamsScreenState extends State<BeamsScreen> {
               scaleDenominator: 10,
             ),
       sections: <Widget>[
+        SectionCard(
+          title: tr('Beam width'),
+          subtitle: tr('the width the design starts from'),
+          child: ModelSizeField(
+            label: tr('Beam width'),
+            module: 'model',
+            keyName: 'beamWidthM',
+            project: app.project,
+            onSaved: () => setState(() {}),
+          ),
+        ),
         SectionCard(
           title: tr('Beam lines'),
           subtitle: '${lines.length}',

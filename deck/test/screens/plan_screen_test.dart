@@ -102,4 +102,23 @@ void main() {
     // Three spans across and two deep: four lines by three, so twelve columns.
     expect(find.textContaining('12'), findsWidgets);
   });
+
+  testWidgets('a column taken off is saved, and comes back taken off', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1600));
+    final Project p = _project();
+    await tester.pumpWidget(_host(PlanScreen(model: _model(p), project: p)));
+    await tester.pump();
+
+    await tester.tap(find.text('شيله').first);
+    await tester.pump();
+
+    final List<String> off = p.strings('model', 'columnsOff', const <String>[]);
+    expect(off, hasLength(1), reason: 'the toggle is written to the project');
+
+    // Opened again: the row says it is off, and the toggle offers to put it back.
+    await tester.pumpWidget(_host(PlanScreen(model: _model(p), project: p)));
+    await tester.pump();
+    expect(find.text('رجّعه'), findsOneWidget);
+    expect(find.text('مشيل من الموديل'), findsOneWidget);
+  });
 }

@@ -12,9 +12,20 @@ import '../state/app_state.dart';
 import '../theme/tokens.dart';
 
 class PlanDrawing extends StatelessWidget {
-  const PlanDrawing({super.key, required this.model, this.height = 260});
+  const PlanDrawing({
+    super.key,
+    required this.model,
+    this.off = const <String>{},
+    this.height = 260,
+  });
 
   final BuildingModel model;
+
+  /// The columns taken off, as 'i,j' grid keys. A column that is off is drawn
+  /// hollow: the picture has to show what the model holds, not what the grid
+  /// would have held.
+  final Set<String> off;
+
   final double height;
 
   @override
@@ -23,7 +34,7 @@ class PlanDrawing extends StatelessWidget {
     return SizedBox(
       height: height,
       child: CustomPaint(
-        painter: _PlanPainter(model, t),
+        painter: _PlanPainter(model, t, off),
         child: const SizedBox.expand(),
       ),
     );
@@ -31,10 +42,11 @@ class PlanDrawing extends StatelessWidget {
 }
 
 class _PlanPainter extends CustomPainter {
-  _PlanPainter(this.m, this.t);
+  _PlanPainter(this.m, this.t, this.off);
 
   final BuildingModel m;
   final AppTokens t;
+  final Set<String> off;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -73,12 +85,21 @@ class _PlanPainter extends CustomPainter {
     }
 
     final Paint dot = Paint()..color = t.text;
+    final Paint ring = Paint()
+      ..color = t.text.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
     for (final ColumnNode c in m.columns) {
-      canvas.drawCircle(at(c.xM, c.yM), 4.5, dot);
+      final Offset p = at(c.xM, c.yM);
+      if (off.contains('${c.i},${c.j}')) {
+        canvas.drawCircle(p, 4.5, ring);
+      } else {
+        canvas.drawCircle(p, 4.5, dot);
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant _PlanPainter old) =>
-      old.m != m || old.t != t;
+      old.m != m || old.t != t || old.off != off;
 }

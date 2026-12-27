@@ -15,6 +15,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/design_screen.dart';
+import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 
 class ColumnsScreen extends StatefulWidget {
@@ -47,9 +48,24 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           SectionCard(
             title: tr('Columns'),
             subtitle: tr('Not computed'),
-            child: Text(
-              '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
-              style: ts(context, size: 12.5, color: t.amber),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+                  style: ts(context, size: 12.5, color: t.amber),
+                ),
+                const SizedBox(height: 10),
+                // The column's own side, typed here because this is where its
+                // design is read: the section it sizes is the answer to it.
+                ModelSizeField(
+                  label: tr('Column side'),
+                  module: 'model',
+                  keyName: 'columnSideM',
+                  project: app.project,
+                  onSaved: () => setState(() {}),
+                ),
+              ],
             ),
           ),
         ],
@@ -88,6 +104,17 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               ),
             ),
       sections: <Widget>[
+        SectionCard(
+          title: tr('Column side'),
+          subtitle: tr('the side the design starts from'),
+          child: ModelSizeField(
+            label: tr('Column side'),
+            module: 'model',
+            keyName: 'columnSideM',
+            project: app.project,
+            onSaved: () => setState(() {}),
+          ),
+        ),
         SectionCard(
           title: tr('Column groups'),
           subtitle: '${design.groups.length}',
