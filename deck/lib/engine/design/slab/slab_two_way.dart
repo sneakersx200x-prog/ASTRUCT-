@@ -558,8 +558,12 @@ TwoWayDesign? designTwoWaySolid({
   final asPosLong = steel(mPosLong, dLong);
   final asNegLong = steel(mNegLong, dLong);
 
-  // بند ٩ ص.٦-٧: a top mesh above 160 mm. The clause asks 20 % of the main
-  // steel in each direction and at least 5 φ8/m, and the greater governs.
+  // بند ٩ ص.٦-٧ sits in 6-2-1-2-3, the reinforcement section of the ONE-WAY
+  // slab: a top mesh above 160 mm, not less than 20 % of the main steel in each
+  // direction and at least 5 φ8/m, the greater governing. A two-way slab
+  // reaches it by reference, not by its own section: 6-2-1-3-4 (ص.٦-٩) has
+  // only items أ and ب, and أ ends «وبالنسبة للاشتراطات الأخرى للتسليح يرجع
+  // للبند (6-2-1-2-3)».
   final topMeshShort = slabTopMeshRequirement(
     thicknessMm: thickness,
     mainMm2PerM: asPosShort,
