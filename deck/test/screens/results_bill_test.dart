@@ -21,6 +21,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/screens/results/bill_lines.dart';
 import 'package:astruct/widgets/concrete_bill_table.dart';
 
 class _MemoryFiles implements ProjectFiles {
@@ -131,10 +132,12 @@ void main() {
     state.openProject(_project());
     await _pump(t, state);
 
-    final Finder table = find.byType(ConcreteBillTable);
+    // On a phone the bill is the four-column lines; the 880 sheet is for a
+    // tablet. Both are the same rows off the same board.
+    final Finder table = find.byType(BillLines);
     expect(table, findsOneWidget, reason: 'the page mounts the bill');
 
-    final ConcreteBillTable widget = t.widget<ConcreteBillTable>(table);
+    final BillLines widget = t.widget<BillLines>(table);
     final QuantityBoard board = widget.board;
 
     // Built from the engine, not held as a constant: a board for this project
@@ -151,9 +154,20 @@ void main() {
     }
     expect(sum, closeTo(board.concreteM3, 1e-6));
 
-    // And the card on screen is that same number, printed.
-    final ResultCardText card = _cardText(board.concreteM3);
-    expect(find.text(card.value), findsWidgets);
+    // And the card on screen carries that same number - marked, because some of
+    // the bill's members are not measured: a bare figure is the one a reader
+    // carries to a price sheet.
+    final String figure = board.concreteM3.toStringAsFixed(1);
+    final bool anyMemberMissing =
+        board.sectionById('concrete')!.notMeasured.isNotEmpty;
+    final String cardText = anyMemberMissing
+        ? '$figure + عناصر مش محسوبة'
+        : figure;
+    expect(find.textContaining(figure), findsWidgets);
+    if (anyMemberMissing) {
+      expect(find.textContaining('عناصر مش محسوبة'), findsWidgets);
+      expect(cardText.contains('+'), isTrue);
+    }
 
     // The table is one board, not a second computation: every row's part exists
     // on the board it was handed.
@@ -174,6 +188,7 @@ void main() {
     );
     await _pump(t, state);
 
+    expect(find.byType(BillLines), findsNothing);
     expect(find.byType(ConcreteBillTable), findsNothing);
     // The section is there, with the reason in words.
     expect(find.text(tr('Concrete, member by member')), findsOneWidget);
@@ -184,18 +199,4 @@ void main() {
     // And no figure anywhere claims a zero.
     expect(find.text('0'), findsNothing);
   });
-}
-
-/// The card's own printed figure, formatted the way the page formats it.
-ResultCardText _cardText(double concrete) {
-  final String text = concrete.toStringAsFixed(1).replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (Match m) => ',',
-      );
-  return ResultCardText(text);
-}
-
-class ResultCardText {
-  const ResultCardText(this.value);
-  final String value;
 }

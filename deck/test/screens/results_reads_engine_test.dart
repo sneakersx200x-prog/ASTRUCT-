@@ -247,11 +247,10 @@ void main() {
       expect(row.computed, isFalse, reason: id);
       // The word follows the table: a quantity has no figure, a check has no
       // verdict, and the two are not the same sentence.
-      expect(
-        row.valueText,
-        row.kind == FamilyKind.check ? 'مش متحقق' : 'مفيش كمية',
-        reason: id,
-      );
+      final String expected = row.kind == FamilyKind.check
+          ? 'مش متحقق'
+          : (row.state == FamilyState.unwired ? 'مش موصول' : 'مفيش كمية');
+      expect(row.valueText, expected, reason: id);
       expect((row.missing ?? '').length, greaterThan(12), reason: id);
     }
   });

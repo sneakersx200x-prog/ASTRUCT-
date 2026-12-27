@@ -8,6 +8,7 @@ import '../engine/design/quantities/concrete_rows.dart';
 import '../engine/design/quantities/quantity_board.dart';
 import '../widgets/concrete_bill_table.dart';
 import 'dashboard/plan_card.dart';
+import 'results/bill_lines.dart';
 import 'results/results_data.dart';
 
 /// The results board: the six quantity cards, then the ten families, then the
@@ -285,6 +286,15 @@ class _QuantityCard extends StatelessWidget {
               ],
             ],
           ),
+          if (card.computed && card.incomplete) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(
+              card.markText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(context, size: 11, weight: FontWeight.w600, color: t.warn),
+            ),
+          ],
           if (card.computed && card.note != null) ...<Widget>[
             const SizedBox(height: 4),
             Text(
@@ -358,15 +368,17 @@ class _BillSection extends StatelessWidget {
       );
     }
 
+    // A phone gets the same rows in four columns that fit. The sheet is 880
+    // wide and belongs on a tablet: on a 390 screen it was cut at the first
+    // column, and a table dragged sideways is a table read one column at a time.
+    if (inner < 620) {
+      return BillLines(board: board!, rows: rows);
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConcreteBillTable(
-          board: board!,
-          rows: rows,
-          width: inner < 520 ? 520 : inner,
-        ),
+        child: ConcreteBillTable(board: board!, rows: rows, width: inner),
       ),
     );
   }

@@ -34,6 +34,7 @@ class ResultCard {
     this.decimals = 1,
     this.note,
     this.missing,
+    this.incomplete = false,
   });
 
   final String id;
@@ -56,10 +57,20 @@ class ResultCard {
   /// missing, named.
   final String? missing;
 
+  /// True when the figure is real and some of the members behind it are not:
+  /// the number is the sum of what was designed, not of the building. The card
+  /// says so on the figure itself - a bare figure is carried to a price sheet,
+  /// a marked one is not.
+  final bool incomplete;
+
   bool get computed => value != null;
 
   /// The figure as the card prints it, or the words that stand in for it.
   String get valueText => computed ? fmtNum(value!, decimals) : tr('not computed');
+
+  /// The mark that goes with the figure, on its own line under it: the number
+  /// is the sum of what was designed, not of the building.
+  String get markText => tr('+ members not measured');
 }
 
 /// What a family produces: a quantity, or a verdict.
@@ -70,6 +81,15 @@ class ResultCard {
 /// whether he is missing a number or missing a verification.
 enum FamilyKind { quantity, check }
 
+/// Why a family has no figure: the thing it needs is not in the project, or it
+/// is there and the result does not reach the page.
+///
+/// The two are different work for the engineer: "no quantity" is an input he
+/// owes the app, "not wired" is the app owing him a number it can already
+/// compute. One word for both sends him looking for an input he already
+/// entered.
+enum FamilyState { none, noInput, unwired }
+
 /// One of the ten families below the cards.
 class FamilyRow {
   const FamilyRow({
@@ -77,6 +97,7 @@ class FamilyRow {
     required this.label,
     required this.unit,
     this.kind = FamilyKind.quantity,
+    this.state = FamilyState.noInput,
     this.value,
     this.decimals = 1,
     this.note,
@@ -86,6 +107,9 @@ class FamilyRow {
   final String id;
 
   final FamilyKind kind;
+
+  /// Why there is no figure, when there is none.
+  final FamilyState state;
   final String label;
   final String unit;
   final double? value;
@@ -99,9 +123,11 @@ class FamilyRow {
   bool get computed => value != null;
 
   /// The words that stand in for a figure, in this family's own question.
-  String get valueText => computed
-      ? fmtNum(value!, decimals)
-      : tr(kind == FamilyKind.check ? 'not verified' : 'no quantity');
+  String get valueText {
+    if (computed) return fmtNum(value!, decimals);
+    if (kind == FamilyKind.check) return tr('not verified');
+    return tr(state == FamilyState.unwired ? 'not wired' : 'no quantity');
+  }
 }
 
 /// Everything the results page prints, read once from the open project.
@@ -348,6 +374,8 @@ class ResultsData {
         label: tr('RC concrete'),
         unit: tr('m³'),
         value: concrete,
+        incomplete: board != null &&
+            board.sectionById('concrete')!.notMeasured.isNotEmpty,
         note: concrete == null || builtArea == null || builtArea <= 0
             ? null
             : trf('{0} m³ per built m²', <String>[
@@ -361,6 +389,7 @@ class ResultsData {
         unit: tr('t'),
         value: steelKg == null ? null : steelKg / 1000,
         decimals: 2,
+        incomplete: board != null && board.sectionById('steel')!.notMeasured.isNotEmpty,
         note: steelKg == null || concrete == null || concrete <= 0
             ? null
             : trf('{0} kg per m³', <String>[
@@ -448,11 +477,12 @@ class ResultsData {
         FamilyRow(
           id: 'aggregate',
           kind: FamilyKind.quantity,
+          state: FamilyState.unwired,
           label: tr('Aggregate'),
           unit: '',
           missing: tr(
-            'the aggregate inputs: the nominal maximum size, the type and the '
-            'member it is checked in',
+            'the aggregate calculation is in the engine and its inputs are in '
+            'the project; its result does not reach the bill yet',
           ),
         ),
         FamilyRow(
@@ -491,6 +521,7 @@ class ResultsData {
         FamilyRow(
           id: 'clear_spacing',
           kind: FamilyKind.check,
+          state: FamilyState.unwired,
           label: tr('Clear spacing'),
           unit: '',
           missing: tr(
@@ -520,9 +551,13 @@ class ResultsData {
         FamilyRow(
           id: 'ribbed_spans',
           kind: FamilyKind.check,
+          state: FamilyState.unwired,
           label: tr('Ribbed spans'),
           unit: '',
-          missing: tr('no slab panel has been designed'),
+          missing: tr(
+            'the ribbed-span check is in the engine; its result does not reach '
+            'the bill yet',
+          ),
         ),
         FamilyRow(
           id: 'stability',

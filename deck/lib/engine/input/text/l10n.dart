@@ -4202,13 +4202,13 @@ const Map<String, String> _ar = {
   'the aggregate inputs: the nominal maximum size, the type and the member it is checked in':
       'مدخلات الركام: أقصى مقاس اسمي، والنوع، والعنصر اللي بيتفحص فيه',
   'the seismic page: no zone, soil or ductility level is entered':
-      'صفحة الزلازل: مفيش منطقة ولا تربة ولا مستوى مطاولة مدخلين',
+      'صفحة الزلازل: مفيش منطقة ولا نوع تربة ولا مستوى مطاولة — التلاتة مش مدخلين',
   'the ductility level and the joint capacities the column design does not hand out':
-      'مستوى المطاولة وقدرات الوصلة، وتصميم الأعمدة مش بيطلعهم',
+      'مستوى المطاولة وقدرات الوصلة: تصميم الأعمدة مش بيطلّعهم',
   'no stair is on the plan': 'مفيش سلم على المسقط',
   'the pile cap inputs: no cap is entered': 'مدخلات القاعدة الخازوقية: مفيش قاعدة مدخلة',
   'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
-      'عدد الأسياخ في الصف لكل مقطع: الجدول بيطبع الأسياخ كنص، مش ترتيب صفوف',
+      'ترتيب الأسياخ في الصفوف: جدول الحديد بيطبع الأسياخ كنص، مش صفوف بأعداد',
   'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
       'صف الانحراف بعد التشطيبات مذكور في الشيت (المعادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح، فمفيش رقم بيتقال',
   'no slab panel has been designed': 'مفيش بلاطة متصممة',
@@ -4251,6 +4251,15 @@ const Map<String, String> _ar = {
   'Checks': 'الفحوصات',
   'no quantity': 'مفيش كمية',
   'not verified': 'مش متحقق',
+
+  'not wired': 'مش موصول',
+  '+ members not measured': '+ عناصر مش محسوبة',
+  'the aggregate calculation is in the engine and its inputs are in the project; its result does not reach the bill yet':
+      'حساب الركام موجود في المحرك ومدخلاته في المشروع، ومخرجاته مش واصلة للحصر لسه',
+  'the ribbed-span check is in the engine; its result does not reach the bill yet':
+      'فحص البلاطات المضلعة موجود في المحرك، ونتيجته مش واصلة للحصر لسه',
+
+  'Volume m³': 'الحجم م³',
 
 };
 
