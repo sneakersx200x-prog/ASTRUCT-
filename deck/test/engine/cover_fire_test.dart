@@ -6,9 +6,9 @@ import 'package:astruct/engine/input/covers/cover_inputs.dart';
 ///
 /// The 2025 print reads, at 1, 1.5, 2, 3 and 4 hours:
 ///   siliceous  20, 25, 30, 40, 50 mm
-///   carbonate or medium weight  20, 25, 30, 40, 40 mm
-/// so at two hours **every** aggregate asks 30 mm, and the aggregate only
-/// separates the row at four hours (50 against 40).
+///   carbonate or medium weight  20, 20, 25, 30, 40 mm
+/// so at two hours **every** aggregate asks 30 mm, and the two rows separate at
+/// 1.5 hours (25 against 20) and at four (50 against 40).
 ///
 /// His workbook's Fire sheet is headed ECP 203-2018 and reads the carbonate
 /// row 20, 20, 25, 30, 40 at 0.5, 1, 1.5, 2 and 3 hours, i.e. 25 mm at two
@@ -30,9 +30,9 @@ void main() {
     expect(slabFire(AggregateType.carbonate), isNot(25));
   });
 
-  // The two rows agree at 1, 1.5, 2 and 3 hours and separate only at four, so a
+  // The two rows agree at 1, 2 and 3 hours and separate at 1.5 and at four, so a
   // test that reads two hours alone never sees the difference between them.
-  test('four hours is where the aggregate separates the row', () {
+  test('1.5 and 4 hours are where the aggregate separates the row', () {
     double at(AggregateType kind, double hours) => CoverInputs(
       aggregate: kind,
       fireHours: hours,
@@ -42,15 +42,18 @@ void main() {
     expect(at(AggregateType.carbonate, 4), 40);
     expect(at(AggregateType.mediumWeight, 4), 40);
     // And down the rest of the row, both aggregates together.
-    for (final h in [1.0, 1.5, 2.0, 3.0]) {
+    for (final h in [1.0, 2.0, 3.0]) {
       final siliceous = at(AggregateType.siliceous, h);
       expect(at(AggregateType.carbonate, h), siliceous,
           reason: 'at $h hours the two rows print the same cover');
     }
+    expect(at(AggregateType.siliceous, 1.5), 25);
+    expect(at(AggregateType.carbonate, 1.5), 20);
+    expect(at(AggregateType.mediumWeight, 1.5), 20);
     expect([for (final h in [1.0, 1.5, 2.0, 3.0, 4.0]) at(AggregateType.siliceous, h)],
         [20, 25, 30, 40, 50]);
     expect([for (final h in [1.0, 1.5, 2.0, 3.0, 4.0]) at(AggregateType.carbonate, h)],
-        [20, 25, 30, 40, 40]);
+        [20, 20, 25, 30, 40]);
     // A period the table does not print claims nothing.
     expect(at(AggregateType.carbonate, 2.5), 0);
   });

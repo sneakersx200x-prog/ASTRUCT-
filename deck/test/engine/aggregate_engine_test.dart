@@ -143,8 +143,8 @@ void main() {
   });
 
   test('the type moves the fire table only where the table separates it', () {
-    // جدول ٢-٢٥ p.2-39, read at 170 dpi: the siliceous row prints 20, 25, 30,
-    // 40, 50 mm at 1, 1.5, 2, 3 and 4 hours, against 20, 25, 30, 40 for the
+    // جدول ٢-٢٥ p.2-39, read on the page: the siliceous row prints 20, 25, 30,
+    // 40, 50 mm at 1, 1.5, 2, 3 and 4 hours, against 20, 20, 25, 30, 40 for the
     // carbonate and medium-weight row. The row is readable, so the siliceous
     // slab takes its number instead of a review.
     expect(

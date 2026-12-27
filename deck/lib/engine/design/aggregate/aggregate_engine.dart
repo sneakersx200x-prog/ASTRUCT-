@@ -508,8 +508,8 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
           siliceous
               ? 'the fire table prints the siliceous row apart: 20, 25, 30, 40 and '
                     '50 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39'
-              : 'the fire table prints carbonate and medium weight in one row: 20, '
-                    '25, 30 and 40 mm, p.2-39',
+              : 'the fire table prints carbonate and medium weight in one row: '
+                    '20, 20, 25, 30 and 40 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39',
         ),
       );
     case AggregateMember.beam:

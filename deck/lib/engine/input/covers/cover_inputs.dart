@@ -108,9 +108,10 @@ class CoverField {
   final double absoluteMinimumMm;
 
   /// The aggregate the fire row was read for, and the fire period. The slab
-  /// table's cover is not one number for every aggregate: at two hours a
-  /// siliceous slab asks 30 mm where the others ask 25, so a row that printed
-  /// one number for both would be wrong for half the buildings.
+  /// table's cover is not one number for every aggregate: at 1.5 hours a
+  /// siliceous slab asks 25 mm where the others ask 20, and at 4 hours 50
+  /// against 40, so a row that printed one number for both would be wrong for
+  /// half the buildings.
   final AggregateType aggregate;
   final double fireHours;
 
@@ -327,18 +328,20 @@ class CoverInputs {
   // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
   //
   // جدول ٢-٢٥ p.2-39 reads, at 1, 1.5, 2, 3 and 4 hours: siliceous 20, 25, 30,
-  // 40, 50; carbonate or medium weight 20, 25, 30, 40, 40. At two hours every
-  // aggregate asks 30 mm and the aggregate only separates the row at four
-  // hours, so this is 30 for all three. His workbook's Fire sheet, headed ECP
-  // 203-2018, reads 25 here; the 2025 print raised it, and 25 would leave a
-  // slab 5 mm short of the minimum it is being checked against.
+  // 40, 50; carbonate or medium weight 20, 20, 25, 30, 40. The two rows
+  // separate twice: at 1.5 hours (25 against 20) and at 4 hours (50 against
+  // 40). At two hours every aggregate asks 30 mm, so this is 30 for all three.
+  // His workbook's Fire sheet, headed ECP 203-2018, reads 25 here; the 2025
+  // print raised it, and 25 would leave a slab 5 mm short of the minimum it is
+  // being checked against.
   /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous and the rest agree
-  /// at 1, 1.5, 2 and 3 hours and separate at 4: 50 against 40.
+  /// at 1, 2 and 3 hours and separate at 1.5 (25 against 20) and at 4 (50
+  /// against 40).
   double get _slabFireCoverMm {
     final siliceous = aggregate == AggregateType.siliceous;
     return switch (fireHours) {
       1 => 20,
-      1.5 => 25,
+      1.5 => siliceous ? 25 : 20,
       2 => 30,
       3 => 40,
       4 => siliceous ? 50 : 40,
