@@ -105,14 +105,26 @@ jobs:
       - name: analyze
         run: |
           set -euo pipefail
-          flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1 || true
+          # The analyzer's own exit code is the gate, not the text it prints.
+          # Counting `error •` lines read a crashed analyzer as a clean one: a
+          # tool that never ran prints no error line, so E came out 0 and the
+          # job went green on the crash. Warnings and infos are still counted
+          # and printed so the debt stays visible.
+          if ! flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1; then
+            E=$(grep -c 'error •' analyze.txt || true)
+            echo "::error::$E analyzer errors (or the analyzer did not run)"
+            grep 'error •' analyze.txt | head -20 || true
+            exit 1
+          fi
           E=$(grep -c 'error •' analyze.txt || true)
           W=$(grep -c 'warning •' analyze.txt || true)
           I=$(grep -c 'info •' analyze.txt || true)
           echo "errors=$E warnings=$W infos=$I"
+          # Both gates: the exit code above catches a crashed analyzer, this
+          # count catches an error printed while the tool exited 0.
           if [ "$E" -ne 0 ]; then
             echo "::error::$E analyzer errors"
-            grep 'error •' analyze.txt | head -20
+            grep 'error •' analyze.txt | head -20 || true
             exit 1
           fi
 

@@ -92,8 +92,6 @@ lib/engine/design/aggregate/aggregate_engine.dart	what: 'الغطاء البيئ
 lib/engine/design/aggregate/aggregate_engine.dart	what: 'قطر أكبر سيخ',
 lib/engine/design/beam/beam_design.dart	'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
 lib/engine/design/beam/beam_design.dart	'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
-lib/engine/design/beam/beam_engine.dart	'(cl 4-2-1-2-4-د, printed p.4-8, with its p.4-9 conditions)';
-lib/engine/design/beam/beam_engine.dart	'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
 lib/engine/design/beam/beam_engine.dart	: 's عند الركيزة | s at support '
 lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (د), p.6-86'
 lib/engine/design/beam/beam_engine.dart	const sMaxTable = 200.0; // جداول Tables!C32, s_max
@@ -102,23 +100,8 @@ lib/engine/design/beam/beam_engine.dart	source: 'cl $clause ${adequate ? '(و)' 
 lib/engine/design/beam/beam_engine.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
-lib/engine/design/beam/deep_beam_engine.dart	'0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]',
-lib/engine/design/beam/deep_beam_engine.dart	'4-2-2-7-1-ك',
-lib/engine/design/beam/deep_beam_engine.dart	'Eq [4-56-ب]',
-lib/engine/design/beam/deep_beam_engine.dart	'q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; '
-lib/engine/design/beam/deep_beam_engine.dart	'q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; the '
-lib/engine/design/beam/deep_beam_engine.dart	? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 '
-lib/engine/design/beam/deep_beam_engine.dart	? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], with q_cu(cracked) capped '
-lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-أ', page: '4-40'),
-lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-ج', page: '4-40'),
-lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-هـ', page: '4-40'),
-lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-و', page: '4-40'),
-lib/engine/design/beam/doubly_reinforced.dart	'is the singly reinforced one (Eq [4-2]) and cl 4-2-1-2-د is not '
-lib/engine/design/beam/doubly_reinforced.dart	'p.4-8 [4-6], doubly reinforced (cl 4-2-1-2-د): Mu,max = kKlim f_cd b d² = '
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
-lib/engine/design/beam/panelled_beams.dart	'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
-lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
 lib/engine/design/column/column_engine.dart	'القوى الأفقية',
 lib/engine/design/column/column_engine.dart	'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
 lib/engine/design/column/column_engine.dart	(150.0, '150 مم'),
@@ -145,9 +128,6 @@ lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-2-3 (أ), 
 lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (أ), p.6-87',
 lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ب), p.6-87',
 lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]',
-lib/engine/design/foundation/combined_footing_rigidity.dart	source: const SourceRef.code('6-7-3-2-أ', page: '6-74'),
-lib/engine/design/foundation/combined_footing_rigidity.dart	source: const SourceRef.code('6-7-3-2-ب', page: '6-74'),
-lib/engine/design/foundation/footing_engine.dart	'compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, '
 lib/engine/design/foundation/footing_engine.dart	FootingType.corner => 'ركني',
 lib/engine/design/foundation/footing_engine.dart	FootingType.edge => 'طرفي',
 lib/engine/design/foundation/footing_engine.dart	FootingType.interior => 'داخلي',
@@ -483,9 +463,6 @@ lib/engine/design/loads/combination_engine.dart	message: 'مفيش حالة أح
 lib/engine/design/loads/loads_engine.dart	const inputs = 'المدخلات Inputs';
 lib/engine/design/loads/loads_engine.dart	const loads = 'الأحمال Loads';
 lib/engine/design/loads/loads_engine.dart	const slabs = 'البلاطات Slabs';
-lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-74'),
-lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-75'),
-lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-هـ', page: '4-75'),
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
 lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
@@ -891,17 +868,11 @@ lib/engine/design/stair/stair_shear.dart	'معادلة [4-29] في 4-19؛ الب
 lib/engine/design/stair/stair_shear.dart	'نتحقق منه.',
 lib/engine/design/stair/stair_shear.dart	: tpl('FAIL', 'فشل', const []);
 lib/engine/design/stair/stair_shear.dart	? tpl('PASS', 'عدّى', const [])
-lib/engine/design/strut_and_tie/strut_and_tie_engine.dart	SourceRef get source => const SourceRef.code('6-11-3-2-2-ج', page: '6-107');
-lib/engine/design/strut_and_tie/strut_and_tie_engine.dart	source: const SourceRef.code('6-11-3-2-2-هـ', page: '6-108'),
 lib/engine/design/torsion/torsion_engine.dart	'only, and the item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses '
-lib/engine/design/walls/wall_bars.dart	clause: '6-8-3-3-1-ب p.6-91',
-lib/engine/design/walls/wall_bars.dart	clause: seismicWall == false ? '6-5-2-2 p.6-62' : '6-8-3-3-2-ب p.6-91',
 lib/engine/design/walls/wall_engine.dart	'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
 lib/engine/design/walls/wall_engine.dart	'الشرط يتفصّل على الرسم حسب شكل (6-43)',
 lib/engine/design/walls/wall_engine.dart	: 'حائط نحيف');
 lib/engine/design/walls/wall_engine.dart	: (asProvided == null ? 'ادخل نسبة التسليح rho' : ''),
-lib/engine/design/walls/wall_engine.dart	: const SourceRef.code('6-8-3-3-1-ب', page: '6-91'),
-lib/engine/design/walls/wall_engine.dart	: const SourceRef.code('6-8-3-3-2-ب', page: '6-91'),
 lib/engine/design/walls/wall_engine.dart	? 'ادخل t وH وLf وتقييد 1 أو 2'
 lib/engine/design/walls/wall_engine.dart	? 'ادخل أسياخ التركيز عند النهايات'
 lib/engine/design/walls/wall_engine.dart	? 'حائط قصير'
@@ -944,11 +915,6 @@ lib/engine/design/walls/wall_engine.dart	noteAr: 'قطر الرأسي مقابل
 lib/engine/design/walls/wall_engine.dart	noteAr: 'قطر الرأسي وتباعده حسب 6-8-3-3-1 (ب)',
 lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'REVIEW: ادخل t وH وLf';
 lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-1-أ', page: '6-91'),
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-1-ب', page: '6-91'),
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-2-ب', page: '6-91'),
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-2-ج', page: '6-91'),
-lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-3-أ and 6-8-3-3-3-د', page: '6-91'),
 lib/engine/design/walls/wall_engine.dart	steelMaxCheck = 'REVIEW: ادخل rho %';
 lib/engine/design/walls/wall_engine.dart	steelMaxCheck = 'REVIEW: ادخل t وL (مم)';
 lib/engine/design/walls/wall_engine.dart	steelSpacingCheck = 'REVIEW: ادخل rho %';
@@ -1006,7 +972,6 @@ lib/engine/design/walls/walls_engine.dart	'(${chosen.maxSpacingClause}) — ${ch
 lib/engine/design/walls/walls_engine.dart	'(${fmt(bars.horizontal.providedTotalMm2PerM, 0)} مم²/م للوشين)، '
 lib/engine/design/walls/walls_engine.dart	'(${fmt(bars.vertical.providedTotalMm2PerM, 0)} مم²/م للوشين)، '
 lib/engine/design/walls/walls_engine.dart	'(${fmt(m.verticalProvidedMm2, 0)} > ${fmt(m.tieTriggerMm2, 0)} مم²)'
-lib/engine/design/walls/walls_engine.dart	'(6-5-2-1-2-ج).';
 lib/engine/design/walls/walls_engine.dart	'6-5-2-1-2-ج: ${ar(gate.toStringAsFixed(0))} مم.';
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-1 (ب) p.6-91: التفريد المختار ${chosen.call} لكل وش — '
@@ -1016,7 +981,6 @@ lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ب) p.6-91: التفريد
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
-lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2-ج p.6-91',
 lib/engine/design/walls/walls_engine.dart	'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي (6-5-2-2 p.6-62)، و١٠ مم للحائط الزلزالي (6-8-3-3-2-ب p.6-91) · التباعد ≤ ٢٠٠ مم في الحالتين'
 lib/engine/design/walls/walls_engine.dart	'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول 6-14، p.6-62) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
@@ -1105,7 +1069,6 @@ lib/engine/design/walls/walls_engine.dart	90: 'ساعة ونصف',
 lib/engine/design/walls/walls_engine.dart	: "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقا للبنود 6-4-4 إلى 6-4-6، وسعة 6-56 مش منطبقة"}',
 lib/engine/design/walls/walls_engine.dart	: ' · مفيش تفريد أفقي: أقصى ما يعطيه أكبر سيخ في الجدول '
 lib/engine/design/walls/walls_engine.dart	: ' · مفيش تفريد: أقصى ما يعطيه أكبر سيخ في الجدول عند '
-lib/engine/design/walls/walls_engine.dart	: '6-5-2-1-2-ج';
 lib/engine/design/walls/walls_engine.dart	: 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45)'
 lib/engine/design/walls/walls_engine.dart	: 'الحد ٨ مم، و٠٫٢٥ × قطر السيخ ${fmt(WallsEngine.seismicTieBarFraction * m.verticalBarMm!, 1)} مم أقل منه');
 lib/engine/design/walls/walls_engine.dart	: 'حائط قصير (خطوة ٢): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
