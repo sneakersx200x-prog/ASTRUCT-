@@ -670,13 +670,16 @@ DxfDocument columnPlanSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'Column marks are the grid intersection they stand on; the schedule lists '
-          'every column group and the bars it carries.',
-      'A column is drawn at its designed size b x h on the grid lines shown.',
+      'A column is named by the grid intersection it stands on, and a schedule '
+          'row is that name plus the group it belongs to: C2-G1 is column C2, '
+          'not a bar mark of its own.',
+      'A column whose section changes prints every section it has, in the '
+          'order the groups run up the building: G1 is floors 1 to 3 and G2 is '
+          'floors 4 to 5, and the first size is the one drawn.',
     ],
     notesAr: [
-      'علامة العمود هي تقاطع المحاور التي يقف عليه؛ والجدول يسرد كل مجموعة أعمدة والحديد الذي فيها.',
-      'العمود مرسوم بمقاسه المصمَّم b × h على محاور الشبكة المرسومة.',
+      'العمود اسمه تقاطع المحاور اللي واقف عليه، وصف الجدول هو الاسم ده زائد المجموعة: C2-G1 يعني العمود C2، مش علامة سيخ مستقلة.',
+      'العمود اللي بيتغيّر مقاسه بيتكتب بكل مقاساته بالترتيب من تحت لفوق: G1 من الدور الأول للتالت وG2 من الرابع للخامس، والمقاس الأول هو المرسوم.',
     ],
   );
 
@@ -687,16 +690,25 @@ DxfDocument columnPlanSheet({
     if (half > reachMm) reachMm = half;
   }
   final g = drawGrid(doc, sheet, model, outerMm: reachMm);
-  // One size per column: the group that starts with the column's own id.
-  final byId = <String, ColumnGroupResult>{};
+  // Every group a column carries, not the first one: a column that changes
+  // section above floor 3 has two sizes, and a plan that prints one of them
+  // sends the man on the floor to pour the ground size all the way up.
+  final byId = <String, List<ColumnGroupResult>>{};
   for (final grp in columns.groups) {
-    final id = grp.code.split('-').first;
-    byId.putIfAbsent(id, () => grp);
+    byId.putIfAbsent(grp.code.split('-').first, () => []).add(grp);
   }
   for (final c in model.columns) {
-    final grp = byId[c.id];
+    final grps = byId[c.id] ?? const <ColumnGroupResult>[];
+    final grp = grps.isEmpty ? null : grps.first;
     final bMm = (grp?.bMm ?? 500) * g.fit;
     final hMm = (grp?.hMm ?? 500) * g.fit;
+    // The sections in the order the groups run up the building, a repeated
+    // size printed once.
+    final sizes = <String>[];
+    for (final one in grps) {
+      final size = '${one.bMm.round()}x${one.hMm.round()}';
+      if (!sizes.contains(size)) sizes.add(size);
+    }
     final cx = g.px(c.xM * 1000);
     final cy = g.py(c.yM * 1000);
     doc.rect(cx - bMm / 2, cy - hMm / 2, bMm, hMm, layer: DxfLayers.concrete);
@@ -718,7 +730,7 @@ DxfDocument columnPlanSheet({
       align: labelAlign,
     );
     doc.text(
-      '${(grp?.bMm ?? 500).round()}x${(grp?.hMm ?? 500).round()}',
+      sizes.isEmpty ? '500x500' : sizes.join('/'),
       x: labelX,
       y: labelY + sheet.smallMm * (topRow ? -3.9 : 1.0),
       heightMm: sheet.smallMm,

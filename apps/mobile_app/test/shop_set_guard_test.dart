@@ -134,6 +134,39 @@ void main() {
     }
   });
 
+  test('the column plan states every section its columns carry', () {
+    // A column that changes section above floor 3 has two sizes, and a plan
+    // that prints the ground size alone sends the man on the floor to pour it
+    // all the way up. Every size a column's groups carry is printed on the
+    // plan, in the order the groups run up the building.
+    final columns = convergeColumns(
+      model,
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design;
+    final dxf = sheets.firstWhere((s) => s.number == 'S-04').sheet.toDxf();
+    final printed = readDxf(dxf).texts.map((t) => t.text.trim()).toSet();
+    for (final c in model.columns) {
+      final sizes = <String>[];
+      for (final g in columns.groups) {
+        if (g.code.split('-').first != c.id) continue;
+        final size = '${g.bMm.round()}x${g.hMm.round()}';
+        if (!sizes.contains(size)) sizes.add(size);
+      }
+      expect(sizes, isNotEmpty, reason: '${c.id} has no group');
+      expect(
+        printed,
+        contains(sizes.join('/')),
+        reason: '${c.id} carries ${sizes.join("/")} and the plan does not '
+            'print it',
+      );
+    }
+    // And the plan says what the order means: two sizes without the groups
+    // that own them is a callout nobody can act on.
+    final notes = readDxf(dxf).texts.map((t) => t.text).join(' ');
+    expect(notes, contains('G1'), reason: 'the plan does not name the groups');
+    expect(notes, contains('G2'), reason: 'the plan does not name the groups');
+  });
+
   test('the set prints on one paper, and the default is A2', () {
     // The paper belongs to the project, not to the sheet: a set is folded and
     // filed at one size, and a sheet that picks its own arrives at A3 among A2
