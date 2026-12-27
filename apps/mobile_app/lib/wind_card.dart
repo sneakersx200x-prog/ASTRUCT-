@@ -63,25 +63,26 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
   if (path == null) {
     rows.add(
       WindRow(
-        'Wind on the building',
-        'NOT COMPUTED',
-        note:
-            '${result.refusals.length} input or check stopped the calculation. '
-            'Nothing below this line was computed, and none of it was filled '
-            'in with a plausible number.',
+        tr('Wind on the building'),
+        tr('NOT COMPUTED'),
+        note: trf(
+          '{0} input or check stopped the calculation. Nothing below this line '
+          'was computed, and none of it was filled in with a plausible number.',
+          ['${result.refusals.length}'],
+        ),
         isCaveat: true,
       ),
     );
     for (final r in result.refusals) {
       rows.add(
         WindRow(
-          r.what,
+          tr(r.what),
           r.code,
           source: [
             if (r.clause.isNotEmpty) '$windCode cl. ${r.clause}',
             if (r.page.isNotEmpty) 'p. ${r.page}',
           ].join(', '),
-          note: '${r.why}${r.effect.isEmpty ? '' : '  Stops: ${r.effect}'}',
+          note: '${tr(r.why)}${r.effect.isEmpty ? '' : '  ${tr('Stops:')} ${tr(r.effect)}'}',
           isCaveat: true,
         ),
       );
@@ -209,13 +210,13 @@ List<WindRow> _caseRows(WindCaseResult c) {
   for (final r in c.refusals) {
     rows.add(
       WindRow(
-        r.what,
+        tr(r.what),
         r.code,
         source: [
           if (r.clause.isNotEmpty) '$windCode cl. ${r.clause}',
           if (r.page.isNotEmpty) 'p. ${r.page}',
         ].join(', '),
-        note: '${r.why}${r.effect.isEmpty ? '' : '  Stops: ${r.effect}'}',
+        note: '${tr(r.why)}${r.effect.isEmpty ? '' : '  ${tr('Stops:')} ${tr(r.effect)}'}',
         isCaveat: true,
       ),
     );
@@ -232,8 +233,8 @@ List<WindRow> _caseRows(WindCaseResult c) {
           if (g.page.isNotEmpty) 'p. ${g.page}',
         ].where((x) => x.isNotEmpty).join(', '),
         note: g.stops
-            ? '${g.why}  Stops: ${g.effect}'
-            : '${g.why}${g.effect.isEmpty ? '' : '  ${g.effect}'}',
+            ? '${tr(g.why)}  ${tr('Stops:')} ${tr(g.effect)}'
+            : '${tr(g.why)}${g.effect.isEmpty ? '' : '  ${tr(g.effect)}'}',
         isCaveat: !g.passed || g.notComputed,
       ),
     );
@@ -254,14 +255,14 @@ List<WindRow> _caseRows(WindCaseResult c) {
   return rows;
 }
 
-WindRow _unitsRow() => const WindRow(
-  'Units',
-  'kN and kN/m2',
+WindRow _unitsRow() => WindRow(
+  tr('Units'),
+  tr('kN and kN/m2'),
   source: '$windCode chapter 7, p. 7-83',
-  note:
+  note: tr(
       'chapter 7 is in kilonewtons throughout. The 1 kgf = 10 N simplification '
       'of annex 2-4 belongs to another chapter and is not used here, and no '
-      'number on this page is in kgf',
+      'number on this page is in kgf'),
   isCaveat: true,
 );
 
@@ -311,7 +312,7 @@ List<String> windLimits() => const [
 /// sentences.
 List<WindRow> windLimitRows() => [
   for (final l in windLimits())
-    WindRow('What this page does not do', l, isCaveat: true),
+    WindRow(tr('What this page does not do'), tr(l), isCaveat: true),
 ];
 
 /// Every gate the run touched, for a reader who wants the checks and not only

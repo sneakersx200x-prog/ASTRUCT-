@@ -393,7 +393,7 @@ class _WindScreenState extends State<WindScreen> {
           for (final r in rows) _Row(r),
           const SizedBox(height: 30),
         ],
-        const SectionLabel('THE SITE', trailing: 'FROM THE TABLES'),
+        SectionLabel(tr('THE SITE'), trailing: tr('FROM THE TABLES')),
         const SizedBox(height: 8),
         _Pick<WindRoute>(
           label: tr('Design method'),
@@ -430,9 +430,9 @@ class _WindScreenState extends State<WindScreen> {
           searchable: true,
         ),
         _TablePick<WindTerrain>(
-          label: 'Ground topography',
+          label: tr('Ground topography'),
           rows: WindTerrain.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           valueOf: (v) => 'C_t ${v.ct.toStringAsFixed(2)}',
           selected: _terrain,
           onPick: (v) => _set(() => _terrain = v),
@@ -442,7 +442,7 @@ class _WindScreenState extends State<WindScreen> {
         _Pick<WindExposure>(
           label: tr('Exposure'),
           options: WindExposure.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _exposure,
           onPick: (v) => _set(() => _exposure = v),
         ),
@@ -470,14 +470,14 @@ class _WindScreenState extends State<WindScreen> {
         _Pick<WindDirection>(
           label: tr('Wind direction'),
           options: WindDirection.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _direction,
           onPick: (v) => _set(() => _direction = v),
         ),
         _Pick<WindBuildingKind>(
           label: tr('Roof shape'),
           options: WindBuildingKind.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _kind,
           onPick: (v) => _set(() => _kind = v),
         ),
@@ -495,14 +495,14 @@ class _WindScreenState extends State<WindScreen> {
           _Pick<WindRoofBays>(
             label: tr('Which several-bay case'),
             options: WindRoofBays.values,
-            labelOf: (v) => v.label,
+            labelOf: (v) => tr(v.label),
             selected: _bays,
             onPick: (v) => _set(() => _bays = v),
           ),
         _Pick<WindOpenings>(
           label: tr('Where most of the openings are'),
           options: WindOpenings.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _openings,
           onPick: (v) => _set(() => _openings = v),
         ),
@@ -521,7 +521,7 @@ class _WindScreenState extends State<WindScreen> {
         _Pick<WindStructureMaterial>(
           label: tr('Structure material, for C_s'),
           options: WindStructureMaterial.values,
-          labelOf: (v) => v.label,
+          labelOf: (v) => tr(v.label),
           selected: _material,
           onPick: (v) => _set(() => _material = v),
         ),
@@ -538,16 +538,16 @@ class _WindScreenState extends State<WindScreen> {
 
         const SizedBox(height: 30),
         if (blocked) ...[
-          const SectionLabel(
-            'WHAT STOPS IT',
-            trailing: 'NOTHING UNDER IT IS COMPUTED',
+          SectionLabel(
+            tr('WHAT STOPS IT'),
+            trailing: tr('NOTHING UNDER IT IS COMPUTED'),
           ),
           const SizedBox(height: 6),
           for (final r in rows) _Row(r),
 
           const SizedBox(height: 30),
         ],
-        const SectionLabel('A SPECIAL CASE', trailing: 'ONE AT A TIME'),
+        SectionLabel(tr('A SPECIAL CASE'), trailing: tr('ONE AT A TIME')),
         const SizedBox(height: 8),
         _Pick<_WindCase>(
           label: tr('Which case'),
@@ -612,7 +612,7 @@ class _WindScreenState extends State<WindScreen> {
           _Pick<WindChimneyShape>(
             label: tr('The section'),
             options: WindChimneyShape.values,
-            labelOf: (v) => v.label,
+            labelOf: (v) => tr(v.label),
             selected: _chimneyShape,
             onPick: (v) => _set(() => _chimneyShape = v),
           ),
@@ -638,7 +638,7 @@ class _WindScreenState extends State<WindScreen> {
           _Pick<WindChimneyState>(
             label: tr('Working, closed, or a minaret'),
             options: WindChimneyState.values,
-            labelOf: (v) => v.label,
+            labelOf: (v) => tr(v.label),
             selected: _chimneyState,
             onPick: (v) => _set(() => _chimneyState = v),
           ),
@@ -723,7 +723,7 @@ class _WindScreenState extends State<WindScreen> {
           _Pick<WindTowerShape>(
             label: tr('The shape'),
             options: WindTowerShape.values,
-            labelOf: (v) => v.label,
+            labelOf: (v) => tr(v.label),
             selected: _towerShape,
             onPick: (v) => _set(() => _towerShape = v),
           ),
@@ -891,7 +891,7 @@ class _ResultStrip extends StatelessWidget {
       footer = missing.isEmpty
           ? tr('Nothing is missing.')
           : trf('Next: {0}. {1} inputs still to set.', [
-              missing.first.what,
+              tr(missing.first.what),
               '${missing.length}',
             ]);
     }

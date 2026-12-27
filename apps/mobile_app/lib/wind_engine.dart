@@ -24,6 +24,8 @@
 
 import 'wind_tables.dart';
 
+import 'l10n.dart';
+
 /// The air density the chapter prints with Eq. (7-4).
 const double windAirDensity = 1.25;
 
@@ -697,17 +699,18 @@ WindResult windFor(WindInputs i) {
       WindRefusal(
         code: 'WIND_CS_NOT_ENTERED',
         what: 'C_s, the structure coefficient',
-        why:
-            'C_s is an input in this app and it is not computed. The annex '
-            'prints 1.00 for three classes of building - ${annexExemptions(i)} '
-            '- and the equation (a-1) for anything else, and the equation is '
-            'not implemented here: its spectrum, Eq. (a-5a), is printed with '
-            'the exponent 0.67, which on an 80 m concrete building gives '
-            'C_s = 2.12, where the standard form of the same spectrum carries '
-            '5/3 and gives about 1.03. One of the two is wrong and the print '
-            'says 0.67, and a number that cannot be defended is not computed '
-            'and then hedged: it is not computed. Enter the C_s the annex '
-            'gives, and the page prints it as entered',
+        why: trf(
+          'C_s is an input in this app and it is not computed. The annex '
+          'prints 1.00 for three classes of building - {0} - and the equation '
+          '(a-1) for anything else, and the equation is not implemented here: '
+          'its spectrum, Eq. (a-5a), is printed with the exponent 0.67, which '
+          'on an 80 m concrete building gives C_s = 2.12, where the standard '
+          'form of the same spectrum carries 5/3 and gives about 1.03. One of '
+          'the two is wrong and the print says 0.67, and a number that cannot '
+          'be defended is not computed and then hedged: it is not computed. '
+          'Enter the C_s the annex gives, and the page prints it as entered',
+          [annexExemptions(i)],
+        ),
         clause: 'annex 7-A',
         page: '7-104 to 7-107',
         effect: 'q, and every pressure under it',
