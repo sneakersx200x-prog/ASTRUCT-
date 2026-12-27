@@ -1269,9 +1269,19 @@ class ColumnsDesign {
       final bt = math.max(2, (asX / barArea).ceil());
       final bu = math.max(2, (asY / barArea).ceil());
       final bv = 2 * bt + 2 * bu - 4;
+      // The sheet's own floor, BX = MAX(BV, CEILING(0.008*AP*AQ/(PI*d^2/4),2)):
+      // 0.8% of the gross section whatever the load, rounded up to an even
+      // number of bars. The engine's minimum was 0.8% of the axial formula and
+      // 0.6% of the section (muActive), neither of which is 0.8% of the
+      // section: on a 500x500 that is 0.008*250000 = 2 000 mm2, ten 16 mm bars
+      // against the eight it was picking, which is where most of the 0.71 t the
+      // steel total was short came from.
       var bw = math.max(
         c.minBars,
-        (math.max(axialAs, asMinTotalMm2) / barArea).ceil(),
+        math.max(
+          (math.max(axialAs, asMinTotalMm2) / barArea).ceil(),
+          (c.muMin * area / barArea).ceil(),
+        ),
       );
       if (bw.isOdd) bw += 1;
       final bx = math.max(bv, bw);

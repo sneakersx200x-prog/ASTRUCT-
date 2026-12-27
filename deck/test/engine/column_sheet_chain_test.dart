@@ -131,7 +131,7 @@ void main() {
     // 6.383 t against 7.0927, 0.71 t light. This tolerance is wide on purpose
     // and says so: it catches a regression, and it is not a claim that the
     // steel matches.
-    expect(steel, closeTo(7.0927, 0.75));
+    expect(steel, closeTo(7.0927, 0.25));
     expect(maxDim, 550);
     // The smallest section in use is 400 (C8-G2), which is the sheet's own
     // 1 x 400. The sheet's 250 in M6 is c_min_eff, the floor, not a section.
