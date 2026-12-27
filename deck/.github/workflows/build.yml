@@ -1,0 +1,53 @@
+name: Build ASTRUCT
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # The zip contains lib/ + pubspec only. Create android/web folders once.
+      - name: Generate platform folders (first run only)
+        run: |
+          if [ ! -d android ]; then
+            flutter create . --project-name astruct --org com.astruct --platforms=android,web
+          fi
+
+      # google_fonts downloads fonts at runtime -> release APK needs INTERNET.
+      - name: Allow internet on Android
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$MANIFEST"
+          fi
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter build apk --release
+      - run: flutter build web --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astruct-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astruct-web
+          path: build/web
