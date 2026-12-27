@@ -135,3 +135,35 @@ void drawDashDot(
 void drawSlash(Canvas canvas, Offset c, Paint paint, {double r = 3.5}) {
   canvas.drawLine(Offset(c.dx - r, c.dy + r), Offset(c.dx + r, c.dy - r), paint);
 }
+
+/// A leader: the thin line that joins a label to the thing it names.
+///
+/// A label that names an element has to stand on that element - `S2 TOP` on the
+/// top bar, `SLOPE 29.3 deg` on the slope - and a label standing on a line is a
+/// word a line runs through. The leader is the way a sheet has always solved
+/// it: the words move clear and a thin line says which element they belong to.
+///
+/// It runs from [from] to the nearest point on [box]'s edge, with a short
+/// shoulder so it meets the label square-on rather than at a random angle.
+void drawLeader(Canvas canvas, Offset from, Rect box, Paint paint) {
+  // The nearest edge, and the point on it level with the anchor.
+  final double dx = from.dx < box.left
+      ? box.left - from.dx
+      : (from.dx > box.right ? from.dx - box.right : 0);
+  final double dy = from.dy < box.top
+      ? box.top - from.dy
+      : (from.dy > box.bottom ? from.dy - box.bottom : 0);
+  Offset to;
+  if (dx == 0 && dy == 0) return; // the label already covers its own anchor
+  if (dx > dy) {
+    to = Offset(from.dx < box.left ? box.left : box.right,
+        from.dy.clamp(box.top, box.bottom));
+  } else {
+    to = Offset(from.dx.clamp(box.left, box.right),
+        from.dy < box.top ? box.top : box.bottom);
+  }
+  canvas.drawLine(from, to, paint);
+  // A dot at the element's end: a leader that just stops leaves the reader
+  // guessing which line it came off.
+  canvas.drawCircle(from, 1.6, Paint()..color = paint.color);
+}

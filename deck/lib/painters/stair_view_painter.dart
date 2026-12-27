@@ -479,6 +479,7 @@ class StairViewPainter extends CustomPainter {
       tries.add(Offset(-w * 0.18, -h * k));
       tries.add(Offset(w * 0.18, -h * k));
     }
+    var onLine = false;
     for (final Offset t in tries) {
       final Rect candidate = box.shift(Offset(shiftX + t.dx, shiftY + t.dy));
       if (candidate.top < edge || candidate.bottom > _size.height - edge) continue;
@@ -487,6 +488,25 @@ class StairViewPainter extends CustomPainter {
         placed = candidate;
         break;
       }
+      onLine = true;
+    }
+    // Where there is no clear box at all - a slope label in a run of steps -
+    // the label stays where its anchor put it and the leader says what it
+    // names. Pushing it to the furthest try moved it onto the next line: a
+    // painter cannot invent room, and pretending to is worse than a leader.
+    // The label names something: it was standing on it, so a leader says which.
+    // The leader is not one of the drawing's lines - it belongs to this label -
+    // so it is drawn here and kept out of `paintedLines`.
+    if (onLine) {
+      drawLeader(
+        canvas,
+        anchor,
+        placed,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _stroke(SheetPen.dim)
+          ..color = t.muted,
+      );
     }
     final Offset pulled = Offset(
       placed.left + (align == SheetAlign.left
