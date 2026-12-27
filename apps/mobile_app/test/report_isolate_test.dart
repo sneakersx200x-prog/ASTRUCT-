@@ -106,7 +106,7 @@ void main() {
       final b = await appSet(date: fixed).build();
       _expectSame(a, b, 'two builds a second apart');
     },
-    timeout: const Timeout(Duration(minutes: 3)),
+    timeout: const Timeout(Duration(seconds: 30)),
   );
 
   test(
@@ -134,6 +134,6 @@ void main() {
       });
       _expectSame(onMain, onIsolate, 'main against isolate');
     },
-    timeout: const Timeout(Duration(minutes: 3)),
+    timeout: const Timeout(Duration(seconds: 30)),
   );
 }

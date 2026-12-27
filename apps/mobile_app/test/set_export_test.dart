@@ -446,5 +446,5 @@ void _inputsAndLoads() {
           'which is $printed kN/m',
     );
     tmp.deleteSync(recursive: true);
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  }, timeout: const Timeout(Duration(seconds: 30)));
 }
