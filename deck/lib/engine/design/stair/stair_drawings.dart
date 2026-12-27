@@ -436,7 +436,7 @@ class StairDrawing {
       texts.add(
         SheetText(
           SheetPoint(x, w * 0.28),
-          '$k',
+          'STEP $k',
           heightMm: 45,
           align: SheetAlign.centre,
         ),
@@ -1663,6 +1663,54 @@ class StairDrawing {
         offset: 0,
       ),
     );
+    // What the two rectangles are. The step read as two boxes one on top of the
+    // other, and the bar sat at the foot of the lower one: a reader could not
+    // say which face he walks on and which he climbs. The two faces are named
+    // and dimensioned where they are.
+    dims.add(
+      SheetDim(
+        SheetPoint(0, th + rise * k),
+        SheetPoint(tread * k, th + rise * k),
+        'GOING ${tread.round()}',
+        offset: 70,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(tread * k, th),
+        SheetPoint(tread * k, th + rise * k),
+        'RISER ${rise.round()}',
+        offset: -95,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(tread * 0.5, th + rise * k * 0.5),
+        'TREAD',
+        heightMm: 16,
+        align: SheetAlign.centre,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(tread * 0.5, th * 0.5),
+        'WAIST',
+        heightMm: 16,
+        align: SheetAlign.centre,
+      ),
+    );
+    // The bars are a diameter and a spacing on site; two circles alone say the
+    // diameter and leave the fixer to guess the pitch.
+    if (circles.length > 1) {
+      dims.add(
+        SheetDim(
+          SheetPoint(0, barY),
+          SheetPoint(math.max(phi, spacing) * k, barY),
+          '@${spacing.round()} c/c',
+          offset: -55,
+        ),
+      );
+    }
     texts.add(
       SheetText(
         const SheetPoint(0, -70),
@@ -1677,7 +1725,7 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(0, th + rise * k + 40),
-        'S1 phi${phi.round()} @ ${spacing.round()}  ·  S3 ACROSS',
+        'S1 Ø${phi.round()} @ ${spacing.round()}  ·  S3 ACROSS',
         heightMm: 18,
       ),
     );

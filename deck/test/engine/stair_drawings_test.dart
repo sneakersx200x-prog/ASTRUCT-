@@ -84,7 +84,13 @@ void main() {
 
   test('the plan numbers the steps and marks the bars direction', () {
     final s = _sheets();
-    final numbers = s.plan.texts.where((t) => int.tryParse(t.text) != null);
+    // The numbers say what they are. A bare `1` and `6` inside squares were
+    // two figures nobody could name - a step number, a flight number, a bar
+    // mark - and a number with no meaning is worse than no number.
+    final numbers = s.plan.texts.where(
+      (t) => t.text.startsWith('STEP ') &&
+          int.tryParse(t.text.substring(5)) != null,
+    );
     expect(numbers, isNotEmpty);
     expect(s.plan.arrows.any((a) => a.label == 'S1'), isTrue);
     expect(s.plan.arrows.any((a) => a.label == 'S3'), isTrue);

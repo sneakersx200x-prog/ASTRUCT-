@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/input/tools/aggregate_iso_geometry.dart';
 import 'package:astruct/painters/aggregate_iso_painter.dart';
 import 'package:astruct/theme/tokens.dart';
@@ -25,9 +26,18 @@ void main() {
     // too, because a painter's label carries no theme and falls back to the
     // default. A test that draws boxes proves the words came from the dictionary
     // and nothing about the picture the user will look at.
-    const faces = {
+    // The deck's own four faces, registered the way its render test registers
+    // them. The Arabic face is added to the default family as a second font, so
+    // a family resolves per glyph: Latin letters come from the Latin face and
+    // Arabic words from the Arabic one. Registering the Arabic file as the
+    // whole default family made every Latin label - `20 mm`, `SIZE` - a row of
+    // empty boxes, which is what this render showed and what a reader would
+    // have seen.
+    const faces = <String, String>{
+      'Inter': 'assets/fonts/Inter.ttf',
+      'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
       'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-      'Roboto': 'assets/fonts/NotoSansArabic-Regular.ttf',
+      'Roboto': 'assets/fonts/Inter.ttf',
     };
     for (final e in faces.entries) {
       final f = File(e.value);
@@ -36,6 +46,14 @@ void main() {
         ..addFont(
           Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
         );
+      if (e.key == 'Roboto' || e.key == 'NotoSansArabic') {
+        final ar = File('assets/fonts/NotoSansArabic-Regular.ttf');
+        if (ar.existsSync()) {
+          l.addFont(
+            Future<ByteData>.value(ByteData.sublistView(ar.readAsBytesSync())),
+          );
+        }
+      }
       await l.load();
     }
   });
@@ -48,6 +66,10 @@ void main() {
       sizeMm: sizeMm,
       angular: angular,
       t: AppTokens.light,
+      labelStyle: const TextStyle(
+        fontFamily: 'Inter',
+        fontFamilyFallback: <String>['NotoSansArabic'],
+      ),
     ).paint(canvas, const Size(360, 200));
     return recorder.endRecording().toImage(360, 200);
   }
@@ -90,10 +112,24 @@ void main() {
     expect(diff, greaterThan(1000), reason: 'the size has to show');
   });
 
+  test("the Arabic labels are drawn, in the app's own face", () async {
+    // The picture is looked at by an Arabic reader: the label says which shape
+    // is the reference cube and which is the grain. A label set in a face with
+    // no Arabic in it is a row of boxes, which is what this render used to be -
+    // and boxes pass any test that only asks whether something was drawn.
+    useLanguageForSession('ar');
+    addTearDown(clearLanguageOverride);
+    final ui.Image img = await paint(20);
+    final png = await img.toByteData(format: ui.ImageByteFormat.png);
+    File('/downloads/aggregate-iso-ar.png')
+        .writeAsBytesSync(png!.buffer.asUint8List());
+    expect(File('/downloads/aggregate-iso-ar.png').lengthSync(), greaterThan(1000));
+  });
+
   test('the picture is kept for the sweep that looks at it', () async {
     final image = await paint(20);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('/tmp/aggregate-iso.png').writeAsBytesSync(png!.buffer.asUint8List());
-    expect(File('/tmp/aggregate-iso.png').lengthSync(), greaterThan(1000));
+    File('/downloads/aggregate-iso-label.png').writeAsBytesSync(png!.buffer.asUint8List());
+    expect(File('/downloads/aggregate-iso-label.png').lengthSync(), greaterThan(1000));
   });
 }

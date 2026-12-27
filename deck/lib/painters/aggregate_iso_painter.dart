@@ -23,6 +23,7 @@ class AggregateIsoPainter extends CustomPainter {
     required this.sizeMm,
     required this.angular,
     required this.t,
+    this.labelStyle,
   });
 
   final double sizeMm;
@@ -30,6 +31,15 @@ class AggregateIsoPainter extends CustomPainter {
   /// Crushed (sharp, uneven) or rounded (gravel).
   final bool angular;
   final AppTokens t;
+
+  /// The face the labels are set in, from the caller's theme.
+  ///
+  /// The painter has no widget tree and so no theme to read one from. Leaving
+  /// the family to the platform default drew every Latin label - `20 mm`, the
+  /// size the picture is about - as a row of boxes in any environment whose
+  /// default face is the test one, and a fallback list does not save it: the
+  /// default face claims every glyph, so the fallback is never reached.
+  final TextStyle? labelStyle;
 
   /// The reference cube's side, mm. It is a 20 mm grain's size on purpose: one
   /// glance says whether the chosen grain is bigger or smaller than the size
@@ -72,13 +82,16 @@ class AggregateIsoPainter extends CustomPainter {
 
     _label(
       canvas,
-      trf('reference cube {0} mm', [referenceMm.toStringAsFixed(0)]),
+      // The unit keeps its own direction inside the Arabic line: without
+      // the isolate the size prints `mm 20`, which reads as a unit in front of
+      // its own number.
+      _unitRun(trf('reference cube {0} mm', [referenceMm.toStringAsFixed(0)])),
       Offset(size.width * 0.16, size.height * 0.90),
       size.width * 0.45,
     );
     _label(
       canvas,
-      trf('grain {0} mm', [sizeMm.toStringAsFixed(0)]),
+      _unitRun(trf('grain {0} mm', [sizeMm.toStringAsFixed(0)])),
       Offset(size.width * 0.62, size.height * 0.90),
       size.width * 0.38,
     );
@@ -201,17 +214,29 @@ class AggregateIsoPainter extends CustomPainter {
     canvas.drawPath(facet, Paint()..color = t.blue.withValues(alpha: 0.30));
   }
 
+  /// A size and its unit are one run, or the unit prints in front of its own
+  /// number: in a right-to-left line the neutral space between `20` and `mm`
+  /// takes the paragraph's direction, and the pair comes out `mm 20`. The
+  /// dictionary's own isolates wrap the number alone, which is the same fault
+  /// one step along.
+  String _unitRun(String s) => s.replaceAllMapped(
+    RegExp(r'([0-9][0-9.,]*\s[A-Za-z]+)'),
+    (Match m) => '\u2066${m[1]}\u2069',
+  );
+
   void _label(Canvas canvas, String text, Offset at, double maxWidth) {
-    final rtl = directionOf(text) == TextDirection.rtl;
+    final TextStyle base = labelStyle ?? const TextStyle();
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
-          // The Arabic label names its own face instead of leaving it to the
-          // fallback chain: without it the label lands on the platform default,
-          // and in a test on a face that draws one box per glyph.
-          fontFamily: rtl ? 'NotoSansArabic' : null,
-          fontFamilyFallback: const ['NotoSansArabic'],
+        style: base.copyWith(
+          // The Arabic face is a fallback on whatever family the theme names:
+          // a label is Arabic with a Latin size inside it, and the chain picks
+          // per glyph.
+          fontFamilyFallback: <String>[
+            ...?base.fontFamilyFallback,
+            'NotoSansArabic',
+          ],
           color: t.muted,
           fontSize: 10,
         ),

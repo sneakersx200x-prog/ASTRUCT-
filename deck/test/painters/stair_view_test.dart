@@ -23,6 +23,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_drawings.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
+import 'package:astruct/engine/input/covers/cover_inputs.dart';
+import 'package:astruct/engine/input/covers/stair_cover.dart';
 import 'package:astruct/painters/stair_view_painter.dart';
 import 'package:astruct/theme/tokens.dart';
 
@@ -49,7 +51,14 @@ Future<void> _loadFonts() async {
   }
 }
 
-const StairInput _base = StairInput(fy: 400, fcu: 25, coverMm: 20);
+/// The cover comes from the cover engine, not from a number typed into a test:
+/// a fixture cover is a second opinion about the same drawing, and the two
+/// drift. The durability and fire tables decide it, and the drawing prints what
+/// they decided.
+final StairCover _cover = StairCover.forStair(const CoverInputs());
+
+StairInput get _base =>
+    StairInput(fy: 400, fcu: 25, coverMm: _cover.mm);
 
 StairSheets _sheets([StairSpaceInput space = const StairSpaceInput()]) {
   final StairDetail detail = StairDetailer.detail(
@@ -140,6 +149,9 @@ void main() {
     final String all = side.texts.map((SheetText t) => t.text).join(' | ');
     expect(all, contains('${d.waistMm.round()}'));
     expect(all, contains('${d.coverMm.round()}'));
+    // And the cover the drawing prints is the one the cover engine chose, not
+    // a number the test typed: the same engine the screen reads.
+    expect(d.coverMm, _cover.mm);
   });
 
   test('the bars on the section are drawn at the diameter the design chose',
