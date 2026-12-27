@@ -7,10 +7,8 @@
 // the field and the engine.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/building_model.dart';
 import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/layout_screen.dart';
-import 'package:astruct/l10n.dart';
 import 'package:astruct/project_store.dart';
 import 'package:material_ui/material_ui.dart';
 
