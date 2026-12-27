@@ -212,6 +212,15 @@ jobs:
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
 
+      # The gate's own arithmetic. The failure list is printed twice in the log
+      # - once plain and once with the ##[error] prefix - so a counter that
+      # counts lines reports every red twice: a real 135 was read as 174, and
+      # the extra 31 looked like tests that had appeared inside files that were
+      # already red. The counter is a set of (file, test) pairs, and this runs
+      # its own test.
+      - name: the red counter counts each test once
+        run: python3 tool/suite_reds.py --selftest
+
       # 140 strings sat in guide/*.json and never reached a screen, and 35 that
       # were on the screen had no JSON behind them, because nothing compared the
       # two. This fails when a JSON is edited and lib/*_guide.dart is not
