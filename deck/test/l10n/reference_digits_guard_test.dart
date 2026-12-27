@@ -2,12 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// A reference keeps Latin digits; a value takes the reader's digits.
+/// Digits are Latin everywhere; Arabic is for words.
 ///
-/// «جدول 2-25» is a heading the reader finds by the shape printed in the code,
-/// so its digits stay Latin - and Arabic-Indic digits inside a right-to-left
-/// line reorder the dash that joins the two numbers. «٢٥ مم» is a quantity, and
-/// a quantity is written in the digits the reader counts in.
+/// A reference is also a run that must be isolated: `4-8` inside an Arabic
+/// line comes back as `8-4`, because the dash between the two numbers is a
+/// neutral character and the right-to-left paragraph decides where it sits.
+/// The reader searching for the clause then reads a clause that does not
+/// exist. That is not a theory - the results panel printed it.
 ///
 /// One rule, one place: this test. It fails on a reference written with
 /// Arabic-Indic digits anywhere in the dictionary or the library, so the rule
@@ -21,6 +22,12 @@ final RegExp _arabicIndic = RegExp(r'[\u0660-\u0669\u06F0-\u06F9]');
 
 /// A reference is a table, a clause, or a page: the word that introduces it,
 /// then its numbers.
+/// A reference whose digits are Latin but not isolated: the dash can flip.
+final RegExp _unisolated = RegExp(
+  r'(?:جدول|جداول|بند|ص|table|tables|clause|p\.)\s*[\u2066\u2068\u2069\u200E]*[0-9][0-9\-\.]*',
+  caseSensitive: false,
+);
+
 final RegExp _reference = RegExp(
   r'(?:جدول|جداول|بند|ص|table|tables|clause|p\.)\s*[\u2066\u2069\u2068\u200E]*'
   r'[\u0660-\u0669\u06F0-\u06F9]',
@@ -55,13 +62,60 @@ void main() {
     );
   });
 
+  test('a reference is isolated, so its dash cannot flip', () {
+    final Set<String> baseline =
+        File('test/l10n/reference_isolation_baseline.txt').existsSync()
+            ? File('test/l10n/reference_isolation_baseline.txt')
+                .readAsLinesSync()
+                .where((String l) => l.trim().isNotEmpty)
+                .toSet()
+            : <String>{};
+    final List<String> bad = <String>[];
+    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      for (final String line in e.readAsLinesSync()) {
+        if (line.trimLeft().startsWith('//')) continue;
+        for (final Match m in _unisolated.allMatches(line)) {
+          final int at = m.start + m[0]!.indexOf(RegExp('[0-9]'));
+          // Isolated means an isolate mark opens just before the digits:
+          // \u2066 (LRI) or \u2068 (FSI).
+          final String before = line.substring(0, at);
+          if (before.endsWith('\u2066') || before.endsWith('\u2068')) continue;
+          final String at2 =
+              '${e.path}\t${line.trim().replaceAll(RegExp(r'\s+'), ' ')}';
+          if (baseline.contains(at2)) continue;
+          bad.add('${e.path}: ${line.trim()}');
+        }
+      }
+    }
+    expect(
+      bad,
+      isEmpty,
+      reason: 'a reference here is not isolated, so its dash can flip in an '
+          'Arabic line:\n${bad.take(20).join('\n')}',
+    );
+  });
+
   test('the guard itself catches the shape it forbids', () {
     // A guard that has never failed is not known to work: this is the line it
     // exists to stop, and it must be caught.
     expect(_reference.hasMatch("'جدول \u0662-\u0662\u0665'"), isTrue);
     expect(_reference.hasMatch("'table \u0662-25'"), isTrue);
-    // And the shape it must allow: a value in Arabic-Indic digits.
+    // A value is not a reference, so this rule says nothing about it.
     expect(_reference.hasMatch("'\u0662\u0665 مم'"), isFalse);
-    expect(_arabicIndic.hasMatch("'\u0662\u0665 مم'"), isTrue);
+    // And the dash case: un-isolated is caught, isolated is allowed.
+    // The same clause, written two ways: the first flips its dash in an
+    // Arabic line, the second cannot.
+    const String bare = 'جدول 4-8';
+    const String isolated = 'جدول \u20664-8\u2069';
+    bool opened(String line) {
+      final Match m = _unisolated.firstMatch(line)!;
+      final int at = m.start + m[0]!.indexOf(RegExp('[0-9]'));
+      final String before = line.substring(0, at);
+      return before.endsWith('\u2066') || before.endsWith('\u2068');
+    }
+
+    expect(opened(bare), isFalse);
+    expect(opened(isolated), isTrue);
   });
 }

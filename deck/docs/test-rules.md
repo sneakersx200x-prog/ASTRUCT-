@@ -36,13 +36,19 @@ dictionary key reports correct entries as missing. Decode first, then compare.
 The same rule applies to Dart string concatenation: two adjacent literals are one
 key, and a scanner that reads only the first line invents missing keys.
 
-## A reference keeps Latin digits; a value takes the reader's
+## Digits are Latin everywhere; Arabic is for words
 
-«جدول 2-25» is a heading the reader finds by the shape printed in the code, so
-its digits stay Latin and the run is isolated (`\u2066…\u2069`) so the dash
-between two numbers cannot be reordered. «٢٥ مم» is a quantity and follows the
-reader's digits. Build a reference with `ref()` in
-`lib/engine/input/text/reference.dart`; the rule is enforced by
-`test/l10n/reference_digits_guard_test.dart`, with the deck's 16 existing
-offenders recorded in `test/l10n/reference_digits_baseline.txt` as a ratchet
-that only comes down.
+One rule, no exceptions: **every number is Latin digits**, on the screen and on
+the paper, in both languages. Arabic-Indic digits are not used for values, for
+references, or for anything else. Arabic stays for the words around them.
+
+A reference is also a run that must be isolated (`\u2066…\u2069`). `4-8` written
+bare inside an Arabic line can come back as `8-4`, because the dash is a neutral
+character and the right-to-left paragraph decides where it sits; the reader then
+searches for a clause that does not exist. The results panel printed that.
+
+Build a reference with `ref()` in `lib/engine/input/text/reference.dart`. Two
+guards enforce the rule: `test/l10n/reference_digits_guard_test.dart` fails on a
+reference in Arabic-Indic digits (baseline empty - no debt left) and on a
+reference that is not isolated (`reference_isolation_baseline.txt`, 547 lines,
+the dictionary's inline refs, to be wrapped and the baseline emptied).
