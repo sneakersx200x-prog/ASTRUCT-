@@ -109,6 +109,64 @@ void main() {
   });
 
 
+
+  test('the drawing measures itself with its labels in, not its lines only', () {
+    // The lines are not the drawing: the numbers sit left of the flight and the
+    // titles sit above it, and a reader that measures the geometry alone cuts
+    // them off. This is the test that found the rise dimension outside the
+    // drawing, so it stays: every text box has to fall inside what the geometry
+    // measures, and the geometry is measured the way a consumer measures it.
+    final pairs = dxfPairs(text);
+    var l = double.infinity, b = double.infinity;
+    var r = -double.infinity, top = -double.infinity;
+    void add(double x, double y) {
+      if (x < l) l = x;
+      if (y < b) b = y;
+      if (x > r) r = x;
+      if (y > top) top = y;
+    }
+
+    var i = 0;
+    while (i < pairs.length) {
+      if (pairs[i].$1 != 0) {
+        i++;
+        continue;
+      }
+      final kind = pairs[i].$2.trim();
+      var j = i + 1;
+      final codes = <int, List<String>>{};
+      while (j < pairs.length && pairs[j].$1 != 0) {
+        codes.putIfAbsent(pairs[j].$1, () => []).add(pairs[j].$2.trim());
+        j++;
+      }
+      if (kind == 'LINE') {
+        add(double.parse(codes[10]![0]), double.parse(codes[20]![0]));
+        add(double.parse(codes[11]![0]), double.parse(codes[21]![0]));
+      }
+      if (kind == 'LWPOLYLINE') {
+        final xs = codes[10] ?? const <String>[];
+        final ys = codes[20] ?? const <String>[];
+        for (var k = 0; k < xs.length && k < ys.length; k++) {
+          add(double.parse(xs[k]), double.parse(ys[k]));
+        }
+      }
+      i = j;
+    }
+
+    for (final label in readDxf(text).texts) {
+      final box = label.box;
+      expect(
+        box.l >= l && box.r <= r && box.b >= b && box.t <= top,
+        isTrue,
+        reason:
+            'text "${label.text}" at (${label.x.round()},${label.y.round()}) '
+            'measures (${box.l.round()}..${box.r.round()}, '
+            '${box.b.round()}..${box.t.round()}) and the drawing measures '
+            '(${l.round()}..${r.round()}, ${b.round()}..${top.round()})',
+      );
+    }
+  });
+
   test('the stair sheet passes the guard', () {
     final problems = sheetProblems(text, name: 'stair');
     expect(problems, isEmpty, reason: problems.join('\n'));
