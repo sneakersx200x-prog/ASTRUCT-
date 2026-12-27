@@ -513,7 +513,7 @@ class _StairsScreenState extends State<StairsScreen> {
             ),
           ),
           Text(
-            '${rule.value.toStringAsFixed(0)} ${rule.unit}',
+            '${rule.value.toStringAsFixed(0)} ${unitOf(rule.unit)}',
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
