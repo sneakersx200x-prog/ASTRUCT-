@@ -15,11 +15,83 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
 import 'schedule_materials_fixture.dart';
 
 void main() {
+  test('a panel the schedule cannot reinforce comes out as a refusal, with the '
+      'numbers', () {
+    // Driven through the schedule's own entry point, not by building a row: the
+    // wiring between chooseBar and the row is the thing being tested.
+    const panel = PanelResult(
+      fcu: 30,
+      spanM: 5,
+      ratio: 1.2,
+      applicable: true,
+      note: '',
+      mPos: 0,
+      mNeg: 0,
+      // More steel than the largest bar at the tightest allowed spacing can
+      // carry: 16 mm at 75 mm provides 1000/75 x pi x 8^2 = 2680.6 mm2/m.
+      asPos: 5000,
+      asNeg: 0,
+      asMinPerMetreMm2: 0,
+      muLim: 0,
+      q: 0,
+      qcu: 0,
+      minThickness: SlabMinThickness(
+        requiredMm: 0,
+        ratioMm: 0,
+        absoluteMm: 0,
+        twoWay: true,
+        continuity: 2,
+      ),
+      thickness: 200,
+    );
+    final schedule = oneWayPanelSchedule(panel, shortSpan: 5, longSpan: 6);
+    final b1 = schedule.rows.firstWhere((r) => r.mark.endsWith('B1'));
+    // No bar call: a diameter and a spacing of zero, and a sentence instead.
+    expect(b1.diameterMm, 0);
+    expect(b1.spacingMm, 0);
+    expect(b1.count, 0);
+    expect(b1.cannotCount, contains('5000'));
+    // The sentence prints whole millimetres: 2680.6 rounds to 2681 and the
+    // shortfall 2319.4 to 2319.
+    expect(b1.cannotCount, contains('2681'));
+    expect(b1.cannotCount, contains('2319'));
+    // And the panel the schedule can reinforce still gets its counted row.
+    const ordinary = PanelResult(
+      fcu: 30,
+      spanM: 5,
+      ratio: 1.2,
+      applicable: true,
+      note: '',
+      mPos: 0,
+      mNeg: 0,
+      asPos: 300,
+      asNeg: 0,
+      asMinPerMetreMm2: 0,
+      muLim: 0,
+      q: 0,
+      qcu: 0,
+      minThickness: SlabMinThickness(
+        requiredMm: 0,
+        ratioMm: 0,
+        absoluteMm: 0,
+        twoWay: true,
+        continuity: 2,
+      ),
+      thickness: 200,
+    );
+    final ok = oneWayPanelSchedule(ordinary, shortSpan: 5, longSpan: 6);
+    final okB1 = ok.rows.firstWhere((r) => r.mark.endsWith('B1'));
+    expect(okB1.count, greaterThan(0));
+    expect(okB1.spacingMm, 200);
+  });
+
+
   // The project's grades: a beam with none has no design to count.
   setUp(projectWithMaterials);
 
