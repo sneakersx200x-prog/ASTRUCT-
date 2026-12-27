@@ -13,6 +13,7 @@
 import 'beam_loads.dart';
 import 'design/element_status.dart';
 import 'cover_inputs.dart';
+import 'l10n.dart';
 
 enum BeamVerdict {
   /// A required input is missing, so the checks below it never ran.
@@ -175,9 +176,9 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
     );
   }
 
-  return const BeamVerdictResult(
+  return BeamVerdictResult(
     BeamVerdict.pass,
-    'every check that ran passed',
+    pickText('كل فحص اتشغّل عدّى', 'every check that ran passed'),
   );
 }
 

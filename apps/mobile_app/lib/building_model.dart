@@ -850,7 +850,10 @@ extension BeamLines on BuildingModel {
       out.add(
         BeamLine(
           name: 'X${j + 1}',
-          axis: 'along X, on grid line ${(yLines[j]).toStringAsFixed(1)} m',
+          axis: pickText(
+            'على المحور X، على خط الشبكة ${(yLines[j]).toStringAsFixed(1)} م',
+            'along X, on grid line ${(yLines[j]).toStringAsFixed(1)} m',
+          ),
           beams: line,
         ),
       );
@@ -861,7 +864,10 @@ extension BeamLines on BuildingModel {
       out.add(
         BeamLine(
           name: 'Y${k + 1}',
-          axis: 'along Y, on grid line ${(xLines[k]).toStringAsFixed(1)} m',
+          axis: pickText(
+            'على المحور Y، على خط الشبكة ${(xLines[k]).toStringAsFixed(1)} م',
+            'along Y, on grid line ${(xLines[k]).toStringAsFixed(1)} m',
+          ),
           beams: line,
         ),
       );
