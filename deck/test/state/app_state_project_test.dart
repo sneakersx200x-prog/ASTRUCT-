@@ -93,9 +93,9 @@ void main() {
     expect(app.lastSave!.ok, isFalse);
     expect(app.storageError, isNotNull);
     expect(app.storageError!.cause, contains('no space'));
-    expect(app.lastSave!.sentence(), contains('Could not'));
+    expect(app.lastSave!.sentence(), contains('space'));
     useLanguageForSession('ar');
-    expect(app.lastSave!.sentence(), contains('مقدرتش'));
+    expect(app.lastSave!.sentence(), contains('مساحة'));
     clearLanguageOverride();
   });
 

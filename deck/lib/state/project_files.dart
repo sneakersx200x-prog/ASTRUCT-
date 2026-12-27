@@ -19,6 +19,10 @@ import 'package:path_provider/path_provider.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/text/l10n.dart';
 
+/// The classes of storage failure a person can act on. Anything else is
+/// "the save did not complete", which is the truth without the jargon.
+enum StorageCause { noSpace, noPermission, pathMissing, unknown }
+
 /// A storage step that failed, named so the screen can say where it happened
 /// instead of swallowing it. The path is the one the app tried, on the phone.
 class StorageFailure implements Exception {
@@ -36,13 +40,46 @@ class StorageFailure implements Exception {
   @override
   String toString() => 'StorageFailure($step): $path: $cause';
 
-  /// One sentence a person can act on, in the reader's language. The words are
-  /// the dictionary's, so the guard that keeps Arabic out of the source sees
-  /// them there and not here.
-  String sentence() => trf(
+  /// What went wrong, in the few classes a person can act on. The technical
+  /// text is kept for whoever fixes it; this is the part a screen prints.
+  StorageCause get kind {
+    final String c = cause.toLowerCase();
+    if (c.contains('no space') || c.contains('enospc') || c.contains('disk full')) {
+      return StorageCause.noSpace;
+    }
+    if (c.contains('permission') || c.contains('denied') ||
+        c.contains('eacces') || c.contains('operation not permitted')) {
+      return StorageCause.noPermission;
+    }
+    if (c.contains('no such file') || c.contains('enoent') ||
+        c.contains('not exist') || c.contains('cannot find')) {
+      return StorageCause.pathMissing;
+    }
+    return StorageCause.unknown;
+  }
+
+  /// The sentence a screen prints: what happened and what to do about it, in
+  /// the reader's language, from the key table.
+  String headline() => tr(switch (kind) {
+        StorageCause.noSpace =>
+          'No space left on the phone. Free some space, then save again.',
+        StorageCause.noPermission =>
+          'The app is not allowed to write to that folder.',
+        StorageCause.pathMissing => 'The folder is not there any more.',
+        StorageCause.unknown => 'The save did not complete.',
+      });
+
+  /// The technical line, for the reader who asks: the step, the path and the
+  /// platform's own words, unchanged.
+  String details() => trf(
         'Could not {0}. Path: {1}. Reason: {2}',
         <String>[step, path, cause],
       );
+
+  /// One sentence a person can act on, in the reader's language. The words are
+  /// the dictionary's, so the guard that keeps Arabic out of the source sees
+  /// them there and not here.
+  String sentence() => headline();
 }
 
 /// The operations the store needs from whatever is holding the files. The app

@@ -166,6 +166,24 @@ void main() {
     await shoot(t, 'projects_ar_save_failed', state: state);
   });
 
+  testWidgets('projects, Arabic, a failed save with the details open', (WidgetTester t) async {
+    files.refuseWrites = true;
+    final AppState state = AppState(
+      isAr: true,
+      webFonts: false,
+      store: ProjectStore(files: files),
+    );
+    await state.createProject('فيلا ٠٥');
+    await shoot(t, 'projects_ar_save_failed_details', state: state);
+    // The diagnostic is behind one tap, and it is the platform's own words.
+    await t.tap(find.text('تفاصيل'));
+    await t.pump(const Duration(milliseconds: 200));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/projects_ar_save_failed_open.png'),
+    );
+  });
+
   testWidgets('projects, Arabic, none yet', (WidgetTester t) async {
     final AppState state = AppState(
       isAr: true,

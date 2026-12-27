@@ -89,10 +89,14 @@ void main() {
     expect(created.ok, isFalse);
     expect(created.failure!.step, contains('Villa'));
     expect(created.failure!.cause, contains('no space'));
-    expect(created.sentence(), contains('Could not'));
+    // The screen's sentence names the cause in the reader's language; the
+    // platform's words are kept for the details line.
     useLanguageForSession('ar');
-    expect(created.sentence(), contains('مقدرتش'));
+    expect(created.sentence(), contains('مساحة'));
     clearLanguageOverride();
+    expect(created.sentence(), contains('space'));
+    expect(created.failure!.details(), contains('no space left on device'));
+    expect(created.failure!.kind, StorageCause.noSpace);
     expect(store.lastFailure, isNotNull);
 
     // The project is still in hand - the caller decides what to do with a
@@ -124,6 +128,8 @@ void main() {
     expect((await store.read('${p.id}.json')).name, 'New');
   });
 
+  _classificationTests();
+
   test('a delete removes the file and closes it if it was open', () async {
     final store = ProjectStore(files: files);
     final (Project p, _) = await store.create('Villa');
@@ -133,5 +139,27 @@ void main() {
     expect(await files.exists('${p.id}.json'), isFalse);
     expect(store.active, isNull);
     expect(await store.list(), isEmpty);
+  });
+}
+
+// The three causes a person can act on, recognised from the platform's words.
+void _classificationTests() {
+  test('a failure is classified by what it says', () {
+    expect(
+      const StorageFailure('save', '/x', 'FileSystemException: no space left on device').kind,
+      StorageCause.noSpace,
+    );
+    expect(
+      const StorageFailure('write', '/x', 'FileSystemException: Permission denied').kind,
+      StorageCause.noPermission,
+    );
+    expect(
+      const StorageFailure('read', '/x', 'FileSystemException: No such file or directory').kind,
+      StorageCause.pathMissing,
+    );
+    expect(
+      const StorageFailure('save', '/x', 'something else entirely').kind,
+      StorageCause.unknown,
+    );
   });
 }

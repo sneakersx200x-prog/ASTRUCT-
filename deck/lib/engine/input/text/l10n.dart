@@ -18,6 +18,13 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Details': 'تفاصيل',
+  'Hide details': 'اخفي التفاصيل',
+  'No space left on the phone. Free some space, then save again.':
+      'مفيش مساحة على الموبايل. فضّي شوية مساحة وجرّب تحفظ تاني.',
+  'The app is not allowed to write to that folder.': 'التطبيق مش مسموح له يكتب في المجلد ده.',
+  'The folder is not there any more.': 'المجلد مش موجود خلاص.',
+  'The save did not complete.': 'الحفظ مكملش.',
   // The projects screen: the one place a project is made, opened, renamed or
   // deleted.
   'Create': 'إنشاء',
