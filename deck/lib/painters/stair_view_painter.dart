@@ -1,0 +1,448 @@
+/// One stair view on a canvas: the plan, the side view, the elevation, the
+/// section, the step detail.
+///
+/// The decision each view serves, in one line:
+///   plan       how the stair is walked and where the steel runs, from above
+///   side view  how deep the waist is and where the bars sit inside it - the
+///              two numbers a plan cannot show and a builder cannot guess
+///   elevation  which flights exist and how they turn, at the storey's height
+///   section    the thickness and the cover the bars are laid to, cut across
+///   detail     one step at 1:10, where the waist, the cover and the bar are
+///              big enough to measure
+///
+/// The geometry is `engine/design/stair/stair_drawings.dart`: lines, circles,
+/// arrows, dimensions and labels, all in model millimetres with y up. This file
+/// does the fit and nothing else - the scale, the centring, the y-flip, a
+/// circle's radius from its own diameter, and a dimension tick's midpoint.
+/// Every number that appears on the drawing is already in the geometry, because
+/// a painter that multiplies two model numbers to find a position is a second
+/// source of truth for the drawing.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../engine/design/stair/stair_drawings.dart';
+import '../theme/tokens.dart';
+import 'draw_utils.dart';
+
+/// Draws one [StairView]. Nothing here decides what the stair is.
+class StairViewPainter extends CustomPainter {
+  StairViewPainter({
+    required this.view,
+    required this.t,
+    this.labelStyle,
+    this.ground,
+  });
+
+  final StairView view;
+  final AppTokens t;
+
+  /// The face the labels are set in. The painter has no widget tree and so no
+  /// theme to read one from: the caller passes the deck's own label style, and
+  /// a test passes one built on a face it has loaded. Without a style the
+  /// labels fall back to the platform's, which in a test is a row of boxes.
+  final TextStyle? labelStyle;
+
+  /// The colour behind the words. A label drawn over a step line is a label a
+  /// line runs through, so every label clears its own patch first.
+  final Color? ground;
+
+  /// The width the labels may run to, in pixels: the drawing's own width.
+  double _boxWidth = 320;
+
+  /// The canvas being painted, so a label that would run off the sheet can be
+  /// pulled back onto it.
+  Size _size = Size.zero;
+
+  Color _colour(SheetLayer l) => switch (l) {
+    SheetLayer.rebar => t.steel,
+    SheetLayer.concrete => t.concrete,
+    SheetLayer.hidden => t.muted.withValues(alpha: 0.55),
+    SheetLayer.dim => t.muted.withValues(alpha: 0.9),
+    SheetLayer.text => t.text,
+    SheetLayer.annotation => t.muted,
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _boxWidth = math.max(80, size.width - 8);
+    _size = size;
+    if (view.segs.isEmpty && view.circles.isEmpty) {
+      _empty(canvas, size);
+      return;
+    }
+
+    // The fit is the painter's whole arithmetic, and it is taken on what the
+    // view actually holds: the geometry is not obliged to start at the origin
+    // (the side view runs back under the bottom landing, so its x is negative),
+    // and a label anchored below the lowest line is still part of the drawing.
+    // Fitting the declared extent instead pushed the plan's title off the
+    // bottom of its own box.
+    // A note is a sentence about the drawing, not a mark on it: at print scale
+    // it lands on the slope it describes, and on a card it floats in whatever
+    // corner its anchor happens to be in. The sheet prints them numbered in a
+    // block below the drawing, and so does this.
+    final List<SheetText> notes =
+        view.texts.where((SheetText s) => s.isNote).toList();
+    final List<SheetText> marks =
+        view.texts.where((SheetText s) => !s.isNote).toList();
+
+    final double noteBand =
+        notes.isEmpty ? 0 : math.min(size.height * 0.32, 6 + notes.length * 13);
+    // Room on the right for a dimension label that stands outside its own line
+    // (the section's `t`), and at the foot for the notes block.
+    final Rect box = Rect.fromLTWH(
+      6,
+      6,
+      math.max(20, size.width - 12 - 24),
+      math.max(20, size.height - 12 - noteBand - 4),
+    );
+
+    final _Bounds b = _bounds(marks);
+    final double wMm = math.max(b.width, 1);
+    final double hMm = math.max(b.height, 1);
+    final double scale = math.min(box.width / wMm, box.height / hMm);
+    final double dx = box.left + (box.width - wMm * scale) / 2;
+    final double dy = box.top + (box.height - hMm * scale) / 2;
+    Offset at(SheetPoint p) =>
+        Offset(dx + (p.x - b.minX) * scale, dy + (b.maxY - p.y) * scale);
+
+    // Lines first, then the dimension lines, then the labels, so a label is
+    // never buried under the line it belongs to.
+    for (final SheetSeg s in view.segs) {
+      final Paint paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s.strong ? 2.0 : (s.dashed ? 0.9 : 1.1)
+        ..color = _colour(s.layer);
+      if (s.dashed) {
+        drawDashedLine(canvas, at(s.a), at(s.b), paint, dash: 6, gap: 4);
+      } else {
+        canvas.drawLine(at(s.a), at(s.b), paint);
+      }
+    }
+
+    for (final SheetCircle c in view.circles) {
+      canvas.drawCircle(
+        at(c.centre),
+        math.max(0.8, c.diaMm / 2 * scale),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = _colour(c.layer),
+      );
+    }
+
+    for (final SheetDim d in view.dims) {
+      _dimension(canvas, d, at, scale);
+    }
+
+    for (final SheetArrow a in view.arrows) {
+      final Paint paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = _colour(a.layer);
+      _arrow(canvas, at(a.from), at(a.to), paint);
+      if (a.label.isNotEmpty) {
+        _label(
+          canvas,
+          a.label,
+          at(a.to) + const Offset(4, -4),
+          heightMm: 45,
+          scale: scale,
+          align: SheetAlign.left,
+          colour: _colour(SheetLayer.text),
+        );
+      }
+    }
+
+    for (final SheetText s in marks) {
+      _label(
+        canvas,
+        s.text,
+        at(s.at),
+        heightMm: s.heightMm,
+        scale: scale,
+        align: s.align,
+        colour: s.bold ? t.text : t.muted,
+        bold: s.bold,
+      );
+    }
+
+    for (var i = 0; i < notes.length; i++) {
+      final double y = box.bottom + 4 + i * 13;
+      drawText(
+        canvas,
+        '${i + 1}.',
+        Offset(6, y),
+        _style(10).copyWith(color: t.muted),
+        align: Alignment.bottomLeft,
+        maxWidth: 20,
+      );
+      drawText(
+        canvas,
+        notes[i].text,
+        Offset(22, y),
+        _style(10).copyWith(color: t.muted),
+        align: Alignment.bottomLeft,
+        maxWidth: size.width - 28,
+        background: ground,
+      );
+    }
+  }
+
+  /// A view with nothing in it is a state, not a blank: the geometry comes back
+  /// empty with a note saying why (a stair whose grade is not entered has no
+  /// marks to draw), and the note is the whole drawing.
+  void _empty(Canvas canvas, Size size) {
+    final TextStyle style = _style(12, bold: true);
+    drawText(
+      canvas,
+      view.title,
+      Offset(size.width / 2, size.height / 2 - 14),
+      style,
+      maxWidth: size.width - 16,
+    );
+    _paragraph(
+      canvas,
+      view.note,
+      Rect.fromLTWH(8, size.height / 2 - 2, size.width - 16, size.height / 2),
+      _style(11),
+    );
+  }
+
+  void _paragraph(Canvas canvas, String text, Rect box, TextStyle style) {
+    final TextPainter tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: directionOf(text),
+      maxLines: 4,
+      ellipsis: '…',
+    )..layout(maxWidth: box.width);
+    tp.paint(canvas, Offset(box.left, box.top));
+  }
+
+  TextStyle _style(double size, {bool bold = false}) => (labelStyle ??
+          TextStyle(fontFamilyFallback: const <String>['NotoSansArabic']))
+      .copyWith(
+        fontSize: size,
+        fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+      );
+
+  /// The box the view really occupies, in model millimetres.
+  ///
+  /// A label is measured by its own height: it is anchored at [SheetText.at] and
+  /// it stands one cap height above that point, so a title anchored at the foot
+  /// of the drawing reaches below the last line and has to be counted or it is
+  /// cut by the card's edge.
+  _Bounds _bounds(List<SheetText> marks) {
+    double minX = double.infinity, maxX = -double.infinity;
+    double minY = double.infinity, maxY = -double.infinity;
+    void see(double x, double y) {
+      minX = math.min(minX, x);
+      maxX = math.max(maxX, x);
+      minY = math.min(minY, y);
+      maxY = math.max(maxY, y);
+    }
+
+    for (final SheetSeg s in view.segs) {
+      see(s.a.x, s.a.y);
+      see(s.b.x, s.b.y);
+    }
+    for (final SheetCircle c in view.circles) {
+      see(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2);
+      see(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2);
+    }
+    for (final SheetText s in marks) {
+      see(s.at.x, s.at.y);
+      see(s.at.x, s.at.y + s.heightMm * 1.2);
+    }
+    for (final SheetArrow a in view.arrows) {
+      see(a.from.x, a.from.y);
+      see(a.to.x, a.to.y);
+    }
+    for (final SheetDim d in view.dims) {
+      // The offset is a distance on the model, in millimetres, and its sign is
+      // which side of the measured line the dimension sits on.
+      final double len = (SheetPoint(d.b.x - d.a.x, d.b.y - d.a.y)).length;
+      if (len < 1e-9) continue;
+      final double nx = -(d.b.y - d.a.y) / len * d.offset;
+      final double ny = (d.b.x - d.a.x) / len * d.offset;
+      see(d.a.x + nx, d.a.y + ny);
+      see(d.b.x + nx, d.b.y + ny);
+    }
+    if (!minX.isFinite) return const _Bounds(0, 0, 1, 1);
+    return _Bounds(minX, minY, maxX, maxY);
+  }
+
+  void _dimension(
+    Canvas canvas,
+    SheetDim d,
+    Offset Function(SheetPoint) at,
+    double scale,
+  ) {
+    final Offset a = at(d.a);
+    final Offset b = at(d.b);
+    final Offset dir = b - a;
+    final double len = dir.distance;
+    if (len < 1e-6) return;
+    final Paint paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = _colour(d.layer);
+    // The sign of the offset is which side of the measured line the dimension
+    // sits on, and it is kept: a run measured under a flight stays under it.
+    final Offset n = Offset(-dir.dy / len, dir.dx / len) * d.offset;
+    final Offset a2 = a + n;
+    final Offset b2 = b + n;
+    canvas.drawLine(a2, b2, paint);
+    final Offset u = Offset(dir.dx / len, dir.dy / len) * 4;
+    final Offset nn = Offset(-dir.dy / len, dir.dx / len) * 4;
+    canvas.drawLine(a2 - nn - u, a2 + nn + u, paint);
+    canvas.drawLine(b2 - nn - u, b2 + nn + u, paint);
+    // A dimension whose number is two pixels is a line with no length on it.
+    // The geometry keeps its paper size; this is the screen drawing the same
+    // number at the smallest size that can still be read.
+    _label(
+      canvas,
+      d.text,
+      Offset((a2.dx + b2.dx) / 2, (a2.dy + b2.dy) / 2),
+      heightMm: math.max(42, 9 / scale),
+      scale: scale,
+      align: SheetAlign.centre,
+      colour: t.muted,
+    );
+  }
+
+  void _arrow(Canvas canvas, Offset from, Offset to, Paint paint) {
+    canvas.drawLine(from, to, paint);
+    final Offset dir = to - from;
+    final double len = dir.distance;
+    if (len < 1e-6) return;
+    final Offset u = dir / len;
+    final Offset left = Offset(-u.dy, u.dx);
+    const double head = 7;
+    final Path path = Path()
+      ..moveTo(to.dx, to.dy)
+      ..lineTo(to.dx - u.dx * head + left.dx * head * 0.5,
+          to.dy - u.dy * head + left.dy * head * 0.5)
+      ..lineTo(to.dx - u.dx * head - left.dx * head * 0.5,
+          to.dy - u.dy * head - left.dy * head * 0.5)
+      ..close();
+    canvas.drawPath(path, Paint()..color = paint.color);
+  }
+
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset anchor, {
+    required double heightMm,
+    required double scale,
+    required Color colour,
+    SheetAlign align = SheetAlign.left,
+    bool bold = false,
+  }) {
+    // A label's height is a model number, so it follows the view's scale - but
+    // it is clamped to a band a reader can use. On a sheet the text is a paper
+    // size and every view is drawn at one scale, so 55 mm of model is 3 mm of
+    // paper. A card fits ONE view to its own box, and the step detail at 1:10
+    // then draws `t 150` across a third of the card: the number that was meant
+    // to be small enough to sit beside a line becomes the biggest thing on the
+    // drawing. Clamped, the detail and the plan are read the same way.
+    final double size = (heightMm * scale).clamp(7.0, bold ? 15.0 : 12.0);
+    final TextStyle style = _style(size, bold: bold).copyWith(color: colour);
+    // A dimension label that stands outside its own line runs off the sheet on
+    // the section, where the drawing is wide and the label sits past its last
+    // tick: `t 150` printed as `t 15`. The label is pulled back onto the canvas
+    // instead of being cut by it.
+    final TextPainter measure = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: directionOf(text),
+      maxLines: 1,
+    )..layout(maxWidth: _boxWidth);
+    final double halfW = measure.width / 2;
+    final double lo = switch (align) {
+      SheetAlign.left => 2.0,
+      SheetAlign.centre => 2 + halfW,
+      SheetAlign.right => 2 + measure.width,
+    };
+    final double hi = switch (align) {
+      SheetAlign.left => _size.width - measure.width - 2,
+      SheetAlign.centre => _size.width - halfW - 2,
+      SheetAlign.right => _size.width - 2,
+    };
+    final Offset pulled = Offset(
+      hi < lo ? anchor.dx : anchor.dx.clamp(lo, hi),
+      anchor.dy,
+    );
+    drawText(
+      canvas,
+      text,
+      pulled,
+      _style(size, bold: bold).copyWith(color: colour),
+      align: switch (align) {
+        SheetAlign.left => Alignment.bottomLeft,
+        SheetAlign.centre => Alignment.bottomCenter,
+        SheetAlign.right => Alignment.bottomRight,
+      },
+      // The width the label may take is the width of the drawing: a caption
+      // that is cut at 240 mm of a 3 m plan reads "EACH FLIGHT: 8 + 8 GOINGS,
+      // 9 + 9 RI…", which is a sentence about nothing.
+      maxWidth: _boxWidth,
+      background: ground,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant StairViewPainter old) =>
+      !identical(old.view, view) || old.t != t;
+}
+
+/// One view in a box: the card the screen puts a drawing in.
+class StairViewBox extends StatelessWidget {
+  const StairViewBox({
+    super.key,
+    required this.view,
+    this.height = 260,
+    this.padding = 10,
+  });
+
+  final StairView view;
+  final double height;
+  final double padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t =
+        Theme.of(context).extension<AppTokens>() ?? AppTokens.dark;
+    final TextStyle labels = DefaultTextStyle.of(context).style;
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: t.border),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(padding),
+        child: CustomPaint(
+          painter: StairViewPainter(
+            view: view,
+            t: t,
+            labelStyle: labels,
+            ground: t.surfaceAlt,
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+}
+
+/// A box in model millimetres: the four edges of what a view occupies.
+class _Bounds {
+  const _Bounds(this.minX, this.minY, this.maxX, this.maxY);
+  final double minX, minY, maxX, maxY;
+  double get width => maxX - minX;
+  double get height => maxY - minY;
+}

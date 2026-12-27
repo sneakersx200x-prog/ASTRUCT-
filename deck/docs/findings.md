@@ -17,7 +17,7 @@ breaks.
 | `influence/building_frame_view.dart` | 579 | the frame from the project grid, every number from a full solve | engine ported (`engine/design/frame/frame3d.dart`), view not | which member carries what |
 | `influence/frame_view.dart` | 1004 | the frame editor | not ported, deferred | editor, not a drawing — one editor is enough |
 | `influence/hall_frame_view.dart` | 1561 | the hall frame screen | not ported, deferred | as above |
-| `design/stair_view.dart` | 284 | the stair on a canvas from `stair_drawings` | not ported — the stair agent owns it | the flight, which a plan does not show |
+| `design/stair_view.dart` | 284 | the stair on a canvas from `stair_drawings` | ported: `painters/stair_view_painter.dart`, drawing the geometry the stair agent wrote | the flight in profile, which a plan does not show |
 | `aggregate_iso.dart` + `aggregate_iso_geometry.dart` | 400 + 149 | a grain against a known cube | geometry ported; painter ported as `painters/aggregate_iso_painter.dart` | the aggregate's size by eye, not by reading a number |
 | `slab_panel_3d.dart` | — | the panel opened out, cover and thickness | ported: `painters/slab_panel_3d_painter.dart` | how far the steel sits from the face |
 | `design/site_plan.dart`, `design/polygon_plan.dart` | 461 + 383 | the site and its boundary with the columns at their coordinates | partial: `painters/plan_painter.dart`, `engine/input/project/site_geometry.dart` | column positions on a plot that is not a rectangle |
@@ -42,3 +42,45 @@ it.
 member is bigger than which, and what it carries - and what is left in the old
 file is a picture with dimensions that came from nowhere. Porting it would put
 6.00 m bays on a screen for a building whose bays are not 6.00 m.
+
+## `stair_view`: what the five views are for, and what the painter may compute
+
+The geometry is the stair agent's `engine/design/stair/stair_drawings.dart`
+(pure Dart, millimetres, y up). The painter draws it and computes the fit:
+the scale, the centring, the y-flip, a circle's radius from its own diameter,
+and a dimension tick's midpoint. **Every number on the drawing is already in
+the geometry** - a painter that multiplies two model numbers to find a position
+is a second source of truth for the same drawing.
+
+The decision each view serves, in one line each:
+
+| view | the decision it serves |
+| --- | --- |
+| plan | how the stair is walked, and which way the steel runs, from above |
+| side view | how deep the waist is and where the bars sit inside it - the two numbers a plan cannot show and a builder cannot guess |
+| elevation | which flights exist and how they turn, at the storey's own height |
+| section | the thickness and the cover the bars are laid to, cut across the flight |
+| detail | one step at 1:10, where the waist, the cover and the bar are big enough to measure |
+
+Three things the painter had to settle that are presentation, not design:
+
+1. **A label's size is clamped.** The geometry gives a label its height in model
+   millimetres so that at one paper scale every view reads the same. A card fits
+   one view to its own box, so the step detail drew `t 150` across a third of
+   the card. Clamped to 7-15 px, the detail and the plan read the same way.
+2. **Notes go in a numbered block.** `isNote` texts are sentences about the
+   drawing, not marks on it; at a card's scale their anchors land in whatever
+   corner. They print numbered below the drawing, as the geometry's own doc says
+   the sheet prints them.
+3. **A label is pulled back onto the canvas** rather than cut by its edge: the
+   section's `t 150` printed as `t 15` when it stood outside the last tick.
+
+## Two defects in the stair geometry, for the stair agent
+
+Found by looking at the render, not by reading the code:
+
+1. **The elevation's labels collide.** `HALF LANDING 1.50` and `FLIGHT 1 · 9
+   risers` are anchored a few millimetres apart and print as
+   `HALF LANDING 1.5FLIGHT 1 · 9 risers`. The anchors are geometry's.
+2. **`phi12` is printed where `Ø12` is meant** (`S1 phi12 @ 200` on the detail).
+   A symbol, spelled out, on a shop drawing.
