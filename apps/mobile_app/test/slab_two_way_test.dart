@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // Pinned against the workbook's own two-way panel: البلاطات Slabs row 24
 // (5 x 6 m, ratio 1.2, case 4, both continuity codes 1, wu 12.853, fy 400,
 // fcu 25). Every expected value below is the workbook's cell, not a rounded
@@ -23,6 +24,26 @@ void main() {
         reason: 'required $required',
       );
     }
+  });
+
+  test('a slab that cannot be reinforced at the code spacing is refused, with '
+      'the numbers', () {
+    // More steel than the largest bar at the tightest spacing can carry: the
+    // line comes back saying it does not meet what was asked, and the sentence
+    // carries the three numbers.
+    final line = chooseBar(5000);
+    expect(line.meetsRequired, isFalse);
+    expect(line.requiredMm2, 5000);
+    expect(line.spacingMm, 75);
+    // 16 mm at 75 mm: pi x 16^2 / 4 = 201.06 mm2 a bar, 1000/75 of them.
+    expect(line.providedMm2, closeTo(1000 / 75 * math.pi * 8 * 8, 1e-9));
+    expect(line.shortfallMm2, closeTo(5000 - line.providedMm2, 1e-9));
+    final refusal = slabSpacingRefusal(line);
+    expect(refusal, contains('5000'));
+    expect(refusal, contains(line.providedMm2.toStringAsFixed(0)));
+    expect(refusal, contains(line.shortfallMm2.toStringAsFixed(0)));
+    // And a slab the schedule can reinforce is not refused.
+    expect(chooseBar(300).meetsRequired, isTrue);
   });
 
   final d = designTwoWaySolid(

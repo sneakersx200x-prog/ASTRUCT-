@@ -333,10 +333,24 @@ class BarLine {
     required this.diameter,
     required this.spacingMm,
     required this.providedMm2,
+    this.requiredMm2 = 0,
   });
   final double diameter;
   final double spacingMm;
   final double providedMm2;
+
+  /// The area the design asked for, so the line can be judged rather than only
+  /// read. Zero means nothing was asked for and there is nothing to judge.
+  final double requiredMm2;
+
+  /// Whether the bars this line calls actually provide the area the design
+  /// needs. The last resort in [chooseBar] used to return the largest bar at
+  /// the tightest spacing whatever the area came to, and a schedule drew it as
+  /// if the engine had designed it.
+  bool get meetsRequired => requiredMm2 <= 0 || providedMm2 >= requiredMm2 - 1e-6;
+
+  /// How much area is missing, when it is. Zero when the line is enough.
+  double get shortfallMm2 => meetsRequired ? 0 : requiredMm2 - providedMm2;
 
   /// The way a bar is called on a drawing: 10 @ 180.
   String get call =>
@@ -393,17 +407,44 @@ BarLine chooseBar(double requiredMm2) {
         diameter: d,
         spacingMm: kSlabMaxSpacingMm,
         providedMm2: 1000 / kSlabMaxSpacingMm * area,
+        requiredMm2: requiredMm2,
       );
     final spacing = (1000 * area / requiredMm2 / 25).floorToDouble() * 25;
     if (spacing < 75) continue;
     final s = math.min(spacing, kSlabMaxSpacingMm);
-    return BarLine(diameter: d, spacingMm: s, providedMm2: 1000 / s * area);
+    return BarLine(
+      diameter: d,
+      spacingMm: s,
+      providedMm2: 1000 / s * area,
+      requiredMm2: requiredMm2,
+    );
   }
-  // The largest diameter at the tightest allowed spacing.
+  // The largest diameter at the tightest allowed spacing, which is the most
+  // steel the schedule can carry. It is returned as a line that says whether it
+  // is enough: when it is not, [slabSpacingRefusal] is what the schedule shows
+  // in place of a bar call, because a bar drawn below the code's spacing reads
+  // as the engine having designed it.
   final d = kSlabBars.last;
   final area = math.pi * d * d / 4;
-  return BarLine(diameter: d, spacingMm: 75, providedMm2: 1000 / 75 * area);
+  return BarLine(
+    diameter: d,
+    spacingMm: 75,
+    providedMm2: 1000 / 75 * area,
+    requiredMm2: requiredMm2,
+  );
 }
+
+/// What the schedule says when a slab cannot be reinforced within the code's
+/// spacing. It carries the three numbers, because a sentence without them is a
+/// shrug: what was needed, what the tightest allowed spacing provides, and the
+/// difference.
+String slabSpacingRefusal(BarLine line) =>
+    'The slab is not designed: it needs '
+    '${line.requiredMm2.toStringAsFixed(0)} mm2/m, and '
+    '${line.diameter.toStringAsFixed(0)} at ${line.spacingMm.toStringAsFixed(0)} '
+    '- the largest bar the schedule carries at the tightest allowed spacing - '
+    'gives ${line.providedMm2.toStringAsFixed(0)} mm2/m, short by '
+    '${line.shortfallMm2.toStringAsFixed(0)} mm2/m.';
 
 /// Interpolates one coefficient of the plate table at [ratio] for [caseNumber].
 double _coefficient(int caseNumber, double ratio, int column) {
