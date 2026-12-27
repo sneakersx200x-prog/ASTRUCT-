@@ -1180,7 +1180,10 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'second_order',
-          'مفيش عزم ثاني: الحائط مش نحيف — λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45) فـ Madd = صفر',
+          pickText(
+            'مفيش عزم ثاني: الحائط مش نحيف — λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45) فـ Madd = صفر',
+            'No second-order moment: the wall is not slender - λt = ${fmt(lambda)} is under ${fmt(limitShort, 0)}, and 6-4-5-2 is written for slender columns and walls',
+          ),
           StepBasis.code,
         ),
       );
@@ -1239,18 +1242,24 @@ class WallsEngine {
       tiesRequired
           ? StepValue.computed(
               'wall_ties',
-              'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
+              pickText(
+            'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
                   'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
                   '٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
                   'على جانبي الحائط · 6-8-3-3-2-ج p.6-91 · '
                   'تحذير: قطر السيخ الرأسي مش مدخل في المحرك، فالقطر الحاكم مش محسوب',
+            'Ties are required: the distributed vertical steel ${fmt(asProvided, 0)} mm² is more than 1% of the section (${fmt(0.01 * ac, 0)} mm²) · the diameter is at least the larger of 8 mm and a quarter of the vertical bar · at least four points per square metre on both faces of the wall · 6-8-3-3-2 (c) p.6-91 · warning: the vertical bar diameter is not an input to the engine, so the governing diameter is not computed',
+          ),
               StepBasis.code,
             )
           : StepValue.computed(
               'wall_ties',
-              'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
+              pickText(
+            'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
                   'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
                   '6-8-3-3-2-ج p.6-91',
+            'Ties are not required: the distributed vertical steel ${fmt(asProvided, 0)} mm² is not more than 1% of the section (${fmt(0.01 * ac, 0)} mm²) - the condition of 6-8-3-3-2 (c) p.6-91',
+          ),
               StepBasis.code,
             ),
     );
@@ -1348,10 +1357,13 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'cover',
-          'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
+          pickText(
+            'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
               ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
               ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
               ' · و٢٥ مم دي بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+            'The cover the class ${ar(cls.toString())} asks for = ${fmt(req, 0)} mm against ${fmt(clearCover, 0)} mm - ${ok ? "accepted" : "refused"} · table 4-13 for walls and solid slabs (fcu ${i.fcu <= 25.0 ? "≤" : ">"} 25) · and the sheet\'s cov_w = 25 mm, from AH10 = 41 = cov_w + d_cs + d_c/2 · and those 25 mm pass two classes only: 1 and 2 - class 3 wants 30 and class 4 wants 40',
+          ),
           StepBasis.code,
         ),
       );
