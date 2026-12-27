@@ -38,7 +38,7 @@ void main() {
     expect(loads, isNotNull);
     final expected = serviceRatioOf(loads!)!;
     expect(config.serviceRatio, isNotNull);
-    expect(config.serviceRatio!.ratio, closeTo(expected.ratio, 1e-9));
+    expect(config.serviceRatio!, closeTo(expected.ratio, 1e-9));
   });
 
   test('the haunch copy changes the thickness and nothing else', () {
@@ -53,6 +53,6 @@ void main() {
     expect(withHaunch.foundingDepth, base.foundingDepth);
     expect(withHaunch.fcu, base.fcu);
     expect(withHaunch.fy, base.fy);
-    expect(withHaunch.serviceRatio?.ratio, base.serviceRatio?.ratio);
+    expect(withHaunch.serviceRatio, base.serviceRatio);
   });
 }

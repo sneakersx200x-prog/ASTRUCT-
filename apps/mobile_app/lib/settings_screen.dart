@@ -5,8 +5,8 @@ import 'design/tokens.dart';
 import 'package:engineering_core/engineering_core.dart'
     show BrickType, MixInputs, MortarMix;
 
-import 'aggregate_engine.dart'
-    show AggregateType, kDefaultKind, kDefaultNominalMaxMm;
+import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
+import 'cover_inputs.dart' show AggregateType;
 import 'assistant/assistant_screen.dart';
 import 'assistant/online/online_section.dart';
 import 'feedback/feedback_action.dart';

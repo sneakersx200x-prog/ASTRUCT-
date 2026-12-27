@@ -45,7 +45,12 @@ Set<String> changedCoverKeys(CoverInputs before, CoverInputs after) {
     after.columnLeastDimensionMm,
   );
   number('durability', before.durabilityCoverMm, after.durabilityCoverMm);
-  number('fireHours', before.fireHours, after.fireHours);
+  final fhBefore = before.fireHours, fhAfter = after.fireHours;
+  if (fhBefore != null && fhAfter != null) {
+    number('fireHours', fhBefore, fhAfter);
+  } else if (fhBefore != fhAfter) {
+    keys.add('fireHours');
+  }
   number('aggregateSize', before.aggregateSizeMm, after.aggregateSizeMm);
   if (before.prestressed != after.prestressed) keys.add('prestressed');
   if (before.exposure != after.exposure) keys.add('exposure');
@@ -114,7 +119,8 @@ Set<String> writeCoverInputs(CoverInputs c, {required Set<String> only}) {
   number('slabThickness', c.slabThicknessMm);
   number('columnLeast', c.columnLeastDimensionMm);
   number('durability', c.durabilityCoverMm);
-  number('fireHours', c.fireHours);
+  final fireHours = c.fireHours;
+  if (fireHours != null) number('fireHours', fireHours);
   text('prestressed', '${c.prestressed}');
   text('exposure', c.exposure.name);
 

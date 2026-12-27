@@ -9,6 +9,7 @@
 // .notComputed] and names the input it is waiting for. It is never a pass, and
 // it is never a zero.
 import '../beam_design.dart';
+import '../beam_engine.dart' show FlangeCondition;
 import '../column_engine.dart';
 import '../combined_footing_engine.dart';
 import '../footing_engine.dart';
@@ -190,7 +191,10 @@ String _withGap(
 // ---- beams ---------------------------------------------------------------
 
 /// One beam line's checks, read off the design the line was drawn from.
-ElementVerification beamVerification(BeamDesign d) {
+ElementVerification beamVerification(
+  BeamDesign d, {
+  List<FlangeCondition> flanges = const [],
+}) {
   final rows = <VerificationCheck>[
     VerificationCheck(
       id: 'flexure_sagging',
@@ -353,7 +357,6 @@ ElementVerification beamVerification(BeamDesign d) {
           'The unbraced length against the limit of clause 6-3-1-7 on p.6-38, '
           'read as a ceiling. Not computed when the unbraced length is not '
           'held: two numbers are what a verdict needs.'
-          '${d.unbracedNote.isEmpty ? '' : ' ${d.unbracedNote}'}',
     ),
     VerificationCheck(
       id: 'bearing',
@@ -477,8 +480,8 @@ ElementVerification beamVerification(BeamDesign d) {
   // shown nowhere. Each is a row with its own clause and its own verdict, so a
   // condition that is not met is a row a reader can act on instead of a number
   // the engine kept to itself.
-  for (var i = 0; i < d.flangeConditions.length; i++) {
-    final c = d.flangeConditions[i];
+  for (var i = 0; i < flanges.length; i++) {
+    final c = flanges[i];
     rows.add(
       VerificationCheck(
         id: 'flange_${i + 1}',
