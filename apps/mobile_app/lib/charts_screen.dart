@@ -270,23 +270,17 @@ class _ChartsScreenState extends State<ChartsScreen> {
       // "designing" - the freeze this change was meant to remove, wearing a
       // progress line. Eight seconds is longer than any design here takes and
       // short enough that he is not left looking at it.
-      _designWait?.cancel();
-      _designWait = Timer(const Duration(seconds: 8), () {
-        if (!mounted || !_designing) return;
-        // The isolate has not come back. Repainting the same waiting line is
-        // still the freeze: the room has to stop waiting on its own, so it
-        // designs here and draws, late rather than never.
-        setState(() {
-          _convergence = convergeColumns(
-            model,
-            overrides: overrides,
-            config: config,
-          );
-          _designing = false;
-        });
-      });
-      await warmChartsDesign(model, overrides: overrides, config: config);
-      _designWait?.cancel();
+      // The ceiling belongs on the await itself, not on the repaint: an
+      // isolate that hangs never returns a future to react to, and a timer
+      // that only calls setState repaints the same waiting line for ever.
+      // Eight seconds is longer than any design here takes and short enough
+      // that he is not left looking at it; past it the room stops waiting and
+      // designs here, late rather than never.
+      await warmChartsDesign(
+        model,
+        overrides: overrides,
+        config: config,
+      ).timeout(const Duration(seconds: 8));
       design = chartsDesignFor(model, overrides: overrides, config: config);
     } catch (_) {
       // An isolate that cannot be started, or a design that throws, must not

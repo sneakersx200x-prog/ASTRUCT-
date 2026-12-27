@@ -223,17 +223,41 @@ void enterFootingInputs({
 /// unions what it finds: the whole page, not one screenful.
 Future<List<String>> screenWords(WidgetTester t) async {
   final seen = <String>{};
+  // A word in the tree is not a word on the screen: Offstage, a hidden
+  // Visibility and Opacity(0) all keep their text findable. A test that reads
+  // one of those passes on a sentence the user cannot see, so they are skipped.
+  bool shown(Element e) {
+    var visible = true;
+    e.visitAncestorElements((a) {
+      final w = a.widget;
+      if (w is Offstage && w.offstage) {
+        visible = false;
+        return false;
+      }
+      if (w is Visibility && !w.visible) {
+        visible = false;
+        return false;
+      }
+      if (w is Opacity && w.opacity == 0) {
+        visible = false;
+        return false;
+      }
+      return true;
+    });
+    return visible;
+  }
+
   void collect() {
-    for (final e in find.byType(Text).evaluate()) {
+    for (final e in find.byType(Text).evaluate().where(shown)) {
       final w = e.widget as Text;
       final s = w.data ?? w.textSpan?.toPlainText();
       if (s != null && s.trim().isNotEmpty) seen.add(s);
     }
-    for (final e in find.byType(RichText).evaluate()) {
+    for (final e in find.byType(RichText).evaluate().where(shown)) {
       final s = (e.widget as RichText).text.toPlainText();
       if (s.trim().isNotEmpty) seen.add(s);
     }
-    for (final e in find.byType(EditableText).evaluate()) {
+    for (final e in find.byType(EditableText).evaluate().where(shown)) {
       final s = (e.widget as EditableText).controller.text;
       if (s.trim().isNotEmpty) seen.add(s);
     }
