@@ -8,6 +8,7 @@ import 'design/element_status.dart';
 import 'building_model.dart';
 import 'frame_loads_screen.dart';
 import 'design/sheet_scaffold.dart';
+import 'family_verdict.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'guide_steps.dart';
@@ -279,6 +280,25 @@ class _BeamsScreenState extends State<BeamsScreen> {
                 ),
               ),
               const SizedBox(height: 10),
+              // A building with no wall entered is not a failure and not a
+              // review: it is an input nobody made. OPEN says exactly that, and
+              // the row appears only while the input is missing, so a project
+              // that has its walls does not carry a family that always speaks.
+              if (AppState.instance.model.wallLoadKNm == null)
+                FamilyVerdictStrip(
+                  verdict: const FamilyVerdict(
+                    fail: 0,
+                    review: 0,
+                    open: 1,
+                    clean: 0,
+                    empty: 0,
+                  ),
+                  label: tr(
+                    'No wall entered: the exterior lines carry no wall, so the '
+                    'beams, the frame and the load chain add none.',
+                  ),
+                  hideZeroCounts: true,
+                ),
               Row(
                 children: [
                   Expanded(

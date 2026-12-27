@@ -176,6 +176,12 @@ void enterLoads({
 }) {
   // One write, one re-seed: eight separate touches designed the twelve footings
   // eight times, and this fixture is in every test that has a footing in it.
+  // The wall is entered with the rest, because his workbook's figures include
+  // it: his Loads C43 is 11.024 kN/m over a 2.96 m clear height. The app used
+  // to read that into every project whether it was entered or not, so a fixture
+  // that left it out was still loaded with it. Now it has to be entered for the
+  // wall to be there, and a fixture that wants his figures has to enter his
+  // wall.
   AppState.instance.touchAll('loads', {
     'gConc': gConc,
     'finishes': finishes,
@@ -185,6 +191,8 @@ void enterLoads({
     'roofFinishes': roofFinishes,
     'live': live,
     'roofLive': roofLive,
+    'wallKnm2': 11.024 / 2.96,
+    'wallHeight': 2.96,
   });
 }
 
