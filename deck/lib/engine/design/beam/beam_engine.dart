@@ -682,15 +682,17 @@ double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
 /// rectangle b x h plus the slab overhang when the flange is held and wider
 /// than the web. This is the correction: the engine took b·d, which is the
 /// area the steel acts on, not the area the concrete has.
+/// The web only, b_w x h. The last line of cl 4-2-1-2-4-ج p.4-10 is «مع
+/// ملاحظة أنه في حالة القطاعات بشكل Τ أو Ι، يتم حساب الحد الأدنى لصلب التسليح
+/// باستخدام عرض الجذع»: in a T or an I section the minimum steel is computed on
+/// the web width, so the slab overhang is not part of this area.
 double beamConcreteAreaMm2({
   required double widthMm,
   required double depthMm,
   double flangeWidthMm = 0,
   double flangeThicknessMm = 0,
 }) {
-  final web = widthMm * depthMm;
-  if (flangeWidthMm <= widthMm || flangeThicknessMm <= 0) return web;
-  return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
+  return widthMm * depthMm;
 }
 
 /// The minimum steel of cl 4-2-1-2-ج, all three parts of it, kept separate

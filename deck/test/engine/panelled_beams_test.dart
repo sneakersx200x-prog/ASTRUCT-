@@ -304,10 +304,14 @@ void _secondExample() {
       // cl 4-2-1-2-4-ج p.4-10. Before this the steel was the flexure alone and
       // the minimum was never compared with it.
       //
-      // 250 x 600 with a 120 slab on a 4 x 4 m panel: A_c = 246000 mm2 and the
-      // mild 0.25 per cent of it is 615.0 - a clause number, 4-2-1-2-4-ج, and
-      // it does not move with the depth. At 3 kN/m2 the moment asks for 61.8,
-      // which is one bar; at 35 kN/m2 it asks for more than the floor.
+      // 250 x 600 with a 120 slab on a 4 x 4 m panel. The last line of the
+      // clause is «مع ملاحظة أنه في حالة القطاعات بشكل Τ أو Ι، يتم حساب الحد
+      // الأدنى لصلب التسليح باستخدام عرض الجذع»: the area is the web, 250 x 600
+      // = 150000 mm2, and the mild 0.25 per cent of it is 375.0. It was 615.0
+      // while the slab overhang was counted in the area - 246000 mm2 - which is
+      // the clause read without its last line, and 1.64 times the steel it asks
+      // for. At 3 kN/m2 the moment asks for 61.8, which is one bar; at 35 kN/m2
+      // it asks for 731.9 and the minimum is no longer what governs.
       //
       // 61.8 and not 60.9: the flexural steel follows the effective depth, and
       // the depth now goes through the link - d = 600 - 25 - 8 - 16/2 = 559
@@ -329,10 +333,10 @@ void _secondExample() {
 
       final light = run(3.0);
       expect(light.asFlexMm2, closeTo(61.8, 0.1));
-      expect(light.asMinMm2, closeTo(615.0, 1.0));
+      expect(light.asMinMm2, closeTo(375.0, 1.0));
       expect(light.governedByMinimum, isTrue);
-      expect(light.asMm2, closeTo(615.0, 1.0));
-      expect(light.bars, '4 phi 16');
+      expect(light.asMm2, closeTo(375.0, 1.0));
+      expect(light.bars, '2 phi 16');
       expect(light.minNote, contains('٤-٢-١-٢-٤-ج'));
 
       final heavy = run(35.0);

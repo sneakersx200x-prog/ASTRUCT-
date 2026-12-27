@@ -60,19 +60,22 @@ double panelledMinSteelPercent(double fcu, {bool? mildSteel}) {
   return 0.15 + (fcu - 30) / 10 * (0.18 - 0.15);
 }
 
-/// A_c for the percentage floor: the rectangle b x h plus the slab overhang
-/// when a flange is held and is wider than the web. Copied from
-/// beam_engine.dart, where the note explains why the floor is taken on the
-/// concrete area and not on b·d.
+/// A_c for the percentage floor: the web, b_w x h.
+///
+/// The last line of cl 4-2-1-2-4-ج p.4-10 is «مع ملاحظة أنه في حالة القطاعات
+/// بشكل Τ أو Ι، يتم حساب الحد الأدنى لصلب التسليح باستخدام عرض الجذع» — in a T
+/// or an I section the minimum steel is computed on the web width. So the
+/// flange is not in this area, however wide the slab overhangs: on a 250 x 600
+/// web with a 140 mm flange the difference is 150 000 mm2 against 290 000, and
+/// the floor it sets is 375 mm2 against 725 - the clause's number against
+/// nearly twice it on every beam in the building.
 double panelledConcreteAreaMm2({
   required double widthMm,
   required double depthMm,
   double flangeWidthMm = 0,
   double flangeThicknessMm = 0,
 }) {
-  final web = widthMm * depthMm;
-  if (flangeWidthMm <= widthMm || flangeThicknessMm <= 0) return web;
-  return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
+  return widthMm * depthMm;
 }
 
 /// The minimum steel of a beam, cl 4-2-1-2-4-ج p.4-10, all three parts of it
