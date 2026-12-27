@@ -71,8 +71,18 @@ class PlatePage {
     ReportFonts fonts,
   ) {
     final out = <pw.Widget>[];
-    for (final e in doc.entities) {
-      if (e is! DxfText) continue;
+    // A dimension's number is a word in the dimension's own block, not an
+    // entity of the drawing: a page that walks the entity list alone draws the
+    // lines and the arrows and leaves the member with no measurement on it.
+    final words = <DxfText>[
+      for (final e in doc.entities)
+        if (e is DxfText)
+          e
+        else if (e is DxfDimension)
+          for (final part in doc.dimensionGeometry(e))
+            if (part is DxfText) part,
+    ];
+    for (final e in words) {
       final arabic = _isArabic(e.text);
       final size = ink.pt(e.heightMm) * 1.32;
       final text = arabic ? shapeArabic(e.text) : e.text;
