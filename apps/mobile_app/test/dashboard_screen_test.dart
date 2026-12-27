@@ -49,9 +49,9 @@ void main() {
         home: SheetScope(
           palette: SheetPalette.dark,
           child: DashboardScreen(
-            concreteM3: results.fold(0.0, (a, r) => a + r.concreteM3),
-            steelKg: results.fold(0.0, (a, r) => a + r.kgTotal),
-            formworkM2: results.fold(0.0, (a, r) => a + r.formworkM2),
+            concreteM3: results.fold<double>(0.0, (a, r) => a + (r.concreteM3 ?? 0)),
+            steelKg: results.fold<double>(0.0, (a, r) => a + (r.kgTotal ?? 0)),
+            formworkM2: results.fold<double>(0.0, (a, r) => a + (r.formworkM2 ?? 0)),
             footings: results.length,
             checks: checks,
             plan: doc,
