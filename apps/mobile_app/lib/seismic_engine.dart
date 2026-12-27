@@ -2013,9 +2013,12 @@ extension SeismicRun on SeismicActions {
     final psi = SeismicActions.massFactor(i.use ?? BuildingUse.general);
     if (i.use == null) {
       notes.add(
-        'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
+        pickText(
+            'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
         'ψ_EI = ${_n(psi, 2)} (منشآت عامة، جدول 8-7 p.134) وده **مش** اختيار '
         'المهندس: لازم يتأكد. وتركيبة (3-5) مابتدخلش الحساب لحد ما نوع المنشأ يتحدد.',
+            'The structure type is not entered, so ψ_EI and α are unknown. The mass here is computed with ψ_EI = ${_n(psi, 2)} (public structures, table 8-7 p.134), and that is not the engineer\'s choice: it has to be checked. Combination (3-5) does not enter the calculation until the structure type is set.',
+          ),
       );
     }
     final weight = i.storeys.fold<double>(
@@ -2210,10 +2213,13 @@ extension SeismicRun on SeismicActions {
     if (i.storeys.any((s) => (s.elasticDriftM ?? 0) > 0)) {
       final ratio = 0.7 * r;
       notes.add(
-        '8-7-4 بند 1 p.146: d_s = 0.7 R d_e = ${_n(ratio, 3)} × d_e، فالحد '
+        pickText(
+            '8-7-4 بند 1 p.146: d_s = 0.7 R d_e = ${_n(ratio, 3)} × d_e، فالحد '
         '«d_s مش أقل من الإزاحة المرنة» ${ratio >= 1.0 ? "متحقق ومش حاكم" : "مرفوض"} '
         '— والنسبة ثابتة عند R = ${_n(r, 2)} مهما كانت الإزاحة، فمفيش فحص '
         'بيفشل هنا؛ اللي بيفشل هو R نفسه لو نزل تحت 1.43، وده مش من جدول 8-8.',
+            '8-7-4 item 1 p.146: d_s = 0.7 R d_e = ${_n(ratio, 3)} x d_e, so the limit \\"d_s is not less than the elastic displacement\\" ${ratio >= 1.0 ? "is met and does not govern" : "is refused"} - and the ratio is fixed at R = ${_n(r, 2)} whatever the displacement, so no check fails here; what fails is R itself if it drops under 1.43, and that is not from table 8-8.',
+          ),
       );
     }
     // 8-7-4 item 3 p.146: displacements from a multi-modal or time-history
