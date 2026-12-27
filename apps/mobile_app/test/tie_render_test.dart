@@ -11,10 +11,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/design/tie_detail_drawing.dart';
 
+import 'app_frame.dart';
 import 'loads_fixture.dart';
 
 Future<void> _loadFonts() async {
@@ -70,7 +72,17 @@ void main() {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        // The variant's own brightness. The file records a 'dark' and a
+        // 'light' picture; before this line both were the same light tree,
+        // because a bare MaterialApp is Material's default light theme.
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(theme == 'dark' ? Brightness.dark : Brightness.light),
+        builder: appSheetScope,
+        home: const ColumnScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(language == 'ar' ? 'التفصيل' : 'DETAIL'));
     await tester.pumpAndSettle();

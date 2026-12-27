@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 // The drawing sheet at the width it will be held at: 360 dp, the phone this is
 // built for. Three states are worth a render: the empty sheet he lands on, a
@@ -59,7 +60,7 @@ Future<void> _pump(WidgetTester tester, PlanDoc doc) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: PlanEditorScreen(initial: doc)));
+  await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: PlanEditorScreen(initial: doc)));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));
   await tester.pump(const Duration(milliseconds: 40));
@@ -138,6 +139,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
+          theme: appTheme(Brightness.dark),
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: PlanEditorScreen(initial: _plan()),

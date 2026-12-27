@@ -542,9 +542,20 @@ class ProjectStore {
 
   bool _disposed = false;
 
-  void dispose() {
-    _disposed = true;
+  /// Drops the 400 ms write a keystroke started, if one is still waiting.
+  ///
+  /// Nothing is lost: the edit is already in the project in memory, and the next
+  /// explicit save or the next keystroke writes it. It exists for the end of a
+  /// test. A widget test that opens a screen, has the screen write a value, and
+  /// ends before the debounce fires leaves a pending timer, and the test binding
+  /// fails it - "A Timer is still pending even after the widget tree was
+  /// disposed" - which is a red line about the test's clock, not the screen.
+  /// Advancing the clock instead is worse: the write then lands in the next
+  /// test's project.
+  void cancelPendingSave() {
     _debounce?.cancel();
     _debounce = null;
   }
+
+  void dispose() => cancelPendingSave();
 }

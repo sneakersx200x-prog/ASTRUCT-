@@ -19,6 +19,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/app_theme.dart';
 
 import 'full_project_fixture.dart';
 
@@ -91,7 +92,8 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        theme: appTheme(Brightness.dark),
         debugShowCheckedModeBanner: false,
         home: FootingScreen(),
       ),
@@ -119,7 +121,8 @@ void main() {
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
       await t.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
+          theme: appTheme(Brightness.dark),
           debugShowCheckedModeBanner: false,
           home: FootingScreen(),
         ),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/footing_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 // The footings family as it renders: twelve rows that pass their bearing check
 // and disclaim their model, so the family is OPEN and not CLEAN.
@@ -33,7 +34,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        theme: appTheme(Brightness.dark),
         debugShowCheckedModeBanner: false,
         home: FootingScreen(),
       ),
