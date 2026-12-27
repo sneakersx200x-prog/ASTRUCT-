@@ -265,12 +265,12 @@ class _PeriodCard extends StatelessWidget {
                       'Prestressed members have their own rows, the lower block of {0} and {1}. Neither is '
                       'transcribed, so a prestressed member claims no fire verdict here rather than borrowing '
                       'the reinforced rows',
-                      [arName('جدول\u00A0٢-٢٥'), arName('جدول\u00A0٢-٧')],
+                      [arName('جدول\u00A02-25'), arName('جدول\u00A02-7')],
                     )
                   : trf(
                       'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h ({0}). A period with '
                       'no transcribed cover row claims no value',
-                      [arName('جدول\u00A0٢-٢٥')],
+                      [arName('جدول\u00A02-25')],
                     ),
               style: Type.caption(p).copyWith(color: p.textSecondary),
             ),
