@@ -510,14 +510,18 @@ class PileCapDxf {
     );
     row(language.say('PILES: {0} Ø{1}',
         ['${design.i.pileCount}', _whole(design.i.pileDiameterMm)]));
+    // The count of bars drawn, not a scale. It used to say "drawn at 1:{5}",
+    // and the number was the drawing's own plot denominator - 1:50 - printed on
+    // a plate whose title block says 1:20. A plate states one scale, in the
+    // title block and under each view; a note that states another is a note
+    // that contradicts the sheet it is printed on.
     row(language.say(
-        'BARS: {0} Ø{1} @ {2}   ({3} of {4} drawn at 1:{5})', [
+        'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)', [
       '${design.barsX}',
       _whole(design.i.bottomBarMm),
       _whole(along.pitchMm),
       '${_drawn(along.positions, along.drawnEvery).length}',
       '${design.barsX}',
-      _whole(plotDenominator),
     ]));
     row(language.say('As provided = {0} mm2/m', [_whole(design.asPerMetre)]));
     // The cover is on the sheet because it is what the mat is set from, and a

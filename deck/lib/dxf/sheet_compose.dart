@@ -79,7 +79,7 @@ class SheetComposer {
   /// on the notes band - Main's rule, one line of space between lines, and the
   /// label got a third of one.
   double get labelBlockMm => frame.language == SheetLanguage.arabic
-      ? labelMm * 4.9
+      ? labelMm * 3.2
       : labelMm * 1.6;
 
   /// The width a character takes at its own height. Used to wrap a line into
@@ -391,16 +391,11 @@ class SheetComposer {
         layer: _textLayer,
         align: DxfAlign.centre,
       );
-      if (labelAr != v.label) {
-        doc.text(
-          v.label,
-          x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) * 2.6,
-          heightMm: frame.u(labelMm * 0.55),
-          layer: _textLayer,
-          align: DxfAlign.centre,
-        );
-      }
+      // One language, and one line per thing. The mark and the Arabic scale
+      // were both set at 2.6 - two texts on one baseline - and the English
+      // 'SCALE' under them made three, so the plan's title printed four times
+      // inside 30 mm and none of it was readable. The mark survives inside the
+      // Arabic label, which carries it; the scale is the plate's own.
       doc.text(
         arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
         x: left + placedW / 2,
@@ -409,16 +404,6 @@ class SheetComposer {
         layer: _textLayer,
         align: DxfAlign.centre,
       );
-      if (arabicLabel) {
-        doc.text(
-          'SCALE ${scale.label}',
-          x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) * 4.0,
-          heightMm: frame.u(labelMm * 0.55),
-          layer: _textLayer,
-          align: DxfAlign.centre,
-        );
-      }
 
       if (left < a.left - 0.01 ||
           left + placedW > a.right + 0.01 ||

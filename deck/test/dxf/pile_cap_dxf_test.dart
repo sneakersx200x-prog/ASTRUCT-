@@ -136,7 +136,12 @@ void main() {
         reason: 'the mat is symmetric about the centre line');
     expect(bars.length, lessThan(design.barsX),
         reason: 'a five-metre mat is not drawn bar by bar at this scale');
-    expect(dxf, contains('of ${design.barsX} drawn at 1:50'));
+    // The note says how many bars are drawn, not what the drawing is scaled
+    // to: the scale is the plate's, stated once in its title block. The note
+    // used to print 1:50 over a plate whose title block said 1:20.
+    expect(dxf, contains('of ${design.barsX} bars drawn for clarity'));
+    expect(dxf, isNot(contains('1:50')),
+        reason: 'the drawing states no scale of its own');
   });
 
   test('the column stands beside the plan, not hung from its foot', () {
