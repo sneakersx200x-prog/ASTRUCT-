@@ -45,6 +45,7 @@ void main() {
     String name, {
     required String frame,
     required bool arabic,
+    bool dark = true,
   }) async {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1.0;
@@ -60,18 +61,21 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(Brightness.dark, isAr: arabic, webFonts: false),
+        theme: AppTheme.build(dark ? Brightness.dark : Brightness.light, isAr: arabic, webFonts: false),
         home: Scaffold(
           backgroundColor: Colors.black,
           body: Stack(
             fit: StackFit.expand,
             children: <Widget>[
               RawImage(image: still, fit: BoxFit.cover),
-              const SplashScrim(),
               SafeArea(
-                child: Directionality(
+                top: false,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Directionality(
                   textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-                  child: SplashOverlay(report: report, onStart: () {}),
+                    child: SplashOverlay(report: report, onStart: () {}),
+                  ),
                 ),
               ),
             ],
@@ -97,5 +101,10 @@ void main() {
 
   testWidgets('start over light frame, en', (WidgetTester t) async {
     await shoot(t, 'light_frame_en', frame: 'test/fixtures/frames/f_6.0.png', arabic: false);
+  });
+
+  testWidgets('start over light frame, light theme, ar', (WidgetTester t) async {
+    await shoot(t, 'light_frame_light_theme_ar',
+        frame: 'test/fixtures/frames/f_6.0.png', arabic: true, dark: false);
   });
 }

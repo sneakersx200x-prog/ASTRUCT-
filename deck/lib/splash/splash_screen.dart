@@ -84,42 +84,27 @@ class _SplashScreenState extends State<SplashScreen> {
             )
           else
             const ColoredBox(color: Colors.black),
-          const SplashScrim(),
-          SafeArea(child: SplashOverlay(report: _report, onStart: _done)),
+          SafeArea(
+            top: false,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SplashOverlay(report: _report, onStart: _done),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Dark gradient under the overlay. Without it the name and the button vanish
-/// on the clip's bright frames, which are the majority of the middle.
-class SplashScrim extends StatelessWidget {
-  const SplashScrim({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            Color(0x00000000),
-            Color(0x1F000000),
-            Color(0x80000000),
-            Color(0xD9000000),
-            Color(0xF5000000),
-          ],
-          stops: <double>[0.0, 0.32, 0.55, 0.74, 1.0],
-        ),
-      ),
-    );
-  }
-}
-
-/// Bottom overlay, from the bottom up: ابدأ التصميم + the dot, the Start button,
-/// the colour strip, then the owner line. Nothing else is on this screen.
+/// The panel pinned to the bottom of the clip.
+///
+/// A fixed scrim cannot work over a clip that itself goes from black to white:
+/// it draws a hard seam across the screen. A solid surface does, because the
+/// words sit on their own ground whatever frame is behind them.
+///
+/// From the bottom up: the Start line and the dot, the Start button, the strip
+/// of module colours, then the owner line.
 class SplashOverlay extends StatelessWidget {
   const SplashOverlay({super.key, required this.report, required this.onStart});
 
@@ -134,21 +119,29 @@ class SplashOverlay extends StatelessWidget {
       t.blue, t.violet, t.pink, t.rose, t.orange, t.amber,
       t.lime, t.green, t.teal, t.cyan, t.muted,
     ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: t.bg.withValues(alpha: 0.94),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+        border: Border(top: BorderSide(color: t.border)),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(color: Color(0x59000000), blurRadius: 18, offset: Offset(0, -3)),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             kOwnerLine,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xE6FFFFFF),
+            style: TextStyle(
+              color: t.text,
               fontSize: 13,
               letterSpacing: 0,
               fontWeight: FontWeight.w500,
-              shadows: <Shadow>[Shadow(color: Color(0x99000000), blurRadius: 6)],
             ),
           ),
           const SizedBox(height: 10),
@@ -195,12 +188,7 @@ class SplashOverlay extends StatelessWidget {
             children: <Widget>[
               Text(
                 isAr ? 'ابدأ التصميم' : 'Start designing',
-                style: const TextStyle(
-                  color: Color(0xB3FFFFFF),
-                  fontSize: 11,
-                  letterSpacing: 0,
-                  shadows: <Shadow>[Shadow(color: Color(0x99000000), blurRadius: 6)],
-                ),
+                style: TextStyle(color: t.faint, fontSize: 11, letterSpacing: 0),
               ),
               const SizedBox(width: 8),
               HealthDot(report: report),
@@ -230,7 +218,6 @@ class HealthDot extends StatelessWidget {
         decoration: BoxDecoration(
           color: report.colorOf(t),
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0x66000000)),
         ),
       ),
     );
