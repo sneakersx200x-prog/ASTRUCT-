@@ -8,6 +8,7 @@ import './slab_thickness_path.dart'
 import '../../results/slab_thickness_verdict.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
 import '../layout/layout_engine.dart' show deflectionWaiver;
+import './slab_top_mesh.dart';
 
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
@@ -151,6 +152,7 @@ class PanelResult {
     required this.thickness,
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
+    this.topMesh,
   });
   final double spanM;
   final double ratio;
@@ -168,6 +170,12 @@ class PanelResult {
   final double muLim;
   final double q;
   final double qcu;
+
+  /// The top mesh بند ٩ asks for over 160 mm, in the main direction, or null
+  /// where the clause does not reach this panel. Null and "no mesh needed" are
+  /// different answers: a panel at 140 mm has no requirement, and a panel the
+  /// engine did not design has none to state.
+  final SlabTopMeshRequirement? topMesh;
 
   /// The minimum thickness this panel's span and continuity require, whether or
   /// not the panel is one this engine designs. A two-way panel is refused a
@@ -319,6 +327,16 @@ PanelResult designOneWayPanel({
   final asNeg = mNeg <= 0
       ? 0.0
       : maxOf2(flexureAs(mNeg, d, fcd, fyd), asMinPerMetreMm2);
+  // بند ٩ من تسليح البلاطة المصمتة ذات الاتجاه الواحد (ص.٦-٧، PDF ١٩٨): a top
+  // mesh over 160 mm, not less than 20 % of the main steel in each direction
+  // and at least 5 φ8 a metre. This module designed the slab and never asked
+  // the clause, so a 180 mm one-way slab came out with no mesh and nothing
+  // saying one was due.
+  final topMesh = slabTopMeshRequirement(
+    thicknessMm: thickness,
+    mainMm2PerM: asPos,
+  );
+
   final muLim = kKlimFor(fy) * fcd * 1000 * d * d / 1e6;
   final q = wu * spanM / 2 * (c >= 1 ? 1.15 : 1.0);
   final qNmm = q * 1000 / (1000 * d);
@@ -345,6 +363,7 @@ PanelResult designOneWayPanel({
     waiverApplies: waiver.applies && thickness + 1e-9 >= waiver.requiredMm,
     waiverRequiredMm: waiver.requiredMm,
     thickness: thickness,
+    topMesh: topMesh,
   );
 }
 
