@@ -453,8 +453,8 @@ List<StepValue> seismicMinimumSteps(
       'seismic_vertical',
       '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
           '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
-          ' · و6-5 طالب ${fmt(m.vertical65Mm2, 0)} مم²'
-          ' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
+          ' · ده الصف بحد الموزّع لوحده؛ حد ٦-٥ (${fmt(m.vertical65Mm2, 0)} مم²) '
+          'على التسليح الرأسي الكلي — موزّع + مركّز — ومكانه صف الإجمالي'
           ' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
           ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
           '${m.verticalOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'

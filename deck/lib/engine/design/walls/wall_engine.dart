@@ -1052,9 +1052,17 @@ WallDesign designWall(WallInput w, WallConfig c) {
       id: 'steel_max',
       elementId: 'walls',
       nameKey: 'Maximum vertical steel',
-      verdict: _verdictOf(steelMaxCheck),
+      // 6-5-2-2-1-1 p.6-61: the 4 per cent ceiling is on the TOTAL vertical
+      // steel against the actual section, the same quantity the floor row
+      // measures - a ceiling on the distributed steel alone would let a wall
+      // pass with the ends carrying it over 4 per cent.
+      verdict: asMax == null || asProvided == null
+          ? CheckVerdict.notComputed
+          : (asProvided + (w.endSteelMm2 ?? 0) <= asMax + 1e-9
+                ? CheckVerdict.pass
+                : CheckVerdict.fail),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
-      value: asProvided,
+      value: asProvided == null ? null : asProvided + (w.endSteelMm2 ?? 0),
       limit: asMax,
       unit: 'mm2',
       atMost: true,
