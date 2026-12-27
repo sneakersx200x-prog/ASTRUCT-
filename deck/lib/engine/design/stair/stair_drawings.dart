@@ -1522,6 +1522,17 @@ class StairDrawing {
 
     // The distribution bars sit above the main bars, running across the cut.
     final distY = cantilever ? waist - cover - phi - 12 : cover + phi + 12;
+    // A bar in section is a circle whose centre is ON its own line: a circle
+    // eight millimetres off the line it belongs to is a bar nobody can place.
+    // S1 has its line at its own depth, and S3 has the one it already had.
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, barY),
+        SheetPoint(w, barY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
     segs.add(
       SheetSeg(
         SheetPoint(0, distY),
@@ -1658,7 +1669,13 @@ class StairDrawing {
         SheetPoint(tread * k + nose, th + rise * k - nose),
         SheetPoint(tread * k, th + rise * k - nose),
       ),
-      SheetSeg(SheetPoint(tread * k, th + rise * k - nose), SheetPoint(tread * k, th)),
+      // The riser is a face of concrete, like the tread: a heavy line, not a
+      // thin one. The carpenter sets the shutter off which face is which.
+      SheetSeg(
+        SheetPoint(tread * k, th + rise * k - nose),
+        SheetPoint(tread * k, th),
+        strong: true,
+      ),
     ]);
 
     final barY = cantilever
@@ -1671,6 +1688,17 @@ class StairDrawing {
     final distY = cantilever
         ? th - (cover + phi + 12) * k
         : (cover + phi + 12) * k;
+    // A bar in section is a circle whose centre is ON its own line: a circle
+    // eight millimetres off the line it belongs to is a bar nobody can place.
+    // S1 has its line at its own depth, and S3 has the one it already had.
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, barY),
+        SheetPoint(w, barY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
     segs.add(
       SheetSeg(
         SheetPoint(0, distY),
@@ -1745,7 +1773,9 @@ class StairDrawing {
         SheetPoint(tread * k, th),
         SheetPoint(tread * k, th + rise * k),
         'RISER ${rise.round()}',
-        offset: -95,
+        // Clear of the riser's own line: a label on the line it measures is a
+        // label the line runs through.
+        offset: -230,
       ),
     );
     texts.add(
@@ -1779,7 +1809,7 @@ class StairDrawing {
         if (x > tread * k) break;
         circles.add(
           SheetCircle(
-            SheetPoint(x, barY + (cantilever ? -1 : 1) * (phi + 10) * k),
+            SheetPoint(x, distY),
             distPhi * k,
           ),
         );
@@ -1791,7 +1821,7 @@ class StairDrawing {
           SheetPoint(0, barY),
           SheetPoint(math.max(phi, spacing) * k, barY),
           '@${spacing.round()} c/c',
-          offset: -55,
+          offset: -150,
         ),
       );
     }
