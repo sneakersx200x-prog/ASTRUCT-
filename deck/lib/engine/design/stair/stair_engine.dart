@@ -469,11 +469,11 @@ class StairResult {
     StairRestraint.cantilever =>
       'Lc / 10, reference p.27: practice, not a code clause',
     StairRestraint.continuousBothEnds =>
-      'span / 40, 6-2-1-2-2 on printed 6-4',
+      'span / 40, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ب], deliberate, not a slip',
     StairRestraint.continuousOneEnd =>
-      'span / 35, 6-2-1-2-2 on printed 6-4',
+      'span / 35, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ج] (a/45), deliberate, not a slip',
     StairRestraint.simplySupported =>
-      'span / 30 for a simply supported slab, 6-2-1-2-2 on printed 6-4',
+      'span / 30 for a simply supported slab, 6-2-1-2-1 on printed 6-9 — thicker than [6-6أ] (a/35), deliberate, not a slip; the /30 itself cites no clause',
   };
 
   /// The waist thickness that was entered, which the check compares against.

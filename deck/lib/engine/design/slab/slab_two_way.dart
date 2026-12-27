@@ -24,6 +24,7 @@ import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
+import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
 import '../../input/tools/slab_two_way_tables.dart';
 import '../../input/tools/bar_spacing.dart';
@@ -103,6 +104,8 @@ class TwoWayDesign {
     this.dLongMm = 0,
     required this.caseNumber,
     required this.reviews,
+    this.topMeshShort,
+    this.topMeshLong,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -129,6 +132,10 @@ class TwoWayDesign {
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
+
+  /// بند ٩ ص.٦-٧: the top mesh each direction needs above 160 mm thickness.
+  /// Null where the clause does not reach the slab.
+  final SlabTopMeshRequirement? topMeshShort, topMeshLong;
   final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -537,6 +544,17 @@ TwoWayDesign? designTwoWaySolid({
   final asPosLong = steel(mPosLong, dLong);
   final asNegLong = steel(mNegLong, dLong);
 
+  // بند ٩ ص.٦-٧: a top mesh above 160 mm. The clause asks 20 % of the main
+  // steel in each direction and at least 5 φ8/m, and the greater governs.
+  final topMeshShort = slabTopMeshRequirement(
+    thicknessMm: thickness,
+    mainMm2PerM: asPosShort,
+  );
+  final topMeshLong = slabTopMeshRequirement(
+    thicknessMm: thickness,
+    mainMm2PerM: asPosLong,
+  );
+
   final muLim = kKlimFor(fy) * fcd * 1000 * dShort * dShort / 1e6;
   final muLimLong = kKlimFor(fy) * fcd * 1000 * dLong * dLong / 1e6;
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
@@ -588,6 +606,8 @@ TwoWayDesign? designTwoWaySolid({
     shearShare: share.toDouble(),
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
+    topMeshShort: topMeshShort,
+    topMeshLong: topMeshLong,
     dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [

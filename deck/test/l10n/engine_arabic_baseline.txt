@@ -866,6 +866,9 @@ lib/engine/design/stair/stair_detailing.dart	tpl('Going, minimum', 'النائم
 lib/engine/design/stair/stair_detailing.dart	tpl('Riser, maximum', 'القائمة، الأقصى', const []),
 lib/engine/design/stair/stair_detailing.dart	tpl('Riser, minimum', 'القائمة، الأدنى', const []),
 lib/engine/design/stair/stair_detailing.dart	tpl('Risers in one flight', 'عدد القوائم في الرحلة', const []),
+lib/engine/design/stair/stair_engine.dart	'span / 30 for a simply supported slab, 6-2-1-2-1 on printed 6-9 — thicker than [6-6أ] (a/35), deliberate, not a slip; the /30 itself cites no clause',
+lib/engine/design/stair/stair_engine.dart	'span / 35, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ج] (a/45), deliberate, not a slip',
+lib/engine/design/stair/stair_engine.dart	'span / 40, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ب], deliberate, not a slip',
 lib/engine/design/stair/stair_shear.dart	' سماكة {0} mm كانت هتعدّي — الخرسانة هي اللي شايلة القص في البلاطة '
 lib/engine/design/stair/stair_shear.dart	'(4-2-2-2)، فاللي بيتحرك هو السماكة مش الكانات',
 lib/engine/design/stair/stair_shear.dart	'({8})، و f_cu = {6}{7}',
