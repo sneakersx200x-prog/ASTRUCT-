@@ -116,6 +116,34 @@ void main() {
     );
   });
 
+  testWidgets('nothing is downloaded until he taps Install',
+      (WidgetTester tester) async {
+    var downloads = 0;
+    await _pump(
+      tester,
+      UpdateNotice(
+        release: _release(sha: 'e' * 64),
+        download: (String url,
+                {required void Function(int, int) onProgress,
+                String expectedSha256 = '',
+                int expectedSize = 0}) async {
+          downloads++;
+          return const DownloadResult.done('/tmp/astruct-update.apk');
+        },
+      ),
+    );
+    // The notice opens on the two builds and offers; it does not start.
+    expect(find.text('Install'), findsOneWidget);
+    expect(find.text('Later'), findsOneWidget);
+    expect(downloads, 0, reason: 'his data is spent only when he says so');
+
+    // And "Later" is a real way out, not a decoration.
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(downloads, 0);
+    expect(find.text('Update available'), findsNothing);
+  });
+
   testWidgets('a failed install hands him the release page instead',
       (WidgetTester tester) async {
     await _pump(

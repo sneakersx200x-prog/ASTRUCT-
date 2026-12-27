@@ -86,6 +86,47 @@ jobs:
           echo "build=$NUM" >> "$GITHUB_OUTPUT"
           echo "tag=deck-$NAME-$NUM" >> "$GITHUB_OUTPUT"
 
+      # A release is offered to every phone below it, and the phone spends 22 MB
+      # of his data finding out. A release that is not above the one already
+      # published sends phones in a circle - the notice comes back at the next
+      # launch, about the build they are already running - so the version being
+      # built is compared with the newest published tag before anything compiles.
+      #
+      # The build number is the counter: it is the versionCode Android refuses to
+      # go backwards on. A build below the published one is a mistake. A build
+      # equal to it is only allowed when the version name changes, which is the
+      # one case that exists here: the tags published before the version came
+      # from the pubspec were labelled 1.0 while the file inside said 0.1.1.
+      - name: the version being published is above the one already published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NAME: ${{ steps.version.outputs.name }}
+          NUM: ${{ steps.version.outputs.build }}
+        run: |
+          set -euo pipefail
+          HIGHEST=$(gh release list --limit 200 --json tagName \
+                      --jq '.[].tagName' 2>/dev/null \
+                    | grep -E '^deck-[0-9]' | sort -V | tail -1 || true)
+          if [ -z "$HIGHEST" ]; then
+            echo "nothing published yet: $NAME+$NUM is the first"
+            exit 0
+          fi
+          HB=${HIGHEST##*-}
+          HV=${HIGHEST#deck-}
+          HV=${HV%-$HB}
+          echo "published: $HV+$HB    this run: $NAME+$NUM"
+          if [ "$NUM" -lt "$HB" ]; then
+            echo "::error::build $NUM is below the published build $HB ($HIGHEST). A phone on $HIGHEST would never be offered this file, and the versionCode cannot go backwards."
+            exit 1
+          fi
+          if [ "$NUM" -eq "$HB" ]; then
+            if [ "$NAME" = "$HV" ]; then
+              echo "::error::this is the release that is already published ($HV+$HB). A phone on it would be offered itself, and would spend 22 MB to install what it already has."
+              exit 1
+            fi
+            echo "::warning::build $NUM is the published build $HB, allowed only because the version name changes ($HV -> $NAME). The next release must raise the build."
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

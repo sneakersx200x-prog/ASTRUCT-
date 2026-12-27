@@ -44,11 +44,13 @@ enum _Phase { offer, downloading, ready, needsPermission, failed }
 /// file to Android's installer. One tap is left for him, at the install screen,
 /// and that tap is the platform: no ordinary app installs itself.
 ///
-/// The way out is deliberate. Before the file is on the phone the notice has no
-/// cancel - an update is the one thing the app insists on - and once it is
-/// downloaded, or once the download failed, or once Android is waiting on a
-/// permission, the notice can be dismissed: a gate the app cannot satisfy would
-/// leave him with an app he cannot use.
+/// Nothing is downloaded until he says so. The notice opens on the two builds -
+/// the one he has and the one being offered - and the 22 MB is spent only when
+/// he taps Install. His data is limited, and a notice that starts downloading on
+/// its own is a notice that costs him money to dismiss.
+///
+/// The notice can always be put down, except while the download is running: a
+/// prompt he cannot close is a prompt that takes the app away from him.
 class UpdateNotice extends StatefulWidget {
   const UpdateNotice({
     super.key,
@@ -224,14 +226,13 @@ class UpdateNoticeState extends State<UpdateNotice> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final bool ar = context.isAr;
-    // The notice is a gate before the file is on the phone and a way out after:
-    // once it is downloaded, or the download failed, or Android is waiting on a
-    // permission, there has to be something to close it with. A release with no
-    // usable hash is the one state where the only button is Close.
-    final bool canLeave = widget.release.hasVerifiableDigest &&
-        (_phase == _Phase.ready ||
-            _phase == _Phase.needsPermission ||
-            _phase == _Phase.failed);
+    // A way out of every state but the download itself: while bytes are moving
+    // there is nothing to put down, and every other state - the offer, a failure,
+    // a file ready to install, Android waiting on a permission - can be closed.
+    // A release with no usable hash is the one case where the only button is
+    // Close, and that closes it too.
+    final bool canLeave =
+        widget.release.hasVerifiableDigest && _phase != _Phase.downloading;
     return Dialog(
       backgroundColor: t.surface,
       shape: RoundedRectangleBorder(
