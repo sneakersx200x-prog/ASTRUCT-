@@ -61,11 +61,21 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
+  // Whether any line has a design load. It is the same test the loop below
+  // refuses each line on, kept because the elements that come after it need
+  // the whole building's answer and not one line's: the footings come from the
+  // column design, which solves the 3D frame, and the frame refuses a model
+  // with no gravity load at all (`frame3_for_model.dart`, kFrameNoLoadRefusal).
+  // A project whose loads are not entered yet is a project a user has five
+  // minutes after opening the app, so the set leaves those elements out the way
+  // it leaves out a beam it cannot design, instead of throwing.
+  var anyDesignLoad = false;
   for (final line in model.beamLines) {
     final design = designBeamLineWithLoads(model, line);
     // No design load in the project: the line is not drawn, because a section
     // drawn on a number nobody gave is a drawing of another building.
     if (design == null) continue;
+    anyDesignLoad = true;
     // The call the drawing writes is the call the bar schedule prints. A
     // schedule with no counted row - no aggregate in the project, so the row
     // names the input - has no marks, and the line is not drawn rather than
@@ -92,17 +102,19 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
-  final footings = footingsForModel(
-    covers: coverInputsFromAppState(),
-    model,
-    config: footingsConfigFromAppState(),
-  );
-  for (final f in footings.results) {
+  final footings = anyDesignLoad
+      ? footingsForModel(
+          covers: coverInputsFromAppState(),
+          model,
+          config: footingsConfigFromAppState(),
+        )
+      : null;
+  for (final f in footings?.results ?? const <FootingResult>[]) {
     set.add(
       'Footing ${f.code}',
       FootingDxf(
         footing: f,
-        config: footings.config,
+        config: footings!.config,
         projectName: name,
         date: stamp,
         isDemo: isDemo,
