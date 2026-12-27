@@ -38,6 +38,15 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   Timer? _debounce;
   bool _sheetOpen = false;
 
+  /// The rows as they were before each edit, newest last. Undo puts one back.
+  /// A snapshot of the rows and not of the drawing: the rows are the building,
+  /// so a wall undone is the wall, its openings and its steel undone together.
+  final List<List<Map<String, dynamic>>> _history = <List<Map<String, dynamic>>>[];
+
+  /// The rows before the keystroke that is being typed now, kept until the
+  /// debounce fires so a word typed is one undo, not eight.
+  List<Map<String, dynamic>>? _typedFrom;
+
   /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
   /// space it has now: a wall that was on screen before the sheet opened must not
   /// end up under it.
@@ -64,11 +73,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     return 3000;
   }
 
+  List<Map<String, dynamic>> _snapshot(List<Map<String, dynamic>> rows) =>
+      <Map<String, dynamic>>[for (final Map<String, dynamic> r in rows) Map<String, dynamic>.from(r)];
+
+  void _remember(List<Map<String, dynamic>> rows) {
+    _history.add(_snapshot(rows));
+    if (_history.length > 30) _history.removeAt(0);
+  }
+
+  /// Put the rows back the way they were before the last edit.
+  void _undo() {
+    if (_history.isEmpty) return;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = _history.removeLast();
+    app.writeValue(kWallModule, kWallRowsKey, rows);
+    setState(() {});
+  }
+
   void _drawWall(Offset a, Offset b) {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
     final List<Map<String, dynamic>> rows = wallRows(p);
+    _remember(rows);
     app.writeValue(
       kWallModule,
       kWallRowsKey,
@@ -101,6 +130,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       row['x1'] = to.dx;
       row['y1'] = to.dy;
     }
+    _remember(rows);
     rows[i] = row;
     app.writeValue(kWallModule, kWallRowsKey, rows);
     setState(() {});
@@ -120,8 +150,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       for (final Map<String, dynamic> r in rows)
         if ('${r['id']}' == rowId) <String, dynamic>{...r, key: v} else r,
     ];
+    _typedFrom ??= _snapshot(rows);
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
+      final List<Map<String, dynamic>>? from = _typedFrom;
+      _typedFrom = null;
+      if (from != null) _remember(from);
       app.writeValue(kWallModule, opening ? kOpeningRowsKey : kWallRowsKey, next);
       if (mounted) setState(() {});
     });
@@ -201,6 +235,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               overflow: TextOverflow.ellipsis,
               style: ts(context, size: 11, color: t.muted),
             ),
+          ),
+          IconButton(
+            tooltip: tr('Undo'),
+            onPressed: _history.isEmpty ? null : _undo,
+            icon: const Icon(Icons.undo, size: 18),
           ),
           TextButton.icon(
             onPressed: () => _canvas.currentState?.done(),

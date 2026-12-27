@@ -163,6 +163,31 @@ void main() {
     expect(rows.single['x0'], drawn['x0']);
   });
 
+  testWidgets('undo puts the drawing back the way it was', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+    expect(_rows(state), hasLength(1));
+
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.pump();
+
+    expect(_rows(state), isEmpty);
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {
