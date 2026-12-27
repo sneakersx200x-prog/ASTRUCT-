@@ -1019,6 +1019,7 @@ class SheetUnit extends StatelessWidget {
     double minWidth = 44,
     double leftPadding = 6,
   }) {
+    if (unit.isEmpty) return 0;
     // A pixel of slack: measured to the exact pixel, the last glyph of the
     // unit sat on the box's edge and was dropped - "mm²" drew as "mm", and a
     // number whose unit lost its exponent reads as a different quantity. The
@@ -1042,6 +1043,11 @@ class SheetUnit extends StatelessWidget {
     // The unit in the reader's language: a screen hands this widget the
     // sheet's own symbol, and the dictionary is where kN becomes ك.ن.
     final shown = unitOf(unit);
+    // No unit is not a unit of nothing: it is no column at all. The box used to
+    // reserve its minimum width on every row that carries no unit, which put a
+    // 44 px empty cell beside the value and drew an empty Text in it - a row
+    // that looks like something failed to load.
+    if (shown.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       width: widthOf(
         context,

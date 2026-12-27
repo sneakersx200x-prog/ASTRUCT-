@@ -3051,7 +3051,7 @@ const Map<String, String> _ar = {
   'a load': 'حمل',
   'Beam guide': 'دليل الكمرة',
   'ECP 203/2025 · every step, its clause and its page':
-      'ECP 203/2025 · كل خطوة بندها وصفحتها',
+      'ECP 203/2025 · بند وصفحة لكل خطوة',
   '{0} mm': '{0} مم',
   '{0} {1}': '{0} {1}',
   '{0} kN on {1} m²': '{0} ك.ن على {1} م²',
