@@ -61,7 +61,7 @@ class WallDxf {
 
   /// [sheet] false is the drawing as a view: no border and no title block of
   /// its own, for a plate that draws those once.
-  DxfDocument build({bool sheet = true}) {
+  DxfDocument build({bool sheet = true, bool numbers = true}) {
     final doc = DxfDocument(title: 'Wall ${wall.input.id}');
     _addLayers(doc);
 
@@ -97,11 +97,25 @@ class WallDxf {
     // 350 mm under the plan is 17.5 mm - a line of air, not a hole.
     const planY = -1100.0;
     _plan(doc, t: tMm, l: lMm, y: planY);
-    _labels(doc, x: 0, y: planY - tMm - 380, t: tMm, l: lMm, h: hMm);
+    if (numbers) {
+      _labels(doc, x: 0, y: planY - tMm - 380, t: tMm, l: lMm, h: hMm);
+    }
     if (sheet) {
       _title(doc, width: lMm + 1200, footY: planY - tMm - 2400);
       _frameContent(doc);
     }
+    return doc;
+  }
+
+  /// The element's numbers as a block of their own, in the drawing's own
+  /// millimetres: the plate puts it in the side column under the schedule, so
+  /// the column is not a third full and the drawing keeps the width.
+  DxfDocument numbersBlock() {
+    final doc = DxfDocument(title: 'Wall ${wall.input.id} numbers');
+    _addLayers(doc);
+    final t = wall.input.t, l = wall.input.length, h = wall.input.height;
+    if (t == null || l == null || h == null) return doc;
+    _labels(doc, x: 0, y: 0, t: t, l: l, h: h);
     return doc;
   }
 
