@@ -308,6 +308,15 @@ class PileCapDxf {
         layer: _layerDims,
       );
     }
+    // The cut the section is taken on, drawn on the plan: a section with no cut
+    // line is a section a reader cannot place, and a reader who cannot place it
+    // reads the wrong row of piles.
+    final cutY = design.centroidY;
+    doc.line(-_dimGap - 1500, cutY, l + 400, cutY,
+        layer: _layerDims, lineType: 'DASHED');
+    doc.text('A', x: -_dimGap - 1560, y: cutY - 60, heightMm: 140, layer: _layerText);
+    doc.text('A', x: l + 460, y: cutY - 60, heightMm: 140, layer: _layerText);
+
     // The pile's diameter, on the pile it is: a size in the table is not a
     // diameter on the drawing until it stands beside a pile.
     // On a leader, outside the plan: a size written over the mat reads as part
@@ -343,6 +352,8 @@ class PileCapDxf {
       heightMm: 120,
       layer: _layerText,
     );
+    // Which cut this section is: the letter the plan carries.
+    doc.text('A-A', x: x + l + 260, y: y + t + 520, heightMm: 120, layer: _layerText);
     // The cap's box, drawn as four lines instead of a rectangle: the pile is
     // buried in the cap, so the soffit is broken over each pile. A solid soffit
     // across a pile says the pile stops at the cap, and it does not.
