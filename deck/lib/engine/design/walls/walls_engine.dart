@@ -11,6 +11,8 @@
 // Pure Dart: no Flutter import, so it runs and is tested on its own.
 import 'dart:math' as math;
 
+import '../../input/text/l10n.dart';
+
 enum StepBasis { code, assumption, arithmetic }
 
 class StepValue {
@@ -48,6 +50,14 @@ enum Support { multiple, single }
 /// may be used only within the limits of 6-8, so a wall in the seismic system
 /// has to satisfy both and the larger governs - while the gate keeps its own
 /// meaning for a wall that is not seismic.
+
+/// The four notes a wall thickness can carry. They are keys: the engine returns
+/// one with its numbers and the screen prints it in the reader's language.
+const String kWallNoteNotSeismic = 'cl 6-8-3-2 is not due: the wall is stated as not part of the seismic-resisting system (6-8-3-1(b)), so the only thickness condition is the simplified-method gate 6-5-2-1-2-ج: {0} mm';
+const String kWallNoteNoClearHeight = 'cl 6-8-3-2 is not calculated: it needs the clear storey height hu, and the height beside it is the wall\'s total height. The two are not the same number - the sheet holds hw = 15000 (total) and hu = 2800 (clear) for the same wall - and taking the limit on the total asks 1.5 m of thickness for a 15 m wall. The limit is not printed until hu is there, and the gate {0} mm is the only thickness condition for now.';
+const String kWallNoteTakenAsSeismic = 'cl 6-8-3-2 is taken as a stand-in: nobody said whether the wall is part of the seismic system, so the seismic floor {0} mm (0.1 x the clear height {1}) applies instead of the smaller gate. If the wall is stated as not seismic it goes back to the 6-5-2-1-2-ج gate ({2} mm).';
+const String kWallNoteSeismic = 'cl 6-8-3-2 is due: the wall is part of the seismic system, so the critical-region thickness is not less than 0.1 x the clear storey height = {0} mm, and the simplified method is allowed from {1} mm (6-5-2-1-2-ج).';
+
 class WallThickness {
   const WallThickness({
     required this.gateMm,
@@ -56,7 +66,8 @@ class WallThickness {
     required this.stated,
     required this.governing,
     required this.governingClause,
-    required this.note,
+    required this.noteKey,
+    required this.noteArgs,
   });
 
   /// 6-5-2-1-2-ج: the number the simplified method needs.
@@ -76,7 +87,13 @@ class WallThickness {
   final double governing;
   final String governingClause;
 
-  final String note;
+  final String noteKey;
+  final List<String> noteArgs;
+
+  /// The sentence in the reader's language. The numbers are the engine's own,
+  /// and they are written in the reader's digits: an English note with Arabic
+  /// numerals in it is the same defect as an Arabic note in English words.
+  String get note => trf(noteKey, isArabic ? noteArgs.map(ar).toList() : noteArgs);
 
   bool ok(double tMm) => tMm >= governing;
 }
@@ -101,32 +118,27 @@ WallThickness wallThickness({
       ? '6-8-3-2 (hu/10)'
       : '6-5-2-1-2-ج';
   final stated = seismic != null;
-  final String note;
+  // The note is a key and its arguments, not a sentence: an engine that prints
+  // one language cannot be read in the other, and these four sentences were
+  // Arabic-only, so an English deck showed Arabic under an English heading.
+  final String noteKey;
+  final List<String> noteArgs;
   if (seismic == false) {
-    note =
-        'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
-        'للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
-        '6-5-2-1-2-ج: ${ar(gate.toStringAsFixed(0))} مم.';
+    noteKey = kWallNoteNotSeismic;
+    noteArgs = <String>[gate.toStringAsFixed(0)];
   } else if (floor == null) {
-    note =
-        'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي '
-        'معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ '
-        'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
-        'الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، '
-        'والبوابة ${ar(gate.toStringAsFixed(0))} مم هي شرط السمك الوحيد دلوقتي.';
+    noteKey = kWallNoteNoClearHeight;
+    noteArgs = <String>[gate.toStringAsFixed(0)];
   } else if (!stated) {
-    note =
-        'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
-        'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
-        'الصافي ${ar(clearStoreyHeightMm!.toStringAsFixed(0))}) بيتطبّق بدل '
-        'البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج '
-        '(${ar(gate.toStringAsFixed(0))} مم).';
+    noteKey = kWallNoteTakenAsSeismic;
+    noteArgs = <String>[
+      floor.toStringAsFixed(0),
+      clearStoreyHeightMm!.toStringAsFixed(0),
+      gate.toStringAsFixed(0),
+    ];
   } else {
-    note =
-        'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
-        'ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
-        'مم، والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
-        '(6-5-2-1-2-ج).';
+    noteKey = kWallNoteSeismic;
+    noteArgs = <String>[floor.toStringAsFixed(0), gate.toStringAsFixed(0)];
   }
   return WallThickness(
     gateMm: gate,
@@ -135,7 +147,8 @@ WallThickness wallThickness({
     stated: stated,
     governing: governing,
     governingClause: governingClause,
-    note: note,
+    noteKey: noteKey,
+    noteArgs: noteArgs,
   );
 }
 

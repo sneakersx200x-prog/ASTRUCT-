@@ -4066,6 +4066,12 @@ const Map<String, String> _ar = {
   'the fire rule 2-39': 'قاعدة الإطفاء ٢-٣٩',
   'table 2-26': 'جدول ٢-٢٦',
   'table 2-28': 'جدول ٢-٢٨',
+  // The four wall-thickness notes: the engine holds the keys now, so the same
+  // sentence reads in either language.
+  'cl 6-8-3-2 is not due: the wall is stated as not part of the seismic-resisting system (6-8-3-1(b)), so the only thickness condition is the simplified-method gate 6-5-2-1-2-ج: {0} mm': 'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة 6-5-2-1-2-ج: {0} مم.',
+  "cl 6-8-3-2 is not calculated: it needs the clear storey height hu, and the height beside it is the wall's total height. The two are not the same number - the sheet holds hw = 15000 (total) and hu = 2800 (clear) for the same wall - and taking the limit on the total asks 1.5 m of thickness for a 15 m wall. The limit is not printed until hu is there, and the gate {0} mm is the only thickness condition for now.": 'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، والبوابة {0} مم هي شرط السمك الوحيد دلوقتي.',
+  'cl 6-8-3-2 is taken as a stand-in: nobody said whether the wall is part of the seismic system, so the seismic floor {0} mm (0.1 x the clear height {1}) applies instead of the smaller gate. If the wall is stated as not seismic it goes back to the 6-5-2-1-2-ج gate ({2} mm).': 'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا لأ، فالحد الزلزالي {0} مم (٠٫١ × الارتفاع الصافي {1}) بيتطبّق بدل البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج ({2} مم).',
+  'cl 6-8-3-2 is due: the wall is part of the seismic system, so the critical-region thickness is not less than 0.1 x the clear storey height = {0} mm, and the simplified method is allowed from {1} mm (6-5-2-1-2-ج).': 'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = {0} مم، والطريقة المبسطة مسموحة من {1} مم بس (6-5-2-1-2-ج).',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
