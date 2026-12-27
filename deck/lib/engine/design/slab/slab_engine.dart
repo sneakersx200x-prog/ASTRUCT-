@@ -267,7 +267,11 @@ PanelResult designOneWayPanel({
   final ratio = otherSpanM <= 0
       ? 0.0
       : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
-  final twoWay = ratio < 2;
+  // 2-1-2-6-3-1 item 1 (printed p.6-7): two-way when the ratio is 2 or less, so
+  // a panel at exactly 2.00 takes the two-way list. This was a strict `<`, and
+  // the two-way designer below it already uses `<= 2.0` - the same panel got
+  // the one-way divisor here and a two-way design there.
+  final twoWay = ratio <= 2.0;
   final minThickness = slabMinThickness(
     spanMm: spanM * 1000,
     continuity: continuity,

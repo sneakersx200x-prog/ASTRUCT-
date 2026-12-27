@@ -493,7 +493,13 @@ panelThickness({
   // span/depth rule for a two-way slab, a/35 to a/45. This function applied the
   // two-way list to every panel, so a simply supported one-way slab was sized
   // at L/35 when the clause's floor is L/30: 30/35 = 0.857 of what it needs.
-  final twoWayPanel = b / a < kTwoWayRatioLimit;
+  // 2-1-2-6 definition 2 (printed p.6-4): a rectangular slab is one-way when
+  // the ratio of its longer to its shorter side «تزيد على ٢» - greater than 2.
+  // 2-1-2-6-3-1 item 1 (printed p.6-7): it is two-way when that ratio «تقل عن أو
+  // تساوي ٢» - 2 or less. So a panel at exactly 2.00 is TWO-WAY, and this
+  // comparison was a strict `<`, which gave it the one-way list (L/30 where the
+  // clause says a/35).
+  final twoWayPanel = b / a <= kTwoWayRatioLimit + 1e-9;
   final divisorList = twoWayPanel ? kSpanDepthDivisor : kOneWaySpanDepthDivisor;
   final ratio = a * 1000 / divisorList[shortContinuity.clamp(0, 2)];
   final floor = dynamicOrMovingLoads

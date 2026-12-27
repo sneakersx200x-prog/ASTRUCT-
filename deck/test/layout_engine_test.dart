@@ -136,6 +136,23 @@ void main() {
       expect(p.requiredMm, closeTo(p.ratioMm, 1e-6));
     });
 
+    test('a panel at exactly 2.00 is two-way, so it takes a/35 not L/30', () {
+      // 2-1-2-6 definition 2 (p.6-4): one-way when the ratio «تزيد على ٢»,
+      // greater than 2. 2-1-2-6-3-1 item 1 (p.6-7): two-way when it is «تقل عن
+      // أو تساوي ٢», 2 or less. A 5 x 10 m panel is therefore two-way, and the
+      // comparison here was a strict `<` that handed it the one-way list:
+      // 5000/30 = 166.7 mm where the clause asks 5000/35 = 142.9 mm.
+      final p = panelThickness(
+        shortSpanM: 5,
+        longSpanM: 10,
+        fyMpa: 400,
+        shortContinuity: 0,
+        longContinuity: 0,
+      );
+      expect(p.ratioMm, closeTo(5000 / 35, 1e-6));
+      expect(p.governedBy, 'a/35');
+    });
+
     test(
       'the a/divisor minimum governs when the equation comes out under it',
       () {
