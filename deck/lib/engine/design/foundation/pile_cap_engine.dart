@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../input/project/element_fields.dart';
+import '../../input/project/project.dart';
 import '../../input/text/l10n.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
@@ -172,6 +174,15 @@ class PileCapInput {
     maxAggregateMm: maxAggregateMm ?? this.maxAggregateMm,
     exposureWmaxMm: exposureWmaxMm,
   );
+
+  /// The same cap with the project's own service load filled in.
+  ///
+  /// The cap's two service rows - PILE CAPACITY against the allowable, and PILE
+  /// IN UPLIFT - are the only checks that read it, and both stay not computed
+  /// until it is entered: the ultimate load is not a service load, and the
+  /// engine will not divide it by a factor to make one.
+  PileCapInput withProjectFields(Project? project) =>
+      copyWith(psKn: kCapServiceLoadKN.read(project) ?? psKn);
   List<double> get pileX => [
     for (final f in pileFractions.take(pileCount)) f.$1 * lengthMm,
   ];
@@ -1047,11 +1058,15 @@ PileCapResult? designPileCap(PileCapInput input) {
           capacity: input.pileCapacityKn,
           demand: d.pileLoadMaxKn,
           note: trf(
-            'No service load: the allowable capacity is a service value and the '
-            'ultimate load is not one. Q max is {0} kN at the ultimate load. '
-            'Enter P_s (and M_s when there is a moment); converting P_u is a '
-            'guessed service load.',
-            [d.pileLoadMaxKn.toStringAsFixed(1)],
+            'No {0} ({1}): the allowable capacity is a service value and the '
+            'ultimate load is not one. Q max is {2} kN at the ultimate load. '
+            'Enter it on the cap screen; converting P_u is a guessed service '
+            'load.',
+            [
+              kCapServiceLoadKN.label,
+              kCapServiceLoadKN.unit,
+              d.pileLoadMaxKn.toStringAsFixed(1),
+            ],
           ),
         ),
       // cl. 6-7-5-1-3: a pile in uplift needs top steel for the tension moment.
@@ -1062,9 +1077,10 @@ PileCapResult? designPileCap(PileCapInput input) {
           name: tr('PILE IN UPLIFT'),
           verdict: CapVerdict.notComputed,
           unit: 'kN',
-          note: tr(
-            'No service pile load, so uplift cannot be read. The ultimate load '
-            'does not settle it either: uplift is a service phenomenon.',
+          note: trf(
+            'No {0} ({1}), so uplift cannot be read. The ultimate load does not '
+            'settle it either: uplift is a service phenomenon.',
+            [kCapServiceLoadKN.label, kCapServiceLoadKN.unit],
           ),
         )
       else if (d.noTension == true)
