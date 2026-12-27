@@ -193,6 +193,14 @@ String? beamLineRefusal(
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';
   }
+  // The exterior lines carry a wall, and a wall needs a weight per metre: the
+  // weight per square metre times the clear height it stands in. Either can be
+  // missing, and neither is a zero.
+  if (model.loads != null && model.wallLoadKNm == null) {
+    return 'the wall on the exterior lines has no line load yet: its weight per '
+        'square metre and the clear height it stands in are both inputs, and one '
+        'of them is not entered.';
+  }
   return null;
 }
 
@@ -246,10 +254,15 @@ BeamLineDesign? designBeamLineWithLoads(
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
-  // Exterior walls carry the wall load; an interior line carries none. The wall
-  // weight itself is null when the project has no loads, and the guard below
-  // returns before it is used.
-  final wall = exterior ? (model.wallLoadKNm ?? 0.0) : 0.0;
+  // Exterior walls carry the wall load; an interior line carries none.
+  //
+  // A wall whose weight is not known is not a zero. Zero says this line carries
+  // no wall, which is a different building: the beam comes out lighter than it
+  // is, and nothing on the page says so. An unknown wall weight leaves the line
+  // without a design, and `beamLineRefusal` says which input it is waiting for.
+  final double? wallLoad = model.wallLoadKNm;
+  if (exterior && wallLoad == null) return null;
+  final double wall = exterior ? wallLoad! : 0.0;
   final designLoad = model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;

@@ -41,12 +41,16 @@ class FrameLoadInputs {
     if (l == null) return null;
     final sdl = l.sdlKnm2;
     final live = l.liveKnm2;
-    if (sdl == null || live == null) return null;
+    // The wall's line load is one of the frame's loads. Null means its clear
+    // height is not known, and a frame loaded as though the exterior lines
+    // carried no wall is a frame for a lighter building.
+    final wall = l.wallKnm;
+    if (sdl == null || live == null || wall == null) return null;
     return FrameLoadInputs(
       slabDeadKnm2: l.slabSelfKnm2,
       finishesDeadKnm2: sdl,
       liveKnm2: live,
-      wallKnm: l.wallKnm,
+      wallKnm: wall,
       deadFactor: l.deadFactor,
       liveFactor: l.liveFactor,
     );

@@ -167,7 +167,13 @@ class AppState extends ChangeNotifier {
       r.inputs!,
       slabThicknessM: tSlab,
       wallKnm2: wall,
-      wallHeightM: LoadModel.reference(slabThicknessM: tSlab).wallHeightM,
+      // The wall's clear height is the storey height less the deepest beam on
+      // its line, and that beam depth comes from the frame's own answer
+      // (`beamDepthByJoint`). Until that map is wired the height is not known,
+      // and null is the honest value: the reference workbook's 2.96 m was a
+      // height for a building nobody described, and a wall weighed on it is a
+      // load for another building.
+      wallHeightM: null,
     );
   }
 

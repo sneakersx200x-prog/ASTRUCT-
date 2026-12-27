@@ -37,7 +37,7 @@ class LoadModel {
     LoadsInputs i, {
     required double slabThicknessM,
     required double wallKnm2,
-    required double wallHeightM,
+    required double? wallHeightM,
   }) {
     final f = i.finishes;
     final p = i.plaster;
@@ -66,9 +66,9 @@ class LoadModel {
   factory LoadModel.reference({double slabThicknessM = 0.14}) => LoadModel.of(
     referenceLoadsInputs(),
     slabThicknessM: slabThicknessM,
-    // His Loads C43 is 11.024 kN/m over a 2.96 m clear height. Until the
-    // wall's own weight is confirmed the app holds that line load as a weight
-    // and a height, so nothing designed before this input existed moves.
+    // His Loads C43 is 11.024 kN/m over a 2.96 m clear height. The reference
+    // model carries both numbers as he had them, and a test that uses this
+    // model is a test on his sheet, not on a project's own wall.
     wallKnm2: 11.024 / 2.96,
     wallHeightM: 2.96,
   );
@@ -98,10 +98,21 @@ class LoadModel {
   /// the clear height it stands in. One input and one product, so the beams,
   /// the frame and the load chain cannot weigh the same wall three ways.
   final double wallKnm2;
-  final double wallHeightM;
+
+  /// The clear height the wall stands in, in metres.
+  ///
+  /// Null when nobody has worked it out. It is the storey height less the
+  /// deepest beam meeting the wall's line, and the beam depth comes from the
+  /// frame - so a caller that does not hold the frame's answer passes null
+  /// rather than the reference workbook's 2.96 m, which was a height for a
+  /// building nobody described.
+  final double? wallHeightM;
 
   /// The wall line load on an exterior beam line, kN/m: his C43, computed.
-  double get wallKnm => wallKnm2 * wallHeightM;
+  /// Null while the clear height is not known: a wall weighed on a height
+  /// nobody worked out is a load for another building.
+  double? get wallKnm =>
+      wallHeightM == null ? null : wallKnm2 * wallHeightM!;
 
   /// The total dead load, kN/m2: the slab's own weight and the four inputs.
   double? get totalDeadKnm2 {
