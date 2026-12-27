@@ -20,7 +20,12 @@ void main() {
     final List<String> fresh = <String>[];
     for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
+      // The two dictionaries. A dictionary is where the Arabic belongs: the
+      // interface's is l10n.dart, and the report's is doc_l10n.dart, because a
+      // sheet carries its own language - a man reading the app in English may
+      // hand the page to an Arabic-speaking site engineer.
       if (e.path.endsWith('engine/input/text/l10n.dart')) continue;
+      if (e.path.endsWith('report/doc_l10n.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;
