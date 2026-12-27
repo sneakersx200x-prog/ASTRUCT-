@@ -108,6 +108,7 @@ void main() {
     expect(spacingFor(0, 8, capMm: 300, grid: BarGrid.setout25), 300);
   });
 
+
   test('the stair sheet passes the guard', () {
     final problems = sheetProblems(text, name: 'stair');
     expect(problems, isEmpty, reason: problems.join('\n'));
