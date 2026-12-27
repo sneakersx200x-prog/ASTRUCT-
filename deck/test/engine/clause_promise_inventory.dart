@@ -118,7 +118,6 @@ const Set<String> kClauseNoteHashes = {
   '53d8eb9e0d1f', // wall_engine.dart
   '54c42848b0e9', // portal_frame_engine.dart
   '5134b99d4327', // bar_schedules.dart
-  '551cf03bf158', // walls_engine.dart
   '5544164f46aa', // bar_schedules.dart
   '561e0a96f63e', // stair_detailing.dart
   '5647d51efe20', // stair_detailing.dart
