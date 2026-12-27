@@ -125,11 +125,26 @@ List<String> latinWords(String s) => RegExp(r'[A-Za-z]{2,}')
       // An identifier written with an underscore (f_y, K_lim, W_av) is one
       // symbol, not a word with a tail.
       outsideIsolation(s)
-          .replaceAll(RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'), ' '),
+          .replaceAll(RegExp(r'[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+'), ' ')
+          // A cell reference is a name too: `Tables!C101` is where the number
+          // comes from, and translating the sheet's name sends the reader to a
+          // sheet that does not exist.
+          .replaceAll(RegExp(r'[A-Za-z]+![A-Za-z0-9]+'), ' '),
     )
     .map((m) => m.group(0)!)
     .where((w) => !_symbols.contains(w))
     .toList();
+
+/// Two strings that read the same are the same line.
+///
+/// The page draws its numbers inside direction runs, and the dictionary does
+/// not: compared raw, every warning with a number in it looked missing. The
+/// marks are invisible on a device, so they are stripped on both sides before
+/// the comparison - the same rule the key guards follow.
+String _readable(String s) =>
+    s.replaceAll(RegExp('[\u2066-\u2069\u200E\u200F]'), '');
+
+bool _sameLine(String a, String b) => _readable(a) == _readable(b);
 
 final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
 
@@ -381,10 +396,10 @@ void main() {
     for (final w in expected.warnings) {
       final ar = trf(w.template, w.args);
       final en = fill(w.template, w.args);
-      if (!plan.any((s) => s == ar)) {
+      if (!plan.any((s) => _sameLine(s, ar))) {
         problems.add('the Arabic warning is not on the page: $ar');
       }
-      if (plan.any((s) => s == en)) {
+      if (plan.any((s) => _sameLine(s, en))) {
         problems.add('the English warning is still printed: $en');
       }
     }
@@ -395,10 +410,10 @@ void main() {
     for (final r in expected.reasons) {
       final ar = trf(r.template, r.args);
       final en = fill(r.template, r.args);
-      if (!why.any((s) => s == ar)) {
+      if (!why.any((s) => _sameLine(s, ar))) {
         problems.add('the Arabic reason is not on the page: $ar');
       }
-      if (why.any((s) => s == en)) {
+      if (why.any((s) => _sameLine(s, en))) {
         problems.add('the English reason is still printed: $en');
       }
     }

@@ -2117,8 +2117,8 @@ const Map<String, String> _ar = {
   'engineering origin (fewest supports among the edge directions of the plot)':
       'أصل هندسي (أقل عدد ركائز بين اتجاهات حواف الأرض)',
   'engineering origin (geometry)': 'أصل هندسي (الهندسة)',
-  'engineering origin (footing geometry), computed in minColumnSpacingM': 'أصل هندسي (هندسة القواعد)، محسوب في minColumnSpacingM',
-  'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart': 'الكود المصري 203-2025 جدول 4-1 (اتجاه واحد من 2:1) وlib/slab_two_way.dart',
+  'engineering origin (footing geometry), computed in minColumnSpacingM': 'أصل هندسي (هندسة القواعد)، محسوب في حقل تباعد الأعمدة',
+  'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart': 'الكود المصري 203-2025 جدول 4-1 (اتجاه واحد من 2:1) وفي حساب البلاطة ذات الاتجاهين',
   'engineering origin': 'أصل هندسي',
   'computed from your slope': 'محسوب من الميل اللي دخلته',
   'your input': 'مدخلك',
@@ -2138,7 +2138,7 @@ const Map<String, String> _ar = {
 
   // The labels the merged page prints: two source lines the engine builds at
   // the span limit and at the a/divisor floor, and the clause the floor names.
-  'cl 6-2-1-2-1 item 3 (p.6-4)': 'cl 6-2-1-2-1 فقرة 3 (ص.6-4)',
+  'cl 6-2-1-2-1 item 3 (p.6-4)': 'بند 6-2-1-2-1 فقرة 3 (ص.6-4)',
   'cl. 4-3-1-3-2, p. 4-66: spans under 6 m':
       'بند 4-3-1-3-2، ص. 4-66: بحور أقل من 6 م',
   'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-6 and p.6-8, a/35..45)': 'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-6 وص.6-8، a/35..45)',
