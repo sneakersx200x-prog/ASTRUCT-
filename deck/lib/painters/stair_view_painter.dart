@@ -74,10 +74,18 @@ class StairViewPainter extends CustomPainter {
   @visibleForTesting
   final List<double> paintedStrokePx = <double>[];
 
-  /// Where every label ended up, in pixels, for the test that holds the sheet
-  /// to its margins.
+  /// Where every label ended up, in pixels, and the text in it, for the test
+  /// that holds the sheet to its margins and to the lines.
   @visibleForTesting
   final List<Rect> paintedLabelRects = <Rect>[];
+  @visibleForTesting
+  final List<String> paintedLabelTexts = <String>[];
+
+  /// Every concrete and rebar line drawn, in pixels. A label that sits on one
+  /// of these is a label the line runs through - the fault that put `RISER 167`
+  /// along the riser it measures.
+  @visibleForTesting
+  final List<List<Offset>> paintedLines = <List<Offset>>[];
 
   Color _colour(SheetLayer l) => switch (l) {
     SheetLayer.rebar => t.steel,
@@ -139,6 +147,11 @@ class StairViewPainter extends CustomPainter {
     // Lines first, then the dimension lines, then the labels, so a label is
     // never buried under the line it belongs to.
     for (final SheetSeg s in view.segs) {
+      if (s.layer == SheetLayer.concrete ||
+          s.layer == SheetLayer.rebar ||
+          s.layer == SheetLayer.hidden) {
+        paintedLines.add(<Offset>[at(s.a), at(s.b)]);
+      }
       final Paint paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = _stroke(s.strong ? 0.5 : (s.dashed ? 0.25 : 0.35))
@@ -438,6 +451,7 @@ class StairViewPainter extends CustomPainter {
     }
     final Offset pulled = anchor + Offset(shiftX, shiftY);
     paintedLabelRects.add(box.shift(Offset(shiftX, shiftY)));
+    paintedLabelTexts.add(text);
     drawText(
       canvas,
       text,

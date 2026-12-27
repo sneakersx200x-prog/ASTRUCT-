@@ -109,3 +109,15 @@ which has not been looked at yet.
 
 Not started. The next run reads `building_frame.dart` first, writes the decision
 line above into a commit, and only then draws.
+
+## The guard that is not green yet: a label on a line
+
+Written and run, and it found one: on the plan, `2.37 m` sits across a step
+line. The check is the intersection of every label's box with every concrete,
+rebar and hidden line - a dimension may break its own dimension line (its
+background does that on purpose), but it may not break a structural one.
+
+It is not committed as a passing test, because it is not passing: the plan's run
+dimension has to move clear of the step lines before the guard can be turned on.
+The painter already records what the check needs (`paintedLabelRects`,
+`paintedLabelTexts`, `paintedLines`).
