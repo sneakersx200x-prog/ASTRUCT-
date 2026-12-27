@@ -9,11 +9,17 @@ name: Analyze
 # test. A check on the wrong branch is worse than no check, because it looks
 # like one.
 #
-# apps/mobile_app is deliberately not analysed here. Nothing builds it and
-# nothing tests it - it is the carried-over copy the engines were ported out of,
-# still in the tree while the port is finished. Analysing it would keep a copy
-# alive that no build reads; the answer to that copy is to delete it, not to
-# check it.
+# apps/mobile_app used to be left out on purpose: nothing built it and nothing
+# tested it, so it was a carried-over copy with no reader. That reasoning held
+# while nothing depended on it. It stopped holding when work arrived on that
+# tree: 240 tests that no run executed, so a patch could land there and no gate
+# would ever say whether it compiled or passed. A copy nobody checks is a copy
+# nobody can trust, and "we will delete it later" is not a test.
+#
+# The mobile_app job below is a RETIRING gate: it exists for as long as the
+# engines are still being moved out of that tree, and it goes when the tree
+# goes. Deleting apps/mobile_app deletes this job with it - do not replace it
+# with anything else.
 
 on:
   push:
@@ -92,4 +98,38 @@ jobs:
             exit 1
           fi
       - name: the deck's own tests
+        run: flutter test
+
+  # The carried-over app tree. The same two steps as the deck and nothing else:
+  # errors block, warnings are printed, then its own tests. It is here so a
+  # patch written against this tree is answered by a run instead of by hope.
+  mobile_app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: dependencies
+        run: flutter pub get
+      - name: analyze
+        run: |
+          set -euo pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1 || true
+          E=$(grep -c 'error •' analyze.txt || true)
+          W=$(grep -c 'warning •' analyze.txt || true)
+          I=$(grep -c 'info •' analyze.txt || true)
+          echo "errors=$E warnings=$W infos=$I"
+          if [ "$E" -ne 0 ]; then
+            echo "::error::$E analyzer errors"
+            grep 'error •' analyze.txt | head -20
+            exit 1
+          fi
+      - name: the carried-over app's own tests
         run: flutter test
