@@ -4167,6 +4167,12 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+  // The two sentences a source carries when the code is silent. They print on
+  // a card and in a report, so they live here and the engine passes the key.
+  'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':
+      'الكود ساكت عن طبقة الخرسانة العادية: الأبواب ١..٩ اتفحصت ومفيش باب عنها. المقاس عُرف تنفيذي، مش فحص كود',
+  'the 2025 code has no tank or silo chapter; the previous edition is not in our hands, so its silence is not checked':
+      'كود ٢٠٢٥ مالوش باب للخزانات ولا الصوامع؛ والطبعة السابقة مش في إيدينا فسكوتها مش متحقق',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
