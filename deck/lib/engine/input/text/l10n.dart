@@ -4200,6 +4200,23 @@ const Map<String, String> _ar = {
   'Results board': 'لوحة النتائج',
   'the concrete grade': 'رتبة الخرسانة',
   'the steel grade': 'رتبة الحديد',
+
+  'the project has no grid yet: no spans are entered':
+      'المشروع لسه من غير شبكة: مفيش بحور مدخلة',
+  'the aggregate inputs: the nominal maximum size, the type and the member it is checked in':
+      'مدخلات الركام: أقصى مقاس اسمي، والنوع، والعنصر اللي بيتفحص فيه',
+  'the seismic page: no zone, soil or ductility level is entered':
+      'صفحة الزلازل: مفيش منطقة ولا تربة ولا مستوى مطاولة مدخلين',
+  'the ductility level and the joint capacities the column design does not hand out':
+      'مستوى المطاولة وقدرات الوصلة، وتصميم الأعمدة مش بيطلعهم',
+  'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
+      'عدد الأسياخ في الصف لكل مقطع: الجدول بيطبع الأسياخ كنص، مش ترتيب صفوف',
+  'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
+      'صف الانحراف بعد التشطيبات مذكور (معادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح في الشيت، فمفيش رقم بيتقال',
+  'the seismic page: the overturning and sliding factors are not entered':
+      'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
+  'Preliminary-design tool. Not an execution approval.':
+      'أداة تصميم أولي، وليست موافقة تنفيذ.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
