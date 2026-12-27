@@ -19,6 +19,8 @@
 // at 25 mm for lightweight insulating plaster. So 25 mm of concrete plus 25 mm
 // of cement plaster reaches the 40 mm the column table asks for.
 
+import '../text/l10n.dart';
+
 enum PlasterType {
   none,
   cementMortar,
@@ -67,6 +69,14 @@ enum ExposureClass {
   final String label;
   final String printedRange;
 }
+
+/// The cover tables, by name. A table name is a reference the reader matches
+/// against his own copy of the code, so it is a key: an engine that stores the
+/// Arabic prints Arabic on an English page.
+const String kCoverTableSlab = 'table 2-25';
+const String kCoverTableBeam = 'table 2-26';
+const String kCoverTableColumn = 'table 2-28';
+const String kCoverTablePressure = 'table 2-7';
 
 class CoverField {
   const CoverField({
@@ -347,7 +357,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _slabTableName => '\u2068جدول 2-25\u2069';
+  String get _slabTableName => tr(kCoverTableSlab);
 
   String get _beamTableText => beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
@@ -355,14 +365,14 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-2, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _beamTableName => '\u2068جدول 2-26\u2069';
+  String get _beamTableName => tr(kCoverTableBeam);
 
   String get _columnTableText => switch (fireHours) {
     2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
 
-  String get _columnTableName => '\u2068جدول 2-28\u2069';
+  String get _columnTableName => tr(kCoverTableColumn);
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
@@ -410,8 +420,9 @@ class CoverInputs {
   String verdictLine(CoverField f) {
     if (prestressed) {
       return '${f.label}: prestressed member. The reinforced rows do not apply: '
-          'its fire rows are the lower block of \u2068جدول 2-25\u2069 and \u2068جدول 2-7\u2069, '
-          'neither of which is transcribed, so no fire verdict is claimed';
+          'its fire rows are the lower block of ${tr(kCoverTableSlab)} and '
+          '${tr(kCoverTablePressure)}, neither of which is transcribed, so no '
+          'fire verdict is claimed';
     }
     if (!f.fireValueTranscribed && f.key != 'footing') {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire row is transcribed at '

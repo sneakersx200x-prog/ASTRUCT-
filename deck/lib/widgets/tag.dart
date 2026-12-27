@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 /// Tiny outlined label such as "N.T.S." or "Max 6".
 class Tag extends StatelessWidget {
@@ -23,7 +24,7 @@ class Tag extends StatelessWidget {
         border: Border.all(color: color == null ? t.border : c.op(0.35)),
         color: color == null ? Colors.transparent : c.op(0.10),
       ),
-      child: Text(
+      child: AppText(
         text,
         maxLines: 1,
         style: ts(context, size: 10.5, weight: FontWeight.w600, color: c, spacing: 0.4, height: 1.1),

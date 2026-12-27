@@ -4,6 +4,7 @@ import '../painters/stacked_bar_painter.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 /// Material quantity tile: coloured icon, big figure, note line and a
 /// composition bar. Give it a fixed height from the parent.
@@ -63,7 +64,7 @@ class KpiCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
+                  child: AppText(
                     label,
                     maxLines: 1,
                     style: ts(context, size: 12.5, weight: FontWeight.w500, color: t.muted),
@@ -96,7 +97,7 @@ class KpiCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              AppText(
                 sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

@@ -1,0 +1,674 @@
+lib/engine/design/aggregate/aggregate_engine.dart	'البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
+lib/engine/design/aggregate/aggregate_engine.dart	const String kAggregatePage = 'p.2-3';
+lib/engine/design/aggregate/aggregate_engine.dart	const String kCoverFromBarTable = 'table 4-13';
+lib/engine/design/aggregate/aggregate_engine.dart	const String kCoverFromBondTable = 'table 4-13, by fcu';
+lib/engine/design/aggregate/aggregate_engine.dart	const String kCoverFromFireTables = 'tables 2-25 / 2-26 / 2-28';
+lib/engine/design/aggregate/aggregate_engine.dart	page: 'p.2-39',
+lib/engine/design/aggregate/aggregate_engine.dart	page: 'p.2-41',
+lib/engine/design/aggregate/aggregate_engine.dart	page: 'بند 2-3-4-4',
+lib/engine/design/aggregate/aggregate_engine.dart	static const String clause = 'جدول 4-13';
+lib/engine/design/aggregate/aggregate_engine.dart	static const String page = 'p.2-32';
+lib/engine/design/aggregate/aggregate_engine.dart	static const String page = 'p.2-41';
+lib/engine/design/aggregate/aggregate_engine.dart	static const String page = 'p.4-72';
+lib/engine/design/aggregate/aggregate_engine.dart	static const String table = 'جدول 2-21';
+lib/engine/design/aggregate/aggregate_engine.dart	static const String table = 'جدول 2-28';
+lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-25',
+lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-26',
+lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-28',
+lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-29',
+lib/engine/design/beam/beam_crack.dart	'the exposure section is not chosen: Table 4-11 gives four and the app does '
+lib/engine/design/beam/beam_design.dart	'(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
+lib/engine/design/beam/beam_design.dart	'The after-finishes deflection row is stated with Eqs 4-78 and 4-79 and quantity Eq 4-80, and '
+lib/engine/design/beam/beam_design.dart	'check for bearing (cl 4-2-4-1, p.4-49)',
+lib/engine/design/beam/beam_design.dart	'check for lateral slenderness (cl 6-3-1-7, p.6-38)',
+lib/engine/design/beam/beam_design.dart	? '$carried · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)'
+lib/engine/design/beam/beam_engine.dart	'(cl 4-2-4-1, p.4-49)';
+lib/engine/design/beam/beam_engine.dart	'(cl 4-2-4-1, p.4-49), $area: $tail$assumed';
+lib/engine/design/beam/beam_engine.dart	'(cl 6-3-1-7, p.6-38)';
+lib/engine/design/beam/beam_engine.dart	'(cl 6-3-1-7, p.6-38): $tail';
+lib/engine/design/beam/beam_engine.dart	'(ratio ${(q / qUmax).toStringAsFixed(2)}, Eq 4-27): the section is too small in shear',
+lib/engine/design/beam/beam_engine.dart	'carry the excess, q_su = q_u − q_cu (Eq 4-33)',
+lib/engine/design/beam/beam_engine.dart	'p.6-84; it does not apply to beams',
+lib/engine/design/beam/beam_engine.dart	'printed p.6-39: a flange thinner than half the web is not a '
+lib/engine/design/beam/beam_engine.dart	'shear links on this row are not a design (torsion, cl 4-2-3, p.4-43)';
+lib/engine/design/beam/beam_engine.dart	: 'q_u > q_cu (Eq 4-29): the concrete is cracked, and the stirrups '
+lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (د), p.6-86'
+lib/engine/design/beam/beam_engine.dart	? 'q_u ≤ q_cu (Eq 4-29): the concrete alone carries the shear'
+lib/engine/design/beam/beam_engine.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
+lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+lib/engine/design/beam/panelled_beams.dart	'(6-2-1-4 p.6-10).',
+lib/engine/design/beam/panelled_beams.dart	'1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution '
+lib/engine/design/beam/panelled_beams.dart	'6-2-4 p.6-16 prints no coefficient for a perimeter beam. The '
+lib/engine/design/beam/panelled_beams.dart	'C.P. table of Dr Shaker El-Beheiry p.178 supplies the '
+lib/engine/design/beam/panelled_beams.dart	'Grashoff formulas apply. 6-2-4 p.6-16 prints no rule.',
+lib/engine/design/beam/panelled_beams.dart	'PRACTICE | Dr Shaker El-Beheiry p.178 (lecture 2 slide 45): '
+lib/engine/design/beam/panelled_beams.dart	'The code minimum is the ratio of 6-2-1-2-3 pp.6-6 to 6-7, which the app '
+lib/engine/design/beam/panelled_beams.dart	'The factors are 3-2-1-1 p.3-2: $factors. 6-2-4 p.6-16 prints no '
+lib/engine/design/beam/panelled_beams.dart	'coefficients. 6-2-4 p.6-16 prints no rule.'
+lib/engine/design/beam/panelled_beams.dart	'crossing beam. Not printed in 6-2-4 p.6-16.',
+lib/engine/design/beam/panelled_beams.dart	'floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) '
+lib/engine/design/beam/panelled_beams.dart	'grid on slide 4 and prints no coefficients; 6-2-4 p.6-16 is silent.',
+lib/engine/design/beam/panelled_beams.dart	'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
+lib/engine/design/beam/panelled_beams.dart	'p.4-72. The load factors are 3-2-1-1 p.3-2: $factors.',
+lib/engine/design/beam/panelled_beams.dart	'q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: the '
+lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
+lib/engine/design/column/column_seismic_detail.dart	'cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87',
+lib/engine/design/column/column_seismic_detail.dart	'frames and cl 6-8-2-3-2 for adequate ones. cl 6-8-2-1, p.6-81 '
+lib/engine/design/column/column_seismic_detail.dart	'item (و) on p.6-87 sends the column\'s tie requirements to the '
+lib/engine/design/column/column_seismic_detail.dart	: 'Adequate ductility - cl 6-8-2-3-2, p.6-87',
+lib/engine/design/column/column_seismic_detail.dart	? 'Limited ductility - cl 6-8-2-2-3, p.6-84'
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-1-3, p.6-80',
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-1-3, p.6-80, naming 6-1-7',
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-2-3, p.6-84',
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (أ), p.6-87',
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ب), p.6-87',
+lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]',
+lib/engine/design/foundation/footing_engine.dart	'Eq 4-66, p.4-50; beta 0.75 in tension, Table 4-8, p.4-53)'
+lib/engine/design/foundation/footing_engine.dart	'compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, '
+lib/engine/design/foundation/footing_engine.dart	'p.4-53)'
+lib/engine/design/foundation/footing_engine.dart	'tension (cl 4-2-5-1, Eq 4-66, p.4-50; beta 0.75, Table 4-8, '
+lib/engine/design/foundation/footing_engine.dart	return 'Table 4-13, p 4-72, general column (class $exposureClass)';
+lib/engine/design/foundation/pile_cap_engine.dart	'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel '
+lib/engine/design/foundation/pile_cap_engine.dart	note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
+lib/engine/design/foundation/pile_cap_engine.dart	note: trf('As {0} mm², against Mu,max of Table 4-1.', [
+lib/engine/design/frame/frame_joint_checks.dart	'columns is clause 6-8-2-2-3 (p.6-84), which asks about stirrup '
+lib/engine/design/frame/frame_joint_checks.dart	'governed by clause 6-8-2-3-2 (p.6-87), whose stirrup spacings '
+lib/engine/design/frame/frame_joint_checks.dart	const String page = 'p.6-84';
+lib/engine/design/frame/frame_joint_checks.dart	this.page = 'p.6-87',
+lib/engine/design/frame/joint_shear.dart	const source = 'Q_ujh — clause 6-6-2، PDF p. 256';
+lib/engine/design/frame/joint_shear.dart	const source = 'Table 6-15، PDF p. 258';
+lib/engine/design/frame/joint_shear.dart	const source = 'clause 6-6-2، PDF p. 256 (نص صيغة Qju لسه مش عندي)';
+lib/engine/design/frame/joint_shear.dart	source: 'Eq 6-58، PDF p. 257',
+lib/engine/design/frame/joint_shear.dart	source: 'Eq 6-63a/b، PDF p. 282',
+lib/engine/design/frame/joint_shear.dart	source: 'Eq 6-64، PDF p. 283',
+lib/engine/design/frame/joint_shear.dart	source: 's5، PDF p. 282',
+lib/engine/design/frame/portal_frame_engine.dart	reason = 'the beam section is over its maximum shear stress, Eq 4-27';
+lib/engine/design/frame/seismic_frame_geometry.dart	'cl 6-8-2-1(أ) p.6-81: الشرط إن المسافة بين محور الكمرة ومنتصف قطاع '
+lib/engine/design/frame/seismic_frame_geometry.dart	'cl 6-8-2-1(ب) p.6-81: needs the beam width, the beam depth and the '
+lib/engine/design/frame/seismic_frame_geometry.dart	'cl 6-8-2-1(ب) p.6-81: عرض الكمرة ${beamWidthMm.toStringAsFixed(0)} مم '
+lib/engine/design/layout/layout_engine.dart	'(p.4-65) governs and the thickness rule used here does not apply.',
+lib/engine/design/layout/layout_engine.dart	'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart',
+lib/engine/design/layout/layout_engine.dart	'Panel at bay {0}-{1} is {2}:1, over {3}:1. It would be designed one-way, where ECP 203-2025 Table 4-10 '
+lib/engine/design/layout/layout_engine.dart	'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)',
+lib/engine/design/layout/layout_engine.dart	'cl. 4-3-1-3-2, p. 4-66: spans under 6 m',
+lib/engine/design/layout/layout_engine.dart	'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity) for a two-way panel, cl. 6-2-1-2-1 item 2 (p. 6-4, L/30 to L/40) for a one-way one, and never below the 80 mm of cl. 6-2-1-2-1 item 3. The conditions are spans under 6 m, '
+lib/engine/design/layout/layout_engine.dart	'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of '
+lib/engine/design/layout/layout_engine.dart	? 'Eq 4-82'
+lib/engine/design/layout/layout_engine.dart	bool eq482Applicable,
+lib/engine/design/layout/layout_engine.dart	clause: 'cl. 6-2-1-3-2',
+lib/engine/design/layout/layout_engine.dart	eq482Applicable: eq482Applicable,
+lib/engine/design/layout/layout_engine.dart	eq482Applicable: false,
+lib/engine/design/layout/layout_engine.dart	final eq482Applicable = a < kCodeSpanLimitM && b < kCodeSpanLimitM;
+lib/engine/design/layout/layout_engine.dart	final eqUsed = eq482Applicable ? eq : 0.0;
+lib/engine/design/loads/combination_engine.dart	'(الزلزالي ÷ 1.40: 8-1-1-أ ص.108)',
+lib/engine/design/loads/combination_engine.dart	'الرياح والزلزال مش في تركيبة واحدة (203 ص.3-2: «ولا يجوز الجمع بين '
+lib/engine/design/loads/combination_engine.dart	page: 'pp.3-2 to 3-4',
+lib/engine/design/loads/combination_engine.dart	static const String page = 'pp.3-2 to 3-4';
+lib/engine/design/misc/column_interaction.dart	'minimum (cl. 6-4-7(a), p.6-55)';
+lib/engine/design/misc/column_interaction.dart	static const String page = 'p.6-55';
+lib/engine/design/misc/water_section_engine.dart	'${tv.toStringAsFixed(0)} mm, eta = ${waterEtaFromTable(tv)} from Table (4-16), p.4-75',
+lib/engine/design/punching/punching_engine.dart	gf = 1 / (1 + (2 / 3) * math.sqrt(b1 / b2)); // M290, Eq 6-20
+lib/engine/design/punching/punching_engine.dart	gv = 1 - gf; // M291, Eq 6-21
+lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
+lib/engine/design/seismic/seismic_detailing.dart	'المطاولية المحدودة من جدول (8-8) ص.155، والنسبة من البند 6-8-2-1 ص.6-81.';
+lib/engine/design/seismic/seismic_detailing.dart	page: 'p.6-83, p.6-84',
+lib/engine/design/seismic/seismic_detailing.dart	page: 'p.6-84',
+lib/engine/design/seismic/seismic_detailing.dart	page: 'p.6-86, p.6-87',
+lib/engine/design/seismic/seismic_detailing.dart	page: 'p.6-87',
+lib/engine/design/seismic/seismic_detailing.dart	return 'البند 6-8-2-1 بيربط R بالالتزام باشتراطات $clauses، و'
+lib/engine/design/seismic/seismic_engine.dart	' — جدول (8-2-a) p.116',
+lib/engine/design/seismic/seismic_engine.dart	'${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
+lib/engine/design/seismic/seismic_engine.dart	'(8-16 p.136)',
+lib/engine/design/seismic/seismic_engine.dart	'(8-18 p.138)',
+lib/engine/design/seismic/seismic_engine.dart	'(8-7-3-3 p.139) مش منفّذ هنا.',
+lib/engine/design/seismic/seismic_engine.dart	'(8-8-2-4 p.151)',
+lib/engine/design/seismic/seismic_engine.dart	'(8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)',
+lib/engine/design/seismic/seismic_engine.dart	'(جدول 8-3 p.123)',
+lib/engine/design/seismic/seismic_engine.dart	'(جدول 8-7 p.134)',
+lib/engine/design/seismic/seismic_engine.dart	'(ملحق 8-ب p.156)',
+lib/engine/design/seismic/seismic_engine.dart	'1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). '
+lib/engine/design/seismic/seismic_engine.dart	'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.126'
+lib/engine/design/seismic/seismic_engine.dart	'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+lib/engine/design/seismic/seismic_engine.dart	'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
+lib/engine/design/seismic/seismic_engine.dart	'The a_g typed matches table (8-2-a) p.116 for this governorate.',
+lib/engine/design/seismic/seismic_engine.dart	'a_g = ${_g(ag!)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
+lib/engine/design/seismic/seismic_engine.dart	'a_g = ${_g(ag)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
+lib/engine/design/seismic/seismic_engine.dart	'a_g typed = ${_g(ag)} g · table (8-2-a) p.116 = ${_g(table)} g · '
+lib/engine/design/seismic/seismic_engine.dart	'p.126',
+lib/engine/design/seismic/seismic_engine.dart	'p.130',
+lib/engine/design/seismic/seismic_engine.dart	'p.134',
+lib/engine/design/seismic/seismic_engine.dart	'p.137',
+lib/engine/design/seismic/seismic_engine.dart	'p.155',
+lib/engine/design/seismic/seismic_engine.dart	'p.6-81',
+lib/engine/design/seismic/seismic_engine.dart	'table 8-7',
+lib/engine/design/seismic/seismic_engine.dart	'the a_g typed from the map (figure 8-1 p.118).',
+lib/engine/design/seismic/seismic_engine.dart	'which is what clause 8-4-1-4 p.117 asks: design on the maximum '
+lib/engine/design/seismic/seismic_engine.dart	'ψ_EI = ${_n(psi, 2)} (منشآت عامة، جدول 8-7 p.134) وده **مش** اختيار '
+lib/engine/design/seismic/seismic_engine.dart	'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
+lib/engine/design/seismic/seismic_engine.dart	'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
+lib/engine/design/seismic/seismic_engine.dart	'الخوازيق R = ${_n(pileR, 1)} (8-8-2-6 p.152)',
+lib/engine/design/seismic/seismic_engine.dart	'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
+lib/engine/design/seismic/seismic_engine.dart	'بلاطة مسطحة داخل إطار بمطاولية كافية — ممنوع بالنص (6-8-2-3 p.6-86). '
+lib/engine/design/seismic/seismic_engine.dart	'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 · '
+lib/engine/design/seismic/seismic_engine.dart	'محتاج تحليل ديناميكي زمني (8-4-3 p.126).',
+lib/engine/design/seismic/seismic_engine.dart	'والحد ${_n(ro, 2)} (8-8-2-4 p.151)',
+lib/engine/design/seismic/seismic_engine.dart	'والنوع (2) مع بعض (8-4-2-1-3 p.120). اتحسب الاتنين: '
+lib/engine/design/seismic/seismic_engine.dart	'وعدد الأدوار $storeyCount (8-7-3-2-2 p.137)',
+lib/engine/design/seismic/seismic_engine.dart	clause: 'table 8-8',
+lib/engine/design/seismic/seismic_engine.dart	const String kSeismicElementGapMessage = 'the element forces from the earthquake are not computed here: the module gives the storey forces (F_i and V_i) and nothing more. Distributing them on the resisting elements needs the frame analysis with the real stiffnesses (8-7-3-2-3 p.137), and that is not implemented.';
+lib/engine/design/seismic/seismic_engine.dart	const String kSeismicIrregularMessage = 'the building is irregular - the simplified method is refused by the text, and the alternative, a multi-mode analysis (8-7-3-3 p.139), is not implemented here. There is no base shear, no distribution and no drift from this module.';
+lib/engine/design/seismic/seismic_engine.dart	need(i.importance != null, 'Importance group', 'table 8-9', 'p.149');
+lib/engine/design/seismic/seismic_engine.dart	need(i.regularInPlan != null, 'Regularity in plan', '8-6-3-2', 'p.129');
+lib/engine/design/seismic/seismic_engine.dart	need(i.soil != null, 'Soil class', '8-4-2-2', 'p.123');
+lib/engine/design/seismic/seismic_engine.dart	need(i.spectralType != null, 'Spectral type (1) or (2)', '8-4-2-1-3', 'p.120');
+lib/engine/design/seismic/seismic_engine.dart	need(i.storeys.isNotEmpty, 'Storeys with their loads', '8-7-1', 'p.134');
+lib/engine/design/seismic/seismic_engine.dart	need(i.system != null, 'Structural system', 'table 8-8', 'p.155');
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.116',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.123',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.126',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.134',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.136',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.137',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.138',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.150',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.151',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.152',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.154',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.155',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.156',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.157',
+lib/engine/design/seismic/seismic_engine.dart	page: 'p.6-86',
+lib/engine/design/seismic/seismic_engine.dart	printed: 'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
+lib/engine/design/seismic/seismic_engine.dart	}} (8-8-2-2 p.150–151)',
+lib/engine/design/slab/ribbed_slab.dart	'6-2-1-1-1 p.6-3: the greater of the clear span plus the slab thickness '
+lib/engine/design/slab/ribbed_slab.dart	'CODE | 6-2-2-2 pp.6-14, 6-15: live load 3 kN/m² or less, one transverse '
+lib/engine/design/slab/ribbed_slab.dart	'The blocks are not effective statically (6-2-2-1 p.6-14), so the '
+lib/engine/design/slab/ribbed_slab.dart	'p.6-15 asks for a bearing of at least '
+lib/engine/design/slab/ribbed_slab.dart	'space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per '
+lib/engine/design/slab/ribbed_slab.dart	: '6-2-3 p.6-15';
+lib/engine/design/slab/ribbed_slab.dart	? '6-2-2-1 p.6-14'
+lib/engine/design/slab/ribbed_slab.dart	RibbedSupportState.continuous => 'Eq [6-2] p.6-5',
+lib/engine/design/slab/ribbed_slab.dart	RibbedSupportState.endSpan => 'Eq [6-3] p.6-5',
+lib/engine/design/slab/ribbed_slab.dart	RibbedSupportState.simplySupported => 'no support moment: 6-4-a p.6-5',
+lib/engine/design/slab/ribbed_slab.dart	clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(1)',
+lib/engine/design/slab/ribbed_slab.dart	clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(2)',
+lib/engine/design/slab/ribbed_slab.dart	clause: 'Eq 6-2 p.6-5',
+lib/engine/design/slab/ribbed_slab.dart	clause: 'Eq 6-3 p.6-5',
+lib/engine/design/slab/ribbed_slab.dart	clause: 'Eq 6-4-a p.6-5',
+lib/engine/design/slab/ribbed_slab.dart	clause: 'clause 3 p.6-5',
+lib/engine/design/slab/slab_deflection.dart	'${limitTotalMm.toStringAsFixed(1)} mm (L/250, Eq 4-74)';
+lib/engine/design/slab/slab_deflection.dart	'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',
+lib/engine/design/slab/slab_deflection.dart	'the design carries none at the section Eq 4-73 names',
+lib/engine/design/slab/slab_engine.dart	: 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
+lib/engine/design/slab/slab_engine.dart	: 'Slabs!M13; the comparison is cover against the greater of Tables 2-1 to 2-3 and Table 2-25, cl 2-4-4-3-2-1',
+lib/engine/design/slab/slab_engine.dart	: 'Tables 2-1 to 2-3 for the exposure class; the cover card holds it',
+lib/engine/design/slab/slab_engine.dart	clause: 'cl. 6-2-1-2-1 and the span/depth rule that set it',
+lib/engine/design/slab/slab_engine.dart	return '$base · Table 4-10 lets the deflection calculation be skipped at '
+lib/engine/design/slab/slab_engine.dart	return '$base · the deflection calculation is not waived: Table 4-10 '
+lib/engine/design/slab/slab_thickness_path.dart	'$failedCondition did not hold, so Eq 4-82 does not apply.$floor';
+lib/engine/design/slab/slab_thickness_path.dart	'Eq 4-82 asks less'
+lib/engine/design/slab/slab_thickness_path.dart	'thickness at least 100 mm or Eq 4-82, whichever is greater',
+lib/engine/design/slab/slab_thickness_path.dart	'under the ${equationFloorMm!.toStringAsFixed(1)} mm Eq 4-82 gives '
+lib/engine/design/slab/slab_thickness_path.dart	: 'Eq 4-82, cl. 4-3-1-3-2, its five readable conditions standing')
+lib/engine/design/slab/slab_thickness_path.dart	: 'the span/depth ratio, cl. 6-2-1-3-2';
+lib/engine/design/slab/slab_thickness_path.dart	? ' The span/depth minimum governs: Eq 4-82 gives '
+lib/engine/design/slab/slab_thickness_path.dart	? 'the span/depth minimum, cl. 6-2-1-3-2, which holds بأية حال; '
+lib/engine/design/slab/slab_thickness_path.dart	return 't = $t mm by Eq 4-82 (cl. $clauseRef, p $clausePage), its five '
+lib/engine/design/slab/slab_two_way.dart	'(pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and '
+lib/engine/design/slab/slab_two_way.dart	'5 kN/m2 and this model is at 2. The code route, Eq 4-82 and '
+lib/engine/design/slab/slab_two_way.dart	'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 '
+lib/engine/design/slab/slab_two_way.dart	'Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The '
+lib/engine/design/stair/stair_deflection.dart	'${applies ? '' : ', table 4-10 does not apply to this span'}';
+lib/engine/design/stair/stair_deflection.dart	'(${_iso(tableRatio.toStringAsFixed(0))} من جدول 4-10'
+lib/engine/design/stair/stair_deflection.dart	'(${tableRatio.toStringAsFixed(0)} from table 4-10 '
+lib/engine/design/stair/stair_detailing.dart	'(item c on 4-51), Eq 4-66 {2} mm, {3}, at phi {4} mm, f_y {5} and '
+lib/engine/design/stair/stair_detailing.dart	'(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
+lib/engine/design/stair/stair_detailing.dart	'- ECP p.3-5, Eq 3-15',
+lib/engine/design/stair/stair_detailing.dart	'5 phi 8 per metre, reference p.184 (practice); the greater of it '
+lib/engine/design/stair/stair_detailing.dart	'EXEMPT BY TABLE 4-10 {0}. The deemed-to-satisfy ratio governs, so no '
+lib/engine/design/stair/stair_detailing.dart	'Eq 4-66 (4-50) with the 90 deg factor of table 4-7 (4-52), '
+lib/engine/design/stair/stair_detailing.dart	'Eq 4-66 (4-50), minimum item c (4-51). gamma_s 1.15 · gamma_c 1.50 '
+lib/engine/design/stair/stair_detailing.dart	'Eq 4-66 (4-50): Ld is developed from the support face. '
+lib/engine/design/stair/stair_detailing.dart	'Eq 4-66 (4-50); detailing practice',
+lib/engine/design/stair/stair_detailing.dart	'Eq 4-66)',
+lib/engine/design/stair/stair_detailing.dart	'Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4-69) '
+lib/engine/design/stair/stair_detailing.dart	'Lc/10 for its waist (reference p.27: practice, not a clause), and '
+lib/engine/design/stair/stair_detailing.dart	'Ld is developed from the support face, Eq 4-66 (4-50); the hook '
+lib/engine/design/stair/stair_detailing.dart	'NOT CALCULATED the exposure section of table 4-11 (p.4-68) is not '
+lib/engine/design/stair/stair_detailing.dart	'NOT CALCULATED {0}, so table 4-10 does not exempt this member and '
+lib/engine/design/stair/stair_detailing.dart	'Reference pp.200, 202: a beam at floor level carries the stair even '
+lib/engine/design/stair/stair_detailing.dart	'The cranks are practice, the anchorage is Eq 4-66.',
+lib/engine/design/stair/stair_detailing.dart	'anchorage is Eq 4-66, and the down-turn at the free end has no '
+lib/engine/design/stair/stair_detailing.dart	'bend, 0.75 Ld, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
+lib/engine/design/stair/stair_detailing.dart	'cl. 3-4-1 requires the calculation: total deflection under all '
+lib/engine/design/stair/stair_detailing.dart	'cover class of tables 2-1 to 2-3 is a different classification and '
+lib/engine/design/stair/stair_detailing.dart	'factor 0.75 is table 4-7.',
+lib/engine/design/stair/stair_detailing.dart	'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
+lib/engine/design/stair/stair_detailing.dart	'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
+lib/engine/design/stair/stair_detailing.dart	'moment of 6-2-1-2-1 to 6-2-1-2-3; Ld Eq 4-66 (4-50)',
+lib/engine/design/stair/stair_detailing.dart	'p.184) and ${codeMin.toStringAsFixed(0)} mm2/m '
+lib/engine/design/stair/stair_detailing.dart	'reference p.27, S2 Cantilever: practice, not a code clause',
+lib/engine/design/stair/stair_detailing.dart	'span/h = {0} against {1} ({2} from table 4-10'
+lib/engine/design/stair/stair_detailing.dart	'table 4-9 has no column at f_y {0} (the page sends it to '
+lib/engine/design/stair/stair_detailing.dart	'table 4-9 {0} mm',
+lib/engine/design/stair/stair_detailing.dart	'two bars per step, reference p.184; the area is the per-step '
+lib/engine/design/stair/stair_detailing.dart	'two bars per step, reference p.184; the per-step moment is the '
+lib/engine/design/stair/stair_detailing.dart	'{0} {1} against w_max = {2} (section {3} of table 4-11, p.4-68), on '
+lib/engine/design/stair/stair_detailing.dart	'{0} {1}, so table 4-10 does not exempt this member and cl. 3-4-1 is '
+lib/engine/design/stair/stair_detailing.dart	'جدول 4-9 فيه {0} mm',
+lib/engine/design/stair/stair_detailing.dart	'جدول 4-9 مفيهوش عمود عند f_y {0} (الصفحة بتحوّله لمعادلة 4-66)',
+lib/engine/design/stair/stair_detailing.dart	source: 'cl. 4-2-1-2-1, Eq [4-1] on printed 4-4 (PDF 84): '
+lib/engine/design/stair/stair_detailing.dart	source: 'table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)',
+lib/engine/design/stair/stair_detailing.dart	source: 'table 4-10 on printed 4-65 (PDF 145), read on the total depth; '
+lib/engine/design/stair/stair_detailing.dart	source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
+lib/engine/design/stair/stair_detailing.dart	source: tr('2 phi 10 per step, reference p.187 (practice)'),
+lib/engine/design/stair/stair_detailing.dart	source: tr('Eq 4-66 (4-50); the bend factor 0.75 is table 4-7'),
+lib/engine/design/stair/stair_engine.dart	'Lc / 10, reference p.27: practice, not a code clause',
+lib/engine/design/stair/stair_shear.dart	'المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة أفقية: دي '
+lib/engine/design/torsion/torsion_engine.dart	'(e), p.4-44, refers to it - both are real, but the table is what '
+lib/engine/design/torsion/torsion_engine.dart	'T${minLongBar.toStringAsFixed(0)} (p. 4-47). The section is not detailed, not redesigned quietly',
+lib/engine/design/torsion/torsion_engine.dart	'Table (4-5) on printed p.4-45, under cl 4-2-3-3, prints '
+lib/engine/design/torsion/torsion_engine.dart	'Table 4-5',
+lib/engine/design/torsion/torsion_engine.dart	'Table 4-9',
+lib/engine/design/torsion/torsion_engine.dart	'coefficient is printed again in Eq. 4-28, p.4-18, and cl 4-2-3-2 '
+lib/engine/design/torsion/torsion_engine.dart	'has not been read, so no clause number is claimed: p.4-47 was read as '
+lib/engine/design/torsion/torsion_engine.dart	'only, and the item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses '
+lib/engine/design/torsion/torsion_engine.dart	'p. 4-47',
+lib/engine/design/torsion/torsion_engine.dart	'under the 8 mm of Table 4-5: fewer, larger bars are needed, and the design refuses rather than '
+lib/engine/design/torsion/torsion_engine.dart	const TorsionSource.clause('Eq. 4-27, Table 4-3', page: '4-19'),
+lib/engine/design/torsion/torsion_engine.dart	const TorsionSource.clause('p. 4-47', page: '4-47'),
+lib/engine/design/walls/wall_engine.dart	'${sixFive!.floorGoverns ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}), '
+lib/engine/design/walls/wall_engine.dart	'1 % - 6-8-3-3-2 (ties item), p.6-91';
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-1 asks 0.25 % = ${_n(seismic.verticalSeismicMm2)} mm2 (p.6-91)';
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-1, p.6-91: >= 10 mm and <= 200 mm';
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-1, p.6-91: bar >= 10 mm, spacing <= 200 mm';
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-2 asks 0.25 % (p.6-91). Not checked against a provided area: '
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-2, p.6-91: >= 10 mm and <= 200 mm';
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-2, p.6-91: bar >= 10 mm, spacing <= 200 mm';
+lib/engine/design/walls/wall_engine.dart	'6-8-3-3-3, p.6-91. The clause prints no ratio for it and the engine '
+lib/engine/design/walls/wall_engine.dart	'FAIL ${_n(w.puKn!)} > ${_n(capacityKn ?? 0)} kN (Eq 6-56, p 6-61)';
+lib/engine/design/walls/wall_engine.dart	'FAIL λ ${lambda.toStringAsFixed(2)} > ${_n(lambdaLimit)} (Table 6-1)';
+lib/engine/design/walls/wall_engine.dart	'REVIEW: enter t, L and rho | 6-5-2-2-1, p.6-61';
+lib/engine/design/walls/wall_engine.dart	'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
+lib/engine/design/walls/wall_engine.dart	'are 6-38 and 6-39, p.6-46)';
+lib/engine/design/walls/wall_engine.dart	'm2 - the vertical steel is over 1 % (6-8-3-3-2, p.6-91)';
+lib/engine/design/walls/wall_engine.dart	'vertical steel (6-5-2-2-1, p.6-61)';
+lib/engine/design/walls/wall_engine.dart	'vertical steel (6-5-2-2-1, p.6-61). Enter the concentrated bars at the '
+lib/engine/design/walls/wall_engine.dart	capacityCheck = 'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
+lib/engine/design/walls/wall_engine.dart	seismicHorizontalCheck = 'REVIEW: enter t and L | 6-8-3-3-2, p.6-91';
+lib/engine/design/walls/wall_engine.dart	seismicTieCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91';
+lib/engine/design/walls/wall_engine.dart	seismicVerticalCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-1, p.6-91';
+lib/engine/design/walls/walls_engine.dart	' · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" : "بند 6-5-2-2"}'
+lib/engine/design/walls/walls_engine.dart	' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
+lib/engine/design/walls/walls_engine.dart	' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند 6-8-3-5 بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
+lib/engine/design/walls/walls_engine.dart	' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (p.6-80 وp.6-93)'
+lib/engine/design/walls/walls_engine.dart	' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده (p.6-91)'
+lib/engine/design/walls/walls_engine.dart	' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
+lib/engine/design/walls/walls_engine.dart	' · سطر μ = ${fmt(mu, 2)}٪ في جدول 2-29 (p.2-41)',
+lib/engine/design/walls/walls_engine.dart	' · مفيش بند تفصيلي للحوائط القصيرة بعد p.6-80'
+lib/engine/design/walls/walls_engine.dart	'${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} ك.ن أقل من 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن (6-8-3-5-ب، p.6-93)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} ك.ن ≥ 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن، فالشرط اللي بيسمح بإهمالها مش متحقق (6-8-3-5-ب، p.6-93)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+lib/engine/design/walls/walls_engine.dart	'${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} ١٠ مم'
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (أ) p.6-91: الأفقي الموزع الكلي ≥ ٠٫٢٥٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
+lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2-ج p.6-91',
+lib/engine/design/walls/walls_engine.dart	'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
+lib/engine/design/walls/walls_engine.dart	'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول 6-14، p.6-62) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
+lib/engine/design/walls/walls_engine.dart	'δ = ${fmt(delta)} مم من 6-37-أ وMadd = ${fmt(madd, 1)} ك.ن.م من 6-36 — الحائط نحيف في مبنى مقيد جانبياً (6-4-5-2 p.6-45 و6-46)',
+lib/engine/design/walls/walls_engine.dart	'المدة لازم واحدة من أعمدة جدول 2-29: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
+lib/engine/design/walls/walls_engine.dart	'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من ٠٫٤٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
+lib/engine/design/walls/walls_engine.dart	'على جانبي الحائط · 6-8-3-3-2-ج p.6-91 · '
+lib/engine/design/walls/walls_engine.dart	'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول 4-13 p.4-72',
+lib/engine/design/walls/walls_engine.dart	'لكل نهاية · البند 6-8-3-3-3 p.6-91 (أ/ب/ج)',
+lib/engine/design/walls/walls_engine.dart	'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
+lib/engine/design/walls/walls_engine.dart	'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+lib/engine/design/walls/walls_engine.dart	'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
+lib/engine/design/walls/walls_engine.dart	'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
+lib/engine/design/walls/walls_engine.dart	'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول 2-29 p.2-41',
+lib/engine/design/walls/walls_engine.dart	'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
+lib/engine/design/walls/walls_engine.dart	'مفيش عزم ثاني: الحائط مش نحيف — λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45) فـ Madd = صفر',
+lib/engine/design/walls/walls_engine.dart	'والاتنين بحد أدنى 20 مم · البند 6-4-3 مستعار من باب الأعمدة لأن بند '
+lib/engine/design/walls/walls_engine.dart	120.0; // 6-5-1 general (a single clause, no sub-clauses, p.6-58), p.6-58
+lib/engine/design/walls/walls_engine.dart	: "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقا للبنود 6-4-4 إلى 6-4-6، وسعة 6-56 مش منطبقة"}',
+lib/engine/design/walls/walls_engine.dart	: 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45)'
+lib/engine/design/walls/walls_engine.dart	: 'حائط قصير (خطوة ٢): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
+lib/engine/design/walls/walls_engine.dart	: 0.0; // mm2, eq 6-56 inverted for the area
+lib/engine/design/walls/walls_engine.dart	? 'Md = ${fmt(md, 1)} ك.ن.م — أكبر أربع حالات في 6-38 (M2، M1+Madd، M2+Madd/٢، P·e_min في اتجاه البحر ${fmt(eminSpan)} مم) وM1 من 6-39 (p.6-46) — الحائط نحيف'
+lib/engine/design/walls/walls_engine.dart	final int? exposureClass; // 1..4, Table 4-13 p.4-72
+lib/engine/design/walls/walls_engine.dart	final int? fireMin; // minutes, Table 2-29 p.2-41
+lib/engine/design/walls/walls_engine.dart	static const shortBraced = 15.0; // Table 6-13-a, p.6-59
+lib/engine/design/walls/walls_engine.dart	static const shortUnbraced = 10.0; // Table 6-13-a, p.6-59
+lib/engine/design/walls/walls_engine.dart	static const slenderBracedHighSteel = 40.0; // Table 6-13-b, p.6-59, rho > 1%
+lib/engine/design/walls/walls_engine.dart	static const slenderBracedLowSteel = 45.0; // Table 6-13-b, p.6-59, rho <= 1%
+lib/engine/design/walls/walls_engine.dart	static const slenderUnbraced = 30.0; // Table 6-13-b, p.6-59
+lib/engine/design/wind/wind_engine.dart	'Clause 7-1 item 5, p. 7-82: whatever method a design uses, wind tunnel, '
+lib/engine/design/wind/wind_engine.dart	'clause 7-5-5 reads the internal coefficient at the mean level of the '
+lib/engine/design/wind/wind_engine.dart	'figure (7-4) p. 7-94: the roof that rises with the wind reads '
+lib/engine/design/wind/wind_engine.dart	'figure (7-6) p. 7-95: the first bay is the only one that '
+lib/engine/design/wind/wind_engine.dart	'table (7-1) prints V against a site, and clause 7-4-2 gives a '
+lib/engine/design/wind/wind_engine.dart	note: 'figure (7-2a) p. 7-90',
+lib/engine/design/wind/wind_engine.dart	note: 'figure (7-3a) p. 7-93',
+lib/engine/design/wind/wind_engine.dart	note: 'figure (7-5) p. 7-94',
+lib/engine/design/wind/wind_engine.dart	note: 'figure (7-6) p. 7-95',
+lib/engine/design/wind/wind_special.dart	'Clause 7-6-5 says in words that this force is taken into account in the '
+lib/engine/design/wind/wind_special.dart	'Clause 7-6-9 says to take the forces together or each on its own in '
+lib/engine/design/wind/wind_special.dart	'design of the foundations, p. 7-96. A foundation designed on vertical '
+lib/engine/design/wind/wind_special.dart	WindLine('q', qKnm2.toStringAsFixed(3), source: 'Eq. (7-4), p. 7-85'),
+lib/engine/design/wind/wind_special.dart	source: '7-6-6, p. 7-98: ${ci.label}',
+lib/engine/design/wind/wind_special.dart	source: 'Eq. (7-1), (7-2) and the sign rule of p. 7-84',
+lib/engine/design/wind/wind_special.dart	source: 'Eq. (7-3), p. 7-85',
+lib/engine/design/wind/wind_special.dart	}, source: 'the distribution rule of 7-6-8, p. 7-100'),
+lib/engine/input/covers/cover_inputs.dart	const String kCoverTableBeam = 'table 2-26';
+lib/engine/input/covers/cover_inputs.dart	const String kCoverTableColumn = 'table 2-28';
+lib/engine/input/covers/cover_inputs.dart	const String kCoverTablePressure = 'table 2-7';
+lib/engine/input/covers/cover_inputs.dart	const String kCoverTableSlab = 'table 2-25';
+lib/engine/input/covers/stair_cover.dart	'beam' => 'Table 2-26',
+lib/engine/input/covers/stair_cover.dart	'column' => 'Table 2-28',
+lib/engine/input/covers/stair_cover.dart	'slab' => 'Table 2-25',
+lib/engine/input/text/l10n.dart	"That axial capacity is the column section's line, not the wall's own capacity: eq 6-56, which the walls screen runs, is the number to hold a wall to for axial load.": 'قدرة الحمل المحوري دي خط مقطع العمود، مش قدرة الحائط نفسه: معادلة ⁦6-56⁩ اللي شاشة الحوائط بتشغلها هي الرقم اللي الحائط بيتحاكم عليه في الحمل المحوري.',
+lib/engine/input/text/l10n.dart	"The cover is his workbook's 50 mm and the depth to the steel is one and a half bar diameters, so every thickness here is the thickness his own sheet prints. The corrected rule - Table 4-13 and one bar diameter - is the second chip, and it comes out thinner.": 'الغطاء 50 مم زي ورقته، والعمق للحديد سيخ ونصف، فكل سمك هنا هو السمك اللي ورقته بتطبعه. القاعدة المصححة، جدول 4-13 وسيخ واحد، هي الشريحة التانية، وبتطلع أنحف.',
+lib/engine/input/text/l10n.dart	"The wall's moment route is the column section (cl. 6-4-2 to 6-4-6). Shear is not on this diagram: section 6-5 has one clause for it and no screen computes it.": 'مسار العزم للحائط هو مقطع العمود (⁦6-4-2⁩ ل⁦6-4-6⁩). والقص مش على الرسم ده: القسم ⁦6-5⁩ فيه بند واحد له، ومفيش شاشة بتحسبه.',
+lib/engine/input/text/l10n.dart	'(cl 6-8-2, p.6-80: a sixth of the clear height, the largest '
+lib/engine/input/text/l10n.dart	'1 to 4, table 4-13 p.4-72': 'من 1 إلى 4، جدول ⁦4-13⁩ p.4-72',
+lib/engine/input/text/l10n.dart	'2 phi 10 per step, reference p.187 (practice)':
+lib/engine/input/text/l10n.dart	'5 phi 8 per metre, reference p.184 (practice); the greater of it and 0.0015 b t, 6-2-1-2-3': '5 أسياخ 8 في المتر، مرجع ص.184 (عارف)؛ الأكبر منه ومن 0.0015 b t، 6-2-1-2-3',
+lib/engine/input/text/l10n.dart	'6-2-1-3 item 1': '6-2-1-3 بند 1',
+lib/engine/input/text/l10n.dart	'6-2-1-3 item 4': '6-2-1-3 بند 4',
+lib/engine/input/text/l10n.dart	'6-2-1-3 item 5, placed at the top face': '6-2-1-3 بند 5، عند الوش العلوي',
+lib/engine/input/text/l10n.dart	'6-2-1-3 item 7': '6-2-1-3 بند 7',
+lib/engine/input/text/l10n.dart	'A monolithic connection - connection design (clause 6-6-2)':
+lib/engine/input/text/l10n.dart	'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel for the tension moment, and this engine does not design it: the cap is not checked until that steel is designed or the uplift is removed.': 'خازوق تحت رفع مقداره {0} ك.نيوتن. البند 6-7-5-1-3 يطلب حديدا علويا لعزم الشد، وهذا المحرك لا يصممه: القاعدة لا تفحص حتى يصمم ذلك الحديد أو يزال الرفع.',
+lib/engine/input/text/l10n.dart	'As {0} mm², against Mu,max of Table 4-1.':
+lib/engine/input/text/l10n.dart	'As {0} mm², his C137, against Mu,max of Table 4-1.':
+lib/engine/input/text/l10n.dart	'As {0} مم²، خليته C137، مقابل Mu,max من جدول 4-1.',
+lib/engine/input/text/l10n.dart	'As ⁨{0}⁩ مم²، مقابل Mu,max من جدول 4-1.',
+lib/engine/input/text/l10n.dart	'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one length, and a lap in a member in axial tension is not offered at all, because p.4-58 item e forbids it.': 'أطوال الأسياخ بتحمل تماسك البند ⁦4-2-5-3⁩-أ (ص.⁦4-54⁩): Ld + ٠٫٣٠d عند كل طرف بيتوقف، وLd من المعادلتين [٤-٦٦] و[٤-٦٧] (ص.⁦4-50⁩، ص.⁦4-51⁩) مع تخفيض نسبة As المطلوبة إلى As المقدمة في ص.⁦4-51⁩ بند ز. مفيش تراكب مضاف: الكمرة دي متحمّلة في طول واحد، والتراكب في عنصر معرض لشد محوري مش مطروح خالص، لأن ص.⁦4-58⁩ بند هـ بيمنعه.',
+lib/engine/input/text/l10n.dart	'Bend diameter, table 4-7': 'قطر الانحناء الداخلي، جدول 4-7',
+lib/engine/input/text/l10n.dart	'CAPACITY, EQ 6-56': 'القدرة، معادلة \u20686-56\u2069',
+lib/engine/input/text/l10n.dart	'CODE, p.6-66': 'الكود، ص. \u20666-66\u2069',
+lib/engine/input/text/l10n.dart	'CODE, p.6-84': 'الكود، ص. \u20666-84\u2069',
+lib/engine/input/text/l10n.dart	'CODE, p.6-87': 'الكود، ص. \u20666-87\u2069',
+lib/engine/input/text/l10n.dart	'CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s {6}, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: جدول معاملات اللوحة هو جدول \u20686-1\u2069 من \u2068203-2025 ECP\u2069، بند \u20686-3-1-2-6\u2069، صفحة \u20686-8\u2069 المطبوعة؛ والقواسم هي معادلات \u20686-7a/b/c\u2069 والصيغ المغلقة \u20686-8\u2069. أزواج ألفا وبيتا الأحد عشر في الشيت مطابقة للجدول المطبوع، والقواسم مطابقة للمعادلات. وحد البند على الحمل الحي لا على الحمل المصمم: \u20685\u2069 ك.ن/م² مقابل {6} في هذا الموديل، فكل بلاطة داخلة فيه. معادلات الكود تعطي {0} و{1} سفلي، والجدول يعطي {2} و{3}؛ والتصميم يأخذ الأكبر منهما في كل اتجاه، فيكون حديد السفلي {4} و{5} مم²/م. أما حديد العلوي فيأتي من مسار الجدول وحده، لأن مسار الكود لا يعطي عزما للركيزة من عنده.',
+lib/engine/input/text/l10n.dart	'CRITICAL PERIMETER AND CAPACITY, EQ 4-46':
+lib/engine/input/text/l10n.dart	'Crack width: exposure section of table 4-11 (p.4-68). Section 1 allows 0.30 mm, 2 allows 0.20, 3 allows 0.15 and 4 allows 0.10 mm. This is a different classification from the cover class of tables 2-1 to 2-3: the cover class sets the cover, this one sets the crack limit. Until one is chosen the crack check says so instead of assuming a section.': 'عرض الشرخ: قطاع التعرض من جدول ⁦4-11⁩ (ص.⁦4-68⁩). القطاع ١ يسمح \\u20680.30 mm\\u2069، و٢ يسمح \\u20680.20\\u2069، و٣ يسمح \\u20680.15\\u2069، و٤ يسمح \\u20680.10 mm\\u2069. وده تصنيف مختلف عن فئة الغطاء في جدول ⁦2-1⁩ لـ٢-٣: فئة الغطاء بتحدد الغطاء، وده بيحدد حد الشرخ. ولحد ما يتختار قطاع، فحص الشرخ بيقول كده بدل ما يفترض قطاع.',
+lib/engine/input/text/l10n.dart	'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart': 'الكود المصري 203-2025 جدول 4-1 (اتجاه واحد من 2:1) و\u2068lib/slab_two_way.dart\u2069',
+lib/engine/input/text/l10n.dart	'EXACT METHOD, EQS 6-20 TO 6-23':
+lib/engine/input/text/l10n.dart	'Egyptian Building Code 119/2008, art. 100': 'الكود المصري 119/2008، بند 100',
+lib/engine/input/text/l10n.dart	'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7':
+lib/engine/input/text/l10n.dart	'Eq 4-82 would have given {0} mm, and it cannot stand here; the ratio governs':
+lib/engine/input/text/l10n.dart	'Eq 4-82, its five conditions standing':
+lib/engine/input/text/l10n.dart	'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose coefficients have no identified source in the code.': 'كل باكية هنا 5.0 في 6.0 م، أي L/S = 1.20، وعدد البلاطات {0} كلها باتجاهين. كل بلاطة مصممة الآن: السمك من تعبير الشيت نفسه للبلاطة المصمتة، والعزوم في الاتجاهين، والحديد في الاتجاهين، مع فحص الانحناء والقص. وتعرض طريقتان لأنهما تختلفان، والسبب مكتوب على البلاطة: طريقة الكود بمعادلتي \u20664-82\u2069 و\u20666-8\u2069، وجدول معاملات اللوحة الذي يصمم به الشيت نفسه ومعاملاته بلا مصدر محدد في الكود.',
+lib/engine/input/text/l10n.dart	'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.': 'كل باكية هنا {0} في {1} م على الأكثر، أي L/S = {2} عند الأوسع، وعدد البلاطات {3} كلها باتجاهين. كل بلاطة مصممة الآن: السمك من تعبير الشيت نفسه للبلاطة المصمتة، والعزوم في الاتجاهين، والحديد في الاتجاهين، مع فحص الانحناء والقص. وتعرض طريقتان لأنهما تختلفان، والسبب مكتوب على البلاطة: طريقة الكود بمعادلتي \u20664-82\u2069 و\u20666-8\u2069، وجدول معاملات اللوحة الذي يصمم به الشيت نفسه، وهو جدول \u20686-1\u2069 من مطبوع \u2068203-2025\u2069، بند \u20686-3-1-2-6\u2069، وينطبق هنا لأن الحمل الحي {4} ك.ن/م² مقابل \u20685\u2069 في البند.',
+lib/engine/input/text/l10n.dart	'Every group is REVIEW for one reason, and it is the cover, not the section: {0} mm provided against the {1} mm \u2068جدول 2-28\u2069 asks at {2} h. The arithmetic of each section passes; the cover is short.': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم مقدمة مقابل {1} مم يطلبها جدول 2-28 عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
+lib/engine/input/text/l10n.dart	'Exposure, table (7-3) p.7-88': 'التعرض، جدول (7-3) ص.7-88',
+lib/engine/input/text/l10n.dart	'FAIL cl. 7-3-3-1 item b: {0} - the bars as detailed cannot be poured at this spacing': 'غير مطابق cl. 7-3-3-1 فقرة ب: \u2068{0}\u2069 - الأسياخ كما هي مرسومة لا يمكن صبها بهذا التقارب',
+lib/engine/input/text/l10n.dart	'How each cut is built: the beam runs over the span and into both joints, so its length is the span plus the column depth less two covers. The column runs from the base cover to the beam soffit and on through the joint to the underside of the top bars. A link is the perimeter inside the cover, plus two hook tails of 10 d - never under 75 mm - plus the two bends the table on printed 4-52 gives at that diameter. The terms under the marks are in metres, the same unit as the cut column, in the order they are added.': 'من أين جاء كل طول: الكمرة ماشية على البحر وداخلة الوصلتين، فطولها البحر زائد عمق العمود ناقص غطاءين. والعمود من غطاء القاعدة لوش الكمرة السفلي وبيكمل في الوصلة لحد تحت حديد الكمرة العلوي. والكانة محيطها من جوه الغطاء، زائد ذيلين 10Ø — مش أقل من 75 مم — زائد الانحناءتين اللي جدول 4-52 بيديهم عند القطر ده. والحدود اللي تحت العلامة بالمتر، نفس وحدة عمود القص، بترتيب جمعها.',
+lib/engine/input/text/l10n.dart	'Inputs C32 · table 2-25': 'Inputs C32 · جدول \u20662-25\u2069',
+lib/engine/input/text/l10n.dart	'Inputs C33 · table 2-26': 'Inputs C33 · جدول \u20662-26\u2069',
+lib/engine/input/text/l10n.dart	'Inputs C34 · table 2-28': 'Inputs C34 · جدول \u20662-28\u2069',
+lib/engine/input/text/l10n.dart	'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity) for a two-way panel, cl. 6-2-1-2-1 item 2 (p. 6-4, L/30 to L/40) for a one-way one, and never below the 80 mm of cl. 6-2-1-2-1 item 3. The conditions are spans under 6 m, a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module reads the first two from your inputs, declares the third, and does not check the fourth. The span it is held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the half beam at each end is not taken off, and the number is on the larger side.': 'أكبر بحر قصير {0} م لبلاطة مصمتة سمكها {1} مم عند L/S = {2} وbeta_p = {3}: وهو البحر اللي البلاطة عنده بتحقق الشرطين اللي الكود بيحطهم عليها، معادلة 4-82 (بند 4-3-1-3-2، ص. 4-66) وحد a/المقسوم عليه في بند 6-2-1-3-2 (ص. 6-7، من a/35 إلى a/45 حسب الاستمرارية) للبلاطة باتجاهين، وبند 6-2-1-2-1 فقرة 2 (ص. 6-4، من L/30 إلى L/40) للبلاطة باتجاه واحد، ومش أقل من 80 مم في بند 6-2-1-2-1 فقرة 3. والشروط هي بحور أقل من 6 م، وحمل حي لحد 5 ك.نيوتن/م²، وعناصر غير إنشائية بتتحمل الترخيم، وكمرات جاسئة؛ والموديول ده بيقرا أول شرطين من مدخلاتك، وبيعلن التالت، ومابيتحققش من الرابع. والبحر اللي بيتقاس عليه هو الباكية من المركز للمركز، مش البحر الفعلي: المشروع لسه مفيهوش عرض كمرات، فنص الكمرة عند كل طرف مش مطروح، والرقم على الجانب الأكبر.',
+lib/engine/input/text/l10n.dart	'MOMENT TRANSFER, SIMPLIFIED, EQ 6-25':
+lib/engine/input/text/l10n.dart	'NOT CALCULATED {0}, so table 4-10 does not exempt this member and cl. 3-4-1 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74]), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
+lib/engine/input/text/l10n.dart	'NOT CALCULATED {0}, so table 4-10 does not exempt this member and cl. 4-3-1-3 on p.4-63 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74], 4-3-1-4 on p.4-63), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
+lib/engine/input/text/l10n.dart	'No fire period is set, so the fire cover is not checked against جدول 2-28':
+lib/engine/input/text/l10n.dart	'Not entered: the nominal maximum aggregate size (Inputs → Cover → aggregate size). cl. 7-3-3-1 item b asks for a clear gap of at least one and a half times the aggregate, and the aggregate is this project\'s own, so no bar is printed until it is entered. A row checked against a 20 mm default would be a row about another building.': 'مش مدخل: أكبر مقاس اسمي للركام (المدخلات → الغطاء → مقاس الركام). وبند 7-3-3-1 فقرة ب بيطلب مسافة صافية لا تقل عن مرة ونصف الركام، والركام بتاع المشروع ده نفسه، فمفيش سيخ مطبوع لحد ما يتكتب. والسطر اللي بيتفحص على افتراضي 20 مم يبقى سطر عن مبنى تاني.',
+lib/engine/input/text/l10n.dart	'PASS cl. 7-3-3-1 item ب: {0}': 'مطابق cl. 7-3-3-1 فقرة ب: \u2068{0}\u2069',
+lib/engine/input/text/l10n.dart	'Panel at bay {0}-{1} is {2}:1, over {3}:1. It would be designed one-way, where ECP 203-2025 Table 4-10 (p.4-65) governs and the thickness rule used here does not apply.': 'البلاطة عند الباكية {0}-{1} نسبة أبعادها {2}:1، أكبر من {3}:1. ودي هتتصمم باتجاه واحد، وهناك الكود المصري 203-2025 جدول 4-10 (ص.4-65) هو الحاكم، وقاعدة السمك المستخدمة هنا مش بتنطبق.',
+lib/engine/input/text/l10n.dart	'REVIEW | slab panel: crack width not checked. Exposure section is not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not assumed': 'مراجعة | بلاطة: عرض الشرخ مش متحقق. قطاع التعرض مش متحدد (جدول ⁦4-11⁩ من بند ⁦4-3-2-2⁩)؛ وأخف قطاع مش مفترض.',
+lib/engine/input/text/l10n.dart	'Seismic confinement is not implemented: cl 6-8-2-2-3, p.6-84 asks '
+lib/engine/input/text/l10n.dart	'Stated as seismic, and the rows carry it: cl 6-8-2-2-3, p.6-84 '
+lib/engine/input/text/l10n.dart	'Stated as seismic, grade adequate: the rows carry s0 of cl 6-8-2-2-3 as the tighter of the two, and the DETAIL tab holds the column to cl 6-8-2-3-2, p.6-87 - the clause the frame R = 7.0 is for.':
+lib/engine/input/text/l10n.dart	'Stated as seismic, grade below limited: neither column clause applies, and cl 6-8-2-1, p.6-81 takes 85 per cent of the limited grade R. The DETAIL tab says so row by row.':
+lib/engine/input/text/l10n.dart	'Stated as seismic, grade limited: the rows carry s0 of cl 6-8-2-2-3, p.6-84, and the DETAIL tab carries one row per requirement of that clause.':
+lib/engine/input/text/l10n.dart	'Stated as seismic: the critical-region spacing comes from the frame ductility grade, and the two clauses print different numbers - cl 6-8-2-2-2 (limited) caps it at 200 mm, cl 6-8-2-3-1 (adequate) at 150 mm. The rows below carry the one that applies, with its page.': 'معلن إنه مقاوم للزلازل: مسافة المنطقة الحرجة بتيجي من درجة مطيلية الإطار، والبندين بيطبعوا رقمين مختلفين — بند 6-8-2-2-2 (محدودة) بيحدها ب200 مم، وبند 6-8-2-3-1 (كافية) ب150 مم. الصفوف اللي تحت شايلة اللي ينطبق، مع صفحته.',
+lib/engine/input/text/l10n.dart	'Stated as seismic: the rows carry s0 of cl 6-8-2-2-3, p.6-84, and the frame ductility grade is not stated, so which clause they are held to is not decided. The seismic screen is where the grade is set.':
+lib/engine/input/text/l10n.dart	'THE JOINT, 6-6': 'الوصلة، بند 6-6',
+lib/engine/input/text/l10n.dart	'Table (8-2-a) p.116': 'جدول (8-2-a) p.116',
+lib/engine/input/text/l10n.dart	'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
+lib/engine/input/text/l10n.dart	'Table (8-2-b) p.119 prints more than one zone for this governorate, and the engine takes the governing (higher) of the named zones, which is what clause 8-4-1-4 p.117 asks: design on the maximum design ground acceleration. If the site is in the lower zone, type its a_g from the map and it governs.': 'الجدول (8-2-ب) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخد الحاكم — الأعلى — من المناطق المذكورة، وده اللي بيطلبه البند 8-4-1-4 ص.117 (التصميم على القيمة القصوى للعجلة الأرضية التصميمية). ولو الموقع في المنطقة الأقل، اكتب a_g بتاعته من الخريطة وهي اللي تحكم.',
+lib/engine/input/text/l10n.dart	'Table (8-2-b) p.119': 'جدول (8-2-b) p.119',
+lib/engine/input/text/l10n.dart	'Table (8-2-b) p.119: the zone of each place':
+lib/engine/input/text/l10n.dart	'Table (8-7) p.134: D in full plus ψ_EI of L, storey by storey':
+lib/engine/input/text/l10n.dart	'Table 4-11, p 4-68': 'جدول 4-11، ص 4-68',
+lib/engine/input/text/l10n.dart	'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
+lib/engine/input/text/l10n.dart	'The a_g typed matches table (8-2-a) p.116 for this governorate.':
+lib/engine/input/text/l10n.dart	'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the general column for beams, columns and footings, and never less than the largest bar. {2} governs.': 'الغطاء لقسم التعرض \u2068{0}\u2069: \u2068{1}\u2069 مم من جدول ⁦4-13⁩ ص ⁦4-72⁩، العمود العام للكمرات والأعمدة والقواعد، ومش أقل من أكبر سيخ. \u2068{2}\u2069 هو الحاكم.',
+lib/engine/input/text/l10n.dart	'The governorates, table (8-2-b) p.119': 'المحافظات، جدول (8-2-b) ص.119',
+lib/engine/input/text/l10n.dart	'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
+lib/engine/input/text/l10n.dart	'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.': 'القائمة تفتح على الحائط الذي يحتاج الانتباه أولا. والحائط قد يجتاز فحص قدرته بمعادلة \u20686-56\u2069 ويظل راسبا في مسار العزم، والسطر يعرض الاثنين لا خلاصة واحدة.',
+lib/engine/input/text/l10n.dart	'The page cited is the PDF page (confirmed), not the printed page: clause 6-6-2 - PDF p. 256 · Table 6-15 - PDF p. 258 · Eq 6-58 - PDF p. 257 · Eq 6-63a/b - PDF p. 282 · Eq 6-64 - PDF p. 283 · Table 4-9 - PDF p. 133.': 'الاستشهاد برقم صفحة الPDF (مؤكد) مش الصفحة المطبوعة: clause 6-6-2 — PDF p. 256 · Table 6-15 — PDF p. 258 · Eq 6-58 — PDF p. 257 · Eq 6-63a/b — PDF p. 282 · Eq 6-64 — PDF p. 283 · Table 4-9 — PDF p. 133.',
+lib/engine/input/text/l10n.dart	'The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.': 'ربط معادلة \u20686-25\u2069 بسعة \u20684-46\u2069 مراجعة على صفحة الشيت نفسه، لا نجاح هنا. ولا شيء في هذه الشاشة ينقل عزما لعمود طرفي أو ركني.',
+lib/engine/input/text/l10n.dart	'The spacings and the count are the column engine\'s, from the code\'s spacing limits; this detail does not re-derive them. The cover is the cover cell above, and the fire check against Table 2-28 is the one on this card.': 'التباعدات والعدد من محرك الأعمدة، من حدود التباعد في الكود؛ وهذا التفصيل لا يعيد اشتقاقها. والغطاء هو خانة الغطاء أعلاه، وفحص الحريق على جدول \u20682-28\u2069 هو المكتوب على هذا الكارت.',
+lib/engine/input/text/l10n.dart	'The table names no row for this governorate, so the app prints no zone. Figure (8-1) p.118 is the map that covers a place the table misses, and it is not digitised here.': 'الجدول ماطبعش سطر للمحافظة دي، فالتطبيق مابيطبعش منطقة. شكل (8-1) ص.118 هو الخريطة اللي بتغطي مكان الجدول سايبه، ومش مرقمة هنا.',
+lib/engine/input/text/l10n.dart	'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
+lib/engine/input/text/l10n.dart	'Topography, table (7-2) p.7-87': 'الطبوغرافيا، جدول (7-2) ص.7-87',
+lib/engine/input/text/l10n.dart	'a_g المكتوبة مطابقة لجدول (8-2-a) ص.116 للمحافظة دي.',
+lib/engine/input/text/l10n.dart	'accepted stair practice (ref. p.17); not a code clause':
+lib/engine/input/text/l10n.dart	'allowable bearing pressure (table 3-16 is refused)':
+lib/engine/input/text/l10n.dart	'alpha, beta, Eq 6-8': 'α و β، Eq 6-8',
+lib/engine/input/text/l10n.dart	'beta_p, Eq 4-82': 'βp، Eq 4-82',
+lib/engine/input/text/l10n.dart	'ceiling (Eq 4-27)': 'الحد الأعلى (⁦4-27⁩)',
+lib/engine/input/text/l10n.dart	'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against the larger of his ladder {1} mm and the code ld + 0.30d = {2} mm, so {3} mm, {4}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length': 'بند 4-2-5-3-1: 1.00 × (Mu/Qu) + la = {0} مم مقابل الأكبر من سلمه {1} مم وld الكود + 0.30d = {2} مم، يعني {3} مم، {4}؛ وقاعدة تلت الحديد وحد ال150 مم مش ممكن التحقق منهم من طول قطع.',
+lib/engine/input/text/l10n.dart	'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
+lib/engine/input/text/l10n.dart	'cl 4-3-1-3-1(b) prints "divide by Eq (4-81)", and the table is divided by it here. The table is stated for fy = 420 and this project is at fy = {0} MPa, so the L/t ratios here are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner.': 'بند 4-3-1-3-1(ب) مطبوع فيه «يقسم على المعادلة (4-81)»، والجدول هنا مقسوم عليها. والجدول مقرر عند fy = 420 والمشروع ده عند fy = {0} MPa، فنسب L/t هنا مقسومة على 0.40 + fy/700 = {1}: فوق 420 النسبة بتصغر والبلاطة بتتخن، وتحتها النسبة بتكبر والبلاطة بترق.',
+lib/engine/input/text/l10n.dart	'cl 4-3-1-3-2 · Eq 4-82': 'بند 4-3-1-3-2 · معادلة 4-82',
+lib/engine/input/text/l10n.dart	'cl 6-2-1-2-1 item 3 (p.6-4)': 'بند 6-2-1-2-1 فقرة 3 (ص.6-4)',
+lib/engine/input/text/l10n.dart	'cl 6-2-1-3-2 · a/divisor': 'بند 6-2-1-3-2 · a/المقسوم عليه',
+lib/engine/input/text/l10n.dart	'cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the other side carries {0} of the L-direction steel: {1} mm²/m in the strip against {2} mm²/m spread evenly.': 'بند 6-7-2-2-5، معادلة [6-59]، ص.6-70: الشريط الأوسط من الضلع التاني شايل {0} من حديد اتجاه L: {1} mm²/m جوه الشريط مقابل {2} mm²/m موزعة بالتساوي.',
+lib/engine/input/text/l10n.dart	'cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the short side carries {0} of the short-direction steel, banded rather than spread evenly. In the strip that is {1} mm²/m against the {2} mm²/m a uniform mesh gives there, {3} more; the steel comes out of the edges, which are over-provided instead.': 'بند 6-7-2-2-5، معادلة [6-59]، ص.6-70: الشريط الأوسط من الضلع القصير شايل {0} من حديد الاتجاه القصير، محزم مش موزع بالتساوي. جوه الشريط ده {1} mm²/m مقابل {2} mm²/m اللي شبكة منتظمة بتديها هناك، أي {3} زيادة؛ والحديد بيتخصم من الأطراف اللي بتبقى مزودة أكتر من اللازم.',
+lib/engine/input/text/l10n.dart	'cl 6-8-2-2-3, p.6-84 sets s0 on a column\'s ties, and a list with '
+lib/engine/input/text/l10n.dart	'cl 6-8-3-2 is due: the wall is part of the seismic system, so the critical-region thickness is not less than 0.1 x the clear storey height = {0} mm, and the simplified method is allowed from {1} mm (6-5-2-1-2-ج).': 'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = {0} مم، والطريقة المبسطة مسموحة من {1} مم بس (6-5-2-1-2-ج).',
+lib/engine/input/text/l10n.dart	'cl 6-8-3-2 is not due: the wall is stated as not part of the seismic-resisting system (6-8-3-1(b)), so the only thickness condition is the simplified-method gate 6-5-2-1-2-ج: {0} mm': 'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة 6-5-2-1-2-ج: {0} مم.',
+lib/engine/input/text/l10n.dart	'cl 6-8-3-2 is taken as a stand-in: nobody said whether the wall is part of the seismic system, so the seismic floor {0} mm (0.1 x the clear height {1}) applies instead of the smaller gate. If the wall is stated as not seismic it goes back to the 6-5-2-1-2-ج gate ({2} mm).': 'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا لأ، فالحد الزلزالي {0} مم (٠٫١ × الارتفاع الصافي {1}) بيتطبّق بدل البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج ({2} مم).',
+lib/engine/input/text/l10n.dart	'cl 7-3-3-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.': 'حد البند 7-3-3-1 مقابل التباعد الصافي المنفذ، خليته C270. ولا حد أقصى من الكود يسري؛ وفحص الشرخ يحكم الحد الأعلى.',
+lib/engine/input/text/l10n.dart	'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-6 and p.6-8, a/35..45)': 'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-6 وص.6-8، a/35..45)',
+lib/engine/input/text/l10n.dart	'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)': 'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-7)، ص. 6-7 (a/35..45)',
+lib/engine/input/text/l10n.dart	'cl. 4-3-1-3-2, p. 4-66: spans under 6 m':
+lib/engine/input/text/l10n.dart	'clause 5-10 p.53 prints ±{0} K for concrete. The number you typed stands in its place on every page that reads this project.': 'بند 5-10 ص.53 بيطبع ±{0} K للخرسانة. الرقم اللي كتبته هو اللي بيتقرا في كل شاشة بتقرا المشروع.',
+lib/engine/input/text/l10n.dart	'clause 7-4-2: a location the table does not list takes the value of the nearest site it does list. Which site is nearest is a fact about the map, and this app does not carry one, so it does not choose for you: pick the printed site the site is nearest to, and the row will say it was your reading.': 'بند 7-4-2: المكان اللي الجدول ماذكرهوش بياخد قيمة أقرب موقع مذكور. وأقرب موقع ده حقيقة في الخريطة، والتطبيق مامعاهوش خريطة، فمابيختارش عنك: اختار الموقع المطبوع اللي المكان أقرب له، والسطر هيقول إنه قراءتك.',
+lib/engine/input/text/l10n.dart	'clear spacing, cl. 7-3-3-1-b': 'المسافة الصافية، cl. 7-3-3-1 ب',
+lib/engine/input/text/l10n.dart	'four goings, art. 100': 'أربع نائمات، بند 100',
+lib/engine/input/text/l10n.dart	'k_j, table 6-15': 'k_j، جدول 6-15',
+lib/engine/input/text/l10n.dart	'ld, cl 4-2-5-3-1': 'ld، بند 4-2-5-3-1',
+lib/engine/input/text/l10n.dart	'minutes, table 2-29 p.2-41': 'بالدقائق، جدول ⁦2-29⁩ ص.2-41',
+lib/engine/input/text/l10n.dart	'never below 80 mm (cl 6-2-1-2-1 item 3 (p.6-4))':
+lib/engine/input/text/l10n.dart	'nothing in the app or in his sheet checks the section where a bar stops: clause 4-2-5-3 item b, Eq[4-68], printed 4-54, requires q_u <= (2/3)(q_cu cracked + q_su) at that section, stirrups there of at least A_st = 0.40 b s / f_y, and extra stirrups at d/(8 beta) over three-quarters of the depth beyond the stop. None of it is computed, so no cut-off in this set is verified against it': 'لا شيء في التطبيق ولا في شيمته يفحص القطاع الذي يتوقف عنده السيخ: البند \u20684-2-5-3\u2069 فقرة ب، معادلة \u20684-68\u2069، في الصفحة المطبوعة \u20684-54\u2069، يشترط \u2068q_u ≤ (2/3)(q_cu cracked + q_su)\u2069 عند ذلك القطاع، وكانات هناك لا تقل عن \u2068A_st = 0.40 b s / fy\u2069، وكانات إضافية بمسافة \u2068d/(8 beta)\u2069 على ثلاثة أرباع العمق بعد التوقف. ولا شيء من ذلك محسوب، فلا توقف في هذه المجموعة متحقق منه أمامه.',
+lib/engine/input/text/l10n.dart	'reference p.27, S2 Cantilever: practice, not a code clause':
+lib/engine/input/text/l10n.dart	'span/h = {0} against {1} ({2} from table 4-10{3})': 'span/h = \\u2068{0}\\u2069 مقابل \\u2068{1}\\u2069 (\\u2068{2}\\u2069 من جدول ⁦4-10⁩{3})',
+lib/engine/input/text/l10n.dart	'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading': 'جدول (7-1) ص.7-86 مافيهوش سطر ل{0}، فالتطبيق ماعندوش سرعة ليها: حدد السرعة بنفسك باختيار الموقع المطبوع اللي المكان أقرب له (بند 7-4-2)، والسطر هيقول إنها قراءتك',
+lib/engine/input/text/l10n.dart	'table (8-2-b) p.119 prints the governorates':
+lib/engine/input/text/l10n.dart	'table 2-25': 'جدول \u20662-25\u2069',
+lib/engine/input/text/l10n.dart	'table 2-26': 'جدول \u20662-26\u2069',
+lib/engine/input/text/l10n.dart	'table 2-28': 'جدول \u20662-28\u2069',
+lib/engine/input/text/l10n.dart	'table 2-7': 'جدول \u20662-7\u2069',
+lib/engine/input/text/l10n.dart	'table 4-13': 'جدول \u20664-13\u2069',
+lib/engine/input/text/l10n.dart	'table 4-13, by fcu': 'جدول \u20664-13\u2069، حسب fcu',
+lib/engine/input/text/l10n.dart	'tables 2-1 to 2-3': 'جداول ⁦2-1⁩ إلى ⁦2-3⁩',
+lib/engine/input/text/l10n.dart	'tables 2-25 / 2-26 / 2-28': 'جداول \u20662-25\u2069 / \u20662-26\u2069 / \u20662-28\u2069',
+lib/engine/input/text/l10n.dart	'the building is irregular - the simplified method is refused by the text, and the alternative, a multi-mode analysis (8-7-3-3 p.139), is not implemented here. There is no base shear, no distribution and no drift from this module.': 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
+lib/engine/input/text/l10n.dart	'the element forces from the earthquake are not computed here: the module gives the storey forces (F_i and V_i) and nothing more. Distributing them on the resisting elements needs the frame analysis with the real stiffnesses (8-7-3-2-3 p.137), and that is not implemented.': 'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار (F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
+lib/engine/input/text/l10n.dart	'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
+lib/engine/input/text/l10n.dart	'the span/depth ratio of 6-2-1-3-2, because a condition of Eq 4-82 does not hold':
+lib/engine/input/text/l10n.dart	'the span/depth ratio would have given {0} mm, and Eq 4-82 governs here':
+lib/engine/input/text/l10n.dart	'the table prints {0} for this row and leaves the choice inside the governorate to the site; the governing one - the higher - is taken, which is what clause 8-4-1-4 asks for': 'الجدول بيطبع {0} للسطر ده وبيسيب الاختيار جوه المحافظة للموقع؛ وبيتاخد الحاكم — الأعلى — وده اللي بند 8-4-1-4 بيطلبه',
+lib/engine/input/text/l10n.dart	'{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 item b has no row to check.': '{0}: مفيش سيخ في الجدول ده على مسافات، فبند 7-3-3-1 فقرة ب مش عنده صف يتراجع.',
+lib/engine/input/text/l10n.dart	'{0}: the floor of clause 8-4-2-1-4, a_g is not below it':
+lib/engine/input/text/l10n.dart	'{0}: أرضية البند 8-4-2-1-4، وa_g مش أقل منها',
+lib/engine/input/text/l10n.dart	'أرضية البند 7-3-3-1 مقابل الخلوص الصافي المتاح. مفيش حد أقصى في الكود؛ فحص الشرخ هو اللي بيمسك الناحية العليا.',
+lib/engine/input/text/l10n.dart	'أرضية البند 7-3-3-1، الاتجاه التاني.',
+lib/engine/input/text/l10n.dart	'الحد الأدنى للحديد، 6-2-1-3 بند 6: القطاع محتاجه حتى لو العزم مش محتاجه',
+lib/engine/input/text/l10n.dart	'بند 4-3-1-3 · جدول (4-10)، L/t عند fy = 420',
+lib/engine/input/text/l10n.dart	'بند 4-3-1-3-2، ص. 4-66: بحور أقل من 6 م',
+lib/engine/input/text/l10n.dart	'تحدده من المدخلات فوق، بند 6-8-2-1: درجة المطاولة.',
+lib/engine/input/text/l10n.dart	'جدول (8-2-b) p.119: منطقة كل مكان',
+lib/engine/input/text/l10n.dart	'جدول (8-2-b) ص.119 بيطبع المحافظات',
+lib/engine/input/text/l10n.dart	'جدول (8-7) p.134: D كامل زائد ψ_EI من L، دور بدور',
+lib/engine/input/text/l10n.dart	'جوه البند 4-3-1-3 (L/t): السمك ده شايلها',
+lib/engine/input/text/l10n.dart	'خُمس الحديد الأساسي وأربع أسياخ في المتر، 6-2-1-3 بند 7',
+lib/engine/input/text/l10n.dart	'سيخان 10 لكل درجة، مرجع ص.187 (عارف)',
+lib/engine/input/text/l10n.dart	'عارف مقبول في السلالم (مرجع ص.17)؛ مش بند كود',
+lib/engine/input/text/l10n.dart	'مرجع ص.27، S2 كابولي: عارف، مش بند كود',
+lib/engine/input/text/l10n.dart	'مش أقل من 80 مم (بند 6-2-1-2-1 بند فرعي 3 (ص.6-4))',
+lib/engine/input/text/l10n.dart	'معادلة 4-66 (4-50)؛ معامل الانحناء 0.75 من جدول 4-7',
+lib/engine/input/text/l10n.dart	'مفيش مدة حريق متسجلة، فالغطاء مش بيتفحص على جدول 2-28',
+lib/engine/input/text/l10n.dart	'وصلة مونوليث — تصميم الوصلات (clause 6-6-2)',
+lib/engine/input/text/l10n.dart	kWaiverFyCorrectionNote: 'بند 4-3-1-3-1 (ب)، مطبوع ص. 4-65: قيم الجدول تقسم على المعادلة [4-81]. الجدول مقرر عند fy = 420 ميجا باسكال والمشروع ده عند {0}، فنسب L/d مقسومة على 0.40 + fy/700 = {1}: فوق 420 النسبة بتصغر والبلاطة بتتخن، وتحتها النسبة بتكبر والبلاطة بترق',
+lib/engine/input/tools/clear_spacing.dart	: 'FAIL cl. 7-3-3-1 item ب: $numbers - the bars as detailed cannot be '
+lib/engine/input/tools/clear_spacing.dart	: 'FAIL cl. 7-3-3-1 item ب: {0} - the bars as detailed cannot be '
+lib/engine/input/tools/clear_spacing.dart	? 'PASS cl. 7-3-3-1 item ب: $numbers'
+lib/engine/input/tools/clear_spacing.dart	? 'PASS cl. 7-3-3-1 item ب: {0}'
+lib/engine/input/tools/concrete_modulus.dart	const String kEcBasisAr = 'Eq [2-1], ص.2-23 (PDF 51)، «معايير المرونة» 2-3-3-1';
+lib/engine/input/tools/concrete_modulus.dart	const String kEcBasisEn = 'Eq [2-1], p.2-23 (PDF 51), 2-3-3-1';
+lib/engine/input/tools/crack_width.dart	'${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
+lib/engine/input/tools/crack_width.dart	'${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
+lib/engine/input/tools/crack_width.dart	'f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
+lib/engine/input/tools/crack_width.dart	'p.4-67; f_sr / f_s is taken as M_cr / M, which p.4-70 makes the same '
+lib/engine/input/tools/crack_width.dart	'stress of cl. 4-3-2; the app has no source for it yet, so it is not '
+lib/engine/input/tools/crack_width.dart	'the slab cap (t - c)/3 of p.4-70 is not applied here because c at the '
+lib/engine/input/tools/crack_width.dart	'w_kmax p.4-69)$scan';
+lib/engine/input/tools/crack_width.dart	? ' [reading of p.4-67 assumed from the scan]'
+lib/engine/input/tools/development_length.dart	: (table != null && adopted == table ? 'table 4-9' : 'Eq 4-66');
+lib/engine/input/tools/development_length.dart	: (table != null && adopted == table ? 'جدول 4-9' : 'معادلة 4-66');
+lib/engine/input/tools/development_length.dart	? (table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end) ?? 0.0)
+lib/engine/input/tools/development_length.dart	? table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
+lib/engine/input/tools/development_length.dart	const List<(double, double)> kTable49DeformedTension = [
+lib/engine/input/tools/development_length.dart	const List<(double, double)> kTable49HighGradeTension = [
+lib/engine/input/tools/development_length.dart	const List<(double, double)> kTable49MildTension = [
+lib/engine/input/tools/development_length.dart	const double kTable49HighColumnFrom = 500;
+lib/engine/input/tools/development_length.dart	const double kTable49LowColumnTo = 420;
+lib/engine/input/tools/development_length.dart	double table49Factor({required BarSurface surface, required BarEnd end}) {
+lib/engine/input/tools/development_length.dart	double table49LengthMm({
+lib/engine/input/tools/development_length.dart	double table49MultipleTension(double fcu) {
+lib/engine/input/tools/development_length.dart	double? lapFactorTable9(double fcu, double fy, {bool tension = true}) {
+lib/engine/input/tools/development_length.dart	double? lapLengthTable9Mm({
+lib/engine/input/tools/development_length.dart	double? table49LengthFor({
+lib/engine/input/tools/development_length.dart	double? table49MultipleFor({required double fcu, required double fy}) {
+lib/engine/input/tools/development_length.dart	double? table49MultipleHighGrade(double fcu) {
+lib/engine/input/tools/development_length.dart	final (grade, multiple) = kTable49DeformedTension[i];
+lib/engine/input/tools/development_length.dart	final (grade, multiple) = kTable49HighGradeTension[i];
+lib/engine/input/tools/development_length.dart	final (nextGrade, _) = kTable49DeformedTension[i + 1];
+lib/engine/input/tools/development_length.dart	final (nextGrade, _) = kTable49HighGradeTension[i + 1];
+lib/engine/input/tools/development_length.dart	final factor = lapFactorTable9(fcu, fy, tension: tension);
+lib/engine/input/tools/development_length.dart	final multiple = table49MultipleFor(fcu: fcu, fy: fy);
+lib/engine/input/tools/development_length.dart	for (var i = 0; i < kTable49DeformedTension.length - 1; i++) {
+lib/engine/input/tools/development_length.dart	for (var i = 0; i < kTable49HighGradeTension.length - 1; i++) {
+lib/engine/input/tools/development_length.dart	if (fcu < kTable49HighGradeTension.first.$1) return null;
+lib/engine/input/tools/development_length.dart	if (fcu <= kTable49DeformedTension.first.$1) {
+lib/engine/input/tools/development_length.dart	if (fcu >= kTable49DeformedTension.last.$1) {
+lib/engine/input/tools/development_length.dart	if (fcu >= kTable49HighGradeTension.last.$1) {
+lib/engine/input/tools/development_length.dart	if (fy > kTable49HighColumnFrom) return null;
+lib/engine/input/tools/development_length.dart	if (fy > kTable49LowColumnTo) return table49MultipleHighGrade(fcu);
+lib/engine/input/tools/development_length.dart	return kTable49DeformedTension.first.$2;
+lib/engine/input/tools/development_length.dart	return kTable49DeformedTension.last.$2;
+lib/engine/input/tools/development_length.dart	return kTable49HighGradeTension.last.$2;
+lib/engine/input/tools/development_length.dart	return table49MultipleTension(fcu);
+lib/engine/input/tools/development_length.dart	table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end) ?? 0.0;
+lib/engine/input/tools/ec_modulus.dart	'p.2-23, with f_cu the cube strength of cl. 2-3-2-1';
+lib/engine/input/tools/flange_width.dart	'ECP 203 cl 6-3-1-8, Eq 6-27-b, p.6-39 (sloped flange)';
+lib/engine/input/tools/flange_width.dart	'ECP 203 cl 6-3-1-8, p 6-42 (printed 6-38), Eqs 6-27-a and 6-27-b';
+lib/engine/input/tools/ld_code.dart	const Map<int, (double tension, double compression)> table49 = {
+lib/engine/input/tools/ld_code.dart	final row = table49[tableKey];
+lib/engine/input/tools/slab_ribbed_two_way_tables.dart	: 'Table 6-2-b, p.6-15';
+lib/engine/input/tools/slab_ribbed_two_way_tables.dart	? 'Table 6-2-a, p.6-9'
+lib/engine/input/tools/spacing_requirement.dart	static const String page = 'p.7-6';
+lib/engine/results/pending_clauses.dart	'6-5-2-6 | the printed number of clause 6-2-5-6 (chapter-6 index: printed 6-5-2-6, app 6-2-5-6, p.6-26 «الأحمال التصميمية المؤثرة على كمرة الحافة») - the app already cites 6-2-5-6 in punching_engine, l10n and punching_screen',
+lib/engine/results/punch_state.dart	'Eq 6-23 term 1 as printed: d[(c1+d)/6]^3, about 1% of Jcy; the numerator '
+lib/engine/results/punch_state.dart	'round column: the moment transfer is not applied - Eqs 6-20 to 6-23 are '
+lib/report/doc_l10n.dart	'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحي ب5 ك.نيوتن/م² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} مم²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدي عزم عند الركيزة من عنده.',
+lib/report/doc_l10n.dart	'Table 4-10 waiver at': 'حد الإعفاء، جدول 4-10',
+lib/report/doc_l10n.dart	'The exact stress clears qcup. The model still disclaims itself: C_CD is defined in neither print, and the Eq 6-25 pairing is a REVIEW on his own page.': 'الإجهاد بالظبط بيعدّي qcup. والموديل لسه بيبرّئ نفسه: C_CD مش معرّفة في ولا واحد من الطبعتين، وتزويج معادلة 6-25 مراجعة على ورقته هو.',
+lib/report/doc_l10n.dart	'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} مم · محتاج ld + 0.30d = {1} مم · عنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلمه {4} / {5} مم',
+lib/report/doc_l10n.dart	'the ld line, one for the table': 'طول التماسك: البند 4-2-5-1',
+lib/report/doc_l10n.dart	'البند 4-2-5-1 بمعاملاته المكتوبة على السطر، ومقارنة البند 4-2-5-3-1 '
+lib/report/slab_report.dart	_row('Table 4-10 waiver at', _f(panel.waiverRequiredMm), 'mm',
+lib/screens/inputs_screen.dart	_NumField('beam', 'width', 'Beam width', 'table 2-26', 250, 'mm'),
+lib/screens/inputs_screen.dart	_NumField('cover', 'beam', 'Beam cover', 'Inputs C33 · table 2-26', 25, 'mm'),
+lib/screens/inputs_screen.dart	_NumField('cover', 'column', 'Column cover', 'Inputs C34 · table 2-28', 25, 'mm'),
+lib/screens/inputs_screen.dart	_NumField('cover', 'columnLeast', 'Least column dimension', 'table 2-28', 300, 'mm'),
+lib/screens/inputs_screen.dart	_NumField('cover', 'slab', 'Slab cover', 'Inputs C32 · table 2-25', 20, 'mm'),
+lib/wall_guide.dart	'«الحائط القصير» في الكتاب كميتين مختلفتين: نسبة نحافة أقل من 15 في جدول 6-13-أ (p.6-59)، وhw/lw أقل من 2 في 6-8-1-1 (p.6-78). اتأكد من مين المقصود قبل ما تستعمل الرقم.',
+lib/wall_guide.dart	'الطول الفعال للحائط H_e = k·H، مش الارتفاع الصافي لوحده — وk بيتحدد من عدد الدعامات الأفقية على الحائط (p.6-59).',
+lib/wall_guide.dart	'ص.6-42',
+lib/wall_guide.dart	'ص.6-45',
+lib/wall_guide.dart	WallClause('2-4-4-3-2-5', 'ص.2-40'),
+lib/wall_guide.dart	WallClause('6-4-5-2 (عزوم الأعضاء النحيفة)', 'ص.6-45'),
+lib/wall_guide.dart	WallClause('6-5-2-1-1 (المسار العام)', 'ص.6-58'),
+lib/wall_guide.dart	WallClause('6-5-2-1-1-أ (التصميم كقطاع عمود)', 'ص.6-58'),
+lib/wall_guide.dart	WallClause('6-5-2-1-1-ج (تصنيف الحائط نحيف)', 'ص.6-58'),
+lib/wall_guide.dart	WallClause('6-5-2-1-2 (المبسطة)', 'ص.6-60'),
+lib/wall_guide.dart	WallClause('6-5-2-1-2-ج (قاعدة شيت)', 'ص.6-60'),
+lib/wall_guide.dart	WallClause('6-5-2-2 (التسليح الأفقي)', 'ص.6-62'),
+lib/wall_guide.dart	WallClause('6-5-2-2-1 (التسليح الرأسي)', 'ص.6-61'),
+lib/wall_guide.dart	WallClause('6-5-2-2-1-2 (التسليح الأدنى وحدوده)', 'ص.6-61'),
+lib/wall_guide.dart	WallClause('6-5-3-3 (الحدود الدنيا للامركزية في الحوائط)', 'ص.6-63'),
+lib/wall_guide.dart	WallClause('6-5-3-6 (المقاومة للقص)', 'ص.6-64'),
+lib/wall_guide.dart	WallClause('6-5-3-7 (أدنى نسبة تسليح)', 'ص.6-64'),
+lib/wall_guide.dart	WallClause('6-8-3-1 (ب) — حدود 6-5 جوه 6-8', 'ص.6-90'),
+lib/wall_guide.dart	WallClause('6-8-3-2 (الأبعاد والمنطقة الحرجة)', 'ص.6-90'),
+lib/wall_guide.dart	WallClause('6-8-3-2 p.6-90 مع شكل 6-42', 'ص.6-90'),
+lib/wall_guide.dart	WallClause('6-8-3-3 (تسليح حوائط القص)', 'ص.6-91'),
+lib/wall_guide.dart	WallClause('6-8-3-3-1 (أ)', 'ص.6-91'),
+lib/wall_guide.dart	WallClause('6-8-3-3-2 (أ)', 'ص.6-91'),
+lib/wall_guide.dart	WallClause('6-8-3-3-3 (أ) و(د)', 'ص.6-91'),
+lib/wall_guide.dart	WallClause('6-8-3-4 (مقاومة الانحناء لحوائط القص)', 'ص.6-92'),
+lib/wall_guide.dart	WallClause('جدول 2-29', 'ص.2-41'),
+lib/wall_guide.dart	WallClause('جدول 4-11 (فئة التعرض حسب بيئة العنصر)', 'ص.4-68'),
+lib/wall_guide.dart	WallClause('جدول 4-12 (Wmax حسب الفئة)', 'ص.4-69'),
+lib/wall_guide.dart	WallClause('جدول 4-13 (الغطاء الأدنى)', 'ص.4-72'),
+lib/wall_guide.dart	WallClause('جدول 6-13-أ (حوائط قصيرة)', 'ص.6-59'),
+lib/wall_guide.dart	WallClause('جدول 6-13-ب (حوائط نحيفة)', 'ص.6-59'),
+lib/wall_guide.dart	WallClause('جدول 6-14', 'ص.6-62'),
+lib/wall_guide.dart	WallClause('شكل 6-44', 'ص.6-94'),
+lib/wall_guide.dart	WallClause('معادلة 6-36 (العزم الثاني)', 'ص.6-45'),
+lib/wall_guide.dart	WallClause('معادلة 6-37-أ (الانحراف)', 'ص.6-46'),
+lib/wall_guide.dart	WallClause('معادلة 6-38 (أربع حالات)', 'ص.6-46'),
+lib/wall_guide.dart	WallClause('معادلة 6-38 (العزم التصميمي بياخد P·e_min)', 'ص.6-46'),
+lib/wall_guide.dart	WallClause('معادلة 6-39 (العزم الأول)', 'ص.6-46'),
+lib/wall_guide.dart	WallClause('معادلة 6-55', 'ص.6-60'),
+lib/wall_guide.dart	WallClause('معادلة 6-65', 'ص.6-92'),
+lib/wall_guide.dart	WallClause('معادلة 6-66', 'ص.6-94'),
+lib/wall_guide.dart	cell: 'الغطاء الخرساني يتبع فئة التعرض للعنصر، ويبقى أكبر من أو يساوي الحد الأدنى في جدول 4-13.',
+lib/wall_guide.dart	cell: 'النحافة ⁦λt = (k·H) / t⁩ تُحسب على الارتفاع الفعال وتُقارن بحدود جدول 6-13-أ وب · الشيت O10/P10',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-1 (أ) p.6-91 مع 6-5-2-2-1-2 p.6-61 · والحاكم بيطلع في نفس السطر',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-1 (ب) p.6-91',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-2 (أ) p.6-91 مع 6-5-2-2 p.6-62',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-2 (ب) p.6-91',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-2 (ج) p.6-91',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-2-ج p.6-91: إذا زاد التسليح الرأسي الموزع على 1٪ من مساحة القطاع، تُضاف كانة مغلقة قطرها لا يقل عن 8 مم أو ربع قطر أسياخ التسليح الرأسي أيهما أكبر، تربط الرأسي والأفقي على جانبي الحائط، بواقع أربع نقاط على الأقل في المتر المسطح.',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-3 (أ) و(د) p.6-91',
+lib/wall_guide.dart	cell: 'بند 6-8-3-3-3 p.6-91: يُركَّز حديد رأسي في كل نهاية من نهايات الحائط وفي الأركان وأماكن التقاطع · القطر ≥ 12 مم · النسبة ≥ 0.1٪ من مساحة القطاع الكلي لكل نهاية خارج المنطقة الحرجة، و≥ 0.2٪ لكل نهاية جوه المنطقة الحرجة.',
+lib/wall_guide.dart	cell: 'سمك الحائط والغطاء لا يقلوا عن قيم جدول 2-29 لمدة الحريق المطلوبة.',
+lib/wall_guide.dart	check: 'q_umax من 6-65، وαc من p.6-93، وقص الزلازل ×1.25.',
+lib/wall_guide.dart	check: 'السمك والغطاء من جدول 2-29 حسب مدة الحريق.',
+lib/wall_guide.dart	clauses: [WallClause('6-5-1', 'ص.6-58')],
+lib/wall_guide.dart	clauses: [WallClause('6-5-2-2-2 (التسليح الأفقي)', 'ص.6-62')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-1-3 (مفاهيم التصميم — تصنيف الحائط)', 'ص.6-78')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-3-3-1 (ب)', 'ص.6-91')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-3-3-2 (ب)', 'ص.6-91')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-3-3-2 (ج)', 'ص.6-91')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-3-3-2-ج (كانات الربط)', 'ص.6-91')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-3-3-3 (الرأسي المركّز)', 'ص.6-91')],
+lib/wall_guide.dart	clauses: [WallClause('6-8-3-6', 'ص.6-93')],
+lib/wall_guide.dart	clauses: [WallClause('معادلة 6-56', 'ص.6-61')],
+lib/wall_guide.dart	note: '**203/2025** — hw/lw مش أقل من 2 ذو مطاولة، أقل من 2 حائط قصير، والمرتبط لما كمرات الفتحات تنقل مش أقل من 25٪ من مجموع عزوم الحوائط\n\nوتعريف الحائط في 6-8-1-1 p.6-78 بيشترط كمان إن النسبة بين طول المقطع إلى عرضه تزيد على 5 عشان يُعتبر حائط قص من أصله، والكمرة والعمود بيتفرقوا عند 0.04 من f_cu·A_g.\n\nالتطبيق بيصنّف الحائط ذو مطاولة أو قصير من نسبة hw/lw في 6-8-1-1، بس الحوائط المرتبطة محتاجة بيانات فتحات وكمرات رابطة مش موجودة — جزئي.\n\n**والفرق مش محسوب، والسبب إنه مش ممكن يتحسب:** تصنيف الحوائط المرتبطة محتاج بيانات فتحات (عرض وارتفاع ومنسوب) وكمرات رابطة، ومفيش ولا واحدة منهم في الشيت ولا في التطبيق. يعني الحائط اللي فيه فتحات بيتحسب مصمت بطوله الكامل، وفرق الطول ده هو اللي بيتحول لعزم وقص.',
+lib/wall_guide.dart	note: '**203/2025** — البند 6-8-3-7 p.6-93: أ. الكمرات الرابطة اللي نسبة البحر الخالص للسمك الكلي فيها 4 أو أكتر تفي باشتراطات البند 6-8-3-1. ب. واللي النسبة فيها 2 أو أقل تتسلّح بمجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر زي ما هو موضح في شكل 6-44. وج: النسبة الأكبر من 4 تتصمم بشرط 6-8-3-1 أو بتسليح قطري متقاطع. ود: كل مجموعة من الأسياخ القطرية ما تقلش عن 4 أسياخ. وج: النسبة اللي تقل عن 4 وتزيد على 2 تتصمم بشرط 6-8-3-1 أو بتسليح قطري متقاطع، فالبند بيدّي حكم للحالة دي. ود: كل مجموعة 4 أسياخ على الأقل، وتربط بكانات 6-8-2-2-2، وتمتد داخل الحائط بطول التماسك، والحد الأقصى لإجهاد القص q_u = (2A_sd/bd)(f_y/γ_s)·sinα بحد 0.7√(f_cu/γ_c) — معادلة 6-66 p.6-94. وهـ: المقاومة القصوى للانحناء تُحسب باعتبار مشاركة الأسياخ القطرية. وو: التسليح الطولي والعرضي يفي بالحدود الدنيا 4-2-1-2-ج و4-2-1-2-ح.\n\nالتطبيق مابيشوفش الكمرات الرابطة: مفيش مدخل لكمرات رابطة ولا لحوائط مترابطة، والحائط بيتصمم لوحده — النسبة دي مش محسوبة، ومش منفّذ.\n\n**نص البند 6-8-3-7 على p.6-93:** «أ. الكمرات الرابطة التي تكون فيها نسبة البحر الخالص إلى السمك تساوي أو تزيد على 4 يجب أن تفي بالاشتراطات الواردة بالبند (6-8-3-1). ب. الكمرات الرابطة التي تكون فيها نسبة البحر الخالص إلى السمك تساوي أو تقل عن 2 يتم تسليحها باستخدام مجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر كما هو موضح بالشكل (6-44).»\n\n**والتطبيق مابيحسبش كمرات رابطة خالص** — لا نسبة البحر للسمك ولا التسليح القطري المتماثل ولا شكل 6-44. — مش منفّذ.',
+lib/wall_guide.dart	note: '**203/2025** — التطبيق مابيعملش حاجة للعناصر اللي بره النظام المقاوم للزلازل: مفيش خطوة ولا مدخل ليها، والحائط بيتصمم كعنصر واحد.\n\nوالبند 6-8-3-6 p.6-93 بيطلب من العناصر دي: أ. حد أدنى من المطاولة في العناصر اللي ما اتحسبتش كجزء من النظام المقاوم للزلازل وهي في نفس الوقت معرضة لنفس تشكيلاته. ب. تُصمم لمقاومة العزوم والقوى القصوى الناتجة من تأثير الإزاحة الجانبية من الزلازل، أو بتفاصيل تسمح بتكوين مفصلات لدنة. ج. كانات عرضية طبقًا للبند 6-8-2-2-2 أو البند 6-8-2-2-2-1 حتى يتكوّن مفصل لدن.\n\nالتطبيق مابيفحصش أي من التلاتة — مش منفّذ.\n\n**نص البند 6-8-3-6 على p.6-93:** «أ. يجب أن يتوفر حد أدنى من المطاولة في العناصر الإنشائية التي لم يتم اعتبارها كجزء من النظام المقاوم للزلازل، ولكنها في نفس الوقت معرضة لنفس تشكيلات هذا النظام. ب. تُصمم العناصر الإنشائية التي لا تعتبر جزءًا من النظام المقاوم للزلازل لمقاومة العزوم والقوى القصوى الناتجة من تأثير الإزاحة الجانبية نتيجة للزلازل، أو عمل التصميم والتفاصيل التي تسمح بتكون مفصلات لدنة في هذه العناصر. ج. يجب أن تتوفر كانات عرضية طبقاً للبند (8-6-2-2-2) أو البند (6-8-2-2-2-1) حتى يمكن تكون مفصلات لدنة في العناصر.»\n\n**والتطبيق مابيعملش أي حاجة من التلاتة:** مفيش فحص مطاولة دنيا للعناصر اللي بره النظام، ولا تصميم للإزاحة الجانبية، ولا اشتراط كانات عرضية للمفصلات اللدنة. — مش منفّذ.',
+lib/wall_guide.dart	note: '**203/2025** — الحد الأعلى للمقاومة q_umax من المعادلة 6-65 p.6-92، وتصنيف αc من p.6-93. وللحوائط ذات المطاولة: القص التصميمي = **مرة وربع** القص المحسوب من أحمال الزلازل — نص البند (ب) على p.6-93: «في حوائط القص ذات المطاولة تحدد قوى القص التصميمية على أساس أن إجهاد الشد في صلب التسليح يساوي مرة وربع إجهاد الخضوع، وبالتالي تكون قوى القص التصميمية تساوي مرة وربع قوى القص المحسوبة من أحمال الزلازل». (النوتة القديمة كانت بتقول «مرة ونصف» — غلط؛ اتصلحت 2026-12-27 على الصفحة، والمحرك بياخد 1.25 وهو الصح.) والخرسانة بتُهمل في المنطقة الحرجة بشرط إن قوة الضغط المحورية القصوى في التحميل المتضمن أحمال الزلازل أقل من 0.05 f_cu·A_c، على طول الحائط. ونسبة التسليح الجذعي μst من المعادلة 4-34.\n\nالتطبيق بيحسب قص الحائط من البند 6-8-3-5 لما Q_u متاحة، ولو مش متاحة بيقول إنها محتاجة من التحليل — والقيمة من التحليل مش من الشيت، لأن الشيت خاناته Pu و M1 و M2 بس. والبند بيدي q_umax بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل t × Lw مش 0.8 × Lw زي الكمرات.\n\nفاضل من البند: 6-8-3-4-ج p.6-92 — التأكد إن المقاومة القصوى للانحناء للقطاع ما تقلش عن الأكبر من مقاومة التشريخ أو العزم الأقصى. التطبيق مابيفحصهاش — جزئي.\n\n**والفرق مش محسوب لأن المعادلة نفسها مش منقولة:** 6-8-3-4-ج (المقاومة القصوى للانحناء) مش في المحرك، فمفيش حاجة أعيدها. اللي بيتحسب هو 6-8-3-5 بس — يعني ممكن المحرك يقبل قص أعلى من اللي القطاع يحمله في المنطقة الحرجة.',
+lib/wall_guide.dart	note: '**203/2025** — بند 6-8-3-2 بيحدد حد أدنى لسمك المنطقة الحرجة = 0.1 × الارتفاع الصافي، وبند 6-8-1 بيحصر بنود 6-5 جواه. لما محدش يقول إن الحائط جزء من النظام الزلزالي ولا لأ، الحد بيتطبق كبديل والخطوة بتقول كده صريح؛ ولو الحائط متقال إنه مش زلزالي بيرجع لبوابة الطريقة المبسطة وحدها.\n\nالخطوة كانت بتتحسب في المحرك ومالهاش صف في الدليل، فكانت بتتحسب ومش بتترسم — الصف ده بيوصلها للشاشة.',
+lib/wall_guide.dart	note: '**203/2025** — للحوائط ذات المطاولة: المنطقة الحرجة لا تقل عن الأكبر من سدس الارتفاع الكلي وطول الحائط، وبسقف ضعف طول القطاع — ورتبة الخرسانة مش أقل من 25 ن/مم² في كل الأحوال، وهي شرط عام على الخرسانة في الأنظمة المقاومة للزلازل مطبوع في 6-8-1-3 p.6-80 مش في بند الحوائط. وللحوائط القصيرة: التصنيف والتسليح العام بس.\n\nالتطبيق بيحسب المنطقة الحرجة ويتحقق من رتبة الخرسانة ≥ 25، وللحائط القصير بيقول إن التسليح العام 6-8-3-3 هو المنطبق — منفّذ.',
+lib/wall_guide.dart	note: '**البندان دول محصورين في «الحوائط التي تعتبر في حكم غير المسلحة» — مش الحد الأدنى لأي حائط مسلح.**\n\n6-5-3-6 p.6-64: «يمكن التجاوز عن حساب مقاومة القص للحوائط التي تعتبر في حكم غير المسلحة إذا توافر أحد الشرطين التاليين: أ. إذا كانت قوة القص الأفقية التصميمية أقل من 0.25 من القوة المركزية الرأسية التصميمية. ب. إذا كان إجهاد قص التشغيل المتوسط أقل من 0.40 ن/مم².»\n\n**«أحد» يعني شرط واحد يكفى، مش الاتنين. و«إجهاد قص التشغيل» مش تصميمى.**\n\n6-5-3-7 p.6-64: «يتطلب الأمر تزويد الحوائط الخرسانية التي تعتبر في حكم غير المسلحة سواء كانت داخلية أو خارجية بصلب تسليح للتحكم في الشروخ الناشئة عن الانحناء والانكماش أو فروق درجات الحرارة، وبحيث لا تقل مساحة صلب التسليح الكلى في كل من الاتجاهين الرأسى والأفقى عن 0.30٪ من القطاع الخرسانى في حالة استخدام صلب طرى و0.20٪ من القطاع الخرسانى في حالة استخدام صلب عالى المقاومة أو شبك التسليح، وبحيث لا يقل الغطاء الخرسانى عن القيم الواردة بالبند (4-3-2-3).»\n\n**⚠️ الرقم بيتحدد بنوع الصلب، مش بالاتجاه:** 0.30٪ في **كل** اتجاه للصلب الطرى، و0.20٪ في **كل** اتجاه للعالى أو الشبك. مفيش «0.30 رأسى و0.20 أفقى».\n\n**التطبيق مابيعملهاش: مفيش خطوة للحوائط في حكم غير المسلحة في المحرك، ومفيش فحص لشرطَي 6-5-3-6.**',
+lib/wall_guide.dart	note: '6-5-2-2-1 p.6-61: «تُحدد نسبة التسليح الرأسى الكلية بحيث يمكن التحكم في التشريخ. ويُحدد الجدول (6-14) نسب صلب التسليح الرأسى الكلى الدنيا على ألا تقل عن 0.50٪ من مساحة القطاع الخرسانى المطلوبة في التصميم A_creq ولا تزيد نسبة التسليح القصوى على 4٪ من مساحة القطاع الخرسانى الفعلي، ولا يقل قطر التسليح عن 10 مم ولا تزيد المسافة بين أسياخ صلب التسليح على 250 مم. وإذا استعملت شبكات الصلب الملحومة (Welded wire fabric) فلا يقل قطر السيخ بها عن 5 مم.»\n\n**⚠️ 0.50٪ و4٪ على قطاعين مختلفين في نفس البند:** الأدنى على A_creq المطلوب في التصميم، والأقصى على القطاع الفعلي t × L. لازم يفضلوا متغيرين، لأن A_creq أصغر من t × L في الحالة العادية.\n\nالأدنى 0.50٪ من **A_creq** (القطاع المطلوب في التصميم) والأقصى 4٪ من **القطاع الفعلي t × L** — ونسبة الحالة: 0.25٪ صلب عادي / 0.15–0.18٪ عالي، والقطاع المعرض كله لشد 0.80٪ لصلب 240 و0.45٪ لصلب 350 وأعلى، والقطاع المعرض كله لضغط 0.40٪ (جدول 6-14 p.6-62) — قطر مش أقل من 10 مم، تباعد مش أكتر من 250 مم\n\nالتطبيق بيحسب As الرأسي الأدنى من النسبة الحاكمة ويعرضه مم² ومم² لكل متر — منفّذ.',
+lib/wall_guide.dart	note: 'البند بيطلب 0.25٪ من مساحة القطاع كحد أدنى للتسليح الرأسي الموزع على الوشين. و6-8-3-1 (ب) p.6-90 بيسمح باستخدام 6-5 جوه حدود 6-8، يعني الحيط بيتصمم بـ6-5 وبيشيل الحد الزلزالي، والأكبر بينهم بيحكم. الفرق بيبان في الحوائط اللي صف جدول 6-14 بتاعها أقل من 0.25٪ — بالصلب عالي المقاومة الصف بيبقى 0.15٪ لـfcu أصغر من أو يساوي 30 و0.18٪ لـfcu أكبر من أو يساوي 40 — والحائط ده بيعدي 6-5 وبيقع في الزلزالي. عشان كده البند ده مش بديل عن 6-5 ولا 6-5 بديل عنه.\n\nمنفّذ في المحرك: السطر بيحسب الرقمين، بيقول مين الحاكم، وبيقارن المُدخل بالحاكم ويقول الناقص.',
+lib/wall_guide.dart	note: 'الشروط الثلاثة: أ) محصلة الأحمال داخل قلب القطاع، ب) التسليح لا يقل عن حد البند 6-5-2-2، ج) t مش أقل من 0.04 × أصغر من الارتفاع الفعال وطول الحائط، وt مش أقل من 120 مم في كل الأحوال\n\nالتطبيق بيقيّم شروط الطريقة المبسطة الثلاثة (المحصلة داخل القلب، نسبة التسليح، السمك) ويعلن مسموحة أو ممنوعة ويسمّي الشرط اللي فشل — منفّذ.',
+lib/wall_guide.dart	note: 'المجموعة الأولى من المعادلات لما فيه أكثر من دعامة، والتانية لما فيه دعامة واحدة، والمعادلتين 6-54 و6-55 في ص. 6-59 و6-60.\n\nالتطبيق بيحسب k من 6-54 (أكثر من دعامة) أو 6-55 (دعامة واحدة) حسب خانة الاستناد — منفّذ، والافتراض إن الحالة من خانة واحدة مش من ربط فعلي لسه قايم.',
+lib/wall_guide.dart	note: 'بند 6-4-3 p.6-42 (بند الأعمدة، مستعار — باب الحوائط مابيذكرش حد للامركزية لحائط مسلح): «لا تقل عن 0.05 من بُعد القطاع في اتجاهه ولا عن 20 مم» ⇒ 20 مم في اتجاه السُمك لحائط 200، و150 مم في اتجاه البحر لحائط 3000.\n\nوبند 6-5-3-3 p.6-63 (0.05t أو 20 مم) مقصور على الحوائط في حكم غير المسلحة — نص 6-5-3: «يشمل ذلك حوائط خرسانية نسب تسليحها لا تفي بالشروط الواردة في البنود السابقة من هذا الباب، ولذا تُعتبر في التصميم حوائط غير مسلحة…» — فمش بند الحائط المسلح.\n\nالتطبيق بيحسب e_min = الأكبر من 0.05t و20 مم، يعني اتجاه السُمك بس، وبيعرضها صح؛ وأرضية اتجاه البحر (0.05 × طول الحائط) مش محسوبة، فلو العزم في مستوى الحائط صغير M_d بيطلع أقل من الحد — جزئي.',
+lib/wall_guide.dart	note: 'بند 6-5-1 «عام» على p.6-58، وتحته بنود مرقمة من 1 إلى 4، والبند 1 بيحدد سمك الحائط بألا يقل عن 120 مم.\n\nالتطبيق بيقارن t بالحد الأدنى 120 مم في خطوة السمك (6-5-1-1) وبيقول أكبر من أو يساوي أو أقل — منفّذ.',
+lib/wall_guide.dart	note: 'جدول (4-13) الحد الأدنى لسمك الغطاء الخرساني — للحوائط والبلاطات المصمتة: fcu مش أكتر من 25 ← 20 / 25 / 30 / 40 مم، وfcu أكبر من 25 ← 20 / 20 / 25 / 35 مم (p.4-72).\nوحاشية الجدول: «يجب ألا يقل سمك الغطاء الخرساني بأي حال عن قطر أكبر سيخ مستعمل في التسليح».\nوجدول 4-12 بيدي Wmax = 0.30 / 0.20 / 0.15 / 0.10 مم — p.4-69.\n\nالتطبيق بياخد فئة التعرض (1–4) وfcu، ويجيب الغطاء المطلوب من جدول 4-13، ويقارنه بغطاء الشيت 25 مم (cov_w من عمود AH10) ويقول مقبول أو مرفوض. بس حاشية قطر أكبر سيخ مش متطبقة، والغطاء اللي بيتقارن ثابت 25 مش مدخل — جزئي.\n\n**والفرق صفر لحد قطر 25 مم:** الحاشية بتطلب الغطاء ≥ قطر أكبر سيخ، والغطاء في الشيت 25 مم، فالأسياخ العادية (16 و20) بتعدي. النقص بيبدأ عند سيخ أكبر من 25 مم — 28 أو 32 — ساعتها المطلوب 28 أو 32 والتطبيق لسه بيقارن بـ25.',
+lib/wall_guide.dart	note: 'سمك الحائط والغطاء من جدول 2-29 حسب المدة (30 دقيقة إلى 4 ساعات) ونسبة التسليح μ — والغطاء الأكبر بين الحريق وجدول 4-13\n\nالتطبيق بياخد مدة الحريق ويقارن سمك الحائط والغطاء بجدول 2-29 وبيقول مقبول أو مرفوض — منفّذ.',
+lib/wall_guide.dart	note: 'قصير: λt أقل من 15 مقيد / 10 غير مقيد — نحيف: λt يساوي أو أكبر، وحتى 40 لما نسبة التسليح أكبر من 1٪ أو 45 لما 1٪ أو أقل، مقيد جانبياً، و30 غير مقيد\n\nالتطبيق بيحسب λt = (k·H)/t ويقارنها بحدود جدول 6-13-أ/ب (40 / 45 / 30) ويقول حائط قصير أو نحيف — منفّذ.',

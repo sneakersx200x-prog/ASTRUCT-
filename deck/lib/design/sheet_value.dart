@@ -21,6 +21,13 @@ import 'sheet_number.dart';
 ///
 /// A refusal is not a quantity: a row with no number carries no unit, because
 /// 'not computed kN' reads as an answer in kilonewtons.
+/// True when the text carries an Arabic letter, so a caption can be placed in
+/// the paragraph's direction when it is Arabic and read left to right when it
+/// is not. An English caption left in a right-to-left paragraph comes out with
+/// its words in the wrong order: 'the project's grade' reads 'grade s'project
+/// the'.
+bool _hasArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
+
 class SheetValue extends StatelessWidget {
   const SheetValue({
     super.key,
@@ -121,6 +128,11 @@ class SheetValue extends StatelessWidget {
               // Tabular figures so digits line up down the column.
               Text(
                 missing ? tr('not computed') : value,
+                // The number keeps its own order while the paragraph places it
+                // against its unit: a minus and a range live inside the number,
+                // and a row that reorders tokens turns -12.5 into 12.5- and
+                // 10.7 / 15.2 into 15.2 / 10.7.
+                textDirection: TextDirection.ltr,
                 style: ts(
                   context,
                   size: 14,
@@ -141,6 +153,8 @@ class SheetValue extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: Text(
                       tr(state!),
+                      textDirection:
+                          _hasArabic(tr(state!)) ? null : TextDirection.ltr,
                       style: ts(
                         context,
                         size: 9.5,
@@ -154,6 +168,8 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       tr(source!),
+                      textDirection:
+                          _hasArabic(tr(source!)) ? null : TextDirection.ltr,
                       style: ts(context, size: 9.5, color: t.faint),
                     ),
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 /// Bordered surface with a title row. Set [fill] when the parent gives a
 /// bounded height (desktop rows); otherwise the card wraps its content.
@@ -36,7 +37,7 @@ class SectionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
+              AppText(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -45,7 +46,7 @@ class SectionCard extends StatelessWidget {
               if (subtitle != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(
+                  child: AppText(
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

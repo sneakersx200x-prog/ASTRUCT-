@@ -13,6 +13,7 @@ import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
 import '../state/project_store.dart';
 import '../theme/tokens.dart';
+import '../design/app_text.dart';
 
 class SaveBanner extends StatefulWidget {
   const SaveBanner({Key? key}) : super(key: key);
@@ -64,7 +65,7 @@ class _SaveBannerState extends State<SaveBanner> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
+                    AppText(
                       text,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -77,7 +78,7 @@ class _SaveBannerState extends State<SaveBanner> {
                         onTap: () => setState(() => _details = !_details),
                         child: Padding(
                           padding: const EdgeInsets.only(top: 3),
-                          child: Text(
+                          child: AppText(
                             _details ? tr('Hide details') : tr('Details'),
                             style: TextStyle(
                               fontSize: 10,
@@ -97,7 +98,7 @@ class _SaveBannerState extends State<SaveBanner> {
                           // diagnostic nobody can read is not evidence.
                           child: Directionality(
                             textDirection: TextDirection.ltr,
-                            child: Text(
+                            child: AppText(
                               r.failure!.details(),
                               maxLines: 4,
                               overflow: TextOverflow.ellipsis,

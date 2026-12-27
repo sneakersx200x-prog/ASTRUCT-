@@ -8,6 +8,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/segmented.dart';
+import '../../design/app_text.dart';
 
 class _DonutData {
   const _DonutData({
@@ -164,17 +165,17 @@ class _Donut extends StatelessWidget {
     final Widget center = Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
+        AppText(
           fmtNum(data.total, data.decimals),
           style: ts(context, size: 24, weight: FontWeight.w700, height: 1.1, spacing: -0.5, tnum: true),
         ),
         const SizedBox(height: 3),
-        Text(
+        AppText(
           data.unit,
           style: ts(context, size: 12, weight: FontWeight.w600, color: t.muted, height: 1.1),
         ),
         const SizedBox(height: 2),
-        Text(
+        AppText(
           data.caption,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -244,20 +245,20 @@ class _Legend extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     data.slices[i].label(ar),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(context, size: 13, weight: FontWeight.w500),
                   ),
                 ),
-                Text(
+                AppText(
                   fmtNum(data.slices[i].value, data.decimals),
                   style: ts(context, size: 13, weight: FontWeight.w600, tnum: true),
                 ),
                 SizedBox(
                   width: 36,
-                  child: Text(
+                  child: AppText(
                     '${(data.slices[i].value / total * 100).toStringAsFixed(0)}%',
                     textAlign: TextAlign.end,
                     style: ts(context, size: 11.5, color: t.faint, tnum: true),
