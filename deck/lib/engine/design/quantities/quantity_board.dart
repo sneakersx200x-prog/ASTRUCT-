@@ -182,8 +182,13 @@ class QuantityBoard {
     // panels they are added to the one schedule here, so a slab is counted once
     // and its steel joins the same rows the beams do.
     final bars = panels.isEmpty ? schedule : scheduleWithPanels(schedule, panels);
+    // The sections the design produced, carried into the model before anything
+    // is measured: the model was built before the design ran, so reading it as
+    // it was built would measure the inputs he typed instead of the beams that
+    // were designed.
+    final designed = model.withDesign();
     final concrete = ConcreteQuantities.of(
-      model: model,
+      model: designed,
       columns: columns,
       footings: footings,
       pileCap: pileCap,
@@ -220,8 +225,8 @@ class QuantityBoard {
           id: 'concrete_sheet_method',
           label: tr('Concrete, the sheet\'s method'),
           unit: 'm3',
-          amount: concreteSheetMethodM3(model, concrete),
-          source: concreteSheetMethodNote(model, concrete),
+          amount: concreteSheetMethodM3(designed, concrete),
+          source: concreteSheetMethodNote(designed, concrete),
           isComparison: true,
         ),
         QuantityLine(
@@ -229,7 +234,7 @@ class QuantityBoard {
           label: tr('Concrete, by the calculation'),
           unit: 'm3',
           amount: concrete.totalM3,
-          source: concreteDifferenceNote(model, concrete),
+          source: concreteDifferenceNote(designed, concrete),
           isComparison: true,
         ),
       ],

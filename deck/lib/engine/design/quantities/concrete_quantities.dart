@@ -261,8 +261,17 @@ ConcretePart beamPart(
   Map<String, double> depthMmPerLine,
 ) {
   final lines = model.beamLines;
-  final unsized =
-      lines.where((l) => !depthMmPerLine.containsKey(l.name)).toList();
+  // A line is sized when its depth came from the design AND its width came with
+  // it. A width taken from one default for every line would be a measure of a
+  // building nobody designed, so a missing width is named like a missing depth
+  // rather than filled in.
+  final unsized = lines
+      .where(
+        (l) =>
+            !depthMmPerLine.containsKey(l.name) ||
+            !model.beamWidthMmPerLine.containsKey(l.name),
+      )
+      .toList();
   if (lines.isEmpty) {
     return ConcretePart(
       id: 'beams',
@@ -282,7 +291,8 @@ ConcretePart beamPart(
       source: 'the beam lines at their designed sections',
       missing:
           '${unsized.length} of ${lines.length} beam lines have no designed '
-          'depth, so no beam is measured: ${unsized.map((l) => l.name).join(", ")}',
+          'section, so no beam is measured: '
+          '${unsized.map((l) => l.name).join(", ")}',
     );
   }
   final t = model.slabThicknessM;

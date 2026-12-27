@@ -23,6 +23,14 @@ BuildingModel smallModel() => BuildingModel(
   slabThicknessM: 0.15,
   columnSideM: 0.4,
   beamWidthM: 0.25,
+  // The section each line was designed to. A measure that had to guess it would
+  // be measuring a building nobody designed.
+  beamWidthMmPerLine: const <String, double>{
+    'X1': 250,
+    'X2': 250,
+    'Y1': 250,
+    'Y2': 250,
+  },
 );
 
 void main() {
@@ -109,6 +117,32 @@ void main() {
       // same 1.230 m3, measured the other way round, so the difference is not a
       // rounding artefact of the rows.
       expect(0.25 * 0.15 * (2 * 3.6 + 2 * 4.6) * 2, closeTo(1.23, 1e-12));
+    });
+
+    test('a line with no designed width is not measured on a default', () {
+      // The same building with the widths taken away: no 250 stands in for
+      // them, because a silent default is a number for a building that was
+      // never designed.
+      final bare = BuildingModel(
+        xSpans: const <double>[4],
+        ySpans: const <double>[5],
+        floors: 2,
+        slabThicknessM: 0.15,
+        columnSideM: 0.4,
+        beamWidthM: 0.25,
+      );
+      final depths = <String, double>{
+        'X1': 400,
+        'X2': 400,
+        'Y1': 400,
+        'Y2': 400,
+      };
+      expect(beamRows(bare, depths), isEmpty);
+      final part = beamPart(bare, depths);
+      expect(part.volumeM3, isNull, reason: 'missing, not a defaulted total');
+      expect(part.missing, contains('4 of 4'));
+      // And the same building with the widths carried in is measured.
+      expect(beamPart(smallModel(), depths).volumeM3, closeTo(2.05, 1e-12));
     });
 
     test('no cap designed means no cap row, not a row of zero', () {

@@ -132,7 +132,11 @@ List<ConcreteRow> beamRows(
   for (final line in model.beamLines) {
     final depthMm = depthMmPerLine[line.name];
     if (depthMm == null) continue;
-    final widthMm = model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000;
+    // The line's own designed width, and no fallback: one width for every line
+    // is a number for a building that was not designed. A line with no width
+    // has no row, and the part above says which lines those are.
+    final widthMm = model.beamWidthMmPerLine[line.name];
+    if (widthMm == null) continue;
     final belowSlab = fullSection ? depthMm / 1000 : depthMm / 1000 - t;
     if (belowSlab <= 0 || widthMm <= 0) continue;
     var k = 0;

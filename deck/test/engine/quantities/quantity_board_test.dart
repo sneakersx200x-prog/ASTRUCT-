@@ -72,6 +72,12 @@ BuildingModel smallModel() => BuildingModel(
   slabThicknessM: 0.15,
   columnSideM: 0.4,
   beamWidthM: 0.25,
+  beamWidthMmPerLine: const <String, double>{
+    'X1': 250,
+    'X2': 250,
+    'Y1': 250,
+    'Y2': 250,
+  },
 );
 
 Project projectWithHisValues() {
@@ -298,7 +304,12 @@ void main() {
               footings.results.fold<double>(0.0, (a, r) => a + r.leanM3) +
               columns.concreteM3 +
               slabPart(model).volumeM3! +
-              beamPart(model, model.beamDepthPerLine).volumeM3!,
+              // The sections the design produced, carried into the model: the
+              // measure reads designed sections, never the inputs he typed.
+              beamPart(
+                model.withDesign(),
+                model.beamDepthPerLine,
+              ).volumeM3!,
           1e-9,
         ),
       );
