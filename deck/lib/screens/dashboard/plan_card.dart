@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
 import '../../data/models.dart';
+import '../../engine/design/model/building_model.dart';
 import '../../painters/plan_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -25,7 +25,23 @@ class PlanCard extends StatelessWidget {
     final AppState app = context.app;
     final bool ar = context.isAr;
 
-    final String size = '${Sample.planW.toStringAsFixed(1)} × ${Sample.planD.toStringAsFixed(1)}';
+    // The drawing is the project's own geometry or it is nothing. It used to be
+    // a sample's plan - 15 x 12 m, twelve columns, a 140 mm slab - drawn under
+    // whatever project was open, so the one picture that says "this is your
+    // building" was of another building.
+    final model = app.model;
+    if (model == null) {
+      return SectionCard(
+        fill: fill,
+        title: context.tr('Structural plan', 'المسقط الإنشائي'),
+        subtitle: context.tr('Not defined yet', 'لسه مش متعرّف'),
+        child: _NoPlan(ar: ar, onOpenInputs: () => app.setNav('inputs')),
+      );
+    }
+
+    final double planW = model.xSpans.fold<double>(0, (double a, double b) => a + b);
+    final double planD = model.ySpans.fold<double>(0, (double a, double b) => a + b);
+    final String size = '${planW.toStringAsFixed(1)} × ${planD.toStringAsFixed(1)}';
 
     return SectionCard(
       fill: fill,
@@ -44,8 +60,8 @@ class PlanCard extends StatelessWidget {
                 t: t,
                 layers: Set<PlanLayer>.of(app.planLayers),
                 label: ts(context, size: 10.5, color: t.muted),
-                xs: Sample.gridX,
-                ys: Sample.gridY,
+                xs: _cumulative(model.xSpans),
+                ys: _cumulative(model.ySpans),
               ),
             ),
           );
@@ -61,7 +77,7 @@ class PlanCard extends StatelessWidget {
                   width: 172,
                   child: SingleChildScrollView(
                     physics: const ClampingScrollPhysics(),
-                    child: _SidePanel(ar: ar),
+                    child: _SidePanel(ar: ar, model: model),
                   ),
                 ),
               ],
@@ -85,9 +101,10 @@ class PlanCard extends StatelessWidget {
 }
 
 class _SidePanel extends StatelessWidget {
-  const _SidePanel({Key? key, required this.ar}) : super(key: key);
+  const _SidePanel({Key? key, required this.ar, required this.model}) : super(key: key);
 
   final bool ar;
+  final BuildingModel model;
 
   @override
   Widget build(BuildContext context) {
@@ -108,11 +125,20 @@ class _SidePanel extends StatelessWidget {
         const SizedBox(height: 14),
         Container(height: 1, color: t.border),
         const SizedBox(height: 8),
-        _Stat(context.tr('Bays X', 'بحور X'), '${Sample.baysX.length} × ${Sample.baysX.first.toStringAsFixed(2)} $m'),
-        _Stat(context.tr('Bays Y', 'بحور Y'), '${Sample.baysY.length} × ${Sample.baysY.first.toStringAsFixed(2)} $m'),
-        _Stat(context.tr('Columns / floor', 'أعمدة الدور'), '${Sample.columnsPerFloor}'),
-        _Stat(context.tr('Slab', 'البلاطة'), '${Sample.slabMm} $mm'),
-        _Stat(context.tr('Largest column', 'أكبر عمود'), '${Sample.columnMm} $mm'),
+        _Stat(
+          context.tr('Bays X', 'بحور X'),
+          '${model.xSpans.length} × ${model.xSpans.first.toStringAsFixed(2)} $m',
+        ),
+        _Stat(
+          context.tr('Bays Y', 'بحور Y'),
+          '${model.ySpans.length} × ${model.ySpans.first.toStringAsFixed(2)} $m',
+        ),
+        _Stat(
+          context.tr('Columns / floor', 'أعمدة الدور'),
+          '${(model.xSpans.length + 1) * (model.ySpans.length + 1)}',
+        ),
+        _Stat(context.tr('Slab', 'البلاطة'), '${(model.slabThicknessM * 1000).round()} $mm'),
+        _Stat(context.tr('Largest column', 'أكبر عمود'), '${(model.columnSideM * 1000).round()} $mm'),
       ],
     );
   }
@@ -206,6 +232,67 @@ class _LayerChip extends StatelessWidget {
               label,
               maxLines: 1,
               style: ts(context, size: 12, weight: FontWeight.w500, color: selected ? t.text : t.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The plan's grid lines from its spans: 0, then the running total.
+List<double> _cumulative(List<double> spans) {
+  final out = <double>[0];
+  for (final double s in spans) {
+    out.add(out.last + s);
+  }
+  return out;
+}
+
+/// What the card says when the project holds no plan yet: the drawing is gone,
+/// and the way to give it one is a button, not a picture of a building he never
+/// entered.
+class _NoPlan extends StatelessWidget {
+  const _NoPlan({Key? key, required this.ar, required this.onOpenInputs}) : super(key: key);
+
+  final bool ar;
+  final VoidCallback onOpenInputs;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.architecture_outlined, size: 26, color: t.faint),
+            const SizedBox(height: 10),
+            Text(
+              ar ? 'المسقط لسه مش متعرّف' : 'The plan is not defined yet',
+              textAlign: TextAlign.center,
+              style: ts(context, size: 13.5, weight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              ar
+                  ? 'أدخل بحور البلان وارتفاع الدور في شاشة المدخلات، والرسمة تترسم من مشروعك'
+                  : 'Enter the plan bays and the storey height in Inputs, and the drawing is drawn from your project',
+              textAlign: TextAlign.center,
+              style: ts(context, size: 12, color: t.muted),
+            ),
+            const SizedBox(height: 12),
+            Pressable(
+              onTap: onOpenInputs,
+              radius: 10,
+              color: t.surfaceAlt,
+              border: Border.all(color: t.border),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: Text(
+                ar ? 'افتح المدخلات' : 'Open Inputs',
+                style: ts(context, size: 12.5, weight: FontWeight.w600),
+              ),
             ),
           ],
         ),

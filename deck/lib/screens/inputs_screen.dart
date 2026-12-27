@@ -116,6 +116,8 @@ class _InputsScreenState extends State<InputsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               _title(context, t, inputs),
+              const SizedBox(height: 12),
+              _DefaultsNote(inputs: inputs),
               const SizedBox(height: 18),
               _numbers(context, t, inner, beam, governing),
               const SizedBox(height: 18),
@@ -359,4 +361,56 @@ double _fireCoverMm(CoverInputs c) {
   // Zero where no period is entered: no period is not a two-hour building.
   if (c.fireHours <= 0) return 0;
   return c.beamMm;
+}
+
+/// The numbers on this page that the app supplied, not the reader.
+///
+/// The project's [Project.has] already tells a datum from a default, and the
+/// screen ignored it: 250 mm of beam and 300 mm of column sat on the page in
+/// the same type as a number he typed. A default is not wrong, but a default
+/// that looks like his input is a number he will design on without ever having
+/// chosen it.
+class _DefaultsNote extends StatelessWidget {
+  const _DefaultsNote({Key? key, required this.inputs}) : super(key: key);
+
+  final ProjectInputs inputs;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final List<String> missing = <String>[];
+    void check(String module, String key, String label) {
+      if (!(inputs.project?.has(module, key) ?? false)) missing.add(label);
+    }
+
+    check('beam', 'width', 'عرض الكمرة');
+    check('column', 'least', 'أقل بُعد للعمود');
+    check('cover', 'aggregateSize', 'مقاس الركام الاسمي');
+    check('cover', 'aggregate', 'نوع الركام');
+    check('beam', 'clearSpacing', 'الفراغ الصافي بين الأسياخ');
+
+    if (missing.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(Icons.info_outline, size: 15, color: t.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'قيمة افتراضية، عدّلها: ${missing.join(' · ')}',
+              style: ts(context, size: 12, color: t.muted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

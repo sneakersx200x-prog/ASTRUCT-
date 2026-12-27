@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
 import '../data/nav_items.dart';
 import '../state/app_state.dart';
@@ -128,6 +127,13 @@ class _ProjectSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final bool ar = context.isAr;
+    // The name here is the project's own. It used to be a sample's, so the
+    // sidebar greeted him with a building he had never opened - the one place
+    // in the app that says which project you are looking at said someone
+    // else's. No project open is a state, and it says so.
+    final AppState app = context.app;
+    final String name = app.project?.name ?? (ar ? 'مفيش مشروع مفتوح' : 'No project open');
+    final String sub = _subtitle(app, ar);
 
     if (!expanded) {
       return Padding(
@@ -137,7 +143,7 @@ class _ProjectSwitcher extends StatelessWidget {
           radius: 12,
           color: t.surface,
           border: Border.all(color: t.border),
-          tooltip: ar ? Sample.projectAr : Sample.projectEn,
+          tooltip: name,
           child: SizedBox(
             height: 44,
             child: Center(child: Icon(Icons.apartment_outlined, size: 19, color: t.muted)),
@@ -173,20 +179,20 @@ class _ProjectSwitcher extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    ar ? Sample.projectAr : Sample.projectEn,
+                    name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(context, size: 13, weight: FontWeight.w600, height: 1.2),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    ar
-                        ? '${Sample.floors} أدوار · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} م'
-                        : '${Sample.floors} floors · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} m',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(context, size: 11.5, color: t.muted),
-                  ),
+                  if (sub.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(context, size: 11.5, color: t.muted),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -395,4 +401,16 @@ class _Footer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Floors and plan size of the open project, or nothing when it has neither.
+/// A building with no dimensions yet is not a building with the sample's.
+String _subtitle(AppState app, bool ar) {
+  final model = app.model;
+  if (model == null) return '';
+  final double w = model.xSpans.fold<double>(0, (double a, double b) => a + b);
+  final double d = model.ySpans.fold<double>(0, (double a, double b) => a + b);
+  return ar
+      ? '${model.floors} أدوار · ${w.toStringAsFixed(0)} × ${d.toStringAsFixed(0)} م'
+      : '${model.floors} floors · ${w.toStringAsFixed(0)} × ${d.toStringAsFixed(0)} m';
 }
