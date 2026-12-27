@@ -1265,23 +1265,21 @@ class FootingsDesign {
     //   requirement on the LENGTH the bar is embedded, and the concrete below
     //   the column face is what provides it.
     //
-    // A 450 mm pad gives 450 - 50 - 24 = 376 mm below the column face against
-    // the 640 mm the dowel needs, and the app knew it: [FootingResult.
-    // requiredEmbedmentMm] printed 640 and the report printed "the dowel is bent
-    // and the tail is 264 mm" while the pad shipped at 450. A design that
-    // reports a requirement it does not provide is unsafe in the one number
-    // nobody would look for. The term below is what closes it, it is his
-    // sheet's own AE term, and at 40 phi it makes the straight dowel work:
-    // 714 - 50 - 24 = 640, exactly what 4-2-5-1 asks.
+    // So the thickness does NOT carry the 40 phi. It carried it once, as a
+    // fourth term, and that made a 450 mm pad 714 mm: the rule of one clause
+    // applied to the subject of another. What a 450 mm pad gives is
+    // 450 - 50 - 24 = 376 mm below the column face against the 640 mm the
+    // straight dowel wants, and the bar is what answers for the difference.
     //
-    // A BENT dowel with alpha from Table 4-7 is the alternative the code allows
-    // and would let a 450 mm pad work. That is a design decision, not a default,
-    // and it is not taken here: a straight dowel is simpler, safer, and what his
-    // sheet builds.
+    // The answer is the bent dowel cl 4-2-5-1 allows with the bend from
+    // Table 4-7: [FootingResult.dowelTailMm] states the 264 mm tail, and
+    // [FootingResult.anchorageSatisfied] stays false so nothing reads the
+    // straight length as met. A design that shipped 450 mm and reported 640 as
+    // provided would be unsafe in the one number nobody would look for; a
+    // design that reports the tail it actually needs is the honest one.
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
-      c.dowelCompressionMm + c.coverMm + c.barDepthMm,
       c.minThicknessMm,
       _ceilTo(dRequired + c.coverMm + c.barDepthMm, c.minThicknessStep),
     ].reduce(math.max);
@@ -1632,11 +1630,6 @@ class FootingsDesign {
       'punching': punch,
       'shear': shear,
       'flexure': flex,
-      // The dowel's development length, cl 4-2-5-1 (ج) with Table 4-9: 40 phi
-      // plus the cover and the depth to the steel. It is a candidate for the
-      // same reason the other three are - the thickness takes the largest - and
-      // naming it here is what lets the row say which clause set the depth.
-      'anchorage': c.dowelCompressionMm + c.coverMm + c.barDepthMm,
       'minimum': math.max(
         300,
         math.max(c.minThicknessMm, math.min(f.columnBMm, f.columnHMm)),
