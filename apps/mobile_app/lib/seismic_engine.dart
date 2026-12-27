@@ -2239,9 +2239,12 @@ extension SeismicRun on SeismicActions {
     // This module performs neither, so the floor has nothing to compare and
     // says so by name rather than being left out.
     notes.add(
-      '8-7-4 بند 3 p.146: أرضية 85٪ من طريقة الحمل الاستاتيكي المكافئ مش '
+      pickText(
+            '8-7-4 بند 3 p.146: أرضية 85٪ من طريقة الحمل الاستاتيكي المكافئ مش '
       'مفحوصة — البند بيخص تحليل مركب أو زمني، والموديول ده مابيعملهمش '
       '(8-7-3-3 و8-4-3 بيترفضوا بالاسم).',
+            '8-7-4 item 3 p.146: the 85% floor of the equivalent static method is not checked - the item belongs to a multimodal or a time history analysis, and this module does neither (8-7-3-3 and 8-4-3 are refused by name).',
+          ),
     );
 
     final designBase = baseShear * amplification;
@@ -2428,8 +2431,11 @@ extension SeismicRun on SeismicActions {
       );
     } else if (profile != null) {
       notes.add(
-        'طبقات التربة مدخلة لكن V_S,30 مش محسوب: فيه طبقة سمكها صفر أو سرعة '
+        pickText(
+            'طبقات التربة مدخلة لكن V_S,30 مش محسوب: فيه طبقة سمكها صفر أو سرعة '
         'قصها صفر، والقسمة عليها مالهاش معنى (8-1 p.116).',
+            'The soil layers are entered but V_S,30 is not computed: a layer has zero thickness or zero shear velocity, and dividing by it means nothing (8-1 p.116).',
+          ),
       );
     }
     steps.add(
@@ -2533,10 +2539,13 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'foundation_r',
-        'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} '
+        pickText(
+            'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} '
             '(بافتراض قواعد مربوطة بشدادات؛ القاعدة المنفصلة غير المربوطة 1.0) · '
             'الخوازيق R = ${_n(pileR, 1)} (بافتراض مفيش مفاصل بلاستيكية مصرّح '
             'بها؛ وإلا 2.0 رأسي و1.5 مائل) — 8-8-2-6 p.152',
+            'Foundation R = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} (assuming footings tied by tie beams; an untied single footing is 1.0) · piles R = ${_n(pileR, 1)} (assuming no plastic hinges are allowed; otherwise 2.0 vertical and 1.5 inclined) - 8-8-2-6 p.152',
+          ),
         clause: '8-8-2-6',
         page: 'p.152',
       ),
