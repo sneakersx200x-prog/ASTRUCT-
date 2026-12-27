@@ -59,7 +59,13 @@ void main() {
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
     expect(kTestedClauseNoteHashes.length, 7);
-    expect(open.length, 284);
+    // 284 -> 285 with the citation audit. column_seismic_detail.dart carried
+    // 'cl 6-8-1-3, p.6-80, naming 6-1-7' in one note, and the audit made it one
+    // row one clause: 'cl 6-8-1-3 (unverified: ...)' on four rows and
+    // 'cl 6-1-7 (unverified: ...)' on the fifth. One note became two over the
+    // same five rows. The counter counts notes, so it rose by one; no promise
+    // was added, and nothing was registered that was not already cited.
+    expect(open.length, 285);
   });
 }
 
