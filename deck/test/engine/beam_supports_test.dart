@@ -58,7 +58,7 @@ const _footings = FootingsConfig(
 );
 
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
-BuildingModel _model({List<List<SitePoint>> openings = const []}) {
+BuildingModel _model({List<BuildingOpening> openings = const []}) {
   final project = Project(name: 'beam supports');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
@@ -76,11 +76,11 @@ BuildingModel _model({List<List<SitePoint>> openings = const []}) {
 }
 
 /// The opening on the intersection at (5, 6): 2 m x 2 m, so 4 m2 of floor.
-const List<SitePoint> _holeOnC5 = <SitePoint>[
-  SitePoint(4, 5),
-  SitePoint(6, 5),
-  SitePoint(6, 7),
-  SitePoint(4, 7),
+const List<(double, double)> _holeOnC5 = <(double, double)>[
+  (4, 5),
+  (6, 5),
+  (6, 7),
+  (4, 7),
 ];
 
 double _tributary(BuildingModel m) =>
@@ -177,7 +177,13 @@ void main() {
 
   group('a column the opening removes', () {
     final full = _model();
-    final cut = _model(openings: <List<SitePoint>>[_holeOnC5]);
+    // The same hole, now stated with the floors it pierces: from the ground to
+    // the roof, which is the case this file was written for.
+    final cut = _model(
+      openings: const <BuildingOpening>[
+        BuildingOpening(id: 'O1', points: _holeOnC5, fromFloor: 1),
+      ],
+    );
 
     test('the column goes, and only the column goes', () {
       expect(cut.columns, hasLength(11));

@@ -201,8 +201,13 @@ class ConcreteQuantities {
 /// concrete and not two.
 ConcretePart slabPart(BuildingModel model) {
   final t = model.slabThicknessM;
-  final panelArea = model.panels.fold<double>(0.0, (a, p) => a + p.areaM2);
-  if (t <= 0 || panelArea <= 0 || model.floors < 1) {
+  final ranges = model.bands;
+  final panelArea = ranges.isEmpty
+      ? 0.0
+      : model
+            .panelsOn(ranges.first.$1)
+            .fold<double>(0.0, (a, p) => a + p.areaM2);
+  if (t <= 0 || panelArea <= 0 || ranges.isEmpty) {
     return ConcretePart(
       id: 'slabs',
       label: tr('Slabs'),
@@ -214,24 +219,39 @@ ConcretePart slabPart(BuildingModel model) {
           : 'the plan has no area yet',
     );
   }
-  // The model keeps an opening as its polygon, without the floor range the
-  // drawing gave it, so an opening is taken out of every floor. That is the
-  // reading the plan area itself uses (`BuildingModel.planAreaM2`), and the
-  // conservative one: a hole counted through one floor too many gives a smaller
-  // slab than the building has, never a bigger one.
-  final openingArea = model.openings.fold<double>(0.0, (a, o) => a + polygonArea(o));
-  final perFloor = math.max(0.0, panelArea - openingArea);
-  final volume = perFloor * t * model.floors;
+  // The hole is taken out of the floors it pierces and of no others: an
+  // opening that starts at the third floor leaves the slab whole below it. The
+  // floors are the bands, so the measure is one term per band instead of one
+  // figure over every floor.
+  var volume = 0.0;
+  var openingArea = 0.0;
+  final measured = <String>[];
+  for (final b in ranges) {
+    final bandArea = model
+        .panelsOn(b.$1)
+        .fold<double>(0.0, (a, p) => a + p.areaM2);
+    var holes = 0.0;
+    for (final o in model.openings) {
+      if (!o.covers(b.$1) || b.$1 > model.floors) continue;
+      holes += polygonArea(o.polygon);
+    }
+    openingArea += holes;
+    final perFloor = math.max(0.0, bandArea - holes);
+    final floors = b.$2 - b.$1 + 1;
+    volume += perFloor * t * floors;
+    measured.add('${b.$1}-${b.$2}: ${perFloor.toStringAsFixed(2)} m2');
+  }
   return ConcretePart(
     id: 'slabs',
     label: tr('Slabs'),
     unit: 'm3',
     volumeM3: volume,
     source:
-        'the ${panelArea.toStringAsFixed(2)} m2 of floor less '
-        '${openingArea.toStringAsFixed(2)} m2 of openings, at '
+        'the floor area less the openings that pierce it, at '
         '${(t * 1000).toStringAsFixed(0)} mm, over ${model.floors} floors '
-        '= ${volume.toStringAsFixed(3)} m3',
+        '(${measured.join(", ")}; '
+        '${openingArea.toStringAsFixed(2)} m2 of openings on the floors they '
+        'cover) = ${volume.toStringAsFixed(3)} m3',
   );
 }
 
@@ -285,18 +305,17 @@ ConcretePart beamPart(
       // section over its full height.
       length += math.max(0.0, b.spanM - model.columnSideM);
     }
-    volume += widthM * belowSlab * length;
+    volume += widthM * belowSlab * length * line.floorsOf(model.floors);
   }
-  volume *= model.floors;
   return ConcretePart(
     id: 'beams',
     label: tr('Beams'),
     unit: 'm3',
     volumeM3: volume,
     source:
-        'width × the depth below the ${(t * 1000).toStringAsFixed(0)} mm slab '
-        '× the clear length between column faces, over ${model.floors} floors '
-        '= ${volume.toStringAsFixed(3)} m3',
+        'width x the depth below the ${(t * 1000).toStringAsFixed(0)} mm slab '
+        'x the clear length between column faces, over every floor each line '
+        'is built on = ${volume.toStringAsFixed(3)} m3',
   );
 }
 
@@ -315,8 +334,12 @@ double beamSoffitAreaM2(BuildingModel model) {
     final belowSlab = depth / 1000 - t;
     if (belowSlab <= 0) continue;
     for (final b in line.beams) {
-      area += 2 * belowSlab * math.max(0.0, b.spanM - model.columnSideM);
+      area +=
+          2 *
+          belowSlab *
+          math.max(0.0, b.spanM - model.columnSideM) *
+          line.floorsOf(model.floors);
     }
   }
-  return area * model.floors;
+  return area;
 }

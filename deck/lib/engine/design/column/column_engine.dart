@@ -489,6 +489,8 @@ class ColumnLocation {
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.sourceCells = '',
+    this.floors,
+    this.fromFloor = 1,
   });
 
   final int id;
@@ -496,6 +498,18 @@ class ColumnLocation {
   final double reactionKN;
   final double mxKNm;
   final double myKNm;
+
+  /// The floors this column stands on, or null for the building's own count.
+  ///
+  /// A column under a hole that starts at the third floor stands on two, and
+  /// it is sized on two: the accumulation below multiplies a per-floor
+  /// reaction by the storeys above the group, and a storey the column is not
+  /// there for is not a storey it carries.
+  final int? floors;
+
+  /// The first floor it stands on. A column that starts above the ground is
+  /// carried by the floor below it and has no footing under it.
+  final int fromFloor;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
@@ -1022,7 +1036,12 @@ class ColumnsDesign {
     // is sized on it.
     final ho = c.effectiveLength;
     if (!ho.ok) return const [];
-    final ng = c.groupCount;
+    // The column's own storeys, not the building's: a column that stops above
+    // the second floor is two storeys of load and two storeys of ties.
+    final columnFloors = loc.floors == null || loc.floors! < 1
+        ? c.nFloors
+        : loc.floors!;
+    final ng = math.min(8, (columnFloors / c.floorsPerGroup).ceil());
 
     final height = List<double>.filled(8, 0);
     final clear = List<double>.filled(8, 0);
@@ -1034,7 +1053,7 @@ class ColumnsDesign {
     for (var i = 0; i < ng; i++) {
       final g = i + 1;
       final j = (g - 1) * c.floorsPerGroup + 1;
-      final k = math.min(g * c.floorsPerGroup, c.nFloors);
+      final k = math.min(g * c.floorsPerGroup, columnFloors);
       final count = k - j + 1;
       height[i] = g == 1
           ? c.hGroundM + (count - 1) * c.hTypicalM
@@ -1050,7 +1069,7 @@ class ColumnsDesign {
       final j = (g - 1) * c.floorsPerGroup + 1;
       storeyLoad[i] =
           loc.reactionKN *
-          (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+          (c.firstStoreyFactor + (columnFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
         q += selfEstimate[k];
@@ -1501,7 +1520,7 @@ class ColumnsDesign {
       );
       final inner = (bx > 6 ? 1 : 0) + (bx >= 12 ? 1 : 0);
       final storeys =
-          math.min((i + 1) * c.floorsPerGroup, c.nFloors) -
+          math.min((i + 1) * c.floorsPerGroup, columnFloors) -
           (i * c.floorsPerGroup + 1) +
           1;
       // The tie is built once, here, and both the quantity below and the
@@ -1838,139 +1857,151 @@ ColumnsDesign modelColumnDesign(
 
   final locations = <ColumnLocation>[];
   final unanalysed = <String>[];
+
+  /// The beam design on one band's line, or null when the beam has none.
+  (BeamLine, BeamLineDesign)? lineDesign(BeamLine line) {
+    final d = designBeamLineWithLoads(
+      model,
+      line,
+      fcu: config.fcu,
+      fy: config.fy,
+    );
+    return d == null ? null : (line, d);
+  }
+
   for (var k = 0; k < model.columns.length; k++) {
     final c = model.columns[k];
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
-    // The X line at this column's y shares its moment with the column at
-    // support index i; the Y line at its x does the same at index j.
-    final xLine = model.beamLineNamed('X${c.j + 1}');
-    final yLine = model.beamLineNamed('Y${c.i + 1}');
-    final xFrame = frames['X${c.j + 1}'];
-    final yFrame = frames['Y${c.i + 1}'];
-    // The support a column stands on is not its grid index once a column is
-    // missing: the line's supports are renumbered, and reading support i for
-    // grid index i would hand this column the reaction and the moment of the
-    // column next to it. Read the support from the line's own list of columns.
-    final xSupport = xLine?.supportIndexOf(c);
-    final ySupport = yLine?.supportIndexOf(c);
-    if (xSupport == null || ySupport == null) {
-      // The line does not stand on this column at all, so the model and its
-      // lines disagree. A reaction read from another support is a number for
-      // another column, which is the one thing this design must not print.
+    final columnFloors = c.floorCount(model.floors);
+    if (columnFloors < 1) {
       unanalysed.add('C${c.id}');
       continue;
     }
-    // The moment the column receives now differs by storey, because the frame
-    // is solved storey by storey. The design takes the envelope over the
-    // storeys, and the card lists what each storey gives, so a group that
-    // covers several floors cannot hide behind one number.
-    List<double> momentsAt(LineFrameResult? frame, int support) {
-      if (frame == null || support >= frame.columnTopMomentsKNm.length) {
-        return const [];
+    // The lines this column is framed by, one entry per band it stands in. A
+    // column under a hole that starts at the third floor is framed by the
+    // lines of floors 1-2 only: there is no beam meeting it above, so a moment
+    // read from the line as it is built on the third floor would be a moment
+    // from a member that does not touch this column.
+    final xBands = model.beamLinesNamed('X${c.j + 1}');
+    final yBands = model.beamLinesNamed('Y${c.i + 1}');
+    final xByStorey = List<double>.filled(columnFloors, 0.0);
+    final yByStorey = List<double>.filled(columnFloors, 0.0);
+    // The reaction at the base, summed over the bands the column stands in,
+    // and the storeys it is summed over.
+    var baseReaction = 0.0;
+    var complete = true;
+    for (final b in model.bands) {
+      if (!c.standsOn(b.$1)) continue;
+      final xLine = bandLineOn(xBands, b.$1);
+      final yLine = bandLineOn(yBands, b.$1);
+      final xFrame = xLine == null ? null : frames[xLine.name];
+      final yFrame = yLine == null ? null : frames[yLine.name];
+      // The support a column stands on is not its grid index once a column is
+      // missing: the line's supports are renumbered, and reading support i for
+      // grid index i would hand this column the reaction and the moment of the
+      // column next to it. Read the support from the line's own list.
+      final xSupport = xLine?.supportIndexOf(c);
+      final ySupport = yLine?.supportIndexOf(c);
+      if (xLine == null ||
+          yLine == null ||
+          xFrame == null ||
+          yFrame == null ||
+          xSupport == null ||
+          ySupport == null) {
+        complete = false;
+        break;
       }
-      return [
-        for (final level in frame.momentByStoreyKNm)
-          support < level.length ? level[support].abs() : 0.0,
-      ];
+      final xDesign = lineDesign(xLine);
+      final yDesign = lineDesign(yLine);
+      if (xDesign == null || yDesign == null) {
+        complete = false;
+        break;
+      }
+      final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
+      final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
+      if (xSupport >= ex.length || ySupport >= ey.length) {
+        complete = false;
+        break;
+      }
+      final bandFloors = b.$2 - b.$1 + 1;
+      baseReaction +=
+          (ex[xSupport] * xDesign.$2.reactionFactor +
+              ey[ySupport] * yDesign.$2.reactionFactor) *
+          bandFloors;
+      for (var f = b.$1; f <= b.$2; f++) {
+        final level = f - b.$1;
+        final xRow = level < xFrame.momentByStoreyKNm.length
+            ? xFrame.momentByStoreyKNm[level]
+            : const <double>[];
+        final yRow = level < yFrame.momentByStoreyKNm.length
+            ? yFrame.momentByStoreyKNm[level]
+            : const <double>[];
+        final xm = xSupport < xRow.length ? xRow[xSupport].abs() : 0.0;
+        final ym = ySupport < yRow.length ? yRow[ySupport].abs() : 0.0;
+        // The list is the column's own storeys, bottom first: a column that
+        // starts at the third floor has three entries, and the third floor is
+        // the first of them.
+        final slot = f - c.fromFloor;
+        if (slot < 0 || slot >= columnFloors) continue;
+        if (xm > xByStorey[slot]) xByStorey[slot] = xm;
+        if (ym > yByStorey[slot]) yByStorey[slot] = ym;
+      }
     }
-
-    var xByStorey = momentsAt(xFrame, xSupport);
-    var yByStorey = momentsAt(yFrame, ySupport);
+    if (!complete) {
+      unanalysed.add('C${c.id}');
+      continue;
+    }
+    var xMoments = xByStorey;
+    var yMoments = yByStorey;
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
-      // Every storey, or the column is refused: a storey the envelope did not
-      // reach is a storey designed on a zero, which is the number this whole
-      // chain exists to keep out.
+      // Every storey the column stands on, or the column is refused: a storey
+      // the envelope did not reach is a storey designed on a zero, which is
+      // the number this whole chain exists to keep out.
       final xs = <double>[];
       final ys = <double>[];
-      var complete = true;
-      for (var storey = 1; storey <= config.nFloors; storey++) {
-        final m = per[storey];
+      var reached = true;
+      for (var s = 1; s <= columnFloors; s++) {
+        // The envelope's storey numbers are the building's: a column that
+        // starts at the third floor has no moments at 1 and 2.
+        final m = per[c.fromFloor - 1 + s];
         if (m == null) {
-          complete = false;
+          reached = false;
           break;
         }
         xs.add(m.momentXKNm.abs());
         ys.add(m.momentYKNm.abs());
       }
-      if (!complete) {
+      if (!reached) {
         unanalysed.add('C${c.id}');
         continue;
       }
-      xByStorey = xs;
-      yByStorey = ys;
+      xMoments = xs;
+      yMoments = ys;
     }
-    // A column whose line has no frame has no joint moment, and a joint moment
-    // of zero is not the same thing: it is a column designed as if it carried
-    // no bending, which is the one number the analysis must never be replaced
-    // by. The column is named and left out of the design instead.
-    if (xByStorey.isEmpty || yByStorey.isEmpty) {
-      unanalysed.add('C${c.id}');
-      continue;
-    }
-    final mx = xByStorey.reduce((a, b) => a > b ? a : b);
-    final my = yByStorey.reduce((a, b) => a > b ? a : b);
-    // His per-floor reaction is not the frame's support reaction alone. Each
-    // direction's reaction carries the beam's own reaction correction factor
-    // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
-    // panel load over the dead part plus the moment-side one. It is computed
-    // here from this model's own geometry and loads, never copied.
-    // The line the column sits under, and the beam design on it. A line with no
-    // beam design has no design load to hand the column: the axial below is a
-    // reaction envelope at that line's design load, and a design load of zero
-    // is a column carrying nothing, which is not a column anybody asked for.
-    // The column is refused by name instead of being sized on a zero.
-    (BeamLine, BeamLineDesign)? lineDesign(String lineName) {
-      final line = model.beamLineNamed(lineName);
-      if (line == null) return null;
-      final d = designBeamLineWithLoads(
-        model,
-        line,
-        fcu: config.fcu,
-        fy: config.fy
-      );
-      return d == null ? null : (line, d);
-    }
-
-    final xDesign = lineDesign('X${c.j + 1}');
-    final yDesign = lineDesign('Y${c.i + 1}');
-    if (xDesign == null || yDesign == null) {
-      unanalysed.add('C${c.id}');
-      continue;
-    }
-    final fx = xDesign.$2.reactionFactor;
-    final fy = yDesign.$2.reactionFactor;
-    final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
-    final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
-    if (xSupport >= ex.length || ySupport >= ey.length) {
-      // The column's support index is outside the line it stands under: the
-      // model and the line disagree, and a reaction read from the wrong index
-      // is a number for another column.
-      unanalysed.add('C${c.id}');
-      continue;
-    }
+    final mx = xMoments.reduce((a, b) => a > b ? a : b);
+    final my = yMoments.reduce((a, b) => a > b ? a : b);
     locations.add(
       ColumnLocation(
         id: k + 1,
         type: ColumnType.of(type),
-        // The axial is what the two frames hand this column: each panel's load is
-        // split between the two directions by his own reduction, so the X line's
-        // share plus the Y line's share is the column's own, and the wall and the
-        // beam's self weight come with them. Tributary area times areal load
-        // omitted both, which is why this column read a quarter light.
-        // The axial envelope is the beam's own station maximum over the pattern
-        // cases, not the frame's share of one all-spans-loaded case: a column has
-        // to carry the largest reaction any pattern can put on it. The moments
-        // still come from the frame, which is what tells you how the joint
-        // shares.
-        reactionKN: ex[xSupport] * fx + ey[ySupport] * fy,
+        // The per-floor reaction the two frames hand this column, averaged over
+        // the bands it stands in: each panel's load is split between the two
+        // directions by his own reduction, so the X line's share plus the Y
+        // line's share is the column's own. The base is that per-floor number
+        // times the storeys the column stands on, and the design accumulates
+        // from it with the column's own floor count.
+        reactionKN: baseReaction / columnFloors,
         mxKNm: mx,
         myKNm: my,
-        mxByStoreyKNm: xByStorey,
-        myByStoreyKNm: yByStorey,
+        mxByStoreyKNm: xMoments,
+        myByStoreyKNm: yMoments,
+        floors: columnFloors,
+        fromFloor: c.fromFloor,
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
-            'joint moment shared by the plane frame',
+            'joint moment shared by the plane frame, '
+            '$columnFloors of ${model.floors} floors',
       ),
     );
   }

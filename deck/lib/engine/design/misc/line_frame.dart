@@ -125,7 +125,11 @@ LineFrameMesh buildLineFrame(
 ) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
-  final storeys = model.floors.clamp(1, 20);
+  // The frame is the band's, not the building's: a line that is only built on
+  // floors 1 to 2 stands on two storeys, and solving it on five would give it
+  // moments from a column that is not there.
+  final firstFloor = line.fromFloor < 1 ? 1 : line.fromFloor;
+  final storeys = line.floorsOf(model.floors).clamp(1, 20);
   final columnWidth = model.columnSideM;
   final area = columnWidth * columnWidth;
   final inertia = columnWidth * columnWidth * columnWidth * columnWidth / 12;
@@ -148,7 +152,7 @@ LineFrameMesh buildLineFrame(
           x: x,
           // The level comes from the model, so a building with storeys of
           // different heights is solved on the geometry it actually has.
-          y: model.levelOf(l),
+          y: model.levelOf(firstFloor - 1 + l),
           fixX: l == 0,
           fixY: l == 0,
           fixR: l == 0,
@@ -298,7 +302,11 @@ LineFrameResult? solveLineFrame(
 }) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
-  final storeys = model.floors.clamp(1, 20);
+  // The band's own storeys: the bottom of the frame is the bottom of the band,
+  // so a line built from the third floor up is solved from level 2, and a line
+  // built on the first two is two storeys and not five.
+  final firstFloor = line.fromFloor < 1 ? 1 : line.fromFloor;
+  final storeys = line.floorsOf(model.floors).clamp(1, 20);
 
   // The loads on the frame are the ones the frame-load screen computes: each
   // span's own w from the yield-line share, dead and live combined with the
@@ -341,7 +349,11 @@ LineFrameResult? solveLineFrame(
     // frame uses: a key format is a contract, and a contract with two
     // definitions is not one.
     final mm =
-        columnSideMmByCode?[columnSectionKey(col.id, level, floorsPerGroup)];
+        columnSideMmByCode?[columnSectionKey(
+          col.id,
+          firstFloor - 1 + level,
+          floorsPerGroup,
+        )];
     return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
   }
 
@@ -366,7 +378,7 @@ LineFrameResult? solveLineFrame(
           }(),
           // The level comes from the model, so a building with storeys of
           // different heights is solved on the geometry it actually has.
-          y: model.levelOf(l),
+          y: model.levelOf(firstFloor - 1 + l),
           fixX: l == 0,
           fixY: l == 0,
           fixR: l == 0,

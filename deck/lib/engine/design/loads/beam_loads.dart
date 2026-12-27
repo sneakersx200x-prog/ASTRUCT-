@@ -40,14 +40,17 @@ BeamLineLoads? computeBeamLineLoads(
   double? wu,
 ) {
   if (wu == null) return null;
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   final shares = beamLineShares(
     xLines: model.xLines,
     yLines: model.yLines,
     alongX: axis == 'X',
     gridIndex: index - 1,
-    panels: model.slabPanels,
+    // The panels of the floor this entry is built on: a hole that starts at the
+    // third floor is not a hole in the slab the beam under it carries.
+    panels: model.slabPanelsOn(line.fromFloor),
     wuKnm2: wu,
     // The line's own spans, not the grid's bays: where a column is missing the
     // beam crosses the bay and carries every panel it runs past.
@@ -234,8 +237,12 @@ BeamLineDesign? designBeamLineWithLoads(
   final gradeFcu = fcu ?? projectMaterials.fcu;
   final gradeFy = fy ?? projectMaterials.fy;
   if (gradeFcu == null || gradeFy == null) return null;
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  // The line's own name, not the band's: `X2@1-2` is the second X line, and
+  // reading its index off the band key made it index 1 - the exterior line -
+  // and put a wall on an interior beam.
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
@@ -424,8 +431,12 @@ BeamLineDesign? designBeamLineWithLoads(
 /// his own row prints. Using the whole half panel instead, 3000, is four and a
 /// half times his number and is not his rule.
 double flangeWidthMmFor(BuildingModel model, BeamLine line) {
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  // The line's own name, not the band's: `X2@1-2` is the second X line, and
+  // reading its index off the band key made it index 1 - the exterior line -
+  // and put a wall on an interior beam.
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
@@ -492,8 +503,9 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
 })
 flangeWidthsFor(BuildingModel model, BeamLine line) {
   final design = flangeWidthMmFor(model, line);
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   // An edge line has slab on one side only: that is the L section.
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)

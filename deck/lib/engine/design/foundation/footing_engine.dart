@@ -1684,6 +1684,20 @@ FootingsDesign footingsForModel(
   for (var k = 0; k < design.locations.length; k++) {
     final loc = design.locations[k];
     final name = 'C${loc.id}';
+    if (loc.fromFloor > 1) {
+      // A column that starts above the ground stands on the floor below it, not
+      // on the soil. It is recorded rather than sized: a footing under a column
+      // that is not there is a pad the site does not have.
+      skipped.add(
+        FootingSkipped(
+          column: name,
+          reason:
+              'the column starts at floor ${loc.fromFloor}: it is carried by '
+              'the floor below it, so it has no footing',
+        ),
+      );
+      continue;
+    }
     if (!loc.active) {
       skipped.add(
         FootingSkipped(

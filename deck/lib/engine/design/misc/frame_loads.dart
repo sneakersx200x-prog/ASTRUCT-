@@ -10,6 +10,8 @@
 //
 // Pure Dart: no Flutter, no file, no screen state.
 
+import 'dart:math' as math;
+
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
 import '../../input/loads/load_model.dart';
@@ -100,10 +102,17 @@ class FrameLoadLine {
     required this.selfWeightKnm,
     required this.wallKnm,
     required this.liveKnm,
+    this.fromFloor = 1,
+    this.selfWeightIsProvisional = false,
   });
 
   final String name;
   final String axis;
+
+  /// The first floor of the band this beam is built on. The balance check below
+  /// is one floor's, and a band that starts above the ground is a different
+  /// floor's load.
+  final int fromFloor;
 
   /// True for a line running along X, false for one along Y.
   final bool alongX;
@@ -128,6 +137,12 @@ class FrameLoadLine {
   final double hisQKnm;
 
   final double selfWeightKnm;
+
+  /// True when [selfWeightKnm] was taken on the model's provisional depth
+  /// because this line has no design of its own: the line's own section is what
+  /// its weight comes from, and a weight taken from another line's section is a
+  /// load this beam does not carry.
+  final bool selfWeightIsProvisional;
   final double wallKnm;
   final double liveKnm;
 
@@ -171,11 +186,20 @@ class FrameLoadResult {
     required this.expectedSlabKN,
     required this.selfWeightKN,
     required this.wallKN,
+    this.provisionalSelfWeightLines = const [],
   });
 
   final List<FrameLoadLine> lines;
   final List<FrameLoadJoint> joints;
   final FrameLoadInputs inputs;
+
+  /// The lines whose self weight was taken on the provisional depth because the
+  /// line has no design of its own yet: no grades, or no load. The number is
+  /// there so the frame can be solved at all; it is not the beam's own weight,
+  /// and a caller that prints it says which lines it belongs to.
+  final List<String> provisionalSelfWeightLines;
+
+  bool get selfWeightIsProvisional => provisionalSelfWeightLines.isNotEmpty;
 
   /// The slab area the frame is carrying, m2.
   final double floorAreaM2;
@@ -250,7 +274,12 @@ double _tributary(double here, List<double> lines) {
 /// lost or doubled panel, and the two cases have to be told apart by size.
 FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   final xs = model.xLines, ys = model.yLines;
-  final beamSelfKnm = model.beamWidthM * model.beamDepthM * 25.0;
+  // Each line weighs its own section. This used to be the deepest line in the
+  // building applied to every line, so a 5 m beam got heavier the moment a 12 m
+  // beam appeared in the same plan - a load on a member that does not carry it,
+  // and the same fault as one depth for the whole model anywhere else.
+  final depths = model.beamDepthPerLine;
+  final provisional = <String>[];
   final lines = <FrameLoadLine>[];
   // The share is taken on the unfactored loads and factored here, so the
   // factors on the screen stay live inputs: change one and every line moves.
@@ -258,8 +287,9 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   final liveFrac = totalKnm2 <= 0 ? 0.0 : inputs.liveKnm2 / totalKnm2;
 
   for (final beamLine in model.beamLines) {
-    final alongX = beamLine.name.startsWith('X');
-    final index = int.tryParse(beamLine.name.substring(1)) ?? 1;
+    final plain = beamLine.plainName;
+    final alongX = plain.startsWith('X');
+    final index = int.tryParse(plain.substring(1)) ?? 1;
     final exterior = alongX
         ? (index == 1 || index == ys.length)
         : (index == 1 || index == xs.length);
@@ -275,6 +305,19 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     // line load below does not need it, so a line with no share still gets its
     // own numbers and says the share is not there.
     final shareLine = share;
+    // The line's own designed section, or the provisional depth while it has
+    // none: a line with no grades or no load has no depth of its own, and the
+    // frame is solved on the provisional one with the line named, rather than
+    // on another line's section as if it were this one's.
+    // The weight is the concrete below the slab, not the whole depth: the slab
+    // over the beam is already in the panel the line carries, and weighing the
+    // full depth counts it twice.
+    final ownMm = depths[beamLine.name];
+    final depthMm = ownMm ?? model.beamDepthM * 1000;
+    final belowSlabMm = depthMm - model.slabThicknessM * 1000;
+    final selfWeightKnm =
+        model.beamWidthM * (math.max(0.0, belowSlabMm) / 1000) * 25.0;
+    if (ownMm == null) provisional.add(beamLine.name);
     final trib = alongX
         ? _tributary(ys[index - 1], ys)
         : _tributary(xs[index - 1], xs);
@@ -304,9 +347,11 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
           hisQKnm: shareLine == null
               ? perMetre
               : (shareLine.fromPanels ? shareLine.shearKNm[k] : perMetre),
-          selfWeightKnm: beamSelfKnm,
+          selfWeightKnm: selfWeightKnm,
           wallKnm: exterior ? inputs.wallKnm : 0,
           liveKnm: perMetre * liveFrac,
+          fromFloor: beamLine.fromFloor,
+          selfWeightIsProvisional: ownMm == null,
         ),
       );
       start += beamLine.beams[k].spanM;
@@ -347,6 +392,8 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   // factored load. On his building that is 180 m2 at 12.853 = 2313.5 kN.
   var appliedSlab = 0.0, selfKN = 0.0, wallKN = 0.0;
   for (final l in lines) {
+    // One floor's balance: the ground band's lines against the ground floor.
+    if (l.fromFloor != 1) continue;
     appliedSlab +=
         (inputs.deadFactor * l.slabDeadKnm + inputs.liveFactor * l.liveKnm) *
         l.spanM;
@@ -374,5 +421,6 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
             inputs.liveFactor * inputs.liveKnm2),
     selfWeightKN: selfKN,
     wallKN: wallKN,
+    provisionalSelfWeightLines: List<String>.unmodifiable(provisional),
   );
 }

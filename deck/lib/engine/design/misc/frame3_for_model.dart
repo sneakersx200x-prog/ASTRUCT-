@@ -99,11 +99,26 @@ ModelFrame3 frame3ForModel(
     levelY[l] = levelY[l - 1] + h;
   }
 
+  // A column is a member only on the floors it stands on, so a level has a
+  // node only where a column meets it: a node at every column at every level
+  // would draw a column through a hole and hand the solver a member that is
+  // not built. -1 marks the ones the building does not have.
+  bool standsAt(ColumnNode c, int level) {
+    if (level < 0 || level > model.floors) return false;
+    if (level == 0) return c.standsOn(1);
+    if (c.standsOn(level)) return true;
+    return level + 1 <= model.floors && c.standsOn(level + 1);
+  }
+
   final nodes = <Frame3Node>[];
   final nodeOf = <List<int>>[];
   for (var l = 0; l < levels; l++) {
     final row = <int>[];
     for (final c in columns) {
+      if (!standsAt(c, l)) {
+        row.add(-1);
+        continue;
+      }
       row.add(nodes.length);
       nodes.add(
         Frame3Node(
@@ -132,6 +147,12 @@ ModelFrame3 frame3ForModel(
     final row = <int>[];
     for (var k = 0; k < columns.length; k++) {
       final c = columns[k];
+      // No column on this storey, no member: the node above it belongs to the
+      // column that starts there, not to this one.
+      if (!c.standsOn(l + 1)) {
+        row.add(-1);
+        continue;
+      }
       final double side;
       if (columnSideMmByCode != null) {
         // The design's own sections, per storey band. The key comes from
@@ -211,10 +232,17 @@ ModelFrame3 frame3ForModel(
 
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
     final inertia = beamB * depth * depth * depth / 12;
+    // The floors this entry is built over: a banded line is built on its own
+    // band, and its load is that band's, not the building's.
+    final bandFloors = line.floorsOf(model.floors);
+    final firstLevel = line.fromFloor < 1 ? 1 : line.fromFloor;
+    final lastLevel = line.toFloor == null || line.toFloor! > model.floors
+        ? model.floors
+        : line.toFloor!;
     for (var s = 0; s < line.beams.length; s++) {
       final span = line.beams[s].spanM;
       final w = wFor(s);
-      totalLoad += w * span * (levels - 1);
+      totalLoad += w * span * bandFloors;
       // The two columns this span joins: the line's own supports, because a
       // span between two grid lines is a span between two columns only while
       // every column on the line exists. Reading support s as grid index s
@@ -223,7 +251,8 @@ ModelFrame3 frame3ForModel(
       final a = _columnIndexIn(columns, line, s);
       final b = _columnIndexIn(columns, line, s + 1);
       if (a == null || b == null) continue;
-      for (var l = 1; l < levels; l++) {
+      for (var l = firstLevel; l <= lastLevel && l < levels; l++) {
+        if (nodeOf[l][a] < 0 || nodeOf[l][b] < 0) continue;
         members.add(
           Frame3Member(
             i: nodeOf[l][a],
@@ -246,7 +275,14 @@ ModelFrame3 frame3ForModel(
 
   // One rigid floor per level above the base.
   final diaphragms = <Frame3Diaphragm>[
-    for (var l = 1; l < levels; l++) Frame3Diaphragm(nodes: nodeOf[l]),
+    for (var l = 1; l < levels; l++)
+      if (nodeOf[l].where((n) => n >= 0).length >= 3)
+        Frame3Diaphragm(
+          nodes: [
+            for (final n in nodeOf[l])
+              if (n >= 0) n,
+          ],
+        ),
   ];
 
   return ModelFrame3(
@@ -333,6 +369,8 @@ List<SpaceColumnMoment> spaceColumnMoments(
   final out = <SpaceColumnMoment>[];
   for (var k = 0; k < model.columns.length; k++) {
     for (var level = 0; level < mf.memberOfColumn.length; level++) {
+      // A level the column does not reach has no member and no moment.
+      if (mf.memberOfColumn[level][k] < 0) continue;
       final m = result.memberForces[mf.memberOfColumn[level][k]];
       out.add(
         SpaceColumnMoment(
@@ -529,9 +567,15 @@ Frame3Envelope frame3Envelope(
     for (var s = 0; s < c.storeyForcesKN.length; s++) {
       final level = s + 1;
       if (level >= probe.nodeOf.length) break;
-      final nodes = probe.nodeOf[level];
-      if (nodes.isEmpty) continue;
-      final share = c.storeyForcesKN[s] / nodes.length;
+      // The columns that exist at this level: a level with a hole in it has
+      // fewer nodes, and a force shared over a column that is not there is a
+      // force that reaches nothing.
+      final present = <int>[
+        for (var k = 0; k < probe.nodeOf[level].length; k++)
+          if (probe.nodeOf[level][k] >= 0) k,
+      ];
+      if (present.isEmpty) continue;
+      final share = c.storeyForcesKN[s] / present.length;
       // The torsion turns the floor about its own centre of stiffness, which
       // for a plan of equal columns is the centroid of the columns. The force
       // on each column is the rotation's share: M times its lever arm over the
@@ -563,7 +607,8 @@ Frame3Envelope frame3Envelope(
         // Every element that resists a push in this direction, with the point
         // it holds: the columns, then the walls that run along the push.
         final holds = <(double position, double stiffness)>[];
-        for (final col in columns) {
+        for (final k in present) {
+          final col = columns[k];
           final sideMm =
               columnSideMmByCode?[columnSectionKey(
                 col.id,
@@ -620,19 +665,20 @@ Frame3Envelope frame3Envelope(
           centre += e.$2 * e.$1;
         }
         centre = centre / total;
-        for (final col in columns) {
+        for (final k in present) {
+          final col = columns[k];
           arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
         }
       }
       final sumSq = arms.fold(0.0, (a, r) => a + r * r);
-      for (var k = 0; k < nodes.length; k++) {
-        final n = nodes[k];
+      for (var pos = 0; pos < present.length; pos++) {
+        final n = probe.nodeOf[level][present[pos]];
         var fx = c.axis == 'x' ? share : 0.0;
         var fz = c.axis == 'y' ? share : 0.0;
-        if (torsion != null && torsion != 0 && sumSq > 0 && k < arms.length) {
+        if (torsion != null && torsion != 0 && sumSq > 0 && pos < arms.length) {
           // A push along x turned about the vertical gives a force along z, and
           // the other way round. The sign is the arm's own.
-          final f = torsion * arms[k] / sumSq;
+          final f = torsion * arms[pos] / sumSq;
           if (c.axis == 'x') {
             fz += f;
           } else {

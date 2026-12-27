@@ -158,3 +158,55 @@ On a 15 x 12 m plan, five floors, a 2 x 2 m opening on the intersection at
 
 Steps 1 and 2 are one commit: without the frame, a column that stops above the
 base has no design and no footing, which is the fault this removes.
+
+## Implemented: where the code corrected this plan
+
+The plan above is implemented on `band/floor-ranges`, with its tests in
+`deck/test/engine/floor_bands_test.dart`. Three places where the code disagreed
+with the plan, and the code is what the tests now assert:
+
+1. **The base-load pair is two different numbers, not one scaled.** 573.6 kN is
+   `ColumnLocation.reactionKN`, the per-floor reaction the two plane frames hand
+   C5 in the full model (573.617 measured). It is not a base load. The model's
+   own base load, `loadAtBaseOn`, is the tributary area times the design load
+   times the floors: 30 m2 x 12.853 x 5 = 1927.95 kN for C5 at five floors, and
+   771.18 kN on the two floors it stands on in the banded model - two fifths,
+   which is the arithmetic the plan was reaching for.
+2. **The range was dropped at the model's door.** `BuildingModel.openings` was
+   `List<List<SitePoint>>`: the polygon arrived and the floors did not, which is
+   why `BuildingOpening.covers` had no caller. The field is
+   `List<BuildingOpening>` now.
+3. **A column is matched by its grid indices, not by its id.** The ids are
+   assigned to the intersections that survive on some floor, so removing a
+   column on every floor renumbers the ones after it - as it always did. The
+   test that the hole from the ground still removes C5 matches `(i, j)`.
+
+## Fixed in the same branch: the frame's beam self weight
+
+`computeFrameLoads` weighed every line on `model.beamDepthM` - the deepest line
+in the building - and on the full depth, so the slab over the beam was counted
+in the panel and again in the beam. Two faults in one number:
+
+- the depth is now the line's own, from `beamDepthPerLine[line.name]`, with the
+  provisional depth only for a line that has no design yet - and that line is
+  named in `FrameLoadResult.provisionalSelfWeightLines` and flagged on its
+  `FrameLoadLine`, so a provisional weight is never read as the beam's own;
+- the weight is the concrete below the slab: `25 x b x (depth - slab thickness)`.
+
+His 15 x 12 m plan, 250 mm wide, 140 mm slab, per floor:
+
+  X1, X3  450 mm: 1.9375 kN/m   X2  500 mm: 2.25 kN/m
+  Y1, Y4  650 mm: 3.1875 kN/m   Y2, Y3 700 mm: 3.5 kN/m
+  total 252.375 kN   (was 4.375 x 93 = 406.875, one depth for all seven lines)
+
+The sections and the bill do not move: `designBeamLineWithLoads` already
+weighed each line's own net section, and `spanLoads` takes only the live part
+from this screen. What moves is the frame-load screen's self weight and its
+`appliedTotalKN`, by 154.5 kN per floor before factors.
+
+The 550 mm that X2@1-2 first designed to was a third, separate fault the bands
+exposed: `designBeamLineWithLoads` and `flangeWidthsFor` parsed the line's axis
+and index off `line.name`, so `X2@1-2` read as index 1 - the exterior line - and
+carried 11.024 kN/m of wall it does not have. Both read `plainName` now, and
+X2@1-2 designs to 500, the section the same three 5 m bays get in the full
+model.
