@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../app_version.dart';
+import '../diagnostics/app_log.dart';
+import '../diagnostics/crash_log.dart';
 import 'apk_download.dart';
 import 'check_log.dart';
 import 'install_apk.dart';
@@ -166,7 +168,17 @@ class UpdateGate {
     // notice is about to take the app away.
     await CheckLog.record(result, intoPath: logPath);
     final latest = result.release;
-    if (latest == null) return null;
+    if (latest == null) {
+      // A check that found nothing is not a fault, but a check that keeps
+      // finding nothing is the one failure nobody can see: "no update ever
+      // appears again" looks exactly like "there is no update". So the reason
+      // goes into the fault record as well as the check log, where the
+      // diagnostics screen reads it.
+      final String reason = result.failure ?? 'unknown';
+      AppLog.add('update check: $reason');
+      CrashLog.record('update check failed: $reason', null, kind: 'update');
+      return null;
+    }
     if (!noticeDue(result, dismissed: _dismissedVersion)) {
       // Nothing to offer this build, so a file an earlier attempt left is not an
       // update for it.

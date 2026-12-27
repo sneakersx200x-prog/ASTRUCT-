@@ -44,8 +44,13 @@ void main() {
     expect(result.failure, CheckFailure.malformed);
   });
 
-  test('the check asks the repository the app is published on', () {
-    expect(kLatestReleaseUrl, contains('sneakersx200x-prog/ASTRUCT-'));
+  test('the check asks the releases repository, not the code', () {
+    // The code repository goes private when the app is finished, and a private
+    // one answers 404 to this request: the check would stop in silence. So the
+    // feed is its own repository, and this test is what stops a tidy-up from
+    // pointing it back at the code.
     expect(kLatestReleaseUrl, endsWith('/releases/latest'));
+    expect(kLatestReleaseUrl, contains('astruct-releases'));
+    expect(kLatestReleaseUrl, isNot(contains('ASTRUCT-/releases')));
   });
 }

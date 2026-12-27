@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:astruct/diagnostics/crash_log.dart';
 import 'package:astruct/update/check_log.dart';
 import 'package:astruct/update/release_check.dart';
 import 'package:astruct/update/release_manifest.dart';
@@ -193,6 +194,24 @@ void main() {
       final LastCheck? last = await CheckLog.read(intoPath: dir.path);
       expect(last!.ok, isFalse);
       expect(last.failure, CheckFailure.noNetwork);
+    });
+
+    test('a failed check is recorded in the fault record, not only the log',
+        () async {
+      CrashLog.overridePath = '${dir.path}/faults.txt';
+      addTearDown(() => CrashLog.overridePath = null);
+      await UpdateGate.check(
+        logPath: dir.path,
+        ask: () async => const ReleaseCheck.failed(CheckFailure.notFound),
+      );
+      await CrashLog.pending;
+      // "No update ever appears again" looks exactly like "there is no
+      // update"; the reason is what tells the two apart.
+      expect(
+        CrashLog.recent.map((CrashEntry e) => e.message).join('\n'),
+        contains('notfound'),
+      );
+      expect(CrashLog.recent.last.kind, 'update');
     });
 
     test('a second check on the same day does not ask again', () async {
