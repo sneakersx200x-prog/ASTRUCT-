@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/slab/slab_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/arabic_shape.dart';
 import 'package:astruct/report/report_build.dart';
 import 'package:astruct/report/report_fonts.dart';
@@ -39,6 +40,8 @@ void main() {
     continuity: 1,
   );
 
+  final project = Project(name: 'Test building');
+
   test('the fonts the writer asks for are in the bundle', () async {
     // A PDF that cannot load its face throws before it draws anything, and on
     // his phone that was the button that failed five times. This holds the
@@ -71,7 +74,7 @@ void main() {
       () async {
     final bytes = await ReportBuild.slabSheet(
       lang: 'en',
-      projectName: 'Test building',
+      project: project,
       inputs: inputs,
       panel: panel,
       compress: false,
@@ -110,7 +113,7 @@ void main() {
     // inputs asked for and the minimum the engine computed.
     final doc = SlabReport(
       lang: 'en',
-      projectName: 'Test building',
+      project: project,
       inputs: inputs,
       panel: panel,
       date: DateTime(2026, 12, 27),
@@ -128,7 +131,7 @@ void main() {
   test('the words come back out of the file', () async {
     final bytes = await ReportBuild.slabSheet(
       lang: 'en',
-      projectName: 'Test building',
+      project: project,
       inputs: inputs,
       panel: panel,
       date: DateTime(2026, 12, 27),
