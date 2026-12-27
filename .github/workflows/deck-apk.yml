@@ -16,6 +16,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deck-apk-${{ github.ref }}
+  # A build is minutes of a shared runner, and only the newest commit's file is
+  # the one anyone installs. A superseded build is cancelled rather than queued
+  # behind the one that replaces it; analyze.yml is what keeps the older commits
+  # honest, and it runs on its own.
+  cancel-in-progress: true
+
 env:
   # The version the file carries. Android refuses an update whose versionCode is
   # not above the one installed, so this only ever moves up, and the check below
