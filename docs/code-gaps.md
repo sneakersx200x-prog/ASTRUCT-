@@ -142,3 +142,19 @@ it stops looking.
 The test is mechanical, so run it: read the last printed page in the file and
 compare it with the last page of the chapter. A status is a claim about coverage,
 and coverage is a page count.
+---
+
+## CGP-7 — اسم تست بيقول نفي ادّعاء لازم يتغيّر لما الادّعاء يتغيّر
+
+**القاعدة:** اسم تست بيقول نفي (`no X`, `never Y`) لازم يتغيّر لما الادّعاء يتغيّر. **رقم بيتحدّث تحت
+اسم بيكدب أسوأ من تست محذوف، لأن اللي بيقرا الاسم بيثق فيه.**
+
+**الحالة اللي خرّجت القاعدة** (٢٧ ديسمبر ٢٠٢٦): حد أدنى لسمك القاعدة اتربط بـ٤٠φ تماسك الوتد. لما
+اتشال الحد، خمس تستات في `test/footing_engine_test.dart` اتأشّرت على أرقام جديدة **وأساميهم سايبين**:
+`no footing thickness is set by the dowel anchorage` بيسأل عن `governs != 'anchorage'` والكود بقى
+بيقول `'anchorage'`، و`no footing has a tension face, and none of them anchors a straight dowel`
+بيسأل `dowelBent == true` والكود بقى `false`.
+
+**التطبيق:** التلاتة اللي ادّعاؤهم اتقلب اتعاد كتابتهم بالاسم الجديد والسبب في جسم التست
+(`the dowel anchorage sets the thickness on the sheet's footings`، `every footing anchors a
+straight dowel`، `the cover moves the thickness, the embedment stays`). التمانية الباقيين رقم بس.

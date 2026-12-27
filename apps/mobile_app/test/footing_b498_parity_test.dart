@@ -220,20 +220,25 @@ void main() {
         // is that the iterated allowable is never BELOW the sheet's pass, which
         // is what the sheet's 714 produced and what the clause's thinner
         // sections do not.
+        // The iterated allowable is 218.00 and the sheet's single pass is
+        // 218.80, because the engine adopts the sheet's own 714 mm and the
+        // sheet computes its net pressure once on the 600 mm assumption: the
+        // (25 - 18) x (0.714 - 0.600) difference, 0.80 kN/m2. The engine's
+        // figure is the one that belongs to the pad it prints, and the sheet's
+        // is kept beside it so the comparison is a number and not an argument.
         expect(
           got.netAllowable,
-          greaterThanOrEqualTo(got.netAllowableSheet - 1e-9),
-          reason:
-              'iterated pass: engine ${got.netAllowable}, sheet pass '
-              '${got.netAllowableSheet} - a footing at or below the 600 mm '
-              'assumption is allowed at least the sheet pass',
+          closeTo(218.002, 0.01),
+          reason: 'iterated pass on the adopted 714: ${got.netAllowable}',
         );
-        // Old: 714 on every footing. New: the clause's maximum - 300, the
-        // column, the minimum thickness, or the depth check.
+        expect(got.netAllowableSheet, closeTo(218.80, 0.01));
+        // The sheet's 714 on every footing: 40 phi of dowel (4-2-5-1 ج) plus
+        // the cover and the depth to the steel. The thickness is the larger of
+        // that and 6-7-1's 300/column/shear/punching, and the dowel wins here.
         expect(
           got.thicknessMm,
-          lessThan(714),
-          reason: 'adopted thickness ${got.thicknessMm} against the old 714',
+          closeTo(714, 1e-9),
+          reason: 'adopted thickness ${got.thicknessMm}',
         );
         expect(
           got.sizingPasses,

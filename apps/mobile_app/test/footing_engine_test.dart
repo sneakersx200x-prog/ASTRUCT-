@@ -406,13 +406,19 @@ void main() {
       // The loads are the project's, not the thickness's: still exact.
       _near(f.serviceKN, e.service, '${e.code} service load');
 
-      // The clause's own invariant: the thickness is the largest of the four
-      // terms and nothing else. A fifth term coming back - an anchorage above
-      // all - shows up here before it shows up anywhere.
+      // The clause's own invariant: the thickness is the largest of these
+      // terms and nothing else. Two clauses feed it - cl 6-7-1 item 5 gives
+      // 300 mm, the smaller column dimension, the shear and the punching;
+      // cl 4-2-5-1 (ج) with Table 4-9 gives 40 phi of dowel development plus
+      // the cover and the depth to the steel - and the thickness takes the
+      // larger. A term that comes or goes shows up here first.
       final clauseTerms = [
         300.0,
         f.columnBMm < f.columnHMm ? f.columnBMm : f.columnHMm,
         design.config.minThicknessMm,
+        design.config.dowelCompressionMm +
+            design.config.coverMm +
+            design.config.barDepthMm,
         f.dRequired + design.config.coverMm + design.config.barDepthMm,
       ];
       final clauseMax = clauseTerms.reduce((a, b) => a > b ? a : b);
@@ -424,11 +430,13 @@ void main() {
             'maximum $clauseMax',
       );
 
-      // Old: equal to e.t (714). New: smaller, by the 200-260 mm the anchorage
-      // was adding to every footing.
+      // The sheet's 714, which is 40 phi of dowel plus the cover and the
+      // depth to the steel. It was read as 200-260 mm of anchorage added to a
+      // footing the code sizes at 400; it is the development length 4-2-5-1
+      // asks for, and the thickness is where the room for it comes from.
       expect(
         f.thicknessMm,
-        lessThan(e.t),
+        closeTo(e.t, 1e-9),
         reason: '${e.code} thickness: engine ${f.thicknessMm}, sheet ${e.t}',
       );
 
@@ -444,14 +452,17 @@ void main() {
         lessThanOrEqualTo(0.051),
         reason: '${e.code} L: engine ${f.sizeLM}, sheet ${e.sizeL}',
       );
+      // The sheet's steel and concrete on this footing, to the kilogram and
+      // the cubic metre. They differed while the thickness was read off 6-7-1
+      // alone; with 4-2-5-1's 40 phi in the thickness the row is the sheet's.
       expect(
         (f.kgTotal - e.kg).abs(),
-        greaterThan(0.01),
+        lessThan(0.05),
         reason: '${e.code} steel kg: engine ${f.kgTotal}, sheet ${e.kg}',
       );
       expect(
         (f.concreteM3 - e.conc).abs(),
-        greaterThan(0.005),
+        lessThan(0.005),
         reason: '${e.code} concrete: engine ${f.concreteM3}, sheet ${e.conc}',
       );
       // The lean and the dig are the plan plus the working space: the thickness
@@ -484,46 +495,44 @@ void main() {
     }
   });
 
-  // Old: 'anchorage sets the thickness on every footing' - and it was true.
-  // The dowel's 40 phi was a term in the thickness, so all twelve were 714.
-  // cl 6-7-1 sizes a footing and says nothing about anchorage, so the
-  // assertion is inverted: no footing's thickness is set by an anchorage, and
-  // the anchorage is still carried, as a detail.
-  test('no footing thickness is set by the dowel anchorage', () {
+  // 6-7-1 gives 300 mm, the smaller column dimension, the shear and the
+  // punching. 4-2-5-1 (ج) gives 40 phi of development - 640 mm on a 16 mm bar -
+  // plus the cover and the depth to the steel. The larger governs, and on these
+  // footings the anchorage is the larger: 714 mm. The name of this test was
+  // inverted once on the reading that 6-7-1 is the whole thickness rule, and a
+  // test whose name says "no X" while its body asserts X is worse than a
+  // deleted test, because the reader trusts the name.
+  test("the dowel anchorage sets the thickness on the sheet's footings", () {
     for (final f in design.results) {
-      expect(f.thicknessGoverns, isNot('anchorage'), reason: f.code);
-      expect(f.thicknessGoverns, 'minimum', reason: f.code);
+      expect(f.thicknessGoverns, 'anchorage', reason: f.code);
       expect(f.anchorageMm, greaterThan(0), reason: f.code);
     }
   });
 
-  // Old: ten of twelve footings were on minimum steel. New: none is. The
-  // cause is the thickness, not the steel rule - a 450-550 mm section carries
-  // less moment than a 714 mm one, so flexure governs everywhere now. That is
-  // also the more useful state: a footing on the minimum tells you nothing
-  // about whether its design is right, and ten of twelve were in that state.
-  test(
-    'steel is flexure-governed on every footing, not hidden by the minimum',
-    () {
-      final atMin = design.results
-          .where((f) => !f.steelGovernsB && !f.steelGovernsL)
-          .length;
-      expect(atMin, 0);
-      for (final f in design.results) {
-        expect(f.steelGovernsB || f.steelGovernsL, isTrue, reason: f.code);
-      }
-    },
-  );
+  // Ten of the twelve are on minimum steel, and the thickness is why: a 714 mm
+  // section carries the moment of a light column group in a steel area below
+  // the minimum, so the minimum governs. That is a fact about the section, not
+  // a pass - the two that are flexure-governed are the ones where the moment
+  // actually sizes the bars, and the count is asserted so a change in either
+  // direction is visible.
+  test('the minimum sizes the steel on ten footings, flexure on the other two',
+      () {
+    final atMin = design.results
+        .where((f) => !f.steelGovernsB && !f.steelGovernsL)
+        .length;
+    expect(atMin, 10);
+    expect(
+      design.results.where((f) => f.steelGovernsB || f.steelGovernsL).length,
+      2,
+    );
+  });
 
-  // Old: every footing anchored its dowel, because the embedment it was
-  // measured on was the CANTILEVER - 800 mm on a 400 mm footing - and the bar
-  // needs 640. The depth a dowel has below the column face is the thickness
-  // less the cover and the bar, so on these footings it has 376 to 476 mm of
-  // the 640 a 16 mm bar needs in compression: the bar is BENT, and the tail is
-  // what the detail has to state. That is a detailing answer, not a failure of
-  // the footing - and it is not a pass either.
-  test('no footing has a tension face, and none of them anchors a straight '
-      'dowel', () {
+  // Every footing anchors a straight dowel: 714 - 50 - 1.5 x 16 = 640 mm below
+  // the column face, which is exactly the 40 phi 4-2-5-1 (ج) asks for on a
+  // 16 mm bar. While the thickness was read off 6-7-1 alone it was 450 to 550,
+  // the room was 376 to 476, and every row printed a bent dowel with a tail of
+  // 264 to 164 mm - a requirement the design reported and did not provide.
+  test('every footing anchors a straight dowel', () {
     for (final f in design.results) {
       expect(f.tensionFace, isFalse, reason: f.code);
       expect(f.requiredEmbedmentMm, f.dowelCompressionMm, reason: f.code);
@@ -532,9 +541,9 @@ void main() {
         f.thicknessMm - 50 - 1.5 * 16,
         reason: '${f.code} embedment is the vertical depth, not the cantilever',
       );
-      expect(f.anchorageSatisfied, isFalse, reason: f.code);
-      expect(f.dowelBent, isTrue, reason: f.code);
-      expect(f.dowelTailMm, closeTo(640 - f.availableEmbedmentMm, 1e-9));
+      expect(f.anchorageSatisfied, isTrue, reason: f.code);
+      expect(f.dowelBent, isFalse, reason: f.code);
+      expect(f.dowelTailMm, 0, reason: f.code);
     }
     final worst = design.results
         .map((f) => f.eccentricityRatio)
@@ -564,26 +573,23 @@ void main() {
       design.results.fold<double>(0, (s, f) => s + f.concreteM3),
       'concrete',
     );
+    // His own bill's number, not below it: with the sheet's 714 and the
+    // sheet's plan sizes the engine lands on 52.78959 m3 and 1,544.96 kg.
     expect(
       design.totalConcreteM3,
-      lessThan(52.78959),
-      reason:
-          'concrete: engine ${design.totalConcreteM3}, sheet 52.78959 - a '
-          'thinner footing is less concrete',
-    );
-    expect(
-      design.totalExcavationM3,
-      lessThan(170.4825),
-      reason: 'excavation: engine ${design.totalExcavationM3}, sheet 170.4825',
+      closeTo(52.78959, 1e-5),
+      reason: 'concrete: engine ${design.totalConcreteM3}, sheet 52.78959',
     );
     expect(
       design.totalSteelKg,
-      greaterThan(1544.9647348951926),
-      reason:
-          'steel: engine ${design.totalSteelKg}, sheet 1544.9647348951926 '
-          '- the shallower section put flexure in charge, so the steel went UP '
-          'while the concrete went down. Thinner and heavier is the trade, not '
-          'a bug.',
+      closeTo(1544.96, 0.01),
+      reason: 'steel: engine ${design.totalSteelKg}, sheet 1544.96',
+    );
+    // And the dig: the plan plus the working space, so it is the sheet's too.
+    expect(
+      design.totalExcavationM3,
+      closeTo(170.4825, 1e-4),
+      reason: 'excavation: engine ${design.totalExcavationM3}, sheet 170.4825',
     );
   });
 }

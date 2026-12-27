@@ -207,7 +207,11 @@ class FootingPdfReport {
                     'd ${_f(shown[i].dActualMm, 0)} · '
                     'As ${_f(shown[i].asB, 0)} / ${_f(shown[i].asL, 0)} mm²/m · '
                     'steel ${_f(shown[i].kgTotal, 1)} kg · q ${_f(shown[i].maxPressure, 1)} kN/m² · '
-                    '${_momentSource(shown[i])}',
+                    '${_momentSource(shown[i])}'
+                    // The service load the pad was sized on, and his sheet's
+                    // own division beside it when the two disagree: a footing
+                    // whose load has two answers carries both on the row.
+                    '${shown[i].serviceNote.isEmpty ? '' : ' · ${shown[i].serviceNote}'}',
                 _tag(shown[i]),
               ),
           ],
@@ -219,9 +223,17 @@ class FootingPdfReport {
           'Every number on this page is the app footing engine on this model, the same call the '
           'Footings screen makes: each footing takes its column ground group axial and moments, the '
           'column section and the column bar count, because the dowels continue the column bars. The '
-          'service action is his method, the factored load over one global ratio, labelled as a ratio '
-          'wherever it prints, and the net allowable pressure is an input from the geotechnical '
-          'report. Where a size differs from his, the row says by how many grid steps; where it is '
+          'service load is the chain\'s own where the chain carries one and the factored load over the '
+          'project\'s ratio where it does not, and where his sheet\'s division (J = E/sfr) would give '
+          'another number the row prints it beside the one that sized the pad: sfr is the area-load '
+          'ratio, and the beam, wall and column weights sit at 1.0 in both chains, so the two are '
+          'different quantities rather than two roundings. The net allowable pressure is an input from '
+          'the geotechnical report, and it is taken on the thickness the footing ADOPTS: his sheet '
+          'computes it once on its 600 mm assumption and never goes back, so a pad that comes out at '
+          '714 is sized on the net allowable of a pad that is not built. On this case the two are '
+          '218.0 and 218.8 kN/m², the (25 - 18) x (0.714 - 0.600) difference, and the app\'s figure is '
+          'the one that belongs to the pad it prints. The sheet\'s own single-pass value is kept beside '
+          'it as netAllowableSheet so the comparison can be made rather than argued. Where a size differs from his, the row says by how many grid steps; where it is '
           'smaller than his, the row is REVIEW and says both plan areas rather than printing a '
           'smaller footing. His own twelve are on the next sheet, through the same engine. '
           // The same sentence the Footings screen carries, under the table it
@@ -461,14 +473,14 @@ class FootingPdfReport {
               'Dowel anchorage into the footing',
               _f(g.anchorageMm, 0),
               'mm',
-              // The length of the BAR, not the thickness of the CONCRETE. The
-              // two were one number in this engine and it put 714 mm on a
-              // footing the code gives 400: cl 4-2-5-1-ج sizes the bar,
-              // cl 6-7-1 sizes the footing, and neither may stand in for the
-              // other. The floor governs; eq 4-66's own value is named beside
-              // it so a reader who computes it finds it acknowledged.
-              '40 φ of cl 4-2-5-1-ج, p.4-51 governs; eq 4-66 (β 0.45 in '
-                  'compression, Table 4-8 p.4-53) gives '
+              // Two clauses, two subjects: cl 6-7-1 item 5 sizes the CONCRETE
+              // (300 mm, the column, shear and punching) and cl 4-2-5-1 (ج)
+              // sizes the BAR's embedment (40 phi, Table 4-9). The thickness
+              // takes the larger of the two, which is why the dowel term is in
+              // the thickness list; the embedment below is the room the footing
+              // actually gives the bar.
+              '40 φ of cl 4-2-5-1-ج, p.4-51 with Table 4-9 p.4-53 governs; eq '
+                  '4-66 (β 0.45 in compression, Table 4-8 p.4-53) gives '
                   '${_f(g.dowelCompressionMm, 0)} mm and only beats the floor '
                   'below about fcu 18. The footing gives '
                   '${_f(g.dowelEmbedAvailableMm, 0)} mm below the column face'

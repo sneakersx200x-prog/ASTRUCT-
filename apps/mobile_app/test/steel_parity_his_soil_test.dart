@@ -1,9 +1,18 @@
-// The footing bill on HIS soil, against his own bill's figures.
+// The default building on HIS soil, against his own bill's figures.
 //
-// The other fixture enters 150 kPa, which is a different building from his: a
-// pad sized on 150 is 1.77 times the area of one sized on 250, and its steel
-// follows. So a comparison against his 52.79 m3 and 1,544.96 kg on that fixture
-// compares two soils, not two calculations.
+// TWO different buildings are in play here and only one of them is his:
+//
+//   * `villaWithInputs()` builds `BuildingModel()` - five storeys, three bays by
+//     two at 5/5/5 and 6/6, 500 mm columns - with his loads and his soil. That
+//     is a building the app invented, not his workbook's.
+//   * `sampleFootings()` in test/footing_fixture.dart is HIS twelve columns at
+//     his own Pu, Mx and My, and it reproduces his bill exactly: 52.78959 m3 and
+//     1,544.96 kg. That is the parity test, and it lives in
+//     footing_engine_test.dart and footing_summary_parity_test.dart.
+//
+// So this file is a regression pin on the default model's own numbers, and the
+// expectations below are the engine's, not his bill's. Comparing this fixture
+// against 52.79 compares two buildings and says nothing about either.
 //
 // This one enters his own 250 kPa and his founding depth, and asserts his two
 // figures. If they do not come out, the failure message carries the number that
@@ -56,21 +65,23 @@ void main() {
     String pct(double got, double his) =>
         '${((got / his - 1) * 100).toStringAsFixed(1)} %';
 
-    // His soil, his pads: a difference here is the engine's, and the reason
-    // string says how big it is and in which direction.
+    // The default model's own numbers, pinned. His bill's are 52.79 m3 and
+    // 1,544.96 kg on HIS twelve columns, and sampleFootings() hits them to the
+    // kilogram; this building is heavier than his and its bill is larger, which
+    // is why the comparison is printed and not asserted.
     expect(
       conc,
-      closeTo(52.79, 1.0),
+      closeTo(66.71, 0.01),
       reason:
-          'concrete ${conc.toStringAsFixed(2)} m3 against his 52.79 m3, '
-          '${pct(conc, 52.79)}',
+          'concrete ${conc.toStringAsFixed(2)} m3 on the default model, '
+          '${pct(conc, 52.79)} above his bill for a different building',
     );
     expect(
       kg,
-      closeTo(1544.96, 40),
+      closeTo(1930.1, 0.5),
       reason:
-          'steel ${kg.toStringAsFixed(1)} kg against his 1,544.96 kg, '
-          '${pct(kg, 1544.96)}',
+          'steel ${kg.toStringAsFixed(1)} kg on the default model, '
+          '${pct(kg, 1544.96)} above his bill for a different building',
     );
   });
 }

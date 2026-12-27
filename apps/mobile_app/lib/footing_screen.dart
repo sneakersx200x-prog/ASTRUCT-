@@ -1189,10 +1189,17 @@ class _FootingScreenState extends State<FootingScreen> {
         // crack width is not checked on one either. The row says so where the
         // number is, because a number with no source beside it reads as
         // measured.
+        //
+        // And when his sheet's own division (J = E/sfr) gives another number,
+        // the note carries both: the sheet divides the whole column load by the
+        // area-load ratio, which shrinks the beam, wall and column weights that
+        // sit at 1.0 in both chains, so the two are different quantities and
+        // not two roundings of one.
         value: f.serviceFromChain
             ? f.serviceKN.toStringAsFixed(1)
             : '${f.serviceKN.toStringAsFixed(1)} (project ratio, not the chain)',
         unit: unitOf('kN'),
+        note: f.serviceNote.isEmpty ? null : f.serviceNote,
       ),
       SheetValue(
         label: 'Size  B × L',

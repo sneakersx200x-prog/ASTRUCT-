@@ -75,18 +75,30 @@ FootingsDesign design({
 
 void main() {
   group('the dowel is anchored in the depth, not in the cantilever', () {
-    test('a 400 mm footing gives 326 mm, and the cantilever is not the test',
-        () {
+    test('the embedment is the thickness less the cover and the bar, and the '
+        'cantilever is not the test', () {
       final r = one(puKN: 800, column: 300);
-      // 400 - 50 cover - 1.5 x 16 bar.
-      expect(r.thicknessMm, 400);
-      expect(r.availableEmbedmentMm, 326);
+      // 714 - 50 cover - 1.5 x 16 bar: the thickness is 4-2-5-1's 40 phi plus
+      // the cover and the bar, so the dowel gets its 640 and is straight. At the
+      // 400 mm the 6-7-1 reading gave alone it had 326 of the 640 it needs.
+      expect(r.thicknessMm, 714);
+      expect(r.availableEmbedmentMm, 640);
       // What the cantilever would have said on the same row, and what the
       // engine reported before: (1.65 - 0.30) / 2 x 1000 - 50 = 625. The test
       // is that the two are not the same number, so this cannot pass by
       // accident if the field is wired to the wrong one again.
       final cantileverMm = (r.sizeBM * 1000 - 300) / 2 - 50;
-      expect(cantileverMm, greaterThan(r.availableEmbedmentMm));
+      // They are two different measurements and they are no longer ordered the
+      // same way: the cantilever is how far the bottom bars run out, the
+      // embedment is the vertical depth, and on a 714 mm footing the second is
+      // the larger. The test is that they are not the same number, so this
+      // cannot pass by accident if the field is wired to the wrong one.
+      expect(
+        (cantileverMm - r.availableEmbedmentMm).abs(),
+        greaterThan(1.0),
+        reason: 'cantilever $cantileverMm against embedment '
+            '${r.availableEmbedmentMm}',
+      );
     });
 
     test('the three verdicts read that number, not another one', () {
@@ -97,10 +109,10 @@ void main() {
         r.availableEmbedmentMm >= (40 * 16 > 300 ? 40 * 16 : 300),
       );
       expect(r.tensionRouteMet, r.availableEmbedmentMm >= r.dowelTensionMm);
-      // 326 mm against the 640 mm floor of cl 4-2-5-1-ج: the bar is bent, and
-      // the tail is the rest of the floor.
-      expect(r.anchorageSatisfied, isFalse);
-      expect(r.dowelTailMm, 640 - 326);
+      // 640 mm against the 640 mm floor of cl 4-2-5-1-ج: the bar is straight
+      // and there is no tail to detail.
+      expect(r.anchorageSatisfied, isTrue);
+      expect(r.dowelTailMm, 0);
     });
 
     test('the embedment follows the cover: a deeper bar has less room', () {
@@ -130,12 +142,15 @@ void main() {
       // and one bar to the steel, against the sheet's 50 mm and one and a half:
       // 33 mm more depth for the dowel on the same footing, which is the 33 mm
       // the option has always been about.
+      // The embedment is 640 on both: it is the bar's requirement, not the
+      // footing's generosity. What the 33 mm of depth buys now is a THINNER
+      // footing - 681 against 714 - because the thickness is the embedment plus
+      // the cover and the bar, and the corrected rule has 25 mm and one bar
+      // where the sheet has 50 mm and one and a half.
       expect(corrected.availableEmbedmentMm, corrected.dowelEmbedAvailableMm);
-      expect(
-        corrected.availableEmbedmentMm - sheet.availableEmbedmentMm,
-        33,
-        reason: 'the corrected cover gives the dowel 33 mm more depth',
-      );
+      expect(corrected.availableEmbedmentMm, sheet.availableEmbedmentMm);
+      expect(corrected.thicknessMm, 681);
+      expect(sheet.thicknessMm, 714);
     });
   });
 
