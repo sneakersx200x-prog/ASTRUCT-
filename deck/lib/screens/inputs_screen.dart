@@ -172,14 +172,26 @@ class _InputsScreenState extends State<InputsScreen> {
     GoverningCover governing,
   ) {
     final double? limit = beam.governingLimitMm;
-    final AggregateCheck? governs = beam.governingCheck;
+    // The row whose limit *is* the number on the card, not the one with least
+    // room left: a card should cite the clause that decided it.
+    AggregateCheck? governs;
+    if (limit != null) {
+      for (final AggregateCheck c in beam.checks) {
+        if (c.limitMm != null && (c.limitMm! - limit).abs() < 0.001) {
+          governs = c;
+          break;
+        }
+      }
+    }
     final Widget a = _figure(
       context,
       t,
       label: 'أقصى مقاس اسمي للركام',
       value: limit == null ? '—' : _num(limit),
       unit: 'مم',
-      source: governs == null ? '' : '${governs.clause} · ${governs.page}',
+      source: governs == null
+          ? ''
+          : '${governs.title} · ${governs.clause} · ${governs.page}',
       state: beam.state,
     );
     final Widget b = _figure(
@@ -315,8 +327,12 @@ class _InputsScreenState extends State<InputsScreen> {
   }
 
   Widget _chip(CheckState s) {
-    if (s == CheckState.pass) return StatusChip(status: CheckStatus.ok, label: 'مطابق', compact: true);
-    if (s == CheckState.fail) return StatusChip(status: CheckStatus.fail, label: 'مرفوض', compact: true);
+    if (s == CheckState.pass) {
+      return StatusChip(status: CheckStatus.ok, label: 'مطابق', compact: true);
+    }
+    if (s == CheckState.fail) {
+      return StatusChip(status: CheckStatus.fail, label: 'مش مطابق', compact: true);
+    }
     return StatusChip(status: CheckStatus.review, label: 'مراجعة', compact: true);
   }
 }

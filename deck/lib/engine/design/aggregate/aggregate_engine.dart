@@ -385,10 +385,11 @@ AggregateResult computeAggregate(AggregateInputs i) {
         page: kAggregatePage,
         state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
         reason: i.nominalMaxMm <= limit
-            ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
-                  '${_mm(i.nominalMaxMm)} يدخل'
-            : 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
-                  '${_mm(i.nominalMaxMm)} هيعشّش بين الأسياخ',
+            ? 'المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم تسمح بمقاس '
+                  '${_iso(_mm(limit))} مم، والمقاس ${_iso(_mm(i.nominalMaxMm))} مم يدخل.'
+            : 'المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم تسمح بمقاس '
+                  '${_iso(_mm(limit))} مم فقط، والركام ${_iso(_mm(i.nominalMaxMm))} مم '
+                  'هيعشّش بين الأسياخ.',
       ),
     );
   } else {
@@ -450,11 +451,16 @@ AggregateResult computeAggregate(AggregateInputs i) {
         clause: kSpacingClause,
         page: kSpacingPage,
         state: state,
+        // Two sentences, each whole, with the numbers isolated: a dash and a
+        // second half is what came back reordered on the screen.
         reason: actual <= 0
-            ? 'المسافة الصافية غير مُدخلة؛ المطلوب ${_mm(req.requiredMm)} — ${req.note}'
+            ? 'المسافة الصافية غير مُدخلة، فالمطلوب ${_iso(_mm(req.requiredMm))} مم. '
+                  '${req.note}'
             : actual >= req.requiredMm
-            ? 'المسافة الصافية ${_mm(actual)} لا تقل عن ${_mm(req.requiredMm)} — ${req.note}'
-            : 'المسافة الصافية ${_mm(actual)} أقل من ${_mm(req.requiredMm)} المطلوبة — ${req.note}',
+            ? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
+                  '${_iso(_mm(req.requiredMm))} مم. ${req.note}'
+            : 'المسافة الصافية ${_iso(_mm(actual))} مم أقل من المطلوب '
+                  '${_iso(_mm(req.requiredMm))} مم. ${req.note}',
       ),
     );
   }
@@ -471,6 +477,9 @@ AggregateResult computeAggregate(AggregateInputs i) {
 /// A requirement is a lower bound, so it rounds up: a requirement rounded down
 /// would pass a spacing the print does not allow.
 double _ceilRequirement(double mm) => (mm * 10).ceilToDouble() / 10;
+
+/// Isolates a run so the bidi algorithm cannot move it inside the sentence.
+String _iso(String s) => '\u2068$s\u2069';
 
 String _mm(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
