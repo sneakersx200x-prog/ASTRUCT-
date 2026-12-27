@@ -289,7 +289,10 @@ class SheetFrame {
 
   void _titleBlock(DxfDocument doc) {
     final blockW = math.min(u(190), widthUnits - 2 * _m - u(scheduleColumnMm));
-    final left = _m;
+    // In the right corner, on every plate: the block a man signs is the corner
+    // he looks at, and the sheet that put it on the left is a sheet he reads
+    // twice to find it.
+    final left = widthUnits - _m - blockW;
     final bottom = _m;
     final top = bottom + u(_blockMm);
 
