@@ -4436,6 +4436,7 @@ const Map<String, String> _ar = {
   'Canopy, 7-6-9': 'مظلة، 7-6-9',
   'Lattice tower, 7-6-10': 'برج شبكي، 7-6-10',
   'Lattice frame, 7-6-11': 'إطار شبكي، 7-6-11',
+  'p. {0} to {1}': 'ص. {0} إلى {1}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

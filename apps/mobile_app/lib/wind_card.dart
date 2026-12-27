@@ -81,7 +81,7 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
           source: [
             if (r.clause.isNotEmpty)
               trf('{0} cl. {1}', [windCode, r.clause]),
-            if (r.page.isNotEmpty) trf('p. {0}', [r.page]),
+            if (r.page.isNotEmpty) _pageText(r.page),
           ].join(', '),
           note: '${tr(r.why)}${r.effect.isEmpty ? '' : '  ${tr('Stops:')} ${tr(r.effect)}'}',
           isCaveat: true,
@@ -200,6 +200,18 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
 }
 
 /// The rows of a special case, under the main path.
+/// A page reference, with the range the engine writes as "7-104 to 7-107"
+/// read as two pages. The engine keeps the printed page as one string, so the
+/// join between two of them is the screen's word, not an English "to" left in
+/// the middle of an Arabic line.
+String _pageText(String page) {
+  final parts = page.split(' to ');
+  if (parts.length == 2) {
+    return trf('p. {0} to {1}', [parts[0], parts[1]]);
+  }
+  return trf('p. {0}', [page]);
+}
+
 List<WindRow> _caseRows(WindCaseResult c) {
   final rows = <WindRow>[
     WindRow(
@@ -215,7 +227,7 @@ List<WindRow> _caseRows(WindCaseResult c) {
         tr('missing'),
         source: [
           if (r.clause.isNotEmpty) trf('{0} cl. {1}', [windCode, r.clause]),
-          if (r.page.isNotEmpty) trf('p. {0}', [r.page]),
+          if (r.page.isNotEmpty) _pageText(r.page),
         ].join(', '),
         note: '${tr(r.why)}${r.effect.isEmpty ? '' : '  ${tr('Stops:')} ${tr(r.effect)}'}',
         isCaveat: true,
