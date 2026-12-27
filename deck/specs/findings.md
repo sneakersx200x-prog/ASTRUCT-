@@ -58,3 +58,8 @@ dowels, a beam's is bars and links, and their waste is not obviously the same
 number. The sheet has no per-member rate to follow, and none is invented here.
 If a per-member rate is wanted, it needs a source, and this line is the place
 to record it.
+
+**One source, one failure.** The sheet carries a single number for the whole
+building, so an error in it is an error in every element at the same rate. The
+bill inherits that: 8 % is not a check on anything, it is the sheet's own
+assumption applied to the app's own measured items.

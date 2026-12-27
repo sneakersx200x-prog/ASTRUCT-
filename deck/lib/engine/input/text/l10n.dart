@@ -4127,6 +4127,7 @@ const Map<String, String> _ar = {
   'Concrete, by the calculation': 'الخرسانة، بالحساب الصح',
   'Stair': 'سلم',
   'Neck columns': 'ميدات',
+  'Steel, family by family': 'الحديد، عائلة عائلة',
   'short': 'ناقص',
   'not represented in the model': 'غير ممثَّل في الموديل',
   'Parapet': 'برابيت (حائط السطح)',

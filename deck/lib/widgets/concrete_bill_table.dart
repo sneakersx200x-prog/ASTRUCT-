@@ -82,6 +82,22 @@ class ConcreteBillTable extends StatelessWidget {
             const Divider(height: 1, color: Colors.black),
             for (final line in board.sectionById('steel')!.lines)
               _steelRow(base, bold, line),
+            // The same rows added up by family: what each element's own
+            // schedule comes to, so the bar schedule's total can be found in
+            // the bill. Not added to the total - the items above already are
+            // it - and the header says so.
+            const SizedBox(height: 10),
+            Text(tr('Steel, family by family'), style: bold),
+            _familyHead(head),
+            for (final f in board.steel.byElement)
+              _row(base, [
+                f.element,
+                '',
+                '',
+                '',
+                '',
+                f.totalKg.toStringAsFixed(1),
+              ]),
             ..._notes(base, board),
             ..._comparisonNotes(base, board),
             ..._inventory(base, board),
@@ -215,6 +231,15 @@ class ConcreteBillTable extends StatelessWidget {
     tr('Length / area'),
     tr('Count'),
     tr('Volume m3'),
+  ]);
+
+  Widget _familyHead(TextStyle style) => _row(style, [
+    tr('Element'),
+    '',
+    '',
+    '',
+    '',
+    tr('Weight kg'),
   ]);
 
   Widget _steelHead(TextStyle style) => _row(style, [
