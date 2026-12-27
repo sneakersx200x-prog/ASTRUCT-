@@ -130,4 +130,45 @@ void main() {
     if (!dir.existsSync()) dir.createSync(recursive: true);
     File('${dir.path}/combined-footing.dxf').writeAsStringSync(text);
   });
+
+  test('the plan draws the mat the call prints, between the covers', () {
+    // The sheet printed "15 at 132" and drew fourteen bars, starting at one
+    // cover and stopping short of the other: the call came from the engine and
+    // the plan from a loop that stepped until it ran out of width. One layout
+    // now answers both, so this holds the three things together - the count the
+    // call states, the bars on the plan, and the two covers.
+    final doc = CombinedFootingDxf(
+      design: design,
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build();
+    final dxf = doc.toDxf();
+    final drawn = readDxf(dxf);
+    final bars = drawn.lines
+        .where((l) => l.layer == 'mainSteel')
+        .where((l) => (l.y1 - l.y2).abs() < 0.5 && (l.x2 - l.x1).abs() > 1000)
+        // The plan only: the section below it draws one long bar of its own,
+        // and a bar counted there is a bar counted twice.
+        .where((l) => l.y1 > 0 && l.y1 < design.i.widthMm)
+        .toList();
+    expect(bars, isNotEmpty);
+
+    final half = design.i.bottomBarMm / 2;
+    final ys = bars.map((l) => l.y1).toList()..sort();
+    expect(ys.first, closeTo(design.i.coverMm + half, 0.01),
+        reason: 'the first bar is half a diameter inside the cover');
+    expect(ys.last, closeTo(design.i.widthMm - design.i.coverMm - half, 0.01),
+        reason: 'the last bar is half a diameter inside the far cover');
+    expect(ys.first + ys.last, closeTo(design.i.widthMm, 0.01),
+        reason: 'the mat is symmetric about the centre line');
+
+    // The call states the engine's count, and what the drawing shows of it.
+    expect(dxf, contains('${design.barsLongitudinal} bars'));
+    final every = (bars.length - 1) <= 0
+        ? 1
+        : ((design.barsLongitudinal - 1) / (bars.length - 1)).round();
+    if (every > 1) {
+      expect(dxf, contains('drawn every ${every}nd'));
+    }
+  });
 }
