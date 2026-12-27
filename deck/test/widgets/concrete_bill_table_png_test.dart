@@ -30,12 +30,14 @@ import 'package:astruct/widgets/concrete_bill_table.dart';
 /// FNV-1a over the picture's bytes: no package, no platform, just a number that
 /// moves when a pixel does.
 String pictureHash(Uint8List bytes) {
-  var h = 0xcbf29ce484222325;
+  // 32 bits, not 64: a 64-bit FNV in Dart overflows into a negative int and
+  // prints a hash with a minus sign, which is not a hash a man can compare.
+  var h = 0x811c9dc5;
   for (final b in bytes) {
     h ^= b;
-    h = (h * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+    h = (h * 0x01000193) & 0xFFFFFFFF;
   }
-  return h.toRadixString(16).padLeft(16, '0');
+  return h.toRadixString(16).padLeft(8, '0');
 }
 
 void main() {

@@ -24,3 +24,24 @@
 - **اللي لقيناه:** التاب بيحسب `C12 = 0.6*√f_cu` (يعني 3.55 عند f_cu 35) — وده متسق مع صيغة مقاومة الشد المعروفة، بس **المعادلة نفسها مااتقروتش**.
 - **الأثر:** في `water_section_engine.dart` الـ`f_ctr` **باراميتر**؛ مفيش صيغة مكتوبة له في المحرك.
 - **مش مقروء:** معادلة (4-71-ب) — اتدور في الباب الرابع 4-3-1 (ص.4-60..4-66) والفهرس.
+
+## The bill's picture, and its hash
+
+The picture is taken from the widget the screen mounts
+(`deck/lib/widgets/concrete_bill_table.dart`), not drawn: a widget test renders
+it with a real project and writes `build/concrete-bill.png`, and the workflow
+`concrete-bill-png.yml` runs that test on demand (`workflow_dispatch` only; it
+gates nothing).
+
+The picture on record was taken at `31d974e1` from the default building
+(15 × 12 m, 5 floors, 900 m², 140 mm slab). Its hash, over the PNG's own bytes,
+is **525e6cd9** (FNV-1a, 32 bits), recorded in
+`test/widgets/concrete_bill_table.hash`. A row that moves, a total that changes
+or a line that goes missing changes the picture and fails that test, so a
+report cannot carry a picture of a table that has since changed.
+
+What the picture shows, in order: the concrete member by member with each
+part's total, the two measures of the concrete with the whole difference named,
+the steel's five items with the sheet's method beside the execution one, the tie
+beams' reason, and the inventory - counted 6, short 2, not represented in the
+model 5.
