@@ -1210,6 +1210,11 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
 }) {
   // One paper for this set, for every sheet built inside it.
   ShopSheet.defaultPaper = paper ?? SheetPaper.a2;
+  // How many footing details one sheet carries: two on A2, one on A3. The
+  // detail is laid out at a fixed size and scaled onto the sheet, so on the
+  // smaller paper two of them leave a cell whose text has to be grown to stay
+  // readable, and grown it lands on its own labels.
+  final footingPerPage = ShopSheet.defaultPaper == SheetPaper.a3 ? 1 : 2;
 
   /// The cover line for one member family.
   String coverFor(String key) =>
@@ -1275,7 +1280,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
                           '${(f.sizeLM * 1000).round()}x'
                           '${f.thicknessMm.round()}',
                   }).length /
-                  2)
+                  footingPerPage)
               .ceil();
       page++
     )
@@ -1292,6 +1297,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
           date: date,
           isDemo: isDemo,
           page: page,
+          perPage: footingPerPage,
         ),
       ),
     (
@@ -1848,6 +1854,7 @@ DxfDocument footingDetailsSheet({
   DateTime? date,
   bool isDemo = true,
   int page = 0,
+  int perPage = 2,
 }) {
   // The sizes first: this sheet carries two of them, and its schedule is the
   // rows of the footings drawn on it. A schedule that lists every footing in
@@ -1860,9 +1867,12 @@ DxfDocument footingDetailsSheet({
     final held = distinct[key];
     if (held == null || f.puKN > held.puKN) distinct[key] = f;
   }
-  const perSheet = 2;
+  // Two details to a sheet on A2, one on A3: the drawing is laid out at a
+  // fixed size and scaled onto the sheet, so on the smaller paper two of them
+  // leave a cell whose own dimension text has to be grown to stay readable -
+  // and grown, it lands on its own labels.
   final all = distinct.values.toList();
-  final list = all.skip(page * perSheet).take(perSheet).toList();
+  final list = all.skip(page * perPage).take(perPage).toList();
   final pageKeys = {
     for (final f in list)
       '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}x${f.thicknessMm.round()}',
@@ -2230,9 +2240,14 @@ DxfDocument columnStoreySheet({
   ) {
     double fitOf(DxfDocument d) {
       final ex = d.extent;
-      return math.min(
-        0.98 * cellWi / (ex.maxX - ex.minX),
-        0.96 * cellHi / (ex.maxY - ex.minY),
+      // Snapped to a standard scale: the largest the drawing fits at. The raw
+      // fit printed 1:26, and a detail at 1:26 is one nobody can measure off.
+      return standardFit(
+        math.min(
+          0.98 * cellWi / (ex.maxX - ex.minX),
+          0.96 * cellHi / (ex.maxY - ex.minY),
+        ),
+        sheet.scale.toDouble(),
       );
     }
 
