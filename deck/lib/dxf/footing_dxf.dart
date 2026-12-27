@@ -306,10 +306,15 @@ class FootingDxf {
     row('${sizeB.toStringAsFixed(2)} x ${sizeL.toStringAsFixed(2)} m   '
         't = ${_whole(thickness)} mm   COVER ${_whole(cover)} mm');
     row('BOTTOM BOTH WAYS Ø${_whole(barDia)}');
-    row('B: $barsB Ø${_whole(barDia)} @ ${_whole(spacingB)} c/c   '
-        'As ${_whole(asB)} mm2');
-    row('L: $barsL Ø${_whole(barDia)} @ ${_whole(spacingL)} c/c   '
-        'As ${_whole(asL)} mm2');
+    // Required and provided, each named. A line that prints the count and the
+    // required steel side by side reads as if the count produced that steel:
+    // nine 16 mm bars are 1809 mm2 over the pad, which is not the 701 the
+    // design asked for, and a reader comparing the two finds a factor of 2.6
+    // that is not there.
+    row('B: $barsB Ø${_whole(barDia)} @ ${_whole(spacingB)} c/c — '
+        'As req ${_whole(asB)}, prov ${_whole(_provided(spacingB, barDia))} mm2/m');
+    row('L: $barsL Ø${_whole(barDia)} @ ${_whole(spacingL)} c/c — '
+        'As req ${_whole(asL)}, prov ${_whole(_provided(spacingL, barDia))} mm2/m');
     row('As min ${_whole(asMin)} mm2   d = ${_whole(dActual)} mm');
     row('DOWELS $dowelCount Ø${_whole(dowelDia)} x ${_whole(dowelLength)} mm');
     row('ECP 203-2025 · dimensions in mm', size: 60);
@@ -356,3 +361,10 @@ class FootingDxf {
 }
 
 String _whole(double v) => v.toStringAsFixed(0);
+
+/// The steel a bar at [spacing] puts in a metre, mm2/m: the design's own bar
+/// and spacing, not a second choice of either.
+double _provided(double spacing, double barDia) {
+  if (spacing <= 0) return 0;
+  return 1000 / spacing * math.pi * barDia * barDia / 4;
+}

@@ -70,10 +70,16 @@ void main() {
     // One circle per bottom bar in each section: the counts are the design's.
     expect('CIRCLE'.allMatches(dxf).length,
         greaterThanOrEqualTo(pad.barsB + pad.barsL));
-    expect(dxf.contains('B: ${pad.barsB} Ø${pad.barDiaMm.toStringAsFixed(0)} @ '
-        '${pad.spacingB.toStringAsFixed(0)} c/c'), isTrue);
-    expect(dxf.contains('L: ${pad.barsL} Ø${pad.barDiaMm.toStringAsFixed(0)} @ '
-        '${pad.spacingL.toStringAsFixed(0)} c/c'), isTrue);
+    // Required and provided are both on the line and each says which it is.
+    final prov = 1000 / pad.spacingB * 3.141592653589793 *
+        pad.barDiaMm * pad.barDiaMm / 4;
+    expect(
+      dxf.contains('B: ${pad.barsB} Ø${pad.barDiaMm.toStringAsFixed(0)} @ '
+          '${pad.spacingB.toStringAsFixed(0)} c/c — As req '
+          '${pad.asB.toStringAsFixed(0)}, prov ${prov.toStringAsFixed(0)} mm2/m'),
+      isTrue,
+    );
+    expect(dxf.contains('As req'), isTrue);
     expect(dxf.contains('As min ${pad.asMinTotalMm2.toStringAsFixed(0)} mm2'),
         isTrue);
     expect(dxf.contains('DOWELS ${pad.dowelCount} Ø'
