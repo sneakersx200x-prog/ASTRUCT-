@@ -1310,18 +1310,18 @@ const Map<String, String> _ar = {
   // give: table 6-1 and table 6-2 on p.6-45 read H0/H from the pair of end
   // cases, and three cells of table 6-2 are printed as a dash. Keys are the
   // engine's constants in effective_length.dart, character for character.
-  'The end condition at the top and at the bottom of the column are not declared, so the effective length H0 has no ratio to take: table 6-1 (braced) and table 6-2 (unbraced) on p.6-45 both read it from that pair, and no column is designed until the project states both.': 'حالة الطرف العلوي وحالة الطرف السفلي للعمود مش معلنة، فطول الانبعاج H0 مالوش نسبة ياخدها: الجدول (٦-١) للمباني المقيدة والجدول (٦-٢) للمباني غير المقيدة في ص.٦-٤٥ بيقروا النسبة من الحالتين دول، ومفيش عمود بيتصمم قبل ما المشروع يعلن الاتنين.',
-  'Table 6-2 prints a dash for top end case {0} with bottom end case {1}: the paper gives no H0/H for that pair, so the column is refused rather than designed on a ratio it does not print.': 'الجدول (٦-٢) فيه شرطة لحالة الطرف العلوي {0} مع حالة الطرف السفلي {1}: الورق مبيحطش نسبة H0/H للحالة دي، فالعمود بيترفض بدل ما يتصمم على نسبة مش مطبوعة.',
-  'Table 6-1 (braced buildings) prints end cases 1 to 3 only, and this column states case 4 at its top end: the ratio is not in that table, so no H0 is taken from it.': 'الجدول (٦-١) للمباني المقيدة بيطبع حالات الطرف من ١ إلى ٣ بس، والعمود ده حالته ٤ عند طرفه العلوي: النسبة مش في الجدول ده، فمفيش H0 بيتاخد منه.',
-  'Table 6-1 and table 6-2 both print the bottom end case as 1 to 3 only, and this column states case 4 at its bottom end: the ratio is not in either table, so no H0 is taken from it.': 'الجدولان (٦-١) و(٦-٢) بيطبعوا حالة الطرف السفلي من ١ إلى ٣ بس، والعمود ده حالته ٤ عند طرفه السفلي: النسبة مش في الجدولين، فمفيش H0 بيتاخد منها.',
-  'table 6-1 (braced)': 'جدول ٦-١ (مقيد)',
-  'table 6-2 (unbraced)': 'جدول ٦-٢ (غير مقيد)',
+  'The end condition at the top and at the bottom of the column are not declared, so the effective length H0 has no ratio to take: table 6-1 (braced) and table 6-2 (unbraced) on p.6-45 both read it from that pair, and no column is designed until the project states both.': 'حالة الطرف العلوي وحالة الطرف السفلي للعمود مش معلنة، فطول الانبعاج H0 مالوش نسبة ياخدها: الجدول (6-1) للمباني المقيدة والجدول (6-2) للمباني غير المقيدة في ص.6-45 بيقروا النسبة من الحالتين دول، ومفيش عمود بيتصمم قبل ما المشروع يعلن الاتنين.',
+  'Table 6-2 prints a dash for top end case {0} with bottom end case {1}: the paper gives no H0/H for that pair, so the column is refused rather than designed on a ratio it does not print.': 'الجدول (6-2) فيه شرطة لحالة الطرف العلوي {0} مع حالة الطرف السفلي {1}: الورق مبيحطش نسبة H0/H للحالة دي، فالعمود بيترفض بدل ما يتصمم على نسبة مش مطبوعة.',
+  'Table 6-1 (braced buildings) prints end cases 1 to 3 only, and this column states case 4 at its top end: the ratio is not in that table, so no H0 is taken from it.': 'الجدول (6-1) للمباني المقيدة بيطبع حالات الطرف من 1 إلى 3 بس، والعمود ده حالته 4 عند طرفه العلوي: النسبة مش في الجدول ده، فمفيش H0 بيتاخد منه.',
+  'Table 6-1 and table 6-2 both print the bottom end case as 1 to 3 only, and this column states case 4 at its bottom end: the ratio is not in either table, so no H0 is taken from it.': 'الجدولان (6-1) و(6-2) بيطبعوا حالة الطرف السفلي من 1 إلى 3 بس، والعمود ده حالته 4 عند طرفه السفلي: النسبة مش في الجدولين، فمفيش H0 بيتاخد منها.',
+  'table 6-1 (braced)': 'جدول 6-1 (مقيد)',
+  'table 6-2 (unbraced)': 'جدول 6-2 (غير مقيد)',
   // The column engine's slenderness verdict, tables 6-7/6-8/6-9-a, p.6-43.
   // Keys are the engine's constants in column_engine.dart, character for
   // character.
-  'Table 6-9-a lifts the cap to {0}: e/t is {1} against 0.05 and Pu,applied/Pu is {2} against 0.50, so the column is designed as slender.': 'جدول ٦-٩-أ يرفع السقف إلى {0}: نسبة e/t هي {1} مقابل 0.05 ونسبة Pu,applied/Pu هي {2} مقابل 0.50، فالعمود بيتصمم كعمود نحيف.',
-  'The slenderness ratio {0} is over the cap of {1} in table 6-8 (p.6-43) and the column is refused: e/t is {2} against 0.05 and Pu,applied/Pu is {3} against 0.50, so the exception of table 6-9-a does not reach it.': 'نسبة النحافة {0} أعلى من السقف {1} في جدول ٦-٨ (ص.٦-٤٣) والعمود مرفوض: نسبة e/t هي {2} مقابل 0.05 ونسبة Pu,applied/Pu هي {3} مقابل 0.50، فاستثناء جدول ٦-٩-أ لا يشمله.',
-  'table 6-9-a prints a third row (30 at 0.30) with its column-case cell empty; it is not applied, and the tighter cap stands': 'جدول ٦-٩-أ فيه صف تالت (٣٠ عند ٠٫٣٠) وخانة حالة العمود فيه فاضية؛ الصف ده مش مطبّق والسقف الأضيق هو اللي شغال',
+  'Table 6-9-a lifts the cap to {0}: e/t is {1} against 0.05 and Pu,applied/Pu is {2} against 0.50, so the column is designed as slender.': 'جدول 6-9-أ يرفع السقف إلى {0}: نسبة e/t هي {1} مقابل 0.05 ونسبة Pu,applied/Pu هي {2} مقابل 0.50، فالعمود بيتصمم كعمود نحيف.',
+  'The slenderness ratio {0} is over the cap of {1} in table 6-8 (p.6-43) and the column is refused: e/t is {2} against 0.05 and Pu,applied/Pu is {3} against 0.50, so the exception of table 6-9-a does not reach it.': 'نسبة النحافة {0} أعلى من السقف {1} في جدول 6-8 (ص.6-43) والعمود مرفوض: نسبة e/t هي {2} مقابل 0.05 ونسبة Pu,applied/Pu هي {3} مقابل 0.50، فاستثناء جدول 6-9-أ لا يشمله.',
+  'table 6-9-a prints a third row (30 at 0.30) with its column-case cell empty; it is not applied, and the tighter cap stands': 'جدول 6-9-أ فيه صف تالت (30 عند 0٫30) وخانة حالة العمود فيه فاضية؛ الصف ده مش مطبّق والسقف الأضيق هو اللي شغال',
   '{0} durability {1} mm ({2}, {3} to {4}: {5}) against fire {6} mm, so {7} governs at {8} mm': 'ديمومة {0} {1} مم ({2}، {3} إلى {4}: {5}) مقابل الحريق {6} مم، فيحكم {7} عند {8} مم',
   'fire period {0} h': 'مدة مقاومة الحريق {0} ساعة',
   'width at least {0} mm': 'عرض لا يقل عن {0} مم',
@@ -1503,7 +1503,7 @@ const Map<String, String> _ar = {
   'PUNCHING': 'اختراق القص',
   'SPAN-MIDDLE TOP BARS': 'حديد علوي في منتصف البحر',
   'STEEL IN EACH STRIP': 'الحديد في كل شريحة',
-  'THE EMPIRICAL METHOD, 6-2-5-5': 'الطريقة التقريبية ٦-٢-٥-٥',
+  'THE EMPIRICAL METHOD, 6-2-5-5': 'الطريقة التقريبية 6-2-5-5',
   'THE METHOD\'S CONDITIONS': 'شروط الطريقة',
   'default': 'افتراضي',
   'detailing not computed': 'التفصيل مش محسوب',
@@ -1528,29 +1528,29 @@ const Map<String, String> _ar = {
   // The cap and the flat slab print these under their check rows. The English
   // is the key the engine hands to tr/trf; the Arabic is the same sentence in
   // the app's voice. specs/arabic-notes-batch.md is the batch they came in.
-  'cl 4-2-4-1 with the factor of 2.': 'البند ٤-٢-٤-١ بمعامل ٢.',
+  'cl 4-2-4-1 with the factor of 2.': 'البند 4-2-4-1 بمعامل 2.',
   'L_d against the length from the column face to the cap edge less the cover.': 'L_d مقابل الطول من وش العمود لحرف الكاب ناقص الغطاء.',
-  'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.': 'إجهاد الشديلة والعقدة مش محسوب: الطبعة دي مش بتطبع حد إجهاد للشديلة ولا للعقدة، والبند ٦-٧-٢-٤ (البند الفرعي ٣، مطبوع ص.٦-٧٣) بيسمح بالموديل من غير حد. والشدادة متحسبة من الاتزان بس.',
-  '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.': '٣ φ مقابل المسافة بين المراكز؛ والنسبة المطبوعة طلب على سعة، يعني ١٨٢٠ على ١٨٠٠.',
-  'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول ٦-٣، ص.٦-١٨: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
-  '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '٦-٢-٥-٢-ب، ص.٦-١٨: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و٢٠٠ مم',
-  '6-2-5-6, p.6-24: three rows of panels at least in both directions': '٦-٢-٥-٦، ص.٦-٢٤: تلات صفوف بلاطات على الأقل في الاتجاهين',
-  '6-2-5-6, p.6-24: the longer side over the shorter, 1.3 at most': '٦-٢-٥-٦، ص.٦-٢٤: الضلع الأطول على الأقصر، ١٫٣ كحد أقصى',
-  '6-2-5-6, p.6-24: neighbouring panels within a tenth, and the group within a fifth': '٦-٢-٥-٦، ص.٦-٢٤: البلاطات المتجاورة في حدود العُشر، والمجموعة في حدود الخُمس',
-  '6-2-5-6, p.6-24: the bays that are not next to each other within a fifth of the larger, on top of the tenth between neighbours': '٦-٢-٥-٦، ص.٦-٢٤: البحور اللي مش جنب بعض في حدود خُمس الأكبر، فوق العُشر بين المتجاورين',
-  '6-2-5-6, p.6-24: an edge bay may be shorter than an interior one and may not be longer, so a longer edge bay is outside the method': '٦-٢-٥-٦، ص.٦-٢٤: البحر الطرفي ممكن يبقى أقصر من الداخلي ومينفعش يبقى أطول، فبحر طرفي أطول بيخرج برة الطريقة',
-  '6-2-5-6, p.6-24: the live load not over twice the dead load': '٦-٢-٥-٦، ص.٦-٢٤: الحمل الحي مش أكتر من ضعف الميت',
-  '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a slab reaching a quarter of the panel past the columns': '٦-٢-٥-٥-٦، ص.٦-٣١: كمرة طرفية بعمق تلات سماكات بلاطة، أو بلاطة بتعدّي ربع البحر بعد الأعمدة',
-  'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} kN/m2. D is the column\'s dimension along L1: the page defines L1, L2 and W and leaves D, so that is the app\'s reading of an undefined symbol, not a printed definition. It is a computed value, not a check: the check on it is the steel below': 'معادلة ٦-١٨، ص.٦-٢٤: W L2/8 في [L1 - 2D/3] تربيع، على W = ‎{0}‎ كN/م². وD هو بعد العمود في اتجاه L1: الصفحة بتعرّف L1 وL2 وW وبتسيب D، فده قراية التطبيق لرمز غير معرّف، مش تعريف مطبوع. وهو رقم محسوب مش فحص: الفحص عليه هو الحديد اللي تحت',
-  'table 6-5, p.6-24: {0} moments from the static moment, for a {1} with edge support type {2}. The type is read off the page\'s own definition on p.6-25: a is no edge beams, b is edge beams at least three slab thicknesses deep': 'جدول ٦-٥، ص.٦-٢٤: {0} عزوم من العزم الساكن، لـ{1} بنوع سند طرفي {2}. والنوع مقروء من تعريف الصفحة نفسها على ص.٦-٢٥: أ يعني مفيش كمرات طرفية، وب يعني كمرات طرفية بعمق تلات سماكات على الأقل',
-  '6-19, p.6-25 gives the moment at the middle of the span and not the length of the bar: no length is entered, so the drawing shows none rather than a number the app made up': '٦-١٩، ص.٦-٢٥ بيدّي العزم عند منتصف البحر ومش طول السيخ: ومفيش طول مدخّل، فالرسمة بتبيّن من غير طول بدل رقم التطبيق يختلقه',
+  'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.': 'إجهاد الشديلة والعقدة مش محسوب: الطبعة دي مش بتطبع حد إجهاد للشديلة ولا للعقدة، والبند 6-7-2-4 (البند الفرعي 3، مطبوع ص.6-73) بيسمح بالموديل من غير حد. والشدادة متحسبة من الاتزان بس.',
+  '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.': '3 φ مقابل المسافة بين المراكز؛ والنسبة المطبوعة طلب على سعة، يعني 1820 على 1800.',
+  'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول 6-3، ص.6-18: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
+  '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '6-2-5-2-ب، ص.6-18: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و200 مم',
+  '6-2-5-6, p.6-24: three rows of panels at least in both directions': '6-2-5-6، ص.6-24: تلات صفوف بلاطات على الأقل في الاتجاهين',
+  '6-2-5-6, p.6-24: the longer side over the shorter, 1.3 at most': '6-2-5-6، ص.6-24: الضلع الأطول على الأقصر، 1٫3 كحد أقصى',
+  '6-2-5-6, p.6-24: neighbouring panels within a tenth, and the group within a fifth': '6-2-5-6، ص.6-24: البلاطات المتجاورة في حدود العُشر، والمجموعة في حدود الخُمس',
+  '6-2-5-6, p.6-24: the bays that are not next to each other within a fifth of the larger, on top of the tenth between neighbours': '6-2-5-6، ص.6-24: البحور اللي مش جنب بعض في حدود خُمس الأكبر، فوق العُشر بين المتجاورين',
+  '6-2-5-6, p.6-24: an edge bay may be shorter than an interior one and may not be longer, so a longer edge bay is outside the method': '6-2-5-6، ص.6-24: البحر الطرفي ممكن يبقى أقصر من الداخلي ومينفعش يبقى أطول، فبحر طرفي أطول بيخرج برة الطريقة',
+  '6-2-5-6, p.6-24: the live load not over twice the dead load': '6-2-5-6، ص.6-24: الحمل الحي مش أكتر من ضعف الميت',
+  '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a slab reaching a quarter of the panel past the columns': '6-2-5-5-6، ص.6-31: كمرة طرفية بعمق تلات سماكات بلاطة، أو بلاطة بتعدّي ربع البحر بعد الأعمدة',
+  'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} kN/m2. D is the column\'s dimension along L1: the page defines L1, L2 and W and leaves D, so that is the app\'s reading of an undefined symbol, not a printed definition. It is a computed value, not a check: the check on it is the steel below': 'معادلة 6-18، ص.6-24: W L2/8 في [L1 - 2D/3] تربيع، على W = ‎{0}‎ كN/م². وD هو بعد العمود في اتجاه L1: الصفحة بتعرّف L1 وL2 وW وبتسيب D، فده قراية التطبيق لرمز غير معرّف، مش تعريف مطبوع. وهو رقم محسوب مش فحص: الفحص عليه هو الحديد اللي تحت',
+  'table 6-5, p.6-24: {0} moments from the static moment, for a {1} with edge support type {2}. The type is read off the page\'s own definition on p.6-25: a is no edge beams, b is edge beams at least three slab thicknesses deep': 'جدول 6-5، ص.6-24: {0} عزوم من العزم الساكن، لـ{1} بنوع سند طرفي {2}. والنوع مقروء من تعريف الصفحة نفسها على ص.6-25: أ يعني مفيش كمرات طرفية، وب يعني كمرات طرفية بعمق تلات سماكات على الأقل',
+  '6-19, p.6-25 gives the moment at the middle of the span and not the length of the bar: no length is entered, so the drawing shows none rather than a number the app made up': '6-19، ص.6-25 بيدّي العزم عند منتصف البحر ومش طول السيخ: ومفيش طول مدخّل، فالرسمة بتبيّن من غير طول بدل رقم التطبيق يختلقه',
   'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm gives {6} mm2/m against {7} asked for': 'أضيق صف: {0}، {1} في {2} (‎{3}‎ كN.م/م)، φ‎{4}‎ @ ‎{5}‎ مم بيدّي ‎{6}‎ مم²/م مقابل ‎{7}‎ مطلوبة',
-  '6-2-5-2-e, p.6-19: with no drop panel the column strip is half the smaller panel dimension and the middle strip is the rest': '٦-٢-٥-٢-هـ، ص.٦-١٩: من غير بلاطة ساقطة، شريط العمود نص أصغر بعد في البحر والشريط الأوسط الباقي',
+  '6-2-5-2-e, p.6-19: with no drop panel the column strip is half the smaller panel dimension and the middle strip is the rest': '6-2-5-2-هـ، ص.6-19: من غير بلاطة ساقطة، شريط العمود نص أصغر بعد في البحر والشريط الأوسط الباقي',
   'the column reaction against the punching capacity of the round perimeter pi (D + d) = {0} mm at d = {1} mm, through the punching engine the Punching screen uses': 'رد فعل العمود مقابل سعة الثقب للمحيط الدائري pi (D + d) = ‎{0}‎ مم عند d = ‎{1}‎ مم، من محرك الثقب اللي شاشة الثقب بتستخدمه',
   'the column reaction against the punching capacity of the perimeter at d = {0} mm, through the punching engine the Punching screen uses': 'رد فعل العمود مقابل سعة الثقب للمحيط عند d = ‎{0}‎ مم، من محرك الثقب اللي شاشة الثقب بتستخدمه',
-  'condition 2: bays that are not adjacent': 'الشرط ٢: بحور مش متجاورة',
-  'condition 2: the edge bay is not longer': 'الشرط ٢: البحر الطرفي مش أطول',
-  'edge support: not a 6-2-5-6 condition (6-2-5-5-6, p.6-31, solid slabs)': 'السند الطرفي: مش شرط من ٦-٢-٥-٦ (٦-٢-٥-٥-٦، ص.٦-٣١، بلاطات صلدة)',
+  'condition 2: bays that are not adjacent': 'الشرط 2: بحور مش متجاورة',
+  'condition 2: the edge bay is not longer': 'الشرط 2: البحر الطرفي مش أطول',
+  'edge support: not a 6-2-5-6 condition (6-2-5-5-6, p.6-31, solid slabs)': 'السند الطرفي: مش شرط من 6-2-5-6 (6-2-5-5-6، ص.6-31، بلاطات صلدة)',
   'The cap screen, its card and its checks': 'شاشة القاعدة، كرتها وفحوصاتها',
   'Pile caps designed': 'قواعد خازوقية مصممة',
   'STRUT AND TIE': 'الشديلة',
@@ -4265,7 +4265,7 @@ const Map<String, String> _ar = {
   'the admixture percentage': 'نسبة الإضافات',
 
   'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 4-3-1-3 on p.4-63 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74], 4-3-1-4 on p.4-63), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
-      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
+      'مش محسوب — {0}، فجدول 4-10 مش بيعفي العنصر ده والبند 3-4-1 بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
   'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
   'Tie capacity': 'مقاومة الشداد',
@@ -4282,9 +4282,9 @@ const Map<String, String> _ar = {
   // The two sentences a source carries when the code is silent. They print on
   // a card and in a report, so they live here and the engine passes the key.
   'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':
-      'الكود ساكت عن طبقة الخرسانة العادية: الأبواب ١..٩ اتفحصت ومفيش باب عنها. المقاس عُرف تنفيذي، مش فحص كود',
+      'الكود ساكت عن طبقة الخرسانة العادية: الأبواب 1..9 اتفحصت ومفيش باب عنها. المقاس عُرف تنفيذي، مش فحص كود',
   'the 2025 code has no tank or silo chapter; the previous edition is not in our hands, so its silence is not checked':
-      'كود ٢٠٢٥ مالوش باب للخزانات ولا الصوامع؛ والطبعة السابقة مش في إيدينا فسكوتها مش متحقق',
+      'كود 2025 مالوش باب للخزانات ولا الصوامع؛ والطبعة السابقة مش في إيدينا فسكوتها مش متحقق',
   // The deep-beam notes: a sentence with a number in it, so a slot rather than
   // a fixed string, and both languages here rather than in the engine.
   'l/d = {0} is at or under {1}': 'l/d = {0} عند {1} أو أقل',
@@ -4297,17 +4297,17 @@ const Map<String, String> _ar = {
   'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 sqrt(f_cu/gamma_c); split delta_h {0} and delta_v {1}':
       'q_su = q_u - q_cu(المتشققة)، معادلة [4-56-هـ]، بسقف 0.23 sqrt(f_cu/gamma_c)؛ والتوزيع delta_h {0} و delta_v {1}',
   'the fire table prints the siliceous row apart: 20, 25, 30, 40 and 50 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39':
-      'الجدول يطبع صف السيليسي منفصلًا: ٢٠، ٢٥، ٣٠، ٤٠، ٥٠ مم عند ١ و١٫٥ و٢ و٣ و٤ ساعات؛ ص.٢-٣٩',
+      'الجدول يطبع صف السيليسي منفصلًا: 20، 25، 30، 40، 50 مم عند 1 و1٫5 و2 و3 و4 ساعات؛ ص.2-39',
   'the fire table prints carbonate and medium weight in one row: 20, 25, 30 and 40 mm, p.2-39':
-      'الجدول يطبع الكربوناتي ومتوسط الوزن في صف واحد: ٢٠، ٢٥، ٣٠، ٤٠ مم؛ ص.٢-٣٩',
+      'الجدول يطبع الكربوناتي ومتوسط الوزن في صف واحد: 20، 25، 30، 40 مم؛ ص.2-39',
   'the column table prints three rows; siliceous is 200, 200, 250, 300, 400 and 450 mm at 30 minutes, 1, 1.5, 2, 3 and 4 hours, so 300 mm at two hours, p.2-41':
-      'الجدول يطبع ثلاثة صفوف؛ السيليسي ٢٠٠، ٢٠٠، ٢٥٠، ٣٠٠، ٤٠٠، ٤٥٠ مم عند ٣٠ دقيقة و١ و١٫٥ و٢ و٣ و٤ ساعات، يعني ٣٠٠ مم عند ساعتين؛ ص.٢-٤١',
+      'الجدول يطبع ثلاثة صفوف؛ السيليسي 200، 200، 250، 300، 400، 450 مم عند 30 دقيقة و1 و1٫5 و2 و3 و4 ساعات، يعني 300 مم عند ساعتين؛ ص.2-41',
   'the column table prints the medium-weight row: 200, 200, 250, 250, 300 and 400 mm, so 250 mm at two hours like carbonate, p.2-41':
-      'الجدول يطبع صف متوسط الوزن: ٢٠٠، ٢٠٠، ٢٥٠، ٢٥٠، ٣٠٠، ٤٠٠ مم، يعني ٢٥٠ مم عند ساعتين زي الكربوناتي؛ ص.٢-٤١',
+      'الجدول يطبع صف متوسط الوزن: 200، 200، 250، 250، 300، 400 مم، يعني 250 مم عند ساعتين زي الكربوناتي؛ ص.2-41',
   'the column table prints the carbonate row: 200, 200, 250, 250, 300 and 400 mm, so 250 mm at two hours, p.2-41':
-      'الجدول يطبع صف الكربوناتي: ٢٠٠، ٢٠٠، ٢٥٠، ٢٥٠، ٣٠٠، ٤٠٠ مم، يعني ٢٥٠ مم عند ساعتين؛ ص.٢-٤١',
+      'الجدول يطبع صف الكربوناتي: 200، 200، 250، 250، 300، 400 مم، يعني 250 مم عند ساعتين؛ ص.2-41',
   'the table prints no column at this fire period; the printed periods are 30 minutes and 1, 1.5, 2, 3 and 4 hours':
-      'الجدول لا يطبع عمودًا لزمن الحريق المطلوب؛ الأزمنة المطبوعة ٣٠ دقيقة و١ و١٫٥ و٢ و٣ و٤ ساعات',
+      'الجدول لا يطبع عمودًا لزمن الحريق المطلوب؛ الأزمنة المطبوعة 30 دقيقة و1 و1٫5 و2 و3 و4 ساعات',
   'the least dimension {0} mm is not below the {1} mm the table asks at {2} hours ({3})':
       'أقل بعد {0} مم لا يقل عن {1} مم المطلوبة عند {2} ساعة ({3})',
   'the least dimension {0} mm is below the {1} mm the table asks at {2} hours ({3}): the section is small, not the cover':

@@ -1442,7 +1442,7 @@ const Map<String, String> docAr = {
   'support moment': 'عزم الركيزة',
   'at d from the face': 'على مسافة d من الوجه',
   'applies to this panel': 'ينطبق على هذه البلاطة',
-  'not reached': 'لم يُبلغ',
+  'not reached': 'لم يُحقَّق',
   'inputs': 'المدخلات',
   'long / short': 'الطويل / القصير',
   'ARITHMETIC ONLY': 'حساب فقط',

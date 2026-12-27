@@ -121,15 +121,15 @@ void main() {
     addTearDown(clearLanguageOverride);
     final ui.Image img = await paint(20);
     final png = await img.toByteData(format: ui.ImageByteFormat.png);
-    File('/downloads/aggregate-iso-ar.png')
+    File('${Directory.systemTemp.path}/aggregate-iso-ar.png')
         .writeAsBytesSync(png!.buffer.asUint8List());
-    expect(File('/downloads/aggregate-iso-ar.png').lengthSync(), greaterThan(1000));
+    expect(File('${Directory.systemTemp.path}/aggregate-iso-ar.png').lengthSync(), greaterThan(1000));
   });
 
   test('the picture is kept for the sweep that looks at it', () async {
     final image = await paint(20);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('/downloads/aggregate-iso-label.png').writeAsBytesSync(png!.buffer.asUint8List());
-    expect(File('/downloads/aggregate-iso-label.png').lengthSync(), greaterThan(1000));
+    File('${Directory.systemTemp.path}/aggregate-iso-label.png').writeAsBytesSync(png!.buffer.asUint8List());
+    expect(File('${Directory.systemTemp.path}/aggregate-iso-label.png').lengthSync(), greaterThan(1000));
   });
 }

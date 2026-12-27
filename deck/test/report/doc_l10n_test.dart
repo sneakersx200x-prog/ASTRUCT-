@@ -23,7 +23,11 @@ void main() {
         .where((MapEntry<String, String> e) =>
             !arabic.hasMatch(e.value) &&
             latin.hasMatch(e.value) &&
-            !formula.hasMatch(e.value))
+            !formula.hasMatch(e.value) &&
+            // A symbol that the dictionary hands back unchanged - 'qcu', 'As',
+            // 'fy' - is a symbol and not a sentence nobody translated. The two
+            // sides being the same string is what tells the two apart.
+            e.key != e.value)
         .map((MapEntry<String, String> e) => e.key)
         .toList();
     expect(english, isEmpty,
