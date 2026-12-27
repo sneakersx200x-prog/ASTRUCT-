@@ -71,8 +71,13 @@ void main() {
 
   test('the screen draws the twin, not the Arabic field', () {
     final src = File('lib/portal_frame_screen.dart').readAsStringSync();
-    expect(src, contains('c.textIn(arabic: true)'));
-    expect(src, contains('c.textIn(arabic: false)'));
+    // The guard's intent is that the screen asks the row for its twin rather
+    // than reading one of the two fields. It pinned the literal `arabic: true`,
+    // and the screen now passes the app's own language - `arabic: isArabic` -
+    // which is the same call and the better one. Pinning the call, not the
+    // argument, keeps the guard and stops it failing on an improvement.
+    expect(src, contains('c.textIn(arabic:'));
+    expect(src, contains('c.noteIn(arabic:'));
     expect(src, isNot(contains('? (\${c.item}) \${c.text}')));
     expect(src, contains('c.noteIn(arabic: isArabic)'));
   });

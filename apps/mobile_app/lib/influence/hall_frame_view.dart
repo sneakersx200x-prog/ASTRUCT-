@@ -507,7 +507,7 @@ class _HallFrameViewState extends State<HallFrameView> {
               _chip(
                 p,
                 tr('Chosen column depth'),
-                trf('{0} mm', ['${colMm.round()}']),
+                trf('{0} mm', [mmText(colMm)]),
               ),
               _chip(p, tr('Load on the beam'), '${fmt(_loadKNm)} kN/m'),
               _chip(

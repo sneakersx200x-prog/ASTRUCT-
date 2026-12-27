@@ -227,6 +227,18 @@ frameDepthMm(
   return null;
 }
 
+/// A depth as it is printed: the value the comparison actually used.
+///
+/// A condition printed beside a number has to be checked against that number.
+/// `t_c = 1238 ≥ 0.8 t_b = 1238` reads as a false statement - 0.8 x 1548 is
+/// 1238.4 - even when the code compared 1238.4 and the condition held. The
+/// reader then either distrusts a correct line or trusts a wrong one, and
+/// neither is a reading this screen can afford.
+String mmText(double v) {
+  final r = v.roundToDouble();
+  return (v - r).abs() < 0.05 ? r.toStringAsFixed(0) : v.toStringAsFixed(1);
+}
+
 /// نوع الوصلة بين الكمرة والعمود، محكوم بنسبة t_b إلى t_c لا باختيار حر
 /// (محاضرة 8 ص 13، ومحاضرة 7 ص 6).
 ({bool rigid, String verdict, String source, List<String> options}) jointType({
@@ -239,10 +251,10 @@ frameDepthMm(
     return (
       rigid: true,
       verdict: pickText(
-        'وصلة مثبتة: t_c = ${tc.round()} ≥ 0.8 t_b = ${(0.8 * tb).round()} مم، '
+        'وصلة مثبتة: t_c = ${mmText(tc)} ≥ 0.8 t_b = ${mmText(0.8 * tb)} مم، '
             'والعزم يتوزع على العمود والكمرة',
-        'Fixed connection: t_c = ${tc.round()} ≥ 0.8 t_b = '
-            '${(0.8 * tb).round()} mm, and the moment is shared between the '
+        'Fixed connection: t_c = ${mmText(tc)} ≥ 0.8 t_b = '
+            '${mmText(0.8 * tb)} mm, and the moment is shared between the '
             'column and the beam',
       ),
       source: pickText('محاضرة 8 ص 13', 'lecture 8, p 13'),
@@ -253,9 +265,9 @@ frameDepthMm(
     return (
       rigid: false,
       verdict: pickText(
-        'وصلة مفصلية: t_c = ${tc.round()} ≈ t_b/2 = ${(tb / 2).round()} مم، '
+        'وصلة مفصلية: t_c = ${mmText(tc)} ≈ t_b/2 = ${mmText(tb / 2)} مم، '
             'والعمود لا يأخذ عزما من الكمرة',
-        'Pinned connection: t_c = ${tc.round()} ≈ t_b/2 = ${(tb / 2).round()} '
+        'Pinned connection: t_c = ${mmText(tc)} ≈ t_b/2 = ${mmText(tb / 2)} '
             'mm, and the column takes no moment from the beam',
       ),
       source: pickText('محاضرة 8 ص 13', 'lecture 8, p 13'),
@@ -269,12 +281,12 @@ frameDepthMm(
   return (
     rigid: false,
     verdict: pickText(
-      'بين الاثنين: t_c = ${tc.round()} أصغر من 0.8 t_b = '
-          '${(0.8 * tb).round()} مم وأكبر من t_b/2 = ${(tb / 2).round()} مم — '
+      'بين الاثنين: t_c = ${mmText(tc)} أصغر من 0.8 t_b = '
+          '${mmText(0.8 * tb)} مم وأكبر من t_b/2 = ${mmText(tb / 2)} مم — '
           'المحاضرة لا تعطي وصلة بين الحالتين، فالاختيار يحتاج قرار المصمم',
-      'Between the two: t_c = ${tc.round()} is less than 0.8 t_b = '
-          '${(0.8 * tb).round()} mm and more than t_b/2 = '
-          '${(tb / 2).round()} mm - the lecture gives no connection between the '
+      'Between the two: t_c = ${mmText(tc)} is less than 0.8 t_b = '
+          '${mmText(0.8 * tb)} mm and more than t_b/2 = '
+          '${mmText(tb / 2)} mm - the lecture gives no connection between the '
           'two states, so the choice needs the designer\'s decision',
     ),
     source: pickText('محاضرة 8 ص 13', 'lecture 8, p 13'),
