@@ -1728,6 +1728,9 @@ class StairDrawing {
         SheetPoint(0, th + rise * k),
         SheetPoint(tread * k, th + rise * k),
         'GOING ${tread.round()}',
+        // Clear of everything drawn inside the step: the bar symbols sit at
+        // the foot of the waist, and a dimension line through them says nothing
+        // about what it measures.
         offset: 70,
       ),
     );
@@ -1760,14 +1763,17 @@ class StairDrawing {
     // The across bars, drawn as the chain they are: four of them along the
     // tread at the schedule's pitch, cut where they cross this section.
     if (distSpacing > 0) {
+      // One row, on the same line as the main bar: the across steel crosses the
+      // flight in one plane, just above S1. Drawn near the tread it read as
+      // steel in a second face, which is a bar the stair does not have.
       for (var i = 0; i < 5; i++) {
         final double x = i * distSpacing * k;
-        // Only the bars that cross this step: a fifth circle past the riser
-        // would be a bar in the next step, drawn where nothing is.
+        // Only the bars that cross this step: a circle past the riser would be
+        // a bar in the next step, drawn where nothing is.
         if (x > tread * k) break;
         circles.add(
           SheetCircle(
-            SheetPoint(x, th + rise * k - nose - distPhi),
+            SheetPoint(x, barY + (cantilever ? -1 : 1) * (phi + 10) * k),
             distPhi * k,
           ),
         );
