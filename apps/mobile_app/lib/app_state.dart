@@ -786,6 +786,41 @@ class AppState {
     valueRevision.value++;
   }
 
+  /// The slab's thickness as a field shows it, from the one home it has.
+  ///
+  /// The layout screen kept its own copy under `layout/thickness`, so a number
+  /// typed there moved the suggestion and nothing else: the engines read
+  /// `model/slabThicknessM` and never saw it, and leaving the screen brought
+  /// the old number back. One home, in metres, read by everything.
+  double? get slabThicknessMmEntered {
+    final p = project;
+    if (p == null) return null;
+    final m = p.modules['model']?['slabThicknessM'];
+    if (m is! num || m <= 0) return null;
+    return m.toDouble() * 1000;
+  }
+
+  String? get slabThicknessTextMm {
+    final mm = slabThicknessMmEntered;
+    if (mm == null) return null;
+    return mm == mm.roundToDouble() ? mm.toStringAsFixed(0) : mm.toString();
+  }
+
+  /// Writes it where every reader looks, and takes the layout's copy out so it
+  /// cannot outlive the number it stood for.
+  void setSlabThicknessMm(double? mm) {
+    final p = project;
+    if (p == null) return;
+    if (mm == null || mm <= 0) {
+      p.clear('model', 'slabThicknessM');
+    } else {
+      p.setValue('model', 'slabThicknessM', mm / 1000);
+    }
+    p.clear('layout', 'thickness');
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
   void touch(String module, String key, Object? value) {
     final p = project;
     if (p == null) return;

@@ -69,7 +69,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
     text: AppState.instance.text(
       'layout',
       'thickness',
-      AppState.instance.text('slab', 'thickness', ''),
+      AppState.instance.slabThicknessTextMm ?? '',
     ),
   );
   late final _fy = TextEditingController(
@@ -284,6 +284,14 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   void _touch(String key, String v) {
     final parsed = double.tryParse(v.trim());
+    if (key == 'thickness') {
+      // The thickness is the project's, not this screen's: it is the number the
+      // loads compute their own weight from, and a copy under `layout/` is a
+      // number he types that nothing else can see.
+      AppState.instance.setSlabThicknessMm(parsed);
+      setState(() {});
+      return;
+    }
     AppState.instance.touch('layout', key, parsed);
     setState(() {});
   }
