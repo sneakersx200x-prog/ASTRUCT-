@@ -71,3 +71,19 @@ appears verbatim as a source literal outside a translating call.
 | `lib/engine/design/stair/stair_detailing.dart` | 1 |
 | `lib/engine/design/stair/stair_space.dart` | 1 |
 | `lib/engine/input/materials/material_inputs.dart` | 1 |
+
+## The four in `const`, which are a different defect
+
+`stair_space.dart:68`, `material_inputs.dart:105`, `outcome.dart:103/105/107/109/110`
+and `beam_crack.dart:31` sit in constant expressions. A `tr()` there does not
+compile, and that is the point: a sentence computed at compile time cannot
+follow the language at run time. These are not a wrapping job. Each one is
+either moved out of the constant or turned into a key the reader looks up, and
+covering it with a non-const helper would hide the same defect behind a call.
+
+## Two defects in one file
+
+`lib/engine/design/layout/layout_engine.dart` carries sixteen of the sentences
+above and `suggestColumnLayout`, which nothing calls. Whoever wires that
+function to a screen meets the sixteen sentences on the way; the two are
+recorded together here so they are fixed together.
