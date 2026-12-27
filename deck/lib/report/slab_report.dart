@@ -97,12 +97,16 @@ class SlabReport {
     ]),
     ReportSection(say('Minimum thickness'), [
       _row(say('Required'), _f(panel.minThickness.requiredMm), 'mm',
-          panel.minThickness.clause),
+          docTr(lang, panel.minThickness.clause)),
       _row(say('Table 4-10 waiver at'), _f(panel.waiverRequiredMm), 'mm',
           panel.waiverApplies ? say('applies to this panel') : say('not reached')),
-      _row(say('Thickness check'), panel.thicknessOk ? say('PASS') : say('FAIL'), '',
-          panel.minThickness.verdict(inputs.thickness), 'CODE-VERIFIED'),
-    ]),
+      _row(say('Thickness check'),
+          panel.minThickness.passes(inputs.thickness) ? say('PASS') : say('FAIL'),
+          '',
+          docTrf(lang, '{0}, p. {1}',
+              [docTr(lang, panel.minThickness.clause), panel.minThickness.page]),
+          'CODE-VERIFIED'),
+    ], note: verdictLine()),
     ReportSection(say('Flexure'), [
       _row(say('M+'), _f2(panel.mPos), 'kN.m/m', say('span moment')),
       _row(say('M-'), _f2(panel.mNeg), 'kN.m/m', say('support moment')),
@@ -110,14 +114,14 @@ class SlabReport {
           'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm'),
       _row(say('As- required'), _f(panel.asNeg), 'mm2/m',
           'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm'),
-      _row(say('As min'), _f(panel.asMinPerMetreMm2), 'mm2/m', 'cl. 6-2-1-2-3'),
-      _row(say('Moment limit'), _f2(panel.muLim), 'kN.m/m', 'cl. 6-2-1-2'),
+      _row(say('As min'), _f(panel.asMinPerMetreMm2), 'mm2/m', docTrf(lang, 'cl. {0}', ['6-2-1-2-3'])),
+      _row(say('Moment limit'), _f2(panel.muLim), 'kN.m/m', docTrf(lang, 'cl. {0}', ['6-2-1-2'])),
       _row(say('Flexure check'), panel.flexureOk ? say('PASS') : say('FAIL'), '', '',
           'ARITHMETIC ONLY'),
     ]),
     ReportSection(say('Shear'), [
       _row(say('q'), _f2(panel.q), 'N/mm2', say('at d from the face')),
-      _row(say('qcu'), _f2(panel.qcu), 'N/mm2', 'cl. 6-2-1-2-4'),
+      _row(say('qcu'), _f2(panel.qcu), 'N/mm2', docTrf(lang, 'cl. {0}', ['6-2-1-2-4'])),
       _row(say('Shear check'), panel.shearOk ? say('PASS') : say('FAIL'), '', '',
           'ARITHMETIC ONLY'),
     ]),
@@ -132,6 +136,30 @@ class SlabReport {
         source: source,
         tag: tag,
       );
+
+  /// The verdict line, built here from the engine's own fields.
+  ///
+  /// The engine hands back a sentence in English, and that sentence is the most
+  /// important line on the sheet - the one the engineer looks for. It is not
+  /// allowed to be the one line in another language, so the writer builds it
+  /// from a key and the engine's numbers: the same numbers, the sheet's words.
+  String verdictLine() {
+    final mt = panel.minThickness;
+    final t = inputs.thickness.toStringAsFixed(0);
+    final req = mt.requiredMm.toStringAsFixed(0);
+    final basis = mt.floorGoverns
+        ? docTrf(lang, 'the absolute minimum of cl. {0}, p. {1}',
+            [docTr(lang, mt.clause), mt.page])
+        : docTrf(lang, '{0}/{1}, {2}, p. {3}', [
+            mt.twoWay ? 'a' : 'L',
+            mt.divisor.toStringAsFixed(0),
+            docTr(lang, mt.clause),
+            mt.page,
+          ]);
+    return mt.passes(inputs.thickness)
+        ? docTrf(lang, 'PASS · t = {0} ≥ {1} mm ({2})', [t, req, basis])
+        : docTrf(lang, 'FAIL · t = {0} < {1} mm required ({2})', [t, req, basis]);
+  }
 
   /// The sheet's words, from the dictionary: a page that is Arabic says
   /// 'الانحناء', not 'Flexure', and this writer does not carry its own copy of
@@ -206,7 +234,7 @@ class SlabReport {
       documentTitle: d.title,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
-      minDrawingHeight: 150,
+      minDrawingHeight: 112,
     );
   }
 }

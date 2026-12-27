@@ -4,7 +4,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'identity.dart';
 import 'arabic_shape.dart';
 import 'doc_l10n.dart';
-import 'drawing_palette.dart';
 import 'report_fonts.dart';
 
 /// The parts every report sheet shares: the page box, the title block, the
@@ -661,12 +660,7 @@ class ReportShell {
                 // Its own direction, whichever language the sheet is set in: a
                 // Latin value left inside the strip's right-to-left context is
                 // still a mixed line, and the library embeds it.
-                pw.Directionality(
-                  textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
-                      ? pw.TextDirection.rtl
-                      : pw.TextDirection.ltr,
-                  child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
-                ),
+                _t(lang, _s(lang, e.$2), _style(f, lang, 7.6)),
               ],
             ),
         ],
@@ -871,12 +865,6 @@ class ReportShell {
       // unreadable one. A line in a Latin style is a Latin line.
       pw.Text(Ownership.developedByEnLatin, style: f.t(6.8, color: muted)),
       pw.Text(Ownership.productLine, style: f.t(6.8, color: muted)),
-      // The palette, on every page of every report: a PDF drawing has no layer
-      // table to say what a colour means, so the sheet says it.
-      pw.Text(
-        _s(lang, DrawingPalette.legend),
-        style: _style(f, lang, 5.8, color: muted),
-      ),
     ],
   );
 }

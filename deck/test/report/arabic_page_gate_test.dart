@@ -42,9 +42,6 @@ void main() {
     'ASTRUCT', 'ECP', 'MPa', 'Design', 'Suite', 'Eng', 'Abdalrahman',
     'Abdelrahman', 'Mamdouh', 'Khalaf', 'All', 'Rights', 'Reserved', 'RC',
     'Nile', 'building',
-    // The engine's own verdict sentence, which the engine's language pass
-    // owns: 'PASS t = 180 >= 114 mm (L/35, cl. ... item 2, p. 6-4)'.
-    'PASS', 'item',
   };
 
   test('an Arabic page carries no English words', () async {
