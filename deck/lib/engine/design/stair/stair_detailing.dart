@@ -36,7 +36,7 @@ import './stair_deflection.dart';
 import './stair_engine.dart';
 import './stair_shear.dart';
 import './stair_space.dart';
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
 
 /// One bar mark: what is cut, how many, and where it sits.

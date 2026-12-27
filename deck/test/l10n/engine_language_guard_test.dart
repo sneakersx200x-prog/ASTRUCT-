@@ -26,7 +26,6 @@ void main() {
     final List<String> fresh = <String>[];
     for (final FileSystemEntity e in Directory('lib/engine').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
-      if (e.path.endsWith('input/text/l10n.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;

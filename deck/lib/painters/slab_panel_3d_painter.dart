@@ -22,7 +22,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/slab/slab_schedule.dart';
 import '../engine/design/slab/slab_two_way.dart';
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../theme/tokens.dart';
 
 class SlabPanel3D extends StatelessWidget {

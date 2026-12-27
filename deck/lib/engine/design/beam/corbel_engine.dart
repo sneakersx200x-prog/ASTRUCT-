@@ -42,7 +42,7 @@
 // less than the minimum of «بند (3-2-4)», and chapter 3 of this edition has
 // 3-1, 3-2-1 and 3-3 - no 3-2-4. The row says so in words and carries no
 // clause number: an acknowledgement, not a citation.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../foundation/bearing_engine.dart';

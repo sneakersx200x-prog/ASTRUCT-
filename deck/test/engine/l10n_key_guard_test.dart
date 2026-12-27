@@ -38,7 +38,7 @@ const _debt = <String, int>{
 
 /// The keys the dictionary holds, read out of its own source.
 Set<String> _dictionaryKeys() {
-  final src = File('lib/engine/input/text/l10n.dart').readAsStringSync();
+  final src = File('lib/l10n/l10n.dart').readAsStringSync();
   final keys = <String>{};
   final single = RegExp(r"^  '((?:[^'\\]|\\.)*)':", multiLine: true);
   final double_ = RegExp(r'^  "((?:[^"\\]|\\.)*)":', multiLine: true);

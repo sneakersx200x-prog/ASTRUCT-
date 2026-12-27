@@ -47,7 +47,7 @@ import '../../input/tools/spacing_requirement.dart';
 export '../../input/tools/spacing_requirement.dart';
 
 import '../../input/covers/cover_inputs.dart' show AggregateType;
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// The member the concrete is poured into. The formwork limit and the slab
 /// limit are separate sentences in the same clause, so the member decides which

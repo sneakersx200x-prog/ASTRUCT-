@@ -31,10 +31,12 @@ void main() {
       // interface's is l10n.dart, and the report's is doc_l10n.dart, because a
       // sheet carries its own language - a man reading the app in English may
       // hand the page to an Arabic-speaking site engineer.
-      if (e.path.endsWith('engine/input/text/l10n.dart')) continue;
       // The walls guide is generated from guide/walls-guide.json, which is where
       // its Arabic lives. Guarding the generated copy would baseline the same
       // sentence twice and freeze it in the file that is not the source.
+      // The dictionary is where Arabic belongs; the rule is about Arabic
+      // outside it, and this is the file that holds it.
+      if (e.path.endsWith('l10n/l10n.dart')) continue;
       if (e.path.endsWith('lib/wall_guide.dart')) continue;
       if (e.path.endsWith('report/doc_l10n.dart')) continue;
       final List<String> lines = e.readAsLinesSync();

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'models.dart';
 
 /// A label, from the key table.

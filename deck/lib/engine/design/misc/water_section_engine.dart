@@ -18,7 +18,7 @@
 //
 // f_ctr is an argument: Eq [4-71-ب] has not been read, so no formula for it is
 // written here. n = 10 is printed, so it is a constant.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 

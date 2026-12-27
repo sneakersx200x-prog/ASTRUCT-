@@ -29,7 +29,7 @@
 import 'dart:math' as math;
 
 import '../layout/layout_engine.dart' show polygonArea;
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';

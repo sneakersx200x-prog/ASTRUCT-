@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/project_store.dart';
 import '../state/app_state.dart';

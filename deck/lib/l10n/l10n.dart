@@ -1,5 +1,5 @@
-import 'language.dart';
-import '../../results/punch_state.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/results/punch_state.dart';
 
 // One dictionary, one function. Every visible string that is not an engineering
 // symbol goes through tr(); engineering symbols and units stay as they are,

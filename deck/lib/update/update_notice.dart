@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_version.dart';
 import '../diagnostics/app_log.dart';
 import '../diagnostics/crash_log.dart';
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';

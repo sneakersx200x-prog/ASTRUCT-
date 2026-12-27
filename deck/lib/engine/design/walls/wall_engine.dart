@@ -21,7 +21,7 @@
 
 import 'dart:math' as math;
 
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/outcome.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one

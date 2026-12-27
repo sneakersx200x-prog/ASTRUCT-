@@ -27,7 +27,7 @@
 
 import 'dart:math' as math;
 
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// Where a limit comes from. The screen prints this word beside the number, so
 /// a practice rule is never read as a code clause.

@@ -19,7 +19,7 @@
 //   * with no price entered at all there is no total at all, and the card says
 //     the prices are not entered.
 import '../../input/project/project.dart';
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'project_materials.dart';
 import 'quantity_board.dart';
 

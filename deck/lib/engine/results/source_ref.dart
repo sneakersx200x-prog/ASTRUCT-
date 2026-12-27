@@ -12,7 +12,7 @@
 //
 // This is the fact, not the drawing: the screen renders it, and the engine
 // never imports a widget to say where a number came from.
-import '../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../input/text/language.dart';
 
 bool get _arabic => currentLanguage == 'ar';

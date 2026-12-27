@@ -23,7 +23,7 @@
 //
 // No Flutter import belongs under lib/engine: test/engine/layer_guard_test.dart
 // fails the build on one.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 

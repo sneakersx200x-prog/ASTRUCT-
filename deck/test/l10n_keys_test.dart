@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Clause addresses inside a key are allowed: `جدول 2-28`, `item ب`, `[4-56-هـ]`
 /// are addresses and print untranslated.
 void main() {
-  final source = File('lib/engine/input/text/l10n.dart').readAsStringSync();
+  final source = File('lib/l10n/l10n.dart').readAsStringSync();
   final entry = RegExp(r"^  '((?:[^'\\]|\\.)*)'\s*:", multiLine: true);
   final arabic = RegExp('[\u0600-\u06FF]');
 

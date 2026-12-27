@@ -7,7 +7,7 @@
 // in one language.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/input/tools/outcome.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 

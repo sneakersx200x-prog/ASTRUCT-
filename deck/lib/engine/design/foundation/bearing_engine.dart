@@ -13,7 +13,7 @@
 // assumed here.
 //
 // No Flutter import belongs under lib/engine.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 

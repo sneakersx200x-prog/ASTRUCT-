@@ -12,7 +12,7 @@
 // app will take rather than what the code requires. They are stated here, once,
 // so a screen, a test and a message cannot disagree about them.
 import '../../results/check.dart';
-import '../text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'project.dart';
 
 class ElementField {
