@@ -21,6 +21,7 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/pile_cap_engine.dart';
+import 'footing_fixture.dart' show hisFootings;
 
 /// The area of one bar, mm².
 double _barArea(double diaMm) => math.pi * diaMm * diaMm / 4;
