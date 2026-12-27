@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/column_dxf.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/project/project.dart';
 
 /// The column's shop drawing, built from the column engine and read back as a
@@ -12,7 +13,16 @@ import 'package:astruct/engine/input/project/project.dart';
 /// engine designed, the size, the cover, the two tie spacings and the height.
 /// A drawn number that is not the engine's is an invented number.
 void main() {
-  final config = ColumnsConfig(fcu: 30, fy: 400);
+  // The end conditions are part of the design, not an optional extra: the
+  // effective length H0/H is read from the pair of ends off table 6-1 or 6-2,
+  // and with neither stated the engine refuses the column and sizes no group.
+  // A fixture that leaves them out is a fixture the engine is right to refuse.
+  final config = ColumnsConfig(
+    fcu: 30,
+    fy: 400,
+    topEndCase: ColumnEndCase.two,
+    bottomEndCase: ColumnEndCase.one,
+  );
   final design = ColumnsDesign(config, [
     const ColumnLocation(
       id: 1,
@@ -23,6 +33,16 @@ void main() {
     ),
   ]);
   final group = design.groups.first;
+
+  setUpAll(() {
+    // The refusal says what is missing instead of throwing `Bad state: No
+    // element` from a `.first` four lines into the file. The config now states
+    // both end cases, so a refusal here is one of the engine's own checks.
+    expect(design.groups, isNotEmpty,
+        reason: 'the engine refused the design and sized no group: the config '
+            'states both end cases (top 2, bottom 1), so the refusal is in one '
+            "of the engine's own checks and not in the fixture");
+  });
 
   DxfColumn build() => DxfColumn(group);
 

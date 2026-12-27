@@ -136,16 +136,30 @@ class SheetFit {
   bool get isLandscape => page.widthMm > page.heightMm;
   bool get fills => fillsFrame(cell, frame);
 
+  /// How much of the frame the drawing uses, on the side it uses least: the
+  /// number a page is chosen by, because the weakest side is what a reader sees
+  /// as empty paper.
+  double get fill {
+    if (frame.widthMm <= 0 || frame.heightMm <= 0) return 0;
+    final double fx = cell.widthMm / frame.widthMm;
+    final double fy = cell.heightMm / frame.heightMm;
+    return fx < fy ? fx : fy;
+  }
+
   @override
   String toString() => '${page.widthMm.round()}x${page.heightMm.round()} '
       'at ${scale.label}, cell $cell';
 }
 
-/// The page that prints the content biggest, with the scale it prints at on it.
+/// The page the drawing fills best, with the scale it prints at on it.
 ///
-/// Biggest is the drawing's own long side in paper millimetres, and a tie goes
-/// to the smaller page: a drawing that prints the same size on A4 and on A3
-/// belongs on the A4.
+/// The measure is [fillsFrame]'s weaker ratio - the one the drawing is worst at
+/// - and not the drawing's absolute length. A page that prints the drawing 3 mm
+/// longer and leaves a quarter of the sheet empty is a paler sheet, and a pale
+/// sheet is a rejected sheet: 91 per cent by 75 per cent on A2 is a better plate
+/// than 74 by 59 on A1, whatever the millimetres say. A tie goes to the smaller
+/// page, because a drawing that fills both pages equally belongs on the smaller
+/// one.
 SheetFit paperFor(
   SheetSize Function(PaperScale scale) contentAt, {
   double marginMm = 10,
@@ -155,6 +169,7 @@ SheetFit paperFor(
   List<PaperScale> ladder = kSheetScaleLadder,
 }) {
   SheetFit? best;
+  SheetFit? loosest;
   for (final SheetSize page in pages) {
     final SheetSize frame = sheetFrame(
       page,
@@ -166,11 +181,20 @@ SheetFit paperFor(
     final PaperScale? scale = largestScaleThatFits(contentAt, frame, ladder: ladder);
     if (scale == null) continue;
     final SheetSize cell = contentAt(scale);
-    if (best == null || cell.longSide > best.drawnMm + 1e-6) {
-      best = SheetFit(page: page, frame: frame, scale: scale, cell: cell);
+    final SheetFit candidate =
+        SheetFit(page: page, frame: frame, scale: scale, cell: cell);
+    // A page the drawing does not fill is not a page this drawing takes: the
+    // floors are the rule, not a preference to be traded against millimetres.
+    // A drawing small enough that no page passes the floors - a detail at 1:1 on
+    // an A4 - still has a page, and it is the one it fills most.
+    if (loosest == null || candidate.fill > loosest.fill + 1e-9) loosest = candidate;
+    if (!candidate.fills) continue;
+    if (best == null || candidate.fill > best.fill + 1e-9) {
+      best = candidate;
     }
   }
   if (best != null) return best;
+  if (loosest != null) return loosest;
   // Nothing fits any page: the finest step on the smallest page, so the caller
   // has a scale to print and a cell to refuse on rather than a crash.
   final SheetSize page = pages.first;
@@ -204,3 +228,12 @@ SheetFit choosePaper(
       pages: pages,
       ladder: ladder,
     );
+
+/// The floor a drawing may be squeezed to in a report's flow, in points.
+///
+/// It lives with the sheet rules because it is one: a drawing that has been
+/// reduced below this is a drawing a reader cannot measure off, and the answer
+/// to "it does not fit" is another sheet, not a smaller drawing. Fifteen
+/// hundredths of a point of paper is not a drawing, and a writer that lowers
+/// this floor to make a page fit has moved the fault into the paper.
+const double kMinDrawingHeightPt = 150;
