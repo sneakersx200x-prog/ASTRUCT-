@@ -50,43 +50,13 @@ SeismicInput cairo({
   periodSource: periodSource,
   analysisPeriodS: analysisPeriodS,
   participatingMassRatio: participatingMassRatio,
+  driftElements: DriftElementKind.ductile,
   frictionCoefficient: 0.5,
   requiredOverturningFactor: 1.5,
   requiredSlidingFactor: 1.5,
 );
 
 void main() {
-  group('the element-action holder refuses rather than showing a zero', () {
-    test('an empty holder carries the gap, its clause and its page', () {
-      const a = SeismicColumnActions();
-      expect(a.complete, isFalse);
-      final g = a.refusal!;
-      expect(g.clause, '8-7-3-2-3');
-      // The clause opens on printed p.137: its title and items 1-3 are there,
-      // and items 4-5 (Eq 8-18) run on to 138. The index of the print's own
-      // chapter 8 is what settled it - the page the clause opens on is 137.
-      expect(g.page, 'p.137');
-      // Not a refusal by the code: this build does not produce the
-      // distribution, so a screen says NOT IMPLEMENTED, not REFUSED.
-      expect(g.codeRefusal, isFalse);
-      expect(g.printed, contains('توزيع'));
-      expect(a.missing, hasLength(3));
-    });
-
-    test('a filled holder has nothing to refuse', () {
-      const a = SeismicColumnActions(
-        axialKN: -120,
-        momentXKNm: 80,
-        momentYKNm: 0,
-      );
-      expect(a.complete, isTrue);
-      expect(a.refusal, isNull);
-      // A typed zero is a value; a null is a question.
-      expect(a.momentYKNm, 0);
-      expect(a.shearKN, isNull);
-    });
-  });
-
   group('a dimension nobody entered is null, not zero', () {
     test('without L the eccentricity and the torsional moment are absent', () {
       final r = SeismicActions.run(
@@ -674,19 +644,6 @@ void main() {
       expect(BeamFrameType.ordinary.clause, '6-8-2-1');
     });
 
-    test('an element action that was not entered is not zero', () {
-      const a = SeismicColumnActions(axialKN: 1200);
-      expect(a.complete, isFalse);
-      expect(a.missing, hasLength(2));
-      expect(a.momentXKNm, isNull);
-      const b = SeismicColumnActions(
-        axialKN: 1200,
-        momentXKNm: 120,
-        momentYKNm: 80,
-      );
-      expect(b.complete, isTrue);
-      expect(b.missing, isEmpty);
-    });
   });
 
   group('the zone table, 8-4-2-3 p.124: a row that names two zones', () {

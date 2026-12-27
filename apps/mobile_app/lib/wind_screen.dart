@@ -20,6 +20,7 @@ import 'l10n.dart';
 import 'number_input.dart';
 import 'wind_card.dart';
 import 'wind_engine.dart';
+import 'climate_choice.dart';
 import 'climate_project.dart';
 import 'climate_tables.dart';
 import 'wind_project.dart';
@@ -47,6 +48,9 @@ class _WindScreenState extends State<WindScreen> {
   /// it. Kept so the wind page can say that in words: an empty site field reads
   /// like a bug, and a named gap reads like a table that was read.
   String? _governorateWithNoRow;
+
+  /// Why the Place page could not name a site, where it could not.
+  String? _placeNote;
   WindTerrain? _terrain;
   WindExposure? _exposure;
   WindDirection? _direction;
@@ -105,26 +109,36 @@ class _WindScreenState extends State<WindScreen> {
       AppState.instance.project?.modules[kWindModule]?[kWindInputKey]
           as String?,
     );
+    // The Place page is the one source of the site, so it is read before the
+    // stored page is trusted with one.
+    final climate = decodeClimateInput(
+      AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
+          as String?,
+    );
+    final fromPlace = windSiteFromPlace(climate);
     if (page == null) {
       // The place page answers the site when the engineer picks a governorate,
       // so the wind page opens on it instead of asking for the same fact twice.
       // Only a governorate that holds exactly one row of table (7-1) is taken:
       // where the table prints several sites inside it, which one is the site is
       // his to say and the page leaves it empty.
-      final climate = decodeClimateInput(
-        AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
-            as String?,
-      );
       final g = governorateOf(climate?.governorate);
-      if (g != null) {
-        _site = soleWindSite(g);
-        if (g.windSites.isEmpty) _governorateWithNoRow = g.arabic;
-      }
+      _site = fromPlace.site;
+      _placeNote = fromPlace.note;
+      if (g != null && g.windSites.isEmpty) _governorateWithNoRow = g.arabic;
       return;
     }
     final i = page.inputs;
     _route = i.route;
     _site = i.site;
+    // A stored site survives only while it is a row of the governorate the Place
+    // page now holds. A design that had ever been opened kept the site it was
+    // first given, so changing the governorate on the Place page left the wind
+    // speed of a place he no longer had on the sheet.
+    if (i.site == null || !siteBelongsToPlace(i.site!, climate)) {
+      _site = fromPlace.site;
+      _placeNote = fromPlace.note;
+    }
     _terrain = i.terrain;
     _exposure = i.exposure;
     _direction = i.direction;
@@ -390,6 +404,10 @@ class _WindScreenState extends State<WindScreen> {
           selected: _route,
           onPick: (v) => _set(() => _route = v),
         ),
+        if (_placeNote != null) ...[
+          NoticeStrip(text: tr(_placeNote!)),
+          const SizedBox(height: 8),
+        ],
         if (_governorateWithNoRow != null) ...[
           NoticeStrip(
             text: trf(

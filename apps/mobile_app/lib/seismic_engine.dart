@@ -114,6 +114,24 @@ class SoilFactors {
 /// the analysis gave it. The drift is nullable because the module does not run
 /// an analysis: without it theta is not computed, and a run without theta is
 /// not a seismic design (8-8-2-2 p.150-151).
+/// 8-8-3-2 p.153 item 1: the three drift limits, each attached to the kind of
+/// non-structural element the building has.
+///
+/// 0.0050 h for brittle elements that are adjacent (unreinforced masonry, a
+/// brittle facade close to the frame); 0.0075 h for ductile ones; 0.010 h for
+/// elements fixed so they cannot interact with the frame at all. The same
+/// clause's drift is d_r nu, and nu is table (8-10)'s importance-group number.
+enum DriftElementKind {
+  brittleAdjacent(0.0050),
+  ductile(0.0075),
+  fixed(0.010);
+
+  const DriftElementKind(this.ratio);
+
+  /// The limit as a fraction of the storey height, as printed.
+  final double ratio;
+}
+
 class SeismicStorey {
   const SeismicStorey({
     required this.heightM,
@@ -160,7 +178,9 @@ class SeismicInput {
     this.requiredOverturningFactor,
     this.requiredSlidingFactor,
     this.separateModels = false,
-    this.driftLimitFixedElements = false,
+    this.driftElements,
+    this.soilLayers,
+    this.storeyPlans,
   });
 
   /// A place the table (8-2-b) p.119 names. Null with [agG] null is a stop.
@@ -224,9 +244,24 @@ class SeismicInput {
   /// amplification when the two directions are modelled separately.
   final bool separateModels;
 
-  /// Clause 8-8-3-2 p.154: 0.010 h for structures whose non-structural
-  /// elements are fixed so they cannot interact, 0.0075 h otherwise.
-  final bool driftLimitFixedElements;
+  /// The plan of each storey, when the model has one. 8-6-3-2's criteria are
+  /// computed from it; with no plan the criteria are not judged, and the
+  /// engineer's yes/no answer to «regular in plan» is what the method choice
+  /// rests on, as before.
+  final List<StoreyPlanGeometry>? storeyPlans;
+
+  /// The soil profile, for eq (8-1) p.116. Null where the engineer has not
+  /// entered one: the soil class is the answer V_S,30 gives, and a profile the
+  /// app was never given is not a profile it may invent.
+  final List<SoilLayer>? soilLayers;
+
+  /// Clause 8-8-3-2 p.153 item 1: which of the clause's three drift limits
+  /// applies is decided by the non-structural elements, and the clause prints
+  /// all three. Null is a question the engineer has not answered, not the
+  /// middle limit: the strictest of the three governs a building with
+  /// unreinforced masonry, and a default here would let that building through
+  /// on a limit it does not qualify for.
+  final DriftElementKind? driftElements;
 }
 
 /// A gate: a limit the chapter states, the clause and page that state it, and
@@ -238,11 +273,18 @@ class SeismicGate {
     required this.printed,
     required this.message,
     this.codeRefusal = true,
+    this.book = '201',
   });
 
   /// The clause as the print numbers it.
   final String clause;
   final String page;
+
+  /// Which code the clause is in: '201' the loads code, '203' the concrete
+  /// code. A gate that cites 203's 6-8-2-3 must not read as a chapter-8 clause
+  /// of 201, and 203 prints its chapter-6 numbers with the groups reversed, so
+  /// the number alone cannot say which book it is.
+  final String book;
 
   /// The clause and the page as one line, and nothing at all when there is no
   /// clause to point at. A gate may refuse without a number - an unread citation
@@ -250,7 +292,7 @@ class SeismicGate {
   String get source {
     final parts = clause.split(' ');
     final hasCode = parts.length > 1 && int.tryParse(parts.first) != null;
-    final code = hasCode ? 'ECP ${parts.first}' : '';
+    final code = hasCode ? 'ECP ${parts.first}' : 'ECP $book';
     final number = hasCode ? parts.sublist(1).join(' ') : clause;
     return [
       if (code.isNotEmpty) code,
@@ -524,7 +566,8 @@ enum VerticalCase {
   /// Horizontal and near-horizontal elements with spans of 20.0 m or more.
   longSpan,
 
-  /// Horizontal and near-horizontal cantilevers over 50.0 m, as printed.
+  /// Horizontal and near-horizontal cantilevers over 5.0 m, as printed on
+  /// 8-7-3-5-2 p.145 («الكوابيل ... التي تزيد على ٥٫٠ متر»).
   cantilever,
 
   /// Prestressed horizontal and near-horizontal beams.
@@ -554,10 +597,201 @@ class VerticalGate {
   final VerticalCase? caseName;
   final String reason;
 
-  /// True where the case turns on a printed number that looks like a
-  /// typographical error - the cantilever's 50.0 m. The row says the number and
-  /// asks the reader to check it; it does not choose a smaller one.
+  /// True where the case turns on a printed number the reader should check
+  /// against his own copy before relying on it. No case sets it today: the
+  /// cantilever's threshold was carried as 50.0 m as a suspected typographical
+  /// error, and printed 145 reads 5.0 m, which is not one.
   final bool reviewNumber;
+}
+
+/// One layer of the soil profile, for eq (8-1).
+///
+/// [isRock] is the print's «طبقة صخرية ممتدة»: where the profile ends in an
+/// extensive rock layer, only five metres of it enter V_S,30.
+class SoilLayer {
+  const SoilLayer({
+    required this.thicknessM,
+    required this.shearVelocityMps,
+    this.isRock = false,
+  });
+
+  final double thicknessM;
+  final double shearVelocityMps;
+  final bool isRock;
+}
+
+/// One storey's plan, as the model draws it, for the regularity criteria of
+/// 8-6-3-2 (printed 130).
+///
+/// The criteria I read on the page: a regular plan has projections of not more
+/// than 5 % of the storey area, a diaphragm stiff enough not to change the
+/// distribution of the loads, L_x/L_y of not more than 4.00, and an eccentricity
+/// between the centre of mass and the centre of rigidity of not more than 15 %
+/// of the dimension, in each direction.
+///
+/// Two of the four are geometry the model has: the overall dimensions and the
+/// area outside the bounding rectangle. The other two are not: the centre of
+/// rigidity needs the stiffness of every lateral element, and the diaphragm is a
+/// declaration. A criterion nobody can compute is null here, and a null is not
+/// a pass.
+class StoreyPlanGeometry {
+  const StoreyPlanGeometry({
+    required this.lxM,
+    required this.lyM,
+    required this.storeyAreaM2,
+    this.projectionAreaM2,
+    this.eccentricityXM,
+    this.eccentricityYM,
+    this.diaphragmStiffEnough,
+    this.storeyNumber,
+  });
+
+  final double lxM;
+  final double lyM;
+  final double storeyAreaM2;
+
+  /// The area of the plan outside its bounding rectangle: the projections.
+  final double? projectionAreaM2;
+
+  /// The distance between the centre of mass and the centre of rigidity along
+  /// each direction.
+  final double? eccentricityXM;
+  final double? eccentricityYM;
+
+  final bool? diaphragmStiffEnough;
+  final int? storeyNumber;
+}
+
+/// One criterion: what the print states, the number this plan gives, and
+/// whether it is met. Null [value] means nobody could compute it, and a null is
+/// never a pass.
+class RegularityCriterion {
+  const RegularityCriterion({
+    required this.name,
+    required this.clause,
+    required this.page,
+    required this.value,
+    required this.limit,
+    required this.atMost,
+    required this.printed,
+  });
+
+  final String name;
+  final String clause;
+  final String page;
+  final double? value;
+  final double? limit;
+  final bool atMost;
+
+  /// The rule as the page states it, for the row to print beside the number.
+  final String printed;
+
+  bool? get pass {
+    if (value == null || limit == null) return null;
+    return atMost ? value! <= limit! : value! >= limit!;
+  }
+}
+
+/// 8-6-3-2's four criteria for one storey's plan, as far as the model can
+/// answer them.
+List<RegularityCriterion> planRegularity(StoreyPlanGeometry plan) {
+  final out = <RegularityCriterion>[];
+  // L_x / L_y not more than 4.00, in either direction: the print gives one
+  // ratio, so the longer side is taken over the shorter.
+  final longSide = math.max(plan.lxM, plan.lyM);
+  final shortSide = math.min(plan.lxM, plan.lyM);
+  out.add(
+    RegularityCriterion(
+      name: 'L_x/L_y',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: shortSide <= 0 ? null : longSide / shortSide,
+      limit: 4.00,
+      atMost: true,
+      printed: 'L_x/L_y لا يزيد على 4.00',
+    ),
+  );
+  out.add(
+    RegularityCriterion(
+      name: 'البروزات',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: plan.projectionAreaM2 == null || plan.storeyAreaM2 <= 0
+          ? null
+          : plan.projectionAreaM2! / plan.storeyAreaM2,
+      limit: 0.05,
+      atMost: true,
+      printed: 'البروزات لا تزيد على 5٪ من مساحة الدور',
+    ),
+  );
+  out.add(
+    RegularityCriterion(
+      name: 'اللامركزية e_o',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: plan.eccentricityXM == null || plan.eccentricityYM == null
+          ? null
+          : math.max(
+              plan.lxM <= 0 ? double.infinity : plan.eccentricityXM! / plan.lxM,
+              plan.lyM <= 0 ? double.infinity : plan.eccentricityYM! / plan.lyM,
+            ),
+      limit: 0.15,
+      atMost: true,
+      printed: 'e_o بين مركز الكتلة ومركز الجساءة لا يزيد على 15٪ من البُعد',
+    ),
+  );
+  out.add(
+    RegularityCriterion(
+      name: 'جساءة البلاطة',
+      clause: '8-6-3-2',
+      page: 'p.130',
+      value: plan.diaphragmStiffEnough == null
+          ? null
+          : (plan.diaphragmStiffEnough! ? 1.0 : 0.0),
+      limit: 1.0,
+      atMost: false,
+      printed: 'بلاطة جساءتها كافية بحيث لا تؤثر على توزيع الأحمال',
+    ),
+  );
+  return out;
+}
+
+/// The verdict over a set of criteria: irregular if any fails, unknown if any
+/// cannot be computed, regular only when every one of them passed. A plan with
+/// one unknown criterion is not a regular plan.
+String regularityVerdict(List<RegularityCriterion> criteria) {
+  if (criteria.isEmpty) return 'unknown';
+  if (criteria.any((c) => c.pass == false)) return 'irregular';
+  if (criteria.any((c) => c.pass == null)) return 'unknown';
+  return 'regular';
+}
+
+/// Eq (8-1) p.116, read on the page: V_S,30 = H_s / Σ(h_i / V_i), with H_s the
+/// total thickness of the layers and N_s their number.
+///
+/// The same page's rule for the end of the profile: where the sequence ends in
+/// an extensive rock layer, **only five metres of that layer count**, so the
+/// weak soil above it is not averaged away by a deep rock column. A layer of
+/// zero or negative thickness, or of zero shear velocity, is not a layer: it
+/// makes the sum infinite or the division undefined, and the answer is null
+/// rather than a number that came out of a zero.
+double? vs30(List<SoilLayer> layers) {
+  if (layers.isEmpty) return null;
+  var total = 0.0;
+  var travel = 0.0;
+  for (var i = 0; i < layers.length; i++) {
+    final l = layers[i];
+    if (l.shearVelocityMps <= 0 || l.thicknessM < 0) return null;
+    var h = l.thicknessM;
+    if (l.isRock && i == layers.length - 1) {
+      h = math.min(h, 5.0);
+    }
+    if (h == 0) continue;
+    total += h;
+    travel += h / l.shearVelocityMps;
+  }
+  if (travel <= 0) return null;
+  return total / travel;
 }
 
 class SeismicActions {
@@ -604,7 +838,7 @@ class SeismicActions {
   /// The page reads: «يجب أن تؤخذ المركبة الرأسية ... في الحالات الآتية: جميع
   /// المنشآت في حالة ما إذا كانت المركبة الرأسية للعجلة الأرضية التصميمية
   /// (a_vg) أكبر من 0.25g · العناصر الأفقية وشبه الأفقية ذات بحور (٢٠.٠) متر
-  /// أو أكثر · الكوابيل ... التي تزيد على ٥٠.٠ أمتار · الكمرات سابقة الإجهاد ·
+  /// أو أكثر · الكوابيل ... التي تزيد على ٥٫٠ أمتار · الكمرات سابقة الإجهاد ·
   /// الكمرات الحاملة للأعمدة (للمباني القائمة) · المنشآت المعزولة زلزالياً».
   ///
   /// The gate is not the size of the vertical acceleration, it is whether the
@@ -629,7 +863,7 @@ class SeismicActions {
         applies: false,
         caseName: null,
         reason:
-            'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
+            'البند (5): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
             'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
             'على نفس السطر بيحسم المعنى.)',
       );
@@ -639,7 +873,7 @@ class SeismicActions {
         applies: true,
         caseName: VerticalCase.acceleration,
         reason:
-            'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
+            'a_vg أكبر من 0.25g، فالبند (1) بيطلب المركبة الرأسية لكل المنشآت.',
       );
     }
     if (longestSpanM != null && longestSpanM >= 20.0) {
@@ -648,18 +882,16 @@ class SeismicActions {
         caseName: VerticalCase.longSpan,
         reason:
             'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
-            'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
+            'للعناصر ذات بحور 20.0 م أو أكثر.',
       );
     }
-    if (longestCantileverM != null && longestCantileverM > 50.0) {
+    if (longestCantileverM != null && longestCantileverM > 5.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.cantilever,
         reason:
             'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
-            'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
-            'راجعه.',
-        reviewNumber: true,
+            'بيطلبها للكوابيل اللي تزيد على 5.0 م (8-7-3-5-2 ص145).',
       );
     }
     if (prestressedBeams == true) {
@@ -704,8 +936,8 @@ class SeismicActions {
       applies: false,
       caseName: null,
       reason:
-          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
-          'وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
+          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من 20.0 م، '
+          'وأطول كابولي ≤ 5.0 م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
           'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
     );
   }
@@ -774,6 +1006,19 @@ class SeismicActions {
     if (sve == null) return null;
     return sve * weightKN;
   }
+
+  /// 8-4-2-7 p.126, read on the page: «يؤخذ طيف التجواب التصميمي الرأسي
+  /// (للتحليل الإنشائي المرن) مساويا لطيف التجواب الرأسي المرن مع الأخذ في
+  /// الاعتبار أن (R = 1.0). ما عدا خزانات المياه فيؤخذ طبقا لما هو مذكور في
+  /// الباب العاشر.»
+  ///
+  /// So the vertical design value IS the vertical elastic value, with the
+  /// reduction factor printed as 1.0 - not the structure's R, and not the
+  /// horizontal spectrum's. A water tank takes chapter ten instead, and this
+  /// module does not carry chapter ten: a tank gets null, not a number from the
+  /// wrong chapter.
+  static double? verticalDesignFactor({required bool waterTank}) =>
+      waterTank ? null : 1.0;
 
   /// Table (8-9) p.149.
   static double importanceFactor(ImportanceGroup g) => switch (g) {
@@ -867,6 +1112,46 @@ class SeismicActions {
   static double codePeriod({required double ct, required double heightM}) =>
       ct * math.pow(heightM, 0.75).toDouble();
 
+  /// Eqs (8-2) to (8-5) p.122, the horizontal ELASTIC spectrum, read on the
+  /// page:
+  ///
+  ///   0 ≤ T ≤ T_B   S_e = a_g γ_I S [1 + (T/T_B)(2.5 η − 1)]      (8-2)
+  ///   T_B ≤ T ≤ T_C S_e = 2.5 a_g γ_I S η                        (8-3)
+  ///   T_C ≤ T ≤ T_D S_e = 2.5 a_g γ_I S η (T_C/T)                (8-4)
+  ///   T_D ≤ T ≤ 4 s S_e = 2.5 a_g γ_I S η (T_C T_D/T²)           (8-5)
+  ///
+  /// η is table (8-4)'s damping correction and enters here only: the design
+  /// spectrum divides by R and carries none.
+  ///
+  /// The class is asked, never inferred. If the soil class is null the answer
+  /// is null: a ground type nobody determined is not a ground type, and a
+  /// spectrum built on a guessed class is a number with a letter in front of it.
+  static SdPoint? elasticSd({
+    required double t,
+    required double ag,
+    required double gammaI,
+    required SoilFactors? f,
+    required double eta,
+  }) {
+    if (f == null || t < 0) return null;
+    if (t > 4.0) return null; // the print stops at 4 seconds
+    final base = ag * gammaI * f.s * eta;
+    if (t <= f.tb) {
+      final v = base * (1.0 + (f.tb <= 0 ? 0.0 : t / f.tb) * (2.5 - 1.0));
+      return SdPoint(v, '8-2', v, false);
+    }
+    if (t <= f.tc) {
+      final v = base * 2.5;
+      return SdPoint(v, '8-3', v, false);
+    }
+    if (t <= f.td) {
+      final v = base * 2.5 * (f.tc / t);
+      return SdPoint(v, '8-4', v, false);
+    }
+    final v = base * 2.5 * (f.tc * f.td / (t * t));
+    return SdPoint(v, '8-5', v, false);
+  }
+
   /// Eq (8-11) to (8-14) p.125. S_d is in multiples of g, so the base shear is
   /// S_d times lambda times W with no second division by g - the trap the
   /// chapter's own example records: dividing again gives a shear 9.8 times
@@ -923,6 +1208,26 @@ class SeismicActions {
   combineDirections({required double xKN, required double yKN}) =>
       SeismicElements.combineDirections(xKN: xKN, yKN: yKN);
 
+  static ({
+    double combined,
+    double caseX,
+    double caseY,
+    double caseZ,
+    String governs,
+    bool verticalApplies,
+  })
+  combineWithVertical({
+    required double xKN,
+    required double yKN,
+    required double zKN,
+    required bool verticalApplies,
+  }) => SeismicElements.combineWithVertical(
+    xKN: xKN,
+    yKN: yKN,
+    zKN: zKN,
+    verticalApplies: verticalApplies,
+  );
+
   static double torsionalAmplification({
     required double xM,
     required double leM,
@@ -975,12 +1280,17 @@ class SeismicCheck {
     required this.value,
     required this.limit,
     this.atLeast = false,
+    this.book = '201',
   });
 
   final String key;
   final String text;
   final String clause;
   final String page;
+
+  /// '201' for the loads code's chapter 8, '203' for the concrete code. See
+  /// [SeismicGate.book]: the number alone does not name the book.
+  final String book;
   final double value;
   final double limit;
 
@@ -991,60 +1301,24 @@ class SeismicCheck {
   bool get pass => atLeast ? value >= limit : value <= limit;
 }
 
-/// Stage 5: the seismic action an element carries, behind an input that is null
-/// until the user enters it. A null is "not entered", never zero: a zero axial
-/// load is a design, and a column designed on gravity alone with a seismic
-/// moment of zero is a column designed on gravity alone.
-class SeismicColumnActions {
-  const SeismicColumnActions({
-    this.axialKN,
-    this.momentXKNm,
-    this.momentYKNm,
-    this.shearKN,
-  });
-
-  final double? axialKN;
-  final double? momentXKNm;
-  final double? momentYKNm;
-  final double? shearKN;
-
-  bool get complete =>
-      axialKN != null && momentXKNm != null && momentYKNm != null;
-
-  List<String> get missing => [
-    if (axialKN == null) 'القوة المحورية من الزلزال',
-    if (momentXKNm == null) 'عزم الزلزال حول المحور x',
-    if (momentYKNm == null) 'عزم الزلزال حول المحور y',
-  ];
-
-  /// The reason this module produces no element action, ready for a screen to
-  /// print instead of a blank or a zero.
-  ///
-  /// An empty holder is not a member with no seismic action. A reader shown a
-  /// blank concludes the member carries nothing, and a column detailed on that
-  /// conclusion is detailed for gravity alone. The clause is gap 3 of this
-  /// module: the storey forces exist, the distribution to the resisting members
-  /// does not, and it waits on a frame analysis.
-  static const SeismicGate elementActionsGap = SeismicGate(
-    clause: '8-7-3-2-3',
-    // The clause's title and its items 1-3 are on printed p.137; items 4-5,
-    // including Eq 8-18, run on to 138. The distribution this gap names is the
-    // clause's own subject, so the page is the page the clause opens on.
-    page: 'p.137',
-    printed:
-        'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
-        'مع الحوائط الصلبة',
-    message:
-        'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
-        '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
-    codeRefusal: false,
-  );
-
-  /// The refusal to print where an element's seismic action would be, or null
-  /// when the caller has filled the holder from its own analysis.
-  SeismicGate? get refusal => complete ? null : elementActionsGap;
-}
+/// The element-action holder used to live here: a null-until-entered record of
+/// an element's axial, its two moments and its shear, with a gap named
+/// 8-7-3-2-3 p.137 that refused rather than showing a zero.
+///
+/// It was removed on 27 December because it had no producer and never would:
+/// the space frame already answers this question, and answers it better. A
+/// lateral case goes into [frame3Envelope], which solves it and returns, per
+/// column and per storey, the largest |M| in each plane **with the name of the
+/// case it came from** (`ColumnEnvelopeMoment.governingCaseX`), plus
+/// `casesMissing` for the cases it could not solve. A holder that nothing fills
+/// reads as a distribution that exists; the envelope's own gap is the one a
+/// screen can act on.
+///
+/// So the role is taken: by the frame's envelope for the member moments, and by
+/// `seismicLateralCases` for the join from the module's storey forces to the
+/// cases. What is still not carried is the distribution of a storey's force to
+/// the individual resisting elements inside a level - the frame shares it
+/// equally over the columns of that level and says so.
 
 /// The frame type as the screen asks it. The three states map to the code's two
 /// ductility levels plus 203's discount, and the mapping is printed beside each
@@ -1218,6 +1492,40 @@ extension SeismicRun on SeismicActions {
       return stop(SeismicStatus.refused);
     }
 
+    // 8-6-3-2 p.130: the plan criteria, where the model has a plan to judge.
+    // A criterion nobody can compute is null and the verdict is 'unknown', not
+    // 'regular': a uniform building is a conclusion, not a default.
+    final plans = i.storeyPlans;
+    if (plans != null && plans.isNotEmpty) {
+      for (final plan in plans) {
+        final criteria = planRegularity(plan);
+        for (final c in criteria) {
+          final pass = c.pass;
+          if (pass == null) continue;
+          checks.add(
+            SeismicCheck(
+              key: 'regularity-${c.name}-${plan.storeyNumber ?? 0}',
+              text:
+                  'الانتظام · ${c.name} = ${_n(c.value!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                  'والحد ${_n(c.limit!, c.name == 'L_x/L_y' ? 2 : 3)} '
+                  '(${c.printed} · ${c.clause} · كود ٢٠١ ${c.page})',
+              clause: c.clause,
+              page: c.page,
+              value: c.value!,
+              limit: c.limit!,
+              atLeast: !c.atMost,
+            ),
+          );
+        }
+        final verdict = regularityVerdict(criteria);
+        final unjudged = criteria.where((c) => c.pass == null).map((c) => c.name);
+        notes.add(
+          'انتظام المسقط للدور ${plan.storeyNumber ?? '—'}: '
+          '${verdict == 'regular' ? 'منتظم' : verdict == 'irregular' ? 'غير منتظم' : 'مش محسوم'}'
+          '${unjudged.isEmpty ? '' : ' — ومعايير مش محسوبة: ${unjudged.join('، ')} (8-6-3-2 p.130)'}',
+        );
+      }
+    }
     // 8-7-3-2-1 p.136: regularity in both plans is a condition, not a
     // preference. The alternative is the multimodal method (8-7-3-3 p.139),
     // which this module does not implement - so an irregular building gets no
@@ -1303,6 +1611,16 @@ extension SeismicRun on SeismicActions {
           'a_g = ${_g(ag)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
           '· \u2066${entry.governorate}\u2069',
         );
+      } else if (ag != null) {
+        // A row that names one zone prints one value, and until now the sheet
+        // printed it with no line saying where it came from: a number with no
+        // source reads as a number somebody typed. The screen clears its own
+        // box when the place moves so that this path governs, and the line here
+        // is what makes that visible on the paper.
+        notes.add(
+          'a_g = ${_g(ag)} g · table (8-2-a) p.116 «${_zoneCell(entry.zone)}» '
+          '· \u2066${entry.governorate}\u2069',
+        );
       }
     }
     if (ag == null) {
@@ -1366,6 +1684,7 @@ extension SeismicRun on SeismicActions {
       gates.add(
         const SeismicGate(
           clause: '6-8-2-3',
+          book: '203',
           page: 'p.6-86',
           printed: 'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
           message:
@@ -1681,6 +2000,32 @@ extension SeismicRun on SeismicActions {
       );
     }
 
+    // 8-7-4 item 1 p.146: d_s must not be less than the elastic displacement
+    // of 8-4-2-2. Here d_s = 0.7 R d_e, so the ratio is 0.7 R at every storey
+    // and the floor is met whenever R is above 1.43 - and every R in table
+    // (8-8) is. It is printed anyway, with the ratio, because a floor a man
+    // cannot see is a floor he cannot tell was considered; and it is printed as
+    // a statement rather than a check, because a check that cannot fail is
+    // worse than no check at all.
+    if (i.storeys.any((s) => (s.elasticDriftM ?? 0) > 0)) {
+      final ratio = 0.7 * r;
+      notes.add(
+        '8-7-4 بند 1 p.146: d_s = 0.7 R d_e = ${_n(ratio, 3)} × d_e، فالحد '
+        '«d_s مش أقل من الإزاحة المرنة» ${ratio >= 1.0 ? "متحقق ومش حاكم" : "مرفوض"} '
+        '— والنسبة ثابتة عند R = ${_n(r, 2)} مهما كانت الإزاحة، فمفيش فحص '
+        'بيفشل هنا؛ اللي بيفشل هو R نفسه لو نزل تحت 1.43، وده مش من جدول 8-8.',
+      );
+    }
+    // 8-7-4 item 3 p.146: displacements from a multi-modal or time-history
+    // analysis must not be less than 85 % of the equivalent static method's.
+    // This module performs neither, so the floor has nothing to compare and
+    // says so by name rather than being left out.
+    notes.add(
+      '8-7-4 بند 3 p.146: أرضية 85٪ من طريقة الحمل الاستاتيكي المكافئ مش '
+      'مفحوصة — البند بيخص تحليل مركب أو زمني، والموديول ده مابيعملهمش '
+      '(8-7-3-3 و8-4-3 بيترفضوا بالاسم).',
+    );
+
     final designBase = baseShear * amplification;
     final designForces = [
       for (final f in withTheta)
@@ -1700,10 +2045,13 @@ extension SeismicRun on SeismicActions {
         ),
     ];
 
-    // 10 — the drift limit, 8-8-3-2 p.154: d_r nu ≤ 0.0075 h, or 0.010 h for
-    // elements fixed so they cannot interact. nu is the same importance group
-    // as gamma_I (table 8-10 p.154).
-    final driftLimitRatio = i.driftLimitFixedElements ? 0.010 : 0.0075;
+    // 10 — the drift limit, 8-8-3-2 p.153: d_r nu ≤ 0.0050 h for brittle
+    // adjacent elements, 0.0075 h for ductile ones, 0.010 h for those fixed so
+    // they cannot interact. nu is the same importance group as gamma_I (table
+    // 8-10 p.154). The kind is asked, never assumed: the strictest limit is the
+    // one a masonry building needs and it is the one a default drops.
+    final driftKind = i.driftElements;
+    final driftLimitRatio = driftKind?.ratio;
     var worstDrift = 0.0;
     var worstHeight = 0.0;
     for (var k = 0; k < i.storeys.length; k++) {
@@ -1715,7 +2063,7 @@ extension SeismicRun on SeismicActions {
         worstHeight = i.storeys[k].heightM;
       }
     }
-    if (worstHeight > 0) {
+    if (worstHeight > 0 && driftLimitRatio != null) {
       checks.add(
         SeismicCheck(
           key: 'drift',
@@ -1723,20 +2071,39 @@ extension SeismicRun on SeismicActions {
               'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
               'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
-              '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)',
+              '(8-8-3-2 ص153 · العناصر غير الإنشائية ${_n(driftLimitRatio * 1000, 1)} × 10⁻³ h '
+              '· ν = ${_n(nu, 2)} من جدول 8-10)',
           clause: '8-8-3-2',
-          page: 'p.154',
+          page: 'p.153',
           value: worstDrift,
           limit: driftLimitRatio * worstHeight,
         ),
+      );
+    } else if (worstHeight > 0) {
+      // A missing kind is not the middle limit. The three limits differ by a
+      // factor of two, and the one a building of unreinforced masonry needs is
+      // the one a default would not pick.
+      notes.add(
+        'حد الحركة النسبية مش محسوب: نوع العناصر غير الإنشائية مش مدخل. '
+        '8-8-3-2 ص153 بيدي تلات حدود — 0.0050 h للقصفة الملاصقة، 0.0075 h '
+        'للمطاولة، 0.010 h للمثبتة — والحد الأقل هو اللي بيحكم مبنى فيه طوب '
+        'غير مسلح. الحركة المحسوبة ${_n(worstDrift * 1000, 2)} مم، ومفيش حد '
+        'افتراضي هنا.',
       );
     }
 
     // 11 — the foundation's R, 8-8-2-6 p.152: 60% of the structure's, never
     // below 1.0. Piles take 1.0. Applying the structure's R to the foundation
     // is the silent error that leaves the footing 40% short.
-    final foundationR = math.max(0.60 * r, 1.0);
-    const pileR = 1.0;
+    //
+    // The two numbers come from the clause's own functions rather than being
+    // written here a second time: the untied-footing exception and the pile
+    // cases exist in them, and a copy in the report is a copy that stops
+    // matching. The footing is taken as tied and the pile as having no
+    // declared plastic hinges, because the screen asks neither question yet -
+    // and those two defaults are named below rather than left implicit.
+    final foundationR = SeismicActions.foundationResponseFactor(structureR: r);
+    final pileR = SeismicActions.pileResponseFactor();
 
     // 12 — overturning and sliding, 8-8-2-4 p.151, under the 8-5 combinations:
     // the destabilising case is 0.90 D + S (203 eq 3-9 p.3-4), so the resisting
@@ -1810,6 +2177,25 @@ extension SeismicRun on SeismicActions {
       }
     }
 
+    final profile = i.soilLayers;
+    final v30 = profile == null ? null : vs30(profile);
+    if (v30 != null) {
+      steps.add(
+        SeismicStep(
+          'vs30',
+          'V_S,30 = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} م/ث على ${profile!.length} '
+              'طبقة (8-1 p.116)'
+              '${profile.last.isRock ? " · الطبقة الأخيرة صخرية: خمسة أمتار منها بس محسوبة" : ""}',
+          clause: '8-4-1-1',
+          page: 'p.116',
+        ),
+      );
+    } else if (profile != null) {
+      notes.add(
+        'طبقات التربة مدخلة لكن V_S,30 مش محسوب: فيه طبقة سمكها صفر أو سرعة '
+        'قصها صفر، والقسمة عليها مالهاش معنى (8-1 p.116).',
+      );
+    }
     steps.add(
       SeismicStep(
         'spectrum',
@@ -1830,6 +2216,28 @@ extension SeismicRun on SeismicActions {
         page: 'p.156',
       ),
     );
+    // 8-4-2-2 p.122: the elastic value the design value comes from, printed
+    // beside it. The two differ by R and by eta, and a reader who sees only the
+    // design value cannot tell how much of the reduction is the system's.
+    final elastic = SeismicActions.elasticSd(
+      t: t1,
+      ag: ag,
+      gammaI: gammaI,
+      f: factors,
+      eta: StructuralMaterial.reinforcedConcrete.eta,
+    );
+    if (elastic != null) {
+      steps.add(
+        SeismicStep(
+          'se',
+          'S_e(T₁) = ${_g(elastic.sd)} — المعادلة (${elastic.branch}) p.122 '
+              '· η = ${_n(StructuralMaterial.reinforcedConcrete.eta, 2)} '
+              '(جدول 8-4) · والتصميمي S_d = ${_g(sd.sd)} بالمعادلة (${sd.branch})',
+          clause: '8-4-2-2',
+          page: 'p.122',
+        ),
+      );
+    }
     steps.add(
       SeismicStep(
         'sd',
@@ -1880,8 +2288,10 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'foundation_r',
-        'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} · '
-            'الخوازيق R = ${_n(pileR, 1)} (8-8-2-6 p.152)',
+        'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} '
+            '(بافتراض قواعد مربوطة بشدادات؛ القاعدة المنفصلة غير المربوطة 1.0) · '
+            'الخوازيق R = ${_n(pileR, 1)} (بافتراض مفيش مفاصل بلاستيكية مصرّح '
+            'بها؛ وإلا 2.0 رأسي و1.5 مائل) — 8-8-2-6 p.152',
         clause: '8-8-2-6',
         page: 'p.152',
       ),
@@ -1925,7 +2335,9 @@ extension SeismicRun on SeismicActions {
         pileR: pileR,
         stability: stability,
         topDesignDriftM: worstHeight == 0 ? null : worstDrift,
-        driftLimitM: worstHeight == 0 ? null : driftLimitRatio * worstHeight,
+        driftLimitM: worstHeight == 0 || driftLimitRatio == null
+            ? null
+            : driftLimitRatio * worstHeight,
       ),
     );
   }
@@ -2024,6 +2436,61 @@ extension SeismicElements on SeismicActions {
       srss: srss,
       thirtyPercent: thirty,
       governs: srss >= thirty ? 'SRSS (8-7-3-5-1)' : '100٪ + 0.30 (شكل 8-4)',
+    );
+  }
+
+  /// 8-7-3-5-2 item 2 p.145: the three components combined, excluding
+  /// load-bearing brick walls:
+  ///
+  ///   E_Fx + 0.30 E_Fy + 0.30 E_Fz
+  ///   0.30 E_Fx + E_Fy + 0.30 E_Fz
+  ///   0.30 E_Fx + 0.30 E_Fy + E_Fz
+  ///
+  /// and each component takes the sign of the larger effect. The three cases
+  /// are carried and the largest governs, because a combination that is dropped
+  /// is a force the member is not designed for. The vertical component enters
+  /// only where 8-7-3-5-2 item 1 applies - passing a zero here is a decision,
+  /// not a default, and [verticalApplies] records which it was.
+  static ({
+    double combined,
+    double caseX,
+    double caseY,
+    double caseZ,
+    String governs,
+    bool verticalApplies,
+  })
+  combineWithVertical({
+    required double xKN,
+    required double yKN,
+    required double zKN,
+    required bool verticalApplies,
+  }) {
+    if (!verticalApplies) {
+      final two = combineDirections(xKN: xKN, yKN: yKN);
+      return (
+        combined: two.combined,
+        caseX: xKN + 0.30 * yKN,
+        caseY: 0.30 * xKN + yKN,
+        caseZ: 0,
+        governs: two.governs,
+        verticalApplies: false,
+      );
+    }
+    final cx = xKN + 0.30 * yKN + 0.30 * zKN;
+    final cy = 0.30 * xKN + yKN + 0.30 * zKN;
+    final cz = 0.30 * xKN + 0.30 * yKN + zKN;
+    final m = math.max(cx, math.max(cy, cz));
+    return (
+      combined: m,
+      caseX: cx,
+      caseY: cy,
+      caseZ: cz,
+      governs: m == cx
+          ? 'E_Fx + 0.30 E_Fy + 0.30 E_Fz (8-7-3-5-2)'
+          : m == cy
+          ? '0.30 E_Fx + E_Fy + 0.30 E_Fz (8-7-3-5-2)'
+          : '0.30 E_Fx + 0.30 E_Fy + E_Fz (8-7-3-5-2)',
+      verticalApplies: true,
     );
   }
 

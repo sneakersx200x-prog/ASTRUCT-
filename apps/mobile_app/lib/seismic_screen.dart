@@ -19,13 +19,14 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'seismic_citation.dart';
 import 'number_input.dart';
 import 'seismic_card.dart';
 import 'seismic_detailing.dart';
 import 'seismic_engine.dart';
 import 'seismic_project.dart';
+import 'climate_choice.dart';
 import 'climate_project.dart';
-import 'climate_tables.dart';
 import 'seismic_zones.dart';
 
 /// A section header's top to the top of its first field, in pixels. The
@@ -64,6 +65,9 @@ class SeismicScreen extends StatefulWidget {
 
 class _SeismicScreenState extends State<SeismicScreen> {
   String? _place;
+
+  /// Why the Place page could not name a row, where it could not.
+  String? _placeNote;
   final _ag = TextEditingController();
   SpectralType? _type;
   bool _coast = false;
@@ -82,7 +86,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
   final _planLength = TextEditingController();
   final _planWidth = TextEditingController();
   bool _baseIsolated = false;
-  bool _driftFixed = false;
+  DriftElementKind? _driftElements;
   final _friction = TextEditingController();
   final _requiredOverturning = TextEditingController();
   final _requiredSliding = TextEditingController();
@@ -100,23 +104,46 @@ class _SeismicScreenState extends State<SeismicScreen> {
           AppState.instance.project?.modules[kSeismicModule]?[kSeismicInputKey]
               as String?,
         );
+    // The Place page is the one source of the row, read whether or not this page
+    // has an input of its own: a design that had ever been opened kept the row
+    // it was first given, so changing the governorate on the Place page left the
+    // ground acceleration of a place he no longer had on the sheet.
+    final climate = decodeClimateInput(
+      AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
+          as String?,
+    );
+    final fromPlace = seismicPlaceFromPlace(climate);
     if (i == null) {
-      // The place page answers the place when the engineer picks a governorate.
-      // Taken only where table (8-2-b) prints one row for it: a governorate the
-      // table prints several rows for is a choice inside it, and the page does
-      // not make that choice for him.
-      final climate = decodeClimateInput(
-        AppState.instance.project?.modules[kClimateModule]?[kClimateInputKey]
-            as String?,
-      );
-      final g = governorateOf(climate?.governorate);
-      if (g != null && g.seismicIsOneRow) {
-        _place = g.seismicRows.first.city ?? g.seismicRows.first.governorate;
-      }
+      _place = fromPlace.place;
+      _placeNote = fromPlace.note;
       return;
     }
     _place = i.place;
+    // A stored row survives only while it is one the governorate the Place page
+    // now holds prints.
+    var placeMoved = false;
+    if (i.place == null || !placeBelongsToPlace(i.place!, climate)) {
+      _place = fromPlace.place;
+      _placeNote = fromPlace.note;
+      // The acceleration belongs to the place it was read for, so a place that
+      // moves takes the number with it. The box is cleared rather than filled
+      // with the table's value: a number in this field is the engineer's by
+      // definition - the engine lets a typed a_g win over the table - and
+      // writing the table's number into it would print the table's value as his
+      // reading. Empty means the zone table governs, and the sheet says so.
+      //
+      // The order of precedence, and it must not be inverted:
+      //   1. a place change through the Place page re-derives a_g from the zone
+      //      table, whatever the box held;
+      //   2. a manual entry made after that wins, and is recorded as his;
+      //   3. any later place change invalidates that entry and re-derives
+      //      again, because it no longer belongs to the place.
+      placeMoved = true;
+    }
     _ag.text = i.agG == null ? '' : _plain(i.agG!);
+    // After the stored value is written, not before: the clear has to be the
+    // last word on the box or the old number is written straight back.
+    if (placeMoved) _ag.clear();
     _type = i.spectralType;
     _coast = i.nearMediterraneanCoast;
     _southOfSafaga = i.southOfSafagaWithin40Km;
@@ -138,7 +165,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     _planLength.text = i.planLengthM == null ? '' : _plain(i.planLengthM!);
     _planWidth.text = i.planWidthM == null ? '' : _plain(i.planWidthM!);
     _baseIsolated = i.baseIsolated;
-    _driftFixed = i.driftLimitFixedElements;
+    _driftElements = i.driftElements;
     _friction.text = i.frictionCoefficient == null
         ? ''
         : _plain(i.frictionCoefficient!);
@@ -230,7 +257,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     frictionCoefficient: _num(_friction),
     requiredOverturningFactor: _num(_requiredOverturning),
     requiredSlidingFactor: _num(_requiredSliding),
-    driftLimitFixedElements: _driftFixed,
+    driftElements: _driftElements,
   );
 
   /// The questions the engine cannot ask because its own fields default: the
@@ -286,7 +313,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
       builder: (_) => _PlaceSheet(selected: _place),
     );
     if (chosen == null) return;
-    _set(() => _place = chosen.isEmpty ? null : chosen);
+    _set(() {
+      _place = chosen.isEmpty ? null : chosen;
+      // A place chosen here is a place change like any other: the acceleration
+      // that was read for the old one does not travel with it (rule 3 above).
+      _ag.clear();
+    });
   }
 
   void _addStorey() => _set(() => _storeys.add(_StoreyEdit()));
@@ -424,7 +456,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
                     row: SeismicRow(
                       label: seismicCheckLabel(c.key),
                       value: seismicCheckValue(c),
-                      source: '${c.clause} · ${c.page}',
+                      source: seismicCitation(c.clause, c.page, book: c.book),
                       note: c.text,
                       kind: c.pass
                           ? SeismicRowKind.value
@@ -456,6 +488,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
           name: tr('THE SITE AND THE GROUND'),
           trailing: sym('8-2 · 8-3'),
           children: [
+            if (_placeNote != null) ...[
+              NoticeStrip(text: tr(_placeNote!)),
+              SizedBox(height: kSeismicSectionGap),
+            ],
             _PlaceField(
               key: const ValueKey('field-site'),
               label: tr('The place, table (8-2-b)'),
@@ -635,10 +671,37 @@ class _SeismicScreenState extends State<SeismicScreen> {
               on: _baseIsolated,
               onTap: () => _set(() => _baseIsolated = !_baseIsolated),
             ),
+            // 8-8-3-2 p.153: three limits, and which one applies is the
+            // engineer's answer about the non-structural elements. Tapping the
+            // chosen one again clears it, because a building whose elements
+            // nobody has looked at has no limit, not the middle one.
             _Flag(
-              label: tr('Elements fixed so they cannot move'),
-              on: _driftFixed,
-              onTap: () => _set(() => _driftFixed = !_driftFixed),
+              label: tr('Brittle non-structural elements, adjacent (0.0050 h)'),
+              on: _driftElements == DriftElementKind.brittleAdjacent,
+              onTap: () => _set(
+                () => _driftElements =
+                    _driftElements == DriftElementKind.brittleAdjacent
+                    ? null
+                    : DriftElementKind.brittleAdjacent,
+              ),
+            ),
+            _Flag(
+              label: tr('Ductile non-structural elements (0.0075 h)'),
+              on: _driftElements == DriftElementKind.ductile,
+              onTap: () => _set(
+                () => _driftElements = _driftElements == DriftElementKind.ductile
+                    ? null
+                    : DriftElementKind.ductile,
+              ),
+            ),
+            _Flag(
+              label: tr('Elements fixed so they cannot move (0.010 h)'),
+              on: _driftElements == DriftElementKind.fixed,
+              onTap: () => _set(
+                () => _driftElements = _driftElements == DriftElementKind.fixed
+                    ? null
+                    : DriftElementKind.fixed,
+              ),
             ),
             _Num(
               label: tr('Friction coefficient, mu'),
@@ -2329,7 +2392,7 @@ class _OpenItemsLine extends StatelessWidget {
 /// base shear already uses.
 ///
 /// The other five cases of item 1 are properties of an element - spans of
-/// 20.0 m or more, a cantilever over 50.0 m as printed, prestressed beams,
+/// 20.0 m or more, a cantilever over 5.0 m as printed on 145, prestressed beams,
 /// beams carrying columns, base isolation - and this page states only the last
 /// of them. A case the page cannot state is not a «no»: the row says the gate
 /// is open and shows the number that would apply.
@@ -2445,6 +2508,50 @@ class _VerticalRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),
               child: Text('${c.$1} · ${sym(c.$2)}', style: mono),
+            ),
+          // 8-4-2-7 p.126: the vertical design value is the elastic one with
+          // R printed as 1.0, so the number above is already the design value -
+          // and saying so is what stops the next reader dividing it by the
+          // structure's R. A water tank takes chapter ten, which this module
+          // does not carry, so the row says that instead of printing a number.
+          Text(
+            sym(
+              SeismicActions.verticalDesignFactor(
+                    waterTank: input.use == BuildingUse.longTerm,
+                  ) ==
+                  null
+              ? '8-4-2-7 p.126: R = 1.0 — وخزانات المياه بتاخد الباب العاشر، '
+                    'وده مش في الموديول، فمفيش رقم هنا'
+              : '8-4-2-7 p.126: R = 1.0 — التصميمي الرأسي = المرن الرأسي، '
+                    'فالرقم فوق هو التصميمي مش المرن',
+            ),
+            style: mono,
+          ),
+          // The governing value, not only the three formulas: a combination a
+          // reader has to work out for himself is a combination nobody applied.
+          // E(Fx) and E(Fy) are both the base shear because the equivalent
+          // static method gives the same value in both directions, which the
+          // row above says out loud.
+          if (vv != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 8),
+              child: Text(
+                sym(
+                  'E_T = ${SeismicActions.combineWithVertical(
+                    xKN: values.baseShearKN,
+                    yKN: values.baseShearKN,
+                    zKN: vv,
+                    verticalApplies: applied,
+                  ).combined.toStringAsFixed(1)} kN'
+                  ' — ${SeismicActions.combineWithVertical(
+                    xKN: values.baseShearKN,
+                    yKN: values.baseShearKN,
+                    zKN: vv,
+                    verticalApplies: applied,
+                  ).governs}',
+                ),
+                style: mono,
+              ),
             ),
           Padding(
             padding: const EdgeInsets.only(top: 4),

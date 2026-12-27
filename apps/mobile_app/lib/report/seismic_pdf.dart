@@ -14,6 +14,7 @@
 // say. The subtitle of the second sheet still promised «limits» while the
 // limits had gone, which is how this was found.
 
+import 'dart:math' as math;
 import 'package:pdf/widgets.dart' as pw;
 
 import '../seismic_card.dart';
@@ -35,7 +36,40 @@ class SeismicPdfReport {
   });
 
   /// How many sheets this report prints.
+  /// Rows of assumptions one page holds. Fixed, like the storey table's 18: a
+  /// page whose content grows until it drops its last row is a page that was
+  /// already one row from dropping it, and the seismic sheet was exactly that
+  /// on 26 December - two extra notes and the vertical-spectrum row left the
+  /// paper without a word.
+  static const int kNotesPerPage = 6;
+
+  /// The default for a member whose report is not in hand.
   static const int sheetCount = 3;
+
+  /// The sheets this report needs: the chain, the storeys and checks, then one
+  /// page per six assumptions. Counted here and not at the call site, so the
+  /// footer's «of N» and the pages themselves cannot disagree.
+  static int sheetCountFor(SeismicReport report) =>
+      2 + noteChunksOf(report.notes).length + 1;
+
+  /// The assumptions, six to a page, and the limits section on a page of its
+  /// own: a section that shares its page with a growing list is a section that
+  /// leaves the paper when the list grows, which is what happened to the
+  /// vertical spectrum row on 26 December. One function for the count and for the
+  /// pages, so «of N» and the paper cannot disagree - and so a page cannot be
+  /// full enough to drop its last row, which is what the sheet did on 26
+  /// December when two notes pushed the vertical spectrum off it.
+  static List<List<String>> noteChunksOf(List<String> notes) {
+    final chunks = <List<String>>[];
+    var k = 0;
+    while (k < notes.length) {
+      final take = math.min(kNotesPerPage, notes.length - k);
+      chunks.add(notes.sublist(k, k + take));
+      k += take;
+    }
+    if (chunks.isEmpty) chunks.add(const []);
+    return chunks;
+  }
 
   final String lang;
   final String projectName;
@@ -99,24 +133,24 @@ class SeismicPdfReport {
       SeismicRow(
         label: 'The place',
         value: i.place ?? 'read from the map',
-        source: i.place == null ? 'Figure 8-1 p.118' : 'Table (8-2-b) p.119',
+        source: i.place == null ? 'ECP 201 · Figure 8-1 p.118' : 'ECP 201 · Table (8-2-b) p.119',
       ),
       SeismicRow(
         label: 'The soil class',
         value: soil == null ? '-' : soil.name.toUpperCase(),
-        source: 'Table (8-3) p.123',
+        source: 'ECP 201 · Table (8-3) p.123',
       ),
       SeismicRow(
         label: 'The importance group',
         value: imp == null ? '-' : const ['I', 'II', 'III', 'IV'][imp.index],
-        source: 'Table (8-9) p.149',
+        source: 'ECP 201 · Table (8-9) p.149',
       ),
       SeismicRow(
         label: 'The spectral type',
         value: type == null
             ? '-'
             : (type == SpectralType.type1 ? '(1)' : '(2)'),
-        source: '8-4-2-1-3 p.120',
+        source: 'ECP 201 · 8-4-2-1-3 p.120',
       ),
       SeismicRow(
         label: 'The ductility',
@@ -127,22 +161,22 @@ class SeismicPdfReport {
                 DuctilityLevel.limited => 'limited',
                 DuctilityLevel.belowLimited => 'below limited',
               },
-        source: 'Table (8-8) p.155',
+        source: 'ECP 201 · Table (8-8) p.155',
       ),
-      SeismicRow(label: 'The storeys', value: storeys, source: '8-7-1 p.134'),
+      SeismicRow(label: 'The storeys', value: storeys, source: 'ECP 201 · 8-7-1 p.134'),
       SeismicRow(
         label: 'The plan',
         value: l == null || b == null
             ? '-'
             : 'L ${l.toStringAsFixed(1)} x B ${b.toStringAsFixed(1)} m',
-        source: 'eq (8-15) p.135 and 8-8-2-6 p.152',
+        source: 'ECP 201 · eq (8-15) p.135 and 8-8-2-6 p.152',
       ),
       SeismicRow(
         label: 'The period from',
         value: i.periodSource == PeriodSource.codeFormula
             ? 'the code formula'
             : 'the analysis',
-        source: 'annex 8-B p.156 and 8-4-2-6 p.126',
+        source: 'ECP 201 · annex 8-B p.156 and 8-4-2-6 p.126',
       ),
     ];
   }
@@ -187,6 +221,11 @@ class SeismicPdfReport {
       [r.source, r.note].where((x) => x.isNotEmpty).map(paper).join('  ·  '),
       seismicTagOf(r),
     );
+
+    // The assumptions, six to a page. A chunk that is empty still makes one
+    // page: the limits section has to live somewhere.
+    final noteChunks = noteChunksOf(report.notes);
+    final totalSheets = 2 + noteChunks.length + 1;
 
     final numbers = v == null
         ? seismicGateRows(gates, t: (s) => s)
@@ -264,53 +303,79 @@ class SeismicPdfReport {
           ],
         ],
       ),
-      ReportShell.page(
-        sheetNumber: firstSheet + 2,
-        sheetCount: sheetCount,
-        f: f,
-        lang: lang,
-        member: 'Seismic (assumptions and limits)',
-        subtitle: 'ECP 201-2012 · chapter 8 · what the numbers assume and what is not carried',
-        projectName: projectName,
-        revision: revision,
-        date: date,
-        isDemo: isDemo,
-        documentTitle: 'Seismic',
-        showDrawing: false,
-        drawing: (height) => pw.SizedBox(),
-        meta: _meta(),
-        note:
-            'Every assumption the calculation made, said out loud, and every '
-            'part of the chapter this sheet does not carry - each with the '
-            'clause and page it would have come from.',
-        flow: [
-          if (report.notes.isNotEmpty) ...[
-            ReportShell.section(f, lang, 'ASSUMPTIONS ON THE RECORD', [
-              for (final n in report.notes)
-                ReportShell.row(f, lang, 'Note', paper(n), '', '', 'REVIEW'),
-            ]),
-            pw.SizedBox(height: 8),
+      // The assumptions page, and as many more as the notes need. The limits
+      // ride on the last one: a page of six notes and a page of limits is a
+      // page that is not three-quarters white.
+      for (var i = 0; i < noteChunks.length; i++)
+        ReportShell.page(
+          sheetNumber: firstSheet + 2 + i,
+          sheetCount: totalSheets,
+          f: f,
+          lang: lang,
+          member: i == 0
+              ? 'Seismic (assumptions and limits)'
+              : 'Seismic (assumptions, continued)',
+          subtitle: 'ECP 201-2012 · chapter 8 · what the numbers assume and what is not carried',
+          projectName: projectName,
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+          documentTitle: 'Seismic',
+          showDrawing: false,
+          drawing: (height) => pw.SizedBox(),
+          meta: _meta(),
+          note:
+              'Every assumption the calculation made, said out loud, and every '
+              'part of the chapter this sheet does not carry - each with the '
+              'clause and page it would have come from.',
+          flow: [
+            if (noteChunks[i].isNotEmpty) ...[
+              ReportShell.section(f, lang, 'ASSUMPTIONS ON THE RECORD', [
+                for (final n in noteChunks[i])
+                  ReportShell.row(f, lang, 'Note', paper(n), '', '', 'REVIEW'),
+              ]),
+              pw.SizedBox(height: 8),
+            ],
           ],
-          ReportShell.section(f, lang, 'WHAT THIS SHEET DOES NOT DO', [
-            for (final r in limits) rowOf(r),
-            // The language, said out loud on the paper: this sheet prints its
-            // own words in English because the PDF writer shapes Arabic letter
-            // by letter and is not a bidi engine.
-            ReportShell.row(
-              f,
-              lang,
-              "The sheet's language",
-              '',
-              '',
-              'A sheet is set in one language from top to bottom, the one the '
-                  'document was given, so no line is half of each. The screen '
-                  'follows the interface language and the sheet does not: they '
-                  'are two choices and either can be the other.',
-              'REVIEW',
-            ),
-          ]),
-        ],
-      ),
+        ),
+      // The limits, on their own page, so no list can push them off.
+      ReportShell.page(
+          sheetNumber: firstSheet + 2 + noteChunks.length,
+          sheetCount: totalSheets,
+          f: f,
+          lang: lang,
+          member: 'Seismic (what this sheet does not do)',
+          subtitle: 'ECP 201-2012 · chapter 8 · what the numbers assume and what is not carried',
+          projectName: projectName,
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+          documentTitle: 'Seismic',
+          showDrawing: false,
+          drawing: (height) => pw.SizedBox(),
+          meta: _meta(),
+          note: 'Every part of the chapter this sheet does not carry, with the clause and page it would have come from.',
+          flow: [
+              ReportShell.section(f, lang, 'WHAT THIS SHEET DOES NOT DO', [
+                for (final r in limits) rowOf(r),
+                // The language, said out loud on the paper: this sheet prints
+                // its own words in English because the PDF writer shapes Arabic
+                // letter by letter and is not a bidi engine.
+                ReportShell.row(
+                  f,
+                  lang,
+                  "The sheet's language",
+                  '',
+                  '',
+                  'A sheet is set in one language from top to bottom, the one '
+                      'the document was given, so no line is half of each. The '
+                      'screen follows the interface language and the sheet does '
+                      'not: they are two choices and either can be the other.',
+                  'REVIEW',
+                ),
+              ]),
+          ],
+        ),
     ];
   }
 }

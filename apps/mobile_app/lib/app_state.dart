@@ -1424,6 +1424,13 @@ class AppState {
   /// follows, and cl 6-8-2-2-2 (limited) and cl 6-8-2-3-1 (adequate) ask for
   /// different numbers. Null is the seismic page never having stated one, and
   /// it is not 'limited'.
+  /// The seismic input the project saved, or null when the page was never
+  /// filled in. One reader for the three places that ask: the lateral cases,
+  /// the wall's design shear and the sheet.
+  SeismicInput? get seismicInput => decodeSeismicInput(
+    project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+  );
+
   /// The lateral cases this project can produce for the space frame.
   ///
   /// Every lateral case the project can produce: seismic along both axes, and

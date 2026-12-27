@@ -40,13 +40,23 @@ void main() {
   });
 
   test(
-    'the cantilever case carries the printed 50.0 m and asks to check it',
+    'the cantilever threshold is the printed 5.0 m, not fifty',
     () {
-      final g = SeismicActions.verticalGate(longestCantileverM: 55.0);
-      expect(g.caseName, VerticalCase.cantilever);
-      expect(g.reviewNumber, isTrue);
-      expect(g.reason, contains('٥٠.٠'));
-      expect(g.reason, contains('راجعه'));
+      // Printed 145 reads «الكوابيل ... التي تزيد على ٥٫٠ متر». The code carried
+      // 50.0 m as a suspected typographical error, and a building with a six
+      // metre cantilever was told the vertical component did not apply.
+      final over = SeismicActions.verticalGate(longestCantileverM: 6.0);
+      expect(over.caseName, VerticalCase.cantilever);
+      expect(over.applies, isTrue);
+      // Western digits on screen: the value reads 5.0, not ٥٫٠.
+      expect(over.reason, contains('5.0 م'));
+      expect(over.reviewNumber, isFalse);
+
+      final at = SeismicActions.verticalGate(longestCantileverM: 5.0);
+      expect(at.caseName, isNot(VerticalCase.cantilever));
+
+      final under = SeismicActions.verticalGate(longestCantileverM: 4.9);
+      expect(under.applies, isNot(isTrue));
     },
   );
 

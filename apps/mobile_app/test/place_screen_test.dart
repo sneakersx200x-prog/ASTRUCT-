@@ -25,6 +25,15 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/wind_screen.dart';
+import 'package:astruct/wind_project.dart';
+import 'package:astruct/wind_engine.dart';
+import 'package:astruct/seismic_engine.dart';
+import 'package:astruct/wind_tables.dart';
+import 'package:astruct/seismic_screen.dart';
+import 'package:astruct/seismic_project.dart';
+import 'package:astruct/seismic_zones.dart';
+import 'package:astruct/climate_tables.dart';
+
 
 import 'app_frame.dart';
 
@@ -160,5 +169,132 @@ void main() {
     // the page that had no site until the place was picked.
     expect(find.textContaining('القاهرة'), findsWidgets);
     expect(find.textContaining('33 m/s'), findsWidgets);
+  });
+
+  testWidgets('a wind design follows the Place page when the governorate '
+      'changes under it', (tester) async {
+    // The design was first opened while the project's place was Aswan, and the
+    // wind page stored Aswan's site. The engineer then moved the project to
+    // Alexandria on the Place page. Before this, the wind page kept the site it
+    // was first given: the sheet carried a wind speed for a place he no longer
+    // had.
+    final p = project(governorate: 'الإسكندرية');
+    p.modules[kWindModule] = {
+      kWindInputKey: encodeWindPage(
+        const WindPage(inputs: WindInputs(site: WindSite.aswan)),
+      ),
+    };
+    AppState.instance.project = p;
+
+    tester.view.physicalSize = const Size(360, 4200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const WindScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final alexandria = WindSite.alexandria.labelIn(true);
+    final aswan = WindSite.aswan.labelIn(true);
+    expect(find.text(alexandria), findsWidgets);
+    expect(find.text(aswan), findsNothing);
+  });
+
+  testWidgets('a seismic design follows the Place page too', (tester) async {
+    final p = project(governorate: 'الإسكندرية');
+    p.modules[kSeismicModule] = {
+      kSeismicInputKey: encodeSeismicInput(
+        const SeismicInput(place: 'أسوان'),
+      ),
+    };
+    AppState.instance.project = p;
+
+    tester.view.physicalSize = const Size(360, 9000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const SeismicScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // The field prints the place with its zone beside it, so the assertion is
+    // on the place inside that line, not on the line being one word.
+    expect(find.textContaining('الإسكندرية'), findsWidgets);
+    expect(find.textContaining('أسوان'), findsNothing);
+    // And the acceleration did not travel with the place: the box is empty, so
+    // the zone table governs and the sheet prints its value as the table's, not
+    // as a number he typed for Aswan.
+    final ag = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .firstWhere((f) => f.controller?.text == '');
+    expect(ag.controller!.text, isEmpty);
+  });
+
+  testWidgets('a typed a_g does not outlive the place it was typed for', (
+    tester,
+  ) async {
+    // He typed 0.15 g for Aswan. Then the project moved to Alexandria on the
+    // Place page. The typed number belonged to Aswan, so the box is cleared and
+    // the zone table governs again: a sheet that says Alexandria and carries
+    // Aswan's acceleration is the same defect one field to the left.
+    final p = project(governorate: 'الإسكندرية');
+    p.modules[kSeismicModule] = {
+      kSeismicInputKey: encodeSeismicInput(
+        const SeismicInput(place: 'أسوان', agG: 0.15),
+      ),
+    };
+    AppState.instance.project = p;
+
+    tester.view.physicalSize = const Size(360, 9000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const SeismicScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.textContaining('الإسكندرية'), findsWidgets);
+    final typed = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .map((f) => f.controller?.text ?? '')
+        .toList();
+    expect(typed, isNot(contains('0.15')));
+  });
+
+  test('an empty a_g box lets the zone table govern, and the note says so', () {
+    // This is what the screen's cleared box means: the engine takes the zone's
+    // value and prints it as the table's, not as a number the engineer typed.
+    // The first attempt at this test was refused by the engine's own gates -
+    // ductility, regularity in plan and regularity in elevation are inputs it
+    // will not compute without - so they are stated here rather than left to a
+    // default.
+    final report = SeismicActions.run(
+      const SeismicInput(
+        place: 'الإسكندرية',
+        spectralType: SpectralType.type1,
+        soil: SoilClass.c,
+        importance: ImportanceGroup.iii,
+        use: BuildingUse.residential,
+        system: StructuralSystem.momentFrames,
+        ductility: DuctilityLevel.adequate,
+        regularInPlan: true,
+        regularInElevation: true,
+        storeys: [
+          SeismicStorey(
+            heightM: 3,
+            deadKN: 1000,
+            liveKN: 200,
+            // d_e: the engine refuses to deliver a base shear without it,
+            // because theta is what says the structure is allowed at all.
+            elasticDriftM: 0.004,
+          ),
+        ],
+      ),
+    );
+    expect(report.refused, isFalse, reason: 'the input is complete');
+    final row = seismicZoneOf('الإسكندرية')!;
+    expect(report.values?.agG, row.agG);
+    expect(
+      report.notes.any((n) => n.contains('table (8-2-a)')),
+      isTrue,
+      reason: 'the sheet has to say the value is the table\'s',
+    );
   });
 }

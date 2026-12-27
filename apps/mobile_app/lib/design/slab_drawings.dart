@@ -57,7 +57,13 @@ class SlabSectionDrawing extends StatelessWidget {
     this.verticalScale = 3.3,
     this.levels,
     this.storeyLevelM,
+    this.paper = false,
   });
+
+  /// True when this drawing is going onto a printed sheet. The ink is then
+  /// the fixed paper ink, not the theme's: a sheet is white whatever the screen
+  /// behind it is.
+  final bool paper;
 
   final double thicknessMm;
 
@@ -102,7 +108,7 @@ class SlabSectionDrawing extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _SlabPainter(
-        ink: DrawingInk.of(context),
+        ink: paper ? DrawingInk.paper : DrawingInk.of(context),
         t: thicknessMm,
         cover: coverMm,
         barDia: barDiaMm,

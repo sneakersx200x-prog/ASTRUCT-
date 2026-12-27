@@ -1572,3 +1572,62 @@ Item 2, as printed: «يجوز توزيع جزء من أسياخ الشد على
 بحيث لا يتجاوز ثلث مساحة التسليح الرئيسي في العرض الفعال للشفة طبقاً للبند 8-1-3-6
 أو عرض يساوي ٠٫١٠ البحر الخالص أيهما أقل، وفي هذه الحالة يلزم حساب وتوافر التسليح
 العرضي اللازم لنقل قوى القص الناشئة عن وضع أسياخ التسليح خارج الجذع.»
+## Two clauses of 6-8-3 the walls engine did not carry
+
+Read for the coupled-shear-wall work. Both were read from a 300 dpi crop of the
+line, not from a full page.
+
+**6-8-3-6 — العناصر الإنشائية التي لا تعتبر جزءًا من النظام المقاوم للزلازل.**
+Printed p.6-93, PDF 286, offset +193. Three requirements: (أ) a minimum of
+ductility in elements that are not counted as part of the seismic system but are
+subject to its deformations; (ب) they are designed for the moments and shears
+that follow from the seismic lateral displacement, or detailed so that plastic
+hinges can form in them; (ج) quoted as printed:
+
+> يجب أن تتوفر كانات عرضية طبقًا للبند (6-2-2-8-6-2) أو البند (6-2-2-8-6-3) حتى
+> يمكن تكون مفصلات لدنة في العناصر الإنشائية التي لا تعتبر جزءًا من النظام
+> المقاوم للزلازل.
+
+**6-8-3-7 — الكمرات الرابطة بين حوائط القص المترابطة.**
+Printed pp.6-93 and 6-94, PDF 286 and 287, offset +193. Quoted as printed:
+
+> أ. الكمرات الرابطة التي تكون فيها نسبة البحر الخالص إلى السمك الكلي تساوي أو
+> تزيد عن 4 يجب أن تفي بالاشتراطات الواردة بالبند (6-1-3-8-2).
+>
+> ب. الكمرات الرابطة التي تكون فيها نسبة البحر الخالص إلى السمك الكلي تساوي أو
+> تقل عن 2 يتم تسليحها باستخدام مجموعتين متقاطعتين من التسليح القطري المتماثل
+> حول منتصف البحر كما هو موضح بالشكل (6-44-1).
+
+The rest of 6-8-3-7 is on printed p.6-94 (PDF 287): (ج) a ratio between 2 and 4
+may take either route; (د) where the diagonals are used, each set is at least
+four bars, anchored per 6-2-2-8-3-2, extended into the wall by the development
+length, and the shear is limited by eq [6-66]
+
+> q_u = (2 A_sd / b d)(f_y / γ_s) sin α ≤ 0.7 √(f_cu / γ_c)
+
+with A_sd the area of one diagonal set and α its inclination to the beam axis;
+(هـ) the coupling beam's ultimate capacity is computed with the diagonal bars'
+contribution under 6-1-2-2 (ج) and 6-1-2-4 on the two ends.
+
+**Not yet implemented.** `walls_engine.dart` carries 6-8-3-2, 6-8-3-3 and
+6-8-3-5; neither 6-8-3-6 nor 6-8-3-7 is computed, and the wall input carries no
+coupling-beam geometry (clear span, total depth, diagonal area, inclination) and
+no statement of which elements are outside the seismic system.
+
+## 27 December: the wall minimum steel, read on the page
+
+**The offset in chapter 6 is +191, not +193.** Measured on the footers of the
+pages read below: printed ٦-٦١ is PDF 252, printed ٦-٦٤ is PDF 255.
+
+| clause | page_printed | page_pdf | what it says |
+| --- | --- | --- | --- |
+| 6-5-2-6-1 | 6-61 | 252 | The minimum vertical steel of a wall: 0.80 % mild / 0.45 % high-strength for a section wholly in tension, 0.40 % for a section wholly in compression, 0.25 % of the actual concrete area with mild steel in the flexure case, 0.15 % (f_cu ≤ 30) or 0.18 % (f_cu ≥ 40) with high-strength steel - **and the total vertical steel is never below 0.40 %**. |
+| table (6-14) | 6-62 | 253 | The same as a table, three rows: fully in tension 0.80 / 0.45 / 0.45, fully in compression 0.40 / 0.40 / 0.40, flexure 0.25 / 0.15 / 0.18 **provided the total is not less than 0.40 %**. |
+| 6-5-2-6-2 | 6-62 | 253 | Horizontal steel: 0.30 % (fy = 240) or 0.25 % (fy ≥ 350) of the actual concrete area, bar ≥ 8 mm, spacing ≤ 200 mm or the wall thickness, whichever is smaller; closed ties when the vertical steel exceeds 1 %. |
+| 6-5-3-7 | 6-64 | 255 | **Read, and it does not govern a reinforced wall**: it is the minimum for walls considered unreinforced - 0.30 % mild / 0.20 % high-strength in each direction. A designed wall is not that class. |
+
+What this settled: on a 200 × 3000 wall (600 000 mm²) with f_cu = 30 and
+fy = 400, the clause asks **0.40 % = 2400 mm²**. The app was printing
+**554 mm² = 0.092 %** - below every row of the table and below the clause's own
+floor - because its minimum was 0.5 % of A_s,req, which is a column's rule. The
+minimum now comes from this clause, and the test holds 2400 with the page named.

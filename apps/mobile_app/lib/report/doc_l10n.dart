@@ -1198,6 +1198,7 @@ const Map<String, String> docAr = {
       'من أسياخ العمود، بند {}{}{}{}-ج، ص {}{}',
 
   'Not checked against seismic actions: no seismic case reaches this calculation. This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'مش متحقق من أحمال الزلازل: مفيش تركيبة زلزالية وصلت للحساب ده لسه، مفيش حالة زلزالية وصلت للحساب ده.',
+  'The loads on this row are entered and the seismic combination has not been applied to them. The footings from the model do carry it - base shear, overturning and 1.12 D + alpha L + S - so open the project to read those; a typed row is not one of them.': 'الأحمال على الصف ده مدخلة بإيدك والتركيبة الزلزالية مش مطبقة عليها. القواعد اللي بتيجي من الموديل بتاخدها — قص قاعدي وعزم قلب وتركيبة 1.12 D + alpha L + S — افتح المشروع واقراها هناك؛ والصف المكتوب مش واحد منهم.',
   'This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ وحمل حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
 
   'Sheet {} of {}': 'ورقة {} من {}',

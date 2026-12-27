@@ -436,6 +436,29 @@ List<StepValue> seismicMinimumSteps(
       ? ' · والحائط متقال إنه مش جزء من النظام المقاوم للزلازل (6-8-1)، فالبند مش واجب عليه والأرقام دي اللي كان هيطلبها'
       : '';
 
+  // 6-8-3-6, printed p.6-93 (PDF 286): an element that is not counted as part
+  // of the seismic-resisting system is not therefore free of the code. It takes
+  // a minimum of ductility (أ), is designed for the moments and shears that
+  // follow from the seismic lateral displacement or detailed so that plastic
+  // hinges can form (ب), and carries transverse ties per 6-2-2-8-6-2 or
+  // 6-2-2-8-6-3 so those hinges can form (ج). The engine said only that the
+  // seismic minimums were not required of such a wall, which read as the code
+  // having nothing to say about it.
+  if (seismicWall == false) {
+    out.add(
+      const StepValue.computed(
+        'seismic_outside_system',
+        '6-8-3-6 p.6-93: الحائط مش محسوب جزءًا من النظام المقاوم للزلازل، '
+            'فبند 6-8-3 مش واجب عليه — لكن 6-8-3-6 بيطلب له: (أ) حد أدنى من '
+            'المطاولة، (ب) تصميم لعزوم وقوى الإزاحة الجانبية الزلزالية أو '
+            'تفاصيل تسمح بمفصلات لدنة، (ج) كانات عرضية طبقًا للبند 6-2-2-8-6-2 '
+            'أو 6-2-2-8-6-3. الورقة بتحسب (ج) في صف الكانات، و(أ) و(ب) '
+            'اشتراطات على المهندس يقول إنها اتحققت — المحرك مابيستنتجهاش.',
+        StepBasis.code,
+      ),
+    );
+  }
+
   // 6-8-3-3-1 (أ) — vertical distributed steel, and the governing comparison
   // against 6-5 in the same sentence, because the wall has to meet both.
   final vShort = m.verticalRequiredMm2 - m.verticalProvidedMm2;
@@ -714,7 +737,13 @@ class WallInput {
     this.verticalSpacingMm,
     this.horizontalBarMm,
     this.horizontalSpacingMm,
+    this.qUNote,
   });
+
+  /// Where [qU] came from, printed beside the shear step. Set when the demand
+  /// was filled from the seismic module rather than typed, so the row says the
+  /// number is the ground storey's whole shear and not this wall's share.
+  final String? qUNote;
 }
 
 String ar(String s) =>
@@ -722,6 +751,42 @@ String ar(String s) =>
 
 String fmt(double v, [int d = 1]) =>
     ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
+
+/// The numbers the wall engine computes, as numbers.
+///
+/// The steps it prints are prose in Arabic-Indic digits, so until this existed
+/// the only way to compare its results with the other wall engine's was to parse
+/// its own sentences back out. These are the same locals the steps are formatted
+/// from - not a second calculation - and this exists so a comparison, a wrapper
+/// or a sheet can read a value without reading a sentence.
+class WallNumbers {
+  const WallNumbers({
+    required this.k,
+    required this.effectiveHeightMm,
+    required this.slenderness,
+    required this.sectionAreaMm2,
+    required this.minTotalSteelMm2,
+    required this.providedSteelMm2,
+  });
+
+  /// k from eq 6-54 / 6-55, p.6-59.
+  final double k;
+
+  /// H_e = k·H, mm.
+  final double effectiveHeightMm;
+
+  /// λt = H_e / t.
+  final double slenderness;
+
+  /// A_c = t · L_w, mm².
+  final double sectionAreaMm2;
+
+  /// The 6-5 minimum total vertical steel, mm².
+  final double minTotalSteelMm2;
+
+  /// The steel the wall's own ratio provides, mm².
+  final double providedSteelMm2;
+}
 
 class WallsEngine {
   static const minThickness =
@@ -836,7 +901,10 @@ class WallsEngine {
     );
   }
 
-  static List<StepValue> run(WallInput i) {
+  /// The steps, and the numbers they were formatted from.
+  static ({List<StepValue> steps, WallNumbers? numbers}) runWithNumbers(
+    WallInput i,
+  ) {
     final out = <StepValue>[];
     // 6-5-3 is the chapter's other wall class: a wall with no vertical steel,
     // designed as plain concrete. This engine runs the reinforced class only,
@@ -846,7 +914,8 @@ class WallsEngine {
     // not have. The clause's own limits and its own minimum steel are its own;
     // they are not repeated here, because this engine has not read them.
     if (i.rho <= 0) {
-      return [
+      return (
+        steps: [
         StepValue.notComputed(
           'vertical_steel',
           'REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) 6-5-3، '
@@ -854,21 +923,26 @@ class WallsEngine {
               'الحدود والتسليح الأدنى وتخفيض القدرة بيرجعوا للبند 6-5-3 نفسه، '
               'ومفيش رقم هنا محسوب بالمسار المسلح، فالمراجعة هندسية.',
         ),
-      ];
+      ],
+        numbers: null,
+      );
     }
     // Which row of Table 6-14 applies is the stress state of the section, and
     // with no axial and no moment at all there is no state to read. Saying so
     // is the only honest answer; the three rows differ by more than a factor
     // of three, so a default here is a wrong answer, not a cautious one.
     if (i.t <= 0 || i.lw <= 0 || (i.n == 0 && i.m == 0)) {
-      return [
+      return (
+        steps: [
         StepValue.notComputed(
           'vertical_steel',
           'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
               'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
               'ب N = ${fmt(i.n, 0)} ك.ن وM = ${fmt(i.m, 0)} ك.ن.م مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
         ),
-      ];
+      ],
+        numbers: null,
+      );
     }
     final k = kFactor(i);
     final he = k * i.hw; // effective height
@@ -1174,6 +1248,9 @@ class WallsEngine {
         ),
       );
     } else {
+      if (i.qUNote != null) {
+        out.add(StepValue.computed('shear_source', i.qUNote!, null));
+      }
       final s65 = shear65(i, aspect);
       final alphaC = s65.alphaC;
       final steelTerm = s65.steelTerm;
@@ -1348,6 +1425,19 @@ class WallsEngine {
       ),
     );
 
-    return out;
+    return (
+      steps: out,
+      numbers: WallNumbers(
+        k: k,
+        effectiveHeightMm: he,
+        slenderness: lambda,
+        sectionAreaMm2: ac,
+        minTotalSteelMm2: asMinTotalMm2,
+        providedSteelMm2: asProvided,
+      ),
+    );
   }
+
+  /// The steps only, for every caller that does not need the numbers.
+  static List<StepValue> run(WallInput i) => runWithNumbers(i).steps;
 }

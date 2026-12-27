@@ -26,6 +26,8 @@ import 'engine_fixtures.dart';
 import 'schedule_materials_fixture.dart';
 import 'wall_fixture.dart';
 
+import 'report_position.dart';
+
 // The PDF saved.path, checked as one artifact and not two.
 //
 // The app writes the set it draws: the same builder, the same pages, the same
@@ -112,6 +114,9 @@ void main() {
     expect(saved.path, endsWith('Design report - Villa Maadi - Block A.pdf'));
     expect(String.fromCharCodes(onDisk.take(5)), '%PDF-');
     expect(onDisk.length, greaterThan(40000));
+    // The file he keeps is the set, so it has to pass the same paper check the
+    // set does: every word inside the page box.
+    expectWordsInsideThePage(onDisk, what: 'the exported set');
 
     final a = _withoutStamps(inMemory);
     final b = _withoutStamps(onDisk);

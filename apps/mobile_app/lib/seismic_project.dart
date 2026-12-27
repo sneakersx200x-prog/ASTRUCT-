@@ -58,7 +58,13 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
   'friction': i.frictionCoefficient,
   'reqOverturning': i.requiredOverturningFactor,
   'reqSliding': i.requiredSlidingFactor,
-  'driftFixed': i.driftLimitFixedElements,
+  'driftElements': i.driftElements?.name,
+  'soilLayers': i.soilLayers == null
+      ? null
+      : [
+          for (final l in i.soilLayers!)
+            {'h': l.thicknessM, 'v': l.shearVelocityMps, 'rock': l.isRock},
+        ],
 });
 
 /// The input back, or null when the project holds none - or holds one whose
@@ -109,6 +115,45 @@ SeismicInput? decodeSeismicInput(String? raw) {
     frictionCoefficient: _d(m['friction']),
     requiredOverturningFactor: _d(m['reqOverturning']),
     requiredSlidingFactor: _d(m['reqSliding']),
-    driftLimitFixedElements: _b(m['driftFixed']) ?? false,
+    soilLayers: _soilLayers(m['soilLayers']),
+    driftElements: _driftElements(
+      m['driftElements'],
+      legacyFixed: _b(m['driftFixed']),
+    ),
   );
+}
+
+/// The drift kind back, from the name a project saves. A project written before
+/// the kind existed carries a boolean - «fixed or not» - and it is read as what
+/// it meant: fixed, or ductile. A project that carries neither returns null,
+/// which is a question, not the middle limit.
+DriftElementKind? _driftElements(Object? raw, {bool? legacyFixed}) {
+  if (raw is String) {
+    for (final kind in DriftElementKind.values) {
+      if (kind.name == raw) return kind;
+    }
+    return null;
+  }
+  if (legacyFixed == null) return null;
+  return legacyFixed ? DriftElementKind.fixed : DriftElementKind.ductile;
+}
+
+/// The soil profile back. A project with no profile decodes to null, which is
+/// "nobody entered one", not an empty profile: an empty profile is a profile
+/// whose V_S,30 is undefined, and the two must not look alike.
+List<SoilLayer>? _soilLayers(Object? raw) {
+  if (raw is! List || raw.isEmpty) return null;
+  final out = <SoilLayer>[];
+  for (final e in raw) {
+    if (e is! Map) return null;
+    final h = _d(e['h']);
+    final v = _d(e['v']);
+    if (h == null || v == null) return null;
+    out.add(SoilLayer(
+      thicknessM: h,
+      shearVelocityMps: v,
+      isRock: e['rock'] == true,
+    ));
+  }
+  return out;
 }
