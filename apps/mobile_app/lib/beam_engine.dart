@@ -394,18 +394,41 @@ class BeamResult {
   String get lateralLine {
     final l = lateral;
     if (l == null) {
-      return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-38)';
+      return tpl(
+        'not checked: the unbraced lateral length is not held '
+            '(cl 6-3-1-7, p.6-38)',
+        'مش متشغّل: الطول غير المسنود مش متحدد (بند 6-3-1-7، ص.6-38)',
+        const [],
+      );
     }
-    final span = l.cantilever ? 'a cantilever' : 'a span';
-    final head = l.ok ? 'PASS' : 'FAIL';
+    final span = l.cantilever
+        ? pickText('كابولي', 'a cantilever')
+        : pickText('بحر', 'a span');
+    final head = l.ok ? pickText('عدّى', 'PASS') : pickText('فشل', 'FAIL');
     final tail = l.ok
-        ? 'laterally restrained within the clause limit'
-        : 'over the clause limit, so the compression zone needs a lateral '
-              'support the beam does not have';
-    return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
-        '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-38): $tail';
+        ? pickText(
+            'مسنود جانبياً في حدود البند',
+            'laterally restrained within the clause limit',
+          )
+        : pickText(
+            'أكبر من حد البند، فمنطقة الضغط محتاجة سند جانبي والكمرة مش عندها',
+            'over the clause limit, so the compression zone needs a lateral '
+                'support the beam does not have',
+          );
+    return tpl(
+      '{0} | unbraced {1} mm against {2} mm = {3} for {4} '
+          '(cl 6-3-1-7, p.6-38): {5}',
+      '{0} | غير مسنود {1} مم مقابل {2} مم = {3} لـ{4} '
+          '(بند 6-3-1-7، ص.6-38): {5}',
+      [
+        head,
+        l.unbracedMm.toStringAsFixed(0),
+        l.limitMm.toStringAsFixed(0),
+        l.term,
+        span,
+        tail,
+      ],
+    );
   }
 
   /// What the bearing check says, in words, including when it was not
@@ -413,20 +436,46 @@ class BeamResult {
   String get bearingLine {
     final b = bearing;
     if (b == null) {
-      return 'not checked: the support width is not held '
-          '(cl 4-2-4-1, p.4-49)';
+      return tpl(
+        'not checked: the support width is not held (cl 4-2-4-1, p.4-49)',
+        'مش متشغّل: عرض الارتكاز مش متحدد (بند 4-2-4-1، ص.4-49)',
+        const [],
+      );
     }
-    final head = b.ok ? 'PASS' : 'FAIL';
+    final head = b.ok ? pickText('عدّى', 'PASS') : pickText('فشل', 'FAIL');
     final area = b.areaFactor > 1.0
-        ? 'area factor ${b.areaFactor.toStringAsFixed(2)} from A2/A1'
-        : 'no area increase taken: A2 is not held';
+        ? tpl(
+            'area factor {0} from A2/A1',
+            'معامل المساحة {0} من A2/A1',
+            [b.areaFactor.toStringAsFixed(2)],
+          )
+        : pickText(
+            'مفيش زيادة مساحة: A2 مش متحقق',
+            'no area increase taken: A2 is not held',
+          );
     final tail = b.ok
-        ? 'the concrete under the support carries it'
-        : 'the concrete under the support is over its bearing capacity';
-    return '$head | ${b.reactionKN.toStringAsFixed(1)} kN against '
-        '${b.capacityKN.toStringAsFixed(1)} kN = 0.67 x '
-        '${b.loadedAreaMm2.toStringAsFixed(0)} mm2 x f_cu/gamma_c '
-        '(cl 4-2-4-1, p.4-49), $area: $tail';
+        ? pickText(
+            'الخرسانة تحت الارتكاز شايلاها',
+            'the concrete under the support carries it',
+          )
+        : pickText(
+            'الخرسانة تحت الارتكاز فوق قدرة التحمل',
+            'the concrete under the support is over its bearing capacity',
+          );
+    return tpl(
+      '{0} | {1} kN against {2} kN = 0.67 x {3} mm2 x f_cu/gamma_c '
+          '(cl 4-2-4-1, p.4-49), {4}: {5}',
+      '{0} | {1} kN مقابل {2} kN = 0.67 × {3} مم² × f_cu/gamma_c '
+          '(بند 4-2-4-1، ص.4-49)، {4}: {5}',
+      [
+        head,
+        b.reactionKN.toStringAsFixed(1),
+        b.capacityKN.toStringAsFixed(1),
+        b.loadedAreaMm2.toStringAsFixed(0),
+        area,
+        tail,
+      ],
+    );
   }
 }
 

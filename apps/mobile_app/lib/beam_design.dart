@@ -1083,7 +1083,7 @@ String _crackRefusal(BeamDesignInputs inp) {
   if (inp.section == null) {
     return trf(
       'REVIEW | {0}: crack width not checked. Exposure section is not set '
-      '(BeamDesignInputs.section, Table 4-11 of cl. 4-3-2). Set it for {0}; '
+      '(Table 4-11 of cl. 4-3-2). Set it for {0}; '
       'the mildest section is not assumed',
       [who],
     );
