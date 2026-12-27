@@ -327,7 +327,19 @@ class BeamDesign {
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
-  bool get shearOk => stirrupSpacingMm >= 75;
+  /// Whether the search found a section at all.
+  ///
+  /// The getter here used to read `stirrupSpacingMm >= 75`, and that comparison
+  /// could not fail: the search only accepts a candidate whose spacing clears
+  /// the buildable minimum, so every design that exists passes it by
+  /// construction, and the one failing case was a design that does not exist
+  /// (depth 0). A check that cannot fail is not a check - and it also stood in
+  /// front of the answer the engineer actually wants: did the search find a
+  /// section, or not.
+  ///
+  /// The real shear comparison is [BeamResult.q] against [BeamResult.qUmax] in
+  /// beam_engine, where the demand and the limit are two different numbers.
+  bool get sectionFound => depthMm > 0;
 
   /// What the shear row says, without a bare FAIL next to a finished section.
   String get shearLine {
