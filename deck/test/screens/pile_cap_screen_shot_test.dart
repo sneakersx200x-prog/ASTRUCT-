@@ -65,7 +65,10 @@ void main() {
 
       await tester.pumpWidget(
         AppScope(
-          state: AppState(webFonts: false),
+          // The app in Arabic, not only the theme: the engine reads its own
+          // language from the input layer, and a shot whose AppState stayed
+          // English printed every engine sentence in English on an Arabic page.
+          state: AppState(webFonts: false, isAr: true),
           child: MaterialApp(
             theme: AppTheme.build(Brightness.light, isAr: true),
             home: PileCapScreen(initial: input),

@@ -1055,11 +1055,14 @@ class PileCapResult {
   /// FAIL when anything is over, REVIEW while anything is uncomputed, PASS
   /// only when every check on the list is computed and within.
   String get overall {
-    if (overLimit > 0) return 'FAIL: a check is over its limit';
+    if (overLimit > 0) return tr('FAIL: a check is over its limit');
     if (notComputed > 0) {
-      return 'REVIEW: $notComputed check(s) not computed, so the cap is not closed';
+      return trf(
+        'REVIEW: {0} check(s) not computed, so the cap is not closed',
+        ['$notComputed'],
+      );
     }
-    return 'PASS: every check computed and within limit';
+    return tr('PASS: every check computed and within limit');
   }
 }
 
