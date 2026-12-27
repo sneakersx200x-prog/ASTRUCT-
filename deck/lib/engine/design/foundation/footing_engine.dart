@@ -696,8 +696,25 @@ bool dowelAnchorsInTension({
   return eccentricityMm > halfKernMm;
 }
 
+/// A column the footing set could not design, and why.
+///
+/// A column with no footing in the table reads as a column the building does not
+/// have. It is recorded here instead, with the reason, so the table can print a
+/// row for it and say what it is waiting for - the same shape as a slab panel
+/// that could not be reinforced: a row that says it was not designed, not a
+/// missing row.
+class FootingSkipped {
+  const FootingSkipped({required this.column, required this.reason});
+
+  /// The column's name, C1, C2 ... as the column design names it.
+  final String column;
+
+  /// Why there is no footing under it.
+  final String reason;
+}
+
 class FootingsDesign {
-  FootingsDesign(this.config, this.inputs) {
+  FootingsDesign(this.config, this.inputs, {this.skipped = const []}) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
     // so without it there is nothing to size.
@@ -745,6 +762,11 @@ class FootingsDesign {
   }
 
   final FootingsConfig config;
+
+  /// The columns this set has no footing for, each with its reason. A set with a
+  /// column here is not a complete set, and it says so rather than leaving the
+  /// column out of the table.
+  final List<FootingSkipped> skipped;
   final List<FootingInput> inputs;
   final List<FootingResult> results = [];
 
@@ -1635,12 +1657,56 @@ FootingsDesign footingsForModel(
     lateralCases,
   );
   final inputs = <FootingInput>[];
+  final skipped = <FootingSkipped>[];
+  // The column design refused as a whole - no grades, or no analysis behind the
+  // columns - leaves no location to walk, and a set that is empty for that
+  // reason used to look like a building with no columns. It is recorded once,
+  // with the column design's own words.
+  if (design.locations.isEmpty) {
+    final why = design.config.missing.isNotEmpty
+        ? 'the column design is refused: ${design.config.missing.join(', ')}'
+        : 'the column design produced no columns for this model';
+    skipped.add(FootingSkipped(column: 'all', reason: why));
+  }
   for (var k = 0; k < design.locations.length; k++) {
     final loc = design.locations[k];
-    if (!loc.active) continue;
-    final rows = k < design.byLocation.length ? design.byLocation[k] : const [];
-    if (rows.isEmpty) continue;
+    final name = 'C${loc.id}';
+    if (!loc.active) {
+      skipped.add(
+        FootingSkipped(
+          column: name,
+          reason: 'the column is not active in the column design',
+        ),
+      );
+      continue;
+    }
+    final rows = k < design.byLocation.length
+        ? design.byLocation[k]
+        : const <ColumnGroupResult>[];
+    if (rows.isEmpty) {
+      skipped.add(
+        FootingSkipped(
+          column: name,
+          reason: 'the column has no design rows: its design was refused or '
+              'never ran',
+        ),
+      );
+      continue;
+    }
     final ground = rows.first;
+    // A footing sized on a load the sizing loop had not settled on is sized on a
+    // number that is short by its own last increment of self weight. It is not a
+    // footing to build, and it is not left out either: it is recorded.
+    if (!ground.settled) {
+      skipped.add(
+        FootingSkipped(
+          column: name,
+          reason: 'the column\'s sizing loop did not settle in '
+              '${ground.settlePasses} passes, so the load it carries is short',
+        ),
+      );
+      continue;
+    }
     inputs.add(
       FootingInput(
         code: 'C${loc.id}-G1',
@@ -1654,5 +1720,5 @@ FootingsDesign footingsForModel(
       ),
     );
   }
-  return FootingsDesign(config, inputs);
+  return FootingsDesign(config, inputs, skipped: skipped);
 }
