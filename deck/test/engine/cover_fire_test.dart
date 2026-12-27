@@ -54,4 +54,21 @@ void main() {
     // A period the table does not print claims nothing.
     expect(at(AggregateType.carbonate, 2.5), 0);
   });
+
+  // جدول ٢-٢٦، ص.٢-٣٩: the bands are the width's own, and continuity picks the
+  // row inside the band. At two hours: continuous 120 dash, 180 30 mm, 250 and
+  // up 30 mm; simply supported 120 dash, 180 dash, 250 and up 30 mm.
+  test('a beam reaches two hours only in the band and row that print it', () {
+    double beamCover(double width, bool continuous) => CoverInputs(
+      beamWidthMm: width,
+      beamContinuous: continuous,
+      fireHours: 2,
+    ).fields.firstWhere((f) => f.key == 'beam').fireMinimumMm;
+
+    expect(beamCover(150, true), 0); // 120 band, dash at 2 h
+    expect(beamCover(200, true), 30); // 180 band, continuous row prints 30
+    expect(beamCover(200, false), 0); // 180 band, simply supported prints a dash
+    expect(beamCover(300, true), 30);
+    expect(beamCover(300, false), 30);
+  });
 }

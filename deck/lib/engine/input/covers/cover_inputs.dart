@@ -376,11 +376,16 @@ class CoverInputs {
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
+  /// The width band جدول ٢-٢٦ prints: 120, 180 or 250 and up. The band is the
+  /// section's own width, not its continuity; continuity picks the row inside
+  /// the band (continuous beams have a 2 h cell at 180, simply supported ones
+  /// print a dash there).
   double get beamBandMm =>
-      beamWidthMm < 180 ? 120 : (beamContinuous ? 180 : 250);
+      beamWidthMm < 180 ? 120 : (beamWidthMm < 250 ? 180 : 250);
 
   /// No cover reaches two hours at the 120 mm band.
-  bool get beamTwoHourImpossible => beamBandMm < 180;
+  bool get beamTwoHourImpossible =>
+      beamBandMm < 180 || (beamBandMm == 180 && !beamContinuous);
 
   /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
