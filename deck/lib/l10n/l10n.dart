@@ -1591,6 +1591,13 @@ const Map<String, String> _ar = {
   'loads drawn on the beams': 'الأحمال مرسومة على الكمرات',
   'Slab self weight': 'وزن البلاطة الذاتي',
   'Slab kind': 'نوع البلاطة',
+  'Every bay': 'كل بحر',
+  'each bay on its own spans': 'كل بحر ببحوره',
+  'the building and its loads': 'المبنى وأحماله',
+  'The sheet holds these eight': 'الشيت بيحتفظ بالتمانية دول',
+  'from the brick density, the thickness and the plaster on both faces':
+      'من كثافة الطوب والسماكة والمحارة على الوشين',
+  'not said': 'مش متقال',
   'from the kind and the thickness': 'من النوع والسماكة',
   'Topping ts': 'التسميكة ts',
   'Rib width b': 'عرض العصب b',
