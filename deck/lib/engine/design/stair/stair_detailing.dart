@@ -2704,8 +2704,12 @@ class StairDetailer {
     if (asRequired <= 0) return capMm;
     final area = math.pi * diaMm * diaMm / 4;
     final exact = 1000 * area / asRequired;
-    // 5 mm: the detailing's own grid for the secondary marks.
-    final stepped = roundDownToGrid(exact, BarGrid.practice5);
+    // 25 mm, with FLOOR: the stair's grid, the same one the stair engine uses
+    // for the main steel. The workbook rounds the stair UP (Stairs!C46 is
+    // CEILING(...,25)), which widens the spacing past the area it was chosen
+    // for and so prints less steel than the design asks for; that is the
+    // sheet's defect and it is not copied here.
+    final stepped = roundDownToGrid(exact, BarGrid.setout25);
     return math.min(capMm, math.max(50.0, stepped));
   }
 

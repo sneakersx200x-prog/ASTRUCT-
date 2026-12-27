@@ -10,6 +10,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/tools/bar_spacing.dart';
+import 'package:astruct/engine/design/slab/slab_two_way.dart';
+import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
 void main() {
   test('there are two grids, and they are the two the app uses', () {
@@ -60,5 +62,31 @@ void main() {
     }
     expect(offenders, isEmpty,
         reason: 'a spacing grid outside bar_spacing.dart, in: $offenders');
+  });
+
+  test('a slab rounds to the workbook\'s 5 mm grid, not to 25', () {
+    // Slabs!BD24: FLOOR(MIN(200, abar_s*1000/AG24), 5). 452 mm2/m with phi 10
+    // is 173.7 mm: the sheet's grid gives 170, the old 25 mm grid gave 150 and
+    // printed 523.6 mm2/m for a section that asked for 452.
+    final b = chooseBar(452);
+    expect(b.refused, isFalse);
+    expect(b.line!.spacingMm, 170);
+    expect(b.line!.spacingMm % 5, 0);
+    expect(b.line!.providedMm2, greaterThanOrEqualTo(452));
+    expect(b.line!.providedMm2, lessThan(523.6));
+  });
+
+  test('a pile cap has no grid: its spacing is the count\'s', () {
+    // PileCap!C144 is (width - 2 cover)/(count - 1). The cap used to round that
+    // to 25 mm, which is a number the sheet never shows.
+    final cap = designPileCap(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    );
+    expect(cap, isNotNull);
+    final s = cap!.topSpacingMm;
+    expect(s, greaterThanOrEqualTo(100));
+    expect(s, lessThanOrEqualTo(250));
+    expect(s % 25, isNot(0),
+        reason: 'a spacing on the 25 mm grid is the rounding coming back: $s');
   });
 }
