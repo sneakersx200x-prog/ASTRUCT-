@@ -737,7 +737,13 @@ class WallInput {
     this.verticalSpacingMm,
     this.horizontalBarMm,
     this.horizontalSpacingMm,
+    this.qUNote,
   });
+
+  /// Where [qU] came from, printed beside the shear step. Set when the demand
+  /// was filled from the seismic module rather than typed, so the row says the
+  /// number is the ground storey's whole shear and not this wall's share.
+  final String? qUNote;
 }
 
 String ar(String s) =>
@@ -1241,6 +1247,9 @@ class WallsEngine {
         ),
       );
     } else {
+      if (i.qUNote != null) {
+        out.add(StepValue.computed('shear_source', i.qUNote!, null));
+      }
       final s65 = shear65(i, aspect);
       final alphaC = s65.alphaC;
       final steelTerm = s65.steelTerm;

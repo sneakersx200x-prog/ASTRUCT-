@@ -16,6 +16,7 @@ import 'family_verdict.dart';
 import 'design/element_status.dart';
 import 'design/wall_drawings.dart';
 import 'l10n.dart';
+import 'wall_seismic_demand.dart';
 import 'verification/element_checks.dart';
 import 'verification/verification_tab.dart';
 import 'source_ref.dart';
@@ -161,6 +162,15 @@ class _WallsScreenState extends State<WallsScreen> {
   /// engine asks for the same two facts as a bool and a support count. A wall
   /// that is missing one of the numbers the guide needs returns null, and the
   /// row says so instead of opening a guide on invented values.
+  /// The seismic demand once per build, not once per cell: the engine run is
+  /// the expensive part and every wall in the sheet reads the same number.
+  ({double? shearKN, String? note, String? gap})? _demandCache;
+  ({double? shearKN, String? note, String? gap})? _seismicDemand() {
+    return _demandCache ??= wallSeismicDemand(
+      input: AppState.instance.seismicInput,
+    );
+  }
+
   guide.WallInput? _guideInput(WallDesign row) {
     final config = _config;
     if (config == null) return null;
@@ -193,7 +203,14 @@ class _WallsScreenState extends State<WallsScreen> {
       rho: rho,
       fcu: config.fcu,
       fy: config.fy,
-      qU: w.qU,
+      // The shear the wall is designed for. What the engineer typed wins; with
+      // nothing typed, the seismic module's ground-storey shear fills it and
+      // the step says it is the whole storey's, not this wall's share. With no
+      // seismic input either, qU stays null and the step says the shear is not
+      // computed - a wall showing a minimum with no shear is the state this
+      // exists to end.
+      qU: w.qU ?? _seismicDemand()?.shearKN,
+      qUNote: w.qU == null ? _seismicDemand()?.note : null,
       exposureClass: w.exposureClass,
       fireMin: w.fireMin,
       // cl 6-8-3-1(ب): what the editor says, or null when it says nothing.
