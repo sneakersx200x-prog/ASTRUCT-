@@ -13,6 +13,7 @@
 // spacing that requirement implies for a 10 mm bar, labelled as such: a picture
 // of the steel, not a bar call.
 
+import '../engine/design/walls/wall_bars.dart';
 import '../engine/design/walls/wall_engine.dart';
 import '../report/identity.dart';
 import 'dxf_document.dart';
@@ -121,18 +122,27 @@ class WallDxf {
     final hDia = wall.horizontalBarDiaMm;
     final hSpacing = wall.horizontalBarSpacingMm;
 
+    // The count and the offset are wall_bars' own functions, not a loop this
+    // file writes for itself: the schedule counts the bars with the same two
+    // functions, so the lines beside the table and the table cannot disagree.
     if (vDia != null && vSpacing != null && vSpacing > 0) {
-      final x0 = cover + vDia / 2;
-      for (var x = x0; x <= l - x0 + 0.01; x += vSpacing) {
-        doc.line(x, cover + vDia / 2, x, h - cover - vDia / 2,
-            layer: _layerSteel);
+      final edge = wallBarEdgeMm(coverMm: cover, diaMm: vDia);
+      final n = wallBarCount(
+          lengthMm: l, coverMm: cover, diaMm: vDia, spacingMm: vSpacing);
+      for (var i = 0; i < n; i++) {
+        final x = edge + i * vSpacing;
+        doc.line(x, edge, x, h - edge, layer: _layerSteel);
       }
     }
     if (hDia != null && hSpacing != null && hSpacing > 0) {
-      final y0 = cover + hDia / 2;
-      for (var y = y0; y <= h - y0 + 0.01; y += hSpacing) {
-        doc.line(cover + hDia / 2, y, l - cover - hDia / 2, y,
-            layer: _layerMesh);
+      // A horizontal bar runs along the length; its spacing is measured up the
+      // height, so the bars are counted over the height, not over the run.
+      final edge = wallBarEdgeMm(coverMm: cover, diaMm: hDia);
+      final n = wallBarCount(
+          lengthMm: h, coverMm: cover, diaMm: hDia, spacingMm: hSpacing);
+      for (var i = 0; i < n; i++) {
+        final y = edge + i * hSpacing;
+        doc.line(edge, y, l - edge, y, layer: _layerMesh);
       }
     }
 
@@ -203,15 +213,38 @@ class WallDxf {
       '${wall.input.id}   ${_whole(l)} x ${_whole(h)} x ${_whole(t)}',
       size: 200,
     );
-    row(
-      'As per face: ${wall.asPerFace == null ? 'not computed' : '${_whole(wall.asPerFace!)} mm2/m'}',
-    );
-    row(
-      'As provided: ${wall.asProvided == null ? 'none' : '${_whole(wall.asProvided!)} mm2/m'}',
-    );
-    row(
-      'As min: ${wall.asMinTotalMm2 == null ? 'not computed' : '${_whole(wall.asMinTotalMm2!)} mm2/m'}',
-    );
+    // The areas, in the units they are actually in. The engine's As fields are
+    // totals over the wall's length, not areas per metre: printing 2500 as
+    // "mm2/m" beside a drawn Ø10@150 (which is 524 mm2/m) is a sheet that says
+    // five times the steel it draws. The per-metre figure is derived here and
+    // printed beside the total, and each line names where its number came from.
+    final lengthM = l / 1000;
+    String perMetre(double? total) => total == null || lengthM <= 0
+        ? 'not computed'
+        : '${_whole(total / lengthM)} mm2/m';
+    if (wall.asPerFace != null) {
+      row('As per face: ${_whole(wall.asPerFace!)} mm2 total over '
+          '${lengthM.toStringAsFixed(2)} m = ${perMetre(wall.asPerFace)}');
+    } else {
+      row('As per face: not computed');
+    }
+    if (wall.asProvided != null) {
+      row('As rho states: ${_whole(wall.asProvided!)} mm2 total '
+          '(${(wall.asProvided! / (wall.ac ?? 1) * 100).toStringAsFixed(2)} % of '
+          'Ac ${_whole(wall.ac ?? 0)} mm2)');
+    } else {
+      row('As rho states: none entered');
+    }
+    if (wall.asProvidedPerFaceMm2 != null) {
+      row('As the bars give: ${_whole(wall.asProvidedPerFaceMm2!)} mm2 a face '
+          '= ${perMetre(wall.asProvidedPerFaceMm2)}');
+    }
+    if (wall.asMinTotalMm2 != null) {
+      row('As min: ${_whole(wall.asMinTotalMm2!)} mm2 = 0.5 % of A_creq '
+          '${_whole(wall.areq ?? 0)} mm2');
+    } else {
+      row('As min: not computed');
+    }
     row('Slenderness: ${_oneLanguage(wall.slendernessCheck)}');
     final vDia = wall.barDiaMm, vSp = wall.barSpacingMm;
     final hDia = wall.horizontalBarDiaMm, hSp = wall.horizontalBarSpacingMm;

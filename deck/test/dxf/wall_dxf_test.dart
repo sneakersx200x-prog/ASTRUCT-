@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/wall_dxf.dart';
+import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 
 import 'dxf_guard.dart';
@@ -58,16 +60,29 @@ void main() {
     // would be choosing a bar the design never made.
     expect(text.contains('@'), isFalse,
         reason: 'no bar spacing on a wall the engine never set one for');
-    // Each of the three rows prints the design's own number, or the gap in
-    // words. What it never does is print a number the design does not hold.
-    String row(String label, double? v, String missing) =>
-        '$label: ${v == null ? missing : '${v.toStringAsFixed(0)} mm2/m'}';
-    expect(text, contains(row('As per face', design.asPerFace, 'not computed')));
-    expect(text, contains(row('As provided', design.asProvided, 'none')));
-    expect(
-      text,
-      contains(row('As min', design.asMinTotalMm2, 'not computed')),
-    );
+    // The engine's As fields are totals over the wall's length, so the sheet
+    // names each row's basis and prints no bare "mm2/m" beside a total. The
+    // old form of this test asserted the total was printed as mm2/m, which is
+    // the label error Main found on the S-12 plate: 2500 mm2 printed as
+    // "mm2/m" beside a drawn Ø10@150 that is 524 mm2/m a face.
+    expect(text, contains('As per face: not computed'));
+    expect(text, contains('As rho states: none entered'));
+    final minRow =
+        readDxf(text).texts.map((e) => e.text).firstWhere((t) => t.startsWith('As min:'));
+    expect(minRow.contains('0.5 % of A_creq') || minRow.contains('not computed'),
+        isTrue,
+        reason: 'the As min row names where its number comes from: $minRow');
+    for (final t in readDxf(text).texts.map((e) => e.text)) {
+      expect(
+        t.startsWith('As ') &&
+            t.contains('mm2/m') &&
+            !t.contains('mm2 total') &&
+            !t.contains('mm2 a face'),
+        isFalse,
+        reason: 'a per-metre area stated with no total beside it, or a total '
+            'stated as if it were per metre: $t',
+      );
+    }
     // With no bar chosen the sheet says so in words: an empty frame with no
     // explanation reads as a wall with no steel.
     expect(text, contains('REINFORCEMENT: none selected'));
@@ -174,4 +189,102 @@ void main() {
       );
     }
   });
+  // Main's question on the wall plate: "As per face: 2500 mm2/m" printed beside
+  // a drawn Ø10@150, which is 524 mm2/m a face. The engine's As fields are
+  // totals over the wall's length, so a label reading mm2/m on 2500 overstates
+  // the steel five times. Every area the sheet prints now names its basis, and
+  // the per-metre figure it prints is the one the drawn pitch actually gives.
+  test('each printed area carries its basis, and the per-metre figure is the '
+      'drawn pitch', () {
+    const tall = WallInput(
+      id: 'W2',
+      t: 200,
+      length: 5000,
+      height: 3200,
+      qU: 40,
+      puKn: 500,
+      k: 1.0,
+      m2Knm: 30,
+      m1Knm: 10,
+      lf: 1.0,
+      rhoPct: 0.5,
+    );
+    final design2 = designWall(tall, config);
+    final dxf2 = WallDxf(
+      wall: design2,
+      coverMm: config.cover,
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build().toDxf();
+    final doc = readDxf(dxf2);
+    final texts = doc.texts.map((t) => t.text).toList();
+
+    // The pitch the drawing actually uses, measured off the DXF.
+    final verticals = doc.lines
+        .where((l) => l.layer == 'mainSteel' && (l.x1 - l.x2).abs() < 0.01)
+        .toList();
+    expect(verticals.length, greaterThan(2));
+    final xs = verticals.map((l) => l.x1).toList()..sort();
+    final pitch = (xs.last - xs.first) / (xs.length - 1);
+    final dia = design2.barDiaMm!;
+    final drawnPerMetre = math.pi / 4 * dia * dia * 1000 / pitch;
+
+    final barsLine = texts.firstWhere((t) => t.startsWith('As the bars give:'));
+    final printed = double.parse(
+        RegExp(r'= ([\d.]+) mm2/m').firstMatch(barsLine)!.group(1)!);
+    expect(
+      (printed - drawnPerMetre).abs(),
+      lessThan(1.0),
+      reason: 'the sheet says $printed mm2/m a face; the drawn bars at '
+          '${pitch.round()} mm over ${xs.length} lines are '
+          '${drawnPerMetre.toStringAsFixed(1)} mm2/m a face',
+    );
+
+    final perFace = texts.firstWhere((t) => t.startsWith('As per face:'));
+    expect(perFace, contains('mm2 total over 5.00 m'),
+        reason: 'a total over the length is named as a total');
+    expect(perFace, contains('= 500 mm2/m'));
+
+    final rho = texts.firstWhere((t) => t.startsWith('As rho states:'));
+    expect(rho, contains('5000 mm2 total'));
+    expect(rho, contains('% of Ac'));
+
+    final minRow = texts.firstWhere((t) => t.startsWith('As min:'));
+    expect(minRow, contains('0.5 % of A_creq'));
+
+    // The table states what the sheet states: the bars the drawing holds are
+    // the bars the schedule counts, and the cut length is the run less a cover
+    // at each end. The S-12 plate drew 33 vertical bars a face and its own
+    // schedule said 35, at 3200 mm cut for a 3200 mm wall.
+    final schedule = wallElementSchedule(design2);
+    final vRow = schedule.rows.firstWhere((r) => r.mark == 'W2-V');
+    final hRow = schedule.rows.firstWhere((r) => r.mark == 'W2-H');
+    final horizontals = doc.lines
+        .where((l) => l.layer == 'mesh' && (l.y1 - l.y2).abs() < 0.01)
+        .toList();
+    expect(vRow.count, verticals.length * 2,
+        reason: 'the table counts ${vRow.count} vertical bars, the drawing '
+            'holds ${verticals.length} a face');
+    expect(hRow.count, horizontals.length * 2,
+        reason: 'the table counts ${hRow.count} horizontal bars, the drawing '
+            'holds ${horizontals.length} a face');
+    expect(vRow.cutMm, 3200 - 2 * config.cover,
+        reason: 'a vertical bar is the height less a cover at each end');
+    expect(hRow.cutMm, 5000 - 2 * config.cover,
+        reason: 'a horizontal bar is the length less a cover at each end');
+
+    // No line states a total as if it were a per-metre area.
+    for (final t in texts) {
+      expect(
+        t.startsWith('As ') &&
+            t.contains('mm2/m') &&
+            !t.contains('mm2 total') &&
+            !t.contains('mm2 a face'),
+        isFalse,
+        reason: 'a per-metre area stated with no total beside it, or a total '
+            'stated as if it were per metre: $t',
+      );
+    }
+  });
+
 }

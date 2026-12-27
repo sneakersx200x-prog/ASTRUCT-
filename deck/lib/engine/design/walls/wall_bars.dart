@@ -33,9 +33,12 @@
 // is a bar at a spacing that carries it. A row that prints "As,min = 381 mm2/m"
 // and no bar leaves the reader to do the arithmetic the app was asked to do.
 //
-// Deliberately absent: the number of bars along the wall, the bar marks and the
-// lap lengths. Those belong to a schedule and a drawing, and this file is the
-// engine's answer to "which bar, at what spacing".
+// The number of bars along the wall is here too, as one function, because the
+// drawing and the schedule both print it: the S-12 plate drew 33 bars a face
+// and its own schedule said 35, and a table that counts differently from the
+// lines beside it is a table a fixer cannot check. The bar marks and the lap
+// lengths are still absent: this file is the engine's answer to "which bar, at
+// what spacing, and how many", not a schedule.
 
 import 'dart:math' as math;
 
@@ -369,3 +372,26 @@ double wallAreaPerMetre({
   required double totalMm2,
   required double lengthMm,
 }) => lengthMm > 0 ? totalMm2 / lengthMm * 1000 : 0;
+
+/// The first bar's offset from the face: the cover, plus half a diameter so the
+/// bar's own surface sits on the cover line and not through it.
+double wallBarEdgeMm({required double coverMm, required double diaMm}) =>
+    coverMm + diaMm / 2;
+
+/// The bars one face holds across [lengthMm] at [spacingMm].
+///
+/// Counted from the first bar a cover and a half diameter in to the last that
+/// still fits inside the same edge at the other end. The drawing plots exactly
+/// these bars and the schedule counts exactly these, so the two cannot state
+/// different numbers for one wall.
+int wallBarCount({
+  required double lengthMm,
+  required double coverMm,
+  required double diaMm,
+  required double spacingMm,
+}) {
+  final edge = wallBarEdgeMm(coverMm: coverMm, diaMm: diaMm);
+  final usable = lengthMm - 2 * edge;
+  if (spacingMm <= 0 || usable < 0) return 0;
+  return (usable / spacingMm).floor() + 1;
+}
