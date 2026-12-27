@@ -42,7 +42,7 @@ class AppShell extends StatelessWidget {
             : app.navId == 'inputs'
             ? const InputsScreen()
             : app.navId == 'slabs'
-            ? const SlabScreen()
+            ? SlabScreen(model: app.model)
             : app.navId == 'flat_slab'
             ? const FlatSlabScreen()
             : app.navId == 'loads'
