@@ -2183,7 +2183,8 @@ extension SeismicRun on SeismicActions {
           page: 'p.151',
           printed: 'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
           message:
-              'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
+              pickText(
+            'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
               'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
               '0.10–0.20 بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
               'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة '
@@ -2195,6 +2196,8 @@ extension SeismicRun on SeismicActions {
               'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
               'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
               'الدرجة التانية — مش المعامل.',
+            'θ = ${_n(thetaMax, 3)} > 0.20 at storey $thetaLevel - the code asks for a full (P-Δ) analysis, and the approximate factor 1/(1−θ) is allowed only in the 0.10-0.20 band. What a P-Δ analysis needs: a second-order displacement analysis on the same model with cracked-section stiffness (8-7-1 p.134: columns ${kColumnStiffnessFactor.toStringAsFixed(2)} · beams ${kBeamStiffnessFactor.toStringAsFixed(2)} · slabs ${kSlabStiffnessFactor.toStringAsFixed(2)} of the gross inertia, with no reduction of the section area), under the vertical loads P_tot and the horizontal forces of 8-7-3, repeated until the displacement d_r settles; θ is then recomputed from the new displacement. The module has P_tot and V_tot per storey, and what is missing is the second-order displacement - not the factor.',
+          ),
           codeRefusal: false,
         ),
       );
@@ -2289,11 +2292,14 @@ extension SeismicRun on SeismicActions {
         SeismicCheck(
           key: 'drift',
           text:
-              'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
+              pickText(
+            'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
               'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
               '(8-8-3-2 ص153 · العناصر غير الإنشائية ${_n(driftLimitRatio * 1000, 1)} × 10⁻³ h '
               '· ν = ${_n(nu, 2)} من جدول 8-10)',
+            'The relative drift d_r ν = ${_n(worstDrift * 1000, 2)} mm at a storey ${_n(worstHeight, 2)} m high - the limit is ${_n(driftLimitRatio * worstHeight * 1000, 2)} mm (8-8-3-2 p.153 · non-structural elements ${_n(driftLimitRatio * 1000, 1)} × 10⁻³ h · ν = ${_n(nu, 2)} from table 8-10)',
+          ),
           clause: '8-8-3-2',
           page: 'p.153',
           value: worstDrift,
