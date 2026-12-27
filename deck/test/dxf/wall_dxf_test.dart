@@ -67,12 +67,58 @@ void main() {
       text,
       contains(row('As min', design.asMinTotalMm2, 'not computed')),
     );
-    expect(text, contains('STEEL: the engine states the area per face'));
+    // With no bar chosen the sheet says so in words: an empty frame with no
+    // explanation reads as a wall with no steel.
+    expect(text, contains('REINFORCEMENT: none selected'));
   });
 
   test('the wall sheet passes the guard', () {
     final problems = sheetProblems(text, name: 'wall');
     expect(problems, isEmpty, reason: problems.join('\n'));
+  });
+
+
+  test('a wall the project has not described is not drawn at a size the app chose', () {
+    // 200 x 4000 x 3000 used to stand in for the wall's own numbers, so a sheet
+    // printed a wall nobody entered. Now the sheet names what is missing.
+    const bare = WallInput(id: 'W2');
+    final bareText = WallDxf(
+      wall: designWall(bare, config),
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build().toDxf();
+
+    final out = Directory('/tmp/astruct-dxf');
+    if (!out.existsSync()) out.createSync(recursive: true);
+    File('${out.path}/wall-W2-missing.dxf').writeAsStringSync(bareText);
+
+    expect(bareText, contains('NOT DRAWN'));
+    expect(bareText, contains('the wall thickness t'));
+    expect(bareText, contains('the wall length'));
+    expect(bareText, contains('the wall height'));
+    // Measured on the labels, not on the file: a DXF carries coordinates as
+    // text too, and "4000" appears in them whether or not a wall was drawn.
+    final labels = readDxf(bareText).texts.map((t) => t.text).join('\n');
+    expect(labels.contains('4000'), isFalse,
+        reason: 'no size the app chose reaches the sheet');
+    expect(labels.contains('3000'), isFalse);
+    expect(labels.contains(' x 200'), isFalse);
+  });
+
+  test('every line on the sheet is one language', () {
+    // A DXF text entity is one run: Arabic and Latin in it renders in neither,
+    // and the shaper that would order it belongs to the plate, not to this
+    // file. The engine states its gap as two halves joined by a pipe, and only
+    // the Latin half is printed here.
+    final arabic = RegExp(r'[\u0600-\u06FF]');
+    for (final label in readDxf(text).texts) {
+      expect(
+        arabic.hasMatch(label.text),
+        isFalse,
+        reason: 'a line carries Arabic: ${label.text}',
+      );
+    }
+    expect(text.contains('|'), isFalse, reason: 'a pipe joins two languages');
   });
 
   test('the drawing measures itself with its labels in, not its lines only', () {
