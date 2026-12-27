@@ -125,5 +125,28 @@ jobs:
           path: deck/test/failures
           if-no-files-found: ignore
 
+      - name: the sheets, as pictures a person can look at
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -d build/sheets ]; then
+            echo "::warning::no sheet PDFs were written; the render test did not run"
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          for f in build/sheets/*.pdf; do
+            n=$(basename "$f" .pdf)
+            pdftoppm -r 150 -png -singlefile "$f" "build/sheets/$n"
+          done
+          ls -la build/sheets
+
+      - name: hand the sheet pictures back
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stair-sheets
+          path: build/sheets/*.png
+          if-no-files-found: warn
+
       - name: the deck's own tests
         run: flutter test
