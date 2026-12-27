@@ -360,7 +360,7 @@ const Map<String, String> _ar = {
   'entered by the engineer': 'مدخلة بإيد المهندس',
   'from': 'من',
   'from the soil report': 'من تقرير الجسات',
-  'm2': 'م²',
+  'm2': 'م\u200E²',
   'no layer at the tip': 'مفيش طبقة عند القاعدة',
   'of the footprint': 'من المسقط',
   'recommended': 'موصى به',
@@ -4011,6 +4011,49 @@ const Map<String, String> _ar = {
       '6-2-1-2-1 إلى 6-2-1-2-3، على عزم الكابولي',
   'one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3':
       'تصميم بلاطة اتجاه واحد على بحر البسطة، 6-2-1-2-1 إلى 6-2-1-2-3',
+  // The shell, the dashboard and the two engine sentences that were handed to
+  // tr() with no entry: each printed English on an Arabic deck because a key
+  // table nobody had filled is a table nobody can use.
+  'Note': 'ملاحظة',
+  'Fail': 'فاشل',
+  'This module screen is the next step. Cards, charts and tokens from the dashboard are reusable here.': 'شاشة الوحدة دي هي الخطوة الجاية. الكروت والرسوم والـtokens من اللوحة تتنفع تتستخدم هنا.',
+  'Coming next': 'قادم',
+  'Quantities breakdown': 'تفصيل الكميات',
+  'ECP 203 / 201 · preliminary': 'ECP 203 / 201 · أولي',
+  'ECP 203 / 201 · preliminary, not an execution approval': 'ECP 203 / 201 · أولي، مش اعتماد تنفيذي',
+  'Limit': 'الحد',
+  'Building elevation': 'منسوب المبنى',
+  'Maximum floors allowed for this project': 'أقصى عدد أدوار مسموح للمشروع ده',
+  'Not to scale': 'مش على المقياس',
+  'LAYERS': 'الطبقات',
+  'Bays X': 'بواكي X',
+  'Bays Y': 'بواكي Y',
+  'Columns / floor': 'أعمدة / دور',
+  'Largest column': 'أكبر عمود',
+  'Quantity indicators': 'مؤشرات الكميات',
+  'Against the usual range for framed buildings': 'مقارنة بالمدى المعتاد للمباني الهيكلية',
+  'Above range': 'أعلى من المدى',
+  'Below range': 'أقل من المدى',
+  'In range': 'داخل المدى',
+  'Enter unit prices (EGP)': 'أدخل أسعار الوحدات (ج.م)',
+  'RC DESIGN & TAKEOFF': 'تصميم خرسانة وحصر كميات',
+  'Development build · not code-verified': 'نسخة تطوير · غير متحقق من الكود',
+  'Development build': 'نسخة تطوير',
+  'Not code-verified. Review required.': 'غير متحقق من الكود. مراجعة مطلوبة.',
+  'Designer': 'المصمم',
+  'Toggle theme': 'تبديل الوضع',
+  'Notifications': 'الإشعارات',
+  'Export report': 'تصدير التقرير',
+  'Search modules, elements…': 'ابحث في الوحدات والعناصر…',
+  'Structural plan': 'المسقط الإنشائي',
+  'Material cost': 'تكلفة المواد',
+
+  // The labels the l10n widgets are rendered with, so the render proves the
+  // translation and not only the layout.
+  'Moment  Mx': 'العزم Mx',
+  'Eccentricity': 'اللامركزية',
+  "the project's grade": 'رتبة المشروع',
+  'written to the sheet': 'مكتوب في الشيت',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4072,24 +4115,33 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 const Map<String, String> _units = {
+  'm2': 'م\u200E\u200E²',
   'kN': 'ك.ن',
   'kN/m': 'ك.ن/م',
-  'kN/m²': 'ك.ن/م²',
-  'kN/m³': 'ك.ن/م³',
+  'kN/m²': 'ك.ن/م\u200E²',
+  'kN/m³': 'ك.ن/م\u200E³',
   'kN·m': 'ك.ن·م',
   'kN.m': 'ك.ن·م',
   'kNm': 'ك.ن·م',
-  'mm²': 'مم²',
-  'mm2': 'مم²',
-  'cm²': 'سم²',
-  'cm2': 'سم²',
-  'm²': 'م²',
-  'm³': 'م³',
+  'mm²': 'مم\u200E²',
+  'mm2': 'مم\u200E\u200E²',
+  'cm²': 'سم\u200E²',
+  'cm2': 'سم\u200E\u200E²',
+  'm²': 'م\u200E²',
+  'm³': 'م\u200E³',
   'mm': 'مم',
   'cm': 'سم',
   'm': 'م',
   'kg': 'كجم',
   'ton': 'طن',
+  // A squared unit is a letter and a sign: the sign is a European Number and
+  // is pulled onto the letter beside it without the mark, so «م²» prints as a
+  // digit run inside the Arabic.
+  'kN/m2': 'ك.ن/م\u200E\u200E²',
+  'N/mm2': 'ن/مم\u200E\u200E²',
+  'N/mm²': 'ن/مم\u200E\u200E²',
+  'MPa': 'م.ب',
+  'no.': '',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is
@@ -4099,6 +4151,10 @@ const Map<String, String> _units = {
 /// English, which is visible on a render but invisible in a diff: this is the
 /// hook that makes the drift catchable.
 const Map<String, String> translations = _ar;
+
+/// The unit map, read-only, so a test can prove that a squared unit carries the
+/// mark that keeps its sign on its letter.
+const Map<String, String> unitMap = _units;
 
 String tr(String en) {
   final s = _ar[en] ?? en;
