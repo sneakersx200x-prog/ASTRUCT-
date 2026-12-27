@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../design/sheet_field.dart';
 import '../design/sheet_value.dart';
 import '../engine/design/slab/flat_slab.dart';
+import '../engine/input/tools/k_limits.dart';
 import '../engine/input/text/l10n.dart';
 import '../engine/results/check.dart';
 import '../painters/flat_slab_section_painter.dart';
@@ -53,6 +54,11 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   };
 
   int _tab = 0;
+
+  /// The steel class the engineer chose, or null when he has not. Null is not
+  /// the same as "mild": it means the field is his to set, and until he does
+  /// the engine uses the grade's class as a stand-in and the row says so.
+  SlabSteelClass? _steelClass;
 
   /// The fields the engineer has actually written in. A field he has not touched
   /// holds a suggested default, and the screen says "default" beside it: a
@@ -109,6 +115,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         dropPanelDepthMm: _optional('dropDepth'),
         hasDropPanel: _optional('dropWidth') != null,
         midspanTopLengthMm: _optional('midspanLength'),
+        steelClass: _steelClass,
       );
 
   FlatSlabResult get _result => flatSlabDesign(_input);
@@ -271,6 +278,19 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     return t.muted;
   }
 
+  /// What the first option of the steel-class list says. It names the grade's
+  /// own class as a derivation, and says plainly when there is none.
+  String _derivedClassLabel() {
+    final fy = _v('fy');
+    final derived = slabSteelClassForFy(fy);
+    if (derived == null) {
+      return tr('derived from f_y: none - this grade has no class');
+    }
+    return derived == SlabSteelClass.mild
+        ? tr('derived from f_y: mild steel, 0.25 per cent')
+        : tr('derived from f_y: high-strength deformed, 0.15 to 0.18 per cent');
+  }
+
   Widget _field(String label, String key, {String unit = '', String? hint}) {
     final prefilled = _c[key]!.text.trim().isNotEmpty;
     return SheetField(
@@ -311,6 +331,52 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
           _field('Thickness  t', 'thickness', unit: 'mm'),
           _field('Clear cover', 'cover', unit: 'mm'),
           _field('Main bar  db', 'barDia', unit: 'mm'),
+          const SizedBox(height: 10),
+          // The steel class the minimum-steel floor depends on, cl. 6-2-1-2-3.
+          // The default is the grade's own class and it says so: a number the
+          // app derived is the app's, and the engineer can overrule it.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              tr('steel class (minimum steel, cl. 6-2-1-2-3)'),
+              style: TextStyle(fontSize: 11, color: context.tokens.muted),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButton<SlabSteelClass?>(
+                  isExpanded: true,
+                  value: _steelClass,
+                  items: [
+                    DropdownMenuItem<SlabSteelClass?>(
+                      value: null,
+                      child: Text(
+                        _derivedClassLabel(),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    DropdownMenuItem<SlabSteelClass?>(
+                      value: SlabSteelClass.mild,
+                      child: Text(
+                        tr('mild steel, 0.25 per cent'),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    DropdownMenuItem<SlabSteelClass?>(
+                      value: SlabSteelClass.highStrength,
+                      child: Text(
+                        tr('high-strength deformed, 0.15 to 0.18 per cent'),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                  onChanged: (v) => setState(() => _steelClass = v),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           Align(
             alignment: AlignmentDirectional.centerStart,

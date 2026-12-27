@@ -344,7 +344,14 @@ class FlatSlabInput {
     this.panel = FlatSlabPanel.interior,
     this.supportManual,
     this.circularColumn = false,
+    this.steelClass,
   });
+
+  /// The steel class the minimum-steel floor depends on (cl. 6-2-1-2-3). Null
+  /// is the engineer not having said, and then the floor is the mild one as a
+  /// stand-in and the row says so. It is not derived here: a derivation is a
+  /// suggestion, and the engineer's word overrides it.
+  final SlabSteelClass? steelClass;
 
   /// The two spans of the panel, centre to centre.
   final double spanXM;
@@ -609,6 +616,7 @@ FlatSlabSteel flatSlabSteelFor({
   required double fcu,
   required double fy,
   double capMm = 200,
+  SlabSteelClass? steelClass,
 }) {
   // The bars are set out on the app's own 25 mm grid (BarGrid.setout25 in
   // input/tools/bar_spacing.dart). That number is the app's convention, not one
@@ -619,8 +627,8 @@ FlatSlabSteel flatSlabSteelFor({
   // cl. 6-2-1-2-3 through the one function in k_limits.dart. The deformed-bar
   // floor is applied because the app has no steel-class input; the mild-steel
   // floor is 0.25% and is not applied.
-  final steelClass = slabSteelClassForFy(fy);
-  final assumed = slabSteelClassAssumed(fy);
+  final resolvedClass = steelClass ?? slabSteelClassForFy(fy);
+  final assumed = steelClass == null && slabSteelClassAssumed(fy);
   final asMin = minimumSlabSteelPerMeterMm2(
     thicknessMm: thicknessMm,
     fy: fy,
@@ -1217,6 +1225,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     for (final m in stripMoments) {
       steel.add(
         flatSlabSteelFor(
+          steelClass: input.steelClass,
           moment: m,
           thicknessMm: input.thicknessMm,
           dMm: d,
