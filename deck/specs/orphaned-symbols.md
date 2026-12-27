@@ -224,3 +224,24 @@ Produced by `tool/dead_symbols.py`. A reference in `test/` does not make a symbo
 | `verdictUnder` | input | no screen | 6 | waiting for a screen |
 | `wallsCodeCover` | aggregate | no aggregate screen | 8 | waiting for a screen |
 | `waterSectionCard` | misc | no screen | 1 | waiting for a screen |
+
+## What wiring the slab steel takes
+
+`slab_screen` holds five inputs - fcu, fy, cover, bar diameter, thickness - and
+prints the rows `slabMinThickness` returns. Those rows are thickness checks.
+There is no steel on the screen because the two functions that compute it are
+never called:
+
+- `designTwoWaySolid` (slab_two_way.dart) wants the two spans, the factored,
+  dead and live areal loads, fcu, fy, cover, bar diameter and the continuity of
+  each direction - none of which the screen holds today;
+- `designOneWayPanel` (slab_engine.dart) wants the span, the same loads and the
+  continuity.
+
+So this is not a missing call. It is four inputs the screen does not have
+(span x, span y, dead load, live load), a row group that shows the steel in both
+directions with its bar count and spacing, and a refusal when a span or a load
+is missing - the same shape the thickness rows already use. The test to write
+with it: a 5.00 x 6.00 m panel under a stated load shows steel in both
+directions as numbers, and a panel with no live load says which input is
+missing instead of showing a steel area of zero.
