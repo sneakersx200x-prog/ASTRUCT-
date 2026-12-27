@@ -17,7 +17,6 @@ import 'package:astruct/dxf/slab_dxf.dart';
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
-import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 
 import '../engine/stair_project_test_support.dart';

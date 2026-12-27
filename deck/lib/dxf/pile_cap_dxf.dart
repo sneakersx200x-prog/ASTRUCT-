@@ -97,10 +97,19 @@ class PileCapDxf {
 
     _plan(doc, l: l, w: w, across: across, along: along);
     final sectionX = l + 1400;
-    _section(doc, x: sectionX, y: 0, l: l);
+    // The column stands beside the plan, centred on the plan's own axis. Hung
+    // from the plan's foot it was shorter than the square plan by the depth of
+    // its call lines, so the band under the plan the width of the sheet stayed
+    // white and the plate read half empty while the cell it was measured in was
+    // 91% full. The shift is measured on a probe of the column alone, because
+    // the column's height is not a constant: its call lines and its title grow
+    // with what the design has to say.
+    final columnY = _columnShift(sectionX: sectionX, l: l, w: w, along: along);
+    _section(doc, x: sectionX, y: columnY, l: l);
     // The title follows the notes instead of standing at a fixed -2600: the
     // seismic sentence grew a line, and the title rule crossed its last line.
-    final labelsEnd = _labels(doc, x: sectionX, y: 0, l: l, w: w, along: along);
+    final labelsEnd =
+        _labels(doc, x: sectionX, y: columnY, l: l, w: w, along: along);
     if (sheet) {
       _title(doc, width: sectionX + l + 900, at: labelsEnd - 500);
       _frameContent(doc);
@@ -190,6 +199,28 @@ class PileCapDxf {
       ],
       layer: _layerDims,
     );
+  }
+
+  /// How far the column of section, call lines and title moves so its centre
+  /// sits on the plan's centre, in drawing units.
+  ///
+  /// Measured by drawing the column once into a document nobody keeps: the
+  /// column's depth is what the design's words take, not a number this file can
+  /// carry.
+  double _columnShift({
+    required double sectionX,
+    required double l,
+    required double w,
+    required ({List<double> positions, double pitchMm, int drawnEvery}) along,
+  }) {
+    final probe = DxfDocument(title: 'column probe');
+    _addLayers(probe);
+    _section(probe, x: 0, y: 0, l: l);
+    final labelsEnd = _labels(probe, x: 0, y: 0, l: l, w: w, along: along);
+    _title(probe, width: sectionX + l + 900, at: labelsEnd - 500);
+    final e = probe.extent;
+    if (e.maxY <= e.minY) return 0;
+    return (w / 2) - (e.minY + e.maxY) / 2;
   }
 
   void _plan(

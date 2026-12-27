@@ -49,11 +49,16 @@ void main() {
     // rule, a plate missing from the set is worse than one that says what it
     // does not have.
     bool publishWithGaps = false,
+    // The paper and the scale the set prints at. Left null, each drawing picks
+    // the paper that prints it largest and the scale that paper allows; a set
+    // printed on one size hands both in.
+    SheetPaper? paperOn,
+    SheetScale? scaleAt,
   }) {
     // The paper the drawing wants: the one that prints it largest. A set is
     // printed on one size in practice; this is the per-drawing answer, and the
     // cost of one size for all four is in the report.
-    final paper = SheetComposer.paperFor(view, notes: notes);
+    final paper = paperOn ?? SheetComposer.paperFor(view, notes: notes);
     final probe = SheetComposer(
       frame: SheetFrame(
         paper: paper,
@@ -66,7 +71,7 @@ void main() {
         notes: notes,
       ),
     );
-    final scale = probe.scaleFor(view);
+    final scale = scaleAt ?? probe.scaleFor(view);
     expect(scale, isNotNull, reason: '$number: the view fits no standard scale');
 
     // The sheet is drawn in the sheet's own units, so the drawing inside it is
@@ -226,6 +231,11 @@ void main() {
         date: DateTime(2026, 12, 27),
       ).build(sheet: false),
       label: 'PILE CAP PC1',
+      // The set prints on one paper, and the two views stand side by side at
+      // one scale: a plate read next to the wall plate on a thinner sheet and
+      // a coarser scale is a plate a man has to check his scale rule for.
+      paperOn: SheetPaper.a1,
+      scaleAt: SheetScale.s1to20,
       schedule: pileCapElementSchedule(capInput, capResult!),
       // The cap's top mesh is counted by area and not by bar: the row has no
       // number until the engine gives it bars. The plate is drawn and states

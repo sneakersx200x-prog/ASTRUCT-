@@ -138,4 +138,46 @@ void main() {
         reason: 'a five-metre mat is not drawn bar by bar at this scale');
     expect(dxf, contains('of ${design.barsX} drawn at 1:50'));
   });
+
+  test('the column stands beside the plan, not hung from its foot', () {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    // The drawing as a view: the plate draws the border and the block itself.
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build(sheet: false).toDxf();
+
+    final d = readDxf(dxf);
+    final l = design.i.lengthMm;
+    final w = design.i.widthMm;
+    // The column of section, call lines and title is everything drawn right of
+    // the plan. Hung from the plan's foot it ran past the foot of the plan and
+    // left a band of white the width of the sheet under it, which a reader takes
+    // for a view that is missing.
+    var top = -1e9, bottom = 1e9;
+    for (final line in d.lines.where((x) => x.x1 > l + 200 && x.x2 > l + 200)) {
+      for (final y in [line.y1, line.y2]) {
+        if (y > top) top = y;
+        if (y < bottom) bottom = y;
+      }
+    }
+    for (final text in d.texts.where((x) => x.x > l + 200)) {
+      if (text.y > top) top = text.y;
+      if (text.y < bottom) bottom = text.y;
+    }
+    expect(top - bottom, greaterThan(w / 2),
+        reason: 'the column was measured, not the plan edge');
+
+    // Inside the plan's own height, and standing beside it: the plan is the
+    // tallest thing on the view, so a column that reaches past it is a column
+    // that pushed the plan up and left the white band.
+    expect(top, lessThanOrEqualTo(w + 900));
+    expect(bottom, greaterThanOrEqualTo(-1500));
+    expect((top + bottom) / 2, closeTo(w / 2, 900),
+        reason: 'the column is centred on the plan, not standing on its foot');
+  });
 }
