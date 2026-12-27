@@ -4167,15 +4167,59 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
-  // The two sentences a source carries when the code is silent. They print on
-  // a card and in a report, so they live here and the engine passes the key.
-  'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':
-      'الكود ساكت عن طبقة الخرسانة العادية: الأبواب ١..٩ اتفحصت ومفيش باب عنها. المقاس عُرف تنفيذي، مش فحص كود',
+
+  // The results board: the six quantity cards and the ten families. Every
+  // sentence here is a reason a figure is absent, so a reader can see which
+  // input the page is waiting for instead of reading a zero as a measurement.
+  'no project is open': 'مفيش مشروع مفتوح',
+  'm³': 'م³',
+  'pcs': 'طوبة',
+  'Families': 'العائلات',
+  'Frame joints': 'وصلات الفريم',
+  'Clear spacing': 'التباعد الصافي',
+  'Column dimensions': 'أبعاد الأعمدة',
+  'Deflections': 'الانحرافات',
+  'Ribbed spans': 'البلاطات المضلعة',
+  'no member has been designed yet': 'مفيش عنصر متصمم لسه',
+  'the grades are not entered: {0}': 'الدرجات مش مدخلة: {0}',
+  'the project has not entered {0}': 'المشروع مدخلش {0}',
+  'the takeoff has not run': 'الحصر لسه مجراش',
+  'no stair is on the plan': 'مفيش سلم على المسقط',
+  'the pile cap inputs: no cap is entered': 'مدخلات الكاب: مفيش كاب مدخل',
+  'no slab panel has been designed': 'مفيش بلاطة متصممة',
+  'no column has been designed': 'مفيش عمود متصمم',
+  'sections {0}': 'المقاطع {0}',
+  '{0} floors': '{0} أدوار',
+  'saved {0}': 'آخر حفظ {0}',
+  '{0} lines measured': '{0} بند محسوب',
+  '{0} lines not measured': '{0} بند مش محسوب',
+  '{0} m³ per built m²': '{0} م³ لكل م² مبني',
+  '{0} kg per m³': '{0} كجم/م³',
+  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مون {1} · ردم {2}',
+  'external {0} · partitions {1}': 'خارجي {0} · قواطيع {1}',
+  'Results board': 'لوحة النتائج',
+  'the concrete grade': 'رتبة الخرسانة',
+  'the steel grade': 'رتبة الحديد',
+
+  'the project has no grid yet: no spans are entered':
+      'المشروع لسه من غير شبكة: مفيش بحور مدخلة',
+  'the aggregate inputs: the nominal maximum size, the type and the member it is checked in':
+      'مدخلات الركام: أقصى مقاس اسمي، والنوع، والعنصر اللي بيتفحص فيه',
+  'the seismic page: no zone, soil or ductility level is entered':
+      'صفحة الزلازل: مفيش منطقة ولا تربة ولا مستوى مطاولة مدخلين',
+  'the ductility level and the joint capacities the column design does not hand out':
+      'مستوى المطاولة وقدرات الوصلة، وتصميم الأعمدة مش بيطلعهم',
+  'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
+      'عدد الأسياخ في الصف لكل مقطع: الجدول بيطبع الأسياخ كنص، مش ترتيب صفوف',
+  'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
+      'صف الانحراف بعد التشطيبات مذكور (معادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح في الشيت، فمفيش رقم بيتقال',
+  'the seismic page: the overturning and sliding factors are not entered':
+      'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
+  'Preliminary-design tool. Not an execution approval.':
+      'أداة تصميم أولي، وليست موافقة تنفيذ.',
+  "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
   'the 2025 code has no tank or silo chapter; the previous edition is not in our hands, so its silence is not checked':
       'كود ٢٠٢٥ مالوش باب للخزانات ولا الصوامع؛ والطبعة السابقة مش في إيدينا فسكوتها مش متحقق',
-  // The deep-beam notes: a sentence with a number in it, so a slot rather than
-  // a fixed string, and both languages here rather than in the engine.
-  'l/d = {0} is at or under {1}': 'l/d = {0} عند {1} أو أقل',
   'l/d = {0} is over {1}: an ordinary beam, and the clause does not apply':
       'l/d = {0} أكبر من {1}: كمرة عادية والبند ماينطبقش',
   'q_u = Q_u/(b g) with g = {0} mm, Eq [4-56-أ]; the ceiling is Eq (4-27) times delta_d = {1}, Eq [4-56-ب]':
@@ -4394,31 +4438,6 @@ String trf(String en, List<String> args) {
   return isArabic ? ltrRefs(s) : s;
 }
 
-/// The Arabic twin of a key, with its slots filled, whatever the page's
-/// language is now.
-///
-/// [trf] answers in the reader's language, which is right for a screen and wrong
-/// for a result row that carries both sides: a `Check` built while the page was
-/// English would hold the English sentence in its Arabic field. A row that keeps
-/// both languages asks this for the Arabic one and [enf] for the English one.
-String arf(String en, List<String> args) {
-  var s = _ar[en] ?? en;
-  for (var i = 0; i < args.length; i++) {
-    s = s.replaceAll('{$i}', args[i]);
-  }
-  return s;
-}
-
-/// The English side of a key with its slots filled: the key itself, since the
-/// dictionary is keyed by the English sentence.
-String enf(String en, List<String> args) {
-  var s = en;
-  for (var i = 0; i < args.length; i++) {
-    s = s.replaceAll('{$i}', args[i]);
-  }
-  return s;
-}
-
 /// An Arabic name inside a Latin sentence.
 ///
 /// Wrapped in a right-to-left isolate (U+2067 ... U+2069) with a left-to-right
@@ -4456,3 +4475,29 @@ String sym(String s) => s;
 /// English would hold the English string in its Arabic field and print English
 /// on an Arabic screen. A row that stores both sides asks this instead.
 String arOf(String en) => _ar[en] ?? en;
+
+
+/// The Arabic twin of a key, with its slots filled, whatever the page's
+/// language is now.
+///
+/// [trf] answers in the reader's language, which is right for a screen and wrong
+/// for a result row that carries both sides: a `Check` built while the page was
+/// English would hold the English sentence in its Arabic field. A row that keeps
+/// both languages asks this for the Arabic one and [enf] for the English one.
+String arf(String en, List<String> args) {
+  var s = _ar[en] ?? en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
+/// The English side of a key with its slots filled: the key itself, since the
+/// dictionary is keyed by the English sentence.
+String enf(String en, List<String> args) {
+  var s = en;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}

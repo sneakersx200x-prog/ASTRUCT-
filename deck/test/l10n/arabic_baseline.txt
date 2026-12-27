@@ -1318,28 +1318,6 @@ lib/screens/dashboard/plan_card.dart	final String mm = ar ? 'مم' : 'mm';
 lib/screens/dashboard/plan_card.dart	subtitle: context.tr('Typical floor · $size m', 'دور متكرر · $size م'),
 lib/screens/dashboard/plan_card.dart	title: context.tr('Structural plan', 'المسقط الإنشائي'),
 lib/screens/dashboard/plan_card.dart	tooltip: context.tr('Not to scale', 'غير مرسوم بمقياس'),
-lib/screens/dashboard_screen.dart	'أداة تصميم أولي، وليست موافقة تنفيذ. © ${Sample.designerAr}',
-lib/screens/dashboard_screen.dart	? '${Sample.cementT.toStringAsFixed(1)} طن · شيكارة 50 كجم'
-lib/screens/dashboard_screen.dart	? '${Sample.concretePerM2.toStringAsFixed(3)} م³ لكل م² مبني'
-lib/screens/dashboard_screen.dart	? '${Sample.projectAr}${narrow ? '\n' : ' · '}${Sample.floors} أدوار · $size م · ${fmtDate(Sample.dateValue, isAr: ar)}'
-lib/screens/dashboard_screen.dart	? '${Sample.sandByUse.first.value.toStringAsFixed(1)} م³ للخرسانة'
-lib/screens/dashboard_screen.dart	? '${Sample.steelPerM3.toStringAsFixed(1)} كجم/م³ · ${Sample.steelPerM2.toStringAsFixed(1)} كجم/م²'
-lib/screens/dashboard_screen.dart	? 'رمل : زلط = 1 : ${gravelRatio.toStringAsFixed(2)}'
-lib/screens/dashboard_screen.dart	context.tr('Dashboard', 'لوحة النتائج'),
-lib/screens/dashboard_screen.dart	label: ar ? 'الأسمنت' : 'Cement',
-lib/screens/dashboard_screen.dart	label: ar ? 'الخرسانة المسلحة' : 'RC concrete',
-lib/screens/dashboard_screen.dart	label: ar ? 'الرمل' : 'Sand',
-lib/screens/dashboard_screen.dart	label: ar ? 'الزلط / الدولوميت' : 'Gravel / dolomite',
-lib/screens/dashboard_screen.dart	label: ar ? 'الطوب' : 'Bricks',
-lib/screens/dashboard_screen.dart	label: ar ? 'حديد التسليح' : 'Reinforcing steel',
-lib/screens/dashboard_screen.dart	sub: ar ? '$extPct% خارجي · $intPct% قواطيع' : '$extPct% ext. · $intPct% int.',
-lib/screens/dashboard_screen.dart	text: context.tr('${Sample.numericFailures} numeric failures', 'لا فشل عددي'),
-lib/screens/dashboard_screen.dart	text: context.tr('Live QA ${Sample.qa}', 'فحص حي ${Sample.qa}'),
-lib/screens/dashboard_screen.dart	text: context.tr('Review required · ${Sample.reviewCount}', 'مراجعة مطلوبة · ${Sample.reviewCount}'),
-lib/screens/dashboard_screen.dart	unit: ar ? 'شيكارة' : 'bags',
-lib/screens/dashboard_screen.dart	unit: ar ? 'طن' : 't',
-lib/screens/dashboard_screen.dart	unit: ar ? 'طوبة' : 'pcs',
-lib/screens/dashboard_screen.dart	unit: ar ? 'م³' : 'm³',
 lib/screens/inputs_screen.dart	'الأرقام من محرك الركام على مدخلات المشروع، وكل صف بيقول بنده وصفحته.',
 lib/screens/inputs_screen.dart	: 'ناقص: ${covers.unset.join(' · ')}',
 lib/screens/inputs_screen.dart	? 'كل قيم الغطاء موجودة في المشروع'
@@ -1370,7 +1348,6 @@ lib/shell/bottom_nav.dart	_BItem('columns', Icons.view_column_outlined, 'Design'
 lib/shell/bottom_nav.dart	_BItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'النتائج', <String>['dashboard']),
 lib/shell/bottom_nav.dart	_BItem('inputs', Icons.tune, 'Inputs', 'المدخلات', <String>['inputs', 'layout', 'loads']),
 lib/shell/bottom_nav.dart	_BItem('reports', Icons.description_outlined, 'Reports', 'التقارير', <String>['reports', 'tables']),
-lib/shell/sidebar.dart	? '${Sample.floors} أدوار · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} م'
 lib/shell/sidebar.dart	ar ? 'ع' : 'AM',
 lib/shell/sidebar.dart	ar ? 'م. عبدالرحمن ممدوح' : 'Eng. Abdelrahman M.',
 lib/shell/sidebar.dart	context.tr('Designer', 'المهندس المصمم'),

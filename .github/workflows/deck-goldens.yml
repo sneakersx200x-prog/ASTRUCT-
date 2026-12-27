@@ -31,7 +31,7 @@ jobs:
       - name: what the change looks like against the old goldens
         working-directory: deck
         continue-on-error: true
-        run: flutter test test/deck_render_test.dart
+        run: flutter test test/deck_render_test.dart test/screens/results_shot_test.dart
       - name: keep the diff images
         if: always()
         uses: actions/upload-artifact@v4
@@ -39,10 +39,11 @@ jobs:
           name: golden-failures
           path: |
             deck/test/failures
+            deck/test/screens/failures
           if-no-files-found: warn
       - name: re-draw the goldens
         working-directory: deck
-        run: flutter test test/deck_render_test.dart --update-goldens
+        run: flutter test test/deck_render_test.dart test/screens/results_shot_test.dart --update-goldens
       - name: the images exist
         working-directory: deck
         run: |
@@ -53,4 +54,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: goldens
-          path: deck/test/goldens
+          path: |
+            deck/test/goldens
+            deck/test/screens/goldens
