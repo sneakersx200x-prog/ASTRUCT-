@@ -84,6 +84,11 @@ never prepared the state the screen reads from `AppState` / `SheetScope` /
 | `force_line_screen_test` | four finders finding nothing | the screen prints Arabic, the finders looked for English | finders in the app's language, the influence tab by `ValueKey('infl-moment')` |
 | `layout_screen_golden_test` | a tab that matched in no language at all | a bare `MaterialApp(home: LayoutScreen())` with no project, so the screen drew its empty state and the tabs were never built | give it the project, then find the tab |
 
+**The project does not set the session's language.** A test that builds a project
+with `'app': {'language': 'ar'}` and stops there reads English: `AppState.language`
+prefers the session value. Call `AppState.instance.setLanguage('ar')` as well.
+It cost a full test file its four Arabic assertions twice in one night.
+
 **Read this before translating a string in a red test.** If a finder matches in
 no language, the widget is not there, and the question is what state the screen
 needed to build it. `find.byType` and a `debugDumpApp` at the failure point
