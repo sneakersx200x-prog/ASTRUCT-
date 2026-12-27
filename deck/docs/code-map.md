@@ -61,3 +61,33 @@ a clause that names tanks.
 code through 1-2-3-1, and its design is governed by 4-3-2 (crack width) over
 chapter 4's member rules. Searching for a clause that names a tank is the
 search that ends in citing the nearest one.
+
+## Page numbers: a table, not an offset
+
+The printed page is `page-chapter` ("23-2" is chapter 2, page 23), and the PDF
+offset changes at every chapter — so a single "+80" is wrong the moment it is
+used on another chapter. PDF page 103 is printed 23-**4**, not 23-2.
+
+What is checked so far:
+
+| printed | PDF page | what it is |
+| --- | --- | --- |
+| 23-2 | 51 | 2-3-3-1 modulus of elasticity, 2-3-3-2 Poisson, 2-3-3-3 thermal |
+| 24-2 | 52 | 2-3-3-4 drying shrinkage |
+| 26-2 | 55 | 2-3-3-5 creep |
+| 4-4 | 84 | chapter 4, Eq [4-1] |
+| 23-4 | 103 | chapter 4 minimum reinforcement, Eq [4-40], [4-41] |
+
+## The modulus of elasticity, read
+
+**2-3-3-1, printed page 23-2 (PDF 51), Eq [2-1]:**
+
+    E_c = 4400 √f_cu      N/mm², with f_cu the characteristic cube strength
+
+and 2-3-3-2, same page: **ν = 0.20 uncracked** (Eq [2-2-a]), **ν = 0.00
+cracked** (Eq [2-2-b]).
+
+This is the number the crack-width row has been refusing for: 4-3-2 needs the
+steel stress in the cracked section, that needs E_c, and E_c had no source.
+For f_cu = 25, E_c = 4400 × 5 = **22000 N/mm²**. Nothing here is a default -
+the clause gives one formula and the sheet carries the f_cu it was applied at.
