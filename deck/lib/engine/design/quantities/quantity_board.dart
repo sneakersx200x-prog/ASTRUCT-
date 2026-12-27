@@ -324,10 +324,17 @@ class QuantityBoard {
           unit: 'kg',
           amount: null,
           source: 'not designed',
-          missing:
-              'the engine designs no tie beam: the model has no such family, so '
-              'no steel is counted for one. The sheet carries 622.50 kg for its '
-              'tie beams, and that is the whole of this line',
+          // A sentence the screen prints, so it is written in both languages
+          // here rather than left to arrive in English inside an Arabic bill.
+          missing: tpl(
+            'the engine designs no tie beam: the model has no such family, so '
+                'no steel is counted for one. The sheet carries 622.50 kg for '
+                'its tie beams, and that is the whole of this line',
+            'المحرك لا يصمّم كمرات ربط: الموديل لا يحمل هذه العائلة، فلا حديد '
+                'يُحسب لها. والشيت فيه 622.50 كجم لكمرات الربط، وهذا هو كل هذا '
+                'السطر',
+            const [],
+          ),
         ),
         for (final gap in steel.missing)
           QuantityLine(
@@ -562,11 +569,18 @@ String concreteSheetMethodNote(BuildingModel model, ConcreteQuantities concrete)
   final full = rowsSum(
     beamRows(model, model.beamDepthPerLine, fullSection: true),
   );
-  return 'the slab at its full area and every beam at its whole depth, so the '
-      'strip of slab over each beam is counted in the slab and again in the '
-      'beam: the beams are ${full.toStringAsFixed(3)} m3 this way against '
-      '${beams.counted.toStringAsFixed(3)} m3 measured below the slab. The '
-      'columns, the footings and the blinding are their own designs in both';
+  return tpl(
+    'the slab at its full area and every beam at its whole depth, so the strip '
+        'of slab over each beam is counted in the slab and again in the beam: '
+        'the beams are ${full.toStringAsFixed(3)} m3 this way against '
+        '${beams.counted.toStringAsFixed(3)} m3 measured below the slab. The '
+        'columns, the footings and the blinding are their own designs in both',
+    'البلاطة بمساحتها كاملة وكل كمرة بعمقها كله، فيُعدّ شريط البلاطة فوق كل '
+        'كمرة في البلاطة ومرة أخرى في الكمرة: الكمرات ${full.toStringAsFixed(3)} '
+        'م3 بهذه الطريقة مقابل ${beams.counted.toStringAsFixed(3)} م3 محسوبة '
+        'تحت البلاطة. والأعمدة والقواعد والنظافة بأرقام تصاميمها في الطريقتين',
+    const [],
+  );
 }
 
 /// The difference between the two measures, member by member, and which one is
@@ -587,12 +601,23 @@ String concreteDifferenceNote(
       .where((p) => p.id != 'beams')
       .map((p) => p.label)
       .join(', ');
-  return 'the beams\' depth below the slab, so the strip over each beam is '
-      'counted once. The whole difference of ${diff.toStringAsFixed(3)} m3 is '
-      'that strip and it belongs to one member: the beams are '
-      '${beams.counted.toStringAsFixed(3)} m3 measured below the slab and '
-      '${full.toStringAsFixed(3)} m3 at their whole depth. $same are the same '
-      'number in both, so they add nothing to the difference. The measure below '
-      'the slab is the right one: the slab already holds the strip, and the '
-      'sheet\'s method counts it twice';
+  return tpl(
+    'the beams\' depth below the slab, so the strip over each beam is counted '
+        'once. The whole difference of ${diff.toStringAsFixed(3)} m3 is that '
+        'strip and it belongs to one member: the beams are '
+        '${beams.counted.toStringAsFixed(3)} m3 measured below the slab and '
+        '${full.toStringAsFixed(3)} m3 at their whole depth. $same are the same '
+        'number in both, so they add nothing to the difference. The measure '
+        'below the slab is the right one: the slab already holds the strip, and '
+        'the sheet\'s method counts it twice. The comparison is on the default '
+        'model; the sheet\'s own building is not connected yet',
+    'عمق الكمرات تحت البلاطة، فيُعدّ الشريط فوق كل كمرة مرة واحدة. والفرق كله '
+        '${diff.toStringAsFixed(3)} م3 هو هذا الشريط ويخصّ عضواً واحداً: الكمرات '
+        '${beams.counted.toStringAsFixed(3)} م3 محسوبة تحت البلاطة و'
+        '${full.toStringAsFixed(3)} م3 بعمقها كله. و$same أرقامها واحدة في '
+        'الطريقتين فلا تضيف شيئاً للفرق. والمقياس تحت البلاطة هو الصح: البلاطة '
+        'تحمل الشريط أصلاً، وطريقة الشيت تعدّه مرتين. والمقارنة على الموديل '
+        'الافتراضي، ومبنى الشيت نفسه لسه محتاج توصيل',
+    const [],
+  );
 }

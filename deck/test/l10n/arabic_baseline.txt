@@ -522,6 +522,20 @@ lib/engine/design/loads/loads_engine.dart	const loads = 'الأحمال Loads';
 lib/engine/design/loads/loads_engine.dart	const slabs = 'البلاطات Slabs';
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-74'),
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-هـ', page: '4-75'),
+lib/engine/design/quantities/quantity_board.dart	'${beams.counted.toStringAsFixed(3)} م3 محسوبة تحت البلاطة و'
+lib/engine/design/quantities/quantity_board.dart	'${diff.toStringAsFixed(3)} م3 هو هذا الشريط ويخصّ عضواً واحداً: الكمرات '
+lib/engine/design/quantities/quantity_board.dart	'${full.toStringAsFixed(3)} م3 بعمقها كله. و$same أرقامها واحدة في '
+lib/engine/design/quantities/quantity_board.dart	'الافتراضي، ومبنى الشيت نفسه لسه محتاج توصيل',
+lib/engine/design/quantities/quantity_board.dart	'البلاطة بمساحتها كاملة وكل كمرة بعمقها كله، فيُعدّ شريط البلاطة فوق كل '
+lib/engine/design/quantities/quantity_board.dart	'السطر',
+lib/engine/design/quantities/quantity_board.dart	'الطريقتين فلا تضيف شيئاً للفرق. والمقياس تحت البلاطة هو الصح: البلاطة '
+lib/engine/design/quantities/quantity_board.dart	'المحرك لا يصمّم كمرات ربط: الموديل لا يحمل هذه العائلة، فلا حديد '
+lib/engine/design/quantities/quantity_board.dart	'تحت البلاطة. والأعمدة والقواعد والنظافة بأرقام تصاميمها في الطريقتين',
+lib/engine/design/quantities/quantity_board.dart	'تحمل الشريط أصلاً، وطريقة الشيت تعدّه مرتين. والمقارنة على الموديل '
+lib/engine/design/quantities/quantity_board.dart	'عمق الكمرات تحت البلاطة، فيُعدّ الشريط فوق كل كمرة مرة واحدة. والفرق كله '
+lib/engine/design/quantities/quantity_board.dart	'كمرة في البلاطة ومرة أخرى في الكمرة: الكمرات ${full.toStringAsFixed(3)} '
+lib/engine/design/quantities/quantity_board.dart	'م3 بهذه الطريقة مقابل ${beams.counted.toStringAsFixed(3)} م3 محسوبة '
+lib/engine/design/quantities/quantity_board.dart	'يُحسب لها. والشيت فيه 622.50 كجم لكمرات الربط، وهذا هو كل هذا '
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
 lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '

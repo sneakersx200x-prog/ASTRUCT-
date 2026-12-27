@@ -67,6 +67,7 @@ class ConcreteBillTable extends StatelessWidget {
             const Divider(height: 1, color: Colors.black),
             for (final line in board.sectionById('steel')!.lines)
               _steelRow(base, bold, line),
+            ..._notes(base, board),
           ],
         ),
       ),
@@ -115,12 +116,40 @@ class ConcreteBillTable extends StatelessWidget {
     final style = line.isTotal ? bold : (line.isComparison ? base.copyWith(color: const Color(0xFF444444)) : base);
     return _row(style, [
       line.label,
-      line.missing ?? '',
+      '',
       '',
       '',
       '',
       line.amount == null ? '—' : line.amount!.toStringAsFixed(1),
     ]);
+  }
+
+  /// Why a line has no number, under the table and not inside its cell: a
+  /// sentence in a column of numbers reads as a number, and it breaks the row.
+  List<Widget> _notes(TextStyle base, QuantityBoard board) {
+    final style = base.copyWith(fontSize: 12, color: const Color(0xFF333333));
+    final out = <Widget>[];
+    for (final line in board.sectionById('steel')!.lines) {
+      final why = line.missing;
+      if (why == null) continue;
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text('• ${line.label}: $why', style: style),
+        ),
+      );
+    }
+    for (final part in board.concrete.parts) {
+      final why = part.missing;
+      if (why == null) continue;
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text('• ${part.label}: $why', style: style),
+        ),
+      );
+    }
+    return out;
   }
 
   Widget _headRow(TextStyle style) => _row(style, [
