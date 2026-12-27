@@ -1,3 +1,6 @@
+// waits on: todo-01MATGQN3BKM0VVXSNATDM8SXR - «قيمة إدخال واحدة = بيت واحد
+// وكاتب واحد»: the aggregate's two homes are what that todo closes.
+//
 // The aggregate has one home, and one writer per key.
 //
 // The nominal maximum size and the code's aggregate type were written from four

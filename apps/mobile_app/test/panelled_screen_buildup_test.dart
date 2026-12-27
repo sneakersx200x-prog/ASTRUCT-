@@ -5,6 +5,9 @@ import 'package:astruct/panelled_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'app_frame.dart';
 
+// waits on: todo-01MAP127E4ARMRFYYBC3QZ64QK - «موديول الكمرات المتقاطعة»:
+// the module is not built yet, and this is the screen it will have to hold.
+//
 // The build-up, the slab, the method and the two checks are rows on the sheet,
 // and a row is a claim the engineer reads. These pump the screen with and
 // without the fields each section needs, so a section that stops appearing -

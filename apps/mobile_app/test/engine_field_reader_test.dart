@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+// waits on: todo-01MATGQN3BKM0VVXSNATDM8SXR - «قيمة إدخال واحدة = بيت واحد
+// وكاتب واحد»: a value with no reader is the same defect as a value with two homes.
+//
 // Every number the engine computes has a reader, or it says why not.
 //
 // The defect this closes came back three times in one night: a value is

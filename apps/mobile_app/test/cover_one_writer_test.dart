@@ -1,3 +1,6 @@
+// waits on: todo-01MATGQN3BKM0VVXSNATDM8SXR - «قيمة إدخال واحدة = بيت واحد
+// وكاتب واحد»: three screens writing the cover is the case it names.
+//
 // Three screens write the cover, and each one has to leave the others' keys
 // alone.
 //
