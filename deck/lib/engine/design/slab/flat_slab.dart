@@ -34,7 +34,10 @@
 
 import 'dart:math' as math;
 
+import '../../input/text/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
 import '../punching/punching_engine.dart';
 import 'slab_engine.dart' show flexureAs, rhoSFor, maxOf4;
 
@@ -68,28 +71,49 @@ enum FlatSlabState {
 
 /// One line of the answer: the check, its state, what it measured, what it was
 /// measured against, and the sentence a screen prints.
-class FlatSlabCheck {
-  const FlatSlabCheck({
-    required this.name,
-    required this.state,
-    required this.note,
-    this.value,
-    this.limit,
-    this.isCheck = true,
-  });
-
-  final String name;
-  final FlatSlabState state;
-  final String note;
-  final double? value;
-  final double? limit;
-
-  /// False on a row that prints a computed number rather than a comparison:
-  /// the static moment, the strip moments, the column strip's width. Such a row
-  /// is not a check, so it carries no verdict - a "passes" beside a number
-  /// nothing was compared to reads as a check that passed, and it is the same
-  /// defect as a FAIL on a number that was never computed.
-  final bool isCheck;
+/// One row of the flat slab's answer, in the app's one shape.
+///
+/// The engine's own five states are mapped here, in one place, and the map is
+/// total: each state has its own verdict, so nothing lands on a neighbour. A
+/// map spread across a screen is where "the code is silent" turns into "not
+/// applicable" and the row keeps looking finished.
+Check _check({
+  required String name,
+  required FlatSlabState state,
+  required String note,
+  double? value,
+  double? limit,
+  bool isCheck = true,
+}) {
+  // The source is the clause the row's own note cites, so the two cannot drift:
+  // a row that cites 6-2-5-2-b says 6-2-5-2-b, and a row that cites nothing is
+  // the app's own calculation.
+  final clause = RegExp(r'^((?:eq )?[0-9]+-[0-9]+(?:-[0-9]+)*)').firstMatch(note);
+  final page = RegExp(r'p\.([0-9]+-[0-9]+)').firstMatch(note);
+  return Check(
+    nameEn: name,
+    nameAr: arOf(name),
+    id: name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-'),
+    elementId: 'flatSlab',
+    qualitative: !isCheck,
+    value: value,
+    limit: limit,
+    verdict: switch (state) {
+      FlatSlabState.pass => CheckVerdict.pass,
+      FlatSlabState.fail => CheckVerdict.fail,
+      FlatSlabState.review => CheckVerdict.review,
+      FlatSlabState.notComputed => CheckVerdict.notComputed,
+      FlatSlabState.notApplicable => CheckVerdict.notApplicable,
+    },
+    source: clause == null
+        ? const SourceRef.method('the app\'s own arithmetic on the engine\'s inputs')
+        : SourceRef.code(clause.group(1)!, page: page?.group(1) ?? ''),
+    noteEn: note,
+    // The notes carry numbers and clause ids, so they are not dictionary keys:
+    // the Arabic side carries the same Latin line rather than a sentence nobody
+    // translated.
+    noteAr: note,
+  );
 }
 
 /// Which edge the panel has, which is a column of table 6-3.
@@ -413,7 +437,7 @@ class FlatSlabResult {
     required this.steel,
   });
 
-  final List<FlatSlabCheck> checks;
+  final List<Check> checks;
 
   /// The punching design from the shared engine, or null when it refused.
   final PunchDesign? punching;
@@ -445,14 +469,14 @@ class FlatSlabResult {
     // design is not a failure: the equivalent frame that would answer it is not
     // implemented, and the failing condition stays visible on its own row.
     if (staticMomentXKnm == null) return FlatSlabState.notComputed;
-    final compared = checks.where((c) => c.isCheck);
-    if (compared.any((c) => c.state == FlatSlabState.fail)) {
+    final compared = checks.where((c) => !c.qualitative);
+    if (compared.any((c) => c.verdict == CheckVerdict.fail)) {
       return FlatSlabState.fail;
     }
-    if (compared.any((c) => c.state == FlatSlabState.review)) {
+    if (compared.any((c) => c.verdict == CheckVerdict.review)) {
       return FlatSlabState.review;
     }
-    if (compared.any((c) => c.state == FlatSlabState.notComputed)) {
+    if (compared.any((c) => c.verdict == CheckVerdict.notComputed)) {
       return FlatSlabState.notComputed;
     }
     return FlatSlabState.pass;
@@ -601,14 +625,14 @@ class FlatSlabStripMoment {
 
 /// Design the slab, and say of every check what it is.
 FlatSlabResult flatSlabDesign(FlatSlabInput input) {
-  final checks = <FlatSlabCheck>[];
+  final checks = <Check>[];
   final d = input.effectiveDepthMm;
   if (!input.coverEntered) {
     // The cover is the project's, and a project without one has no effective
     // depth: every number below would be measured from a cover the engineer
     // never gave. The sheet says INVALID INPUT for the same reason.
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'cover',
         state: FlatSlabState.notComputed,
         note: 
@@ -629,7 +653,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   final clearShortM = math.min(input.clearSpanXm(), input.clearSpanYm());
   if (divisor == null) {
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'minimum thickness',
         state: FlatSlabState.notComputed,
         note: _fmt(
@@ -643,7 +667,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   } else {
     final required = clearShortM * 1000 / divisor;
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'minimum thickness',
         state: input.thicknessMm >= required
             ? FlatSlabState.pass
@@ -676,7 +700,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   );
   final columnMm = math.min(input.columnXmm, input.columnYmm);
   checks.add(
-    FlatSlabCheck(
+    _check(
       name: 'column dimension',
       state: columnMm >= minColumnMm ? FlatSlabState.pass : FlatSlabState.fail,
       value: columnMm,
@@ -694,7 +718,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     final depth = input.dropPanelDepthMm;
     final width = input.dropPanelWidthMm;
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'drop panel depth',
         state: depth == null
             ? FlatSlabState.notComputed
@@ -705,7 +729,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       ),
     );
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'drop panel width',
         state: width == null
             ? FlatSlabState.notComputed
@@ -727,9 +751,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   // twice the dead load. Every row below is one of those, and each cites the
   // clause that prints it. A row citing 6-2-5-5 was citing the solid slab's
   // method for a flat slab's condition.
-  final conditions = <FlatSlabCheck>[];
+  final conditions = <Check>[];
   conditions.add(
-    FlatSlabCheck(
+    _check(
       name: 'condition 1: three rows each way',
       state: (input.panelsX == null || input.panelsY == null)
           ? FlatSlabState.notComputed
@@ -748,7 +772,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       math.max(input.spanXM, input.spanYM) /
       math.min(input.spanXM, input.spanYM);
   conditions.add(
-    FlatSlabCheck(
+    _check(
       name: 'condition 1: the panel ratio',
       // 1.3, not 1.2: the page prints "وألا تزيد نسبة طول الباكية إلى عرضها على
       // ١٫٣". A 1.2 limit refused a panel of 1.25 that the code allows, and a
@@ -762,7 +786,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     ),
   );
   conditions.add(
-    FlatSlabCheck(
+    _check(
       name: 'condition 2: adjacent spans',
       state: input.adjacentSpanDiff == null
           ? FlatSlabState.notComputed
@@ -779,7 +803,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   final live = input.liveLoadKnm2;
   final dead = input.deadLoadKnm2;
   conditions.add(
-    FlatSlabCheck(
+    _check(
       name: 'condition 3: live against dead',
       state: (live == null || dead == null)
           ? FlatSlabState.notComputed
@@ -802,7 +826,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   // but it is named for the clause that asks for it, and the static moment is
   // not gated on it. A condition that is not ours but still governs refuses a
   // slab the code allows, which is as wrong as dropping one that is ours.
-  final edgeRow = FlatSlabCheck(
+  final edgeRow = _check(
       name: 'edge support: not a 6-2-5-6 condition (6-2-5-5-6, p.6-31, solid '
           'slabs)',
       state: input.edge == FlatSlabEdge.interior
@@ -825,13 +849,14 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   // ---- eq 6-18: the static moment, while the six conditions hold ---------
   final conditionsMet = conditions.every(
     (c) =>
-        c.state == FlatSlabState.pass || c.state == FlatSlabState.notApplicable,
+        c.verdict == CheckVerdict.pass ||
+        c.verdict == CheckVerdict.notApplicable,
   );
   double? momentX;
   double? momentY;
   if (!conditionsMet) {
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'static moment',
         state: FlatSlabState.notComputed,
         note: 
@@ -852,7 +877,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     momentX = w * l2x / 8 * l1x * l1x;
     momentY = w * l2y / 8 * l1y * l1y;
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'static moment',
         state: FlatSlabState.pass,
         isCheck: false,
@@ -918,7 +943,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       }
     }
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'strip moments',
         state: FlatSlabState.pass,
         isCheck: false,
@@ -938,7 +963,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
   } else {
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'strip moments',
         state: FlatSlabState.notComputed,
         note: 
@@ -951,7 +976,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
 
   if (input.hasDropPanel && dropWidthMm == null && momentX != null) {
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'strip widths',
         state: FlatSlabState.notComputed,
         note:
@@ -1027,7 +1052,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   if (heavyLive) {
     final len = input.midspanTopLengthMm;
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'span-middle top bar length',
         state: len == null ? FlatSlabState.notComputed : FlatSlabState.pass,
         isCheck: false,
@@ -1065,7 +1090,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
     final failing = steel.where((s) => !s.ok).toList();
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'steel',
         state: failing.isEmpty ? FlatSlabState.pass : FlatSlabState.fail,
         value: worst.asProvidedMm2,
@@ -1099,7 +1124,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   // Half the smaller panel dimension: the column strip. It is computed here
   // because table 6-5's moments are per strip and the steel is per metre.
   checks.add(
-    FlatSlabCheck(
+    _check(
       name: 'column strip',
       state: FlatSlabState.pass,
       isCheck: false,
@@ -1118,7 +1143,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   PunchDesign? punching;
   if (input.fcu <= 0) {
     checks.add(
-      FlatSlabCheck(
+      _check(
         name: 'punching',
         state: FlatSlabState.notComputed,
         note: 
@@ -1138,7 +1163,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     ).design(PunchConfig(fcu: input.fcu));
     if (punching == null) {
       checks.add(
-        FlatSlabCheck(
+        _check(
           name: 'punching',
           state: FlatSlabState.notComputed,
           note: 
@@ -1157,7 +1182,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       // nothing to compare.
       final reactionEntered = input.columnReactionKn > 0;
       checks.add(
-        FlatSlabCheck(
+        _check(
           name: 'punching',
           state: !reactionEntered
               ? FlatSlabState.notComputed

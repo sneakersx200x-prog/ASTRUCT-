@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:math' as math;
 
 import 'package:astruct/engine/design/slab/flat_slab.dart';
+import 'package:astruct/engine/results/check.dart';
 
 FlatSlabInput slab({
   double thickness = 200,
@@ -99,41 +100,41 @@ void main() {
         isNull,
       );
       final r = flatSlabDesign(slab(fy: 460));
-      final check = r.checks.firstWhere((c) => c.name == 'minimum thickness');
-      expect(check.state, FlatSlabState.notComputed);
-      expect(check.note, contains('not one of them'));
+      final check = r.checks.firstWhere((c) => c.nameEn == 'minimum thickness');
+      expect(check.verdict, CheckVerdict.notComputed);
+      expect(check.note(), contains('not one of them'));
     });
 
     test('a 200 mm slab passes Ln/33 on a 4.6 m clear span, 130 does not', () {
       final ok = flatSlabDesign(slab(thickness: 200));
       final okCheck = ok.checks.firstWhere(
-        (c) => c.name == 'minimum thickness',
+        (c) => c.nameEn == 'minimum thickness',
       );
       // The short clear span is the one the table divides: 5.0 m less the
       // 400 mm column, not the 6.0 m span.
       expect(okCheck.limit!, closeTo(4600 / 33, 0.5));
-      expect(okCheck.state, FlatSlabState.pass);
+      expect(okCheck.verdict, CheckVerdict.pass);
 
       // 130 mm against the 139 mm the table asks for at this span.
       final thin = flatSlabDesign(slab(thickness: 130));
       final thinCheck = thin.checks.firstWhere(
-        (c) => c.name == 'minimum thickness',
+        (c) => c.nameEn == 'minimum thickness',
       );
-      expect(thinCheck.state, FlatSlabState.fail);
+      expect(thinCheck.verdict, CheckVerdict.fail);
     });
   });
 
   test('6-2-5-2-b, p.6-18: the larger of Ln/20, the storey 1/15 and 200 mm', () {
     // A 6 m span gives Ln/20 = 300, which governs over the 200 mm floor.
     final r = flatSlabDesign(slab(column: 400));
-    final check = r.checks.firstWhere((c) => c.name == 'column dimension');
+    final check = r.checks.firstWhere((c) => c.nameEn == 'column dimension');
     expect(check.limit, closeTo(300, 1e-9));
-    expect(check.state, FlatSlabState.pass);
+    expect(check.verdict, CheckVerdict.pass);
 
     final small = flatSlabDesign(slab(column: 250));
     expect(
-      small.checks.firstWhere((c) => c.name == 'column dimension').state,
-      FlatSlabState.fail,
+      small.checks.firstWhere((c) => c.nameEn == 'column dimension').verdict,
+      CheckVerdict.fail,
     );
 
     // A 4 m span gives Ln/20 = 200 and a 2.8 m storey gives 187: the floor is
@@ -144,10 +145,10 @@ void main() {
       slab(spanX: 4, spanY: 4, column: 250, storeyHeight: 2.8),
     );
     final shortCheck = short.checks.firstWhere(
-      (c) => c.name == 'column dimension',
+      (c) => c.nameEn == 'column dimension',
     );
     expect(shortCheck.limit, closeTo(200, 1e-9));
-    expect(shortCheck.state, FlatSlabState.pass);
+    expect(shortCheck.verdict, CheckVerdict.pass);
   });
 
   test(
@@ -157,24 +158,24 @@ void main() {
         slab(drop: true, panelDepth: 60, panelWidth: 2200),
       );
       expect(
-        ok.checks.firstWhere((c) => c.name == 'drop panel depth').state,
-        FlatSlabState.pass,
+        ok.checks.firstWhere((c) => c.nameEn == 'drop panel depth').verdict,
+        CheckVerdict.pass,
       );
       expect(
-        ok.checks.firstWhere((c) => c.name == 'drop panel width').state,
-        FlatSlabState.pass,
+        ok.checks.firstWhere((c) => c.nameEn == 'drop panel width').verdict,
+        CheckVerdict.pass,
       );
 
       final thin = flatSlabDesign(
         slab(drop: true, panelDepth: 40, panelWidth: 1500),
       );
       expect(
-        thin.checks.firstWhere((c) => c.name == 'drop panel depth').state,
-        FlatSlabState.fail,
+        thin.checks.firstWhere((c) => c.nameEn == 'drop panel depth').verdict,
+        CheckVerdict.fail,
       );
       expect(
-        thin.checks.firstWhere((c) => c.name == 'drop panel width').state,
-        FlatSlabState.fail,
+        thin.checks.firstWhere((c) => c.nameEn == 'drop panel width').verdict,
+        CheckVerdict.fail,
       );
     },
   );
@@ -183,11 +184,11 @@ void main() {
     final ok = flatSlabDesign(slab());
     expect(
       ok.checks
-          .where((c) => c.name.startsWith('condition'))
+          .where((c) => c.nameEn.startsWith('condition'))
           .every(
             (c) =>
-                c.state == FlatSlabState.pass ||
-                c.state == FlatSlabState.notApplicable,
+                c.verdict == CheckVerdict.pass ||
+                c.verdict == CheckVerdict.notApplicable,
           ),
       isTrue,
       reason: '3 x 3 panels, 6 by 5 m, live 3 against dead 5',
@@ -196,32 +197,32 @@ void main() {
     // Two rows, a 6 by 4 panel, and a live load over twice the dead one.
     final bad = flatSlabDesign(slab(panelsX: 2, spanY: 4, live: 4.5, dead: 2));
     final states = {
-      for (final c in bad.checks.where((c) => c.name.startsWith('condition')))
-        c.name: c.state,
+      for (final c in bad.checks.where((c) => c.nameEn.startsWith('condition')))
+        c.nameEn: c.verdict,
     };
-    expect(states['condition 1: three rows each way'], FlatSlabState.fail);
-    expect(states['condition 1: the panel ratio'], FlatSlabState.fail);
-    expect(states['condition 3: live against dead'], FlatSlabState.fail);
+    expect(states['condition 1: three rows each way'], CheckVerdict.fail);
+    expect(states['condition 1: the panel ratio'], CheckVerdict.fail);
+    expect(states['condition 3: live against dead'], CheckVerdict.fail);
   });
 
   test('the static moment is computed only while the six conditions hold', () {
     final ok = flatSlabDesign(slab());
     expect(ok.staticMomentXKnm, isNotNull);
     expect(ok.staticMomentXKnm!, greaterThan(0));
-    final moment = ok.checks.firstWhere((c) => c.name == 'static moment');
-    expect(moment.state, FlatSlabState.pass);
-    expect(moment.note, contains('6-18'));
+    final moment = ok.checks.firstWhere((c) => c.nameEn == 'static moment');
+    expect(moment.verdict, CheckVerdict.pass);
+    expect(moment.note(), contains('6-18'));
     // And the split that follows it is table 6-5's, printed on its own row.
-    final split = ok.checks.firstWhere((c) => c.name == 'strip moments');
-    expect(split.note, contains('table 6-5'));
+    final split = ok.checks.firstWhere((c) => c.nameEn == 'strip moments');
+    expect(split.note(), contains('table 6-5'));
 
     final blocked = flatSlabDesign(slab(panelsX: 2));
     expect(blocked.staticMomentXKnm, isNull);
     final blockedCheck = blocked.checks.firstWhere(
-      (c) => c.name == 'static moment',
+      (c) => c.nameEn == 'static moment',
     );
-    expect(blockedCheck.state, FlatSlabState.notComputed);
-    expect(blockedCheck.note, contains('equivalent frame'));
+    expect(blockedCheck.verdict, CheckVerdict.notComputed);
+    expect(blockedCheck.note(), contains('equivalent frame'));
   });
 
   test('the column strip is half the smaller panel', () {
@@ -231,14 +232,14 @@ void main() {
 
   test('the punching row is the reaction in kN against the capacity in kN', () {
     final r = flatSlabDesign(slab(reaction: 300));
-    final check = r.checks.firstWhere((c) => c.name == 'punching');
+    final check = r.checks.firstWhere((c) => c.nameEn == 'punching');
     expect(check.value, closeTo(300, 1e-9));
     expect(check.limit, closeTo(r.punching!.capacityKn, 1e-9));
 
     final heavy = flatSlabDesign(slab(reaction: 3000));
     expect(
-      heavy.checks.firstWhere((c) => c.name == 'punching').state,
-      FlatSlabState.fail,
+      heavy.checks.firstWhere((c) => c.nameEn == 'punching').verdict,
+      CheckVerdict.fail,
     );
   });
 
@@ -268,17 +269,17 @@ void main() {
 
     test('the row prints the perimeter it measured on', () {
       final r = flatSlabDesign(slab(circular: true));
-      final check = r.checks.firstWhere((c) => c.name == 'punching');
-      expect(check.note, contains('1788'));
-      expect(check.note, contains('169'));
+      final check = r.checks.firstWhere((c) => c.nameEn == 'punching');
+      expect(check.note(), contains('1788'));
+      expect(check.note(), contains('169'));
     });
   });
 
   test('no grade means no punching design, and it says why', () {
     final r = flatSlabDesign(slab(fcu: 0));
     expect(r.punching, isNull);
-    final check = r.checks.firstWhere((c) => c.name == 'punching');
-    expect(check.state, FlatSlabState.notComputed);
+    final check = r.checks.firstWhere((c) => c.nameEn == 'punching');
+    expect(check.verdict, CheckVerdict.notComputed);
   });
 
   group('table 6-5, p.6-24: the moments in each strip', () {
@@ -376,9 +377,9 @@ void main() {
     test('no static moment means no strip moments, and it says why', () {
       final blocked = flatSlabDesign(slab(panelsX: 2));
       expect(blocked.stripMoments, isEmpty);
-      final check = blocked.checks.firstWhere((c) => c.name == 'strip moments');
-      expect(check.state, FlatSlabState.notComputed);
-      expect(check.note, contains('table 6-5'));
+      final check = blocked.checks.firstWhere((c) => c.nameEn == 'strip moments');
+      expect(check.verdict, CheckVerdict.notComputed);
+      expect(check.note(), contains('table 6-5'));
     });
   });
 
@@ -387,8 +388,8 @@ void main() {
       final r = flatSlabDesign(slab());
       expect(r.steel.length, r.stripMoments.length);
       expect(r.steel.every((s) => s.ok), isTrue);
-      final check = r.checks.firstWhere((c) => c.name == 'steel');
-      expect(check.state, FlatSlabState.pass);
+      final check = r.checks.firstWhere((c) => c.nameEn == 'steel');
+      expect(check.verdict, CheckVerdict.pass);
       // The bars are on the 25 mm grid and inside the 200 mm cap.
       for (final s in r.steel) {
         expect(s.spacingMm % 25, 0);
@@ -418,10 +419,10 @@ void main() {
 
     test('a thin slab fails on steel rather than passing quietly', () {
       final r = flatSlabDesign(slab(thickness: 140, reaction: 200));
-      final check = r.checks.firstWhere((c) => c.name == 'steel');
+      final check = r.checks.firstWhere((c) => c.nameEn == 'steel');
       expect(
-        check.state,
-        r.steel.every((s) => s.ok) ? FlatSlabState.pass : FlatSlabState.fail,
+        check.verdict,
+        r.steel.every((s) => s.ok) ? CheckVerdict.pass : CheckVerdict.fail,
       );
       if (r.steel.any((s) => !s.ok)) {
         expect(r.state, FlatSlabState.fail);
@@ -439,9 +440,9 @@ void main() {
     expect(r.staticMomentXKnm, isNull);
     expect(r.state, FlatSlabState.notComputed);
     final ratio = r.checks.firstWhere(
-      (c) => c.name == 'condition 1: the panel ratio',
+      (c) => c.nameEn == 'condition 1: the panel ratio',
     );
-    expect(ratio.state, FlatSlabState.fail);
+    expect(ratio.verdict, CheckVerdict.fail);
     expect(ratio.value!, closeTo(8 / 6, 1e-9));
   });
 
@@ -492,8 +493,8 @@ void main() {
         adjacentSpanDiff: 0.05,
       ),
     );
-    final cover = r.checks.firstWhere((c) => c.name == 'cover');
-    expect(cover.state, FlatSlabState.notComputed);
+    final cover = r.checks.firstWhere((c) => c.nameEn == 'cover');
+    expect(cover.verdict, CheckVerdict.notComputed);
     expect(r.effectiveDepthMm, 0);
     expect(r.state, isNot(FlatSlabState.pass));
   });
@@ -518,8 +519,8 @@ void main() {
         adjacentSpanDiff: 0.05,
       ),
     );
-    final punching = r.checks.firstWhere((c) => c.name == 'punching');
-    expect(punching.state, FlatSlabState.notComputed);
+    final punching = r.checks.firstWhere((c) => c.nameEn == 'punching');
+    expect(punching.verdict, CheckVerdict.notComputed);
     expect(punching.value, isNull);
     expect(punching.limit, isNull);
   });
@@ -532,20 +533,20 @@ void main() {
   // refused a 1.25 panel the code allows - and a refusal of a compliant slab is
   // not a conservative reading, it is a wrong one.
   group('6-2-5-6, p.6-24: the three conditions of the empirical method', () {
-    FlatSlabCheck row(FlatSlabResult r, String name) =>
-        r.checks.firstWhere((c) => c.name == name);
+    Check row(FlatSlabResult r, String name) =>
+        r.checks.firstWhere((c) => c.nameEn == name);
 
     test('a side ratio of 1.25 passes, and 1.35 does not', () {
       final passes = flatSlabDesign(slab(spanX: 6.25, spanY: 5));
       expect(
-        row(passes, 'condition 1: the panel ratio').state,
-        FlatSlabState.pass,
+        row(passes, 'condition 1: the panel ratio').verdict,
+        CheckVerdict.pass,
         reason: '1.25 is inside the 1.3 the page prints',
       );
       final refused = flatSlabDesign(slab(spanX: 6.75, spanY: 5));
       expect(
-        row(refused, 'condition 1: the panel ratio').state,
-        FlatSlabState.fail,
+        row(refused, 'condition 1: the panel ratio').verdict,
+        CheckVerdict.fail,
       );
     });
 
@@ -553,13 +554,13 @@ void main() {
       // dead 3, live 7.5 = 2.5 x; dead 3, live 5.4 = 1.8 x.
       final over = flatSlabDesign(slab(dead: 3, live: 7.5));
       expect(
-        row(over, 'condition 3: live against dead').state,
-        FlatSlabState.fail,
+        row(over, 'condition 3: live against dead').verdict,
+        CheckVerdict.fail,
       );
       final under = flatSlabDesign(slab(dead: 3, live: 5.4));
       expect(
-        row(under, 'condition 3: live against dead').state,
-        FlatSlabState.pass,
+        row(under, 'condition 3: live against dead').verdict,
+        CheckVerdict.pass,
       );
     });
 
@@ -567,9 +568,9 @@ void main() {
       // The engine carried a 4 kN/m2 ceiling from the solid slab's clause, which
       // refused this panel. 6-2-5-6 has no such ceiling, and 5 <= 2 x 3.
       final r = flatSlabDesign(slab(dead: 3, live: 5));
-      expect(row(r, 'condition 3: live against dead').state, FlatSlabState.pass);
+      expect(row(r, 'condition 3: live against dead').verdict, CheckVerdict.pass);
       expect(
-        r.checks.where((c) => c.name.contains('the live load')).isEmpty,
+        r.checks.where((c) => c.nameEn.contains('the live load')).isEmpty,
         isTrue,
         reason: 'the 4 kN/m2 row is not a condition of 6-2-5-6 and is gone',
       );
@@ -580,14 +581,14 @@ void main() {
         slab(edge: FlatSlabEdge.exteriorWithoutBeam, dead: 3, live: 4),
       );
       final edge = r.checks.firstWhere(
-        (c) => c.name.startsWith('edge support:'),
+        (c) => c.nameEn.startsWith('edge support:'),
       );
-      expect(edge.name, contains('not a 6-2-5-6 condition'));
-      expect(edge.name, contains('6-2-5-5-6'));
+      expect(edge.nameEn, contains('not a 6-2-5-6 condition'));
+      expect(edge.nameEn, contains('6-2-5-5-6'));
       // The static moment is gated on the three conditions, not on this row.
       expect(
-        r.checks.firstWhere((c) => c.name == 'static moment').state,
-        isNot(FlatSlabState.notComputed),
+        r.checks.firstWhere((c) => c.nameEn == 'static moment').verdict,
+        isNot(CheckVerdict.notComputed),
       );
     });
   });
@@ -690,23 +691,23 @@ void main() {
     test('no length entered is not computed, and the row says why', () {
       final r = flatSlabDesign(slab(dead: 4, live: 6.5));
       final row = r.checks
-          .firstWhere((c) => c.name == 'span-middle top bar length');
-      expect(row.state, FlatSlabState.notComputed);
+          .firstWhere((c) => c.nameEn == 'span-middle top bar length');
+      expect(row.verdict, CheckVerdict.notComputed);
       expect(row.value, isNull);
     });
 
     test('an entered length is carried and does not govern', () {
       final r = flatSlabDesign(slab(dead: 4, live: 6.5, midspanLength: 1800));
       final row = r.checks
-          .firstWhere((c) => c.name == 'span-middle top bar length');
+          .firstWhere((c) => c.nameEn == 'span-middle top bar length');
       expect(row.value, 1800);
-      expect(row.isCheck, isFalse);
+      expect(row.qualitative, isTrue);
     });
 
     test('no heavy live load means no length row at all', () {
       final r = flatSlabDesign(slab(dead: 5, live: 2));
       expect(
-        r.checks.where((c) => c.name == 'span-middle top bar length'),
+        r.checks.where((c) => c.nameEn == 'span-middle top bar length'),
         isEmpty,
       );
     });
@@ -728,15 +729,15 @@ void main() {
         'says why', () {
       final r = flatSlabDesign(slab(drop: true, panelDepth: 50));
       expect(r.stripMoments, isEmpty);
-      final row = r.checks.firstWhere((c) => c.name == 'strip widths');
-      expect(row.state, FlatSlabState.notComputed);
+      final row = r.checks.firstWhere((c) => c.nameEn == 'strip widths');
+      expect(row.verdict, CheckVerdict.notComputed);
     });
 
     test('a panel without a drop panel is divided as before', () {
       final r = flatSlabDesign(slab());
       expect(r.stripMoments, isNotEmpty);
       expect(
-        r.checks.where((c) => c.name == 'strip widths'),
+        r.checks.where((c) => c.nameEn == 'strip widths'),
         isEmpty,
       );
     });
@@ -745,7 +746,7 @@ void main() {
   group('the edge-support type is read off the page, not asked for', () {
     test('no edge beam is type a', () {
       final r = flatSlabDesign(slab());
-      expect(r.checks.firstWhere((c) => c.name == 'strip moments').note,
+      expect(r.checks.firstWhere((c) => c.nameEn == 'strip moments').note(),
           contains('support a'));
     });
 
@@ -753,12 +754,12 @@ void main() {
       // 200 mm slab: 600 mm is exactly three thicknesses.
       final b = flatSlabDesign(slab(edgeBeamDepth: 600));
       expect(
-        b.checks.firstWhere((c) => c.name == 'strip moments').note,
+        b.checks.firstWhere((c) => c.nameEn == 'strip moments').note(),
         contains('support b'),
       );
       final a = flatSlabDesign(slab(edgeBeamDepth: 550));
       expect(
-        a.checks.firstWhere((c) => c.name == 'strip moments').note,
+        a.checks.firstWhere((c) => c.nameEn == 'strip moments').note(),
         contains('support a'),
       );
     });
