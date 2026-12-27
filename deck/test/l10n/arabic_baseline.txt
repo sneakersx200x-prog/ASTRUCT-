@@ -543,8 +543,14 @@ lib/engine/design/quantities/member_inventory.dart	'داخل الأعمدة: ا�
 lib/engine/design/quantities/member_inventory.dart	'محسوب: ${counted.length} عناصر · ناقص: ${short.length} · غير ممثَّل في '
 lib/engine/design/quantities/member_inventory.dart	'ولا يصل إلى الحصر',
 lib/engine/design/quantities/quantity_board.dart	'${beams.counted.toStringAsFixed(3)} م3 محسوبة تحت البلاطة و'
+lib/engine/design/quantities/quantity_board.dart	'${c.differenceKg.toStringAsFixed(1)} كجم.$splitAr',
+lib/engine/design/quantities/quantity_board.dart	'${c.ratio.toStringAsFixed(2)} × السطر ده، بفرق '
 lib/engine/design/quantities/quantity_board.dart	'${diff.toStringAsFixed(3)} م3 هو هذا الشريط ويخصّ عضواً واحداً: الكمرات '
 lib/engine/design/quantities/quantity_board.dart	'${full.toStringAsFixed(3)} م3 بعمقها كله. و$same أرقامها واحدة في '
+lib/engine/design/quantities/quantity_board.dart	'${kSheetSlabThicknessMm.toStringAsFixed(0)} مم بتاعة الشيت (البند '
+lib/engine/design/quantities/quantity_board.dart	'${method.toStringAsFixed(1)} كجم فرق طريقة الطول، و'
+lib/engine/design/quantities/quantity_board.dart	'${thickness.toStringAsFixed(1)} كجم لأن البلاطة أرق من '
+lib/engine/design/quantities/quantity_board.dart	'${whole.toStringAsFixed(1)} كجم، وينقسم نصين من غير باقي: '
 lib/engine/design/quantities/quantity_board.dart	'الإجمالي ناقص: ${missing.length} من ${parts.length} عنصراً غير محسوب، '
 lib/engine/design/quantities/quantity_board.dart	'الافتراضي، ومبنى الشيت نفسه لسه محتاج توصيل',
 lib/engine/design/quantities/quantity_board.dart	'البلاطة بمساحتها كاملة وكل كمرة بعمقها كله، فيُعدّ شريط البلاطة فوق كل '
@@ -561,7 +567,10 @@ lib/engine/design/quantities/quantity_board.dart	'فالمجموع أقل منه
 lib/engine/design/quantities/quantity_board.dart	'كمرة في البلاطة ومرة أخرى في الكمرة: الكمرات ${full.toStringAsFixed(3)} '
 lib/engine/design/quantities/quantity_board.dart	'م3 بهذه الطريقة مقابل ${beams.counted.toStringAsFixed(3)} م3 محسوبة '
 lib/engine/design/quantities/quantity_board.dart	'نفس البلاطات مقصوصة بطريقة الحصر وموزونة لوحدها: الرقم ده داخل في بند '
+lib/engine/design/quantities/quantity_board.dart	'نفس التصميم بمعادلة الشيت على السمك ده؛ التنفيذ '
+lib/engine/design/quantities/quantity_board.dart	'يعطي 130 والشيت أخذ 140).';
 lib/engine/design/quantities/quantity_board.dart	'يُحسب لها. والشيت فيه 622.50 كجم لكمرات الربط، وهذا هو كل هذا '
+lib/engine/design/quantities/quantity_board.dart	: ' وبمقياس الشيت على سمك الشيت نفسه الفرق '
 lib/engine/design/quantities/quantity_board.dart	final names = missing.map((p) => p.label).join('، ');
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',

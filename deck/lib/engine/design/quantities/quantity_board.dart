@@ -523,18 +523,34 @@ class QuantityBoard {
     final method = c.methodDifferenceKg;
     final thickness = c.thicknessDifferenceKg;
     final whole = c.sheetDifferenceKg;
-    final split = thickness == null || whole == null
+    final splitEn = thickness == null || whole == null
         ? ''
-        : ' Against the sheet\'s formula at the sheet\'s own thickness the difference is '
-              '${whole.toStringAsFixed(1)} kg, and it splits in two without a '
-              'remainder: ${method.toStringAsFixed(1)} kg is the length rule and '
-              '${thickness.toStringAsFixed(1)} kg is the slab being thinner than '
-              'the sheet\'s ${kSheetSlabThicknessMm.toStringAsFixed(0)} mm (the '
-              'clause gives 130 where the sheet took 140).';
-    return 'the same design by the sheet\'s formula at this thickness; execution '
-        'is ${c.ratio.toStringAsFixed(2)} x this line, a difference of '
-        '${c.differenceKg.toStringAsFixed(1)} kg.$split';
+        : ' Against the sheet\'s formula at the sheet\'s own thickness the '
+              'difference is ${whole.toStringAsFixed(1)} kg, and it splits in '
+              'two without a remainder: ${method.toStringAsFixed(1)} kg is the '
+              'length rule and ${thickness.toStringAsFixed(1)} kg is the slab '
+              'being thinner than the sheet\'s '
+              '${kSheetSlabThicknessMm.toStringAsFixed(0)} mm (the clause gives '
+              '130 where the sheet took 140).';
+    final splitAr = thickness == null || whole == null
+        ? ''
+        : ' وبمقياس الشيت على سمك الشيت نفسه الفرق '
+              '${whole.toStringAsFixed(1)} كجم، وينقسم نصين من غير باقي: '
+              '${method.toStringAsFixed(1)} كجم فرق طريقة الطول، و'
+              '${thickness.toStringAsFixed(1)} كجم لأن البلاطة أرق من '
+              '${kSheetSlabThicknessMm.toStringAsFixed(0)} مم بتاعة الشيت (البند '
+              'يعطي 130 والشيت أخذ 140).';
+    return tpl(
+      'the same design by the sheet\'s formula at this thickness; execution is '
+          '${c.ratio.toStringAsFixed(2)} x this line, a difference of '
+          '${c.differenceKg.toStringAsFixed(1)} kg.$splitEn',
+      'نفس التصميم بمعادلة الشيت على السمك ده؛ التنفيذ '
+          '${c.ratio.toStringAsFixed(2)} × السطر ده، بفرق '
+          '${c.differenceKg.toStringAsFixed(1)} كجم.$splitAr',
+      const [],
+    );
   }
+
 
   /// Where one item of the steel comes from, in words. Each sentence names the
   /// design that produced the number, because the bill's rule is that a figure
