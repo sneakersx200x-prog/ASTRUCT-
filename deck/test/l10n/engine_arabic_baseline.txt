@@ -118,6 +118,17 @@ lib/engine/design/beam/beam_engine.dart	source: 'cl $clause ${adequate ? '(و)' 
 lib/engine/design/beam/beam_engine.dart	source: 'cl 6-8-2-2-3 (أ), p.6-84',
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+lib/engine/design/beam/deep_beam_engine.dart	'0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]',
+lib/engine/design/beam/deep_beam_engine.dart	'4-2-2-7-1-ك',
+lib/engine/design/beam/deep_beam_engine.dart	'Eq [4-56-ب]',
+lib/engine/design/beam/deep_beam_engine.dart	'q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; '
+lib/engine/design/beam/deep_beam_engine.dart	'q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; the '
+lib/engine/design/beam/deep_beam_engine.dart	? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 '
+lib/engine/design/beam/deep_beam_engine.dart	? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], with q_cu(cracked) capped '
+lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-أ', page: '4-40'),
+lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-ج', page: '4-40'),
+lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-هـ', page: '4-40'),
+lib/engine/design/beam/deep_beam_engine.dart	source: const SourceRef.code('4-2-2-7-1-و', page: '4-40'),
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
 lib/engine/design/beam/panelled_beams.dart	'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
