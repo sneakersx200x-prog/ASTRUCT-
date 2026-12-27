@@ -96,4 +96,29 @@ void main() {
     expect(r.requiredLengthMm, greaterThan(0));
     expect(r.requiredWidthMm, greaterThan(0));
   });
+
+  test('the flight gap the solver used is on the result, and the drawing reads '
+      'it there', () {
+    // The drawing read `StairRules.flightGap` directly. A rule the project
+    // overrides would then have been drawn at the table's number, and the sheet
+    // and the report would have disagreed about the same stair. One writer.
+    final StairSpaceResult r =
+        StairSpaceSolver.solve(const StairSpaceInput(), project: _project());
+    expect(r.flightGapMm, StairRules.flightGap.value);
+    final StairDetail d = StairDetailer.detail(
+      spaceInput: const StairSpaceInput(),
+      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      space: r,
+    );
+    final StairView plan = StairDrawing.sheets(d).plan;
+    // The two flights of the plan are the gap apart: the drawing's own geometry
+    // is the number the result carries.
+    final double width = r.widthMm;
+    final List<double> ys = <double>[
+      for (final SheetSeg s in plan.segs)
+        if ((s.a.y - s.b.y).abs() < 1 && (s.a.x - s.b.x).abs() > width * 0.5)
+          s.a.y,
+    ];
+    expect(ys, contains(closeTo(width + r.flightGapMm, 1)));
+  });
 }

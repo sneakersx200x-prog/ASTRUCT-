@@ -389,7 +389,7 @@ class StairDrawing {
 
     final w = space.widthMm;
     final gap = space.layout == StairLayout.dogLeg
-        ? StairRules.flightGap.value
+        ? space.flightGapMm
         : 0.0;
     final dogLeg = space.layout == StairLayout.dogLeg;
     final stairDepth = dogLeg ? 2 * w + gap : w;
@@ -1388,7 +1388,7 @@ class StairDrawing {
     final dogLeg =
         detail.restraint != StairRestraint.cantilever &&
         space.layout == StairLayout.dogLeg;
-    final gap = dogLeg ? StairRules.flightGap.value : 0.0;
+    final gap = dogLeg ? space.flightGapMm : 0.0;
     final depth = dogLeg ? 2 * w + gap : w;
     final riser = space.riserMm;
 

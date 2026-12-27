@@ -22,6 +22,9 @@ void main() {
     final ReportSaved saved = await ReportAction.save(
       fileName: 'Slab - Nile building.pdf',
       directory: tmp,
+      // No share sheet in a test: the file is the part that is checked, and the
+      // share is the phone's own sheet.
+      share: false,
       build: () async => <int>[1, 2, 3, 4],
     );
     final File f = File(saved.path);
@@ -29,8 +32,8 @@ void main() {
     expect(f.readAsBytesSync(), <int>[1, 2, 3, 4]);
     expect(saved.path, contains('/reports/'));
     expect(saved.path, endsWith('Slab - Nile building.pdf'));
-    // The share sheet is not wired in the deck yet, and the result says so
-    // rather than claiming a share that did not happen.
+    // A save with no share says so rather than claiming a share that did not
+    // happen.
     expect(saved.shared, isFalse);
   });
 
@@ -39,6 +42,7 @@ void main() {
     final ReportSaved saved = await ReportAction.save(
       fileName: 'x.pdf',
       directory: deep,
+      share: false,
       build: () async => <int>[0],
     );
     expect(File(saved.path).existsSync(), isTrue);
@@ -49,6 +53,7 @@ void main() {
       ReportAction.save(
         fileName: 'x.pdf',
         directory: tmp,
+        share: false,
         build: () async => throw StateError('the engine refused the panel'),
       ),
       throwsA(isA<ReportFailure>()
@@ -64,6 +69,7 @@ void main() {
         directory: tmp,
         requireProject: true,
         hasProject: false,
+        share: false,
         build: () async => <int>[0],
       ),
       throwsA(isA<ReportFailure>()),

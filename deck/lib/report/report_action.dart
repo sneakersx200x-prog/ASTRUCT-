@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Produces a report from inside the app: the bytes a sheet builder makes are
 /// written to the app's documents folder under a reports directory, and the
@@ -63,11 +64,13 @@ class ReportSaved {
 class ReportAction {
   /// Writes the file and returns its path.
   ///
-  /// [share] is accepted for the old signature and is not wired yet: the deck
-  /// has no share sheet dependency, and a file written to the app's documents
-  /// folder is the part that was missing. The path comes back either way, and
-  /// [ReportSaved.shared] says which of the two happened, so a caller never has
-  /// to guess.
+  /// [share] opens the phone's own sheet, which is how the file reaches the
+  /// engineer: Files, Drive, mail or a chat. A file written into the app's
+  /// documents folder that nothing opens is a file nobody has.
+  ///
+  /// A share sheet that refuses is not a failed save: the file is written and
+  /// [ReportSaved.shared] is false with the platform's own words beside it, so a
+  /// caller never has to guess which of the two happened.
   static Future<ReportSaved> save({
     required String fileName,
     required Future<List<int>> Function() build,
@@ -102,6 +105,21 @@ class ReportAction {
       await file.writeAsBytes(bytes, flush: true);
     } catch (e) {
       throw ReportFailure('writing the PDF', file.path, e);
+    }
+    if (share) {
+      try {
+        // share_plus 10: the files are the payload, and the subject is what a
+        // mail client puts in the subject line.
+        await Share.shareXFiles(
+          <XFile>[XFile(file.path, mimeType: 'application/pdf')],
+          subject: fileName,
+        );
+      } catch (e) {
+        // The file exists. Report it as saved, with the sheet's own words
+        // beside it, rather than as a failure that hides a file he can open.
+        return ReportSaved(file.path, shared: false, shareError: e);
+      }
+      return ReportSaved(file.path, shared: true);
     }
     return ReportSaved(file.path);
   }
