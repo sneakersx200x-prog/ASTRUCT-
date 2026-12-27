@@ -6,8 +6,8 @@
 // page it came from; these tests hold the arithmetic, not the page.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/engines/aggregate_engine.dart';
-import 'package:astruct/engines/cover_inputs.dart' show AggregateType;
+import 'package:astruct/engine/design/aggregate/aggregate_engine.dart';
+import 'package:astruct/engine/input/covers/cover_inputs.dart' show AggregateType;
 
 void main() {
   test(
