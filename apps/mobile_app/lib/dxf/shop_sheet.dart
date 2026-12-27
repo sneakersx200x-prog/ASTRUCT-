@@ -180,8 +180,14 @@ class BarRow {
 const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 String latinDigits(String s) {
   var out = s;
+  // The digit itself, by its index: this line used to write a literal "\$i"
+  // - an escaped interpolation from an edit that was never finished - so every
+  // Arabic-Indic digit on every plate became the two characters "$i" instead of
+  // a Latin digit. The project name on the cover read "· $i أدوار ·", and the
+  // guard that forbids Arabic-Indic digits on a plate passed, because by the
+  // time the text reached the sheet there were no digits left to find.
   for (var i = 0; i < _arabicDigits.length; i++) {
-    out = out.replaceAll(_arabicDigits[i], '\$i');
+    out = out.replaceAll(_arabicDigits[i], '$i');
   }
   return out.replaceAll('٫', '.').replaceAll('٬', '').replaceAll('−', '-');
 }

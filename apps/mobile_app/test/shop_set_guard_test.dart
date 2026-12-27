@@ -134,6 +134,30 @@ void main() {
     }
   });
 
+  test('no sheet prints an Arabic-Indic digit or a broken placeholder', () {
+    // An Arabic-Indic digit on a plate is not a style question: the sheet's own
+    // text path converts digits to Latin, and while that conversion was broken
+    // it wrote the two characters "$i" instead of a digit - the cover read
+    // "· $i أدوار ·". A guard that only forbids the digits passes on a plate
+    // where every digit has been destroyed, so this one forbids both.
+    final arabicDigit = RegExp(r'[\u0660-\u0669\u06F0-\u06F9]');
+    for (final s in sheets) {
+      final texts = readDxf(s.sheet.toDxf()).texts.map((t) => t.text);
+      for (final t in texts) {
+        expect(
+          arabicDigit.hasMatch(t),
+          isFalse,
+          reason: '${s.number} prints an Arabic-Indic digit: $t',
+        );
+        expect(
+          t.contains(r'$i'),
+          isFalse,
+          reason: '${s.number} prints a broken digit placeholder: $t',
+        );
+      }
+    }
+  });
+
   test('no sheet talks about the software to the man building it', () {
     // An execution sheet is read by a contractor and a site engineer. "The app's
     // default", "the engine", "the software" are words for a report, not for a
@@ -315,23 +339,6 @@ void main() {
         );
       }
     }
-  });
-
-  test('no sheet prints an Arabic-Indic digit', () {
-    // The set prints Latin digits in Arabic as in English: the same number has
-    // to look the same on every plate and on the screen, and a yard reads
-    // ٠١٢ differently from the drawing beside it. The Arabic face turns a
-    // Latin run into its own digits, so this is checked on what reaches the
-    // paper, not on what the code asked for.
-    final bad = <String>[];
-    for (final s in sheets) {
-      for (final t in readDxf(s.sheet.toDxf()).texts) {
-        if (RegExp(r'[\u0660-\u0669\u06F0-\u06F9]').hasMatch(t.text)) {
-          bad.add('${s.number}: ${t.text.trim()}');
-        }
-      }
-    }
-    expect(bad, isEmpty, reason: 'Arabic-Indic digits print on: $bad');
   });
 
   test('the stair level table prints a value where it has one, and a dash where it has not', () {

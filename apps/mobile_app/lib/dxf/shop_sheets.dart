@@ -89,7 +89,10 @@ DxfDocument coverSheet({
   var y = area.y1 - size * 4;
   final x = area.x0 + size * 2;
   doc.text(
-    projectName,
+    // The title is the project's own name, and the one place it is written
+    // large enough to be the first thing read: an Arabic-Indic digit here is
+    // not a style question, it is the digit the plate prints.
+    latinDigits(projectName),
     x: x,
     y: y,
     heightMm: size * 2.2,
