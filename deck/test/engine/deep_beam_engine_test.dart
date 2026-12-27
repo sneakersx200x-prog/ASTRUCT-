@@ -1,0 +1,194 @@
+// The deep beam of 4-2-2-7-1, one clause item per test.
+//
+// Worked case: Q_u 600 kN, M_u 400 kN.m, b 300, d 1600, l_n 2000, f_cu 30,
+// gamma_c 1.5, the ordinary q_cu 0.60 and the ordinary ceiling 1.60 N/mm2.
+//   l_n/d = 2000/1600 = 1.25, and the simply supported limit is 1.25
+//   delta_d  = 7/8 + 0.5/1.25 = 0.875 + 0.400          = 1.275      [4-56-ب]
+//   delta_dc = 3.5 - 2.5 (400e6/(600e3*1600))
+//            = 3.5 - 2.5*0.416667 = 3.5 - 1.041667     = 2.458      [4-56-ج]
+//   q_u = Q_u/(b g) with g = min(d, l_n) = 1600
+//       = 600000/(300*1600)                             = 1.250 N/mm2 [4-56-أ]
+//   the ceiling = 1.60 * 1.275                          = 2.040
+//   uncracked cap = 0.30 sqrt(30/1.5) = 0.30*4.472136   = 1.342      [4-56-د]
+//   q_cu = 0.60 * 2.458 = 1.475, capped at 1.342        = 1.342
+//   cracked cap = 0.23 sqrt(20) = 0.23*4.472136         = 1.029
+//   q_cu(cracked) = min(1.342, 1.029)                   = 1.029
+//   q_su = 1.250 - 1.0286                               = 0.2214     [4-56-هـ]
+//   delta_h = (9-1.25)/10 = 0.775, delta_v = (1+1.25)/10 = 0.225  [4-56-ط/ي]
+//   critical section: 0.15*2000 = 300 mm against d/2 = 800 mm  -> 300
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/beam/deep_beam_engine.dart';
+
+DeepBeamInput _input({
+  double qu = 600000,
+  double mu = 400e6,
+  double b = 300,
+  double d = 1600,
+  double ln = 2000,
+  double fcu = 30,
+  double gammaC = 1.5,
+  double qcuOrdinary = 0.60,
+  double quMaxOrdinary = 1.60,
+  bool continuous = false,
+  double? a,
+}) => DeepBeamInput(
+  quN: qu,
+  muNmm: mu,
+  widthMm: b,
+  effectiveDepthMm: d,
+  clearSpanMm: ln,
+  fcuNPerMm2: fcu,
+  gammaC: gammaC,
+  qcuOrdinaryNPerMm2: qcuOrdinary,
+  quMaxOrdinaryNPerMm2: quMaxOrdinary,
+  continuous: continuous,
+  pointLoadDistanceMm: a,
+);
+
+void main() {
+  group('whether it is deep, 4-2-2-7-1-أ', () {
+    test('l/d exactly at 1.25 is deep', () {
+      expect(designDeepBeam(_input()).isDeep, isTrue);
+    });
+
+    test('l/d over 1.25 is not deep, and the row says not applicable', () {
+      final r = designDeepBeam(_input(ln: 2400)); // l/d = 1.5
+      expect(r.isDeep, isFalse);
+      expect(r.checks.first.verdict.name, 'notApplicable');
+    });
+
+    test('a continuous beam is deep up to 2.5', () {
+      final r = designDeepBeam(_input(ln: 2400, continuous: true));
+      expect(r.isDeep, isTrue);
+      expect(designDeepBeam(_input(ln: 2400)).isDeep, isFalse);
+    });
+  });
+
+  group('delta_d, Eq [4-56-ب]', () {
+    test('7/8 + 0.5/(l_n/d) at 1.25', () {
+      expect(deepBeamDeltaD(1.25), closeTo(1.275, 1e-12));
+    });
+
+    test('at l/d 2 it is 1.125, and it falls as the beam gets shallower', () {
+      expect(deepBeamDeltaD(2.0), closeTo(1.125, 1e-12));
+      expect(deepBeamDeltaD(2.0), lessThan(deepBeamDeltaD(1.25)));
+    });
+  });
+
+  group('delta_dc, Eq [4-56-ج], and its band', () {
+    test('the worked value is 2.458', () {
+      expect(
+        deepBeamDeltaDc(muNmm: 400e6, quN: 600000, dMm: 1600),
+        closeTo(2.4583, 1e-4),
+      );
+    });
+
+    test('a small moment takes it to the ceiling of 2.5, not above', () {
+      expect(
+        deepBeamDeltaDc(muNmm: 0, quN: 600000, dMm: 1600),
+        2.5,
+      );
+    });
+
+    test('a large moment takes it to the floor of 1, not below', () {
+      // M/(Q d) = 0.8 gives 3.5 - 2 = 1.5; 1.6 gives 3.5 - 4 = -0.5 -> 1
+      expect(
+        deepBeamDeltaDc(muNmm: 600000 * 1600 * 1.6, quN: 600000, dMm: 1600),
+        1.0,
+      );
+      expect(
+        deepBeamDeltaDc(muNmm: 600000 * 1600 * 0.8, quN: 600000, dMm: 1600),
+        closeTo(1.5, 1e-9),
+      );
+    });
+  });
+
+  group('q_u and the raised ceiling', () {
+    test('q_u = Q_u/(b g) with g the smaller of d and l_n', () {
+      final r = designDeepBeam(_input());
+      expect(r.quNPerMm2, closeTo(1.250, 1e-9));
+    });
+
+    test('a short span makes g the span, not the depth', () {
+      final r = designDeepBeam(_input(ln: 1000, d: 1600));
+      // g = 1000, so q_u = 600000/(300*1000)
+      expect(r.quNPerMm2, closeTo(2.0, 1e-9));
+    });
+
+    test('the ceiling is Eq (4-27) times delta_d', () {
+      final r = designDeepBeam(_input());
+      expect(r.checks[1].limit, closeTo(1.60 * 1.275, 1e-9));
+    });
+  });
+
+  group('the concrete capacity, Eq [4-56-د]', () {
+    test('it is capped at 0.30 sqrt(f_cu/gamma_c)', () {
+      final r = designDeepBeam(_input());
+      expect(r.qcuCappedNPerMm2, closeTo(0.30 * 4.472136, 1e-6));
+    });
+
+    test('under the cap it is Eq (4-29) times delta_dc', () {
+      // a small ordinary capacity never reaches the cap
+      final r = designDeepBeam(_input(qcuOrdinary: 0.20));
+      expect(r.qcuCappedNPerMm2, closeTo(0.20 * 2.4583, 1e-4));
+    });
+  });
+
+  group('the shear the steel carries, Eq [4-56-هـ]', () {
+    test('the worked value is 0.221', () {
+      final r = designDeepBeam(_input());
+      expect(r.qsuNPerMm2, closeTo(0.2214, 1e-4));
+    });
+
+    test('exactly at the cracked cap the steel carries nothing', () {
+      // q_u set so that q_u - 0.23 sqrt(f_cu/gamma_c) is zero
+      final cracked = 0.23 * 4.472136;
+      final r = designDeepBeam(_input(qu: cracked * 300 * 1600));
+      expect(r.qsuNPerMm2, closeTo(0, 1e-9));
+      expect(r.checks.last.verdict.name, 'notApplicable');
+    });
+
+    test('above it, the steel carries the excess', () {
+      final cracked = 0.23 * 4.472136;
+      final r = designDeepBeam(_input(qu: (cracked + 0.1) * 300 * 1600));
+      expect(r.qsuNPerMm2, closeTo(0.1, 1e-6));
+    });
+  });
+
+  group('the split between the two directions', () {
+    test('delta_h and delta_v at l/d 1.25', () {
+      expect(deepBeamDeltaH(1.25), closeTo(0.775, 1e-12));
+      expect(deepBeamDeltaV(1.25), closeTo(0.225, 1e-12));
+    });
+
+    test('and they always add to one', () {
+      for (final r in [1.0, 1.25, 1.5, 2.0, 2.5]) {
+        expect(deepBeamDeltaH(r) + deepBeamDeltaV(r), closeTo(1.0, 1e-12));
+      }
+    });
+  });
+
+  group('the critical section, 4-2-2-7-1-ب', () {
+    test('a uniform load gives 0.15 l_n when that is under d/2', () {
+      expect(designDeepBeam(_input()).criticalSectionMm, closeTo(300, 1e-9));
+    });
+
+    test('a concentrated load gives 0.50 a', () {
+      final r = designDeepBeam(_input(a: 500));
+      expect(r.criticalSectionMm, closeTo(250, 1e-9));
+    });
+
+    test('neither passes d/2', () {
+      // 0.15 * 6000 = 900 > d/2 = 800
+      final r = designDeepBeam(_input(ln: 6000));
+      expect(r.criticalSectionMm, closeTo(800, 1e-9));
+    });
+
+    test('the case where 0.15 l_n and d/2 are equal', () {
+      // 0.15 l_n = d/2 when l_n = (10/3) d; with d 1500 that is l_n 5000
+      final r = designDeepBeam(_input(d: 1500, ln: 5000));
+      expect(r.criticalSectionMm, closeTo(750, 1e-9));
+    });
+  });
+}
