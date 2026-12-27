@@ -198,4 +198,57 @@ void layers() {
       }
     }
   });
+
+  test('a dog-leg side view is two flights and a landing, and the numbers are '
+      'the model\'s', () {
+    // The fault this stops: the side view drew ONE flight of
+    // `totalRisers - 1` goings and printed `RUN 5.04 m` / `RISE 2.83 m` from
+    // that loop, on a stair the model describes as two flights of nine risers
+    // with a 1187 mm landing, 5933 mm folded and 3000 mm high. A sheet that
+    // prints a stair nobody designed is worse than a pale one.
+    const StairSpaceInput space = StairSpaceInput();
+    final StairSpaceResult r = StairSpaceSolver.solve(space, project: _project());
+    final StairDetail d = StairDetailer.detail(
+      spaceInput: space,
+      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      space: r,
+    );
+    final StairView v = StairDrawing.sheets(d).side;
+    final double folded = 2 * r.flightRunMm + d.landingMm;
+
+    // The model, first: two flights of nine risers and a landing between them.
+    expect(r.flights, 2);
+    expect(r.risersPerFlight, <int>[9, 9]);
+
+    // The two numbers on the sheet are the model's, not a sum the painter made.
+    final List<String> texts = <String>[for (final SheetDim x in v.dims) x.text];
+    expect(texts, contains('RUN ${(folded / 1000).toStringAsFixed(2)} m'));
+    expect(texts, contains('RISE ${(r.storeyHeightMm! / 1000).toStringAsFixed(2)} m'));
+
+    // And the geometry is the dog-leg: two runs of steps, one landing between
+    // them, and a step count of two flights rather than one long one.
+    final int goingsPerFlight = r.risersPerFlight.first - 1;
+    final List<double> riserXs = <double>[
+      for (final SheetSeg s in v.segs)
+        if ((s.a.x - s.b.x).abs() < 1e-6 && (s.a.y - s.b.y).abs() > 1)
+          s.a.x,
+    ];
+    // Each flight draws a vertical riser at every going but the first, and the
+    // two flights are on either side of the landing.
+    expect(riserXs.where((double x) => x < r.flightRunMm + 1).length,
+        greaterThanOrEqualTo(goingsPerFlight - 1),
+        reason: 'the first flight has $goingsPerFlight goings');
+    expect(riserXs.where((double x) => x > r.flightRunMm + d.landingMm - 1).length,
+        greaterThanOrEqualTo(goingsPerFlight - 1),
+        reason: 'the second flight starts past the landing');
+    // One flight of seventeen would put risers across the landing's width.
+    expect(
+      riserXs.where((double x) =>
+          x > r.flightRunMm + 1 && x < r.flightRunMm + d.landingMm - 1).length,
+      0,
+      reason: 'a riser inside the landing is the old single-flight drawing',
+    );
+    // The landing is drawn as its own dimension.
+    expect(texts.any((String t) => t.startsWith('LANDING ')), isTrue);
+  });
 }
