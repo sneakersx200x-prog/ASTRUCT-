@@ -24,3 +24,21 @@ breaks.
 
 The two refused files are 2216 lines between them. They are recorded here so the
 sweep is not run again and the refusal is not reopened by accident.
+
+## `design/iso_frame.dart` against `painters/frame_section_painter.dart`
+
+Looked at both before porting anything.
+
+`iso_frame.dart` is an illustration of a frame, not a drawing of one: its bay,
+storey, beam, column and slab sizes are constants in the file (6.0 m, 3.0 m,
+0.6 m, 0.4 m, 0.2 m), and the rest of it is presentation - a glow from the top,
+line work that fades towards the base, a soil hatch, grid bubbles, a bay chain.
+
+`frame_section_painter.dart` draws the model: every member at its own b×h, the
+joints cast, the supports, the nodal loads, and the envelope's numbers written on
+it.
+
+**Nothing ported.** The deck's painter already carries the decision - which
+member is bigger than which, and what it carries - and what is left in the old
+file is a picture with dimensions that came from nowhere. Porting it would put
+6.00 m bays on a screen for a building whose bays are not 6.00 m.
