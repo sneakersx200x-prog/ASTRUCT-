@@ -206,6 +206,19 @@ class AppState {
     _bump();
   }
 
+  /// Gives this isolate the project that is already open.
+  ///
+  /// A design that runs off the main isolate starts with none of the app's
+  /// state, and a design on defaults is a column for another building. This is
+  /// not a second way to open a project - [openProject] is the one path, and it
+  /// adopts the theme, the footings and the revision - it is how the isolate
+  /// gets the project that is already open, and it belongs here rather than in
+  /// a screen so that a screen assigning [project] still reads as the defect
+  /// the guard in open_project_one_path_test looks for.
+  void adoptProjectInIsolate(Map<String, dynamic> json) {
+    project = Project.fromJson(json.map((k, v) => MapEntry(k, v)));
+  }
+
   /// True when the open project was started because a module was opened with
   /// nothing open, so the module screen can say so in one line.
   bool startedOnOpen = false;

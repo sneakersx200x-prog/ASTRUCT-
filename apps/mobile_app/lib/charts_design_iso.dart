@@ -102,9 +102,7 @@ Future<void> warmChartsDesign(
     // in the parts that are not passed in; an isolate starts with none of it,
     // and a design on defaults is a column for another building.
     if (json != null) {
-      AppState.instance.project = Project.fromJson(
-        json.map((k, v) => MapEntry(k, v)),
-      );
+      AppState.instance.adoptProjectInIsolate(json);
     }
     return convergeColumns(model, overrides: overrides, config: config);
   });

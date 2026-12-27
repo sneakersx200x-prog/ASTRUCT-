@@ -17,6 +17,8 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/project_store.dart';
 
+import 'schedule_materials_fixture.dart';
+
 void main() {
   late Directory tmp;
 
@@ -36,9 +38,13 @@ void main() {
   });
 
   test('opening a project seeds its footings and bumps the revision', () async {
-    // A project with a model and nothing else: the footings are the app's to
-    // seed from it.
+    // A project with a model and a load on it: the footings are the app's to
+    // seed from the chain. Without a load the seeding refuses on purpose - a
+    // row carrying Pu = 0 designs at the 0.50 m minimum and looks like a
+    // design - so a project with nothing entered keeps the starter example,
+    // and this test would be asserting the refusal rather than the open.
     final p = AppState.instance.startProjectIfNone('open project');
+    putHisLoads(p);
     AppState.instance.project = null;
     FootingsProject.resetShared();
     // The default grid is not this project's grid, so the rows that follow can
