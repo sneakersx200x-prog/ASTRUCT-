@@ -503,20 +503,74 @@ class SheetFrame {
   /// Wraps on words, never mid-word, and never returns a line longer than
   /// [maxChars]: a note that runs off the sheet is a note nobody reads to the
   /// end.
+  /// The units a number may not be parted from. A note that ends a line on
+  /// 'ن/مم²' and starts the next on the number it belongs to is a note that has
+  /// been cut through a value.
+  static final RegExp _unit = RegExp(
+    r'^(mm2|mm²|mm|m2|m|kN/m2|kN\.m|kNm|kN|MPa|N|kg|deg|%|'
+    r'ن/مم²|ن/مم2|ك.ن/مم²|ك.ن|ك.ن.م|كجم|مم|مم²|سم|م)[.,;،]?$',
+  );
+
+  /// A line cut where a man reads, not where the character count ran out.
+  ///
+  /// Two rules, and both came off a printed sheet: a number and its unit are one
+  /// word, and a clause ends at its comma. So the words are joined into atoms -
+  /// '30' with 'mm2' after it, '،' hanging on the word before it - and the line
+  /// breaks between atoms; when a break has to fall inside a sentence it falls
+  /// after a comma before it falls anywhere else.
   static List<String> wrap(String s, int maxChars) {
-    final words = s.split(' ');
+    final words = s.split(' ').where((w) => w.isNotEmpty).toList();
+    final atoms = <String>[];
+    for (final w in words) {
+      if (atoms.isEmpty) {
+        atoms.add(w);
+        continue;
+      }
+      final last = atoms.last;
+      final afterNumber = RegExp(r'[0-9٠-٩]$').hasMatch(last);
+      if (_unit.hasMatch(w) && afterNumber) {
+        // The unit stays with its number, as one atom.
+        atoms[atoms.length - 1] = '$last $w';
+      } else if (last.endsWith('،') || last.endsWith(',')) {
+        // A clause's comma hangs on its own clause, so the break falls after it.
+        atoms.add(w);
+      } else {
+        atoms.add(w);
+      }
+    }
+
     final out = <String>[];
     var line = '';
-    for (final w in words) {
-      final next = line.isEmpty ? w : '$line $w';
+    for (var i = 0; i < atoms.length; i++) {
+      final a = atoms[i];
+      final next = line.isEmpty ? a : '$line $a';
       if (next.length > maxChars && line.isNotEmpty) {
-        out.add(line);
-        line = w;
+        // Prefer to break after a comma: look back for the last atom that ends
+        // one, and move everything after it to the next line.
+        final cut = line.lastIndexOf(RegExp(r'[،,] '));
+        if (cut > 0 && cut > line.length ~/ 2) {
+          out.add(line.substring(0, cut + 1));
+          line = '${line.substring(cut + 2)} $a';
+        } else {
+          out.add(line);
+          line = a;
+        }
       } else {
         line = next;
       }
     }
     if (line.isNotEmpty) out.add(line);
+
+    // A last line of one word reads as a stray, so the word before it comes
+    // down with it: the two lines end nearer the same length and nothing is
+    // left hanging on its own.
+    if (out.length >= 2 && !out.last.contains(' ')) {
+      final prev = out[out.length - 2].split(' ');
+      if (prev.length >= 3) {
+        out[out.length - 2] = prev.sublist(0, prev.length - 1).join(' ');
+        out[out.length - 1] = '${prev.last} ${out.last}';
+      }
+    }
     return out;
   }
 
