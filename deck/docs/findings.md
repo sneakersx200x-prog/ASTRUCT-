@@ -1,5 +1,47 @@
 # Findings
 
+What was looked at, what was decided, and why - so the next sweep does not
+re-do the looking.
+
+## One input, one home, one author
+
+Found while working on something else, which is how this kind of thing is
+usually found: the stair's `StairSpaceInput.floorHeightMm` defaults to 3000,
+and the project already carries the same number as `model.storeyHeightM`,
+defaulting to 3.1 m. Two homes for one datum, and they already disagree out of
+the box: a stair on a fresh project prints `STOREY 3.00 m` while the project
+says 3.10.
+
+The project model has the machinery to do this properly: `Project.has(module,
+key)` tells "he entered 12.500" from "the app opened on 12.500", and a number
+computed on a default is a number nobody set. So the storey height belongs to
+the project, the stair reads it, and `additionalRiseMm` stays with the stair
+because it is the stair's own. When the project has no storey height, the stair
+says it cannot compute - it does not take 3000.
+
+Where to look next, in the same module: any field on `StairSpaceInput` that the
+project also holds. `openingLengthMm`, `openingWidthMm`, `unitsPerFloor` and
+`waistMm` are the stair's own; `floorHeightMm` is not.
+
+**Status (2026-12-27):** not mine to fix. `lib/engine/design/stair/stair_space.dart`
+belongs to the stair module's owner and `lib/screens/` to another agent. The
+defect was reported to main and handed on: known, not forgotten.
+
+**The same class, in the report path.** The reports print numbers the project
+may never have been given:
+
+- `lib/state/app_state.dart` reads the model with fallbacks - `floors` 1,
+  `storeyHeightM` 3.1, `columnSideM` 0.50, `beamWidthM` 0.25,
+  `slabThicknessM` 0.14 - and those numbers reach printed sheets.
+- `lib/engine/input/project/project_inputs.dart` takes `aggregateSizeMm` with a
+  fallback of 20 mm, which sets the cover rule.
+
+`Project.has(module, key)` answers "was this entered?", and no report path asks
+it. A sheet that prints a fallback as if it were a design input is the same
+fault as two homes for the storey height, one step further from the source.
+
+# Findings
+
 What was looked at, what was decided, and why — so the next sweep does not
 re-do the looking.
 
@@ -178,23 +220,3 @@ Two causes, and they are not the same fault:
   the feature, in `stair_drawings.dart` - the painter already reads
   `SheetLayer.dim` segments as guides and will draw the dimension again the
   moment they exist.
-
-## One input, one home, one author
-
-Found while working on something else, which is how this kind of thing is
-usually found: the stair's `StairSpaceInput.floorHeightMm` defaults to 3000,
-and the project already carries the same number as `model.storeyHeightM`,
-defaulting to 3.1 m. Two homes for one datum, and they already disagree out of
-the box: a stair on a fresh project prints `STOREY 3.00 m` while the project
-says 3.10.
-
-The project model has the machinery to do this properly: `Project.has(module,
-key)` tells "he entered 12.500" from "the app opened on 12.500", and a number
-computed on a default is a number nobody set. So the storey height belongs to
-the project, the stair reads it, and `additionalRiseMm` stays with the stair
-because it is the stair's own. When the project has no storey height, the stair
-says it cannot compute - it does not take 3000.
-
-Where to look next, in the same module: any field on `StairSpaceInput` that the
-project also holds. `openingLengthMm`, `openingWidthMm`, `unitsPerFloor` and
-`waistMm` are the stair's own; `floorHeightMm` is not.
