@@ -78,6 +78,20 @@ enum ExposureSection {
   final double wMaxMm;
 }
 
+/// The section whose Table 4-12 limit is this number, or null when the number
+/// is not one of the table's four.
+///
+/// A caller that holds a limit rather than a section gets the section only when
+/// the two agree. A limit the table does not print is not rounded to the nearest
+/// section: 0.25 mm is nobody's w_kmax, and calling it section 2 would put a
+/// limit on the page that the code never wrote.
+ExposureSection? exposureSectionFor(double wMaxMm) {
+  for (final s in ExposureSection.values) {
+    if ((s.wMaxMm - wMaxMm).abs() < 1e-9) return s;
+  }
+  return null;
+}
+
 /// What the crack check was given. Every field is required: there is no
 /// default exposure and no assumed steel stress.
 class CrackWidthInput {
@@ -135,8 +149,36 @@ class CrackWidthResult {
     required this.k2,
     required this.notes,
     required this.assumedFromScan,
+    this.steelStressMpa = 0,
+    this.leverArmMm = 0,
+    this.aCefMm2 = 0,
   });
   final double wkMm, wMaxMm, sRmMm, epsSm, rhoR, rhoRho, beta, k1, k2;
+
+  /// The steel stress the width was computed from, and the lever arm it was
+  /// computed on. A caller that prints the width prints these beside it: a
+  /// width with no stress and no arm is a number a reader cannot follow.
+  final double steelStressMpa, leverArmMm;
+
+  /// The effective tension area, b x t_ef, mm2.
+  final double aCefMm2;
+
+  CrackWidthResult copyWith({double? leverArmMm}) => CrackWidthResult(
+    wkMm: wkMm,
+    wMaxMm: wMaxMm,
+    sRmMm: sRmMm,
+    epsSm: epsSm,
+    rhoR: rhoR,
+    rhoRho: rhoRho,
+    beta: beta,
+    k1: k1,
+    k2: k2,
+    notes: notes,
+    assumedFromScan: assumedFromScan,
+    steelStressMpa: steelStressMpa,
+    leverArmMm: leverArmMm ?? this.leverArmMm,
+    aCefMm2: aCefMm2,
+  );
   final List<String> notes;
 
   /// True when a value in this result rests on a reading the scan does not
@@ -218,6 +260,8 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
     k2: k2,
     notes: notes,
     assumedFromScan: true,
+    steelStressMpa: i.steelStressMpa,
+    aCefMm2: acef,
   );
 }
 
@@ -318,5 +362,5 @@ CrackWidthResult crackCheckForRectangularSection({
       sustainedLoad: sustainedLoad,
       axialTension: axialTension,
     ),
-  );
+  ).copyWith(leverArmMm: z);
 }

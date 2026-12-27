@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import '../../input/project/element_fields.dart';
+import '../../input/tools/concrete_modulus.dart';
+import '../../input/tools/crack_width.dart';
 import '../../input/project/project.dart';
 import '../../input/text/l10n.dart';
 
@@ -421,21 +423,40 @@ class PileCapDesign {
     bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
     bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
 
-    // Cracking, his C180 to C189.
+    // Cracking, cl. 4-3-2, through the one module that computes it. This
+    // engine carried the equation four times with a fixed 0.9d lever arm; the
+    // module takes the arm from the cracked section, and the arm it used is
+    // kept here so the sheet prints the number the width was built on.
     asPerMetre = asProvidedX / (i.widthMm / 1000);
-    aCef =
-        1000 *
-        math.min(
-          2.5 * (i.coverMm + i.bottomBarMm / 2),
-          (i.thicknessMm - i.coverMm) / 3,
-        );
-    rhoR = asPerMetre / aCef;
-    sRm = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rhoR;
     momentService = momentX / 1.4;
-    fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
-    epsSm = fs / 200000;
-    wk = 1.7 * sRm * epsSm;
-    crackRatio = wk / i.exposureWmaxMm;
+    exposureSection = exposureSectionFor(i.exposureWmaxMm);
+    final crack = _crackAt(
+      barCount: barsX,
+      diaMm: i.bottomBarMm,
+      momentKnm: momentX,
+    );
+    if (crack == null) {
+      // No section of Table 4-11 carries this limit: there is no width to
+      // compute, and the row says which number stopped it rather than printing
+      // a width against a limit the code does not print.
+      aCef = 0;
+      rhoR = 0;
+      sRm = 0;
+      fs = double.nan;
+      epsSm = 0;
+      wk = double.nan;
+      leverArmMm = double.nan;
+      crackRatio = double.nan;
+    } else {
+      aCef = crack.aCefMm2;
+      rhoR = crack.rhoR;
+      sRm = crack.sRmMm;
+      fs = crack.steelStressMpa;
+      epsSm = crack.epsSm;
+      wk = crack.wkMm;
+      leverArmMm = crack.leverArmMm;
+      crackRatio = crack.wkMm / i.exposureWmaxMm;
+    }
 
     // Strut and tie, his C150 to C156: geometry and statics only.
     strutArmX = math.max(
@@ -599,7 +620,12 @@ class PileCapDesign {
       fs,
       epsSm,
       wk,
-      crackRatio;
+      crackRatio,
+      leverArmMm;
+
+  /// The section of Table 4-11 the cap's exposure limit stands for, or null
+  /// when the limit entered is not one of the table's four.
+  ExposureSection? exposureSection;
 
   late final double strutArmX, strutArmY, strutArm, tanTheta, thetaDeg;
   late final double tensionKn, compressionKn;
@@ -694,21 +720,18 @@ class PileCapDesign {
           2.5 * (i.coverMm + dia / 2),
           (i.thicknessMm - i.coverMm) / 3,
         );
-    final a = 1.7 * momentService * 1e6 / (200000 * 0.9 * depth);
-    final disc =
-        2500 * a * a +
-        4 * i.exposureWmaxMm * a * (0.1 * dia * acef * i.lengthMm / 1000);
-    final asCrack = (50 * a + math.sqrt(disc)) / (2 * i.exposureWmaxMm);
+    final asCrack = _asForCrackFor(dia, momentService * 1.4);
     final asGovern = math.max(asX, asCrack);
     final bars = (asGovern / _barArea(dia)).ceil();
     final spacing = bars <= 1 ? 0.0 : (i.lengthMm - 2 * i.coverMm) / (bars - 1);
     final provided = bars * _barArea(dia);
     final wk =
-        1.7 *
-        (50 +
-            0.25 * 0.8 * 0.5 * dia / ((provided / i.lengthMm * 1000) / acef)) *
-        ((momentService * 1e6) / (provided * 0.9 * depth)) /
-        200000;
+        _crackAt(
+          barCount: bars,
+          diaMm: dia,
+          momentKnm: momentService * 1.4,
+        )?.wkMm ??
+        double.nan;
     final ld = 1.0 * 0.75 * 1.0 * (i.fy! / i.gammaS) / (4 * fBu) * dia;
     final ldAdopted = math.max(ld, 40 * dia);
     return PileCapBarOption(
@@ -768,20 +791,88 @@ class PileCapDesign {
         (1 - math.sqrt(1 - ratio));
   }
 
+  /// The crack width of this cap with [barCount] bars of [diaMm], by the one
+  /// module that computes it, or null when the exposure limit is not a section
+  /// of Table 4-11 or the grades are missing.
+  CrackWidthResult? _crackAt({
+    required int barCount,
+    required double diaMm,
+    required double momentKnm,
+  }) {
+    final section = exposureSectionFor(i.exposureWmaxMm);
+    if (section == null || i.fcu == null || i.fy == null) return null;
+    if (barCount <= 0) return null;
+    return crackCheckForRectangularSection(
+      section: section,
+      bMm: i.widthMm,
+      hMm: i.thicknessMm,
+      coverMm: i.coverMm,
+      barDiaMm: diaMm,
+      barCount: barCount,
+      fcu: i.fcu!,
+      fy: i.fy!,
+      serviceMomentKnm: momentKnm / 1.4,
+      ecMpa: ecMpaFromCode(fcu: i.fcu!),
+    );
+  }
+
+  /// The steel a cap needs for the crack width alone, as the smallest bar count
+  /// whose width is inside the limit.
+  ///
+  /// This used to be a closed form derived from the same equation written out
+  /// by hand. It is a search on the module's own forward function now: one
+  /// equation, and the inverse cannot drift away from it.
+  /// The crack steel for a candidate diameter: the same search, on the same
+  /// function, with the diameter the option is testing.
+  double _asForCrackFor(double diaMm, double momentKnm) {
+    final section = exposureSectionFor(i.exposureWmaxMm);
+    if (section == null) return 0;
+    final wMax = section.wMaxMm;
+    final area = _barArea(diaMm);
+    var lo = 1;
+    var hi = 400;
+    final atTop = _crackAt(barCount: hi, diaMm: diaMm, momentKnm: momentKnm);
+    if (atTop == null) return 0;
+    if (atTop.wkMm > wMax) return hi * area;
+    while (lo < hi) {
+      final mid = (lo + hi) ~/ 2;
+      final r = _crackAt(barCount: mid, diaMm: diaMm, momentKnm: momentKnm);
+      if ((r?.wkMm ?? double.infinity) <= wMax) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    return lo <= 1 ? 0 : lo * area;
+  }
+
   double _asForCrack(double momentKnm) {
-    final ms = momentKnm / 1.4;
-    final a = 1.7 * ms * 1e6 / (200000 * 0.9 * flexureDepth);
-    final wmax = i.exposureWmaxMm;
-    final acef =
-        1000 *
-        math.min(
-          2.5 * (i.coverMm + i.bottomBarMm / 2),
-          (i.thicknessMm - i.coverMm) / 3,
-        );
-    final disc =
-        2500 * a * a +
-        4 * wmax * a * (0.1 * i.bottomBarMm * acef * i.widthMm / 1000);
-    return (50 * a + math.sqrt(disc)) / (2 * wmax);
+    final section = exposureSectionFor(i.exposureWmaxMm);
+    if (section == null) return 0;
+    final wMax = section.wMaxMm;
+    final area = _barArea(i.bottomBarMm);
+    var lo = 1;
+    var hi = 400;
+    final atTop = _crackAt(barCount: hi, diaMm: i.bottomBarMm, momentKnm: momentKnm);
+    if (atTop == null) return 0;
+    if (atTop.wkMm > wMax) {
+      // Even 400 bars leave the width outside the limit: hand back the top of
+      // the range rather than a number the search did not find.
+      return hi * area;
+    }
+    while (lo < hi) {
+      final mid = (lo + hi) ~/ 2;
+      final r = _crackAt(barCount: mid, diaMm: i.bottomBarMm, momentKnm: momentKnm);
+      if ((r?.wkMm ?? double.infinity) <= wMax) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    // One bar already holds the limit: the section is at or below its cracking
+    // moment, and the crack check asks for no steel at all. Returning one bar's
+    // area here would be a requirement invented by the search's floor.
+    return lo <= 1 ? 0 : lo * area;
   }
 
   double _minSpacing() {
@@ -969,14 +1060,15 @@ PileCapResult? designPileCap(PileCapInput input) {
   // His C271: the crack width this cap would have had if it were sized on the
   // flexure alone, which is the reason the crack check governs the bar size.
   final flexBars = (d.asX / barArea(input.bottomBarMm)).ceil();
-  final flexProvided = flexBars * barArea(input.bottomBarMm);
-  final flexPerM = flexProvided / input.lengthMm * 1000;
-  final flexRhoTerm = 0.1 * input.bottomBarMm / (flexPerM / d.aCef);
   final wkFlexureOnly =
-      1.7 *
-      (50 + flexRhoTerm) *
-      ((d.momentService * 1e6) / (flexProvided * 0.9 * d.flexureDepth)) /
-      200000;
+      d
+          ._crackAt(
+            barCount: flexBars,
+            diaMm: input.bottomBarMm,
+            momentKnm: d.momentService * 1.4,
+          )
+          ?.wkMm ??
+      double.nan;
 
   final asTop = 0.0010 * 1000 * input.thicknessMm;
 
