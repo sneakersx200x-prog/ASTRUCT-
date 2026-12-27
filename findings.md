@@ -18,6 +18,11 @@ day:
    printed without the `f_cu`, `f_y` or span it came from is not a number, it is
    a guess with a decimal point.
 
+A fifth, found while fixing the third: **a ratio on an assumed base is not a
+measurement.** The panel row prints `L/t = L_eff / t` only where the effective
+span is measured; on an assumed span the same arithmetic produces a number that
+looks checked and never was.
+
 Each entry below is one instance, with where it lives and what it costs.
 
 Every entry is a fact found while clearing the red suite, with where it lives and
