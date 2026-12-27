@@ -122,6 +122,14 @@ const String kSeismicCaseRefusal =
     'frame, so the column is not designed on gravity alone: the seismic moment '
     'is what a column in a swaying building is designed for.';
 
+/// The lap a column's bars carry from one storey to the next, m per bar.
+///
+/// His sheet adds 0.6 m a bar at each floor and the clause's lap is longer, so
+/// the larger is what the bar is cut at. It is a named constant because the
+/// quantity splits the column's steel into the bar and its lap, and a second
+/// 1.04 written somewhere else would be a second answer.
+const double kColumnLapPerBarM = 1.04;
+
 class ColumnsConfig {
   const ColumnsConfig({
     // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
@@ -733,6 +741,15 @@ class ColumnGroupResult {
   final double mainSteelKg;
   final double stirrupSteelKg;
   final double steelKg;
+
+  /// The column's own bars over the group's height, with no lap: what the
+  /// quantity prints as the main steel, kg.
+  double get mainNetKg =>
+      barCount * groupHeightM * barDiaMm * barDiaMm / 162.2;
+
+  /// The lap that [mainSteelKg] carries and [mainNetKg] does not, kg: the
+  /// storey-to-storey splice, cut at [kColumnLapPerBarM] a bar.
+  double get lapKg => mainSteelKg - mainNetKg;
   final double concreteM3;
   final double barDiaMm;
   final double stirrupDiaMm;
@@ -1324,10 +1341,9 @@ class ColumnsDesign {
       );
       final stirrupCount = tie.count;
       final cutLength = tie.cutLengthM;
-      const lapMm = 1040.0;
       final mainKg =
           bx *
-          (height[i] + math.max(0.6, lapMm / 1000)) *
+          (height[i] + kColumnLapPerBarM) *
           c.barDiaMm *
           c.barDiaMm /
           162.2;

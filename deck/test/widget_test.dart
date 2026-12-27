@@ -47,7 +47,8 @@ void main() {
       expect(find.text('Start'), findsOneWidget);
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
-      expect(find.text('Dashboard'), findsWidgets);
+      // The page's own title: the results board, not the nav item's word.
+      expect(find.text('Results board'), findsWidgets);
       expect(tester.takeException(), isNull);
     }
   });

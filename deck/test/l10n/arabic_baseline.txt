@@ -534,6 +534,44 @@ lib/engine/design/loads/loads_engine.dart	const slabs = 'البلاطات Slabs'
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-74'),
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-75'),
 lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-هـ', page: '4-75'),
+lib/engine/design/quantities/concrete_quantities.dart	'${unsized.length} من ${lines.length} خط كمرة بلا مقطع مصمَّم، فلا كمرة '
+lib/engine/design/quantities/concrete_quantities.dart	'المشروع لم يضع قاعدة خازوقية، فلا خرسانة محسوبة لها',
+lib/engine/design/quantities/concrete_quantities.dart	'الموديل ليس فيه خط كمرة',
+lib/engine/design/quantities/concrete_quantities.dart	'تُحسب: ${unsized.map((l) => l.name).join("، ")}',
+lib/engine/design/quantities/concrete_quantities.dart	'سماكة البلاطة غير مُدخلة',
+lib/engine/design/quantities/concrete_quantities.dart	'ضغط التحمّل غير مُدخل',
+lib/engine/design/quantities/concrete_quantities.dart	'لا عمود مصمَّم: المشروع بلا أدوار، أو الإطار لم يصل إلى عمود',
+lib/engine/design/quantities/concrete_quantities.dart	'لا قاعدة مصمَّمة: الأعمدة التي تقف عليها ليس لها تصميم بعد، أو '
+lib/engine/design/quantities/concrete_quantities.dart	'لا قاعدة مصمَّمة، فلا نظافة تحتها',
+lib/engine/design/quantities/concrete_quantities.dart	: tpl('the plan has no area yet', 'المسقط ليس له مساحة بعد', const []),
+lib/engine/design/quantities/member_inventory.dart	'${notRepresented.isEmpty ? '' : 'not represented in the model, so not counted at all: ${notRepresented.map((e) => e.label).join('، ')}'}',
+lib/engine/design/quantities/member_inventory.dart	'${notRepresented.isEmpty ? '' : 'غير ممثَّل في الموديل فلا يُحسب أصلاً: ${notRepresented.map((e) => e.label).join('، ')}'}',
+lib/engine/design/quantities/member_inventory.dart	'${short.isEmpty ? '' : 'short: ${short.map((e) => e.label).join('، ')}. '}'
+lib/engine/design/quantities/member_inventory.dart	'${short.isEmpty ? '' : 'ناقص: ${short.map((e) => e.label).join('، ')}. '}'
+lib/engine/design/quantities/member_inventory.dart	'الموديل فيه خلية السلم والمحرك يصمّم قلبة، لكن لا سلم يُبنى من الموديل '
+lib/engine/design/quantities/member_inventory.dart	'الموديل ليس فيه عنصر له، فلا يُحسب منه شيء هنا',
+lib/engine/design/quantities/member_inventory.dart	'الموديل: ${notRepresented.length}',
+lib/engine/design/quantities/member_inventory.dart	'داخل الأعمدة: المجموعة السفلية تمتد من القاعدة لأعلى',
+lib/engine/design/quantities/member_inventory.dart	'محسوب: ${counted.length} عناصر · ناقص: ${short.length} · غير ممثَّل في '
+lib/engine/design/quantities/member_inventory.dart	'ولا يصل إلى الحصر',
+lib/engine/design/quantities/quantity_board.dart	'${beams.counted.toStringAsFixed(3)} م3 محسوبة تحت البلاطة و'
+lib/engine/design/quantities/quantity_board.dart	'${diff.toStringAsFixed(3)} م3 هو هذا الشريط ويخصّ عضواً واحداً: الكمرات '
+lib/engine/design/quantities/quantity_board.dart	'${full.toStringAsFixed(3)} م3 بعمقها كله. و$same أرقامها واحدة في '
+lib/engine/design/quantities/quantity_board.dart	'الإجمالي ناقص: ${missing.length} من ${parts.length} عنصراً غير محسوب، '
+lib/engine/design/quantities/quantity_board.dart	'الافتراضي، ومبنى الشيت نفسه لسه محتاج توصيل',
+lib/engine/design/quantities/quantity_board.dart	'البلاطة بمساحتها كاملة وكل كمرة بعمقها كله، فيُعدّ شريط البلاطة فوق كل '
+lib/engine/design/quantities/quantity_board.dart	'السطر',
+lib/engine/design/quantities/quantity_board.dart	'السطور فوق، مجموعة؛ وكل عنصر في المبنى محسوب',
+lib/engine/design/quantities/quantity_board.dart	'الطريقتين فلا تضيف شيئاً للفرق. والمقياس تحت البلاطة هو الصح: البلاطة '
+lib/engine/design/quantities/quantity_board.dart	'المحرك لا يصمّم كمرات ربط: الموديل لا يحمل هذه العائلة، فلا حديد '
+lib/engine/design/quantities/quantity_board.dart	'تحت البلاطة. والأعمدة والقواعد والنظافة بأرقام تصاميمها في الطريقتين',
+lib/engine/design/quantities/quantity_board.dart	'تحمل الشريط أصلاً، وطريقة الشيت تعدّه مرتين. والمقارنة على الموديل '
+lib/engine/design/quantities/quantity_board.dart	'عمق الكمرات تحت البلاطة، فيُعدّ الشريط فوق كل كمرة مرة واحدة. والفرق كله '
+lib/engine/design/quantities/quantity_board.dart	'فالمجموع أقل منها — $names',
+lib/engine/design/quantities/quantity_board.dart	'كمرة في البلاطة ومرة أخرى في الكمرة: الكمرات ${full.toStringAsFixed(3)} '
+lib/engine/design/quantities/quantity_board.dart	'م3 بهذه الطريقة مقابل ${beams.counted.toStringAsFixed(3)} م3 محسوبة '
+lib/engine/design/quantities/quantity_board.dart	'يُحسب لها. والشيت فيه 622.50 كجم لكمرات الربط، وهذا هو كل هذا '
+lib/engine/design/quantities/quantity_board.dart	final names = missing.map((p) => p.label).join('، ');
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
 lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
@@ -1318,28 +1356,6 @@ lib/screens/dashboard/plan_card.dart	final String mm = ar ? 'مم' : 'mm';
 lib/screens/dashboard/plan_card.dart	subtitle: context.tr('Typical floor · $size m', 'دور متكرر · $size م'),
 lib/screens/dashboard/plan_card.dart	title: context.tr('Structural plan', 'المسقط الإنشائي'),
 lib/screens/dashboard/plan_card.dart	tooltip: context.tr('Not to scale', 'غير مرسوم بمقياس'),
-lib/screens/dashboard_screen.dart	'أداة تصميم أولي، وليست موافقة تنفيذ. © ${Sample.designerAr}',
-lib/screens/dashboard_screen.dart	? '${Sample.cementT.toStringAsFixed(1)} طن · شيكارة 50 كجم'
-lib/screens/dashboard_screen.dart	? '${Sample.concretePerM2.toStringAsFixed(3)} م³ لكل م² مبني'
-lib/screens/dashboard_screen.dart	? '${Sample.projectAr}${narrow ? '\n' : ' · '}${Sample.floors} أدوار · $size م · ${fmtDate(Sample.dateValue, isAr: ar)}'
-lib/screens/dashboard_screen.dart	? '${Sample.sandByUse.first.value.toStringAsFixed(1)} م³ للخرسانة'
-lib/screens/dashboard_screen.dart	? '${Sample.steelPerM3.toStringAsFixed(1)} كجم/م³ · ${Sample.steelPerM2.toStringAsFixed(1)} كجم/م²'
-lib/screens/dashboard_screen.dart	? 'رمل : زلط = 1 : ${gravelRatio.toStringAsFixed(2)}'
-lib/screens/dashboard_screen.dart	context.tr('Dashboard', 'لوحة النتائج'),
-lib/screens/dashboard_screen.dart	label: ar ? 'الأسمنت' : 'Cement',
-lib/screens/dashboard_screen.dart	label: ar ? 'الخرسانة المسلحة' : 'RC concrete',
-lib/screens/dashboard_screen.dart	label: ar ? 'الرمل' : 'Sand',
-lib/screens/dashboard_screen.dart	label: ar ? 'الزلط / الدولوميت' : 'Gravel / dolomite',
-lib/screens/dashboard_screen.dart	label: ar ? 'الطوب' : 'Bricks',
-lib/screens/dashboard_screen.dart	label: ar ? 'حديد التسليح' : 'Reinforcing steel',
-lib/screens/dashboard_screen.dart	sub: ar ? '$extPct% خارجي · $intPct% قواطيع' : '$extPct% ext. · $intPct% int.',
-lib/screens/dashboard_screen.dart	text: context.tr('${Sample.numericFailures} numeric failures', 'لا فشل عددي'),
-lib/screens/dashboard_screen.dart	text: context.tr('Live QA ${Sample.qa}', 'فحص حي ${Sample.qa}'),
-lib/screens/dashboard_screen.dart	text: context.tr('Review required · ${Sample.reviewCount}', 'مراجعة مطلوبة · ${Sample.reviewCount}'),
-lib/screens/dashboard_screen.dart	unit: ar ? 'شيكارة' : 'bags',
-lib/screens/dashboard_screen.dart	unit: ar ? 'طن' : 't',
-lib/screens/dashboard_screen.dart	unit: ar ? 'طوبة' : 'pcs',
-lib/screens/dashboard_screen.dart	unit: ar ? 'م³' : 'm³',
 lib/screens/inputs_screen.dart	'الأرقام من محرك الركام على مدخلات المشروع، وكل صف بيقول بنده وصفحته.',
 lib/screens/inputs_screen.dart	: 'ناقص: ${covers.unset.join(' · ')}',
 lib/screens/inputs_screen.dart	? 'كل قيم الغطاء موجودة في المشروع'
@@ -1370,7 +1386,6 @@ lib/shell/bottom_nav.dart	_BItem('columns', Icons.view_column_outlined, 'Design'
 lib/shell/bottom_nav.dart	_BItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'النتائج', <String>['dashboard']),
 lib/shell/bottom_nav.dart	_BItem('inputs', Icons.tune, 'Inputs', 'المدخلات', <String>['inputs', 'layout', 'loads']),
 lib/shell/bottom_nav.dart	_BItem('reports', Icons.description_outlined, 'Reports', 'التقارير', <String>['reports', 'tables']),
-lib/shell/sidebar.dart	? '${Sample.floors} أدوار · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} م'
 lib/shell/sidebar.dart	ar ? 'ع' : 'AM',
 lib/shell/sidebar.dart	ar ? 'م. عبدالرحمن ممدوح' : 'Eng. Abdelrahman M.',
 lib/shell/sidebar.dart	context.tr('Designer', 'المهندس المصمم'),
