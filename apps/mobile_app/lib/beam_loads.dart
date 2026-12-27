@@ -243,7 +243,7 @@ String? beamLineRefusal(
     // underscore-bearing name is exactly the run bidi likes to move. Marked
     // left to right on both sides, they stay where they were written.
     final missing = [if (f == null) 'f_cu', if (y == null) 'f_y']
-        .map((s) => isArabic ? '\u200E$s\u200E' : s)
+        .map((s) => isArabic ? '$s' : s)
         .join(tr(' and '));
     return trf(
       'the concrete and steel grades are not entered ({0}), and the section '

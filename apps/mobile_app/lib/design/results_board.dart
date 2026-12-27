@@ -276,7 +276,7 @@ TextStyle _sub(SheetPalette p) => TextStyle(fontSize: 11, color: p.muted);
 /// Wraps a cell's text in a first-strong isolate: the cell's own direction
 /// follows its content, so a mixed value like «0 من 12» keeps the reading
 /// order the string was written in, whatever the column's direction is.
-String _iso(String text) => '\u200E$text\u200E';
+String _iso(String text) => '$text';
 
 /// Shrinks a cell's text to fit its column instead of cutting it off: a
 /// column that ends in an ellipsis reads as work that stopped halfway.

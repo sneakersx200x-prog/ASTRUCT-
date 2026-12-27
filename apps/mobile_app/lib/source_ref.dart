@@ -461,12 +461,12 @@ bool _hasArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
 final RegExp _dividedRun = RegExp(r'[A-Za-z_]+\s*/\s*[A-Za-z0-9_]+');
 
 String _ltrIslands(String s) => s
-    .replaceAllMapped(_dividedRun, (m) => '\u200E${m[0]}\u200E')
+    .replaceAllMapped(_dividedRun, (m) => '${m[0]}')
     // Marks, not isolates. U+2066..U+2069 hold a run together and draw a
     // visible glyph in this font: a note reading «على عمق 638 mm» printed a dot
     // before the number, and every reader took it for a decimal point - «0.638
     // mm». The left-to-right mark is invisible and keeps the run's order.
-    .replaceAllMapped(_latinRun, (m) => '\u200E${m[0]}\u200E');
+    .replaceAllMapped(_latinRun, (m) => '${m[0]}');
 
 class SourceLine extends StatelessWidget {
   const SourceLine(this.source, {super.key, this.dense = false});

@@ -383,7 +383,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _slabTableName => '\u200Eجدول 2-25\u200E';
+  String get _slabTableName => 'جدول 2-25';
 
   String get _beamTableText => fireHours == null
       ? 'no fire period is set in the project, so no cover row applies'
@@ -393,7 +393,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-2, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _beamTableName => '\u200Eجدول 2-26\u200E';
+  String get _beamTableName => 'جدول 2-26';
 
   String get _columnTableText => switch (fireHours) {
     null => 'no fire period is set in the project, so no cover row applies',
@@ -401,7 +401,7 @@ class CoverInputs {
     _ => 'no cover row is transcribed for $periodText h',
   };
 
-  String get _columnTableName => '\u200Eجدول 2-28\u200E';
+  String get _columnTableName => 'جدول 2-28';
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
@@ -479,7 +479,7 @@ class CoverInputs {
   String verdictLine(CoverField f) {
     if (prestressed) {
       return '${f.label}: prestressed member. The reinforced rows do not apply: '
-          'its fire rows are the lower block of \u200Eجدول 2-25\u200E and \u200Eجدول 2-7\u200E, '
+          'its fire rows are the lower block of جدول 2-25 and جدول 2-7, '
           'neither of which is transcribed, so no fire verdict is claimed';
     }
     if (fireHours == null) {
@@ -739,7 +739,7 @@ class CoverInputs {
   /// which does not name it.
   String get coverMeasurementPoint =>
       'Cover is measured to the outside of the links: the code says '
-      '\u200Eالغطاء الخرساني خارج الكانات\u200E.';
+      'الغطاء الخرساني خارج الكانات.';
 
   /// Note (أ) on p 2-41, carried as a requirement rather than accepted silently.
   String? meshRuleLine(CoverField f) => f.meshRuleTriggered

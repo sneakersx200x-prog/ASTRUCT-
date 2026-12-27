@@ -67,6 +67,19 @@ void main() {
       // is about sentences - a key that reads as one, or is long enough that it
       // can only be one.
       final key = entry.key.trim();
+      // A key that ends on a function word is a label, however long: "the
+      // least of" is a column heading waiting for its number, and «الأقل من»
+      // is the whole of it. The English is the evidence, not the length.
+      const englishDangling = {
+        'of', 'the', 'to', 'in', 'at', 'from', 'for', 'with', 'and', 'by',
+        'on', 'a', 'an',
+      };
+      final lastEnglish = key
+          .split(RegExp(r'\s+'))
+          .last
+          .replaceAll(RegExp(r'[^A-Za-z]'), '')
+          .toLowerCase();
+      if (englishDangling.contains(lastEnglish)) continue;
       final sentence = key.endsWith('.') || key.length >= 40;
       if (!sentence) continue;
       final last = _lastWord(value);

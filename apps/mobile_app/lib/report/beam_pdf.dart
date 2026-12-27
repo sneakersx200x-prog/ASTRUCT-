@@ -427,7 +427,7 @@ class BeamPdfReport {
   static List<pw.Widget> _runs(ReportFonts f, String text) {
     final clean = text
         .replaceAll('\u2069', '')
-        .replaceAll('\u200E', '')
+        .replaceAll('', '')
         .replaceAll('\u200f', '')
         .replaceAll('\u200e', '');
     final m = RegExp(r'[\u0600-\u06FF][\u0600-\u06FF\u0660-\u06690-9\-.,()\s]*')

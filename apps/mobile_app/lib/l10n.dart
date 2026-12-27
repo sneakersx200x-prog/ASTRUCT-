@@ -401,7 +401,7 @@ const Map<String, String> _ar = {
   'in the joint': 'في الوصلة',
   'Longitudinal bars': 'حديد طولي',
   'Hoops and stirrups': 'كانات وأساور',
-  'Dimensions and cover': 'الأبعاد والغطا',
+  'Dimensions and cover': 'الأبعاد والغطاء',
   '6-8-2-2-3 · THE COLUMN AT THE JOINT': '6-8-2-2-3 · العمود عند الوصلة',
   '6-8-2-3-2 · THE COLUMN AT THE JOINT': '6-8-2-3-2 · العمود عند الوصلة',
   'CODE, p.6-66': 'الكود، ص. 6-66',

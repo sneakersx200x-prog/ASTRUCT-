@@ -37,6 +37,8 @@ lib/combination_engine.dart
 lib/combined_footing_cells.dart
 lib/combined_footing_guide.dart
 lib/combined_footing_screen.dart
+lib/concrete_modulus.dart
+lib/coupling_beam_engine.dart
 lib/cover_inputs.dart
 lib/cover_text.dart
 lib/crack_width.dart
@@ -56,6 +58,7 @@ lib/design/widgets.dart
 lib/development_length.dart
 lib/dxf/footing_dxf.dart
 lib/ec_modulus.dart
+lib/ecp_modulus.dart
 lib/equation_rows.dart
 lib/error_log_screen.dart
 lib/eval/beam_sheet.dart
@@ -82,6 +85,7 @@ lib/influence/frame_model.dart
 lib/influence/frame_painter.dart
 lib/influence/frame_solver.dart
 lib/influence/frame_system.dart
+lib/influence/frame_view.dart
 lib/influence/hall_frame.dart
 lib/influence/hall_frame_elevation.dart
 lib/influence/hall_frame_view.dart
@@ -116,7 +120,9 @@ lib/panelled_screen.dart
 lib/pending_clauses.dart
 lib/pile_cap_engine.dart
 lib/pile_cap_screen.dart
+lib/plan_editor/plan_editor_screen.dart
 lib/plan_editor/plan_legend.dart
+lib/plan_editor/plan_members_panel.dart
 lib/plan_screen.dart
 lib/port_notice.dart
 lib/portal_frame_drawing.dart
@@ -138,6 +144,7 @@ lib/reports_screen.dart
 lib/ribbed_guide.dart
 lib/ribbed_screen.dart
 lib/ribbed_slab.dart
+lib/seismic_citation.dart
 lib/seismic_detailing.dart
 lib/seismic_engine.dart
 lib/seismic_frame_geometry.dart
@@ -157,8 +164,10 @@ lib/slabs_screen.dart
 lib/source_ref.dart
 lib/spacing_check.dart
 lib/stair_cover.dart
+lib/stair_deflection.dart
 lib/stair_detailing.dart
 lib/stair_drawings.dart
+lib/stair_engine.dart
 lib/stair_guide.dart
 lib/stairs_guide.dart
 lib/stiffness_note_text.dart
@@ -173,11 +182,8 @@ lib/waffle_guide.dart
 lib/wall_engine.dart
 lib/wall_guide.dart
 lib/wall_guide_screen.dart
+lib/wall_seismic_demand.dart
 lib/walls_engine.dart
 lib/walls_screen.dart
 lib/wind_case.dart
 lib/wind_tables.dart
-lib/concrete_modulus.dart
-lib/plan_editor/plan_editor_screen.dart
-lib/stair_deflection.dart
-lib/stair_engine.dart

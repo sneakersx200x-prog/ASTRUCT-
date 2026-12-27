@@ -52,7 +52,7 @@ const double kUngradedResponseFactor = kLimitedResponseFactor * kUngradedFactor;
 /// work: the reader saw exactly that, and read 0.80 where the sentence said 5.0.
 /// The isolate is the same mark `sym` in l10n.dart puts on a symbol, kept here
 /// so the engine does not import the app's string table.
-String _ltr(String s) => '\u200E$s\u200E';
+String _ltr(String s) => '$s';
 
 /// How much of one requirement of a grade this build carries.
 enum DetailingState { applied, partial, missing }

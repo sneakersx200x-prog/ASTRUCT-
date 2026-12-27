@@ -13,6 +13,11 @@ const exceptions = <String>{
   // The Arabic percent sign in a formatted number: the screen is already
   // Arabic there and the sign is part of the figure, not of a sentence.
   '\u066a',
+  // The clause's own item letter and its ordinal: the code prints «بند ج» and
+  // «فقرة ٣», and the English sentence quotes the same letter rather than
+  // inventing a Latin one for a clause the reader will look up in Arabic.
+  'ج',
+  '٣',
 };
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
