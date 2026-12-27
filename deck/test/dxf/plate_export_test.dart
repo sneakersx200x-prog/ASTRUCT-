@@ -138,9 +138,8 @@ void main() {
       // divided back.
       final u = composer.frame.unitsPerMm;
       final cellW = (a.right - a.left) / u;
-      final cellH = (a.top - a.bottom - composer.frame.u(3.5) -
-              composer.frame.u(8)) /
-          u;
+      final cellH =
+          (a.top - a.bottom - composer.frame.u(composer.labelBlockMm)) / u;
       final fits = (e.maxX - e.minX) / finer.denominator <= cellW &&
           (e.maxY - e.minY) / finer.denominator <= cellH;
       expect(fits, isFalse,
