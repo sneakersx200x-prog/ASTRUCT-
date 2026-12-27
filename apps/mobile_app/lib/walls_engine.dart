@@ -983,7 +983,10 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         't',
-        't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم',
+        pickText(
+            't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم',
+            't = ${fmt(i.t, 0)} mm - ${i.t >= minThickness ? "at least" : "under"} the minimum ${fmt(minThickness, 0)} mm',
+          ),
         StepBasis.code,
       ),
     );
@@ -1015,8 +1018,11 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'slender',
-        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}'
+        pickText(
+            'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}'
             '${i.braced ? " · الحدود دي لحدود الحوائط المقيّدة جانبياً، والتقييد هنا مدخلاتك (bracing = ١) — وشرط البند 6-5-1 فقرة ٣ على p.6-58 (تصميم الحوائط لتحمل ٢٫٥٪ من إجمالي الأحمال الرأسية للمبنى كأحمال أفقية) مش مطبق في المحرك" : ""}',
+            'λt = (k·H) / t = ${fmt(lambda)} - ${isShort ? "a short wall, under the limit ${fmt(limitShort, 0)}" : "a slender wall: λt ≥ the limit ${fmt(limitShort, 0)}"}',
+          ),
         StepBasis.code,
       ),
     );
@@ -1025,7 +1031,10 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'k',
-        'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "6-54 (أكثر من دعامة)" : "6-55 (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
+        pickText(
+            'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "6-54 (أكثر من دعامة)" : "6-55 (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
+            'k = ${fmt(k, 2)} - from ${i.support == Support.multiple ? "6-54 (more than one support)" : "6-55 (one support)"}, H / Lf = ${fmt(i.hw / i.lw, 2)}',
+          ),
         StepBasis.code,
       ),
     );
