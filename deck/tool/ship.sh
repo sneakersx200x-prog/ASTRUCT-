@@ -18,6 +18,10 @@ H=$(git rev-parse --short HEAD)
 B="/tmp/ship-$H.bundle"
 git bundle create "$B" "$BASE..HEAD" >/dev/null
 git bundle verify "$B" >/dev/null
-ls -la "$B"
+# The copy that gets attached is made here, from the file that was just verified,
+# and named by the same variable: a bundle assembled by hand is how a stale one
+# left this box twice.
+cp "$B" /downloads/
+ls -la "$B" "/downloads/$(basename "$B")"
 echo "HEAD=$H"
 echo "BASE=$BASE"
