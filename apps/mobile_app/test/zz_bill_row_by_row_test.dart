@@ -26,7 +26,7 @@ import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footing_engine.dart';
 
-import 'results_project_fixture.dart';
+import 'steel_bill_fixture.dart';
 
 void main() {
   test('print the bill, row by row', () {
