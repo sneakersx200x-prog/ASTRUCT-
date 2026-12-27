@@ -53,10 +53,16 @@ void drawLabel(
         fontSize: size,
         // the canvas does not fall back on its own: without this an Arabic
         // word inside a label comes out as boxes
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic', 'NotoSansMath'],
         fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       ),
     ),
-    textDirection: TextDirection.ltr,
+    // An Arabic label reads right to left; a number inside it keeps its own
+    // direction from the run, not from the paragraph.
+    textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(text)
+        ? TextDirection.rtl
+        : TextDirection.ltr,
     textAlign: align,
   )..layout();
   var dx = at.dx;
