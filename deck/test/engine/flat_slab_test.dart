@@ -22,6 +22,7 @@ FlatSlabInput slab({
   double? panelDepth,
   double? panelWidth,
   bool circular = false,
+  double storeyHeight = 3.0,
 }) => FlatSlabInput(
   spanXM: spanX,
   spanYM: spanY,
@@ -43,6 +44,7 @@ FlatSlabInput slab({
   dropPanelDepthMm: panelDepth,
   dropPanelWidthMm: panelWidth,
   circularColumn: circular,
+  storeyHeightM: storeyHeight,
 );
 
 void main() {
@@ -116,7 +118,8 @@ void main() {
     });
   });
 
-  test('6-2-5-2-b: the column is a twentieth of the panel, a fifteenth of the storey or 300', () {
+  test('6-2-5-2-b, p.6-18: the larger of Ln/20, the storey 1/15 and 200 mm', () {
+    // A 6 m span gives Ln/20 = 300, which governs over the 200 mm floor.
     final r = flatSlabDesign(slab(column: 400));
     final check = r.checks.firstWhere((c) => c.name == 'column dimension');
     expect(check.limit, closeTo(300, 1e-9));
@@ -127,6 +130,19 @@ void main() {
       small.checks.firstWhere((c) => c.name == 'column dimension').state,
       FlatSlabState.fail,
     );
+
+    // A 4 m span gives Ln/20 = 200 and a 2.8 m storey gives 187: the floor is
+    // 200 mm, so a 250 mm column passes. It failed while the floor was 300,
+    // which is the number this engine used to carry - and a refusal of a
+    // compliant column is a wrong reading, not a conservative one.
+    final short = flatSlabDesign(
+      slab(spanX: 4, spanY: 4, column: 250, storeyHeight: 2.8),
+    );
+    final shortCheck = short.checks.firstWhere(
+      (c) => c.name == 'column dimension',
+    );
+    expect(shortCheck.limit, closeTo(200, 1e-9));
+    expect(shortCheck.state, FlatSlabState.pass);
   });
 
   test(
@@ -172,15 +188,15 @@ void main() {
       reason: '3 x 3 panels, 6 by 5 m, live 3 against dead 5',
     );
 
-    // Two rows, a 6 by 4 panel and a live load over 4 kN/m2.
-    final bad = flatSlabDesign(slab(panelsX: 2, spanY: 4, live: 4.5));
+    // Two rows, a 6 by 4 panel, and a live load over twice the dead one.
+    final bad = flatSlabDesign(slab(panelsX: 2, spanY: 4, live: 4.5, dead: 2));
     final states = {
       for (final c in bad.checks.where((c) => c.name.startsWith('condition')))
         c.name: c.state,
     };
     expect(states['condition 1: three rows each way'], FlatSlabState.fail);
     expect(states['condition 1: the panel ratio'], FlatSlabState.fail);
-    expect(states['condition 4: the live load'], FlatSlabState.fail);
+    expect(states['condition 3: live against dead'], FlatSlabState.fail);
   });
 
   test('the static moment is computed only while the six conditions hold', () {
@@ -501,5 +517,73 @@ void main() {
     expect(punching.state, FlatSlabState.notComputed);
     expect(punching.value, isNull);
     expect(punching.limit, isNull);
+  });
+
+  // The conditions of cl. 6-2-5-6, on the cases where a wrong limit shows.
+  //
+  // The page prints three: three rows of panels in both directions with a side
+  // ratio of 1.3 at most; adjacent panels within a tenth; and the live load not
+  // over twice the dead load. The side ratio was 1.2 in this engine, which
+  // refused a 1.25 panel the code allows - and a refusal of a compliant slab is
+  // not a conservative reading, it is a wrong one.
+  group('6-2-5-6, p.6-24: the three conditions of the empirical method', () {
+    FlatSlabCheck row(FlatSlabResult r, String name) =>
+        r.checks.firstWhere((c) => c.name == name);
+
+    test('a side ratio of 1.25 passes, and 1.35 does not', () {
+      final passes = flatSlabDesign(slab(spanX: 6.25, spanY: 5));
+      expect(
+        row(passes, 'condition 1: the panel ratio').state,
+        FlatSlabState.pass,
+        reason: '1.25 is inside the 1.3 the page prints',
+      );
+      final refused = flatSlabDesign(slab(spanX: 6.75, spanY: 5));
+      expect(
+        row(refused, 'condition 1: the panel ratio').state,
+        FlatSlabState.fail,
+      );
+    });
+
+    test('live at 2.5 times dead fails, at 1.8 it passes', () {
+      // dead 3, live 7.5 = 2.5 x; dead 3, live 5.4 = 1.8 x.
+      final over = flatSlabDesign(slab(dead: 3, live: 7.5));
+      expect(
+        row(over, 'condition 3: live against dead').state,
+        FlatSlabState.fail,
+      );
+      final under = flatSlabDesign(slab(dead: 3, live: 5.4));
+      expect(
+        row(under, 'condition 3: live against dead').state,
+        FlatSlabState.pass,
+      );
+    });
+
+    test('a live load of 5 with a dead load of 3 passes: 5 is under 6', () {
+      // The engine carried a 4 kN/m2 ceiling from the solid slab's clause, which
+      // refused this panel. 6-2-5-6 has no such ceiling, and 5 <= 2 x 3.
+      final r = flatSlabDesign(slab(dead: 3, live: 5));
+      expect(row(r, 'condition 3: live against dead').state, FlatSlabState.pass);
+      expect(
+        r.checks.where((c) => c.name.contains('the live load')).isEmpty,
+        isTrue,
+        reason: 'the 4 kN/m2 row is not a condition of 6-2-5-6 and is gone',
+      );
+    });
+
+    test('the edge row is named for its own clause and does not govern', () {
+      final r = flatSlabDesign(
+        slab(edge: FlatSlabEdge.exteriorWithoutBeam, dead: 3, live: 4),
+      );
+      final edge = r.checks.firstWhere(
+        (c) => c.name.startsWith('edge support:'),
+      );
+      expect(edge.name, contains('not a 6-2-5-6 condition'));
+      expect(edge.name, contains('6-2-5-5-6'));
+      // The static moment is gated on the three conditions, not on this row.
+      expect(
+        r.checks.firstWhere((c) => c.name == 'static moment').state,
+        isNot(FlatSlabState.notComputed),
+      );
+    });
   });
 }

@@ -8,16 +8,17 @@
 //   * the minimum thickness, from **table 6-3, p.6-18**, whose rows are the
 //     steel grade and whose columns are the panel: exterior without an edge
 //     beam, exterior with one, interior, with and without a drop panel.
-//   * the minimum column dimension, 6-2-5-2-b, p.6-17: the larger of a twentieth
-//     of the panel, a fifteenth of the storey height and 300 mm.
+//   * the minimum column dimension, 6-2-5-2-b, p.6-18: the larger of a twentieth
+//     of the panel, a fifteenth of the storey height and 200 mm.
 //   * the drop panel's geometry, 6-2-5-2-d, p.6-19: not thinner than a quarter
 //     of the slab and extending a sixth of the panel from the column's centre.
 //   * the strip widths, 6-2-5-2-e, p.6-19: the column strip is half the smaller
 //     panel dimension, the middle strip is the rest.
-//   * the six conditions the approximate method is allowed under, 6-2-5-5,
-//     pp.6-24 to 6-26 and 6-31.
-//   * the static moment of the panel, eq 6-18, p.6-24, and only while those six
-//     conditions hold.
+//   * the three conditions the empirical method is allowed under, 6-2-5-6,
+//     p.6-24: three rows of panels in both directions with a side ratio of 1.3
+//     at most, adjacent panels within a tenth, and live not over twice dead.
+//   * the static moment of the panel, eq 6-18, p.6-24, and only while those
+//     three conditions hold.
 //   * the punching check, through `punching_engine.dart` - the engine the
 //     Punching screen already uses, with this slab's own effective depth.
 //
@@ -208,14 +209,15 @@ int? flatSlabThicknessDivisor({
   required FlatSlabEdge edge,
   required bool hasDropPanel,
 }) {
-  // Table 6-3 on printed 6-18, five grades by three edge conditions.
+  // Table 6-3 on printed 6-18, "الحد الأدنى لسمك البلاطات اللا كمرية": five steel
+  // grades by six columns - exterior without an edge beam, exterior with one,
+  // and interior, each with and without a drop panel.
   //
-  // read: the interior row without a drop panel (Ln/33 at fy 420) was read
-  // against the printed table on 27 Dec 2026 and matches. The other twenty-nine
-  // cells are transcribed from the sheet's copy and no page reading of them is
-  // recorded, so they stay marked: unverified: transcribed. The row prints the
-  // divisor it used, so a reader can check the one that matters, and a grade the
-  // table does not print returns null rather than an interpolated number.
+  // read, twice: all thirty cells were read from the page image on 27 Dec 2026
+  // and every one matches the map below. The table's own footnote is the source
+  // of the three-thickness edge beam: "الكمرات الطرفية تكون ذات سمك لا يقل عن
+  // ٣ مرات سمك البلاطة". A grade the table does not print returns null rather
+  // than an interpolated number.
   const table = <int, List<int>>{
     // no drop: exterior without a beam, exterior with one, interior
     350: [32, 35, 35],
@@ -224,7 +226,7 @@ int? flatSlabThicknessDivisor({
     600: [24, 26, 26],
     700: [20, 22, 22],
   };
-  // unverified: transcribed - the same table's drop-panel block.
+  // The same table's drop-panel block.
   const tableWithDrop = <int, List<int>>{
     350: [35, 38, 38],
     420: [33, 36, 36],
@@ -616,9 +618,13 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   }
 
   // ---- 6-2-5-2-b: the minimum column dimension ---------------------------
+  // The floor is 200 mm, not 300: the page prints "٢٠٠ مم" under ب, beside
+  // Ln/20 and the storey's 1/15. A 300 mm floor refused a 250 mm column that
+  // the code allows, and a refusal of a compliant section is a wrong reading,
+  // not a conservative one.
   final minColumnMm = math.max(
     math.max(input.spanXM * 1000 / 20, input.storeyHeightM * 1000 / 15),
-    300.0,
+    200.0,
   );
   final columnMm = math.min(input.columnXmm, input.columnYmm);
   checks.add(
@@ -628,8 +634,8 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       value: columnMm,
       limit: minColumnMm,
       note: 
-        '6-2-5-2-b, p.6-17: the larger of a twentieth of the panel, a '
-        'fifteenth of the storey height and 300 mm',
+        '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a '
+        'fifteenth of the storey height and 200 mm',
     ),
   );
 
@@ -665,7 +671,14 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
   }
 
-  // ---- the approximate method's six conditions, 6-2-5-5 ------------------
+  // ---- the empirical method's conditions, cl. 6-2-5-6, printed p.6-24 ------
+  //
+  // The page prints three conditions under "حدود استعمال الطريقة": three rows of
+  // panels in both directions with a side ratio of 1.3 at most; adjacent panels
+  // within a tenth and adjacent spans within a fifth; and the live load not over
+  // twice the dead load. Every row below is one of those, and each cites the
+  // clause that prints it. A row citing 6-2-5-5 was citing the solid slab's
+  // method for a flat slab's condition.
   final conditions = <FlatSlabCheck>[];
   conditions.add(
     FlatSlabCheck(
@@ -680,7 +693,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           : math.min(input.panelsX!, input.panelsY!).toDouble(),
       limit: 3,
       note: 
-        '6-2-5-5-1, p.6-24: three rows of panels at least in both directions',
+        '6-2-5-6, p.6-24: three rows of panels at least in both directions',
     ),
   );
   final spanRatio =
@@ -689,11 +702,15 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   conditions.add(
     FlatSlabCheck(
       name: 'condition 1: the panel ratio',
-      state: spanRatio <= 1.2 ? FlatSlabState.pass : FlatSlabState.fail,
+      // 1.3, not 1.2: the page prints "وألا تزيد نسبة طول الباكية إلى عرضها على
+      // ١٫٣". A 1.2 limit refused a panel of 1.25 that the code allows, and a
+      // refusal of a compliant slab is not a conservative reading - it is a
+      // wrong one, and it sends the engineer looking for a fix he does not need.
+      state: spanRatio <= 1.3 ? FlatSlabState.pass : FlatSlabState.fail,
       value: spanRatio,
-      limit: 1.2,
+      limit: 1.3,
       note: 
-        '6-2-5-5-1, p.6-24: the longer side over the shorter, 1.2 at most',
+        '6-2-5-6, p.6-24: the longer side over the shorter, 1.3 at most',
     ),
   );
   conditions.add(
@@ -707,7 +724,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       value: input.adjacentSpanDiff,
       limit: 0.10,
       note: 
-        '6-2-5-5-2, p.6-24: neighbouring panels within a tenth, and the group '
+        '6-2-5-6, p.6-24: neighbouring panels within a tenth, and the group '
         'within a fifth',
     ),
   );
@@ -722,18 +739,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       value: live,
       limit: dead == null ? null : 2 * dead,
       note: 
-        '6-2-5-5-3, p.6-24: the live load not over twice the dead load',
-    ),
-  );
-  conditions.add(
-    FlatSlabCheck(
-      name: 'condition 4: the live load',
-      state: live == null
-          ? FlatSlabState.notComputed
-          : (live <= 4.0 ? FlatSlabState.pass : FlatSlabState.fail),
-      value: live,
-      limit: 4.0,
-      note: '6-2-5-5-4, p.6-31: 4 kN/m2 at most',
+        '6-2-5-6, p.6-24: the live load not over twice the dead load',
     ),
   );
   final beamDepth = input.edgeBeamDepthMm;
@@ -742,9 +748,15 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       input.edge == FlatSlabEdge.interior ||
       (beamDepth != null && beamDepth >= 3 * input.thicknessMm) ||
       (overhang != null && overhang >= input.spanXM / 4);
-  conditions.add(
-    FlatSlabCheck(
-      name: 'condition 6: the edge support',
+  // Not a condition of cl. 6-2-5-6: the page prints three, and an edge beam is
+  // not one of them. The row stays on screen because the depth of an edge beam
+  // and the reach of a slab past its columns are things a reader wants to see -
+  // but it is named for the clause that asks for it, and the static moment is
+  // not gated on it. A condition that is not ours but still governs refuses a
+  // slab the code allows, which is as wrong as dropping one that is ours.
+  final edgeRow = FlatSlabCheck(
+      name: 'edge support: not a 6-2-5-6 condition (6-2-5-5-6, p.6-31, solid '
+          'slabs)',
       state: input.edge == FlatSlabEdge.interior
           ? FlatSlabState.notApplicable
           : (edgeOk ? FlatSlabState.pass : FlatSlabState.fail),
@@ -758,9 +770,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       note: 
         '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a '
         'slab reaching a quarter of the panel past the columns',
-    ),
   );
   checks.addAll(conditions);
+  checks.add(edgeRow);
 
   // ---- eq 6-18: the static moment, while the six conditions hold ---------
   final conditionsMet = conditions.every(
