@@ -9,8 +9,10 @@ import 'diagnostics/crash_log.dart';
 import 'beams_screen.dart' show warmBeamVerdicts;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
-import 'bar_schedules_screen.dart' show elementsFromProject;
+import 'bar_schedules_screen.dart'
+    show elementsFromProject, projectMaterialsForSchedule;
 import 'design/dashboard_quantities.dart';
+import 'materials/steel_quantity.dart';
 import 'design/results_board.dart';
 import 'results_board_feed.dart';
 import 'materials/project_materials.dart';
@@ -320,9 +322,20 @@ Widget _dashboard() {
   // print the footings' steel under "Reinforcing steel" while its parts came
   // from the element schedules, so the parts did not add up to the total and
   // the man prices work off that number.
+  final elements = elementsFromProject();
+  // The bill, built the one way the schedule page builds it, so the card prices
+  // the same steel the page prints: the designed rows plus the laps, the
+  // anchored ends and the 8 % waste.
+  final grades = projectMaterialsForSchedule();
+  final bill = SteelQuantity.forProject(
+    schedules: elements,
+    fcu: grades.fcu,
+    fy: grades.fy,
+  );
   final quantities = dashboardQuantities(
-    elements: elementsFromProject(),
+    elements: elements,
     footings: design,
+    bill: bill,
   );
   final widget = DashboardScreen(
     concreteM3: quantities.concreteM3,

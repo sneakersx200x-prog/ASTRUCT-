@@ -24,6 +24,26 @@ import 'dart:math' as math;
 
 import 'slab_two_way.dart';
 
+/// 4-2-5-3-2 item أ: where the hogging steel's moment is zero, measured from the
+/// support axis, mm. `L/2 * M-/(M- + M+)`, and half the span when the design
+/// gives no negative moment (a simply supported end has no hogging to stop).
+///
+/// Top level, not a closure inside the panel builder: a closure can only be
+/// reached through the panel it was written in, so a test of the rule was
+/// testing the panel. This is the rule.
+double slabPiMm(double spanMm, double mNeg, double mPos) {
+  final sum = mNeg + mPos;
+  if (mNeg <= 0 || sum <= 0) return spanMm / 2;
+  return spanMm / 2 * mNeg / sum;
+}
+
+/// 4-2-5-3-2 item أ: how far past that point the third of the hogging bars runs,
+/// mm: `max(0.3d + 10 phi, 0.3d + L/20, d)`.
+double slabTopExtMm(double dMm, double phiMm, double spanMm) => math.max(
+  math.max(0.3 * dMm + 10 * phiMm, 0.3 * dMm + spanMm / 20),
+  dMm,
+);
+
 /// The steel's density, 7850 kg/m3, and his own 0.00785 on an area in mm2.
 const double _kgPerMm2M = 0.00785;
 
@@ -128,17 +148,6 @@ List<SlabBarRow> slabBarSchedule(
   // the 0.15 m is 4-2-5-3-1-أ, a beam's sagging bar. It was cited from
   // Bars!I42, which is a beam cell (Beam B12, 2 phi 16 x 1.65 m on a 6.00 m
   // span), so the slab's own length had no source in his workbook at all.
-  double piMm(double spanMm, double mNeg, double mPos) {
-    final sum = mNeg + mPos;
-    if (mNeg <= 0 || sum <= 0) return spanMm / 2;
-    return spanMm / 2 * mNeg / sum;
-  }
-
-  double extMm(double dMm, double phiMm, double spanMm) => math.max(
-    math.max(0.3 * dMm + 10 * phiMm, 0.3 * dMm + spanMm / 20),
-    dMm,
-  );
-
   // The top strips are one at each of the two supports the bars serve.
   const topStrips = 2;
 
@@ -156,8 +165,8 @@ List<SlabBarRow> slabBarSchedule(
     required int? continuity,
     required double? supportWidthMm,
   }) {
-    final x0 = piMm(spanMm, mNeg, mPos);
-    final ext = extMm(dMm, bar.diameter, spanMm);
+    final x0 = slabPiMm(spanMm, mNeg, mPos);
+    final ext = slabTopExtMm(dMm, bar.diameter, spanMm);
     final perStrip = count(acrossMm, bar.spacingMm);
     // Item ب: at an end support every hogging bar runs l_a = max(d, 12 phi)
     // from the INNER FACE of that support, half the support's width past the

@@ -25,6 +25,7 @@
 // quantity that becomes money is the last place to invent a number.
 
 import '../bar_schedule.dart';
+import '../development_length.dart';
 
 /// One part of the bill: a name, a weight, and the basis it was computed on.
 class SteelPart {
@@ -49,13 +50,9 @@ class SteelPart {
 
 /// The bill's four parts and the total of the parts that have a number.
 class SteelQuantity {
-  const SteelQuantity({required this.parts, required this.byKind});
+  const SteelQuantity({required this.parts});
 
   final List<SteelPart> parts;
-
-  /// The designed steel per element kind, kg, so a reader can compare it with
-  /// the sheet element by element.
-  final Map<String, double> byKind;
 
   SteelPart part(String name) => parts.firstWhere((p) => p.name == name);
 
@@ -69,10 +66,39 @@ class SteelQuantity {
   /// this file exists to end.
   double get computedKg => parts.fold(0.0, (sum, p) => sum + (p.kg ?? 0));
 
-  bool get complete => parts.every((p) => p.computed);
-
   /// The parts still missing, in words.
   List<SteelPart> get missing => parts.where((p) => !p.computed).toList();
+
+  /// The bill for a project's own element schedules: the lap and the waste this
+  /// app states, and the grades the project holds, so Ld is resolved per bar.
+  ///
+  /// One construction, called by the schedule page and by the dashboard. A
+  /// second copy of these inputs is how a page and a card come to print two
+  /// different bills for one building.
+  static SteelQuantity forProject({
+    required List<ElementSchedule> schedules,
+    required double? fcu,
+    required double? fy,
+    double lapMm = 800,
+    double wastePercent = 8,
+  }) {
+    final f = fcu;
+    final y = fy;
+    return SteelQuantity.of(
+      schedules: schedules,
+      ldMm: null,
+      lapMm: lapMm,
+      ldMmFor: f == null || y == null
+          ? null
+          : (d) => developmentLengthMm(
+              phiMm: d,
+              fy: y,
+              fcu: f,
+              surface: BarSurface.deformed,
+            ),
+      wastePercent: wastePercent,
+    );
+  }
 
   /// The bill for one set of element schedules.
   ///
@@ -182,7 +208,6 @@ class SteelQuantity {
     );
 
     return SteelQuantity(
-      byKind: byKind,
       parts: [
         SteelPart(
           name: 'designed',

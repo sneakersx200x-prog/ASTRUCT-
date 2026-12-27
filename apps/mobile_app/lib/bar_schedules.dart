@@ -1643,43 +1643,40 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
 // Waste
 // ---------------------------------------------------------------------------
 
-/// His allowance, as a row of its own.
+/// The waste allowance, as a row of its own.
 ///
-/// The waste allowance is an input of the app's, not a cell: the app reads no
-/// workbook, so 8% on steel and 3% on concrete are practice stated as practice,
-/// never a code value and never a cell reference. They are not applied to any
-/// element row - a factor folded into a cut length is invisible, and a reader
-/// cannot tell whether a bar is long or the number is inflated. The row states
-/// the allowance and what it would be, and the elements stay as they are.
-ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
+/// The steel allowance is not printed here. It is a practice input of the app's,
+/// and his own bill carries the same 8 % as its st_waste input (Tables!C81),
+/// applied row by row in BOQ E20 to E31 as `D*(1+bq_misc/100)*(1+st_waste/100)`,
+/// which is why his gross E32 is 1.08 times his net D32. It is not folded into
+/// any cut length here: a factor inside a length is invisible, and a reader
+/// cannot tell whether a bar is long or the number is inflated.
+///
+/// Where the steel allowance is printed is the bill block (SteelQuantity), as
+/// its own part with its basis and inside the bill's total. A percentage printed
+/// in one block and summed in another is how the same 8 % gets counted twice, so
+/// this element carries the concrete allowance only, which no total applies.
+ElementSchedule wasteAllowanceSchedule() => ElementSchedule(
   code: 'WASTE',
   kind: 'Waste allowance',
   basis: tr('the waste allowance, as a row of its own'),
   rows: [
     BarScheduleRow.uncounted(
-      mark: 'WASTE-S',
-      role: 'steel',
-      cannotCount: trf(
-        'the steel waste allowance, {0}% of the steel in these rows: {1} kg. The percentage is '
-        'the app\'s own input - practice, not a code value - and it is not folded into any '
-        'element row above',
-        [sym('8'), sym((steelKg * 0.08).toStringAsFixed(1))],
-      ),
-    ),
-    BarScheduleRow.uncounted(
       mark: 'WASTE-C',
       role: 'concrete',
       cannotCount: trf(
         'the concrete waste allowance, {0}%, is the app\'s own input - practice, not a code '
-        'value. No row in this set carries a concrete volume, so there is nothing here for the '
+        'value, and no cell in his workbook has been found for it, so it is not called his. '
+        'No row in this set carries a concrete volume, so there is nothing here for the '
         'percentage to act on',
         [sym('3')],
       ),
     ),
   ],
   notes: const [
-    'The percentages are practice, stated as practice, and they are shown rather than applied: '
-        'no cut length above is inflated by them.',
+    'The percentage is practice, stated as practice, and it is shown rather than applied: '
+        'no cut length above is inflated by it. The steel allowance is a part of the bill '
+        'and is printed there with its own total.',
   ],
 );
 

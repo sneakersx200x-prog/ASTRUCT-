@@ -23,7 +23,6 @@ import 'dxf/dxf_set_sources.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
 import 'design/tokens.dart';
-import 'development_length.dart';
 import 'materials/steel_quantity.dart';
 import 'pile_cap_project.dart';
 import 'footing_engine.dart';
@@ -352,34 +351,23 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               // number is printed as a word, never as zero.
               ...() {
                 final grades = projectMaterialsForSchedule();
-                final bill = SteelQuantity.of(
+                final bill = SteelQuantity.forProject(
                   schedules: set.building,
-                  // The lap is the sheet's own 800 mm (FM8); Ld is resolved per
-                  // bar below, so no single Ld is passed.
-                  ldMm: null,
-                  lapMm: 800,
-                  ldMmFor: grades.fcu == null || grades.fy == null
-                      ? null
-                      : (d) => developmentLengthMm(
-                          phiMm: d,
-                          fy: grades.fy!,
-                          fcu: grades.fcu!,
-                          surface: BarSurface.deformed,
-                        ),
-                  wastePercent: 8,
+                  fcu: grades.fcu,
+                  fy: grades.fy,
                 );
-                String part(String name) {
-                  final p = bill.part(name);
-                  return p.kg == null
-                      ? tr('not computed')
-                      : trf('{0} kg', [p.kg!.toStringAsFixed(1)]);
-                }
+                // Each figure comes from the bill's own named part, so the page
+                // and the card read one computation instead of two lookups of
+                // the same four names.
+                String kg(double? v) => v == null
+                    ? tr('not computed')
+                    : trf('{0} kg', [v.toStringAsFixed(1)]);
 
                 return [
-                  _stat(tr('Designed'), part('designed')),
-                  _stat(tr('Laps'), part('laps')),
-                  _stat(tr('Anchorage'), part('anchorage')),
-                  _stat(tr('Waste 8%'), part('waste')),
+                  _stat(tr('Designed'), kg(bill.designedKg)),
+                  _stat(tr('Laps'), kg(bill.lapsKg)),
+                  _stat(tr('Anchorage'), kg(bill.anchorageKg)),
+                  _stat(tr('Waste 8%'), kg(bill.wasteKg)),
                   _stat(
                     tr('Bill total'),
                     trf('{0} kg', [bill.computedKg.toStringAsFixed(1)]),
@@ -1067,17 +1055,11 @@ ElementSchedule perStorey(ElementSchedule e, int floors) {
   final mergedCaps = mergeRepeats(caps);
   final mergedCombined = mergeRepeats(combined);
 
-  // His waste allowance, as its own element, from the steel these rows carry.
-  final steelKg = [
-    ...mergedSlabs,
-    ...mergedBeams,
-    ...mergedColumns,
-    ...mergedFootings,
-    ...mergedCaps,
-    ...mergedWalls,
-    ...mergedCombined,
-  ].fold<double>(0, (a, e) => a + e.totalKg);
-  final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
+  // The waste allowance, as its own element. The steel percentage is not
+  // printed here any more: the bill block carries it with its basis and its
+  // total, and a number printed in one place and summed in another is how a
+  // reader comes to add the same 8 % twice.
+  final waste = <ElementSchedule>[wasteAllowanceSchedule()];
 
   return _ScheduleSet(
     unset: unset,
