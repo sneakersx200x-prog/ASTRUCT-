@@ -34,7 +34,6 @@ import '../plan_screen.dart';
 import 'tokens.dart';
 import '../charts_screen.dart';
 import '../tools_screen.dart';
-import '../app_identity.dart';
 import 'module_nav.dart';
 
 // Home, drawn on the splash's sheet: the same hairlines, the same blueprint
@@ -309,7 +308,6 @@ class _HomePremiumState extends State<HomePremium> {
                 // instead of being cut off mid-title.
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
                 children: [
-                  _Header(onMenu: openMenu),
                   const SizedBox(height: 14),
                   if (AppState.instance.storageError != null) ...[
                     const SizedBox(height: 14),
@@ -545,110 +543,6 @@ class _StorageBannerState extends State<_StorageBanner> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.onMenu});
-
-  final VoidCallback onMenu;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            // The mark is a white-on-transparent PNG, so on a light page it was
-            // invisible. Tinted with the palette's ink it is the same mark in both
-            // themes: white on navy, dark on paper, and never a blank gap.
-            ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                context.palette.ink,
-                BlendMode.srcIn,
-              ),
-              child: Image.asset(
-                'assets/brand/mark_small.png',
-                width: 22,
-                height: 22,
-              ),
-            ),
-            const SizedBox(width: 9),
-            Text(
-              tr(kAppName),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: context.palette.ink,
-                letterSpacing: -0.2,
-              ),
-            ),
-            // Let the stamp use all the room left between the name and the
-            // buttons, without squeezing the code onto a clipped line.
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    tr('ECP 203/2025'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 9.5,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w600,
-                      color: context.palette.muted,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    Ownership.versionShort,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 9,
-                      letterSpacing: 0.6,
-                      fontWeight: FontWeight.w500,
-                      color: context.palette.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            IconButton(
-              onPressed: () =>
-                  Navigator.of(context)
-                      .push(appRoute<void>((_) => const SettingsScreen())),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-              icon: Icon(
-                Icons.settings_outlined,
-                size: 18,
-                color: context.palette.muted,
-              ),
-              tooltip: tr('Settings'),
-            ),
-            IconButton(
-              key: const ValueKey('home-drawer-button'),
-              tooltip: tr('Modules'),
-              onPressed: onMenu,
-              icon: Icon(Icons.menu, size: 18, color: context.palette.ink),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const HairRule(ticks: true),
-      ],
-    );
-  }
-}
-
-/// A hairline with the small ticks a sheet uses to close a zone.
 class HairRule extends StatelessWidget {
   const HairRule({super.key, this.ticks = false});
   final bool ticks;
