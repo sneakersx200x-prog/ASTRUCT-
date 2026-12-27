@@ -204,3 +204,20 @@ grep -c 'error •' /tmp/an.txt
 Zero `error •` is a clean tree. Anything else is a broken one, whatever the last
 line of the output says. The gate's analyze step already works this way; a
 script written by hand has to.
+
+## The six guides nothing reads
+
+`tools/check_guides_in_sync.py` prints, on every run:
+
+    guide JSON with no generator (cannot reach a screen):
+    combined-guide.json, panelled-guide.json, punching-guide.json,
+    ribbed-guide.json, stairs-guide.json, waffle-guide.json
+
+Six guides are written as data and no screen shows them: the reading was done,
+the JSON was filled, and nothing was wired to it. That is finished work that
+reaches nobody, and a warning in a log every run stops being read after the
+third time.
+
+Owner: `todo-01MATJTSEW0MGT79Q3G9CX3MWJ`. Each one either gets its screen, or
+is folded into a guide that is already wired, or is deleted - and the decision
+is written down here, not left in the log.
