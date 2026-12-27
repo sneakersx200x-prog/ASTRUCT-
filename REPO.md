@@ -123,3 +123,20 @@ the words mean.
 Seen on the projects card, 2026-12-27: «أحمال ناقصة (11) · ادخلها من شاشة
 الأحمال · وزن المكعب / للخرسانة» - the field's name split across two lines and
 read as two fields.
+
+## A text defect seen in a small image is re-read at size first
+
+A screen was read from a 390 px golden and reported as broken: the mark looked
+like «وزن المكعب» at the end of one line and «للخرسانة» alone on the next. Zoomed
+three times, it was one line the whole way, and the name is «وزن المتر المكعب
+للخرسانة», which fits at 390 px. Nothing was split. The report cost a commit, a
+paragraph to the reader, and the reader's trust in the next report.
+
+So: **before reporting a text defect from an image, crop the region and read it
+at size.** A 390 px screenshot shown at thumbnail scale turns a full line into
+what looks like two, and a name that fits into what looks like a break. The same
+goes for a reversed phrase, a missing space and a clipped word.
+
+The check is cheap - one crop, one zoom - and the cost of skipping it is a fix
+for a defect that does not exist, which is worse than no fix: it moves code and
+leaves the record saying a thing was wrong that was not.
