@@ -1735,10 +1735,15 @@ extension SeismicRun on SeismicActions {
           clause: '8-4-1-1',
           page: 'p.116',
           printed: tr('seismic zones - table (8-2-a) and the map of figure (8-1) p.118'),
-          message:
-              'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
-              'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
-              'فالمطلوب a_g من الخريطة أو مدينة من الجدول.',
+          message: pickText(
+            'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
+                'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
+                'فالمطلوب a_g من الخريطة أو مدينة من الجدول.',
+            'The city is not in table (8-2-b) p.119, and no a_g is typed. The '
+                'map (figure 8-1 p.118) is contours in cm/s² and is not '
+                'numbered here, so a_g is needed from the map or a city from '
+                'the table.',
+          ),
           codeRefusal: false,
         ),
       );
@@ -1760,9 +1765,14 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'zone',
-        'المنطقة ${entry?.zone ?? "—"} ← a_g = ${_g(ag)}'
-            '${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
-            ' — جدول (8-2-a) p.116',
+        pickText(
+          'المنطقة ${entry?.zone ?? "—"} ← a_g = ${_g(ag)}'
+              '${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
+              ' — جدول (8-2-a) p.116',
+          'Zone ${entry?.zone ?? "-"} gives a_g = ${_g(ag)}'
+              '${agFloored ? " (floor of 8-4-2-1-4 p.120: a_g not under 0.15)" : ""}'
+              ' - table (8-2-a) p.116',
+        ),
         clause: '8-4-1-1',
         page: 'p.116',
       ),
