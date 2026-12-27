@@ -178,3 +178,23 @@ Two causes, and they are not the same fault:
   the feature, in `stair_drawings.dart` - the painter already reads
   `SheetLayer.dim` segments as guides and will draw the dimension again the
   moment they exist.
+
+## One input, one home, one author
+
+Found while working on something else, which is how this kind of thing is
+usually found: the stair's `StairSpaceInput.floorHeightMm` defaults to 3000,
+and the project already carries the same number as `model.storeyHeightM`,
+defaulting to 3.1 m. Two homes for one datum, and they already disagree out of
+the box: a stair on a fresh project prints `STOREY 3.00 m` while the project
+says 3.10.
+
+The project model has the machinery to do this properly: `Project.has(module,
+key)` tells "he entered 12.500" from "the app opened on 12.500", and a number
+computed on a default is a number nobody set. So the storey height belongs to
+the project, the stair reads it, and `additionalRiseMm` stays with the stair
+because it is the stair's own. When the project has no storey height, the stair
+says it cannot compute - it does not take 3000.
+
+Where to look next, in the same module: any field on `StairSpaceInput` that the
+project also holds. `openingLengthMm`, `openingWidthMm`, `unitsPerFloor` and
+`waistMm` are the stair's own; `floorHeightMm` is not.

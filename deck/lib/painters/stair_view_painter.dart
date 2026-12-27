@@ -1236,14 +1236,19 @@ class StairSheetPainter extends CustomPainter {
     final String stamp = issueStamp;
     if (stamp.isEmpty) return;
     final AppTokens ink = this.ink;
+    // Translucent, so the sheet stays readable under it: the reader of a
+    // refused sheet is looking for the reason, and a solid stamp across the
+    // middle covers the drawing he needs to look at. It is a mark, not a
+    // covering letter.
     final double px = sheet.textPx(9);
+    final Color stampInk = ink.text.withValues(alpha: 0.35);
     final TextPainter tp = TextPainter(
       text: TextSpan(
         text: stamp,
         style: TextStyle(
           fontSize: px,
           fontWeight: FontWeight.w800,
-          color: ink.text,
+          color: stampInk,
           fontFamily: labelStyle?.fontFamily,
         ),
       ),
@@ -1258,7 +1263,7 @@ class StairSheetPainter extends CustomPainter {
     final Paint rule = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = sheet.strokePx(SheetPen.outline) * 2
-      ..color = ink.text;
+      ..color = stampInk;
     canvas.drawRect(box, rule);
     canvas.drawRect(box.deflate(sheet.px(1.5)), rule);
     tp.paint(canvas, Offset(box.left + sheet.px(6), box.top + sheet.px(4)));
