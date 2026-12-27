@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/inputs_screen.dart';
+
+import 'app_frame.dart';
 
 // The inputs screen edits the four things the cover model now takes. These hold
 // that each control exists, that it moves the model, and that nothing on the
@@ -20,6 +23,14 @@ void main() {
     'the period, the exposure class and the prestressed flag are editable',
     (tester) async {
       await _tall(tester);
+      // The screen writes through the project, and the suite opens every test
+      // with none: with a null project touch() has nowhere to write, the
+      // re-read after the write returns the default, and the chip cannot move.
+      // The state is built here, and the move is confirmed before it is read.
+      AppState.instance.project = AppState.instance.startProjectIfNone('cover');
+      // The period the test cycles from: a project opens without one, and a
+      // chip that prints nothing is a chip with nothing to tap.
+      AppState.instance.touch('cover', 'fireHours', 2.0);
       await tester.pumpWidget(const MaterialApp(home: InputsScreen()));
       await tester.pumpAndSettle();
 
