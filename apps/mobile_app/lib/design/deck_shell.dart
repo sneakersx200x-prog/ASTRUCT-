@@ -65,6 +65,7 @@ class DeckShell extends StatelessWidget {
     this.onPlace,
     this.onBack,
     this.arabic = true,
+    this.backBesideTitle = false,
   });
 
   final Widget child;
@@ -74,6 +75,7 @@ class DeckShell extends StatelessWidget {
   final ValueChanged<DeckPlace>? onPlace;
   final VoidCallback? onBack;
   final bool arabic;
+  final bool backBesideTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,7 @@ class DeckShell extends StatelessWidget {
           arabic: arabic,
           compact: width < kDeckTablet,
           onBack: onBack,
+          backBesideTitle: backBesideTitle,
         ),
         Expanded(child: child),
       ],
@@ -136,6 +139,7 @@ class DeckTopBar extends StatelessWidget {
     this.compact = true,
     this.arabic = true,
     this.onBack,
+    this.backBesideTitle = false,
   });
 
   final String title;
@@ -156,8 +160,22 @@ class DeckTopBar extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          _IconButton(icon: Icons.arrow_forward, onTap: onBack, compact: compact),
-          const SizedBox(width: 6),
+          // The six controls sit on the leading side - the right, in Arabic -
+          // and the page's name follows them, with the way back at the far end.
+          _Chip(text: arabic ? 'EN' : 'ع'),
+          const SizedBox(width: 2),
+          _IconButton(icon: Icons.dark_mode_outlined, compact: compact),
+          const SizedBox(width: 2),
+          _IconButton(icon: Icons.notifications_none_rounded, compact: compact, dot: true),
+          const SizedBox(width: 2),
+          _IconButton(icon: Icons.help_outline_rounded, compact: compact),
+          const SizedBox(width: 2),
+          _IconButton(icon: Icons.flag_outlined, compact: compact),
+          const SizedBox(width: 8),
+          if (backBesideTitle) ...<Widget>[
+            _BackArrow(arabic: arabic, onTap: onBack, compact: compact, pointsForward: true),
+            const SizedBox(width: 6),
+          ],
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -168,30 +186,37 @@ class DeckTopBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: compact ? 15 : 16,
-                    fontWeight: FontWeight.w700,
+                    fontSize: compact ? 18 : 19,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
                     color: p.textPrimary,
                   ),
                 ),
                 if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: p.textSecondary),
+                  // The meta line is never cut: a header that says
+                  // "5 floors · 15 x 12 ..." leaves the reader guessing at the
+                  // number that was dropped. It scales down to the width it has.
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        subtitle!,
+                        maxLines: 1,
+                        style: TextStyle(fontSize: 10.5, color: p.textSecondary),
+                      ),
+                    ),
                   ),
               ],
             ),
           ),
-          _Chip(text: arabic ? 'EN' : 'ع'),
-          const SizedBox(width: 4),
-          _IconButton(icon: Icons.dark_mode_outlined, compact: compact),
-          const SizedBox(width: 4),
-          _IconButton(icon: Icons.notifications_none_rounded, compact: compact, dot: true),
-          const SizedBox(width: 4),
-          _IconButton(icon: Icons.help_outline_rounded, compact: compact),
-          const SizedBox(width: 4),
-          _IconButton(icon: Icons.flag_outlined, compact: compact),
+          if (!backBesideTitle) ...<Widget>[
+            const SizedBox(width: 4),
+            // A curved arrow on the ground, with no box around it: the way back
+            // is a gesture, not a button competing with the six.
+            _BackArrow(arabic: arabic, onTap: onBack, compact: compact),
+          ],
         ],
       ),
     );
@@ -436,6 +461,39 @@ class _SidebarRow extends StatelessWidget {
   }
 }
 
+/// The way back: an arc, no box.
+class _BackArrow extends StatelessWidget {
+  const _BackArrow({required this.arabic, this.onTap, this.compact = true, this.pointsForward = false});
+
+  final bool arabic;
+  final VoidCallback? onTap;
+  final bool compact;
+  final bool pointsForward;
+
+  @override
+  Widget build(BuildContext context) {
+    final Palette p = Palette.of(Theme.of(context).brightness);
+    final Widget arrow = Icon(
+      Icons.reply_rounded,
+      size: compact ? 22 : 24,
+      color: p.textPrimary,
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: compact ? 34 : 38,
+        height: compact ? 34 : 38,
+        child: Center(
+          child: pointsForward
+              ? (arabic ? arrow : Transform.flip(flipX: true, child: arrow))
+              : (arabic ? Transform.flip(flipX: true, child: arrow) : arrow),
+        ),
+      ),
+    );
+  }
+}
+
 class _IconButton extends StatelessWidget {
   const _IconButton({required this.icon, this.onTap, this.compact = true, this.dot = false});
 
@@ -447,32 +505,30 @@ class _IconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Palette p = Palette.of(Theme.of(context).brightness);
-    final double size = compact ? 32 : 38;
+    final double size = compact ? 27 : 34;
+    // Six bordered squares in a row read as six buttons shouting at once. The
+    // header is chrome: the controls sit on the ground with no box, and only
+    // the chip keeps an edge, because a chip is a value and not an action.
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: SizedBox(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: p.border),
-        ),
         child: Stack(
           alignment: Alignment.center,
           children: <Widget>[
-            Icon(icon, size: compact ? 16 : 18, color: p.textSecondary),
+            Icon(icon, size: compact ? 18 : 19, color: p.textSecondary),
             if (dot)
               Positioned(
                 top: 7,
-                left: 8,
+                left: 9,
                 child: Container(
                   width: 7,
                   height: 7,
                   decoration: BoxDecoration(
                     color: p.error,
                     shape: BoxShape.circle,
-                    border: Border.all(color: p.surface, width: 1.5),
+                    border: Border.all(color: p.background, width: 1.5),
                   ),
                 ),
               ),
@@ -492,17 +548,17 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final Palette p = Palette.of(Theme.of(context).brightness);
     return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: p.border),
       ),
       child: Center(
         child: Text(
           text,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.textSecondary),
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: p.textSecondary),
         ),
       ),
     );
