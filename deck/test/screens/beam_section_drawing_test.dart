@@ -84,6 +84,23 @@ void main() {
       ),
     ));
     await t.pump(const Duration(milliseconds: 200));
+    // Every symbol in an output has to arrive: the caption is a mixed
+    // Arabic/Latin string and the bar symbol is the first thing that goes
+    // missing when a string is reordered or a font falls back.
+    final String caption = beamSectionCaption(
+      widthMm: 250,
+      depthMm: 600,
+      coverMm: 25,
+      barDiaMm: 16,
+      barCount: 5,
+      topBarCount: 2,
+      stirrupDiaMm: 8,
+      stirrupLegs: 2,
+      scaleDenominator: 5,
+    );
+    expect(caption.contains('Ø'), isTrue, reason: caption);
+    expect(caption.contains('Ø8'), isTrue, reason: caption);
+    expect(caption.contains('08'), isFalse, reason: caption);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/beam_section.png'));
   });
 }
