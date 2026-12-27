@@ -1208,7 +1208,10 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'horizontal_steel',
-        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
+        pickText(
+            'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
+            'Horizontal As ≥ ${fmt(hRatio, 2)}% of the section = ${fmt(asH, 0)} mm² (${fmt(asHPerM, 0)} mm²/m) · diameter ≥ 10 mm · spacing ≤ 200 mm (6-5-2-2)',
+          ),
         StepBasis.code,
       ),
     );
@@ -1223,10 +1226,13 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'central_steel',
-        'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
+        pickText(
+            'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
             '≥ ٠٫١٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
             'لكل نهاية · جوه المنطقة الحرجة ≥ ٠٫٢٪ = ${fmt(centralInsideMm2, 0)} مم² '
             'لكل نهاية · البند 6-8-3-3-3 p.6-91 (أ/ب/ج)',
+            'Concentrated vertical steel at each end: diameter ≥ 12 mm · outside the critical region ≥ 0.1% of the section ${fmt(ac, 0)} mm² = ${fmt(centralOutsideMm2, 0)} mm² per end · inside the critical region ≥ 0.2% = ${fmt(centralInsideMm2, 0)} mm² per end · clause 6-8-3-3-3 p.6-91 (a/b/c)',
+          ),
         StepBasis.code,
       ),
     );
@@ -1269,7 +1275,12 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'axial',
-        'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
+        pickText(
+            'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
+            'Pu = ${fmt(pu, 0)} kN against N = ${fmt(i.n, 0)} kN - '
+                '${i.n <= pu ? "accepted" : "refused"} · from 6-56 with a '
+                'slenderness factor of ${fmt(axialFactor, 2)}',
+          ),
         StepBasis.code,
       ),
     );
@@ -1334,9 +1345,12 @@ class WallsEngine {
     final cls = i.exposureClass;
     if (cls == null) {
       out.add(
-        const StepValue.notComputed(
+        StepValue.notComputed(
           'cover',
-          'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+          pickText(
+            'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+            'Needed: the exposure class (1, 2, 3, 4) - table 4-11 p.4-68 and table 4-13 p.4-72. The sheet takes a fixed 25 mm, which passes classes 1 and 2 only - class 3 needs 30 and class 4 needs 40',
+          ),
         ),
       );
     } else if (cls < 1 || cls > 4) {
