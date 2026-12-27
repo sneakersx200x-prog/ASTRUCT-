@@ -3,7 +3,8 @@
 // The long direction's bars sit below the short direction's, so its effective
 // depth is one bar diameter smaller. The two directions used to be judged
 // against one limit computed at the short direction's depth, which raised the
-// long direction's limit by 16 to 20 per cent: a section that cannot carry its
+// long direction's limit by 13.7 to 16.6 per cent - the ratio of the depths
+// squared: a section that cannot carry its
 // own hogging moment read as passing, and the number that said so looked like
 // a code value.
 import 'package:flutter_test/flutter_test.dart';
@@ -36,23 +37,26 @@ TwoWayDesign _panel({
 }
 
 void main() {
-  test('140 / 20 / 10: the long direction limit is 20 per cent lower', () {
+  test('140 / 20 / 10: the long direction limit is 16.6 per cent lower', () {
     final d = _panel(thicknessMm: 140, coverMm: 20, barMm: 10);
     expect(d.dShortMm, closeTo(115, 1e-9));
     expect(d.dLongMm, closeTo(105, 1e-9));
     final ratio = d.muLimLong / d.muLim;
     expect(ratio, closeTo(105 * 105 / (115 * 115), 1e-9));
-    expect(1 - ratio, closeTo(0.200, 0.001));
+    // 1 - (105/115)^2 = 0.1664. The test asked for 0.200 while asserting the
+    // ratio itself two lines above, so the two could never both be true.
+    expect(1 - ratio, closeTo(0.1664, 0.001));
     expect(d.muLimLong, lessThan(d.muLim));
   });
 
-  test('200 / 25 / 12: the long direction limit is 15.9 per cent lower', () {
+  test('200 / 25 / 12: the long direction limit is 13.7 per cent lower', () {
     final d = _panel(thicknessMm: 200, coverMm: 25, barMm: 12);
     expect(d.dShortMm, closeTo(169, 1e-9));
     expect(d.dLongMm, closeTo(157, 1e-9));
     final ratio = d.muLimLong / d.muLim;
     expect(ratio, closeTo(157 * 157 / (169 * 169), 1e-9));
-    expect(1 - ratio, closeTo(0.159, 0.001));
+    // 1 - (157/169)^2 = 0.1369.
+    expect(1 - ratio, closeTo(0.1369, 0.001));
   });
 
   test('a moment in the gap passes the short limit and fails the long one',
