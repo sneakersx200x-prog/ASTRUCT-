@@ -44,6 +44,24 @@ jobs:
           path: |
             deck/test/failures
           if-no-files-found: warn
+      # The screen goldens are a different file and a different set of images,
+      # and they fail for the same reason the deck goldens do: a screen that was
+      # wired shows a new row, and nobody can see whether the row broke the
+      # layout from a percentage in a log. So they are run here and their images
+      # are handed back the same way.
+      - name: what the screens look like against the old goldens
+        working-directory: deck
+        continue-on-error: true
+        run: flutter test test/screens/inputs_shot_test.dart
+      - name: keep the screen diff images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-failures
+          path: |
+            deck/test/screens/failures
+          if-no-files-found: warn
+
       - name: re-draw the goldens
         working-directory: deck
         run: flutter test test/deck_render_test.dart --update-goldens
