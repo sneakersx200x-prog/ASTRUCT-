@@ -1336,6 +1336,19 @@ ElementSchedule footingsRefusedSchedule(
 /// The cap's capacity goes with sqrt(fcu / gamma_c) and its steel with 1/fy, so
 /// a schedule counted from a cap with no grades is a schedule for a cap of some
 /// other concrete. The row names the missing input instead.
+/// The inputs a cap cannot be designed without, in the order they are read.
+///
+/// The row used to name the grades for every refusal, so a cap with its grades
+/// and no service load was told to go and enter the grades it had already
+/// entered - a sentence about the wrong input, which sends the reader to the
+/// wrong place and reads as the screen not listening.
+List<String> pileCapMissingInputs(PileCapInput i) => [
+  if (i.fcu == null) 'the concrete grade f_cu',
+  if (i.fy == null) 'the steel grade f_y',
+  if (i.psKn == null) 'the service pile load',
+  if (i.maxAggregateMm == null) 'the nominal maximum aggregate size',
+];
+
 ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
   code: 'PC—0',
   kind: 'Pile cap',
@@ -1352,10 +1365,9 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
         'grades has no bars to count. Enter them on the pile cap screen.',
         [
           sym(
-            [
-              if (i.fcu == null) 'رتبة الخرسانة f_cu',
-              if (i.fy == null) 'رتبة الحديد f_y',
-            ].join(' · '),
+            pileCapMissingInputs(i).isEmpty
+                ? 'the cap inputs'
+                : pileCapMissingInputs(i).join(' · '),
           ),
         ],
       ),
