@@ -802,12 +802,228 @@ class StairDrawing {
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // SIDE VIEW of a dog-leg: the whole stair, unfolded along the way it is walked.
+  // ---------------------------------------------------------------------------
+  /// The development of a dog-leg stair: the first flight up to the half
+  /// landing, the landing itself, and the second flight up to the storey.
+  ///
+  /// This view used to be one flight of `totalRisers - 1` goings - seventeen
+  /// risers on a stair whose model says two flights of nine - and it printed
+  /// `RUN 5.04 m` and `RISE 2.83 m` from that loop while the model said 5.93 and
+  /// 3.00. A sheet that prints a stair the model does not describe is worse than
+  /// a pale sheet: a builder sets it out.
+  ///
+  /// Every number here is the model's: `risersPerFlight` says how many risers a
+  /// flight has, `flightRunMm` how long it is, `landingMm` how wide the landing
+  /// is, and `storeyHeightMm` how high the stair climbs. Nothing is added up in
+  /// the drawing.
+  static StairView _dogLegSideView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final riser = space.riserMm;
+    final perFlight =
+        space.risersPerFlight.isEmpty ? space.totalRisers : space.risersPerFlight.first;
+    final goings = math.max(1, perFlight - 1);
+    final flightRun = space.flightRunMm > 0 ? space.flightRunMm : goings * tread;
+    final landing = detail.landingMm;
+    final storey = space.storeyHeightMm ??
+        (space.totalRisers * riser);
+    final risePerFlight = riser * perFlight;
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final theta = math.atan2(riser, tread);
+    final cosT = math.cos(theta);
+    final tanT = math.tan(theta);
+    // The waist is measured perpendicular to the soffit; a drawing works in x
+    // and y, so it is the vertical drop that is taken.
+    final drop = waist / cosT;
+
+    /// One flight: the nosings, the top face, the soffit, its two ends, and the
+    /// main bar at its cover above the soffit.
+    void flight(double x0, double y0) {
+      var x = x0, y = y0;
+      for (var k = 0; k < goings; k++) {
+        segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
+        segs.add(
+          SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)),
+        );
+        x += tread;
+        y += riser;
+      }
+      // The top face: the inner corners, one riser below the nosings.
+      final double topA = y0 - riser, topB = y0 + risePerFlight - riser;
+      segs.add(SheetSeg(SheetPoint(x0, topA), SheetPoint(x0 + flightRun, topB)));
+      // The soffit, parallel, one waist below it.
+      segs.add(SheetSeg(
+          SheetPoint(x0, topA - drop), SheetPoint(x0 + flightRun, topB - drop)));
+      // The two ends of the slab.
+      segs.add(SheetSeg(SheetPoint(x0, topA), SheetPoint(x0, topA - drop)));
+      segs.add(SheetSeg(SheetPoint(x0 + flightRun, topB),
+          SheetPoint(x0 + flightRun, topB - drop)));
+      // The main bar: its cover above the soffit, running the slope.
+      segs.add(SheetSeg(
+        SheetPoint(x0, topA - drop + cover),
+        SheetPoint(x0 + flightRun, topB - drop + cover),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ));
+    }
+
+    // The bottom crank: the main bar turns horizontal at the foot of the first
+    // flight and runs into the floor slab. It is drawn, so it is dimensioned:
+    // a bar that turns without a length is a bar the bar-bender guesses.
+    final double crank = detail.ldHookedMm;
+    segs.add(SheetSeg(
+      SheetPoint(-crank, -riser - drop + cover),
+      SheetPoint(0, -riser - drop + cover),
+      strong: true,
+      layer: SheetLayer.rebar,
+    ));
+    dims.add(SheetDim(
+      SheetPoint(-crank, -riser - drop + cover),
+      SheetPoint(0, -riser - drop + cover),
+      'CRANK ${crank.round()}',
+      offset: -200,
+    ));
+    flight(0, 0);
+    // The half landing: a slab the width of the landing, level with the top of
+    // the first flight.
+    segs.add(SheetSeg(
+        SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun + landing, risePerFlight)));
+    segs.add(SheetSeg(SheetPoint(flightRun, risePerFlight - waist),
+        SheetPoint(flightRun + landing, risePerFlight - waist)));
+    segs.add(SheetSeg(
+        SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun, risePerFlight - waist)));
+    segs.add(SheetSeg(SheetPoint(flightRun + landing, risePerFlight),
+        SheetPoint(flightRun + landing, risePerFlight - waist)));
+    // The landing's own bar, at cover under its top face.
+    segs.add(SheetSeg(
+      SheetPoint(flightRun, risePerFlight - cover),
+      SheetPoint(flightRun + landing, risePerFlight - cover),
+      strong: true,
+      layer: SheetLayer.rebar,
+    ));
+    flight(flightRun + landing, risePerFlight);
+
+    // The folded run and the storey: the two numbers a man sets the stair out
+    // from, both read from the model.
+    final foldedRun = 2 * flightRun + landing;
+    segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(foldedRun, 0),
+        layer: SheetLayer.dim));
+    segs.add(SheetSeg(
+        SheetPoint(foldedRun, 0), SheetPoint(foldedRun, storey),
+        layer: SheetLayer.dim));
+    dims.add(SheetDim(
+      const SheetPoint(0, 0),
+      SheetPoint(foldedRun, 0),
+      'RUN ${(foldedRun / 1000).toStringAsFixed(2)} m',
+      offset: -260,
+    ));
+    dims.add(SheetDim(
+      SheetPoint(foldedRun, 0),
+      SheetPoint(foldedRun, storey),
+      'RISE ${(storey / 1000).toStringAsFixed(2)} m',
+      offset: 240,
+    ));
+    dims.add(SheetDim(
+      SheetPoint(flightRun, risePerFlight),
+      SheetPoint(flightRun + landing, risePerFlight),
+      'LANDING ${(landing / 1000).toStringAsFixed(2)} m',
+      offset: 200,
+    ));
+
+    // The waist and the cover, measured where they are: the waist across the
+    // slab at the foot of the first flight, the cover from the soffit to the
+    // bar at the head of it.
+    // The riser and the going, on the first step of the first flight: the two
+    // numbers the trades set a stair out with.
+    dims.add(SheetDim(
+      SheetPoint(tread, 0),
+      SheetPoint(tread, riser),
+      'R ${riser.round()}',
+      offset: -170,
+    ));
+    dims.add(SheetDim(
+      const SheetPoint(0, 0),
+      SheetPoint(tread, 0),
+      'GOING ${tread.round()}',
+      offset: -170,
+    ));
+    dims.add(SheetDim(
+      SheetPoint(0, -riser - drop),
+      SheetPoint(0, -riser),
+      'T ${waist.round()}',
+      offset: -200,
+    ));
+    dims.add(SheetDim(
+      SheetPoint(flightRun, risePerFlight - riser - drop),
+      SheetPoint(flightRun, risePerFlight - riser - drop + cover),
+      'c ${cover.round()}',
+      offset: -160,
+    ));
+    texts.add(SheetText(
+      SheetPoint(flightRun * 0.5, risePerFlight * 0.5 + drop + 240),
+      'SLOPE ${(theta * 180 / math.pi).toStringAsFixed(1)} deg',
+      heightMm: 42,
+      align: SheetAlign.centre,
+    ));
+    texts.add(SheetText(
+      const SheetPoint(0, -520),
+      'SIDE VIEW',
+      heightMm: 60,
+      bold: true,
+    ));
+    texts.add(SheetText(
+      SheetPoint(0, -760),
+      'TWO FLIGHTS OF $goings GOINGS · $perFlight RISERS EACH · '
+      'TREAD ${tread.round()} / RISER ${riser.round()} mm',
+      heightMm: 42,
+    ));
+    texts.add(SheetText(
+      SheetPoint(0, -1120),
+      'WAIST ${waist.round()} · COVER ${cover.round()} mm · MAIN BAR '
+      'Ø${detail.barDiaMm.round()}',
+      heightMm: 42,
+    ));
+    texts.add(SheetText(
+      SheetPoint(0, -940),
+      '${space.totalRisers} RISERS OF ${riser.round()} mm = '
+      '${(storey / 1000).toStringAsFixed(2)} m · HALF LANDING '
+      '${(landing / 1000).toStringAsFixed(2)} m',
+      heightMm: 42,
+    ));
+
+    return StairView(
+      title: 'SIDE VIEW',
+      segs: segs,
+      texts: texts,
+      arrows: const <SheetArrow>[],
+      dims: dims,
+      widthMm: foldedRun,
+      heightMm: storey + 1000,
+      direction: 1,
+      note: 'the stair unfolded along the way it is walked: flight 1, the half '
+          'landing, flight 2',
+    );
+  }
+
   static StairView sideView(StairDetail detail) {
     if (detail.restraint == StairRestraint.cantilever) {
       return _cantileverSideView(detail);
     }
     if (detail.type == StairType.sawTooth) {
       return _sawToothSideView(detail);
+    }
+    // A dog-leg is two flights and a landing, and the side view is the whole
+    // stair unfolded: one flight of seventeen risers is a different stair.
+    if (detail.space.layout == StairLayout.dogLeg &&
+        detail.space.flights > 1) {
+      return _dogLegSideView(detail);
     }
     final space = detail.space;
     final segs = <SheetSeg>[];
