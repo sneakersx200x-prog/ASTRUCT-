@@ -137,6 +137,83 @@ jobs:
             apps/mobile_app/build/golden-verdict.txt
           if-no-files-found: warn
 
+  # The documents and the generated data, on a runner of their own and in front
+  # of nothing. These steps used to sit above the suite in the apk job, and on
+  # 27 Dec one readings row that named a table instead of a clause stopped the
+  # job before the suite ran: the run came back a failure with no test numbers
+  # in it, and the verdict the night was waiting for never existed. A data gate
+  # that hides the suite costs more than it catches. It stays blocking - release
+  # needs this job - but it no longer stands between a push and its numbers.
+  docs-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The guides check compares a regenerated dart file with the committed
+      # one and refuses to guess without a formatter, so the SDK has to be here
+      # too. It is the price of a data gate that can answer at all.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      # drift. This regenerates it and fails when the committed copy is not what
+      # the list produces. The APK run once failed on a missing
+      # lib/pending_clauses.dart because the generation step was only in the
+      # analyze workflow; the file being in the repo is what closes that.
+      - name: the generated pending list matches the committed one
+        run: |
+          python3 tool/gen_pending_clauses.py
+          git diff --exit-code -- lib/pending_clauses.dart || {
+            echo "lib/pending_clauses.dart is stale: run python3 tool/gen_pending_clauses.py and commit the result"
+            exit 1
+          }
+      # The readings file is the record of what was read on the print, and the
+      # verdict on each clause lives there. This regenerates the app's copy of
+      # it and fails when the two disagree, so a verdict cannot be edited in one
+      # place and left stale in the other, and a verdict on a clause with no
+      # five-field reading behind it is a red build rather than a complete
+      # looking table.
+      - name: the readings record matches the generated one
+        run: |
+          python3 tool/gen_read_clauses.py
+          git diff --exit-code -- lib/read_clauses.dart || {
+            echo "lib/read_clauses.dart is stale: run python3 tool/gen_read_clauses.py and commit the result"
+            exit 1
+          }
+      # The version the binary prints is generated from pubspec.yaml, the one
+      # place a version is set. This regenerates it and fails when the committed
+      # file is not what the pubspec produces.
+      - name: the printed version matches the pubspec
+        run: |
+          python3 tool/gen_app_version.py
+          git diff --exit-code -- lib/app_version.dart || {
+            echo "lib/app_version.dart is stale: run python3 tool/gen_app_version.py and commit the result"
+            exit 1
+          }
+
+
+      - name: citation checker selftest
+        run: python3 tool/citecheck.py --selftest
+
+      # 140 strings sat in guide/*.json and never reached a screen, and 35 that
+      # were on the screen had no JSON behind them, because nothing compared the
+      # two. This fails when a JSON is edited and lib/*_guide.dart is not
+      # regenerated with tools/gen_guides.py. It needs dart on PATH; without it
+      # the checker falls back to a whitespace comparison and reports drift that
+      # is not there.
+      - name: the guides match their JSON
+        # From the repo root: the checker resolves guide/ and lib/ from the
+        # working directory, and this job's steps run in apps/mobile_app.
+        working-directory: ${{ github.workspace }}
+        run: python3 tools/check_guides_in_sync.py
+
   apk:
     # The whole suite on this machine is 20-30 minutes; 45 covers the build too.
     timeout-minutes: 45
@@ -283,57 +360,6 @@ jobs:
 
       # lib/pending_clauses.dart is committed so a fresh clone compiles with no
       # manual step, and it is generated from tool/citations.txt so the two can
-      # drift. This regenerates it and fails when the committed copy is not what
-      # the list produces. The APK run once failed on a missing
-      # lib/pending_clauses.dart because the generation step was only in the
-      # analyze workflow; the file being in the repo is what closes that.
-      - name: the generated pending list matches the committed one
-        run: |
-          python3 tool/gen_pending_clauses.py
-          git diff --exit-code -- lib/pending_clauses.dart || {
-            echo "lib/pending_clauses.dart is stale: run python3 tool/gen_pending_clauses.py and commit the result"
-            exit 1
-          }
-      # The readings file is the record of what was read on the print, and the
-      # verdict on each clause lives there. This regenerates the app's copy of
-      # it and fails when the two disagree, so a verdict cannot be edited in one
-      # place and left stale in the other, and a verdict on a clause with no
-      # five-field reading behind it is a red build rather than a complete
-      # looking table.
-      - name: the readings record matches the generated one
-        run: |
-          python3 tool/gen_read_clauses.py
-          git diff --exit-code -- lib/read_clauses.dart || {
-            echo "lib/read_clauses.dart is stale: run python3 tool/gen_read_clauses.py and commit the result"
-            exit 1
-          }
-      # The version the binary prints is generated from pubspec.yaml, the one
-      # place a version is set. This regenerates it and fails when the committed
-      # file is not what the pubspec produces.
-      - name: the printed version matches the pubspec
-        run: |
-          python3 tool/gen_app_version.py
-          git diff --exit-code -- lib/app_version.dart || {
-            echo "lib/app_version.dart is stale: run python3 tool/gen_app_version.py and commit the result"
-            exit 1
-          }
-
-
-      - name: citation checker selftest
-        run: python3 tool/citecheck.py --selftest
-
-      # 140 strings sat in guide/*.json and never reached a screen, and 35 that
-      # were on the screen had no JSON behind them, because nothing compared the
-      # two. This fails when a JSON is edited and lib/*_guide.dart is not
-      # regenerated with tools/gen_guides.py. It needs dart on PATH; without it
-      # the checker falls back to a whitespace comparison and reports drift that
-      # is not there.
-      - name: the guides match their JSON
-        # From the repo root: the checker resolves guide/ and lib/ from the
-        # working directory, and this job's steps run in apps/mobile_app.
-        working-directory: ${{ github.workspace }}
-        run: python3 tools/check_guides_in_sync.py
-
       # Errors and warnings fail the build. The 18 remaining infos are style
       # (curly braces on one-line ifs, a string interpolation that names a
       # variable, and dart:html in the web-only storage file that is reached
@@ -582,7 +608,7 @@ jobs:
   # in hand is what a fix is tested against.
   release:
     timeout-minutes: 30
-    needs: [apk, golden]
+    needs: [docs-data, apk, golden]
     if: startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
     permissions:
