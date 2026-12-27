@@ -65,6 +65,54 @@ class SlabOpening {
   }
 }
 
+/// The area of the openings that stand inside a rectangle, counted once.
+///
+/// Openings were summed, one `areaWithin` each, so two holes sharing 2 m2 took
+/// 4 m2 out of the slab and the panel was lighter than the floor it stands on.
+/// The union is exact: the rectangle is cut at every opening edge, and a cell
+/// counts when an opening covers its middle.
+double openingsUnionArea(
+  Iterable<SlabOpening> openings,
+  double left,
+  double bottom,
+  double right,
+  double top,
+) {
+  final rects = <({double l, double b, double r, double t})>[];
+  for (final o in openings) {
+    final l = math.max(o.x0, left);
+    final r = math.min(o.x1, right);
+    final b = math.max(o.y0, bottom);
+    final t = math.min(o.y1, top);
+    if (r > l && t > b) rects.add((l: l, b: b, r: r, t: t));
+  }
+  if (rects.isEmpty) return 0;
+  final xs = <double>{};
+  final ys = <double>{};
+  for (final q in rects) {
+    xs
+      ..add(q.l)
+      ..add(q.r);
+    ys
+      ..add(q.b)
+      ..add(q.t);
+  }
+  final xl = xs.toList()..sort();
+  final yl = ys.toList()..sort();
+  var total = 0.0;
+  for (var i = 0; i + 1 < xl.length; i++) {
+    for (var j = 0; j + 1 < yl.length; j++) {
+      final cx = (xl[i] + xl[i + 1]) / 2;
+      final cy = (yl[j] + yl[j + 1]) / 2;
+      final covered = rects.any(
+        (q) => cx > q.l && cx < q.r && cy > q.b && cy < q.t,
+      );
+      if (covered) total += (xl[i + 1] - xl[i]) * (yl[j + 1] - yl[j]);
+    }
+  }
+  return total;
+}
+
 class ChainElement {
   const ChainElement({
     required this.id,
@@ -332,6 +380,12 @@ class LoadChain {
   /// The element's own weight, in kN: the self-weight edge into it, and nothing
   /// else. Zero when the element is not a solid the chain weighs.
   double selfWeightOf(String id) => _sumFrom(kSelfWeight, id);
+
+  /// Whether this column's load at the base is computed: the chain has a design
+  /// load to run on and the column has a length to weigh. A row that carries a
+  /// number the chain did not compute must not call it known.
+  bool puKnownFor(String columnId) =>
+      arealKNm2 != null && !columnsWithoutLength.contains(columnId);
 
   List<ChainLink> leavingFrom(String id) => [
     for (final l in links)
@@ -811,10 +865,15 @@ class LoadChain {
       for (var j = 0; j < ny; j++) {
         final id = 'S${i * ny + j + 1}';
         final gross = model.xSpans[i] * model.ySpans[j];
-        var holes = 0.0;
-        for (final o in onThisLevel) {
-          holes += o.areaWithin(xs[i], ys[j], xs[i + 1], ys[j + 1]);
-        }
+        // The holes in this panel, counted once each where they overlap: two
+        // openings sharing 2 m2 are 2 m2 of missing slab, not 4.
+        var holes = openingsUnionArea(
+          onThisLevel,
+          xs[i],
+          ys[j],
+          xs[i + 1],
+          ys[j + 1],
+        );
         if (holes > gross) holes = gross;
         final area = gross - holes;
         netAreaOf[id] = area;

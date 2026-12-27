@@ -175,7 +175,11 @@ class FootingsProject {
     BuildingModel model,
     BuildingChain chain, {
     ColumnsDesign? columnDesign,
-    bool puKnown = true,
+    // Null - the default - takes the answer from the chain itself, per column:
+    // a row may only claim a known load when the chain computed one. It used to
+    // default to true, and nothing ever passed false, so a column with no length
+    // and a project with no design load both reached the screen as known.
+    bool? puKnown,
   }) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
@@ -211,7 +215,7 @@ class FootingsProject {
           // joint moment one floor up is not what the ground takes.
           mxKNm: group == null ? 0 : group.mxBaseKNm,
           myKNm: group == null ? 0 : group.myBaseKNm,
-          puKnown: puKnown,
+          puKnown: puKnown ?? chain.puKnownFor(c.id),
           momentsEntered: false,
           momentsFromFrame: group != null,
           loadFromChain: true,

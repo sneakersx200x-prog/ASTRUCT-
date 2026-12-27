@@ -197,6 +197,12 @@ class BuildingChain {
     return total + selfWeightOf(columnId);
   }
 
+  /// Whether the load at this column's base is computed. A building whose
+  /// chain was never computed, or a column any storey could not weigh, leaves
+  /// the number partial, and the row it reaches says so instead of claiming it.
+  bool puKnownFor(String columnId) =>
+      chainComputed && storeys.every((s) => s.chain.puKnownFor(columnId));
+
   /// The column's own weight, from the storey chain that computed it.
   double selfWeightOf(String columnId) {
     for (final s in storeys) {

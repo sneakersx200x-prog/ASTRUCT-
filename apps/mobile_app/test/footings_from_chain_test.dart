@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/building_chain.dart';
 import 'package:astruct/load_chain.dart';
 
 import 'app_frame.dart';
@@ -51,6 +52,34 @@ void main() {
       ..touch('slab', 'fcu', 30.0)
       ..touch('slab', 'fy', 400.0);
   }
+
+  test('a row says its load is not known when the chain did not compute one',
+      () {
+    enterEverything();
+    final m = AppState.instance.model;
+    // Every column but C1 has a length: C1's own weight is not in the chain, so
+    // its base load is partial and the row must not call it known.
+    final lengths = {
+      for (final c in m.columns)
+        if (c.id != 'C1') c.id: 16.729,
+    };
+    // With the project's own loads, so the chain is a computed one: a chain
+    // built without them computes nothing for anybody and every row is unknown.
+    final chain = BuildingChain.build(
+      m,
+      loads: AppState.instance.loads,
+      columnLengthsM: lengths,
+    );
+    final rows = FootingsProject.fromModel(m, chain);
+    final c1 = rows.columns.firstWhere((c) => c.code == 'C1');
+    final c2 = rows.columns.firstWhere((c) => c.code == 'C2');
+    expect(c1.puKnown, isFalse, reason: 'no length, so no weight, so not known');
+    expect(c2.puKnown, isTrue);
+    // A chain with no design load has computed nothing for anybody.
+    final none = BuildingChain.build(m);
+    final bare = FootingsProject.fromModel(m, none);
+    expect(bare.columns.every((c) => !c.puKnown), isTrue);
+  });
 
   test('a footing seeded before the loads carries the chain once they arrive', () {
     AppState.instance.startProjectIfNone('footings from chain');
