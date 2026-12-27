@@ -13,9 +13,14 @@
 //   <= 38 mm reinforced concrete, <= 25 mm prestressed concrete
 //   <= 1/5 the smallest dimension of the section's formwork
 //   <= 1/3 the slab thickness
-//   <= 3/4 the clear spacing between bars
-// The print reads "3/4 (two-thirds)"; 3/4 is used, and the parenthetical
-// word is a misprint in the print, not a different requirement.
+//   <= 2/3 the clear spacing between bars
+// The line used to read "3/4 (two-thirds)" and take the 3/4, calling the
+// parenthetical a misprint. Read at 900 dpi, the page prints the fraction as a
+// word in brackets - «خمس» for the side dimension, «ثلث» for the slab
+// thickness, «ثلثى» for the clear spacing - so it is two thirds, and 3/4 was
+// the ACI practice rule sitting where an ECP fraction belonged. Clause 7-3-3-1
+// settles it from the other side: the clear spacing is at least 1.5 times the
+// nominal size, and 1.5 = 3/2, so the size is at most two thirds of the spacing.
 //
 // Separately, clause 7-3-3-1 (printed p.7-6; PDF 206-207 as reported - the
 // printed page is the reference, and our chapter-7 offset would put it at
@@ -270,7 +275,7 @@ class AggregateResult {
 /// a limit rounded up would pass a size the print does not allow.
 double _floorLimit(double mm) => (mm * 10).floorToDouble() / 10;
 
-const String kAggregateClause = 'بند الركام — اشتراطات استخدام الركام';
+const String kAggregateClause = '2-2-2-1';
 const String kAggregatePage = 'p.2-3';
 
 /// The spacing clause and its page, in one place: the page is still being
@@ -372,30 +377,36 @@ AggregateResult computeAggregate(AggregateInputs i) {
     }
   }
 
-  // 4. Three quarters of the clear spacing the design leaves.
+  // 4. Two thirds of the clear spacing the design leaves: cl. 2-2-2-1, p.2-3,
+  // sub-item «و», where the fraction is printed as a word - «ثلثى» - beside the
+  // clear spacing. It was 0.75 here, which is the ACI practice rule wearing an
+  // ECP clause number; 7-3-3-1 says the same thing from the other side, that the
+  // clear spacing is not less than 1.5 times the nominal aggregate, and
+  // 25 / 1.5 = 16.7.
   if (i.clearSpacingMm > 0) {
-    final limit = _floorLimit(0.75 * i.clearSpacingMm);
+    final limit = _floorLimit(2 / 3 * i.clearSpacingMm);
     checks.add(
       AggregateCheck(
         id: 'clear',
-        title: 'ثلاثة أرباع المسافة الصافية',
+        title: 'ثلثا المسافة الصافية',
         actualMm: i.nominalMaxMm,
         limitMm: limit,
         clause: kAggregateClause,
         page: kAggregatePage,
         state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
         reason: i.nominalMaxMm <= limit
-            ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
-                  '${_mm(i.nominalMaxMm)} يدخل'
-            : 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
-                  '${_mm(i.nominalMaxMm)} هيعشّش بين الأسياخ',
+            ? 'ثلثا المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
+                  '${_iso(_mm(limit))} مم، والمقاس ${_iso(_mm(i.nominalMaxMm))} مم يدخل.'
+            : 'ثلثا المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
+                  '${_iso(_mm(limit))} مم فقط، والركام ${_iso(_mm(i.nominalMaxMm))} مم '
+                  'هيعشّش بين الأسياخ.',
       ),
     );
   } else {
     checks.add(
       const AggregateCheck(
         id: 'clear',
-        title: 'ثلاثة أرباع المسافة الصافية',
+        title: 'ثلثا المسافة الصافية',
         actualMm: 0,
         limitMm: null,
         clause: kAggregateClause,
@@ -450,11 +461,16 @@ AggregateResult computeAggregate(AggregateInputs i) {
         clause: kSpacingClause,
         page: kSpacingPage,
         state: state,
+        // Two sentences, each whole, with the numbers isolated: a dash and a
+        // second half is what came back reordered on the screen.
         reason: actual <= 0
-            ? 'المسافة الصافية غير مُدخلة؛ المطلوب ${_mm(req.requiredMm)} — ${req.note}'
+            ? 'المسافة الصافية غير مُدخلة، فالمطلوب ${_iso(_mm(req.requiredMm))} مم. '
+                  '${req.note}'
             : actual >= req.requiredMm
-            ? 'المسافة الصافية ${_mm(actual)} لا تقل عن ${_mm(req.requiredMm)} — ${req.note}'
-            : 'المسافة الصافية ${_mm(actual)} أقل من ${_mm(req.requiredMm)} المطلوبة — ${req.note}',
+            ? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
+                  '${_iso(_mm(req.requiredMm))} مم. ${req.note}'
+            : 'المسافة الصافية ${_iso(_mm(actual))} مم أقل من المطلوب '
+                  '${_iso(_mm(req.requiredMm))} مم. ${req.note}',
       ),
     );
   }
@@ -471,6 +487,9 @@ AggregateResult computeAggregate(AggregateInputs i) {
 /// A requirement is a lower bound, so it rounds up: a requirement rounded down
 /// would pass a spacing the print does not allow.
 double _ceilRequirement(double mm) => (mm * 10).ceilToDouble() / 10;
+
+/// Isolates a run so the bidi algorithm cannot move it inside the sentence.
+String _iso(String s) => '\u2068$s\u2069';
 
 String _mm(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);

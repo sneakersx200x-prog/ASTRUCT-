@@ -178,17 +178,39 @@ class TwoWayDesign {
       7850 /
       1e6;
 
-  /// The four bar lines the design calls for, chosen by the app.
+  /// The four required areas, in the order the bars are listed.
+  List<double> get requiredAreas => [
+    asPosShort,
+    asNegShort,
+    asPosLong,
+    asNegLong,
+  ];
+
+  /// The first area the schedule cannot provide at a buildable spacing, or null
+  /// when every one of the four can be built.
+  SlabBarChoice? get barRefusal {
+    for (final r in requiredAreas) {
+      final c = chooseBar(r);
+      if (c.refused) return c;
+    }
+    return null;
+  }
+
+  /// The four bar lines the design calls for, chosen by the app. Empty when a
+  /// panel cannot be reinforced within the clause's spacing - [barRefusal] then
+  /// carries what it needs, what the spacing allows and the shortfall.
   List<BarLine> get bars => [
-    chooseBar(asPosShort),
-    chooseBar(asNegShort),
-    chooseBar(asPosLong),
-    chooseBar(asNegLong),
+    for (final r in requiredAreas)
+      if (chooseBar(r).line case final line?) line,
   ];
 
   /// The weight of the bars actually chosen, by his own expression.
   double get steelKgPerM2Provided {
     final b = bars;
+    // A panel that cannot be reinforced has no bars to weigh: a zero here is
+    // the honest answer to "what do the chosen bars weigh" when none was
+    // chosen, and [barRefusal] is what says why.
+    if (b.length < 4) return 0;
     return steelWeightFromProvided(
       shortSagging: b[0].providedMm2,
       shortHogging: b[1].providedMm2,
@@ -227,6 +249,16 @@ class BarLine {
       '${diameter.toStringAsFixed(0)} @ ${spacingMm.toStringAsFixed(0)}';
 }
 
+/// The widest bar spacing a slab may be called at: cl 6-2-1-2-3, 200 mm for the
+/// main steel of a solid slab. It was written as a bare 250 in two places in
+/// [chooseBar], which is the sheet's flexural limit for a different element and
+/// was corrected on the sheet at build112; the engine had gone back to it.
+const double kSlabMaxSpacingMm = 200;
+
+/// The tightest spacing this app will call a slab bar at, mm. Below it the bar
+/// is not buildable as a slab bar, and the design is refused rather than called.
+const double kSlabMinSpacingMm = 75;
+
 /// The diameters his schedule carries, smallest first.
 const List<double> kSlabBars = [10, 12, 16];
 
@@ -263,24 +295,67 @@ double anchorageLengthMm({
 /// then the spacing at or below the required area. Nothing is assumed about his
 /// own bar choice: this is the app choosing, and the number it prints is the one
 /// the bars actually provide.
-BarLine chooseBar(double requiredMm2) {
+/// What a slab's steel can be, or why it cannot be put in.
+///
+/// [line] is the bar the app calls; null means the panel cannot be reinforced
+/// within the spacing a slab bar may be called at, and then [maxProvidedMm2] is
+/// the most any bar of the schedule provides at the tightest buildable spacing
+/// and [shortfallMm2] is what the panel still needs on top of it.
+///
+/// This used to fall back to the largest bar at the tightest spacing and return
+/// it as the design, which is a section that cannot be built and a row that says
+/// nothing about it. A refusal carries the three numbers instead: what the panel
+/// needs, what the spacing can give, and the difference.
+class SlabBarChoice {
+  const SlabBarChoice({
+    required this.line,
+    required this.requiredMm2,
+    required this.maxProvidedMm2,
+  });
+
+  final BarLine? line;
+  final double requiredMm2;
+  final double maxProvidedMm2;
+
+  bool get refused => line == null;
+
+  double get shortfallMm2 => refused ? requiredMm2 - maxProvidedMm2 : 0;
+}
+
+/// The bar for [requiredMm2], or the refusal with its numbers.
+SlabBarChoice chooseBar(double requiredMm2) {
+  final largest = kSlabBars.last;
+  final largestArea = math.pi * largest * largest / 4;
+  final mostProvided = 1000 / kSlabMinSpacingMm * largestArea;
   for (final d in kSlabBars) {
     final area = math.pi * d * d / 4;
     if (requiredMm2 <= 0)
-      return BarLine(
-        diameter: d,
-        spacingMm: 250,
-        providedMm2: 1000 / 250 * area,
+      return SlabBarChoice(
+        line: BarLine(
+          diameter: d,
+          spacingMm: kSlabMaxSpacingMm,
+          providedMm2: 1000 / kSlabMaxSpacingMm * area,
+        ),
+        requiredMm2: requiredMm2,
+        maxProvidedMm2: mostProvided,
       );
     final spacing = (1000 * area / requiredMm2 / 25).floorToDouble() * 25;
-    if (spacing < 75) continue;
-    final s = math.min(spacing, 250.0);
-    return BarLine(diameter: d, spacingMm: s, providedMm2: 1000 / s * area);
+    if (spacing < kSlabMinSpacingMm) continue;
+    final s = math.min(spacing, kSlabMaxSpacingMm);
+    return SlabBarChoice(
+      line: BarLine(diameter: d, spacingMm: s, providedMm2: 1000 / s * area),
+      requiredMm2: requiredMm2,
+      maxProvidedMm2: mostProvided,
+    );
   }
-  // The largest diameter at the tightest allowed spacing.
-  final d = kSlabBars.last;
-  final area = math.pi * d * d / 4;
-  return BarLine(diameter: d, spacingMm: 75, providedMm2: 1000 / 75 * area);
+  // No bar of the schedule gives the area at a spacing a slab bar may be
+  // called at. The largest at the tightest spacing is still carried, so the
+  // refusal can print what the spacing allows against what is needed.
+  return SlabBarChoice(
+    line: null,
+    requiredMm2: requiredMm2,
+    maxProvidedMm2: mostProvided,
+  );
 }
 
 /// Interpolates one coefficient of the plate table at [ratio] for [caseNumber].
@@ -425,7 +500,11 @@ TwoWayDesign? designTwoWaySolid({
     shortSpan: s,
     longSpan: l,
     ratio: ratio,
-    twoWay: ratio < 2,
+    // cl 4-3-1-3: a panel is two-way while the long span does not exceed twice
+    // the short one, so a panel at exactly 2.0 is designed as two-way. The
+    // comparison used to be a strict `<`, which put a 2.0 panel on the one-way
+    // path and made the method depend on the boundary rather than on the clause.
+    twoWay: ratio <= 2.0,
     betaP: betaP,
     continuousEdgeM: continuousEdgeM,
     perimeterM: perimeterM,
