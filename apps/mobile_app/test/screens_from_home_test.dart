@@ -197,10 +197,19 @@ Future<void> _press(WidgetTester t, _Step step) async {
     _Kind.pick => find.byType(DropdownButton<int>),
   };
   if (f.evaluate().isEmpty) {
+    // The scaffold's own list, not `find.byType(Scrollable).first`: the first
+    // scrollable on these screens is the tab bar, which scrolls sideways and
+    // never reaches a row. A walk that scrolled it looked for a control that
+    // was below the fold and reported the screen unreachable.
     await t.scrollUntilVisible(
       f,
       260,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
   }
   // scrollUntilVisible stops as soon as any part of the control is in the
@@ -328,13 +337,19 @@ void main() {
     ], project: false),
 
     // ---- inside the element sheets ------------------------------------
+    // The sheet's own actions are behind the More control in the top bar now,
+    // not on the bar itself: a walk that looked for the Frame loads button on
+    // the bar found a screen with no such control and reported it unreachable.
     _Walk(FrameLoadsScreen, 'the Beams action', [
       const _Step.key('home-module-beams'),
+      const _Step.tooltip('More'),
       const _Step.tooltip('Frame loads'),
     ]),
     _Walk(FrameActionsScreen, 'the frame loads sheet', [
       const _Step.key('home-module-beams'),
+      const _Step.tooltip('More'),
       const _Step.tooltip('Frame loads'),
+      const _Step.tooltip('More'),
       const _Step.text('Actions'),
     ]),
     _Walk(GuideStepsScreen, 'the beam guide row', [
