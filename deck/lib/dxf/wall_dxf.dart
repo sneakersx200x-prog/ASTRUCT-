@@ -56,17 +56,33 @@ class WallDxf {
 
     // The wall's own numbers, in millimetres: t, length and height are already
     // the drawing's unit, and multiplying them again drew a three-kilometre wall.
-    final t = wall.input.t ?? 200;
-    final l = wall.input.length ?? 4000;
-    final h = wall.input.height ?? 3000;
+    //
+    // They are the wall's and nobody else's. They used to fall back to 200, 4000
+    // and 3000, which meant a sheet printed a wall nobody entered - and a man
+    // reads 4000 x 3000 x 200 and builds it. A missing one is now named on the
+    // sheet, and nothing is drawn from it.
+    final t = wall.input.t;
+    final l = wall.input.length;
+    final h = wall.input.height;
+    final missing = <String>[
+      if (t == null) 'the wall thickness t',
+      if (l == null) 'the wall length',
+      if (h == null) 'the wall height',
+    ];
+    if (missing.isNotEmpty) {
+      _missing(doc, missing);
+      _frameContent(doc);
+      return doc;
+    }
 
-    _elevation(doc, l: l, h: h);
+    final tMm = t!, lMm = l!, hMm = h!;
+    _elevation(doc, l: lMm, h: hMm);
     // The plan under the elevation, then the numbers under the plan, then the
     // strip: one column, read downwards, the way a wall sheet is read.
     const planY = -1400.0;
-    _plan(doc, t: t, l: l, y: planY);
-    _labels(doc, x: 0, y: planY - t - 700, t: t, l: l, h: h);
-    _title(doc, width: l + 1200, footY: planY - t - 3600);
+    _plan(doc, t: tMm, l: lMm, y: planY);
+    _labels(doc, x: 0, y: planY - tMm - 700, t: tMm, l: lMm, h: hMm);
+    _title(doc, width: lMm + 1200, footY: planY - tMm - 3600);
     _frameContent(doc);
     return doc;
   }
@@ -155,19 +171,33 @@ class WallDxf {
     row(
       'As min: ${wall.asMinTotalMm2 == null ? 'not computed' : '${_whole(wall.asMinTotalMm2!)} mm2/m'}',
     );
-    row('Slenderness: ${wall.slendernessCheck}');
-    row(
-      'STEEL: the engine states the area per face and chooses no diameter or',
-      size: 90,
-    );
-    row('spacing, so no bar is drawn here until it does.', size: 90);
+    row('Slenderness: ${_oneLanguage(wall.slendernessCheck)}');
+    if (wall.asPerFace == null || wall.asProvided == null) {
+      // The drawing is not empty by accident: the engine states an area and
+      // chooses no bar, so there is nothing to draw. The sheet says which, in
+      // words, instead of leaving a frame that looks unfinished.
+      row('REINFORCEMENT: none selected', size: 140);
+      row('the engine states an area per face and no diameter or spacing,', size: 90);
+      row('so no bar is drawn on this sheet until it does.', size: 90);
+    } else {
+      row(
+        'STEEL: the engine states the area per face and chooses no diameter or',
+        size: 90,
+      );
+      row('spacing, so no bar is drawn here until it does.', size: 90);
+    }
   }
 
-  void _title(DxfDocument doc, {required double width, required double footY}) {
+  void _title(
+    DxfDocument doc, {
+    required double width,
+    required double footY,
+    String kind = 'ELEVATION AND PLAN',
+  }) {
     final y = footY;
     doc.line(0, y, width, y, layer: _layerTitle);
     doc.text(
-      'WALL ${wall.input.id}   ELEVATION AND PLAN   (mm)',
+      'WALL ${wall.input.id}   $kind   (mm)',
       x: 0,
       y: y - 300,
       heightMm: 150,
@@ -199,6 +229,58 @@ class WallDxf {
       heightMm: 75,
       layer: _layerTitle,
     );
+  }
+
+  /// One language on a line, because a DXF text entity is one run and a run
+  /// carrying Arabic and Latin renders in neither: the shaper that would order
+  /// it is the plate's job, not this file's. The engine states its gap as two
+  /// halves joined by a pipe; the Latin half is what prints here.
+  String _oneLanguage(String s) {
+    final bar = s.indexOf('|');
+    if (bar < 0) return s;
+    final latin = s.substring(bar + 1).trim();
+    return latin.isEmpty ? s.substring(0, bar).trim() : latin;
+  }
+
+  /// The sheet for a wall the project has not described: the list of what is
+  /// missing, and nothing drawn from a number the app chose.
+  void _missing(DxfDocument doc, List<String> missing) {
+    doc.text(
+      'WALL ${wall.input.id}   NOT DRAWN',
+      x: 0,
+      y: 900,
+      heightMm: 200,
+      layer: _layerTitle,
+    );
+    var at = 500.0;
+    doc.text(
+      'The drawing is waiting for:',
+      x: 0,
+      y: at,
+      heightMm: 120,
+      layer: _layerText,
+    );
+    at -= 260;
+    for (final m in missing) {
+      doc.text('- $m', x: 80, y: at, heightMm: 120, layer: _layerText);
+      at -= 220;
+    }
+    doc.text(
+      'A wall drawn at a size nobody entered is a wall for another building,',
+      x: 0,
+      y: at - 120,
+      heightMm: 100,
+      layer: _layerText,
+    );
+    doc.text(
+      'so none is drawn.',
+      x: 0,
+      y: at - 260,
+      heightMm: 100,
+      layer: _layerText,
+    );
+    // The strip does not claim a drawing the sheet does not carry.
+    _title(doc, width: 5200, footY: at - 900, kind: 'NOT DRAWN');
   }
 
   /// A border around everything this drawing emitted, measured from the
