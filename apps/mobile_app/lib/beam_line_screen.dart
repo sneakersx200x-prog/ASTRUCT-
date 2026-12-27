@@ -898,21 +898,33 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'Stirrups, minimum',
+            tr('Stirrups, minimum'),
             d.stirrupMaxSpacingMm > 0
                 ? (d.stirrupSpacingMm.round() == d.stirrupMaxSpacingMm.round()
-                      ? 'the minimum is ${d.stirrupLegs.toStringAsFixed(0)} legs '
-                            'T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                            '${trf('{0} mm', [d.stirrupMaxSpacingMm.toStringAsFixed(0)])} and the design is the same, '
-                            'so the minimum governs nothing here'
-                      : '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                            '${trf('{0} mm', [d.stirrupMaxSpacingMm.toStringAsFixed(0)])} centres is what the minimum shear '
-                            'reinforcement would allow, and the design above is closer')
+                      ? trf(
+                          'the minimum is {0} legs T{1} at {2} mm and the design '
+                          'is the same, so the minimum governs nothing here',
+                          [
+                            d.stirrupLegs.toStringAsFixed(0),
+                            d.stirrupBarMm.toStringAsFixed(0),
+                            d.stirrupMaxSpacingMm.toStringAsFixed(0),
+                          ],
+                        )
+                      : trf(
+                          '{0} legs T{1} at {2} mm centres is what the minimum '
+                          'shear reinforcement would allow, and the design above '
+                          'is closer',
+                          [
+                            d.stirrupLegs.toStringAsFixed(0),
+                            d.stirrupBarMm.toStringAsFixed(0),
+                            d.stirrupMaxSpacingMm.toStringAsFixed(0),
+                          ],
+                        ))
                 : 'not sized',
           ),
           _line(
             context.palette,
-            'Seismic frame geometry',
+            tr('Seismic frame geometry'),
             'cl 6-8-2-1 (ب), p.6-81\n' +
                 markClauses(
                   seismicFrameWidth(
@@ -930,7 +942,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'Seismic stirrups',
+            tr('Seismic stirrups'),
             markClauses(d.seismicLine),
           ),
           // One line per requirement the clause sets, each with the clause and
@@ -968,23 +980,35 @@ class BeamLineScreen extends StatelessWidget {
             ),
           _line(
             context.palette,
-            'Against his sheet',
-            'his X1 prints Q = 95.61 kN at the support; this beam takes '
-                '${trf('{0} kN', [d.shearKN.toStringAsFixed(1)])} at the face. The two differ, and no cause is claimed '
-                'here: his frame is continuous into the columns and this one has pinned ends, but the size '
-                'of that effect has not been computed',
+            tr('Against his sheet'),
+            trf(
+              'his X1 prints Q = 95.61 kN at the support; this beam takes {0} kN '
+              'at the face. The two differ, and no cause is claimed here: his '
+              'frame is continuous into the columns and this one has pinned '
+              'ends, but the size of that effect has not been computed',
+              [d.shearKN.toStringAsFixed(1)],
+            ),
           ),
           _line(
             context.palette,
-            'T-beam flange, design',
-            '${trf('{0} mm', [flangeWidths.designMm.toStringAsFixed(0)])}, from his own '
-                'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
-                'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. The width is '
-                'MIN(spacing, b + 2 k1 t_s, b + k2 L), the effective flange width of clause '
-                '6-3-1-8, ${flangeWidths.section == FlangeSection.t ? '[6-27a] p 6-38: the least of the spacing, b plus 16 t_s and b plus L/5' : '[6-27b] p 6-39: an L section or a sloped flange, the least of the spacing, b plus 6 t_s and b plus L2/10'}. '
-                'His row for this line prints 650, and his cell Beams!CK8 prints the same '
-                'rule with the clause number mirrored. The positive steel is the only thing it '
-                'is used for',
+            tr('T-beam flange, design'),
+            trf(
+              '{0} mm, from his own AQ8 formula: the web plus half the least of '
+              'the adjacent span, 16 hf and 0.2 alpha L, capped at 6 hf, alpha '
+              '1.0 single span, 0.8 end spans, 0.7 middle. The width is '
+              'MIN(spacing, b + 2 k1 t_s, b + k2 L), the effective flange width '
+              'of clause 6-3-1-8, {1}. His row for this line prints 650, and '
+              'his cell Beams!CK8 prints the same rule with the clause number '
+              'mirrored. The positive steel is the only thing it is used for',
+              [
+                flangeWidths.designMm.toStringAsFixed(0),
+                flangeWidths.section == FlangeSection.t
+                    ? '[6-27a] p 6-38: the least of the spacing, b plus 16 t_s '
+                          'and b plus L/5'
+                    : '[6-27b] p 6-39: an L section or a sloped flange, the '
+                          'least of the spacing, b plus 6 t_s and b plus L/12',
+              ],
+            ),
           ),
           _line(
             context.palette,

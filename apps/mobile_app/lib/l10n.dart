@@ -19,6 +19,12 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Against his sheet': 'مقابل شيتّه',
+  'T-beam flange, design': 'جناح T، التصميم',
+  'his X1 prints Q = 95.61 kN at the support; this beam takes {0} kN at the face. The two differ, and no cause is claimed here: his frame is continuous into the columns and this one has pinned ends, but the size of that effect has not been computed': 'شيتّه X1 بيطبع Q = 95.61 kN عند الارتكاز، والكمرة دي بتاخد {0} kN عند الوش. الاتنين مختلفين، ومفيش سبب بيتقال هنا: إطاره متصل في الأعمدة ودي أطرافها مفصّلة، بس حجم الأثر ده مش محسوب',
+  '{0} mm, from his own AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. The width is MIN(spacing, b + 2 k1 t_s, b + k2 L), the effective flange width of clause 6-3-1-8, {1}. His row for this line prints 650, and his cell Beams!CK8 prints the same rule with the clause number mirrored. The positive steel is the only thing it is used for': '{0} مم، من معادلة AQ8 بتاعته: الويب زائد نص أقل بحر مجاور، و16 hf و0.2 alpha L، بحد أقصى 6 hf، alpha 1.0 لبحر واحد، و0.8 للأبحار الطرفية، و0.7 للوسطانية. العرض هو MIN(spacing, b + 2 k1 t_s, b + k2 L)، عرض الجناح الفعّال للبند 6-3-1-8، {1}. وسطره للخط ده بيطبع 650، وخلية Beams!CK8 عنده بتطبع نفس القاعدة ورقم البند معكوس. والحديد الموجب هو الحاجة الوحيدة اللي بتتستخدم فيها',
+  'the minimum is {0} legs T{1} at {2} mm and the design is the same, so the minimum governs nothing here': 'الحد الأدنى {0} رجلين T{1} على {2} مم والتصميم هو هو، فالحد الأدنى مش بيحكم هنا',
+  '{0} legs T{1} at {2} mm centres is what the minimum shear reinforcement would allow, and the design above is closer': '{0} رجلين T{1} على مسافات {2} مم هو اللي الحد الأدنى لتسليح القص يسمح بيه، والتصميم اللي فوق أقرب',
   '{0} m clear under the soffit': '{0} م صافي تحت السقف',
   '{0} legs T{1} at {2} mm centres, sized for the shear above': '{0} رجلين T{1} على مسافات {2} مم، متحددة على القص اللي فوق',
   'type': 'النوع',
