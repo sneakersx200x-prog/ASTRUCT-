@@ -216,3 +216,36 @@ one, but because the model cannot say whether this one does: a beam with a free
 end is carried as a span between two supports and takes no root moment. A bill
 that cannot tell must not read as a bill that checked, so the inventory names it
 with that sentence and the count of members not represented goes from 5 to 6.
+
+## ناقص في الموديل — model gaps, not bill gaps
+
+Three things the bill cannot count because the model cannot hold them. They are
+recorded here, apart from the inventory, because the answer to each is a change
+in `BuildingModel`, not in the quantities.
+
+**1. The stair's geometry.** `stairI` and `stairJ` name the panel the stair sits
+in and nothing else. A flight needs its going, rise, number of steps, waist
+thickness, landing size and flights per storey; `lib/engine/design/stair/`
+designs a flight from those inputs and nothing feeds it from the model. Until it
+does, the bill prints "not counted" for the stair, and no volume is guessed.
+
+**2. A beam's free end.** `BeamNode` carries `id`, `axis`, `spanM`,
+`tributaryWidthM`, the loads, the slab share and a `fromPanels` flag. There is no
+field for a free end, so a cantilever is carried as a span between two supports:
+the beam takes `wL²/8` in mid-span and **no root moment at all**, where the
+cantilever has `wL²/2` at the root. This is the worst of the three because it is
+not a gap that shows: the beam is designed, the number is printed, and the steel
+at the root is short. A balcony on a drawing today produces a beam that cracks
+at the root and a bill that says nothing about it.
+
+**3. A column that is not there.** `BuildingModel.columns` skips a column when
+its grid intersection falls outside the site polygon or inside an opening. The
+beam lines are built from the grid, not from the columns, so the beam that
+crossed that intersection keeps its span and is still designed as supported - a
+beam standing on a column that is not there. Dormant on the default building
+(12 intersections, 12 columns), live on any plan with a set-back, a void or a
+balcony.
+
+All three are dormant on the default building and none of them is dormant in
+general. The inventory names the first two as members the model cannot
+represent; the third is a fault in a member the model thinks it has.
