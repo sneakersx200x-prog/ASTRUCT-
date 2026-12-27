@@ -33,9 +33,10 @@ it with a real project and writes `build/concrete-bill.png`, and the workflow
 `concrete-bill-png.yml` runs that test on demand (`workflow_dispatch` only; it
 gates nothing).
 
-The picture on record was taken at `31d974e1` from the default building
+The picture on record was taken at `a1bebf25` from the default building
 (15 × 12 m, 5 floors, 900 m², 140 mm slab). Its hash, over the PNG's own bytes,
-is **525e6cd9** (FNV-1a, 32 bits), recorded in
+is **59aed26a** (FNV-1a, 32 bits), re-taken at `a1bebf25` when the footings'
+dimensions were corrected, recorded in
 `test/widgets/concrete_bill_table.hash`. A row that moves, a total that changes
 or a line that goes missing changes the picture and fails that test, so a
 report cannot carry a picture of a table that has since changed.
