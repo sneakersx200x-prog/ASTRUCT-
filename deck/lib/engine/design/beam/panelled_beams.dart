@@ -2,12 +2,23 @@
 /// beam carrying another, and the slab load shared between the two directions.
 ///
 /// What the code prints, and what it does not:
-///   * 6-2-4 p.6-16 is the clause for this system and it is **qualitative**: it
-///     asks for a rectangular, triangular or skew grid, a bay ratio between
-///     1.0 and 1.5 (1.5 the better), an analysis of the interior forces by
-///     yield-line theory with equilibrium and compatibility, and compliance
-///     with 6-3-1-6 for the beams. It prints **no load-distribution
-///     coefficients**.
+///   * 6-2-4 p.6-16 «البلاطات ذات الكمرات المتقاطعة» is the clause for this
+///     system and it is **qualitative**. Its items, read off the page:
+///     (أ) when the two-way panels are large enough that a solid, hollow-block
+///     or ribbed slab is impractical, a grid of equal-depth crossing beams
+///     carrying small panels; (ب) rectangular, skew (diagonal) or triangular
+///     grids; (ج) beams parallel to the bay edges are suitable while the
+///     overall aspect ratio is 1.00 to 1.50, and above 1.50 a skew grid is
+///     more suitable; (د) the bays between crossing beams are analysed and
+///     designed to 6-2-1-2 or 6-2-2; (هـ) the interior forces of the crossing
+///     beams by **theory of elasticity**, equilibrium and compatibility
+///     satisfied, a simplified method allowed only if its solution matches the
+///     beams' actual behaviour; (و) comply with 6-3-1 for the beams. It prints
+///     **no load-distribution coefficients**.
+///   * The yield-line method is a clause of its own and is not this one:
+///     6-2-1-4 p.6-10 «تصميم البلاطات بطريقة خطوط الكسر», Eq [6-10]
+///     M'_u/M_u = 0.75 to 1.5 and c/d not over 0.25. It governs the slab bays
+///     between the crossing beams, never the beams themselves.
 ///   * The distribution used here is therefore the lecture's (slide 7), the
 ///     Grashoff shares alpha = g^4/(1+g^4) and beta = 1/(1+g^4) with g the span
 ///     ratio. It is marked PRACTICE, never a clause, and the screen says so.
@@ -185,8 +196,10 @@ PanelledShares? panelledShares({
     basis:
         'PRACTICE | lecture 2 slide 7: alpha = g^4/(1+g^4), beta = '
         '1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution '
-        'coefficients and sends the panel to a yield-line analysis '
-        '(6-2-1-4 p.6-10).',
+        'coefficients. 6-2-4 p.6-16 item هـ sends the crossing beams to a '
+        'theory-of-elasticity analysis with equilibrium and compatibility, '
+        'and item د sends the bays between them to 6-2-1-2 or 6-2-2, or to '
+        'the yield-line method of 6-2-1-4 p.6-10 (Eq [6-10]).',
   );
 }
 
@@ -918,8 +931,9 @@ const String panelledSlabSteelBasis =
 /// The lecture's rule (slide 7) is the live load: at 5.0 kN/m2 or less the
 /// C.P. coefficients of Dr Shaker El-Beheiry's table apply, above it the
 /// Grashoff formulas. 6-2-4 p.6-16 prints no such rule - it is qualitative and
-/// sends the panel to a yield-line analysis - so the threshold is the
-/// lecture's and both methods are marked PRACTICE wherever they are used.
+/// sends the crossing beams to a theory-of-elasticity analysis - so the
+/// threshold is the lecture's and both methods are marked PRACTICE wherever
+/// they are used.
 ///
 /// The call returns the method, the number it decided on and the threshold it
 /// compared it with, so a screen can say which equation it used and why

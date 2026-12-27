@@ -1,26 +1,41 @@
 // The effective flange width of a T or L beam, as his workbook builds it.
 //
-// ECP 203 cl 6-3-1-8, p 6-42, printed 6-38, heading «العرض الفعال لشفة
-// القطاعات على شكل حرف T أو L», Eqs 6-27-a and 6-27-b, read at 600 dpi with the
-// digits in one frame. That clause is the T section: the flange runs out on
-// both sides of the web.
+// ECP 203 cl 6-3-1-8, heading «العرض الفعال لشفة القطاعات على شكل حرف T أو L»,
+// printed on pp.6-38 and 6-39 (footers «صفحة رقم: ٣٨-٦» and «٣٩-٦»), read at
+// 900 and 1200 dpi with the footer on the same page.
 //
-// The L section is a clause of its own, 6-3-1-9, printed p 6-39: the flange
-// runs out on one side only, so both of its limits are tighter than the T's.
-// This file used the T limits for both shapes, which overstates b_e on every
-// edge beam and weakens the check the width is printed against.
+// It is one clause for both shapes, not a clause each. Its two equations print
+// the T limit and the L limit side by side on the same line:
+//   Eq [6-27a] p.6-38: T (16 t_s + b), L (L2/5 + b)
+//   Eq [6-27b] p.6-39: T (6 t_s + b),  L (L2/10 + b)
+// The T section's flange runs out on both sides of the web and takes the first
+// limit of each equation; the L section's runs out on one side only and takes
+// the second, which is tighter on both terms. This file used the T limits for
+// both shapes, which overstates b_e on every edge beam and weakens the check
+// the width is printed against.
 //
-// The clause was cited here as 6-3-1-8, which is a transposition: the number
-// came from a note in his workbook (Inputs!L323) that itself reads the 2025
-// print as 6-3-1-8. The page says 6-3-1-8, and the three other files that carry
-// it were right.
+// The page prints three more things with Eq [6-27b], all on p.6-39:
+//   * L2 is estimated at 0.70 of the effective span for a beam continuous at
+//     both ends, 0.80 for one continuous at one end.
+//   * «ولا يزيد العرض الفعال لشفة القطاع على عرض الجذع b مضافاً إليه نصف
+//     المسافة بين الكمرتين المجاورتين من الجانبين» - the third limit,
+//     b + s/2, with s the distance between the two adjacent beams.
+//   * «وفي حالة مشاركة الأسقف الخرسانية المتصلة بالكمرات في مقاومة قوى القص
+//     التي تتعرض لها الكمرات يجب ألا يقل سمك البلاطة عن ٨٠ مم» - the slab
+//     thickness floor, and it is conditional: it applies where the connected
+//     slab shares in resisting the shear on the beams. It is checked here and
+//     named on the row, never used to drop a flange without saying so.
 //
 // T: b_e = MIN(b + L2/5, b + 16 ts, b + s/2).
 // L: b_e = MIN(b + L2/10, b + 6 ts, b + s/2).
 // L2 is chosen by how the span ends: 0.70 L both ends continuous, 0.80 L one end
-// continuous, L simply supported. The slab thickness ts is checked against
-// 80 mm and is never dropped: a flange thinner than that is not a flange this
-// rule will lean on.
+// continuous, L simply supported.
+//
+// The L shape was cited in this file as 6-3-1-9, and the whole rule at
+// «p 6-42». Neither is printed: 6-3-1-9 is «شروط عامة» for a T or L beam and
+// prints no flange width, and there is no page 6-42 for this rule. The numbers
+// here were right; the address was wrong, and a wrong address sends a reader to
+// a clause that says something else.
 //
 // Nothing here is a table. Every term is computed from the three inputs, and the
 // term that governs is named, so a sheet can print which one decided b_e.
@@ -41,28 +56,30 @@ enum FlangeEnds {
 
 /// The clause this rule comes from, printed on any sheet that uses it.
 const String flangeClause =
-    'ECP 203 cl 6-3-1-8, p 6-42 (printed 6-38), Eqs 6-27-a and 6-27-b';
+    'ECP 203 cl 6-3-1-8, printed pp.6-38 and 6-39, Eqs 6-27-a and 6-27-b';
 
-/// The L section's own clause. One-sided flange, tighter limits.
-const String flangeClauseL = 'ECP 203 cl 6-3-1-9 (printed 6-39)';
+/// The L shape's limit, printed inside the same clause: Eq 6-27-b, p.6-39.
+const String flangeClauseL = 'ECP 203 cl 6-3-1-8, Eq 6-27-b (printed p.6-39)';
 
-/// Eq 6-27-b, printed p.6-39: the L section and a sloped flange share the
-/// tighter limits - 6 ts and L2/10.
+/// A sloped flange is given the L section's limits. The page names T and L
+/// only and prints nothing for a slope, so this is this file's conservative
+/// reading, not a printed rule: 6 ts and L2/10, never the T's 16 ts and L2/5.
 const String flangeClauseSloped =
-    'ECP 203 cl 6-3-1-8, Eq 6-27-b, p.6-39 (sloped flange)';
+    'ECP 203 cl 6-3-1-8, Eq 6-27-b, p.6-39 (sloped flange: the L limits, '
+    'this file\'s conservative reading)';
 
 /// Which side of the web the flange runs out on, which picks the clause.
 enum FlangeSection {
   /// Flange both sides: cl 6-3-1-8, 16 ts and L2/5.
   t,
 
-  /// Flange one side: cl 6-3-1-9, 6 ts and L2/10.
+  /// Flange one side: cl 6-3-1-8 Eq 6-27-b, 6 ts and L2/10.
   l,
 
-  /// A flange with a slope, which Eq 6-27-b, printed p.6-39, puts with the L
-  /// section: 6 ts and L2/10, not the T section's 16 ts and L2/5. When the
-  /// slope is not known this is the safe reading - the tighter of the two -
-  /// and the section is never assumed to be a T.
+  /// A flange with a slope. The page names T and L only and prints nothing
+  /// for a slope, so this takes the L section's limits, 6 ts and L2/10: the
+  /// safe reading, the tighter of the two, and the section is never assumed to
+  /// be a T.
   sloped,
 }
 
@@ -102,7 +119,8 @@ class FlangeWidth {
   String get clause =>
       section == FlangeSection.l ? flangeClauseL : flangeClause;
 
-  /// ts >= 80 mm, checked rather than assumed.
+  /// The slab floor of cl 6-3-1-8 p.6-39: ts >= 80 mm where the connected
+  /// slab shares in resisting the shear on the beams. Checked, not assumed.
   final bool tsOk;
 
   /// Set when the rule cannot be applied at all, in words that name the input.
@@ -183,7 +201,7 @@ FlangeWidth flangeWidthBe({
 
   final l2 = l2For(spanMm, ends);
   // The L section's flange runs out on one side only, so both of its limits
-  // are tighter than the T's: cl 6-3-1-9 gives L2/10 instead of L2/5 (half)
+  // are tighter than the T's: Eq 6-27-b gives L2/10 instead of L2/5 (half)
   // and 6 ts instead of 16 ts.
   final isL = section != FlangeSection.t;
   final spanTerm = webWidthMm + l2 / (isL ? 10 : 5);
@@ -207,6 +225,8 @@ FlangeWidth flangeWidthBe({
     tsOk: slabThicknessMm >= 80,
     review: slabThicknessMm >= 80
         ? null
-        : 'REVIEW: ts ${slabThicknessMm.toStringAsFixed(0)} mm is under 80 mm',
+        : 'REVIEW: ts ${slabThicknessMm.toStringAsFixed(0)} mm is under the '
+            '80 mm of cl 6-3-1-8 p.6-39, which applies where the connected '
+            'slab shares in the beam shear',
   );
 }
