@@ -9,7 +9,7 @@ Written on `deck/crack-width`. Counted on `76ecdad3`, before this change.
 
 | id | label | what is in the repo | files / lines | test files importing it | what is missing |
 | --- | --- | --- | --- | --- | --- |
-| `layout` | Grid & layout | `lib/engine/design/layout/layout_engine.dart` (`suggestColumnLayout`, :1376) | 1 / 2,191 | **0** | the screen; the engine has no test at all |
+| `layout` | Grid & layout | `lib/engine/design/layout/layout_engine.dart` (`suggestColumnLayout`, :1376) | 1 / 2,191 | **0** | the screen; and nothing calls `suggestColumnLayout` — no screen, no test |
 | `loads` | Loads | `lib/engine/design/loads/` (`loads_engine.dart`, `combination_engine.dart`) | 3 / 1,411 | 1 | the screen |
 | `slabs` | Slabs | `lib/engine/design/slab/` | 10 / 5,674 | 15 | the screen (the solid-slab screen exists on `deck-main`, not on this branch) |
 | `beams` | Beams | `lib/engine/design/beam/` (design, crack, deflection, interaction, patterns) | 13 / 5,322 | 8 | the screen |
@@ -22,9 +22,14 @@ Written on `deck/crack-width`. Counted on `76ecdad3`, before this change.
 
 "Test files importing it" is `grep -rl 'design/<area>/' test --include=*.dart`,
 not a count of tests that exercise the area: a test can import an engine and
-never call the function this page talks about. The `layout` row is the one that
-matters: nothing in the suite imports the layout engine, so the page says so
-instead of implying the engine is checked.
+never call the function this page talks about. The `layout` row needs its own
+reading, and the first version of it was too strong: the file is imported by
+`slab_engine.dart` (`deflectionWaiver`), `concrete_quantities.dart`
+(`polygonArea`) and `building_model.dart`, so parts of it are exercised through
+those engines, and `test/engine/clause_promise_inventory.dart` tracks its
+promised lines. What is true, and what the page says, is narrower: nothing calls
+`suggestColumnLayout` - the suggestion entry point - and the file holds no
+`main()` and no `test()`, so the suggestions themselves are unread.
 
 ## What the page says, and what checks it
 

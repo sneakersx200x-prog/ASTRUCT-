@@ -49,8 +49,9 @@ const Map<String, ModuleStatus> moduleStatus = <String, ModuleStatus>{
         'engine/design/layout suggests column positions inside the site '
         'polygon.',
     missing:
-        'The screen that draws the site and the grid it suggests. No test '
-        'reads this engine yet, so its suggestions have not been checked.',
+        'The screen that draws the site and the grid it suggests. Nothing '
+        'calls suggestColumnLayout yet, not a screen and not a test, so its '
+        'suggestions have not been checked.',
     evidence: <String>['lib/engine/design/layout/layout_engine.dart'],
   ),
   'loads': ModuleStatus(

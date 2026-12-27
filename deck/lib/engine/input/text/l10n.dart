@@ -4311,8 +4311,8 @@ const Map<String, String> _ar = {
   // paragraph. Read by lib/data/module_status.dart.
   'The layout engine is in the repo: layout_engine.dart in engine/design/layout suggests column positions inside the site polygon.':
       'محرك التخطيط موجود: layout_engine.dart في engine/design/layout بيقترح أماكن الأعمدة جوه حدود الأرض.',
-  'The screen that draws the site and the grid it suggests. No test reads this engine yet, so its suggestions have not been checked.':
-      'الشاشة اللي بترسم الأرض والشبكة اللي بيقترحها. ومفيش تست بيقرا المحرك ده لسه، فاقتراحاته محدش راجعها.',
+  'The screen that draws the site and the grid it suggests. Nothing calls suggestColumnLayout yet, not a screen and not a test, so its suggestions have not been checked.':
+      'الشاشة اللي بترسم الأرض والشبكة اللي بيقترحها. ومفيش حاجة بتنادي suggestColumnLayout لسه، لا شاشة ولا تست، فاقتراحاته محدش راجعها.',
   'The loads engine is in the repo: engine/design/loads holds the load cases and the combination engine, and one test file reads it.':
       'محرك الأحمال موجود: engine/design/loads فيه حالات التحميل ومحرك التركيبات، ومعه ملف تست بيقراه.',
   'The screen: the load cases, their combinations, and which one governs.':
