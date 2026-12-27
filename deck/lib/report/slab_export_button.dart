@@ -32,6 +32,7 @@ class SlabExportButton extends StatefulWidget {
     this.label = 'Report',
     this.onSaved,
     this.directory,
+    this.share = true,
   });
 
   /// The member the sheet is about - `Slab`, `Beam` - and the project it belongs
@@ -57,6 +58,11 @@ class SlabExportButton extends StatefulWidget {
   /// screen leaves it as; a test passes a folder it can look in.
   final Directory? directory;
 
+  /// Whether the phone's share sheet opens after the file is written. True is
+  /// what a screen wants - a file nothing opens is a file nobody has - and false
+  /// is what a test wants, because the sheet is the platform's, not the app's.
+  final bool share;
+
   @override
   State<SlabExportButton> createState() => _SlabExportButtonState();
 }
@@ -76,6 +82,7 @@ class _SlabExportButtonState extends State<SlabExportButton> {
       final ReportSaved saved = await ReportAction.save(
         fileName: ReportAction.fileName(widget.member, widget.projectName),
         directory: widget.directory,
+        share: widget.share,
         build: widget.build,
       );
       if (!mounted) return;

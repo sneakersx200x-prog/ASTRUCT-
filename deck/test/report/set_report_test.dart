@@ -98,6 +98,48 @@ void main() {
     final String text = String.fromCharCodes(bytes);
     expect(text, contains('ASTRUCT'));
   });
+
+  test('a project with nothing computed is refused by name, not given an '
+      'empty document', () {
+    expect(
+      () => SetReport.forProject(
+        Project(name: 'Nile building'),
+        members: (Project p) => const <SetMember>[
+          SetMember(title: 'Slab', subtitle: 'S1', absent: true, pages: _none),
+        ],
+      ),
+      throwsA(isA<SetReportEmpty>()),
+    );
+  });
+
+  test('the name on the file is the credit line, spelled once', () {
+    // This file had `Mamoud` where the credit line says `Mamdouh`. A name
+    // spelled wrong on a report an engineer signs is the small carelessness the
+    // whole sheet is judged by, so the set reads the one that is written down.
+    expect(SetReport.author, contains('Mamdouh'));
+    expect(SetReport.author, contains('Abdelrahman'));
+  });
+
+  test('forProject keeps a member that was not computed in the index', () {
+    final SetReport set = SetReport.forProject(
+      Project(name: 'Nile building'),
+      members: (Project p) => <SetMember>[
+        SetMember(
+          title: 'Slab',
+          subtitle: 'S1',
+          pages: (ReportFonts f, int a, int b) => <pw.Page>[_blank(f, 'slab')],
+        ),
+        const SetMember(
+          title: 'Column',
+          subtitle: 'C1',
+          absent: true,
+          pages: _none,
+        ),
+      ],
+    );
+    expect(set.members.length, 2);
+    expect(set.members.where((SetMember m) => m.absent).length, 1);
+  });
 }
 
 List<pw.Page> _none(ReportFonts f, int a, int b) => const <pw.Page>[];

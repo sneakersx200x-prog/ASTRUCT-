@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/input/project/project.dart';
 import 'doc_digits.dart';
+import 'identity.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -65,10 +66,51 @@ class SetReport {
   final bool isDemo;
   final bool compress;
 
-  /// The document information the file is stamped with, named once so a test can
-  /// assert the identity the file carries instead of guessing it.
-  static const String author = 'Abdelrahman Mamoud Khalaf';
-  static const String creator = 'ASTRUCT';
+  /// The document information the file is stamped with.
+  ///
+  /// The name is [Ownership.developedByEnLatin]'s, not a second spelling of it:
+  /// this file had `Mamoud` where the credit line says `Mamdouh`, and a name
+  /// spelled wrong on a report an engineer signs is the kind of small
+  /// carelessness the whole sheet is judged by. One writer for the name.
+  static String get author => Ownership.developedByEnLatin;
+  static const String creator = kAppName;
+
+  /// The set a project's own numbers make: a member for each element that has a
+  /// computed result, and a named line for each one that does not.
+  ///
+  /// This is what makes the report one button instead of four screens. A member
+  /// that was not computed is kept in the index with `absent: true` rather than
+  /// dropped - a set that silently leaves the column out reads as a set that has
+  /// no column - and a project with nothing computed is refused by name instead
+  /// of producing an empty document that looks like a report.
+  static SetReport forProject(
+    Project project, {
+    required List<SetMember> Function(Project project) members,
+    String lang = 'en',
+    String title = 'Design report',
+    String revision = 'A',
+    DateTime? date,
+    bool isDemo = false,
+    bool compress = true,
+  }) {
+    final List<SetMember> built = members(project);
+    if (built.every((SetMember m) => m.absent)) {
+      throw SetReportEmpty(
+        'Nothing is computed for "${project.name}", so there is no report to '
+        'make: the set would be a cover over no sheets.',
+      );
+    }
+    return SetReport(
+      lang: lang,
+      project: project,
+      members: built,
+      title: title,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      compress: compress,
+    );
+  }
 
   /// How many sheets each member really takes, once [build] has laid them out.
   List<int>? _printed;
@@ -202,11 +244,21 @@ class SetReport {
             pw.Spacer(),
             pw.Text(
               author,
-              style: pw.TextStyle(font: f.latin, fontSize: 10),
+              style: pw.TextStyle(font: f.latin, fontSize: 9),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Thrown when a project has nothing computed. A cover over no sheets is not a
+/// report, and handing one out says the work was done.
+class SetReportEmpty implements Exception {
+  SetReportEmpty(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
 }
