@@ -1654,11 +1654,11 @@ void drawBarShapeKey(
             layer: ShopLayers.rebar, weightMm: 0.35);
       case 'hookedOne':
         sheet.polyline([DxfPoint(cx - w / 2, cy + 3),
-          (cx - w / 2, cy), (cx + w / 2, cy)],
+          DxfPoint(cx - w / 2, cy), DxfPoint(cx + w / 2, cy)],
           layer: ShopLayers.rebar, weightMm: 0.35);
       case 'hookedBoth':
         sheet.polyline([DxfPoint(cx - w / 2, cy + 3),
-          (cx - w / 2, cy), (cx + w / 2, cy),
+          DxfPoint(cx - w / 2, cy), DxfPoint(cx + w / 2, cy),
           DxfPoint(cx + w / 2, cy + 3)],
           layer: ShopLayers.rebar, weightMm: 0.35);
       case 'closedLink':
