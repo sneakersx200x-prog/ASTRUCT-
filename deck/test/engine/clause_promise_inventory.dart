@@ -268,6 +268,21 @@ const Set<String> kClauseNoteHashes = {
   'e27bbc433559', // wind_special.dart
   'd70fdbd74906', // wind_special.dart
   'bb564a5a801a', // wind_special.dart
+  // flat_slab.dart: the flat slab's own clauses, each asserted by a test in
+  // test/engine/flat_slab_test.dart or flat_slab_thickness_table_test.dart.
+  'a8cf9445038a', // flat_slab.dart
+  '28e8d6a2932e', // flat_slab.dart
+  'a132e27e2896', // flat_slab.dart
+  '1763c03d3bdb', // flat_slab.dart
+  'fcaafe6f55f4', // flat_slab.dart
+  '657fae403f7f', // flat_slab.dart
+  'f297427fde01', // flat_slab.dart
+  '0791d8e443c6', // flat_slab.dart
+  '193238634ad3', // flat_slab.dart
+  '3a152b9df621', // flat_slab.dart
+  '45d9aa1eda03', // flat_slab.dart
+  '4245376d4fe4', // flat_slab.dart
+  'db46a0b58e6e', // flat_slab.dart
 };
 
 /// Notes whose effect a test asserts today.
@@ -279,4 +294,17 @@ const Set<String> kTestedClauseNoteHashes = {
   'f4c471c46a77',
   '4b58dda3f83b',
   'ff8f097322c4',
+  'a8cf9445038a',
+  '28e8d6a2932e',
+  'a132e27e2896',
+  '1763c03d3bdb',
+  'fcaafe6f55f4',
+  '657fae403f7f',
+  'f297427fde01',
+  '0791d8e443c6',
+  '193238634ad3',
+  '3a152b9df621',
+  '45d9aa1eda03',
+  '4245376d4fe4',
+  'db46a0b58e6e',
 };

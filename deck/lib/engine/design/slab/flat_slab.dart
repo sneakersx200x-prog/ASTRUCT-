@@ -517,7 +517,8 @@ FlatSlabSteel flatSlabSteelFor({
   // else carries the moment, with the note that says so.
   for (final minSpacing in const [100.0, 50.0]) {
     for (final dia in const [8.0, 10.0, 12.0, 16.0, 20.0]) {
-      final spacing = spacingFor(required, dia, capMm: capMm);
+      final spacing =
+          spacingFor(required, dia, capMm: capMm, grid: BarGrid.setout25);
       final provided = providedMm2PerM(dia, spacing);
       if (provided + 1e-9 >= required && spacing + 1e-9 >= minSpacing) {
         return FlatSlabSteel(
@@ -536,7 +537,7 @@ FlatSlabSteel flatSlabSteelFor({
       }
     }
   }
-  final spacing = spacingFor(required, 20, capMm: 50);
+  final spacing = spacingFor(required, 20, capMm: 50, grid: BarGrid.setout25);
   return FlatSlabSteel(
     moment: moment,
     asRequiredMm2: required,
