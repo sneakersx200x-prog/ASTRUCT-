@@ -185,7 +185,7 @@ class SheetComposer {
       );
       if (f.notesHeightMm > tallest) tallest = f.notesHeightMm;
     }
-    return 70 + tallest + SheetFrame.notesAirMm;
+    return SheetFrame.blockHeightMm + tallest + SheetFrame.notesAirMm;
   }
 
   static SheetScale? _toSheetScale(PaperScale sc) {
@@ -353,7 +353,7 @@ class SheetComposer {
         doc.text(
           '${v.label}    $scaleAr ${scale.label}',
           x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) - frame.u(2.4),
+          y: bottom - frame.u(labelMm) * 0.85,
           heightMm: frame.u(labelMm),
           layer: _textLayer,
           align: DxfAlign.centre,
@@ -361,8 +361,8 @@ class SheetComposer {
         doc.text(
           labelEn,
           x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) - frame.u(5.6),
-          heightMm: frame.u(labelMm * 0.66),
+          y: bottom - frame.u(labelMm) * 2.0,
+          heightMm: frame.u(labelMm * 0.62),
           layer: _textLayer,
           align: DxfAlign.centre,
         );
