@@ -116,8 +116,12 @@ void main() {
       expect((c.missing ?? '').isNotEmpty, isTrue, reason: c.id);
     }
     expect(data.emptyReason, isNotEmpty);
-    // The ten families are all there, and none of them carries a number.
+    // The ten families are all there, and none of them carries a number. They
+    // are printed as two tables - the quantities and the checks - and both are
+    // populated with reasons, not with zeroes.
     expect(data.families.length, 10);
+    expect(data.quantityFamilies.length, 4);
+    expect(data.checkFamilies.length, 6);
     for (final FamilyRow r in data.families) {
       expect(r.computed, isFalse, reason: r.id);
       expect((r.missing ?? '').isNotEmpty, isTrue, reason: r.id);
@@ -241,7 +245,13 @@ void main() {
     ]) {
       final FamilyRow row = data.families.firstWhere((FamilyRow r) => r.id == id);
       expect(row.computed, isFalse, reason: id);
-      expect(row.valueText, 'مش محسوب', reason: id);
+      // The word follows the table: a quantity has no figure, a check has no
+      // verdict, and the two are not the same sentence.
+      expect(
+        row.valueText,
+        row.kind == FamilyKind.check ? 'مش متحقق' : 'مفيش كمية',
+        reason: id,
+      );
       expect((row.missing ?? '').length, greaterThan(12), reason: id);
     }
   });

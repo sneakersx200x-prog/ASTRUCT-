@@ -62,12 +62,21 @@ class ResultCard {
   String get valueText => computed ? fmtNum(value!, decimals) : tr('not computed');
 }
 
+/// What a family produces: a quantity, or a verdict.
+///
+/// The two are different questions with different words. A quantity that did
+/// not answer has no figure («مفيش كمية»); a check that did not run has no
+/// verdict («مش متحقق»). One word for both leaves the engineer unable to tell
+/// whether he is missing a number or missing a verification.
+enum FamilyKind { quantity, check }
+
 /// One of the ten families below the cards.
 class FamilyRow {
   const FamilyRow({
     required this.id,
     required this.label,
     required this.unit,
+    this.kind = FamilyKind.quantity,
     this.value,
     this.decimals = 1,
     this.note,
@@ -75,6 +84,8 @@ class FamilyRow {
   });
 
   final String id;
+
+  final FamilyKind kind;
   final String label;
   final String unit;
   final double? value;
@@ -87,7 +98,10 @@ class FamilyRow {
 
   bool get computed => value != null;
 
-  String get valueText => computed ? fmtNum(value!, decimals) : tr('not computed');
+  /// The words that stand in for a figure, in this family's own question.
+  String get valueText => computed
+      ? fmtNum(value!, decimals)
+      : tr(kind == FamilyKind.check ? 'not verified' : 'no quantity');
 }
 
 /// Everything the results page prints, read once from the open project.
@@ -112,7 +126,18 @@ class ResultsData {
   final String? subtitle;
 
   final List<ResultCard> cards;
+
+  /// The families, in the order the page prints them.
   final List<FamilyRow> families;
+
+  /// The families that produce a quantity, and the families that produce a
+  /// verdict. The page prints them as two tables, each with its own word for a
+  /// family that did not answer.
+  List<FamilyRow> get quantityFamilies =>
+      families.where((FamilyRow f) => f.kind == FamilyKind.quantity).toList();
+
+  List<FamilyRow> get checkFamilies =>
+      families.where((FamilyRow f) => f.kind == FamilyKind.check).toList();
 
   /// Lines of the bill that carry a figure, and lines that do not.
   final int measuredLines;
@@ -422,6 +447,7 @@ class ResultsData {
     return <FamilyRow>[
         FamilyRow(
           id: 'aggregate',
+          kind: FamilyKind.quantity,
           label: tr('Aggregate'),
           unit: '',
           missing: tr(
@@ -431,6 +457,7 @@ class ResultsData {
         ),
         FamilyRow(
           id: 'seismic',
+          kind: FamilyKind.check,
           label: tr('Seismic'),
           unit: '',
           missing: tr(
@@ -439,6 +466,7 @@ class ResultsData {
         ),
         FamilyRow(
           id: 'frame_joints',
+          kind: FamilyKind.check,
           label: tr('Frame joints'),
           unit: '',
           missing: tr(
@@ -448,18 +476,21 @@ class ResultsData {
         ),
         FamilyRow(
           id: 'stairs',
+          kind: FamilyKind.quantity,
           label: tr('Stairs'),
           unit: '',
           missing: tr('no stair is on the plan'),
         ),
         FamilyRow(
           id: 'pile_cap',
+          kind: FamilyKind.quantity,
           label: tr('Pile cap'),
           unit: '',
           missing: tr('the pile cap inputs: no cap is entered'),
         ),
         FamilyRow(
           id: 'clear_spacing',
+          kind: FamilyKind.check,
           label: tr('Clear spacing'),
           unit: '',
           missing: tr(
@@ -478,6 +509,7 @@ class ResultsData {
         ),
         FamilyRow(
           id: 'deflections',
+          kind: FamilyKind.check,
           label: tr('Deflections'),
           unit: '',
           missing: tr(
@@ -487,12 +519,14 @@ class ResultsData {
         ),
         FamilyRow(
           id: 'ribbed_spans',
+          kind: FamilyKind.check,
           label: tr('Ribbed spans'),
           unit: '',
           missing: tr('no slab panel has been designed'),
         ),
         FamilyRow(
           id: 'stability',
+          kind: FamilyKind.check,
           label: tr('Stability'),
           unit: '',
           missing: tr(

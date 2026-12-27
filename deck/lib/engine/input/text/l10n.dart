@@ -4218,8 +4218,8 @@ const Map<String, String> _ar = {
   'sections {0}': 'المقاطع {0}',
   '{0} floors': '{0} أدوار',
   'saved {0}': 'آخر حفظ {0}',
-  '{0} lines measured': '{0} بنود محسوبة',
-  '{0} lines not measured': '{0} بنود مش محسوبة',
+  '{0} lines measured': '{0} بنود حصر محسوبة',
+  '{0} lines not measured': '{0} بنود حصر مش محسوبة',
   '{0} m³ per built m²': '{0} م³ لكل م² مبني',
   '{0} kg per m³': '{0} كجم/م³',
   'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مونة {1} · ردم {2}',
@@ -4245,8 +4245,12 @@ const Map<String, String> _ar = {
   'the bill has no member: nothing in the model is designed yet':
       'الحصر ملهوش عضو: مفيش حاجة في الموديل متصممة لسه',
 
-  '{0} line counted': '{0} بند محسوب',
-  '{0} line not counted': '{0} بند مش محسوب',
+  '{0} line counted': '{0} بند حصر محسوب',
+  '{0} line not counted': '{0} بند حصر مش محسوب',
+
+  'Checks': 'الفحوصات',
+  'no quantity': 'مفيش كمية',
+  'not verified': 'مش متحقق',
 
 };
 

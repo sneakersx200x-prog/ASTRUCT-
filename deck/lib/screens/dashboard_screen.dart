@@ -69,7 +69,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   SizedBox(height: gap),
                   _CardGrid(cards: data.cards, cols: cols, gap: gap),
                   SizedBox(height: gap),
-                  _FamilyTable(rows: data.families, narrow: inner < 640),
+                  _FamilyTable(
+                    rows: data.quantityFamilies,
+                    title: tr('Quantities'),
+                    narrow: inner < 640,
+                  ),
+                  SizedBox(height: gap),
+                  _FamilyTable(
+                    rows: data.checkFamilies,
+                    title: tr('Checks'),
+                    narrow: inner < 640,
+                  ),
                   SizedBox(height: gap),
                   _BillSection(
                     board: data.board,
@@ -365,10 +375,18 @@ class _BillSection extends StatelessWidget {
 /// The ten families, one row each: what it is, its figure, or the input the
 /// figure is waiting for.
 class _FamilyTable extends StatelessWidget {
-  const _FamilyTable({Key? key, required this.rows, required this.narrow})
-      : super(key: key);
+  const _FamilyTable({
+    Key? key,
+    required this.rows,
+    required this.title,
+    required this.narrow,
+  }) : super(key: key);
 
   final List<FamilyRow> rows;
+
+  /// The table's own name: the quantities and the checks are two questions, and
+  /// a family that did not answer is worded differently in each.
+  final String title;
   final bool narrow;
 
   @override
@@ -386,7 +404,7 @@ class _FamilyTable extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Text(
-              tr('Families'),
+              title,
               style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
             ),
           ),
