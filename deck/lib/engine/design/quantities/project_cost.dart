@@ -19,6 +19,7 @@
 //   * with no price entered at all there is no total at all, and the card says
 //     the prices are not entered.
 import '../../input/project/project.dart';
+import '../../input/text/l10n.dart';
 import 'project_materials.dart';
 import 'quantity_board.dart';
 
@@ -37,15 +38,16 @@ extension CostItemWords on CostItem {
     CostItem.brick => 'pcs',
   };
 
-  /// The name the line is printed under. Untranslated: a screen puts it
-  /// through the dictionary.
+  /// The name the line is printed under, in the page's language. The keys are
+  /// the dictionary's own: 'Concrete', 'Steel', 'Cement', 'Sand', 'Bricks' were
+  /// there, 'Gravel / dolomite' is this layer's.
   String get label => switch (this) {
-    CostItem.concrete => 'Concrete',
-    CostItem.steel => 'Steel',
-    CostItem.cement => 'Cement',
-    CostItem.sand => 'Sand',
-    CostItem.gravel => 'Gravel / dolomite',
-    CostItem.brick => 'Bricks',
+    CostItem.concrete => tr('Concrete'),
+    CostItem.steel => tr('Steel'),
+    CostItem.cement => tr('Cement'),
+    CostItem.sand => tr('Sand'),
+    CostItem.gravel => tr('Gravel / dolomite'),
+    CostItem.brick => tr('Bricks'),
   };
 
   /// The key a price is stored under in the project.

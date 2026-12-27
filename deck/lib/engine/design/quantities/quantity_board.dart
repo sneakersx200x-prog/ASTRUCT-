@@ -11,6 +11,7 @@
 // line with no amount, the reason it has none, and the total says how many
 // lines it left out. A bill that quietly omits a family looks complete and is
 // not.
+import '../../input/text/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
@@ -33,7 +34,7 @@ class QuantityLine {
   /// A stable key for the line, so a test or a screen can name it.
   final String id;
 
-  /// The label, untranslated: the screen puts it through the dictionary.
+  /// The label, already in the page's language through `tr()`.
   final String label;
 
   /// The unit the amount is in: `m3`, `m2`, `kg`, `t`.
@@ -172,7 +173,7 @@ class QuantityBoard {
 
     final concreteSection = QuantitySection(
       id: 'concrete',
-      heading: 'CONCRETE',
+      heading: tr('CONCRETE'),
       unit: 'm3',
       lines: <QuantityLine>[
         for (final p in concrete.parts)
@@ -186,7 +187,7 @@ class QuantityBoard {
           ),
         QuantityLine(
           id: 'concrete_total',
-          label: 'Concrete, total',
+          label: tr('Concrete, total'),
           unit: 'm3',
           amount: concrete.totalM3,
           source: _sumNote(concrete.parts),
@@ -197,12 +198,12 @@ class QuantityBoard {
 
     final steelSection = QuantitySection(
       id: 'steel',
-      heading: 'REINFORCEMENT',
+      heading: tr('REINFORCEMENT'),
       unit: 'kg',
       lines: <QuantityLine>[
         QuantityLine(
           id: 'steel_footings',
-          label: 'Footings',
+          label: tr('Footings'),
           unit: 'kg',
           amount: footings.results.isEmpty ? null : footingSteel,
           source: 'bars, dowels and mesh, summed from the Footings pages',
@@ -212,7 +213,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'steel_columns',
-          label: 'Columns',
+          label: tr('Columns'),
           unit: 'kg',
           amount: columns.groups.isEmpty ? null : columnSteel,
           source: 'main steel and stirrups, summed from the Column pages',
@@ -222,7 +223,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'steel_pile_cap',
-          label: 'Pile cap',
+          label: tr('Pile cap'),
           unit: 'kg',
           amount: capSteel,
           source: pileCap == null
@@ -235,7 +236,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'steel_beams',
-          label: 'Beams',
+          label: tr('Beams'),
           unit: 'kg',
           amount: schedule.rows.isEmpty ? null : beamSteel,
           source:
@@ -248,7 +249,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'steel_slabs',
-          label: 'Slabs',
+          label: tr('Slabs'),
           unit: 'kg',
           amount: schedule.slabMarks.isEmpty ? null : slabSteel,
           source:
@@ -260,7 +261,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'steel_total',
-          label: 'Steel, total',
+          label: tr('Steel, total'),
           unit: 'kg',
           amount: _sumOf(<double?>[
             footings.results.isEmpty ? null : footingSteel,
@@ -279,12 +280,12 @@ class QuantityBoard {
 
     final formworkSection = QuantitySection(
       id: 'formwork',
-      heading: 'FORMWORK',
+      heading: tr('FORMWORK'),
       unit: 'm2',
       lines: <QuantityLine>[
         QuantityLine(
           id: 'formwork_footings',
-          label: 'Formwork, footings',
+          label: tr('Formwork, footings'),
           unit: 'm2',
           amount: footings.results.isEmpty
               ? null
@@ -296,7 +297,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'formwork_pile_cap',
-          label: 'Formwork, pile cap',
+          label: tr('Formwork, pile cap'),
           unit: 'm2',
           amount: pileCap?.formworkM2,
           source: pileCap == null
@@ -308,7 +309,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'formwork_total',
-          label: 'Formwork, total',
+          label: tr('Formwork, total'),
           unit: 'm2',
           amount: _sumOf(<double?>[
             footings.results.isEmpty
@@ -327,12 +328,12 @@ class QuantityBoard {
 
     final earthworkSection = QuantitySection(
       id: 'earthwork',
-      heading: 'EARTHWORK',
+      heading: tr('EARTHWORK'),
       unit: 'm3',
       lines: <QuantityLine>[
         QuantityLine(
           id: 'excavation',
-          label: 'Excavation',
+          label: tr('Excavation'),
           unit: 'm3',
           amount: footings.results.isEmpty
               ? null
@@ -344,7 +345,7 @@ class QuantityBoard {
         ),
         QuantityLine(
           id: 'backfill',
-          label: 'Backfill',
+          label: tr('Backfill'),
           unit: 'm3',
           amount: footings.results.isEmpty
               ? null
@@ -359,12 +360,12 @@ class QuantityBoard {
 
     final settingOutSection = QuantitySection(
       id: 'setting_out',
-      heading: 'SETTING OUT',
+      heading: tr('SETTING OUT'),
       unit: 'm2',
       lines: <QuantityLine>[
         QuantityLine(
           id: 'footing_plan_area',
-          label: 'Footing plan area',
+          label: tr('Footing plan area'),
           unit: 'm2',
           amount: footings.results.isEmpty
               ? null

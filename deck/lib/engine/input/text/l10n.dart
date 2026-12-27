@@ -4048,6 +4048,63 @@ const Map<String, String> _ar = {
   'Structural plan': 'المسقط الإنشائي',
   'Material cost': 'تكلفة المواد',
 
+  // The quantities and materials layer: the bill's five families and the lines
+  // under them, the cost card's six materials, the bricks of
+  // جدول Tables B146:G151, and the inputs a new project must enter before it
+  // has a bill. The English side is the key, so the label a test asserts on is
+  // the label the page prints.
+  'CONCRETE': 'الخرسانة',
+  'FORMWORK': 'الشدات',
+  'EARTHWORK': 'الحفر والردم',
+  'SETTING OUT': 'التوقيع',
+  'Footings, reinforced': 'القواعد المسلحة',
+  'Footings, plain (lean)': 'القواعد العادية (النظافة)',
+  'Concrete, total': 'إجمالي الخرسانة',
+  'Steel, total': 'إجمالي حديد التسليح',
+  'Formwork, footings': 'شدات القواعد',
+  'Formwork, pile cap': 'شدات قاعدة الخازوق',
+  'Formwork, total': 'إجمالي الشدات',
+  'Excavation': 'الحفر',
+  'Backfill': 'الردم',
+  'Footing plan area': 'مساحة القواعد في المسقط',
+  'Red brick 25x12x6': 'طوب أحمر 25×12×6',
+  'Solid cement 20x10x6': 'طوب أسمنتي مصمت 20×10×6',
+  'Hollow 40x20x20': 'طوب أسمنتي مفرغ 40×20×20',
+  'Hollow 40x10x20': 'طوب أسمنتي مفرغ 40×10×20',
+  'AAC 60x20x25': 'طوب خفيف AAC 60×20×25',
+  'Hollow red 25x12x12': 'طوب أحمر مفرغ 25×12×12',
+  // What a new project has to enter, in his workbook's own words:
+  // المدخلات Inputs C71 to C87, C122 and C123.
+  'the openings percentage': 'نسبة الفتحات',
+  'the external wall brick': 'نوع طوب الحوائط الخارجية',
+  'the internal wall brick': 'نوع طوب الحوائط الداخلية',
+  'the external wall thickness': 'سمك الحوائط الخارجية',
+  'the internal wall thickness': 'سمك الحوائط الداخلية',
+  'the wall height': 'ارتفاع الحائط',
+  'the internal wall length per square metre':
+      'طول الحوائط الداخلية لكل متر مربع من البلاطة',
+  'the plaster thickness': 'سمك المحارة',
+  'the floor mortar thickness': 'سمك مونة الأرضيات',
+  'the sand fill thickness': 'سمك رمل الردم تحت البلاط',
+  'the masonry mortar': 'مونة المباني',
+  'the plaster mortar': 'مونة المحارة',
+  'the concrete mix': 'خلطة الخرسانة',
+  // The mix block, المدخلات Inputs C108:C121.
+  'the slump class': 'درجة التشغيل (الهبوط)',
+  'the maximum aggregate size': 'أقصى مقاس للركام',
+  'the standard deviation': 'الانحراف المعياري',
+  'the sand percentage': 'نسبة الرمل',
+  'the minimum cement content': 'أقل محتوى أسمنت',
+  'the cement specific gravity': 'الكثافة النوعية للأسمنت',
+  'the sand specific gravity': 'الكثافة النوعية للرمل',
+  'the gravel specific gravity': 'الكثافة النوعية للزلط',
+  'the sand bulk density': 'الكثافة الظاهرية للرمل',
+  'the gravel bulk density': 'الكثافة الظاهرية للزلط',
+  'the entrapped air': 'نسبة الهواء المحبوس',
+  'the k of f_cm': 'المعامل k في f_cm',
+  'the maximum water/cement ratio': 'أقصى نسبة ماء إلى أسمنت',
+  'the admixture percentage': 'نسبة الإضافات',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -29,6 +29,7 @@
 import 'dart:math' as math;
 
 import '../layout/layout_engine.dart' show polygonArea;
+import '../../input/text/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
@@ -105,7 +106,7 @@ class ConcreteQuantities {
     parts.add(
       ConcretePart(
         id: 'footings_rc',
-        label: 'Footings, reinforced',
+        label: tr('Footings, reinforced'),
         unit: 'm3',
         volumeM3: footings.results.isEmpty ? null : footings.totalConcreteM3,
         source:
@@ -121,7 +122,7 @@ class ConcreteQuantities {
     parts.add(
       ConcretePart(
         id: 'footings_lean',
-        label: 'Footings, plain (lean)',
+        label: tr('Footings, plain (lean)'),
         unit: 'm3',
         volumeM3: footings.results.isEmpty
             ? null
@@ -136,7 +137,7 @@ class ConcreteQuantities {
     parts.add(
       ConcretePart(
         id: 'columns',
-        label: 'Columns',
+        label: tr('Columns'),
         unit: 'm3',
         volumeM3: columns.groups.isEmpty ? null : columns.concreteM3,
         source:
@@ -158,7 +159,7 @@ class ConcreteQuantities {
     parts.add(
       ConcretePart(
         id: 'pile_cap',
-        label: 'Pile cap',
+        label: tr('Pile cap'),
         unit: 'm3',
         volumeM3: pileCap?.concreteM3,
         source: pileCap == null
@@ -204,7 +205,7 @@ ConcretePart slabPart(BuildingModel model) {
   if (t <= 0 || panelArea <= 0 || model.floors < 1) {
     return ConcretePart(
       id: 'slabs',
-      label: 'Slabs',
+      label: tr('Slabs'),
       unit: 'm3',
       volumeM3: null,
       source: 'the floor area at the slab thickness, over every floor',
@@ -223,7 +224,7 @@ ConcretePart slabPart(BuildingModel model) {
   final volume = perFloor * t * model.floors;
   return ConcretePart(
     id: 'slabs',
-    label: 'Slabs',
+    label: tr('Slabs'),
     unit: 'm3',
     volumeM3: volume,
     source:
@@ -249,9 +250,9 @@ ConcretePart beamPart(
   final unsized =
       lines.where((l) => !depthMmPerLine.containsKey(l.name)).toList();
   if (lines.isEmpty) {
-    return const ConcretePart(
+    return ConcretePart(
       id: 'beams',
-      label: 'Beams',
+      label: tr('Beams'),
       unit: 'm3',
       volumeM3: null,
       source: 'the beam lines at their designed sections',
@@ -261,7 +262,7 @@ ConcretePart beamPart(
   if (unsized.isNotEmpty) {
     return ConcretePart(
       id: 'beams',
-      label: 'Beams',
+      label: tr('Beams'),
       unit: 'm3',
       volumeM3: null,
       source: 'the beam lines at their designed sections',
@@ -289,7 +290,7 @@ ConcretePart beamPart(
   volume *= model.floors;
   return ConcretePart(
     id: 'beams',
-    label: 'Beams',
+    label: tr('Beams'),
     unit: 'm3',
     volumeM3: volume,
     source:
