@@ -200,6 +200,7 @@ const Set<String> kClauseNoteHashes = {
   '73f1b8264f54', // stair_detailing.dart
   '6f1eb3751369', // stair_detailing.dart
   '3016049a0c51', // stair_detailing.dart
+  'bc8c3e742382', // stair_detailing.dart
   'ddb171d2bbbd', // stair_engine.dart
   'e873aba23022', // stair_engine.dart
   'f6a274311b8c', // stair_engine.dart
@@ -273,6 +274,7 @@ const Set<String> kClauseNoteHashes = {
 
 /// Notes whose effect a test asserts today.
 const Set<String> kTestedClauseNoteHashes = {
+  'bc8c3e742382', // stair_detailing.dart: the crack row prints E_s and its page
   '0e1f57131025',
   '4c639a937797',
   '595944acc488',

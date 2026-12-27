@@ -38,6 +38,7 @@ import './stair_shear.dart';
 import './stair_space.dart';
 import '../../input/text/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
+import '../../input/tools/steel_modulus.dart';
 
 /// One bar mark: what is cut, how many, and where it sits.
 class StairBarMark {
@@ -3011,9 +3012,11 @@ StairCheck _crackWidthRow({
     passes: r.passes,
     detail: tpl(
       '{0}  {1} against w_max = {2} (section {3} of table 4-11, p.4-68), on '
-          'M_service = {4} at {5} bars of phi {6} per metre. Ec = {7} ({8}).',
+          'M_service = {4} at {5} bars of phi {6} per metre. Ec = {7} ({8}), '
+          'E_s = {10} (fig (4-1), p.4-1, PDF 82).',
       '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.٤-٦٨)، على عزم '
-          'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8}).',
+          'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8})، '
+          'ومعامل مرونة الصلب {10} (شكل ٤-١، ص.٤-١، PDF 82).',
       [
         head,
         widthText,
@@ -3025,6 +3028,7 @@ StairCheck _crackWidthRow({
         iso('${ec.mpa.toStringAsFixed(0)} N/mm2'),
         ec.basis,
         iso('w_max'),
+        iso('${kEsMpa.toStringAsFixed(0)} N/mm2'),
       ],
     ),
     source: source,

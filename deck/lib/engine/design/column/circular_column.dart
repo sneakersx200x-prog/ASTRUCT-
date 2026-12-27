@@ -21,6 +21,7 @@
 // number.
 
 import 'dart:math' as math;
+import '../../input/tools/steel_modulus.dart';
 
 /// The five states a check can be in. A check that was never compared takes
 /// neither pass nor fail.
@@ -161,7 +162,6 @@ class CircularColumnResult {
   final double? slendernessLimit;
 }
 
-const double _es = 200000.0;
 const double _blockFactor = 0.8;
 const double _steelFloorRatio = 0.006; // cl 6-4-7-a, the same floor the
 // rectangular path uses: mu_active, 0.60 % of the gross area.
@@ -220,7 +220,7 @@ double circularFyd(double fy) => fy / 1.15;
     final y = input.barRadiusMm * math.sin(alpha);
     final u = x * sin + y * cos; // from the centre, toward compression
     final distance = input.radiusMm - u; // from the compression face
-    final strain = cMm <= 0 ? 0.0 : _es * 0.003 * (cMm - distance) / cMm;
+    final strain = cMm <= 0 ? 0.0 : kEsMpa * 0.003 * (cMm - distance) / cMm;
     final stress = math.max(-fyd, math.min(fyd, strain));
     final force = input.barAreaMm2 * stress;
     axial += force;

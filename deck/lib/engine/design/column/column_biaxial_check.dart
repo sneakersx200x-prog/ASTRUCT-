@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../input/tools/steel_modulus.dart';
 
 // The strain-compatibility cross-check of the column section, transcribed from
 // his Columns sheet's DG to DL block of build357.
@@ -49,11 +50,10 @@ class StrainCompatResult {
   final String note;
 }
 
-const double _es = 200000.0;
 
 double _clampFy(double e, double fyd) => math.max(-fyd, math.min(fyd, e));
 
-double _eps(double c, double x) => c <= 0 ? 0 : _es * 0.003 * (c - x) / c;
+double _eps(double c, double x) => c <= 0 ? 0 : kEsMpa * 0.003 * (c - x) / c;
 
 /// One direction of the section: [depthMm] is the dimension measured in the
 /// direction of bending, [faceBars] the bars on the face perpendicular to it,

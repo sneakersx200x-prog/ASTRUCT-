@@ -53,6 +53,10 @@ void main() {
     expect(row.detail, contains('section 2 of table 4-11'));
     expect(row.detail, contains('w_max = 0.20 mm'));
     expect(row.detail, contains('Ec = 24100 N/mm2'));
+    // And the steel modulus, which is the other half of n = E_s / E_c: the row
+    // says which E_s the width was computed on, with the page it was read from.
+    expect(row.detail, contains('E_s = 200000 N/mm2'));
+    expect(row.detail, contains('fig (4-1), p.4-1, PDF 82'));
     expect(row.detail, contains('Eq [2-1]'));
     expect(row.detail, isNot(contains('missing input')));
     print(row.detail);

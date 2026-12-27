@@ -24,7 +24,8 @@ import 'dart:math' as math;
 import '../../input/tools/concrete_strength.dart';
 
 export '../../input/tools/concrete_strength.dart';
-import '../../input/tools/ec_modulus.dart';
+import '../../input/tools/concrete_modulus.dart';
+import '../../input/tools/steel_modulus.dart';
 
 /// The deflection limits of pp. 4-63 and 4-64, each with the equation that
 /// states it. The limit is the span divided by the divisor.
@@ -364,8 +365,8 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     return null;
   }
   final notes = <String>[];
-  final ec = ecMpa(i.fcu);
-  final modularRatio = 200000 / ec;
+  final ec = ecMpaFromCode(fcu: i.fcu);
+  final modularRatio = kEsMpa / ec;
   const b = 1000.0;
   final ig = b * math.pow(i.thicknessMm, 3) / 12;
   final yt = i.thicknessMm / 2;

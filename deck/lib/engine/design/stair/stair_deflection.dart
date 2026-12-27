@@ -39,6 +39,8 @@ import 'dart:math' as math;
 
 import '../slab/slab_deflection.dart';
 import './stair_engine.dart';
+import '../../input/tools/concrete_modulus.dart';
+import '../../input/tools/steel_modulus.dart';
 
 /// A number and its unit kept left to right inside an Arabic sentence.
 String _iso(String v) => '\u2066$v\u2069';
@@ -240,7 +242,7 @@ StairDeflectionCalculation? stairDeflectionCalculation({
   if (sustainedShare == null) return null;
   if (sustainedShare < 0 || sustainedShare > 1) return null;
   if (spanMm <= 0 || thicknessMm <= 0 || effectiveDepthMm <= 0) return null;
-  final ec = 4400 * math.sqrt(fcu);
+  final ec = ecMpaFromCode(fcu: fcu);
   final b = 1000.0;
   final ig = b * math.pow(thicknessMm, 3) / 12;
   final yt = thicknessMm / 2;
@@ -249,7 +251,7 @@ StairDeflectionCalculation? stairDeflectionCalculation({
     bMm: b,
     dMm: effectiveDepthMm,
     asMm2: asMm2PerM,
-    modularRatio: 200000 / ec,
+    modularRatio: kEsMpa / ec,
   );
   // The service moment, from the service loads: the engine's moment is already
   // factored (1.4 D + 1.6 L), and a factored moment here would crack the section

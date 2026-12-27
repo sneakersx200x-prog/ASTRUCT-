@@ -24,6 +24,7 @@ import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import 'effective_length.dart';
+import '../../input/tools/steel_modulus.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -351,12 +352,12 @@ class ColumnsConfig {
 
   /// Loads!C14, the balanced depth ratio the sheet uses for its bilinear point.
   ///
-  /// Derived rather than frozen: with epsilon_cu = 0.003 and Es = 200000, the
+  /// Derived rather than frozen: with epsilon_cu = 0.003 and E_s from fig (4-1), the
   /// balanced ratio is 0.003*Es / (0.003*Es + fy/gamma_s). At fy 400 that is
   /// 0.6330275229357798, which is his C14 to the digits he prints; at 280 it is
   /// 0.7163 and at 500 it is 0.5673, so a column at another grade was being
   /// given the fy 400 point.
-  double get balancedRatio => 0.003 * 200000 / (0.003 * 200000 + fy! / 1.15);
+  double get balancedRatio => 0.003 * kEsMpa / (0.003 * kEsMpa + fy! / 1.15);
 
   /// Loads!C13, the block depth factor.
   double get blockFactor => 0.8;

@@ -21,6 +21,7 @@ import 'dart:math' as math;
 
 import '../column/column_biaxial_check.dart';
 import '../column/column_engine.dart';
+import '../../input/tools/steel_modulus.dart';
 
 /// One point of the diagram: a moment and the axial it was reached at.
 class InteractionPoint {
@@ -227,7 +228,7 @@ class ColumnInteractionCurve {
     final d = section.depthMm;
     final r = section.response;
     // f_yd / E_s is the steel's yield strain; the concrete crushes at 0.003.
-    final ey = r.fyd / 200000;
+    final ey = r.fyd / kEsMpa;
     final c = d * 0.003 / (0.003 + ey);
     return BalancedPoint(
       cMm: c,

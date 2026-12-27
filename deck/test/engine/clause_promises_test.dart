@@ -58,7 +58,9 @@ void main() {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
-    expect(kTestedClauseNoteHashes.length, 7);
+    // 265 made, 8 asserted, 257 open: the crack row's E_s note (stair_detailing)
+    // is asserted by stair_crack_section_test, and the rest is unchanged.
+    expect(kTestedClauseNoteHashes.length, 8);
     expect(open.length, 257);
   });
 }

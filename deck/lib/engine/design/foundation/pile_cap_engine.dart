@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../input/project/element_fields.dart';
 import '../../input/project/project.dart';
 import '../../input/text/l10n.dart';
+import '../../input/tools/steel_modulus.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
@@ -433,7 +434,7 @@ class PileCapDesign {
     sRm = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rhoR;
     momentService = momentX / 1.4;
     fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
-    epsSm = fs / 200000;
+    epsSm = fs / kEsMpa;
     wk = 1.7 * sRm * epsSm;
     crackRatio = wk / i.exposureWmaxMm;
 
@@ -694,7 +695,7 @@ class PileCapDesign {
           2.5 * (i.coverMm + dia / 2),
           (i.thicknessMm - i.coverMm) / 3,
         );
-    final a = 1.7 * momentService * 1e6 / (200000 * 0.9 * depth);
+    final a = 1.7 * momentService * 1e6 / (kEsMpa * 0.9 * depth);
     final disc =
         2500 * a * a +
         4 * i.exposureWmaxMm * a * (0.1 * dia * acef * i.lengthMm / 1000);
@@ -708,7 +709,7 @@ class PileCapDesign {
         (50 +
             0.25 * 0.8 * 0.5 * dia / ((provided / i.lengthMm * 1000) / acef)) *
         ((momentService * 1e6) / (provided * 0.9 * depth)) /
-        200000;
+        kEsMpa;
     final ld = 1.0 * 0.75 * 1.0 * (i.fy! / i.gammaS) / (4 * fBu) * dia;
     final ldAdopted = math.max(ld, 40 * dia);
     return PileCapBarOption(
@@ -770,7 +771,7 @@ class PileCapDesign {
 
   double _asForCrack(double momentKnm) {
     final ms = momentKnm / 1.4;
-    final a = 1.7 * ms * 1e6 / (200000 * 0.9 * flexureDepth);
+    final a = 1.7 * ms * 1e6 / (kEsMpa * 0.9 * flexureDepth);
     final wmax = i.exposureWmaxMm;
     final acef =
         1000 *
@@ -976,7 +977,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       1.7 *
       (50 + flexRhoTerm) *
       ((d.momentService * 1e6) / (flexProvided * 0.9 * d.flexureDepth)) /
-      200000;
+      kEsMpa;
 
   final asTop = 0.0010 * 1000 * input.thicknessMm;
 

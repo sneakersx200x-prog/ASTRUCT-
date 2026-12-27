@@ -815,7 +815,7 @@ lib/engine/design/stair/stair_detailing.dart	'حديد الوش العلوي ا�
 lib/engine/design/stair/stair_detailing.dart	'حديد الوش العلوي للبسطة فوق وش الرحلة',
 lib/engine/design/stair/stair_detailing.dart	'حل ببلاش.',
 lib/engine/design/stair/stair_detailing.dart	'حيطة عند منسوب البسطة: وش البسطة متحمّل على الحيطة، ومفيش كمرة '
-lib/engine/design/stair/stair_detailing.dart	'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8}).',
+lib/engine/design/stair/stair_detailing.dart	'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8})، '
 lib/engine/design/stair/stair_detailing.dart	'خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
 lib/engine/design/stair/stair_detailing.dart	'طول التثبيت L_d هو أكبر تلات قواعد، و{0} هي اللي بتحكم: 40 phi = {1} mm '
 lib/engine/design/stair/stair_detailing.dart	'عدّى — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}',
@@ -852,6 +852,7 @@ lib/engine/design/stair/stair_detailing.dart	'ناقص {4}. واللي بيعد�
 lib/engine/design/stair/stair_detailing.dart	'نسبة الحمل الحي المستمر مش مذكورة للسلم ده',
 lib/engine/design/stair/stair_detailing.dart	'و fcu {6}',
 lib/engine/design/stair/stair_detailing.dart	'وأقل حاجة تعدّي: {6} {7}',
+lib/engine/design/stair/stair_detailing.dart	'ومعامل مرونة الصلب {10} (شكل ٤-١، ص.٤-١، PDF 82).',
 lib/engine/design/stair/stair_detailing.dart	'يبقى فوق العزم، والصف يحسب.'
 lib/engine/design/stair/stair_detailing.dart	'يتقرا بدلًا منه. حدد القطاع والعرض بيتحسب.',
 lib/engine/design/stair/stair_detailing.dart	'يوصلها مش قابلة للتكوين.',

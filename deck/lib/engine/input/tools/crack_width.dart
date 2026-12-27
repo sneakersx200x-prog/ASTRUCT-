@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'concrete_strength.dart' show fctrNmm2;
+import 'steel_modulus.dart';
 
 // Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشخير» (p.4-66 to p.4-70).
 // The equations of p.4-67 sit under 4-3-2-2 «استيفاء حالة حد التشخير»; there is
@@ -28,6 +29,13 @@ import 'concrete_strength.dart' show fctrNmm2;
 //      4-11", but Table 4-11 is the exposure classification, not a stress
 //      table. No stress cap is applied on that sentence; the result carries it
 //      as an open note.
+//
+// E_s is figure (4-1) on printed 4-1 (PDF 82), read there as 200 kN/mm2, and
+// `steel_modulus.dart` holds the only copy of it. E_c is Eq [2-1] on printed
+// 2-23 (PDF 51), held once in `concrete_modulus.dart`. The steel stress the
+// equations take as given is derived in this file (see
+// `crackCheckForRectangularSection`), and the derivation is labelled as one:
+// the code prints w_k, s_rm and eps_sm and no transformed-section analysis.
 //
 // Nothing here picks a default: the exposure section is an argument, and a
 // caller that has not set one cannot get a number.
@@ -184,7 +192,7 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
       ? 0.0
       : i.crackingMomentKnm / i.serviceMomentKnm;
   final bracket = 1 - beta1 * beta2 * mCrRatio * mCrRatio;
-  final epsSm = bracket * i.steelStressMpa / 200000;
+  final epsSm = bracket * i.steelStressMpa / kEsMpa;
   if (bracket <= 0) {
     notes.add(
       'M_cr/M >= 1: the service moment is at or below the cracking moment, so '
@@ -198,8 +206,19 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   notes.add(
     'f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
     'exposure table and not a stress table. No stress cap is applied here; '
-    'the reference is carried as an open question, not as a limit',
+    'the reference is carried as an open question, not as a limit. The 700 '
+    'N/mm2 of chapter 4 is not this cap: printed 4-1 item 3 caps f_y, the '
+    'grade the design uses, at 700 N/mm2 for ribbed bars, and says nothing '
+    'about the service stress of [4-85]',
   );
+  if (i.steelStressMpa > i.fy) {
+    notes.add(
+      'f_s = ${i.steelStressMpa.toStringAsFixed(1)} N/mm2 is above f_y = '
+      '${i.fy.toStringAsFixed(0)} N/mm2: the bar is past yield at service '
+      'load, where the elastic f_s/E_s of [4-85] does not apply. The width '
+      'below is not a service-load width',
+    );
+  }
   notes.add(
     'f_s enters [4-85] as a multiplier of the whole bracket, as printed on '
     'p.4-67; f_sr / f_s is taken as M_cr / M, which p.4-70 makes the same '
@@ -238,24 +257,30 @@ String crackLine(CrackWidthResult r) {
         'w_kmax p.4-69)$scan';
   }
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
-      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
+      '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
+      'w_kmax p.4-69; f_s on E_s = ${kEsMpa.toStringAsFixed(0)} N/mm2, fig '
+      '(4-1) p.4-1)$scan';
 }
 
-/// The modulus of the concrete, N/mm2, for the cracked-section steel stress.
+/// The neutral axis of a cracked transformed section, mm.
 ///
-/// Required, and it throws rather than defaulting: the app has no single
-/// source for Ec yet, and a default of 4400 sqrt(fcu) would be a number nobody
-/// chose. The call site is unresolved on purpose, so the missing piece is a
-/// failure someone has to fix rather than a silent assumption.
-double concreteModulusOrThrow({required double? ecMpa}) {
-  if (ecMpa == null || ecMpa <= 0) {
-    throw StateError(
-      'Ec (N/mm2) is required for the cracked-section steel '
-      'stress of cl. 4-3-2; the app has no source for it yet, so it is not '
-      'defaulted here',
-    );
-  }
-  return ecMpa;
+/// b x^2 / 2 = n A_s (d - x), the first moment of the transformed area about
+/// the neutral axis, rearranged:
+///
+///   x = (-n A_s + sqrt((n A_s)^2 + 2 b n A_s d)) / b
+///
+/// A geometric derivation of the cracked section, not an equation of the code:
+/// chapter 4 prints w_k, s_rm and eps_sm ([4-83] to [4-85]) and takes f_s as
+/// given. This is the step that produces the f_s it takes, and it is written
+/// here as a derivation so nobody cites a clause for it.
+double neutralAxisMm({
+  required double bMm,
+  required double dMm,
+  required double asMm2,
+  required double n,
+}) {
+  final na = n * asMm2;
+  return (-na + math.sqrt(na * na + 2 * bMm * na * dMm)) / bMm;
 }
 
 /// The crack check of a rectangular beam or slab, from its service moment.
@@ -263,8 +288,16 @@ double concreteModulusOrThrow({required double? ecMpa}) {
 /// The section properties are computed here from the geometry the caller
 /// already has, so the check runs on the same section the ultimate design
 /// chose: I_g = b h^3 / 12, y_t = h / 2, M_cr = f_ctr I_g / y_t with
-/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61, through fctrNmm2), and the
-/// steel stress on a cracked section with n = Es/Ec.
+/// f_ctr = 0.6 sqrt(fcu) (eq [4-71-b], p.4-61, through fctrNmm2).
+///
+/// The steel stress on the cracked section, in the order it is done:
+///
+///   1. n = E_s / E_c, from figure (4-1) on printed 4-1 (PDF 82) and Eq [2-1]
+///      on printed 2-23 (PDF 51), each with one source in this tree.
+///   2. x from b x^2 / 2 = n A_s (d - x), through [neutralAxisMm] - derived,
+///      not printed by the code.
+///   3. z = d - x / 3.
+///   4. f_s = M_service / (A_s z).
 CrackWidthResult crackCheckForRectangularSection({
   required ExposureSection section,
   required double bMm,
@@ -276,12 +309,19 @@ CrackWidthResult crackCheckForRectangularSection({
   required double fy,
   required double serviceMomentKnm,
   required double ecMpa,
-  double esMpa = 200000,
   bool sustainedLoad = false,
   bool plainBars = false,
   bool axialTension = false,
 }) {
-  final ec = concreteModulusOrThrow(ecMpa: ecMpa);
+  if (ecMpa <= 0) {
+    throw ArgumentError.value(
+      ecMpa,
+      'ecMpa',
+      'Ec must be positive: it comes from Eq [2-1] through '
+          'concrete_modulus.dart, and a zero here is a caller that skipped it',
+    );
+  }
+  final ec = ecMpa;
   final as = barCount * 3.141592653589793 * barDiaMm * barDiaMm / 4;
   final ig = bMm * hMm * hMm * hMm / 12;
   final yt = hMm / 2;
@@ -291,12 +331,11 @@ CrackWidthResult crackCheckForRectangularSection({
   final fctr = fctrNmm2(fcu: fcu, fy: fy);
   final mcr = fctr * ig / yt / 1e6;
 
-  // Cracked section: neutral axis depth ratio k from n and the steel ratio.
+  // The cracked section, in the four steps the doc above names.
   final d = hMm - coverMm - barDiaMm / 2;
-  final n = esMpa / ec;
-  final rho = as / (bMm * d);
-  final k = math.sqrt(2 * rho * n + (rho * n) * (rho * n)) - rho * n;
-  final z = d * (1 - k / 3);
+  final n = kEsMpa / ec;
+  final x = neutralAxisMm(bMm: bMm, dMm: d, asMm2: as, n: n);
+  final z = d - x / 3;
   final sigmaS = as <= 0 || z <= 0 ? 0.0 : serviceMomentKnm * 1e6 / (as * z);
 
   return crackWidth(
