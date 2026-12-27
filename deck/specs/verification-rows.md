@@ -58,7 +58,7 @@ development length promoted to a thickness floor.
 | 4 | Smallest stirrup spacing a site can build | PASS | the app's buildability floor, not a clause of the code | _not read_ | CALCULATION | — |
 | 5 | Largest stirrup spacing the minimum shear reinforcement allows | PASS | 4-2-2-1-6 | 4-22 | CODE | — |
 | 6 | Unbraced length against its clause limit | PASS | 6-3-1-7 | 6-38 | CODE | — |
-| 7 | Bearing capacity under the support against the reaction | NOT COMPUTED | 4-2-4-1 | 4-49 | CODE | No field: the beam screen holds no support-width field, so this check waits on it. |
+| 7 | Bearing capacity under the support against the reaction | NOT COMPUTED | 4-2-4-1 | 4-49 | CODE | No field in ar6: the beam screen holds no support-width field, so this check waits on it. The deck has one - beam/supportWidthMm, in mm - and when it is empty the column's width stands in as a stated assumption held in REVIEW, never as a PASS. |
 | 8 | Concrete cover against the fire cover required | FAIL | 2-4-4-3-2-2, Table 2-26 | 2-37 | CODE | Why it failed: the cover in place is less than the fire cover the table requires. |
 | 9 | Tensile steel area against its minimum | PASS | 4-2-1-2-ح | 4-10 | CODE | — |
 | 10 | Transverse top steel in the flange: 0.30 % at 200 mm | NOT CHECKED BY THE ENGINE | 6-3-1-9 item 2 | 6-39 | CODE | — |
@@ -147,8 +147,8 @@ development length promoted to a thickness floor.
 
 | # | check | verdict | clause | page | evidence | if not computed |
 |---|---|---|---|---|---|---|
-| 1 | PILE CAPACITY | NOT COMPUTED | 6-7-2-3-1 on p.6-71 | _not read_ | CODE | No field: the pile cap screen holds Pu only and no service load, so this check waits on it. |
-| 2 | PILE IN UPLIFT | NOT COMPUTED | 6-7-5-1-3 on p.6-74 | _not read_ | CODE | No field: the pile cap screen holds no service load, and uplift is a service phenomenon, so this check waits on it. |
+| 1 | PILE CAPACITY | NOT COMPUTED | 6-7-2-3-1 on p.6-71 | _not read_ | CODE | No field in ar6: the pile cap screen holds Pu only and no service load, so this check waits on it. The deck has one - pileCap/serviceLoadKN, in kN - and the row computes the moment it is entered. |
+| 2 | PILE IN UPLIFT | NOT COMPUTED | 6-7-5-1-3 on p.6-74 | _not read_ | CODE | No field in ar6: the pile cap screen holds no service load, and uplift is a service phenomenon, so this check waits on it. The deck has one - pileCap/serviceLoadKN, in kN - and the row computes the moment it is entered. |
 | 3 | PUNCHING AT COLUMN | PASS | 4-2-2-3 on p.4-28 | _not read_ | CODE | — |
 | 4 | PUNCHING AT PILE | PASS | 4-2-2-3 on p.4-28 | _not read_ | CODE | — |
 | 5 | ONE-WAY SHEAR | PASS | 4-2-2-2 on p.4-19 | _not read_ | CODE | — |

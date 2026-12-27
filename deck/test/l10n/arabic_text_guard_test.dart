@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'arabic_scan.dart';
-
 /// No new Arabic inside a source file that is not the dictionary.
 ///
 /// A word typed into a widget is a word the key table never sees, so it cannot
@@ -12,8 +10,14 @@ import 'arabic_scan.dart';
 /// and that debt is recorded in `arabic_baseline.txt` rather than fixed in one
 /// commit that would touch a thousand lines. This test fails on a line that is
 /// not in the baseline, so the debt cannot grow.
+/// One baseline entry: the file, then the text of the line, whitespace
+/// collapsed so that re-indenting a block is not a new sentence.
+String keyOf(String path, String line) =>
+    '$path\t${line.replaceAll(RegExp(r'\s+'), ' ')}';
+
 void main() {
   test('no Arabic literal outside the dictionary and outside the baseline', () {
+    final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
     final Set<String> baseline = File('test/l10n/arabic_baseline.txt')
         .readAsLinesSync()
         .where((String l) => l.trim().isNotEmpty)
@@ -27,7 +31,12 @@ void main() {
       // sentence twice and freeze it in the file that is not the source.
       if (e.path.endsWith('lib/wall_guide.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
-      for (final String at in arabicViolations(e.path, lines)) {
+      for (int i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (!arabic.hasMatch(lines[i])) continue;
+        // Keyed by the line's own text, not by its number: an insertion
+        // above an Arabic line is not new Arabic. See tool/arabic_baseline.py.
+        final String at = keyOf(e.path, lines[i].trim());
         if (!baseline.contains(at)) fresh.add(at);
       }
     }

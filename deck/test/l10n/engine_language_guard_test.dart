@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'arabic_scan.dart';
-
 /// The engines carry no new Arabic.
 ///
 /// An engine that prints a sentence in one language is an engine no other
@@ -11,8 +9,14 @@ import 'arabic_scan.dart';
 /// fields and the screen picks one by the page's language. The deck's engines
 /// arrived with Arabic already in them and that debt is in
 /// `engine_arabic_baseline.txt`; a new line is what this test stops.
+/// One baseline entry: the file, then the text of the line, whitespace
+/// collapsed so that re-indenting a block is not a new sentence.
+String keyOf(String path, String line) =>
+    '$path\t${line.replaceAll(RegExp(r'\s+'), ' ')}';
+
 void main() {
   test('no new Arabic in lib/engine', () {
+    final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
     final Set<String> baseline = File('test/l10n/engine_arabic_baseline.txt')
         .readAsLinesSync()
         .where((String l) => l.trim().isNotEmpty)
@@ -22,7 +26,12 @@ void main() {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       if (e.path.endsWith('input/text/l10n.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
-      for (final String at in arabicViolations(e.path, lines)) {
+      for (int i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (!arabic.hasMatch(lines[i])) continue;
+        // Keyed by the line's own text, not by its number: an insertion
+        // above an Arabic line is not new Arabic. See tool/arabic_baseline.py.
+        final String at = keyOf(e.path, lines[i].trim());
         if (!baseline.contains(at)) fresh.add(at);
       }
     }
