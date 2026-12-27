@@ -82,7 +82,7 @@ class SlabReport {
   }
 
   List<ReportSection> get sections => [
-    ReportSection('Geometry', [
+    ReportSection(docTr(lang, 'Geometry'), [
       _row('Clear span, short direction', _f(panel.spanM * 1000), 'mm',
           'inputs'),
       _row('Panel ratio', _f2(panel.ratio), '', 'long / short'),
@@ -90,11 +90,11 @@ class SlabReport {
       _row('Cover', _f(inputs.cover), 'mm', 'inputs'),
       _row('Bar diameter', _f(inputs.barDiameter), 'mm', 'inputs'),
     ]),
-    ReportSection('Materials', [
+    ReportSection(docTr(lang, 'Materials'), [
       _row('Concrete fcu', _f(inputs.fcu), 'MPa', 'inputs', 'CODE-VERIFIED'),
       _row('Steel fy', _f(inputs.fy), 'MPa', 'inputs', 'CODE-VERIFIED'),
     ]),
-    ReportSection('Minimum thickness', [
+    ReportSection(docTr(lang, 'Minimum thickness'), [
       _row('Required', _f(panel.minThickness.requiredMm), 'mm',
           _clause(lang, panel.minThickness.clause, panel.minThickness.page)),
       _row('Table 4-10 waiver at', _f(panel.waiverRequiredMm), 'mm',
@@ -103,7 +103,7 @@ class SlabReport {
           _thicknessVerdict(lang, panel.minThickness, inputs.thickness),
           'CODE-VERIFIED'),
     ]),
-    ReportSection('Flexure', [
+    ReportSection(docTr(lang, 'Flexure'), [
       _row('M+', _f2(panel.mPos), 'kN.m/m', 'span moment'),
       _row('M-', _f2(panel.mNeg), 'kN.m/m', 'support moment'),
       _row('As+ required', _f(panel.asPos), 'mm2/m',
@@ -116,7 +116,7 @@ class SlabReport {
       _row('Flexure check', panel.flexureOk ? 'PASS' : 'FAIL', '', '',
           'ARITHMETIC ONLY'),
     ]),
-    ReportSection('Shear', [
+    ReportSection(docTr(lang, 'Shear'), [
       _row('q', _f2(panel.q), 'N/mm2', 'at d from the face'),
       _row('qcu', _f2(panel.qcu), 'N/mm2', _clause(lang, '6-2-1-2-4', '')),
       _row('Shear check', panel.shearOk ? 'PASS' : 'FAIL', '', '',
@@ -127,7 +127,10 @@ class SlabReport {
   ReportRow _row(String label, String value, String unit, String source,
           [String tag = '']) =>
       ReportRow(
-        label: label,
+        // The label is a sentence the sheet prints, so it goes through the
+        // dictionary like every other one: a row built with its English label
+        // and no lookup is an English line on an Arabic sheet.
+        label: docTr(lang, label),
         value: value,
         unit: unit,
         source: source,
@@ -194,7 +197,7 @@ class SlabReport {
       ReportRow(label: 'Revision', value: revision),
       ReportRow(label: 'Sheets', value: '$sheetNumber / $sheetCount'),
       ReportRow(
-        label: 'Date',
+        label: docTr(lang, 'Date'),
         value: (date ?? DateTime.now()).toIso8601String().substring(0, 10),
       ),
     ],
@@ -202,10 +205,12 @@ class SlabReport {
     source: 'engine · slab',
     verdictWord: verdictWord,
     verdictNote: verdictNote,
-    drawingNote:
-        'Section through the panel, drawn at the scale printed beside it: the '
-        'thickness and cover it was designed for, and the bars its steel area '
-        'works out to at the entered diameter.',
+    drawingNote: docTr(
+      lang,
+      'Section through the panel, drawn at the scale printed beside it: the '
+      'thickness and cover it was designed for, and the bars its steel area '
+      'works out to at the entered diameter.',
+    ),
   );
 
   pw.Page page(ReportFonts f) {
@@ -242,6 +247,7 @@ class SlabReport {
       meta: [for (final m in d.meta) (m.label, m.value)],
       flow: flow,
       drawing: (height) => _SlabSection(
+        lang: lang,
         f: f,
         inputs: inputs,
         panel: panel,
@@ -266,6 +272,7 @@ class SlabReport {
 /// to the document by hand, and the Arabic on this sheet would lose the shaping
 class _SlabSection {
   const _SlabSection({
+    required this.lang,
     required this.f,
     required this.inputs,
     required this.panel,
@@ -273,6 +280,7 @@ class _SlabSection {
     required this.spacingNeg,
   });
 
+  final String lang;
   final ReportFonts f;
   final SlabInputs inputs;
   final PanelResult panel;
@@ -447,20 +455,28 @@ class _SlabSection {
     final barR = math.max(1.6, inputs.barDiameter / 2 * m.ptPerMm);
     final yBottom = m.y0 + cover * m.ptPerMm + barR;
     final yTop = m.y0 + m.h - cover * m.ptPerMm - barR;
-    final markBottom = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
-        '${spacingPos.toStringAsFixed(0)} c/c (bottom)';
+    // The bar marks on the drawing, in the sheet's own language: the symbol
+    // and the numbers stay Latin, the word that says which face is Arabic.
+    final markBottom = docTrf(lang, 'Ø{0} @ {1} c/c (bottom)', [
+      inputs.barDiameter.toStringAsFixed(0),
+      spacingPos.toStringAsFixed(0),
+    ]);
     final markTop = panel.asNeg > 0
-        ? 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
-            '${spacingNeg.toStringAsFixed(0)} c/c (top)'
-        : 'no top steel required';
+        ? docTrf(lang, 'Ø{0} @ {1} c/c (top)', [
+            inputs.barDiameter.toStringAsFixed(0),
+            spacingNeg.toStringAsFixed(0),
+          ])
+        : docTr(lang, 'no top steel required');
     return [
       // The strip's length, under its dimension line.
       pw.Positioned(
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 4,
         child: pw.Text(
-          'detail · ${_shownMm.toStringAsFixed(0)} mm of '
-          '${(panel.spanM * 1000).toStringAsFixed(0)} mm shown',
+          docTrf(lang, 'detail · {0} mm of {1} mm shown', [
+            _shownMm.toStringAsFixed(0),
+            (panel.spanM * 1000).toStringAsFixed(0),
+          ]),
           style: style,
         ),
       ),
@@ -495,8 +511,9 @@ class _SlabSection {
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 19,
         child: pw.Text(
-          'Scale 1:${_scaleDenominator.toStringAsFixed(0)} on A4 · '
-          'dimensions in mm',
+          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm', [
+            _scaleDenominator.toStringAsFixed(0),
+          ]),
           style: small,
         ),
       ),

@@ -46,18 +46,28 @@ final Set<String> docMissingTemplates = <String>{};
 /// True in `flutter test`, false in a built app.
 bool get _inTest => Platform.environment.containsKey('FLUTTER_TEST');
 
+/// Whether a missing sentence throws. A test that wants the whole list at once
+/// turns it off and reads [docMissingTemplates] afterwards: a check that stops
+/// at the first miss reports one sentence per run.
+bool docTrThrowOnMissing = true;
+
 String docTr(String lang, String en) {
   if (!DocLang.isArabic(lang)) return en;
   final String? ar = docArabicOf(en);
-  if (ar == null) {
+  if (ar != null) return ar;
+  // A code is not a sentence: `M+`, `q`, `qcu` are symbols the sheet prints as
+  // they are, and asking the dictionary for them would report every formula on
+  // every sheet as a missing translation.
+  if (!en.contains(' ') && en.length <= 4) return en;
+  {
     docMissingTemplates.add(en);
-    if (_inTest) {
+    if (_inTest && docTrThrowOnMissing) {
       throw StateError('an Arabic sheet asked for a sentence the dictionary '
           'does not have: "$en". Every sentence a sheet can print is a key in '
           'doc_l10n.dart; a missing one prints English on an Arabic page.');
     }
   }
-  return ar ?? en;
+  return en;
 }
 
 /// A phrase with slots. The numbers keep the order the Arabic sentence wants,
@@ -222,7 +232,6 @@ const Map<String, String> docAr = {
       'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',
 
   // --- the shell: the words every sheet carries -------------------------
-  'Date': 'التاريخ',
   'DRAWING': 'الرسم',
   'demo model, not a project of his': 'موديل تجريبي، مش مشروع بتاعه',
   'Integrated RC Design & Quantity Takeoff':
@@ -1241,6 +1250,20 @@ const Map<String, String> docAr = {
   'One beam · {0} spans · {1} m · ordinates per unit load':
       'كمرة واحدة · {0} بحر · {1} م · الإحداثيات لكل وحدة حمل',
   'engine · influence line': 'المحرك · خط تأثير',
+  'Every line of the set over the span, drawn to the scale printed beside it, with the value at the peak written on the line it belongs to. The ordinates are per unit load; the table carries the same numbers.':
+      'كل خط في المجموعة على البحر، مرسوم بالمقياس المكتوب جنبه، والقيمة عند القمة مكتوبة على الخط اللي بتخصه. الإحداثيات لكل وحدة حمل، والجدول فيه نفس الأرقام.',
+  'Lines {0} to {1} of {2} · the values are on sheet 1':
+      'الخطوط من {0} إلى {1} من {2} · والقيم في الورقة 1',
+  'detail · {0} mm of {1} mm shown': 'تفصيلة · {0} mm من {1} mm معروضة',
+  'Scale 1:{0} on A4 · dimensions in mm':
+      'مقياس 1:{0} على A4 · الأبعاد بـ mm',
+  'Date': 'التاريخ',
+  'Section through the panel, drawn at the scale printed beside it: the thickness and cover it was designed for, and the bars its steel area works out to at the entered diameter.':
+      'قطاع في البلاطة، مرسوم بالمقياس المكتوب جنبه: السماكة والغطاء اللي اتصممت عليه، والأسياخ اللي مساحة حديدها بتطلع عند القطر المدخل.',
+  'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} c/c (سفلي)',
+  'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} c/c (علوي)',
+  'no top steel required': 'مفيش حديد علوي مطلوب',
+  'Values': 'القيم',
   '{0} · max': '{0} · أقصى',
   '{0} · min': '{0} · أدنى',
   'One beam · span {0} m · ordinates per unit load':
