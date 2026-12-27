@@ -8,8 +8,12 @@ name: Deck Goldens
 # an artifact and are committed by hand.
 
 on:
+  workflow_dispatch:
   push:
-    branches: [deck/goldens]
+    # The branch that gets built is deck-main. A gate that only fires on the
+    # branch it was written on is a gate the main branch never sees: the goldens
+    # went unchecked on deck-main for a day of merges because of this line.
+    branches: [deck/goldens, deck-main]
 
 permissions:
   contents: read
