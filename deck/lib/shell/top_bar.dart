@@ -48,11 +48,16 @@ class TopBar extends StatelessWidget {
             const BrandMark(size: 30),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                page,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ts(context, size: 17, weight: FontWeight.w700),
+              // The page's name is never cut in the header: it shrinks to the
+              // width it has.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  page,
+                  maxLines: 1,
+                  style: ts(context, size: 17, weight: FontWeight.w700),
+                ),
               ),
             ),
             Pressable(

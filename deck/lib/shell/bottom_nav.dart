@@ -43,6 +43,7 @@ class BottomNav extends StatelessWidget {
           height: 62,
           child: Row(
             children: <Widget>[
+              const SizedBox(width: 4),
               for (final _BItem item in _items)
                 Expanded(
                   child: _BottomTile(
@@ -52,6 +53,7 @@ class BottomNav extends StatelessWidget {
                     onTap: () => app.setNav(item.id),
                   ),
                 ),
+              const SizedBox(width: 4),
             ],
           ),
         ),
@@ -96,11 +98,19 @@ class _BottomTile extends StatelessWidget {
           const SizedBox(height: 9),
           Icon(item.icon, size: 22, color: fg),
           const SizedBox(height: 3),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: ts(context, size: 10.5, weight: selected ? FontWeight.w700 : FontWeight.w500, color: fg),
+          // Six places in a phone's width: an Arabic label is wider than the
+          // English one and the last place was cut at the edge of the screen.
+          // The label shrinks to the width it has instead of being clipped.
+          SizedBox(
+            height: 14,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: ts(context, size: 10.5, weight: selected ? FontWeight.w700 : FontWeight.w500, color: fg),
+              ),
+            ),
           ),
         ],
       ),
