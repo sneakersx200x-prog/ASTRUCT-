@@ -88,3 +88,42 @@ cut-offs and laps, which are born of **lengths** - a bar cut at 11.4 m off a
 sheet's way of avoiding the cut plan, and it is an **approximation, not a
 calculation**. It is applied that way because the sheet applies it that way, and
 this line is where a reader finds that out.
+
+## The board is built, the call is missing
+
+`QuantityBoard.of` has no caller in `lib/` outside the bill widget and the
+tests. So the dashboard cards that were removed as "not wired" are not wired
+because nothing builds the board: the engine side is finished and green, and the
+missing piece is one call from a screen. Until a screen builds the board, no
+number in this work reaches the app.
+
+## The merge with deck-main, attempted and stopped
+
+Attempted at `c1cf88f5` against `deck-main` `f79e0521`, on a scratch branch, and
+abandoned rather than forced:
+
+| | before | after merging deck-main |
+|---|---|---|
+| main steel | 23,428.6 | 19,059.4 |
+| stirrups | 3,866.6 | 2,496.3 |
+| total | 32,553.2 | 25,861.0 |
+
+The numbers moved because the path broke, not because a design changed:
+`modelColumnDesign` returns **zero column groups** on the default building once
+deck-main is merged - no column concrete, no column steel - so the bill after
+the merge is the bill of a building with no columns. The cause is not the field
+that was removed (`BeamDesign.stirrupKg`, restored from `chosen.stirrupKg`, the
+same `tie.outerKg`); it is the column chain, which now wants inputs the model
+here does not carry.
+
+Two things must happen before this branch can go into `deck-main`:
+
+1. whoever owns the column chain says what the column design now needs, and the
+   model supplies it - until then a merge loses every column;
+2. `concrete-bill-png.yml` must be added to the approved workflow list in
+   `analyze.yml`, or removed. `deck-main` now refuses any workflow that is not
+   `analyze.yml`, `deck-apk.yml` or `deck-goldens.yml`, and the picture workflow
+   would fail the gate the first time it landed there.
+
+Neither is a reason to change a number here: a bill with no columns is not a
+bill, and the branch stays at 32,553.2 until the columns come back.
