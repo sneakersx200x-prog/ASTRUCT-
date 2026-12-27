@@ -1858,7 +1858,10 @@ extension SeismicRun on SeismicActions {
           SeismicGate(
             clause: '8-b-3',
             page: 'p.157',
-            printed: 'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
+            printed: pickText(
+            'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
+            'T from the analysis may not exceed 1.2 x the (B-1) value',
+          ),
             message:
                 'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
                 '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.',
@@ -1875,10 +1878,16 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-4-2-5',
           page: 'p.126',
-          printed: 'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
-          message:
-              'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
-              'محتاج تحليل ديناميكي زمني (8-4-3 p.126).',
+          printed: pickText(
+            'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
+            'The last spectrum equation ends at T ≤ 4 s',
+          ),
+          message: pickText(
+            'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
+                'محتاج تحليل ديناميكي زمني (8-4-3 p.126).',
+            'T = ${_n(t1, 3)} s - the code gives no equation past 4 s. A time '
+                'history analysis is needed (8-4-3 p.126).',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);
@@ -1909,10 +1918,17 @@ extension SeismicRun on SeismicActions {
       );
       altSd = otherPoint.sd;
       notes.add(
-        'الموقع ساحلي (البحر المتوسط داخل 40 كم) — الكود بيطلب النوع (1) '
+        pickText(
+            'الموقع ساحلي (البحر المتوسط داخل 40 كم) — الكود بيطلب النوع (1) '
         'والنوع (2) مع بعض (8-4-2-1-3 p.120). اتحسب الاتنين: '
         'النوع (1) ${_g(sd.sd)} والنوع (2) ${_g(otherPoint.sd)}، '
         'والمستخدم هو الأعلى (${type == SpectralType.type1 ? "النوع (1)" : "النوع (2)"}).',
+            'The site is on the coast (the Mediterranean within 40 km) - the '
+            'code asks for both type (1) and type (2) (8-4-2-1-3 p.120). '
+            'Both are computed: type (1) ${_g(sd.sd)} and type (2) '
+            '${_g(otherPoint.sd)}, and the higher governs '
+            '(${type == SpectralType.type1 ? "type (1)" : "type (2)"}).',
+          ),
       );
       if (otherPoint.sd > sd.sd) {
         type = other;
@@ -1938,8 +1954,11 @@ extension SeismicRun on SeismicActions {
       steps.add(
         SeismicStep(
           'annex8c',
-          'الملحق (8-ج) ص.158: S_d(T) = ${_g(annexPoint.sd)} عند '
+          pickText(
+            'الملحق (8-ج) ص.158: S_d(T) = ${_g(annexPoint.sd)} عند '
           'T = ${_n(t1, 3)} ث > T_B = ${_n(factors.tb, 3)} ث',
+            'Annex (8-C) p.158: S_d(T) = ${_g(annexPoint.sd)} at T = ${_n(t1, 3)} s > T_B = ${_n(factors.tb, 3)} s',
+          ),
           clause: 'annex 8-C',
           page: 'p.158',
         ),
@@ -1964,9 +1983,12 @@ extension SeismicRun on SeismicActions {
           page: 'p.136',
           printed: 'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
           message:
-              'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
+              pickText(
+            'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
               'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
               '(8-7-3-3 p.139) مش منفّذ هنا.',
+            'T₁ = ${_n(t1, 3)} s > 4T_C = ${_n(4 * factors.tc, 3)} s and > 2.0 s - the simplified method is refused, and a multimodal analysis (8-7-3-3 p.139) is needed and is not implemented here.',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);
