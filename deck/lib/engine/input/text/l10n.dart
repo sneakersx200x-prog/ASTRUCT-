@@ -4184,6 +4184,48 @@ const Map<String, String> _ar = {
       'معادلة (4-29) مضروبة في delta_dc = {0}، بسقف 0.30 sqrt(f_cu/gamma_c)، معادلة [4-56-د]',
   'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 sqrt(f_cu/gamma_c); split delta_h {0} and delta_v {1}':
       'q_su = q_u - q_cu(المتشققة)، معادلة [4-56-هـ]، بسقف 0.23 sqrt(f_cu/gamma_c)؛ والتوزيع delta_h {0} و delta_v {1}',
+  'm³': 'م³',
+  'pcs': 'طوبة',
+  'Families': 'العائلات',
+  'Frame joints': 'وصلات الفريم',
+  'Clear spacing': 'التباعد الصافي',
+  'Column dimensions': 'أبعاد الأعمدة',
+  'Deflections': 'الانحرافات',
+  'Ribbed spans': 'البلاطات المضلعة',
+  'no member has been designed yet': 'مفيش عنصر متصمم لسه',
+  'the grades are not entered: {0}': 'الدرجات مش مدخلة: {0}',
+  'the project has not entered {0}': 'المشروع مدخلش {0}',
+  'the takeoff has not run': 'الحصر لسه مجراش',
+  'no stair is on the plan': 'مفيش سلم على المسقط',
+  'the pile cap inputs: no cap is entered': 'مدخلات الكاب: مفيش كاب مدخل',
+  'no slab panel has been designed': 'مفيش بلاطة متصممة',
+  'no column has been designed': 'مفيش عمود متصمم',
+  'sections {0}': 'المقاطع {0}',
+  '{0} floors': '{0} أدوار',
+  'saved {0}': 'آخر حفظ {0}',
+  '{0} lines measured': '{0} بند محسوب',
+  '{0} lines not measured': '{0} بند مش محسوب',
+  '{0} m³ per built m²': '{0} م³ لكل م² مبني',
+  '{0} kg per m³': '{0} كجم/م³',
+  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مون {1} · ردم {2}',
+  'external {0} · partitions {1}': 'خارجي {0} · قواطيع {1}',
+  'Results board': 'لوحة النتائج',
+  'the concrete grade': 'رتبة الخرسانة',
+  'the steel grade': 'رتبة الحديد',
+  'the aggregate inputs: the nominal maximum size, the type and the member it is checked in':
+      'مدخلات الركام: أقصى مقاس اسمي، والنوع، والعنصر اللي بيتفحص فيه',
+  'the seismic page: no zone, soil or ductility level is entered':
+      'صفحة الزلازل: مفيش منطقة ولا تربة ولا مستوى مطاولة مدخلين',
+  'the ductility level and the joint capacities the column design does not hand out':
+      'مستوى المطاولة وقدرات الوصلة، وتصميم الأعمدة مش بيطلعهم',
+  'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
+      'عدد الأسياخ في الصف لكل مقطع: الجدول بيطبع الأسياخ كنص، مش ترتيب صفوف',
+  'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
+      'صف الانحراف بعد التشطيبات مذكور (معادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح في الشيت، فمفيش رقم بيتقال',
+  'the seismic page: the overturning and sliding factors are not entered':
+      'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
+  'Preliminary-design tool. Not an execution approval.':
+      'أداة تصميم أولي، وليست موافقة تنفيذ.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../engine/design/model/building_model.dart';
+import '../engine/input/text/l10n.dart';
 import '../data/nav_items.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
@@ -127,7 +128,16 @@ class _ProjectSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final bool ar = context.isAr;
+    final AppState app = context.app;
+    // The switcher names the project that is open, not the demo's. A sample
+    // name beside a page that says no project is open is two answers to one
+    // question, and the sample is the one a reader believes.
+    final String name = app.project?.name ?? tr('no project is open');
+    final BuildingModel? model = app.model;
+    final String detail = model == null
+        ? ''
+        : '${trf('{0} floors', <String>['${model.floors}'])} · '
+              '${model.widthM.toStringAsFixed(1)} × ${model.depthM.toStringAsFixed(1)} m';
 
     if (!expanded) {
       return Padding(
@@ -137,7 +147,7 @@ class _ProjectSwitcher extends StatelessWidget {
           radius: 12,
           color: t.surface,
           border: Border.all(color: t.border),
-          tooltip: ar ? Sample.projectAr : Sample.projectEn,
+          tooltip: name,
           child: SizedBox(
             height: 44,
             child: Center(child: Icon(Icons.apartment_outlined, size: 19, color: t.muted)),
@@ -173,20 +183,20 @@ class _ProjectSwitcher extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    ar ? Sample.projectAr : Sample.projectEn,
+                    name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(context, size: 13, weight: FontWeight.w600, height: 1.2),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    ar
-                        ? '${Sample.floors} أدوار · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} م'
-                        : '${Sample.floors} floors · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} m',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(context, size: 11.5, color: t.muted),
-                  ),
+                  if (detail.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(context, size: 11.5, color: t.muted),
+                    ),
+                  ],
                 ],
               ),
             ),
