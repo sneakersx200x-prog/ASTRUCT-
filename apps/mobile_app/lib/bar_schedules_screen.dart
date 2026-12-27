@@ -989,7 +989,7 @@ ElementSchedule perStorey(ElementSchedule e, int floors) {
     kind: e.kind,
     gap: e.gap,
     elements: e.elements,
-    basis: trf('{0}, on each of {1} storeys', [e.basis, sym('$floors')]),
+    basis: trf('{0}, on each of {1} storeys', [e.basis, sym(floors.toString())]),
     rows: [
       for (final r in e.rows)
         r.count == 0
