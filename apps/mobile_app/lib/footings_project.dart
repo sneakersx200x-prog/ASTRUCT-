@@ -569,7 +569,15 @@ class FootingsProject {
     FootingType? type,
   }) {
     final c = columns[index];
-    if (puKN != null) c.puKN = puKN;
+    if (puKN != null) {
+      c.puKN = puKN;
+      // A load he types is his. Without this the row stayed marked as the
+      // chain's, and the next rebuild of the chain wrote its own number over
+      // his - silently, because the screen has no way to say a row it thinks
+      // is the chain's was typed. Every other path that writes a load sets
+      // this flag; this one did not.
+      c.loadFromChain = false;
+    }
     if (mxKNm != null) c.mxKNm = mxKNm;
     if (myKNm != null) c.myKNm = myKNm;
     if (columnBMm != null) c.columnBMm = columnBMm;

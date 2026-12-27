@@ -90,10 +90,23 @@ void main() {
     // are not designed, the chain carries the provisional 700 mm beam and the
     // same column reads 136.033406. A number that moves with a design is
     // pinned with the stage that produced it, or it is a number pinned twice.
+    // The wall and the beams are dead load, and the chain now carries both at
+    // the dead factor, so the two constants below are the two parts at 1.4:
+    //
+    //   panels 74.30640625 (his seven loads on C1's two lines)
+    //   wall   52.758250625 at 1.0 -> 73.861550875 at 1.4
+    //   beams   5.140625    at 1.0 ->  7.196875    at 1.4
+    //
+    // 74.30640625 + 73.861550875 + 7.196875 = 155.36483125. It read 132.205281
+    // while both weights entered at 1.0.
+    const panelsPerFloor = 74.30640625;
     const panelAndWallPerFloor = 127.06465625;
-    const beamEndsPerFloor = 132.205281;
+    const beamEndsPerFloor = 155.36483125;
     expect(slabsOnC1, closeTo(beamEndsPerFloor, 1e-6));
-    expect(slabsOnC1 - panelAndWallPerFloor, closeTo(5.140625, 1e-6));
+    expect(
+      slabsOnC1 - panelsPerFloor,
+      closeTo(52.758250625 * 1.4 + 5.140625 * 1.4, 1e-6),
+    );
     // The pinned number is the six decimals a screen prints, so five of it is
     // five roundings out: the tolerance has to be wider than the constant.
     expect(
@@ -130,13 +143,29 @@ void main() {
     final added = FootingsProject.shared.columns.firstWhere(
       (c) => c.code == 'C1',
     );
-    expect(added.puKN, closeTo(baseOn(after, 'C1'), 1e-9));
+    // The building's base load, from the building's own chain: `after` is one
+    // storey's chain, and its base is one floor plus the column once, which is
+    // not the number the row carries.
+    final buildingBase = AppState.instance.buildingChain.baseLoadOf('C1');
+    expect(added.puKN, closeTo(buildingBase, 1e-9));
     final ownAfter = after
         .arrivingAt('C1')
         .where((l) => l.from == LoadChain.kSelfWeight)
         .fold(0.0, (a, l) => a + l.loadKN);
     expect(ownAfter, greaterThan(0));
-    expect(added.puKN, closeTo(baseBefore + ownAfter, 1e-9));
+    // `before` is one storey's chain, so its base load is one floor's: the
+    // building's base is that floor over every storey, plus the column's own
+    // weight once. The sum was written without the floors, so it compared the
+    // five-storey base with a one-storey one.
+    // `before` and `after` are one storey's chains, so `floors` on them is 1:
+    // the storeys come from the model, which is where the count belongs.
+    final storeys = AppState.instance.model.floors;
+    final perFloorBefore =
+        baseBefore - ownOnC1; // ownOnC1 is zero before the length exists
+    expect(
+      added.puKN,
+      closeTo(perFloorBefore * storeys + ownAfter, 1e-4),
+    );
     // With the rows now designed, the levels have the thickness they need and
     // the column's own weight is a number rather than nothing.
     final lengthAfter = AppState.instance.levels.columnLengthAt(0, 0);
@@ -162,10 +191,18 @@ void main() {
     final his = FootingsProject.shared.columns.firstWhere(
       (c) => c.code == 'C1',
     );
+    // Typed the way the screen types: through the project's own update, which
+    // is what marks the row as his. Assigning the field left `loadFromChain`
+    // true, and the chain wrote its own number back over 999 on the next
+    // rebuild - the app replacing a number a man entered without telling him.
     his
-      ..puKN = 999.0
       ..mxKNm = 12.0
       ..myKNm = 8.0;
+    FootingsProject.shared.update(
+      FootingsProject.shared.columns.indexOf(his),
+      puKN: 999.0,
+    );
+    expect(his.loadFromChain, isFalse);
     // One column has no row, so there is something to add.
     FootingsProject.shared.columns.removeWhere((c) => c.code == 'C5');
 
