@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:astruct/app_version.dart';
 import 'package:astruct/diagnostics/feedback_capture.dart';
 import 'package:astruct/diagnostics/feedback_entry.dart';
 import 'package:astruct/diagnostics/feedback_store.dart';
@@ -147,7 +148,10 @@ void main() {
       note: 'the thickness went back to 140',
     );
     expect(entry.version, '1.0.0');
-    expect(entry.build, 41);
+    // The build number the pubspec carries, not the one it carried when this
+    // test was written: a capture records whatever build it came from, and a
+    // literal here fails on every release bump for no reason.
+    expect(entry.build, kAppBuild);
     expect(entry.language, 'ar');
     expect(entry.note, 'the thickness went back to 140');
   });
