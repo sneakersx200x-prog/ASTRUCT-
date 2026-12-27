@@ -77,7 +77,7 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
       rows.add(
         WindRow(
           tr(r.what),
-          tr('not set'),
+          tr('missing'),
           source: [
             if (r.clause.isNotEmpty)
               trf('{0} cl. {1}', [windCode, r.clause]),
@@ -212,7 +212,7 @@ List<WindRow> _caseRows(WindCaseResult c) {
     rows.add(
       WindRow(
         tr(r.what),
-        tr('not set'),
+        tr('missing'),
         source: [
           if (r.clause.isNotEmpty) trf('{0} cl. {1}', [windCode, r.clause]),
           if (r.page.isNotEmpty) trf('p. {0}', [r.page]),
