@@ -130,3 +130,32 @@ Two things must happen before this branch can go into `deck-main`:
 
 Neither is a reason to change a number here: a bill with no columns is not a
 bill, and the branch stays at 32,553.2 until the columns come back.
+
+## One beam and one column, added up by hand
+
+A hand check of the steel, on the default building, from the design's own
+numbers: bar count x cut length x d^2/162.2, and the lap at 1.3 Ld (cl
+4-2-5-4-1). Kg/m: 16 mm 1.5783, 12 mm 0.8878, 8 mm 0.3946.
+
+| item | by hand | engine |
+|---|---|---|
+| Beam X1, bottom 4 x 16 mm over 5.000 m | 4 x 5.000 x 1.5783 = **31.566** | **31.566** |
+| Beam X1, top 3 x 12 mm over 5.000 m | 3 x 5.000 x 0.8878 = **13.317** | **13.317** |
+| Beam X1, extra top 2 x 16 mm over 3.000 m | 2 x 3.000 x 1.5783 = **9.470** | **9.470** |
+| Column C1-G1, main 8 x 16 mm over 9.50 m | 8 x 9.50 x 1.5783 = **119.951** | **119.951** |
+| Column C1-G1, lap 8 bars at 1.3 x Ld, Ld 0.80 m | 8 x 1.040 x 1.5783 = **13.131** | **13.131** |
+| Column C1-G1, outer ties 64 at 1.760 m | 64 x 1.760 x 0.3946 = **44.445** | **44.445** |
+| Column C1-G1, inner ties | 26.667 kg implies 1.055 m a tie, and the detail prints only the outer's 1.760 m | **26.667** |
+| Waste, 8 % of the four measured items | 0.08 x 30,141.89 = **2,411.35** | **2,411.4** |
+
+The first hand figure for the lap was 16.414 kg, from assuming Ld = 1.00 m. The
+engine's 13.131 is 8 x 1.040 x 1.5783, i.e. Ld = 0.80 m for 16 mm at fcu 30 /
+fy 400. The difference was in the assumption, not in the engine - which is what
+a hand check is for.
+
+**One number does not hand-check: the inner ties.** `StirrupDetail` prints the
+outer tie's cut length and count, and the inner tie's weight, but not the inner
+tie's own length, so 26.667 kg cannot be reproduced from the row. It implies
+1.055 m per inner tie against the outer's 1.760 m, which is plausible - a tie
+round one bar is shorter - but plausible is not checked. The detail should carry
+the inner tie's cut length the way it carries the outer's.
