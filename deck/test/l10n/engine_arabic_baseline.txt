@@ -162,7 +162,7 @@ lib/engine/design/column/column_seismic_detail.dart:503
 lib/engine/design/foundation/footing_engine.dart:33
 lib/engine/design/foundation/footing_engine.dart:34
 lib/engine/design/foundation/footing_engine.dart:35
-lib/engine/design/foundation/footing_engine.dart:975
+lib/engine/design/foundation/footing_engine.dart:980
 lib/engine/design/foundation/pile_cap_engine.dart:1172
 lib/engine/design/foundation/pile_cap_engine.dart:1179
 lib/engine/design/foundation/pile_cap_engine.dart:1192
