@@ -17,7 +17,15 @@ import '../../lib/engine/results/pending_clauses.dart';
 /// be cited. When the register is regenerated, the entries it picks up fail the
 /// second test and the list has to shrink by hand, on purpose.
 void main() {
-  final clause = RegExp(r'\d{1,2}(?:-\d{1,2}){2,4}(?:-[\u0621-\u064A])?');
+  // \d in Dart is 0-9 only, and the 2025 print numbers its clauses in
+  // Arabic-Indic digits as often as in Latin ones: the same address is written
+  // 4-2-1-2-4 and ٤-٢-١-٢-٤ in the same document. A guard that reads one
+  // spelling reports the other as absent, and an absent citation on the drift
+  // list reads as one that was fixed and left behind.
+  final clause = RegExp(
+    r'[0-9\u0660-\u0669]{1,2}(?:-[0-9\u0660-\u0669]{1,2}){2,4}'
+    r'(?:-[\u0621-\u064A])?',
+  );
   final files = Directory('lib')
       .listSync(recursive: true)
       .whereType<File>()
@@ -33,7 +41,7 @@ void main() {
         if (line.trimLeft().startsWith('//')) continue;
         for (final m in clause.allMatches(line)) {
           final a = m.start, b = m.end;
-          if (a > 0 && ('-0123456789'.contains(line[a - 1]))) continue;
+          if (a > 0 && ('-0123456789\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.contains(line[a - 1]))) continue;
           if (b < line.length && line[b] == '-') continue;
           out.add(m.group(0)!);
         }
