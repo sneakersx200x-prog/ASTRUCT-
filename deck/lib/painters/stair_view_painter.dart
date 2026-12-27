@@ -139,7 +139,11 @@ class StairViewPainter extends CustomPainter {
     final _Bounds b = _bounds(marks);
     final double wMm = math.max(b.width, 1);
     final double hMm = math.max(b.height, 1);
-    final double scale = math.min(box.width / wMm, box.height / hMm);
+    // A declared scale decides the fit; without one the view fills the space it
+    // was given and the scale is whatever came out. A sheet that prints a scale
+    // it was not drawn at is worse than one that prints none.
+    final double fitted = math.min(box.width / wMm, box.height / hMm);
+    final double scale = paper?.scale == null ? fitted : paper!.pxPerMm;
     final double dx = box.left + (box.width - wMm * scale) / 2;
     final double dy = box.top + (box.height - hMm * scale) / 2;
     Offset at(SheetPoint p) =>
@@ -208,6 +212,19 @@ class StairViewPainter extends CustomPainter {
         align: s.align,
         colour: s.bold ? t.text : t.muted,
         bold: s.bold,
+      );
+    }
+
+    final String? scaleLabel = paper?.scaleLabel;
+    if (scaleLabel != null) {
+      drawText(
+        canvas,
+        scaleLabel,
+        Offset(_size.width - edge, _size.height - edge),
+        _style(paper!.textPx(DrawingScale.minTextMm)).copyWith(color: t.muted),
+        align: Alignment.bottomRight,
+        maxWidth: _boxWidth,
+        background: ground,
       );
     }
 

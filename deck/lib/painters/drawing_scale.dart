@@ -15,9 +15,57 @@ library;
 
 import 'dart:math' as math;
 
+/// The scale a drawing is drawn at: how many millimetres of paper one
+/// millimetre of the model becomes.
+///
+/// It is a value, not a comment: a sheet that says `1:20` and is drawn at 1:18
+/// is a sheet a man scales a dimension off and builds it wrong. Held in the
+/// type, it is printed on the sheet and it decides the fit, so the two cannot
+/// disagree.
+class PaperScale {
+  const PaperScale(this.paperPerModel);
+
+  /// 1:[n] - one millimetre of paper for [n] of the model.
+  factory PaperScale.oneTo(double n) => PaperScale(1 / n);
+
+  final double paperPerModel;
+
+  /// The scale as a sheet writes it, with the trade's own steps: 1:1, 1:2, 1:5,
+  /// 1:10, 1:20, 1:25, 1:50, 1:100.
+  String get label {
+    final double n = 1 / paperPerModel;
+    final String v = n == n.roundToDouble()
+        ? n.toStringAsFixed(0)
+        : n.toStringAsFixed(1);
+    return '1:$v';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PaperScale && other.paperPerModel == paperPerModel;
+
+  @override
+  int get hashCode => paperPerModel.hashCode;
+
+  @override
+  String toString() => label;
+}
+
 /// Millimetres to pixels, for the sheet the drawing is going onto.
 class DrawingScale {
-  const DrawingScale(this.pxPerMm);
+  const DrawingScale(this.pxPerMm, {this.scale});
+
+  /// A sheet with a declared scale: the drawing is drawn at [scale], so a model
+  /// millimetre is `sheetPxPerMm * scale.paperPerModel` pixels and nothing has
+  /// to be fitted to the box.
+  factory DrawingScale.onSheet({
+    required double widthMm,
+    required double px,
+    required PaperScale scale,
+  }) {
+    final double sheetPxPerMm = px / math.max(widthMm, 1e-9);
+    return DrawingScale(sheetPxPerMm * scale.paperPerModel, scale: scale);
+  }
 
   /// A sheet of known width, rendered at a known pixel width. A3 landscape is
   /// 420 mm across; at 300 dpi it is 4961 px.
@@ -47,6 +95,13 @@ class DrawingScale {
 
   final double pxPerMm;
 
+  /// The scale this drawing is at, when it has one. Null means the drawing was
+  /// fitted to the space it was given and its scale is whatever came out.
+  final PaperScale? scale;
+
+  /// The scale as a sheet writes it, or null when there is none to write.
+  String? get scaleLabel => scale?.label;
+
   double px(double mm) => mm * pxPerMm;
 
   /// The same millimetres in PDF points: a point is 1/72 inch, so a millimetre
@@ -72,11 +127,14 @@ class DrawingScale {
 
   @override
   bool operator ==(Object other) =>
-      other is DrawingScale && other.pxPerMm == pxPerMm;
+      other is DrawingScale &&
+      other.pxPerMm == pxPerMm &&
+      other.scale == scale;
 
   @override
-  int get hashCode => pxPerMm.hashCode;
+  int get hashCode => Object.hash(pxPerMm, scale);
 
   @override
-  String toString() => 'DrawingScale(${pxPerMm.toStringAsFixed(3)} px/mm)';
+  String toString() =>
+      'DrawingScale(${pxPerMm.toStringAsFixed(3)} px/mm${scale == null ? '' : ', ${scale!.label}'})';
 }
