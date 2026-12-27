@@ -8,6 +8,7 @@ import '../screens/plan_editor_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
+import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
@@ -48,6 +49,8 @@ class AppShell extends StatelessWidget {
             ? const FlatSlabScreen()
             : app.navId == 'footings'
             ? const FootingsScreen()
+            : app.navId == 'tie_beams'
+            ? const TieBeamsScreen()
             : app.navId == 'plan'
             ? const PlanEditorScreen()
             : PlaceholderScreen(item: Nav.byId(app.navId)),
