@@ -15,7 +15,7 @@ void main() {
     const ys = [0.0, 6000.0, 12000.0];
     final doc = DxfDocument();
     const grid = SheetGrid(xs: xs, ys: ys);
-    grid.draw(doc, leftTo: -3000, bottomTo: -3000);
+    grid.draw(doc, leftTo: -3000, rightTo: 18000, bottomTo: -3000, topTo: 15000);
     final read = readDxf(doc.toDxf());
 
     final numbers = [for (var i = 0; i < xs.length; i++) SheetGrid.numberAt(i)];
@@ -53,19 +53,35 @@ void main() {
     }
   });
 
-  test('the bubbles sit at the two edges a reader starts from', () {
+  test('the bubbles sit on all four edges', () {
     final doc = DxfDocument();
     const grid = SheetGrid(xs: [0.0, 5000.0], ys: [0.0, 6000.0]);
-    grid.draw(doc, leftTo: -3000, bottomTo: -3000);
+    grid.draw(doc, leftTo: -3000, rightTo: 18000, bottomTo: -3000, topTo: 15000);
     final read = readDxf(doc.toDxf());
     final bubbles = doc.entities.whereType<DxfCircle>().toList();
-    expect(bubbles.length, 4, reason: 'two numbers and two letters');
+    // Four edges, both ends of every axis: eight for two axes each way.
+    expect(bubbles.length, 8,
+        reason: 'a bubble at each end of every axis, on all four edges');
     for (final b in bubbles) {
-      expect(
-        b.centre.y == -3000 || b.centre.x == -3000,
-        isTrue,
-        reason: 'a bubble is not on the edge it belongs to',
-      );
+      bool near(double a, double b) => (a - b).abs() < 0.5;
+      final onEdge = near(b.centre.y, -3000) ||
+          near(b.centre.y, 15000) ||
+          near(b.centre.x, -3000) ||
+          near(b.centre.x, 18000);
+      expect(onEdge, isTrue, reason: 'a bubble is not on an edge');
+    }
+    // Each of the four edges carries its own count: two numbers at the foot and
+    // two at the head, two letters on the left and two on the right.
+    for (final edge in [
+      (0.0, -3000.0, 'foot'),
+      (0.0, 15000.0, 'head'),
+      (-3000.0, 0.0, 'left'),
+      (18000.0, 0.0, 'right'),
+    ]) {
+      final onEdge = edge.$3 == 'foot' || edge.$3 == 'head'
+          ? bubbles.where((b) => (b.centre.y - edge.$2).abs() < 0.5)
+          : bubbles.where((b) => (b.centre.x - edge.$1).abs() < 0.5);
+      expect(onEdge.length, 2, reason: 'the ${edge.$3} edge carries two');
     }
   });
 }

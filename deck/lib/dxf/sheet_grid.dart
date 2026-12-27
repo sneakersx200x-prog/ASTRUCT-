@@ -10,8 +10,14 @@ import 'dxf_document.dart';
 /// four times by four writers it is four sets of mistakes; drawn here it is one.
 ///
 /// The numbers run along one direction and the letters along the other, every
-/// axis runs out past the plan to the edge of the drawing area, and the bubble
-/// sits at the end of it. The digits and the letters are symbols, not words: the
+/// axis runs out past the plan to the edge of the drawing area, and a bubble
+/// sits at each end of it.
+///
+/// The order going out from the plan is the one a reader's eye follows: the
+/// plan, its partial dimension chain, the overall chain, the axes, the bubbles.
+/// The axes stand [roomMm] clear of the plan so a chain has room inside them; a
+/// chain drawn outside the axes puts its numbers under the bubbles, and a
+/// number under a bubble is a number nobody reads. The digits and the letters are symbols, not words: the
 /// axis a man calls '3' is 3 on every sheet in every language.
 class SheetGrid {
   const SheetGrid({
@@ -44,49 +50,60 @@ class SheetGrid {
     return round == 0 ? base : '$base$round';
   }
 
+  /// Where the bubbles stand, in units from the plan's own edge: the room the
+  /// plan has to leave for them, and the line a dimension chain must stay
+  /// inside. A chain drawn outside the axes puts its numbers under the bubbles.
+  double get roomMm => math.max(bubbleMm, textHeightMm) * 2.4;
+
   void draw(
     DxfDocument doc, {
     required double leftTo,
+    required double rightTo,
     required double bottomTo,
+    required double topTo,
     String layer = 'dims',
     String textLayer = 'text',
   }) {
     if (xs.isEmpty || ys.isEmpty) return;
-    final top = ys.last + overshootMm;
-    final right = xs.last + overshootMm;
 
     // The lines first, so a bubble is drawn over its own axis and not under the
     // next one.
     for (final x in xs) {
-      doc.line(x, bottomTo, x, top, layer: layer);
+      doc.line(x, bottomTo, x, topTo, layer: layer);
     }
     for (final y in ys) {
-      doc.line(leftTo, y, right, y, layer: layer);
+      doc.line(leftTo, y, rightTo, y, layer: layer);
     }
 
-    // The bubbles at the two ends a reader starts from: the numbers under the
-    // plan, the letters to its left.
+    // A bubble at each end of each axis: the reader standing at the top of a
+    // large plan cannot follow a number that is only under it, and the one at
+    // the left cannot follow a letter that is only on the left. Four edges, and
+    // an axis is read from whichever one he is standing at.
     for (var i = 0; i < xs.length; i++) {
       final x = xs[i];
-      doc.circle(x, bottomTo, bubbleMm, layer: layer);
-      doc.text(
-        numberAt(i),
-        x: x - textHeightMm * 0.32 * numberAt(i).length,
-        y: bottomTo - textHeightMm * 0.35,
-        heightMm: textHeightMm,
-        layer: textLayer,
-      );
+      for (final y in [bottomTo, topTo]) {
+        doc.circle(x, y, bubbleMm, layer: layer);
+        doc.text(
+          numberAt(i),
+          x: x - textHeightMm * 0.32 * numberAt(i).length,
+          y: y - textHeightMm * 0.35,
+          heightMm: textHeightMm,
+          layer: textLayer,
+        );
+      }
     }
     for (var i = 0; i < ys.length; i++) {
       final y = ys[i];
-      doc.circle(leftTo, y, bubbleMm, layer: layer);
-      doc.text(
-        letterAt(i),
-        x: leftTo - textHeightMm * 0.32 * letterAt(i).length,
-        y: y - textHeightMm * 0.35,
-        heightMm: textHeightMm,
-        layer: textLayer,
-      );
+      for (final x in [leftTo, rightTo]) {
+        doc.circle(x, y, bubbleMm, layer: layer);
+        doc.text(
+          letterAt(i),
+          x: x - textHeightMm * 0.32 * letterAt(i).length,
+          y: y - textHeightMm * 0.35,
+          heightMm: textHeightMm,
+          layer: textLayer,
+        );
+      }
     }
   }
 
