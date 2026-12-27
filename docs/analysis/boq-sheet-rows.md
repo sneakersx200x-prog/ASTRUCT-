@@ -168,7 +168,7 @@ they are sized on is 250 kPa, net 218.80 (Footings!M11).
 
 1. **Storeys.** The app's schedule walked one floor's panels and beam lines and
    added them as the building's. His bill multiplies exactly those two families by
-   `n_floors` (D20, D22). Fixed in `materials/steel_schedule.dart` (`perStorey`).
+   `n_floors` (D20, D22). Fixed in `bar_schedules_screen.dart` (`perStorey`, line 985).
 2. **Waste.** His E32 already carries his own 8 %; the app's schedule total is net.
    A comparison of the two must say which is which.
 3. **Soil.** The app's project fixture enters `qAllow: 150` where his sheet sizes on
