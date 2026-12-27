@@ -175,6 +175,13 @@ void enterLoads({
   AppState.instance.touch('loads', 'roofFinishes', roofFinishes);
   AppState.instance.touch('loads', 'live', live);
   AppState.instance.touch('loads', 'roofLive', roofLive);
+  // The wall as well, because his workbook's figures include it: his Loads C43
+  // is 11.024 kN/m over a 2.96 m clear height. The app used to read that into
+  // every project whether it was entered or not, so a fixture that left it out
+  // was still loaded with it. Now it has to be entered for the wall to be
+  // there, and a fixture that wants his figures has to enter his wall.
+  AppState.instance.touch('loads', 'wallKnm2', 11.024 / 2.96);
+  AppState.instance.touch('loads', 'wallHeight', 2.96);
 }
 
 /// The footings screen's three inputs, at the sample's own numbers.
