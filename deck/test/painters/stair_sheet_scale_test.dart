@@ -192,9 +192,12 @@ void main() {
         ...vp.paintedLines,
         ...vp.paintedWitnesses,
       ];
-      // Every dimension that was drawn is about something inside the view: its
-      // ends are in the box the solid marks occupy, not off measuring a shape
-      // this view does not show.
+      // Every dimension that was drawn is about something inside the view.
+      //
+      // The distinction that makes this test usable: a dimension measures
+      // inside the entity, and the dimension line itself may sit outside it -
+      // that is what the offset is for. So the check is on the measured points,
+      // not on the line the number is printed on.
       final Rect? solid = vp.solidBounds;
       expect(solid, isNotNull, reason: c.view.title);
       for (final List<Offset> target in vp.paintedDimTargets) {
@@ -366,17 +369,41 @@ void main() {
     );
     expect(() => tight.layout(DrawingScale.a3WidthMm), throwsStateError);
   });
-}
-
-/// The distance from a point to a segment, in pixels.
-double _distanceToSegment(Offset p, Offset a, Offset b) {
-  final Offset ab = b - a;
-  final double len2 = ab.dx * ab.dx + ab.dy * ab.dy;
-  if (len2 < 1e-9) return (p - a).distance;
-  final double t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2)
-      .clamp(0.0, 1.0);
-  return (p - (a + ab * t)).distance;
-
+  test('a sheet that lost numbers says so on the paper', () {
+    // Five of the sample stair's dimensions measure nothing the views draw -
+    // the run and the rise of the side view, the storey of the elevation, and
+    // the section's t and cover - so they are dropped rather than moved. A
+    // sheet short of five numbers must read as short: the count is printed
+    // above the title block, in the words of the numbers themselves.
+    final StairSheetPainter painter = StairSheetPainter(
+      sheets: _sheets(),
+      t: AppTokens.dark,
+      title: const SheetTitle(
+        project: 'ASTRUCT - sample',
+        sheetNumber: 1,
+        sheetCount: 1,
+        date: '2026-12-27',
+        scales: '1:30 / 1:10 / 1:5',
+      ),
+      labelStyle: const TextStyle(fontFamily: 'Roboto'),
+    );
+    painter.paint(
+      Canvas(ui.PictureRecorder()),
+      Size(
+        DrawingScale.pxForMm(DrawingScale.a3WidthMm),
+        DrawingScale.pxForMm(DrawingScale.a3HeightMm),
+      ),
+    );
+    expect(painter.lostDims, contains('RUN 5.04 m'));
+    expect(painter.lostDims, contains('RISE 2.83 m'));
+    expect(painter.lostDims, contains('STOREY 3.00 m'));
+    expect(painter.lostDims, contains('t 150'));
+    expect(painter.lostDims, contains('c 20'));
+    expect(painter.omittedLine, startsWith('OMITTED'));
+    for (final String dim in painter.lostDims) {
+      expect(painter.omittedLine, contains(dim));
+    }
+  });
 }
 
 /// True when [p] lies on one of the lines, to a thousandth of a pixel.
@@ -384,3 +411,11 @@ bool _onAnyLine(Offset p, List<List<Offset>> lines) =>
     lines.any((List<Offset> l) => _distanceToSegment(p, l[0], l[1]) < 1e-6);
 
 /// The distance from a point to a segment, in pixels.
+double _distanceToSegment(Offset p, Offset a, Offset b) {
+  final Offset ab = b - a;
+  final double len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+  if (len2 < 1e-9) return (p - a).distance;
+  final double t =
+      (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2).clamp(0.0, 1.0);
+  return (p - (a + ab * t)).distance;
+}

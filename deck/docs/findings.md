@@ -152,3 +152,29 @@ stair agent's to place; the painter moves a label a few pixels off a line but it
 cannot invent room the anchor does not have.
 
 The guard is not committed until the list is empty.
+
+## A dimension measures inside the entity; the dimension line may sit outside it
+
+The distinction a test needs, or it fails on every correct dimension: the two
+points a dimension measures are features, and they lie inside the drawing. The
+line the number is printed on is offset outside the drawing on purpose, so it
+is not a thing to check against the drawing's bounds.
+
+What is worth checking, and now is: both measured points lie inside the box the
+view's solid marks occupy, and both ends of the dimension line reach that box
+along a witness. A dimension that measures nothing - the sample stair's `RUN`
+and `RISE` in the side view, `STOREY` in the elevation, `t 150` and `c 20` in
+the section - is dropped and named on the sheet rather than moved to look
+right. Moved, it would be a number a builder cuts to.
+
+Two causes, and they are not the same fault:
+
+- The section's `t 150` and `c 20` sit at x = 1480 and x = 1220 in a section
+  1100 wide: coordinates left over from a wider section. A stale number reads
+  as a right one, which is worse than a line in the air.
+- The side view's `RUN` and `RISE` end on the ground level at x = 5043, where
+  the stair has risen to y = 2833. The point is a projection onto a level line
+  the geometry does not draw out that far. The fix is an extension line from
+  the feature, in `stair_drawings.dart` - the painter already reads
+  `SheetLayer.dim` segments as guides and will draw the dimension again the
+  moment they exist.

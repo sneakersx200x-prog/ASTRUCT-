@@ -1004,6 +1004,18 @@ class StairSheetPainter extends CustomPainter {
   final StairSheets sheets;
   final SheetTitle title;
 
+  /// The dimensions the views on this sheet refused to draw, by their text.
+  ///
+  /// A sheet that prints without five of its numbers must say so. A reader
+  /// cannot tell a drawing that has no run dimension from one whose run
+  /// dimension was dropped, and the second reads as complete when it is not.
+  final List<String> lostDims = <String>[];
+
+  /// The line the sheet prints when it is short of numbers, or empty.
+  String get omittedLine => lostDims.isEmpty
+      ? ''
+      : 'OMITTED - nothing to measure: ${lostDims.join('  ·  ')}';
+
   /// The height the title block takes, in paper millimetres, from the one
   /// constant. The test compares this to `kTitleBlockPt` so the two cannot
   /// drift apart.
@@ -1181,7 +1193,7 @@ class StairSheetPainter extends CustomPainter {
       // here rather than printed over its neighbour.
       canvas.clipRect(Rect.fromLTWH(px, py, pw, ph));
       canvas.translate(px, py);
-      StairViewPainter(
+      final StairViewPainter view = StairViewPainter(
         view: c.view,
         t: ink,
         labelStyle: labelStyle,
@@ -1191,7 +1203,13 @@ class StairSheetPainter extends CustomPainter {
           scale: c.scale,
         ),
         frameMarginMm: 0,
-      ).paint(canvas, Size(pw, ph));
+      );
+      view.paint(canvas, Size(pw, ph));
+      for (final String dim in view.droppedDims) {
+        // Once, not once per view that dropped it: the same missing number
+        // named twice reads as two missing numbers.
+        if (!lostDims.contains(dim)) lostDims.add(dim);
+      }
       canvas.restore();
     }
     _titleBlock(canvas, sheet, size);
@@ -1260,6 +1278,25 @@ class StairSheetPainter extends CustomPainter {
         maxWidth: w - labelW - sheet.px(4),
       );
     }
+    // The numbers this sheet could not draw, named above the block: a sheet
+    // that is short must read as short.
+    final String omitted = omittedLine;
+    if (omitted.isNotEmpty) {
+      drawText(
+        canvas,
+        omitted,
+        Offset(x, y - sheet.px(2)),
+        TextStyle(
+          fontSize: textPx,
+          fontWeight: FontWeight.w700,
+          color: ink.text,
+          fontFamily: labelStyle?.fontFamily,
+        ),
+        align: Alignment.bottomLeft,
+        maxWidth: w,
+      );
+    }
+
     // The field the block would be missing, if any: written on the sheet as a
     // gap rather than left looking complete.
     final String? missing = title.missingField;
