@@ -373,6 +373,17 @@ class FootingResult {
   FootingResult({
     required this.code,
     required this.type,
+
+    /// The cover this design was worked out with, recorded rather than
+    /// recomputed: the drawing prints it, and a drawing that works the cover
+    /// out for itself is a second author for one number - the day one of them
+    /// changes, the sheet prints a cover the design never saw.
+    required this.coverMm,
+
+    /// The dowel the column's bars carry into the pad: its diameter and the
+    /// length it is developed over.
+    required this.dowelDiaMm,
+    required this.dowelLengthMm,
     required this.puKN,
     required this.serviceKN,
     required this.exM,
@@ -556,6 +567,12 @@ class FootingResult {
     if (!banded || bars <= 0 || widthMm <= 0) return fallback;
     return widthMm / bars;
   }
+  /// The cover this design was worked out with, mm.
+  final double coverMm;
+
+  /// The dowel's diameter and developed length, mm.
+  final double dowelDiaMm, dowelLengthMm;
+
 
   double _bandSpacing(double steelMm2, double widthMm, double fallback) {
     if (steelMm2 <= 0 || widthMm <= 0) return fallback;
@@ -1146,6 +1163,9 @@ class FootingsDesign {
     return FootingResult(
       code: f.code,
       type: f.type,
+      coverMm: c.coverMm,
+      dowelDiaMm: c.columnBarMm,
+      dowelLengthMm: c.dowelCompressionMm,
       puKN: f.puKN,
       serviceKN: service,
       exM: ex,
