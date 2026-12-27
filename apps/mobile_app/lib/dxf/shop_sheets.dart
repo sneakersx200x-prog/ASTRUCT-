@@ -286,22 +286,19 @@ DxfDocument foundationPlanSheet({
     // The mark and the size, right-aligned against the footing's left edge and
     // above it: inside the footing they sit on the two grid lines that cross
     // there, and to the right of the last axis they run into its bubbles.
-    // On the first axis the label goes to the right of the footing: to its
-    // left is the dimension chain, and a size read through the chain is a size
-    // read twice.
-    final firstAxis = (cx - g.px(0)).abs() < 1;
-    final labelX = firstAxis
-        // Clear of the vertical grid line on its own axis, and clear of the
-        // dimension chain that runs down the left of the plan.
-        ? cx + sheet.smallMm * 1.0
-        : cx - wMm / 2 - sheet.smallMm * 0.6;
-    final labelAlign = firstAxis ? DxfAlign.left : DxfAlign.right;
+    // The callout stands clear of the member: above its top edge and to the
+    // right of its own axis, never on the edge and never on the grid line. A
+    // fixed offset from the axis, not from the footing's corner, so a 3.1 m
+    // footing and a 2.25 m one print their callouts in the same place and the
+    // two never meet.
+    final labelX = cx + sheet.smallMm * 1.0;
+    const labelAlign = DxfAlign.left;
     doc.text(
       f.code,
       x: labelX,
       // The mark on top, the size under it: the plan is read mark first, then
       // the size the man setting the footing out works to.
-      y: cy + lMm / 2 + sheet.smallMm * 2.0,
+      y: cy + lMm / 2 + sheet.smallMm * 2.6,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
       align: labelAlign,
@@ -309,13 +306,7 @@ DxfDocument foundationPlanSheet({
     doc.text(
       '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}',
       x: labelX,
-      // On the first axis the size sits inside the footing's upper corner, a
-      // line below the mark: at the same height as the mark it ran into the
-      // next footing's size, and a size read as its neighbour's is the wrong
-      // footing cast.
-      y: cy +
-          lMm / 2 +
-          (firstAxis ? -sheet.smallMm * 0.9 : sheet.smallMm * 0.5),
+      y: cy + lMm / 2 + sheet.smallMm * 1.1,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
       align: labelAlign,
@@ -472,12 +463,15 @@ PlanGrid drawGrid(
   }
 
   for (var i = 0; i < xs.length; i++) {
+    // The axis is the light dash-dot line and it stops at its bubbles: a solid
+    // axis drawn heavier than the members reads as an edge of the building, and
+    // one drawn through its own bubble cuts the letter in half.
     doc.line(
       px(xs[i]),
-      py(0) - outer - ext,
+      py(0) - bubbleFar + sheet.smallMm * 0.6 + sheet.smallMm * 1.1,
       px(xs[i]),
-      py(totalY) + outer + ext,
-      layer: DxfLayers.dims,
+      py(totalY) + outer + bubbleAt - sheet.smallMm * 1.1,
+      layer: DxfLayers.centre,
     );
     // Both ends: the top of the axis and, below the dimension chain, its foot.
     for (final atY in [
@@ -496,11 +490,11 @@ PlanGrid drawGrid(
   }
   for (var j = 0; j < ys.length; j++) {
     doc.line(
-      px(0) - outer - ext,
+      px(0) - bubbleFar + sheet.smallMm * 0.6 + sheet.smallMm * 1.1,
       py(ys[j]),
-      px(totalX) + outer + ext,
+      px(totalX) + outer + bubbleAt - sheet.smallMm * 1.1,
       py(ys[j]),
-      layer: DxfLayers.dims,
+      layer: DxfLayers.centre,
     );
     // Outside the dimension chain on the left, outside the plan on the right.
     for (final atX in [
@@ -642,15 +636,12 @@ DxfDocument columnPlanSheet({
     doc.rect(cx - bMm / 2, cy - hMm / 2, bMm, hMm, layer: DxfLayers.concrete);
     // Mark and size, right-aligned above the column: inside it a 400 mm column
     // prints 4 mm wide at 1:100 and the label is wider than the member.
-    final firstAxis = (cx - g.px(0)).abs() < 1;
-    final labelX = firstAxis
-        ? cx + sheet.smallMm * 1.0
-        : cx - bMm / 2 - sheet.smallMm * 0.5;
-    final labelAlign = firstAxis ? DxfAlign.left : DxfAlign.right;
+    final labelX = cx + sheet.smallMm * 1.0;
+    const labelAlign = DxfAlign.left;
     doc.text(
       c.id,
       x: labelX,
-      y: cy + hMm / 2 + sheet.smallMm * 0.4,
+      y: cy + hMm / 2 + sheet.smallMm * 2.4,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
       align: labelAlign,
@@ -658,9 +649,7 @@ DxfDocument columnPlanSheet({
     doc.text(
       '${(grp?.bMm ?? 500).round()}x${(grp?.hMm ?? 500).round()}',
       x: labelX,
-      y: cy +
-          hMm / 2 +
-          (firstAxis ? -sheet.smallMm * 0.9 : sheet.smallMm * 1.9),
+      y: cy + hMm / 2 + sheet.smallMm * 1.0,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
       align: labelAlign,
