@@ -924,6 +924,8 @@ const Map<String, String> _ar = {
   'spans': 'بحور',
   'bays': 'بحور',
   'Slab panels': 'بلاطات',
+  'X direction': 'اتجاه X',
+  'Y direction': 'اتجاه Y',
   'panel one': 'بلاطة',
   'two panels': 'بلاطتين',
   'panels': 'بلاطات',

@@ -212,7 +212,10 @@ class _PlanScreenState extends State<PlanScreen> {
               for (final BeamLine l in model.beamLines)
                 _ElementRow(
                   id: l.name,
-                  title: '${tr(l.axis)} · '
+                  // The engine's own axis sentence is English and has no
+                  // dictionary entry; the direction is in the line's name, and
+                  // the rest of the line is a count the reader already has.
+                  title: '${tr(l.name.startsWith('X') ? 'X direction' : 'Y direction')} · '
                       '${arCount(l.beams.length, one: tr('bay'), two: tr('two bays'), few: tr('spans'), many: tr('bay many'))}',
                   detail: ltrIsolate('${l.totalSpanM.toStringAsFixed(2)} m'),
                   value: l.lineLoadKNm == null ? '—' : l.lineLoadKNm!.toStringAsFixed(2),
