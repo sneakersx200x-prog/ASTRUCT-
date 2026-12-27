@@ -140,6 +140,31 @@ SetPdfReport setForModel(
   // question of the same object, and none of them unwraps a null.
   final capDesign = PileCapDesign.tryFrom(PileCapProject.shared.designInput);
 
+  // The footing design, once for the whole set.
+  //
+  // It was computed at every place that needed it - the bill, the inputs page,
+  // the cover's counts, the footing sheet and the sections sheet - and each of
+  // those calls designs the columns inside it again: a set of his building ran
+  // modelColumnDesign thirteen times, eight of them from page builders that ran
+  // after the pages were laid out. The design is a function of the model and
+  // the project, both of which are fixed for the length of this call, so it is
+  // computed here and handed on.
+  //
+  // Two, not one: the bill's footing figure has always been designed without
+  // the project's cover (the engine's own placeholder), while the sheets are
+  // designed with it. That difference is a separate question and it is not
+  // this change's to answer, so both are computed exactly as they were and the
+  // rest of the set reuses them.
+  final footingsForBill = footingsForModel(
+    model,
+    config: footingsConfigFromAppState(),
+  );
+  final footingsForSheets = footingsForModel(
+    covers: covers,
+    model,
+    config: footingsConfigFromAppState(),
+  );
+
   // The bill, built once. Its sheet count is what the member declares and its
   // pages are what the member prints, so the cover cannot promise a sheet the
   // bill does not carry.
@@ -149,7 +174,7 @@ SetPdfReport setForModel(
     revision: revision,
     date: date,
     isDemo: isDemo,
-    footings: footingsForModel(model, config: footingsConfigFromAppState()),
+    footings: footingsForBill,
     columns: columns.design,
     schedule: withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
     pileCap: pileCapIsSet()
@@ -210,11 +235,7 @@ SetPdfReport setForModel(
                 // line has no beam sheet to design.
                 ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
-            footings: footingsForModel(
-              covers: covers,
-              model,
-              config: footingsConfigFromAppState(),
-            ).config,
+            footings: footingsForSheets.config,
             // The walls' grades are the project's. The report used to carry its
             // own 30/400 here, so the inputs page printed a wall that was
             // designed on a building nobody had entered.
@@ -238,11 +259,7 @@ SetPdfReport setForModel(
                 // line has no beam sheet to design.
                 ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
-            footings: footingsForModel(
-              covers: covers,
-              model,
-              config: footingsConfigFromAppState(),
-            ).config,
+            footings: footingsForSheets.config,
             // The walls' grades are the project's. The report used to carry its
             // own 30/400 here, so the inputs page printed a wall that was
             // designed on a building nobody had entered.
@@ -264,10 +281,7 @@ SetPdfReport setForModel(
               beam: beams.isEmpty
                   ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                   : beams.first.design.inputs,
-              footings: footingsForModel(
-                model,
-                config: footingsConfigFromAppState(),
-              ).config,
+              footings: footingsForSheets.config,
               wall: wallConfig ?? wallConfigFromAppState(),
               covers: covers,
               slab: slab,
@@ -414,11 +428,7 @@ SetPdfReport setForModel(
           projectName: projectName,
           revision: revision,
           date: date,
-          design: footingsForModel(
-            covers: covers,
-            model,
-            config: footingsConfigFromAppState(),
-          ),
+          design: footingsForSheets,
           isDemo: isDemo,
         );
         return ReportMember(
@@ -717,11 +727,7 @@ SetPdfReport setForModel(
             columns: columns.design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
-            footings: footingsForModel(
-              covers: covers,
-              model,
-              config: footingsConfigFromAppState(),
-            ),
+            footings: footingsForSheets,
             walls: walls,
             slabMarkCount: (withSlabs ?? schedule)?.slabMarks.length ?? 0,
           );
