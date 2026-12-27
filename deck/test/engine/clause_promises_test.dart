@@ -58,8 +58,8 @@ void main() {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
-    expect(kTestedClauseNoteHashes.length, 7);
-    expect(open.length, 294);
+    expect(kTestedClauseNoteHashes.length, 12);
+    expect(open.length, 289);
   });
 }
 

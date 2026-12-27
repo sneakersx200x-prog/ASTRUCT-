@@ -331,3 +331,19 @@
 - **طبقة الرسم في `deck` النهارده:** `lib/dxf/{dxf_document, slab_dxf}`، `lib/painters/*` (٩ رسّامين)، `lib/report/{drawing_palette, drawing_scales, slab_report}`، `lib/design/sheet_{field,number,value}`، `lib/widgets/sheet.dart`.
 - **و`dxf_document.dart` في `deck` أحدث من نسخة الفرع** — ١٨٤٧ سطر مقابل ١٧٢٣: ورق الشيت ومقياس الرسم وارتفاعات النص. يعني ملفات الرسم في الفرع متأخرة عنه، والنقل لازم يتعدّل للأمام، مش يتعمله diff على نسخة قديمة.
 - **القرار:** الرسم مؤجل. النسخة محتاجة الداشبورد والأرقام، والرسم بييجي بعدها. الخريطة دي هي نقطة البداية لما نيجي نعمله.
+
+## Bar schedule: the notes with no number
+
+Two of the notes the bar schedule prints cite a clause and carry no number of
+their own. They stay in the clause inventory as promises, and they are not
+tested, because there is nothing in them a test could hold: a test that asserts
+a sentence exists proves the sentence was typed, not that a clause was read.
+
+- `849093fe5fc9` — *"6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a
+  verdict, so this is a gap in …"*. **Procedural, not a number.** It records
+  that his own file runs the stair checks and returns a verdict while this app
+  does not, so the reader is told where the answer came from. Nothing is
+  computed here to check.
+- `5134b99d4327` — *"stairs on tab 29 \"Stairs\", a real design sheet that cites
+  6-2-1-1-1, …"*. **Procedural, not a number.** It names the sheet the figures
+  were transcribed from, which is provenance, not a clause the app applies.
