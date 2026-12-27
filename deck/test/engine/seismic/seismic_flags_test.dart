@@ -46,10 +46,7 @@ void main() {
     expect(keys, contains('seismic.need.coast'));
     expect(keys, contains('seismic.need.flatSlab'));
     expect(keys, contains('seismic.need.driftFixed'));
-    // The three that used to carry an Arabic sentence inside the engine.
-    expect(keys, contains('seismic.need.soil'));
-    expect(keys, contains('seismic.need.spectrum'));
-    expect(keys, contains('seismic.need.importance'));
+
   });
 
   test('answering them lets the run compute', () {
@@ -71,5 +68,21 @@ void main() {
     expect(back.nearMediterraneanCoast, isNull);
     expect(back.flatSlabInSystem, isNull);
     expect(back.driftLimitFixedElements, isNull);
+  });
+
+  test('the three older gates carry keys too', () {
+    // An input with nothing entered at all: soil, spectrum and importance are
+    // the three that used to build an Arabic sentence inside the engine.
+    const SeismicInput empty = SeismicInput(
+      periodSource: PeriodSource.codeFormula,
+      regularInPlan: true,
+      regularInElevation: true,
+    );
+    final SeismicReport r = SeismicActions.run(empty);
+    final Set<String> keys =
+        r.gates.map((SeismicGate g) => g.key).where((String k) => k.isNotEmpty).toSet();
+    expect(keys, contains('seismic.need.soil'));
+    expect(keys, contains('seismic.need.spectrum'));
+    expect(keys, contains('seismic.need.importance'));
   });
 }
