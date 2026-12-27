@@ -78,7 +78,7 @@ enum StrutShape {
   final String labelEn;
 
   /// The clause the shape's beta_s comes from, at the page it is printed on.
-  SourceRef get source => const SourceRef.code('6-11-3-2-2', page: '6-107');
+  SourceRef get source => const SourceRef.code('6-11-3-2-2-ج', page: '6-107');
 
   /// The 0.70 and 0.60 shapes are bottle-shaped, and the clause asks the 0.70
   /// one for transverse steel against the splitting force: «وتقتضي قيمة β_s في
@@ -399,9 +399,7 @@ Check _angleRow(double? angleDeg) {
     verdict: computed
         ? (under ? CheckVerdict.fail : CheckVerdict.pass)
         : CheckVerdict.notComputed,
-    // Item (e) of the clause, on the next page: the reference carries the
-    // number and the page, and the item letter is named in the note.
-    source: const SourceRef.code('6-11-3-2-2', page: '6-108'),
+    source: const SourceRef.code('6-11-3-2-2-هـ', page: '6-108'),
     noteEn: 'item (e): the strut is not steeper than 26 degrees to the axis',
     noteAr: arOf('the strut is not steeper than 26 degrees to the axis'),
   );

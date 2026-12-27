@@ -300,7 +300,7 @@ void main() {
       expect(r.checks[0].source, const SourceRef.code('6-11-3-2-2', page: '6-107'));
       expect(r.checks[1].source, const SourceRef.code('6-11-3-3', page: '6-108'));
       expect(r.checks[2].source, const SourceRef.code('6-11-3-4-2', page: '6-110'));
-      expect(r.checks[3].source, const SourceRef.code('6-11-3-2-2', page: '6-108'));
+      expect(r.checks[3].source, const SourceRef.code('6-11-3-2-2-هـ', page: '6-108'));
       for (final row in r.checks) {
         expect(row.source.isPrintedCode, isTrue);
       }
