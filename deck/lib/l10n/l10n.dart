@@ -1524,7 +1524,6 @@ const Map<String, String> _ar = {
   'STEEL IN EACH STRIP': 'الحديد في كل شريحة',
   'THE EMPIRICAL METHOD, 6-2-5-5': 'الطريقة التقريبية ٦-٢-٥-٥',
   'THE METHOD\'S CONDITIONS': 'شروط الطريقة',
-  'default': 'افتراضي',
   'detailing not computed': 'التفصيل مش محسوب',
   'each with its own clause': 'كل رقم ببنده',
   'every row the engine makes, with its key and its source': 'كل صفوف المحرك بمعرّفها ومصدرها',
