@@ -361,44 +361,75 @@ List<List<double>> _mul(List<List<double>> a, List<List<double>> b) {
 ///
 /// Public because the three dimensional solver beside this one is the same
 /// problem with more unknowns, and two copies of a solver can disagree.
-List<double> gaussSolve(List<List<double>> a0, List<double> b0) {
-  final n = b0.length;
-  final a = [for (final row in a0) List<double>.from(row)];
-  final b = List<double>.from(b0);
+class GaussFactor {
+  GaussFactor(this.lu, this.pivots);
+
+  final List<List<double>> lu;
+  final List<int> pivots;
+
+  int get size => lu.length;
+}
+
+GaussFactor factorize(List<List<double>> a0) {
+  final n = a0.length;
+  final lu = [for (final row in a0) List<double>.from(row)];
+  final pivots = List<int>.filled(n, 0);
   for (var col = 0; col < n; col++) {
     var piv = col;
     for (var r = col + 1; r < n; r++) {
-      if (a[r][col].abs() > a[piv][col].abs()) piv = r;
+      if (lu[r][col].abs() > lu[piv][col].abs()) piv = r;
     }
-    if (a[piv][col].abs() < 1e-12) {
+    if (lu[piv][col].abs() < 1e-12) {
       throw StateError(
         'the frame is unstable: zero pivot at degree of freedom $col',
       );
     }
     if (piv != col) {
-      final tr = a[piv];
-      a[piv] = a[col];
-      a[col] = tr;
-      final tb = b[piv];
-      b[piv] = b[col];
-      b[col] = tb;
+      final tr = lu[piv];
+      lu[piv] = lu[col];
+      lu[col] = tr;
     }
+    pivots[col] = piv;
     for (var r = col + 1; r < n; r++) {
-      final factor = a[r][col] / a[col][col];
+      final factor = lu[r][col] / lu[col][col];
       if (factor == 0) continue;
-      for (var c = col; c < n; c++) {
-        a[r][c] -= factor * a[col][c];
+      lu[r][col] = factor;
+      for (var c = col + 1; c < n; c++) {
+        lu[r][c] -= factor * lu[col][c];
       }
-      b[r] -= factor * b[col];
     }
+  }
+  return GaussFactor(lu, pivots);
+}
+
+List<double> solveFactored(GaussFactor f, List<double> b0) {
+  final n = f.size;
+  final b = List<double>.from(b0);
+  for (var col = 0; col < n; col++) {
+    final piv = f.pivots[col];
+    if (piv != col) {
+      final t = b[piv];
+      b[piv] = b[col];
+      b[col] = t;
+    }
+  }
+  for (var r = 0; r < n; r++) {
+    var s = b[r];
+    for (var c = 0; c < r; c++) {
+      s -= f.lu[r][c] * b[c];
+    }
+    b[r] = s;
   }
   final x = List<double>.filled(n, 0);
   for (var r = n - 1; r >= 0; r--) {
     var s = b[r];
     for (var c = r + 1; c < n; c++) {
-      s -= a[r][c] * x[c];
+      s -= f.lu[r][c] * x[c];
     }
-    x[r] = s / a[r][r];
+    x[r] = s / f.lu[r][r];
   }
   return x;
 }
+
+List<double> gaussSolve(List<List<double>> a0, List<double> b0) =>
+    solveFactored(factorize(a0), b0);
