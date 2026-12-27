@@ -144,10 +144,22 @@ class StairViewPainter extends CustomPainter {
     // it was not drawn at is worse than one that prints none.
     final double fitted = math.min(box.width / wMm, box.height / hMm);
     final double scale = paper?.scale == null ? fitted : paper!.pxPerMm;
-    final double dx = box.left + (box.width - wMm * scale) / 2;
-    final double dy = box.top + (box.height - hMm * scale) / 2;
+    // Centred when it fits, and held to the box's top-left when it does not:
+    // a drawing at a declared scale can be wider than the sheet, and the part
+    // that does not fit is cut at the margin rather than printed over the trim.
+    final double drawnW = wMm * scale, drawnH = hMm * scale;
+    final double dx = drawnW <= box.width
+        ? box.left + (box.width - drawnW) / 2
+        : box.left;
+    final double dy = drawnH <= box.height
+        ? box.top + (box.height - drawnH) / 2
+        : box.top;
     Offset at(SheetPoint p) =>
         Offset(dx + (p.x - b.minX) * scale, dy + (b.maxY - p.y) * scale);
+
+    // Nothing is drawn outside the margin: a sheet is trimmed there.
+    canvas.save();
+    canvas.clipRect(box);
 
     // Lines first, then the dimension lines, then the labels, so a label is
     // never buried under the line it belongs to.
@@ -214,6 +226,8 @@ class StairViewPainter extends CustomPainter {
         bold: s.bold,
       );
     }
+
+    canvas.restore();
 
     final String? scaleLabel = paper?.scaleLabel;
     if (scaleLabel != null) {
