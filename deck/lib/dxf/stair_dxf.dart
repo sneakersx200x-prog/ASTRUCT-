@@ -77,7 +77,72 @@ class StairDxf {
       width: sectionX + input.flightWidthM * 1000 + 1400,
       at: labelsEnd - 900,
     );
+    _frameContent(doc);
     return doc;
+  }
+
+  /// A border around everything this drawing emitted, measured from the
+  /// entities and not from the geometry.
+  ///
+  /// The lines are not the drawing. A label sits above the flight and a
+  /// dimension sits left of the soffit, and a reader that measures only the
+  /// lines cuts both off - which is what happened to this sheet's own labels
+  /// before the border was here. So the writer measures every entity it
+  /// emitted, text by its own width the way the guard measures it, and draws
+  /// the border on that box. The border is the drawing's bounds, and it is
+  /// drawn where a consumer can see it.
+  void _frameContent(DxfDocument doc) {
+    var l = double.infinity, b = double.infinity;
+    var r = -double.infinity, t = -double.infinity;
+    void add(double x0, double y0, double x1, double y1) {
+      if (x0 < l) l = x0;
+      if (y0 < b) b = y0;
+      if (x1 > r) r = x1;
+      if (y1 > t) t = y1;
+    }
+
+    for (final e in doc.entities) {
+      switch (e) {
+        case DxfText(:final text, :final at, :final heightMm, :final align):
+          final w = text.length * heightMm * 0.7;
+          final x0 = switch (align) {
+            DxfAlign.centre => at.x - w / 2,
+            DxfAlign.right => at.x - w,
+            _ => at.x,
+          };
+          add(x0, at.y, x0 + w, at.y + heightMm);
+        case DxfLine(:final a, :final b):
+          add(a.x, a.y, b.x, b.y);
+        case DxfPolyline(:final points):
+          for (final p in points) {
+            add(p.x, p.y, p.x, p.y);
+          }
+        case DxfCircle(:final centre, :final radiusMm):
+          add(centre.x - radiusMm, centre.y - radiusMm,
+              centre.x + radiusMm, centre.y + radiusMm);
+        case DxfArc(:final centre, :final radiusMm):
+          add(centre.x - radiusMm, centre.y - radiusMm,
+              centre.x + radiusMm, centre.y + radiusMm);
+        case DxfSolid(:final a, :final b, :final c, :final d):
+          add(a.x, a.y, a.x, a.y);
+          add(b.x, b.y, b.x, b.y);
+          add(c.x, c.y, c.x, c.y);
+          if (d != null) add(d.x, d.y, d.x, d.y);
+        default:
+          break;
+      }
+    }
+    if (!l.isFinite || !b.isFinite || !r.isFinite || !t.isFinite) return;
+    const margin = 150.0;
+    doc.polyline(
+      [
+        DxfPoint(l - margin, b - margin),
+        DxfPoint(r + margin, b - margin),
+        DxfPoint(r + margin, t + margin),
+        DxfPoint(l - margin, t + margin),
+      ],
+      layer: _layerDims,
+    );
   }
 
   /// The flight seen from the side: the steps, the waist, the bars, the
@@ -188,10 +253,14 @@ class StairDxf {
       heightMm: 120,
       layer: _layerText,
     );
+    // Above the flight, not on it: at 0.34 of the run the steps climb through
+    // the point this label used to sit at, and a label the geometry crosses is
+    // a label nobody reads. It goes in the band between the top of the flight
+    // and the SECTION A-A title.
     doc.text(
       'THETA ${design.thetaDeg.toStringAsFixed(2)} deg',
       x: run * 0.34,
-      y: rise * 0.34 + 420,
+      y: rise + 420,
       heightMm: 75,
       layer: _layerText,
     );
