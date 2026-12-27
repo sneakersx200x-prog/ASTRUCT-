@@ -122,6 +122,69 @@ void main() {
     );
   });
 
+  testWidgets('a fresh screen is not computed, not failed', (tester) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      AppScope(
+        state: AppState(webFonts: false),
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.light, isAr: false),
+          home: const FlatSlabScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    // Every number on the page is the app's suggestion, so nothing was designed.
+    expect(find.textContaining('not computed'), findsWidgets,
+        reason: 'a page full of the app\'s own defaults has not been designed');
+    expect(find.text('FAIL'), findsNothing,
+        reason: 'FAIL says the design came out over a limit, and no design ran');
+    expect(find.textContaining('fields still hold'), findsWidgets);
+  });
+
+  testWidgets('the same numbers, entered by the engineer, are judged', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      AppScope(
+        state: AppState(webFonts: false),
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.light, isAr: false),
+          home: FlatSlabScreen(
+            initial: FlatSlabInput(
+              spanXM: 6,
+              spanYM: 5,
+              thicknessMm: 200,
+              coverMm: 25,
+              barDiaMm: 12,
+              columnXmm: 400,
+              columnYmm: 400,
+              columnReactionKn: 0,
+              fcu: 30,
+              fy: 420,
+              panelsX: 3,
+              panelsY: 3,
+              liveLoadKnm2: 3,
+              deadLoadKnm2: 5,
+              adjacentSpanDiff: 0.05,
+              nonAdjacentSpanDiff: 0.05,
+              edgeBayM: 4,
+              interiorBayM: 5,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('FAIL'), findsWidgets,
+        reason: 'the same arithmetic, with the numbers entered, fails punching');
+  });
+
   testWidgets('a field nobody typed says default, and the condition numbers '
       'start empty', (tester) async {
     tester.view.physicalSize = const Size(1200, 6000);

@@ -1224,6 +1224,8 @@ const Map<String, String> _ar = {
   'default': 'افتراضي',
   'detailing not computed': 'التفصيل مش محسوب',
   'Bays next to each other, largest difference': 'البحور المتجاورة، أكبر فرق',
+  'not computed': 'مش محسوب',
+  "{0} fields still hold the app's default values": '{0} حقل لسه بقيم التطبيق الافتراضية',
   'SECTION': 'القطاع',
   'Sections': 'القطاعات',
   'Steel provided As': 'الحديد المقدم As',
@@ -3677,7 +3679,6 @@ const Map<String, String> _ar = {
   'STATUS': 'الحالة',
   'up to': 'حتى',
   'at least': 'على الأقل',
-  'not computed': 'مش محسوب',
   "not designed: the project has set no cap, so no quantity is priced for one. A cap from the engine's sample would be another building's concrete under this bill": 'مش مصمم: المشروع مش كاتب كاب خوازيق، فمفيش كمية متسعرة له. كاب من عيّنة المحرك يبقى خرسانة مبنى تاني تحت فاتورة المشروع ده',
   'not designed: the project has set no combined footing, so no quantity is priced for one':
       'مش مصممة: المشروع مش كاتب قاعدة مشتركة، فمفيش كمية متسعرة لها',

@@ -136,12 +136,17 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                 ),
                 // The chip is the engine's worst state, not the screen's
                 // opinion of it.
-                Text(
-                  _stateLine(r),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: _colour(context, _worst(r.checks)),
+                Flexible(
+                  child: Text(
+                    _stateLine(r),
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _defaultCount() > 0
+                          ? context.tokens.muted
+                          : _colour(context, _worst(r.checks)),
+                    ),
                   ),
                 ),
               ],
@@ -226,6 +231,15 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   /// panel whose design passed and whose bar length was never entered is not
   /// "PASS", and it is not "NOT COMPUTED" either. The header says both.
   String _stateLine(FlatSlabResult r) {
+    // A field still holding the app's suggestion is not the engineer's number,
+    // so the page has not been designed - and "FAIL" would say it was designed
+    // and came out over a limit. The same arithmetic, two different answers,
+    // separated only by who wrote the numbers.
+    final defaults = _defaultCount();
+    if (defaults > 0) {
+      return '${tr('not computed')}: '
+          '${trf('{0} fields still hold the app\'s default values', ['$defaults'])}';
+    }
     final design = _worst(r.checks).label();
     final missing = r.checks
         .where((c) => c.qualitative && c.verdict == CheckVerdict.notComputed)
@@ -233,6 +247,20 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         .toList();
     if (missing.isEmpty) return design;
     return '$design · ${tr('detailing not computed')}: ${missing.join(', ')}';
+  }
+
+  /// How many fields still hold a number the app wrote rather than the engineer.
+  /// A field the engineer has touched is his; an empty field is not a default, it
+  /// is a question he has not answered yet.
+  int _defaultCount() {
+    if (widget.initial != null) return 0;
+    var n = 0;
+    for (final e in _c.entries) {
+      if (e.value.text.trim().isEmpty) continue;
+      if (_touched.contains(e.key)) continue;
+      n++;
+    }
+    return n;
   }
 
   Color _colour(BuildContext context, CheckVerdict v) {
