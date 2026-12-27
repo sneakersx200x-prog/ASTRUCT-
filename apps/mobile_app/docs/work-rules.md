@@ -26,3 +26,18 @@ happened is that the test asked the wrong language.
 - A test that compares Arabic text out of an engine fails once the language is
   English. The test has to read the language it runs under, not a fixed Arabic
   string.
+
+## A render you cannot read is not evidence
+
+The theme names `IBMPlexSansArabic` as its first fallback face, and the test
+setup loaded every family except that one. The engine draws a glyph it cannot
+find as a solid box, so every Arabic row in every render was a row of
+rectangles - and a row of rectangles looks exactly like a row that has not been
+translated yet. Several "this row is now Arabic" reports were made on pictures
+nobody could read.
+
+Before a render is called evidence, the face it was drawn in must be loaded:
+`test/app_fonts.dart` loads `Manrope`, `IBMPlexSansArabic`, `NotoSansArabic`,
+`NotoSansMath` and the icon and default faces, and `flutter_test_config.dart`
+runs it before any test file's main. A new family in the theme or in a
+`TextStyle` belongs in that list in the same commit that names it.
