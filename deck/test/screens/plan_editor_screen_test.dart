@@ -427,6 +427,37 @@ void main() {
     expect((back['x1'] as num).toDouble(), 2);
   });
 
+  testWidgets('a span too short for its number keeps it as a balloon, and the chain still adds up', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    // An opening at 2.50 wide 1.40 leaves 0.10 of wall at the end: a real piece
+    // of wall, too short to hold its own number at this zoom.
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 4, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+    ]);
+    state.project!.setValue('walls', 'openings', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'O1', 'wallId': 'W1', 'from': 2.5, 'width': 1.4, 'height': 2.1, 'sill': 0, 'kind': 'door'},
+    ]);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final List<({int n, String text})> balloons = canvas.balloons;
+    // The 0.10 is not lost: it has a number of its own and a line in the list.
+    expect(balloons.map((({int n, String text}) b) => b.text), contains('0.10'));
+    // And with the balloon in it, the chain adds up to the wall's own length.
+    final double chain = 2.5 + 1.4 + 0.10;
+    expect(chain, closeTo(4.0, 1e-9));
+  });
+
   testWidgets('two walls 150 mm apart do not print their labels on top of each other', (
     WidgetTester tester,
   ) async {
