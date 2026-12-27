@@ -1,0 +1,138 @@
+// Rigid or flexible: the test of 6-7-3-2, read off ص.6-74.
+//
+// 6-7-3-1 (ص.6-73) forbids analysing a combined footing or a raft as a slab of
+// 6-2, a flat slab of 6-5-2 or a beam of 6-3, and sends the design to the
+// relative stiffness between the footings and the soil. 6-7-3-2 then says when
+// the footing may be treated as rigid, with the soil pressure linear:
+//
+//   أ. «الجساءة النسبية K_r أكبر من أو تساوي 0.50»
+//      K_r = E_c I_b / (E_soil b^3)                                    [6-60a]
+//   ب. «متوسط المسافة بين أي عمود والأعمدة المجاورة له في الاتجاهين تكون أقل
+//      من 1.75/beta»   with   beta = (K_r b / (4 E_c I))^(1/4)          [6-60b]
+//
+// and 6-7-3-3 (ص.6-74) sends everything else to a flexible plate on Winkler
+// springs or on an elastic half-space, with equilibrium and compatibility met.
+//
+// The symbols are in newtons and metres on the page, so they are in newtons and
+// metres here.
+//
+// One thing the two equations together say, and it is worth knowing before a
+// screen is built on them: substitute K_r into beta and E_c I cancels,
+//
+//   beta = (K_r b / (4 E_c I))^(1/4) = (1 / (4 E_soil b^2))^(1/4)
+//
+// so the second condition of 6-7-3-2 does not depend on the footing's own
+// stiffness at all - only on the soil's modulus and the strip's width. On
+// E_soil 20 MN/m2 and a 3 m strip the limit comes out at 286 m, which no real
+// column spacing reaches; the condition only bites on a soft soil and a narrow
+// strip. That is the code's arithmetic and not a mistake in it, and a design
+// that reports "rigid" through this condition alone is reporting the soil.
+import 'dart:math' as math;
+
+import '../../input/text/l10n.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
+
+/// «الجساءة النسبية K_r أكبر من أو تساوي 0.50» — 6-7-3-2-أ, ص.6-74.
+const double kRigidStiffnessFloor = 0.50;
+
+/// K_r = E_c I_b / (E_soil b^3), Eq [6-60a], ص.6-74. SI: N, m.
+double relativeStiffness({
+  required double ecNPerM2,
+  required double ibM4,
+  required double esoilNPerM2,
+  required double bM,
+}) {
+  if (esoilNPerM2 <= 0 || bM <= 0) return double.nan;
+  return ecNPerM2 * ibM4 / (esoilNPerM2 * math.pow(bM, 3));
+}
+
+/// beta = (K_r b / (4 E_c I))^(1/4), Eq [6-60b], ص.6-74.
+double stiffnessBeta({
+  required double kr,
+  required double bM,
+  required double ecITimesIM,
+}) {
+  if (ecITimesIM <= 0 || bM <= 0) return double.nan;
+  final inside = kr * bM / (4 * ecITimesIM);
+  if (inside <= 0) return double.nan;
+  return math.pow(inside, 0.25).toDouble();
+}
+
+/// The spacing below which the second condition of 6-7-3-2 is met: 1.75/beta.
+double rigidSpacingLimit(double beta) =>
+    beta.isNaN || beta <= 0 ? 0 : 1.75 / beta;
+
+/// Rigid when either condition holds. A footing that fails both is the flexible
+/// plate of 6-7-3-3.
+bool isRigid({required double kr, required double spacingM, required double beta}) {
+  if (kr >= kRigidStiffnessFloor) return true;
+  final limit = rigidSpacingLimit(beta);
+  return limit > 0 && spacingM < limit;
+}
+
+/// The rows a combined-footing screen shows: the stiffness ratio against its
+/// floor, the spacing against its limit, and the verdict the two produce.
+List<Check> combinedFootingRigidityChecks({
+  required double ecNPerM2,
+  required double ibM4,
+  required double esoilNPerM2,
+  required double bM,
+  required double spacingM,
+}) {
+  final kr = relativeStiffness(
+    ecNPerM2: ecNPerM2,
+    ibM4: ibM4,
+    esoilNPerM2: esoilNPerM2,
+    bM: bM,
+  );
+  final beta = stiffnessBeta(kr: kr, bM: bM, ecITimesIM: ecNPerM2 * ibM4);
+  final limit = rigidSpacingLimit(beta);
+  final rigid = isRigid(kr: kr, spacingM: spacingM, beta: beta);
+
+  return <Check>[
+    Check(
+      nameEn: 'Relative stiffness K_r',
+      nameAr: arOf('Relative stiffness K_r'),
+      value: kr,
+      limit: kRigidStiffnessFloor,
+      verdict: kr.isNaN
+          ? CheckVerdict.notComputed
+          : (kr >= kRigidStiffnessFloor ? CheckVerdict.pass : CheckVerdict.fail),
+      source: const SourceRef.code('6-7-3-2-أ', page: '6-74'),
+      noteEn: 'K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid',
+      noteAr: 'K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid',
+    ),
+    Check(
+      nameEn: 'Column spacing against 1.75/beta',
+      nameAr: arOf('Column spacing against 1.75/beta'),
+      value: spacingM,
+      limit: limit,
+      unit: 'm',
+      atMost: true,
+      verdict: limit <= 0
+          ? CheckVerdict.notComputed
+          : (spacingM < limit ? CheckVerdict.pass : CheckVerdict.fail),
+      source: const SourceRef.code('6-7-3-2-ب', page: '6-74'),
+      noteEn: 'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid',
+      noteAr: 'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid',
+    ),
+    Check(
+      nameEn: 'The footing is treated as',
+      nameAr: arOf('The footing is treated as'),
+      qualitative: true,
+      value: null,
+      limit: null,
+      verdict: rigid ? CheckVerdict.pass : CheckVerdict.review,
+      source: const SourceRef.code('6-7-3-3', page: '6-74'),
+      noteEn: rigid
+          ? 'rigid: the soil pressure is linear'
+          : 'flexible: a plate on Winkler springs or an elastic half-space, and '
+                'a stiffness model has to be chosen - the clause gives none',
+      noteAr: rigid
+          ? 'rigid: the soil pressure is linear'
+          : 'flexible: a plate on Winkler springs or an elastic half-space, and '
+                'a stiffness model has to be chosen - the clause gives none',
+    ),
+  ];
+}
