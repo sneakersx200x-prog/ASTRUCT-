@@ -44,7 +44,7 @@ enum ColumnType {
 
 /// Inputs and constants, all read from the workbook. Defaults are the current
 /// state of build311, so the app opens on the same numbers as the sheet.
-/// cl 6-31-a/b, printed p.6-42: the sway measure of a braced building,
+/// Eq [6-31-a] and [6-31-b], printed p.6-42: the sway measure of a braced building,
 /// alpha = H_o sqrt(N / sum(E_c I_g)), where H_o is the height above the
 /// foundations, N the total service load on the vertical elements at that
 /// level, and the sum is over the concrete walls that take part in the bracing

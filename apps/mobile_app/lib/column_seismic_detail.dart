@@ -179,11 +179,11 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   const ColumnSeismicRow(
     requirement:
         'the effective stiffness (effective moment of inertia) of the '
-        'seismic system is taken as cl 6-1-7 states',
+        'seismic system is taken as cl 6-1-ي states',
     measured:
         'not applicable: the frame analysis this screen designs on takes the '
         'gross section, and no effective stiffness is applied',
-    source: 'cl 6-8-1-3, p.6-80, naming 6-1-7',
+    source: 'cl 6-8-1-3, p.6-80, naming 6-1-ي',
     verdict: ColumnSeismicVerdict.notApplicable,
   ),
 ];

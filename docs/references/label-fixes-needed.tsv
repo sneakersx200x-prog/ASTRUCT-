@@ -1,0 +1,51 @@
+file	line	number	class_in_file	evidence	status
+beam_engine.dart	615	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
+beam_engine.dart	646	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
+beam_engine.dart	728	٤-٢-١-٢-٤-ج	other	class from contents-list index only	needs page read
+beam_engine.dart	802	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
+beam_engine.dart	846	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
+beam_interaction.dart	18	3-2-1-2-3	page	class from contents-list index only	needs page read
+climate_screen.dart	379	8-4-1-4	other	class from contents-list index only	needs page read
+column_engine.dart	47	6-31	figure	p.6-42 read 27 Dec 2026: prints Eq [6-31-a] and Eq [6-31-b]; 6-31 is an equation, not a clause	defect-confirmed
+column_seismic_detail.dart	182	6-1-7	other	p.6-80 read 27 Dec 2026: item ط prints the reference as (٦-١-ي) - item ي of clause 6-1, not 6-1-7. The letter ي was read as the digit 7	defect-confirmed
+combination_engine.dart	1	3-2-1-1	other	class from contents-list index only	needs page read
+cover_inputs.dart	366	2-4-4-3-2-1	other	class from contents-list index only	needs page read
+cover_inputs.dart	374	2-4-4-3-2-2	other	class from contents-list index only	needs page read
+cover_inputs.dart	376	2-4-4-3-2-2	other	class from contents-list index only	needs page read
+cover_inputs.dart	383	2-4-4-3-2-4	other	class from contents-list index only	needs page read
+development_length.dart	78	3-2-1-2-3	page	class from contents-list index only	needs page read
+equation_rows.dart	52	3-2-1-2-3	page	class from contents-list index only	needs page read
+footing_engine.dart	87	4-2-5-1-ج	other	class from contents-list index only	needs page read
+footing_engine.dart	990	4-2-5-1-ج	other	class from contents-list index only	needs page read
+footing_engine.dart	1016	4-2-5-1-ج	other	class from contents-list index only	needs page read
+footing_engine.dart	1032	4-2-5-1-ج	other	class from contents-list index only	needs page read
+footing_engine.dart	1317	4-2-5-1-ج	other	class from contents-list index only	needs page read
+footing_screen.dart	104	3-5-3-10	other	class from contents-list index only	needs page read
+footing_screen.dart	373	3-5-3	other	class from contents-list index only	needs page read
+l10n.dart	68	8-4-1-4	other	class from contents-list index only	needs page read
+l10n.dart	74	8-4-1-4	other	class from contents-list index only	needs page read
+l10n.dart	2370	8-4-2-1-4	other	class from contents-list index only	needs page read
+layout_engine.dart	277	1-3-2	other	class from contents-list index only	needs page read
+panelled_beams.dart	148	٤-٢-١-٢-٤-ج	other	class from contents-list index only	needs page read
+panelled_screen.dart	128	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
+seismic_card.dart	216	8-4-2-1-4	other	class from contents-list index only	needs page read
+seismic_engine.dart	29	8-4-2-1-3	other	class from contents-list index only	needs page read
+seismic_engine.dart	77	8-4-2-6	other	class from contents-list index only	needs page read
+seismic_engine.dart	129	8-7-4	other	class from contents-list index only	needs page read
+seismic_engine.dart	196	8-6-3-2	other	class from contents-list index only	needs page read
+seismic_engine.dart	204	8-4-2-6	other	class from contents-list index only	needs page read
+seismic_engine.dart	209	8-4-2-5	other	class from contents-list index only	needs page read
+seismic_engine.dart	223	8-7-3-2-4	other	class from contents-list index only	needs page read
+seismic_engine.dart	227	8-8-3-2	other	class from contents-list index only	needs page read
+seismic_engine.dart	298	8-8-2-2	other	class from contents-list index only	needs page read
+seismic_engine.dart	357	8-8-2-4	other	class from contents-list index only	needs page read
+seismic_engine.dart	1245	8-4-1-4	other	class from contents-list index only	needs page read
+seismic_engine.dart	1298	8-4-1-4	other	class from contents-list index only	needs page read
+seismic_engine.dart	1859	8-7-3-2-3	other	class from contents-list index only	needs page read
+seismic_zones.dart	40	8-4-1-4	other	class from contents-list index only	needs page read
+slab_deflection.dart	8	4-3-1-3-1-2	other	class from contents-list index only	needs page read
+slab_engine.dart	584	2-4-4-3-2-1	other	class from contents-list index only	needs page read
+slab_engine.dart	602	2-4-4-3-2-1	other	class from contents-list index only	needs page read
+slab_engine.dart	620	2-4-4-3-2-1	other	class from contents-list index only	needs page read
+walls_engine.dart	37	6-5-2-1-2-ج	other	class from contents-list index only	needs page read
+walls_engine.dart	961	6-5-2-1-2-ج	other	class from contents-list index only	needs page read
