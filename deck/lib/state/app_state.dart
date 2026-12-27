@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
 import 'project_files.dart';
 import 'project_store.dart';
@@ -14,7 +15,12 @@ class AppState extends ChangeNotifier {
     this.themeMode = ThemeMode.dark,
     this.webFonts = true,
     ProjectStore? store,
-  }) : store = store ?? ProjectStore();
+  }) : store = store ?? ProjectStore() {
+    // The engine's own words read the language from the input layer, not from
+    // this object: every tr() in the app would answer in English while the
+    // screen was Arabic, which is what the first render of this page showed.
+    currentLanguage = isAr ? 'ar' : 'en';
+  }
 
   /// false in tests / offline builds: skip google_fonts.
   final bool webFonts;
@@ -75,6 +81,16 @@ class AppState extends ChangeNotifier {
     _project = p;
     store.setActive(p);
     lastSave = null;
+    revision.value++;
+    valueRevision.value++;
+    notifyListeners();
+  }
+
+  /// Closes the open project: nothing is open afterwards, and no sample takes
+  /// its place.
+  void closeProject() {
+    _project = null;
+    store.setActive(null);
     revision.value++;
     valueRevision.value++;
     notifyListeners();
@@ -162,6 +178,7 @@ class AppState extends ChangeNotifier {
   void setArabic(bool value) {
     if (isAr == value) return;
     isAr = value;
+    currentLanguage = value ? 'ar' : 'en';
     notifyListeners();
   }
 

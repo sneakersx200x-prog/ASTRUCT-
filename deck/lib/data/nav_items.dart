@@ -8,6 +8,7 @@ class Nav {
 
   static const List<NavGroup> groups = <NavGroup>[
     NavGroup('Workspace', 'مساحة العمل', <NavItem>[
+      NavItem('projects', Icons.folder_outlined, 'Projects', 'المشاريع'),
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'لوحة النتائج'),
       NavItem('inputs', Icons.tune, 'Inputs', 'المدخلات'),
       NavItem('layout', Icons.grid_on, 'Grid & layout', 'الشبكة والمسقط'),

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../data/nav_items.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/placeholder_screen.dart';
+import '../screens/projects_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
+import '../widgets/save_banner.dart';
 import 'bottom_nav.dart';
 import 'sidebar.dart';
 import 'top_bar.dart';
@@ -29,9 +31,11 @@ class AppShell extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey<String>(app.navId),
-        child: app.navId == 'dashboard'
-            ? const DashboardScreen()
-            : PlaceholderScreen(item: Nav.byId(app.navId)),
+        child: app.navId == 'projects'
+            ? const ProjectsScreen()
+            : app.navId == 'dashboard'
+                ? const DashboardScreen()
+                : PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
 
@@ -48,6 +52,9 @@ class AppShell extends StatelessWidget {
               // dashboard alone: a card that prints 417 kg/m3 on a screen of
               // its own is not covered by a strip that sits over another one.
               const MockBanner(),
+              // The store's own answer, on every screen: a save that failed is
+              // not allowed to be invisible because the reader moved on.
+              const SaveBanner(),
               Expanded(child: page),
             ],
           ),
@@ -67,6 +74,7 @@ class AppShell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 const TopBar(compact: false),
+                const SaveBanner(),
                 Expanded(child: page),
               ],
             ),
