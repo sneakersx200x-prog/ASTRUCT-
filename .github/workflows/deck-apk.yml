@@ -25,6 +25,31 @@ permissions:
   # The release step publishes the APK the app's update check reads.
   contents: write
 
+env:
+  # The certificate the app is signed with, as an identity. An Android app is
+  # updated by the key that signed it: a file signed with another key is not a
+  # newer version of this app, it is a different app with the same name, and the
+  # system installer refuses it on the phone with "app not installed" - nothing
+  # in a log says why.
+  #
+  # This is the SHA-256 fingerprint of the certificate on the APK installed on
+  # his phone (ASTRUCT-deck-1.0-41), and it is the same value written in
+  # deck/lib/release_identity.dart; test/release_identity_test.dart fails when
+  # the two disagree. Changing it is not a version bump: every existing install
+  # would have to be removed and installed again by hand.
+  RELEASE_CERT_SHA256: 'AC:FA:E4:8B:34:39:AF:6A:19:5A:55:29:48:54:45:01:DB:4D:36:98:95:CD:B1:39:ED:A6:67:23:EE:B9:A7:11'
+
+  # Where the release keystore is, when the machine running this build has one.
+  # Empty here on purpose: the key is not in this repository and not in its
+  # secrets - the file lives where the signing happens. A build with no key still
+  # compiles and is uploaded as an artifact, and it is never published as an
+  # update: an unsigned APK installs over nothing, and the installer's only
+  # symptom is "app not installed" on his phone.
+  RELEASE_KEYSTORE: ''
+  # The alias of the one key inside it.
+  RELEASE_KEYSTORE_ALIAS: 'astruct'
+
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -91,32 +116,44 @@ jobs:
       - name: the deck's own tests
         run: flutter test
 
-      # The key is not in this repository: a key anyone can download is a key
-      # anyone can sign a fake update with. It is in repository secrets, and a
-      # run without it stops here rather than shipping a file that cannot be
-      # installed.
-      - name: the release key
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      # The certificate inside the keystore is the app's identity: a file signed
+      # with a different key is not a newer version of this app, it is a
+      # different app with the same name, and the installer refuses it. So the
+      # key is read and compared before anything is built, and a key that is not
+      # the release certificate stops the run.
+      #
+      # No key here is not an error: the build still runs, so the tree is
+      # verified, and it is simply not published.
+      - name: the release key, when this machine has one
+        id: key
         run: |
           set -euo pipefail
-          missing=""
-          for v in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            eval "val=\$$v"
-            if [ -z "$val" ]; then missing="$missing $v"; fi
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::the release key is not configured (empty secrets:$missing). An APK that is not signed with the key already on his phone installs over nothing, so this run stops instead of publishing one."
+          if [ -z "${RELEASE_KEYSTORE}" ] || [ ! -f "${RELEASE_KEYSTORE}" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No keystore at RELEASE_KEYSTORE. This build is unsigned and will not be published as an update; signing happens where the key lives."
+            exit 0
+          fi
+          if [ -z "${RELEASE_KEYSTORE_PASSWORD:-}" ]; then
+            echo "::error::RELEASE_KEYSTORE is set but RELEASE_KEYSTORE_PASSWORD is empty: a keystore with no password is a keystore that cannot be read."
             exit 1
           fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          CERT=$(keytool -list -v -keystore "${RELEASE_KEYSTORE}" \
+                    -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
+                  | sed -n 's/^[[:space:]]*SHA256: *//p' | head -1)
+          echo "keystore certificate: $CERT"
+          if [ "$CERT" != "$RELEASE_CERT_SHA256" ]; then
+            echo "::error::the keystore's certificate is not the release certificate ($RELEASE_CERT_SHA256). A file built with this key cannot install over the app already on his phone; changing the certificate means every install has to be removed and installed again by hand."
+            exit 1
+          fi
+          keytool -list -keystore "${RELEASE_KEYSTORE}" \
+            -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
+            | grep -q "${RELEASE_KEYSTORE_ALIAS}" \
+            || { echo "::error::the keystore has no alias '${RELEASE_KEYSTORE_ALIAS}'"; exit 1; }
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-            "$RUNNER_TEMP/release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
+            "${RELEASE_KEYSTORE}" "${RELEASE_KEYSTORE_PASSWORD}" \
+            "${RELEASE_KEYSTORE_ALIAS}" "${RELEASE_KEYSTORE_PASSWORD}" \
             > android/key.properties
-          test -s "$RUNNER_TEMP/release.jks" || { echo "::error::the decoded keystore is empty"; exit 1; }
+          echo "present=true" >> "$GITHUB_OUTPUT"
 
       - name: build
         env:
@@ -139,6 +176,7 @@ jobs:
         env:
           NAME: ${{ steps.version.outputs.name }}
           NUM: ${{ steps.version.outputs.build }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-release.apk
@@ -150,6 +188,13 @@ jobs:
           test "$CODE" = "$NUM" || { echo "::error::versionCode is $CODE, the pubspec asks for $NUM"; exit 1; }
           test "$VNAME" = "$NAME" || { echo "::error::versionName is $VNAME, the pubspec asks for $NAME"; exit 1; }
           grep -E "native-code: 'arm64-v8a'$" badging.txt || { echo "::error::the file is not arm64 only"; grep native-code badging.txt || true; exit 1; }
+          # The tag is written from the pubspec, so the file has to match it: a
+          # tag that disagrees with the build inside the APK is how every phone
+          # ended up being offered the release it was already running.
+          test "deck-$VNAME-$CODE" = "$TAG" || {
+            echo "::error::the built file is deck-$VNAME-$CODE and the tag this run writes is $TAG"
+            exit 1
+          }
           # Signed by the release key, not by the debug key and not by nothing.
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
@@ -172,6 +217,7 @@ jobs:
       # asset of that release is replaced, so re-running the workflow fixes a
       # bad file instead of leaving two releases that claim the same build.
       - name: publish the release the update check reads
+        if: steps.key.outputs.present == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}

@@ -203,18 +203,7 @@ class UpdateNoticeState extends State<UpdateNotice> {
   /// a release with no digest at all and a server that answered 404 are four
   /// different problems, and a phone in his hand is the only place they show up.
   void _record(DownloadFailure failure, String detail) {
-    final String reason = switch (failure) {
-      DownloadFailure.corrupt => 'digest mismatch',
-      DownloadFailure.size => 'size mismatch',
-      DownloadFailure.unverified => 'no digest published',
-      DownloadFailure.notFound => 'notfound',
-      DownloadFailure.disk => 'disk full',
-      DownloadFailure.write => 'write refused',
-      DownloadFailure.noNetwork => 'nonetwork',
-      DownloadFailure.server => 'server',
-      DownloadFailure.unsupported => 'installer did not open',
-      DownloadFailure.none => 'none',
-    };
+    final String reason = downloadFailureReason(failure);
     final String line = detail.isEmpty ? reason : '$reason ($detail)';
     AppLog.add('update download: $line');
     CrashLog.record('update download failed: $line', null, kind: 'update');

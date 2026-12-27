@@ -9,20 +9,15 @@ plugins {
 
 // The release key is not in this repository: a key anyone can download is a key
 // anyone can sign a fake update with. It is written to android/key.properties by
-// the build workflow, from repository secrets, and it is the same key the app
-// already installed on his phone was signed with - a different one installs over
-// nothing.
+// whoever builds a release, from the keystore they hold, and it is the same key
+// the app already installed on his phone was signed with - a different one
+// installs over nothing. The build workflow checks the certificate against
+// deck/lib/release_identity.dart before it builds, and refuses to publish a file
+// it did not sign.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
-/// A release build with no key stops here rather than producing an unsigned
-/// file: the file would install over nothing, and the install screen's "app not
-/// installed" would be the only symptom. Debug builds are left alone.
-val buildingRelease = gradle.startParameter.taskNames.any {
-    it.contains("release", ignoreCase = true)
 }
 
 
@@ -79,12 +74,15 @@ android {
 
     buildTypes {
         release {
-            if (buildingRelease && !keystorePropertiesFile.exists()) {
-                throw GradleException(
-                    "android/key.properties is missing. A release APK has to be " +
-                        "signed with the key the app is already installed with; " +
-                        "an unsigned one installs over nothing. See the build " +
-                        "workflow's 'the release key' step.",
+            // No key here is not a build failure: the file still compiles, and
+            // the build workflow refuses to publish it as an update. It is said
+            // out loud because an unsigned APK installs over nothing, and the
+            // only symptom is the installer's "app not installed" on the phone.
+            if (!keystorePropertiesFile.exists()) {
+                logger.warn(
+                    "android/key.properties is missing: this release APK is " +
+                        "UNSIGNED and cannot install over the app already on " +
+                        "the phone. It is not published as an update.",
                 )
             }
             signingConfig = if (keystorePropertiesFile.exists()) {

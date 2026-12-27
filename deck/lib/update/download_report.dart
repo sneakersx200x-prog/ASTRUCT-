@@ -65,3 +65,35 @@ class DownloadResult {
 
   bool get ok => failure == DownloadFailure.none;
 }
+
+/// The failure in the words a log line uses.
+///
+/// Kept apart on purpose: "the update failed" is not something anyone can fix,
+/// and a phone in his hand is the only place these show up. A digest that does
+/// not match, a file that stopped short, a release published with no digest at
+/// all and a server that answered 404 are four different problems with four
+/// different next steps.
+String downloadFailureReason(DownloadFailure failure) {
+  switch (failure) {
+    case DownloadFailure.none:
+      return 'none';
+    case DownloadFailure.noNetwork:
+      return 'nonetwork';
+    case DownloadFailure.notFound:
+      return 'notfound';
+    case DownloadFailure.server:
+      return 'server';
+    case DownloadFailure.disk:
+      return 'disk full';
+    case DownloadFailure.write:
+      return 'write refused';
+    case DownloadFailure.corrupt:
+      return 'digest mismatch';
+    case DownloadFailure.size:
+      return 'size mismatch';
+    case DownloadFailure.unverified:
+      return 'no digest published';
+    case DownloadFailure.unsupported:
+      return 'installer did not open';
+  }
+}
