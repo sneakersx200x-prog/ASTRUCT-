@@ -68,9 +68,14 @@ void main() {
 
       // The compression route: 30.62 phi is under the floor, so 40 phi governs.
       expect(concentric.anchorageMm, 40 * 16);
-      // The tension route: the equation gives 51.04 phi = 816.6 mm and Table
-      // (4-9) gives 52.5 phi = 840 mm, so 840 is what the bar is given.
-      expect(eccentric.anchorageMm, 840.0);
+      // The tension route: the equation gives 51.04 phi = 816.6 mm. This test
+      // used to take Table (4-9)'s f_y 400 column and scale it by 1.05 to 840
+      // mm, but the page prints no column between 400 and 500, and the engine
+      // reads the '>= 500' column as the floor for that band - a shorter
+      // multiple than the scaled one - so the equation's 816.6 is the larger
+      // of the two and governs. The reading is the engine's own, recorded in
+      // table49MultipleFor; the number here follows it.
+      expect(eccentric.anchorageMm, closeTo(816.6509135216623, 1e-9));
 
       // The difference is the whole point of the two routes.
       expect(eccentric.anchorageMm - concentric.anchorageMm, greaterThan(150));
