@@ -25,6 +25,7 @@ import '../../input/tools/k_limits.dart';
 import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
 import '../../results/slab_thickness_verdict.dart';
+import '../../results/slab_deflection_state.dart';
 import '../../input/tools/slab_two_way_tables.dart';
 import '../../input/tools/bar_spacing.dart';
 
@@ -86,7 +87,8 @@ class TwoWayDesign {
     required this.mNegShort,
     required this.mPosLong,
     required this.mNegLong,
-    required this.mMinTop,
+    required this.mHogMidSpan,
+    required this.asMidTopMm2PerM,
     required this.asPosShort,
     required this.asNegShort,
     required this.asPosLong,
@@ -127,7 +129,14 @@ class TwoWayDesign {
   final double alpha, beta;
   final double mPosShortCode, mPosLongCode;
   final double mPosShortTable, mPosLongTable;
-  final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
+  final double mPosShort, mNegShort, mPosLong, mNegLong, mHogMidSpan;
+
+  /// Eq 6-5's mid-span hogging moment turned into steel: top steel over
+  /// the middle of the span when the moment is negative (which is every
+  /// case the equation's own trigger produces), bottom steel when it is
+  /// positive. The field used to be computed, stored and never read, so
+  /// the steel it asks for never reached the sheet.
+  final double asMidTopMm2PerM;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
   final double muLim, muLimLong, qu, qcu;
 
@@ -518,7 +527,7 @@ TwoWayDesign? designTwoWaySolid({
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
-  final mMinTop = wLiveKnm2 > 2 * wDeadKnm2
+  final mHogMidSpan = wLiveKnm2 > 2 * wDeadKnm2
       ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24
       : 0.0;
 
@@ -534,6 +543,11 @@ TwoWayDesign? designTwoWaySolid({
   );
   double steel(double m, double d) =>
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
+
+  // Eq 6-5 asks for steel as well as a moment, and the sign says which face it
+  // sits on: negative is top steel over midspan, positive is extra bottom.
+  final asMidTopMm2PerM =
+      mHogMidSpan < 0 ? steel(mHogMidSpan.abs(), dShort) : 0.0;
 
   final asPosShort = steel(mPosShort, dShort);
   final asNegShort = steel(mNegShort, dShort);
@@ -577,7 +591,8 @@ TwoWayDesign? designTwoWaySolid({
     mNegShort: mNegShort,
     mPosLong: mPosLong,
     mNegLong: mNegLong,
-    mMinTop: mMinTop,
+    mHogMidSpan: mHogMidSpan,
+    asMidTopMm2PerM: asMidTopMm2PerM,
     asPosShort: asPosShort,
     asNegShort: asNegShort,
     asPosLong: asPosLong,
