@@ -709,8 +709,12 @@ class _WallSectionState extends State<_WallSection> {
     text: _trim(AppState.instance.loads.wallHeightM),
   );
 
-  static String _trim(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(3);
+  /// An empty field when the project holds no value: the wall is not entered,
+  /// and a 0 in the box would read as a wall that weighs nothing.
+  static String _trim(double? v) {
+    if (v == null) return '';
+    return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(3);
+  }
 
   @override
   void dispose() {
@@ -719,9 +723,15 @@ class _WallSectionState extends State<_WallSection> {
     super.dispose();
   }
 
-  void _write(String key, String raw, double fallback) {
+  void _write(String key, String raw, double? fallback) {
     final v = parseNumber(raw);
-    AppState.instance.setLoad(key, v ?? fallback);
+    // An emptied field takes the input out of the project rather than writing a
+    // zero over it: "no wall" and "a wall weighing nothing" are two answers.
+    if (v == null && fallback == null) {
+      AppState.instance.clearInput('loads', key);
+    } else {
+      AppState.instance.setLoad(key, v ?? fallback!);
+    }
     setState(() {});
   }
 
@@ -750,11 +760,17 @@ class _WallSectionState extends State<_WallSection> {
         ),
         const SizedBox(height: 6),
         Text(
-          trf(
-            'That is {0} kN/m on every exterior beam line, and the beams, the '
-            'frame and the load chain all read this one number.',
-            [loads.wallKnm.toStringAsFixed(2)],
-          ),
+          loads.wallKnm == null
+              ? tr(
+                  'No wall is entered, so the exterior beam lines carry none. '
+                  'The beams, the frame and the load chain all read this one '
+                  'number, and with no number they add no wall.',
+                )
+              : trf(
+                  'That is {0} kN/m on every exterior beam line, and the beams, '
+                  'the frame and the load chain all read this one number.',
+                  [loads.wallKnm!.toStringAsFixed(2)],
+                ),
           style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
