@@ -87,6 +87,17 @@ void main() {
     expect(d.horizontalProvidedPerFaceMm2, closeTo(1178.1, 0.1));
   });
 
+  test('horizontal area: the larger of 6-5-2-2-2 and 6-8-3-3-2 (أ)', () {
+    // 6-5-2-2-2 p.6-62 asks 0.30 % of Ac for fy 240 and 0.25 % from fy 350;
+    // 6-8-3-3-2 (أ) p.6-91 asks 0.25 %. With fy 400 the two are 0.25 % =
+    // 1875 mm2 over both faces. The bars carry 1178.1 a face, 2356.2 over the
+    // length, and the row reads the same requirement the bars were detailed
+    // from rather than computing a second one.
+    expect(_row(d, 'horizontal_area').limit, closeTo(1875, 1e-6));
+    expect(_row(d, 'horizontal_area').value, closeTo(2356.2, 0.1));
+    expect(_row(d, 'horizontal_area').verdict, CheckVerdict.pass);
+  });
+
   test('ties: 8 mm or 0.25 x the vertical bar, and only above 1 %', () {
     // 6-8-3-3-2 (ج) p.6-91: closed ties not below 8 mm or 0.25 x the vertical
     // bar, whichever is larger - max(8, 0.25 x 10) = 8 mm - and only when the
@@ -120,15 +131,17 @@ void main() {
     // Distributed 1875 + the two ends 1608.5 = 3483.5 mm2.
     //   steel_min: against the 6-5 minimum, Table 6-14 row 0.40 % of Ac =
     //     3000 mm2, never below 0.50 % of A_creq (1017.5 mm2 here).
-    //   seismic_total_vertical: against 0.40 % of Ac = 3000 mm2.
+    //   total_vertical_floor_6_5: against 0.40 % of Ac = 3000 mm2, the code's
+    //     absolute floor on the total vertical steel (6-5-2-2-1, p.6-61), which
+    //     holds for every wall and not only a seismic one.
     // Same quantity, same limit here, and both pass - the rows no longer
     // measure the distributed steel against a floor for the whole section.
     expect(_row(d, 'steel_min').value, closeTo(3483.5, 0.1));
     expect(_row(d, 'steel_min').limit, closeTo(3000, 1e-6));
     expect(_row(d, 'steel_min').verdict, CheckVerdict.pass);
-    expect(_row(d, 'seismic_total_vertical').value, closeTo(3483.5, 0.1));
-    expect(_row(d, 'seismic_total_vertical').limit, closeTo(3000, 1e-6));
-    expect(_row(d, 'seismic_total_vertical').verdict, CheckVerdict.pass);
+    expect(_row(d, 'total_vertical_floor_6_5').value, closeTo(3483.5, 0.1));
+    expect(_row(d, 'total_vertical_floor_6_5').limit, closeTo(3000, 1e-6));
+    expect(_row(d, 'total_vertical_floor_6_5').verdict, CheckVerdict.pass);
   });
 
   test('concentrated steel: 4 x 16 = 804 mm2 against 0.2 % of Ac = 1500', () {

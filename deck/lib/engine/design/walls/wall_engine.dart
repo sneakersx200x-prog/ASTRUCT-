@@ -1027,7 +1027,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
       // 0.50 per cent of A_creq, the concrete area the design requires, and
       // Table 6-14 sets the rows. The total is the distributed steel plus the
       // concentrated steel at the ends. The 0.40 per cent seismic floor is its
-      // own row (seismic_total_vertical); measuring the distributed steel alone
+      // own row (total_vertical_floor_6_5); measuring the distributed steel alone
       // against the 0.40 per cent of the whole section was a unit error, not
       // severity, and it failed walls that the other row passed.
       verdict: asProvided == null || asMinTotalMm2 == null
@@ -1232,6 +1232,39 @@ WallDesign designWall(WallInput w, WallConfig c) {
       fillInAr: effVBar == null ? tr('enter rho %') : '',
     ),
     Check(
+      id: 'horizontal_area',
+      elementId: 'walls',
+      nameKey: 'Horizontal distributed steel area',
+      // One computation, two rows: seismic.horizontalRequiredMm2 is the area the
+      // bars are detailed from (wallSeismicMinimums), and this row reads the
+      // same number rather than computing a second minimum. It is the larger of
+      // 6-5-2-2-2 p.6-62 - 0.30 % of Ac for fy 240, 0.25 % from fy 350 - and
+      // 6-8-3-3-2 (أ) p.6-91, 0.25 % of Ac.
+      verdict: seismic == null || horizontalProvidedPerFace == null
+          ? CheckVerdict.notComputed
+          : (2 * horizontalProvidedPerFace! + 1e-9 >=
+                  seismic!.horizontalRequiredMm2
+              ? CheckVerdict.pass
+              : CheckVerdict.fail),
+      source: const SourceRef.code('6-8-3-3-2 (أ) and 6-5-2-2-2', page: '6-91'),
+      value: horizontalProvidedPerFace == null
+          ? null
+          : 2 * horizontalProvidedPerFace!,
+      limit: seismic?.horizontalRequiredMm2,
+      unit: 'mm2',
+      noteEn: 'horizontal steel over both faces '
+          '${horizontalProvidedPerFace == null ? 'not held' : '${_n(2 * horizontalProvidedPerFace!)} mm2'} '
+          'against ${seismic == null ? 'no requirement' : '${_n(seismic!.horizontalRequiredMm2)} mm2'} '
+          'on Ac: the larger of 0.30 % (fy 240) or 0.25 % (fy 350 and up) from '
+          '6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)',
+      noteAr: tr('the horizontal area over both faces against the larger of '
+          '6-5-2-2-2 and 6-8-3-3-2 (أ), on Ac'),
+      fillInEn: horizontalProvidedPerFace == null ? 'enter the horizontal bars' : '',
+      fillInAr: horizontalProvidedPerFace == null
+          ? tr('enter the horizontal bars')
+          : '',
+    ),
+    Check(
       id: 'seismic_horizontal_bar',
       elementId: 'walls',
       nameKey: 'Horizontal bar and spacing, seismic clause',
@@ -1272,9 +1305,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       fillInAr: seismic == null ? tr('enter t, L and rho') : '',
     ),
     Check(
-      id: 'seismic_total_vertical',
+      id: 'total_vertical_floor_6_5',
       elementId: 'walls',
-      nameKey: 'Total vertical steel, 0.40 % of the section',
+      nameKey: 'Total vertical steel floor, 0.40 % of the actual section',
       verdict: totalVerticalMinMm2 == null || asProvided == null
           ? CheckVerdict.notComputed
           : (asProvided + (w.endSteelMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
