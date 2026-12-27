@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'export_controller.dart';
 import 'report_action.dart';
 
 /// One button that makes the report and hands it to the phone.
@@ -68,35 +69,46 @@ class SlabExportButton extends StatefulWidget {
 }
 
 class _SlabExportButtonState extends State<SlabExportButton> {
-  bool _working = false;
-  String? _error;
-  String? _saved;
+  late ExportController _c;
 
-  Future<void> _run() async {
-    setState(() {
-      _working = true;
-      _error = null;
-      _saved = null;
-    });
-    try {
-      final ReportSaved saved = await ReportAction.save(
-        fileName: ReportAction.fileName(widget.member, widget.projectName),
-        directory: widget.directory,
-        share: widget.share,
+  @override
+  void initState() {
+    super.initState();
+    _c = _controller();
+    _c.addListener(_onChange);
+  }
+
+  ExportController _controller() => ExportController(
+        member: widget.member,
+        projectName: widget.projectName,
+        enabled: widget.enabled,
         build: widget.build,
+        // The write is the platform's, and the directory and the share sheet are
+        // the two things a test cannot have: they are passed through here.
+        save: ({
+          required String fileName,
+          required Future<List<int>> Function() build,
+        }) async {
+          final ReportSaved saved = await ReportAction.save(
+            fileName: fileName,
+            directory: widget.directory,
+            share: widget.share,
+            build: build,
+          );
+          widget.onSaved?.call(saved);
+          return saved;
+        },
       );
-      if (!mounted) return;
-      setState(() => _saved = saved.path);
-      widget.onSaved?.call(saved);
-    } on ReportFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _working = false);
-    }
+
+  void _onChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _c.removeListener(_onChange);
+    _c.dispose();
+    super.dispose();
   }
 
   @override
@@ -107,8 +119,8 @@ class _SlabExportButtonState extends State<SlabExportButton> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         FilledButton.tonalIcon(
-          onPressed: widget.enabled && !_working ? _run : null,
-          icon: _working
+          onPressed: _c.canRun ? _c.run : null,
+          icon: _c.state == ExportState.working
               ? const SizedBox(
                   width: 16,
                   height: 16,
@@ -117,21 +129,21 @@ class _SlabExportButtonState extends State<SlabExportButton> {
               : const Icon(Icons.picture_as_pdf_outlined, size: 18),
           label: Text(widget.label),
         ),
-        if (_saved != null)
+        if (_c.path != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              _saved!,
+              _c.path!,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-        if (_error != null)
+        if (_c.message != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              _error!,
+              _c.message!,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
