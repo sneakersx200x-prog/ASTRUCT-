@@ -462,7 +462,9 @@ class SheetFrame {
     return [
       for (var i = 0; i < notes.length; i++)
         ...wrap(
-          '${i + 1}. ${language.say(notes[i], [number])}',
+          // Only a line that is Arabic needs the isolation: an English note is
+          // read left to right already, and marks in it are marks in the text.
+          '${i + 1}. ${_bothLanguages ? isolateLatin(language.say(notes[i], [number])) : language.say(notes[i], [number])}',
           maxChars,
         ),
     ];
@@ -521,6 +523,27 @@ class SheetFrame {
   /// '30' with 'mm2' after it, '،' hanging on the word before it - and the line
   /// breaks between atoms; when a break has to fall inside a sentence it falls
   /// after a comma before it falls anywhere else.
+  /// A Latin run inside an Arabic sentence, isolated.
+  ///
+  /// An equation or a grade written inside an Arabic line is reordered by the
+  /// bidi algorithm: `f_cu = 30 N/mm2` prints with the number before the
+  /// variable and the unit at the far end, so the line that says what the
+  /// concrete is made of reads as a line that says something else. The run is
+  /// wrapped in LRI…PDI, which keeps its own order inside a right-to-left line.
+  /// One function, because this is not a defect of one note.
+  static String isolateLatin(String s) {
+    if (s.isEmpty) return s;
+    final run = RegExp(r'[A-Za-z0-9_=\.\-/+%²]+(?:\s+[A-Za-z0-9_=\.\-/+%²]+)*');
+    return s.replaceAllMapped(run, (m) {
+      final t = m.group(0)!;
+      // A bare number in an Arabic sentence is read in the sentence's own
+      // order; only a run with a Latin letter or an operator in it is a
+      // foreign body.
+      if (!RegExp(r'[A-Za-z=]').hasMatch(t)) return t;
+      return '\u2066$t\u2069';
+    });
+  }
+
   static List<String> wrap(String s, int maxChars) {
     final words = s.split(' ').where((w) => w.isNotEmpty).toList();
     final atoms = <String>[];
@@ -547,7 +570,11 @@ class SheetFrame {
     for (var i = 0; i < atoms.length; i++) {
       final a = atoms[i];
       final next = line.isEmpty ? a : '$line $a';
-      if (next.length > maxChars && line.isNotEmpty) {
+      // The isolate marks are instructions to the typesetter, not ink: a line
+      // that counts them wraps early and the notes block grows a line it does
+      // not need.
+      final inked = next.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+      if (inked.length > maxChars && line.isNotEmpty) {
         // Prefer to break after a comma: look back for the last atom that ends
         // one, and move everything after it to the next line.
         final cut = line.lastIndexOf(RegExp(r'[،,] '));
