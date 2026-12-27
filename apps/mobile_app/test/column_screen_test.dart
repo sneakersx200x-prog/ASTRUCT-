@@ -58,6 +58,26 @@ Future<int> _drawnBars(WidgetTester tester) async {
       .bars;
 }
 
+/// The bars the GROUPS row itself prints for `code`, read from the row's own
+/// line ("450 × 450   ·   8 bars   ·   0.79 %").
+///
+/// The drawing is checked against this, not against a design recomputed in the
+/// test: the screen shows the settled design - re-solved on the sections the
+/// first pass chose - while a design rebuilt from the model is one pass
+/// earlier, where C2-G2 carries 6 bars against the 4 the screen prints. Two
+/// designs, two numbers, and the picture was being held to the one it was
+/// never drawn from.
+int _rowBars(WidgetTester tester, String code) {
+  final row = find
+      .ancestor(of: find.text(code), matching: find.byType(Row))
+      .first;
+  final line = tester
+      .widgetList<Text>(find.descendant(of: row, matching: find.byType(Text)))
+      .map((t) => t.data ?? '')
+      .firstWhere((d) => d.contains(' bars'));
+  return int.parse(RegExp(r'(\d+)\s+bars').firstMatch(line)!.group(1)!);
+}
+
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
   if (!file.existsSync()) return;
@@ -86,9 +106,21 @@ void main() {
   testWidgets('opens on the governing column and follows a tap', (
     tester,
   ) async {
+    // The design the screen itself runs on: the project's model and the
+    // project's config. Built here from an empty BuildingModel and a hand-made
+    // ColumnsConfig, this was another building's design - the screen reads the
+    // project's storey heights and cover, so its C2-G2 carries 4 bars where
+    // the bare model's carries 6 - and the drawing was then compared against a
+    // design it had never been given.
     final design = modelColumnDesign(
-      BuildingModel(),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      AppState.instance.model,
+      columnsConfigFromAppState(),
+      const {},
+      null,
+      null,
+      const {},
+      null,
+      AppState.instance.lateralCasesForFrame,
     );
     var worst = design.groups.first;
     var worstU = 0.0;
@@ -108,20 +140,42 @@ void main() {
 
     // The list is the tab the screen opens on, and the governing row is in it.
     expect(find.text(worst.code), findsOneWidget);
+    final worstBars = _rowBars(tester, worst.code);
 
     await tester.tap(find.text(worst.code));
     await tester.pumpAndSettle();
     expect(await _detailCode(tester), '${worst.code} · group ${worst.group}');
-    expect(await _drawnBars(tester), worst.barCount);
+    expect(await _drawnBars(tester), worstBars);
 
-    final other = design.groups.firstWhere((g) => g.code != worst.code);
+    // The list scrolls itself to the row that was just tapped, so the row
+    // that is certain to be built when we come back to it is the one beside
+    // that row - not whichever group happens to come first. Asking for the
+    // first group by name read as "the row is missing" when it was only
+    // scrolled out of the window above the selected row.
+    final iWorst = design.groups.indexOf(worst);
+    final iOther = iWorst + 1 < design.groups.length ? iWorst + 1 : iWorst - 1;
+    final other = design.groups[iOther];
+
+    // The tab bar sits at the top of the page and reading the detail scrolls it
+    // out of the viewport, so it is brought back before it is tapped.
+    await tester.ensureVisible(find.text('GROUPS'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('GROUPS'));
     await tester.pumpAndSettle();
+    if (find.text(other.code).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(other.code),
+        iOther > iWorst ? 300 : -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+    }
+    final otherBars = _rowBars(tester, other.code);
     await tester.tap(find.text(other.code));
     await tester.pumpAndSettle();
 
     expect(await _detailCode(tester), '${other.code} · group ${other.group}');
-    expect(await _drawnBars(tester), other.barCount);
+    expect(await _drawnBars(tester), otherBars);
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
