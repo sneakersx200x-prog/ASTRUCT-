@@ -24,6 +24,7 @@ import '../state/project_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
 import '../widgets/save_banner.dart';
+import 'loads/loads_screen.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({Key? key}) : super(key: key);
@@ -250,9 +251,34 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       mark: gaps.isEmpty
           ? null
           : trf('loads missing ({0}) · {1}',
-              <String>['${gaps.length}', gaps.first]),
+              <String>['${gaps.length}', _gapName(gaps.first)]),
     );
   }
+}
+
+/// The engineer's name for a missing input, not the key it is stored under.
+///
+/// The keys the design reports (`loads.gConc`, `wall.brick`) are for the
+/// project file. A card a man reads says «معامل الخرسانة gConc», and the label
+/// is the same one the loads screen prints, read from the same list - a second
+/// spelling of a field's name is a second name for the same field.
+String _gapName(String gap) {
+  if (gap.startsWith('loads.')) {
+    final String key = gap.substring('loads.'.length);
+    for (final LoadsField f in kLoadsFields) {
+      if (f.key == key) return tr(f.labelEn);
+    }
+  }
+  if (gap.startsWith('wall.')) {
+    final String key = gap.substring('wall.'.length);
+    if (key == 'brick') return tr('Brick');
+    for (final LoadsField f in kWallFields) {
+      if (f.key == key) return tr(f.labelEn);
+    }
+  }
+  // A key with no label is printed as it is: a name nobody has written yet is
+  // better than a name invented here.
+  return gap;
 }
 
 class _NewProjectField extends StatelessWidget {

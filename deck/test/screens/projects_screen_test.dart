@@ -87,7 +87,11 @@ void main() {
     // missing as its reason.
     expect(find.textContaining('loads missing (11)', skipOffstage: false),
         findsOneWidget);
-    expect(find.textContaining('loads.gConc', skipOffstage: false), findsOneWidget);
+    // The engineer's name for the field, not the key the project stores it
+    // under: the same label the loads screen prints for the same input.
+    expect(find.textContaining('Concrete unit weight', skipOffstage: false),
+        findsOneWidget);
+    expect(find.textContaining('loads.gConc', skipOffstage: false), findsNothing);
     // The refusal line the card used to show is gone from this card.
     expect(find.textContaining('no geometry', skipOffstage: false), findsNothing);
   });
