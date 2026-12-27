@@ -51,6 +51,7 @@ void main() {
         key: const ValueKey('shot'),
         child: appFrame(
           BeamLineScreen(line: model.beamLines.first, model: model),
+          language: 'ar',
         ),
       ),
     );
