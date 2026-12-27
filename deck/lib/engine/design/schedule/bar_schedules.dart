@@ -10,6 +10,7 @@
 import 'dart:math' as math;
 
 import '../../input/tools/bar_schedule.dart';
+import '../../input/tools/bar_spacing.dart';
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
 import '../column/column_engine.dart';
@@ -1367,16 +1368,51 @@ ElementSchedule combinedFootingElementSchedule(
                   'the engine produced no top bar count for this footing, so there is no '
                   'layout to schedule',
             ),
-      BarScheduleRow.uncounted(
-        mark: 'CF1-R',
-        role: 'transverse',
-        gap: GapKind.noBarCall,
-        cannotCount: trf(
-          'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar '
-          'and no spacing, so there is no count here',
-          [sym(d.asTransverseAdoptedPerM.toStringAsFixed(0))],
+      // The sheet states a transverse call, so the table has to state the same
+      // one: the engine gives the area per metre and the shared helper turns it
+      // into a bar and a spacing, rounding down so it never provides less than
+      // the design asked. A row that said "no bar call" beside a sheet that
+      // printed one is the table and the drawing disagreeing.
+      if (d.asTransverseAdoptedPerM > 0 && i.bottomBarMm > 0)
+        BarScheduleRow(
+          mark: 'CF1-R',
+          role: 'transverse',
+          diameterMm: i.bottomBarMm,
+          spacingMm: spacingFor(
+            d.asTransverseAdoptedPerM,
+            i.bottomBarMm,
+            capMm: 300,
+            grid: BarGrid.setout25,
+          ),
+          cutMm: i.widthMm - 2 * i.coverMm,
+          count:
+              (d.lengthMm /
+                          spacingFor(
+                            d.asTransverseAdoptedPerM,
+                            i.bottomBarMm,
+                            capMm: 300,
+                            grid: BarGrid.setout25,
+                          ))
+                      .floor() +
+                  1,
+          shape: ScheduleShape.straight,
+          rule:
+              'the engine\'s transverse area, '
+              '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} mm2/m, set out by the shared '
+              'helper on the 25 mm grid and capped at 300; the length is the footing width '
+              'less the cover',
+        )
+      else
+        BarScheduleRow.uncounted(
+          mark: 'CF1-R',
+          role: 'transverse',
+          gap: GapKind.noBarCall,
+          cannotCount: trf(
+            'the engine sizes the transverse steel by area only, {0} mm2/m, and chooses no bar '
+            'and no spacing, so there is no count here',
+            [sym(d.asTransverseAdoptedPerM.toStringAsFixed(0))],
+          ),
         ),
-      ),
     ],
     notes: [
       'This is the app\'s default combined-footing input, not a footing in the building. His '
