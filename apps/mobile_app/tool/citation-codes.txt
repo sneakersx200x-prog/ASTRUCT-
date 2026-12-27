@@ -151,3 +151,5 @@ lib/verification/verification_check.dart 203 ^
 lib/verification/element_checks.dart 203 ^
 lib/verification/site_tests.dart 203 ^
 lib/verification/verification_tab.dart 203 ^
+lib/ecp_modulus.dart 203 3
+lib/portal_frame_influence.dart 203 1

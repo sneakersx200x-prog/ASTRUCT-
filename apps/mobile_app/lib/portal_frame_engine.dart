@@ -32,6 +32,7 @@ import 'dart:math' as math;
 import 'beam_engine.dart';
 import 'column_interaction.dart';
 import 'development_length.dart';
+import 'ecp_modulus.dart';
 import 'frame_joint_checks.dart';
 import 'frame_solver.dart';
 import 'seismic_engine.dart' show DuctilityLevel;
@@ -656,7 +657,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
 PortalAnalysis analysePortalFrame(PortalFrameInput input) {
   final h = input.heightM;
   final l = input.spanM;
-  final eModulus = ecMpa(input.fcu) * 1000; // N/mm2 -> kN/m2
+  final eModulus = ecFromFcuKnPerM2(input.fcu); // N/mm2 -> kN/m2
   final bw = input.beamWidthMm / 1000, bd = input.beamDepthMm / 1000;
   final cw = input.columnWidthMm / 1000, cd = input.columnDepthMm / 1000;
   final beamInertia = bw * bd * bd * bd / 12;

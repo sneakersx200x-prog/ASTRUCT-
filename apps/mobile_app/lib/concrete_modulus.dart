@@ -24,10 +24,10 @@
 // moduli. A caller that has a measured Ec (a test result, a special concrete)
 // may pass it in and the line then says which one was used.
 
-import 'dart:math' as math;
+import 'ecp_modulus.dart';
 
 /// Eq [2-1] on printed 2-23 (PDF 51), cl. 2-3-3-1: E_c in N/mm2.
-double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
+double ecMpaFromCode({required double fcu}) => ecFromFcu(fcu);
 
 /// Where the number came from, in the words a reader checks it against.
 const String kEcBasis =

@@ -225,16 +225,17 @@ String crackLine(CrackWidthResult r) {
 
 /// The modulus of the concrete, N/mm2, for the cracked-section steel stress.
 ///
-/// Required, and it throws rather than defaulting: the app has no single
-/// source for Ec yet, and a default of 4400 sqrt(fcu) would be a number nobody
-/// chose. The call site is unresolved on purpose, so the missing piece is a
-/// failure someone has to fix rather than a silent assumption.
+/// Required, and it throws rather than defaulting. The app does have a source
+/// for Ec: ECP 203/2025 cl. 2-3-3-1, Eq.[2-1], E_c = 4400 sqrt(f_cu), p.2-23,
+/// in ecp_modulus.dart. The default is still not taken here because it changes
+/// the answer a crack check reports, and this function has no f_cu to give the
+/// equation; threading one through is a change of its own.
 double concreteModulusOrThrow({required double? ecMpa}) {
   if (ecMpa == null || ecMpa <= 0) {
     throw StateError(
-      'Ec (N/mm2) is required for the cracked-section steel '
-      'stress of cl. 4-3-2; the app has no source for it yet, so it is not '
-      'defaulted here',
+      'Ec (N/mm2) is required for the cracked-section steel stress of '
+      'cl. 4-3-2; the source is cl. 2-3-3-1 Eq.[2-1] (4400 sqrt f_cu), but it '
+      'is not defaulted here because this call has no f_cu to give it',
     );
   }
   return ecMpa;

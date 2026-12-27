@@ -19,10 +19,10 @@
 // frame, the frame influence line and the slab deflection - and two engines
 // refused their checks for lack of a source. One function, one number, one
 // citation.
-import 'dart:math' as math;
+import 'ecp_modulus.dart';
 
 /// E_c in N/mm2, Eq [2-1], p.2-23 (PDF 51).
-double ecMpa(double fcu) => 4400 * math.sqrt(fcu);
+double ecMpa(double fcu) => ecFromFcu(fcu);
 
 /// Where the number came from, for any line that prints it.
 const String kEcSourceLine =
