@@ -370,6 +370,11 @@ footingBandSteel({
   );
 }
 
+/// How the thickness iteration ended. Three states, because two would lie:
+/// "did not settle" is not a failure of the check, it says the number is not
+/// the product of a solution.
+enum FootingSizingState { settled, capped, singlePass }
+
 class FootingResult {
   FootingResult({
     required this.code,
@@ -459,6 +464,38 @@ class FootingResult {
   /// How many sizing passes the iteration took. 1 means the adopted thickness
   /// was the assumption and nothing moved.
   int sizingPasses = 1;
+
+  /// Whether the sizing settled, or the pass cap cut it off. A footing that
+  /// exits at the cap was sized on the thickness the last pass happened to
+  /// adopt, not on a thickness its own design agrees with, and it used to say
+  /// nothing about it.
+  bool sizingConverged = true;
+
+  /// False when the config asked for the sheet's single pass, so the sizing was
+  /// never iterated at all. A third state, because "settled" and "did not
+  /// settle" would both be untrue of it.
+  bool sizingIterated = true;
+
+  FootingSizingState get sizingState => !sizingIterated
+      ? FootingSizingState.singlePass
+      : sizingConverged
+      ? FootingSizingState.settled
+      : FootingSizingState.capped;
+
+  /// The line the report prints. A cap that was hit is neither a pass nor a
+  /// failure: the thickness on the sheet is the last pass's, not a thickness
+  /// the design agrees with, and the engineer has to review it.
+  String get sizingLine {
+    switch (sizingState) {
+      case FootingSizingState.settled:
+        return 'the sizing settled in $sizingPasses passes';
+      case FootingSizingState.singlePass:
+        return 'sized on the assumed thickness, not iterated';
+      case FootingSizingState.capped:
+        return 'the sizing did not settle: the thickness on the sheet is the '
+            'last pass\'s, not a solution - review it';
+    }
+  }
   final double sizeBM;
   final double sizeLM;
   final double maxPressure;
@@ -793,18 +830,27 @@ class FootingsDesign {
   /// pass adopted until two passes agree, and [FootingResult.netAllowableSheet]
   /// keeps the sheet's own single-pass number beside it for the comparison.
   FootingResult _design(FootingInput f) {
-    if (!config.iterateSizing) return _designAt(f, config.assumedThicknessM);
+    if (!config.iterateSizing) {
+      final single = _designAt(f, config.assumedThicknessM);
+      single.sizingIterated = false;
+      return single;
+    }
     var thicknessM = config.assumedThicknessM;
     var result = _designAt(f, thicknessM);
     var passes = 1;
+    var converged = false;
     while (passes < 8) {
       final adopted = result.thicknessMm / 1000;
-      if ((adopted - thicknessM).abs() < 0.0005) break;
+      if ((adopted - thicknessM).abs() < 0.0005) {
+        converged = true;
+        break;
+      }
       thicknessM = adopted;
       result = _designAt(f, thicknessM);
       passes++;
     }
     result.sizingPasses = passes;
+    result.sizingConverged = converged;
     return result;
   }
 
