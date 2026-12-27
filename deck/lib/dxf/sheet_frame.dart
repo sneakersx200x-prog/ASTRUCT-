@@ -437,15 +437,6 @@ class SheetFrame {
     return '$y-$mo-$day';
   }
 
-  String _dateLineArabic() {
-    final d = date;
-    if (d == null) return '${arabicOf('Date') ?? 'Date'} ${arabicOf('not stated') ?? 'not stated'}';
-    final y = d.year.toString().padLeft(4, '0');
-    final mo = d.month.toString().padLeft(2, '0');
-    final day = d.day.toString().padLeft(2, '0');
-    return '${arabicOf('Date') ?? 'Date'} $y-$mo-$day';
-  }
-
   String _dateLine() {
     final d = date;
     if (d == null) return 'Date not stated';
