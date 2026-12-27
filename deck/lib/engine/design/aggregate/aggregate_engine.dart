@@ -37,6 +37,10 @@
 
 import 'dart:math' as math;
 
+import '../../input/tools/spacing_requirement.dart';
+
+export '../../input/tools/spacing_requirement.dart';
+
 import '../../input/covers/cover_inputs.dart' show AggregateType;
 
 /// The member the concrete is poured into. The formwork limit and the slab
@@ -724,111 +728,9 @@ GoverningCover coverGoverns({
 ///   a >= max(phi e, 1.5 x D, D + 15 mm)
 /// The code prints «مرة ونصف» in words, not as 1.5, and there is no flat 25 mm
 /// in the clause.
-class SpacingRequirement {
-  const SpacingRequirement({
-    required this.requiredMm,
-    required this.byBarMm,
-    required this.byAggregateMm,
-    required this.byBundleMm,
-    required this.betweenRowsMm,
-    required this.governing,
-    required this.review,
-    required this.note,
-  });
 
-  final double requiredMm;
-  final double byBarMm;
-  final double byAggregateMm;
-  final double byBundleMm;
 
-  /// The gap between one row of bundles and the next - b of the same figure.
-  /// Zero for single bars, where there is no row of bundles to measure to.
-  final double betweenRowsMm;
 
-  /// Which term governs: the bar, the aggregate, or the bundle's own term.
-  final String governing;
-
-  /// True where a term could not be computed, so the answer is not a verdict.
-  final bool review;
-  final String note;
-
-  static const String clause = '7-3-3-1';
-
-  /// The printed page is the reference; the PDF page goes beside it.
-  static const String page = 'p.7-6';
-}
-
-SpacingRequirement spacingRequirement({
-  required double barDiaMm,
-  required double nominalMaxAggMm,
-  bool bundle = false,
-  double bundleEquivalentMm = 0,
-}) {
-  final byBar = barDiaMm;
-  final byAgg = 1.5 * nominalMaxAggMm;
-  // A bundle has TWO printed gaps, not one, and the direction is what tells
-  // them apart: figure (7-2) under cl. 7-3-3-1, printed p.7-6, puts a between
-  // two bundles along the row and b between one row of bundles and the next.
-  //   a = the greater of the bundle's equivalent diameter phi-e, 1.5 x the
-  //       nominal maximum aggregate, and the nominal maximum aggregate + 15 mm.
-  //       phi-e is defined in cl. 4-2-5-1 item و, printed p.4-50 «طول التماسك»;
-  //       the page prints that reference's letter last (4-2-5-1-f) while a
-  //       clause heading prints it first (1-3-3-7), and both are one rule: the
-  //       letter is a level, and where it sits on the line is the page's
-  //       typography and not the number.
-  //   b = the greater of the largest single bar's diameter, phi-e, and 1.5 x
-  //       the nominal maximum aggregate.
-  // The +15 mm is on the AGGREGATE, never on a bar diameter, and the bar
-  // diameter is not one of a's terms at all - it is b's. This function used to
-  // take the largest of both gaps and the bar diameter as one number, which is
-  // conservative and is not the rule the page prints: for a bundle of 32 mm
-  // bars at a 10 mm aggregate it asked for 32 mm along the row where the page
-  // asks for max(phi-e, 15, 25) = 25.
-  final byBundle = bundle
-      ? math.max(bundleEquivalentMm, nominalMaxAggMm + 15)
-      : 0.0;
-  final betweenRows = bundle
-      ? math.max(byBar, math.max(bundleEquivalentMm, byAgg))
-      : 0.0;
-  // The in-row check is a. b is carried for the row-to-row check and printed
-  // with it, because a bundle that passes along the row can still be too tight
-  // between rows.
-  final terms = bundle ? <double>[byAgg, byBundle] : <double>[byBar, byAgg];
-  final required = terms.reduce(math.max);
-
-  final String governing;
-  if (bundle && byBundle >= required - 1e-9) {
-    governing = bundleEquivalentMm > 0 && bundleEquivalentMm >= required - 1e-9
-        ? 'القطر المكافئ للحزمة'
-        : 'حد الحزمة (المقاس + ١٥ مم)';
-  } else if (byAgg >= required - 1e-9) {
-    governing =
-        'مقاس الركام (مرة ونصف ${_mm(nominalMaxAggMm)} = ${_mm(byAgg)})';
-  } else {
-    governing = 'قطر السيخ (${_mm(byBar)})';
-  }
-
-  final review = bundle && bundleEquivalentMm <= 0;
-  final note = review
-      ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_mm(required)} من الشرطين المعلومين '
-            'فقط — الحكم مراجعة حتى يتقرأ'
-      : bundle
-      ? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
-            '${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
-      : 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
-            'الحاكم $governing';
-
-  return SpacingRequirement(
-    requiredMm: _ceilRequirement(required),
-    byBarMm: byBar,
-    byAggregateMm: byAgg,
-    byBundleMm: byBundle,
-    betweenRowsMm: betweenRows,
-    governing: governing,
-    review: review,
-    note: note,
-  );
-}
 
 /// One way to make a section pour: what to change, the number it lands on, and
 /// why that change and not another.

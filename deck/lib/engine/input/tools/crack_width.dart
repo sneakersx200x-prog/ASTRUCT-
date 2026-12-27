@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../../design/slab/slab_deflection.dart' show fctrNmm2;
+import 'concrete_strength.dart' show fctrNmm2;
 
 // Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشريخ» (p.4-66 to p.4-70).
 // The equations sit under 2-3-4-2-3 «أسس اختيار العوامل التي تؤثر على التحكم

@@ -15,7 +15,7 @@
 // against a 20 mm aggregate nobody entered is a check about another building.
 import 'dart:math' as math;
 
-import '../../design/aggregate/aggregate_engine.dart';
+import 'spacing_requirement.dart';
 
 /// A length as the schedules print it: whole millimetres, one decimal below.
 String mmText(double v) =>

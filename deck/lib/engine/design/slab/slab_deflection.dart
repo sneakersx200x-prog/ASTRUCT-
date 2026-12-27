@@ -20,6 +20,10 @@
 library;
 
 import 'dart:math' as math;
+
+import '../../input/tools/concrete_strength.dart';
+
+export '../../input/tools/concrete_strength.dart';
 import '../../input/tools/ec_modulus.dart';
 
 /// The deflection limits of pp. 4-63 and 4-64, each with the equation that
@@ -81,8 +85,6 @@ const DeflectionLimit kLimitAfterFinishesFree = DeflectionLimit(
 /// Eq [4-71-b] 0.6 sqrt(fcu) N/mm2 for f_y <= 500 N/mm2, and Eq [4-71-c]
 /// 0.37 sqrt(fcu) N/mm2 for f_y > 500 N/mm2. The 500 is the clause's own
 /// boundary between them, not a figure this code chose.
-double fctrNmm2({required double fcu, required double fy}) =>
-    (fy <= 500 ? 0.6 : 0.37) * math.sqrt(fcu);
 
 /// Eq 4-71-a: the cracking moment, in N.mm, from a section whose second moment
 /// of area is [igMm4] and whose tension fibre is [ytMm] from the centroid.

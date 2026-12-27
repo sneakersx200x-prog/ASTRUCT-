@@ -1,5 +1,5 @@
 import 'language.dart';
-import '../../design/punching/punching_engine.dart';
+import '../../results/punch_state.dart';
 
 // One dictionary, one function. Every visible string that is not an engineering
 // symbol goes through tr(); engineering symbols and units stay as they are,

@@ -11,7 +11,7 @@
 // transcribed for every element. A bar length that quietly carried a guessed Ld
 // would be worse than a bar length that says it stops at the support.
 
-import '../../design/aggregate/aggregate_engine.dart' show spacingRequirement;
+import 'spacing_requirement.dart' show spacingRequirement;
 
 // ---- anchorage and laps, cl. 4-2-5 ----------------------------------------
 // Transcribed from ECP 203-2025:
