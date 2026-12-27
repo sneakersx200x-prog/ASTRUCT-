@@ -1249,9 +1249,12 @@ class WallsEngine {
     final qU = i.qU;
     if (qU == null) {
       out.add(
-        const StepValue.notComputed(
+        StepValue.notComputed(
           'shear',
-          'محتاج: Q_u — قوة القص التصميمية (ك.ن). مفيش خانة قص في الشيت، والقيمة من التحليل',
+          pickText(
+            'محتاج: Q_u — قوة القص التصميمية (ك.ن). مفيش خانة قص في الشيت، والقيمة من التحليل',
+            'Needed: Q_u - the design shear force (kN). The sheet has no shear box, and the value comes from the analysis',
+          ),
         ),
       );
     } else {
@@ -1305,9 +1308,12 @@ class WallsEngine {
       );
     } else if (cls < 1 || cls > 4) {
       out.add(
-        const StepValue.notComputed(
+        StepValue.notComputed(
           'cover',
-          'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول 4-13 p.4-72',
+          pickText(
+            'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول 4-13 p.4-72',
+            'The exposure class has to be 1, 2, 3 or 4 - table 4-13 p.4-72',
+          ),
         ),
       );
     } else {
@@ -1340,16 +1346,22 @@ class WallsEngine {
     };
     if (fm == null) {
       out.add(
-        const StepValue.notComputed(
+        StepValue.notComputed(
           'fire',
-          'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول 2-29 p.2-41',
+          pickText(
+            'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول 2-29 p.2-41',
+            'Needed: the fire resistance period in minutes (30, 60, 90, 120, 180, 240) - table 2-29 p.2-41',
+          ),
         ),
       );
     } else if (!durations.contains(fm)) {
       out.add(
-        const StepValue.notComputed(
+        StepValue.notComputed(
           'fire',
-          'المدة لازم واحدة من أعمدة جدول 2-29: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
+          pickText(
+            'المدة لازم واحدة من أعمدة جدول 2-29: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
+            'The period has to be one of the columns of table 2-29: 30, 60, 90, 120, 180, 240 minutes',
+          ),
         ),
       );
     } else {
@@ -1367,7 +1379,10 @@ class WallsEngine {
         out.add(
           StepValue.notComputed(
             'fire',
+            pickText(
             'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من ٠٫٤٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
+            'Table 2-29 does not allow a wall whose reinforcement ratio is under 0.4% at ${durAr[fm]} - there is no thickness in the table',
+          ),
           ),
         );
       } else {
