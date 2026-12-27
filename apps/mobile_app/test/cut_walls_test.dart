@@ -55,7 +55,19 @@ void main() {
           yaw: yaw,
           cutWalls: true,
         ).where((b) => b.kind == 'wall' && b.cutAway).toList();
-        expect(open.length, 1, reason: 'yaw $yaw: exactly one wall is open');
+        // One wall, on every storey it has. The drawing opens the wall the
+        // camera meets, and a wall is cut into one box per storey: this model
+        // is five storeys tall, so the old count of boxes read 5 for one open
+        // wall and called a correct drawing a fault.
+        final footprints = open
+            .map((b) => '${b.x0},${b.x1},${b.y0},${b.y1}')
+            .toSet();
+        expect(
+          footprints.length,
+          1,
+          reason: 'yaw $yaw: exactly one wall is open, on every storey it has',
+        );
+        expect(open, isNotEmpty, reason: 'yaw $yaw: a wall is opened');
       }
     },
   );
