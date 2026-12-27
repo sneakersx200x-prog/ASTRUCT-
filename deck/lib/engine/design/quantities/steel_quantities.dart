@@ -41,6 +41,12 @@ import '../schedule/schedule_engine.dart';
 import '../slab/slab_schedule.dart' show SlabBarRow;
 import '../slab/slab_two_way.dart';
 
+/// The thickness the sheet designs its slab at, mm: `Slabs!U24` = 134.529
+/// rounded to the 10 mm above it. It is used for one thing - weighing the same
+/// panels at the sheet's thickness so the bill can say how much of the
+/// difference is the method and how much is the slab being thinner.
+const double kSheetSlabThicknessMm = 140;
+
 /// The five things a reinforcement bill shows apart.
 enum SteelItem { main, stirrups, laps, anchorage, waste }
 
@@ -105,6 +111,8 @@ class SheetMethodLine {
     required this.executionKg,
     required this.sheetMethodKg,
     required this.note,
+    this.executionAtSheetThicknessKg,
+    this.sheetMethodAtSheetThicknessKg,
   });
 
   final String element;
@@ -125,6 +133,44 @@ class SheetMethodLine {
 
   /// The difference, kg: what the two measures disagree by.
   double get differenceKg => executionKg - sheetMethodKg;
+
+  /// The same panels at the sheet's own thickness, cut the bill's way: what the
+  /// execution line would be if only the thickness followed the sheet. Null when
+  /// the caller did not design the second set.
+  ///
+  /// It splits one number into the two that make it: [methodDifferenceKg] is
+  /// what the length rule adds over the area formula at this thickness, and
+  /// [thicknessDifferenceKg] is what the thinner slab costs in steel. A reader
+  /// asking "why 3,196 kg" gets both halves instead of one lump.
+  final double? executionAtSheetThicknessKg;
+
+  /// The same formula at the sheet's own thickness: what the sheet's figure is
+  /// on these panels. With it the whole difference against the sheet splits in
+  /// two without a remainder.
+  final double? sheetMethodAtSheetThicknessKg;
+
+  /// The method's share: the length rule against the area formula, measured at
+  /// the sheet's thickness so the thickness is not counted twice.
+  double get methodDifferenceKg {
+    final c = executionAtSheetThicknessKg;
+    final d = sheetMethodAtSheetThicknessKg;
+    if (c == null || d == null) return differenceKg;
+    return c - d;
+  }
+
+  /// The thickness's share: what cutting the same panels at the sheet's
+  /// thickness saves in steel.
+  double? get thicknessDifferenceKg {
+    final at = executionAtSheetThicknessKg;
+    return at == null ? null : executionKg - at;
+  }
+
+  /// The whole difference against the sheet's own figure for this family, when
+  /// both halves are known: the method's share plus the thickness's.
+  double? get sheetDifferenceKg {
+    final d = sheetMethodAtSheetThicknessKg;
+    return d == null ? null : executionKg - d;
+  }
 }
 
 /// A family this building has no design for, and why.
@@ -199,6 +245,8 @@ class SteelQuantities {
     required int storeys,
     List<({String id, TwoWayDesign design})> panels =
         const <({String id, TwoWayDesign design})>[],
+    double? executionAtSheetThicknessKg,
+    double? sheetMethodAtSheetThicknessKg,
   }) {
     final out = <SteelRow>[];
     final missing = <SteelGap>[];
@@ -436,6 +484,8 @@ class SteelQuantities {
           element: 'Slabs',
           executionKg: executionSlabs,
           sheetMethodKg: sheetKg,
+          executionAtSheetThicknessKg: executionAtSheetThicknessKg,
+          sheetMethodAtSheetThicknessKg: sheetMethodAtSheetThicknessKg,
           note:
               'the execution line is cut lengths: 0.75 Ld hooked at each end of a '
               'bottom bar and 0.25 L + 0.15 m past each support on a top bar; the '

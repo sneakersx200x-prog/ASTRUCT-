@@ -18,6 +18,8 @@ import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
+import '../slab/slab_panels_for_model.dart';
+import '../slab/slab_schedule.dart';
 import '../slab/slab_two_way.dart';
 import 'concrete_quantities.dart';
 import 'steel_quantities.dart';
@@ -212,6 +214,38 @@ class QuantityBoard {
       ],
     );
 
+    // The what-if the comparison line needs: the same panels at the sheet's own
+    // thickness, cut the bill's way. It is a second design on purpose, and it is
+    // never added to the bill - it exists so the difference between the two
+    // measures can be split into the method and the thickness.
+    double? executionAtSheetThickness;
+    double? sheetMethodAtSheetThickness;
+    if (panels.isNotEmpty) {
+      final atSheet = slabPanelsForModel(
+        model,
+        thicknessOverrideMm: kSheetSlabThicknessMm,
+      );
+      var kg = 0.0;
+      for (final panel in atSheet.panels) {
+        for (final r in slabBarSchedule(panel.design)) {
+          kg += r.weightKg;
+        }
+      }
+      executionAtSheetThickness = kg * storeys;
+      var formulaKg = 0.0;
+      for (final panel in atSheet.panels) {
+        final d = panel.design;
+        formulaKg +=
+            (d.asPosShort +
+                d.asPosLong +
+                0.4 * (d.asNegShort + d.asNegLong)) *
+            0.00785 *
+            d.shortSpan *
+            d.longSpan;
+      }
+      sheetMethodAtSheetThickness = formulaKg * storeys;
+    }
+
     final steel = SteelQuantities.of(
       model: model,
       columns: columns,
@@ -220,6 +254,8 @@ class QuantityBoard {
       pileCap: pileCap,
       storeys: storeys,
       panels: panels,
+      executionAtSheetThicknessKg: executionAtSheetThickness,
+      sheetMethodAtSheetThicknessKg: sheetMethodAtSheetThickness,
       // The grade the laps are measured against. Absent is not an error here:
       // the tension lap of cl 4-2-5-4-1 does not read it.
       fy: model.inputs.number('slab', 'fy', 0),
@@ -255,13 +291,23 @@ class QuantityBoard {
             label: tr("{0}, the sheet's method").replaceFirst('{0}', tr(c.element)),
             unit: 'kg',
             amount: c.sheetMethodKg,
-            source:
-                'the same design by the sheet\'s formula; execution is '
-                '${c.ratio.toStringAsFixed(2)} x this line, a difference of '
-                '${c.differenceKg.toStringAsFixed(1)} kg',
+            source: _comparisonNote(c),
             isComparison: true,
           ),
         ],
+        // A family the engine does not design at all, printed so its absence is
+        // a line with a reason rather than a hole in the total.
+        QuantityLine(
+          id: 'steel_tie_beams',
+          label: tr('Tie beams'),
+          unit: 'kg',
+          amount: null,
+          source: 'not designed',
+          missing:
+              'the engine designs no tie beam: the model has no such family, so '
+              'no steel is counted for one. The sheet carries 622.50 kg for its '
+              'tie beams, and that is the whole of this line',
+        ),
         for (final gap in steel.missing)
           QuantityLine(
             id: 'steel_missing_${gap.element.toLowerCase()}',
@@ -414,6 +460,25 @@ class QuantityBoard {
       sum += p;
     }
     return any ? sum : null;
+  }
+
+  /// What the two measures disagree by, and how much of it is the method and
+  /// how much is the slab being thinner than the sheet's.
+  static String _comparisonNote(SheetMethodLine c) {
+    final method = c.methodDifferenceKg;
+    final thickness = c.thicknessDifferenceKg;
+    final whole = c.sheetDifferenceKg;
+    final split = thickness == null || whole == null
+        ? ''
+        : ' Against the sheet\'s formula at the sheet\'s own thickness the difference is '
+              '${whole.toStringAsFixed(1)} kg, and it splits in two without a '
+              'remainder: ${method.toStringAsFixed(1)} kg is the length rule and '
+              '${thickness.toStringAsFixed(1)} kg is the slab being thinner than '
+              'the sheet\'s ${kSheetSlabThicknessMm.toStringAsFixed(0)} mm (the '
+              'clause gives 130 where the sheet took 140).';
+    return 'the same design by the sheet\'s formula at this thickness; execution '
+        'is ${c.ratio.toStringAsFixed(2)} x this line, a difference of '
+        '${c.differenceKg.toStringAsFixed(1)} kg.$split';
   }
 
   /// Where one item of the steel comes from, in words. Each sentence names the

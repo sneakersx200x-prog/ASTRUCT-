@@ -63,7 +63,11 @@ class SlabPanels {
 /// [barMm] is the bar the effective depth is taken with before the schedule
 /// chooses one; it is the smallest bar the schedule carries, so the depth is
 /// the conservative one.
-SlabPanels slabPanelsForModel(BuildingModel model, {double? barMm}) {
+SlabPanels slabPanelsForModel(
+  BuildingModel model, {
+  double? barMm,
+  double? thicknessOverrideMm,
+}) {
   final missing = <String>[];
   final refused = <String>[];
 
@@ -123,6 +127,7 @@ SlabPanels slabPanelsForModel(BuildingModel model, {double? barMm}) {
         barMm: bar,
         shortContinuity: xIsShort ? xContinuous : yContinuous,
         longContinuity: xIsShort ? yContinuous : xContinuous,
+        thicknessOverrideMm: thicknessOverrideMm,
       );
       final id = 'S${panels.length + 1}';
       if (design == null) {

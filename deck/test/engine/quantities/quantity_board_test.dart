@@ -219,6 +219,17 @@ void main() {
       expect(comparison.sheetMethodKg, closeTo(10202.3, 0.5));
       expect(comparison.ratio, closeTo(1.31, 0.01));
       expect(comparison.differenceKg, closeTo(3196.0, 1.0));
+      // The whole difference against the sheet's formula splits in two, and
+      // the two halves are the whole: the method, then the thickness.
+      final method = comparison.methodDifferenceKg;
+      final thickness = comparison.thicknessDifferenceKg!;
+      expect(method, closeTo(3023.1, 1.0));
+      expect(thickness, closeTo(1657.6, 1.0));
+      expect(
+        method + thickness,
+        closeTo(comparison.sheetDifferenceKg!, 1.0),
+        reason: 'the split has no remainder',
+      );
       final section = board.sectionById('steel')!;
       expect(section.comparisons.length, 2);
       expect(
@@ -410,6 +421,14 @@ void main() {
       final cap = board.concrete.byId('pile_cap')!;
       expect(cap.designed, isFalse);
       expect(cap.missing, isNotNull);
+      // A family the engine does not design at all: its own line, with the
+      // sheet's figure named, so a negative in the comparison has a reason.
+      final ties = board
+          .sectionById('steel')!
+          .parts
+          .firstWhere((l) => l.id == 'steel_tie_beams');
+      expect(ties.amount, isNull);
+      expect(ties.missing, contains('622.50'));
     });
 
     test('a bill with nothing designed has no totals at all', () {
