@@ -1271,7 +1271,14 @@ class ColumnsDesign {
       final bv = 2 * bt + 2 * bu - 4;
       // The sheet's own floor, BX = MAX(BV, CEILING(0.008*AP*AQ/(PI*d^2/4),2)):
       // 0.8% of the gross section whatever the load, rounded up to an even
-      // number of bars. The engine's minimum was 0.8% of the axial formula and
+      // number of bars.
+      //
+      // SOURCE: the sheet's practice, not a clause. The workbook carries the
+      // number in its own constants - c_mu_min 0.008, c_mu_active 0.006 in
+      // «جداول Tables» - and prints BX from it, but no clause number and page
+      // have been read for it here, so it is recorded the way the moment factors
+      // are: the sheet's rule, taken as it stands, and named as such. It is not
+      // offered as a code requirement, and it is not to be quoted as one. The engine's minimum was 0.8% of the axial formula and
       // 0.6% of the section (muActive), neither of which is 0.8% of the
       // section: on a 500x500 that is 0.008*250000 = 2 000 mm2, ten 16 mm bars
       // against the eight it was picking, which is where most of the 0.71 t the
