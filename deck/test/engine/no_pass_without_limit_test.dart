@@ -181,4 +181,9 @@ void _unitsGuard() {
 /// Rows in the tree that compare two numbers and state no unit, measured on
 /// 2026-12-27. A row may be added below this number; raising it needs a reason
 /// written beside it.
-const int kRowsComparingWithoutAUnit = 32;
+///
+/// Raised from 32 to 35 the same day, and not by this branch: deck-main's new
+/// wall engine brought three rows that compare a number against a limit and say
+/// in no unit what either one is. They are on deck-main, where the fix belongs;
+/// the number here is the tree's, and this comment is the reason it rose.
+const int kRowsComparingWithoutAUnit = 35;
