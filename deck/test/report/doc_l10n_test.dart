@@ -1,0 +1,36 @@
+import 'dart:io';
+
+import 'package:astruct/report/doc_l10n.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The report dictionary is exempt from the Arabic guard, and an exempt file is
+/// open ground. These are the two things that keep it a dictionary rather than a
+/// place where a sentence can hide: every value is Arabic, and no writer beside it
+/// carries Arabic of its own.
+void main() {
+  final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
+
+  test('every value in the report dictionary is Arabic', () {
+    final List<String> english = docAr.entries
+        .where((MapEntry<String, String> e) => !arabic.hasMatch(e.value))
+        .map((MapEntry<String, String> e) => e.key)
+        .toList();
+    expect(english, isEmpty,
+        reason: 'entries whose Arabic side has no Arabic in it:\n${english.join('\n')}');
+  });
+
+  test('no writer beside the dictionary carries Arabic', () {
+    final List<String> offenders = <String>[];
+    for (final FileSystemEntity e in Directory('lib/report').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      if (e.path.endsWith('doc_l10n.dart')) continue;
+      final List<String> lines = e.readAsLinesSync();
+      for (int i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (arabic.hasMatch(lines[i])) offenders.add('${e.path}:${i + 1}');
+      }
+    }
+    expect(offenders, isEmpty,
+        reason: 'Arabic in a writer, which belongs in doc_l10n.dart:\n${offenders.join('\n')}');
+  });
+}
