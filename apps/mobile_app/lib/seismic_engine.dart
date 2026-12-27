@@ -2129,14 +2129,17 @@ extension SeismicRun on SeismicActions {
 
     if (!thetaKnown) {
       gates.add(
-        const SeismicGate(
+        SeismicGate(
           clause: '8-8-2-2',
           page: 'p.150',
           printed: 'θ = P_tot d_r / (V_tot h) لكل الأدوار',
           message:
-              'الإزاحة المرنة لكل دور (d_e) مش مدخلة، فـθ مش محسوب. '
+              pickText(
+            'الإزاحة المرنة لكل دور (d_e) مش مدخلة، فـθ مش محسوب. '
               'الحد ده هو اللي بيقول إذا كان المنشأ مسموح أصلاً (θ > 0.30 ممنوع)، '
               'ومفيش قص قاعدي بيتسلّم من غير θ.',
+            'The elastic displacement of each storey (d_e) is not entered, so θ is not computed. This limit is what says whether the structure is permitted at all (θ > 0.30 is not), and no base shear is handed over without θ.',
+          ),
           codeRefusal: false,
         ),
       );
@@ -2290,11 +2293,14 @@ extension SeismicRun on SeismicActions {
       // factor of two, and the one a building of unreinforced masonry needs is
       // the one a default would not pick.
       notes.add(
-        'حد الحركة النسبية مش محسوب: نوع العناصر غير الإنشائية مش مدخل. '
+        pickText(
+            'حد الحركة النسبية مش محسوب: نوع العناصر غير الإنشائية مش مدخل. '
         '8-8-3-2 ص153 بيدي تلات حدود — 0.0050 h للقصفة الملاصقة، 0.0075 h '
         'للمطاولة، 0.010 h للمثبتة — والحد الأقل هو اللي بيحكم مبنى فيه طوب '
         'غير مسلح. الحركة المحسوبة ${_n(worstDrift * 1000, 2)} مم، ومفيش حد '
         'افتراضي هنا.',
+            'The drift limit is not computed: the type of non-structural elements is not entered. 8-8-3-2 p.153 gives three limits - 0.0050 h for brittle finishes, 0.0075 h for ductile ones, 0.010 h for elements fixed to the frame - and the lowest governs a building with unreinforced masonry. The computed drift is ${_n(worstDrift * 1000, 2)} mm, and there is no default limit here.',
+          ),
       );
     }
 
@@ -2318,8 +2324,11 @@ extension SeismicRun on SeismicActions {
     final b = i.planWidthM;
     if (b == null) {
       notes.add(
-        'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
+        pickText(
+            'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
         'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
+            'Overturning and sliding are not computed: the plan dimension in the direction of the force (B) is not entered. Clause 8-8-2-4 p.151 asks for both checks under the 8-5 combinations, so this is a gap in the output and not a pass.',
+          ),
       );
     } else {
       final deadTotal = i.storeys.fold<double>(0, (s, e) => s + e.deadKN);
@@ -2342,8 +2351,11 @@ extension SeismicRun on SeismicActions {
       );
       if (i.frictionCoefficient == null) {
         notes.add(
-          'الانزلاق محسوب بقوة احتكاك صفر: معامل الاحتكاك مش مدخل. '
+          pickText(
+            'الانزلاق محسوب بقوة احتكاك صفر: معامل الاحتكاك مش مدخل. '
           'البند بيطلب الفحص ومابيديش معامل، فالمعامل مدخل المستخدم مش افتراض.',
+            'Sliding is computed with a friction force of zero: the friction coefficient is not entered. The clause asks for the check and gives no coefficient, so the coefficient is the user\'s input and not an assumption.',
+          ),
         );
       }
       final ro = stability.requiredOverturning;
