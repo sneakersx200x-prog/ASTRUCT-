@@ -328,7 +328,7 @@ Widget _dashboard() {
   // When the project holds no soil there is no footing design at all, and the
   // card says so rather than printing the sample's numbers or a zero.
   final footingDesign = footingsForModel(
-    covers: coverInputsFromAppState(),
+    columnCovers: coverInputsFromAppState(),
     model,
     config: footingsConfigFromAppState(),
     lateralCases: AppState.instance.lateralCasesForFrame,
