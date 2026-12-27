@@ -107,3 +107,15 @@ This is the number the crack-width row has been refusing for: 4-3-2 needs the
 steel stress in the cracked section, that needs E_c, and E_c had no source.
 For f_cu = 25, E_c = 4400 × 5 = **22000 N/mm²**. Nothing here is a default -
 the clause gives one formula and the sheet carries the f_cu it was applied at.
+
+## Two rules the code's own layout teaches
+
+* **A clause that defines a thing does not necessarily print its value.** 2-5-5-2
+  defines the steel's modulus and prints table 2-7's minimum properties; the
+  number is not there, and it is not in table 2-8 either. The definition and the
+  value live in different places, so a search that stops at the definition comes
+  back saying "no value" about a code that has one.
+* **A page number is a reading, not a calculation.** The printed page is
+  `page-chapter`, the PDF offset moves at every chapter, and a flat offset sends
+  you to a different chapter's page with the right-looking number on it. Open the
+  page and check its footer before citing anything on it.
