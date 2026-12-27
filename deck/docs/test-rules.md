@@ -35,3 +35,14 @@ A guard that reads escaped source (`\'`, `\u200E`) and compares it with a decode
 dictionary key reports correct entries as missing. Decode first, then compare.
 The same rule applies to Dart string concatenation: two adjacent literals are one
 key, and a scanner that reads only the first line invents missing keys.
+
+## A reference keeps Latin digits; a value takes the reader's
+
+«جدول 2-25» is a heading the reader finds by the shape printed in the code, so
+its digits stay Latin and the run is isolated (`\u2066…\u2069`) so the dash
+between two numbers cannot be reordered. «٢٥ مم» is a quantity and follows the
+reader's digits. Build a reference with `ref()` in
+`lib/engine/input/text/reference.dart`; the rule is enforced by
+`test/l10n/reference_digits_guard_test.dart`, with the deck's 16 existing
+offenders recorded in `test/l10n/reference_digits_baseline.txt` as a ratchet
+that only comes down.
