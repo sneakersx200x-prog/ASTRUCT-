@@ -14,22 +14,25 @@ void main() {
   final entry = RegExp(r"^  '((?:[^'\\]|\\.)*)'\s*:", multiLine: true);
   final arabic = RegExp('[\u0600-\u06FF]');
 
-  test('no dictionary key starts with Arabic', () {
+  test('the only Arabic left in keys is a clause address', () {
+    // An address prints untranslated: جدول 2-28, item ب, [4-56-هـ]. Anything
+    // else in Arabic inside a key is displayed text that will break when the
+    // Arabic is edited.
+    final address = RegExp(
+      '(جدول\\s*[0-9\u0660-\u0669\\u2066-\\u2069\\s-]+)'
+      '|(item\\s+[\u0621-\u064A])'
+      '|(\\[[0-9-]+-[\u0621-\u064A])',
+    );
     final bad = <String>[];
     for (final m in entry.allMatches(source)) {
       final key = m.group(1)!;
-      if (RegExp('^\\s*[\u0600-\u06FF]').hasMatch(key)) bad.add(key);
+      if (!arabic.hasMatch(key)) continue;
+      // A tatweel and Arabic-Indic digits are part of an address, not words.
+      final rest = key
+          .replaceAll(address, '')
+          .replaceAll(RegExp('[\u0640\u0660-\u0669]'), '');
+      if (arabic.hasMatch(rest)) bad.add(key);
     }
-    expect(
-      bad,
-      isEmpty,
-      reason:
-          'these keys are Arabic text used as keys; keep an English key and '
-          'put the Arabic in the value:\n${bad.map((k) => '  $k').join('\n')}',
-    );
+    expect(bad, isEmpty, reason: 'Arabic that is not an address:\n$bad');
   });
-
-  // A parenthetical Arabic term inside an English key - (أصل تفصيل) - is not a
-  // key written in Arabic, so it is not this guard's business; the three that
-  // carry one are reported to the maintainer rather than rewritten here.
 }
