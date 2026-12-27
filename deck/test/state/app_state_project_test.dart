@@ -56,6 +56,8 @@ void main() {
     made.setValue('model', 'ySpans', <double>[5, 5]);
     made.setValue('model', 'floors', 3);
     made.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
+    made.setValue('model', 'columnSideM', 0.50);
+    made.setValue('model', 'beamWidthM', 0.25);
     made.setValue('model', 'slabThicknessM', 0.16);
     expect((await writer.saveProject()).ok, isTrue);
 
@@ -131,7 +133,9 @@ void main() {
     made.setValue('model', 'ySpans', <double>[5, 5]);
     expect((await writer.saveProject()).ok, isTrue);
 
-    expect(writer.modelGap, 'storeyHeights');
+    expect(writer.modelGaps, contains('storeyHeights'));
+    expect(writer.modelGaps, contains('columnSideM'));
+    expect(writer.modelGaps, contains('slabThicknessM'));
     expect(writer.model, isNull);
     expect(made.numbers('model', 'storeyHeights', const <double>[]), isEmpty);
     expect(made.modules['model'].toString().contains('3.1'), isFalse);

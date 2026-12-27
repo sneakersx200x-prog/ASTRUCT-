@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/inputs/floors_section.dart';
+import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -71,6 +72,26 @@ void main() {
     await tester.pumpWidget(_app(SoilSection(project: Project(name: 'فيلا ٣'))));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/inputs_soil_empty.png'));
+  });
+
+  testWidgets('slab screen, engine connected', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    useLanguageForSession('ar');
+    await tester.pumpWidget(_app(SizedBox(
+      height: 812,
+      child: SlabScreen(
+      project: Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{
+          'fcu': 30.0,
+          'fy': 400.0,
+          'cover': 20.0,
+          'barDia': 10.0,
+          'thickness': 140.0,
+        },
+      }),
+    ))));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/inputs_slab.png'));
   });
 
   testWidgets('floors section, storeys that differ', (WidgetTester tester) async {

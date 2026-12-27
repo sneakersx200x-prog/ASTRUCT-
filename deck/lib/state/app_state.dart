@@ -147,37 +147,43 @@ class AppState extends ChangeNotifier {
   BuildingModel? get model {
     final Project? p = _project;
     if (p == null) return null;
+    // Not one of these is filled in when the project does not hold it. Each of
+    // them used to have a default here (1 floor, 0.50 m column, 0.25 m beam,
+    // 0.14 m slab, 3.1 m storey) and a design ran on the app's own building
+    // while the screen said nothing. The gaps are named instead.
+    if (modelGaps.isNotEmpty) return null;
     final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
     final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
-    if (xSpans.isEmpty || ySpans.isEmpty) return null;
     final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
-    // No heights, no model. The storey height is an input like the spans are:
-    // standing in 3.1 m for it designs a building he never described, and the
-    // wall load follows that height. [modelGap] names what is missing so the
-    // screen can say which input it is waiting for.
-    if (heights.isEmpty) return null;
-    final int floors = p.number('model', 'floors', 1).round();
+    final int floors = p.maybeNumber('model', 'floors')!.round();
     return BuildingModel(
       xSpans: xSpans,
       ySpans: ySpans,
       floors: floors < 1 ? 1 : floors,
       storeyHeightM: heights.first,
       storeyHeights: heights,
-      columnSideM: p.number('model', 'columnSideM', 0.50),
-      beamWidthM: p.number('model', 'beamWidthM', 0.25),
-      slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
+      columnSideM: p.maybeNumber('model', 'columnSideM')!,
+      beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
+      slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
     );
   }
 
-  /// Which input the open project is missing before a model exists. Null when
-  /// there is a model. A screen prints this instead of a design.
-  String? get modelGap {
+  /// Every input the open project is missing before a model exists, named. A
+  /// screen prints these instead of a design. A building designed on a default
+  /// column side is a building nobody described, so nothing is filled in here:
+  /// the gap is the answer.
+  List<String> get modelGaps {
     final Project? p = _project;
-    if (p == null) return 'project';
-    if (p.numbers('model', 'xSpans', const <double>[]).isEmpty) return 'spans';
-    if (p.numbers('model', 'ySpans', const <double>[]).isEmpty) return 'spans';
-    if (p.numbers('model', 'storeyHeights', const <double>[]).isEmpty) return 'storeyHeights';
-    return null;
+    if (p == null) return const <String>['project'];
+    final List<String> gaps = <String>[];
+    if (p.numbers('model', 'xSpans', const <double>[]).isEmpty) gaps.add('xSpans');
+    if (p.numbers('model', 'ySpans', const <double>[]).isEmpty) gaps.add('ySpans');
+    if (p.maybeNumber('model', 'floors') == null) gaps.add('floors');
+    if (p.numbers('model', 'storeyHeights', const <double>[]).isEmpty) gaps.add('storeyHeights');
+    if (p.maybeNumber('model', 'columnSideM') == null) gaps.add('columnSideM');
+    if (p.maybeNumber('model', 'beamWidthM') == null) gaps.add('beamWidthM');
+    if (p.maybeNumber('model', 'slabThicknessM') == null) gaps.add('slabThicknessM');
+    return gaps;
   }
 
   /// True when the project holds its own loads. The model's load model is the
