@@ -2364,9 +2364,12 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'overturning',
             text:
-                'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
+                pickText(
+            'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
                 '${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
                 'والحد ${_n(ro, 2)} (8-8-2-4 p.151)',
+            'Overturning: the overturning moment ${_n(otm, 1)} kN·m against a resistance of ${_n(rm, 1)} kN·m (0.90D + S) gives a factor of ${_n(stability.overturningFactor, 2)} against a limit of ${_n(ro, 2)} (8-8-2-4 p.151)',
+          ),
             clause: '8-8-2-4',
             page: 'p.151',
             value: ro == 0 ? 0 : stability.overturningFactor,
@@ -2381,10 +2384,13 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'sliding',
             text:
-                'الانزلاق: قوة أفقية ${_n(sliding, 1)} ك.ن مقابل احتكاك '
+                pickText(
+            'الانزلاق: قوة أفقية ${_n(sliding, 1)} ك.ن مقابل احتكاك '
                 '${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
                 '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
                 '(8-8-2-4 p.151)',
+            'Sliding: a horizontal force of ${_n(sliding, 1)} kN against friction of ${_n(friction, 1)} kN (μ = ${_n(i.frictionCoefficient!, 2)}) gives a factor of ${_n(stability.slidingFactor, 2)} against a limit of ${_n(rs, 2)}',
+          ),
             clause: '8-8-2-4',
             page: 'p.151',
             value: rs == 0 ? 0 : stability.slidingFactor,
@@ -2398,14 +2404,20 @@ extension SeismicRun on SeismicActions {
     final profile = i.soilLayers;
     final v30 = profile == null ? null : vs30(profile);
     if (v30 != null) {
+      // The symbol carries a comma of its own, and the guard that reads a pair
+      // splits at the first comma: kept out of the literal, both halves parse.
+      const vs30Label = 'V_S,30';
       steps.add(
         SeismicStep(
           'vs30',
-          'V_S,30 = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} م/ث على ${profile!.length} '
-              'طبقة (8-1 p.116)'
-              '${profile.last.isRock ? " · الطبقة الأخيرة صخرية: خمسة أمتار منها بس محسوبة" : ""}',
-          clause: '8-4-1-1',
-          page: 'p.116',
+          pickText(
+            '$vs30Label = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} م/ث على '
+                '${profile!.length} طبقة (8-1 p.116)'
+                '${profile.last.isRock ? " · الطبقة الأخيرة صخرية: خمسة أمتار منها بس محسوبة" : ""}',
+            '$vs30Label = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} m/s over '
+                '${profile!.length} layers (8-1 p.116)'
+                '${profile.last.isRock ? " · the last layer is rock: only five metres of it are counted" : ""}',
+          ),
         ),
       );
     } else if (profile != null) {
@@ -2417,10 +2429,16 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'spectrum',
-        'S = ${_n(factors.s, 3)} · T_B = ${_n(factors.tb, 2)} · '
-            'T_C = ${_n(factors.tc, 2)} · T_D = ${_n(factors.td, 2)} — '
-            'النوع (${type == SpectralType.type1 ? "1" : "2"}) وفئة ${soil.name.toUpperCase()} '
-            '(جدول 8-3 p.123)',
+        pickText(
+          'S = ${_n(factors.s, 3)} · T_B = ${_n(factors.tb, 2)} · '
+              'T_C = ${_n(factors.tc, 2)} · T_D = ${_n(factors.td, 2)} — '
+              'النوع (${type == SpectralType.type1 ? "1" : "2"}) وفئة '
+              '${soil.name.toUpperCase()} (جدول 8-3 p.123)',
+          'S = ${_n(factors.s, 3)} · T_B = ${_n(factors.tb, 2)} · '
+              'T_C = ${_n(factors.tc, 2)} · T_D = ${_n(factors.td, 2)} — '
+              'type (${type == SpectralType.type1 ? "1" : "2"}) and soil class '
+              '${soil.name.toUpperCase()} (table 8-3 p.123)',
+        ),
         clause: '8-4-2-2',
         page: 'p.123',
       ),
