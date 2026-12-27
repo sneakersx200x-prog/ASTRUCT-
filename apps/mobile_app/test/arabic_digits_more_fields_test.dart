@@ -80,6 +80,15 @@ void main() {
       250,
       reason: 'the aggregate size typed as ٢٥٠ must store 250 mm',
     );
+
+    // The same box, a fraction: an aggregate size can be 6.5 mm.
+    await tester.enterText(size, '٦٫٥');
+    await tester.pump();
+    expect(
+      AppState.instance.project!.number('aggregate', 'nominalMaxMm', 0),
+      6.5,
+      reason: '٦٫٥ is six and a half, and this box takes a fraction',
+    );
     expect(
       AppState.instance.project!.value<Object?>('aggregate', 'sizeConfirmed'),
       'true',
@@ -161,6 +170,17 @@ void main() {
       250,
       reason: 'the size typed as ٢٥٠ is the size the picker hands back',
     );
+
+    // The picker again, with a fraction in the box.
+    chosen = null;
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('iso-size')), '٦٫٥');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('iso-commit')));
+    await tester.pumpAndSettle();
+    expect(chosen, 6.5, reason: '٦٫٥ in the picker is six and a half');
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('the aggregate screen stores a typed limit', (tester) async {

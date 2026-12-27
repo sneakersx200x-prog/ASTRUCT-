@@ -30,6 +30,58 @@ class _DraftMember {
   MemberLoad? load;
 }
 
+/// Where a member's far end goes when a length is typed into its box.
+///
+/// The number comes from a text field on an Arabic keyboard, so it is read with
+/// parseNumber: ٤٫٥ is four and a half metres, not "not a number". Null means
+/// the box holds no number, or a length too short to draw, and the drawing
+/// stays where it was.
+FrameNode? frameNodeForTypedLength({
+  required FrameNode a,
+  required FrameNode b,
+  required String typed,
+}) {
+  final target = parseNumber(typed);
+  if (target == null) return null;
+  return frameNodeAtLength(a: a, b: b, target: target);
+}
+
+/// The same for an angle in degrees from the +x axis, keeping the length.
+FrameNode? frameNodeForTypedAngle({
+  required FrameNode a,
+  required FrameNode b,
+  required String typed,
+}) {
+  final degrees = parseNumber(typed);
+  if (degrees == null) return null;
+  return frameNodeAtAngle(a: a, b: b, degrees: degrees);
+}
+
+/// The far node of a member drawn [target] metres long from [a] through [b].
+FrameNode? frameNodeAtLength({
+  required FrameNode a,
+  required FrameNode b,
+  required double target,
+}) {
+  final dx = b.x - a.x, dy = b.y - a.y;
+  final len = math.sqrt(dx * dx + dy * dy);
+  if (len < 1e-9 || target <= 0.05) return null;
+  return FrameNode(a.x + dx / len * target, a.y + dy / len * target);
+}
+
+/// The far node of a member of the same length as [a]-[b], turned to [degrees].
+FrameNode? frameNodeAtAngle({
+  required FrameNode a,
+  required FrameNode b,
+  required double degrees,
+}) {
+  final dx = b.x - a.x, dy = b.y - a.y;
+  final len = math.sqrt(dx * dx + dy * dy);
+  if (len < 1e-9) return null;
+  final r = degrees * math.pi / 180;
+  return FrameNode(a.x + len * math.cos(r), a.y + len * math.sin(r));
+}
+
 class FrameView extends StatefulWidget {
   const FrameView({super.key, this.initialMember});
 
@@ -536,33 +588,50 @@ class _FrameViewState extends State<FrameView> {
   /// direction, so the slope the engineer drew is kept.
   void _setLength(int index, double target) {
     final m = _members[index];
-    final a = _nodes[m.i], b = _nodes[m.j];
-    final dx = b.x - a.x, dy = b.y - a.y;
-    final len = math.sqrt(dx * dx + dy * dy);
-    if (len < 1e-9 || target <= 0.05) return;
-    setState(
-      () => _nodes[m.j] = FrameNode(
-        a.x + dx / len * target,
-        a.y + dy / len * target,
-      ),
+    final node = frameNodeAtLength(
+      a: _nodes[m.i],
+      b: _nodes[m.j],
+      target: target,
     );
+    if (node == null) return;
+    setState(() => _nodes[m.j] = node);
+  }
+
+  /// A length typed into the box beside the member.
+  void _setLengthText(int index, String typed) {
+    final m = _members[index];
+    final node = frameNodeForTypedLength(
+      a: _nodes[m.i],
+      b: _nodes[m.j],
+      typed: typed,
+    );
+    if (node == null) return;
+    setState(() => _nodes[m.j] = node);
+  }
+
+  /// An angle typed into the box beside the member.
+  void _setAngleText(int index, String typed) {
+    final m = _members[index];
+    final node = frameNodeForTypedAngle(
+      a: _nodes[m.i],
+      b: _nodes[m.j],
+      typed: typed,
+    );
+    if (node == null) return;
+    setState(() => _nodes[m.j] = node);
   }
 
   /// Turn a member to a typed angle (degrees from the +x axis), keeping its
   /// length. Dragging a node writes the same number.
   void _setAngle(int index, double degrees) {
     final m = _members[index];
-    final a = _nodes[m.i], b = _nodes[m.j];
-    final dx = b.x - a.x, dy = b.y - a.y;
-    final len = math.sqrt(dx * dx + dy * dy);
-    if (len < 1e-9) return;
-    final r = degrees * math.pi / 180;
-    setState(
-      () => _nodes[m.j] = FrameNode(
-        a.x + len * math.cos(r),
-        a.y + len * math.sin(r),
-      ),
+    final node = frameNodeAtAngle(
+      a: _nodes[m.i],
+      b: _nodes[m.j],
+      degrees: degrees,
     );
+    if (node == null) return;
+    setState(() => _nodes[m.j] = node);
   }
 
   Widget _memberControls(Palette p) {
@@ -601,7 +670,7 @@ class _FrameViewState extends State<FrameView> {
               style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: const InputDecoration(isDense: true, suffixText: 'm'),
               onFieldSubmitted: (v) =>
-                  _setLength(_selectedMember!, parseNumber(v) ?? length),
+                  _setLengthText(_selectedMember!, v),
             ),
           ),
           const SizedBox(width: 14),
@@ -624,8 +693,7 @@ class _FrameViewState extends State<FrameView> {
               textDirection: TextDirection.ltr,
               style: TextStyle(color: p.textPrimary, fontSize: 12),
               decoration: const InputDecoration(isDense: true, suffixText: '°'),
-              onFieldSubmitted: (v) =>
-                  _setAngle(_selectedMember!, parseNumber(v) ?? angle),
+              onFieldSubmitted: (v) => _setAngleText(_selectedMember!, v),
             ),
           ),
         ],

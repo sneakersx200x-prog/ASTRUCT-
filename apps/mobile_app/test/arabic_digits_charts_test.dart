@@ -99,5 +99,22 @@ void main() {
           'a section depth typed as ٢٥٠ must be stored as 250 mm; the project '
           'holds $widths',
     );
+
+    // A section can be a half millimetre, and the box takes a fraction.
+    await tester.enterText(field.first, '٦٫٥');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final after = <String, Object?>{
+      for (final e in (AppState.instance.project!.modules['columns'] ??
+              const <String, Object?>{})
+          .entries)
+        if (e.key.endsWith(':b')) e.key: e.value,
+    };
+    expect(
+      after.values,
+      contains(6.5),
+      reason: '٦٫٥ mm is six and a half; the project holds $after',
+    );
   });
 }

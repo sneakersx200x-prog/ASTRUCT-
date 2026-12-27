@@ -35,6 +35,18 @@ import 'truss_model.dart';
 import 'truss_solver.dart';
 import '../number_input.dart' as digits;
 
+/// The per-span load list after one of its boxes is typed into.
+///
+/// The box is a text field on an Arabic keyboard, so the number is read with
+/// parseNumber: ٢٫٥ is two and a half kN/m, not a zero. Text that is not a
+/// number leaves the span's load as it was, and a load is held between zero and
+/// [max] because a negative load is not a load.
+List<double> withSpanLoad(List<double> loads, int index, String typed, {double max = 60}) {
+  final v = digits.parseNumber(typed);
+  if (v == null) return loads;
+  return [...loads]..[index] = v.clamp(0, max);
+}
+
 class InfluenceScreen extends StatefulWidget {
   const InfluenceScreen({
     super.key,
@@ -2138,10 +2150,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     textDirection: TextDirection.ltr,
                     style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                     decoration: const InputDecoration(isDense: true),
-                    onFieldSubmitted: (v) => setState(
-                      () => _deadPer[i] = (digits.parseNumber(v) ?? _deadPer[i])
-                          .clamp(0, 60),
-                    ),
+                    onFieldSubmitted: (v) => setState(() {
+                      _deadPer.setAll(0, withSpanLoad(_deadPer, i, v));
+                    }),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2160,10 +2171,9 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     textDirection: TextDirection.ltr,
                     style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                     decoration: const InputDecoration(isDense: true),
-                    onFieldSubmitted: (v) => setState(
-                      () => _livePer[i] = (digits.parseNumber(v) ?? _livePer[i])
-                          .clamp(0, 60),
-                    ),
+                    onFieldSubmitted: (v) => setState(() {
+                      _livePer.setAll(0, withSpanLoad(_livePer, i, v));
+                    }),
                   ),
                 ),
                 const SizedBox(width: 6),

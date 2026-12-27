@@ -96,5 +96,16 @@ void main() {
       250,
       reason: 'a torsion typed as ٢٥٠ kN.m must be stored as 250',
     );
+
+    // A torsion is not always whole: ٦٫٥ kN.m.
+    await tester.enterText(field.first, '٦٫٥');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      readBeamTorsion(AppState.instance.project!, m.beamLines.first.name)?.tKNm,
+      6.5,
+      reason: '٦٫٥ kN.m is six and a half',
+    );
   });
 }
