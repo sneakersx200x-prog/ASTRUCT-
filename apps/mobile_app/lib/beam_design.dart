@@ -213,6 +213,7 @@ class BeamDesign {
     required this.fireLine,
     required this.assumptions,
     this.torsion,
+    this.sectionResult,
     this.sideBarsPerFace = 0,
     this.sideBarDiaMm = 0,
     this.sideBarSpacingMm = 0,
@@ -383,6 +384,12 @@ class BeamDesign {
   /// [SeismicStirrupLimits.note] either way, so "nobody said" and "not seismic"
   /// and "no links needed" never look alike.
   final SeismicStirrupLimits? seismicStirrups;
+
+  /// The section the engine chose, when it chose one. The flange
+  /// conditions of cl 6-3-1-9 are computed on it and shown nowhere else,
+  /// so the verification tab reads them from here instead of recomputing
+  /// them. Null when the engine refused the line: there is no section.
+  final BeamResult? sectionResult;
 
   /// The clause's own sentence for this row, never empty.
   String get seismicLine =>
@@ -884,6 +891,7 @@ BeamDesign designBeamLine(
   }
 
   return BeamDesign(
+    sectionResult: chosen,
     torsion: chosen.torsion,
     sideBarsPerFace: chosen.sideBarsPerFace,
     sideBarDiaMm: chosen.sideBarDiaMm,

@@ -420,7 +420,13 @@ class _BeamsScreenState extends State<BeamsScreen> {
         ],
       ),
       const SizedBox(height: Space.md),
-      VerificationTab(sheet: beamVerification(picked.$2.design)),
+      VerificationTab(
+        sheet: beamVerification(
+          picked.$2.design,
+          flanges:
+              picked.$2.design.sectionResult?.flangeConditions ?? const [],
+        ),
+      ),
     ];
   }
 }
