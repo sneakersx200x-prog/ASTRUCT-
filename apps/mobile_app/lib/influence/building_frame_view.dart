@@ -298,6 +298,21 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           const SizedBox(height: 6),
           _memberTable(p, bf, s),
         ]),
+        // The two loads, side by side: what this frame carries and what the
+        // beam design sizes on. The numbers, not advice - a warning that says
+        // "do not compare" while the two differ by a few per cent teaches a
+        // reader to ignore warnings.
+        if (frameLoadLine(bf) case final line?)
+          _card(p, [
+            Text(
+              line,
+              style: TextStyle(
+                color: p.textSecondary,
+                fontSize: 10,
+                height: 1.5,
+              ),
+            ),
+          ]),
         _ilCard(p, colors, bf, s),
         _card(p, [
           Text(
@@ -545,4 +560,20 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
       children: children,
     ),
   );
+}
+
+
+/// The load line the frame screen prints: what this frame's beams carry, what
+/// the beam design sizes on, and the ratio between them. Pure, so a test can
+/// hold the words to the engines' own numbers.
+String? frameLoadLine(BuildingFrame bf) {
+  if (bf.spanTotal <= 0) return null;
+  final frameLoad = bf.perFloorKN / bf.spanTotal;
+  final designLoad = bf.designLoadKNm;
+  if (designLoad == null) return null;
+  final ratio = frameLoad == 0 ? null : designLoad / frameLoad;
+  return 'حمل الكمرة على الخط ده: الإطار شايل الجانب القصّي '
+      'Q = ${frameLoad.toStringAsFixed(2)} ك.ن/م. والكمرة بتتصمم على الجانب '
+      'العزمي P + وزن الحيطة والوزن الذاتي = ${designLoad.toStringAsFixed(2)} '
+      'ك.ن/م${ratio == null ? '' : ' (×${ratio.toStringAsFixed(2)})'}.';
 }

@@ -53,7 +53,3 @@ Future<ReleaseCheck> checkForLatestRelease({ReleaseFetcher? fetch}) async {
     return const ReleaseCheck.failed(CheckFailure.malformed);
   }
 }
-
-/// The newest published release, or null when the app could not find out.
-Future<ReleaseInfo?> latestRelease() async =>
-    (await checkForLatestRelease()).release;
