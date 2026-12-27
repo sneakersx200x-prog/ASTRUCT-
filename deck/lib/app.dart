@@ -5,6 +5,14 @@ import 'splash/splash_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
+/// The app's navigator, held here so the launch half of the update check can
+/// put its notice in front of whatever screen is up.
+///
+/// The check runs from `main`, before the first frame, and a notice that arrives
+/// before the app has a navigator would be dropped in silence; the gate waits on
+/// this key instead of guessing.
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
+
 /// Root widget. [webFonts] = false disables Google Fonts (tests / offline).
 class AstructApp extends StatefulWidget {
   const AstructApp({Key? key, this.webFonts = true}) : super(key: key);
@@ -32,6 +40,7 @@ class _AstructAppState extends State<AstructApp> {
         builder: (BuildContext context) {
           final AppState s = AppScope.of(context);
           return MaterialApp(
+            navigatorKey: appNavigatorKey,
             debugShowCheckedModeBanner: false,
             title: 'ASTRUCT',
             themeMode: s.themeMode,

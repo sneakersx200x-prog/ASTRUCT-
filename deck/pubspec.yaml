@@ -11,6 +11,10 @@ dependencies:
     sdk: flutter
   google_fonts: ^6.2.1
   video_player: ^2.9.2
+  # The update checker writes the APK into the phone's own cache folder and the
+  # fault record into the app's support folder. Both are the platform's, not
+  # ours, so they are asked for rather than built out of a guessed path.
+  path_provider: ^2.1.4
 
 dev_dependencies:
   flutter_test:

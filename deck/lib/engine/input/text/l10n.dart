@@ -4287,3 +4287,52 @@ String sizePair(Object w, Object h) =>
 /// gone; an equation is set on its own line where it needs to stand apart. See
 /// [ltrRefs].
 String sym(String s) => s;
+
+// ---------------------------------------------------------------------------
+// The words of the app's own systems.
+//
+// The update notice and the fault report are not screens and are not part of a
+// module, so their words live beside every other visible string instead of at
+// the call site. They are read with [uiText], which takes the language the
+// caller already holds: the deck's screens keep the language in the app's state
+// (and pair the two languages at the call site), so a system that read the
+// engine's own language would print English on an Arabic phone.
+// ---------------------------------------------------------------------------
+const Map<String, String> _system = {
+  'Update available': 'فيه نسخة جديدة',
+  'You have {0} · New {1}': 'عندك {0} · الجديدة {1}',
+  'Install': 'تثبيت',
+  'Later': 'بعدين',
+  'Close': 'قفل',
+  'Retry': 'حاول تاني',
+  'Downloading… {0}': 'بينزل… {0}',
+  'Downloading…': 'بينزل…',
+  'Starting the download…': 'بيبدأ التنزيل…',
+  '{0} · {1} of {2}': '{0} · {1} من {2}',
+  'Open settings to allow install': 'افتح الإعدادات واسمح بالتثبيت',
+  'Download from the page': 'نزّلها من الصفحة',
+  'This release was published without a usable hash, so it will not be downloaded or installed.':
+      'النسخة دي اتنشرت من غير بصمة صالحة، فمش هتتنزل ومش هتتثبت.',
+  'No connection.': 'مفيش اتصال.',
+  'The release file is not there.': 'ملف النسخة مش موجود.',
+  'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
+  'The file could not be written.': 'الملف مااتكتبش.',
+  'The server answered with an error.': 'السيرفر رد بخطأ.',
+};
+
+/// A visible string in the language the caller is showing.
+///
+/// English is the key, so a missing entry is the English and never a blank.
+String uiText(String en, {required bool ar}) {
+  if (!ar) return en;
+  return _system[en] ?? _ar[en] ?? en;
+}
+
+/// [uiText] with the sentence's slots filled.
+String uiTextf(String en, List<String> args, {required bool ar}) {
+  var s = uiText(en, ar: ar);
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
