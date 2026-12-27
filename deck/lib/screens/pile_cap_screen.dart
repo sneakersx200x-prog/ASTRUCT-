@@ -229,16 +229,35 @@ class _PileCapScreenState extends State<PileCapScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Three pieces on one line: the name, the number, the verdict. The
+          // name was flexible and the other two were not, so on a 360 wide
+          // phone the fixed pair asked for more than the row had and the row
+          // overflowed by 94 px - the verdict was off the screen. Each piece
+          // now takes a share and wraps inside it. No ellipsis: a verdict cut
+          // to 'OVER...' is the same failure in a tidier shape, and the point
+          // of the fix is that nothing is hidden.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // The engine's own word: it went through tr() already, so a
               // second lookup would be the screen translating a translation.
-              Expanded(child: Text(c.name)),
-              Text(value, style: const TextStyle(fontFeatures: [
-                FontFeature.tabularFigures(),
-              ])),
-              const SizedBox(width: 12),
-              Text(_verdict(c.verdict)),
+              Expanded(flex: 3, child: Text(c.name)),
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 2,
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(fontFeatures: [
+                    FontFeature.tabularFigures(),
+                  ]),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 2,
+                child: Text(_verdict(c.verdict), textAlign: TextAlign.end),
+              ),
             ],
           ),
           if (c.note != null)
