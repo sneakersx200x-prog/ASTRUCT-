@@ -257,8 +257,8 @@ class PileCapDxf {
 
     // The column, on its own centre.
     doc.rect(
-      i.columnCentreXMm - i.columnXMm / 2,
-      i.columnCentreYMm - i.columnYMm / 2,
+      design.colX - i.columnXMm / 2,
+      design.colY - i.columnYMm / 2,
       i.columnXMm,
       i.columnYMm,
       layer: _layerOutline,
@@ -324,7 +324,7 @@ class PileCapDxf {
     // The column above, to the stub height the sheet shows.
     final stub = 400.0;
     doc.rect(
-      x + i.columnCentreXMm - i.columnXMm / 2,
+      x + design.colX - i.columnXMm / 2,
       y + t,
       i.columnXMm,
       stub,
