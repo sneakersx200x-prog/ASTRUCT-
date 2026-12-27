@@ -73,7 +73,11 @@ void main() {
     // the dictionary isolates the Latin unit reference (FSI/PDI), so the row is
     // asserted on the Arabic word rather than on 'السماكة t'
     expect(find.textContaining('السماكة'), findsWidgets);
-    expect(find.textContaining('ناقص'), findsOneWidget);
+    // Three reasons now, not one, and each card names its own: the design card
+    // cannot run without the thickness, the self-weight card cannot weigh a
+    // floor without it either, and the steel card has no building in this test.
+    // None of them borrows another's verdict.
+    expect(find.textContaining('ناقص'), findsNWidgets(3));
     expect(find.text('0 mm'), findsNothing);
   });
 }
