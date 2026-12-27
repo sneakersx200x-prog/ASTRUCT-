@@ -319,8 +319,15 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                     : _num(c.value!),
                 unit: c.value == null ? '' : c.unit,
                 source: c.note(),
-                state: c.verdict.label(),
-                stateColor: _colour(context, c.verdict),
+                // The one row whose number is not the app's: the length of the
+                // span-middle top bars is the engineer's, and a reader who takes
+                // it for a computed value will not check it.
+                state: c.id == 'span-middle-top-bar-length'
+                    ? tr('entered by the engineer')
+                    : c.verdict.label(),
+                stateColor: c.id == 'span-middle-top-bar-length'
+                    ? context.tokens.info
+                    : _colour(context, c.verdict),
               ),
           ],
         ),

@@ -1206,6 +1206,7 @@ const Map<String, String> _ar = {
   'the bars at the column face and the bars at the middle of the span are two groups - not one continuous bar': 'حديد الركيزة عند الوش وحديد منتصف البحر مجموعتان منفصلتان — مش سيخ واحد ممتد',
   'the two groups of top steel are drawn apart on purpose': 'مجموعتي الحديد العلوي مرسومين منفصلين عن قصد',
   'section at 1:1, true coordinates': 'قطاع بمقياس ١:١ بإحداثيات حقيقية',
+  'entered by the engineer, not computed by the clause': 'مدخل من المهندس، مش محسوب من البند',
   'SECTION': 'القطاع',
   'Sections': 'القطاعات',
   'Steel provided As': 'الحديد المقدم As',

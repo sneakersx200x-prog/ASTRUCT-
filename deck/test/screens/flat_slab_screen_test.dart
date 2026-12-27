@@ -96,6 +96,27 @@ void main() {
     );
   });
 
+  testWidgets('the length the engineer entered is labelled as entered', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('tab-3')));
+    await tester.pumpAndSettle();
+    final row = flatSlabDesign(input).checks.firstWhere(
+      (c) => c.id == 'span-middle-top-bar-length',
+    );
+    expect(
+      find.byKey(ValueKey('result-${row.id}')),
+      findsOneWidget,
+      reason: 'the length row is on the results tab',
+    );
+    expect(
+      find.textContaining('entered by the engineer'),
+      findsWidgets,
+      reason: 'a number the engineer typed is not printed as a computed one',
+    );
+  });
+
   testWidgets('the fourth kind of strip moment is on the page', (tester) async {
     final result = flatSlabDesign(input);
     expect(

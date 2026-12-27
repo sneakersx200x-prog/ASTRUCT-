@@ -142,7 +142,8 @@ class FlatSlabDxf {
       len == null
           ? L('span-middle top bars: length - (the clause gives the moment, '
               'not the length)')
-          : '${L('span-middle top bars')}: ${len.toStringAsFixed(0)} mm',
+          : '${L('span-middle top bars')}: ${len.toStringAsFixed(0)} mm '
+              '(${L('entered by the engineer, not computed by the clause')})',
       x: 0,
       y: -t - 1080,
       heightMm: 110,
