@@ -1103,6 +1103,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
                         ? <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',
                             't ${tw.thickness.toStringAsFixed(0)} vs ${trf('{0} mm', [tw.thicknessRequired.toStringAsFixed(0)])}',
+                            // The panel's own slenderness, on its own row: a
+                            // PARTIAL that says the deflection path was not
+                            // computed has to say what it would have been
+                            // checked against, or the reader is told there is
+                            // something and not what.
+                            if (esShort.measured)
+                              'L/t ${(esShort.m * 1000 / thickness).toStringAsFixed(1)}',
                             'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
                             'As ${tw.asPosShort.toStringAsFixed(0)} / ${trf('{0} mm²/m', [tw.asPosLong.toStringAsFixed(0)])}'
                                 '  ${_panelWord(p, thickness)}',
