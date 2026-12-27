@@ -900,15 +900,24 @@ class StairDrawing {
     // them: a reader measured a box floating over a line and read a 333 mm slab
     // where the drawing means 150 of concrete measured perpendicular to the
     // slope. The two soffits are one surface, so they are drawn as one.
-    final double landingSoffit = risePerFlight - riser - drop;
+    // The landing's thickness is the engineer's, carried on the result: the
+    // input has had `landingThicknessMm` all along and the drawing read the
+    // waist instead, so a landing set to 200 mm was drawn at 150 and nothing
+    // said so. The flight's soffit arrives at its own level and the landing's
+    // end face closes the difference.
+    final double landingSoffit = risePerFlight - space.landingThicknessMm;
     segs.add(SheetSeg(
         SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun + landing, risePerFlight)));
     segs.add(SheetSeg(SheetPoint(flightRun, landingSoffit),
         SheetPoint(flightRun + landing, landingSoffit)));
+    // The end faces of the landing, down to where the flight's soffit arrives:
+    // a landing drawn only to its own thickness leaves the flight's soffit
+    // hanging 183 mm below it with nothing between them.
+    final double arrivalSoffit = math.min(landingSoffit, risePerFlight - riser - drop);
     segs.add(SheetSeg(
-        SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun, landingSoffit)));
+        SheetPoint(flightRun, risePerFlight), SheetPoint(flightRun, arrivalSoffit)));
     segs.add(SheetSeg(SheetPoint(flightRun + landing, risePerFlight),
-        SheetPoint(flightRun + landing, landingSoffit)));
+        SheetPoint(flightRun + landing, arrivalSoffit)));
     // The landing's own bar, at cover under its top face.
     segs.add(SheetSeg(
       SheetPoint(flightRun, risePerFlight - cover),
