@@ -33,6 +33,10 @@ void main() {
     const List<Size> sizes = <Size>[Size(1920, 1080), Size(1000, 1200)];
     for (final Size size in sizes) {
       tester.view.physicalSize = size;
+      // Tear the app down before building it again: the same const widget at the
+      // same place is updated in place, so the second size would open on the
+      // shell the first size had already entered, with no way in to press.
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(const AstructApp(webFonts: false));
       await tester.pump(const Duration(seconds: 1));
       // The app opens on the start screen and stays there until the way in is
