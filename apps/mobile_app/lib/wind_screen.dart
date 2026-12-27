@@ -1057,45 +1057,63 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  tr(row.label),
-                  style: MTypeSheet.of(context).item.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const [
-                      'IBMPlexSansArabic',
-                      'NotoSansMath',
-                      'NotoSansArabic',
-                    ],
-                    color: tone,
+          if (row.value.length > 24)
+            // A limit the page does not do is a whole sentence. Beside the
+            // label it was squeezed into a column four words wide and ran to
+            // twelve lines; under it, at the label's own size, it reads as the
+            // sentence it is.
+            Text(
+              row.value,
+              style: MTypeSheet.of(context).item.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const [
+                  'IBMPlexSansArabic',
+                  'NotoSansMath',
+                  'NotoSansArabic',
+                ],
+                color: tone,
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    tr(row.label),
+                    style: MTypeSheet.of(context).item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
+                      color: tone,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              // A value is a sentence as often as it is a number: a refusal and
-              // a table reading both run long, and a Row that gives the label
-              // the flexible width and the value none overflows the sheet the
-              // moment a site is chosen. Both sides wrap now.
-              Flexible(
-                child: Text(
-                  row.value,
-                  textAlign: TextAlign.end,
-                  style: MTypeSheet.of(context).value.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const [
-                      'IBMPlexSansArabic',
-                      'NotoSansMath',
-                      'NotoSansArabic',
-                    ],
-                    color: tone,
+                const SizedBox(width: 10),
+                // A value is a sentence as often as it is a number: a refusal
+                // and a table reading both run long, and a Row that gives the
+                // label the flexible width and the value none overflows the
+                // sheet the moment a site is chosen. Both sides wrap now.
+                Flexible(
+                  child: Text(
+                    row.value,
+                    textAlign: TextAlign.end,
+                    style: MTypeSheet.of(context).value.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const [
+                        'IBMPlexSansArabic',
+                        'NotoSansMath',
+                        'NotoSansArabic',
+                      ],
+                      color: tone,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           if (row.source.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
