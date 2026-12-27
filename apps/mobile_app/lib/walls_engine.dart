@@ -478,7 +478,8 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     StepValue.computed(
       'seismic_vertical',
-      '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
+      pickText(
+            '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
           '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
           ' · و6-5 طالب ${fmt(m.vertical65Mm2, 0)} مم²'
           ' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
@@ -486,6 +487,8 @@ List<StepValue> seismicMinimumSteps(
           ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
           '${m.verticalOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
           '$scope',
+            '6-8-3-3-1 (a) p.6-91: the total distributed vertical steel on both faces ≥ 0.25% of the section ${fmt(m.acMm2, 0)} mm² = ${fmt(m.verticalSeismicMm2, 0)} mm² · and 6-5 asks ${fmt(m.vertical65Mm2, 0)} mm² · governing: ${m.verticalFromSeismic ? "the seismic limit 6-8-3-3-1" : "clause 6-5"} = ${fmt(m.verticalRequiredMm2, 0)} mm² · and the entered ${fmt(rhoPct, 2)}% means ${fmt(m.verticalProvidedMm2, 0)} mm² - ${m.verticalOk ? "accepted" : "refused: ${fmt(vShort, 0)} mm² short"}',
+          ),
       StepBasis.code,
     ),
   );
@@ -598,12 +601,15 @@ List<StepValue> seismicMinimumSteps(
   // row states the requirement and says what is not computed. Writing 12 mm
   // here would be a number with no page behind it.
   out.add(
-    const StepValue.notComputed(
+    StepValue.notComputed(
       'seismic_concentrated',
-      'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
+      pickText(
+            'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
           'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43)، و(د) بيربط أسياخ التركيز '
           'بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحرك مش بيوزع أسياخ، '
           'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمي الشرط ومش بيحسب أسياخ.',
+            'REVIEW: 6-8-3-3-3 (a) p.6-91 asks for concentrated vertical steel at each end of the wall, at corners and where walls meet, as figure (6-43) shows, and (d) ties the concentrated bars with stirrups under 6-8-2-3-2. The clause sets neither a ratio nor a diameter for the concentration, the engine distributes no bars, and the guide\'s inputs carry no plan to read corners and junctions from - so the line names the requirement and computes no bars.',
+          ),
     ),
   );
 
@@ -937,10 +943,13 @@ class WallsEngine {
         steps: [
         StepValue.notComputed(
           'vertical_steel',
-          'REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) 6-5-3، '
+          pickText(
+            'REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) 6-5-3، '
               'والمحرك ده بيصمم الحائط المسلح بالبندين 6-5-2-1-1 و6-5-2-1-2 بس. '
               'الحدود والتسليح الأدنى وتخفيض القدرة بيرجعوا للبند 6-5-3 نفسه، '
               'ومفيش رقم هنا محسوب بالمسار المسلح، فالمراجعة هندسية.',
+            'REVIEW: the wall has no vertical reinforcement, so it is in the unreinforced (plain concrete) class 6-5-3, and this engine designs the reinforced wall under 6-5-2-1-1 and 6-5-2-1-2 only. The limits, the minimum steel and the capacity reduction come from 6-5-3 itself, and no number here is computed on the reinforced route, so the review is engineering.',
+          ),
         ),
       ],
         numbers: null,
@@ -955,9 +964,12 @@ class WallsEngine {
         steps: [
         StepValue.notComputed(
           'vertical_steel',
-          'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
+          pickText(
+            'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
               'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
               'ب N = ${fmt(i.n, 0)} ك.ن وM = ${fmt(i.m, 0)} ك.ن.م مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
+            'REVIEW: the section state (all tension, all compression, or bending on one face) is not known. N and M both have to be non-zero for the two face stresses to be computed, and that is what picks the row of table 6-14. With N = ${fmt(i.n, 0)} kN and M = ${fmt(i.m, 0)} kN·m no state can be read, and no reinforcement ratio is computed.',
+          ),
         ),
       ],
         numbers: null,
