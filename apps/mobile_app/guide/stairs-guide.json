@@ -281,7 +281,7 @@
    "id": "STAIR-19",
    "key": "drop",
    "title": "الهبطة عند البسطة السفلية",
-   "cell": "dropMm",
+   "cell": "—",
    "clauses": [
     [
      "معادلة 4-66",

@@ -4426,6 +4426,16 @@ const Map<String, String> _ar = {
   '{0} annex 7-A, p. 7-104': '{0} ملحق 7-A، ص. 7-104',
   '{0} chapter 7, p. 7-83': '{0} الباب 7، ص. 7-83',
 
+  'the special case': 'الحالة الخاصة',
+  'a special case is C_f k q A on the same q as the building, and q is not computed yet: the inputs above it are not all in': 'الحالة الخاصة هي C_f k q A على نفس q بتاع المبنى، و q لسه مش محسوب: المدخلات اللي فوقه مش كلها مدخلة',
+  'every number in this case': 'كل رقم في الحالة دي',
+  'Fence or billboard, 7-6-5': 'سور أو لوحة إعلانات، 7-6-5',
+  'Chimney, 7-6-6': 'مدخنة، 7-6-6',
+  'Vaulted roof, 7-6-7': 'سقف قبوي، 7-6-7',
+  'Dome, 7-6-8': 'قبة، 7-6-8',
+  'Canopy, 7-6-9': 'مظلة، 7-6-9',
+  'Lattice tower, 7-6-10': 'برج شبكي، 7-6-10',
+  'Lattice frame, 7-6-11': 'إطار شبكي، 7-6-11',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

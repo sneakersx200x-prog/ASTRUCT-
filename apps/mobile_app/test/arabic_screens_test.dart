@@ -31,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/wind_screen.dart';
+import 'package:astruct/assistant/assistant_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/column_screen.dart';
 
@@ -198,6 +199,10 @@ void main() {
     // the only thing that sees them: they printed English until the reasons,
     // their effects and the option lists became dictionary entries.
     'wind': const WindScreen(),
+    // The assistant answers from the guides, and the guides are Arabic. A
+    // question that matches a step is what draws the card, so the guard asks
+    // one: the screen before the first search only shows what it can be asked.
+    'assistant': const AssistantScreen(initialQuestion: 'الغطاء'),
   };
 
   for (final e in screens.entries) {

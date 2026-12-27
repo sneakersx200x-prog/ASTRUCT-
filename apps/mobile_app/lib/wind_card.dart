@@ -203,8 +203,8 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
 List<WindRow> _caseRows(WindCaseResult c) {
   final rows = <WindRow>[
     WindRow(
-      c.name,
-      c.blocked ? 'NOT COMPUTED' : 'COMPUTED',
+      tr(c.name),
+      tr(c.blocked ? 'NOT COMPUTED' : 'COMPUTED'),
       isCaveat: c.blocked,
     ),
   ];
