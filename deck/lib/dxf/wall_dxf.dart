@@ -13,6 +13,9 @@
 // spacing that requirement implies for a 10 mm bar, labelled as such: a picture
 // of the steel, not a bar call.
 
+import 'dart:math' as math;
+
+import '../engine/design/schedule/bar_schedules.dart' show columnSpliceMm;
 import '../engine/design/walls/wall_bars.dart';
 import '../engine/design/walls/wall_engine.dart';
 import '../report/identity.dart';
@@ -148,10 +151,38 @@ class WallDxf {
       final edge = wallBarEdgeMm(coverMm: cover, diaMm: vDia);
       final n = wallBarCount(
           lengthMm: l, coverMm: cover, diaMm: vDia, spacingMm: vSpacing);
+      // A wall on a typical floor is cast in lifts, so the vertical bars lap at
+      // the casting joint: the lower bar runs up to the joint, the upper one
+      // starts a lap below it, and the two sets are staggered half a spacing so
+      // no two laps sit on the same level. The joint's own level is the site's;
+      // the drawing puts it at mid-height and says so.
+      final lap = columnSpliceMm(vDia);
+      final jointY = h / 2;
+      final upperFrom = math.max(edge, jointY - lap);
       for (var i = 0; i < n; i++) {
         final x = edge + i * vSpacing;
-        doc.line(x, edge, x, h - edge, layer: _layerSteel);
+        doc.line(x, edge, x, jointY, layer: _layerSteel);
       }
+      for (var i = 0; i < n; i++) {
+        final x = edge + i * vSpacing + vSpacing / 2;
+        if (x > l - edge + 0.01) continue;
+        doc.line(x, upperFrom, x, h - edge, layer: _layerSteel);
+      }
+      // The joint itself, named on the sheet with the lap it carries.
+      doc.line(0, jointY, l, jointY, layer: _layerDims);
+      // The words run up the margin beside the elevation, turned a quarter,
+      // between the outline and the height dimension: written across the bars
+      // they are words nobody reads, and written past the outline they widen
+      // the view until the plate drops a scale.
+      doc.line(-60, jointY, 0, jointY, layer: _layerDims);
+      doc.text(
+        'LAP ${_whole(lap)} - 4-2-5-4-1 item c - joint level set on site',
+        x: -170,
+        y: jointY - 700,
+        heightMm: 100,
+        rotationDeg: 90,
+        layer: _layerText,
+      );
     }
     if (hDia != null && hSpacing != null && hSpacing > 0) {
       // A horizontal bar runs along the length; its spacing is measured up the
