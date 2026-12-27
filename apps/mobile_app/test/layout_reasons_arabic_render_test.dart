@@ -343,6 +343,16 @@ void main() {
         },
         'slab': {'fcu': 30.0, 'thickness': 140.0, 'fy': 400.0},
         'loads': {'live': 5.0},
+        // v3 gave each input one home, and the slab thickness moved to the
+        // model: written only under `slab` the screen sees no thickness and
+        // draws an empty page, which reads as a translation failure and is not
+        // one. Both keys are written here so the fixture matches the tree.
+        'model': {
+          'slabThicknessM': 0.14,
+          'floors': 5,
+          'xSpans': <double>[5, 5, 5],
+          'ySpans': <double>[6, 6],
+        },
       },
     );
     // The session's own choice wins over the project's stored value, so the
