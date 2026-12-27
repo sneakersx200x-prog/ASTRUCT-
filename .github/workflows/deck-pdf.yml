@@ -35,9 +35,12 @@ jobs:
         run: |
           set -euo pipefail
           test -s /tmp/astruct-slab-en.pdf || { echo "::error::the test ran but wrote no PDF at /tmp/astruct-slab-en.pdf"; exit 1; }
+          test -s /tmp/astruct-slab-ar.pdf || { echo "::error::the test ran but wrote no Arabic PDF at /tmp/astruct-slab-ar.pdf"; exit 1; }
           ls -l /tmp/astruct-slab-en.pdf
       - name: hand the page back
         uses: actions/upload-artifact@v4
         with:
           name: slab-sheet
-          path: /tmp/astruct-slab-en.pdf
+          path: |
+            /tmp/astruct-slab-en.pdf
+            /tmp/astruct-slab-ar.pdf
