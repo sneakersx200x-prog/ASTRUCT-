@@ -220,8 +220,13 @@ class FootingPlanPainter extends CustomPainter {
         canvas.drawLine(
             Offset(p.dx, p.dy - 1.2 * ppm), Offset(p.dx, p.dy + 1.2 * ppm), ink);
       }
-      drawSheetText(canvas, text, Offset((from.dx + to.dx) / 2, from.dy - 1.4 * ppm),
-          style, align: Alignment.bottomCenter, maxWidth: to.dx - from.dx + 20 * ppm);
+      // The number clears the mesh behind it: a label with a green line through
+      // it reads as two numbers.
+      drawSheetText(canvas, text,
+          Offset((from.dx + to.dx) / 2, from.dy - 1.4 * ppm), style,
+          align: Alignment.bottomCenter,
+          maxWidth: to.dx - from.dx + 20 * ppm,
+          background: const Color(0xFFFFFFFF));
       return;
     }
     const double gap = 1.2;
