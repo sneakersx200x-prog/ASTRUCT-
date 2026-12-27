@@ -77,6 +77,35 @@ double _plaster(CoverInputs c, String element) => switch (element) {
   _ => c.footingPlasterMm,
 };
 
+/// The exposure class: one writer for the one key it lives in.
+///
+/// The class has one home, `model/exposureClass`, the number; the name is the
+/// same choice printed, worked out by `exposureClassOfNumber`.
+///
+/// It had two writers - the cover card in this file and the chips on the
+/// aggregate screen - and only this file's cleared `model/exposureNeedsReview`.
+/// So a class chosen on the aggregate screen, the screen that prints جدول 2-21,
+/// was written and the flag stayed. The flag is not a label: it puts 'exposure
+/// class' in the cover readiness's unset list, and the column design, the beam
+/// list and the bar schedules all read that list. Choosing the class where the
+/// table is printed left the app saying the project had no class at all, and
+/// only the cover card could take that back.
+///
+/// The flag means "this value came from a migration or a guess, not from a
+/// person". A person has now chosen, so the write that records the choice is
+/// the write that ends the flag. It is not kept to say who chose: a flag that
+/// stays up after an explicit choice is a false label, and a false label
+/// teaches the engineer to ignore the true ones.
+void writeExposureClass(ExposureClass exposure) {
+  final a = AppState.instance;
+  a.touch('model', 'exposureClass', exposureNumberOf(exposure));
+  // The flag goes out with the write that ends it, in the same edit. Both calls
+  // bump the revision, as the cover card's own two writes already did: the
+  // screen follows the number and the flag together, never one without the
+  // other.
+  a.clearInput('model', 'exposureNeedsReview');
+}
+
 /// Writes the covers in [only], and returns the keys it wrote.
 ///
 /// An empty [only] writes nothing: a rebuild that changed no field is not an
@@ -129,13 +158,11 @@ Set<String> writeCoverInputs(CoverInputs c, {required Set<String> only}) {
   number('durability', c.durabilityCoverMm);
   number('fireHours', c.fireHours);
   text('prestressed', '${c.prestressed}');
-  // One home for the exposure class: the number, in the model. The name is the
-  // same choice printed, worked out by exposureClassOfNumber.
+  // One home for the exposure class, and one writer: the chip on the aggregate
+  // screen calls this same function, so neither screen can write the class and
+  // leave the review flag standing.
   if (only.contains('exposure')) {
-    a.touch('model', 'exposureClass', exposureNumberOf(c.exposure));
-    // He has chosen, so the project no longer holds two answers to review: the
-    // flag comes out with the write that ends it.
-    a.clearInput('model', 'exposureNeedsReview');
+    writeExposureClass(c.exposure);
     written.add('exposure');
   }
 

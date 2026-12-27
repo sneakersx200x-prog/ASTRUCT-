@@ -1101,7 +1101,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                         : r.applicable
                         ? <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',
-                            'd ${trf('{0} mm', [(thickness - 25 - 6).toStringAsFixed(0)])}',
+                            'd ${trf('{0} mm', [r.d.toStringAsFixed(0)])}',
                             'M+ ${trf('{0} kN.m', [r.mPos.toStringAsFixed(1)])}',
                             'As ${trf('{0} mm²/m', [r.asPos.toStringAsFixed(0)])}',
                             'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'

@@ -32,20 +32,34 @@ class _SlabScreenState extends State<SlabScreen> {
     text: AppState.instance.text('slab', 'fy', 400),
   );
   // The cover module's key, not a second key of the slab screen's own: the
-  // cover card writes 'cover'/'slab' and every other element reads it there.
-  final _cover = TextEditingController(
-    text: AppState.instance.text(
-      'cover',
-      'slab',
-      AppState.instance.number('slab', 'cover', 20),
-    ),
-  );
+  // cover card writes 'cover'/'slab' and every other element reads it there,
+  // and `slab/cover` is read only for a project saved before the move, in the
+  // same order slabSettingsFromAppState reads it.
+  //
+  // Empty when the project holds neither. It used to open on 20, and 20 was not
+  // a placeholder: the rows on the RESULTS tab were computed on it, so a
+  // project that had entered no cover got a full set of numbers - effective
+  // depth, steel, shear - from a number nobody typed. The panel list refused
+  // the same project by naming the missing cover, so the two screens answered
+  // differently about the same field.
+  final _cover = TextEditingController(text: _coverText());
   final _db = TextEditingController(
     text: AppState.instance.text('slab', 'barDia', 10),
   );
   final _t = TextEditingController(
     text: AppState.instance.slabThicknessTextMm ?? '140',
   );
+
+  static String _coverText() {
+    final a = AppState.instance;
+    final mm = a.hasInput('cover', 'slab')
+        ? a.number('cover', 'slab', 0)
+        : a.hasInput('slab', 'cover')
+        ? a.number('slab', 'cover', 0)
+        : 0.0;
+    if (mm <= 0) return '';
+    return mm == mm.roundToDouble() ? mm.toInt().toString() : mm.toString();
+  }
 
   int _tab = 0;
 

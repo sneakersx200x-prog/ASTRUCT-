@@ -269,6 +269,20 @@ class SheetPalette {
   /// reader: the moment is a solid line, the shear dashed, the axial dotted.
   final Color diagramMoment, diagramShear, diagramAxial;
 
+  /// The ink an engine's own mark is drawn in.
+  ///
+  /// An engine's colour is an identity, and it is derived here rather than
+  /// typed into a screen. The home screen drew one dot per module in the colour
+  /// of the engine behind it, with two hex values written in the screen itself
+  /// and the palette's own review amber copied by hand beside them: a change to
+  /// the palette moved every card except those.
+  Color engineInk(String engine) => switch (engine) {
+    'evaluator' => MColors.blue500,
+    'ownEngine' => review,
+    'none' => mutedDeep,
+    _ => MColors.element(engine, brightness),
+  };
+
   /// Which theme this palette is. A block drawn inside a sheet needs it to
   /// hand the design-system [Palette] the brightness it is actually painted
   /// in, rather than asking the Material theme, which can be a different one.
@@ -332,21 +346,13 @@ class SheetPalette {
   /// light palette inside the dark sheet whenever the two disagreed, which is
   /// how the 3D tab came out as a white panel in a black screen in a golden
   /// that pumped the app without its theme.
-  Palette get asPalette => Palette(
-    background: ground,
-    surface: card,
-    surfaceAlt: groundTop,
-    textPrimary: ink,
-    textSecondary: muted,
-    brand: brand,
-    accent: brand,
-    border: hairline,
-    success: pass,
-    warning: review,
-    error: fail,
-    info: brand,
-    brightness: brightness,
-  );
+  // `Palette` reads this class through getters now and has no unnamed
+  // constructor, so the conversion is the palette that already exists rather
+  // than a copy of its fields. Which one is this sheet: the app has one light
+  // and one dark, and a sheet that is neither draws the light one, which is
+  // what the old copy did with its defaults.
+  Palette get asPalette =>
+      identical(this, dark) ? Palette.dark : Palette.light;
 
   /// The dark sheet, in the colours the user chose on 24 Dec: an absolute
   /// black ground, a white accent, and nothing blue.

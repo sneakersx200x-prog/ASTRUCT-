@@ -16,74 +16,45 @@ import '../../design/tokens.dart';
 
 @immutable
 class Palette {
-  const Palette({
-    required this.background,
-    required this.surface,
-    required this.surfaceAlt,
-    required this.textPrimary,
-    required this.textSecondary,
-    required this.brand,
-    required this.accent,
-    required this.border,
-    required this.success,
-    required this.warning,
-    required this.error,
-    required this.info,
-    required this.brightness,
-  });
+  const Palette._(this._sheet, this.brightness);
 
-  /// The colour that reads on [brand].
+  /// The one palette the app draws with, read rather than copied.
   ///
-  /// brand is not one colour across the palettes: it is the ice white of the
-  /// dark sheet, the blue of the light one, the orange of the older palette.
-  /// A control that filled itself with brand and wrote in white was therefore
-  /// white on white in the dark sheet - the selected chip in the aggregate
-  /// table and in the frame views were invisible, not merely faint. One
-  /// question, asked of the colour itself, answers it for every palette.
-  Color get onBrand => brand.computeLuminance() > 0.5
-      ? const Color(0xFF0A0A09)
-      : const Color(0xFFFFFFFF);
+  /// This class used to declare its own hex values, and `SheetPalette` in
+  /// `design/tokens.dart` declared a second set of them: two palettes, two
+  /// answers to "what is the ground", and a screen that looked right in one
+  /// looked wrong in the other. A palette is not a style choice per layer - it
+  /// is one decision - so this one names nothing of its own and reads the
+  /// sheet's palette through getters. A value that has to change is changed in
+  /// `SheetPalette` and nowhere else.
+  final SheetPalette _sheet;
 
-  final Color background, surface, surfaceAlt, textPrimary, textSecondary;
-  final Color brand, accent, border;
-  final Color success, warning, error, info;
   final Brightness brightness;
 
-  static const light = Palette(
-    background: Color(0xFFF4F6F9),
-    surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFEDF1F5),
-    textPrimary: Color(0xFF172436),
-    textSecondary: Color(0xFF66758A),
-    brand: Color(0xFF2457A6),
-    accent: Color(0xFF19A7A0),
-    border: Color(0xFFE2E8F0),
-    success: Color(0xFF2E7D5B),
-    warning: Color(0xFFB26A00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF2457A6),
-    brightness: Brightness.light,
-  );
+  Color get background => _sheet.ground;
+  Color get surface => _sheet.card;
+  Color get surfaceAlt => _sheet.fill;
+  Color get textPrimary => _sheet.ink;
+  Color get textSecondary => _sheet.mutedDeep;
+  Color get brand => _sheet.brand;
+  Color get accent => _sheet.brand;
+  Color get border => _sheet.hairline;
+  Color get success => _sheet.pass;
+  Color get warning => _sheet.review;
+  Color get error => _sheet.fail;
+  Color get info => _sheet.brand;
 
-  /// The dark palette is the black sheet, and it names its values through
-  /// [MColors] rather than repeating them: the same screen read two palettes
-  /// and came out navy in one and black in the other. This one is the alias -
-  /// black ground, one step up for surfaces, and the accent for what is chosen.
-  static const dark = Palette(
-    background: MColors.black,
-    surface: MColors.surfaceDeepAlt,
-    surfaceAlt: MColors.surfaceDeep,
-    textPrimary: Color(0xFFFFFFFF),
-    textSecondary: MColors.mutedSheet,
-    brand: MColors.selection,
-    accent: MColors.selection,
-    border: MColors.borderDeep,
-    success: Color(0xFF4CAF87),
-    warning: Color(0xFFE0A44A),
-    error: Color(0xFFE5645B),
-    info: MColors.selection,
-    brightness: Brightness.dark,
-  );
+  /// The colour that reads on [brand], asked of the colour itself.
+  ///
+  /// brand is not one colour across the palettes: it is the ice white of the
+  /// dark sheet, the blue of the light one, the orange of the older palette. A
+  /// control that filled itself with brand and wrote in white was therefore
+  /// white on white in the dark sheet. The sheet's palette already answers
+  /// this, so the answer is not repeated here.
+  Color get onBrand => _sheet.onBrand;
+
+  static const light = Palette._(SheetPalette.light, Brightness.light);
+  static const dark = Palette._(SheetPalette.dark, Brightness.dark);
 
   static Palette of(Brightness b) => b == Brightness.dark ? dark : light;
 }

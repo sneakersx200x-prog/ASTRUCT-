@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'footings_project.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'levels.dart';
@@ -74,6 +75,23 @@ class _LevelsScreenState extends State<LevelsScreen> {
   }
 
   void _write(String key, String raw) {
+    if (key == 'foundingDepth') {
+      // The founding depth is the footings' number, not the levels page's: the
+      // overburden, the net pressure and the excavation are all taken on it,
+      // and the footing design reads it from the footings config. Written here
+      // it used to land in `levels/foundingDepth`, a second home nothing that
+      // was sized ever read, so the depth typed on this page moved nothing.
+      if (raw.trim().isEmpty) {
+        FootingsProject.shared.setFoundingDepth(null);
+      } else {
+        final v = parseNumber(raw);
+        if (v == null) return;
+        FootingsProject.shared.setFoundingDepth(v);
+      }
+      AppState.instance.saveFootings();
+      setState(() {});
+      return;
+    }
     if (key == 'bmLabel') {
       AppState.instance.touch('levels', key, raw);
     } else {

@@ -349,6 +349,26 @@ class AppState {
     // seeding below must not replace it with rows made from the model.
     if (saved != null) saved.seededFromModel = true;
     FootingsProject.shared = saved ?? FootingsProject();
+    _migrateFoundingDepth();
+  }
+
+  /// The founding depth had two homes: the levels page's `levels/foundingDepth`
+  /// and the footings config's own. The config is the one the design, the
+  /// overburden and the excavation read, so a project that still holds the old
+  /// key moves into it once and the key leaves. The config's own value wins if
+  /// it has one: it is the number the footings were last sized on.
+  void _migrateFoundingDepth() {
+    final p = project;
+    if (p == null) return;
+    final legacy = p.modules['levels']?['foundingDepth'];
+    if (legacy is! num || legacy <= 0) return;
+    if (FootingsProject.shared.config.foundingDepth == null) {
+      FootingsProject.shared.setFoundingDepth(legacy.toDouble());
+      saveFootings();
+    }
+    p.clear('levels', 'foundingDepth');
+    store.saveSoon(p);
+    valueRevision.value++;
   }
 
   /// Writes the footings back into the project file. Called by the footings
@@ -569,7 +589,12 @@ class AppState {
       benchmarkLevelM: entered('bmLevel'),
       backsightM: entered('backsight'),
       points: points,
-      foundingDepthM: entered('foundingDepth'),
+      // The founding depth is the footings' own number: the overburden, the
+      // net pressure and the excavation are all taken on it, and the design
+      // reads it from the footings config. Written here it used to land in
+      // `levels/foundingDepth`, a second home the footing design never read,
+      // so a depth typed on this page moved nothing that was sized.
+      foundingDepthM: FootingsProject.shared.config.foundingDepth,
       groundSlopeX: entered('slopeX'),
       groundSlopeY: entered('slopeY'),
     );

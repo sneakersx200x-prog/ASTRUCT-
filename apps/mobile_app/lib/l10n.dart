@@ -871,6 +871,11 @@ const Map<String, String> _ar = {
   'MODULES': 'الوحدات',
   'Modules': 'الوحدات',
   'planned': 'مخطط',
+  'built': 'مكتمل',
+  'in progress': 'قيد التنفيذ',
+  'Not started': 'لم يبدأ',
+  'RESULTS SAVED': 'النتائج محفوظة',
+  'FROM AN OLDER ENGINE': 'من محرك أقدم',
   'Dashboard': 'اللوحة',
   'SETTINGS': 'الإعدادات',
   'units, optional workbook comparison': 'الوحدات، ومقارنة اختيارية بملف إكسل',
@@ -1061,8 +1066,8 @@ const Map<String, String> _ar = {
   'Could not save the project: {0}': 'تعذر حفظ المشروع: {0}',
   'The project was not saved in time. Nothing was changed: try again, and if it happens again the app could not write to its folder.':
       'المشروع ماتحفظش في الوقت المسموح. مفيش حاجة اتغيرت: جرّب تاني، ولو اتكررت يبقى التطبيق مش قادر يكتب في مجلده.',
-  'The exposure class is chosen twice with two different values — choose one.':
-      'فئة التعرض مختارة مرتين بقيمتين مختلفتين — اختر واحدة.',
+  'This project came from a file that held two different exposure classes. Pick the one to keep. Until you pick, the designs that read the cover report no exposure class.':
+      'المشروع ده جاي من ملف كان فيه فئتين تعرض مختلفتين. اختر الفئة اللي تفضل. لحد ما تختار، التصاميم اللي بتقرا الغطا بتقول إن المشروع مالوش فئة تعرض.',
   'His current file, build399': 'ملفه الحالي build399',
   'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}': 'الغطاء، فحصنا نحن: {0} mm مقابل {1} mm مطلوبة ل {2} ساعة ({4}). {3}',
   'Passes.': 'مطابق.',
@@ -4667,6 +4672,21 @@ String pickText(String ar, String en) => isArabic ? ar : en;
 /// not, so the characters are gone and the layout carries the order instead -
 /// Arabic on its own line, numbers on their own line, which is how the
 /// vertical-component row already reads.
+/// The same text with its Latin digits in the digits the screen reads in.
+///
+/// One Arabic line printed «٤ موديول» beside «2026-12-25», and the modules
+/// header printed its count in Latin above both: two hands in one column. This
+/// is the one place that decides which hand a number is printed in, so a screen
+/// asks for the reader's digits instead of typing them.
+String arDigits(String s) {
+  if (!isArabic || s.isEmpty) return s;
+  final b = StringBuffer();
+  for (final r in s.runes) {
+    b.writeCharCode(r >= 0x30 && r <= 0x39 ? r + 0x660 - 0x30 : r);
+  }
+  return b.toString();
+}
+
 String ltrRefs(String s) {
   if (!isArabic || s.isEmpty) return s;
   final out = StringBuffer();

@@ -854,7 +854,8 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = accent ? const Color(0xFFC77700) : context.palette.mutedDeep;
+    final p = context.palette;
+    final color = accent ? p.review : p.mutedDeep;
     // The spec: no frame and no background on the home screen's status line.
     // A coloured dot and the word in the status colour says the same thing
     // without drawing a box around it.
@@ -929,11 +930,8 @@ class _Module {
     _ => 'other',
   };
 
-  Color get statusColor => switch (engine) {
-    _Engine.evaluator => MColors.blue500,
-    _Engine.ownEngine => const Color(0xFFC77700),
-    _Engine.none => const Color(0xFF6F8298),
-  };
+  /// The ink of the dot this module's status is drawn in, from the palette.
+  Color statusColor(SheetPalette p) => p.engineInk(engine.name);
 }
 
 class _Tile extends StatelessWidget {
@@ -1023,8 +1021,8 @@ class _Tile extends StatelessWidget {
                 fontSize: 10.5,
                 height: lineHeight(1.35),
                 color: built
-                    ? const Color(0xFF9FB3C8)
-                    : const Color(0xFF6F8298),
+                    ? context.palette.muted
+                    : context.palette.mutedDeep,
               ),
             ),
             const SizedBox(height: 9),
@@ -1034,7 +1032,9 @@ class _Tile extends StatelessWidget {
                 fontSize: 8.5,
                 letterSpacing: track(1.3),
                 fontWeight: FontWeight.w700,
-                color: module.statusColor.withValues(alpha: built ? 1 : 0.75),
+                color: module
+                    .statusColor(context.palette)
+                    .withValues(alpha: built ? 1 : 0.75),
               ),
             ),
           ],
@@ -1062,13 +1062,15 @@ class _Legend extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _legendLine(
-            MColors.blue500,
+            context.palette,
+            context.palette.engineInk('evaluator'),
             'EVALUATOR',
             'numbers computed by the workbook\'s own formulas, cell by cell',
           ),
           const SizedBox(height: 8),
           _legendLine(
-            const Color(0xFFC77700),
+            context.palette,
+            context.palette.engineInk('ownEngine'),
             'OWN ENGINE',
             'rebuilt in the app and checked against the sheet\'s cached results, not the evaluator',
           ),
@@ -1077,7 +1079,12 @@ class _Legend extends StatelessWidget {
     );
   }
 
-  Widget _legendLine(Color c, String word, String meaning) => Row(
+  Widget _legendLine(
+    SheetPalette p,
+    Color c,
+    String word,
+    String meaning,
+  ) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Container(
@@ -1105,7 +1112,7 @@ class _Legend extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 9.5,
                   height: lineHeight(1.35),
-                  color: Color(0xFF9FB3C8),
+                  color: p.muted,
                 ),
               ),
             ],

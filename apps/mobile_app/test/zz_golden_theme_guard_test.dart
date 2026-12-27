@@ -19,43 +19,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// fixed, and the count only goes down: an exception list without an owner is
 /// known_reds under another name, and a list that can grow is a place to put the
 /// next mistake instead of fixing it.
-const Map<String, String> _known = {
-  'goldens_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'layout_screen_golden_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'materials_cards_shot_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'plan_column_in_project_proof_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'plan_editor_golden_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'plan_editor_hand_plan_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'plan_editor_proof_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'refusal_page_render_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'site_grid_on_buildable_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'site_plan_setback_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'start_screen_render_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_arabic_render_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_bar_schedule_render_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_chain_screen_render_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_clear_spacing_visual_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_column_shape_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_engine_loop_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_fifth_column_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_golden_theme_guard_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_3d_camera_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_axes_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_edit_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_editor_interaction_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_editor_level_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_hole_3d_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_joints_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_l_shape_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_length_edit_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_multiselect_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_refit_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_plan_stair_mark_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-  'zz_render_walls_guide_test.dart': 'todo-01MAQTQHYW87Z1EBBQ16D9QZ9Y',
-};
+const Map<String, String> _known = {};
 
 /// The count tonight. A file added to _known instead of being fixed fails here.
-const int _knownCeiling = 32;
+const int _knownCeiling = 0;
 
 void main() {
   // The flags the app's own MaterialApp is built with, read from the app and not
@@ -116,6 +83,10 @@ void main() {
     final offenders = <String>[];
     for (final f in Directory('test').listSync().whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
+      // This file names the tokens in its own strings and records no picture.
+      if (f.uri.pathSegments.last == 'zz_golden_theme_guard_test.dart') {
+        continue;
+      }
       final s = f.readAsStringSync();
       if (!s.contains('matchesGoldenFile')) continue;
       if (!s.contains('MaterialApp(')) continue;

@@ -28,6 +28,7 @@ import '../app_state.dart';
 import '../building_screen.dart';
 import '../climate_screen.dart';
 import '../cover_inputs.dart';
+import '../footing_screen.dart';
 import '../geotech_screen.dart';
 import '../inputs_screen.dart';
 import '../levels_screen.dart';
@@ -203,8 +204,11 @@ List<ProjectDataSection> projectDataSections() {
       ),
       m(
         'Founding depth',
-        number('levels', 'foundingDepth'),
-        (_) => const LevelsScreen(),
+        // The footings' own number: it is the overburden, the net pressure and
+        // the excavation, and this line used to read `levels/foundingDepth`,
+        // a key nothing writes any more.
+        footingsConfigFromAppState().foundingDepth,
+        (_) => const FootingScreen(),
       ),
       m(
         'Ground slope in X',

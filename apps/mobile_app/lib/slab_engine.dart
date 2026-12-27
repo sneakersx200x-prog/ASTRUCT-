@@ -152,6 +152,7 @@ class PanelResult {
     required this.qcu,
     required this.minThickness,
     required this.thickness,
+    required this.d,
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
     this.waiverReason = '',
@@ -187,6 +188,13 @@ class PanelResult {
 
   /// The thickness that was entered.
   final double thickness;
+
+  /// The effective depth this panel was designed at, mm: the thickness less the
+  /// cover less half a bar. It is carried out of the engine because a screen
+  /// that computes it again is a second formula, and the row on the panel list
+  /// printed `t - 25 - 6` while the design used `t - cover - db/2` - 109 mm on
+  /// the row against 115 mm in the design, both presented as the same panel.
+  final double d;
 
   /// True when the panel's inputs cannot make a section at all - a span that
   /// is not a length, an effective depth at or below zero, a continuity code
@@ -405,6 +413,7 @@ PanelResult designOneWayPanel({
         dynamicLoads: dynamicLoads,
       ),
       thickness: thickness,
+      d: d,
     );
   }
   final fcd = 0.67 * fcu / 1.5;
@@ -462,6 +471,7 @@ PanelResult designOneWayPanel({
       waiverRequiredMm: waiver.requiredMm,
       waiverReason: waiver.reason,
       thickness: thickness,
+      d: d,
     );
   }
   final c = continuity.clamp(0, 2);
@@ -499,6 +509,7 @@ PanelResult designOneWayPanel({
     waiverRequiredMm: waiver.requiredMm,
     waiverReason: waiver.reason,
     thickness: thickness,
+    d: d,
   );
 }
 
@@ -602,7 +613,11 @@ class SlabInputs {
   bool get isValid =>
       fcu > 0 &&
       fy > 0 &&
-      cover >= 0 &&
+      // A cover of zero is not a cover: it is a field the project never filled,
+      // and a screen that opened it on the app's own 20 designed a slab on a
+      // number nobody entered. Zero is refused here like every other missing
+      // value, and the rows say what is missing.
+      cover > 0 &&
       barDiameter > 0 &&
       thickness > 0 &&
       d > 0;

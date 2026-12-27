@@ -24,6 +24,7 @@ import 'guide_registry.dart';
 import 'module_done_mark.dart';
 import 'module_glyphs.dart';
 import 'module_nav.dart';
+import 'module_state.dart';
 
 class ModulesPage extends StatefulWidget {
   const ModulesPage({super.key});
@@ -46,7 +47,14 @@ class _ModulesPageState extends State<ModulesPage> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final built = kNavCatalogue.where((e) => e.built).length;
+    // The count is the work's, not the catalogue's. `built` on a catalogue row
+    // only says the row has a screen; the state file says whether the work is
+    // finished. Counting screens printed 39 / 39 on a page whose own state file
+    // held three modules in progress, and this is the one number on the page a
+    // reader takes as "everything is finished".
+    final built = kNavCatalogue
+        .where((e) => e.state == ModuleState.built)
+        .length;
     return Scaffold(
       backgroundColor: p.ground,
       body: Stack(
@@ -79,10 +87,10 @@ class _ModulesPageState extends State<ModulesPage> {
                       ),
                       const Spacer(),
                       Text(
-                        '$built / ${kNavCatalogue.length}',
+                        arDigits('$built / ${kNavCatalogue.length}'),
                         style: TextStyle(
-                          fontSize: 9,
-                          letterSpacing: track(1.2),
+                          fontSize: 10,
+                          letterSpacing: track(1.0),
                           fontWeight: FontWeight.w700,
                           color: p.muted,
                         ),
@@ -168,10 +176,11 @@ class _ProjectHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final edited =
-        '${project.modified.year}-'
-        '${project.modified.month.toString().padLeft(2, '0')}-'
-        '${project.modified.day.toString().padLeft(2, '0')}';
+    final edited = arDigits(
+      '${project.modified.year}-'
+      '${project.modified.month.toString().padLeft(2, '0')}-'
+      '${project.modified.day.toString().padLeft(2, '0')}',
+    );
     return Container(
       key: const ValueKey('modules-project-header'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -218,9 +227,12 @@ class _ProjectHeader extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      tr('NO RESULTS YET'),
+                      // It said NO RESULTS YET on every project, including one
+                      // whose modules hold numbers. A badge is a fact about the
+                      // project it sits on, or it is decoration.
+                      tr(_projectBadge(project)),
                       style: TextStyle(
-                        fontSize: 9,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: p.muted,
                       ),
@@ -233,7 +245,7 @@ class _ProjectHeader extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             '${trf('Last edited {0}', [edited])} · '
-            '${trf('{0} modules', ['${project.modules.length}'])}',
+            '${trf('{0} modules', [arDigits('${project.modules.length}')])}',
             style: TextStyle(fontSize: 10, color: p.mutedDeep),
           ),
         ],
@@ -317,9 +329,22 @@ class _GuideButton extends StatelessWidget {
           builder: (_) => _GuideChooser(guides: guide.all),
         );
       },
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Icon(Icons.menu_book_outlined, size: 14, color: p.mutedDeep),
+      child: Semantics(
+        button: true,
+        label: tr('Design guides'),
+        // 44 x 44: the book was a 14 px icon with 2 px of padding, an 18 px
+        // target on the smallest screen this app is built for.
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Icon(
+              Icons.menu_book_outlined,
+              size: 14,
+              color: p.mutedDeep,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -420,8 +445,8 @@ class _GroupHeader extends StatelessWidget {
         Text(
           group.label(context),
           style: TextStyle(
-            fontSize: 9,
-            letterSpacing: track(1.6),
+            fontSize: 10,
+            letterSpacing: track(1.2),
             fontWeight: FontWeight.w700,
             color: p.mutedDeep,
           ),
@@ -430,9 +455,9 @@ class _GroupHeader extends StatelessWidget {
         Expanded(child: Container(height: 1, color: p.hairline)),
         const SizedBox(width: 8),
         Text(
-          '$count',
+          arDigits('$count'),
           style: TextStyle(
-            fontSize: 9,
+            fontSize: 10,
             fontWeight: FontWeight.w700,
             color: p.mutedDeep,
           ),
@@ -459,7 +484,10 @@ class _CardGrid extends StatelessWidget {
       if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
       rows.add(
         SizedBox(
-          height: 92,
+          // 116, not 92: the guide button now sits in a 44 px touch target and
+          // a card that is not built carries a reason line, so the old height
+          // would clip the title to pay for both.
+          height: 116,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -500,7 +528,14 @@ class _ModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final built = entry.built;
+    // The card reads the state file, not "has a screen". A module whose engine
+    // is still being proven opened like a finished one and carried a 9 px ring
+    // to say otherwise: a mark nobody reads is not a mark.
+    final state = entry.state;
+    final built = state == ModuleState.built;
+    // A screen with an unproven engine still opens: the state decides what the
+    // card says, the screen decides whether the card is a door.
+    final opens = entry.builder != null;
     final ink = built ? ModuleInk.on(entry.ink, p) : p.mutedDeep;
     return Material(
       color: p.card,
@@ -508,7 +543,13 @@ class _ModuleCard extends StatelessWidget {
       child: InkWell(
         key: ValueKey('module-card-${entry.id}'),
         borderRadius: BorderRadius.circular(12),
-        onTap: built ? () => onOpen(entry) : null,
+        onTap: opens ? () => onOpen(entry) : null,
+        // The reason a module is not finished is written in the state file and
+        // was read by nothing. Long-press is where a card that is already a
+        // door can carry a second, quieter answer.
+        onLongPress: moduleStateReasonOf(entry.id).isEmpty
+            ? null
+            : () => _showState(context, entry),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
           // The module card carries its surface and nothing else: no border,
@@ -519,7 +560,10 @@ class _ModuleCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                // Centred: the guide button is a 44 px target beside a 36 px
+                // mark, and a row aligned to the top put the two on different
+                // lines.
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
                     width: 36,
@@ -549,18 +593,6 @@ class _ModuleCard extends StatelessWidget {
                     const SizedBox(width: 2),
                     _GuideButton(entry: entry),
                   ],
-                  if (!built) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      tr('planned'),
-                      style: TextStyle(
-                        fontSize: 8,
-                        letterSpacing: track(0.6),
-                        fontWeight: FontWeight.w700,
-                        color: p.mutedDeep,
-                      ),
-                    ),
-                  ],
                 ],
               ),
               const Spacer(),
@@ -575,17 +607,33 @@ class _ModuleCard extends StatelessWidget {
                   color: built ? p.ink : p.mutedDeep,
                 ),
               ),
-              const SizedBox(height: 7),
-              // The ink, as a bar the eye can find in the list and on the
-              // screen it belongs to. Never the only thing the card says.
-              Container(
-                width: 20,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: built ? ink : p.hairline,
-                  borderRadius: BorderRadius.circular(2),
+              const SizedBox(height: 6),
+              if (built)
+                // The ink, as a bar the eye can find in the list and on the
+                // screen it belongs to. Never the only thing the card says.
+                Container(
+                  width: 20,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: ink,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                )
+              else
+                // Why it is not built, in the state file's own words. The
+                // reason is recorded for every module and was printed nowhere,
+                // so a reader saw a ring and had to guess what was missing.
+                Text(
+                  _stateLine(entry),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    height: lineHeight(1.1),
+                    fontWeight: FontWeight.w600,
+                    color: p.mutedDeep,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -636,3 +684,79 @@ GlyphKind glyphOf(String id) => switch (id) {
   'about' => GlyphKind.tools,
   _ => GlyphKind.diagram,
 };
+
+/// The project header's badge: what the project itself says, not a word typed
+/// on the page.
+///
+/// A project with no module value has no results; one saved by an older engine
+/// says so, because its numbers came from an engine that has changed; anything
+/// else holds numbers. The three are the project's own three, and none of them
+/// is the page's opinion.
+String _projectBadge(Project project) {
+  if (project.modules.isEmpty) return 'NO RESULTS YET';
+  if (project.fromOlderEngine) return 'FROM AN OLDER ENGINE';
+  return 'RESULTS SAVED';
+}
+
+/// The word a card uses for a module that is not built.
+String _stateWord(ModuleState state) => switch (state) {
+  ModuleState.built => tr('built'),
+  ModuleState.notStarted => tr('Not started'),
+  ModuleState.inProgress => tr('in progress'),
+};
+
+/// The one line under the title of a card that is not built: the state's own
+/// word, and the state file's reason after it when the file carries one.
+String _stateLine(NavEntry entry) {
+  final word = _stateWord(entry.state);
+  final reason = moduleStateReasonOf(entry.id);
+  return reason.isEmpty ? word : '$word — $reason';
+}
+
+/// The full state of one module, on a card too small to hold it: what it is,
+/// how far it has got, and why. The reason is the state file's own sentence,
+/// printed here rather than left in the file for nobody.
+void _showState(BuildContext context, NavEntry entry) {
+  final p = context.palette;
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: p.card,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(entry.title),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: p.ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _stateWord(entry.state),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: p.mutedDeep,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              moduleStateReasonOf(entry.id),
+              style: TextStyle(
+                fontSize: 12,
+                height: lineHeight(1.35),
+                color: p.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

@@ -18,12 +18,15 @@ import 'package:astruct/app_theme.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/cover_writer.dart';
 import 'package:astruct/inputs_screen.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
 const String kReviewLine =
-    'The exposure class is chosen twice with two different values — choose one.';
+    'This project came from a file that held two different exposure classes. '
+    'Pick the one to keep. Until you pick, the designs that read the cover '
+    'report no exposure class.';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -131,6 +134,26 @@ void main() {
     await expectLater(
       find.byType(AggregateScreen),
       matchesGoldenFile('goldens/exposure_review_aggregate.png'),
+    );
+
+    // And the choice that ends it, made here rather than on the cover card.
+    // The chips used to write the class with a bare touch and leave the flag
+    // standing: the class was chosen, and the app went on saying the project
+    // had none - the column design, the beam list and the bar schedules all
+    // read that flag. No golden after this point: the line is gone and the
+    // picture is the ordinary screen.
+    // The chip's own label, isolate marks and all: the same call the screen
+    // makes, so the finder cannot drift from the widget.
+    await t.tap(find.text(trf('section {0}', [ltrIsolate('3')])));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text(kReviewLine), findsNothing);
+    expect(coverReadinessFromAppState().exposureNeedsReview, isFalse);
+    expect(coverReadinessFromAppState().unset, isNot(contains('exposure class')));
+    expect(
+      AppState.instance.project!.value<num>('model', 'exposureClass'),
+      3,
+      reason: 'the chip wrote the class it shows',
     );
   });
 }

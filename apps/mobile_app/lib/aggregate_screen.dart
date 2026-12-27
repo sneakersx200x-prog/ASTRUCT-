@@ -15,7 +15,8 @@ import 'l10n.dart';
 import 'aggregate_iso.dart';
 import 'aggregate_writer.dart';
 import 'app_state.dart';
-import 'cover_inputs.dart' show AggregateType, CoverInputs;
+import 'cover_inputs.dart' show AggregateType, CoverInputs, exposureClassOfNumber;
+import 'cover_writer.dart';
 import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
@@ -531,12 +532,24 @@ class _AggregateScreenState extends State<AggregateScreen> {
             ),
           ),
         ),
+        // The project was saved with two different exposure classes. One value
+        // is stored - the number - and the flag says it came from that file
+        // rather than from a choice.
+        //
+        // The line says that, and only that. It used to say the class was
+        // "chosen twice with two different values", which stopped being true
+        // the moment the migration cleared the old copy: it sent the engineer
+        // looking for a second value that is not in the file. A sentence that
+        // describes a conflict nobody can find is worse than a red picture, so
+        // the picture follows the sentence.
         if (coverReadinessFromAppState().exposureNeedsReview)
           Padding(
             padding: const EdgeInsets.only(top: MSpace.xs),
             child: Text(
               tr(
-                'The exposure class is chosen twice with two different values — choose one.',
+                'This project came from a file that held two different exposure classes. '
+                'Pick the one to keep. Until you pick, the designs that read the cover '
+                'report no exposure class.',
               ),
               style: MTypeSheet.of(
                 context,
@@ -556,7 +569,12 @@ class _AggregateScreenState extends State<AggregateScreen> {
                 selected: e == _exposure,
                 onTap: () {
                   setState(() => _exposure = e);
-                  AppState.instance.touch('model', 'exposureClass', e);
+                  // The same writer the cover card uses, so the review flag goes
+                  // out with the choice wherever it is made. A bare touch here
+                  // wrote the class and left the flag standing, and the flag
+                  // makes the column design and the beam list say the project
+                  // has no class at all.
+                  writeExposureClass(exposureClassOfNumber(e));
                 },
               ),
           ],

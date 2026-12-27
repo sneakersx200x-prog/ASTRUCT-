@@ -327,7 +327,9 @@ class _DurabilityCard extends StatelessWidget {
             const SizedBox(height: Space.xs),
             Text(
               tr(
-                'The exposure class is chosen twice with two different values — choose one.',
+                'This project came from a file that held two different exposure classes. '
+                'Pick the one to keep. Until you pick, the designs that read the cover '
+                'report no exposure class.',
               ),
               style: Type.caption(p).copyWith(color: p.error),
             ),

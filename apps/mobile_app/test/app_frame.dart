@@ -122,7 +122,12 @@ void enterSurvey({
   // The depth the footings found and the fall of the site are his too, and
   // they are what the bottom of the footing and every column length hang off.
   // A flat site is a fact he states, not one the app assumes.
-  AppState.instance.touch('levels', 'foundingDepth', foundingDepth);
+  //
+  // The depth goes where the design reads it: the footings' own config. It used
+  // to be written to `levels/foundingDepth`, a second home the footing design
+  // never read, so the harness entered a depth that sized nothing.
+  FootingsProject.shared.setFoundingDepth(foundingDepth);
+  AppState.instance.saveFootings();
   AppState.instance.touch('levels', 'slopeX', slopeX);
   AppState.instance.touch('levels', 'slopeY', slopeY);
 }
@@ -299,21 +304,36 @@ void enterDesignInputs({String project = 'design'}) {
 /// renders carry boxes, and the difference read as "an old golden" when it was
 /// the harness that was missing a font.
 Future<void> loadAppFonts() async {
-  // The same faces the app ships, not a subset: a golden drawn without the
-  // Arabic face the theme names first is a picture of a different app.
-  const files = <String, String>{
-    'Manrope': 'assets/fonts/Manrope-w400.ttf',
-    'IBMPlexSansArabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-    'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
-    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  // Every face `pubspec.yaml` declares, not two of them.
+  //
+  // The sheet styles name IBMPlexSansArabic first in their fallback chain and
+  // NotoSansMath behind it, and this harness loaded neither: a golden drew the
+  // header's language pill in whatever the test happened to have, and the word
+  // came out as letters that do not join. A golden is a claim about the app's
+  // own faces, and a face the app bundles but the test never loads is a claim
+  // about a different app.
+  const files = <String, List<String>>{
+    'Manrope': ['assets/fonts/Manrope.ttf'],
+    'IBMPlexSansArabic': [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+    ],
+    'NotoSansMath': ['assets/fonts/NotoSansMath-Regular.ttf'],
+    'NotoSansArabic': ['assets/fonts/NotoSansArabic-Regular.ttf'],
+    'MaterialIcons': ['test/fixtures/fonts/MaterialIcons-Regular.otf'],
   };
   for (final entry in files.entries) {
-    final file = File(entry.value);
-    if (!file.existsSync()) continue;
     final loader = FontLoader(entry.key);
-    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-    await loader.load();
+    var any = false;
+    for (final path in entry.value) {
+      final file = File(path);
+      if (!file.existsSync()) continue;
+      loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+      any = true;
+    }
+    if (any) await loader.load();
   }
 }
 
