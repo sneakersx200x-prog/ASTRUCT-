@@ -230,13 +230,10 @@ class WallDxf {
       row('REINFORCEMENT: none selected', size: 140);
       row('the engine states an area per face and no diameter or spacing,', size: 90);
       row('so no bar is drawn on this sheet until it does.', size: 90);
-    } else {
-      row(
-        'STEEL: the engine states the area per face and chooses no diameter or',
-        size: 90,
-      );
-      row('spacing, so no bar is drawn here until it does.', size: 90);
     }
+    // No third branch: when the engine places its bars, the two call lines
+    // above are the whole statement, and a sentence saying no bar is drawn
+    // beside a drawn grid is the sheet contradicting itself.
   }
 
   void _title(
