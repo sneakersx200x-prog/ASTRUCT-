@@ -282,7 +282,10 @@ void _views(
   // right one, and the section takes the middle.
   final sectX = area.x0 + (totalW - wSect) / 2;
   final elevX = area.x0 + totalW - wElev;
-  final detailX = area.x0 + totalW - detailMm * mm;
+  // Inset from the right edge by the width the detail's own leader and labels
+  // take beyond its 70 mm box: put flush, the drawing crossed out of the
+  // drawing area and into the notes column.
+  final detailX = area.x0 + totalW - detailMm * mm - sheet.smallMm * 8;
   final detailW = math.min(
     detailMm * mm,
     math.max(detailMm * mm, totalW - detailX + area.x0),
