@@ -4217,6 +4217,7 @@ const Map<String, String> _ar = {
       'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
   'Preliminary-design tool. Not an execution approval.':
       'أداة تصميم أولي، وليست موافقة تنفيذ.',
+  "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
