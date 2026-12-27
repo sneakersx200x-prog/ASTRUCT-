@@ -568,8 +568,21 @@ TwoWayDesign? designTwoWaySolid({
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
+  //
+  // The sign was wrong: `(wDead - wLive / 2) * s^2 / 24` is negative exactly
+  // when the condition that calls for it holds, so the moment the rule exists
+  // to produce came out as a negative number and nothing could have used it.
+  // It is `(wLive / 2 - wDead)` now, positive on every panel the condition
+  // catches.
+  //
+  // NOT ESTABLISHED FROM THE PAGE, and deliberately not used: the equation's
+  // exact form and whether its loads are factored have not been read off the
+  // clause. No steel is sized on this number - `steel()` reads the four
+  // flexural moments only - so a slab gets no top midspan steel until the
+  // clause settles both, and the row that will say which rule applied does not
+  // exist yet either.
   final mMinTop = wLiveKnm2 > 2 * wDeadKnm2
-      ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24
+      ? (wLiveKnm2 / 2 - wDeadKnm2) * s * s / 24
       : 0.0;
 
   final dShort = thickness - coverMm - barMm / 2;

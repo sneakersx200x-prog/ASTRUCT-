@@ -26,6 +26,33 @@ void main() {
     }
   });
 
+  test('the heavy-live minimum moment is positive exactly when it applies', () {
+    // The rule asks for a minimum mid-span moment when the live load is more
+    // than twice the dead. Under that condition the old formula came out
+    // negative, which is a moment in the wrong direction and a number no steel
+    // could be sized on.
+    TwoWayDesign design(double dead, double live) => designTwoWaySolid(
+      shortSpan: 5,
+      longSpan: 6,
+      wuKnm2: 1.4 * dead + 1.6 * live,
+      wDeadKnm2: dead,
+      wLiveKnm2: live,
+      fcu: 25,
+      fy: 400,
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: 1,
+      longContinuity: 1,
+    )!;
+    // Live more than twice dead: the rule applies, and the moment is positive.
+    final heavy = design(2.0, 5.0);
+    expect(heavy.mMinTop, greaterThan(0));
+    // 5 x 6 m panel: (5/2 - 2) x 5^2 / 24 = 0.5 x 25 / 24 = 0.5208333 kNm.
+    expect(heavy.mMinTop, closeTo(0.5208333333, 1e-9));
+    // Live below twice dead: no rule, no moment.
+    expect(design(3.0, 5.0).mMinTop, 0);
+  });
+
   test('a slab that cannot be reinforced at the code spacing is refused, with '
       'the numbers', () {
     // More steel than the largest bar at the tightest spacing can carry: the
