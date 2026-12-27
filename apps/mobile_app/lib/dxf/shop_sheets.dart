@@ -256,11 +256,17 @@ DxfDocument foundationPlanSheet({
       'Footings are set out on the grid lines shown; every size is the designed size.',
       'The level is the underside of the footing; the lean concrete is below it.',
       'Bars are bottom only unless the schedule carries a top mark for that footing.',
+      // The setting-out tolerance is a site note, and it is the one number on
+      // this plan a surveyor measures against: without it he has the grid and
+      // no statement of how close is close enough.
+      'Setting out: plus or minus 5 mm per 6.00 m in any direction, and not '
+          'more than 25 mm overall (clause 9-9).',
     ],
     notesAr: [
       'القواعد محدَّدة على محاور الشبكة المرسومة؛ وكل مقاس هو المقاس المصمَّم.',
       'المنسوب هو وش القاعدة السفلي، والخرسانة العادية تحته.',
       'الحديد سفلي فقط، إلا إذا كان جدول الحديد يحمل علامة حديد علوي لهذه القاعدة.',
+      'التربيع والتوقيع: التفاوت 5 مم لكل 6.00 م في أي اتجاه، وبحد أقصى 25 مم للبُعد الكلي (بند 9-9).',
     ],
   );
 
@@ -673,12 +679,15 @@ DxfDocument columnPlanSheet({
       'A column is named by the grid intersection it stands on, and a schedule '
           'row is that name plus the group it belongs to: C2-G1 is column C2, '
           'not a bar mark of its own.',
+      'Setting out: plus or minus 5 mm per 6.00 m in any direction, and not '
+          'more than 25 mm overall (clause 9-9).',
       'A column whose section changes prints every section it has, in the '
           'order the groups run up the building: G1 is floors 1 to 3 and G2 is '
           'floors 4 to 5, and the first size is the one drawn.',
     ],
     notesAr: [
       'العمود اسمه تقاطع المحاور اللي واقف عليه، وصف الجدول هو الاسم ده زائد المجموعة: C2-G1 يعني العمود C2، مش علامة سيخ مستقلة.',
+      'التربيع والتوقيع: التفاوت 5 مم لكل 6.00 م في أي اتجاه، وبحد أقصى 25 مم للبُعد الكلي (بند 9-9).',
       'العمود اللي بيتغيّر مقاسه بيتكتب بكل مقاساته بالترتيب من تحت لفوق: G1 من الدور الأول للتالت وG2 من الرابع للخامس، والمقاس الأول هو المرسوم.',
     ],
   );
