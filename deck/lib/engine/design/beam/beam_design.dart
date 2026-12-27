@@ -287,12 +287,21 @@ class BeamDesign {
       'cl 6-8-2-2-2: no seismic stirrup limits were computed for this row.';
 
   /// True when the shear is carried, either by the concrete alone or by
-  /// stirrups at a spacing that can be built.
-  bool get shearOk => stirrupSpacingMm >= 75;
+  /// stirrups at a spacing that can be built. A section whose ceiling was never
+  /// computed is not carried: it was not checked.
+  bool get shearOk => qUmaxMPa > 0 && stirrupSpacingMm >= 75;
 
   /// What the shear row says, without a bare FAIL next to a finished section.
   String get shearLine {
-    if (qUmaxMPa > 0 && qMPa > qUmaxMPa) {
+    // No ceiling means Eq 4-27 never ran, and a check that never ran is not a
+    // check that passed. It used to fall through to the carried sentence below,
+    // which reads as a pass next to a number nobody computed.
+    if (qUmaxMPa <= 0) {
+      return 'q ${qMPa.toStringAsFixed(2)} MPa, and the ceiling of Eq 4-27 is '
+          'not computed, so the shear verdict is partial: the section is not '
+          'cleared and it is not failed';
+    }
+    if (qMPa > qUmaxMPa) {
       return 'q ${qMPa.toStringAsFixed(2)} MPa over q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa '
           '(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
           'shear, and no stirrup spacing is given for it';
@@ -301,9 +310,51 @@ class BeamDesign {
         ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
         : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
               'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
-    return qUmaxMPa > 0
-        ? '$carried · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)'
-        : carried;
+    return '$carried · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)';
+  }
+
+  /// A design that was not made, with the reason. Every number is zero and
+  /// every line says why: a refusal that leaves the numbers looking plausible
+  /// is worse than an exception, because a screen prints it.
+  factory BeamDesign.refused(
+    BeamDesignInputs inp, {
+    required String reason,
+    double muKNm = 0,
+    double qMPa = 0,
+    double saggingKNm = 0,
+    double hoggingKNm = 0,
+    double shearKN = 0,
+  }) {
+    return BeamDesign(
+      depthMm: 0,
+      asPosMm2: 0,
+      asNegMm2: 0,
+      asMinMm2: 0,
+      muLimKNm: 0,
+      muLimHogKNm: 0,
+      muKNm: muKNm,
+      qMPa: qMPa,
+      qcuMPa: 0,
+      qUmaxMPa: 0,
+      stirrupSpacingMm: 0,
+      stirrupMaxSpacingMm: 0,
+      dBottomMm: 0,
+      dTopMm: 0,
+      fireLine: reason,
+      assumptions: <String>[reason],
+      governing: 'REVIEW | $reason',
+      governingKey: reason,
+      widthMm: inp.widthMm,
+      stirrupLegs: 0,
+      stirrupBarMm: inp.stirrupMm,
+      headroomM: inp.headroomM,
+      saggingKNm: saggingKNm,
+      hoggingKNm: hoggingKNm,
+      columnWidthM: inp.columnWidthM,
+      shearKN: shearKN,
+      lateralLine: reason,
+      bearingLine: reason,
+    );
   }
 
   bool get flexureOk => muLimKNm >= muKNm;
@@ -312,6 +363,21 @@ class BeamDesign {
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
+  final qIn = inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
+  // No fcu is no design: the depth step divides by it, and the divide produced
+  // Infinity and then threw 'Infinity or NaN toInt' out of a screen. A refusal
+  // with a name is what a beam with no concrete grade gets.
+  if (inp.fcu <= 0) {
+    return BeamDesign.refused(
+      inp,
+      reason: 'fcu is not set (N/mm2): no depth, no steel and no shear ceiling '
+          'can be computed, and the concrete grade is not assumed',
+      muKNm: mu,
+      qMPa: qIn,
+      saggingKNm: mu,
+      shearKN: qIn,
+    );
+  }
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
   final q = inp.shearOverrideKN ?? result.designShearAtFace(inp.columnWidthM);
