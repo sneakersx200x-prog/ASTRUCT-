@@ -4,14 +4,14 @@ import 'package:video_player/video_player.dart';
 import '../theme/tokens.dart';
 import 'health.dart';
 
-/// The product name, written once and never translated.
+/// The product name lives in the clip itself; it is never repeated as text.
 const String kProductName = 'ASTRUCT';
 
 /// The owner line, written once and never translated, never re-spelled.
 const String kOwnerLine = 'Eng. Abdelrahman Mamdouh Khalaf';
 
-/// First impression: the intro clip, then a still card that says what this is,
-/// who made it, and lets him start when he is ready.
+/// First impression: the intro clip plays full screen on a loop, with the way
+/// into the app pinned at the bottom over it.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.onDone});
 
@@ -22,17 +22,14 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with WidgetsBindingObserver {
+class _SplashScreenState extends State<SplashScreen> {
   VideoPlayerController? _video;
-  bool _settled = false; // the still card is showing
-  bool _finished = false; // onDone already fired
-  bool _leftOnce = false; // we went to the background at least once
+  bool _finished = false;
   final HealthReport _report = HealthReport.runAll(kHealthChecks);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _start();
   }
 
@@ -42,100 +39,89 @@ class _SplashScreenState extends State<SplashScreen> with WidgetsBindingObserver
     try {
       await c.initialize();
       await c.setVolume(0); // muted on every open
-      await c.setLooping(false);
+      await c.setLooping(true); // the clip runs while he decides
       if (!mounted) return;
-      c.addListener(_onTick);
       await c.play();
       setState(() {});
     } catch (_) {
-      // A splash that blocks the app because a clip failed is worse than no clip.
-      _settle();
+      // A splash that blocks the app because a clip failed is worse than no clip:
+      // the overlay still shows over the plain ground.
+      if (mounted) setState(() {});
     }
-  }
-
-  void _onTick() {
-    final VideoPlayerController? c = _video;
-    if (c == null || !c.value.isInitialized) return;
-    if (c.value.isCompleted && !_settled) _settle();
-  }
-
-  /// Stop on the still card. No auto-entry: he presses ابدأ.
-  void _settle() {
-    if (_settled || !mounted) return;
-    setState(() => _settled = true);
   }
 
   void _done() {
     if (_finished || !mounted) return;
     _finished = true;
-    _video?.removeListener(_onTick);
     _video?.dispose();
     widget.onDone();
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      _leftOnce = true;
-    }
-    if (state == AppLifecycleState.resumed && _leftOnce && !_settled) {
-      // Coming back from the background is not a first impression: skip the clip.
-      _settle();
-    }
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _video?.removeListener(_onTick);
     _video?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final AppTokens t = Theme.of(context).extension<AppTokens>() ?? AppTokens.dark;
+    final VideoPlayerController? c = _video;
+    final bool ready = c != null && c.value.isInitialized;
     return Scaffold(
-      backgroundColor: t.bg,
-      body: _settled
-          ? SplashStillCard(report: _report, onStart: _done)
-          : GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _settle, // tap shortens the clip; ابدأ is still the only way in
-              child: _clip(),
-            ),
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if (ready)
+            FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: c.value.size.width,
+                height: c.value.size.height,
+                child: VideoPlayer(c),
+              ),
+            )
+          else
+            const ColoredBox(color: Colors.black),
+          const SplashScrim(),
+          SafeArea(child: SplashOverlay(report: _report, onStart: _done)),
+        ],
+      ),
     );
   }
+}
 
-  Widget _clip() {
-    final VideoPlayerController? c = _video;
-    if (c == null || !c.value.isInitialized) {
-      return const SizedBox.expand();
-    }
-    // Never upscale past the source: shown at the clip's own 720x1280, centred.
-    return Center(
-      child: SizedBox(
-        width: c.value.size.width,
-        height: c.value.size.height,
-        child: FittedBox(
-          fit: BoxFit.contain,
-          child: SizedBox(
-            width: c.value.size.width,
-            height: c.value.size.height,
-            child: VideoPlayer(c),
-          ),
+/// Dark gradient under the overlay. Without it the name and the button vanish
+/// on the clip's bright frames, which are the majority of the middle.
+class SplashScrim extends StatelessWidget {
+  const SplashScrim({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            Color(0x00000000),
+            Color(0x1F000000),
+            Color(0x80000000),
+            Color(0xD9000000),
+            Color(0xF5000000),
+          ],
+          stops: <double>[0.0, 0.32, 0.55, 0.74, 1.0],
         ),
       ),
     );
   }
 }
 
-/// The still card: ASTRUCT, colour strip, owner line, ابدأ, and the health dot.
-///
-/// Everything here has a job. The button is the only way into the app, and it
-/// stays on screen on a short phone, so the page scrolls rather than clipping it.
-class SplashStillCard extends StatelessWidget {
-  const SplashStillCard({super.key, required this.report, required this.onStart});
+/// Bottom overlay, from the bottom up: ابدأ التصميم + the dot, the Start button,
+/// the colour strip, then the owner line. Nothing else is on this screen.
+class SplashOverlay extends StatelessWidget {
+  const SplashOverlay({super.key, required this.report, required this.onStart});
 
   final HealthReport report;
   final VoidCallback onStart;
@@ -148,105 +134,74 @@ class SplashStillCard extends StatelessWidget {
       t.blue, t.violet, t.pink, t.rose, t.orange, t.amber,
       t.lime, t.green, t.teal, t.cyan, t.muted,
     ];
-    return SafeArea(
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints box) {
-          return SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    const SizedBox(height: 8),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          kProductName,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: t.text,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 5,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              for (final Color c in strip)
-                                Container(width: 16, height: 4, color: c),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          kOwnerLine,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: t.muted,
-                            fontSize: 12.5,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            kOwnerLine,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xE6FFFFFF),
+              fontSize: 13,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w500,
+              shadows: <Shadow>[Shadow(color: Color(0x99000000), blurRadius: 6)],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              for (int i = 0; i < strip.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(width: 2),
+                Container(width: 14, height: 6, color: strip[i]),
+              ],
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 48,
+            child: Material(
+              color: t.inverse,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onStart,
+                child: Center(
+                  child: Text(
+                    isAr ? 'ابدأ' : 'Start',
+                    style: TextStyle(
+                      color: t.onInverse,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
                     ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        SizedBox(
-                          height: 48,
-                          child: Material(
-                            color: t.inverse,
-                            borderRadius: BorderRadius.circular(10),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: onStart,
-                              child: Center(
-                                child: Text(
-                                  isAr ? 'ابدأ' : 'Start',
-                                  style: TextStyle(
-                                    color: t.onInverse,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Text(
-                              isAr ? 'ابدأ التصميم' : 'Start designing',
-                              style: TextStyle(
-                                color: t.faint,
-                                fontSize: 11,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            HealthDot(report: report),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          );
-        },
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                isAr ? 'ابدأ التصميم' : 'Start designing',
+                style: const TextStyle(
+                  color: Color(0xB3FFFFFF),
+                  fontSize: 11,
+                  letterSpacing: 0,
+                  shadows: <Shadow>[Shadow(color: Color(0x99000000), blurRadius: 6)],
+                ),
+              ),
+              const SizedBox(width: 8),
+              HealthDot(report: report),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -262,13 +217,16 @@ class HealthDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = Theme.of(context).extension<AppTokens>() ?? AppTokens.dark;
-    final Color c = report.colorOf(t);
     return GestureDetector(
       onTap: () => showHealthSheet(context, report),
       child: Container(
         width: 8,
         height: 8,
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: report.colorOf(t),
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0x66000000)),
+        ),
       ),
     );
   }

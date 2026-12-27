@@ -1,10 +1,12 @@
-// The start screen's still card, rendered at the phone's size (360 x 800 dp).
+// The start screen rendered over the clip's real frames at 360 x 800 dp.
 //
-// The card is the last thing he sees before he presses ابدأ, so it is rendered
-// in both languages and looked at, not assumed.
+// Two frames, chosen by measured brightness: the darkest (YAVG 24) and the
+// lightest (YAVG 224). If the words survive the light frame, the scrim works.
 //
-// Run with --update-goldens to write test/goldens/splash_still_*.png.
+// Run with --update-goldens to write test/goldens/splash_*.png.
 import 'dart:io';
+import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,43 +40,62 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester t, String name, {required bool arabic, bool dark = true}) async {
+  Future<void> shoot(
+    WidgetTester t,
+    String name, {
+    required String frame,
+    required bool arabic,
+  }) async {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
+    final Uint8List bg = File(frame).readAsBytesSync();
+    // An image has to be decoded off the fake clock, or the frame renders black.
+    late ui.Image still;
+    await t.runAsync(() async {
+      final ui.Codec codec = await ui.instantiateImageCodec(bg);
+      still = (await codec.getNextFrame()).image;
+    });
     final HealthReport report = HealthReport.runAll(kHealthChecks);
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(dark ? Brightness.dark : Brightness.light, isAr: arabic, webFonts: false),
+        theme: AppTheme.build(Brightness.dark, isAr: arabic, webFonts: false),
         home: Scaffold(
-          body: Directionality(
-            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-            child: SplashStillCard(report: report, onStart: () {}),
+          backgroundColor: Colors.black,
+          body: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              RawImage(image: still, fit: BoxFit.cover),
+              const SplashScrim(),
+              SafeArea(
+                child: Directionality(
+                  textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                  child: SplashOverlay(report: report, onStart: () {}),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
     await t.pumpAndSettle();
-    await expectLater(
-      find.byType(SplashStillCard),
-      matchesGoldenFile('goldens/splash_still_$name.png'),
-    );
+    await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/splash_$name.png'));
   }
 
-  testWidgets('start screen still, phone dark ar', (WidgetTester t) async {
-    await shoot(t, 'dark_ar', arabic: true);
+  testWidgets('start over dark frame, ar', (WidgetTester t) async {
+    await shoot(t, 'dark_frame_ar', frame: 'test/fixtures/frames/f_0.2.png', arabic: true);
   });
 
-  testWidgets('start screen still, phone dark en', (WidgetTester t) async {
-    await shoot(t, 'dark_en', arabic: false);
+  testWidgets('start over dark frame, en', (WidgetTester t) async {
+    await shoot(t, 'dark_frame_en', frame: 'test/fixtures/frames/f_0.2.png', arabic: false);
   });
 
-  testWidgets('start screen still, phone light ar', (WidgetTester t) async {
-    await shoot(t, 'light_ar', arabic: true, dark: false);
+  testWidgets('start over light frame, ar', (WidgetTester t) async {
+    await shoot(t, 'light_frame_ar', frame: 'test/fixtures/frames/f_6.0.png', arabic: true);
   });
 
-  testWidgets('start screen still, phone light en', (WidgetTester t) async {
-    await shoot(t, 'light_en', arabic: false, dark: false);
+  testWidgets('start over light frame, en', (WidgetTester t) async {
+    await shoot(t, 'light_frame_en', frame: 'test/fixtures/frames/f_6.0.png', arabic: false);
   });
 }
