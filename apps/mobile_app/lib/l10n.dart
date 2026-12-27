@@ -4414,6 +4414,8 @@ const Map<String, String> _ar = {
   'The pressure is computed at the building height. k changes with height, so a building designed level by level reads k at each level; this page reads it at the top and at the internal reference height and says which two.': 'الضغط بيتحسب عند ارتفاع المبنى. وk بيتغير مع الارتفاع، فالمبنى اللي بيتصمم دور دور بيقرا k عند كل دور؛ والصفحة دي بتقراه عند القمة وعند ارتفاع المرجع الداخلي وبتقول أنهي اتنين.',
   'Wind on a foundation is not carried into the foundation design. Clause 7-6-5 says in words that the force on a fence is taken into account there, and this app has no lateral load path into a footing.': 'الريح على القاعدة مش بتتقال لقواعد التصميم. البند 7-6-5 بيقول بالكلام إن القوة على السور بتتحسب هناك، والصفحة دي بتطبع القوة وبس.',
   'The special cases are computed one at a time and do not combine: a chimney standing on a building is a chimney and a building, and this page does not add the two.': 'الحالات الخاصة بتتحسب واحدة واحدة ومش بتتجمع: المدخنة اللي واقفة على مبنى هي مدخنة ومبنى، والصفحة دي مش بتحسب الاتنين مع بعض.',
+  'table (7-1)': 'جدول (7-1)',
+  'table (7-2)': 'جدول (7-2)',
 
 };
 

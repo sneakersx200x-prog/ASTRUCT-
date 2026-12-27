@@ -866,7 +866,7 @@ class _ResultStrip extends StatelessWidget {
           label: 'V',
           value: site == null ? '\u2014' : site!.speedMps.toStringAsFixed(0),
           unit: 'm/s',
-          source: site == null ? 'table (7-1)' : tr(site!.label),
+          source: site == null ? tr('table (7-1)') : tr(site!.label),
           tone: site == null ? p.mutedDeep : p.ink,
         ),
       );
@@ -875,7 +875,7 @@ class _ResultStrip extends StatelessWidget {
           label: 'C_t',
           value: terrain == null ? '\u2014' : terrain!.ct.toStringAsFixed(2),
           unit: '',
-          source: terrain == null ? 'table (7-2)' : tr(terrain!.label),
+          source: terrain == null ? tr('table (7-2)') : tr(terrain!.label),
           tone: terrain == null ? p.mutedDeep : p.ink,
         ),
       );

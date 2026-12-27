@@ -70,7 +70,7 @@ void main() {
       find.byKey(const ValueKey('page')),
     );
     await t.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: 1.0);
+      final image = await boundary.toImage(pixelRatio: 2.0);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       final d = Directory('/downloads/sheets-ar');
       if (!d.existsSync()) d.createSync(recursive: true);
