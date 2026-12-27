@@ -54,7 +54,6 @@ class BeamDesignInputs {
     this.ductility,
     this.mildSteel,
     this.section,
-    this.concreteModulusMpa,
     this.sustainedLiveFraction,
     this.elementLabel = '',
   });
@@ -66,12 +65,6 @@ class BeamDesignInputs {
   /// tension face is, and no page read joins the two.
   final ExposureSection? section;
 
-  /// Ec in N/mm2. The app does have a source for it: ECP 203/2025 cl. 2-3-3-1,
-  /// Eq.[2-1], E_c = 4400 sqrt(f_cu), p.2-23. It is still nullable here, and the
-  /// crack check still refuses by name when it is null, because filling it in
-  /// changes the answer a check reports and that is a change of its own; see
-  /// ecp_modulus.dart for the function to call.
-  final double? concreteModulusMpa;
 
   /// The share of the live load that is sustained, for the long-term
   /// deflection. Null is the code's own position: it names "the permanent part
