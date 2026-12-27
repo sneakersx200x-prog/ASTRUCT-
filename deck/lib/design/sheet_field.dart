@@ -16,6 +16,11 @@ import '../theme/tokens.dart';
 /// The unit comes from the unit map, and an empty field carries none: the hint
 /// in an empty field is a refusal - 'not stated' - and a refusal is not a
 /// quantity, so 'not stated %' does not read as a measured zero per cent.
+/// True when the text carries an Arabic letter: a caption in Arabic is placed by
+/// the paragraph, and one that is not needs its own direction or its words come
+/// out in the wrong order.
+bool _hasArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
+
 class SheetField extends StatelessWidget {
   const SheetField({
     super.key,
@@ -58,6 +63,8 @@ class SheetField extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     tr(source!),
+                    textDirection:
+                        _hasArabic(tr(source!)) ? null : TextDirection.ltr,
                     style: ts(context, size: 9.5, color: t.faint),
                   ),
                 ],
@@ -76,6 +83,9 @@ class SheetField extends StatelessWidget {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\u0660-\u0669-]')),
               ],
               textAlign: TextAlign.end,
+              // A minus typed into the field is part of the number: the field
+              // reads left to right even when the row around it does not.
+              textDirection: TextDirection.ltr,
               style: ts(context, size: 14, weight: FontWeight.w600, tnum: true),
               decoration: InputDecoration(
                 isDense: true,
