@@ -12,11 +12,21 @@
 #
 #   deck/tool/check.sh          analyze, then the whole suite
 #   deck/tool/check.sh fast     the suite only
+#   deck/tool/check.sh analyze  the analyzer alone, which is what the gate test
+#                               drives with a stub toolchain
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The toolchain is a variable, not a name looked up on PATH.
+#
+# A test that puts a fake `flutter` on PATH shadows the name for every command
+# the script runs, and a guard on the gate should not be changing the
+# environment it is measuring. `FLUTTER` is the one binary this script runs, so
+# naming it here lets a test point at a stub without touching PATH at all.
+FLUTTER="${FLUTTER:-flutter}"
+
 WANT=3.50.3
-HAVE=$(flutter --version 2>/dev/null | head -1 | awk '{print $2}')
+HAVE=$("$FLUTTER" --version 2>/dev/null | head -1 | awk '{print $2}')
 if [ "$HAVE" != "$WANT" ]; then
   echo "flutter is $HAVE here and CI runs $WANT."
   echo "A green here would not be a green there. Install $WANT, or say in your report"
@@ -24,24 +34,67 @@ if [ "$HAVE" != "$WANT" ]; then
   exit 2
 fi
 
-flutter pub get
+"$FLUTTER" pub get
 
-if [ "${1:-all}" != "fast" ]; then
-  # The analyzer's exit code is non-zero for warnings too, so the count of real
-  # errors is the gate; warnings and infos are printed and counted.
-  flutter analyze --no-fatal-infos --no-fatal-warnings lib > /tmp/deck-analyze.txt 2>&1 || true
-  E=$(grep -c 'error •' /tmp/deck-analyze.txt || true)
-  W=$(grep -c 'warning •' /tmp/deck-analyze.txt || true)
-  I=$(grep -c 'info •' /tmp/deck-analyze.txt || true)
-  echo "errors=$E warnings=$W infos=$I"
-  if [ "$E" -ne 0 ]; then
-    grep 'error •' /tmp/deck-analyze.txt | head -20
-    echo "analyze: $E errors"
-    exit 1
+# The analyzer, as one step that can be run on its own.
+#
+# The exit code is the gate, and it says three different things:
+#
+#   0    the analyzer ran and found nothing. Clean.
+#   1    the analyzer ran and found something. `--no-fatal-warnings` and
+#        `--no-fatal-infos` are on, so that something is an error.
+#   else the analyzer did not run - a crash, a missing toolchain, 127 from a
+#        shell that could not find it.
+#
+# Counting `error •` lines was the gate before this, and it read the third case
+# as the first: a tool that never ran prints no error line, so the count came
+# out 0 and the check went green on the crash. The counts are still printed and
+# still fail the check, because a tool can print an error and still exit 0, but
+# they are no longer the only thing that decides.
+run_analyze() {
+  local out=/tmp/deck-analyze.txt code
+  if "$FLUTTER" analyze --no-fatal-infos --no-fatal-warnings lib > "$out" 2>&1; then
+    code=0
+  else
+    code=$?
   fi
-fi
+  local E W I
+  E=$(grep -c 'error •' "$out" || true)
+  W=$(grep -c 'warning •' "$out" || true)
+  I=$(grep -c 'info •' "$out" || true)
+  echo "errors=$E warnings=$W infos=$I"
+  if [ "$code" -eq 0 ]; then
+    if [ "$E" -ne 0 ]; then
+      grep 'error •' "$out" | head -20 || true
+      echo "analyze: $E errors, and the analyzer exited 0"
+      return 1
+    fi
+    return 0
+  fi
+  if [ "$code" -eq 1 ]; then
+    grep 'error •' "$out" | head -20 || true
+    echo "analyze: $E errors"
+    return 1
+  fi
+  echo "analyze: the analyzer did not run (exit $code) - see $out"
+  head -5 "$out" || true
+  return 1
+}
+
+case "${1:-all}" in
+  analyze) run_analyze; exit $? ;;
+  fast) ;;
+  *) run_analyze ;;
+esac
+
+# The Arabic guards' baselines, both ways: a line the tree gained and a line the
+# tree lost. The test in test/l10n only sees one direction - new Arabic that is
+# not in the baseline - so a baseline carrying lines the tree no longer has
+# stays stale forever and hides what is still there. The tool already knows how
+# to check this; it was simply never called.
+python3 tool/arabic_baseline.py --check
 
 # One core on the runner, parallel files locally: a heavy test that finishes here in
 # three seconds can time out there. The suite is the same suite either way.
-flutter test
+"$FLUTTER" test
 echo "check: green"

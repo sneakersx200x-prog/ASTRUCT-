@@ -20,6 +20,10 @@
 // هـ is two code points (ه then the tatweel ـ). The class matches the ه and
 // leaves the tatweel, which is also in the Arabic block and is therefore caught
 // as "other Arabic" - so the tatweel is stripped too, right after.
+//
+// The baseline is written by tool/arabic_baseline.py, and it applies this same
+// rule before it records a line: a baseline that counted what this guard skips
+// would drift from the guard it exists to serve.
 final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
 
 final RegExp _citationLetter = RegExp(r'\d+(?:-\d+)*-[\u0621-\u064A]');
