@@ -43,7 +43,7 @@ bool _latinIsAllowed(String text) {
   final s = text.replaceAll(RegExp(r'«[^»]*»'), ' ');
   // A token runs through its digits: read as letters only, `B2a` split into
   // `B` and `a`, and every bar mark then looked like an English word.
-  for (final m in RegExp(r'[A-Za-zØ][A-Za-zØ0-9._/-]*').allMatches(s)) {
+  for (final m in RegExp(r'[A-Za-zØ][A-Za-zØ0-9._/_-]*').allMatches(s)) {
     // A trailing dot belongs to the sentence, not to the word: `S6.` is the
     // mark S6 and a full stop, and `cl.` is the clause. Both were read as one
     // token and both looked like English.
