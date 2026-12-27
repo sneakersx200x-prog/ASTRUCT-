@@ -785,7 +785,12 @@ class ReportShell {
         width: 32,
         child: _t(
           lang,
-          _s(lang, _cap(unit)),
+          // The printed sheet keeps its units Latin, in every column: mm, m,
+          // MPa, kN. A sheet is read and passed to another engineer, and the
+          // Latin unit is the one that reads anywhere. The app's own screens
+          // are the other way round - they speak Arabic - and that is where
+          // the Arabic unit belongs.
+          unit,
           _style(f, lang, 7.2, color: muted),
           align: arabic ? pw.TextAlign.right : null,
         ),
