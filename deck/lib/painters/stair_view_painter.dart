@@ -38,8 +38,8 @@ import 'drawing_scale.dart';
 /// model's own extent - not fitted after the fact.
 const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
   'PLAN': PaperScale(1 / 30),
-  'SIDE VIEW': PaperScale(1 / 30),
-  'ELEVATION': PaperScale(1 / 40),
+  'SIDE VIEW': PaperScale(1 / 40),
+  'ELEVATION': PaperScale(1 / 50),
   'SECTION': PaperScale(1 / 20),
   'DETAIL A': PaperScale(1 / 10),
 };
@@ -252,8 +252,31 @@ class StairViewPainter extends CustomPainter {
     final List<SheetText> marks =
         view.texts.where((SheetText s) => !s.isNote).toList();
 
-    final double noteBand =
-        notes.isEmpty ? 0 : math.min(size.height * 0.32, 6 + notes.length * 13);
+    // The notes block, measured rather than counted.
+    //
+    // It used to be `6 + notes.length * 13` pixels: thirteen pixels of line at
+    // whatever size the text happened to be, which on paper was a band sized in
+    // screen units holding text set in paper millimetres. The band is now
+    // measured from the lines the text really takes at the width the drawing
+    // has, and it is part of the cell rather than an overflow inside it.
+    final double notePx = paper?.textPx(DrawingScale.minTextMm) ?? 10;
+    final double noteGapPx = paper?.px(1.2) ?? 3;
+    double noteBand = 0;
+    final List<TextPainter> notePainters = <TextPainter>[];
+    for (final SheetText n in notes) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: n.text,
+          style: _style(notePx).copyWith(color: t.muted),
+        ),
+        textDirection: directionOf(n.text),
+        maxLines: 3,
+        ellipsis: '…',
+      )..layout(maxWidth: math.max(40, size.width - 26));
+      notePainters.add(tp);
+      noteBand += tp.height + noteGapPx;
+    }
+    if (noteBand > 0) noteBand += 4;
     // Room on the right for a dimension label that stands outside its own line
     // (the section's `t`), and at the foot for the notes block.
     // The drawing is fitted inside the margin, not inside the canvas: a label
@@ -393,26 +416,24 @@ class StairViewPainter extends CustomPainter {
       );
     }
 
-    for (var i = 0; i < notes.length; i++) {
-      final double y = box.bottom + 4 + i * 13;
-      _see(Rect.fromLTWH(0, y - 12, size.width, 14));
-      drawText(
-        canvas,
-        '${i + 1}.',
-        Offset(6, y),
-        _style(10).copyWith(color: t.muted),
-        align: Alignment.bottomLeft,
-        maxWidth: 20,
+    double noteY = box.bottom + 4;
+    for (var i = 0; i < notePainters.length; i++) {
+      final TextPainter tp = notePainters[i];
+      final TextPainter number = TextPainter(
+        text: TextSpan(
+          text: '${i + 1}.',
+          style: _style(notePx).copyWith(color: t.muted),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      canvas.drawRect(
+        Rect.fromLTWH(4, noteY, size.width - 8, tp.height),
+        Paint()..color = (ground ?? Colors.white).withValues(alpha: 0.85),
       );
-      drawText(
-        canvas,
-        notes[i].text,
-        Offset(22, y),
-        _style(10).copyWith(color: t.muted),
-        align: Alignment.bottomLeft,
-        maxWidth: size.width - 28,
-        background: ground,
-      );
+      number.paint(canvas, Offset(6, noteY));
+      tp.paint(canvas, Offset(6 + number.width + 3, noteY));
+      _see(Rect.fromLTWH(0, noteY, size.width, tp.height));
+      noteY += tp.height + noteGapPx;
     }
   }
 
@@ -730,7 +751,13 @@ class StairViewPainter extends CustomPainter {
       final Rect candidate = box.shift(Offset(shiftX + t.dx, shiftY + t.dy));
       if (candidate.top < edge || candidate.bottom > _size.height - edge) continue;
       if (candidate.left < edge || candidate.right > _size.width - edge) continue;
-      if (!paintedLines.any((List<Offset> l) => _crosses(candidate, l[0], l[1]))) {
+      // A label on a line and a label on a label are the same fault seen twice:
+      // at print size the text is 2.5 mm, so labels anchored in model
+      // millimetres land on each other. The box has to be clear of both.
+      final bool onLabel =
+          paintedLabelRects.any((Rect r) => r.overlaps(candidate));
+      if (!onLabel &&
+          !paintedLines.any((List<Offset> l) => _crosses(candidate, l[0], l[1]))) {
         placed = candidate;
         break;
       }
@@ -1207,7 +1234,34 @@ class StairSheetPainter extends CustomPainter {
       see(right, s.at.y + modelMm * 0.2);
     }
     if (!minX.isFinite) return const _Extent(1, 1);
-    return _Extent(maxX - minX, maxY - minY);
+    double height = maxY - minY;
+    // The notes block is part of the cell, not something that spills out of it:
+    // a view whose notes are cut is a view whose notes are not on the sheet.
+    if (scale != null) {
+      final List<SheetText> notes =
+          v.texts.where((SheetText t) => t.isNote).toList();
+      if (notes.isNotEmpty) {
+        final double paperW = (maxX - minX) * scale.paperPerModel;
+        double band = 4;
+        for (final SheetText n in notes) {
+          final TextPainter tp = TextPainter(
+            text: TextSpan(
+              text: n.text,
+              style: (labelStyle ??
+                      const TextStyle(
+                          fontFamilyFallback: <String>['NotoSansArabic']))
+                  .copyWith(fontSize: DrawingScale.minTextMm),
+            ),
+            textDirection: directionOf(n.text),
+            maxLines: 3,
+            ellipsis: '…',
+          )..layout(maxWidth: math.max(40, paperW - 26));
+          band += tp.height + 1.2;
+        }
+        height += band / scale.paperPerModel;
+      }
+    }
+    return _Extent(maxX - minX, height);
   }
 
   /// The ink a sheet is plotted in.
