@@ -256,14 +256,17 @@ PanelResult designOneWayPanel({
   final fyd = fy / 1.15;
   final d = thickness - cover - barDiameter / 2;
   // The minimum-steel floor is a ratio of the gross concrete section, 1000 t
-  // for a metre strip, not of d1: clause 6-2-1-2-3 names Ac. Both terms that
-  // carry a ratio use the gross section; only the flexure steel uses d.
-  final asMinPerMetreMm2 = maxOf4(
-    0.6 * 1000 * thickness / fy,
-    0.0015 * 1000 * thickness,
-    0.6 * 1000 * thickness / fy,
-    _rhoS(fy, fcu) * 1000 * thickness,
-  );
+  // for a metre strip, not of d1: clause 6-2-1-2-3 names Ac. One function holds
+  // that clause for every slab in the app (k_limits.dart): this list was the
+  // third copy, it carried the 0.6 A_c / f_y term twice, and the mild floor was
+  // written as `fy <= 280 -> 0.6/fy` - which is 0.2142 % at 280, under the
+  // 0.25 % the page prints.
+  final asMinPerMetreMm2 = minimumSlabSteelPerMeterMm2(
+    thicknessMm: thickness,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  )!;
   final ratio = otherSpanM <= 0
       ? 0.0
       : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
