@@ -96,6 +96,25 @@ a sentence that reaches the reader.
 past 360 px at a 3.0 scale: the chip does not shrink inside the strip and the
 title pays for it.
 
+## A frame built on beam sections where its columns should be
+
+**open — engine, silent fallback.** `buildBuildingFrame` asks
+`columnSectionAt`, which falls back to `beamSection` when the column design has
+no row for that storey and location. With no grades in the project there is no
+column design, so the frame is solved with a 250 x 700 beam section standing
+where the column engine's own answer is 450 x 450 — and nothing on the page
+says the frame is not the building. A silent fallback to the wrong element's
+section is the fourth shape of the rule above: a number that appears without
+its inputs.
+
+`building_frame_test` is where it showed up: the test builds its own
+`ColumnsConfig` (3 floors, 3.0 m, fcu 30, fy 400) and compares it with the
+frame's sections, but the frame reads `columnsConfigFromAppState()` — the
+project's config, which in that test is the app's default 5 floors at 3.1 m
+with no grades. Writing the model into the project from the test did not change
+what the frame read, so the next step is to find where the instance's model is
+cached, not to loosen the assertion.
+
 ## A test that passes and fails on the same code
 
 **open — flaky.** `cut_walls_test` reported five open walls at yaw 0.0 in one
