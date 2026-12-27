@@ -198,10 +198,10 @@ void main() {
       huMm: 2700,
     );
 
-    test('step 9 prints the vertical call and step 10 the horizontal one', () {
+    test('the vertical and the horizontal each get their own detail row', () {
       final steps = guide.WallsEngine.run(wall());
-      final vertical = steps.firstWhere((s) => s.key == 'vertical_steel');
-      final horizontal = steps.firstWhere((s) => s.key == 'horizontal_steel');
+      final vertical = steps.firstWhere((s) => s.key == 'vertical_bars');
+      final horizontal = steps.firstWhere((s) => s.key == 'horizontal_bars');
       // 6-5 asks 0.40 % of the section (2400 mm2) and rho carries 1800, so the
       // bars are sized on 2400: 800 mm2/m total, 400 a face. phi 10 at
       // 1000 x 78.54 / 400 = 196.3 rounds down to 175.
@@ -210,6 +210,8 @@ void main() {
       // 250 a face: phi 8 at 1000 x 50.27 / 250 = 201 rounds down to 200.
       expect(horizontal.value, contains('T8@200'));
       expect(horizontal.value, contains('6-5-2-2 p.6-62'));
+      // The two directions are two rows, never one averaged pair.
+      expect(vertical.value, isNot(equals(horizontal.value)));
     });
 
     test('the seismic bar rows compute from the choice instead of asking', () {

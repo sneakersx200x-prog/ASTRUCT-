@@ -49,6 +49,7 @@ const Set<String> kClauseNoteHashes = {
   '1f3b77b4aa49', // pile_cap_engine.dart
   '2060180dc8d5', // stair_detailing.dart
   '20f40a72e8f5', // seismic_detailing.dart
+  '21e13790c55e', // walls_engine.dart
   '22fdc4ff97d3', // slab_top_mesh.dart
   '24668d539aa6', // beam_engine.dart
   '259023dcb0aa', // seismic_engine.dart
@@ -82,7 +83,9 @@ const Set<String> kClauseNoteHashes = {
   '3aa137323a91', // wall_engine.dart
   '3bb5fa87ac25', // stair_detailing.dart
   '3c21a16049d9', // combination_engine.dart
+  '3c3f5b291749', // walls_engine.dart
   '3d96abeb4207', // slab_thickness_path.dart
+  '3d9ba1064646', // wall_engine.dart
   '3e4a1af509ea', // seismic_frame_geometry.dart
   '3ea6120def16', // panelled_beams.dart
   '3f1172f064b0', // walls_engine.dart
@@ -108,6 +111,7 @@ const Set<String> kClauseNoteHashes = {
   '4ed20e918773', // column_seismic_detail.dart
   '501f528733c3', // pile_cap_engine.dart
   '50ccc8fd34ba', // wall_engine.dart
+  '521decadb771', // wall_engine.dart
   '5286bd2f2285', // slab_engine.dart
   '53d8eb9e0d1f', // wall_engine.dart
   '54c42848b0e9', // portal_frame_engine.dart
@@ -168,7 +172,6 @@ const Set<String> kClauseNoteHashes = {
   '8572b7006632', // stair_detailing.dart
   '85894dd12aae', // stair_detailing.dart
   '887d50f75fb4', // doubly_reinforced.dart
-  '8898bc3d3413', // walls_engine.dart
   '88c0f1a5347f', // column_seismic_detail.dart
   '89777f01d81c', // walls_engine.dart
   '8a33a4c09f57', // layout_engine.dart
@@ -185,6 +188,7 @@ const Set<String> kClauseNoteHashes = {
   '99fa9efb6294', // wall_engine.dart
   '9a21437797c3', // wall_engine.dart
   '9aeb50efe43c', // slab_thickness_path.dart
+  '9dff7d7f6c46', // walls_engine.dart
   '9e7104cf3fe9', // water_section_engine.dart
   '9ff442b44de2', // circular_column.dart
   'a132e27e2896', // flat_slab.dart
@@ -274,7 +278,6 @@ const Set<String> kClauseNoteHashes = {
   'ea7ec27ace71', // seismic_engine.dart
   'eaf37f0e7a51', // walls_engine.dart
   'eb026fce9a90', // walls_engine.dart
-  'edb17b4ba581', // wall_engine.dart
   'eefc28e509ba', // doubly_reinforced.dart
   'ef1041837c2a', // stair_detailing.dart
   'ef15cde1850d', // beam_engine.dart

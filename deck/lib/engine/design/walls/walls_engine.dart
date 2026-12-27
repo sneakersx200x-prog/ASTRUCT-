@@ -11,6 +11,8 @@
 // Pure Dart: no Flutter import, so it runs and is tested on its own.
 import 'dart:math' as math;
 
+import 'package:astruct/l10n/l10n.dart';
+
 import './wall_bars.dart';
 
 enum StepBasis { code, assumption, arithmetic }
@@ -469,11 +471,27 @@ List<StepValue> seismicMinimumSteps(
       out.add(
         StepValue.computed(
           'seismic_vertical_bar',
-          '6-8-3-3-1 (ب) p.6-91: التفريد المختار ${chosen.call} لكل وش — '
-              'القطر ${fmt(chosen.diameterMm, 0)} مم ≥ ${fmt(chosen.minBarMm, 0)} مم '
-              'والتباعد ${fmt(chosen.spacingMm, 0)} مم ≤ ${fmt(chosen.maxSpacingMm, 0)} مم '
-              '(${chosen.maxSpacingClause}) — ${chosen.satisfiesDesign ? "مقبول" : "مرفوض"}'
-              '${seismicWall == false ? " · والحائط مش زلزالي، فالسقف المطبق سقف 6-5-2-2-1، و6-8-3-3-1 (ب) كان هيطلب ٢٠٠ مم" : ""}',
+          trf(
+            '6-8-3-3-1-ب p.6-91: the chosen detail {0} each face - the bar '
+            '{1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}{7}',
+            [
+              chosen.call,
+              fmt(chosen.diameterMm, 0),
+              fmt(chosen.minBarMm, 0),
+              fmt(chosen.spacingMm, 0),
+              fmt(chosen.maxSpacingMm, 0),
+              chosen.maxSpacingClause,
+              chosen.satisfiesDesign ? tr('accepted') : tr('refused'),
+              seismicWall == false
+                  ? trf(
+                      ' · the wall is not seismic, so the ceiling that applies '
+                      'is the 6-5-2-2-1 one, and 6-8-3-3-1-ب would have asked '
+                      'for {0} mm',
+                      [fmt(WallsEngine.seismicMaxSpacingMm, 0)],
+                    )
+                  : '',
+            ],
+          ),
           StepBasis.code,
         ),
       );
@@ -523,10 +541,19 @@ List<StepValue> seismicMinimumSteps(
       out.add(
         StepValue.computed(
           'seismic_horizontal_bar',
-          '6-8-3-3-2 (ب) p.6-91: التفريد المختار ${chosen.call} لكل وش — '
-              'القطر ${fmt(chosen.diameterMm, 0)} مم ≥ ${fmt(chosen.minBarMm, 0)} مم '
-              'والتباعد ${fmt(chosen.spacingMm, 0)} مم ≤ ${fmt(chosen.maxSpacingMm, 0)} مم '
-              '(${chosen.maxSpacingClause}) — ${chosen.satisfiesDesign ? "مقبول" : "مرفوض"}',
+          trf(
+            '6-8-3-3-2-ب p.6-91: the chosen detail {0} each face - the bar '
+            '{1} mm >= {2} mm and the spacing {3} mm <= {4} mm ({5}) - {6}',
+            [
+              chosen.call,
+              fmt(chosen.diameterMm, 0),
+              fmt(chosen.minBarMm, 0),
+              fmt(chosen.spacingMm, 0),
+              fmt(chosen.maxSpacingMm, 0),
+              chosen.maxSpacingClause,
+              chosen.satisfiesDesign ? tr('accepted') : tr('refused'),
+            ],
+          ),
           StepBasis.code,
         ),
       );
@@ -1210,6 +1237,71 @@ class WallsEngine {
         'horizontal_steel',
         'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي (6-5-2-2 p.6-62)، و١٠ مم للحائط الزلزالي (6-8-3-3-2-ب p.6-91) · التباعد ≤ ٢٠٠ مم في الحالتين'
             '$hBarRow',
+        StepBasis.code,
+      ),
+    );
+
+
+    // 9ب — the bars that carry those two areas, one row per direction.
+    //
+    // The areas are what the clauses ask; the bars are what a fixer sets out,
+    // and an area is not a detail: 0.30 % of a 200 mm wall is six 12 mm bars a
+    // metre or nine 10 mm ones. The choice is made in wall_bars.dart, on the
+    // printed spacing ceilings, and the row prints it beside the area it came
+    // from rather than instead of it.
+    out.add(
+      StepValue.computed(
+        'vertical_bars',
+        bars.vertical.placed
+            ? trf(
+                'Vertical detail: {0} each face - {1} mm2/m a face ({2} mm2/m '
+                'both faces), the bar >= {3} mm and the spacing <= {4} mm ({5})',
+                [
+                  bars.vertical.call,
+                  fmt(bars.vertical.providedPerFaceMm2PerM, 0),
+                  fmt(bars.vertical.providedTotalMm2PerM, 0),
+                  fmt(bars.vertical.minBarMm, 0),
+                  fmt(bars.vertical.maxSpacingMm, 0),
+                  bars.vertical.maxSpacingClause,
+                ],
+              )
+            : trf(
+                'No vertical detail: the largest bar of the schedule at {0} mm '
+                'gives {1} mm2/m a face, short by {2} mm2/m - the wall needs a '
+                'thicker section or a smaller area',
+                [
+                  fmt(wallMinSpacingMm, 0),
+                  fmt(bars.vertical.maxProvidedPerFaceMm2PerM, 0),
+                  fmt(bars.vertical.shortfallPerFaceMm2PerM, 0),
+                ],
+              ),
+        StepBasis.code,
+      ),
+    );
+    out.add(
+      StepValue.computed(
+        'horizontal_bars',
+        bars.horizontal.placed
+            ? trf(
+                'Horizontal detail: {0} each face - {1} mm2/m a face ({2} mm2/m '
+                'both faces), the bar >= {3} mm and the spacing <= {4} mm ({5})',
+                [
+                  bars.horizontal.call,
+                  fmt(bars.horizontal.providedPerFaceMm2PerM, 0),
+                  fmt(bars.horizontal.providedTotalMm2PerM, 0),
+                  fmt(bars.horizontal.minBarMm, 0),
+                  fmt(bars.horizontal.maxSpacingMm, 0),
+                  bars.horizontal.maxSpacingClause,
+                ],
+              )
+            : trf(
+                'No horizontal detail: the largest bar of the schedule gives '
+                '{0} mm2/m a face, short by {1} mm2/m',
+                [
+                  fmt(bars.horizontal.maxProvidedPerFaceMm2PerM, 0),
+                  fmt(bars.horizontal.shortfallPerFaceMm2PerM, 0),
+                ],
+              ),
         StepBasis.code,
       ),
     );

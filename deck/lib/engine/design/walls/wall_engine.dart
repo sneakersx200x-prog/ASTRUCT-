@@ -516,7 +516,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // T: the slenderness check, in the sheet's own words.
   String slendernessCheck;
   if (lambda == null) {
-    slendernessCheck = 'REVIEW: ادخل t وH وLf';
+    slendernessCheck = tr('REVIEW: enter t, H and Lf');
   } else if (lambdaLimit == null) {
     slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
   } else if (lambda <= lambdaLimit) {
@@ -609,18 +609,18 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // AF: the capacity check, with the sheet's REVIEW wording for each gap.
   String capacityCheck;
   if (w.t == null || w.t! <= 0) {
-    capacityCheck = 'REVIEW: ادخل t (مم)';
+    capacityCheck = tr('REVIEW: enter t (mm)');
   } else if (w.height == null) {
-    capacityCheck = 'REVIEW: ادخل H (مم)';
+    capacityCheck = tr('REVIEW: enter H (mm)');
   } else if (k == null) {
-    capacityCheck = 'REVIEW: ادخل k';
+    capacityCheck = tr('REVIEW: enter k');
   } else if (w.puKn == null) {
-    capacityCheck = 'REVIEW: ادخل Pu (ك.ن)';
+    capacityCheck = tr('REVIEW: enter Pu (kN)');
   } else if (kFactor != null && kFactor <= 0) {
     capacityCheck =
         'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
   } else if (utilisation == null) {
-    capacityCheck = 'REVIEW: ادخل Pu وt وL وH وk';
+    capacityCheck = tr('REVIEW: enter Pu, t, L, H and k');
   } else if (utilisation <= 1) {
     capacityCheck = 'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
   } else {
@@ -643,9 +643,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // apart: the floor is a percentage of A_creq, this ceiling of Ac.
   String steelMaxCheck;
   if (asMax == null) {
-    steelMaxCheck = 'REVIEW: ادخل t وL (مم)';
+    steelMaxCheck = tr('REVIEW: enter t and L (mm)');
   } else if (asProvided == null) {
-    steelMaxCheck = 'REVIEW: ادخل rho %';
+    steelMaxCheck = tr('REVIEW: enter rho %');
   } else if (asProvided <= asMax) {
     steelMaxCheck =
         'OK ${(asProvided / asMax * 4).toStringAsFixed(2)} of 4 % '
@@ -877,11 +877,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final tMm = w.t;
   final lengthMm = w.length;
   if (asPerFace == null || asPerFace <= 0) {
-    steelSpacingCheck = 'REVIEW: ادخل rho %';
-    horizontalSpacingCheck = 'REVIEW: ادخل rho %';
+    steelSpacingCheck = tr('REVIEW: enter rho %');
+    horizontalSpacingCheck = tr('REVIEW: enter rho %');
   } else if (tMm == null || tMm <= 0 || lengthMm == null || lengthMm <= 0) {
-    steelSpacingCheck = 'REVIEW: ادخل t وL';
-    horizontalSpacingCheck = 'REVIEW: ادخل t وL';
+    steelSpacingCheck = tr('REVIEW: enter t and L');
+    horizontalSpacingCheck = tr('REVIEW: enter t and L');
   } else {
     // 6-5's own minimum for the vertical steel, from the same function the
     // walls engine asks, and the seismic floor of 6-8-3-3-1 (أ) beside it.
@@ -930,7 +930,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
   String momentCheck;
   if (ac == null) {
-    momentCheck = 'REVIEW: ادخل t وL';
+    momentCheck = tr('REVIEW: enter t and L');
   } else if (md == null) {
     momentCheck = tr('REVIEW: enter Pu, M2 and M1');
   } else if (w.rhoPct == null) {
@@ -997,12 +997,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
       limit: lambdaLimit,
       atMost: true,
       noteEn: slendernessCheck,
-      noteAr: 'النحافة مقابل حد الجدول 6-13',
+      noteAr: tr('slenderness against Table 6-13'),
       fillInEn: lambda == null || lambdaLimit == null
           ? 'enter t, H, Lf and the bracing class'
           : '',
       fillInAr: lambda == null || lambdaLimit == null
-          ? 'ادخل t وH وLf وتقييد 1 أو 2'
+          ? tr('enter t, H, Lf and bracing 1 or 2')
           : '',
     ),
     Check(
@@ -1015,9 +1015,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       limit: 1,
       atMost: true,
       noteEn: capacityCheck,
-      noteAr: 'سعة 6-56 مقابل Pu',
+      noteAr: tr('the Eq 6-56 capacity against Pu'),
       fillInEn: utilisation == null ? 'enter t, H, k and Pu' : '',
-      fillInAr: utilisation == null ? 'ادخل t وH وk وPu' : '',
+      fillInAr: utilisation == null ? tr('enter t, H, k and Pu') : '',
     ),
     Check(
       id: 'steel_min',
@@ -1035,9 +1035,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       noteEn: 'As,min is ${asMinTotalMm2 == null ? 'not computed' : '${_n(asMinTotalMm2!)} mm2'} '
           '(${(sixFive?.floorGoverns ?? false) ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}) '
           'against ${asProvided == null ? 'no ratio' : '${_n(asProvided!)} mm2'}',
-      noteAr: 'التسليح الأدنى مقابل اللي النسبة بتديه',
+      noteAr: tr('the minimum against what the ratio carries'),
       fillInEn: asProvided == null ? 'enter rho %' : '',
-      fillInAr: asProvided == null ? 'ادخل نسبة التسليح rho' : '',
+      fillInAr: asProvided == null ? tr('enter rho %') : '',
     ),
     Check(
       id: 'steel_max',
@@ -1050,9 +1050,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       unit: 'mm2',
       atMost: true,
       noteEn: steelMaxCheck,
-      noteAr: 'الحد الأقصى ٤٪ من المقطع الفعلي',
+      noteAr: tr('the 4 % ceiling on the actual section'),
       fillInEn: asMax == null ? 'enter t and L' : '',
-      fillInAr: asMax == null ? 'ادخل t وL' : '',
+      fillInAr: asMax == null ? tr('enter t and L') : '',
     ),
     Check(
       id: 'vertical_bar_diameter',
@@ -1069,11 +1069,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
           ? 'no bar'
           : 'T${_n(effVBar)} against the 10 mm floor'
                 '${barsFromEngine ? ' (the engine chose it)' : ' (entered)'}',
-      noteAr: 'قطر الرأسي مقابل حد ١٠ مم',
+      noteAr: tr('the vertical bar against the 10 mm floor'),
       fillInEn: effVBar == null
           ? 'enter rho % so the engine can choose the bar'
           : '',
-      fillInAr: effVBar == null ? 'ادخل نسبة التسليح rho لاختيار السيخ' : '',
+      fillInAr: effVBar == null ? tr('enter rho % to choose the bar') : '',
     ),
     Check(
       id: 'vertical_bar_spacing',
@@ -1090,11 +1090,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
       unit: 'mm',
       atMost: true,
       noteEn: steelSpacingCheck,
-      noteAr: 'تباعد الرأسي مقابل سقف $vCeilingClause',
+      noteAr: trf('the vertical spacing against the {0} ceiling', [vCeilingClause]),
       fillInEn: effVSpace == null
           ? 'enter rho % so the engine can choose the spacing'
           : '',
-      fillInAr: effVSpace == null ? 'ادخل نسبة التسليح rho لاختيار التباعد' : '',
+      fillInAr: effVSpace == null ? tr('enter rho % to choose the spacing') : '',
     ),
     Check(
       id: 'horizontal_bar_diameter',
@@ -1108,11 +1108,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
       limit: hFloor,
       unit: 'mm',
       noteEn: horizontalSpacingCheck,
-      noteAr: 'قطر الأفقي مقابل الحد (٨ مم أو ربع قطر الرأسي)',
+      noteAr: tr('the horizontal bar against its floor (8 mm or a quarter of the vertical bar)'),
       fillInEn: effHBar == null
           ? 'enter rho % so the engine can choose the bar'
           : '',
-      fillInAr: effHBar == null ? 'ادخل نسبة التسليح rho لاختيار السيخ' : '',
+      fillInAr: effHBar == null ? tr('enter rho % to choose the bar') : '',
     ),
     Check(
       id: 'horizontal_bar_spacing',
@@ -1129,11 +1129,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
       unit: 'mm',
       atMost: true,
       noteEn: horizontalSpacingCheck,
-      noteAr: 'تباعد الأفقي مقابل سقف ٢٠٠ مم',
+      noteAr: tr('the horizontal spacing against the 200 mm ceiling'),
       fillInEn: effHSpace == null
           ? 'enter rho % so the engine can choose the spacing'
           : '',
-      fillInAr: effHSpace == null ? 'ادخل نسبة التسليح rho لاختيار التباعد' : '',
+      fillInAr: effHSpace == null ? tr('enter rho % to choose the spacing') : '',
     ),
     Check(
       id: 'moment',
@@ -1148,9 +1148,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       noteEn: momentCheck.isEmpty
           ? 'Mcap ${_n(mCap ?? 0)} >= Md ${_n(md ?? 0)} kN.m'
           : momentCheck,
-      noteAr: 'سعة العزم مقابل عزم التصميم',
+      noteAr: tr('moment capacity against the design moment'),
       fillInEn: md == null ? 'enter Pu, M2 and M1' : '',
-      fillInAr: md == null ? 'ادخل Pu وM2 وM1' : '',
+      fillInAr: md == null ? tr('enter Pu, M2 and M1') : '',
     ),
     // The extra analysis, and the row says it is not a clause.
     Check(
@@ -1175,9 +1175,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
                 'T${_n(effVBar!)} in two curtains. An extra analysis beside the '
                 '6-56 row, not a clause; the two are read together and neither '
                 'covers the other',
-      noteAr: 'تحليل إضافي جنب سطر 6-56، مش بند من الكود، والاتنين بيتقروا مع بعض',
+      noteAr: tr('an extra analysis beside the 6-56 row, not a clause; the two are read together'),
       fillInEn: mnUtilisation == null ? 'enter t, L, rho and Pu' : '',
-      fillInAr: mnUtilisation == null ? 'ادخل t وL وrho وPu' : '',
+      fillInAr: mnUtilisation == null ? tr('enter t, L, rho and Pu') : '',
     ),
     Check(
       id: 'seismic_vertical',
@@ -1189,9 +1189,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       limit: seismic?.verticalRequiredMm2,
       unit: 'mm2',
       noteEn: seismicVerticalCheck,
-      noteAr: 'الرأسي الموزع مقابل الحد الزلزالي والحاكم مع 6-5',
+      noteAr: tr('the distributed vertical steel against the seismic floor and 6-5'),
       fillInEn: seismic == null ? 'enter t, L and rho' : '',
-      fillInAr: seismic == null ? 'ادخل t وL وrho' : '',
+      fillInAr: seismic == null ? tr('enter t, L and rho') : '',
     ),
     Check(
       id: 'seismic_vertical_bar',
@@ -1210,9 +1210,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       unit: 'mm',
       atMost: true,
       noteEn: seismicVerticalBarCheck,
-      noteAr: 'قطر الرأسي وتباعده حسب 6-8-3-3-1 (ب)',
+      noteAr: tr('the vertical bar and spacing under 6-8-3-3-1 (b)'),
       fillInEn: effVBar == null ? 'enter rho %' : '',
-      fillInAr: effVBar == null ? 'ادخل نسبة التسليح rho' : '',
+      fillInAr: effVBar == null ? tr('enter rho %') : '',
     ),
     Check(
       id: 'seismic_horizontal_bar',
@@ -1231,9 +1231,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       unit: 'mm',
       atMost: true,
       noteEn: seismicHorizontalBarCheck,
-      noteAr: 'قطر الأفقي وتباعده حسب 6-8-3-3-2 (ب)',
+      noteAr: tr('the horizontal bar and spacing under 6-8-3-3-2 (b)'),
       fillInEn: effHBar == null ? 'enter rho %' : '',
-      fillInAr: effHBar == null ? 'ادخل نسبة التسليح rho' : '',
+      fillInAr: effHBar == null ? tr('enter rho %') : '',
     ),
     Check(
       id: 'seismic_ties',
@@ -1250,9 +1250,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       unit: 'mm2',
       atMost: true,
       noteEn: seismicTieCheck,
-      noteAr: 'الكانات واجبة لما الرأسي الموزع يزيد عن ١٪ من المقطع',
+      noteAr: tr('ties are required when the distributed vertical steel is over 1 % of the section'),
       fillInEn: seismic == null ? 'enter t, L and rho' : '',
-      fillInAr: seismic == null ? 'ادخل t وL وrho' : '',
+      fillInAr: seismic == null ? tr('enter t, L and rho') : '',
     ),
     Check(
       id: 'seismic_total_vertical',
@@ -1270,13 +1270,13 @@ WallDesign designWall(WallInput w, WallConfig c) {
       limit: totalVerticalMinMm2,
       unit: 'mm2',
       noteEn: seismicTotalVerticalCheck,
-      noteAr: 'الرأسي الكلي = الموزع + التركيز عند النهايات، مقابل ٠٫٤٠٪ من المقطع',
+      noteAr: tr('total vertical = distributed + the ends, against 0.40 % of the section'),
       fillInEn: w.endSteelMm2 == null && asProvided != null
           ? 'enter the concentrated bars at the ends'
           : (asProvided == null ? 'enter rho %' : ''),
       fillInAr: w.endSteelMm2 == null && asProvided != null
-          ? 'ادخل أسياخ التركيز عند النهايات'
-          : (asProvided == null ? 'ادخل نسبة التسليح rho' : ''),
+          ? tr('enter the concentrated bars at the ends')
+          : (asProvided == null ? tr('enter rho %') : ''),
     ),
     Check(
       id: 'seismic_concentrated',
@@ -1285,10 +1285,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: CheckVerdict.notChecked,
       source: const SourceRef.code('6-8-3-3-3-أ and 6-8-3-3-3-د', page: '6-91'),
       noteEn: seismicConcentratedCheck,
-      noteAr: 'المحرك مش بيوزع أسياخ التركيز ولا بيقرأ الأركان والتقاطعات: '
-          'الشرط يتفصّل على الرسم حسب شكل (6-43)',
+      noteAr: tr(
+        'the engine places no concentrated bars and reads no corners: the '
+        'requirement is detailed on the drawing per figure (6-43)',
+      ),
       fillInEn: 'place the concentrated bars on the wall plan and enter them',
-      fillInAr: 'وزّع أسياخ التركيز على مخطط الحائط وأدخلها',
+      fillInAr: tr('place the concentrated bars on the wall plan and enter them'),
     ),
   ];
 
