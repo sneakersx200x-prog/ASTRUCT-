@@ -55,15 +55,19 @@ void main() {
     }
   });
 
-  test('C1: 7.500 m2 x 12.853 is 96.40, and the column takes 89.18 - so the '
+  test('C1: 7.500 m2 x 12.853 is 96.40, and the column takes 85.35 - so the '
       'area is not the multiplier', () {
     final m = model();
     final chain = LoadChain.build(m);
     final s = chain.floorSplitFor('C1');
     expect(s.areaM2, closeTo(7.5, 1e-9));
     expect(s.panelShareKN, closeTo(96.3975, 1e-9));
-    expect(s.arrivingKN, closeTo(89.181406, 1e-6));
-    expect(s.gapKN, closeTo(-7.216094, 1e-6));
+    // 89.181406 until the wall stopped being read into every project: the
+    // default 11.024 kN/m over 2.96 m was never entered, and 3.828 of C1's
+    // 89.18 was that wall. The number is the engine's, read after the fix.
+    expect(s.arrivingKN, closeTo(85.35328125, 1e-6));
+    // -7.216094 with the wall that was read into every project; -11.044 without it.
+    expect(s.gapKN, closeTo(-11.04421875, 1e-6));
     expect(s.arrivingKN, isNot(closeTo(s.panelShareKN, 1e-9)));
   });
 }
