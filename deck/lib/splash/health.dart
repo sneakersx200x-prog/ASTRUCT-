@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../engine/design/aggregate/aggregate_engine.dart';
+import '../engine/input/covers/cover_inputs.dart' show AggregateType;
 import '../theme/tokens.dart';
 
 /// Health of the calculation engines, as measured — never as assumed.
@@ -99,6 +101,39 @@ class HealthReport {
   static String _fmt(double v) => v.abs() >= 100 ? v.toStringAsFixed(2) : v.toStringAsFixed(3);
 }
 
-/// Empty until the engines land on this branch. Deliberately empty: a build
-/// with no engines has nothing to check, so the dot reads grey "مفيش فحوصات".
-const List<HealthCheck> kHealthChecks = <HealthCheck>[];
+/// The expected value here is read from the workbook, not chosen in this file.
+///
+/// Source: `RC Design Suite - Professional Edition - b499pz.xlsx`
+///   sheet `كاب خوازيق Pile Cap`, cell C270:
+///     «✓ cl 7-3-3-1: clear 48.2 mm >= 30.0 mm (max of φb and 1.5 x aggregate)»
+///   with `المدخلات Inputs!C109` = 20 mm (أقصى مقاس ركام) and the cap's bottom
+///   bars at φ20 (Pile Cap!C284, the diameter in use).
+///
+/// So the workbook's floor for this case is 30.0 mm. The engine has to arrive
+/// at the same number from the same rule before the dot may go green; if it
+/// ever stops matching, the dot turns red and the detail line shows both
+/// numbers. A check that cannot be compared is not registered here.
+const List<HealthCheck> kHealthChecks = <HealthCheck>[
+  HealthCheck(
+    name: 'التباعد الصافي · كاب خوازيق C270',
+    expected: '30.0',
+    run: _pileCapSpacingFloor,
+  ),
+];
+
+/// The floor the workbook prints for the pile cap: max(φb, 1.5 × max aggregate).
+double? _pileCapSpacingFloor() {
+  final AggregateResult r = computeAggregate(
+    const AggregateInputs(
+      nominalMaxMm: 20, // Inputs!C109
+      kind: AggregateType.siliceous, // Inputs!C1881 index 2; this rule does not read it
+      member: AggregateMember.pileCap,
+      clearSpacingMm: 48.2, // Pile Cap!C270
+      largestBarMm: 20, // the diameter in use, Pile Cap!C284
+    ),
+  );
+  for (final AggregateCheck c in r.checks) {
+    if (c.id == 'spacing') return c.limitMm;
+  }
+  return null;
+}
