@@ -1756,8 +1756,61 @@ CoverReadiness coverReadinessFromAppState() {
     return v;
   }
 
+  /// The plaster route is a thickness and a type: 0.6 of the thickness for
+  /// cement mortar, capped at 25 mm for lightweight insulating plaster. The
+  /// thickness was stored and the type was not, so a chosen type came back as
+  /// `none` on the next build and the equivalent cover changed under it.
+  PlasterType plasterType(String key) {
+    if (p == null) return PlasterType.none;
+    final name = p.value<String>('cover', key);
+    if (name == null || name.isEmpty) return PlasterType.none;
+    return PlasterType.values.firstWhere(
+      (t) => t.name == name,
+      orElse: () => PlasterType.none,
+    );
+  }
+
+  // The nominal maximum size has one home. A project that holds none gets no
+  // number here: the cover card printed 20 mm as though it had been entered,
+  // while the aggregate screen said it had not.
+  double aggregateSizeMm;
+  if (p == null) {
+    aggregateSizeMm = 20;
+  } else {
+    final v =
+        p.value<num>('aggregate', 'nominalMaxMm')?.toDouble() ??
+        p.value<num>('cover', 'aggregateSize')?.toDouble();
+    // Zero is "not entered" for the card to print. It is not added to the
+    // missing list: the list gates every sheet on the cover card, and the size
+    // feeds one check (the clear spacing of 7-3-3-1) whose own screen already
+    // names it when it is missing. A card that blocked a beam design over a
+    // value the design does not read would refuse work the project can do.
+    if (v == null || v <= 0) {
+      aggregateSizeMm = 0;
+    } else {
+      aggregateSizeMm = v;
+    }
+  }
+
   final exposureName = choice('exposure', 'carbonation', 'exposure class');
-  final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
+  // The code's aggregate type has one home, in the aggregate module, where the
+  // aggregate screen and the settings screen write it. The cover card's own
+  // copy under `cover/aggregate` is read only for a project saved before that,
+  // so an old project keeps its answer and a new one has a single home.
+  String aggregateName;
+  if (p == null) {
+    aggregateName = 'carbonate';
+  } else {
+    final stored =
+        p.value<String>('aggregate', 'kind') ??
+        p.value<String>('cover', 'aggregate');
+    if (stored == null || stored.isEmpty) {
+      unset.add('aggregate type');
+      aggregateName = 'carbonate';
+    } else {
+      aggregateName = stored;
+    }
+  }
 
   final covers = CoverInputs(
     slabMm: read('slab', 20, 'slab cover'),
@@ -1787,11 +1840,17 @@ CoverReadiness coverReadinessFromAppState() {
         a.model.columnSideM * 1000,
     durabilityCoverMm: a.number('cover', 'durability', 0),
     prestressed: a.text('cover', 'prestressed', 'false') == 'true',
+    fireProtectivePaint:
+        a.text('cover', 'fireProtectivePaint', 'false') == 'true',
+    slabPlasterType: plasterType('slabPlasterType'),
+    beamPlasterType: plasterType('beamPlasterType'),
+    columnPlasterType: plasterType('columnPlasterType'),
+    footingPlasterType: plasterType('footingPlasterType'),
     exposure: ExposureClass.values.firstWhere(
       (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,
     ),
-    aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
+    aggregateSizeMm: aggregateSizeMm,
     aggregate: AggregateType.values.firstWhere(
       (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,

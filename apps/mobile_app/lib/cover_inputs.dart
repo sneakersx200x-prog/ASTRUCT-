@@ -587,6 +587,7 @@ class CoverInputs {
     columnPlasterType: columnPlasterType,
     footingPlasterType: footingPlasterType,
     aggregate: aggregate,
+    aggregateSizeMm: aggregateSizeMm,
     beamContinuous: beamContinuous,
     beamWidthMm: beamWidthMm,
     columnLeastDimensionMm: columnLeastDimensionMm,
@@ -596,6 +597,35 @@ class CoverInputs {
     fireHours: hours,
     prestressed: prestressed,
     fireProtectivePaint: fireProtectivePaint,
+  );
+
+  /// Fire-protective paint, note 3's route: allowed subject to tests, and it
+  /// prints no tabulated figure, so it is recorded and never counted as a
+  /// reduction of the cover.
+  CoverInputs withPaint(bool applied) => CoverInputs(
+    slabMm: slabMm,
+    beamMm: beamMm,
+    columnMm: columnMm,
+    footingMm: footingMm,
+    slabPlasterMm: slabPlasterMm,
+    beamPlasterMm: beamPlasterMm,
+    columnPlasterMm: columnPlasterMm,
+    footingPlasterMm: footingPlasterMm,
+    slabPlasterType: slabPlasterType,
+    beamPlasterType: beamPlasterType,
+    columnPlasterType: columnPlasterType,
+    footingPlasterType: footingPlasterType,
+    aggregate: aggregate,
+    aggregateSizeMm: aggregateSizeMm,
+    beamContinuous: beamContinuous,
+    beamWidthMm: beamWidthMm,
+    columnLeastDimensionMm: columnLeastDimensionMm,
+    slabThicknessMm: slabThicknessMm,
+    exposure: exposure,
+    durabilityCoverMm: durabilityCoverMm,
+    fireHours: fireHours,
+    prestressed: prestressed,
+    fireProtectivePaint: applied,
   );
 
   CoverInputs withDurability(ExposureClass cls, double mm) => CoverInputs(
@@ -612,6 +642,7 @@ class CoverInputs {
     columnPlasterType: columnPlasterType,
     footingPlasterType: footingPlasterType,
     aggregate: aggregate,
+    aggregateSizeMm: aggregateSizeMm,
     beamContinuous: beamContinuous,
     beamWidthMm: beamWidthMm,
     columnLeastDimensionMm: columnLeastDimensionMm,

@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'l10n.dart';
 import 'cover_inputs.dart';
+import 'cover_writer.dart';
 import 'cover_text.dart';
 import 'design/system/components.dart';
 import 'design/system/tokens.dart';
@@ -35,25 +36,16 @@ class _InputsScreenState extends State<InputsScreen> {
   static CoverInputs _fromAppState() => coverInputsFromAppState();
 
   /// One writer for every edit: the project object and the file behind it.
+  ///
+  /// It writes the fields that changed and leaves the rest alone: the slab
+  /// sheet writes `cover/slab` and the plan writes `cover/fireHours`, and a
+  /// writer that republished all sixteen keys from its own copy turned those
+  /// two into the screen's old numbers on the next keystroke. The re-read after
+  /// the write is the other half of the same rule: the fields then show what
+  /// the project holds, not what this screen last saw.
   void _commit(CoverInputs c) {
-    setState(() => covers = c);
-    final a = AppState.instance;
-    a.touch('cover', 'slab', c.slabMm);
-    a.touch('cover', 'beam', c.beamMm);
-    a.touch('cover', 'column', c.columnMm);
-    a.touch('cover', 'footing', c.footingMm);
-    a.touch('cover', 'slabPlaster', c.slabPlasterMm);
-    a.touch('cover', 'beamPlaster', c.beamPlasterMm);
-    a.touch('cover', 'columnPlaster', c.columnPlasterMm);
-    a.touch('cover', 'footingPlaster', c.footingPlasterMm);
-    a.touch('cover', 'slabThickness', c.slabThicknessMm);
-    a.touch('cover', 'columnLeast', c.columnLeastDimensionMm);
-    a.touch('cover', 'durability', c.durabilityCoverMm);
-    a.touch('cover', 'fireHours', c.fireHours);
-    a.touch('cover', 'prestressed', '${c.prestressed}');
-    a.touch('cover', 'exposure', c.exposure.name);
-    a.touch('cover', 'aggregate', c.aggregate.name);
-    a.touch('cover', 'aggregateSize', c.aggregateSizeMm);
+    writeCoverInputs(c, only: changedCoverKeys(covers, c));
+    setState(() => covers = _fromAppState());
   }
 
   @override
@@ -358,6 +350,31 @@ class _DurabilityCard extends StatelessWidget {
                   .copyWith(color: unset ? p.warning : p.textSecondary),
             ),
           ),
+          const SizedBox(height: Space.sm),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Fire-protective paint'),
+                  style: Type.caption(p),
+                ),
+              ),
+              _Choice<bool>(
+                value: covers.fireProtectivePaint,
+                options: const [false, true],
+                label: (v) => v ? tr('applied') : tr('not applied'),
+                onChanged: (v) => onChanged(covers.withPaint(v)),
+              ),
+            ],
+          ),
+          if (covers.paintNote.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                tr(covers.paintNote),
+                style: Type.caption(p).copyWith(color: p.textSecondary),
+              ),
+            ),
         ],
       ),
     );
@@ -630,7 +647,11 @@ class _GeometryCard extends StatelessWidget {
               _Choice<double>(
                 value: covers.aggregateSizeMm,
                 options: const [10.0, 14.0, 20.0, 25.0],
-                label: (v) => '${v.toStringAsFixed(0)} mm',
+                // A project that holds no size shows none: 20 mm printed here
+                // read as an entered value while the aggregate screen said the
+                // project had not entered one.
+                label: (v) =>
+                    v <= 0 ? tr('not set') : '${v.toStringAsFixed(0)} mm',
                 onChanged: (v) =>
                     onChanged(covers.withGeometry(aggregateSizeMm: v)),
               ),

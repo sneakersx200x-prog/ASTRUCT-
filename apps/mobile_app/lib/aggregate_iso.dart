@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'aggregate_engine.dart';
 import 'aggregate_iso_geometry.dart';
+import 'aggregate_writer.dart';
 import 'app_state.dart';
 import 'design/tokens.dart';
 import 'number_input.dart';
@@ -241,11 +242,11 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
   bool get _angular => _market != MarketAggregate.gravel;
 
   void _commit() {
-    final a = AppState.instance;
-    a.touch('aggregate', 'nominalMaxMm', _sizeMm);
-    a.touch('aggregate', 'sizeConfirmed', 'true');
-    a.touch('aggregate', 'market', _market.name);
-    a.flush();
+    // Only what changed. The picker opens on the project's own size and market,
+    // and closing it without an edit confirms nothing: a confirmation is the
+    // engineer's, and the app does not hand it to him by opening a sheet.
+    writeAggregateIso(sizeMm: _sizeMm, market: _market);
+    AppState.instance.flush();
     Navigator.of(context).pop(_sizeMm);
   }
 
