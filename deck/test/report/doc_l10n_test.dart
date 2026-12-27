@@ -14,10 +14,16 @@ void main() {
     // A formula or a unit is not a sentence and has no language: 'As,min / As,max'
     // and '{} kN / {} N/mm²' are the same on both sides. What must not appear is a
     // value with Latin words in it and no Arabic - a sentence nobody translated.
+    // A formula carries an operator - '=' or '/' or a multiplication dot - and a
+    // translated sentence does not. That is what separates 'qup = Qup / (bo d)'
+    // from an English sentence that was never translated.
     final RegExp latin = RegExp(r'[A-Za-z]{3,}');
+    final RegExp formula = RegExp(r'[=/(·×+−]');
     final List<String> english = docAr.entries
         .where((MapEntry<String, String> e) =>
-            !arabic.hasMatch(e.value) && latin.hasMatch(e.value))
+            !arabic.hasMatch(e.value) &&
+            latin.hasMatch(e.value) &&
+            !formula.hasMatch(e.value))
         .map((MapEntry<String, String> e) => e.key)
         .toList();
     expect(english, isEmpty,
