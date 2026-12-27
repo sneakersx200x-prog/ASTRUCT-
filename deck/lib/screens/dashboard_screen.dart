@@ -21,20 +21,30 @@ class ScreenEntry {
   final bool connected;
 }
 
-/// The screens of the workbook, in the order the workbook has them. Connected
-/// means the screen calls an engine and prints what it returned.
+/// The nineteen screens of the old tree, in the workbook's order - the same
+/// nineteen docs/screens.md lists, so the counter's denominator is the list and
+/// not a number typed beside it. Connected means the screen exists here and
+/// calls an engine that returns what it prints.
 const List<ScreenEntry> kScreens = <ScreenEntry>[
-  ScreenEntry('inputs', 'Inputs', true),
   ScreenEntry('projects', 'Projects', true),
+  ScreenEntry('inputs', 'Inputs', true),
   ScreenEntry('slab', 'Slabs', true),
   ScreenEntry('slabs', 'Panel table', false),
   ScreenEntry('beams', 'Beams', false),
-  ScreenEntry('columns', 'Columns', false),
-  ScreenEntry('footings', 'Footings', false),
-  ScreenEntry('loads', 'Loads', false),
+  ScreenEntry('beam_line', 'Beam line', false),
+  ScreenEntry('column', 'Columns', false),
+  ScreenEntry('footing', 'Footings', false),
+  ScreenEntry('combined_footing', 'Combined footing', false),
+  ScreenEntry('pile_cap', 'Pile cap', false),
   ScreenEntry('plan', 'Plan', false),
-  ScreenEntry('boq', 'Quantities (BOQ)', false),
-  ScreenEntry('reports', 'Reports', false),
+  ScreenEntry('panel', 'Panels', false),
+  ScreenEntry('loads', 'Loads', false),
+  ScreenEntry('new_project', 'New project', false),
+  ScreenEntry('settings', 'Settings', false),
+  ScreenEntry('frame_loads', 'Frame loads', false),
+  ScreenEntry('frame_actions', 'Frame actions', false),
+  ScreenEntry('design_system', 'Design system', false),
+  ScreenEntry('splash', 'Splash', true),
 ];
 
 class DashboardScreen extends StatelessWidget {

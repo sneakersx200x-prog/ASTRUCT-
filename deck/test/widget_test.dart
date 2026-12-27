@@ -10,7 +10,7 @@ void main() {
     expect(fmtNum(275.00959, 1), '275.0');
   });
 
-  testWidgets('dashboard builds on desktop and tablet sizes', (WidgetTester tester) async {
+  testWidgets('dashboard builds at 1920x1080 and 1000x1200', (WidgetTester tester) async {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1.0;
     // Phone sizes are checked on a device: flutter_test's Ahem font is 1 em wide per glyph.
