@@ -2,7 +2,7 @@
 // 2025 print puts on the size.
 //
 // What the code does not have: a list of nominal sizes. The aggregate clause
-// (heading «اشتراطات استخدام الركام», ص.٢-٣) hands grading to the Egyptian
+// (heading «اشتراطات استخدام الركام», p.2-3) hands grading to the Egyptian
 // standard م.ق.م ١١٠٩ and to tables ٢-١ to ٢-٤-ب, and none of those tables
 // prints a size grade. The chapter was swept page by page (aggregate ٢-٣ to
 // ٢-٧, mix design ٢-٤٢ to ٢-٤٦) and the annexes hold no size table either. So
@@ -17,27 +17,31 @@
 // The print reads "3/4 (two-thirds)"; 3/4 is used, and the parenthetical
 // word is a misprint in the print, not a different requirement.
 //
-// Separately, clause 7-3-3-1 (printed ص.٧-٦; PDF 206-207 as reported - the
+// Separately, clause 7-3-3-1 (printed p.7-6; PDF 206-207 as reported - the
 // printed page is the reference, and our chapter-7 offset would put it at
 // 311, so the PDF range is written as reported and not as settled) asks the
 // clear spacing between single bars
 // to be at least «مرة ونصف» the largest aggregate size - the print says it in
 // words, not as 1.5 - and at least the largest bar diameter. Figures 7-2-أ/ب
-// (ص.٧-٧) put that dimension at b for single bars; a is the gap between bundles
+// (p.7-7) put that dimension at b for single bars; a is the gap between bundles
 // only, so a bundle is left REVIEW here rather than given a's rule.
 //
 // The fire tables are the only place the aggregate type changes a requirement,
 // and they do not change it the same way for every member:
-//   جدول ٢-٢٥ (slabs, ص.٢-٣٩) prints two rows, siliceous against carbonate or
+//   جدول 2-25 (slabs, p.2-39) prints two rows, siliceous against carbonate or
 //     medium weight. Only the carbonate row is transcribed in this app, so a
 //     siliceous slab is REVIEW, not a borrowed number.
-//   جدول ٢-٢٦ (beams, ص.٢-٣٩) does not separate the aggregate at all.
-//   جدول ٢-٢٨ (columns, ص.٢-٤١) prints three rows, and siliceous raises the
+//   جدول 2-26 (beams, p.2-39) does not separate the aggregate at all.
+//   جدول 2-28 (columns, p.2-41) prints three rows, and siliceous raises the
 //     least dimension to 300 mm at two hours against 250 for the other two.
 
 import 'dart:math' as math;
 
-import 'cover_inputs.dart' show AggregateType;
+import '../../input/tools/spacing_requirement.dart';
+
+export '../../input/tools/spacing_requirement.dart';
+
+import '../../input/covers/cover_inputs.dart' show AggregateType;
 
 /// The member the concrete is poured into. The formwork limit and the slab
 /// limit are separate sentences in the same clause, so the member decides which
@@ -72,10 +76,10 @@ extension MarketAggregateText on MarketAggregate {
   /// settles carbonate against siliceous.
   String get noteAr => switch (this) {
     MarketAggregate.gravel =>
-      'غالبًا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
-    MarketAggregate.crushedStone => 'غالبًا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
+      'غالبا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
+    MarketAggregate.crushedStone => 'غالبا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
     MarketAggregate.manufactured =>
-      'غالبًا متوسط الوزن (طَفلة ممددة أو خبث) — يتأكد من التقرير',
+      'غالبا متوسط الوزن (طفلة ممددة أو خبث) — يتأكد من التقرير',
   };
 
   AggregateType get suggested => switch (this) {
@@ -267,7 +271,7 @@ class AggregateResult {
 double _floorLimit(double mm) => (mm * 10).floorToDouble() / 10;
 
 const String kAggregateClause = 'بند الركام — اشتراطات استخدام الركام';
-const String kAggregatePage = 'ص.٢-٣';
+const String kAggregatePage = 'p.2-3';
 
 /// The spacing clause and its page, in one place: the page is still being
 /// confirmed against the copy's own footer, and when it changes it changes here.
@@ -476,8 +480,8 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
   switch (member) {
     case AggregateMember.slab:
       return AggregateFireEffect(
-        table: 'جدول ٢-٢٥',
-        page: 'ص.٢-٣٩',
+        table: 'جدول 2-25',
+        page: 'p.2-39',
         variesWithAggregate: true,
         state: siliceous ? CheckState.review : CheckState.pass,
         text: siliceous
@@ -487,15 +491,15 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
       );
     case AggregateMember.beam:
       return const AggregateFireEffect(
-        table: 'جدول ٢-٢٦',
-        page: 'ص.٢-٣٩',
+        table: 'جدول 2-26',
+        page: 'p.2-39',
         variesWithAggregate: false,
         text: 'الجدول مش بيفرّق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
       );
     case AggregateMember.column:
       return AggregateFireEffect(
-        table: 'جدول ٢-٢٨',
-        page: 'ص.٢-٤١',
+        table: 'جدول 2-28',
+        page: 'p.2-41',
         variesWithAggregate: true,
         // 0 is «no number»: the medium-weight row is not transcribed, and the
         // field is a double. The state below says review, so nothing reads it.
@@ -514,23 +518,23 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
       );
     case AggregateMember.wall:
       return const AggregateFireEffect(
-        table: 'جدول ٢-٢٩',
+        table: 'جدول 2-29',
         page: '—',
         variesWithAggregate: false,
         state: CheckState.review,
         text:
-            'للحوائط جدولها الخاص (٢-٢٩)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
+            'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
             'بدل ما نستعير صف عنصر تاني',
       );
     case AggregateMember.footing:
     case AggregateMember.pileCap:
       return AggregateFireEffect(
         table: 'لا جدول حريق',
-        page: 'بند ٢-٣-٤-٤',
+        page: 'بند 2-3-4-4',
         variesWithAggregate: false,
         applies: false,
         text:
-            'البند ٢-٣-٤-٤ له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
+            'البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
             'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
       );
   }
@@ -558,20 +562,20 @@ const AggregateType kDefaultKind = AggregateType.carbonate;
 // ---------------------------------------------------------------------------
 // The exposure condition and the cover it asks for.
 //
-// The condition is a row of جدول ٢-٢١: what the element is exposed to, in words.
+// The condition is a row of جدول 2-21: what the element is exposed to, in words.
 // The cover each row prints lives here once, so that a correction is one number
 // in one place and not a hunt through screens.
 // ---------------------------------------------------------------------------
 
-/// Cover for a dry interior, جدول ٢-٢١.
+/// Cover for a dry interior, جدول 2-21.
 const double kDryCoverMm = 25;
 
-/// Cover for moderate humidity, ٥٠–٧٠٪, جدول ٢-٢١: 35 mm, read off ص.٢-٣٢
+/// Cover for moderate humidity, ٥٠–٧٠٪, جدول 2-21: 35 mm, read off p.2-32
 /// at 600 dpi. This is the row a residential building lands on. The (٤٠) in
 /// the table is for prestressed work only, not an alternative.
 const double kModerateHumidityCoverMm = 35;
 
-/// One row of جدول ٢-٢١: the condition in words, and the cover it asks for.
+/// One row of جدول 2-21: the condition in words, and the cover it asks for.
 class ExposureCondition {
   const ExposureCondition({
     required this.id,
@@ -606,11 +610,11 @@ class ExposureCondition {
   /// is not claimed: no condition is invented to fill it.
   static const all = <ExposureCondition>[dry, moderateHumidity];
 
-  static const String table = 'جدول ٢-٢١';
+  static const String table = 'جدول 2-21';
 
   /// The page is not transcribed yet, so the app says so rather than print a
   /// number it does not have.
-  static const String page = 'ص.٢-٣٢';
+  static const String page = 'p.2-32';
 
   static ExposureCondition? byId(String id) {
     for (final c in all) {
@@ -626,7 +630,7 @@ class ExposureCondition {
 const ExposureCondition kDefaultExposureCondition =
     ExposureCondition.moderateHumidity;
 
-/// True: the ٣٥ and the ٢٥ are read off جدول ٢-٢١ ص.٢-٣٢ at 600 dpi.
+/// True: the ٣٥ and the ٢٥ are read off جدول 2-21 p.2-32 at 600 dpi.
 const bool kExposureCoverConfirmed = true;
 
 /// One contributor to the cover: how much it asks for, and what it is.
@@ -677,7 +681,7 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: fireMm,
         what: 'الحريق',
-        source: 'جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨',
+        source: 'جدول 2-25 / 2-26 / 2-28',
       ),
     if (durabilityMm > 0)
       CoverContributor(
@@ -689,13 +693,13 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: absoluteMinMm,
         what: 'التماسك',
-        source: 'جدول ٤-١٣ — حسب fcu',
+        source: 'جدول 4-13 — حسب fcu',
       ),
     if (largestBarMm > 0)
       CoverContributor(
         mm: largestBarMm,
         what: 'قطر أكبر سيخ',
-        source: 'جدول ٤-١٣',
+        source: 'جدول 4-13',
       ),
   ];
   if (list.isEmpty) {
@@ -724,111 +728,9 @@ GoverningCover coverGoverns({
 ///   a >= max(phi e, 1.5 x D, D + 15 mm)
 /// The code prints «مرة ونصف» in words, not as 1.5, and there is no flat 25 mm
 /// in the clause.
-class SpacingRequirement {
-  const SpacingRequirement({
-    required this.requiredMm,
-    required this.byBarMm,
-    required this.byAggregateMm,
-    required this.byBundleMm,
-    required this.betweenRowsMm,
-    required this.governing,
-    required this.review,
-    required this.note,
-  });
 
-  final double requiredMm;
-  final double byBarMm;
-  final double byAggregateMm;
-  final double byBundleMm;
 
-  /// The gap between one row of bundles and the next - b of the same figure.
-  /// Zero for single bars, where there is no row of bundles to measure to.
-  final double betweenRowsMm;
 
-  /// Which term governs: the bar, the aggregate, or the bundle's own term.
-  final String governing;
-
-  /// True where a term could not be computed, so the answer is not a verdict.
-  final bool review;
-  final String note;
-
-  static const String clause = '7-3-3-1';
-
-  /// The printed page is the reference; the PDF page goes beside it.
-  static const String page = 'ص.٧-٦';
-}
-
-SpacingRequirement spacingRequirement({
-  required double barDiaMm,
-  required double nominalMaxAggMm,
-  bool bundle = false,
-  double bundleEquivalentMm = 0,
-}) {
-  final byBar = barDiaMm;
-  final byAgg = 1.5 * nominalMaxAggMm;
-  // A bundle has TWO printed gaps, not one, and the direction is what tells
-  // them apart: figure (7-2) under cl. 7-3-3-1, printed p.7-6, puts a between
-  // two bundles along the row and b between one row of bundles and the next.
-  //   a = the greater of the bundle's equivalent diameter phi-e, 1.5 x the
-  //       nominal maximum aggregate, and the nominal maximum aggregate + 15 mm.
-  //       phi-e is defined in cl. 4-2-5-1 item و, printed p.4-50 «طول التماسك»;
-  //       the page prints that reference's letter last (٤-٢-٥-١-و) while a
-  //       clause heading prints it first (١-٣-٣-٧), and both are one rule: the
-  //       letter is a level, and where it sits on the line is the page's
-  //       typography and not the number.
-  //   b = the greater of the largest single bar's diameter, phi-e, and 1.5 x
-  //       the nominal maximum aggregate.
-  // The +15 mm is on the AGGREGATE, never on a bar diameter, and the bar
-  // diameter is not one of a's terms at all - it is b's. This function used to
-  // take the largest of both gaps and the bar diameter as one number, which is
-  // conservative and is not the rule the page prints: for a bundle of 32 mm
-  // bars at a 10 mm aggregate it asked for 32 mm along the row where the page
-  // asks for max(phi-e, 15, 25) = 25.
-  final byBundle = bundle
-      ? math.max(bundleEquivalentMm, nominalMaxAggMm + 15)
-      : 0.0;
-  final betweenRows = bundle
-      ? math.max(byBar, math.max(bundleEquivalentMm, byAgg))
-      : 0.0;
-  // The in-row check is a. b is carried for the row-to-row check and printed
-  // with it, because a bundle that passes along the row can still be too tight
-  // between rows.
-  final terms = bundle ? <double>[byAgg, byBundle] : <double>[byBar, byAgg];
-  final required = terms.reduce(math.max);
-
-  final String governing;
-  if (bundle && byBundle >= required - 1e-9) {
-    governing = bundleEquivalentMm > 0 && bundleEquivalentMm >= required - 1e-9
-        ? 'القطر المكافئ للحزمة'
-        : 'حد الحزمة (المقاس + ١٥ مم)';
-  } else if (byAgg >= required - 1e-9) {
-    governing =
-        'مقاس الركام (مرة ونصف ${_mm(nominalMaxAggMm)} = ${_mm(byAgg)})';
-  } else {
-    governing = 'قطر السيخ (${_mm(byBar)})';
-  }
-
-  final review = bundle && bundleEquivalentMm <= 0;
-  final note = review
-      ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_mm(required)} من الشرطين المعلومين '
-            'فقط — الحكم مراجعة حتى يتقرأ'
-      : bundle
-      ? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
-            '${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
-      : 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
-            'الحاكم $governing';
-
-  return SpacingRequirement(
-    requiredMm: _ceilRequirement(required),
-    byBarMm: byBar,
-    byAggregateMm: byAgg,
-    byBundleMm: byBundle,
-    betweenRowsMm: betweenRows,
-    governing: governing,
-    review: review,
-    note: note,
-  );
-}
 
 /// One way to make a section pour: what to change, the number it lands on, and
 /// why that change and not another.
@@ -1016,8 +918,8 @@ SpacingAudit spacingAudit({
   );
 }
 
-/// The cover the code asks for, table ٤-١٣, and in every case not less than the
-/// largest bar diameter. The exposure class is the user's, read off جدول ٤-١١.
+/// The cover the code asks for, table 4-13, and in every case not less than the
+/// largest bar diameter. The exposure class is the user's, read off جدول 4-11.
 class CoverRequirement {
   const CoverRequirement({
     required this.tableMm,
@@ -1033,8 +935,8 @@ class CoverRequirement {
   final int exposure;
   final String note;
 
-  static const String clause = 'جدول ٤-١٣';
-  static const String page = 'ص.٤-٧٢';
+  static const String clause = 'جدول 4-13';
+  static const String page = 'p.4-72';
 
   /// True where the bar diameter, not the table, sets the cover.
   bool get barGoverns => barMm > tableMm;
@@ -1065,11 +967,11 @@ CoverRequirement codeCover({
     note:
         'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
         '${_mm(table)} مم من الجدول'
-        '${largestBarMm > table ? '، والغطاء رُفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
+        '${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
   );
 }
 
-/// The column's least dimension, from جدول ٢-٢٨: 250 mm with carbonate or
+/// The column's least dimension, from جدول 2-28: 250 mm with carbonate or
 /// medium-weight aggregate at two hours, 300 with siliceous. This is a check on
 /// the section, not on the cover, and it is asked separately because a section
 /// that is too small is not fixed by more cover.
@@ -1086,8 +988,8 @@ class ColumnDimensionCheck {
   final bool pass;
   final String line;
 
-  static const String table = 'جدول ٢-٢٨';
-  static const String page = 'ص.٢-٤١';
+  static const String table = 'جدول 2-28';
+  static const String page = 'p.2-41';
 }
 
 ColumnDimensionCheck columnDimensionCheck({
@@ -1102,8 +1004,8 @@ ColumnDimensionCheck columnDimensionCheck({
       requiredMm: 0,
       pass: true,
       line:
-          'مفيش صف مقروء لـ $fireHours ساعة في ${ColumnDimensionCheck.table}، '
-          'فمفيش حكم على بُعد العمود',
+          'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
+          'فمفيش حكم على بعد العمود',
     );
   }
   // Three rows, and only two of them are transcribed. Carbonate is 250 at two
@@ -1127,9 +1029,9 @@ ColumnDimensionCheck columnDimensionCheck({
     requiredMm: required,
     pass: leastMm >= required,
     line: leastMm >= required
-        ? 'أقل بُعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
+        ? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
               '(${kind.labelAr})'
-        : 'أقل بُعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
+        : 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
               '(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
   );
 }
