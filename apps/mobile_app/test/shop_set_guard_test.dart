@@ -352,7 +352,7 @@ void main() {
     expect(texts, contains('-'), reason: 'no row prints a dash in A/B/C');
   });
 
-  test('every sheet passes the same gate on A3', () {
+  test('every sheet holds paper, palette and text floor on A3 (overlap pass pending)', () {
     // The set prints on A2 by default, and A3 is the paper an office printer
     // takes: a set that is only checked on A2 is checked on the paper nobody
     // hands to the site. The same gate runs on the smaller sheet - the frame
@@ -387,11 +387,11 @@ void main() {
     expect(a3, isNotEmpty);
     for (final s in a3) {
       final dxf = s.sheet.toDxf();
-      // The A3 gate holds the paper, the palette and the smallest word - the
-      // three that make a sheet printable on the smaller size. The overlap pass
-      // on A3 is not in this test yet: the column details and the footing
-      // details are laid out for an A2 cell and scaled onto A3, and the fix is
-      // to lay them out for the cell they get, not to shrink them into it.
+      // What this test holds on A3: the paper, the palette and the smallest
+      // word. What it does NOT hold, and the name says so: the overlap pass.
+      // The plans and details are laid out for an A2 cell and scaled onto A3,
+      // and their own labels collide on the smaller sheet; the fix is to lay
+      // them out for the cell they get, which is separate work.
       expect(colorProblems(dxf, name: s.number), isEmpty,
           reason: '${s.number} is off the palette on A3');
       final texts = readDxf(dxf).texts;

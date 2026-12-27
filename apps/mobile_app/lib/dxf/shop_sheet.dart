@@ -997,7 +997,11 @@ void drawTitleBlock(
       layer: DxfLayers.title,
     );
   }
-  final logoW = height * 0.9;
+  // The logo column is a square-ish cell at the top right, but it cannot take
+  // a fixed share of a narrow block: at 0.9 of the band height it took 31 mm of
+  // a 130 mm block and left the OWNER cell 18 mm - too narrow for its own two
+  // labels, which printed on top of each other.
+  final logoW = math.min(height * 0.9, width * 0.22);
   final logoX = x + width - logoW;
   doc.line(
     logoX,
@@ -1087,8 +1091,8 @@ void drawTitleBlock(
   // The project's name is printed with Latin digits like every other number on
   // the sheet: a name written ١٥ × ١٢ beside a drawing dimensioned 15 x 12 is
   // two ways of writing one number on one sheet.
-  cell(1, 0, 0.55, 'المشروع / PROJECT', latinDigits(projectName));
-  cell(1, 0.55, right, 'المالك / OWNER', isDemo ? '—' : projectName);
+  cell(1, 0, 0.48, 'المشروع / PROJECT', latinDigits(projectName));
+  cell(1, 0.48, right, 'المالك / OWNER', isDemo ? '—' : projectName);
   cell(2, 0, 1.0, 'اسم اللوحة / SHEET', '$number   $title');
   cell(3, 0, 0.34, 'الراسم / DRAWN', kAppName);
   cell(3, 0.34, 0.67, 'المراجع / CHECKED', '—');
