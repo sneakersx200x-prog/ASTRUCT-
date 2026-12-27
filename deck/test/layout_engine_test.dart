@@ -1078,4 +1078,106 @@ void main() {
     });
   });
 
+
+  // -------------------------------------------------------------------------
+  // The three geometry helpers, which the 64 moved tests never touched.
+  //
+  // polygonArea is called three times elsewhere in lib, so a wrong answer here
+  // is a wrong area on a real plot, not a wrong number in a test.
+  // -------------------------------------------------------------------------
+  group('polygonArea, distanceToBoundary and polygonIsSimple', () {
+    // A 3-4-5 triangle: base 3.00 m, height 4.00 m, area 3*4/2 = 6.00 m2.
+    const tri = [
+      SitePoint(0, 0),
+      SitePoint(3, 0),
+      SitePoint(0, 4),
+    ];
+    // A 10.00 m square: 10*10 = 100.00 m2.
+    const square = [
+      SitePoint(0, 0),
+      SitePoint(10, 0),
+      SitePoint(10, 10),
+      SitePoint(0, 10),
+    ];
+    // An L-shaped plot, the shape a real boundary takes: a 12.00 x 8.00 block
+    // plus a 7.00 x 6.00 leg, 96.00 + 42.00 = 138.00 m2.
+    const lPlot = [
+      SitePoint(0, 0),
+      SitePoint(12, 0),
+      SitePoint(12, 8),
+      SitePoint(7, 8),
+      SitePoint(7, 14),
+      SitePoint(0, 14),
+    ];
+
+    test('a triangle is base times height over two', () {
+      expect(polygonArea(tri), closeTo(6.0, 1e-9));
+    });
+
+    test('a square is its side squared', () {
+      expect(polygonArea(square), closeTo(100.0, 1e-9));
+    });
+
+    test('an L-shaped plot is the sum of its two blocks', () {
+      expect(polygonArea(lPlot), closeTo(138.0, 1e-9));
+    });
+
+    test('the winding direction does not change the area', () {
+      final reversed = lPlot.reversed.toList();
+      expect(polygonArea(reversed), closeTo(138.0, 1e-9));
+    });
+
+    test('fewer than three points is not a polygon', () {
+      expect(polygonArea(const [SitePoint(0, 0), SitePoint(3, 0)]), 0);
+    });
+
+    // 2.00 m inside the left side of the 10.00 m square: the nearest edge is
+    // x = 0, so the distance is 2.00. At the centre it is 5.00. A point 3.00 m
+    // past the right side is 3.00 from the boundary.
+    test('the distance to the boundary is the distance to the nearest side', () {
+      expect(distanceToBoundary(square, const SitePoint(2, 5)), closeTo(2.0, 1e-9));
+      expect(distanceToBoundary(square, const SitePoint(5, 5)), closeTo(5.0, 1e-9));
+      expect(distanceToBoundary(square, const SitePoint(13, 5)), closeTo(3.0, 1e-9));
+    });
+
+    // A bow-tie: the vertices cross, so two sides meet somewhere that is not a
+    // vertex. A square and a triangle do not.
+    const bowTie = [
+      SitePoint(0, 0),
+      SitePoint(10, 10),
+      SitePoint(10, 0),
+      SitePoint(0, 10),
+    ];
+
+    test('a square and a triangle are simple, a bow-tie is not', () {
+      expect(polygonIsSimple(square), isTrue);
+      expect(polygonIsSimple(tri), isTrue);
+      expect(polygonIsSimple(bowTie), isFalse);
+    });
+
+    test('fewer than three points is not simple', () {
+      expect(polygonIsSimple(const [SitePoint(0, 0), SitePoint(1, 1)]), isFalse);
+    });
+
+    // THE DEFECT, written down so it cannot be forgotten rather than to bless
+    // it: polygonArea takes the bow-tie and answers 0.00 m2. The shoelace sum
+    // of a bow-tie cancels, so the zero is an artefact of the arithmetic, not a
+    // measurement.
+    //
+    // The plot boundary is safe: problems() asks polygonIsSimple first and says
+    // 'The plot boundary crosses itself, so it has no area to lay out.' The
+    // risk is every caller that takes polygonArea directly - the openings
+    // (openingAreaM2, layout_engine.dart:2086), the cell areas (:1547, :1653)
+    // and the clipped rectangles. A crossing opening entered there is summed as
+    // 0.00 m2 with nothing said.
+    //
+    // This test asserts what the code does today and will fail the day the
+    // function refuses the crossing instead of answering zero. That failure is
+    // the point of it.
+    test('DEFECT: a bow-tie is answered with 0.00 m2 instead of being refused', () {
+      expect(polygonIsSimple(bowTie), isFalse);
+      expect(polygonArea(bowTie), 0);
+    });
+  });
+
 }
