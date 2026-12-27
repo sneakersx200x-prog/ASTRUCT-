@@ -154,7 +154,10 @@ class CombinedFootingDxf {
   }
 
   void _plan(DxfDocument doc, {required double l, required double w}) {
-    doc.text('PLAN', x: 0, y: w + 420, heightMm: 120, layer: _layerText);
+    // Above the dimension string, not inside it: at w + 420 the title sat in
+    // the band the 1675 and 5000 dimensions occupy, and a title where the
+    // dimensions are is read as one of them.
+    doc.text('PLAN', x: 0, y: w + 900, heightMm: 120, layer: _layerText);
     doc.rect(0, 0, l, w, layer: _layerOutline);
 
     // The two columns, at the stations the engine puts them: column 1 at a1
