@@ -83,6 +83,19 @@ void main() {
     // Kept for the sweep that renders the page and looks at it; a test that
     // only asserts numbers leaves the page unlooked at.
     File('/tmp/astruct-slab-en.pdf').writeAsBytesSync(bytes);
+    // The Arabic sheet, from the same panel and the same writer: the language is a
+    // parameter of the document, not of the interface. Kept beside the English one
+    // so a page can be looked at in the language he hands to a site engineer.
+    final arBytes = await ReportBuild.slabSheet(
+      lang: 'ar',
+      project: project,
+      inputs: inputs,
+      panel: panel,
+      compress: false,
+      date: DateTime(2026, 12, 27),
+    );
+    File('/tmp/astruct-slab-ar.pdf').writeAsBytesSync(arBytes);
+    expect(arBytes.length, greaterThan(1000));
     final text = latin1.decode(bytes);
 
     expect(text.startsWith('%PDF-'), isTrue);
