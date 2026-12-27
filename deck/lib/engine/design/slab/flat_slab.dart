@@ -582,6 +582,7 @@ class FlatSlabSteel {
     required this.barDiaMm,
     required this.spacingMm,
     required this.note,
+    this.classAssumed = false,
   });
 
   final FlatSlabStripMoment moment;
@@ -590,6 +591,12 @@ class FlatSlabSteel {
   final double barDiaMm;
   final double spacingMm;
   final String? note;
+
+  /// True when the minimum steel under this row used the mild floor as a
+  /// stand-in, because the grade has no steel class of its own. The row is then
+  /// a review and not a pass: the number is the safe one, but it rests on a
+  /// floor nobody chose.
+  final bool classAssumed;
 
   bool get ok => note == null && asProvidedMm2 + 1e-9 >= asRequiredMm2;
 }
@@ -613,6 +620,7 @@ FlatSlabSteel flatSlabSteelFor({
   // floor is applied because the app has no steel-class input; the mild-steel
   // floor is 0.25% and is not applied.
   final steelClass = slabSteelClassForFy(fy);
+  final assumed = slabSteelClassAssumed(fy);
   final asMin = minimumSlabSteelPerMeterMm2(
     thicknessMm: thicknessMm,
     fy: fy,
@@ -670,6 +678,7 @@ FlatSlabSteel flatSlabSteelFor({
           asProvidedMm2: provided,
           barDiaMm: dia,
           spacingMm: spacing,
+          classAssumed: assumed,
           note: minSpacing < 100
               ? 
                   'no bar at a spacing of 100 mm or wider carries this moment '
@@ -1224,13 +1233,24 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           : a,
     );
     final failing = steel.where((s) => !s.ok).toList();
+    final assumedClass = steel.any((s) => s.classAssumed);
     checks.add(
       _check(
         name: 'steel',
-        state: failing.isEmpty ? FlatSlabState.pass : FlatSlabState.fail,
+        state: failing.isNotEmpty
+            ? FlatSlabState.fail
+            : assumedClass
+            ? FlatSlabState.review
+            : FlatSlabState.pass,
         value: worst.asProvidedMm2,
         limit: worst.asRequiredMm2,
-        note: failing.isEmpty
+        note: assumedClass && failing.isEmpty
+            ? 'the minimum steel rests on the mild-steel floor as a stand-in: '
+                  'f_y ${input.fy.toStringAsFixed(0)} is not a grade the code sorts '
+                  'into mild or high-strength steel, and the class decides '
+                  'whether the floor is 0.25% or 0.15 to 0.18% of A_c '
+                  '(cl. 6-2-1-2-3)'
+            : failing.isEmpty
             ? _fmt(
                 'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm '
                 'gives {6} mm2/m against {7} asked for',

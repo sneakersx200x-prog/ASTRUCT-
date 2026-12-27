@@ -5,6 +5,7 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  '2c9c916b83ea', // slab_engine.dart, 6-2-1-2-3 minimum steel
   '301079086e38', // aggregate_engine.dart
   'd462f377e19f', // beam_design.dart
   'cecedaf60eaf', // beam_design.dart
@@ -147,7 +148,6 @@ const Set<String> kClauseNoteHashes = {
   'bcbadfd80f71', // slab_engine.dart
   '6463c7836a1a', // slab_engine.dart
   '5286bd2f2285', // slab_engine.dart
-  'a1cea1814ad6', // slab_engine.dart
   '829ec22bd2c9', // slab_engine.dart
   '26e363e7edf7', // slab_engine.dart
   '785382a7348d', // slab_engine.dart

@@ -574,13 +574,10 @@ class SlabInputs {
         // The clause is cited, and the row stays REVIEW: two points of the rule
         // are not applied as written. Saying CODE-VERIFIED here would claim a
         // rule the app does not follow.
-        as == null ? Verification.review : Verification.review,
-        as == null
-            ? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
-            : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
-                  'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
-                  'than from the steel type, which is open until the steel-type read lands. The area is '
-                  'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
+        // Always a review: the class is taken from fy rather than from the
+        // steel type, and where the grade has no class the mild floor stands in.
+        Verification.review,
+        'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7, through k_limits.dart. The area is the actual concrete section Ac - 1000 t for a metre strip - as the clause states it. REVIEW: the steel class comes from f_y (240 and 280 mild, 360 and above deformed) and not from the steel type, which is open until the steel-type field lands; where the grade has no class of its own the mild floor of 0.25 per cent stands in and the row is not an answer.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
