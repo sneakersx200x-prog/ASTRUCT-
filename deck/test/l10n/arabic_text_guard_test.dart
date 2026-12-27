@@ -1,0 +1,34 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// No new Arabic inside a source file that is not the dictionary.
+///
+/// A word typed into a widget is a word the key table never sees, so it cannot
+/// be translated, counted, or checked. The deck arrived with Arabic already
+/// written into its engines - wind tables, seismic inputs, the case contract -
+/// and that debt is recorded in `arabic_baseline.txt` rather than fixed in one
+/// commit that would touch a thousand lines. This test fails on a line that is
+/// not in the baseline, so the debt cannot grow.
+void main() {
+  test('no Arabic literal outside the dictionary and outside the baseline', () {
+    final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
+    final Set<String> baseline = File('test/l10n/arabic_baseline.txt')
+        .readAsLinesSync()
+        .where((String l) => l.trim().isNotEmpty)
+        .toSet();
+    final List<String> fresh = <String>[];
+    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      if (e.path.endsWith('engine/input/text/l10n.dart')) continue;
+      final List<String> lines = e.readAsLinesSync();
+      for (int i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (!arabic.hasMatch(lines[i])) continue;
+        final String at = '${e.path}:${i + 1}';
+        if (!baseline.contains(at)) fresh.add(at);
+      }
+    }
+    expect(fresh, isEmpty, reason: 'new Arabic outside the dictionary:\n${fresh.join('\n')}');
+  });
+}
