@@ -249,6 +249,17 @@ beam standing on a column that is not there. Dormant on the default building
 (12 intersections, 12 columns), live on any plan with a set-back, a void or a
 balcony.
 
+**Where the load goes: nowhere.** With an opening over a grid intersection on
+the 15 x 12 m building, the model goes from 12 columns to 11, the columns'
+tributary area from 180 m2 to 150 m2, and their reactions from 8,004 kN to
+6,856 kN. The 30 m2 that belonged to the dropped column is not picked up by its
+neighbours - their tributaries are unchanged - so **1,148 kN of reaction leaves
+the model with the column**, and the footings are designed on what is left. So
+the fault is in three places at once: the beam stands on a support that is not
+there, the load it carries reaches no column, and the foundations are sized
+without it. The line for `findings.md`: **the grid says there is a column, the
+code believes it, and the column is not there.**
+
 **Checked, not assumed.** A 4 x 5 m bay with an opening over the corner
 intersection (4, 5): columns go from 4 to 3, and the beam spans stay exactly as
 they were - 4 spans, X1 still 4.0 m - so the beam at that corner is designed as
