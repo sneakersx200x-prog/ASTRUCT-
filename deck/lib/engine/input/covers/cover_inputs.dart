@@ -325,9 +325,18 @@ class CoverInputs {
   // hours, so this is 30 for all three. His workbook's Fire sheet, headed ECP
   // 203-2018, reads 25 here; the 2025 print raised it, and 25 would leave a
   // slab 5 mm short of the minimum it is being checked against.
+  /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous and the rest agree
+  /// at 1, 1.5, 2 and 3 hours and separate at 4: 50 against 40.
   double get _slabFireCoverMm {
-    if (fireHours != 2) return 0;
-    return 30;
+    final siliceous = aggregate == AggregateType.siliceous;
+    return switch (fireHours) {
+      1 => 20,
+      1.5 => 25,
+      2 => 30,
+      3 => 40,
+      4 => siliceous ? 50 : 40,
+      _ => 0,
+    };
   }
 
   // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least

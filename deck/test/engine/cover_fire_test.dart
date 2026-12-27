@@ -29,4 +29,29 @@ void main() {
   test('the 2018 sheet value of 25 is not what this app prints', () {
     expect(slabFire(AggregateType.carbonate), isNot(25));
   });
+
+  // The two rows agree at 1, 1.5, 2 and 3 hours and separate only at four, so a
+  // test that reads two hours alone never sees the difference between them.
+  test('four hours is where the aggregate separates the row', () {
+    double at(AggregateType kind, double hours) => CoverInputs(
+      aggregate: kind,
+      fireHours: hours,
+    ).fields.firstWhere((f) => f.key == 'slab').fireMinimumMm;
+
+    expect(at(AggregateType.siliceous, 4), 50);
+    expect(at(AggregateType.carbonate, 4), 40);
+    expect(at(AggregateType.mediumWeight, 4), 40);
+    // And down the rest of the row, both aggregates together.
+    for (final h in [1.0, 1.5, 2.0, 3.0]) {
+      final siliceous = at(AggregateType.siliceous, h);
+      expect(at(AggregateType.carbonate, h), siliceous,
+          reason: 'at $h hours the two rows print the same cover');
+    }
+    expect([for (final h in [1.0, 1.5, 2.0, 3.0, 4.0]) at(AggregateType.siliceous, h)],
+        [20, 25, 30, 40, 50]);
+    expect([for (final h in [1.0, 1.5, 2.0, 3.0, 4.0]) at(AggregateType.carbonate, h)],
+        [20, 25, 30, 40, 40]);
+    // A period the table does not print claims nothing.
+    expect(at(AggregateType.carbonate, 2.5), 0);
+  });
 }
