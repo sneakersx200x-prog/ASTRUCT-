@@ -52,26 +52,34 @@ void main() {
 
     // Written to a folder on disk, then read back by a second store: the same
     // path the phone takes, so the picture cannot come from mock data.
-    final Directory root = await Directory.systemTemp.createTemp('astruct_render');
-    final ProjectStore writer = ProjectStore(root: root);
-    final Project p = await writer.create('مبنى سكني نموذجي');
-    p.setValue('cover', 'slab', 20);
-    p.setValue('cover', 'beam', 25);
-    p.setValue('cover', 'column', 25);
-    p.setValue('cover', 'footing', 50);
-    p.setValue('cover', 'fireHours', 2);
-    p.setValue('cover', 'aggregateSize', 20);
-    p.setValue('cover', 'aggregate', 'carbonate');
-    p.setValue('cover', 'exposure', 'carbonation');
-    p.setValue('cover', 'slabThickness', 140);
-    p.setValue('beam', 'width', 250);
-    p.setValue('cover', 'columnLeast', 300);
-    await writer.save(p);
-    writer.dispose();
+    //
+    // All of it runs inside runAsync. Real file IO awaited inside testWidgets
+    // never completes - the test's fake clock does not let it - and that is what
+    // timed this render out after ten minutes.
+    late final Directory root;
+    late final Project loaded;
+    await t.runAsync(() async {
+      root = await Directory.systemTemp.createTemp('astruct_render');
+      final ProjectStore writer = ProjectStore(root: root);
+      final Project p = await writer.create('مبنى سكني نموذجي');
+      p.setValue('cover', 'slab', 20);
+      p.setValue('cover', 'beam', 25);
+      p.setValue('cover', 'column', 25);
+      p.setValue('cover', 'footing', 50);
+      p.setValue('cover', 'fireHours', 2);
+      p.setValue('cover', 'aggregateSize', 20);
+      p.setValue('cover', 'aggregate', 'carbonate');
+      p.setValue('cover', 'exposure', 'carbonation');
+      p.setValue('cover', 'slabThickness', 140);
+      p.setValue('beam', 'width', 250);
+      p.setValue('cover', 'columnLeast', 300);
+      await writer.save(p);
+      writer.dispose();
 
-    final ProjectStore reader = ProjectStore(root: root);
-    final Project loaded = (await reader.list()).first;
-    reader.dispose();
+      final ProjectStore reader = ProjectStore(root: root);
+      loaded = (await reader.list()).first;
+      reader.dispose();
+    });
     addTearDown(() {
       if (root.existsSync()) root.deleteSync(recursive: true);
     });
