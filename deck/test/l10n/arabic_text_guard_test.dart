@@ -21,6 +21,10 @@ void main() {
     for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       if (e.path.endsWith('engine/input/text/l10n.dart')) continue;
+      // The walls guide is generated from guide/walls-guide.json, which is where
+      // its Arabic lives. Guarding the generated copy would baseline the same
+      // sentence twice and freeze it in the file that is not the source.
+      if (e.path.endsWith('lib/wall_guide.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;
