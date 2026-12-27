@@ -6,7 +6,9 @@ import 'package:pdf/widgets.dart' as pw;
 import '../engine/design/beam/beam_design.dart';
 import '../engine/design/beam/continuous_beam.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/tools/bar_schedule.dart';
 import '../painters/beam_section_painter.dart';
+import 'bar_shape.dart';
 import '../theme/tokens.dart';
 import 'doc_digits.dart';
 import 'doc_l10n.dart';
@@ -54,6 +56,8 @@ class BeamSheet {
     int sheetNumber = 1,
     int sheetCount = 1,
     Uint8List? sectionPng,
+    Uint8List? bottomShapePng,
+    Uint8List? topShapePng,
   }) {
     final double spanM = result.spans.isEmpty ? 0 : result.spans.first.lengthM;
     final double moment = result.designMoment;
@@ -128,7 +132,7 @@ class BeamSheet {
             'the span\'s own moment',
             'ARITHMETIC ONLY',
           ),
-          ReportShell.row(
+          ReportShell.steelRow(
             f,
             lang,
             'Steel required  As+',
@@ -136,8 +140,11 @@ class BeamSheet {
             'mm²',
             'sagging, from M',
             'DESIGN',
+            shape: ScheduleShape.straight,
+            diaMm: inputs.bottomBarMm,
+            shapePng: bottomShapePng,
           ),
-          ReportShell.row(
+          ReportShell.steelRow(
             f,
             lang,
             'Steel required  As-',
@@ -145,6 +152,9 @@ class BeamSheet {
             'mm²',
             'hogging, over the supports',
             'DESIGN',
+            shape: ScheduleShape.straight,
+            diaMm: inputs.topBarMm,
+            shapePng: topShapePng,
           ),
           ReportShell.row(
             f,
@@ -247,6 +257,16 @@ class BeamSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
+      bottomShapePng: await barShapePng(
+        shape: ScheduleShape.straight,
+        diaMm: inputs.bottomBarMm,
+        cutMm: 0,
+      ),
+      topShapePng: await barShapePng(
+        shape: ScheduleShape.straight,
+        diaMm: inputs.topBarMm,
+        cutMm: 0,
+      ),
       sectionPng: beamSizeRefusal(inputs, design) == null
           ? await BeamSectionPainter.png(
               design: design,

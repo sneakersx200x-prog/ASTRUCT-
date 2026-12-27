@@ -52,10 +52,14 @@ void main() {
       inputs: none,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    // No drawing on the page, because there is no section to draw: no image
-    // XObject at all. (`/Image` alone is not the test - the writer names a
-    // resource /Image in its page dictionary whether or not one is placed.)
-    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isFalse);
+    // No section on the page, because there is none to draw. The two bar-shape
+    // images the steel rows carry are still there, and nothing else: a section
+    // would be a third, larger one.
+    final int images =
+        '/Subtype/Image'.allMatches(String.fromCharCodes(bytes)).length;
+    // Two shapes, each named twice in the file (the object and its resource).
+    expect(images, 4,
+        reason: 'the sheet carries the two bar shapes and no section image');
   });
 
   test('the numbers on the sheet are the engine\'s, not the report\'s', () {

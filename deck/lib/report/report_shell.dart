@@ -1,9 +1,12 @@
+import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'identity.dart';
 import 'arabic_shape.dart';
+import 'bar_shape.dart';
 import 'citation.dart';
+import '../engine/input/tools/bar_schedule.dart';
 import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
@@ -761,6 +764,60 @@ class ReportShell {
       child: pw.Row(children: arabic ? boxes.reversed.toList() : boxes),
     );
     return measure == null ? built : _Measured('row', 0, '', 0, built);
+  }
+
+  /// A steel row: the bar's shape drawn beside its call, and the weight per
+  /// metre beside the diameter.
+  ///
+  /// A table that prints `Ø16 @ 170` leaves the bar-bender to work the shape
+  /// out, and the weight is the number a quantity is checked against. Both come
+  /// from the bar itself: the shape from [paintBarShape] and the weight from the
+  /// engine's d^2/162.2, never from a table typed here.
+  static pw.Widget steelRow(
+    ReportFonts f,
+    String lang,
+    String label,
+    String value,
+    String unit,
+    String source,
+    String tag, {
+    required ScheduleShape shape,
+    required double diaMm,
+    double cutMm = 0,
+    Uint8List? shapePng,
+    SourceKind sourceKind = SourceKind.engine,
+  }) {
+    final pw.Widget shapeBox = shapePng == null
+        ? pw.SizedBox(width: 34, height: 12)
+        : pw.SizedBox(
+            width: 34,
+            height: 12,
+            child: pw.Image(pw.MemoryImage(shapePng), fit: pw.BoxFit.contain),
+          );
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: <pw.Widget>[
+        pw.Row(
+          children: <pw.Widget>[
+            shapeBox,
+            pw.SizedBox(width: 6),
+            pw.Expanded(
+              child: row(
+                f,
+                lang,
+                label,
+                value,
+                unit,
+                '$source · Ø${diaMm.round()} · '
+                    '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
+                tag,
+                sourceKind: sourceKind,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   static pw.Widget row(
