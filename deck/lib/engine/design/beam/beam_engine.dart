@@ -783,6 +783,100 @@ BeamMinSteel beamAsMinMm2({
   );
 }
 
+/// The moment the section carries at the singly reinforced limit, taken on the
+/// width of its **compression zone** - cl 4-2-1-2-1, Eq [4-1], printed p.4-4:
+/// «للقطاع المستطيل أو البلاطة المصمتة أو مقطع T بحيث يقع محور التعادل داخل
+/// الشفة»، the equivalent block 0.67 f_cu/γ_c over a = 0.8 c.
+///
+/// The limit used to be kKlim f_cd b_w d² for every section, so a T beam was
+/// held to its web's limit while its steel was designed on the flange: one
+/// width for the limit and another for the steel. On a 250 web, d 462, fcu 30,
+/// fy 420 that printed 155.3 kN.m against a flange limit of 403.9 at b_e 650 -
+/// a beam that passes read as 19 per cent over its limit, and the search grew
+/// its depth to escape a number that was not its own.
+///
+/// Three cases, and the section says which one it is in:
+///  * no flange: the rectangle of the web;
+///  * a_max inside the flange: the rectangle of b_e;
+///  * a_max below the flange: the true T - the flange overhangs at t_f plus the
+///    web block at a_max. Not the web rectangle (which forgets the flange) and
+///    not the flange alone (which forgets the web).
+class MomentLimitAtFace {
+  const MomentLimitAtFace({
+    required this.kNm,
+    required this.widthMm,
+    required this.neutralAxisInFlange,
+    required this.line,
+  });
+
+  /// The limit, kN.m.
+  final double kNm;
+
+  /// The width the limit was taken on, mm: b_w for a rectangle or a hogging
+  /// face, b_e for a T whose block stays in the flange.
+  final double widthMm;
+
+  /// False when a_max is below the flange, so the section is a true T and the
+  /// compression zone has left the slab.
+  final bool neutralAxisInFlange;
+
+  /// What the limit was taken on, with the clause, for the row to print.
+  final String line;
+}
+
+MomentLimitAtFace beamMomentLimitKnm({
+  required double d,
+  required double webWidthMm,
+  required double flangeWidthMm,
+  required double flangeThicknessMm,
+  required double fcd,
+  required double fy,
+}) {
+  final k = kKlimFor(fy);
+  final aMax = 0.8 * rMaxRowFor(fy).cmaxOverD * d;
+  final rectangle = k * fcd * webWidthMm * d * d / 1e6;
+  if (flangeWidthMm <= webWidthMm + 1e-9 || flangeThicknessMm <= 0) {
+    return MomentLimitAtFace(
+      kNm: rectangle,
+      widthMm: webWidthMm,
+      neutralAxisInFlange: true,
+      line: 'kKlim f_cd b_w d\u00b2 = ${rectangle.toStringAsFixed(2)} kN.m on the '
+          'web ${webWidthMm.toStringAsFixed(0)} mm (cl 4-2-1-2-1, Eq [4-1], '
+          'printed p.4-4)',
+    );
+  }
+  if (aMax <= flangeThicknessMm + 1e-9) {
+    final onFlange = k * fcd * flangeWidthMm * d * d / 1e6;
+    return MomentLimitAtFace(
+      kNm: onFlange,
+      widthMm: flangeWidthMm,
+      neutralAxisInFlange: true,
+      line: 'kKlim f_cd b_e d\u00b2 = ${onFlange.toStringAsFixed(2)} kN.m on the '
+          'flange b_e ${flangeWidthMm.toStringAsFixed(0)} mm, with a_max '
+          '${aMax.toStringAsFixed(0)} mm inside t_f '
+          '${flangeThicknessMm.toStringAsFixed(0)} mm (cl 4-2-1-2-1, Eq [4-1], '
+          'printed p.4-4; b_e from cl 6-3-1-8, printed p.6-38)',
+    );
+  }
+  final flangeShare = fcd *
+      (flangeWidthMm - webWidthMm) *
+      flangeThicknessMm *
+      (d - flangeThicknessMm / 2);
+  final webShare = fcd * webWidthMm * aMax * (d - aMax / 2);
+  final tSection = (flangeShare + webShare) / 1e6;
+  return MomentLimitAtFace(
+    kNm: tSection,
+    widthMm: flangeWidthMm,
+    neutralAxisInFlange: false,
+    line: 'the true T at a_max ${aMax.toStringAsFixed(0)} mm, below t_f '
+        '${flangeThicknessMm.toStringAsFixed(0)} mm: the flange overhangs '
+        '(${(flangeShare / 1e6).toStringAsFixed(2)} kN.m) plus the web block at '
+        'a_max (${(webShare / 1e6).toStringAsFixed(2)} kN.m) = '
+        '${tSection.toStringAsFixed(2)} kN.m (cl 4-2-1-2-1 and 4-2-1-2-4-هـ, '
+        'printed pp.4-4 and 4-9). The neutral axis has left the flange',
+  );
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -893,6 +987,75 @@ BeamResult designBeam({
       : flangeLimitMm > 0
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
+
+  // The singly reinforced limits, each on the compression zone of its own
+  // face: the sagging moment is compressed at the top, where the flange is, so
+  // it takes b_e while the block stays inside the slab; the hogging moment is
+  // compressed at the bottom, where there is no flange, so it stays the web.
+  final limitBottom = beamMomentLimitKnm(
+    d: dB,
+    webWidthMm: width,
+    flangeWidthMm: flanged ? bf : 0,
+    flangeThicknessMm: flanged ? flangeThicknessMm : 0,
+    fcd: fcd,
+    fy: fy,
+  );
+  final limitTop = beamMomentLimitKnm(
+    d: dT,
+    webWidthMm: width,
+    flangeWidthMm: 0,
+    flangeThicknessMm: 0,
+    fcd: fcd,
+    fy: fy,
+  );
+
+  // cl 4-2-1-2-4-د, printed p.4-8: a moment past the singly reinforced limit is
+  // carried by compression steel and the extra tension steel, not by a refusal.
+  // The clause's equations are written for a rectangle, so a flanged section
+  // past its limit keeps the refusal: the flange's own capacity is Eq [4-8], a
+  // different clause, and this one is not applied outside its shape.
+  //
+  // Each face is designed on its own effective depth: the sagging face at dB
+  // with its compression steel in the top bars, a hogging face at dT with its
+  // compression steel in the bottom bars.
+  final double dPrimeSagging = cover + stirrup + topBar / 2;
+  final double dPrimeHogging = cover + stirrup + bottomBar / 2;
+  DoublyReinforcedResult? doublyAt(
+    double muKnm,
+    double d,
+    double dPrime,
+    double compressionBar,
+  ) =>
+      kDoublyReinforcedSection &&
+          !flanged &&
+          muKnm > 0 &&
+          pastSinglyLimit(muKnm: muKnm, d: d, b: width, fcu: fcu, fy: fy)
+      ? designDoublyReinforced(
+          width: width,
+          d: d,
+          dPrime: dPrime,
+          fcu: fcu,
+          fy: fy,
+          muKnm: muKnm,
+          compressionBarDiameter: compressionBar,
+        )
+      : null;
+  final doublyPos = doublyAt(muPos, dB, dPrimeSagging, topBar);
+  final doublyNegLeft = doublyAt(muNegLeft, dT, dPrimeHogging, bottomBar);
+  final doublyNegRight = doublyAt(muNegRight, dT, dPrimeHogging, bottomBar);
+  // The steel each face carries: the clause's As where it was designed, and the
+  // singly reinforced answer where it was not. The minimum of cl 4-2-1-2-ج
+  // still floors the sagging face, and the clause's As is above it whenever the
+  // compression steel was needed.
+  final double asPos = doublyPos != null
+      ? maxOf2(doublyPos.as, asMinTotalMm2)
+      : (asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2);
+  final double asNegLeftMm2 = doublyNegLeft != null
+      ? doublyNegLeft.as
+      : flexureAs(muNegLeft, dT, fcd, fyd, b: width);
+  final double asNegRightMm2 = doublyNegRight != null
+      ? doublyNegRight.as
+      : flexureAs(muNegRight, dT, fcd, fyd, b: width);
 
   // cl 4-2-1-2-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
@@ -1009,6 +1172,11 @@ BeamResult designBeam({
                       'short by the flange depth',
           ),
           FlangeCondition(
+            clause: 'cl 4-2-1-2-1 / 4-2-1-2-4-هـ',
+            met: limitBottom.neutralAxisInFlange,
+            text: limitBottom.line,
+          ),
+          FlangeCondition(
             clause: 'cl 6-3-1-9 (4)',
             met: flangeThicknessMm <= 0 ? null : flangeThicknessMm >= width / 2,
             text: flangeThicknessMm <= 0
@@ -1046,62 +1214,16 @@ BeamResult designBeam({
   final asMin = asMinFor(asPosFlex);
   final asMinTotalMm2 = asMin.mm2;
 
-  // cl 4-2-1-2-4-د, printed p.4-8: a moment past the singly reinforced limit is
-  // carried by compression steel and the extra tension steel, not by a refusal.
-  // The clause's equations are written for a rectangle, so a flanged section
-  // past its limit keeps the refusal: the flange's own capacity is Eq [4-8], a
-  // different clause, and this one is not applied outside its shape.
-  //
-  // Each face is designed on its own effective depth: the sagging face at dB
-  // with its compression steel in the top bars, a hogging face at dT with its
-  // compression steel in the bottom bars.
-  final double dPrimeSagging = cover + stirrup + topBar / 2;
-  final double dPrimeHogging = cover + stirrup + bottomBar / 2;
-  DoublyReinforcedResult? doublyAt(
-    double muKnm,
-    double d,
-    double dPrime,
-    double compressionBar,
-  ) =>
-      kDoublyReinforcedSection &&
-          !flanged &&
-          muKnm > 0 &&
-          pastSinglyLimit(muKnm: muKnm, d: d, b: width, fcu: fcu, fy: fy)
-      ? designDoublyReinforced(
-          width: width,
-          d: d,
-          dPrime: dPrime,
-          fcu: fcu,
-          fy: fy,
-          muKnm: muKnm,
-          compressionBarDiameter: compressionBar,
-        )
-      : null;
-  final doublyPos = doublyAt(muPos, dB, dPrimeSagging, topBar);
-  final doublyNegLeft = doublyAt(muNegLeft, dT, dPrimeHogging, bottomBar);
-  final doublyNegRight = doublyAt(muNegRight, dT, dPrimeHogging, bottomBar);
-  // The steel each face carries: the clause's As where it was designed, and the
-  // singly reinforced answer where it was not. The minimum of cl 4-2-1-2-ج
-  // still floors the sagging face, and the clause's As is above it whenever the
-  // compression steel was needed.
-  final double asPos = doublyPos != null
-      ? maxOf2(doublyPos.as, asMinTotalMm2)
-      : (asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2);
-  final double asNegLeftMm2 = doublyNegLeft != null
-      ? doublyNegLeft.as
-      : flexureAs(muNegLeft, dT, fcd, fyd, b: width);
-  final double asNegRightMm2 = doublyNegRight != null
-      ? doublyNegRight.as
-      : flexureAs(muNegRight, dT, fcd, fyd, b: width);
   final List<String> doublyParts = [
     if (doublyPos != null) 'sagging face: ${doublyPos.note}',
     if (doublyNegLeft != null) 'hogging left face: ${doublyNegLeft.note}',
     if (doublyNegRight != null) 'hogging right face: ${doublyNegRight.note}',
   ];
   final String doublyNote = doublyParts.join(' | ');
-  // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
-  // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
-  final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
+  // Eq 4-27, printed p.4-18 (PDF 98), and the same cell the sheet uses:
+  // Inputs!C185 = MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130
+  // at fcu 30 and 4.40 at 60, where the uncapped expression would give 4.43.
+  final qUmax = qUmaxFor(fcu);
   // The two checks that are not shear: lateral slenderness and bearing. They
   // depend on the section and the support, not on the shear path, so they are
   // computed here and carried on every result, including the refusal below.
@@ -1159,8 +1281,8 @@ BeamResult designBeam({
       asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
-      kKlimFor(fy) * fcd * width * dT * dT / 1e6,
-      kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+      limitTop.kNm,
+      limitBottom.kNm,
       (muNegLeft > muNegRight ? muNegLeft : muNegRight),
       muPos,
       q,
@@ -1356,8 +1478,8 @@ BeamResult designBeam({
     asPos,
     asNegLeftMm2,
     asNegRightMm2,
-    kKlimFor(fy) * fcd * width * dT * dT / 1e6,
-    kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+    limitTop.kNm,
+    limitBottom.kNm,
     (muNegLeft > muNegRight ? muNegLeft : muNegRight),
     muPos,
     q,

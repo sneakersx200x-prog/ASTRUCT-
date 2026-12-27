@@ -15,7 +15,7 @@ BeamDesign _beam({required double spanM}) {
     BeamSpan(lengthM: spanM, wKnm: 30.0),
     BeamSpan(lengthM: spanM, wKnm: 30.0),
   ]).solve();
-  return designBeamLine(result, const BeamDesignInputs(fcu: 30, fy: 400));
+  return designBeamLine(result, const BeamDesignInputs(fcu: 30, fy: 400))!;
 }
 
 void main() {

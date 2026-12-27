@@ -361,7 +361,17 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
-BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
+/// The section for a beam line, or **null** when no section up to 1400 mm deep
+/// and 400 mm wide carries its moment and shear with a buildable stirrup
+/// spacing.
+///
+/// Null is the refusal. It used to be a `BeamDesign` with every number zero and
+/// `governing: 'not resolved'`, which is the same type as a design: any consumer
+/// that read `qMPa` compared 0 against a limit, passed it, and printed a check
+/// on a beam that has no section. `designBeamLineWithLoads` guarded it by
+/// reading `depthMm`, and that guard was the only thing standing between the
+/// zeroed object and a green row.
+BeamDesign? designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
@@ -486,6 +496,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     double depth,
     double w, {
     required bool cap,
+    bool allowDoubly = false,
   }) {
     if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
       return (false, _dummy, 0, 0, 0, 0);
@@ -603,8 +614,15 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // the sagging one used to be compared, and it was compared at the wrong
         // face - so a section could be accepted for a hogging moment nobody
         // checked, on a beam where the support moment governs.
-        final saggingOk = r.muLimBottom >= mu;
-        final hoggingOk = r.muLimTop >= asNeg;
+        // A face whose moment is over the singly reinforced limit is still a
+        // design when cl 4-2-1-2-4-د's compression steel carries the excess and
+        // its conditions hold. That route is offered only where the search has
+        // nowhere else to go: item 4 of p.4-9 prefers a section that does not
+        // lean on compression steel for strength, so every depth the storey
+        // allows is tried singly first and the doubly route is the last resort.
+        final saggingOk =
+            r.muLimBottom >= mu || (allowDoubly && r.doublyBottomOk);
+        final hoggingOk = r.muLimTop >= asNeg || (allowDoubly && r.doublyTopOk);
         // The maximum steel a section may carry, as a share of its gross
         // section. The minimum was enforced by construction - the areas are
         // chosen as max(required, minimum) - and the maximum was enforced
@@ -672,6 +690,30 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     }
   }
 
+  // A depth the storey caps has no deeper section to grow into. Before this,
+  // such a beam came back with no section at all - "0" on the card and no steel
+  // - which is a worse answer than the section it has: the capped depth is
+  // designed with compression steel (cl 4-2-1-2-4-د), and the row says so.
+  if (best == null && inp.maxDepthMm > 0) {
+    for (final w in widths) {
+      final (ok, r, d2, w2, legs, bar) = tryAt(
+        inp.maxDepthMm,
+        w,
+        cap: true,
+        allowDoubly: true,
+      );
+      if (ok) {
+        best = r;
+        bestDepth = d2;
+        bestWidth = w2;
+        bestLegs = legs;
+        bestBar = bar;
+        bestArea = w * inp.maxDepthMm;
+        break;
+      }
+    }
+  }
+
   // Nothing fits under the headroom: step past it rather than leaving the beam
   // unsized, and let the card say the section eats the storey.
   var overran = false;
@@ -694,42 +736,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   if (best == null) {
-    return BeamDesign(
-      depthMm: 0,
-      asPosMm2: 0,
-      asNegMm2: 0,
-      asMinMm2: 0,
-      muLimKNm: 0,
-      muLimHogKNm: 0,
-      muKNm: mu,
-      qMPa: 0,
-      qcuMPa: 0,
-      qUmaxMPa: 0,
-      stirrupSpacingMm: 0,
-      stirrupMaxSpacingMm: 0,
-      dBottomMm: 0,
-      dTopMm: 0,
-      fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
-      governing: 'not resolved',
-      widthMm: 0,
-      stirrupLegs: 0,
-      stirrupBarMm: 0,
-      headroomM: 0,
-      saggingKNm: sagging,
-      hoggingKNm: asNeg,
-      columnWidthM: inp.columnWidthM,
-      shearKN: q,
-      lateralLine:
-          'not checked: no section was sized, so there is no section to '
-          'check for lateral slenderness (cl 6-3-1-7, p.6-38)',
-      bearingLine:
-          'not checked: no section was sized, so there is no loaded area to '
-          'check for bearing (cl 4-2-4-1, p.4-49)',
-      assumptions: const [
-        'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
-            'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
-      ],
-    );
+    // No section is a refusal, not a design with a zero in it: see the note on
+    // this function.
+    return null;
   }
 
   final chosen = best;

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // The flexure limit K_lim, derived from the steel grade rather than frozen.
 //
 // Loads!C15 is a grade table (Table 4-1 with no redistribution, Table 4-2 with
@@ -80,4 +82,16 @@ FlexureLimitRow rMaxRowFor(double fy, {bool redistribution = true}) {
 double kKlimFor(double fy, {bool redistribution = true}) {
   final d = rMaxRowFor(fy, redistribution: redistribution).blockOverD;
   return d * (1 - d / 2);
+}
+
+/// Eq [4-27], printed p.4-18 (PDF 98): «q_umax = 0.70 sqrt(f_cu/gamma_c) N/mm2،
+/// وبحد أقصى ٤٫٤ ن/مم² ويمكن أن تؤخذ قيم q_umax من الجدول (٤-٣)».
+///
+/// The cap is the print's, and Table 4-3's own last row is it: f_cu 60 prints
+/// 4.40 while the uncapped expression gives 4.43. Without the cap a section at
+/// f_cu 60 or over is allowed a stress the clause does not allow - the unsafe
+/// direction, because q_umax is the ceiling a section is refused above.
+double qUmaxFor(double fcu, {double gammaC = 1.5}) {
+  final v = 0.70 * math.sqrt(fcu / gammaC);
+  return v < 4.4 ? v : 4.4;
 }

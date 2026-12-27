@@ -32,6 +32,7 @@ library;
 
 import 'dart:math' as math;
 
+import '../../input/tools/k_limits.dart';
 import 'continuous_beam.dart';
 import 'panelled_math.dart';
 
@@ -434,7 +435,11 @@ PanelledBeamDesign? panelledBeamFor({
   final qU = shear * 1000 / (beamWidthMm * d);
   final qCu = 0.16 * math.sqrt(fcu / 1.5);
   final qCuCracked = 0.12 * math.sqrt(fcu / 1.5);
-  final qUmax = 0.70 * math.sqrt(fcu / 1.5);
+  // Eq [4-27], printed p.4-18: the 4.4 N/mm2 ceiling is the print's own
+  // («وبحد أقصى ٤٫٤ ن/مم²») and Table 4-3's last row: at fcu 60 the uncapped
+  // expression gives 4.43, so a panel at that grade was allowed a stress the
+  // clause refuses, and the refusal at `qU > qUmax` never fired.
+  final qUmax = qUmaxFor(fcu);
   // Eq [4-33] p.4-20: what the stirrups have to carry.
   final qSu = qU > qCuCracked ? qU - qCuCracked : 0.0;
   // Eq [4-34] p.4-21: s = A_st (fy/gammaS) / (b q_su) for a two-leg stirrup.

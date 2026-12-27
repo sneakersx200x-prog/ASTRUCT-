@@ -29,7 +29,7 @@ BeamDesign _design({
     serviceMomentKnm: moment,
     ecMpa: ec,
   ),
-);
+)!;
 
 void main() {
   test('a beam design carries a crack row, computed on its own section', () {
