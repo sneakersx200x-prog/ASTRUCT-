@@ -3,12 +3,18 @@ name: Analyze
 # The gate a branch has to pass before it is worth a bundle. It is its own
 # workflow, not a step in the build: an analysis that breaks must not be able
 # to stop a release, and a release push must not queue behind a branch's
-# analysis. build/ and release/ branches are excluded for the same reason -
-# they already run the full build, which analyses before it compiles.
+# analysis. build/ and backup/ branches are excluded for that same reason: they
+# already run the full build, which analyses before it compiles.
+#
+# release/ is not excluded. It was, and on 27 Dec a release head went out that
+# did not compile - three errors a merge carried in, found by a reader instead
+# of by a gate, because the build that would have caught them only runs after
+# the push, and the merge had already been handed to people. The release line
+# is the one branch whose analysis has to fail before the merge, not after it.
 
 on:
   push:
-    branches-ignore: ['build/**', 'release/**', 'backup/**']
+    branches-ignore: ['build/**', 'backup/**']
     paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 
