@@ -154,7 +154,7 @@ class _PanelScreenState extends State<PanelScreen> {
         child: Text(
           trf('panel {0} is not designed: the Loads screen has no {1}', [
             '${k + 1}',
-            AppState.instance.loadsInputs.missing.join(', '),
+            AppState.instance.loadsInputs.missing.map(tr).join('، '),
           ]),
           style: TextStyle(color: context.palette.review, fontSize: 12),
         ),

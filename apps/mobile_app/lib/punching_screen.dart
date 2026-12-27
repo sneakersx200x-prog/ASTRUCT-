@@ -244,7 +244,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
 
   Widget _verdictBox(String verdict, {PunchState? state, String? sub}) {
     final tone = _tone(state ?? PunchState.review);
-    final line = state == null ? verdict : '${punchStateWord(state)}: $verdict';
+    final line = state == null ? tr(verdict) : '${punchStateWord(state)}: ${tr(verdict)}';
     return Container(
       margin: const EdgeInsets.only(top: 10, bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -286,13 +286,14 @@ class _PunchingScreenState extends State<PunchingScreen> {
     return [
       if (_noGrade) ...[
         _verdictBox(
-          punchNoFcu,
+          tr(punchNoFcu),
           state: PunchState.fail,
-          sub:
-              'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
-              'property of the concrete as much as of the column. Enter f_cu '
-              'on the slab screen, beside f_y, and the block is computed; '
-              'nothing here is a capacity until then.',
+          sub: tr(
+            'The capacity is q_cup ~ sqrt(fcu / gamma_c), so it is a '
+            'property of the concrete as much as of the column. Enter f_cu '
+            'on the slab screen, beside f_y, and the block is computed; '
+            'nothing here is a capacity until then.',
+          ),
         ),
         const SizedBox(height: 8),
       ],
@@ -388,7 +389,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
         _kv('Q max', _f(d.maxQKn, 1), unitOf('kN'), 'C294'),
       ],
       _verdictBox(
-        _design?.verdict ?? punchMNotHeld,
+        tr(_design?.verdict ?? punchMNotHeld),
         state:
             _design?.state ??
             (_noGrade ? PunchState.fail : PunchState.notComputed),

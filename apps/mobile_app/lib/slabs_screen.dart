@@ -980,7 +980,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
         lx,
         ly,
         trf('not designed: the Loads screen has no {0}', [
-          AppState.instance.loadsInputs.missing.join(', '),
+          AppState.instance.loadsInputs.missing.map(tr).join('، '),
         ]),
       );
     }

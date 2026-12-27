@@ -498,7 +498,7 @@ class _StairsScreenState extends State<StairsScreen> {
                 ),
                 Text(
                   isBuildingCode
-                      ? '${rule.citation} · ${tr('building code')}'
+                      ? '${tr(rule.citation)} · ${tr('building code')}'
                       : '${tr(rule.citation)} · '
                             '${isCode ? tr('code') : tr('practice')}',
                   style: TextStyle(
@@ -1067,17 +1067,30 @@ class _StairsScreenState extends State<StairsScreen> {
       state: ok ? 'OK' : 'REVIEW',
       stateColor: ok ? MColors.pass : MColors.review,
       source: ok
-          ? '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
-                '${(rise / 1000).toStringAsFixed(2)} m, which is the storey in '
-                'the building'
-          : 'the height is what is wrong here, not the design: '
-                '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
-                '${(rise / 1000).toStringAsFixed(2)} m and the storey is '
-                '${(storeyMm / 1000).toStringAsFixed(2)} m, so the stair is '
-                '${(diff / 1000).toStringAsFixed(2)} m '
-                '${rise < storeyMm ? 'short of the floor' : 'over the storey'}. '
-                'Set floor to floor to ${storeyMm.round()} mm and the risers '
-                'are counted again from the height',
+          ? trf(
+              '{0} risers of {1} mm make {2} m, which is the storey in the '
+              'building',
+              [
+                '${s.risersTotal}',
+                '${s.riserMm.round()}',
+                (rise / 1000).toStringAsFixed(2),
+              ],
+            )
+          : trf(
+              'the height is what is wrong here, not the design: {0} risers '
+              'of {1} mm make {2} m and the storey is {3} m, so the stair is '
+              '{4} m {5}. Set floor to floor to {6} mm and the risers are '
+              'counted again from the height',
+              [
+                '${s.risersTotal}',
+                '${s.riserMm.round()}',
+                (rise / 1000).toStringAsFixed(2),
+                (storeyMm / 1000).toStringAsFixed(2),
+                (diff / 1000).toStringAsFixed(2),
+                tr(rise < storeyMm ? 'short of the floor' : 'over the storey'),
+                '${storeyMm.round()}',
+              ],
+            ),
     );
   }
 

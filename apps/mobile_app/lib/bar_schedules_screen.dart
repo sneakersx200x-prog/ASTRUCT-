@@ -599,8 +599,8 @@ class ScheduleMaterials {
   /// What is missing, in words, for the page that has to say why it is blank.
   String get missing => [
     if (fcu == null) tr('the concrete grade (fcu)'),
-    if (fy == null) 'the steel grade (fy)',
-  ].join(' and ');
+    if (fy == null) tr('the steel grade (fy)'),
+  ].join(tr(' and '));
 }
 
 ScheduleMaterials projectMaterialsForSchedule() {

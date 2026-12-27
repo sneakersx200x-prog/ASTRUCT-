@@ -57,10 +57,11 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
         onTab: (_) {},
         children: [
           Text(
-            'This frame is not solved: '
-            '${model.designLoadMissing ?? "the loads are not entered"}. '
-            'Enter the loads on the Loads screen and the diagrams fill '
-            'themselves.',
+            trf(
+              'This frame is not solved: {0}. Enter the loads on the Loads '
+              'screen and the diagrams fill themselves.',
+              [tr(model.designLoadMissing ?? 'the loads are not entered')],
+            ),
             style: TextStyle(color: context.palette.review, height: 1.5),
           ),
         ],

@@ -220,10 +220,10 @@ class _RibbedScreenState extends State<RibbedScreen> {
     final d = _design;
     return SheetScaffold(
       unsetInputs: [
-        ..._unset,
+        for (final n in _unset) tr(n),
         ...materialsFromAppState().unset,
         ...coverReadinessFromAppState().unset,
-        if (_spacingMismatch != null) 'e and S disagree: $_spacingMismatch',
+        if (_spacingMismatch != null) trf('e and S disagree: {0}', [_spacingMismatch!]),
       ],
       title: 'Hollow block',
       subtitle: 'RIBBED SLAB / 6-2-2',

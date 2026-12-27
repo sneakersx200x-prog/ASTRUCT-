@@ -31,8 +31,7 @@ const String punchQOver = 'q > qcup';
 /// property of punching shear - it is a property of punching shear in a
 /// concrete of a given grade. 30 MPa was the app's own, and the screen had no
 /// way to say so.
-const String punchNoFcu =
-    'مش مدخلة: رتبة الخرسانة f_cu | the concrete grade is not entered';
+const String punchNoFcu = 'the concrete grade is not entered';
 
 /// His note under the exact block, verbatim from L295.
 const String punchExactNote =

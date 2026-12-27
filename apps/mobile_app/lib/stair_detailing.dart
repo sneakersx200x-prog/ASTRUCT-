@@ -1569,7 +1569,7 @@ class StairDetailer {
             detailTemplate: '{0} of clear height against the {1} the building code asks',
             detailArgs: ['${clearance.toStringAsFixed(0)} mm',
           '${StairRules.headroomMin.value.round()} mm',],
-        source: StairRules.buildingCode,
+        source: tr(StairRules.buildingCode),
       ),
     );
     checks.add(
