@@ -104,7 +104,10 @@ void main() {
   });
 
   testWidgets('a column taken off is saved, and comes back taken off', (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1600));
+    // The screen carries the grid, the drawing, the panels, the beam lines and
+    // then the column table: the surface has to hold all of it for the tap to
+    // reach a row the list would otherwise not build.
+    await tester.binding.setSurfaceSize(const Size(390, 4200));
     final Project p = _project();
     await tester.pumpWidget(_host(PlanScreen(model: _model(p), project: p)));
     await tester.pump();

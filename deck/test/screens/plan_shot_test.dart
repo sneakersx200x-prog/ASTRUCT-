@@ -43,7 +43,7 @@ Widget _app(Widget child) {
 
 void main() {
   testWidgets('plan screen, a three by two grid', (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1180));
+    await tester.binding.setSurfaceSize(const Size(390, 2300));
     useLanguageForSession('ar');
     await _fonts();
     final Project p = Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
@@ -58,7 +58,7 @@ void main() {
       },
     });
     await tester.pumpWidget(_app(SizedBox(
-      height: 1148,
+      height: 2268,
       child: PlanScreen(
         project: p,
         model: BuildingModel(

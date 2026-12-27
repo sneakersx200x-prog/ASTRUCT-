@@ -183,6 +183,47 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
         const SizedBox(height: 12),
         SectionCard(
+          title: tr('Slab panels'),
+          subtitle: arCount(model.panels.length, one: tr('panel one'), two: tr('two panels'), few: tr('panels'), many: tr('panel many')),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final PanelNode p in model.panels)
+                _ElementRow(
+                  id: p.id,
+                  title: ltrIsolate(
+                    '${(p.x1 - p.x0).toStringAsFixed(1)} × ${(p.y1 - p.y0).toStringAsFixed(1)} m',
+                  ),
+                  detail: ltrIsolate('${p.areaM2.toStringAsFixed(2)} m²'),
+                  value: p.loadKN == null ? '—' : p.loadKN!.toStringAsFixed(1),
+                  unit: 'kN',
+                  t: t,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: tr('Beam lines'),
+          subtitle: arCount(model.beamLines.length, one: tr('beam line one'), two: tr('two beam lines'), few: tr('beam line few'), many: tr('beam line many')),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final BeamLine l in model.beamLines)
+                _ElementRow(
+                  id: l.name,
+                  title: '${tr(l.axis)} · '
+                      '${arCount(l.beams.length, one: tr('bay'), two: tr('two bays'), few: tr('spans'), many: tr('bay many'))}',
+                  detail: ltrIsolate('${l.totalSpanM.toStringAsFixed(2)} m'),
+                  value: l.lineLoadKNm == null ? '—' : l.lineLoadKNm!.toStringAsFixed(2),
+                  unit: 'kN/m',
+                  t: t,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
           title: tr('What each column carries'),
           subtitle: '${cols.length}',
           child: Column(
@@ -370,6 +411,54 @@ class _ColumnRow extends StatelessWidget {
                 style: ts(context, size: 10.5, color: off ? t.rose : t.muted),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One element: its name, what it is, and the number it carries.
+class _ElementRow extends StatelessWidget {
+  const _ElementRow({
+    required this.id,
+    required this.title,
+    required this.detail,
+    required this.value,
+    required this.unit,
+    required this.t,
+  });
+
+  final String id;
+  final String title;
+  final String detail;
+  final String value;
+  final String unit;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          SizedBox(
+            width: 44,
+            child: Text(id, style: ts(context, size: 12.5, weight: FontWeight.w600)),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(title, style: ts(context, size: 11.5)),
+                Text(detail, style: ts(context, size: 10, color: t.faint)),
+              ],
+            ),
+          ),
+          // The number and its unit are one isolated run.
+          Text(
+            value == '—' ? '—' : ltrIsolate('$value $unit'),
+            style: ts(context, size: 13, weight: FontWeight.w600),
           ),
         ],
       ),
