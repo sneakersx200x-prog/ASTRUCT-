@@ -27,19 +27,40 @@ fi
 flutter pub get
 
 if [ "${1:-all}" != "fast" ]; then
-  # The analyzer's exit code is non-zero for warnings too, so the count of real
-  # errors is the gate; warnings and infos are printed and counted.
-  flutter analyze --no-fatal-infos --no-fatal-warnings lib > /tmp/deck-analyze.txt 2>&1 || true
+  # The analyzer's own exit code is the gate, not the text it prints.
+  #
+  # `--no-fatal-warnings` and `--no-fatal-infos` mean a non-zero exit is either
+  # a real error or the analyzer failing to run at all, and both have to stop
+  # the check. Counting `error •` lines was the gate before, and it read a
+  # crashed analyzer as a clean one: a tool that never ran prints no error line,
+  # so E came out 0 and the check said green on the crash. Warnings and infos
+  # are still printed and counted, so the debt stays visible.
+  if ! flutter analyze --no-fatal-infos --no-fatal-warnings lib > /tmp/deck-analyze.txt 2>&1; then
+    E=$(grep -c 'error •' /tmp/deck-analyze.txt || true)
+    grep 'error •' /tmp/deck-analyze.txt | head -20 || true
+    echo "analyze: $E errors (or the analyzer did not run - see /tmp/deck-analyze.txt)"
+    exit 1
+  fi
   E=$(grep -c 'error •' /tmp/deck-analyze.txt || true)
   W=$(grep -c 'warning •' /tmp/deck-analyze.txt || true)
   I=$(grep -c 'info •' /tmp/deck-analyze.txt || true)
   echo "errors=$E warnings=$W infos=$I"
+  # Both gates, because they fail for different reasons: the exit code above
+  # catches an analyzer that crashed or an error the tool calls fatal, and this
+  # count catches an error printed while the tool still exited 0.
   if [ "$E" -ne 0 ]; then
-    grep 'error •' /tmp/deck-analyze.txt | head -20
+    grep 'error •' /tmp/deck-analyze.txt | head -20 || true
     echo "analyze: $E errors"
     exit 1
   fi
 fi
+
+# The Arabic guards' baselines, both ways: a line the tree gained and a line the
+# tree lost. The test in test/l10n only sees one direction - new Arabic that is
+# not in the baseline - so a baseline carrying lines the tree no longer has
+# stays stale forever and hides what is still there. The tool already knows how
+# to check this; it was simply never called.
+python3 tool/arabic_baseline.py --check
 
 # One core on the runner, parallel files locally: a heavy test that finishes here in
 # three seconds can time out there. The suite is the same suite either way.
