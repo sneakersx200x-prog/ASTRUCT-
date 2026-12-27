@@ -115,6 +115,13 @@ jobs:
           HV=${HIGHEST#deck-}
           HV=${HV%-$HB}
           echo "published: $HV+$HB    this run: $NAME+$NUM"
+          # What this comparison is standing on. CI cannot see the app installed
+          # on a phone: it compares the version being built with the newest
+          # published tag, and that is only the same question as long as the
+          # phone is on the published release. Said out loud, because an
+          # assumption that is written down gets questioned and one that is
+          # hidden gets built on.
+          echo "assumption: the phone that installs this is on the published release ($HV+$HB). If it is on anything else, this check says nothing about it."
           if [ "$NUM" -lt "$HB" ]; then
             echo "::error::build $NUM is below the published build $HB ($HIGHEST). A phone on $HIGHEST would never be offered this file, and the versionCode cannot go backwards."
             exit 1
