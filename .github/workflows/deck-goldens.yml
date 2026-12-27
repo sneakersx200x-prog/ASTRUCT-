@@ -52,9 +52,13 @@ jobs:
       - name: what the screens look like against the old goldens
         working-directory: deck
         continue-on-error: true
-        run: |
-          flutter test test/screens/inputs_shot_test.dart
-          flutter test test/screens/projects_screen_shot_test.dart
+        run: flutter test test/screens/inputs_shot_test.dart
+      # A step that runs two tests stops at the first failure, and the second
+      # set of images is exactly what the first failure was hiding.
+      - name: what the projects screen looks like against the old goldens
+        working-directory: deck
+        continue-on-error: true
+        run: flutter test test/screens/projects_screen_shot_test.dart
       - name: keep the screen diff images
         if: always()
         uses: actions/upload-artifact@v4
