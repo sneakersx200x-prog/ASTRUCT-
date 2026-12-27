@@ -1253,7 +1253,7 @@ lib/engine/results/source_ref.dart	return _t('code?', 'كود؟');
 lib/engine/results/source_ref.dart	return _t('entered', 'مُدخل');
 lib/engine/results/source_ref.dart	return _t('method', 'طريقة');
 lib/engine/results/source_ref.dart	return _t('method: $referenceText', 'طريقة: $referenceText');
-lib/engine/results/source_ref.dart	return _t('office value: $referenceText', 'قيمة من التطبيق: $referenceText');
+lib/engine/results/source_ref.dart	return _t('office value: $officeRef', 'قيمة من التطبيق: $officeRef');
 lib/engine/results/source_ref.dart	return _t('office', 'قيمة من التطبيق');
 lib/engine/results/source_ref.dart	return _t('workbook', 'ورقة العمل');
 lib/engine/results/source_ref.dart	return _t('▣ book', '▣ كتاب');
