@@ -38,6 +38,14 @@ void main() {
     expect(gates.contains('8-4-2-1'), isTrue, reason: gates);
     expect(gates.contains('6-8-2-3'), isTrue, reason: gates);
     expect(gates.contains('8-8-3-2'), isTrue, reason: gates);
+
+    // The engine carries keys, not sentences: the screen prints the dictionary
+    // text, and a gate with no key is a sentence in one language.
+    final Set<String> keys = r.gates.map((SeismicGate g) => g.key).where((String k) => k.isNotEmpty).toSet();
+    expect(keys, contains('seismic.need.safaga'));
+    expect(keys, contains('seismic.need.coast'));
+    expect(keys, contains('seismic.need.flatSlab'));
+    expect(keys, contains('seismic.need.driftFixed'));
   });
 
   test('answering them lets the run compute', () {

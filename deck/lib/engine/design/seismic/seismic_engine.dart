@@ -29,7 +29,13 @@ class SeismicGate {
     required this.printed,
     required this.message,
     this.codeRefusal = true,
+    this.key = '',
   });
+
+  /// The dictionary key for [message] when the text is translatable, and '' when
+  /// it is not. An engine carries keys, not sentences: a sentence written here
+  /// is a sentence in one language, and the screen cannot make it another.
+  final String key;
 
   /// The clause as the print numbers it.
   final String clause;
@@ -937,15 +943,19 @@ extension SeismicRun on SeismicActions {
 
     // Every required input, named with the clause that asks it. A missing one
     // is not filled with a default: the run says which question is open.
-    void need(bool present, String what, String clause, String page) {
+    void need(bool present, String what, String clause, String page, {String key = ''}) {
       if (present) return;
       gates.add(
         SeismicGate(
           clause: clause,
           page: page,
           printed: what,
-          message: 'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
+          // The screen prints the dictionary text for [key]; this is the
+          // fallback for a caller with no screen, and it names the input, not a
+          // sentence in one language.
+          message: key.isEmpty ? what : key,
           codeRefusal: false,
+          key: key,
         ),
       );
     }
@@ -958,16 +968,17 @@ extension SeismicRun on SeismicActions {
     // English here on purpose: lib/engine carries no new Arabic (the guard
     // stops it), so the text the screen shows comes from its own dictionary.
     need(i.southOfSafagaWithin40Km != null,
-        'site within 40 km south of Safaga (raises a_g to a floor of 0.15)', '8-4-2-1-4', 'p.120');
+        'site within 40 km south of Safaga', '8-4-2-1-4', 'p.120',
+        key: 'seismic.need.safaga');
     need(i.nearMediterraneanCoast != null,
-        'site near the Mediterranean coast (adds type-2 spectrum to the comparison)',
-        '8-4-2-1', 'p.120');
+        'site near the Mediterranean coast', '8-4-2-1', 'p.120',
+        key: 'seismic.need.coast');
     need(i.flatSlabInSystem != null,
-        'flat slab in the system (turns on the 6-8-2-3 refusal for adequate ductility)',
-        '6-8-2-3', 'p.6-86');
+        'flat slab in the system', '6-8-2-3', 'p.6-86',
+        key: 'seismic.need.flatSlab');
     need(i.driftLimitFixedElements != null,
-        'non-structural elements fixed so they cannot interact (drift limit 0.0075 or 0.010)',
-        '8-8-3-2', 'p.154');
+        'non-structural elements fixed so they cannot interact', '8-8-3-2', 'p.154',
+        key: 'seismic.need.driftFixed');
     need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
     need(i.importance != null, 'مجموعة الأهمية', 'table 8-9', 'p.149');
     need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
