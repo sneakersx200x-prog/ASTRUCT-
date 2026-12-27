@@ -115,15 +115,6 @@ PaperScale? largestScaleThatFits(
   return null;
 }
 
-/// The floor a text prints at, in paper millimetres.
-///
-/// It is the one constraint the page and the scale are chosen by together: the
-/// smallest word on the sheet has to be legible on the paper it is printed on,
-/// and everything else - how much white is left, which standard size is nearest
-/// - follows it. Two millimetres is a note read at arm's length on a site; a
-/// word under it is a word a man asks somebody else to read for him.
-const double kMinTextMm = 2.0;
-
 /// A page, the scale the drawing prints at on it, and the length of the drawing
 /// that scale gives.
 class SheetFit {
@@ -132,8 +123,6 @@ class SheetFit {
     required this.frame,
     required this.scale,
     required this.cell,
-    this.inkMm = 0,
-    this.enlargedForInk = false,
   });
 
   final SheetSize page;
@@ -142,12 +131,6 @@ class SheetFit {
 
   /// The drawing's own size on the paper at [scale].
   final SheetSize cell;
-
-  /// How tall the smallest text on the plate prints at [scale], in paper
-  /// millimetres, and whether the page had to grow past the standard sizes to
-  /// keep that above the floor.
-  final double inkMm;
-  final bool enlargedForInk;
 
   double get drawnMm => cell.longSide;
   bool get isLandscape => page.widthMm > page.heightMm;
@@ -158,27 +141,11 @@ class SheetFit {
       'at ${scale.label}, cell $cell';
 }
 
-/// How much of its frame a cell fills: the weaker of its two sides.
+/// The page that prints the content biggest, with the scale it prints at on it.
 ///
-/// The weaker side is the number, not the area and not the absolute length. A
-/// drawing 3 mm longer on a page a quarter bigger is a smaller drawing on a
-/// larger sheet of white paper, and the sheet reads as unfinished whatever the
-/// millimetres say: measured on one stair, a page that printed it 3 mm longer
-/// filled 74% x 59% where the smaller page filled 91% x 75%.
-double fillOf(SheetSize cell, SheetSize frame) {
-  if (frame.widthMm <= 0 || frame.heightMm <= 0) return 0;
-  final double fx = cell.widthMm / frame.widthMm;
-  final double fy = cell.heightMm / frame.heightMm;
-  return fx < fy ? fx : fy;
-}
-
-/// The page whose cell fills it best, with the scale the drawing prints at on
-/// it.
-///
-/// The page is chosen by fill, over every (page, scale) pair whose drawing both
-/// fits the frame and passes [fillsFrame]; a tie goes to the smaller page. The
-/// drawing's absolute length is not a criterion: a page that prints it longer by
-/// a hair and leaves a quarter of itself white is the paler sheet.
+/// Biggest is the drawing's own long side in paper millimetres, and a tie goes
+/// to the smaller page: a drawing that prints the same size on A4 and on A3
+/// belongs on the A4.
 SheetFit paperFor(
   SheetSize Function(PaperScale scale) contentAt, {
   double marginMm = 10,
@@ -188,10 +155,6 @@ SheetFit paperFor(
   List<PaperScale> ladder = kSheetScaleLadder,
 }) {
   SheetFit? best;
-  double bestFill = -1;
-  SheetFit? fallback;
-  double fallbackFill = -1;
-
   for (final SheetSize page in pages) {
     final SheetSize frame = sheetFrame(
       page,
@@ -200,32 +163,16 @@ SheetFit paperFor(
       gapMm: gapMm,
     );
     if (frame.widthMm <= 20 || frame.heightMm <= 20) continue;
-    final PaperScale? scale =
-        largestScaleThatFits(contentAt, frame, ladder: ladder);
+    final PaperScale? scale = largestScaleThatFits(contentAt, frame, ladder: ladder);
     if (scale == null) continue;
     final SheetSize cell = contentAt(scale);
-    final double fill = fillOf(cell, frame);
-
-    // The least pale sheet there is, kept whether or not it clears the floors:
-    // a caller with a drawing no page can fill still needs a page and a scale
-    // to print and to refuse on.
-    if (fill > fallbackFill + 1e-9) {
-      fallbackFill = fill;
-      fallback = SheetFit(page: page, frame: frame, scale: scale, cell: cell);
-    }
-    if (!fillsFrame(cell, frame)) continue;
-    // A tie goes to the smaller page, which is the first one that reached the
-    // fill: pages are given smallest first.
-    if (fill > bestFill + 1e-9) {
-      bestFill = fill;
+    if (best == null || cell.longSide > best.drawnMm + 1e-6) {
       best = SheetFit(page: page, frame: frame, scale: scale, cell: cell);
     }
   }
   if (best != null) return best;
-  if (fallback != null) return fallback;
-
-  // Nothing fits any page: the coarsest step on the smallest page, so the
-  // caller has a scale to print and a cell to refuse on rather than a crash.
+  // Nothing fits any page: the finest step on the smallest page, so the caller
+  // has a scale to print and a cell to refuse on rather than a crash.
   final SheetSize page = pages.first;
   final SheetSize frame =
       sheetFrame(page, marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
@@ -257,107 +204,3 @@ SheetFit choosePaper(
       pages: pages,
       ladder: ladder,
     );
-
-/// The floor a drawing may be squeezed to in a report's flow, in points.
-///
-/// It lives with the sheet rules because it is one: a drawing that has been
-/// reduced below this is a drawing a reader cannot measure off, and the answer
-/// to "it does not fit" is another sheet, not a smaller drawing. Fifteen
-/// hundredths of a point of paper is not a drawing, and a writer that lowers
-/// this floor to make a page fit has moved the fault into the paper.
-const double kMinDrawingHeightPt = 150;
-
-/// The page and the scale chosen by one constraint: the smallest text on the
-/// plate prints at least [minTextMm] tall.
-///
-/// The ladder is walked from the finest step to the coarsest, because a finer
-/// scale prints the ink larger, and the first step whose drawing a standard page
-/// carries is the answer - the page being the smallest standard size that
-/// carries it. The walk stops as soon as a step's ink falls under the floor,
-/// since every coarser step prints it smaller still.
-///
-/// When no standard page carries any step that clears the floor, the page grows
-/// to what the drawing needs at the coarsest step that does clear it. If a
-/// coarser step would have fitted a standard page, the growth is the ink's doing
-/// and [SheetFit.enlargedForInk] says so: the plate is bigger than a standard
-/// sheet because its words had to stay legible, and the plate's report says it
-/// in those words rather than leaving a reader to wonder why the sheet is odd.
-///
-/// [smallestTextUnits] is the smallest text on the plate in model units, which
-/// is what prints as ink: a text authored at 200 units on a plate at 1:50 prints
-/// at 4 mm, and the same text at 1:100 prints at 2 mm.
-SheetFit choosePageForInk(
-  SheetSize Function(PaperScale scale) contentAt, {
-  required double smallestTextUnits,
-  double minTextMm = kMinTextMm,
-  double marginMm = 10,
-  double titleBlockMm = 0,
-  double gapMm = 5,
-  List<SheetSize> pages = kSheetPages,
-  List<PaperScale> ladder = kSheetScaleLadder,
-}) {
-  double inkAt(PaperScale s) => smallestTextUnits * s.paperPerModel;
-
-  // The coarsest step that still clears the floor: past it the ink is too small,
-  // and every step beyond it is too.
-  var lastClearing = -1;
-  for (var i = 0; i < ladder.length; i++) {
-    if (inkAt(ladder[i]) < minTextMm - 1e-9) break;
-    lastClearing = i;
-  }
-  if (lastClearing < 0) lastClearing = 0;
-
-  // A step whose drawing a standard page carries, finest first.
-  for (var i = 0; i <= lastClearing; i++) {
-    final PaperScale scale = ladder[i];
-    final SheetSize cell = contentAt(scale);
-    for (final SheetSize page in pages) {
-      final SheetSize frame = sheetFrame(page,
-          marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
-      if (cell.widthMm <= frame.widthMm + 1e-6 &&
-          cell.heightMm <= frame.heightMm + 1e-6) {
-        return SheetFit(
-          page: page,
-          frame: frame,
-          scale: scale,
-          cell: cell,
-          inkMm: inkAt(scale),
-        );
-      }
-    }
-  }
-
-  // Nothing standard carries a step that clears the floor. Would a coarser step
-  // - one whose ink is under it - have fitted a page? Then the page grows
-  // because of the ink, and the plate has to say so.
-  var coarserFits = false;
-  for (var i = lastClearing + 1; i < ladder.length; i++) {
-    final SheetSize cell = contentAt(ladder[i]);
-    for (final SheetSize page in pages) {
-      final SheetSize frame = sheetFrame(page,
-          marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
-      if (cell.widthMm <= frame.widthMm + 1e-6 &&
-          cell.heightMm <= frame.heightMm + 1e-6) {
-        coarserFits = true;
-        break;
-      }
-    }
-    if (coarserFits) break;
-  }
-
-  final PaperScale scale = ladder[lastClearing];
-  final SheetSize cell = contentAt(scale);
-  final SheetSize grown = SheetSize(
-    (cell.widthMm + 2 * marginMm).ceilToDouble(),
-    (cell.heightMm + 2 * marginMm + titleBlockMm + gapMm).ceilToDouble(),
-  );
-  return SheetFit(
-    page: grown,
-    frame: sheetFrame(grown,
-        marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm),
-    scale: scale,
-    cell: cell,
-    inkMm: inkAt(scale),
-    enlargedForInk: coarserFits,
-  );
-}
