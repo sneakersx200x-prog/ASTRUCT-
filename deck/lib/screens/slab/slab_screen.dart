@@ -58,6 +58,17 @@ const List<SlabField> kSlabRibFields = <SlabField>[
   SlabField('blockDensity', 'Block density', 'kN/m³'),
 ];
 
+/// One line of the bay table: which bay, which line of steel, and the area -
+/// or the reason that bay has no design.
+class _BayLine {
+  const _BayLine(this.bay, this.label, this.key, this.mm2, {this.reason});
+  final String bay;
+  final String label;
+  final String key;
+  final double? mm2;
+  final String? reason;
+}
+
 class SlabScreen extends StatefulWidget {
   const SlabScreen({super.key, this.project, this.save, this.model});
 
@@ -204,44 +215,85 @@ class _SlabScreenState extends State<SlabScreen> {
     writer(p);
   }
 
+  /// Every bay of the grid, each designed on its own spans and its own
+  /// continuity, and each carrying the reason it has no design when it has
+  /// none. A bay is not the first bay: the screen used to show (0, 0)'s steel
+  /// as though it were the floor's, and the bay with the long span - the one
+  /// that governs - was never asked.
+  List<_BayLine> _bayLines(SlabInputs? inputs) {
+    final BuildingModel? m = widget.model;
+    if (m == null) return const <_BayLine>[];
+    final List<_BayLine> out = <_BayLine>[];
+    for (int i = 0; i < m.xSpans.length; i++) {
+      for (int j = 0; j < m.ySpans.length; j++) {
+        final String bay = 'X${i + 1}-Y${j + 1}';
+        if (inputs == null) {
+          out.add(_BayLine(bay, '', 'reason', null, reason: 'the grades'));
+          continue;
+        }
+        final TwoWayDesign? p = twoWayPanelFromModel(
+          m,
+          i: i,
+          j: j,
+          fcu: inputs.fcu,
+          fy: inputs.fy,
+          coverMm: inputs.cover,
+          barMm: inputs.barDiameter,
+        );
+        if (p == null) {
+          out.add(_BayLine(bay, '', 'reason', null,
+              reason: 'the building and its loads'));
+          continue;
+        }
+        if (p.twoWay) {
+          final SlabAnchorage? a = slabAnchorage(p, fcu: inputs.fcu);
+          out.addAll(<_BayLine>[
+            _BayLine(bay, 'Bottom, short span', 'bottomShort', p.asPosShort),
+            _BayLine(bay, 'Top, short span', 'topShort', p.asNegShort),
+            _BayLine(bay, 'Bottom, long span', 'bottomLong', p.asPosLong),
+            _BayLine(bay, 'Top, long span', 'topLong', p.asNegLong),
+            _BayLine(bay, 'Minimum per metre', 'min', p.asMinPerMetreMm2),
+            if (a != null)
+              _BayLine(bay, 'Anchorage, bottom', 'anchBottom', a.bottomMm),
+            if (a != null) _BayLine(bay, 'Anchorage, top', 'anchTop', a.topMm),
+          ]);
+          continue;
+        }
+        // A bay longer than twice its short side is designed one-way, on the
+        // short side: the two-way tables do not apply to it.
+        final PanelResult? o = oneWayPanelFromModel(
+          m,
+          i: i,
+          j: j,
+          fcu: inputs.fcu,
+          fy: inputs.fy,
+          coverMm: inputs.cover,
+          barMm: inputs.barDiameter,
+        );
+        if (o == null) {
+          out.add(_BayLine(bay, '', 'reason', null,
+              reason: 'the building and its loads'));
+          continue;
+        }
+        out.addAll(<_BayLine>[
+          _BayLine(bay, 'Bottom, short span', 'bottomShort', o.asPos),
+          _BayLine(bay, 'Top, short span', 'topShort', o.asNeg),
+          _BayLine(bay, 'Minimum per metre', 'min', o.asMinPerMetreMm2),
+        ]);
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final SlabInputs? inputs = _inputs;
-    // The panel the steel is shown for: the first bay of the grid, with the
-    // grades the screen holds. Null while the model has no loads or the grades
-    // are not entered, and then the card says which one it is waiting for.
-    final TwoWayDesign? panel = widget.model == null || inputs == null
-        ? null
-        : twoWayPanelFromModel(
-            widget.model!,
-            i: 0,
-            j: 0,
-            fcu: inputs.fcu,
-            fy: inputs.fy,
-            coverMm: inputs.cover,
-            barMm: inputs.barDiameter,
-          );
-    // A bay longer than twice its short side is designed one-way, on the short
-    // side: the two-way tables do not apply to it, and the one-way panel is the
-    // clause's own route.
-    // The bars the two-way panel was designed with have an anchorage length;
-    // null when the panel has no design, because a zero would read as a bar
-    // that needs no anchorage.
-    final SlabAnchorage? anchorage =
-        panel == null ? null : slabAnchorage(panel, fcu: inputs!.fcu);
-    final bool oneWay = panel == null || !panel.twoWay;
-    final PanelResult? oneWayPanel = oneWay && widget.model != null && inputs != null
-        ? oneWayPanelFromModel(
-            widget.model!,
-            i: 0,
-            j: 0,
-            fcu: inputs.fcu,
-            fy: inputs.fy,
-            coverMm: inputs.cover,
-            barMm: inputs.barDiameter,
-          )
-        : null;
+    // Every bay of the grid, each designed on its own spans and its own
+    // continuity. The screen used to design bay (0, 0) and show its steel as
+    // though it were the floor's: a four-bay slab read as one number, and the
+    // bay with the long span - the one that governs - was never asked.
+    final List<_BayLine> bayLines = _bayLines(inputs);
     final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -452,66 +504,40 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
         const SizedBox(height: 18),
         SectionCard(
-          title: oneWay ? tr('One-way steel') : tr('Two-way steel'),
-          subtitle: tr('the first bay, with the load the project carries'),
-          child: oneWay
-              ? (oneWayPanel == null
-                  ? Text(
-                      '${tr('Not computed')} — ${tr('missing')}: '
-                      '${widget.model == null ? tr('the building and its loads') : tr('the grades')}',
-                      style: ts(context, size: 12.5, color: t.amber),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        for (final (String, double) row in <(String, double)>[
-                          ('Bottom, short span', oneWayPanel.asPos),
-                          ('Top, short span', oneWayPanel.asNeg),
-                          ('Minimum per metre', oneWayPanel.asMinPerMetreMm2),
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 7),
-                            child: Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: Text(tr(row.$1), style: ts(context, size: 13)),
-                                ),
-                                Text(
-                                  '${row.$2.toStringAsFixed(0)} mm²/m',
-                                  style: ts(context, size: 14, weight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ))
-              : panel == null
+          title: tr('Every bay'),
+          subtitle: widget.model == null
+              ? tr('Not computed')
+              : tr('each bay on its own spans'),
+          child: widget.model == null
               ? Text(
                   '${tr('Not computed')} — ${tr('missing')}: '
-                  '${widget.model == null ? tr('the building and its loads') : tr('the grades')}',
+                  '${tr('the building and its loads')}',
                   style: ts(context, size: 12.5, color: t.amber),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    for (final (String, double) row in <(String, double)>[
-                      ('Bottom, short span', panel.asPosShort),
-                      ('Top, short span', panel.asNegShort),
-                      ('Bottom, long span', panel.asPosLong),
-                      ('Top, long span', panel.asNegLong),
-                      ('Minimum per metre', panel.asMinPerMetreMm2),
-                      if (anchorage != null) ('Anchorage, bottom', anchorage.bottomMm),
-                      if (anchorage != null) ('Anchorage, top', anchorage.topMm),
-                    ])
+                    for (final _BayLine l in bayLines)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           children: <Widget>[
+                            SizedBox(
+                              width: 52,
+                              child: Text(l.bay,
+                                  style: ts(context, size: 11, color: t.muted)),
+                            ),
                             Expanded(
-                              child: Text(tr(row.$1), style: ts(context, size: 13)),
+                              child: Text(
+                                l.mm2 == null ? tr(l.reason ?? 'Not computed') : tr(l.label),
+                                style: ts(context, size: 13),
+                              ),
                             ),
                             Text(
-                              '${row.$2.toStringAsFixed(0)} mm²/m',
+                              l.mm2 == null
+                                  ? '—'
+                                  : '${l.mm2!.toStringAsFixed(0)} mm²/m',
+                              key: ValueKey<String>('${l.bay}-${l.key}'),
                               style: ts(context, size: 14, weight: FontWeight.w600),
                             ),
                           ],

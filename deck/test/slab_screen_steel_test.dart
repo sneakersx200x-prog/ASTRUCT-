@@ -75,14 +75,16 @@ void main() {
     // it is looked for.
     await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pump();
-    expect(find.textContaining('Bottom, short span', skipOffstage: false), findsOneWidget);
-    expect(find.textContaining('Bottom, long span', skipOffstage: false), findsOneWidget);
+    // One row per bay, not one row for the floor: this grid is 2 x 2, so four
+    // bays carry their own short-span steel and their own long-span steel.
+    expect(find.textContaining('Bottom, short span', skipOffstage: false), findsNWidgets(4));
+    expect(find.textContaining('Bottom, long span', skipOffstage: false), findsNWidgets(4));
     // The numbers are mm2/m and they are there, not a dash.
     expect(find.textContaining('mm²/m', skipOffstage: false), findsWidgets);
-    // The bars the panel was designed with carry an anchorage length: a design
+    // The bars each panel was designed with carry an anchorage length: a design
     // that shows the steel and not the length it needs is half a design.
-    expect(find.textContaining('Anchorage, bottom', skipOffstage: false), findsOneWidget);
-    expect(find.textContaining('Anchorage, top', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('Anchorage, bottom', skipOffstage: false), findsNWidgets(4));
+    expect(find.textContaining('Anchorage, top', skipOffstage: false), findsNWidgets(4));
   });
 
   testWidgets('a model with no loads says what it is waiting for', (
@@ -94,10 +96,64 @@ void main() {
     await tester.pump();
     await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pump();
-    // The thickness rows still show their own steel; the two-way card is the
-    // one that has nothing to say, and it says it by not listing a direction.
+    // Every bay says what it is waiting for instead of showing steel: the load
+    // the design needs is the building's, and this building has none.
     expect(find.textContaining('Bottom, short span', skipOffstage: false), findsNothing);
-    expect(find.textContaining('Not computed', skipOffstage: false), findsWidgets);
+    expect(find.textContaining('the building and its loads', skipOffstage: false),
+        findsWidgets);
+  });
+
+  testWidgets('two bays with different spans carry different steel', (
+    WidgetTester tester,
+  ) async {
+    // A 4.0 m bay and a 6.0 m bay in the same grid. The screen designs each bay
+    // on its own spans, so the two rows cannot hold the same number - and if
+    // they did, the loop would still be on bay (0, 0) with its answer copied
+    // across the table.
+    final BuildingModel model = BuildingModel(
+      xSpans: const <double>[4, 6],
+      ySpans: const <double>[5, 5],
+      floors: 5,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.14,
+      loads: LoadModel.of(
+        const LoadsInputs(
+          gConc: 25,
+          tSlab: 140,
+          finishes: 1.5,
+          plaster: 0.5,
+          partitions: 1.0,
+          extra: 0.5,
+          roofFinishes: 2.0,
+          live: 2.0,
+          roofLive: 1.5,
+        ),
+        slabThicknessM: 0.14,
+        wallKnm2: 5.34,
+        wallHeightM: 2.96,
+      ),
+    );
+    // The table is 28 rows for four bays, so the whole card is laid out on a
+    // tall surface rather than dragged into view: a row that is not built
+    // cannot be read, and a test that only sees the first bay would pass on the
+    // very bug this test is for.
+    await tester.binding.setSurfaceSize(const Size(390, 3000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _host(SlabScreen(project: _project(), model: model)),
+    );
+    await tester.pump();
+    String steel(String bay) => (tester.widget<Text>(
+          find.byKey(ValueKey<String>('$bay-bottomShort'), skipOffstage: false),
+        ))
+        .data!;
+    final String small = steel('X1-Y1');
+    final String large = steel('X2-Y1');
+    expect(small, contains('mm²/m'));
+    expect(large, contains('mm²/m'));
+    expect(large, isNot(small),
+        reason: 'the 6.0 m bay must not be designed on the 4.0 m bay');
   });
 
   testWidgets('no building at all is named as the missing input', (
