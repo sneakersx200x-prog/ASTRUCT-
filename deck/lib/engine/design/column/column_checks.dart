@@ -3,7 +3,7 @@
 // The six rows are ar6's own, in its order: axial capacity, the two biaxial
 // moments, the minimum steel, the ceiling on the ratio, and slenderness. Each
 // keeps the clause and page it was read from. Two citations are corrected
-// against the printed page: the minimum and the ceiling are cl 7-4-6 (أ) and
+// against the printed page: the minimum and the ceiling are cl 7-4-6-أ and
 // (ب) on p.6-55, not the 6-4-7 the old app printed - the print is Arabic and
 // its clause numbers render right to left, so the digits came out reversed.
 //
@@ -11,7 +11,7 @@
 // used, so the spec, this file and the coverage file all name one row one way.
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
-import '../../input/text/l10n.dart';
+import '../../../l10n/l10n.dart';
 import 'column_engine.dart';
 
 /// One row of a column group's checks, before it is given its id and its
@@ -114,7 +114,7 @@ List<ColumnCheck> columnChecks(
           : (g.asProvidedMm2 >= g.asMinMm2 - 1e-9
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
-      source: const SourceRef.code('7-4-6 (أ)', page: '6-55'),
+      source: const SourceRef.code('7-4-6-أ', page: '6-55'),
       noteKey:
           'Provided {0} mm2 against a minimum of {1} mm2, which is the greater '
           'of the floor on the actual section, {2} mm2, and the strength limb '
@@ -140,7 +140,7 @@ List<ColumnCheck> columnChecks(
       verdict: g.steelPct > g.steelMaxPct + 1e-9
           ? CheckVerdict.fail
           : CheckVerdict.pass,
-      source: const SourceRef.code('7-4-6 (ب)', page: '6-55'),
+      source: const SourceRef.code('7-4-6-ب', page: '6-55'),
       noteKey: "The ceiling by the column's position, with the ratio taken on "
           'the actual section. This is the ceiling; the row above is the floor, '
           'and they are not the same check.',
@@ -167,14 +167,12 @@ List<ColumnCheck> columnChecks(
 Check checkOfColumnRow(
   ColumnCheck row, {
   required String elementId,
-  required String nameAr,
   String fillInEn = '',
   String fillInAr = '',
 }) => Check(
   id: row.id,
   elementId: elementId,
-  nameEn: row.nameEn,
-  nameAr: nameAr,
+  nameKey: row.nameEn,
   verdict: row.verdict,
   source: row.source,
   value: row.value,

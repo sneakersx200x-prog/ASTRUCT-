@@ -206,8 +206,10 @@ CorbelDesign designCorbel(CorbelInput i) {
     Check(
       nameKey: 'The element is a corbel',
       qualitative: true,
-      value: null,
-      limit: null,
+      value: i.geometry.aMm,
+      limit: i.geometry.dMm,
+      unit: 'mm',
+      atMost: true,
       verdict: i.geometry.isCorbel ? CheckVerdict.pass : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-5', page: '4-33'),
       noteEn: i.geometry.isCorbel
@@ -224,8 +226,10 @@ CorbelDesign designCorbel(CorbelInput i) {
     Check(
       nameKey: 'Vertical load against the horizontal',
       qualitative: true,
-      value: null,
-      limit: null,
+      value: i.nuN,
+      limit: i.quN,
+      unit: 'N',
+      atMost: true,
       verdict: i.nuN <= i.quN ? CheckVerdict.pass : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-5', page: '4-33'),
       noteEn: 'the clause applies where N_u <= Q_u',
@@ -237,12 +241,18 @@ CorbelDesign designCorbel(CorbelInput i) {
       limit: null,
       unit: 'mm2',
       qualitative: true,
-      verdict: CheckVerdict.pass,
+      // The clause gives the area this corbel needs; it gives no limit to hold
+      // it to, and this design holds no provided area to hold it against. The
+      // row says the number and is held in REVIEW: a green row over a number
+      // nothing compared is a check that never happened.
+      verdict: as.isFinite ? CheckVerdict.review : CheckVerdict.notComputed,
       source: const SourceRef.code('4-2-2-5', page: '4-34'),
       noteEn:
           'A_s = max(A_n + A_f, A_n + (2/3) A_sf), Eqs [4-49] and [4-50]; '
           'A_n = ${an.toStringAsFixed(0)} mm2, A_f = ${af.toStringAsFixed(0)} mm2 '
-          '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2',
+          '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2. The '
+          'clause puts no limit on the area itself: the floor it does put on it '
+          'is the ratio row beside this one, mu >= 0.03 f_cu/f_y',
       noteAr:
           'A_s = max(A_n + A_f, A_n + (2/3) A_sf), Eqs [4-49] and [4-50]; '
           'A_n = ${an.toStringAsFixed(0)} mm2, A_f = ${af.toStringAsFixed(0)} mm2 '
@@ -265,7 +275,9 @@ CorbelDesign designCorbel(CorbelInput i) {
       limit: null,
       unit: 'mm2',
       qualitative: true,
-      verdict: CheckVerdict.pass,
+      // The same shape as A_s: an area the clause gives, with nothing to hold
+      // it to in this design, so the row reports it in REVIEW.
+      verdict: ah.isFinite ? CheckVerdict.review : CheckVerdict.notComputed,
       source: const SourceRef.code('4-2-2-5', page: '4-35'),
       noteEn: 'A_h = 0.50 (A_s - A_n), Eq [4-53], over the upper two thirds',
       noteAr: 'A_h = 0.50 (A_s - A_n), Eq [4-53], over the upper two thirds',

@@ -163,8 +163,7 @@ void main() {
           row,
           id: spec['id'] as String,
           elementId: spec['element'] as String,
-          nameEn: spec['nameEn'] as String,
-          nameAr: spec['nameAr'] as String,
+          nameKey: spec['nameEn'] as String,
           source: SourceRef.code(
             spec['clause'] as String,
             page: spec['page'] as String,

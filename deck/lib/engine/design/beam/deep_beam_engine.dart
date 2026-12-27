@@ -225,7 +225,9 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       limit: null,
       unit: 'N/mm2',
       qualitative: true,
-      verdict: qsu > 0 ? CheckVerdict.pass : CheckVerdict.notApplicable,
+      // The row states the shear the steel has to carry; nothing on this row
+      // compares it, so it is a REVIEW and not a pass.
+      verdict: qsu > 0 ? CheckVerdict.review : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-7-1-و', page: '4-40'),
       noteEn: qsu > 0
           ? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], with q_cu(cracked) capped '

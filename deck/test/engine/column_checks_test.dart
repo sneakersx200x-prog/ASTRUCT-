@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_checks.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/check_text.dart';
@@ -23,8 +24,16 @@ List<Map<String, dynamic>> _spec() =>
 void main() {
   tearDown(clearLanguageOverride);
 
+  // A column has no design until its ends are stated: cl 1-5-4-6 gives H0 from
+  // table 6-1 or 6-2 by the end case at each end, and the engine refuses a
+  // column whose ends nobody named rather than assume a ratio.
   final ColumnsDesign design = workbookDesign(
-    const ColumnsConfig(fcu: 30, fy: 420),
+    const ColumnsConfig(
+      fcu: 30,
+      fy: 420,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    ),
   );
   // The three the old tab showed: its sheet took the first three active
   // groups, and the spec's eighteen rows are those three.
@@ -79,7 +88,7 @@ void main() {
     expect(bad, isEmpty, reason: bad.join('\n'));
   });
 
-  test('the minimum steel is cl 7-4-6 (أ) on p.6-55, not the reversed 6-4-7',
+  test('the minimum steel is cl 7-4-6-أ on p.6-55, not the reversed 6-4-7',
       () {
     final ColumnCheck row = columnChecks(
       groups.first,
@@ -119,11 +128,7 @@ void main() {
             r['id'] == row.id &&
             r['group'] == g.code,
       );
-      final Check check = checkOfColumnRow(
-        row,
-        elementId: 'columns',
-        nameAr: spec['nameAr'] as String,
-      );
+      final Check check = checkOfColumnRow(row, elementId: 'columns');
       expect(check.name(), spec['nameEn'], reason: row.id);
       expect(check.id, row.id);
       final CheckText printed = CheckText.of(check);

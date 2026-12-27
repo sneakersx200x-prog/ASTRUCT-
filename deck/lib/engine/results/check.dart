@@ -175,7 +175,11 @@ class Check {
   /// test - the cells are still both filled.
   final bool qualitative;
 
-  String name() => arOf(nameKey);
+  /// The row's name in the page's language. The key is the English text, so an
+  /// English page prints the key and an Arabic one the dictionary's line:
+  /// `arOf` alone printed Arabic on every page, which is the defect this one
+  /// line was.
+  String name() => currentLanguage == 'ar' ? arOf(nameKey) : nameKey;
 
   /// True when the row says what it waits on, which is what turns a not
   /// computed row from a complaint into a step.

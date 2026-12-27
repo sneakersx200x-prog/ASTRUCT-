@@ -78,14 +78,20 @@ void main() {
   });
 
   test('a limit the clause states in words prints the words', () {
-    final Check row = _row(value: 550, limitText: 'البند 6-7-1');
+    final Check row = _row(
+      value: 550,
+      limitText: 'البند 6-7-1',
+      verdict: CheckVerdict.review,
+    );
     final CheckText printed = CheckText.of(row);
     expect(printed.limit, 'البند 6-7-1');
     expect(printed.value, '550');
   });
 
   test('a limit the clause does not state reads as a dash, never as a zero', () {
-    final CheckText printed = CheckText.of(_row(value: 250));
+    final CheckText printed = CheckText.of(
+      _row(value: 250, verdict: CheckVerdict.review),
+    );
     expect(printed.limit, kNoCell);
     expect(printed.limit, isNot('0'));
   });

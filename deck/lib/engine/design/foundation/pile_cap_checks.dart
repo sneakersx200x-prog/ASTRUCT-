@@ -34,16 +34,14 @@ Check checkOfCapRow(
   CapCheck row, {
   required String id,
   required String elementId,
-  required String nameEn,
-  required String nameAr,
+  required String nameKey,
   required SourceRef source,
   String fillInEn = '',
   String fillInAr = '',
 }) => Check(
   id: id,
   elementId: elementId,
-  nameEn: nameEn,
-  nameAr: nameAr,
+  nameKey: nameKey,
   verdict: checkVerdictOfCap(row.verdict),
   source: source,
   value: row.demand,
