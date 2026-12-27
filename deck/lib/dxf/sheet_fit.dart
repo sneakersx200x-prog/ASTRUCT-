@@ -141,11 +141,27 @@ class SheetFit {
       'at ${scale.label}, cell $cell';
 }
 
-/// The page that prints the content biggest, with the scale it prints at on it.
+/// How much of its frame a cell fills: the weaker of its two sides.
 ///
-/// Biggest is the drawing's own long side in paper millimetres, and a tie goes
-/// to the smaller page: a drawing that prints the same size on A4 and on A3
-/// belongs on the A4.
+/// The weaker side is the number, not the area and not the absolute length. A
+/// drawing 3 mm longer on a page a quarter bigger is a smaller drawing on a
+/// larger sheet of white paper, and the sheet reads as unfinished whatever the
+/// millimetres say: measured on one stair, a page that printed it 3 mm longer
+/// filled 74% x 59% where the smaller page filled 91% x 75%.
+double fillOf(SheetSize cell, SheetSize frame) {
+  if (frame.widthMm <= 0 || frame.heightMm <= 0) return 0;
+  final double fx = cell.widthMm / frame.widthMm;
+  final double fy = cell.heightMm / frame.heightMm;
+  return fx < fy ? fx : fy;
+}
+
+/// The page whose cell fills it best, with the scale the drawing prints at on
+/// it.
+///
+/// The page is chosen by fill, over every (page, scale) pair whose drawing both
+/// fits the frame and passes [fillsFrame]; a tie goes to the smaller page. The
+/// drawing's absolute length is not a criterion: a page that prints it longer by
+/// a hair and leaves a quarter of itself white is the paler sheet.
 SheetFit paperFor(
   SheetSize Function(PaperScale scale) contentAt, {
   double marginMm = 10,
@@ -155,6 +171,10 @@ SheetFit paperFor(
   List<PaperScale> ladder = kSheetScaleLadder,
 }) {
   SheetFit? best;
+  double bestFill = -1;
+  SheetFit? fallback;
+  double fallbackFill = -1;
+
   for (final SheetSize page in pages) {
     final SheetSize frame = sheetFrame(
       page,
@@ -163,16 +183,32 @@ SheetFit paperFor(
       gapMm: gapMm,
     );
     if (frame.widthMm <= 20 || frame.heightMm <= 20) continue;
-    final PaperScale? scale = largestScaleThatFits(contentAt, frame, ladder: ladder);
+    final PaperScale? scale =
+        largestScaleThatFits(contentAt, frame, ladder: ladder);
     if (scale == null) continue;
     final SheetSize cell = contentAt(scale);
-    if (best == null || cell.longSide > best.drawnMm + 1e-6) {
+    final double fill = fillOf(cell, frame);
+
+    // The least pale sheet there is, kept whether or not it clears the floors:
+    // a caller with a drawing no page can fill still needs a page and a scale
+    // to print and to refuse on.
+    if (fill > fallbackFill + 1e-9) {
+      fallbackFill = fill;
+      fallback = SheetFit(page: page, frame: frame, scale: scale, cell: cell);
+    }
+    if (!fillsFrame(cell, frame)) continue;
+    // A tie goes to the smaller page, which is the first one that reached the
+    // fill: pages are given smallest first.
+    if (fill > bestFill + 1e-9) {
+      bestFill = fill;
       best = SheetFit(page: page, frame: frame, scale: scale, cell: cell);
     }
   }
   if (best != null) return best;
-  // Nothing fits any page: the finest step on the smallest page, so the caller
-  // has a scale to print and a cell to refuse on rather than a crash.
+  if (fallback != null) return fallback;
+
+  // Nothing fits any page: the coarsest step on the smallest page, so the
+  // caller has a scale to print and a cell to refuse on rather than a crash.
   final SheetSize page = pages.first;
   final SheetSize frame =
       sheetFrame(page, marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
