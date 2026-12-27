@@ -4109,6 +4109,34 @@ const Map<String, String> _ar = {
   'none of the six cases holds: a_vg ≤ 0.25g, the longest span is under 20.0 m, the longest cantilever is ≤ 50.0 m, and there are no prestressed beams, no beams carrying columns and no base isolation - so the clause does not ask the vertical component.': 'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
   'missing: {0}': 'ناقص: {0}',
   // The names the cover readiness prints when it lists what is not entered.
+  'the design spectrum is not enough for buildings on rubber bearings or dampers': 'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
+  'the building is base-isolated or damped, and chapter eight does not cover it: there is no calculation with a spectrum that was not made for this case.': 'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، ومفيش حساب بطيف مش معمول للحالة دي.',
+  'the period has to reach a participating mass above 90%': 'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+  'the participating mass is {0}, under the 90% asked. This period is not accepted, and everything after it is wrong however right it is.': 'الكتلة المشاركة {0} — أقل من 90٪ المطلوبة. الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.',
+  'the axial force from the earthquake': 'القوة المحورية من الزلزال',
+  'the earthquake moment about x': 'عزم الزلزال حول المحور x',
+  'the earthquake moment about y': 'عزم الزلزال حول المحور y',
+  'base isolation': 'العزل الزلزالي',
+  'AGGREGATE CHECKS': 'فحوص الركام',
+  'COVER': 'الغطاء',
+  'VALUES': 'القيم',
+  'Aggregate type': 'نوع الركام',
+  // The Inputs screen's own words: they were typed into the screen in Arabic, so
+  // the English mode read Arabic and the key table never saw them.
+  'the project could not be read: {0}': 'المشروع مقروءش: {0}',
+  'nominal aggregate {0} mm': 'الركام الاسمي {0} مم',
+  'every cover value is in the project': 'كل قيم الغطاء موجودة في المشروع',
+  'The numbers come from the aggregate engine on the project inputs, and every row names its clause and page.': 'الأرقام من محرك الركام على مدخلات المشروع، وكل صف بيقول بنده وصفحته.',
+  'no project is open': 'مفيش مشروع مفتوح',
+  'no inputs': 'مفيش مدخلات',
+  'no project is open, so the values will not be saved': 'مفيش مشروع مفتوح، فالقيم مش هتتحفظ',
+  'saved in the project file: {0}': 'بتتحفظ في ملف المشروع: {0}',
+  'Largest nominal aggregate': 'أقصى مقاس اسمي للركام',
+  'Governing cover': 'الغطاء الحاكم',
+  'governs': 'حاكم',
+  'passes': 'مطابق',
+  'fails': 'مش مطابق',
+  'review': 'مراجعة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4144,15 +4172,8 @@ const Map<String, String> _statusAr = {
   'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
   'Group': 'المجموعة',
   'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
-  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع خلال الوصلة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محافظ عليه. والأطوال اللي عليها هي أطوال المحرك.',
-  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة بند بند تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
-  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
   'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
-  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الإحداثي على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
-  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار، والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
-  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
   'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
-  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
 };
 
 bool get isArabic => currentLanguage == 'ar';
@@ -4170,34 +4191,36 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 const Map<String, String> _units = {
-  'm2': 'م\u200E\u200E²',
+  // These share a key with a dictionary entry, and they belong here: the
+  // dictionary is a word list and this is the unit map, and a dedupe that runs
+  // over the whole file deletes the unit because the word came first.
   'kN': 'ك.ن',
   'kN/m': 'ك.ن/م',
-  'kN/m²': 'ك.ن/م\u200E²',
+  'kN/m2': 'ك.ن/م\u200E²',
+  'm2': 'م\u200E²',
+  'mm': 'مم',
+  'm': 'م',
+  'kg': 'كجم',
+  'ton': 'طن',
+  'h': 'ساعة',
+  'MPa': 'م.ب',
+  'no.': '',
   'kN/m³': 'ك.ن/م\u200E³',
   'kN·m': 'ك.ن·م',
   'kN.m': 'ك.ن·م',
   'kNm': 'ك.ن·م',
   'mm²': 'مم\u200E²',
-  'mm2': 'مم\u200E\u200E²',
+  'mm2': 'مم\u200E²',
   'cm²': 'سم\u200E²',
-  'cm2': 'سم\u200E\u200E²',
+  'cm2': 'سم\u200E²',
   'm²': 'م\u200E²',
   'm³': 'م\u200E³',
-  'mm': 'مم',
   'cm': 'سم',
-  'm': 'م',
-  'kg': 'كجم',
-  'h': 'ساعة',
-  'ton': 'طن',
   // A squared unit is a letter and a sign: the sign is a European Number and
   // is pulled onto the letter beside it without the mark, so «م²» prints as a
   // digit run inside the Arabic.
-  'kN/m2': 'ك.ن/م\u200E\u200E²',
   'N/mm2': 'ن/مم\u200E\u200E²',
   'N/mm²': 'ن/مم\u200E\u200E²',
-  'MPa': 'م.ب',
-  'no.': '',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is

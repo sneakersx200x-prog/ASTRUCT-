@@ -341,6 +341,17 @@ enum VerticalCase {
 /// the page names has been stated. A case nobody entered is not a «no», and a
 /// row that reads null as false has answered a question with silence.
 
+
+/// The refusals the seismic run states before it computes anything.
+const String kSeismicIsolationPrinted = 'the design spectrum is not enough for buildings on rubber bearings or dampers';
+const String kSeismicIsolationMessage = 'the building is base-isolated or damped, and chapter eight does not cover it: there is no calculation with a spectrum that was not made for this case.';
+const String kSeismicMassPrinted = 'the period has to reach a participating mass above 90%';
+const String kSeismicMassMessage = 'the participating mass is {0}, under the 90% asked. This period is not accepted, and everything after it is wrong however right it is.';
+const String kSeismicAxial = 'the axial force from the earthquake';
+const String kSeismicMomentX = 'the earthquake moment about x';
+const String kSeismicMomentY = 'the earthquake moment about y';
+const String kSeismicBaseIsolation = 'base isolation';
+
 /// The vertical-component gate's reasons. A gate holds a case and its numbers;
 /// the sentence is read in the reader's language.
 const String kVerticalNonLinear = 'clause (5): a non-linear static analysis, so the clause allows the vertical component to be dropped. (The printed Arabic swaps two words and reads non-static linear; the English on the same line settles the meaning.)';
@@ -522,7 +533,7 @@ class SeismicActions {
       if (longestCantileverM == null) 'Longest cantilever',
       if (prestressedBeams == null) 'Prestressed beams',
       if (beamsCarryingColumns == null) 'Beams carrying columns',
-      if (baseIsolated == null) 'العزل الزلزالي',
+      if (baseIsolated == null) tr(kSeismicBaseIsolation),
     ];
     if (unstated.isNotEmpty) {
       return VerticalGate(
@@ -839,9 +850,9 @@ class SeismicColumnActions {
       axialKN != null && momentXKNm != null && momentYKNm != null;
 
   List<String> get missing => [
-    if (axialKN == null) 'القوة المحورية من الزلزال',
-    if (momentXKNm == null) 'عزم الزلزال حول المحور x',
-    if (momentYKNm == null) 'عزم الزلزال حول المحور y',
+    if (axialKN == null) tr(kSeismicAxial),
+    if (momentXKNm == null) tr(kSeismicMomentX),
+    if (momentYKNm == null) tr(kSeismicMomentY),
   ];
 
   /// The reason this module produces no element action, ready for a screen to
@@ -958,13 +969,11 @@ extension SeismicRun on SeismicActions {
     // or damped structure. It stops before any number.
     if (i.baseIsolated) {
       gates.add(
-        const SeismicGate(
+        SeismicGate(
           clause: '8-4-2-5',
           page: 'p.126',
-          printed: 'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
-          message:
-              'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، '
-              'ومفيش حساب بطيف مش معمول للحالة دي.',
+          printed: tr(kSeismicIsolationPrinted),
+          message: tr(kSeismicIsolationMessage),
         ),
       );
       return stop(SeismicStatus.refused);
@@ -1036,10 +1045,8 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-4-2-6',
           page: 'p.126',
-          printed: 'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
-          message:
-              'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
-              'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.',
+          printed: tr(kSeismicMassPrinted),
+          message: trf(kSeismicMassMessage, <String>[_pct(massRatio)]),
         ),
       );
       return stop(SeismicStatus.refused);

@@ -168,7 +168,7 @@ class _InputsScreenState extends State<InputsScreen> {
         if (inputs == null) {
           return Center(
             child: Text(
-              _error == null ? '...' : 'المشروع مقروءش: $_error',
+              _error == null ? '...' : trf('the project could not be read: {0}', <String>['$_error']),
               style: ts(context, size: 13, color: _error == null ? t.muted : t.fail),
             ),
           );
@@ -204,21 +204,21 @@ class _InputsScreenState extends State<InputsScreen> {
               _numbers(context, t, inner, beam, governing),
               const SizedBox(height: 18),
               SectionCard(
-                title: 'فحوص الركام',
-                subtitle: 'الركام الاسمي ${_num(inputs.number('cover', 'aggregateSize', 20))} مم',
+                title: tr('AGGREGATE CHECKS'),
+                subtitle: trf('nominal aggregate {0} mm', <String>[_num(inputs.number('cover', 'aggregateSize', 20))]),
                 child: _checksTable(context, t, beam),
               ),
               const SizedBox(height: 18),
               SectionCard(
-                title: 'الغطاء',
+                title: tr('COVER'),
                 subtitle: covers.complete
-                    ? 'كل قيم الغطاء موجودة في المشروع'
+                    ? tr('every cover value is in the project')
                     : trf('missing: {0}', <String>[covers.unset.map(tr).join(' · ')]),
                 child: _coverTable(context, t, covers.covers, governing),
               ),
               const SizedBox(height: 18),
               Text(
-                'الأرقام من محرك الركام على مدخلات المشروع، وكل صف بيقول بنده وصفحته.',
+                tr('The numbers come from the aggregate engine on the project inputs, and every row names its clause and page.'),
                 style: ts(context, size: 12, color: t.muted),
               ),
             ],
@@ -231,17 +231,17 @@ class _InputsScreenState extends State<InputsScreen> {
   // -------------------------------------------------------------- sections
 
   Widget _title(BuildContext context, AppTokens t, ProjectInputs inputs) {
-    final String name = inputs.project?.name ?? 'مفيش مشروع مفتوح';
+    final String name = inputs.project?.name ?? tr('no project is open');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('المدخلات', style: ts(context, size: 22, weight: FontWeight.w600)),
+        Text(tr('INPUTS'), style: ts(context, size: 22, weight: FontWeight.w600)),
         const SizedBox(height: 4),
         Row(
           children: <Widget>[
             Text(name, style: ts(context, size: 13, color: t.muted)),
             const SizedBox(width: 8),
-            Tag(inputs.supplied ? 'من المشروع' : 'مفيش مدخلات'),
+            Tag(inputs.supplied ? tr('from the project') : tr('no inputs')),
           ],
         ),
       ],
@@ -259,10 +259,10 @@ class _InputsScreenState extends State<InputsScreen> {
   Widget _editCard(BuildContext context, AppTokens t, ProjectInputs inputs) {
     final Project? p = inputs.project;
     return SectionCard(
-      title: 'القيم',
+      title: tr('VALUES'),
       subtitle: p == null
-          ? 'مفيش مشروع مفتوح، فالقيم مش هتتحفظ'
-          : 'بتتحفظ في ملف المشروع: ${p.fileName}',
+          ? tr('no project is open, so the values will not be saved')
+          : trf('saved in the project file: {0}', <String>[p.fileName]),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -274,7 +274,7 @@ class _InputsScreenState extends State<InputsScreen> {
           _choiceRow(
             context,
             t,
-            'نوع التعرض',
+            tr('Exposure class'),
             'cover',
             'exposure',
             'carbonation',
@@ -288,7 +288,7 @@ class _InputsScreenState extends State<InputsScreen> {
           _choiceRow(
             context,
             t,
-            'نوع الركام',
+            tr('Aggregate type'),
             'cover',
             'aggregate',
             'carbonate',
@@ -370,9 +370,9 @@ class _InputsScreenState extends State<InputsScreen> {
     final Widget a = _figure(
       context,
       t,
-      label: 'أقصى مقاس اسمي للركام',
+      label: 'Largest nominal aggregate',
       value: limit == null ? '—' : _num(limit),
-      unit: 'مم',
+      unit: 'mm',
       source: governs == null
           ? ''
           : '${governs.title} · ${governs.clause} · ${governs.page}',
@@ -381,9 +381,9 @@ class _InputsScreenState extends State<InputsScreen> {
     final Widget b = _figure(
       context,
       t,
-      label: 'الغطاء الحاكم',
+      label: 'Governing cover',
       value: governing.requiredMm <= 0 ? '—' : _num(governing.requiredMm),
-      unit: 'مم',
+      unit: 'mm',
       source: _governingSource(governing),
       state: governing.requiredMm <= 0 ? CheckState.review : CheckState.pass,
     );
@@ -413,7 +413,7 @@ class _InputsScreenState extends State<InputsScreen> {
     required CheckState state,
   }) {
     return SectionCard(
-      title: label,
+      title: tr(label),
       trailing: _chip(state),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,7 +493,7 @@ class _InputsScreenState extends State<InputsScreen> {
       child: Row(
         children: <Widget>[
           Expanded(child: Text(what, style: ts(context, size: 12.5))),
-          if (governs) ...<Widget>[const Tag('حاكم'), const SizedBox(width: 8)],
+          if (governs) ...<Widget>[Tag(tr('governs')), const SizedBox(width: 8)],
           Text(value, style: ts(context, size: 12.5, color: t.muted)),
         ],
       ),
@@ -501,23 +501,23 @@ class _InputsScreenState extends State<InputsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        row('بلاطة', '${_num(c.slabMm)} مم'),
-        row('كمرة', '${_num(c.beamMm)} مم', governs: g.governing == 'الحريق'),
-        row('عمود', '${_num(c.columnMm)} مم'),
-        row('قاعدة', '${_num(c.footingMm)} مم'),
-        row('مدة الحريق', '${_num(c.fireHours)} ساعة'),
+        row(tr('Slab'), '${_num(c.slabMm)} ${unitOf('mm')}'),
+        row(tr('Beam'), '${_num(c.beamMm)} ${unitOf('mm')}', governs: g.governing == 'fire'),
+        row(tr('Column'), '${_num(c.columnMm)} ${unitOf('mm')}'),
+        row(tr('Footing'), '${_num(c.footingMm)} ${unitOf('mm')}'),
+        row(tr('Fire period'), '${_num(c.fireHours)} ${unitOf('h')}'),
       ],
     );
   }
 
   Widget _chip(CheckState s) {
     if (s == CheckState.pass) {
-      return StatusChip(status: CheckStatus.ok, label: 'مطابق', compact: true);
+      return StatusChip(status: CheckStatus.ok, label: tr('passes'), compact: true);
     }
     if (s == CheckState.fail) {
-      return StatusChip(status: CheckStatus.fail, label: 'مش مطابق', compact: true);
+      return StatusChip(status: CheckStatus.fail, label: tr('fails'), compact: true);
     }
-    return StatusChip(status: CheckStatus.review, label: 'مراجعة', compact: true);
+    return StatusChip(status: CheckStatus.review, label: tr('review'), compact: true);
   }
 }
 

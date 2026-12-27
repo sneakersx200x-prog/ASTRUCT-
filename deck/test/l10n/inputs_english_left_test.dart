@@ -7,6 +7,7 @@
 // down is the only proof a translation pass is going somewhere.
 import 'dart:io';
 
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/inputs_screen.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
@@ -74,6 +75,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
 
+    // ignore: avoid_print
+    print('language in force: $currentLanguage');
     final List<String> leftovers = <String>[];
     for (final Element e in find.byType(Text).evaluate()) {
       final String? s = (e.widget as Text).data;
