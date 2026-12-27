@@ -13,6 +13,10 @@ class Sample {
   static const String designerAr = 'م. عبدالرحمن ممدوح خلف';
   static const String date = '2026-11-06';
 
+  /// The same date, as a date: the string above is reversed by an Arabic
+  /// paragraph, a DateTime is not.
+  static final DateTime dateValue = DateTime(2026, 11, 6);
+
   // Building
   static const int floors = 5;
   static const int maxFloors = 6;

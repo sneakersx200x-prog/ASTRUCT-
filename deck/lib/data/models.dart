@@ -110,3 +110,24 @@ String fmtNum(double v, [int decimals = 0]) {
   final String res = (neg ? '-' : '') + b.toString();
   return parts.length > 1 ? '$res.${parts[1]}' : res;
 }
+
+const List<String> _monthsAr = <String>[
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+const List<String> _monthsEn = <String>[
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+/// A date that cannot be read day-month swapped: the month is a word.
+///
+/// The constant was printed raw and came out `06-11-2026` in Arabic, because an
+/// RTL paragraph reverses the three digit groups around neutral hyphens. The
+/// digits stay Latin so the date can be compared with the workbook.
+String fmtDate(DateTime d, {required bool isAr}) {
+  final String month = isAr ? _monthsAr[d.month - 1] : _monthsEn[d.month - 1];
+  // The day, the month and the year are held in one left-to-right run: without
+  // the isolate an Arabic paragraph prints the year first and the day last.
+  return '\u2066${fmtNum(d.day.toDouble())} $month ${fmtNum(d.year.toDouble())}\u2069';
+}

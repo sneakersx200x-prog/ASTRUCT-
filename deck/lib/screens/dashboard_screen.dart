@@ -259,8 +259,8 @@ class _TitleRow extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           ar
-              ? '${Sample.projectAr}${narrow ? '\n' : ' · '}${Sample.floors} أدوار · $size م · ${Sample.date}'
-              : '${Sample.projectEn}${narrow ? '\n' : ' · '}${Sample.floors} floors · $size m · ${Sample.date}',
+              ? '${Sample.projectAr}${narrow ? '\n' : ' · '}${Sample.floors} أدوار · $size م · ${fmtDate(Sample.dateValue, isAr: ar)}'
+              : '${Sample.projectEn}${narrow ? '\n' : ' · '}${Sample.floors} floors · $size m · ${fmtDate(Sample.dateValue, isAr: ar)}',
           maxLines: narrow ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           style: ts(context, size: 13, color: t.muted, height: 1.3),
