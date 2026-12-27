@@ -211,6 +211,21 @@ void main() {
       );
       expect(board.steel.missing, isEmpty, reason: 'every family is measured');
       expect(board.steelKg, closeTo(board.steel.totalKg, 1e-12));
+
+      // The comparison lines: the same design by the sheet's own formula,
+      // printed beside the execution line and never added into the total.
+      final comparison = board.steel.sheetMethod.single;
+      expect(comparison.executionKg, closeTo(13398.3, 0.5));
+      expect(comparison.sheetMethodKg, closeTo(10202.3, 0.5));
+      expect(comparison.ratio, closeTo(1.31, 0.01));
+      expect(comparison.differenceKg, closeTo(3196.0, 1.0));
+      final section = board.sectionById('steel')!;
+      expect(section.comparisons.length, 2);
+      expect(
+        section.partsSum,
+        closeTo(board.steelKg, 1e-9),
+        reason: 'a comparison line is not a part of the bill',
+      );
     });
   });
 

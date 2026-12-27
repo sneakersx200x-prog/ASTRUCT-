@@ -4108,6 +4108,8 @@ const Map<String, String> _ar = {
   'Backfill': 'الردم',
   'Footing plan area': 'مساحة القواعد في المسقط',
   'Laps': 'التشريك',
+  '{0}, execution': '{0}، تنفيذ',
+  "{0}, the sheet's method": '{0}، طريقة الشيت',
   'Waste': 'الهالك',
   'Red brick 25x12x6': 'طوب أحمر 25×12×6',
   'Solid cement 20x10x6': 'طوب أسمنتي مصمت 20×10×6',

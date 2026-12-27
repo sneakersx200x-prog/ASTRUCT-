@@ -89,6 +89,44 @@ class SteelRow {
   double kgOf(SteelItem item) => kg[item] ?? 0;
 }
 
+/// The same design weighed the way the workbook weighs it, beside the way the
+/// bill weighs it.
+///
+/// The sheet's slab steel is an AREA formula, `Slabs!AU24`:
+/// `((BH + BJ) + 0.4 * (BI + BK)) * 0.00785` - the bottom steel in both
+/// directions plus 0.4 of the top - and the bill's is a CUT LENGTH: hooks and
+/// 0.25 L + 0.15 m past each support. The two are different measures of one
+/// panel, and a reader who compares a bill to his sheet has to be told which
+/// one he is looking at. So both are printed, side by side, from the same
+/// design, with the ratio between them.
+class SheetMethodLine {
+  const SheetMethodLine({
+    required this.element,
+    required this.executionKg,
+    required this.sheetMethodKg,
+    required this.note,
+  });
+
+  final String element;
+
+  /// What the bill carries: the bars at their cut lengths.
+  final double executionKg;
+
+  /// The same design by the sheet's own formula, for the same panels.
+  final double sheetMethodKg;
+
+  /// What the two are measuring, and where the formula is written.
+  final String note;
+
+  /// The execution line over the sheet's line. 1.31 is "a third more steel than
+  /// the sheet's formula says", and it is a ratio of two measures, not a
+  /// factor applied to anything.
+  double get ratio => sheetMethodKg <= 0 ? 0 : executionKg / sheetMethodKg;
+
+  /// The difference, kg: what the two measures disagree by.
+  double get differenceKg => executionKg - sheetMethodKg;
+}
+
 /// A family this building has no design for, and why.
 class SteelGap {
   const SteelGap(this.element, this.reason);
@@ -105,6 +143,7 @@ class SteelQuantities {
   SteelQuantities(
     this.rows, {
     this.missing = const <SteelGap>[],
+    this.sheetMethod = const <SheetMethodLine>[],
     this.wastePercent = steelWastePercentFromSheet,
   });
 
@@ -115,6 +154,10 @@ class SteelQuantities {
 
   /// The families this building has no design for, named with the reason.
   final List<SteelGap> missing;
+
+  /// The families the sheet's own formula can be recomputed for, weighed both
+  /// ways. One entry today: the slabs.
+  final List<SheetMethodLine> sheetMethod;
 
   /// The weight of one item over the whole building, kg.
   double kgOf(SteelItem item) =>
@@ -366,6 +409,43 @@ class SteelQuantities {
       );
     }
 
+    // The same panels by the sheet's own weight expression, so the bill can
+    // print both lines. Only the slabs have a formula to compare against: the
+    // sheet's beam, column and footing lines are totals, not expressions, so
+    // there is nothing to recompute for them and the bill says so.
+    final sheetLines = <SheetMethodLine>[];
+    var executionSlabs = 0.0;
+    for (final row in out) {
+      if (row.element == 'Slabs') executionSlabs += row.totalKg;
+    }
+    if (executionSlabs > 0) {
+      var sheetKg = 0.0;
+      for (final p in panels) {
+        final d = p.design;
+        sheetKg +=
+            (d.asPosShort +
+                d.asPosLong +
+                0.4 * (d.asNegShort + d.asNegLong)) *
+            0.00785 *
+            d.shortSpan *
+            d.longSpan;
+      }
+      sheetKg *= storeys;
+      sheetLines.add(
+        SheetMethodLine(
+          element: 'Slabs',
+          executionKg: executionSlabs,
+          sheetMethodKg: sheetKg,
+          note:
+              'the execution line is cut lengths: 0.75 Ld hooked at each end of a '
+              'bottom bar and 0.25 L + 0.15 m past each support on a top bar; the '
+              'sheet line is Slabs!AU24, ((BH+BJ) + 0.4*(BI+BK)) * 0.00785, on the '
+              'same panels and the same areas, with no hook and the top steel at '
+              '0.4 of the span',
+        ),
+      );
+    }
+
     // The allowance is applied once, here, to the four measured items of every
     // row: a percentage added per row and again at the foot would be two
     // allowances for one order.
@@ -399,6 +479,7 @@ class SteelQuantities {
     return SteelQuantities(
       List<SteelRow>.unmodifiable(out),
       missing: List<SteelGap>.unmodifiable(missing),
+      sheetMethod: List<SheetMethodLine>.unmodifiable(sheetLines),
       wastePercent: steelWastePercentFromSheet,
     );
   }

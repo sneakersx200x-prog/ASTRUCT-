@@ -32,6 +32,7 @@ class QuantityLine {
     required this.source,
     this.missing,
     this.isTotal = false,
+    this.isComparison = false,
   });
 
   /// A stable key for the line, so a test or a screen can name it.
@@ -56,6 +57,11 @@ class QuantityLine {
   /// True on the one line a section adds up to.
   final bool isTotal;
 
+  /// True on a line printed beside a quantity and not part of the total: the
+  /// same design weighed the way the workbook weighs it. A comparison that
+  /// joined the total would double the bill.
+  final bool isComparison;
+
   bool get measured => amount != null;
 
   /// What joins the total. A member that was not designed adds nothing.
@@ -76,9 +82,14 @@ class QuantitySection {
   final String unit;
   final List<QuantityLine> lines;
 
-  /// The parts, in the order the page prints them.
+  /// The parts, in the order the page prints them: the quantities, not the
+  /// total and not the comparison lines beside them.
   List<QuantityLine> get parts =>
-      lines.where((l) => !l.isTotal).toList(growable: false);
+      lines.where((l) => !l.isTotal && !l.isComparison).toList(growable: false);
+
+  /// The comparison lines: the same design by the workbook's own formula.
+  List<QuantityLine> get comparisons =>
+      lines.where((l) => l.isComparison).toList(growable: false);
 
   /// The total line.
   QuantityLine? get totalLine {
@@ -230,6 +241,27 @@ class QuantityBoard {
                 ? 'nothing has been designed yet, so there is no steel to count'
                 : null,
           ),
+        for (final c in steel.sheetMethod) ...<QuantityLine>[
+          QuantityLine(
+            id: 'steel_${c.element.toLowerCase()}_execution',
+            label: tr('{0}, execution').replaceFirst('{0}', tr(c.element)),
+            unit: 'kg',
+            amount: c.executionKg,
+            source: c.note,
+            isComparison: true,
+          ),
+          QuantityLine(
+            id: 'steel_${c.element.toLowerCase()}_sheet_method',
+            label: tr("{0}, the sheet's method").replaceFirst('{0}', tr(c.element)),
+            unit: 'kg',
+            amount: c.sheetMethodKg,
+            source:
+                'the same design by the sheet\'s formula; execution is '
+                '${c.ratio.toStringAsFixed(2)} x this line, a difference of '
+                '${c.differenceKg.toStringAsFixed(1)} kg',
+            isComparison: true,
+          ),
+        ],
         for (final gap in steel.missing)
           QuantityLine(
             id: 'steel_missing_${gap.element.toLowerCase()}',
