@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/nav_items.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/inputs_screen.dart';
+import '../screens/pile_cap_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../screens/projects_screen.dart';
 import '../state/app_state.dart';
@@ -38,6 +39,8 @@ class AppShell extends StatelessWidget {
             ? const DashboardScreen()
             : app.navId == 'inputs'
             ? const InputsScreen()
+            : app.navId == 'caps'
+            ? const PileCapScreen()
             : PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
