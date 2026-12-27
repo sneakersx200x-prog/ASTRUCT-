@@ -280,6 +280,7 @@ const Set<String> kClauseNoteHashes = {
   'f08c05da44e5', // stair_deflection.dart
   'f12ccad40c32', // panelled_beams.dart
   'f297427fde01', // flat_slab.dart
+  '7776b733dd63', // landing_design.dart, 6-2-1-2-1 printed on 6-4
   'f2ce0ca49a06', // stair_shear.dart
   'f3be90845bcd', // column_seismic_detail.dart
   'f490547a17d1', // panelled_beams.dart
