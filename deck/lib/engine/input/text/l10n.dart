@@ -4376,7 +4376,23 @@ const Map<String, String> unitMap = _units;
 /// asks the dictionary first, so an equation is printed exactly as written.
 String trKey(String text) => _ar.containsKey(text) ? tr(text) : text;
 
+/// True for a string that is a formula rather than a word or a sentence: it
+/// carries a bracket and a digit. 'CHOOSE(fire band, 20,25,30,40,50)' is one;
+/// 'Not entered' is not.
+bool _isEquation(String s) => s.contains('(') && RegExp(r'\d').hasMatch(s);
+
 String tr(String en) {
+  // A guard, not a habit: an equation handed to tr comes back with its bracket
+  // on the wrong side, because tr isolates its result for right-to-left. The
+  // dictionary is asked first, so a key that happens to hold a bracket is not
+  // caught by this - only a string that is not a key and looks like an
+  // equation.
+  assert(
+    _ar.containsKey(en) || !_isEquation(en),
+    'tr() was given an equation, not a key: "$en". Use trKey for a field that '
+    'carries both: it asks the dictionary first and returns an equation exactly '
+    'as written.',
+  );
   final s = _ar[en] ?? en;
   // The English side is the key itself. This branch used to return `s` - the
   // Arabic - so a screen set to English printed Arabic for every word in the
