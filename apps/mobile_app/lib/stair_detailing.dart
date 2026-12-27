@@ -748,11 +748,11 @@ class StairDetailer {
             '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend against '
             '${supportMm == null ? 'an unknown beam depth' : '${available.toStringAsFixed(0)} mm of beam'}.',
         // The code's own list of seismic-resisting elements, read at printed
-        // 6-78 (PDF 269), 6-1-1-8-6: a beam, a column, a frame, a shear wall. A
+        // 6-78 (PDF 269), 6-8-1-1: a beam, a column, a frame, a shear wall. A
         // stair is none of them, and nothing in 6-8 gives a stair a design
         // force. Saying nothing would read as "checked"; this says what is not
         // checked and what the code's silence means for the detailing.
-        'SEISMIC: the stair is not checked for seismic action. ECP 6-1-1-8-6 on '
+        'SEISMIC: the stair is not checked for seismic action. ECP 6-8-1-1 on '
             'printed 6-78 defines the seismic-resisting elements as beams, '
             'columns, frames and shear walls, and a stair is none of them; no '
             'clause in 6-8 gives a stair a design force. This model details the '
@@ -1833,11 +1833,11 @@ class StairDetailer {
             'Ld is developed from the support face, Eq 4-66 (4-50); the hook '
             'factor 0.75 is table 4-7.',
         // The code's own list of seismic-resisting elements, read at printed
-        // 6-78 (PDF 269), 6-1-1-8-6: a beam, a column, a frame, a shear wall. A
+        // 6-78 (PDF 269), 6-8-1-1: a beam, a column, a frame, a shear wall. A
         // stair is none of them, and nothing in 6-8 gives a stair a design
         // force. Saying nothing would read as "checked"; this says what is not
         // checked and what the code's silence means for the detailing.
-        'SEISMIC: the stair is not checked for seismic action. ECP 6-1-1-8-6 on '
+        'SEISMIC: the stair is not checked for seismic action. ECP 6-8-1-1 on '
             'printed 6-78 defines the seismic-resisting elements as beams, '
             'columns, frames and shear walls, and a stair is none of them; no '
             'clause in 6-8 gives a stair a design force. This model details the '

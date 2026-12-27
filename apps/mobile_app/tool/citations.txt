@@ -12,6 +12,12 @@
 #   short clause with no numbered items, read on p.4-1.
 
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.6-78 at 900 dpi: the print runs ٨-٦ -> ١-٨-٦ ->
+#   ١-١-٨-٦, and the full reversal is 6-8-1-1 - the number the app wrote,
+#   6-1-1-8-6, is a copy of the printed digits without the reversal and appears
+#   nowhere in the code. The page lists the seismic-resisting elements: a beam,
+#   a column, a frame, a shear wall.
+6-8-1-1
 # verified - read on printed p.6-26 at 900 dpi: 6-2-5-7 «قوى القص في البلاطات
 #   ذات الأعصاب» - the ribs carry the shear of clause 6-2-3-1, and a slab
 #   designed as a two-way (non-ribbed) slab takes its shear under 6-2-5-7. The
