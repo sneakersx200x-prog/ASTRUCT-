@@ -224,6 +224,7 @@ class InfluenceReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       minDrawingHeight: 120,
+      paper: paper,
     );
   }
 

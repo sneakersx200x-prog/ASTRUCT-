@@ -15,6 +15,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/beam_section_painter.dart';
 import 'package:astruct/report/beam_report.dart';
 import 'package:astruct/theme/tokens.dart';
+import '../support/out.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,7 +62,7 @@ void main() {
     // other size and shrunk on the page takes its labels down with it.
     expect(v.getUint32(20), 661);
     expect(v.getUint32(16), inInclusiveRange(300, 700));
-    File('/downloads/beam-section.png').writeAsBytesSync(png);
+    outputFile('beam-section.png').writeAsBytesSync(png);
   });
 
   test('the sheet carries the section and stays one page', () async {
@@ -75,6 +76,6 @@ void main() {
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     // An image on the page is an /Image XObject; the blank box had none.
     expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
-    File('/downloads/beam-sheet-sample.pdf').writeAsBytesSync(bytes);
+    outputFile('beam-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }

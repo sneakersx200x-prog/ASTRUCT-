@@ -248,7 +248,9 @@ class ReportShell {
     int sheetNumber = 1,
     int sheetCount = 1,
     double? minDrawingHeight,
+    PdfPageFormat? paper,
   }) => _fixedPage(
+    paper: paper,
     f: f,
     lang: lang,
     member: member,
@@ -302,7 +304,14 @@ class ReportShell {
     /// that draws must hand its own number in and the shell refuses to build
     /// one that does not.
     double? minDrawingHeight,
+
+    /// The paper this sheet prints on. A4 unless the sheet says otherwise: a
+    /// sheet that lays itself out for one width and prints on another is a
+    /// drawing measured against paper that is not there.
+    PdfPageFormat? paper,
   }) {
+    final double sheetW = (paper ?? PdfPageFormat.a4).width;
+    final double sheetH = (paper ?? PdfPageFormat.a4).height;
     // One sheet is one page, in both languages, always.
     //
     // A flowing page here let a sheet run onto a second page whenever its
@@ -318,7 +327,7 @@ class ReportShell {
     // painted outside the page box - which is what `pw.Page` silently does to
     // whatever runs past the foot.
     return pw.Page(
-      pageFormat: PdfPageFormat.a4,
+      pageFormat: paper ?? PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(
         sideMargin,
         topMargin,
@@ -334,7 +343,7 @@ class ReportShell {
         double heightOf(pw.Widget w) {
           w.layout(
             ctx,
-            pw.BoxConstraints(maxWidth: pageWidth - sideMargin * 2),
+            pw.BoxConstraints(maxWidth: sheetW - sideMargin * 2),
           );
           return w.box!.height;
         }
@@ -369,7 +378,7 @@ class ReportShell {
                 lang,
                 _cap(note),
                 _style(f, lang, 6.4, color: muted),
-                maxWidth: pageWidth - sideMargin * 2,
+                maxWidth: sheetW - sideMargin * 2,
               ),
             ) +
             footerReserve +
@@ -382,7 +391,7 @@ class ReportShell {
                         documentTitle,
                       )
                 : 0);
-        final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
+        final flowLimit = sheetH - topMargin - bottomMargin - fixed;
 
         return pw.Stack(
           children: [
@@ -472,7 +481,7 @@ class ReportShell {
                           lang,
                           _cap(note),
                           _style(f, lang, 6.4, color: muted),
-                          maxWidth: pageWidth - sideMargin * 2,
+                          maxWidth: sheetW - sideMargin * 2,
                         )
                       : _Measured(
                           'note',
@@ -484,7 +493,7 @@ class ReportShell {
                             lang,
                             _cap(note),
                             _style(f, lang, 6.4, color: muted),
-                            maxWidth: pageWidth - sideMargin * 2,
+                            maxWidth: sheetW - sideMargin * 2,
                           ),
                         )),
                   pw.SizedBox(height: footerReserve),

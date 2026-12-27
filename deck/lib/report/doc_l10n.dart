@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/design/schedule/schedule_engine.dart';
 
@@ -35,9 +37,27 @@ class DocLang {
 String? docArabicOf(String en) => docAr[en] ?? translations[en];
 
 /// One phrase in the document's language.
+/// Every sentence an Arabic sheet was asked for and the dictionary did not
+/// have. A miss is silent in production - the sheet prints English rather than
+/// nothing - and loud in a test, because a sheet that prints an English line on
+/// an Arabic page is a defect the reader sees and the build does not.
+final Set<String> docMissingTemplates = <String>{};
+
+/// True in `flutter test`, false in a built app.
+bool get _inTest => Platform.environment.containsKey('FLUTTER_TEST');
+
 String docTr(String lang, String en) {
   if (!DocLang.isArabic(lang)) return en;
-  return docArabicOf(en) ?? en;
+  final String? ar = docArabicOf(en);
+  if (ar == null) {
+    docMissingTemplates.add(en);
+    if (_inTest) {
+      throw StateError('an Arabic sheet asked for a sentence the dictionary '
+          'does not have: "$en". Every sentence a sheet can print is a key in '
+          'doc_l10n.dart; a missing one prints English on an Arabic page.');
+    }
+  }
+  return ar ?? en;
 }
 
 /// A phrase with slots. The numbers keep the order the Arabic sentence wants,
@@ -1216,6 +1236,23 @@ const Map<String, String> docAr = {
 
   "{} bars: his count. φ{} at {} mm gives {} each way, from {}% of the section ({}{}{}{}{}). The count is his, the bar and the spacing are the engine's.": '{} سيخ: عدد بتاعه. وφ{} كل {} مم بيدي {} في كل اتجاه، من {}% من القطاع ({}{}{}{}{}). العدد بتاعه، والسيخ والتباعد بتوع المحرك.',
 
+  'the central band covers the full width, so the short-direction steel is uniform':
+      'الباند المركزي بيغطي العرض كله، فحديد الاتجاه القصير متساوي',
+  'One beam · {0} spans · {1} m · ordinates per unit load':
+      'كمرة واحدة · {0} بحر · {1} م · الإحداثيات لكل وحدة حمل',
+  'engine · influence line': 'المحرك · خط تأثير',
+  '{0} · max': '{0} · أقصى',
+  '{0} · min': '{0} · أدنى',
+  'One beam · span {0} m · ordinates per unit load':
+      'كمرة واحدة · بحر {0} م · الإحداثيات لكل وحدة حمل',
+  'Every number on this sheet is a field of the beam design: the moment from the continuous-beam solve, the steel from the section design, the shear at the support face. Nothing here is typed in by the report.':
+      'كل رقم على الورقة دي حقل من تصميم الكمرة: العزم من حل الكمرة المستمرة، والحديد من تصميم القطاع، والقص عند وش الركيزة. مفيش رقم هنا مكتوب في التقرير.',
+  'Every number on this sheet is a field of the column design: the load and the moments from the frame, the section from the sizing loop, the steel and the ties from the engine. Nothing here is typed in by the report.':
+      'كل رقم على الورقة دي حقل من تصميم العمود: الحمل والعزوم من الإطار، والقطاع من لوب التحجيم، والحديد والكانات من المحرك. مفيش رقم هنا مكتوب في التقرير.',
+  'Every number on this sheet is a field of the footing design: the size from the allowable pressure, the depth from the three checks, the mesh from the moments. The central band is the one cl 6-59 densifies.':
+      'كل رقم على الورقة دي حقل من تصميم القاعدة: المقاس من ضغط التحمل، والعمق من التلات فحوص، والشبكة من العزوم. والباند المركزي هو اللي البند 6-59 بيكثّف فيه.',
+  '{0} · right of the section': '{0} · يمين القطاع',
+  '{0} · left of the section': '{0} · شمال القطاع',
   'Drawing colours: black = outline, dimensions, text - red = main steel - blue = links - green = secondary steel and mesh - orange = notes - mustard = warning. Line widths follow the same order.': 'ألوان الرسم: أسود = الحدود والأبعاد والنص، أحمر = الحديد الرئيسي، أزرق = الكانات، أخضر = الحديد الثانوي والشبكة، برتقالي = الملاحظات، أصفر خردلي = التحذير. وسماكات الخطوط بنفس الترتيب.',
   'Tables {} to {} print {} to {} ({}) mm; the class does not pick the number, the user does': 'جدول {} إلى {} بيطبع {} إلى {} ({}) مم؛ والقسم مش هو اللي بيختار الرقم، المستخدم هو اللي بيختاره',
   'the concrete grade f_cu is not entered; the steel grade f_y is not entered':

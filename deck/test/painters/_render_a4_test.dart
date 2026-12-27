@@ -16,6 +16,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/drawing_scale.dart';
 import 'package:astruct/painters/stair_view_painter.dart';
 import 'package:astruct/theme/tokens.dart';
+import '../support/out.dart';
 
 Project _project() => Project(
   name: 'sample',
@@ -100,7 +101,7 @@ void main() {
         py.round(),
       );
       final ByteData? png = await img.toByteData(format: ui.ImageByteFormat.png);
-      File('/downloads/a4-view-$n.png').writeAsBytesSync(png!.buffer.asUint8List());
+      outputFile('a4-view-$n.png').writeAsBytesSync(png!.buffer.asUint8List());
       // ignore: avoid_print
       print('view $n ${v.title}: paper ${paper} '
           '${sheet.layout(w).single.scale.label} '

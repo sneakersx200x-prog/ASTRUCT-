@@ -12,6 +12,7 @@ import 'package:astruct/engine/design/beam/beam_design.dart';
 import 'package:astruct/engine/design/beam/continuous_beam.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/beam_report.dart';
+import '../support/out.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,7 @@ void main() {
     );
     expect(bytes.length, greaterThan(1000));
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    File('/downloads/beam-sheet-sample.pdf').writeAsBytesSync(bytes);
+    outputFile('beam-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 
   test('a beam with no width refuses instead of drawing a blank section',

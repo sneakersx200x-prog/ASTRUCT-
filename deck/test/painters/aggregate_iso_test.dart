@@ -10,6 +10,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/input/tools/aggregate_iso_geometry.dart';
 import 'package:astruct/painters/aggregate_iso_painter.dart';
 import 'package:astruct/theme/tokens.dart';
+import '../support/out.dart';
 
 /// The aggregate picture, painted and then looked at as pixels.
 ///
@@ -121,15 +122,15 @@ void main() {
     addTearDown(clearLanguageOverride);
     final ui.Image img = await paint(20);
     final png = await img.toByteData(format: ui.ImageByteFormat.png);
-    File('/downloads/aggregate-iso-ar.png')
+    outputFile('aggregate-iso-ar.png')
         .writeAsBytesSync(png!.buffer.asUint8List());
-    expect(File('/downloads/aggregate-iso-ar.png').lengthSync(), greaterThan(1000));
+    expect(outputFile('aggregate-iso-ar.png').lengthSync(), greaterThan(1000));
   });
 
   test('the picture is kept for the sweep that looks at it', () async {
     final image = await paint(20);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('/downloads/aggregate-iso-label.png').writeAsBytesSync(png!.buffer.asUint8List());
-    expect(File('/downloads/aggregate-iso-label.png').lengthSync(), greaterThan(1000));
+    outputFile('aggregate-iso-label.png').writeAsBytesSync(png!.buffer.asUint8List());
+    expect(outputFile('aggregate-iso-label.png').lengthSync(), greaterThan(1000));
   });
 }

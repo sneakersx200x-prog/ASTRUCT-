@@ -13,6 +13,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/set_report.dart';
+import '../support/out.dart';
 
 int _pages(List<int> bytes) =>
     RegExp(r'/Type\s*/Page[^s]').allMatches(String.fromCharCodes(bytes)).length;
@@ -94,7 +95,7 @@ void main() {
       ],
     );
     final List<int> bytes = await set.build();
-    File('/downloads/set-sample.pdf').writeAsBytesSync(bytes);
+    outputFile('set-sample.pdf').writeAsBytesSync(bytes);
     final String text = String.fromCharCodes(bytes);
     expect(text, contains('ASTRUCT'));
   });

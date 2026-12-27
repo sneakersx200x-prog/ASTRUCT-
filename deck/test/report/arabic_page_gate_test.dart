@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/report_build.dart';
+import '../support/out.dart';
 
 /// No English in an Arabic page.
 ///
@@ -55,7 +56,7 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('astruct-gate');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/ar.pdf')..writeAsBytesSync(bytes);
-    File('/downloads/slab-ar.pdf').writeAsBytesSync(bytes);
+    outputFile('slab-ar.pdf').writeAsBytesSync(bytes);
 
     final which = Process.runSync('sh', ['-c', 'command -v pdftotext || true']);
     final tool = (which.stdout as String).trim();

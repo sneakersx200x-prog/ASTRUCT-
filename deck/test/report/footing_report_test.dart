@@ -14,6 +14,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/footing_plan_painter.dart';
 import 'package:astruct/report/footing_report.dart';
 import 'package:astruct/theme/tokens.dart';
+import '../support/out.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -128,7 +129,7 @@ void main() {
     expect(png!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
     final ByteData v = ByteData.sublistView(png);
     expect(v.getUint32(20), 661); // 56 mm at 300 dpi
-    File('/downloads/footing-plan.png').writeAsBytesSync(png);
+    outputFile('footing-plan.png').writeAsBytesSync(png);
   });
 
   test('the sheet is one page and it carries the plan', () async {
@@ -141,6 +142,6 @@ void main() {
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
-    File('/downloads/footing-sheet-sample.pdf').writeAsBytesSync(bytes);
+    outputFile('footing-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }

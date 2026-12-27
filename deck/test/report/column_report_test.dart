@@ -18,6 +18,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/report/column_report.dart';
 import 'package:astruct/theme/tokens.dart';
+import '../support/out.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -196,7 +197,7 @@ void main() {
     final ByteData v = ByteData.sublistView(png);
     expect(v.getUint32(20), 543); // 46 mm at 300 dpi
     expect(v.getUint32(16), inInclusiveRange(100, 700));
-    File('/downloads/column-section.png').writeAsBytesSync(png);
+    outputFile('column-section.png').writeAsBytesSync(png);
   });
 
   test('a circular column gets its own sheet, and says what was not computed',
@@ -243,7 +244,7 @@ void main() {
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
-    File('/downloads/column-circular-sample.pdf').writeAsBytesSync(bytes);
+    outputFile('column-circular-sample.pdf').writeAsBytesSync(bytes);
   });
 
   test('a column that does not pass prints the refusal, not just the bars',
@@ -286,6 +287,6 @@ void main() {
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
-    File('/downloads/column-sheet-sample.pdf').writeAsBytesSync(bytes);
+    outputFile('column-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }
