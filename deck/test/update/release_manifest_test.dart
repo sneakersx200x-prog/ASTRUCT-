@@ -50,6 +50,24 @@ void main() {
     expect(plain.stamp, '1.13.0');
   });
 
+  test('the tag shape this repository actually publishes', () {
+    // deck-1.0-41 is what the releases carry: a label, the version, the build.
+    // Read as "no version" it answered malformed to the app's own release, and
+    // the notice never appeared at all.
+    final ReleaseInfo? real = ReleaseInfo.fromLatestReleaseJson(
+      '{"tag_name":"deck-1.0-41","body":"deck build","html_url":"https://example.test/r",'
+      '"assets":[{"name":"ASTRUCT-deck-1.0-41.apk","size":22350493,'
+      '"browser_download_url":"https://example.test/ASTRUCT-deck-1.0-41.apk",'
+      '"digest":"sha256:${'f' * 64}"}]}',
+    );
+    expect(real, isNotNull);
+    expect(real!.version, '1.0');
+    expect(real.build, 41);
+    expect(real.stamp, '1.0+41');
+    expect(real.hasVerifiableDigest, isTrue);
+    expect(real.size, 22350493);
+  });
+
   test('a tag that is not a version is not a release', () {
     expect(parseVersion('train'), isNull);
     expect(ReleaseInfo.fromLatestReleaseJson(_body('nightly')), isNull);

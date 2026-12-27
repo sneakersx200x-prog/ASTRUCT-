@@ -44,13 +44,11 @@ void main() {
     expect(result.failure, CheckFailure.malformed);
   });
 
-  test('the check asks the releases repository, not the code', () {
-    // The code repository goes private when the app is finished, and a private
-    // one answers 404 to this request: the check would stop in silence. So the
-    // feed is its own repository, and this test is what stops a tidy-up from
-    // pointing it back at the code.
+  test('the check asks the app\'s own releases, and only there', () {
+    // One address, one place: the APK he installs is published on these
+    // releases, so publishing a release is the whole update. A second feed
+    // somewhere else would be a second thing to keep in step.
     expect(kLatestReleaseUrl, endsWith('/releases/latest'));
-    expect(kLatestReleaseUrl, contains('astruct-releases'));
-    expect(kLatestReleaseUrl, isNot(contains('ASTRUCT-/releases')));
+    expect(kLatestReleaseUrl, contains('sneakersx200x-prog/ASTRUCT-'));
   });
 }

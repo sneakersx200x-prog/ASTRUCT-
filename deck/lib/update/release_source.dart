@@ -1,9 +1,8 @@
 // The one thing the app asks the network.
 //
-// THE FEED HAS TO STAY PUBLIC. The app asks `releases/latest` with no token, on
-// purpose: a token in a binary is a token on every phone that installs it. The
-// address below is the releases repository, not the code, because the code goes
-// private when the app is finished.
+// THE RELEASES HAVE TO STAY READABLE WITHOUT A TOKEN. The app asks
+// `releases/latest` with no token, on purpose: a token in a binary is a token on
+// every phone that installs it.
 //
 // The answer only ever adds a gate to the app. Every failure - no network, a
 // timeout, an HTTP error, a rate limit, a body that is not what was expected, a
@@ -19,18 +18,21 @@ import 'release_source_io.dart'
 
 /// Where the newest release is published.
 ///
-/// THIS IS NOT THE CODE REPOSITORY, ON PURPOSE. The code repository goes
-/// private when the app is finished - his decision - and a private repository
-/// answers an unauthenticated request with 404, which does not break the check
-/// loudly: it turns the feature off in silence and the notice never comes
-/// again. So the feed is a dedicated releases repository that stays public and
-/// carries nothing but the published APK and its digest.
+/// It is the releases of the app's own repository: that is where the APK he
+/// installs is published, so publishing a release is the whole update - nothing
+/// else has to be edited and no new build has to go out for the app to learn
+/// about one.
 ///
-/// The constant is one line, and it is the only place this address appears. A
-/// later tidy-up that points it back at the code repository kills updates for
-/// every phone that is already out, with no error anywhere to notice.
+/// The request carries no token, on purpose: a token in a binary is a token on
+/// every phone that installs it. The releases therefore have to stay readable
+/// without one; a repository that is not answers 404, which does not break the
+/// check loudly - it turns the feature off in silence and the notice never comes
+/// again. The check records that 404 in its log and in the fault record, so the
+/// silence is at least visible afterwards.
+///
+/// The constant is one line, and it is the only place this address appears.
 const String kLatestReleaseUrl =
-    'https://api.github.com/repos/sneakersx200x-prog/astruct-releases/releases/latest';
+    'https://api.github.com/repos/sneakersx200x-prog/ASTRUCT-/releases/latest';
 
 /// How long the app waits before it decides it does not know.
 const Duration kReleaseCheckTimeout = Duration(seconds: 6);

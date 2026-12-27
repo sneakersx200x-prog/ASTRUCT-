@@ -281,12 +281,13 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         const val ACTION = "com.example.rc_design_suite_app.CHECK_UPDATES"
         const val CHANNEL = "updates"
         const val NOTIFICATION_ID = 4101
-        // The releases repository, not the code: the code goes private when the
-        // app is finished, and a private repository answers 404 to this request
-        // - the check would then stop in silence, which is the one failure
-        // nobody can see. It is the same address the Dart half asks.
+        // The app's own releases, the same address the Dart half asks: the APK
+        // he installs is published there, so publishing a release is the whole
+        // update. The request carries no token, so the releases have to stay
+        // readable without one; a 404 turns the check off in silence, which is
+        // why the app records the reason in its fault log.
         const val RELEASE_URL =
-            "https://api.github.com/repos/sneakersx200x-prog/astruct-releases/releases/latest"
+            "https://api.github.com/repos/sneakersx200x-prog/ASTRUCT-/releases/latest"
         private const val DAY_MS = 24L * 60L * 60L * 1000L
         private const val OFFLINE_RETRY_MS = 15L * 60L * 1000L
         private const val INTERVAL_MS = DAY_MS
@@ -378,7 +379,9 @@ class UpdateCheckReceiver : BroadcastReceiver() {
             val text = tag.trim()
             val plus = text.indexOf('+')
             if (plus >= 0) return text.substring(plus + 1).trim().toIntOrNull()
-            val match = DASH_BUILD.find(text) ?: return null
+            val version = VERSION_IN_TAG.find(text) ?: return null
+            val after = text.substring(version.range.last + 1)
+            val match = DASH_BUILD.find(after) ?: return null
             return match.groupValues[1].toIntOrNull()
         }
     }
@@ -420,17 +423,29 @@ internal fun isNewerRelease(
 /** The newest line of the check log, as the phone's clock reads it. */
 internal class LastCheck(val atMs: Long, val ok: Boolean, val detail: String)
 
-/** The version at the front of a tag: `v1.18.3-30-train` gives "1.18.3". */
+/**
+ * The version in a tag: `v1.18.3-30-train` gives "1.18.3", and `deck-1.0-41`
+ * gives "1.0".
+ *
+ * The first number with a dot in it, not the number at the front: every tag
+ * this repository publishes carries a label first, and reading only the front
+ * made the app answer "malformed" to its own release.
+ */
 internal fun tagVersionOf(tag: String): String? {
-    val match = VERSION_AT_START.find(tag.trim()) ?: return null
+    val match = VERSION_IN_TAG.find(tag.trim()) ?: return null
     return match.groupValues[1]
 }
+
+/** A version: at least one dot, so a date in a tag is not read as one. */
+private val VERSION_IN_TAG = Regex("(\\d+(?:\\.\\d+)+)")
 
 /** The number at the front of a tag or a version name. */
 private val VERSION_AT_START = Regex("^[vV]?(\\d+(?:\\.\\d+)*)")
 
-/** A build written after the version: the `-30-` in `v1.18.3-30-train`. */
-private val DASH_BUILD = Regex("^[vV]?\\d+(?:\\.\\d+)*-(\\d+)(?:-|$)")
+/** A build written after the version: the `-30-` in `v1.18.3-30-train` and the
+ *  `-41` in `deck-1.0-41`. Read from the text after the version, so a label or
+ *  a year in front of it is not mistaken for the build. */
+private val DASH_BUILD = Regex("-(\\d+)(?:-|$)")
 
 private val WHITESPACE = Regex("\\s+")
 

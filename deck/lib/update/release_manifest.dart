@@ -115,17 +115,21 @@ class ReleaseInfo {
   }
 }
 
-/// The dotted version a tag or a stamp starts with: "v1.12.3", "1.12.3+13"
-/// and "v1.2.3-30-train" all give [1, 12, 3] / [1, 2, 3]. Null when it does
-/// not start with a number.
+/// The dotted version a tag carries: "v1.12.3", "1.12.3+13", "v1.2.3-30-train"
+/// and "deck-1.0-41" give [1, 12, 3] / [1, 2, 3] / [1, 0]. Null when there is
+/// no version in it at all.
 ///
-/// It reads the number at the front rather than splitting the whole string,
-/// because a release tag carries more than a version: the build, and the branch
-/// the APK was built from. Splitting "1.2.3-30-train" on "." gave "3-30-train"
-/// as the last part, which is not a number, so the whole tag read as no version
-/// at all - and the app answered "malformed" to the release it actually ships.
+/// The version is the first number with a dot in it, not the first number in
+/// the string and not the number at the front. Both mistakes have shipped:
+/// splitting "1.2.3-30-train" on "." gave "3-30-train" as the last part, so the
+/// whole tag read as no version; and reading only the front made every tag this
+/// repository actually publishes - "deck-1.0-41" - unreadable, so the app
+/// answered "malformed" to its own release and the notice never appeared.
 List<int>? parseVersion(String text) {
-  final match = _versionAtStart.firstMatch(text.trim());
+  final String s = text.trim();
+  // A dotted run first: it is the version in every shape published here. A tag
+  // with no dot in the version ("v2") still reads, from the first number.
+  final match = _dottedVersion.firstMatch(s) ?? _versionAtStart.firstMatch(s);
   if (match == null) return null;
   final parts = <int>[];
   for (final piece in match.group(1)!.split('.')) {
@@ -136,11 +140,17 @@ List<int>? parseVersion(String text) {
   return parts.isEmpty ? null : parts;
 }
 
+/// A version: at least one dot, so a date or a build number in a tag is not
+/// mistaken for one.
+final RegExp _dottedVersion = RegExp(r'(\d+(?:\.\d+)+)');
+
+/// The version at the front, for a tag whose version carries no dot.
 final RegExp _versionAtStart = RegExp(r'^[vV]?(\d+(?:\.\d+)*)');
 
-/// A build written as a separate part of the tag: the "-30-" in
-/// "v1.2.3-30-train". The branch label after it is not part of the number.
-final RegExp _dashBuild = RegExp(r'^[vV]?\d+(?:\.\d+)*-(\d+)(?:-|$)');
+/// A build written after the version: the "-30-" in "v1.2.3-30-train" and the
+/// "-41" in "deck-1.0-41". Whatever follows it (a branch label) is not part of
+/// the number.
+final RegExp _dashBuild = RegExp(r'-(\d+)(?:-|$)');
 
 /// The version as it is written on screen: "v1.12.3" gives "1.12.3".
 String bareVersion(String text) {
@@ -162,10 +172,11 @@ String tagVersion(String tag) {
 /// The build a tag carries, or null when it carries none or the number cannot
 /// be read.
 ///
-/// Two shapes are published on this repository and both have to read:
-/// "v1.13.0+14" (the build after a plus, the pubspec's own form) and
-/// "v1.2.3-30-train" (the build after the version, then the branch the APK was
-/// built from). "v1.13.0" gives null: a release that names no build is build 0
+/// Three shapes are published on this repository and all have to read:
+/// "v1.13.0+14" (the build after a plus, the pubspec's own form), "v1.2.3-30-train"
+/// (the build after the version, then the branch the APK was built from) and
+/// "deck-1.0-41" (the shape the deck's releases carry: a label, the version,
+/// the build). "v1.13.0" gives null: a release that names no build is build 0
 /// and cannot claim to be ahead of a phone that has one.
 int? parseBuild(String text) {
   final s = text.trim();
@@ -177,11 +188,21 @@ int? parseBuild(String text) {
     if (n == null || n < 0) return null;
     return n;
   }
-  final match = _dashBuild.firstMatch(s);
+  // The build is the dash-number after the version, not the first dash-number
+  // in the string: "deck-1.0-41" has none before the version, and a tag that
+  // carried a year first would otherwise read the year as the build.
+  final int versionEnd = _versionSpanEnd(s);
+  final match = _dashBuild.firstMatch(s.substring(versionEnd));
   if (match == null) return null;
   final n = int.tryParse(match.group(1)!);
   if (n == null || n < 0) return null;
   return n;
+}
+
+/// Where the version in [text] ends, so the build is read from what follows it.
+int _versionSpanEnd(String text) {
+  final match = _dottedVersion.firstMatch(text) ?? _versionAtStart.firstMatch(text);
+  return match == null ? 0 : match.end;
 }
 
 /// Positive when [a] is a newer release than [b], zero when they are the same
