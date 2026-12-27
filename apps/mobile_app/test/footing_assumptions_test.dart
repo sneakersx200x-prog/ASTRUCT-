@@ -74,10 +74,9 @@ void main() {
     await tester.tap(find.text(tr('INPUTS')).first);
     await tester.pumpAndSettle();
 
-    final texts = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? '')
-        .toList();
+    // The third row is below the fold, and a list builds what it can see: the
+    // page is read the whole way down, not from one screenful.
+    final texts = await screenWords(tester);
     for (final label in [
       'Working space',
       'Blinding thickness',
@@ -109,10 +108,7 @@ void main() {
     await tester.tap(find.text(tr('INPUTS')).first);
     await tester.pumpAndSettle();
 
-    final texts = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((t) => t.data ?? '')
-        .toList();
+    final texts = await screenWords(tester);
     for (final cell in ['Inputs!C96', 'Inputs!C95', 'Inputs!C93']) {
       expect(texts.any((t) => t.contains(cell)), isTrue, reason: cell);
     }

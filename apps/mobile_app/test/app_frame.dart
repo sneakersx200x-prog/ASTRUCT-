@@ -208,6 +208,54 @@ void enterFootingInputs({
     ..setServiceRatio(ServiceRatio(ratio: ratio, raw: ratio, capped: false));
 }
 
+/// Everything a screen actually renders as words, in tree order.
+///
+/// One dump for every triage: a test that looks for a sentence and does not
+/// find it is answered by the question "is it on the screen at all", and the
+/// answer is cheaper to read than to reason about. Text, RichText and
+/// EditableText are all covered, because a note that is rendered as rich text
+/// is invisible to `find.byType(Text)` and that has already cost a run.
+/// Every word the screen is showing, top to bottom.
+///
+/// A list builds only what it can see, so one snapshot misses every row below
+/// the fold, and reading the page after a single deep scroll misses the rows
+/// scrolled past. This walks the scaffold's own list from the top in steps and
+/// unions what it finds: the whole page, not one screenful.
+Future<List<String>> screenWords(WidgetTester t) async {
+  final seen = <String>{};
+  void collect() {
+    for (final e in find.byType(Text).evaluate()) {
+      final w = e.widget as Text;
+      final s = w.data ?? w.textSpan?.toPlainText();
+      if (s != null && s.trim().isNotEmpty) seen.add(s);
+    }
+    for (final e in find.byType(RichText).evaluate()) {
+      final s = (e.widget as RichText).text.toPlainText();
+      if (s.trim().isNotEmpty) seen.add(s);
+    }
+    for (final e in find.byType(EditableText).evaluate()) {
+      final s = (e.widget as EditableText).controller.text;
+      if (s.trim().isNotEmpty) seen.add(s);
+    }
+  }
+
+  collect();
+  final list = find.descendant(
+    of: find.byType(ListView),
+    matching: find.byType(Scrollable),
+  );
+  if (list.evaluate().isEmpty) return seen.toList();
+  final scrollable = list.first;
+  for (var i = 0; i < 12; i++) {
+    final before = seen.length;
+    await t.drag(scrollable, const Offset(0, -400));
+    await t.pumpAndSettle();
+    collect();
+    if (seen.length == before) break;
+  }
+  return seen.toList();
+}
+
 /// The project's language, set the way the app sets it.
 ///
 /// A screen reads the language the APP is on, not the project's own key: a test

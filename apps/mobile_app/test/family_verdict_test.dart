@@ -116,7 +116,7 @@ void main() {
     expect(find.textContaining('CLEAN: 5'), findsOneWidget);
   });
 
-  testWidgets('the footings screen shows its family as PARTIAL, not WORKING', (
+  testWidgets('the footings screen shows its family as REVIEW, not WORKING', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -150,14 +150,15 @@ void main() {
     // The cover entry schedules the project's own save, and a timer still
     // pending when the test ends fails it. Let it fire before reading the sheet.
     await tester.pump(const Duration(seconds: 1));
-    // Every footing passes its bearing check and none has a verified model, so
-    // the family is OPEN. The badge prints the app's one word for that, PARTIAL:
-    // an element that disclaims its own model is not a working element. The
-    // counts line still says OPEN, because that is the class's own name.
+    // REVIEW, not PARTIAL: the bearing row carries a REVIEW of its own - it
+    // computes the pressure and says settlement is not checked - and REVIEW
+    // outranks OPEN in the family. PARTIAL is what the badge would say on a
+    // family whose rows are OPEN with no REVIEW among them, which is a state
+    // this screen no longer reaches while every row disclaims settlement.
     expect(
-      find.text('PARTIAL'),
+      find.text('REVIEW'),
       findsWidgets,
-      reason: 'every footing passes bearing and none has a verified model',
+      reason: 'the bearing row disclaims settlement, so the family is REVIEW',
     );
     // The counts strip is not on this screen; what matters is the word.
     expect(find.textContaining('footings'), findsWidgets);
