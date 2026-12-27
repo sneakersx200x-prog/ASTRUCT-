@@ -103,22 +103,40 @@ jobs:
   # The carried-over app tree. The same two steps as the deck and nothing else:
   # errors block, warnings are printed, then its own tests. It is here so a
   # patch written against this tree is answered by a run instead of by hope.
+  #
+  # The tree is not on every branch: deck-main is a different layout and has no
+  # apps/ at all, so the job asks whether the tree is there before it runs. A
+  # job that fails because a directory it was told to enter is absent says
+  # nothing about the code, and a red badge nobody can act on is how a real red
+  # one gets ignored. The step is skipped, and says so in the log.
   mobile_app:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: apps/mobile_app
     steps:
       - uses: actions/checkout@v4
+      - name: is the carried-over tree on this branch
+        id: have
+        run: |
+          if [ -f apps/mobile_app/pubspec.yaml ]; then
+            echo "present=1" >> "$GITHUB_OUTPUT"
+            echo "apps/mobile_app is on this branch: its tests will run."
+          else
+            echo "present=0" >> "$GITHUB_OUTPUT"
+            echo "apps/mobile_app is not on this branch: nothing to run here."
+          fi
       - uses: subosito/flutter-action@v2
+        if: steps.have.outputs.present == '1'
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: dependencies
+        if: steps.have.outputs.present == '1'
+        working-directory: apps/mobile_app
         run: flutter pub get
       - name: analyze
+        if: steps.have.outputs.present == '1'
+        working-directory: apps/mobile_app
         run: |
           set -euo pipefail
           flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1 || true
@@ -132,4 +150,6 @@ jobs:
             exit 1
           fi
       - name: the carried-over app's own tests
+        if: steps.have.outputs.present == '1'
+        working-directory: apps/mobile_app
         run: flutter test
