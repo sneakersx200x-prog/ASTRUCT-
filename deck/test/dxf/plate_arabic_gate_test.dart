@@ -13,6 +13,9 @@ import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/dxf/combined_footing_dxf.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
+import 'package:astruct/dxf/slab_dxf.dart';
+import 'package:astruct/engine/design/slab/slab_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 
@@ -180,6 +183,8 @@ void main() {
     RegExp(r'^Lc = '),
     RegExp(r'^CF1'), // the footing's marks
     RegExp(r'^PC1'), // the cap's mark and its dimensions
+    RegExp(r'^ECP 203-2025 · t = '), // the code and the grades: symbols
+    RegExp(r'^Solid slab panel — '), // the member's own name, handed in
     RegExp(r'^ECP 203-2025   ASTRUCT$'), // the code and the app's name
     RegExp(r'^COMBINED FOOTING CF1$'), // the view's label: the mark
     RegExp(r'^COMBINED FOOTING DETAILS$'), // the plate's title, data
@@ -316,6 +321,37 @@ void main() {
     ).texts;
   }
 
+
+  /// The slab's drawing, which has no plate of the set yet.
+  List<DxfText> arabicSlabDrawing() {
+    const inputs = SlabInputs(
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      barDiameter: 12,
+      thickness: 180,
+    );
+    final panel = designOneWayPanel(
+      spanM: 4.0,
+      otherSpanM: 8.0,
+      wu: 12.5,
+      fcu: inputs.fcu,
+      fy: inputs.fy,
+      thickness: inputs.thickness,
+      cover: inputs.cover,
+      barDiameter: inputs.barDiameter,
+      continuity: 1,
+    );
+    return readDxf(
+      SlabDxf.document(
+        project: Project(name: 'Building A'),
+        inputs: inputs,
+        panel: panel,
+        lang: 'ar',
+      ).toDxf(),
+    ).texts;
+  }
+
   /// The English on one Arabic plate against its baseline: a line added fails,
   /// a line that has been translated fails too, so the list can only shrink.
   void holdToBaseline(List<DxfText> texts, String baselinePath) {
@@ -392,5 +428,11 @@ void main() {
       () {
     holdToBaseline(arabicPileCapDrawing(),
         'test/dxf/plate_arabic_baseline_pilecap.txt');
+  });
+
+  test('the Arabic slab drawing carries no English the allowlist does not name',
+      () {
+    holdToBaseline(arabicSlabDrawing(),
+        'test/dxf/plate_arabic_baseline_slab.txt');
   });
 }

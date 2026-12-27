@@ -1861,6 +1861,16 @@ const Map<String, String> _ar = {
   // are already in this file for the walls' rows; these are the four headers,
   // the word for a row with no number, and the steel line.
   'MARK': 'العلامة',
+  // The slab's drawing.
+  'BOTTOM Ø{0} @ {1} c/c': 'سفلي Ø{0} كل {1}',
+  'TOP Ø{0} @ {1} c/c': 'علوي Ø{0} كل {1}',
+  'TOP: none required': 'علوي: مفيش مطلوب',
+  'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m':
+      'الغطاء {0} mm · As+ {1} mm2/m · As- {2} mm2/m',
+  'DETAIL: {0} mm of {1} mm shown · scale 1:{2} · dimensions in mm':
+      'تفصيلة: {0} mm من {1} mm مرسومة · مقياس 1:{2} · الأبعاد بالمليمتر',
+  'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa':
+      'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa',
   // The pile cap's rows.
   'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
   'BARS: {0} Ø{1} @ {2}   ({3} of {4} drawn at 1:{5})':
