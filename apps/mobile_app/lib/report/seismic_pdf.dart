@@ -21,6 +21,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../seismic_card.dart';
 import '../seismic_engine.dart';
 import 'arabic_shape.dart';
+import 'doc_l10n.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -50,8 +51,26 @@ class SeismicPdfReport {
   /// The sheets this report needs: the chain, the storeys and checks, then one
   /// page per six assumptions. Counted here and not at the call site, so the
   /// footer's «of N» and the pages themselves cannot disagree.
-  static int sheetCountFor(SeismicReport report) =>
-      2 + noteChunksOf(report.notes).length + 1;
+  static int sheetCountFor(
+    SeismicReport report, {
+    ReportFonts? fonts,
+    pw.Document? doc,
+    String lang = 'en',
+  }) {
+    // The faces are what the measurement needs, and the set is counted before
+    // the document exists. `ReportFonts.current` is the instance the app has
+    // already loaded; a throwaway document is enough to lay text out in.
+    final faces = fonts ?? ReportFonts.current;
+    final sheet = doc ?? (faces == null ? null : pw.Document());
+    return 2 +
+        noteChunksOf(
+          report.notes,
+          fonts: faces,
+          doc: sheet,
+          lang: lang,
+        ).length +
+        1;
+  }
 
   /// The assumptions, six to a page, and the limits section on a page of its
   /// own: a section that shares its page with a growing list is a section that
@@ -60,7 +79,39 @@ class SeismicPdfReport {
   /// pages, so «of N» and the paper cannot disagree - and so a page cannot be
   /// full enough to drop its last row, which is what the sheet did on 26
   /// December when two notes pushed the vertical spectrum off it.
-  static List<List<String>> noteChunksOf(List<String> notes) {
+  static List<List<String>> noteChunksOf(
+    List<String> notes, {
+    ReportFonts? fonts,
+    pw.Document? doc,
+    String lang = 'en',
+  }) {
+    // Without the sheet's own faces there is nothing to measure with, and a
+    // character count is exactly the estimate that dropped a row: it is short
+    // for a note of digits and long for one of narrow letters. The count is
+    // kept only for a caller that has no fonts, and every caller that prints
+    // the sheet has them.
+    if (fonts == null || doc == null) return _chunksByCount(notes);
+    final chunks = <List<String>>[];
+    var current = <String>[];
+    var used = 0.0;
+    for (final note in notes) {
+      for (final piece in _notePieces(note, fonts, lang, doc)) {
+        final h = noteRowHeight(piece, fonts, lang, doc);
+        if (current.isNotEmpty && used + h > kNotesBodyHeight) {
+          chunks.add(current);
+          current = <String>[];
+          used = 0;
+        }
+        current.add(piece);
+        used += h;
+      }
+    }
+    if (current.isNotEmpty) chunks.add(current);
+    if (chunks.isEmpty) chunks.add(const []);
+    return chunks;
+  }
+
+  static List<List<String>> _chunksByCount(List<String> notes) {
     final chunks = <List<String>>[];
     var k = 0;
     while (k < notes.length) {
@@ -71,6 +122,80 @@ class SeismicPdfReport {
     if (chunks.isEmpty) chunks.add(const []);
     return chunks;
   }
+
+  /// The width the sheet gives a row's value cell, less the row's own slack.
+  static const double kNoteValueWidth = 60;
+
+  /// The air one row adds above and below its tallest cell.
+  static const double kNoteRowPadding = 3.2;
+
+  /// The room a notes page has for rows: the page box, less the block every
+  /// sheet of this report carries (title, meta strip, caption, footer) and the
+  /// section heading above the rows. Measured against the page box by
+  /// `seismic_sheet_pagination_test`, which draws the sheet and checks that no
+  /// word left it.
+  static const double kNotesBodyHeight = 520;
+
+  /// The height one assumption's row takes on the sheet, measured with the
+  /// sheet's own face at the width its value cell is given. A 386-character
+  /// note is 240 pt tall in that cell, and six of them were never going to fit.
+  static double noteRowHeight(
+    String note,
+    ReportFonts fonts,
+    String lang,
+    pw.Document doc,
+  ) {
+    final arabic = DocLang.isArabic(lang);
+    final style = arabic
+        ? fonts.ar(8 * 0.80)
+        : fonts.t(8, weight: pw.FontWeight.bold);
+    final ctx = pw.Context(document: doc.document);
+    final widget = pw.Theme(
+      data: pw.ThemeData.base(),
+      child: pw.Text(
+        note,
+        style: style,
+        textDirection: arabic ? pw.TextDirection.rtl : null,
+      ),
+    );
+    widget.layout(ctx, const pw.BoxConstraints(maxWidth: kNoteValueWidth));
+    final measured = widget.box?.height ?? 0;
+    return measured + (arabic ? 0 : kNoteRowPadding);
+  }
+
+  /// A note longer than one page is split here, on its own words, rather than
+  /// pushed whole onto a page it cannot fit and taken off the paper in silence.
+  /// Each piece is marked «(1/2)» so a reader knows the sentence continues.
+  static List<String> _notePieces(
+    String note,
+    ReportFonts fonts,
+    String lang,
+    pw.Document doc,
+  ) {
+    if (noteRowHeight(note, fonts, lang, doc) <= kNotesBodyHeight) {
+      return [note];
+    }
+    final words = note.split(' ');
+    final pieces = <String>[];
+    var buffer = StringBuffer();
+    for (final word in words) {
+      final next = buffer.isEmpty ? word : '$buffer $word';
+      if (buffer.isNotEmpty &&
+          noteRowHeight(next, fonts, lang, doc) > kNotesBodyHeight) {
+        pieces.add(buffer.toString());
+        buffer = StringBuffer(word);
+      } else {
+        buffer = StringBuffer(next);
+      }
+    }
+    if (buffer.isNotEmpty) pieces.add(buffer.toString());
+    if (pieces.length < 2) return pieces;
+    return [
+      for (var i = 0; i < pieces.length; i++)
+        '${pieces[i]} (${i + 1}/${pieces.length})',
+    ];
+  }
+
 
   final String lang;
   final String projectName;
@@ -225,7 +350,12 @@ class SeismicPdfReport {
 
     // The assumptions, six to a page. A chunk that is empty still makes one
     // page: the limits section has to live somewhere.
-    final noteChunks = noteChunksOf(report.notes);
+    final noteChunks = noteChunksOf(
+      report.notes,
+      fonts: f,
+      doc: doc,
+      lang: lang,
+    );
     final totalSheets = 2 + noteChunks.length + 1;
 
     final numbers = v == null

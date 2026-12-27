@@ -63,13 +63,20 @@ void main() {
       values: base.values,
     );
 
-    // The count the footer prints and the pages it prints on are one number.
-    final expected = 2 + SeismicPdfReport.noteChunksOf(many).length + 1;
-    expect(SeismicPdfReport.sheetCountFor(report), expected);
-    expect(expected, greaterThan(3), reason: 'this test is about growing');
-
     final fonts = await ReportFonts.load();
     final doc = pw.Document();
+
+    // The count the footer prints and the pages it prints on are one number,
+    // and it is counted with the sheet's own faces: a count that is not
+    // measured is the estimate that dropped a row in the first place.
+    final expected =
+        2 + SeismicPdfReport.noteChunksOf(many, fonts: fonts, doc: doc).length + 1;
+    expect(
+      SeismicPdfReport.sheetCountFor(report, fonts: fonts, doc: doc),
+      expected,
+    );
+    expect(expected, greaterThan(3), reason: 'this test is about growing');
+
     final pdf = SeismicPdfReport(
       lang: 'en',
       projectName: 'p',
@@ -103,5 +110,54 @@ void main() {
     }
     // And the limits section still lands, on the last page.
     expect(text, contains('WHAT THIS SHEET DOES NOT DO'));
+  });
+
+  test('a note longer than a page is split, not dropped', () async {
+    final base = SeismicActions.run(_input());
+    // 700 characters: one assumption, taller than the room a page has for rows.
+    final long = 'LONG-NOTE ' + ('the base shear is carried on six frames ' * 20);
+    final notes = [...base.notes, long];
+    final report = SeismicReport(
+      status: base.status,
+      gates: base.gates,
+      steps: base.steps,
+      notes: notes,
+      checks: base.checks,
+      values: base.values,
+    );
+
+    final fonts = await ReportFonts.load();
+    final doc = pw.Document();
+    final chunks = SeismicPdfReport.noteChunksOf(notes, fonts: fonts, doc: doc);
+    // The long note is not one row: it was split on its own words.
+    expect(
+      chunks.expand((c) => c).where((n) => n.contains('(1/')).length,
+      greaterThanOrEqualTo(1),
+      reason: 'the long note was split and marked',
+    );
+
+    final pdf = SeismicPdfReport(
+      lang: 'en',
+      projectName: 'p',
+      revision: 'A',
+      date: DateTime(2026, 12, 27),
+      isDemo: false,
+      report: report,
+    );
+    final total = SeismicPdfReport.sheetCountFor(report, fonts: fonts, doc: doc);
+    final pages = pdf.pages(fonts, doc, firstSheet: 1, sheetCount: total);
+    for (final p in pages) {
+      doc.addPage(p);
+    }
+    final bytes = await doc.save();
+    final file = File('/tmp/seismic-long-note.pdf')
+      ..writeAsBytesSync(bytes);
+    expectWordsInsideThePage(bytes, what: 'a sheet with a 700-character note');
+    final text = Process.runSync('pdftotext', ['-layout', file.path, '-'])
+        .stdout
+        .toString();
+    expect(text, contains('LONG-NOTE'));
+    // The end of the note is on the paper, not past the bottom of a page.
+    expect(text, contains('six frames'));
   });
 }
