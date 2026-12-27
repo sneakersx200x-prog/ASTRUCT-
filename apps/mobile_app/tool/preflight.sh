@@ -128,6 +128,13 @@ step tests-alone bash tool/tests_alone.sh
 # the suite and fails alone.
 step test-state python3 tool/test_state.py
 step row-sources python3 tool/row_sources.py --check lib/walls_screen.dart
+# Every file name the docs write in backticks has to be a file, or the line
+# has to say it is not there. A doc told the reader that a 201 chapter-8
+# index was in the repository and no such file ever was: the docs are not
+# the app, so no test could see it. Run against a ghost name too, so the
+# gate is shown failing rather than assumed to work.
+step docs-refs python3 tool/docs_refs.py
+step docs-refs-selftest python3 tool/docs_refs.py --selftest
 # The register of everything the app carries, and the proof of each. This is the
 # guard for «مش عايز حاجة من اللي عملناها تضيع»: a capability that loses its test,
 # or a screen that loses its way in, fails here instead of being noticed later.

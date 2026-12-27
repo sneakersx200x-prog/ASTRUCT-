@@ -4,6 +4,9 @@
 > **السبب مقروء من ملحق ٣ (الرموز): `a` عندها ٧ معانٍ في صفحة واحدة (م-٣-١) · `A` و`A_i` بمعنيين لكل منهما · `k` بثلاثة معانٍ (`k` = ارتفاع فعّال · معامل نهايات الحائط · **معامل احتكاك** في سابقة الإجهاد م-٢-١) · `α` بمعنيين (مؤشر الإزاحة ٦-٣١ · نسبة الجساءة ٦-٣٥).**
 > **كل متغير لازم يوصف الحالة، وممنوع قيمة افتراضية.**
 
+> **قاعدة تانية: كل اسم ملف في الدوكس لازم يكون موجود، أو مكتوب جنبه إنه مش موجود.**
+> **الحارس: `tool/docs_refs.py` في `preflight.sh` وفي جوب البوابة.**
+
 
 ## حالة البنود — تلات أرقام (بطلب المدير ٢٤ ديسمبر ٠١:٢٧)
 
@@ -308,7 +311,7 @@ numbers: [GuideNumber('٠٫٥٠٪', 'الحد الأدنى الكلي من A_cre
 
 **الناقص عند جهة التطبيق — ومش هكتبه لأنه Dart مش أقدر أترجمه:**
 1. **هيدر `Punch` في `tools/gen_guides.py`:** مفتاح `'punch'` في `HEADERS`، فيه `enum PunchStepStatus { missing, sheetOnly, inApp, assumption, notRead }` و`class PunchClause(ref, page)` و`class PunchGuideStep` بنفس حقول باقي الخطوات: `id, key, n, title, check, cell?, note?, clauses, status, numbers, eq?`.
-2. **بلوك في `main()`** زي بلوك الحوائط: `--punching`, و`emit_steps(d['steps'], 'PunchGuideStep', 'PunchStepStatus', 'punchingGuideSteps')`، وملف الخرج `punching_guide.dart`.
+2. **بلوك في `main()`** زي بلوك الحوائط: `--punching`, و`emit_steps(d['steps'], 'PunchGuideStep', 'PunchStepStatus', 'punchingGuideSteps')`، وملف الخرج `punching_guide.dart` — **مش موجود** لسه، بيتولّد من السكربت.
 3. **الشاشة:** `punching_screen.dart` تقرا `punchingGuideSteps` زي `wall_guide_screen`.
 
 **⚠️ و`gen_guides.py` بيرفض يشتغل من غير `dart` على الـPATH** («the generated file would fail the app format gate») — ودي حماية صح، بس معناها إن التوليد لازم يحصل في بيئة فيها SDK.

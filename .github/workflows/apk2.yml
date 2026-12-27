@@ -469,6 +469,15 @@ jobs:
       - name: every test file resets the shared state it touches
         run: python3 tool/test_state.py
 
+      # A name in the docs that no file answers to: the reader was told a 201
+      # chapter-8 index was in the repository and it never was. The docs are not
+      # the app, so only this step can see it.
+      - name: every file name the docs write is a file
+        run: python3 tool/docs_refs.py
+
+      - name: the docs-name gate, checked against its own failures
+        run: python3 tool/docs_refs.py --selftest
+
       - name: the capability register
         run: python3 tool/capability_gate.py
 

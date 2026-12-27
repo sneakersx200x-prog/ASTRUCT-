@@ -50,8 +50,7 @@ table label the checker reads as a clause.
 
 203's chapter 8 is quality control, not seismic. A `8-…` number must be read
 against the book it comes from: `docs/clause-index-ch8.tsv` covers 203.
-**There is no 201 index in this repository** — no `clause-index-ch8-201.tsv`
-exists, so an `8-…` number against 201 is settled on the page, not here.
+**There is no 201 index in this repository**: no `clause-index-ch8-201.tsv` exists, so an `8-…` number against 201 is settled on the page, not here.
 The same shape of number, two books.
 
 ## One number that is a trap, not a gap
