@@ -34,6 +34,20 @@ const _debt = <String, int>{
   'lib/seismic_screen.dart': 1,
 };
 
+
+/// Source text and compiled text are not the same string: a literal written
+/// `\u2212` in a screen compiles to `−`, and the dictionary may hold either
+/// spelling. Direction marks are invisible in a diff too. Both sides go through
+/// this before they are compared, so the guard measures the key the app builds
+/// and not the way the file happens to spell it.
+String _decode(String s) {
+  var out = s.replaceAllMapped(
+    RegExp(r'\\u([0-9a-fA-F]{4})'),
+    (m) => String.fromCharCode(int.parse(m.group(1)!, radix: 16)),
+  );
+  return out.replaceAll(RegExp('[\u200e\u200f\u202a-\u202e\u2066-\u2069]'), '');
+}
+
 /// The keys the dictionary holds, read out of its own source.
 Set<String> _dictionaryKeys() {
   final src = File('lib/l10n.dart').readAsStringSync();
@@ -41,10 +55,10 @@ Set<String> _dictionaryKeys() {
   final single = RegExp(r"^  '((?:[^'\\]|\\.)*)':", multiLine: true);
   final double_ = RegExp(r'^  "((?:[^"\\]|\\.)*)":', multiLine: true);
   for (final m in single.allMatches(src)) {
-    keys.add(m.group(1)!.replaceAll(r"\'", "'"));
+    keys.add(_decode(m.group(1)!.replaceAll(r"\'", "'")));
   }
   for (final m in double_.allMatches(src)) {
-    keys.add(m.group(1)!.replaceAll(r'\"', '"'));
+    keys.add(_decode(m.group(1)!.replaceAll(r'\"', '"')));
   }
   return keys;
 }
@@ -60,7 +74,7 @@ List<String> _askedFor(String src) {
   final out = <String>[];
   for (final m in call.allMatches(src)) {
     final parts = literal.allMatches(m.group(2)!).map((p) => p.group(1)!);
-    out.add(parts.join().replaceAll(r"\'", "'"));
+    out.add(_decode(parts.join().replaceAll(r"\'", "'")));
   }
   return out;
 }
@@ -93,5 +107,15 @@ void main() {
           'A key that is not in the dictionary is an English sentence on an '
           'Arabic screen, and nothing says so.\n${problems.join('\n')}',
     );
+  });
+
+  test('an escape in the screen and the real character in the dictionary are '
+      'the same key', () {
+    const fromScreen = r'instrument height \u2212 reading';
+    const fromDictionary = 'instrument height \u2212 reading';
+    expect(fromScreen, isNot(equals(fromDictionary)),
+        reason: 'the two spellings differ as source text');
+    expect(_decode(fromScreen), equals(_decode(fromDictionary)),
+        reason: 'and they are one key once both sides are decoded');
   });
 }
