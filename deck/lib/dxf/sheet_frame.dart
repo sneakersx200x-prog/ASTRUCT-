@@ -462,9 +462,11 @@ class SheetFrame {
     return [
       for (var i = 0; i < notes.length; i++)
         ...wrap(
-          // Only a line that is Arabic needs the isolation: an English note is
-          // read left to right already, and marks in it are marks in the text.
-          '${i + 1}. ${_bothLanguages ? isolateLatin(language.say(notes[i], [number])) : language.say(notes[i], [number])}',
+          // No isolation marks in the line: a note is written so that nothing in
+          // it needs a reader's bidi to be right - a Latin symbol stands in
+          // brackets at the end of its clause - and a control character in the
+          // text is a character some renderer will try to draw.
+          '${i + 1}. ${language.say(notes[i], [number])}',
           maxChars,
         ),
     ];

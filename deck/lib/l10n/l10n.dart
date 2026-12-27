@@ -4668,7 +4668,10 @@ const Map<String, String> _ar = {
   'All dimensions in millimetres unless stated otherwise.':
       'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
   'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.':
-      'رتبة الخرسانة f_cu = 30 ن/مم²، والحديد f_y = 400 ن/مم2.',
+      // No equation inside an Arabic sentence: the symbol stands in brackets at
+      // the end of its clause and the value and the unit are Arabic before it.
+      // Nothing here needs a reader's bidi to be right.
+      'رتبة الخرسانة 30 نيوتن/مم² (f_cu)، والحديد 400 نيوتن/مم² (f_y).',
   'Bar marks refer to the schedule on the right of this sheet.':
       'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.',
 
