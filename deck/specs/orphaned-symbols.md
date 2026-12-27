@@ -245,3 +245,29 @@ is missing - the same shape the thickness rows already use. The test to write
 with it: a 5.00 x 6.00 m panel under a stated load shows steel in both
 directions as numbers, and a panel with no live load says which input is
 missing instead of showing a steel area of zero.
+
+## Correction, and the two that are now called
+
+The first pass counted a symbol as a defect when its *feature directory* had a
+screen. For `foundation` that screen is `pile_cap_screen`, and a pile cap is not
+a footing: the screen imports `pile_cap_engine` and designs a cap, and nothing
+on it is a footing. So the four foundation symbols below are not defects - they
+are waiting for a footings screen that does not exist yet:
+
+    footingsForModel, bearingA2FromSpread,
+    combinedFootingRigidityChecks, fencePadChecks
+
+Two of the eight are now called, from the slab screen:
+
+- `designTwoWaySolid`, through `twoWayPanelFromModel` (spans from the grid, load
+  from the chain, continuity from the panel's place in it);
+- `designOneWayPanel`, the same way for a bay more than twice as long as it is
+  wide;
+- `slabAnchorage` comes with the two-way panel: the bars' anchorage length is
+  shown beside the steel.
+
+`slabSelfWeight` is not a missing call but a missing input: `SlabSelfInputs`
+takes a `SlabKind`, and the model computes the slab's own weight as thickness x
+density, which is the solid case only. A hollow-block floor 250 mm deep does not
+weigh what a solid 250 mm slab weighs, so the kind belongs on the slab screen
+before the weight can come from that function.
