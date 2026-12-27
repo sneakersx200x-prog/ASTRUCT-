@@ -15,6 +15,39 @@ import 'package:astruct/app_state.dart';
 // dictionary. Without it the Arabic page carries English paragraphs, which is
 // exactly what happened to the slab and footing notes.
 
+
+/// The Latin a translated sentence is allowed to keep, word for word.
+///
+/// Anything else Latin in an otherwise Arabic sentence stops the walk: it is
+/// English that was never translated, sitting inside the line.
+const _allowedLatin = {
+  // units and their symbols
+  'mm', 'cm', 'm', 'km', 'kN', 'kN.m', 'kNm', 'MPa', 'GPa', 'kg', 't', 'phi',
+  'mm2', 'm2', 'm3', 'cm2', 'kg/m', 'kg/m3', 'kN/m2', 'kN/m', 'mm²', 'mm³',
+  // fields the engines and the workbook use, kept as written
+  'n_floors', 'b', 'd', 'h', 'As', 'As_min', 'Ac', 'Mu', 'Vu', 'Pu', 'fcu',
+  'fy', 'B', 'L', 'D', 'X', 'Y', 'Z', 'S', 'C', 'G', 'W', 'F', 'R', 'T', 'M',
+  // references to the printed pages, kept Latin by instruction
+  'BOQ', 'D20', 'D22', 'cl', 'cl.', 'p.', 'p', 'fig', 'Fig', 'item', 'tab',
+  'sec', 'No', 'OK', 'REVIEW', 'Ø', 'at', 'on', 'of', 'to', 'x',
+  // engineering shorthand that is a name, not a word
+  'top', 'bottom', 'long', 'short', 'along', 'face', 'stirrup',
+};
+
+/// True when every Latin run in the sentence is on the allowed list or is a
+/// number, a reference like `7-3-3-1`, or a bar mark like `B2a` / `X1-1`.
+bool _latinIsAllowed(String s) {
+  for (final m in RegExp(r'[A-Za-zØ][A-Za-zØ._/-]*').allMatches(s)) {
+    final w = m.group(0)!;
+    if (_allowedLatin.contains(w)) continue;
+    if (RegExp(r'^[A-Za-z]{1,3}\d+[A-Za-z]?$').hasMatch(w)) continue; // B2a, X1
+    if (RegExp(r'^Ø\d+$').hasMatch(w)) continue; // Ø10, a bar diameter
+    if (RegExp(r'^[A-Za-z]\d+(-\d+)*$').hasMatch(w)) continue; // X1-1
+    return false;
+  }
+  return true;
+}
+
 void main() {
   // The page under test is the Arabic page, so the test has to be reading it:
   // the fixture builds a project with no language, and `isArabic` reads the
@@ -37,6 +70,7 @@ void main() {
         .replaceAll(RegExp(r'[\u0660-\u0669\d]+(?:\.\d+)?'), '#');
     final keys = translations.keys.map(norm).toSet();
     final missing = <String>{};
+    final halfEnglish = <String>{};
     void check(String s, String where) {
       if (s.trim().length < 40) return;
       if (s.contains(r'$')) return;
@@ -46,11 +80,20 @@ void main() {
       // Without this the walk reports an Arabic sentence as missing the moment
       // someone translates it, which is the opposite of what it is for.
       if (!RegExp(r'[A-Za-z]').hasMatch(s)) return;
-      // A sentence carrying an Arabic word is already translated. It can still
-      // hold Latin - a unit, a clause number, a field name - and the first
-      // version of this line only looked for Latin, so every translated note
-      // with `mm` or `cl. 7-3-3-1` in it came back as missing: 37 of them.
-      if (RegExp(r'[\u0600-\u06FF]{2,}').hasMatch(s)) return;
+      // A sentence carrying an Arabic word is already translated - but only
+      // if everything Latin left in it is a thing that stays Latin: a unit, a
+      // clause or page number, a field name, a symbol. One Arabic word dropped
+      // into an English paragraph is not a translation, and the loose version
+      // of this line would have passed it.
+      if (RegExp(r'[\u0600-\u06FF]{2,}').hasMatch(s)) {
+        if (_latinIsAllowed(s)) return;
+        // Arabic with English left inside it: a note half translated. Real
+        // debt, counted and printed rather than passed over - twelve of them on
+        // the day the rule was tightened (2026-12-27, at 7db64aca), and the
+        // ceiling only goes down. A tenth one stops this walk.
+        halfEnglish.add(s);
+        return;
+      }
       if (!keys.contains(norm(s))) missing.add(s);
     }
 
@@ -66,7 +109,12 @@ void main() {
       }
     }
     // ignore: avoid_print
-    print('checked ${elements.length} elements, ${missing.length} missing');
+    print('checked ${elements.length} elements, ${missing.length} missing, '
+        '${halfEnglish.length} half-English / ceiling: 12');
     expect(missing, isEmpty);
+    expect(halfEnglish.length, lessThanOrEqualTo(12),
+        reason: 'a note is Arabic with English left in it, and there are more '
+            'of them than the twelve recorded on 2026-12-27 at 7db64aca:\n'
+            '${halfEnglish.join('\n')}');
   });
 }

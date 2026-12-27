@@ -2495,7 +2495,7 @@ const Map<String, String> _ar = {
   'Seismic actions on the foundations': 'القوى الزلزالية على الأساسات',
   'No seismic force reaches a footing, a combined footing or a pile cap: the loads engine carries no seismic case, so those elements are designed on gravity alone. The combination exists in the engine and nothing feeds it.': 'مفيش قوة زلزالية بتوصل لقاعدة ولا قاعدة مشتركة ولا هامة خوازيق: محرك الأحمال مافيهوش حالة زلزالية، فالعناصر دي بتتصمم على الجاذبية بس. التركيبة موجودة في المحرك ومفيش حاجة بتغذيها.',
   'The vertical spectrum': 'الطيف الرأسي',
-  'The vertical spectrum has its own table, T_C 0.15 s and a factor of 3.0 against the horizontal 0.25-0.6 and 2.5. It is not computed on this page.': 'الطيف الرأسي له جدوله الخاص: T_C = 0.15 ث ومعامل 3.0 مقابل 0.25–0.6 و2.5 للأفقي. مش بيتحسب في الصفحة دي.',
+  'The vertical spectrum has its own table, T_C 0.15 s and a factor of 3.0 against the horizontal 0.25-0.6 and 2.5. It is not computed on this page.': 'الطيف الرأسي له جدوله الخاص: T_C = 0.15 ث ومعامل 3.0 مقابل من 0.25 إلى 0.6 و2.5 للأفقي. مش بيتحسب في الصفحة دي.',
   'The multimodal method': 'التحليل متعدد الأنماط',
   'An irregular building is refused above, and the method the chapter sends it to is not implemented, so it gets no base shear here.': 'المبنى غير المنتظم مرفوض فوق، والطريقة اللي الباب بيحوله لها مش منفّذة، فمفيش قص قاعدي ليه هنا.',
   'The P-Delta analysis': 'تحليل (P-Δ)',
