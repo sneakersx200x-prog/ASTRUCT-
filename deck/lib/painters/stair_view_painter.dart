@@ -28,6 +28,7 @@ import '../dxf/sheet_fit.dart';
 import '../engine/design/stair/stair_drawings.dart';
 import '../theme/tokens.dart';
 import 'draw_utils.dart';
+import 'draw_leader.dart';
 import 'text_direction.dart';
 import 'drawing_scale.dart';
 
@@ -536,7 +537,7 @@ class StairViewPainter extends CustomPainter {
 
     final String? scaleLabel = paper?.scaleLabel;
     if (scaleLabel != null) {
-      drawText(
+      drawSheetText(
         canvas,
         scaleLabel,
         Offset(_size.width - edge, _size.height - edge),
@@ -1044,7 +1045,7 @@ class StairViewPainter extends CustomPainter {
     paintedLabelRects.add(placed);
     paintedLabelTexts.add(text);
     _see(placed);
-    drawText(
+    drawSheetText(
       canvas,
       text,
       pulled,
