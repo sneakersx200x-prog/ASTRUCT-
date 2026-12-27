@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///     digit, which is the half that prints as a broken line on an English
 ///     screen, and a pair with no Arabic half at all.
 const _converted = [
+  'lib/seismic_engine.dart',
   'lib/slab_engine.dart',
   'lib/influence/truss_custom.dart',
   'lib/influence/frame_model.dart',
@@ -31,6 +32,22 @@ const _converted = [
 // Counted outside pairs: a pair carries both languages and is not debt.
 // 27 Dec: the count moved from literals-in-the-file to literals-outside-a-pair,
 // which is the number that actually falls when an engine is converted.
+/// Arabic that sits inside a `pickText` pair. It is not the debt the first
+/// map measures - it is debt deferred: the file still holds the sentence, so
+/// the end state (an engine with no Arabic in it at all) is not reached until
+/// the pair becomes a key in the dictionary. Counted here so it cannot be
+/// forgotten, and it comes down with the migration, not with the writing.
+const _paired = <String, int>{
+  'lib/influence/frame_model.dart': 12,
+  'lib/influence/frame_system.dart': 47,
+  'lib/influence/truss_custom.dart': 19,
+  // 143 on 27 Dec: the writing pass moved five bare sentences into pairs, which
+  // is what raises this number; the migration to dictionary keys is what lowers
+  // it, and it goes to zero with the rest.
+  'lib/seismic_engine.dart': 143,
+  'lib/slab_engine.dart': 21,
+};
+
 const _debt = <String, int>{
   'lib/aggregate_engine.dart': 134,
   'lib/beam_engine.dart': 5,
@@ -52,7 +69,6 @@ const _debt = <String, int>{
   // when the eleven system names moved to the dictionary. It only goes down - a
   // guard that is red at its base cannot report the growth it exists to catch.
   // todo-01MATJYK5YT2FTPK5EY2R3BNK6
-  'lib/seismic_engine.dart': 18,
   'lib/torsion_engine.dart': 0,
   'lib/wall_engine.dart': 15,
   // 143 -> 138 on 2026-12-27: the two clause 6-8-3-2 notes now go through the
@@ -198,23 +214,34 @@ void main() {
       final pairs = _pairs(src);
       final bare = _withoutPairs(src, pairs);
 
+      // The two numbers, printed for every engine on every run: what is left to
+      // write (bare), and what sits inside a pair waiting to move into the
+      // dictionary (paired). Both have to reach zero; a number that is not
+      // printed is a number nobody is bringing down.
+      int countOf(String text) => _arabicLiteral.allMatches(text).where((m) {
+        // The clause's own item letter is a reference, not a sentence.
+        final t = m.group(0)!.replaceAll(RegExp(r'[أبجد]'), '');
+        return _arabic.hasMatch(t);
+      }).length;
+      final count = countOf(bare);
+      final paired = countOf(src) - count;
+      // ignore: avoid_print
+      print('$path: bare=$count paired=$paired');
+
       if (_converted.contains(path)) {
-        for (final m in _arabicLiteral.allMatches(bare)) {
-          final text = m.group(0)!;
+        if (count > 0) {
+          problems.add('$path: a converted engine holds $count Arabic '
+              'sentences outside a pair');
+        }
+        final pairedCeiling = _paired[path] ?? 0;
+        if (paired > pairedCeiling) {
           problems.add(
-            '$path: Arabic outside a pair - '
-            '${text.substring(0, text.length.clamp(0, 60))}',
+            '$path: $paired Arabic sentences sit inside a pair, the ceiling is '
+            '$pairedCeiling - a pair is debt deferred, and it moves into the '
+            'dictionary, not into a second pair',
           );
         }
       } else {
-        // The debt is the Arabic that has no twin yet. A pair carries both
-        // languages and is the direction the file is going, so it is not debt:
-        // counting it kept the number flat while the work moved forward.
-        final count = _arabicLiteral.allMatches(bare).where((m) {
-          // The clause's own item letter is a reference, not a sentence.
-          final t = m.group(0)!.replaceAll(RegExp(r'[أبجد]'), '');
-          return _arabic.hasMatch(t);
-        }).length;
         final ceiling = _debt[path] ?? 0;
         if (count > ceiling) {
           problems.add(

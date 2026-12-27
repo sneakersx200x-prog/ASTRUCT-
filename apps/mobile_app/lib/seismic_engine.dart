@@ -1535,7 +1535,10 @@ extension SeismicRun on SeismicActions {
     }
     need(
       i.use != null,
-      'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+      pickText(
+            'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+            'Structure type (residential / public / long-period) - feeds ψ_EI, α and γ_I',
+          ),
       'table 8-7',
       'p.134',
     );
@@ -1577,8 +1580,11 @@ extension SeismicRun on SeismicActions {
             'The period must carry more than 90% of the participating mass',
           ),
           message:
-              'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
+              pickText(
+            'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
               'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.',
+            'The participating mass is ${_pct(massRatio)} - under the 90% asked for. This period is not admissible, and every number after it is wrong however right it is.',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);
@@ -1863,8 +1869,11 @@ extension SeismicRun on SeismicActions {
             'T from the analysis may not exceed 1.2 x the (B-1) value',
           ),
             message:
-                'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
+                pickText(
+            'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
                 '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.',
+            'The period from the analysis ${_n(ta, 4)} s is over the cap 1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} s - refused by the text.',
+          ),
           ),
         );
         return stop(SeismicStatus.refused);
@@ -1964,8 +1973,11 @@ extension SeismicRun on SeismicActions {
         ),
       );
       notes.add(
-        'الملحق (8-ج) ص.158 (كود ٢٠١) — T > T_B: S_d = ${_g(annexPoint.sd)}، '
+        pickText(
+            'الملحق (8-ج) ص.158 (كود ٢٠١) — T > T_B: S_d = ${_g(annexPoint.sd)}، '
         'والطيف نفسه من 8-4-2-5 (${_g(sd.sd)}). اللي بيتغير مصدر الزمن.',
+            'Annex (8-C) p.158 (ECP 201) - T > T_B: S_d = ${_g(annexPoint.sd)}, and the spectrum itself from 8-4-2-5 (${_g(sd.sd)}). What changes is the source of the period.',
+          ),
       );
       if (difference > 1e-9) {
         sd = annexPoint;
@@ -2141,7 +2153,10 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-8-2-2',
           page: 'p.150',
-          printed: 'θ = P_tot d_r / (V_tot h) لكل الأدوار',
+          printed: pickText(
+            'θ = P_tot d_r / (V_tot h) لكل الأدوار',
+            'θ = P_tot d_r / (V_tot h) for every storey',
+          ),
           message:
               pickText(
             'الإزاحة المرنة لكل دور (d_e) مش مدخلة، فـθ مش محسوب. '
@@ -2181,7 +2196,10 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-8-2-2',
           page: 'p.151',
-          printed: 'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
+          printed: pickText(
+            'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
+            'For 0.20 < θ ≤ 0.30 the analysis has to be a (P-Δ) one',
+          ),
           message:
               pickText(
             'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
@@ -2487,9 +2505,12 @@ extension SeismicRun on SeismicActions {
       steps.add(
         SeismicStep(
           'se',
-          'S_e(T₁) = ${_g(elastic.sd)} — المعادلة (${elastic.branch}) p.122 '
+          pickText(
+            'S_e(T₁) = ${_g(elastic.sd)} — المعادلة (${elastic.branch}) p.122 '
               '· η = ${_n(StructuralMaterial.reinforcedConcrete.eta, 2)} '
               '(جدول 8-4) · والتصميمي S_d = ${_g(sd.sd)} بالمعادلة (${sd.branch})',
+            'S_e(T₁) = ${_g(elastic.sd)} - equation (${elastic.branch}) p.122 (table 8-4) · and the design value S_d = ${_g(sd.sd)} by equation (${sd.branch})',
+          ),
           clause: '8-4-2-2',
           page: 'p.122',
         ),
@@ -2498,8 +2519,12 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'sd',
-        'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.126'
-            '${sd.floorApplied ? " · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها ${_g(sd.beforeFloor)})" : ""}',
+        pickText(
+          'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.126'
+              '${sd.floorApplied ? " · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها ${_g(sd.beforeFloor)})" : ""}',
+          'S_d(T₁) = ${_g(sd.sd)} - equation (${sd.branch}) p.126'
+              '${sd.floorApplied ? " · the floor of 0.20 a_g γ_I governs (the value before it was ${_g(sd.beforeFloor)})" : ""}',
+        ),
         clause: '8-4-2-5',
         page: 'p.126',
       ),
@@ -2507,9 +2532,14 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'fb',
-        'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
-            '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
-            '(8-16 p.136)',
+        pickText(
+          'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
+              '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
+              '(8-16 p.136)',
+          'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
+              '${_n(baseShear, 2)} kN - with no second division by g (S_d '
+              'already carries g) (8-16 p.136)',
+        ),
         clause: '8-7-3',
         page: 'p.136',
       ),
@@ -2518,9 +2548,12 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'distribution',
-        'ΣF_i = ${_n(sumForces, 2)} ك.ن وF_b = ${_n(baseShear, 2)} ك.ن — '
+        pickText(
+            'ΣF_i = ${_n(sumForces, 2)} ك.ن وF_b = ${_n(baseShear, 2)} ك.ن — '
             '${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
             '(8-18 p.138)',
+            'ΣF_i = ${_n(sumForces, 2)} kN and F_b = ${_n(baseShear, 2)} kN - ${(sumForces - baseShear).abs() < 0.01 ? "the same" : "not the same"}',
+          ),
         // Eq (8-18) belongs to the distribution clause 8-7-3-2-3, not the
         // torsional one: 8-7-3-2-4 begins on the same printed page with Eq
         // (8-19), and its item 4 (1.2 instead of 0.6) is on 139. Read on
@@ -2532,12 +2565,21 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'theta',
-        'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
-          ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
-          ThetaBand.amplify => "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
-          ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
-          ThetaBand.notPermitted => "غير مسموح",
-        }} (8-8-2-2 p.150–151)',
+        pickText(
+          'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
+            ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
+            ThetaBand.amplify => "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
+            ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
+            ThetaBand.notPermitted => "غير مسموح",
+          }} (8-8-2-2 p.150–151)',
+          'θ = ${_n(thetaMax, 3)} at storey $thetaLevel - ${switch (band) {
+            ThetaBand.neglected => "second-order effects are neglected (θ ≤ 0.10)",
+            ThetaBand.amplify =>
+              "the forces are multiplied by 1/(1−θ) = ${_n(amplification, 3)}",
+            ThetaBand.pDeltaAnalysis => "a (P-Δ) analysis is required",
+            ThetaBand.notPermitted => "not permitted",
+          }} (8-8-2-2 p.150-151)',
+        ),
         clause: '8-8-2-2',
         page: 'p.151',
       ),
@@ -2695,7 +2737,9 @@ extension SeismicElements on SeismicActions {
       combined: math.max(srss, thirty),
       srss: srss,
       thirtyPercent: thirty,
-      governs: srss >= thirty ? 'SRSS (8-7-3-5-1)' : '100٪ + 0.30 (شكل 8-4)',
+      governs: srss >= thirty
+          ? 'SRSS (8-7-3-5-1)'
+          : pickText('100٪ + 0.30 (شكل 8-4)', '100% + 0.30 (figure 8-4)'),
     );
   }
 
@@ -2829,4 +2873,6 @@ String _n(double v, int d) => v.toStringAsFixed(d);
 
 String _g(double v) => '${v.toStringAsFixed(4)} g';
 
-String _pct(double v) => '${(v * 100).toStringAsFixed(1)}٪';
+// The percent sign is Latin: the app prints western digits, and an Arabic
+// percent sign beside them is a second alphabet in one number.
+String _pct(double v) => '${(v * 100).toStringAsFixed(1)}%';
