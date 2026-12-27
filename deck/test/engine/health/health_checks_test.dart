@@ -55,7 +55,7 @@ void main() {
     final HealthReport report = HealthReport.runAll(<HealthCheck>[
       HealthCheck(
         name: 'probe',
-        expected: '16.7',
+        expected: '17.1',
         run: _byName('M+ قصير').run,
         source: 'probe',
         tolerance: 0.01,
@@ -64,8 +64,8 @@ void main() {
     expect(report.status, HealthStatus.fail);
     final String detail = report.results.single.detail;
     expect(detail, startsWith('طلع')); // what the engine said
-    expect(detail, contains('16.6')); // the engine's number
-    expect(detail, contains('المتوقع 16.7')); // the sheet's number, both on screen
+    expect(detail, contains('17.08')); // the engine's number
+    expect(detail, contains('المتوقع 17.1')); // the sheet's number, both on screen
   });
 
   test('an engine that returns nothing leaves the dot grey, never green', () {
