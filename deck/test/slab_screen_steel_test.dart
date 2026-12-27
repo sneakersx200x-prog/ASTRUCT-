@@ -75,6 +75,10 @@ void main() {
     expect(find.textContaining('Bottom, long span', skipOffstage: false), findsOneWidget);
     // The numbers are mm2/m and they are there, not a dash.
     expect(find.textContaining('mm²/m', skipOffstage: false), findsWidgets);
+    // The bars the panel was designed with carry an anchorage length: a design
+    // that shows the steel and not the length it needs is half a design.
+    expect(find.textContaining('Anchorage, bottom', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('Anchorage, top', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a model with no loads says what it is waiting for', (

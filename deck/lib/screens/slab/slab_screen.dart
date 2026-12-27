@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_engine.dart';
+import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/slab/two_way_from_model.dart';
 import '../../engine/input/project/project.dart';
@@ -127,6 +128,11 @@ class _SlabScreenState extends State<SlabScreen> {
     // A bay longer than twice its short side is designed one-way, on the short
     // side: the two-way tables do not apply to it, and the one-way panel is the
     // clause's own route.
+    // The bars the two-way panel was designed with have an anchorage length;
+    // null when the panel has no design, because a zero would read as a bar
+    // that needs no anchorage.
+    final SlabAnchorage? anchorage =
+        panel == null ? null : slabAnchorage(panel, fcu: inputs!.fcu);
     final bool oneWay = panel == null || !panel.twoWay;
     final PanelResult? oneWayPanel = oneWay && widget.model != null && inputs != null
         ? oneWayPanelFromModel(
@@ -292,6 +298,8 @@ class _SlabScreenState extends State<SlabScreen> {
                       ('Bottom, long span', panel.asPosLong),
                       ('Top, long span', panel.asNegLong),
                       ('Minimum per metre', panel.asMinPerMetreMm2),
+                      if (anchorage != null) ('Anchorage, bottom', anchorage.bottomMm),
+                      if (anchorage != null) ('Anchorage, top', anchorage.topMm),
                     ])
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 7),
