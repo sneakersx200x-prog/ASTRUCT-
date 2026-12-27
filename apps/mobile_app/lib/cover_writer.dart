@@ -20,7 +20,7 @@ import 'cover_inputs.dart';
 /// screen was showing and what it now holds.
 Set<String> changedCoverKeys(CoverInputs before, CoverInputs after) {
   final keys = <String>{};
-  void number(String key, double a, double b) {
+  void number(String key, double? a, double? b) {
     if (a != b) keys.add(key);
   }
 
@@ -85,7 +85,7 @@ Set<String> writeCoverInputs(CoverInputs c, {required Set<String> only}) {
   final a = AppState.instance;
   final written = <String>{};
 
-  void number(String key, double v) {
+  void number(String key, double? v) {
     if (!only.contains(key)) return;
     a.touch('cover', key, v);
     written.add(key);

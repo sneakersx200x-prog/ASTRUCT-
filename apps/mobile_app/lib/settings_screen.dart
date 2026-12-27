@@ -12,6 +12,7 @@ import 'assistant/online/online_section.dart';
 import 'feedback/feedback_action.dart';
 import 'materials/material_inputs.dart';
 import 'aggregate_writer.dart';
+import 'cover_inputs.dart';
 import 'app_state.dart';
 import 'error_log_screen.dart';
 import 'reports_screen.dart';
