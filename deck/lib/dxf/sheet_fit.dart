@@ -1,0 +1,206 @@
+// How a drawing chooses its page, and how a page chooses its scale.
+//
+// There were two copies of this rule in the tree - one in the stair's sheet
+// painter, one in the shop drawings' composer - and two copies of a fitting
+// rule drift: the same drawing prints at one scale from one and another from
+// the other, and a sheet set stops agreeing with itself. The rule lives here,
+// once, and both callers pass in the size of their own content.
+//
+// The rule has two halves, and they answer different questions:
+//
+//  * the PAGE is chosen by which one prints the drawing biggest, because a
+//    drawing fitted to a page it barely uses is a small drawing on a large
+//    sheet of white paper - which is what a pale sheet is;
+//  * the SCALE is the largest step of the ladder that fits that page, because
+//    a scale is a thing a man measures off, and it must be a step the trade
+//    prints.
+//
+// Content is not one size: a label is a paper millimetre, so a view measured at
+// 1:50 is not the view measured at 1:25 scaled down. Both callers therefore
+// hand in a function that measures their content at a given scale.
+import '../painters/drawing_scale.dart';
+
+/// A width and a height, in paper millimetres.
+class SheetSize {
+  const SheetSize(this.widthMm, this.heightMm);
+
+  final double widthMm, heightMm;
+
+  /// A cell against the frame it sits in: [fillsFrame] is the rule, and the
+  /// numbers are what a sheet is judged by.
+  double get longSide => widthMm > heightMm ? widthMm : heightMm;
+  double get shortSide => widthMm > heightMm ? heightMm : widthMm;
+
+  @override
+  String toString() =>
+      '${widthMm.toStringAsFixed(1)}x${heightMm.toStringAsFixed(1)} mm';
+}
+
+/// The steps a sheet is allowed to print at: 1:1, 1:2, 1:5, 1:10, 1:20, 1:25,
+/// 1:30, 1:40, 1:50.
+///
+/// Coarser than 1:50 is a site plan and finer than 1:5 is a detail enlarged for
+/// a note; a stair or a slab is between them. The ladder is coarse on purpose:
+/// a step a man cannot find on his scale rule is not a scale.
+const List<PaperScale> kSheetScaleLadder = <PaperScale>[
+  PaperScale(1 / 1),
+  PaperScale(1 / 2),
+  PaperScale(1 / 5),
+  PaperScale(1 / 10),
+  PaperScale(1 / 20),
+  PaperScale(1 / 25),
+  PaperScale(1 / 30),
+  PaperScale(1 / 40),
+  PaperScale(1 / 50),
+];
+
+/// The four pages a single drawing may take, portrait and landscape.
+const List<SheetSize> kSheetPages = <SheetSize>[
+  SheetSize(210, 297), // A4 portrait
+  SheetSize(297, 210), // A4 landscape
+  SheetSize(297, 420), // A3 portrait
+  SheetSize(420, 297), // A3 landscape
+];
+
+/// The frame a page leaves for a drawing: the paper less its margins, less the
+/// title block at the foot.
+SheetSize sheetFrame(
+  SheetSize page, {
+  double marginMm = 10,
+  double titleBlockMm = 0,
+  double gapMm = 5,
+}) =>
+    SheetSize(
+      page.widthMm - 2 * marginMm,
+      page.heightMm - 2 * marginMm - titleBlockMm - gapMm,
+    );
+
+/// A cell fills its frame when it reaches 70 per cent of the long side and 40
+/// per cent of the short one.
+///
+/// The floors are the numbers a rejected sheet failed: a drawing at a third of
+/// its frame is a drawing a man squints at, and the sheet reads as unfinished
+/// whatever the reason for it. The long side is the paper's answer, so it is
+/// held tight; the short side follows the drawing's own proportions, and a
+/// section is long and low on any page.
+bool fillsFrame(SheetSize cell, SheetSize frame) {
+  if (frame.widthMm <= 0 || frame.heightMm <= 0) return false;
+  final double fx = cell.widthMm / frame.widthMm;
+  final double fy = cell.heightMm / frame.heightMm;
+  final double big = fx > fy ? fx : fy;
+  final double small = fx > fy ? fy : fx;
+  return big > 0.70 && small > 0.40;
+}
+
+/// The largest step of the ladder whose drawing fits [frame], or null when not
+/// even the coarsest does - which is a drawing that needs another page, not a
+/// smaller scale.
+///
+/// [contentAt] measures the content at a scale, in paper millimetres, because a
+/// label does not shrink with the drawing.
+PaperScale? largestScaleThatFits(
+  SheetSize Function(PaperScale scale) contentAt,
+  SheetSize frame, {
+  List<PaperScale> ladder = kSheetScaleLadder,
+}) {
+  // Finest first: the ladder runs from 1:1 down to 1:50, so the first step that
+  // fits is the largest.
+  for (final PaperScale s in ladder) {
+    final SheetSize c = contentAt(s);
+    if (c.widthMm <= frame.widthMm + 1e-6 &&
+        c.heightMm <= frame.heightMm + 1e-6) {
+      return s;
+    }
+  }
+  return null;
+}
+
+/// A page, the scale the drawing prints at on it, and the length of the drawing
+/// that scale gives.
+class SheetFit {
+  const SheetFit({
+    required this.page,
+    required this.frame,
+    required this.scale,
+    required this.cell,
+  });
+
+  final SheetSize page;
+  final SheetSize frame;
+  final PaperScale scale;
+
+  /// The drawing's own size on the paper at [scale].
+  final SheetSize cell;
+
+  double get drawnMm => cell.longSide;
+  bool get isLandscape => page.widthMm > page.heightMm;
+  bool get fills => fillsFrame(cell, frame);
+
+  @override
+  String toString() => '${page.widthMm.round()}x${page.heightMm.round()} '
+      'at ${scale.label}, cell $cell';
+}
+
+/// The page that prints the content biggest, with the scale it prints at on it.
+///
+/// Biggest is the drawing's own long side in paper millimetres, and a tie goes
+/// to the smaller page: a drawing that prints the same size on A4 and on A3
+/// belongs on the A4.
+SheetFit paperFor(
+  SheetSize Function(PaperScale scale) contentAt, {
+  double marginMm = 10,
+  double titleBlockMm = 0,
+  double gapMm = 5,
+  List<SheetSize> pages = kSheetPages,
+  List<PaperScale> ladder = kSheetScaleLadder,
+}) {
+  SheetFit? best;
+  for (final SheetSize page in pages) {
+    final SheetSize frame = sheetFrame(
+      page,
+      marginMm: marginMm,
+      titleBlockMm: titleBlockMm,
+      gapMm: gapMm,
+    );
+    if (frame.widthMm <= 20 || frame.heightMm <= 20) continue;
+    final PaperScale? scale = largestScaleThatFits(contentAt, frame, ladder: ladder);
+    if (scale == null) continue;
+    final SheetSize cell = contentAt(scale);
+    if (best == null || cell.longSide > best.drawnMm + 1e-6) {
+      best = SheetFit(page: page, frame: frame, scale: scale, cell: cell);
+    }
+  }
+  if (best != null) return best;
+  // Nothing fits any page: the finest step on the smallest page, so the caller
+  // has a scale to print and a cell to refuse on rather than a crash.
+  final SheetSize page = pages.first;
+  final SheetSize frame =
+      sheetFrame(page, marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
+  final PaperScale scale = ladder.last;
+  return SheetFit(
+    page: page,
+    frame: frame,
+    scale: scale,
+    cell: contentAt(scale),
+  );
+}
+
+/// [paperFor], under a name that cannot be shadowed by a class method of the
+/// same name: the stair's sheet painter has its own `paperFor` that measures a
+/// stair, and it calls this one.
+SheetFit choosePaper(
+  SheetSize Function(PaperScale scale) contentAt, {
+  double marginMm = 10,
+  double titleBlockMm = 0,
+  double gapMm = 5,
+  List<SheetSize> pages = kSheetPages,
+  List<PaperScale> ladder = kSheetScaleLadder,
+}) =>
+    paperFor(
+      contentAt,
+      marginMm: marginMm,
+      titleBlockMm: titleBlockMm,
+      gapMm: gapMm,
+      pages: pages,
+      ladder: ladder,
+    );
