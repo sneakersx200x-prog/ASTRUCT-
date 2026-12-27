@@ -27,7 +27,13 @@ import '../../input/tools/outcome.dart';
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
 import 'walls_engine.dart'
-    show WallSeismicMinimums, wallSeismicMinimums, SixFiveSteel, sixFiveSteel;
+    show
+        WallSeismicMinimums,
+        wallSeismicMinimums,
+        SixFiveSteel,
+        sixFiveSteel,
+        WallThickness,
+        wallThickness;
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
@@ -273,6 +279,14 @@ class WallDesign {
     required this.mcb,
     required this.p0,
     required this.mCap,
+    required this.wallAspect,
+    required this.ductileWall,
+    required this.isShearWallBySection,
+    required this.wallTypeCheck,
+    required this.eccentricityMm,
+    required this.insideCore,
+    required this.simplifiedMethodAllowed,
+    required this.methodCheck,
     required this.fireThicknessMm,
     required this.fireCoverMm,
     required this.fireOk,
@@ -392,6 +406,21 @@ class WallDesign {
   final double? mCap;
 
   /// حكم مسار العزم, AQ.
+  /// The wall's type: hw/lw on the engine's own 2.0 split (no page prints it),
+  /// and 6-8-1-1's section test, lw/t >= 5.
+  final double? wallAspect;
+  final bool? ductileWall;
+  final bool? isShearWallBySection;
+  final String wallTypeCheck;
+
+  /// The simplified-method gate of cl 6-5-2-1-2 (p.6-60): the eccentricity, the
+  /// core test, and whether the method is allowed at all. Null where the inputs
+  /// it needs are absent.
+  final double? eccentricityMm;
+  final bool? insideCore;
+  final bool? simplifiedMethodAllowed;
+  final String methodCheck;
+
   /// The fire period's thickness and cover from Table 2-29 (p.2-41), and whether
   /// the wall meets both. Null where the table has no cell for this wall.
   final double? fireThicknessMm;
@@ -908,6 +937,86 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // The wall's type, 6-8-1-1 on printed p.6-78: the clause defines a shear wall
+  // by its section - an element whose length is five times its thickness or more
+  // - and not by its height. The hw/lw >= 2 split below is this engine's own
+  // classification; no page prints it, and the row says so rather than hanging a
+  // clause number on it. "Low-rise" here is hw/lw, which is not the sheet's
+  // "short wall" of lambda < 15: two different questions about one wall.
+  final wallAspect = (w.height != null && w.length != null && w.length! > 0)
+      ? w.height! / w.length!
+      : null;
+  final bool? ductileWall = wallAspect == null ? null : wallAspect >= 2.0;
+  final bool? isShearWallBySection =
+      (w.t != null && w.length != null && w.t! > 0)
+      ? w.length! / w.t! >= 5
+      : null;
+  final String wallTypeCheck;
+  if (wallAspect == null) {
+    wallTypeCheck = 'REVIEW: enter H and L | enter H and L (mm)';
+  } else if (isShearWallBySection == null) {
+    wallTypeCheck = 'REVIEW: enter t and L (mm)';
+  } else {
+    wallTypeCheck =
+        '${ductileWall! ? 'low-rise/elongated (hw/lw >= 2)' : 'squat (hw/lw < 2)'}'
+        ' - hw/lw = ${wallAspect.toStringAsFixed(2)}, the engine\'s own split '
+        '(no page prints it); 6-8-1-1 p.6-78 defines a shear wall by section: '
+        'lw/t = ${(w.length! / w.t!).toStringAsFixed(2)} '
+        '${isShearWallBySection ? '>= 5, so it is one' : '< 5, so it is not'}';
+  }
+
+  // The simplified-method gate, cl 6-5-2-1-2 on printed p.6-60: the method is
+  // allowed only while (a) the resultant is inside the core, e <= t/6, (b) the
+  // vertical steel reaches As,min, and (c) the thickness clears the gate. When it
+  // is not allowed the wall is designed as a column section by the general route
+  // 6-5-2-1-1 (p.6-58) and Eq 6-56 does not apply - so the gate is carried as a
+  // verdict, not as a footnote.
+  final double? eccentricityMm = (w.puKn != null && w.puKn! > 0 && w.m2Knm != null)
+      ? w.m2Knm! / w.puKn! * 1000
+      : null;
+  final bool? insideCore = (eccentricityMm == null || w.t == null)
+      ? null
+      : eccentricityMm <= w.t! / 6;
+  final WallThickness? wallThicknessCheck =
+      (w.t != null && w.length != null && w.t! > 0)
+      ? wallThickness(
+          tMm: w.t!,
+          clearStoreyHeightMm: w.huMm,
+          effectiveHeightMm: he ?? 0,
+          lengthMm: w.length!,
+          seismic: w.seismicWall,
+        )
+      : null;
+  final bool? simplifiedMethodAllowed =
+      (insideCore == null || asMinTotalMm2 == null || asProvided == null ||
+          wallThicknessCheck == null)
+      ? null
+      : insideCore &&
+            asProvided! >= asMinTotalMm2! &&
+            wallThicknessCheck.ok(w.t!);
+  final String methodCheck;
+  if (simplifiedMethodAllowed == null) {
+    methodCheck =
+        'REVIEW: the simplified-method gate needs e, rho, As,min, t and L '
+        '(6-5-2-1-2, p.6-60)';
+  } else if (simplifiedMethodAllowed) {
+    methodCheck =
+        'OK the simplified method is allowed (6-5-2-1-2, p.6-60): e = '
+        '${_n(eccentricityMm!)} <= t/6 = ${_n(w.t! / 6)} mm, As '
+        '${_n(asProvided!)} >= ${_n(asMinTotalMm2!)} mm2, and t ${_n(w.t!)} '
+        '>= ${_n(wallThicknessCheck!.governing)} mm '
+        '(${wallThicknessCheck.governingClause})';
+  } else {
+    methodCheck =
+        'FAIL the simplified method is not allowed: '
+        '${insideCore == false ? 'the resultant is outside the core (e = '
+                  '${_n(eccentricityMm!)} > t/6 = ${_n(w.t! / 6)} mm)' : ''}'
+        '${insideCore != false && asProvided! < asMinTotalMm2! ? 'the vertical steel is under As,min' : ''}'
+        '${insideCore != false && asProvided! >= asMinTotalMm2! ? 'the thickness is under the gate' : ''}'
+        ' - the wall is designed as a column section by 6-5-2-1-1 (p.6-58) and '
+        'Eq 6-56 does not apply';
+  }
+
   // Fire, cl 2-4-4-3-2-5 on printed p.2-40 and Table 2-29 on p.2-41.
   //
   // Table 2-29 has three rows by the wall's steel percentage and six columns by
@@ -1108,6 +1217,14 @@ WallDesign designWall(WallInput w, WallConfig c) {
     mcb: mcb,
     p0: p0,
     mCap: mCap,
+    wallAspect: wallAspect,
+    ductileWall: ductileWall,
+    isShearWallBySection: isShearWallBySection,
+    wallTypeCheck: wallTypeCheck,
+    eccentricityMm: eccentricityMm,
+    insideCore: insideCore,
+    simplifiedMethodAllowed: simplifiedMethodAllowed,
+    methodCheck: methodCheck,
     fireThicknessMm: fireThicknessMm,
     fireCoverMm: fireCoverMm,
     fireOk: fireOk,
