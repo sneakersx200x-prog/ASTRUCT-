@@ -32,8 +32,116 @@ library;
 
 import 'dart:math' as math;
 
-import './beam_engine.dart' show BeamMinSteel, beamAsMinMm2;
-import '../slab/slab_engine.dart' show flexureAs, maxOf2;
+import 'continuous_beam.dart';
+import 'panelled_math.dart';
+
+/// Where the effective depth comes from, in words for the sheet.
+///
+/// The code defines the symbol and prints no arithmetic for it. Appendix 3,
+/// م-٣-٥, PDF 410 reads `d` = «العمق الفعال للقطاع» (effective depth of the
+/// cross-section), and its clause column points at chapter 4 without naming a
+/// clause that prints a formula. So the distance is geometry, not a clause:
+/// from the compression face to the centroid of the tension steel - the cover
+/// and half a bar in one layer, and the cover, a full bar and half the clear
+/// distance between the layers in two.
+///
+/// The lecture measures it as t - cover (slide 17), which stops at the bar's
+/// surface and knows nothing about layers. Where the two differ, the sheet
+/// prints this basis beside the number with the word PRACTICE.
+const String panelledDepthBasis =
+    'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
+    'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
+    't - cover - link - phi/2 in one layer, and t - cover - link - phi - '
+    'clear/2 in two. The cover is measured to the outside of the link, so the '
+    'link is between the cover and the main steel. '
+    'The lecture measures t - cover (slide 17).';
+
+/// The panel's average factored load, built from the geometry.
+///
+/// The lecture builds W_av as the slab's own load over the panel plus the
+/// grid's own weight over the same area (slides 9 and 10). The code prints no
+/// such build-up for a grid - 6-2-4 p.6-16 stops at the shape of the grid - so
+/// the build-up is the lecture's and is marked PRACTICE. The factors are the
+/// code's: 3-2-1-1 p.3-2, Eq (3-1) 1.40 dead + 1.60 live, and Eq (3-2)
+/// 1.50 (dead + live) while the live is 75 % of the dead or less. Which one
+/// applied is printed on the line.
+///
+/// [totalBeamLengthM] is an input and not derived here, because the lecture
+/// counts it two ways and both appear in its own examples: example 1 counts
+/// the perimeter, 2L + 2Ls = 45 m on 10.5 x 12.0 and gets 13.87 kN/m2;
+/// example 3 counts six 9.0 m beams, 54 m on 9.0 x 9.0, and gets 1.43 t/m2.
+/// A length derived from the spacings would be a third convention, so the
+/// engineer enters the one the drawing shows.
+({
+  double slabKnm2,
+  double beamKN,
+  double areaM2,
+  double averageKnm2,
+  String basis,
+})?
+panelledAverageLoad({
+  required double shortSpanM,
+  required double longSpanM,
+  required double slabThicknessMm,
+  required double coveringKnm2,
+  required double liveKnm2,
+  required double beamWidthMm,
+  required double beamDepthMm,
+  required double totalBeamLengthM,
+  double concreteUnitWeightKnm3 = 25,
+}) {
+  if (!shortSpanM.isFinite ||
+      !longSpanM.isFinite ||
+      !slabThicknessMm.isFinite ||
+      !coveringKnm2.isFinite ||
+      !liveKnm2.isFinite ||
+      !beamWidthMm.isFinite ||
+      !beamDepthMm.isFinite ||
+      !totalBeamLengthM.isFinite ||
+      !concreteUnitWeightKnm3.isFinite) {
+    return null;
+  }
+  if (shortSpanM <= 0 ||
+      longSpanM <= 0 ||
+      slabThicknessMm <= 0 ||
+      coveringKnm2 < 0 ||
+      liveKnm2 < 0 ||
+      beamWidthMm <= 0 ||
+      beamDepthMm <= slabThicknessMm ||
+      totalBeamLengthM <= 0 ||
+      concreteUnitWeightKnm3 <= 0) {
+    return null;
+  }
+  final dead = slabThicknessMm / 1000 * concreteUnitWeightKnm3 + coveringKnm2;
+  // Eq (3-2) applies while the live load is 75 % of the dead or less.
+  final combined = liveKnm2 <= 0.75 * dead;
+  final deadFactor = combined ? 1.50 : 1.40;
+  final liveFactor = combined ? 1.50 : 1.60;
+  final slab = deadFactor * dead + liveFactor * liveKnm2;
+  final beam =
+      deadFactor *
+      beamWidthMm /
+      1000 *
+      (beamDepthMm - slabThicknessMm) /
+      1000 *
+      totalBeamLengthM *
+      concreteUnitWeightKnm3;
+  final area = longSpanM * shortSpanM;
+  final factors = combined
+      ? 'Eq (3-2) 1.50 (dead + live), the live at 75 % of the dead or less'
+      : 'Eq (3-1) 1.40 dead + 1.60 live';
+  return (
+    slabKnm2: slab,
+    beamKN: beam,
+    areaM2: area,
+    averageKnm2: slab + beam / area,
+    basis:
+        'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
+        'grid own weight over the panel area, with the beam length entered. '
+        'The factors are 3-2-1-1 p.3-2: $factors. 6-2-4 p.6-16 prints no '
+        'build-up.',
+  );
+}
 
 /// The Grashoff shares of the panel load between the two directions.
 class PanelledShares {
@@ -145,7 +253,7 @@ class PanelledBeamDesign {
   /// The steel the moment alone asks for, before the minimum is compared.
   final double asFlexMm2;
 
-  /// The minimum of cl ٤-٢-١-٢-ج p.4-10 for this section, mm2.
+  /// The minimum of cl ٤-٢-١-٢-٤-ج p.4-10 for this section, mm2.
   final double asMinMm2;
 
   /// True when the minimum, not the moment, set [asMm2].
@@ -197,11 +305,15 @@ PanelledBeamDesign? panelledBeamFor({
   required double fy,
   double stirrupMm = 8,
 
-  /// Which steel the bars are, for the percentage floor of 4-2-1-2-ج item 1:
+  /// Which steel the bars are, for the percentage floor of 4-2-1-2-4-ج item 1:
   /// 0.25 per cent of A_c for mild, 0.15 to 0.18 per cent for deformed. Null
   /// is the caller not having said, and the mild figure stands in - the larger
   /// of the two, so a beam designed as mild is heavier, never lighter.
   bool? mildSteel,
+
+  /// The link's diameter, taken off the depth before the bar's half: the cover
+  /// is measured to the link's surface, not to the bar's.
+  double linkMm = 8,
 }) {
   // A value that is not a finite number is not a dimension: NaN passes every
   // "<= 0" test below, so it is rejected here rather than carried into the
@@ -257,10 +369,10 @@ PanelledBeamDesign? panelledBeamFor({
   // fed back: a beam designed on phi 22 and built with phi 25 is designed on a
   // depth 1.5 mm too deep. The loop settles in two passes; three is the guard.
   var bar = barMm;
-  var d = beamDepthMm - coverMm - bar / 2;
+  var d = beamDepthMm - coverMm - linkMm - bar / 2;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
-  // The clause's floor for a given flexural requirement, 4-2-1-2-ج p.4-10. It
+  // The clause's floor for a given flexural requirement, 4-2-1-2-4-ج p.4-10. It
   // is a function of the steel because part 2 of the clause is stated against
   // the calculated ratio, and of d because the ratio floor is taken on b·d.
   //
@@ -268,7 +380,7 @@ PanelledBeamDesign? panelledBeamFor({
   // note under item 1 reads that for T and L sections the minimum steel is
   // computed on the web width. The flange is passed only for A_c, the concrete
   // area the percentage floor is taken on.
-  BeamMinSteel minAt(double effectiveDepthMm, double asFlexMm2) => beamAsMinMm2(
+  PanelledMinSteel minAt(double effectiveDepthMm, double asFlexMm2) => panelledAsMinMm2(
     widthMm: beamWidthMm,
     effectiveDepthMm: effectiveDepthMm,
     depthMm: beamDepthMm,
@@ -279,9 +391,9 @@ PanelledBeamDesign? panelledBeamFor({
     flangeThicknessMm: slabThicknessMm,
     mildSteel: mildSteel,
   );
-  var asFlex = flexureAs(designMoment, d, fcd, fyd, b: flange);
+  var asFlex = panelledFlexureAs(designMoment, d, fcd, fyd, b: flange);
   var asMin = minAt(d, asFlex);
-  var as = maxOf2(asFlex, asMin.mm2);
+  var as = panelledMaxOf2(asFlex, asMin.mm2);
   var layers = barLayersFor(
     as,
     widthMm: beamWidthMm,
@@ -297,10 +409,11 @@ PanelledBeamDesign? panelledBeamFor({
     final nextD =
         beamDepthMm -
         coverMm -
+        linkMm -
         (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
-    final nextFlex = flexureAs(designMoment, nextD, fcd, fyd, b: flange);
+    final nextFlex = panelledFlexureAs(designMoment, nextD, fcd, fyd, b: flange);
     final nextMin = minAt(nextD, nextFlex);
-    final nextAs = maxOf2(nextFlex, nextMin.mm2);
+    final nextAs = panelledMaxOf2(nextFlex, nextMin.mm2);
     final nextLayers = barLayersFor(
       nextAs,
       widthMm: beamWidthMm,
@@ -469,11 +582,11 @@ class PerimeterBeamDesign {
   final double asFromMomentMm2;
 
   /// 1.1 / fy * b * d, the lecture's minimum (slide 30). PRACTICE: the clause
-  /// that asks for a minimum steel ratio is 4-2-1-2-ج p.4-10, and the number
+  /// that asks for a minimum steel ratio is 4-2-1-2-4-ج p.4-10, and the number
   /// it gives is [asMinClauseMm2].
   final double asMinMm2;
 
-  /// The clause's minimum, 4-2-1-2-ج p.4-10, mm2.
+  /// The clause's minimum, 4-2-1-2-4-ج p.4-10, mm2.
   final double asMinClauseMm2;
 
   /// The clause's own sentence for that minimum.
@@ -511,6 +624,7 @@ PerimeterBeamDesign? perimeterBeamFor({
   double concreteUnitWeightKnm3 = 25,
   double extraKNm = 0,
   bool? mildSteel,
+  double linkMm = 8,
 }) {
   if (wAverageKnm2 <= 0 ||
       areaFactorM <= 0 ||
@@ -530,22 +644,22 @@ PerimeterBeamDesign? perimeterBeamFor({
   final mEdge = w * spanM * spanM / 11;
   final mInterior = w * spanM * spanM / 9;
   final mDesign = mInterior > mEdge ? mInterior : mEdge;
-  final d = beamDepthMm - coverMm - barMm / 2;
+  final d = beamDepthMm - coverMm - linkMm - barMm / 2;
   if (d <= 0) return null;
-  final asMoment = flexureAs(
+  final asMoment = panelledFlexureAs(
     mDesign,
     d,
     0.67 * fcu / 1.5,
     fy / 1.15,
     b: beamWidthMm,
   );
-  // The clause's minimum, 4-2-1-2-ج p.4-10, from the same function the beam
+  // The clause's minimum, 4-2-1-2-4-ج p.4-10, from the same function the beam
   // engine uses: one rule for every beam in the app. The width is the web
   // width, which is what the clause's note asks for on a T or L section, and
   // the flange is not held on a perimeter beam, so A_c is the rectangle b·h and
   // the percentage floor is taken on it. The lecture's 1.1/fy b d (slide 30)
   // sits beside it as the practice value it is.
-  final asMinClause = beamAsMinMm2(
+  final asMinClause = panelledAsMinMm2(
     widthMm: beamWidthMm,
     effectiveDepthMm: d,
     depthMm: beamDepthMm,
@@ -590,7 +704,7 @@ PerimeterBeamDesign? perimeterBeamFor({
         'PRACTICE | lecture 2 slides 20-21: w = 1.4 b t gammaC + '
         '(area/span) W_av, M = wL^2/11 at the edge and wL^2/9 inside. '
         '6-2-4 p.6-16 prints no coefficient for a perimeter beam. The '
-        'minimum is the clause\'s: 4-2-1-2-ج p.4-10.',
+        'minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.',
   );
 }
 
@@ -695,4 +809,227 @@ double? barDiameterFor(
     }
   }
   return (shares: null, refusal: 'r is outside the table');
+}
+
+/// The slab of a panelled grid: its thickness, its own load, and the two
+/// effective depths the lecture gives it.
+///
+/// The lecture (slides 6-8) sizes the thickness as the short span over 35, 40
+/// or 45, and measures the two depths with a 20 mm cover in the short
+/// direction and 30 mm in the long one. Neither is a clause: 6-2-4 p.6-16
+/// describes the grid and stops, so both are the lecture's and the line says
+/// so. The 100 mm floor is not the lecture's: it is **4-3-1-3-2 p.4-66**
+/// (PDF 146), the clause on the minimum thickness of a slab, which the lecture
+/// repeats on slide 2. The cover itself is table (4-13) p.4-72, and that table
+/// is a better answer than a slide when the exposure class is known - so the
+/// two covers are inputs, not constants.
+///
+/// The thickness is the engineer's: the call returns the range the lecture
+/// allows and the load for the thickness entered, and refuses a thickness
+/// under the floor rather than silently raising it.
+({
+  double tsLowMm,
+  double tsHighMm,
+  double wsKnm2,
+  double dShortMm,
+  double dLongMm,
+  String basis,
+})?
+panelledSlabFor({
+  required double shortSpanM,
+  required double slabThicknessMm,
+  required double coveringKnm2,
+  required double liveKnm2,
+  double concreteUnitWeightKnm3 = 25,
+  double shortCoverMm = 20,
+  double longCoverMm = 30,
+  double floorMm = panelledSlabFloorMm,
+}) {
+  if (!shortSpanM.isFinite ||
+      !slabThicknessMm.isFinite ||
+      !coveringKnm2.isFinite ||
+      !liveKnm2.isFinite ||
+      !concreteUnitWeightKnm3.isFinite ||
+      !shortCoverMm.isFinite ||
+      !longCoverMm.isFinite ||
+      !floorMm.isFinite) {
+    return null;
+  }
+  if (shortSpanM <= 0 ||
+      coveringKnm2 < 0 ||
+      liveKnm2 < 0 ||
+      concreteUnitWeightKnm3 <= 0 ||
+      shortCoverMm < 0 ||
+      longCoverMm < 0) {
+    return null;
+  }
+  final tsLow = shortSpanM * 1000 / 45;
+  final tsHigh = shortSpanM * 1000 / 35;
+  if (slabThicknessMm < floorMm) return null;
+  final dShort = slabThicknessMm - shortCoverMm;
+  final dLong = slabThicknessMm - longCoverMm;
+  if (dShort <= 0 || dLong <= 0) return null;
+  final dead = slabThicknessMm / 1000 * concreteUnitWeightKnm3 + coveringKnm2;
+  final combined = liveKnm2 <= 0.75 * dead;
+  final deadFactor = combined ? 1.50 : 1.40;
+  final liveFactor = combined ? 1.50 : 1.60;
+  final ws = deadFactor * dead + liveFactor * liveKnm2;
+  final factors = combined
+      ? 'Eq (3-2) 1.50 (dead + live), the live at 75 % of the dead or less'
+      : 'Eq (3-1) 1.40 dead + 1.60 live';
+  return (
+    tsLowMm: tsLow,
+    tsHighMm: tsHigh,
+    wsKnm2: ws,
+    dShortMm: dShort,
+    dLongMm: dLong,
+    basis:
+        'The thickness ratios are the lecture (slides 6-8): ts = Ls/(35 to '
+        '45), d = ts - $shortCoverMm in the short direction and ts - '
+        '$longCoverMm in the long, none of them a clause. The $floorMm mm '
+        'floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) '
+        'p.4-72. The load factors are 3-2-1-1 p.3-2: $factors.',
+  );
+}
+
+/// The thinnest slab the code allows, in mm: 4-3-1-3-2 p.4-66 (PDF 146), the
+/// clause on the minimum thickness of a slab. The lecture prints the same
+/// 100 mm on slide 2 as a note.
+const double panelledSlabFloorMm = 100;
+
+/// The slab's main steel in the lecture: 5 phi 10 per metre, in both
+/// directions (slide 19, and slides 48-49 on the second example).
+///
+/// 393 mm2/m. The code's own minimum for a slab is a ratio, not a bar count
+/// (6-2-1-2-3 pp.6-6 to 6-7, the rule the app already applies in
+/// slab_engine.dart), and this is heavier than it in ordinary concrete. It is
+/// therefore a detailing practice and is printed as PRACTICE beside the code
+/// minimum, never in place of it.
+const double panelledSlabSteelMm2PerM = 392.7;
+
+/// Where [panelledSlabSteelMm2PerM] comes from, in words for the sheet.
+const String panelledSlabSteelBasis =
+    'PRACTICE | lecture 2 slide 19: 5 phi 10/m in both directions. '
+    'The code minimum is the ratio of 6-2-1-2-3 pp.6-6 to 6-7, which the app '
+    'applies in slab_engine.dart.';
+
+/// Which reference supplies the distribution coefficients, and why.
+///
+/// The lecture's rule (slide 7) is the live load: at 5.0 kN/m2 or less the
+/// C.P. coefficients of Dr Shaker El-Beheiry's table apply, above it the
+/// Grashoff formulas. 6-2-4 p.6-16 prints no such rule - it is qualitative and
+/// sends the panel to a yield-line analysis - so the threshold is the
+/// lecture's and both methods are marked PRACTICE wherever they are used.
+///
+/// The call returns the method, the number it decided on and the threshold it
+/// compared it with, so a screen can say which equation it used and why
+/// instead of showing a switch with no reason beside it.
+({String method, double liveKnm2, double thresholdKnm2, String reason})?
+panelledMethodFor({required double liveKnm2}) {
+  if (!liveKnm2.isFinite || liveKnm2 < 0) return null;
+  const threshold = 5.0;
+  final table = liveKnm2 <= threshold;
+  final live = liveKnm2.toStringAsFixed(1);
+  return (
+    method: table ? 'table' : 'grashoff',
+    liveKnm2: liveKnm2,
+    thresholdKnm2: threshold,
+    reason: table
+        ? 'live $live kN/m2 is at or under the lecture 5.0 (slide 7), so the '
+              'C.P. table of Dr Shaker El-Beheiry p.178 supplies the '
+              'coefficients. 6-2-4 p.6-16 prints no rule.'
+        : 'live $live kN/m2 is above the lecture 5.0 (slide 7), so the '
+              'Grashoff formulas apply. 6-2-4 p.6-16 prints no rule.',
+  );
+}
+
+/// The beam depth the lecture suggests, in mm: the beam's own span over 16,
+/// rounded up to the next 50 mm.
+///
+/// Slide 9 prints t = L/16 and its third example takes 900/16 = 56.25 cm as
+/// 60 cm; the first example's 10.5 m beam is 700 mm, which is the same rule.
+/// 6-2-4 p.6-16 prints no depth for the grid, so this is PRACTICE: the sheet
+/// offers it beside the field and never replaces a depth the engineer entered.
+double? panelledBeamDepthSuggestionMm({required double spanM}) {
+  if (!spanM.isFinite || spanM <= 0) return null;
+  final raw = spanM * 1000 / 16;
+  return (raw / 50).ceilToDouble() * 50;
+}
+
+/// The slab's steel per metre of width, in mm2/m, for a given moment.
+///
+/// The slab is designed as a beam on a 1000 mm strip, which is how the lecture
+/// runs it: its first worked example takes Mu = 6.96 kN.m per metre on d = 80
+/// with fcu 25 and fy 360, prints As = 293 mm2/m, and details 5 phi 10/m
+/// (slide 26). This reproduces the 293.0 to the decimal.
+///
+/// The moment is not produced here. It comes from the panel's own analysis,
+/// which this module does not run, and a slab steel with a moment invented
+/// inside it would be a number nobody can trace.
+double? panelledSlabAsMm2PerM({
+  required double momentKNmPerM,
+  required double dMm,
+  required double fcu,
+  required double fy,
+}) {
+  if (!momentKNmPerM.isFinite ||
+      !dMm.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
+    return null;
+  }
+  if (momentKNmPerM < 0 || dMm <= 0 || fcu <= 0 || fy <= 0) return null;
+  final as = panelledFlexureAs(
+    momentKNmPerM,
+    dMm,
+    0.67 * fcu / 1.5,
+    fy / 1.15,
+    b: 1000,
+  );
+  return as.isFinite ? as : null;
+}
+
+/// The moments and the one-sided shear of a panelled beam that runs over
+/// [bays] equal bays, from the app's own elastic solution.
+///
+/// The lecture lists the continuous grid (slide 4) and prints no coefficients
+/// for it, and 6-2-4 p.6-16 is silent on continuity too. So nothing is taken
+/// from a coefficient table: the three-moment equation is solved on [bays]
+/// equal spans carrying the same line load, and the numbers come back from
+/// that solution. Two spans give wL^2/8 over the middle support and three give
+/// wL^2/10, which is what the elastic solution gives - the tests check that
+/// against the closed-form values, not against a remembered coefficient.
+///
+/// The panel's own deflection-shape reduction (RF) is not applied here: it
+/// belongs to the single panel's crossing geometry, and the lecture prints
+/// nothing for a continuous grid. A caller that wants it applies it itself and
+/// says so on the row.
+({
+  double maxSaggingKNm,
+  double maxHoggingKNm,
+  double designMomentKNm,
+  double designShearKN,
+  String basis,
+})?
+panelledContinuousMoments({
+  required int bays,
+  required double spanM,
+  required double lineLoadKNm,
+}) {
+  if (bays < 1 || !spanM.isFinite || !lineLoadKNm.isFinite) return null;
+  if (spanM <= 0 || lineLoadKNm <= 0) return null;
+  final solved = ContinuousBeam([
+    for (var i = 0; i < bays; i++)
+      BeamSpan(lengthM: spanM, wKnm: lineLoadKNm),
+  ]).solve();
+  return (
+    maxSaggingKNm: solved.maxSagging,
+    maxHoggingKNm: solved.maxHogging,
+    designMomentKNm: solved.designMoment,
+    designShearKN: solved.designShearOneSide,
+    basis:
+        'the app elastic solution of $bays equal spans (three-moment '
+        'equation, continuous_beam.dart). The lecture lists the continuous '
+        'grid on slide 4 and prints no coefficients; 6-2-4 p.6-16 is silent.',
+  );
 }
