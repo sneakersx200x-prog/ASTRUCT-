@@ -213,7 +213,7 @@ class _InputsScreenState extends State<InputsScreen> {
                 title: 'الغطاء',
                 subtitle: covers.complete
                     ? 'كل قيم الغطاء موجودة في المشروع'
-                    : 'ناقص: ${covers.unset.join(' · ')}',
+                    : trf('missing: {0}', <String>[covers.unset.map(tr).join(' · ')]),
                 child: _coverTable(context, t, covers.covers, governing),
               ),
               const SizedBox(height: 18),
@@ -280,7 +280,7 @@ class _InputsScreenState extends State<InputsScreen> {
             'carbonation',
             <SegOption<String>>[
               for (final ExposureClass e in ExposureClass.values)
-                SegOption<String>(e.name, e.label),
+                SegOption<String>(e.name, tr(e.label)),
             ],
             p,
           ),
@@ -294,7 +294,7 @@ class _InputsScreenState extends State<InputsScreen> {
             'carbonate',
             <SegOption<String>>[
               for (final AggregateType a in AggregateType.values)
-                SegOption<String>(a.name, a.label),
+                SegOption<String>(a.name, tr(a.label)),
             ],
             p,
           ),

@@ -4107,6 +4107,8 @@ const Map<String, String> _ar = {
   'base-isolated buildings: the clause asks it without a condition.': 'منشأ معزول زلزالياً: البند بيطلبها له بلا شرط.',
   'none of the six cases holds on what is entered, and {0} is not entered. A case nobody entered is not a «no»: the clause is asked, not guessed.': 'مفيش حالة من الستة اتحققت من اللي دخل، و{0} مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
   'none of the six cases holds: a_vg ≤ 0.25g, the longest span is under 20.0 m, the longest cantilever is ≤ 50.0 m, and there are no prestressed beams, no beams carrying columns and no base isolation - so the clause does not ask the vertical component.': 'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
+  'missing: {0}': 'ناقص: {0}',
+  // The names the cover readiness prints when it lists what is not entered.
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
