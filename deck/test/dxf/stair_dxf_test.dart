@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/dxf/dxf_document.dart' as dxf;
 import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/engine/design/stair/stair_bars.dart';
 import 'package:astruct/engine/input/tools/bar_spacing.dart';
@@ -178,5 +179,60 @@ void main() {
     final dir = Directory('/tmp/astruct-dxf');
     if (!dir.existsSync()) dir.createSync(recursive: true);
     File('${dir.path}/stair.dxf').writeAsStringSync(text);
+  });
+
+  test('the notes stand clear of the sections, not on them', () {
+    // The notes used to hang under the whole drawing and the block was moved to
+    // the section's own column: on the first plate it came out the notes ran
+    // through SECTION B-B, because a block that starts at the flight's right
+    // edge is 3900 wide and the section begins 1700 further on. Measured here
+    // rather than eyeballed: the lowest line of the drawing that is not a note,
+    // against the top of the notes.
+    final d = StairDxf(
+      input: input,
+      design: design,
+      projectName: 'Building A',
+    ).build(sheet: false);
+
+    final notes = d.entities
+        .whereType<dxf.DxfText>()
+        .where((t) => t.at.y < -1000)
+        .toList();
+    expect(notes, isNotEmpty, reason: 'the notes are drawn');
+    final notesTop = notes
+        .map((t) => t.at.y + t.heightMm)
+        .reduce((a, b) => a > b ? a : b);
+
+    var lowest = double.infinity;
+    void take(double y) {
+      if (y < lowest) lowest = y;
+    }
+
+    for (final e in d.entities) {
+      switch (e) {
+        case dxf.DxfLine(:final a, :final b):
+          if (a.y > -1000) take(a.y);
+          if (b.y > -1000) take(b.y);
+        case dxf.DxfPolyline(:final points):
+          for (final p in points) {
+            if (p.y > -1000) take(p.y);
+          }
+        case dxf.DxfCircle(:final centre, :final radiusMm):
+          if (centre.y - radiusMm > -1000) take(centre.y - radiusMm);
+        case dxf.DxfText(:final at):
+          if (at.y > -1000) take(at.y);
+        case _:
+          break;
+      }
+    }
+
+    expect(lowest.isFinite, isTrue);
+    expect(
+      lowest - notesTop,
+      greaterThan(200),
+      reason: 'the notes top out at ${notesTop.toStringAsFixed(0)} and the '
+          'drawing above them comes down to ${lowest.toStringAsFixed(0)}: they '
+          'have to stand clear of each other, not touch',
+    );
   });
 }

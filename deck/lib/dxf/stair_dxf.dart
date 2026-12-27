@@ -77,12 +77,20 @@ class StairDxf {
     _longitudinal(doc);
     final sectionX = _run + math.max(2200, input.flightWidthM * 1000 + 1200);
     _transverse(doc, x: sectionX);
-    final labelsEnd = _labels(doc, x: 0, y: -_t * _cos - 1500);
+    // The notes stand under section B-B, clear of it, and not under the flight.
+    // Under the flight they stacked ten lines below the whole drawing and made
+    // it 7503 x 6027 - an aspect of 1.24 that no paper's cell matches, so every
+    // plate had one side half empty. Here the block hangs under the section and
+    // the drawing is 9300 x 5450, which is the shape of a landscape sheet. The
+    // gap is a real one: the block starts 1200 units below the section's own
+    // outline, and a test holds the two apart.
+    final labelsX = sectionX;
+    final labelsEnd = _labels(doc, x: labelsX, y: -1200);
     if (sheet) {
       _title(
         doc,
         width: sectionX + input.flightWidthM * 1000 + 1400,
-        at: labelsEnd - 900,
+        at: math.min(labelsEnd, -_t * _cos - 400) - 900,
       );
       _frameContent(doc);
     }
