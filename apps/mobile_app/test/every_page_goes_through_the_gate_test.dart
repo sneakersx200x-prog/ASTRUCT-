@@ -39,7 +39,14 @@ void main() {
           // The fault log: what the app caught and where, kept on the phone
           // for him to read. It is not a page and not a drawing, and it has to
           // write with no project open - a fault does not wait for one.
-          f.path.endsWith('diagnostics/crash_log.dart');
+          f.path.endsWith('diagnostics/crash_log.dart') ||
+          // The phone's own folders for two things that are not sheets: the
+          // defect report he writes about the app, and the online assistant's
+          // settings. Both live in the app's private support folder, both have
+          // to write with no project open - a defect and a setting do not wait
+          // for one - and neither is a page or a drawing that leaves the app.
+          f.path.endsWith('feedback/feedback_files_io.dart') ||
+          f.path.endsWith('assistant/online/online_files_io.dart');
       if (!allowed) writers.add(f.path);
     }
     expect(
