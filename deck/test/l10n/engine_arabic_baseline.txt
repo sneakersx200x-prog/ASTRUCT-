@@ -699,6 +699,12 @@ lib/engine/design/slab/slab_engine.dart	? 'حكم الغطاء موقوف: ال�
 lib/engine/design/slab/slab_engine.dart	? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
 lib/engine/design/slab/slab_thickness_path.dart	'on this short span, and the clause requires $t mm بأية حال.'
 lib/engine/design/slab/slab_thickness_path.dart	? 'the span/depth minimum, cl. 6-2-1-3-2, which holds بأية حال; '
+lib/engine/design/slab/slab_top_mesh.dart	'(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > ١٦٠). '
+lib/engine/design/slab/slab_top_mesh.dart	'و«الرئيسي» هنا قراية: التسليح الموجب في منتصف البحر، مش نص الورق';
+lib/engine/design/slab/slab_top_mesh.dart	: 'أرضية ٥ أسياخ ٨ مم/م ${_f(floorMm2PerM)} أكبر من ٢٠٪ من الرئيسي ${_f(fractionMm2PerM)}';
+lib/engine/design/slab/slab_top_mesh.dart	? '٢٠٪ من الرئيسي ${_f(fractionMm2PerM)} أكبر من أرضية ٥ أسياخ ٨ مم/م ${_f(floorMm2PerM)}'
+lib/engine/design/slab/slab_top_mesh.dart	return 'شبكة علوية بند ٩ (ص.٦-٧): مطلوب ${_f(requiredMm2PerM)} مم²/م — $which '
+lib/engine/design/slab/slab_top_mesh.dart	return 'مفيش شبكة علوية من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم';
 lib/engine/design/stair/stair_deflection.dart	'${_iso('${deltaTotalImmediateMm.toStringAsFixed(1)} mm')}، والفوري تحت '
 lib/engine/design/stair/stair_deflection.dart	'${_iso((sustainedShare * 100).toStringAsFixed(0))}٪ مستمر؛ '
 lib/engine/design/stair/stair_deflection.dart	'${applies ? '' : '، وجدول 4-10 مش بينطبق على البحر ده'}';
