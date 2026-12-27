@@ -101,8 +101,7 @@ List<Check> waterSectionChecks({
 
   return <Check>[
     Check(
-      nameEn: 'Tensile stress in the section',
-      nameAr: arOf('Tensile stress in the section'),
+      nameKey: 'Tensile stress in the section',
       value: demand,
       limit: limit,
       unit: 'N/mm2',
@@ -117,8 +116,7 @@ List<Check> waterSectionChecks({
           '${tv.toStringAsFixed(0)} mm, eta = ${waterEtaFromTable(tv)} from Table (4-16), p.4-75',
     ),
     Check(
-      nameEn: 'Minimum steel of sections 3 and 4',
-      nameAr: arOf('Minimum steel of sections 3 and 4'),
+      nameKey: 'Minimum steel of sections 3 and 4',
       value: providedSteelRatioPercent,
       limit: rhoMin,
       unit: '%',

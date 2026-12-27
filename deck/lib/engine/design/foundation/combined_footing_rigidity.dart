@@ -92,8 +92,7 @@ List<Check> combinedFootingRigidityChecks({
 
   return <Check>[
     Check(
-      nameEn: 'Relative stiffness K_r',
-      nameAr: arOf('Relative stiffness K_r'),
+      nameKey: 'Relative stiffness K_r',
       value: kr,
       limit: kRigidStiffnessFloor,
       verdict: kr.isNaN
@@ -104,8 +103,7 @@ List<Check> combinedFootingRigidityChecks({
       noteAr: 'K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid',
     ),
     Check(
-      nameEn: 'Column spacing against 1.75/beta',
-      nameAr: arOf('Column spacing against 1.75/beta'),
+      nameKey: 'Column spacing against 1.75/beta',
       value: spacingM,
       limit: limit,
       unit: 'm',
@@ -118,8 +116,7 @@ List<Check> combinedFootingRigidityChecks({
       noteAr: 'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid',
     ),
     Check(
-      nameEn: 'The footing is treated as',
-      nameAr: arOf('The footing is treated as'),
+      nameKey: 'The footing is treated as',
       qualitative: true,
       value: null,
       limit: null,

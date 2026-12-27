@@ -306,8 +306,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
 
   final checks = <Check>[
     _capacityRow(
-      nameEn: 'Strut capacity',
-      nameAr: arOf('Strut capacity'),
+      nameKey: 'Strut capacity',
       demand: input.strutDemandN,
       capacity: strut,
       source: const SourceRef.code('6-11-3-2-2', page: '6-107'),
@@ -321,8 +320,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
           : 'F_c = f_cd A_c, Eq [6-69]',
     ),
     _capacityRow(
-      nameEn: 'Tie capacity',
-      nameAr: arOf('Tie capacity'),
+      nameKey: 'Tie capacity',
       demand: input.tieDemandN,
       capacity: tie,
       source: const SourceRef.code('6-11-3-3', page: '6-108'),
@@ -330,8 +328,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
       noteAr: 'T_ud = A_s f_y/gamma_s, Eq [6-72], gamma_s = 1.15',
     ),
     _capacityRow(
-      nameEn: 'Node capacity',
-      nameAr: arOf('Node capacity'),
+      nameKey: 'Node capacity',
       demand: input.nodeDemandN,
       capacity: node,
       source: const SourceRef.code('6-11-3-4-2', page: '6-110'),
@@ -358,8 +355,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
 }
 
 Check _capacityRow({
-  required String nameEn,
-  required String nameAr,
+  required String nameKey,
   required double? demand,
   required double capacity,
   required SourceRef source,
@@ -369,8 +365,7 @@ Check _capacityRow({
   final computed = demand != null;
   final over = computed && demand > capacity;
   return Check(
-    nameEn: nameEn,
-    nameAr: nameAr,
+    nameKey: nameKey,
     // A demand larger than the capacity is the element over its limit, and the
     // clause's ratio reads the same way as every other row in the app: the
     // limit over the value, 1.0 at the limit.
@@ -391,8 +386,7 @@ Check _angleRow(double? angleDeg) {
   // The clause sets a floor on the angle, so a value below 26 is the failure.
   final under = computed && angleDeg < kMinStrutAngleDeg;
   return Check(
-    nameEn: 'Strut angle to the member axis',
-    nameAr: arOf('Strut angle to the member axis'),
+    nameKey: 'Strut angle to the member axis',
     value: angleDeg,
     limit: kMinStrutAngleDeg,
     unit: '°',

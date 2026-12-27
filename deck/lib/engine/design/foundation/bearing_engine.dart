@@ -82,8 +82,7 @@ Check bearingCheck({
     a2Mm2: a2Mm2,
   );
   return Check(
-    nameEn: 'Bearing under the loaded area',
-    nameAr: arOf('Bearing under the loaded area'),
+    nameKey: 'Bearing under the loaded area',
     value: demandN,
     limit: resistance,
     unit: 'N',

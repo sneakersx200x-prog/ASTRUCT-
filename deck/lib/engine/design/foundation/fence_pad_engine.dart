@@ -100,8 +100,7 @@ List<Check> fencePadChecks({
   );
   return <Check>[
     Check(
-      nameEn: 'Maximum soil pressure',
-      nameAr: arOf('Maximum soil pressure'),
+      nameKey: 'Maximum soil pressure',
       value: p.qMaxKPa,
       limit: qAllKPa,
       unit: 'kPa',
@@ -118,8 +117,7 @@ List<Check> fencePadChecks({
           'is the one the geotechnical report gives, not a code value',
     ),
     Check(
-      nameEn: 'The pad bears on its whole area',
-      nameAr: arOf('The pad bears on its whole area'),
+      nameKey: 'The pad bears on its whole area',
       value: p.eccentricityM,
       limit: p.kernLimitM,
       unit: 'm',
@@ -141,8 +139,7 @@ List<Check> fencePadChecks({
           : 'the resultant is inside the kern',
     ),
     Check(
-      nameEn: 'Plain-concrete layer',
-      nameAr: arOf('Plain-concrete layer'),
+      nameKey: 'Plain-concrete layer',
       qualitative: true,
       value: null,
       limit: null,

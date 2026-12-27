@@ -10,6 +10,7 @@
 // takes a red mark as a verdict on his element: a check that could not be
 // computed because an input is missing is not a failure, and a clause the engine
 // never applies is the app's gap rather than the code's silence.
+import '../../l10n/l10n.dart';
 import '../input/text/language.dart';
 import 'source_ref.dart';
 
@@ -96,8 +97,7 @@ enum CheckEvidence {
 /// One check, as the element's own engine made it.
 class Check {
   const Check({
-    required this.nameEn,
-    required this.nameAr,
+    required this.nameKey,
     required this.verdict,
     required this.source,
     this.value,
@@ -116,7 +116,9 @@ class Check {
     this.limitText = '',
   });
 
-  final String nameEn, nameAr;
+  /// The English text is the key: one string, looked up in the dictionary when a
+  /// screen draws it. An engine does not hold a language.
+  final String nameKey;
 
   /// This project's number. Null when the check was not computed, which is the
   /// honest state and not a zero: a zero would compare as a number.
@@ -173,7 +175,7 @@ class Check {
   /// test - the cells are still both filled.
   final bool qualitative;
 
-  String name() => currentLanguage == 'ar' ? nameAr : nameEn;
+  String name() => arOf(nameKey);
 
   /// True when the row says what it waits on, which is what turns a not
   /// computed row from a complaint into a step.
