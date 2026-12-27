@@ -109,14 +109,21 @@ class SplashBottomFade extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: FractionallySizedBox(
-        heightFactor: 0.22,
+        heightFactor: 0.40,
         child: const SizedBox.expand(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: <Color>[Color(0x00000000), Color(0xB8000000)],
+                colors: <Color>[
+                  Color(0x00000000),
+                  Color(0x00000000),
+                  Color(0x8C000000),
+                  Color(0xC9000000),
+                  Color(0xE6000000),
+                ],
+                stops: <double>[0.0, 0.18, 0.42, 0.68, 1.0],
               ),
             ),
           ),
