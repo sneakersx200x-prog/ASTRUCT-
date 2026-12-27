@@ -1504,9 +1504,12 @@ class StairDetailer {
                 : 'd = ${d.effectiveDepthMm.toStringAsFixed(0)} mm',
           ],
         ),
-        source: 'the quadratic of 4-1 on printed 4-4: the steel area has a real '
-            'solution only while d^2 >= 2 M / (f_cd b). Past that the section '
-            'cannot carry the moment, and no area of steel makes it.',
+        source: 'cl. 4-2-1-2-1, Eq [4-1] on printed 4-4 (PDF 84): '
+            'M_u = (A_s f_y / gamma_s)(d - a/2), with the compression block '
+            '0.67 f_cu / gamma_c of depth a = 0.8 c. The limit is this module\'s '
+            'arithmetic on Eq [4-1] at a = d: d^2 >= 2 M / (f_cd b) is the most '
+            'the section can reach, not a limit the code prints, and past it no '
+            'area of steel makes the moment.',
         tag: StairTag.codeVerified,
       ),
     );
@@ -1525,13 +1528,55 @@ class StairDetailer {
               isArabic ? '\u2066${d.asRequired.toStringAsFixed(0)}\u2069' : '${d.asRequired.toStringAsFixed(0)}',
             ],
           ),
-          // The one-way family, and the minimum inside it. What is above the
-          // minimum is the flexural design - arithmetic on the section - so the
-          // row is not CODE: the clause it would stand on, 4-2-1-2 for a section
-          // under bending, has not been read here.
+          // The one-way family, and the minimum inside it. The area above the
+          // minimum is the flexural design, solved from Eq [4-1] of cl. 4-2-1-2-1
+          // on printed 4-4 (PDF 84), which is read and recorded: A_s follows
+          // from M = (A_s f_y / gamma_s)(d - a/2) with a = f_y A_s / (0.67 f_cu b).
           source:
               '6-2-1-2-3 item 1 on printed 6-6 and 6-7 (PDF 197, 198) for the '
-              'minimum; the area above it is the flexural design, arithmetic',
+              'minimum; the area above it is Eq [4-1] of 4-2-1-2-1 on printed '
+              '4-4 (PDF 84), solved for A_s',
+          tag: StairTag.codeVerified,
+        ),
+      );
+      // Item 5 of 6-2-1-2-3 prints the rule the bar schedule already follows:
+      // the bottom bars extended to the supports carry at least a third of the
+      // positive steel at midspan. The bars that reach the supports are the
+      // main bars themselves - S1 runs into the landing - so the row compares
+      // the area the schedule places against the third, instead of inventing a
+      // second group nobody builds.
+      checks.add(
+        StairCheck(
+          name: tpl(
+            'Bottom steel at the supports',
+            'الحديد السفلي عند الركائز',
+            const [],
+          ),
+          passes: asMain + 1e-6 >= d.bottomAtSupports,
+          value: '${asMain.toStringAsFixed(0)} mm²/m',
+          limit: '${d.bottomAtSupports.toStringAsFixed(0)} mm²/m',
+          detail: tpl(
+            '{0} mm2/m of bottom steel reaches the supports against {1} mm2/m '
+                'required: a third of the {2} mm2/m positive steel at midspan',
+            '{0} مم²/م حديد سفلي واصل للركائز مقابل {1} مم²/م مطلوب: ثلث '
+                'الحديد الموجب {2} مم²/م في منتصف البحر',
+            [
+              isArabic
+                  ? '\u2066${asMain.toStringAsFixed(0)}\u2069'
+                  : '${asMain.toStringAsFixed(0)}',
+              isArabic
+                  ? '\u2066${d.bottomAtSupports.toStringAsFixed(0)}\u2069'
+                  : '${d.bottomAtSupports.toStringAsFixed(0)}',
+              isArabic
+                  ? '\u2066${d.asRequired.toStringAsFixed(0)}\u2069'
+                  : '${d.asRequired.toStringAsFixed(0)}',
+            ],
+          ),
+          source:
+              '6-2-1-2-3 item 5 on printed 6-7 (PDF 198): the area of the '
+              'bottom bars extended to the supports is not less than a third '
+              'of the positive steel used at midspan',
+          tag: StairTag.codeVerified,
         ),
       );
       checks.add(
