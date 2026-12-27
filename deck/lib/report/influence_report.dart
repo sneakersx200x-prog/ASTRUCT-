@@ -44,9 +44,14 @@ class InfluenceReport {
 
   String say(String key) => docTr(lang, key);
 
-  /// The span the lines are drawn over, in metres.
-  double get spanM =>
-      model.spans.isEmpty ? 0 : model.spans.fold(0.0, (a, b) => a + b);
+  /// The span the lines are drawn over, in metres: every span of the beam, so a
+  /// continuous beam is drawn on one axis and not one span at a time.
+  double get spanM => model.spans.isEmpty ? 0 : model.spans.fold(0.0, (a, b) => a + b);
+
+  /// The sections the lines were built for. The set carries them; a caller that
+  /// passed one position by hand still gets its line marked.
+  List<double> get sections =>
+      set.sections.isNotEmpty ? set.sections : [if (sectionX != null) sectionX!];
 
   /// Every line on the sheet, in drawing order.
   List<InfluenceLine> get lines => [
@@ -55,11 +60,20 @@ class InfluenceReport {
     ...set.moments,
   ];
 
-  /// A line whose value jumps at the section is two rows, named by the side
-  /// they belong to: one row reading `0.500 / -0.500` leaves the reader to
-  /// guess which number he designs with.
-  bool _jumps(InfluenceLine l) =>
-      l.minValue.abs() > 1e-9 && (l.minValue - l.maxValue).abs() > 1e-9;
+  /// Whether the line steps at a section: two positions at the same x with two
+  /// different values. Only a shear line does that, and only there are the two
+  /// numbers the two sides of the section. A reaction that goes negative on a
+  /// continuous beam is not a step - it is one line, and printing it as "right
+  /// of the section" named a section it does not have.
+  bool _jumps(InfluenceLine l) {
+    for (var i = 1; i < l.positions.length; i++) {
+      if ((l.positions[i] - l.positions[i - 1]).abs() < 1e-9 &&
+          (l.values[i] - l.values[i - 1]).abs() > 1e-9) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   String _unit(InfluenceLine l) => l.label.startsWith('M') ? 'm' : '—';
 
@@ -72,28 +86,49 @@ class InfluenceReport {
   }
 
   List<ReportRow> rows() {
+    // No source column. The meta strip above the table already says where the
+    // numbers come from, and a column that repeats one phrase on every row is a
+    // column without a heading that the reader has to work out for himself.
     final out = <ReportRow>[];
     for (final l in lines) {
       final unit = _unit(l);
       if (_jumps(l)) {
+        // The two sides of the section, each named: one row reading
+        // `0.500 / -0.500` leaves the reader to guess which number he designs
+        // with.
         out.add(ReportRow(
           label: docTrf(lang, '{0} · right of the section', [l.label]),
           value: number(l.maxValue),
           unit: unit,
-          source: say('engine · influence line'),
         ));
         out.add(ReportRow(
           label: docTrf(lang, '{0} · left of the section', [l.label]),
           value: number(l.minValue),
           unit: unit,
-          source: say('engine · influence line'),
         ));
-      } else {
+      } else if (l.minValue < -1e-9 && l.maxValue > 1e-9) {
+        // A line that crosses zero - a reaction on a continuous beam, a moment
+        // that goes hogging - has two governing numbers and neither is the
+        // other. Both are printed, and each says which it is.
         out.add(ReportRow(
-          label: l.label,
+          label: docTrf(lang, '{0} · max', [l.label]),
           value: number(l.maxValue),
           unit: unit,
-          source: say('engine · influence line'),
+        ));
+        out.add(ReportRow(
+          label: docTrf(lang, '{0} · min', [l.label]),
+          value: number(l.minValue),
+          unit: unit,
+        ));
+      } else {
+        // One sign: the number that governs is the larger of the two, and the
+        // sign it carries says which one that is.
+        final shown =
+            l.maxValue.abs() >= l.minValue.abs() ? l.maxValue : l.minValue;
+        out.add(ReportRow(
+          label: l.label,
+          value: number(shown),
+          unit: unit,
         ));
       }
     }
@@ -103,8 +138,11 @@ class InfluenceReport {
   ReportDoc get doc => ReportDoc(
     projectName: project.name,
     title: say('INFLUENCE LINES'),
-    subtitle: docTrf(lang, 'One beam · span {0} m · ordinates per unit load',
-        [spanM.toStringAsFixed(2)]),
+    subtitle: model.spans.length > 1
+        ? docTrf(lang, 'One beam · {0} spans · {1} m · ordinates per unit load',
+            ['${model.spans.length}', spanM.toStringAsFixed(2)])
+        : docTrf(lang, 'One beam · span {0} m · ordinates per unit load',
+            [spanM.toStringAsFixed(2)]),
     meta: [
       ReportRow(label: say('Source'), value: say('engine · influence line')),
     ],
@@ -131,18 +169,32 @@ class InfluenceReport {
     return standard.last;
   }
 
-  pw.Page page(ReportFonts f, {PdfPageFormat? paper}) {
+  /// How many panels one page holds at a height the numbers on them can still
+  /// be read at. Past this the sheet splits.
+  static const int panelsPerPage = 6;
+
+  List<pw.Widget> _flow(ReportFonts f) => [
+    for (final s in doc.sections) ...[
+      ReportShell.heading(f, lang, s.heading),
+      pw.SizedBox(height: 2),
+      for (final r in s.rows)
+        ReportShell.row(f, lang, r.label, r.value, r.unit, r.source, r.tag),
+      pw.SizedBox(height: 8),
+    ],
+  ];
+
+  pw.Page _shell(
+    ReportFonts f, {
+    PdfPageFormat? paper,
+    required List<pw.Widget> flow,
+    required List<InfluenceLine> panelLines,
+    required String note,
+    required int sheetNumber,
+    required int sheetCount,
+    bool showDrawing = true,
+  }) {
     final contentWidth =
         (paper?.width ?? ReportShell.pageWidth) - ReportShell.sideMargin * 2;
-    final flow = <pw.Widget>[
-      for (final s in doc.sections) ...[
-        ReportShell.heading(f, lang, s.heading),
-        pw.SizedBox(height: 2),
-        for (final r in s.rows)
-          ReportShell.row(f, lang, r.label, r.value, r.unit, r.source, r.tag),
-        pw.SizedBox(height: 8),
-      ],
-    ];
     return ReportShell.page(
       f: f,
       lang: lang,
@@ -158,18 +210,80 @@ class InfluenceReport {
         f: f,
         lang: lang,
         model: model,
-        lines: lines,
+        lines: panelLines,
         height: height,
         width: contentWidth,
-        sectionX: sectionX,
+        sections: sections,
       ).build(),
-      note: doc.drawingNote,
+      showDrawing: showDrawing,
+      note: note,
       documentTitle: doc.title,
-      sheetNumber: 1,
-      sheetCount: 1,
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
       minDrawingHeight: 120,
       paper: paper,
     );
+  }
+
+  /// One sheet: the values and the whole set drawn, when the set fits.
+  pw.Page page(ReportFonts f, {PdfPageFormat? paper}) => _shell(
+    f,
+    paper: paper,
+    flow: _flow(f),
+    panelLines: lines,
+    note: doc.drawingNote,
+    sheetNumber: 1,
+    sheetCount: 1,
+  );
+
+  /// The set as the pages it takes: one sheet when the lines fit on one, and
+  /// otherwise the values first and then the panels, six to a page.
+  ///
+  /// A set that does not fit used to throw, and a report that refuses to print
+  /// on the ordinary case - a continuous beam with a section per span - is
+  /// worse than a report that runs to more sheets. The panels are not shrunk to
+  /// fit instead: a drawing squeezed until its numbers cannot be read is not a
+  /// drawing, so the panels keep their height and the sheets multiply.
+  List<pw.Page> pages(ReportFonts f, {PdfPageFormat? paper}) {
+    if (lines.length <= panelsPerPage) return [page(f, paper: paper)];
+    final chunks = <List<InfluenceLine>>[];
+    for (var i = 0; i < lines.length; i += panelsPerPage) {
+      chunks.add(lines.sublist(i, math.min(i + panelsPerPage, lines.length)));
+    }
+    final total = chunks.length + 1;
+    return [
+      // The values on their own sheet: a reader who wants a number should not
+      // have to open a drawing to find it, and a table that shares a page with
+      // four panels is the first thing to be pushed off it.
+      _shell(
+        f,
+        paper: paper,
+        flow: _flow(f),
+        panelLines: const [],
+        note: doc.drawingNote,
+        sheetNumber: 1,
+        sheetCount: total,
+        showDrawing: false,
+      ),
+      for (var i = 0; i < chunks.length; i++)
+        _shell(
+          f,
+          paper: paper,
+          flow: const [],
+          panelLines: chunks[i],
+          note: docTrf(
+            lang,
+            'Lines {0} to {1} of {2} · the values are on sheet 1',
+            [
+              '${i * panelsPerPage + 1}',
+              '${i * panelsPerPage + chunks[i].length}',
+              '${lines.length}',
+            ],
+          ),
+          sheetNumber: i + 2,
+          sheetCount: total,
+        ),
+    ];
   }
 }
 
@@ -182,7 +296,7 @@ class _InfluenceDrawing {
     required this.lines,
     required this.height,
     required this.width,
-    this.sectionX,
+    required this.sections,
   });
 
   final ReportFonts f;
@@ -191,7 +305,10 @@ class _InfluenceDrawing {
   final List<InfluenceLine> lines;
   final double height;
   final double width;
-  final double? sectionX;
+
+  /// Where the lines were cut: marked on every panel, because the two values of
+  /// a shear line are the two sides of one of these.
+  final List<double> sections;
 
   static const double _leftGutter = 34;
   static const double _rightGutter = 96;
@@ -199,7 +316,15 @@ class _InfluenceDrawing {
 
   double get _width => width;
 
-  double get _spanMm => model.spans.fold(0.0, (a, b) => a + b) * 1000;
+  /// Every span of the beam, end to end: the lines are drawn over the whole
+  /// beam, so a continuous beam is one axis and not one span at a time.
+  double get span => model.spans.fold(0.0, (a, b) => a + b);
+
+  double get _spanMm => span * 1000;
+
+  List<double> get _spanEnds => model.spanEnds;
+
+  bool get _manySpans => model.spans.length > 1;
 
   double get _denominator {
     final room = _width - _leftGutter - _rightGutter;
@@ -221,6 +346,7 @@ class _InfluenceDrawing {
   pw.Widget build() {
     if (lines.isEmpty) return pw.SizedBox(height: height);
     final ph = _panelH;
+    final lastBottom = _band(lines.length - 1, ph, lines.last).bottom;
     return pw.SizedBox(
       width: _width,
       height: height,
@@ -235,18 +361,12 @@ class _InfluenceDrawing {
             ),
           ),
           for (var i = 0; i < lines.length; i++) ..._labels(i, ph),
-          // The span's length, on the dimension that measures it: a dimension
-          // without its value is a line.
-          pw.Positioned(
-            left: _leftGutter + (_x(span) - _leftGutter) / 2 - 12,
-            top: _band(lines.length - 1, ph, lines.last).bottom + 21,
-            child: pw.Text('${span.toStringAsFixed(2)} m', style: f.t(6.5)),
-          ),
+          ..._spanDims(lastBottom),
           // The scale, right under the span it measures: the number printed is
           // the number drawn.
           pw.Positioned(
             left: _leftGutter,
-            top: _band(lines.length - 1, ph, lines.last).bottom + 31,
+            top: lastBottom + 31,
             child: pw.Text('1:${_denominator.toStringAsFixed(0)}',
                 style: f.t(6, color: ReportShell.muted)),
           ),
@@ -255,7 +375,28 @@ class _InfluenceDrawing {
     );
   }
 
-  double get span => model.spans.fold(0.0, (a, b) => a + b);
+  /// The length of each span, on the dimension that measures it: a dimension
+  /// without its value is a line. A continuous beam is measured span by span -
+  /// the spans are what a fixer sets out - and the unit is written once, on the
+  /// last one.
+  List<pw.Widget> _spanDims(double lastBottom) {
+    final ends = _spanEnds;
+    if (ends.length < 2) return const [];
+    return [
+      for (var i = 0; i < ends.length - 1; i++)
+        pw.Positioned(
+          left: (_x(ends[i]) + _x(ends[i + 1])) / 2 - 12,
+          top: lastBottom + 21,
+          child: pw.Text(
+            _manySpans
+                ? '${(ends[i + 1] - ends[i]).toStringAsFixed(2)}'
+                    '${i == ends.length - 2 ? ' m' : ''}'
+                : '${span.toStringAsFixed(2)} m',
+            style: f.t(6.5),
+          ),
+        ),
+    ];
+  }
 
   /// The band one line is drawn in, and the axis inside it.
   ///
@@ -280,14 +421,14 @@ class _InfluenceDrawing {
   }
 
   /// Where the peak's number goes: to the right of the peak, unless the peak
-  /// stands on the section line, where the number steps over the rule.
+  /// stands on a section line, where the number steps over the rule.
   double _labelX(double peakX, double xEnd) {
-    final sx = sectionX == null ? null : _x(sectionX!);
-    final right = peakX + 3;
-    if (sx != null && right > sx - 13 && right < sx + 34) {
-      return math.min(sx + 4, xEnd - 20);
+    for (final s in sections) {
+      final sx = _x(s);
+      final right = peakX + 3;
+      if (right > sx - 13 && right < sx + 34) return math.min(sx + 4, xEnd - 20);
     }
-    return math.min(right, xEnd - 26);
+    return math.min(peakX + 3, xEnd - 26);
   }
 
   void _paint(PdfGraphics g, double ph) {
@@ -319,31 +460,38 @@ class _InfluenceDrawing {
       }
       if (started) g.strokePath();
 
-      // The section the lines were built for, marked on every panel: the two
-      // values of a shear line are the two sides of this line.
-      final sx = sectionX;
-      if (sx != null) {
+      // Every section the set was built for, marked on every panel.
+      for (final s in sections) {
         g
           ..setLineWidth(DrawingPalette.strokeDim)
-          ..moveTo(_x(sx), height - band.top - 2)
-          ..lineTo(_x(sx), height - band.bottom + 2)
+          ..moveTo(_x(s), height - band.top - 2)
+          ..lineTo(_x(s), height - band.bottom + 2)
           ..strokePath();
       }
     }
 
-    // The span, under the last panel: its length and the two supports.
-    final dimY = height - _band(lines.length - 1, ph, lines.last).bottom - 18;
+    // The span, under the last panel: one dimension per span, and a support at
+    // every position the beam actually rests on.
+    final lastBottom = _band(lines.length - 1, ph, lines.last).bottom;
+    final dimY = height - lastBottom - 18;
+    final ends = _spanEnds;
     g
       ..setColor(ink)
-      ..setLineWidth(DrawingPalette.strokeDim)
-      ..moveTo(_x(0), dimY)
-      ..lineTo(xEnd, dimY)
-      ..moveTo(_x(0), dimY - 3)
-      ..lineTo(_x(0), dimY + 3)
-      ..moveTo(xEnd, dimY - 3)
-      ..lineTo(xEnd, dimY + 3)
-      ..strokePath();
-    for (final x in [_x(0), xEnd]) {
+      ..setLineWidth(DrawingPalette.strokeDim);
+    for (var i = 0; i < ends.length - 1; i++) {
+      final xa = _x(ends[i]);
+      final xb = _x(ends[i + 1]);
+      g
+        ..moveTo(xa, dimY)
+        ..lineTo(xb, dimY)
+        ..moveTo(xa, dimY - 3)
+        ..lineTo(xa, dimY + 3)
+        ..moveTo(xb, dimY - 3)
+        ..lineTo(xb, dimY + 3)
+        ..strokePath();
+    }
+    for (final s in model.supportPositions) {
+      final x = _x(s);
       g
         ..moveTo(x - 4, dimY + 1)
         ..lineTo(x, dimY + 9)
@@ -369,13 +517,14 @@ class _InfluenceDrawing {
         top: math.max(0, (band.top + band.bottom) / 2 - 4),
         child: pw.Text(l.label, style: f.t(7)),
       ),
-      // The value at the peak, on the line it belongs to - and beside the
-      // section line, not on it. A maximum that sits at the section, which is
-      // where a shear line's is, used to print the number across the section
-      // rule.
+      // The value at the peak, on the line it belongs to - and beside a section
+      // line, not on it. A maximum that sits at the section, which is where a
+      // shear line's is, used to print the number across the section rule.
       pw.Positioned(
         left: _labelX(peakX, xEnd),
-        top: math.max(0, peakY - 10),
+        // Above a peak, below a trough: a number written over the line it
+        // belongs to is a number the reader has to pick out of the line.
+        top: math.max(0, peakY + (shown < 0 ? 3 : -10)),
         child: pw.Text(InfluenceReport.number(shown), style: f.t(6.5)),
       ),
     ];

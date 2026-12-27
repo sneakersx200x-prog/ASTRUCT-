@@ -83,19 +83,22 @@ class ReportBuild {
       creator: 'ASTRUCT',
       producer: 'ASTRUCT',
     );
-    doc.addPage(
-      InfluenceReport(
-        lang: lang,
-        project: project,
-        model: model,
-        set: set,
-        sectionX: sectionX,
-        member: member,
-        revision: revision,
-        date: date,
-        isDemo: isDemo,
-      ).page(f, paper: paper),
+    // The set decides how many sheets it takes: one when the lines fit, and
+    // the values first and then the panels when they do not.
+    final report = InfluenceReport(
+      lang: lang,
+      project: project,
+      model: model,
+      set: set,
+      sectionX: sectionX,
+      member: member,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
     );
+    for (final page in report.pages(f, paper: paper)) {
+      doc.addPage(page);
+    }
     return doc.save();
   }
 }

@@ -182,7 +182,7 @@ const Map<String, String> docAr = {
   'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} سفلي',
   'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} علوي',
   'no top steel required': 'مفيش حديد علوي مطلوب',
-  'detail · {0} mm of {1} mm shown': 'تفصيلة · {0} من {1} مم',
+  'detail · {0} mm of {1} mm shown': 'تفصيلة · {0} من {1} mm',
   'Scale 1:{0} on A4 · dimensions in mm': 'المقياس على A4 · الأبعاد بالمليمتر',
   'Section through the panel, drawn at the scale printed beside it: the thickness and cover it was designed for, and the bars its steel area works out to at the entered diameter.':
       'قطاع في البلاطة، بالمقياس المكتوب جنبه: السماكة والغطاء اللي اتصممت عليهم، والأسياخ اللي مساحة حديدها بتطلّعها بالقطر المدخل.',
@@ -222,17 +222,23 @@ const Map<String, String> docAr = {
   'SLAB DESIGN SHEET': 'صفحة تصميم بلاطة',
   'Solid slab panel': 'بلاطة مصمتة',
   'ECP 203-2025 · one-way solid slab · one panel · {0} mm · fcu {1} · fy {2}':
-      'الكود المصري ECP 203-2025 · بلاطة مصمتة باتجاه واحد · بلاطة واحدة · {0} مم، fcu {1}، fy {2}',
+      'الكود المصري ECP 203-2025 · بلاطة مصمتة باتجاه واحد · بلاطة واحدة · {0} mm، fcu {1}، fy {2}',
   'the absolute minimum of cl. {0}, p. {1}': 'الحد الأدنى المطلق، {0}، ص. {1}',
   '{0}/{1}, {2}, p. {3}': '{0}/{1}، {2}، ص. {3}',
   'PASS · t = {0} ≥ {1} mm ({2})': 'ناجح · t = {0} ≥ {1} mm ({2})',
-  'FAIL · t = {0} < {1} mm required ({2})': 'راسب · t = {0} < {1} مم والمطلوب أكتر ({2})',
+  'FAIL · t = {0} < {1} mm required ({2})': 'راسب · t = {0} < {1} mm والمطلوب أكتر ({2})',
   '6-2-1-2-1 item 2': '6-2-1-2-1 بند 2',
   'INFLUENCE LINES': 'خطوط التأثير',
   'One beam · span {0} m · ordinates per unit load':
-      'كمرة واحدة · بحر {0} م · الإحداثيات لكل وحدة حمل',
+      'كمرة واحدة · بحر {0} m · الإحداثيات لكل وحدة حمل',
+  'One beam · {0} spans · {1} m · ordinates per unit load':
+      'كمرة واحدة · {0} بحور · {1} m · الإحداثيات لكل وحدة حمل',
+  'Lines {0} to {1} of {2} · the values are on sheet 1':
+      'الخطوط {0} إلى {1} من {2} · والقيم في الورقة 1',
   'Values': 'القيم',
   '{0} · right of the section': '{0} · يمين القطاع',
+  '{0} · max': '{0} · أقصى',
+  '{0} · min': '{0} · أدنى',
   '{0} · left of the section': '{0} · شمال القطاع',
   'engine · influence line': 'المحرك · خط التأثير',
   'Influence lines': 'خطوط التأثير',
@@ -290,15 +296,15 @@ const Map<String, String> docAr = {
   'DRAWN SECTION, WITH ITS DIMENSIONS AND ITS BARS':
       'قطاع مرسوم، بأبعاده وأسياخه',
   'MAIN BARS': 'الحديد الرئيسي',
-  '{} mm to the links': '{} مم للكانات',
+  '{} mm to the links': '{} mm للكانات',
   'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-c':
       'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',
   'from the column bars, cl {}{}{}{}-c, p {}{}':
       'من أسياخ العمود، البند {}{}{}{}-c، ص {}{}',
   'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. Ld = {} mm.':
-      'حدود الهندسة: {} (كود البناء، مش ECP {}). الحديد العلوي فوق الركيزة: العزم هناك سالب. Ld = {} مم.',
+      'حدود الهندسة: {} (كود البناء، مش ECP {}). الحديد العلوي فوق الركيزة: العزم هناك سالب. Ld = {} mm.',
   'ECP {}{} has no stair clause: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}. Geometry limits: {} (the building code, not ECP {}). The steel over a support is at the top face: the moment there is negative. Landing bars: Ld = {} mm straight, {} mm with a {} deg hook, {} mm available (bearing {} plus a {} mm support).':
-      'ECP {}{} مفيش فيه بند للسلم: القلبة بتتصمم كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}. حدود الهندسة: {} (كود البناء، مش ECP {}). حديد فوق الركيزة بيبقى في الوش العلوي: العزم هناك سالب. أسياخ الهبوط: Ld = {} مم مستقيم، و{} مم بخطاف {} درجة، والمتاح {} مم (ارتكاز {} زائد {} مم ركيزة).',
+      'ECP {}{} مفيش فيه بند للسلم: القلبة بتتصمم كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}. حدود الهندسة: {} (كود البناء، مش ECP {}). حديد فوق الركيزة بيبقى في الوش العلوي: العزم هناك سالب. أسياخ الهبوط: Ld = {} mm مستقيم، و{} mm بخطاف {} درجة، والمتاح {} mm (ارتكاز {} زائد {} mm ركيزة).',
   "Bars, links, section and cover are the section schedule's own row for {}. The bar mark on this drawing is the mark on that row.": 'الحديد والكانات والقطاع والغطاء هم نفس صف جدول القطاعات للعنصر {}. وعلامة السيخ على الرسم هي العلامة اللي على الصف ده.',
   'Dimension lines print the section in millimetres. The link is the dashed line; the bars are the filled circles, each at the cover, the link and half a bar from the face.': 'خطوط الأبعاد بتحط القطاع بالمليمتر. الكانة هي الخط المتقطع، والأسياخ هي الدواير المليانة، كل سيخ على الغطاء والكانة ونص قطر من الوش.',
   'Column drawing {}': 'رسم العمود {}',
@@ -307,7 +313,7 @@ const Map<String, String> docAr = {
   'Schedules · bars, counts, weights': 'الجداول · الحديد والأعداد والأوزان',
   'BARS BY MEMBER': 'الحديد حسب العنصر',
   'Stirrups end / max': 'نهاية الكانة / الأقصى',
-  'ld (cl {}{}{}{}) {} mm · needs ld + {}d = {} mm · has {}(Mu/Qu) + la = {} mm ·': 'ld (بند {}{}{}{}) {} مم · محتاج ld + {}d = {} مم · عنده {}(Mu/Qu) + la = {} مم ·',
+  'ld (cl {}{}{}{}) {} mm · needs ld + {}d = {} mm · has {}(Mu/Qu) + la = {} mm ·': 'ld (بند {}{}{}{}) {} mm · محتاج ld + {}d = {} mm · عنده {}(Mu/Qu) + la = {} mm ·',
   'Slab marks': 'علامات البلاطات',
   'ECP {}{} · bar-bending schedule · the marks of every slab sheet':
       'الكود المصري {}{} · جدول تقطيع الحديد · علامات كل ورقة بلاطة',
@@ -359,8 +365,8 @@ const Map<String, String> docAr = {
   'Each sheet also checks itself: a cover, a bar diameter or a section that appears in two places has to agree in both, and the arithmetic printed beside a number has to reproduce that number.': 'وكل ورقة بتفحص نفسها كمان: الغطاء أو قطر السيخ أو القطاع اللي بيظهر في مكانين لازم يتفق في الاتنين، والحساب المطبوع جنب أي رقم لازم يطلع نفس الرقم.',
   "It is not a checked drawing set. What is in it is listed above and nothing else: the members this set carries, the bar schedule built from their own designs, the punching check when the project holds one, and the foundation sheet. The foundation sheet prints the twelve footings of his workbook through the app engine, which reproduces his own summary block; it is not a footing designed from this model yet, and it says so on the page. The set carries no frame analysis, and the bar schedule carries no lap lengths. The anchorage verdict on the bar schedule is pending the clause that says what a simple support needs, so it is printed as pending and not as a verdict. Every number is the app's own computation, written so a man can read it and check it by hand.": 'المجموعة دي مش طقم رسومات متحقق منه. اللي فيها مكتوب فوق ومفيش غيره: العناصر اللي المجموعة شايلاها، وجدول الحديد المبني على تصميماتها، وفحص الثقب لو المشروع فيه واحد، وورقة الأساسات. وورقة الأساسات بتطبع الاتناشر قاعدة اللي في شيتّه من محرك التطبيق، وده بينتج نفس بلوك الملخص بتاعه؛ ومش قاعدة متصممة من الموديل ده لسه، وده مكتوب على الصفحة. والمجموعة مفيش فيها تحليل إطارات، وجدول الحديد مفيش فيه أطوال تراكب. وحكم التثبيت في جدول الحديد موقوف على البند اللي بيقول الركيزة البسيطة محتاجة إيه، فمطبوع كـ«معلّق» ومش حكم. وكل رقم هو حساب التطبيق نفسه، مكتوب بشكل يقدر راجل يقراه ويتحقق منه بإيده.',
 
-  'SECTION, mm': 'القطاع، مم',
-  'As, mm{}': 'As، مم{}',
+  'SECTION, mm': 'القطاع، mm',
+  'As, mm{}': 'As، mm{}',
   'BARS, dir B': 'الحديد، اتجاه B',
   'BARS, dir L': 'الحديد، اتجاه L',
   'Sections and bars': 'القطاعات والحديد',
@@ -445,7 +451,7 @@ const Map<String, String> docAr = {
   'the same bracket, on Ac': 'نفس الشريحة، على Ac',
   'Pu over the capacity printed above': 'Pu على المقاومة المطبوعة فوق',
   'MOMENT ROUTE, {}{}{} TO {}{}{}': 'مسار العزم، {}{}{} إلى {}{}{}',
-  'mm / kN·m': 'مم / kN·m',
+  'mm / kN·m': 'mm / kN·m',
   'λ² t / {}, then Pu δ / {}; zero for a short wall':
       'λ² t / {}، وبعدها Pu δ / {}؛ وصفر للحيطة القصيرة',
   'the largest of M{}, Mi + Madd, M{} + Madd/{} and Pu emin':
@@ -471,9 +477,9 @@ const Map<String, String> docAr = {
   'Stair: plan, side view, elevation, sections and schedule':
       'السلم: مسقط، منظر جانبي، واجهة، قطاعات وجدول',
   'FLIGHT {} · {} risers · span {} m': 'القلبة {} · {} قائمة · بحر {} م',
-  'As {} mm{}/m  ·  S{} top · S{} across': 'As {} مم{}/م · S{} علوي · S{} عرضي',
+  'As {} mm{}/m  ·  S{} top · S{} across': 'As {} mm{}/م · S{} علوي · S{} عرضي',
   'ECP {}{} has no design clause for stairs: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}.': 'الكود المصري {}{} مفيهوش بند تصميم للسلالم: القلبة متصممة كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}.',
-  'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. L_d = {} mm.': 'حدود الهندسة: {} (كود المباني، مش الكود المصري {}). والحديد العلوي على الركيزة: العزم هناك سالب. L_d = {} مم.',
+  'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. L_d = {} mm.': 'حدود الهندسة: {} (كود المباني، مش الكود المصري {}). والحديد العلوي على الركيزة: العزم هناك سالب. L_d = {} mm.',
   'WHAT IT IS': 'إيه هو',
   'TOTAL LENGTH': 'الطول الكلي',
   'BAR SCHEDULE': 'جدول الحديد',
@@ -483,7 +489,7 @@ const Map<String, String> docAr = {
   'ONE FLIGHT': 'قلبة واحدة',
   'TWO FLIGHTS': 'قلبتين',
   'THREE FLIGHTS': 'تلات قلبات',
-  'ECP {}{} has no stair clause: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}. Geometry limits: {} (the building code, not ECP {}). The steel over a support is at the top face: the moment there is negative. Landing bars: L_d = {} mm straight, {} mm with a {} deg hook, {} mm available (bearing {} plus a {} mm support).': 'الكود المصري {}{} مفيهوش بند للسلم: القلبة متصممة كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}. وحدود الهندسة: {} (كود المباني، مش الكود المصري {}). والحديد على الركيزة في الوش العلوي: العزم هناك سالب. وحديد البسطة: L_d = {} مم على طول، و{} مم بعقافة {} درجة، والمتاح {} مم (ارتكاز {} زائد ركيزة {} مم).',
+  'ECP {}{} has no stair clause: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}. Geometry limits: {} (the building code, not ECP {}). The steel over a support is at the top face: the moment there is negative. Landing bars: L_d = {} mm straight, {} mm with a {} deg hook, {} mm available (bearing {} plus a {} mm support).': 'الكود المصري {}{} مفيهوش بند للسلم: القلبة متصممة كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}. وحدود الهندسة: {} (كود المباني، مش الكود المصري {}). والحديد على الركيزة في الوش العلوي: العزم هناك سالب. وحديد البسطة: L_d = {} mm على طول، و{} mm بعقافة {} درجة، والمتاح {} mm (ارتكاز {} زائد ركيزة {} mm).',
 
   'ECP {}{} · punching shear · Eqs {}{}, {}{} to {}{}, {}{}':
       'الكود المصري {}{} · قص الثقب · معادلات {}{} و{}{} إلى {}{} و{}{}',
@@ -524,7 +530,7 @@ const Map<String, String> docAr = {
   'The exact stress is above the capacity printed above, on the numbers on this sheet.':
       'الإجهاد الدقيق فوق المقاومة المطبوعة فوق، على أرقام الورقة دي.',
   'The exact stress clears qcup. The model still disclaims itself: C_CD is defined in neither print, and the Eq {}{} pairing is a REVIEW on his own page.': 'الإجهاد الدقيق أقل من qcup. والموديل لسه بيتبرأ من نفسه: C_CD مش معرّف في أي نسخة مطبوعة، وربط معادلة {}{} «مراجعة» على ورقته هو.',
-  'bo = {} mm, {} column': 'bo = {} مم، عمود {}',
+  'bo = {} mm, {} column': 'bo = {} mm، عمود {}',
 
   'ECP {}{} · isolated footings · cl {}{}{}, {}{}{}{}':
       'الكود المصري {}{} · قواعد منفصلة · بند {}{}{} و{}{}{}{}',
@@ -541,9 +547,9 @@ const Map<String, String> docAr = {
   'THE FOOTINGS OF THIS MODEL, CONTINUED ({}–{} of {})':
       'قواعد الموديل ده، تكملة ({}–{} من {})',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m²':
-      '{} · d {} · As {} / {} مم²/م · حديد {} كجم · q {} kN/m²',
+      '{} · d {} · As {} / {} mm²/م · حديد {} كجم · q {} kN/m²',
   '{} · d {} · As {} / {} mm²/m · steel {} kg · q {} kN/m² · {}':
-      '{} · d {} · As {} / {} مم²/م · حديد {} كجم · q {} kN/m² · {}',
+      '{} · d {} · As {} / {} mm²/م · حديد {} كجم · q {} kN/m² · {}',
   'M from the frame, first storey: Mx {} / My {} kNm · ':
       'M من الإطار، الدور الأول: Mx {} / My {} كيلو نيوتن.متر · ',
   'M not from a frame · ': 'مفيش إطار ورا العزم ده · ',
@@ -568,7 +574,7 @@ const Map<String, String> docAr = {
       'أكبر التلاتة، وهو اللي بيحدد السمك',
   'Thickness adopted': 'السمك المعتمد',
   'at {} mm, {} mm²/m against {} minimum':
-      'عند {} مم، {} مم²/م مقابل حد أدنى {}',
+      'عند {} mm، {} mm²/م مقابل حد أدنى {}',
   'Band B, central strip': 'شريحة B، الشريط الأوسط',
   'Band L, central strip': 'شريحة L، الشريط الأوسط',
   'Bar length B / L': 'طول السيخ B / L',
@@ -587,10 +593,10 @@ const Map<String, String> docAr = {
   'The governing footing is the one whose utilisation is highest. {} The dowel count and its compression length are what the column detail needs and were never on this page before. The summary below is recomputed from the rows on page one and not copied from anywhere.': 'القاعدة الحاكمة هي اللي استغلالها أعلى. {} وعدد الdowels وطول ضغطها هما اللي تفصيل العمود محتاجه ومكانوش على الورقة دي قبل كده. والملخص اللي تحت محسوب تاني من صفوف الصفحة الأولى ومش منقول من أي مكان.',
   'Every number on this page is the app footing engine on this model, the same call the Footings screen makes: each footing takes its column ground group axial and moments, the column section and the column bar count, because the dowels continue the column bars. The service action is his method, the factored load over one global ratio, labelled as a ratio wherever it prints, and the net allowable pressure is an input from the geotechnical report. Where a size differs from his, the row says by how many grid steps; where it is smaller than his, the row is REVIEW and says both plan areas rather than printing a smaller footing. His own twelve are on the next sheet, through the same engine.': 'كل رقم على الصفحة دي هو محرك قواعد التطبيق على الموديل ده، نفس النداء اللي شاشة القواعد بتعمله: كل قاعدة بتاخد الحمل المحوري والعزوم لمجموعة عمودها عند الأرض، وقطاع العمود وعدد أسياخه، لأن الdowels بتكمل حديد العمود. والفعل الخدمي هو طريقته، الحمل المصمم على نسبة عامة واحدة، ومكتوب «نسبة» في كل مكان بيتطبع فيه، وصافي الضغط المسموح مدخل من تقرير الجيوتقنية. ولما مقاس يختلف عن مقاسه، الصف بيقول بكام خط شبكة؛ ولما يبقى أصغر منه، الصف «مراجعة» وبيقول مساحتي المسقط بدل ما يطبع قاعدة أصغر. والاتناشر بتوعه في الورقة اللي بعدها، بنفس المحرك.',
 
-  '{} × {} m, {} mm, set by {}': '{} × {} م، {} مم، محدد ب{}',
-  'd actual {} mm, so the depth check clears by {} mm. cl {}{}{}, p.{}{}: not less than {} mm, not less than the smaller column dimension, with shear on the concrete alone per {}{}{}{} (eq {}{}) and punching per {}{}{}{}': 'd الفعلي {} مم، ففحص العمق بيعدي ب{} مم. بند {}{}{}، ص.{}{}: مش أقل من {} مم، ومش أقل من أصغر بعد في العمود، والقص على الخرسانة لوحدها حسب {}{}{}{} (معادلة {}{}) والثقب حسب {}{}{}{}',
-  'the middle {} mm carries {}% of the B steel: {} mm²/m in the strip against {} mm²/m spread evenly, the rest taken from the edges, cl {}{}{}{}{}, Eq [{}{}], p.{}{}': 'النص الأوسط {} مم شايل {}% من حديد B: {} مم²/م في الشريط مقابل {} مم²/م موزعة بالتساوي، والباقي بياخده من الأطراف، بند {}{}{}{}{}، معادلة [{}{}]، ص.{}{}',
-  'the middle {} mm carries {}% of the L steel: {} mm²/m against {} mm²/m spread evenly, cl {}{}{}{}{}, Eq [{}{}]': 'النص الأوسط {} مم شايل {}% من حديد L: {} مم²/م مقابل {} مم²/م موزعة بالتساوي، بند {}{}{}{}{}، معادلة [{}{}]',
+  '{} × {} m, {} mm, set by {}': '{} × {} m، {} mm، محدد ب{}',
+  'd actual {} mm, so the depth check clears by {} mm. cl {}{}{}, p.{}{}: not less than {} mm, not less than the smaller column dimension, with shear on the concrete alone per {}{}{}{} (eq {}{}) and punching per {}{}{}{}': 'd الفعلي {} mm، ففحص العمق بيعدي ب{} mm. بند {}{}{}، ص.{}{}: مش أقل من {} mm، ومش أقل من أصغر بعد في العمود، والقص على الخرسانة لوحدها حسب {}{}{}{} (معادلة {}{}) والثقب حسب {}{}{}{}',
+  'the middle {} mm carries {}% of the B steel: {} mm²/m in the strip against {} mm²/m spread evenly, the rest taken from the edges, cl {}{}{}{}{}, Eq [{}{}], p.{}{}': 'النص الأوسط {} mm شايل {}% من حديد B: {} mm²/م في الشريط مقابل {} mm²/م موزعة بالتساوي، والباقي بياخده من الأطراف، بند {}{}{}{}{}، معادلة [{}{}]، ص.{}{}',
+  'the middle {} mm carries {}% of the L steel: {} mm²/m against {} mm²/m spread evenly, cl {}{}{}{}{}, Eq [{}{}]': 'النص الأوسط {} mm شايل {}% من حديد L: {} mm²/م مقابل {} mm²/م موزعة بالتساوي، بند {}{}{}{}{}، معادلة [{}{}]',
 
   'bored cast in situ': 'خازوق مصبوب في المكان',
   'driven precast': 'خازوق مدقوق سابق الصب',
@@ -658,7 +664,7 @@ const Map<String, String> docAr = {
   'Footings': 'القواعد',
   'Pile cap': 'قاعدة الخازوق',
   'the cap on the Pile cap pages: {} × {} × {} mm':
-      'القاعدة اللي في صفحات قاعدة الخازوق: {} × {} × {} مم',
+      'القاعدة اللي في صفحات قاعدة الخازوق: {} × {} × {} mm',
   'Combined footing': 'قاعدة مشتركة',
   'from its self weight {} kN over {} kN/m³, on the Combined footing pages':
       'من وزنها الذاتي {} kN على {} kN/m³، في صفحات القاعدة المشتركة',
@@ -713,7 +719,7 @@ const Map<String, String> docAr = {
 
   '{} − {} cover − {} stirrup − half a {} bar':
       '{} − {} غطاء − {} كانة − نص سيخ {}',
-  'T{} stirrups at {} mm': 'كانات T{} كل {} مم',
+  'T{} stirrups at {} mm': 'كانات T{} كل {} mm',
   'shear stress  V over b d': 'إجهاد القص  V على b d',
   'effective depth  depth less cover, stirrup and half a bar':
       'العمق الفعال = العمق ناقص الغطاء والكانة ونص سيخ',
@@ -758,7 +764,7 @@ const Map<String, String> docAr = {
   'Design shear  V': 'قص التصميم  V',
   'taken at the face of the {} m column': 'مأخوذ عند وش العمود {} م',
   'the shallowest section that works, in {} mm steps':
-      'أقل قطاع بيمشي، بخطوات {} مم',
+      'أقل قطاع بيمشي، بخطوات {} mm',
   'Effective depth  d': 'العمق الفعّال  d',
   'Sagging  As': 'حديد السفلي  As',
   'the flexure route on M+': 'مسار الانحناء على M+',
@@ -789,7 +795,7 @@ const Map<String, String> docAr = {
   'The section to scale, the stirrup inside the cover and a bar at each corner of it. The steel areas are the ones in the table; this drawing is not a bar schedule.': 'القطاع بمقياس رسم، والكانة جوه الغطاء وسيخ في كل ركن. ومساحات الحديد هي اللي في الجدول؛ والرسم ده مش جدول حديد.',
   "The section, the steel and the stirrups are the beam engine's own route, and their arithmetic was checked. Nothing on this sheet is claimed as verified against a code clause. The fire line is his sheet's own words, printed as they are.": 'القطاع والحديد والكانات هي مسار محرك الكمرة نفسه، وحسابهم اتراجع. ومفيش حاجة على الورقة دي متحقق منها على بند من الكود. وسطر الحريق هو كلام ورقته، مطبوع زي ما هو.',
   "ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. HIS SHEET means the line is the workbook's own, reproduced. REVIEW would mean a value could not be established and nothing was assumed to fill it.": '«حساب فقط» معناه إن الحساب اتراجع والبند اللي وراه لأ. و«ورقته» معناه إن السطر من الشيت نفسه، منقول. و«مراجعة» معناها إن قيمة مش اتأسست ومفيش حاجة افترضت تملاها.',
-  'As {} / {} mm²': 'As {} / {} مم²',
+  'As {} / {} mm²': 'As {} / {} mm²',
 
   'axial utilisation  Pd / P cap': 'استغلال المحوري  Pd / P cap',
   'steel ratio  As / (b h)': 'نسبة الحديد  As / (b h)',
@@ -841,14 +847,14 @@ const Map<String, String> docAr = {
   'main steel and stirrups for this group':
       'الحديد الرئيسي والكانات للمجموعة دي',
   'The section to scale, the main bars as placed and the stirrup around them. The bars are drawn where the layout puts them, not to their own scale.': 'القطاع بمقياس رسم، والحديد الرئيسي زي ما اتحط، والكانة حواليهم. والأسياخ مرسومة في مكانها اللي التوزيع بيحطه، مش بمقياسها.',
-  'The published size does not carry its own demand: at {} x {} mm the demand asks for {} x {} mm, and the capacity at the published size is {} kN against a demand of {} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل حمله: عند {} × {} مم الحمل بيطلب {} × {} مم، والمقاومة عند المقاس المنشور {} kN مقابل حمل {} kN عند نفس المقاس. والأرقام اللي تحت بتاعة المقاس المعروض، والمقاس نفسه قرار، مش نتيجة.',
+  'The published size does not carry its own demand: at {} x {} mm the demand asks for {} x {} mm, and the capacity at the published size is {} kN against a demand of {} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل حمله: عند {} × {} mm الحمل بيطلب {} × {} mm، والمقاومة عند المقاس المنشور {} kN مقابل حمل {} kN عند نفس المقاس. والأرقام اللي تحت بتاعة المقاس المعروض، والمقاس نفسه قرار، مش نتيجة.',
   'The section was raised to the size of the group above: this group sized smaller on its own load and was lifted to match. The numbers below belong to the size shown.': 'القطاع اترفع لمقاس المجموعة اللي فوق: المجموعة دي كانت هتطلع أصغر على حملها، فاترفعت عشان تطابق. والأرقام اللي تحت بتاعة المقاس المعروض.',
   "Every quantity tagged HIS SHEET reproduces the workbook's own cached cell for this row, pinned row by row by the column engine test. The quantities tagged ARITHMETIC ONLY are the engine's own route and were checked as arithmetic; the clause behind them was not checked. Nothing on this sheet is claimed as verified against a code clause.": 'كل كمية مصنفة «ورقته» هي خلية الشيت المخزنة لنفس الصف، مثبتة صف بصف بتست محرك الأعمدة. والكميات المصنفة «حساب فقط» هي مسار المحرك نفسه واترجعت كحساب؛ والبند اللي وراها مش اتراجع. ومفيش حاجة على الورقة دي متحقق منها على بند من الكود.',
   "HIS SHEET means the workbook's own cell, reproduced. ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. REVIEW means a value could not be established and nothing was assumed to fill it.": '«ورقته» معناه خلية الشيت نفسه، منقولة. و«حساب فقط» معناه إن الحساب اتراجع والبند اللي وراه لأ. و«مراجعة» معناها إن قيمة مش اتأسست ومفيش حاجة افترضت تملاها.',
   'Φ{} @ {} ends, {} middle': 'Φ{} @ {} في الأطراف، و{} في الوسط',
 
   'Two-way solid slab': 'بلاطة مصمتة باتجاهين',
-  '{} mm · REVIEW': '{} مم · مراجعة',
+  '{} mm · REVIEW': '{} mm · مراجعة',
   '{} − {} cover − half a {} bar': '{} − {} غطاء − نص سيخ {}',
   'shear stress  w_u s/{} share factor over d':
       'إجهاد القص  w_u s/{} معامل النصيب على d',
@@ -879,7 +885,7 @@ const Map<String, String> docAr = {
   'M+ long, design': 'M+ الطويل، التصميم',
   'M− short / long': 'M− القصير / الطويل',
   'the table route alone': 'مسار الجدول لوحده',
-  'STEEL, mm²/m': 'الحديد، مم²/م',
+  'STEEL, mm²/m': 'الحديد، mm²/م',
   'Sagging, short': 'سفلي، القصير',
   'Hogging, short': 'علوي، القصير',
   'Sagging, long': 'سفلي، الطويل',
@@ -933,7 +939,7 @@ const Map<String, String> docAr = {
   'his Inputs C{}; used by every beam line sheet':
       'Inputs بتاعته C{}؛ وكل ورقة خط كمرة بتستخدمه',
   'Column cover': 'غطاء العمود',
-  'his Inputs C{}; used by every column sheet. This is the one the fire table refuses: {} mm is asked at {} h': 'Inputs بتاعته C{}؛ وكل ورقة عمود بتستخدمه. وده اللي جدول الحريق بيرفضه: مطلوب {} مم عند {} ساعة',
+  'his Inputs C{}; used by every column sheet. This is the one the fire table refuses: {} mm is asked at {} h': 'Inputs بتاعته C{}؛ وكل ورقة عمود بتستخدمه. وده اللي جدول الحريق بيرفضه: مطلوب {} mm عند {} ساعة',
   'Footing cover': 'غطاء القاعدة',
   'his Inputs C{}; used by the footing sheets':
       'Inputs بتاعته C{}؛ وصفحات القواعد بتستخدمه',
@@ -979,7 +985,7 @@ const Map<String, String> docAr = {
   'AREAL LOADS, HIS LOADS SHEET': 'أحمال المساحة، ورقة أحماله',
   'Slab self weight': 'الوزن الذاتي للبلاطة',
   'his Loads C{}: {} mm of concrete at {}':
-      'Loads بتاعته C{}: {} مم خرسانة عند {}',
+      'Loads بتاعته C{}: {} mm خرسانة عند {}',
   'Superimposed dead': 'الدائم المضاف',
   'his Loads C{}: flooring, soffit plaster, partitions':
       'Loads بتاعته C{}: أرضيات ومحارة باطن وقواطيع',
@@ -1015,7 +1021,7 @@ const Map<String, String> docAr = {
   'Required length': 'الطول المطلوب',
   'the required area over the width': 'المساحة المطلوبة على العرض',
   'Adopted length': 'الطول المعتمد',
-  'rounded up to {} mm': 'مقرَّب لفوق لـ{} مم',
+  'rounded up to {} mm': 'مقرَّب لفوق لـ{} mm',
   'Footing self weight': 'الوزن الذاتي للقاعدة',
   'the footings own weight, from its size and depth':
       'وزن القاعدة نفسها، من مقاسها وعمقها',
@@ -1086,10 +1092,10 @@ const Map<String, String> docAr = {
   'FLEXURE, CL {}{}{} AND {}{}{}': 'الانحناء، بند {}{}{} و{}{}{}',
   'Moments, strip basis': 'العزوم، على أساس الشريط',
   'Bottom steel from M+': 'الحديد السفلي من M+',
-  '{} mm² across the {} mm width': '{} مم² على عرض {} مم',
+  '{} mm² across the {} mm width': '{} mm² على عرض {} mm',
   'Minimum / strip minimum': 'الحد الأدنى / الحد الأدنى للشريط',
   '{} percent at fy {} ({} mm² total), and {} phi {} per metre ({} total)':
-      '{} في المية عند fy {} ({} مم² إجمالي)، و{} قطر {} لكل متر ({} إجمالي)',
+      '{} في المية عند fy {} ({} mm² إجمالي)، و{} قطر {} لكل متر ({} إجمالي)',
   'Adopted bottom steel': 'الحديد السفلي المعتمد',
   'Which moment designs the bottom steel': 'أنهي عزم بيصمم الحديد السفلي',
   'the sagging one': 'السفلي',
@@ -1105,18 +1111,18 @@ const Map<String, String> docAr = {
   'NOT REQUIRED: e = {}': 'مش مطلوبة: e = {}',
   'the resultant sits at the centre, so there is no eccentricity for the beam to carry':
       'المحصلة في المركز، فمفيش لامركزية للكمرة تشيلها',
-  'the moments are for the full {} mm strip, as the steel formula above shows (it multiplies by the width); per metre they are {} and {} kN·m/m': 'العزوم للشريط الكامل {} مم، زي ما معادلة الحديد فوق بتوضح (بتضرب في العرض)؛ ولكل متر هما {} و{} kN·m/م',
-  '{} mm² provided against {} required, bars along the {} mm length at {} mm across the {} mm width, {} mm clear': '{} مم² موضوع مقابل {} مطلوب، أسياخ على طول {} مم كل {} مم على عرض {} مم، و{} مم صافي',
+  'the moments are for the full {} mm strip, as the steel formula above shows (it multiplies by the width); per metre they are {} and {} kN·m/m': 'العزوم للشريط الكامل {} mm، زي ما معادلة الحديد فوق بتوضح (بتضرب في العرض)؛ ولكل متر هما {} و{} kN·m/م',
+  '{} mm² provided against {} required, bars along the {} mm length at {} mm across the {} mm width, {} mm clear': '{} mm² موضوع مقابل {} مطلوب، أسياخ على طول {} mm كل {} mm على عرض {} mm، و{} mm صافي',
   'the bottom steel is designed from the sagging moment at the column centre; the hogging moment at the support designs the top steel. Both moments are printed above, so the basis of each is on the page': 'الحديد السفلي متصمم من العزم السفلي عند مركز العمود؛ وعزم الركيزة بيصمم الحديد العلوي. والعزمين مطبوعين فوق، فأساس كل واحد على الصفحة',
-  'the app design: {} mm² across the {} mm width, d {} mm from the top face, cover per {}{}; the ported sheet carries none for this moment': 'تصميم التطبيق: {} مم² على عرض {} مم، وd {} مم من الوش العلوي، والغطاء حسب {}{}؛ والورقة المُرحَّلة مفيهاش حاجة للعزم ده',
-  '{} mm across the {} mm width, {} mm clear against the {} mm cl {}{}{}{} floor (the greater of the bar and {} x the {} mm aggregate); provided {} mm² against {} required': '{} مم على عرض {} مم، و{} مم صافي مقابل حد {} مم بند {}{}{}{} (الأكبر من السيخ و{} × الركام {} مم)؛ والموضوع {} مم² مقابل {} مطلوب',
+  'the app design: {} mm² across the {} mm width, d {} mm from the top face, cover per {}{}; the ported sheet carries none for this moment': 'تصميم التطبيق: {} mm² على عرض {} mm، وd {} mm من الوش العلوي، والغطاء حسب {}{}؛ والورقة المُرحَّلة مفيهاش حاجة للعزم ده',
+  '{} mm across the {} mm width, {} mm clear against the {} mm cl {}{}{}{} floor (the greater of the bar and {} x the {} mm aggregate); provided {} mm² against {} required': '{} mm على عرض {} mm، و{} mm صافي مقابل حد {} mm بند {}{}{}{} (الأكبر من السيخ و{} × الركام {} mm)؛ والموضوع {} mm² مقابل {} مطلوب',
   'the cantilever measured from the column face, half the projection, not the full projection: a doubled arm would give four times the moment. The transverse steel is the minimum either way, so the choice of arm does not change it': 'الكتليف مقاس من وش العمود، نص البروز، مش البروز كله: ذراع مضاعف بيدّي أربع أضعاف العزم. والحديد العرضي حد أدنى في الحالتين، فاختيار الذراع مش بيغيره',
-  'required / adopted in the transverse direction from the app arm, the same terms in the transverse direction; the minimum is {} mm²/m': 'المطلوب / الموضوع في الاتجاه العرضي من ذراع التطبيق، بنفس الحدود في الاتجاه العرضي؛ والحد الأدنى {} مم²/م',
+  'required / adopted in the transverse direction from the app arm, the same terms in the transverse direction; the minimum is {} mm²/m': 'المطلوب / الموضوع في الاتجاه العرضي من ذراع التطبيق، بنفس الحدود في الاتجاه العرضي؛ والحد الأدنى {} mm²/م',
   'the transverse section the app uses, computed and never printed until now':
       'القطاع العرضي اللي التطبيق بيستخدمه، محسوب ومكانش مطبوع قبل كده',
   'the limit the strap ratio above divides by, and the stress it is a ratio of; with the resultant at e = {} the beam is not required, so the stress is zero and no verdict is claimed': 'الحد اللي نسبة كمرة الربط فوق بتقسم عليه، والإجهاد اللي هي نسبة منه؛ ولما المحصلة عند e = {} الكمرة مش مطلوبة، فالإجهاد صفر ومفيش حكم متدَّعى',
   'clear span {} mm, d {} mm, As {} mm², q/q_cu {}':
-      'بحر صافي {} مم، d {} مم، As {} مم²، q/q_cu {}',
+      'بحر صافي {} mm، d {} mm، As {} mm²، q/q_cu {}',
 
   'required: M {} kN·m, V {} kN': 'مطلوبة: M {} kN·m، وV {} kN',
   'The bottom steel is designed from the sagging moment at the column centre and the top steel from the hogging moment at the support; both moments are printed above so the basis of each is on the page. The top steel is the app own design - the sheet this was ported from carries none for the hogging moment. The transverse arm is the cantilever from the column face, half the projection, because a doubled arm gives four times the moment; the transverse steel is the minimum either way. The strap beam is designed in full: with the resultant at the centre there is no eccentricity, so it prints NOT REQUIRED, and with the resultant off centre it designs and says so when a {} x {} section cannot carry the moment it is given. The soil pressure, the elastic modulus and the subgrade modulus are inputs from the geotechnical report; nothing here derives them.': 'الحديد السفلي متصمم من العزم السفلي عند مركز العمود، والعلوي من عزم الركيزة؛ والعزمين مطبوعين فوق فأساس كل واحد على الصفحة. والحديد العلوي تصميم التطبيق، الورقة اللي اترحّل منها مفيهاش حاجة لعزم الركيزة. والذراع العرضي هو الكتليف من وش العمود، نص البروز، لأن ذراع مضاعف بيدّي أربع أضعاف العزم؛ والحديد العرضي حد أدنى في الحالتين. وكمرة الربط متصممة بالكامل: لما المحصلة في المركز مفيش لامركزية، فبتطبع «مش مطلوبة»، ولما تكون بعيدة عن المركز بتصمم وبتقول لما قطاع {} × {} مش قادر يشيل العزم اللي اداها. وضغط التربة ومعامل المرونة ومعامل التربة تحت الأساس مدخلات من تقرير الجيوتقنية؛ ومفيش حاجة هنا بتستنتجهم.',
@@ -1136,9 +1142,9 @@ const Map<String, String> docAr = {
       'من تقرير الجيوتقنية، ومش مستنتج هنا أبدًا',
   'Edge distance': 'مسافة الحافة',
   'against φ/{} + {} = {} mm; the {} is practice, not code':
-      'مقابل φ/{} + {} = {} مم؛ والـ{} ممارسة، مش كود',
+      'مقابل φ/{} + {} = {} mm؛ والـ{} ممارسة، مش كود',
   'Pile spacing': 'تباعد الخوازيق',
-  'against {} φ = {} mm': 'مقابل {} φ = {} مم',
+  'against {} φ = {} mm': 'مقابل {} φ = {} mm',
   'Group capacity': 'مقاومة المجموعة',
   'n times Qall against Pu {} kN': 'n في Qall مقابل Pu {} kN',
   'Eccentricity ex / ey': 'اللامركزية ex / ey',
@@ -1191,27 +1197,27 @@ const Map<String, String> docAr = {
   'Every figure here is computed by the app engine, and each row names where its number comes from. The reactions are a rigid distribution: the cap and the soil are not in the calculation. The punching perimeter is the sharp corner {}(b+h) + {}d of Fig {}{}.': 'كل رقم هنا محسوب بمحرك التطبيق، وكل صف بيسمّي مصدر رقمه. وردود الفعل توزيع جاسئ: القاعدة والتربة مش في الحساب. ومحيط الثقب هو الركن الحاد {}(b+h) + {}d من شكل {}{}.',
   'Pile cap, steel': 'قاعدة الخازوق، الحديد',
   'ECP {}{} · flexure {}{}{}, minimum steel {}{}{}, cracking {}{}{} and Table {}{}': 'الكود المصري {}{} · انحناء {}{}{}، حد أدنى للحديد {}{}{}، تشقق {}{}{} وجدول {}{}',
-  '{} φ{} at {} mm': '{} φ{} كل {} مم',
+  '{} φ{} at {} mm': '{} φ{} كل {} mm',
   'Moment at the face, x': 'العزم عند الوش، x',
   'pile reaction times the arm to the column face':
       'رد فعل الخازوق في الذراع لوش العمود',
   'Moment at the face, y': 'العزم عند الوش، y',
   'As required, x': 'As المطلوب، x',
-  'k {} N/mm², d {} mm': 'k {} N/mm²، d {} مم',
+  'k {} N/mm², d {} mm': 'k {} N/mm²، d {} mm',
   'As required, y': 'As المطلوب، y',
   'M over fy {} d': 'M على fy {} d',
   'Mu,max, x': 'أقصى Mu، x',
   'Rmax {} from Table {}{} at fy {}': 'أقصى R {} من جدول {}{} عند fy {}',
   'Mu,max, y': 'أقصى Mu، y',
   'Rmax from Table {}{} at fy': 'أقصى R من جدول {}{} عند fy',
-  'at {} mm centres': 'كل {} مم',
+  'at {} mm centres': 'كل {} mm',
   'Minimum steel': 'الحد الأدنى للحديد',
   '{} percent of Ac at fcu {}': '{} في المية من Ac عند fcu {}',
   'Strip minimum': 'الحد الأدنى للشريط',
   '{} φ{} per metre': '{} φ{} لكل متر',
   'Clear spacing': 'المسافة الصافية',
   'the floor is the greater of the bar and {} x the {} mm aggregate, {} mm; no maximum applies':
-      'الحد هو الأكبر من السيخ و{} × الركام {} مم، {} مم؛ ومفيش حد أقصى',
+      'الحد هو الأكبر من السيخ و{} × الركام {} mm، {} mm؛ ومفيش حد أقصى',
   'Crack steel, x / y': 'حديد التشقق، x / y',
   'x from the cracked section; both directions are computed and the cap is square':
       'x من القطاع المتشقق؛ والاتجاهين محسوبين والقاعدة مربعة',
@@ -1219,7 +1225,7 @@ const Map<String, String> docAr = {
   'the greater of the flexure and the crack requirement, each direction':
       'الأكبر من مطلب الانحناء والتشقق، في كل اتجاه',
   'As provided per metre': 'As الموضوع لكل متر',
-  '{} bars over {} mm': '{} سيخ على {} مم',
+  '{} bars over {} mm': '{} سيخ على {} mm',
   'measured from the bar centre, cover plus half a bar':
       'مقاس من مركز السيخ، الغطاء زائد نص سيخ',
   'As over A_cef': 'As على A_cef',
@@ -1230,7 +1236,7 @@ const Map<String, String> docAr = {
   'M over As {} d': 'M على As {} d',
   'beta {}, Eq {}{}': 'beta {}، معادلة {}{}',
   'against Table {}{}, exposure class {} mm':
-      'مقابل جدول {}{}، قسم التعرض {} مم',
+      'مقابل جدول {}{}، قسم التعرض {} mm',
   'DIAMETER LOOP': 'حلقة الأقطار',
   'Pile cap, checks and status': 'قاعدة الخازوق، الفحوص والحالة',
   'ECP {}{} · strut and tie {}{}{}, bearing {}{}{}{}, anchorage {}{}{}{}':
@@ -1253,7 +1259,7 @@ const Map<String, String> docAr = {
   'sqrt(A{}/A{}) capped at {}': 'جذر (A{}/A{}) بحد أقصى {}',
   'cl {}{}{}{}; Pu {} kN, ratio {}': 'بند {}{}{}{}؛ Pu {} kN، النسبة {}',
   'Eq {}{}; the minimum is {} φ = {} mm':
-      'معادلة {}{}؛ والحد الأدنى {} φ = {} مم',
+      'معادلة {}{}؛ والحد الأدنى {} φ = {} mm',
   'column face to cap edge less cover; ratio {}':
       'من وش العمود لحافة القاعدة ناقص الغطاء؛ النسبة {}',
   'Bottom steel': 'الحديد السفلي',
@@ -1288,10 +1294,10 @@ const Map<String, String> docAr = {
   'the crack check uses M / {} and the f_r term is omitted, which is conservative; the {} is an assumption, not a code factor': 'فحص التشقق بيستخدم M / {} وحد f_r محذوف، وده في الجانب الآمن؛ والـ{} افتراض، مش معامل من الكود',
   'The status is REVIEW, and the limits behind it are listed here one row each: a reader can act on a named gap and cannot act on a number. Nothing on this page is an app assumption except the {} service factor, which is marked as an assumption and not as a code factor.': 'الحالة «مراجعة»، والحدود اللي وراها مسرودة هنا صف لكل واحد: القارئ يقدر يتصرف في نقص مسمّى ومش يقدر يتصرف في رقم. ومفيش حاجة على الصفحة دي افتراض من التطبيق غير معامل الخدمة {}، وهو معلَّم كافتراض مش كمعامل من الكود.',
 
-  "{} bars: his count. φ{} at {} mm gives {} each way, from {}% of the section ({}{}{}{}{}). The count is his, the bar and the spacing are the engine's.": '{} سيخ: عدد بتاعه. وφ{} كل {} مم بيدي {} في كل اتجاه، من {}% من القطاع ({}{}{}{}{}). العدد بتاعه، والسيخ والتباعد بتوع المحرك.',
+  "{} bars: his count. φ{} at {} mm gives {} each way, from {}% of the section ({}{}{}{}{}). The count is his, the bar and the spacing are the engine's.": '{} سيخ: عدد بتاعه. وφ{} كل {} mm بيدي {} في كل اتجاه، من {}% من القطاع ({}{}{}{}{}). العدد بتاعه، والسيخ والتباعد بتوع المحرك.',
 
   'Drawing colours: black = outline, dimensions, text - red = main steel - blue = links - green = secondary steel and mesh - orange = notes - mustard = warning. Line widths follow the same order.': 'ألوان الرسم: أسود = الحدود والأبعاد والنص، أحمر = الحديد الرئيسي، أزرق = الكانات، أخضر = الحديد الثانوي والشبكة، برتقالي = الملاحظات، أصفر خردلي = التحذير. وسماكات الخطوط بنفس الترتيب.',
-  'Tables {} to {} print {} to {} ({}) mm; the class does not pick the number, the user does': 'جدول {} إلى {} بيطبع {} إلى {} ({}) مم؛ والقسم مش هو اللي بيختار الرقم، المستخدم هو اللي بيختاره',
+  'Tables {} to {} print {} to {} ({}) mm; the class does not pick the number, the user does': 'جدول {} إلى {} بيطبع {} إلى {} ({}) mm؛ والقسم مش هو اللي بيختار الرقم، المستخدم هو اللي بيختاره',
   'the concrete grade f_cu is not entered; the steel grade f_y is not entered':
       'رتبة الخرسانة f_cu مش مدخلة؛ ورتبة الحديد f_y مش مدخلة',
   'checked against these; each already carries his corner factor {}':
@@ -1407,23 +1413,23 @@ const Map<String, String> docAr = {
   'corner': 'ركنية',
   'edge': 'طرفية',
   'interior': 'داخلية',
-  'The published size does not carry its own demand: at {0} x {1} mm the demand asks for {2} x {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل الطلب بتاعه: على {0} × {1} مم الطلب بيطلب {2} × {3} مم، والقدرة على المقاس المنشور {4} ك.نيوتن مقابل طلب {5} ك.نيوتن على نفس المقاس. الأرقام اللي تحت بتاعة المقاس الظاهر، والمقاس نفسه قرار مش نتيجة.',
+  'The published size does not carry its own demand: at {0} x {1} mm the demand asks for {2} x {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل الطلب بتاعه: على {0} × {1} mm الطلب بيطلب {2} × {3} mm، والقدرة على المقاس المنشور {4} ك.نيوتن مقابل طلب {5} ك.نيوتن على نفس المقاس. الأرقام اللي تحت بتاعة المقاس الظاهر، والمقاس نفسه قرار مش نتيجة.',
   'Open': 'مفتوح',
   'Checks marked CODE-VERIFIED were made against the clause named beside them. ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. REVIEW means a value could not be established and nothing was assumed to fill it.': 'الفحوصات المكتوب عليها «متحقق من الكود» اتعملت على البند المكتوب جنبها. «حساب فقط» معناها إن الحساب اتراجع والبند اللي وراه لأ. «مراجعة» معناها إن قيمة مش اتأسست ومفيش حاجة افترضت تملاها.',
 
-  'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحي ب5 ك.نيوتن/م² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} مم²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدي عزم عند الركيزة من عنده.',
+  'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحي ب5 ك.نيوتن/م² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} mm²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدي عزم عند الركيزة من عنده.',
 
   'Dimension lines print the section in millimetres. The link is the dashed line, hooked at {} degrees; the bars are the filled circles, each at the cover, the link and half a bar from the face, and the four ringed circles are the corner bars.': 'خطوط الأبعاد بترسم القطاع بالمليمتر. الكانة هي الخط المتقطع، وليتها على {} درجة؛ والأسياخ هي الدواير المليانة، كل واحد على الغطاء والكانة ونص سيخ من السطح، والدواير الأربعة المحلوقة هي أسياخ الأركان.',
   'To scale: the bars as placed, the link hooked at {} degrees, the corner bars ringed. HIS SHEET = his own cell, reproduced · ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value not established, nothing assumed. The bars are drawn where the layout puts them, not to their own scale. {}': 'بمقياس الرسم: الأسياخ زي ما اتحطت، والكانة ليتها على {} درجة، وأسياخ الأركان محلوقة. «ورقته» = خليته منقولة زي ما هي · «حساب فقط» = الحساب اتراجع والبند لأ · «مراجعة» = قيمة مش اتأسست ومفيش حاجة افترضت. الأسياخ مرسومة في مكانها اللي التوزيع بيحطه، مش بمقياسها. {}',
 
   'not designed: the project has not entered f_cu and f_y':
       'مش متصمم: المشروع مفيهوش f_cu و f_y',
-  'Thickness {0} the required {1} mm; flexure {2}, shear {3}, deflection {4} on the span/depth rule that set the thickness.{5}{6}': 'السماكة {0} المطلوب {1} مم؛ الانحناء {2}، القص {3}، الترخيم {4} على قاعدة البحر/العمق اللي حددت السماكة.{5}{6}',
+  'Thickness {0} the required {1} mm; flexure {2}, shear {3}, deflection {4} on the span/depth rule that set the thickness.{5}{6}': 'السماكة {0} المطلوب {1} mm؛ الانحناء {2}، القص {3}، الترخيم {4} على قاعدة البحر/العمق اللي حددت السماكة.{5}{6}',
   'meets': 'مستوفية',
   'does not meet': 'مش مستوفية',
   'passes': 'ناجح',
   'fails': 'فاشل',
-  'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} مم · محتاج ld + 0.30d = {1} مم · عنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلمه {4} / {5} مم',
+  'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} mm · محتاج ld + 0.30d = {1} mm · عنده 1.00(Mu/Qu) + la = {2} mm · {3} · سلمه {4} / {5} mm',
   'met': 'مستوفي',
   'below': 'أقل',
   'His M294 sentence, English half: {0}':

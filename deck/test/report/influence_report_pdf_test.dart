@@ -49,6 +49,58 @@ void main() {
     expect(h, closeTo(PdfPageFormat.a4.height, 0.5));
   });
 
+  test('a continuous beam is drawn over all its spans, on as many sheets as '
+      'it takes', () async {
+    // Three spans, a section at the middle of each: the ordinary case, and the
+    // one that used to throw because ten lines did not fit one sheet.
+    final beam = BeamModel(
+      spans: const [6.0, 7.0, 6.0],
+      supports: const [
+        SupportKind.pin,
+        SupportKind.roller,
+        SupportKind.roller,
+        SupportKind.roller,
+      ],
+      label: 'B1',
+    );
+    final set = influenceLines(beam, sections: const [3.0, 9.5, 16.0], steps: 80);
+    final report = InfluenceReport(
+      lang: 'ar',
+      project: Project(name: 'Nile building'),
+      model: beam,
+      set: set,
+    );
+
+    // Four reactions, three shears, three moments.
+    expect(report.lines.length, 10);
+    expect(report.spanM, closeTo(19.0, 1e-9));
+
+    final rows = report.rows();
+    // A shear line's two sides are two rows, each naming its side.
+    expect(rows.where((r) => r.label.contains('يمين القطاع')).length, 3);
+    expect(rows.where((r) => r.label.contains('شمال القطاع')).length, 3);
+    // A reaction that goes negative on a continuous beam is one line with two
+    // governing numbers - not a section it does not have.
+    expect(
+      rows.where((r) => r.label.startsWith('RA')).map((r) => r.label).toList(),
+      ['RA · أقصى', 'RA · أدنى'],
+    );
+
+    final bytes = await ReportBuild.influenceSheet(
+      lang: 'ar',
+      project: Project(name: 'Nile building'),
+      model: beam,
+      set: set,
+      date: DateTime(2026, 12, 27),
+    );
+    File('/tmp/influence-continuous.pdf').writeAsBytesSync(bytes);
+    // The values on one sheet, then the panels six to a sheet: ten lines take
+    // three sheets, and none of them refuses to print.
+    final text = String.fromCharCodes(bytes);
+    final pages = RegExp(r'/Type\s*/Page(?![s])').allMatches(text).length;
+    expect(pages, 3);
+  });
+
   test('the sheet prints on A3 as well as A4, and the scale printed is the '
       'scale drawn', () async {
     final set = influenceLines(beam(), sections: const [3.0], steps: 60);
