@@ -25,7 +25,7 @@ The four verdicts, and the fourth one is the reason this file exists:
 | 8-4-2-1-4 | built | `:1305`–`:1315` | The Red Sea coast floor of a_g not less than 0.15 g, applied as a floor over the table. |
 | 8-4-2-2 | built 26 December | `elasticSd()`, `:1330` | **Fixed 26 December**: eqs (8-2) to (8-5) are computed with table (8-4)'s damping correction, tested against hand numbers on all four branches, and printed beside the design value as a step. A null soil class returns null rather than a spectrum on a guessed ground type, and past four seconds the print has no equation so the answer is null. 8-7-4's elastic floor is still not compared: it binds only where R < 1.43. |
 | 8-4-2-5 | built | `:873`–`:900`, `:1130` | Eqs (8-11) to (8-14) with the [0.20] a_g γ_I floor on both long-period branches, and the item-3 refusal for a base-isolated or damped structure before any number. |
-| 8-4-2-6 | looks built | `:1202`–`:1218` | The 90 % participating-mass gate is built and refuses. The clause's own subject — the alternative spectrum of annex (8-ج) for T > T_B — is not built. |
+| 8-4-2-6 | built 27 December | `annexDesignSd()`, the run's annex step and note | **Fixed 27 December**: the annex (8-ج) p.158 was read (its three branches are printed in the readings file) and computed. Read against eq (8-12) to (8-14), the annex is the same three expressions, so on T > T_B the two spectra are one curve: the run computes both, prints both with the difference, keeps 8-4-2-5 as the default, and says the real difference is the period's source. The 90 % participating-mass gate was already built and still refuses a period from an analysis without it. |
 | 8-4-2-7 | built 26 December | `verticalDesignFactor()`, `seismic_screen.dart:2255` | **Fixed 26 December**: the page says the vertical design spectrum is the vertical elastic one with R = 1.0, and water tanks take chapter ten. The factor is 1.0 for everything else, so the number the screen already showed is the design value - and the row now says so, because a reader who does not see «R = 1.0» will divide it by the structure's R. A tank gets null and the row says chapter ten is not carried. |
 | 8-4-3 | not built | `:1430` (a gate naming it) | Time-history representation. The engine stops and names it as the way out; it does not implement it. |
 | 8-6-3-2 | criteria built 26 December | `planRegularity()`, `:1179`, `:1220` | **Fixed 26 December**: the four criteria printed on p.130 are computed from a storey's plan — L_x/L_y ≤ 4.00, projections ≤ 5 % of the storey area, e_o ≤ 15 % of the dimension, and the diaphragm declaration — and the verdict is `irregular` if any fails, `unknown` if any cannot be computed, `regular` only when all pass. Two of the four are geometry the model has; the centre of rigidity and the diaphragm are not, and a null is never a pass. What is left is the plan the criteria are fed from: the model carries one plan for every storey. |
@@ -77,8 +77,7 @@ tested function no report called.
    the walk's own silence is guarded by two assertions so a broken regex fails
    instead of passing.
 
-Still open in the eleven: 8-4-2-2's elastic spectrum, 8-4-2-6's alternative
-method, 8-4-2-7's design-versus-elastic vertical spectrum, 8-6-3-2 and 8-6-3-3's
+Still open in the eleven: 8-4-2-2's elastic spectrum, 8-4-2-7's design-versus-elastic vertical spectrum, 8-6-3-2 and 8-6-3-3's
 criteria, 8-7-3-2-4's alternating signs and its amplification, 8-7-4's two
 floors, 8-7-3-5-2's three-component combination, and 8-4-1-1's V_S,30.
 
@@ -94,8 +93,9 @@ missing is not a line of code.
   engine's d_e is already the elastic drift, so the floor binds only where
   R < 1.43 — no structure in table (8-8). Implementing S_e today would be a
   function no number depends on, which is the defect this file exists to name.
-- **8-4-2-6, the alternative spectrum.** Needs the annex (8-ج) equations read off
-  the page first; nobody has read that annex.
+- **8-4-2-6, the alternative spectrum.** Closed on 27 December: the annex (8-ج)
+  is read and computed, and its three branches turned out to be eq (8-12) to
+  (8-14) verbatim — see the row above.
 - **8-4-2-7, the vertical design spectrum.** The screen shows a vertical *elastic*
   base shear. Turning it into the design spectrum the clause names needs a
   decision on whether the vertical component is ever designed with R = 1.0 or the

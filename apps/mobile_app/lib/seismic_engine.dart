@@ -1182,6 +1182,39 @@ class SeismicActions {
     return SdPoint(math.max(v, floor), '8-14', v, v < floor);
   }
 
+  /// Annex (8-ج) p.158, named by 8-4-2-6 p.126: the alternative way to compute
+  /// the horizontal design acceleration spectrum when the fundamental period is
+  /// greater than T_B. Three branches as printed, with the same [0.20] γ_I a_g
+  /// floor on the two long-period ones.
+  ///
+  /// Read against eq (8-12) to (8-14) of 8-4-2-5, the three branches are the
+  /// same three expressions: beyond T_B the alternative and the design spectrum
+  /// are one curve. So the value of computing it is not a second number - it is
+  /// that the equality is checked on every run and printed, and a future edit to
+  /// either side shows up as a difference instead of as a silent choice. What
+  /// the clause really changes is the period: 8-4-2-6 asks for one from a
+  /// dynamic analysis that reaches 90 % of the participating mass.
+  static SdPoint annexDesignSd({
+    required double t,
+    required double ag,
+    required double gammaI,
+    required SoilFactors f,
+    required double r,
+  }) {
+    final base = ag * gammaI * f.s;
+    if (t <= f.tc) {
+      final v = base * (2.5 / r);
+      return SdPoint(v, '8-C-1', v, false);
+    }
+    final floor = 0.20 * ag * gammaI;
+    if (t <= f.td) {
+      final v = base * (2.5 / r) * (f.tc / t);
+      return SdPoint(math.max(v, floor), '8-C-2', v, v < floor);
+    }
+    final v = base * (2.5 / r) * (f.tc * f.td / (t * t));
+    return SdPoint(math.max(v, floor), '8-C-3', v, v < floor);
+  }
+
   // The run and the element helpers live in extensions below, where they can
   // read the whole class without a forward reference; these are the names a
   // caller uses.
@@ -1782,6 +1815,38 @@ extension SeismicRun on SeismicActions {
         type = other;
         factors = otherFactors;
         sd = otherPoint;
+      }
+    }
+
+    // Annex (8-ج) p.158, the alternative spectrum 8-4-2-6 p.126 names for
+    // T > T_B. It is computed and set beside the design spectrum on every run
+    // where it applies, so the reader sees the two numbers and which one the
+    // module used - the design spectrum of 8-4-2-5 stays the default, and the
+    // note says the difference is in the period's source, not in the equation.
+    if (t1 > factors.tb) {
+      final annexPoint = SeismicActions.annexDesignSd(
+        t: t1,
+        ag: ag,
+        gammaI: gammaI,
+        f: factors,
+        r: r,
+      );
+      final difference = (annexPoint.sd - sd.sd).abs();
+      steps.add(
+        SeismicStep(
+          'annex8c',
+          'الملحق (8-ج) ص.158: S_d(T) = ${_g(annexPoint.sd)} عند '
+          'T = ${_n(t1, 3)} ث > T_B = ${_n(factors.tb, 3)} ث',
+          clause: 'annex 8-C',
+          page: 'p.158',
+        ),
+      );
+      notes.add(
+        'الملحق (8-ج) ص.158 (كود ٢٠١) — T > T_B: S_d = ${_g(annexPoint.sd)}، '
+        'والطيف نفسه من 8-4-2-5 (${_g(sd.sd)}). اللي بيتغير مصدر الزمن.',
+      );
+      if (difference > 1e-9) {
+        sd = annexPoint;
       }
     }
 
