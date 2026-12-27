@@ -130,3 +130,15 @@ measuredMpa)` بترجع الرقم المحسوب مع أساسه (`Eq [2-1], c
 **المطلوب:** كارت شدة في الداشبورد، م²، من المصدرين اللي موجودين. وشرط على الكارت: يقول أي أجزاء المبنى جوّه الرقم وأيها لأ — شدة القواعد لوحدها مش شدة المبنى، والكمرات في `_dashMaterials` مش داخلة فيها.
 
 **مش عيب حساب، عيب عرض.** الحساب جاهز والوحدة م²، والناقص إن حد يشوفه.
+
+
+## An index's status comes from its last page, not from its author's intention
+
+`docs/clause-index-ch4.tsv` carried `status: complete` while its last row was
+p.4-10, leaving p.4-11 to p.4-35 unindexed. A file that says "complete" and is
+missing 25 pages is worse than a file that says "partial": the reader who finds
+it stops looking.
+
+The test is mechanical, so run it: read the last printed page in the file and
+compare it with the last page of the chapter. A status is a claim about coverage,
+and coverage is a page count.
