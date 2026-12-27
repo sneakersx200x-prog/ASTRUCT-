@@ -7,7 +7,7 @@ import 'app_state.dart';
 import 'design/module_state.dart';
 import 'design/language_scope.dart';
 import 'diagnostics/crash_log.dart';
-import 'beams_screen.dart' show warmBeamVerdicts;
+import 'beams_screen.dart' show warmBeamVerdictsInSteps;
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'bar_schedules_screen.dart'
@@ -103,6 +103,10 @@ class RcDesignSuiteApp extends StatefulWidget {
 
 class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     with WidgetsBindingObserver {
+  /// The warm-up the root arms after the first frame. Held so `dispose` can
+  /// cancel it: a fire-and-forget timer keeps a disposed tree's work alive.
+  Timer? _warmUp;
+
   @override
   void initState() {
     super.initState();
@@ -121,7 +125,15 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
       // 313 ms for the beams sheet, 213 for the frame, 204 for the analysis.
       // The work is done here instead, once, after the app is up and he has had
       // the frame he asked for. A screen opened after this lands on an answer.
-      Future<void>.delayed(const Duration(seconds: 2), warmBeamVerdicts);
+      //
+      // It is spread over frames, not run in one: the whole building in one call
+      // was 133 ms on a development machine and four to six hundred on a phone,
+      // landing two seconds after the app opened - a freeze he can feel and
+      // cannot explain. The timer is held, so dispose can take it back: a timer
+      // that nothing can cancel outlives the tree that armed it.
+      _warmUp = Timer(const Duration(seconds: 2), () {
+        unawaited(warmBeamVerdictsInSteps());
+      });
     });
     // Ask which release is the newest, beside the splash and not in front of
     // it. This is the launch ask; a return from the background asks again. The answer only ever adds the update gate: a missing network, a
@@ -150,6 +162,8 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
 
   @override
   void dispose() {
+    _warmUp?.cancel();
+    _warmUp = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -59,11 +60,16 @@ class BeamSheet {
 /// for the whole building again, and both asked again on every rebuild - a
 /// language switch, a theme switch, any revision bump. The first frame of the
 /// sheet cost 340 ms because of it. The answer is kept here and handed to both.
+/// The key a warmed sheet is filed under: the project, its value revision and
+/// the fire period. A project whose values change gets a new key and is designed
+/// again; one that has not changed keeps the sheet it already has.
+String _beamCacheKey() =>
+    '${identityHashCode(AppState.instance.project)}'
+    '|${AppState.instance.valueRevision.value}'
+    '|${AppState.instance.beamFirePeriodHours}';
+
 BeamSheet beamSheetFor(BuildingModel model) {
-  final fire = AppState.instance.beamFirePeriodHours;
-  final key =
-      '${identityHashCode(AppState.instance.project)}'
-      '|${AppState.instance.valueRevision.value}|$fire';
+  final key = _beamCacheKey();
   final cached = _cacheKey == key ? _cacheValue : null;
   if (cached != null) return cached;
 
@@ -71,20 +77,28 @@ BeamSheet beamSheetFor(BuildingModel model) {
   final designs = <BeamLineDesign?>[];
   final verdicts = <BeamVerdictResult>[];
   for (final line in lines) {
-    final d = designBeamLineWithLoads(
-      model,
-      line,
-      columnWidthM: model.columnSideM,
-      firePeriodHours: fire,
-    );
+    final step = Stopwatch()..start();
+    final d = _designLine(model, line);
     designs.add(d);
     if (d != null) verdicts.add(beamVerdictOf(d));
+    step.stop();
+    if (step.elapsedMilliseconds > warmUpLongestStepMs) {
+      warmUpLongestStepMs = step.elapsedMilliseconds;
+    }
   }
   final sheet = BeamSheet(lines, designs, verdicts);
   _cacheKey = key;
   _cacheValue = sheet;
   return sheet;
 }
+
+BeamLineDesign? _designLine(BuildingModel model, BeamLine line) =>
+    designBeamLineWithLoads(
+      model,
+      line,
+      columnWidthM: model.columnSideM,
+      firePeriodHours: AppState.instance.beamFirePeriodHours,
+    );
 
 /// The building the beams sheet designs on, from the project.
 ///
@@ -115,6 +129,57 @@ BuildingModel beamsModelOfProject() {
 /// designed again on the frame that changes it, which is the rule the sheet
 /// already followed.
 void warmBeamVerdicts() => beamSheetFor(beamsModelOfProject());
+
+/// The same warm-up, spread over frames.
+///
+/// The whole building designed in one call is 133 ms on a development machine -
+/// four to six hundred on the phone he holds - and it ran two seconds after the
+/// app opened, which is a freeze he can feel and cannot explain. This designs a
+/// few lines, gives the frame back, and carries on: no single task carries the
+/// building, and the sheet opens on the same answer either way.
+///
+/// The numbers do not change. It is the same loop with a yield in it, filling
+/// the same cache under the same key; a sheet opened while it is still running
+/// simply designs the rest itself and files the whole answer.
+///
+/// Two numbers are kept for the tests and the measurements: how many times it
+/// gave the frame back, and the longest single stretch it held it for.
+int warmUpYields = 0;
+int warmUpLongestStepMs = 0;
+
+Future<void> warmBeamVerdictsInSteps({
+  Duration budget = const Duration(milliseconds: 8),
+}) async {
+  final model = beamsModelOfProject();
+  final key = _beamCacheKey();
+  if (_cacheKey == key) return;
+
+  final lines = model.beamLines;
+  final designs = <BeamLineDesign?>[];
+  final verdicts = <BeamVerdictResult>[];
+  var spent = Stopwatch()..start();
+  for (final line in lines) {
+    final step = Stopwatch()..start();
+    final d = _designLine(model, line);
+    designs.add(d);
+    if (d != null) verdicts.add(beamVerdictOf(d));
+    step.stop();
+    if (step.elapsedMilliseconds > warmUpLongestStepMs) {
+      warmUpLongestStepMs = step.elapsedMilliseconds;
+    }
+    if (spent.elapsedMilliseconds >= budget.inMilliseconds) {
+      // Hand the frame back before the next line. A sheet that is opened in the
+      // meantime finds no cache for this key and designs the rest itself, which
+      // is what it did before this existed.
+      await SchedulerBinding.instance.endOfFrame;
+      warmUpYields++;
+      if (_cacheKey == key) return;
+      spent = Stopwatch()..start();
+    }
+  }
+  _cacheKey = key;
+  _cacheValue = BeamSheet(lines, designs, verdicts);
+}
 
 class _BeamsScreenState extends State<BeamsScreen> {
   /// 0 is the list, 1 is the checks and tests.
