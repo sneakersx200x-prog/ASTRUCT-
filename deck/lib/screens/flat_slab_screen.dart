@@ -250,7 +250,10 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     final design = _worst(r.checks).label();
     final missing = r.checks
         .where((c) => c.qualitative && c.verdict == CheckVerdict.notComputed)
-        .map((c) => c.nameAr)
+        // name(), not nameAr: the header is the page's sentence, and a page
+        // set in English that names its missing row in Arabic is two pages
+        // printed on one sheet.
+        .map((c) => c.name())
         .toList();
     if (missing.isEmpty) return design;
     return '$design · ${tr('detailing not computed')}: ${missing.join(', ')}';

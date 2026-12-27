@@ -42,6 +42,9 @@
 import 'dart:math' as math;
 
 import '../../input/tools/development_length.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
+import '../../input/text/l10n.dart';
 import '../../input/tools/k_limits.dart';
 import './slab_engine.dart';
 import '../../input/tools/slab_ribbed_two_way_tables.dart';
@@ -1449,4 +1452,109 @@ RibbedPanelDesign ribbedPanelDesign({
     curtailment: curtailment,
     subSlab: subSlab,
   );
+}
+
+/// The rib and the topping as checks, in the one shape a screen reads.
+///
+/// Both carried their verdict as a pair of booleans (`governedByMinimum`,
+/// `overStressed`) and nothing outside this file ever read them: a rib that
+/// overstressed its concrete, or a topping sized on a minimum nobody chose,
+/// said so to no one. These two rows are that verdict in the shape the deck
+/// uses, so the page that is built next finds them ready rather than being the
+/// thing that makes them exist.
+///
+/// The steel class is the engineer's (cl. 6-2-1-2-3). When he has not set it
+/// and the grade has no class of its own, the floor used is the mild stand-in
+/// and the row is a review, not a pass.
+List<Check> ribbedSteelChecks({
+  required RibSteel? rib,
+  required ToppingSteel? topping,
+  required double fy,
+  required SlabSteelClass? steelClass,
+}) {
+  final assumed = steelClass == null && slabSteelClassAssumed(fy);
+  return [
+    if (rib == null)
+      Check(
+        nameEn: 'rib steel',
+        nameAr: arOf('rib steel'),
+        verdict: CheckVerdict.notComputed,
+        source: const SourceRef.code('6-2-2', page: '6-14'),
+        unit: 'mm²',
+        noteEn: 'no rib steel: the rib has no moment to carry or the section '
+            'has no solution',
+        noteAr: arOf('no rib steel: the rib has no moment to carry or the section has no solution'),
+        id: 'rib-steel',
+      )
+    else
+      Check(
+        nameEn: 'rib steel',
+        nameAr: arOf('rib steel'),
+        verdict: rib.overStressed
+            ? CheckVerdict.fail
+            : assumed
+            ? CheckVerdict.review
+            : CheckVerdict.pass,
+        source: const SourceRef.code('6-2-2', page: '6-14'),
+        value: rib.asRequiredMm2,
+        limit: rib.asMinMm2,
+        unit: 'mm²',
+        atMost: false,
+        noteEn: rib.overStressed
+            ? 'the rib section is overstressed: ${rib.basis}'
+            : assumed
+            ? 'the minimum under this rib is the mild-steel floor as a '
+                  'stand-in: f_y ${fy.toStringAsFixed(0)} has no class of its '
+                  'own, and the class decides the floor'
+            : rib.basis,
+        noteAr: arOf(
+          rib.overStressed
+              ? 'the rib section is overstressed'
+              : assumed
+              ? 'the minimum under this rib is the mild-steel floor as a stand-in'
+              : 'rib steel',
+        ),
+        id: 'rib-steel',
+      ),
+    if (topping == null)
+      Check(
+        nameEn: 'topping steel',
+        nameAr: arOf('topping steel'),
+        verdict: CheckVerdict.notComputed,
+        source: const SourceRef.code('6-2-2-2', page: '6-14'),
+        unit: 'mm²/m',
+        noteEn: 'no topping steel: the clear space between the ribs or the '
+            'topping depth is not entered',
+        noteAr: arOf('no topping steel: the clear space between the ribs or the topping depth is not entered'),
+        id: 'topping-steel',
+      )
+    else
+      Check(
+        nameEn: 'topping steel',
+        nameAr: arOf('topping steel'),
+        verdict: topping.asFlexureMm2PerM.isFinite &&
+                topping.asFlexureMm2PerM.isNaN == false &&
+                topping.asFlexureMm2PerM + 1e-9 < topping.asMinMm2PerM
+            ? CheckVerdict.fail
+            : assumed
+            ? CheckVerdict.review
+            : CheckVerdict.pass,
+        source: const SourceRef.code('6-2-2-2', page: '6-14'),
+        value: topping.asFlexureMm2PerM,
+        limit: topping.asMinMm2PerM,
+        unit: 'mm²/m',
+        atMost: false,
+        noteEn: assumed
+            ? 'the minimum under this topping is the mild-steel floor as a '
+                  'stand-in: f_y ${fy.toStringAsFixed(0)} has no class of its '
+                  'own'
+            : topping.basis,
+        noteAr: arOf(
+          assumed
+              ? 'the minimum under this topping is the mild-steel floor as a stand-in'
+              : 'topping steel',
+        ),
+        id: 'topping-steel',
+      ),
+  ];
 }
