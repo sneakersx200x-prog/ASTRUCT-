@@ -7,6 +7,7 @@
 // in one language.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/text/l10n.dart';
 import 'package:astruct/engine/input/tools/outcome.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 
@@ -87,6 +88,8 @@ void main() {
     expect(RefusalKeys.all, contains(RefusalKeys.shortfall));
   });
 
+  _translationTests();
+
   test('a refusal\'s numbers cannot be changed under the screen reading them', () {
     final numbers = refusalNumbers({RefusalKeys.required: 900, RefusalKeys.provided: 640});
     expect(numbers[RefusalKeys.required], 900);
@@ -94,5 +97,38 @@ void main() {
       () => numbers[RefusalKeys.required] = 0,
       throwsA(isA<UnsupportedError>()),
     );
+  });
+}
+
+// Every refusal code has a sentence, and every sentence has a translation.
+//
+// The engine names the code and the screen formats the sentence, so a code
+// without a key is a refusal that prints nothing, and a key without a
+// translation is English on an Arabic card. Both fail here rather than in a
+// render.
+void _translationTests() {
+  test('every refusal code has a sentence key', () {
+    for (final code in RefusalCode.values) {
+      expect(
+        kRefusalSentences[code],
+        isNotNull,
+        reason: '$code has no sentence',
+      );
+      expect(kRefusalSentences[code]!.trim(), isNotEmpty);
+    }
+  });
+
+  test('every sentence has an Arabic translation', () {
+    for (final entry in kRefusalSentences.entries) {
+      final en = entry.value;
+      final ar = translations[en];
+      expect(ar, isNotNull, reason: 'no Arabic for ${entry.key}: $en');
+      expect(ar!.trim(), isNotEmpty);
+      expect(
+        ar,
+        isNot(en),
+        reason: 'the Arabic for ${entry.key} is the English',
+      );
+    }
   });
 }

@@ -91,6 +91,26 @@ enum RefusalCode {
   other,
 }
 
+/// The sentence each refusal code is said with, as the English key the
+/// dictionary carries.
+///
+/// The engine does not write the sentence the user reads: it names the code, and
+/// the screen formats this key with [Refused.numbers] through `trf`. The key is
+/// here rather than at the call sites so a code cannot be said two ways, and the
+/// test holds every code to a key and every key to a translation.
+const Map<RefusalCode, String> kRefusalSentences = {
+  RefusalCode.missingInputs:
+      'The project has not entered what this design needs: {0}',
+  RefusalCode.notEnoughCapacity:
+      'Not enough capacity at the spacing the clause allows: needed {0}, the spacing gives {1}, short {2}',
+  RefusalCode.didNotSettle:
+      'The sizing loop did not settle in {0} passes of {1}: the section was still growing, so the load on it is short by its own last increment',
+  RefusalCode.outsideRange:
+      'The value {0} is outside the range this design works in, up to {1}',
+  RefusalCode.noSource: 'There is nothing to design this member from: {0}',
+  RefusalCode.other: 'The design is refused: {0}',
+};
+
 /// The keys a refusal's numbers are carried under.
 ///
 /// Constants, not literals at the call site: a map key typed by hand fails at
