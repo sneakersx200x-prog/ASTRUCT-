@@ -54,16 +54,22 @@ void main() {
     );
 
     expect(ownOf(bare, 'C1'), 0);
-    expect(floorsOf(bare, 'C1'), closeTo(85.35, 0.05));
+    // 89.77203125: the floors' share of C1 with the two lines' own weight at
+    // the dead factor. It was 85.35328125 while that weight entered at 1.0.
+    expect(floorsOf(bare, 'C1'), closeTo(89.77203125, 0.05));
 
-    expect(ownOf(withLengths, 'C1'), closeTo(105.69, 0.05));
+    // 0.5 x 0.5 x 16.91 x 25 = 105.6875 of concrete, and a column is dead load:
+    // 1.4 x 105.6875 = 147.9625 kN.
+    expect(ownOf(withLengths, 'C1'), closeTo(147.9625, 0.05));
     expect(floorsOf(withLengths, 'C1'), closeTo(floorsOf(bare, 'C1'), 1e-9));
 
     final base =
         floorsOf(withLengths, 'C1') * withLengths.floors +
         ownOf(withLengths, 'C1');
-    // 551.59 while the unentered wall was counted on every floor; 532.45 without it.
-    expect(base, closeTo(532.45390625, 0.05));
+    // 551.59 while the unentered wall was counted on every floor; 532.45 without
+    // it; 596.82265625 now that the weights enter at the dead factor -
+    // 5 x 89.77203125 + 147.9625.
+    expect(base, closeTo(596.82265625, 0.05));
 
     final perFloorIfFolded =
         floorsOf(withLengths, 'C1') + ownOf(withLengths, 'C1');
