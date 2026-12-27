@@ -28,6 +28,16 @@
 //     is divided by f_yd to give A_n, which is why the two sides of that
 //     comparison are both newtons.
 //
+// [4-49] and [4-50] do not take the same area, and the difference is the whole
+// of the N_u term:
+//   [4-49]  A_s = A_n + A_f,  and A_f is «مساحة صلب التسليح لمقاومة قوى القص
+//           Q_u عن طريق الاحتكاك والتي تحدد قيمتها طبقاً للبند (4-2-2-4)» -
+//           the steel for Q_u, so only the Q_u term of [4-48-أ].
+//   [4-50]  A_s = A_n + (2/3) A_sf, and A_sf is the whole of [4-48-أ] or
+//           [4-48-ب], the N_u term included.
+// Taking the whole A_sf in [4-49] would count N_u twice: once in A_n and once
+// in the friction steel. The clause does not.
+//
 // One item has no clause at all. Item ج on ص.4-35 says the side steel is not
 // less than the minimum of «بند (3-2-4)», and chapter 3 of this edition has
 // 3-1, 3-2-1 and 3-3 - no 3-2-4. The row says so in words and carries no
@@ -120,6 +130,7 @@ class CorbelInput {
 class CorbelDesign {
   const CorbelDesign({
     required this.anMm2,
+    required this.afMm2,
     required this.asfMm2,
     required this.asMm2,
     required this.ahMm2,
@@ -131,8 +142,12 @@ class CorbelDesign {
   /// A_n, Eq [4-52].
   final double anMm2;
 
-  /// A_sf, Eq [4-48-ب] with the friction angle supplied.
+  /// A_sf, the whole of Eq [4-48-أ] or [4-48-ب]: the Q_u term plus the N_u one.
   final double asfMm2;
+
+  /// A_f of Eq [4-49]: the Q_u term alone, which is the area that equation
+  /// names. A_s = A_n + A_f, so A_f must not carry N_u a second time.
+  final double afMm2;
 
   /// A_s, the greater of Eqs [4-49] and [4-50].
   final double asMm2;
@@ -158,16 +173,22 @@ CorbelDesign designCorbel(CorbelInput i) {
   final nuForSteel = i.nuN > nuFloor ? i.nuN : nuFloor;
   final an = nuForSteel / fyd;
 
-  // Eq [4-48-ب], ص.4-33:
+  // 4-2-2-4-ب-1 on ص.4-33, vertical steel, Eq [4-48-أ]:
+  //   A_sf = Q_u/[mu_f (f_y/gamma_s)] + N_u/(f_y/gamma_s)
+  // and 4-2-2-4-ب-2 on ص.4-34, inclined steel, Eq [4-48-ب]:
   //   A_sf = Q_u/[(f_y/gamma_s)(mu_f sin a_f + cos a_f)] + N_u/[(f_y/gamma_s) sin a_f]
   final angle = i.frictionAngleDeg * 3.141592653589793 / 180;
   final sin = _sin(angle);
   final cos = _cos(angle);
   final denom = fyd * (i.frictionSurface.mu * sin + cos);
-  final asf = i.quN / denom + (sin > 0 ? i.nuN / (fyd * sin) : 0);
+
+  // A_f of Eq [4-49]: the steel for Q_u alone, which is what its own words say.
+  final af = i.quN / denom;
+  // A_sf of Eq [4-50]: the whole equation, the N_u term included.
+  final asf = af + (sin > 0 ? i.nuN / (fyd * sin) : 0);
 
   // Eqs [4-49] and [4-50]: the greater of A_n + A_f and A_n + (2/3) A_sf.
-  final as49 = an + asf;
+  final as49 = an + af;
   final as50 = an + (2 / 3) * asf;
   final as = as49 > as50 ? as49 : as50;
 
@@ -217,10 +238,12 @@ CorbelDesign designCorbel(CorbelInput i) {
       source: const SourceRef.code('4-2-2-5', page: '4-34'),
       noteEn:
           'A_s = max(A_n + A_f, A_n + (2/3) A_sf), Eqs [4-49] and [4-50]; '
-          'A_n = ${an.toStringAsFixed(0)} mm2, A_sf = ${asf.toStringAsFixed(0)} mm2',
+          'A_n = ${an.toStringAsFixed(0)} mm2, A_f = ${af.toStringAsFixed(0)} mm2 '
+          '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2',
       noteAr:
           'A_s = max(A_n + A_f, A_n + (2/3) A_sf)، معادلتا [4-49] و[4-50]؛ '
-          'A_n = ${an.toStringAsFixed(0)} مم²، A_sf = ${asf.toStringAsFixed(0)} مم²',
+          'A_n = ${an.toStringAsFixed(0)} مم²، A_f = ${af.toStringAsFixed(0)} مم² '
+          '(حد Q_u فقط)، A_sf = ${asf.toStringAsFixed(0)} مم²',
     ),
     Check(
       nameEn: 'Steel ratio mu',
@@ -271,6 +294,7 @@ CorbelDesign designCorbel(CorbelInput i) {
 
   return CorbelDesign(
     anMm2: an,
+    afMm2: af,
     asfMm2: asf,
     asMm2: as,
     ahMm2: ah,
