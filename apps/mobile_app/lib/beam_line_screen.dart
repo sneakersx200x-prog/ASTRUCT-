@@ -608,11 +608,18 @@ class BeamLineScreen extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Load on this line: ${trf('{0} kN/m', [lineDesign.slabLoadKNm.toStringAsFixed(1)])} from the panels, '
-            'plus ${trf('{0} kN/m', [lineDesign.wallKNm.toStringAsFixed(1)])} of wall and '
-            '${trf('{0} kN/m', [lineDesign.selfWeightKNm.toStringAsFixed(1)])} of the beam\'s own weight, both at 1.4, '
-            'so ${trf('{0} kN/m', [lineDesign.designLoadKNm.toStringAsFixed(1)])}. The panel share is his own reduction '
-            '(Beams column P), not a textbook spread',
+            trf(
+              'Load on this line: {0} kN/m from the panels, plus {1} kN/m of '
+              'wall and {2} kN/m of the beam\'s own weight, both at 1.4, so '
+              '{3} kN/m. The panel share is his own reduction (Beams column P), '
+              'not a textbook spread',
+              [
+                lineDesign.slabLoadKNm.toStringAsFixed(1),
+                lineDesign.wallKNm.toStringAsFixed(1),
+                lineDesign.selfWeightKNm.toStringAsFixed(1),
+                lineDesign.designLoadKNm.toStringAsFixed(1),
+              ],
+            ),
             style: TextStyle(
               fontSize: 11,
               height: lineHeight(1.4),

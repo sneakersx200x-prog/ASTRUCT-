@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import 'tokens.dart';
+import '../l10n.dart';
 
 class StoreySelector extends StatelessWidget {
   const StoreySelector({super.key, this.label = 'Storey'});
@@ -25,7 +26,7 @@ class StoreySelector extends StatelessWidget {
       builder: (context, current, _) => Row(
         children: [
           Text(
-            label,
+            tr(label),
             style: (Theme.of(context).textTheme.bodySmall ??
                     const TextStyle())
                 .copyWith(fontSize: 10, color: context.palette.muted),

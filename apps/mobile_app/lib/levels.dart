@@ -17,6 +17,7 @@
 // Pure Dart: no Flutter, no file.
 
 import 'building_model.dart';
+import 'l10n.dart';
 
 /// What a surveyed point is for. The app asks for the two it cannot do without;
 /// anything else he measures is listed with its level and used by nothing.
@@ -128,15 +129,26 @@ String readingText(double? v) => v == null ? '\u2014' : v.toStringAsFixed(3);
 String datumLineText(Levels? levels) {
   final markLabel = levels?.input.benchmarkLabel ?? 'BM';
   final markLevel = levels?.input.benchmarkLevelM;
-  if (markLevel == null) return 'LEVEL NOT SET: no survey datum in the project';
-  return '$markLabel = ${levelText(markLevel)} m \u00b7 ALL LEVELS FROM $markLabel';
+  if (markLevel == null) {
+    return pickText(
+      'المنسوب مش متحدد: مفيش مرجع مساحي في المشروع',
+      'LEVEL NOT SET: no survey datum in the project',
+    );
+  }
+  return pickText(
+    '$markLabel = ${levelText(markLevel)} م · كل المناسيب من $markLabel',
+    '$markLabel = ${levelText(markLevel)} m \u00b7 ALL LEVELS FROM $markLabel',
+  );
 }
 
 String sectionLevelText(String what, double? levelM, Levels? levels) {
   final mark = levels?.input.benchmarkLabel ?? 'BM';
   final markLevel = levels?.input.benchmarkLevelM;
   if (levelM == null) {
-    return '$what LEVEL NOT SET: no survey datum in the project';
+    return pickText(
+      '$what المنسوب مش متحدد: مفيش مرجع مساحي في المشروع',
+      '$what LEVEL NOT SET: no survey datum in the project',
+    );
   }
   final against = markLevel == null ? '' : ' ($mark ${levelText(markLevel)} m)';
   return '$what ${levelText(levelM)} m$against';
