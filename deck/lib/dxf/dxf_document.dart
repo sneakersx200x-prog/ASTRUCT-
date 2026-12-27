@@ -676,6 +676,18 @@ class DxfDocument {
 
   /// The whole file as text. Callers write it as UTF-8 bytes: every non-ASCII
   /// character in this drawing is meant to be stored as itself.
+  /// The lines, arrows and number a dimension draws, as entities.
+  ///
+  /// A painter that draws the drawing from the entities - the plate's own PDF,
+  /// which never goes through the file - needs the same geometry the file's
+  /// block carries, so it is worked out in one place and handed over.
+  List<DxfEntity> dimensionGeometry(DxfDimension dim) => _DxfBuilder(
+        title,
+        paperWidthMm: paperWidthMm,
+        paperHeightMm: paperHeightMm,
+        plotScale: plotScale,
+      )._dimGeometry(dim);
+
   String toDxf() {
     final extent = _extent();
     final b = _DxfBuilder(
