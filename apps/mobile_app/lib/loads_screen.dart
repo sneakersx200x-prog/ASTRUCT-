@@ -191,7 +191,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
         else
           _Missing(missing: _missing),
         const SizedBox(height: 24),
-        SectionLabel('WHAT DROVE IT', trailing: 'YOUR INPUTS'),
+        SectionLabel(tr('WHAT DROVE IT'), trailing: tr('YOUR INPUTS')),
         const SizedBox(height: 4),
         for (final f in _fields)
           _Field(
@@ -399,7 +399,7 @@ class _Missing extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'No design load yet',
+                  tr('No design load yet'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
@@ -409,8 +409,10 @@ class _Missing extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   missing.isEmpty
-                      ? 'every box is filled'
-                      : 'not entered: ${missing.join(", ")}',
+                      ? tr('every box is filled')
+                      : trf('not entered: {0}', [
+                          missing.map(tr).join('، '),
+                        ]),
                   style: TextStyle(fontSize: 9.5, color: context.palette.muted),
                 ),
               ],

@@ -2598,7 +2598,7 @@ const Map<String, String> _ar = {
   'Not computed: {0} is not set, and {1} more':
       'مش محسوب: {0} مش متحدد، وفيه {1} كمان',
   'Not a code check: the 2025 print has no design clause for stairs':
-      'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',
+      'مش متحقق من الكود: طبعة 2025 ملهاش بند تصميم للسلالم',
   'Governing': 'الحاكم',
   'Bearing': 'التأسيس',
   'Size': 'المقاس',
@@ -4532,6 +4532,10 @@ const Map<String, String> _ar = {
   'Uneven, slope over 20 percent': 'غير مستوي، الميل أكتر من ٢٠٪',
   'Foothills of mountains and plateaus': 'سفوح الجبال والهضاب',
   'Mountain peaks and the tops of cliffs': 'قمم الجبال وأعالي الجروف',
+  'No design load yet': 'مفيش حمل تصميم لسه',
+  'every box is filled': 'كل الخانات متملية',
+  'not entered: {0}': 'مش مدخل: {0}',
+  'YOUR INPUTS': 'مدخلاتك',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
