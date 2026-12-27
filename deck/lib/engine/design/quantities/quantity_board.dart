@@ -18,6 +18,7 @@ import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
+import '../slab/slab_two_way.dart';
 import 'concrete_quantities.dart';
 import 'steel_quantities.dart';
 
@@ -159,8 +160,14 @@ class QuantityBoard {
     required FootingsDesign footings,
     required BarSchedule schedule,
     PileCapDesign? pileCap,
+    List<({String id, TwoWayDesign design})> panels =
+        const <({String id, TwoWayDesign design})>[],
   }) {
     final storeys = model.floors;
+    // The slab marks are the panels' own bars. When a caller has designed the
+    // panels they are added to the one schedule here, so a slab is counted once
+    // and its steel joins the same rows the beams do.
+    final bars = panels.isEmpty ? schedule : scheduleWithPanels(schedule, panels);
     final concrete = ConcreteQuantities.of(
       model: model,
       columns: columns,
@@ -198,9 +205,10 @@ class QuantityBoard {
       model: model,
       columns: columns,
       footings: footings,
-      schedule: schedule,
+      schedule: bars,
       pileCap: pileCap,
       storeys: storeys,
+      panels: panels,
       // The grade the laps are measured against. Absent is not an error here:
       // the tension lap of cl 4-2-5-4-1 does not read it.
       fy: model.inputs.number('slab', 'fy', 0),

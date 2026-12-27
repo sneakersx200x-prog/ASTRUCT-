@@ -22,6 +22,8 @@ import 'package:astruct/engine/design/quantities/project_materials.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
 import 'package:astruct/engine/design/quantities/steel_quantities.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
+import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
+import 'package:astruct/engine/design/slab/slab_schedule.dart';
 import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
@@ -120,6 +122,94 @@ void main() {
       final slab = slabPart(none);
       expect(slab.volumeM3, isNull);
       expect(slab.missing, contains('thickness'));
+    });
+  });
+
+
+  group('the slabs, panel by panel', () {
+    final project = projectWithHisValues();
+    project.setValue('cover', 'slab', 20);
+    final model = BuildingModel(
+      inputs: ProjectInputs(
+        project: project,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+    );
+    final slabs = slabPanelsForModel(model);
+
+    test('every panel of the grid is designed, with its own continuity', () {
+      expect(slabs.missing, isEmpty);
+      expect(slabs.refused, isEmpty);
+      expect(slabs.panels.length, 6, reason: '3 x 2 bays');
+      // An interior panel's edges are all shared; the corner's are not.
+      final interior = slabs.panels.firstWhere((p) => p.i == 1 && p.j == 1);
+      expect(interior.design.continuousEdgeCount, greaterThan(0));
+    });
+
+    test('a panel with no slab cover is named, not designed on a stand-in', () {
+      final bare = Project(name: 'bare');
+      bare.setValue('slab', 'fcu', 30);
+      bare.setValue('slab', 'fy', 400);
+      final none = slabPanelsForModel(
+        BuildingModel(inputs: ProjectInputs(project: bare)),
+      );
+      expect(none.panels, isEmpty);
+      expect(none.missing, contains('the slab cover'));
+    });
+
+    test('one panel\'s bars are four rows, added up by hand', () {
+      final d = slabs.panels.first.design;
+      final rows = slabBarSchedule(d).whereType<SlabBarRow>().toList();
+      expect(
+        rows.map((r) => r.role).join(' | '),
+        'bottom, short | top, short | bottom, long | top, long',
+      );
+      // B1: 41 bars of 10 mm at 5,750 mm: 41 x 5.750 x 0.617 = 145.4 kg.
+      expect(rows[0].number, 41);
+      expect(rows[0].cutMm, closeTo(5750, 1e-9));
+      expect(rows[0].weightKg, closeTo(41 * 5.75 * 0.6167, 0.1));
+      // The panel's four rows are its whole steel: 421.6 kg over 30 m2.
+      final total = rows.fold<double>(0.0, (a, r) => a + r.weightKg);
+      expect(total, closeTo(421.6, 0.5));
+    });
+
+    test('the bill carries the slabs over every floor, once', () {
+      final footings = footingsForModel(
+        model,
+        config: const FootingsConfig(
+          qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+        ),
+      );
+      final columns = modelColumnDesign(
+        model,
+        ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+      );
+      final schedule = scheduleForModel(model);
+      final board = QuantityBoard.of(
+        model: model,
+        columns: columns,
+        footings: footings,
+        schedule: schedule,
+        panels: slabs.panels.map((p) => p.forSchedule).toList(),
+      );
+      final perFloor = scheduleWithPanels(
+        schedule,
+        slabs.panels.map((p) => p.forSchedule).toList(),
+      ).slabSteelKg;
+      expect(
+        board.steel.rowsOf('Slabs').fold<double>(
+          0.0,
+          (a, r) => a + r.totalKg,
+        ),
+        closeTo(perFloor * model.floors, 1e-9),
+      );
+      expect(board.steel.missing, isEmpty, reason: 'every family is measured');
+      expect(board.steelKg, closeTo(board.steel.totalKg, 1e-12));
     });
   });
 

@@ -38,6 +38,8 @@ import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
+import '../slab/slab_schedule.dart' show SlabBarRow;
+import '../slab/slab_two_way.dart';
 
 /// The five things a reinforcement bill shows apart.
 enum SteelItem { main, stirrups, laps, anchorage, waste }
@@ -152,6 +154,8 @@ class SteelQuantities {
     PileCapDesign? pileCap,
     required double fy,
     required int storeys,
+    List<({String id, TwoWayDesign design})> panels =
+        const <({String id, TwoWayDesign design})>[],
   }) {
     final out = <SteelRow>[];
     final missing = <SteelGap>[];
@@ -212,6 +216,51 @@ class SteelQuantities {
           section: row.section,
           kg: Map<SteelItem, double>.unmodifiable(kg),
           notes: List<String>.unmodifiable(notes),
+        ),
+      );
+    }
+
+    // --- slabs -------------------------------------------------------------
+    // The marks the schedule already carries: one row per panel, the panel's
+    // bottom and top mesh in both directions, at the cut lengths the schedule
+    // prints - hooks and the sheet's own anchorage inside them. Nothing is
+    // counted again here.
+    final byPanel = <String, List<SlabMark>>{};
+    for (final m in schedule.slabMarks) {
+      byPanel.putIfAbsent(m.panel, () => <SlabMark>[]).add(m);
+    }
+    for (final entry in byPanel.entries) {
+      // The marks are one floor's; the same mesh is fixed on every floor.
+      final kg =
+          entry.value.fold<double>(0.0, (a, m) => a + m.row.weightKg) * storeys;
+      if (kg <= 0) continue;
+      final longestCut = entry.value.fold<double>(0.0, (a, m) {
+        final r = m.row;
+        return r is SlabBarRow && r.cutMm > a ? r.cutMm : a;
+      });
+      TwoWayDesign? design;
+      for (final p in panels) {
+        if (p.id == entry.key) {
+          design = p.design;
+          break;
+        }
+      }
+      out.add(
+        SteelRow(
+          element: 'Slabs',
+          member: entry.key,
+          section: design == null
+              ? '—'
+              : '${(design.thickness * 1000).toStringAsFixed(0)} mm',
+          kg: Map<SteelItem, double>.unmodifiable(<SteelItem, double>{
+            SteelItem.main: kg,
+          }),
+          notes: <String>[
+            'bottom and top mesh in both directions, at the schedule\'s own cut '
+                'lengths (hooked bars, the sheet\'s anchorage rule)',
+            'no splice: the longest cut is ${longestCut.toStringAsFixed(0)} mm, '
+                'inside the ${barStockLengthM.toStringAsFixed(0)} m stock',
+          ],
         ),
       );
     }
