@@ -787,6 +787,12 @@ class ReportShell {
     Uint8List? shapePng,
     SourceKind sourceKind = SourceKind.engine,
   }) {
+    // A row whose value is zero has no bar in it: a shape beside it says "this
+    // steel is there", which is a lie on a sheet a bender works from. The same
+    // rule for a minimum, which describes a floor and not a bar.
+    if (!_hasBar(value)) {
+      return row(f, lang, label, value, unit, source, tag, sourceKind: sourceKind);
+    }
     final pw.Widget shapeBox = shapePng == null
         ? pw.SizedBox(width: 34, height: 12)
         : pw.SizedBox(
@@ -818,6 +824,19 @@ class ReportShell {
         ),
       ],
     );
+  }
+
+  /// Whether a printed value is a bar's quantity: a number above zero. The
+  /// value arrives as text, in either digit set.
+  static bool hasBar(String value) => _hasBar(value);
+
+  static bool _hasBar(String value) {
+    final String latin = value.replaceAllMapped(
+      RegExp('[\u0660-\u0669]'),
+      (m) => '${m.group(0)!.codeUnitAt(0) - 0x0660}',
+    );
+    final double? n = double.tryParse(latin.trim());
+    return n != null && n > 0;
   }
 
   static pw.Widget row(

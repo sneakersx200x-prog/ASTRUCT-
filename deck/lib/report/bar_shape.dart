@@ -30,9 +30,12 @@ void paintBarShape(
   double cutMm,
 ) {
   if (box.width <= 0 || box.height <= 0) return;
+  // The pen follows the bar: a 16 mm bar draws heavier than a 12 mm one, and
+  // the floor keeps a 10 mm bar from printing as a rule between two rows.
   final Paint ink = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = math.max(0.9, diaMm / 8)
+    ..strokeWidth =
+        math.max(box.height * 0.08, box.height * (diaMm / 250))
     ..strokeCap = StrokeCap.round
     ..color = const Color(0xFF11161C);
 

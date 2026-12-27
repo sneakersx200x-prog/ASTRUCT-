@@ -57,8 +57,9 @@ void main() {
     // would be a third, larger one.
     final int images =
         '/Subtype/Image'.allMatches(String.fromCharCodes(bytes)).length;
-    // Two shapes, each named twice in the file (the object and its resource).
-    expect(images, 4,
+    // One shape (As+ has steel, As- is zero and carries none), named twice in
+    // the file: the object and its resource.
+    expect(images, 2,
         reason: 'the sheet carries the two bar shapes and no section image');
   });
 

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/bar_shape.dart';
+import 'package:astruct/report/report_shell.dart';
 
 Future<int> inkPixels(ScheduleShape shape, {double dia = 16, double cut = 1200}) async {
   final ui.PictureRecorder rec = ui.PictureRecorder();
@@ -54,6 +55,19 @@ void main() {
     expect(barKgPerMeter(16), closeTo(16 * 16 / 162.2, 1e-9));
     expect(barKgPerMeter(16), closeTo(1.578, 0.001));
     expect(barKgPerMeter(12), closeTo(0.888, 0.001));
+  });
+
+  test('a bar with no steel carries no shape, and a bar with steel carries its weight',
+      () {
+    // The presence and the absence are both tested: a shape beside a zero is a
+    // lie, and a shape with no weight is half a row.
+    expect(ReportShell.hasBar('0'), isFalse);
+    expect(ReportShell.hasBar('٠'), isFalse);
+    expect(ReportShell.hasBar('0.0'), isFalse);
+    expect(ReportShell.hasBar('683'), isTrue);
+    expect(ReportShell.hasBar('٦٨٣'), isTrue);
+    // The weight is the diameter's own, from the engine.
+    expect(barKgPerMeter(16), closeTo(1.578, 0.001));
   });
 
   test('the shape reaches a page as a PNG at the size it prints', () async {
