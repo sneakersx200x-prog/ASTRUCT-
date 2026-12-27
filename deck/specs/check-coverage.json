@@ -1,0 +1,197 @@
+{
+  "beams": {
+    "engine": "lib/engine/design/beam/beam_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "flexure_sagging",
+      "flexure_hogging",
+      "shear_stress",
+      "stirrup_buildable",
+      "stirrup_max",
+      "lateral",
+      "bearing",
+      "fire_cover",
+      "steel_min",
+      "flange_transverse_steel"
+    ]
+  },
+  "footings": {
+    "engine": "lib/engine/design/foundation/footing_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "soil_pressure",
+      "full_contact",
+      "thickness",
+      "dowel_anchorage",
+      "steel_min",
+      "shrinkage_steel"
+    ]
+  },
+  "walls": {
+    "engine": "lib/engine/design/walls/wall_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "slenderness",
+      "axial",
+      "moment",
+      "steel_max",
+      "bar_spacing",
+      "steel_min",
+      "seismic_vertical",
+      "seismic_vertical_bar",
+      "seismic_vertical_spacing",
+      "seismic_horizontal_bar",
+      "seismic_horizontal_spacing",
+      "seismic_ties",
+      "lateral_restraint_2_5"
+    ]
+  },
+  "stairs": {
+    "engine": "lib/engine/design/stair/stair_detailing.dart",
+    "paired": {},
+    "unpaired": [
+      "waist",
+      "stair_0",
+      "stair_1",
+      "stair_2",
+      "stair_3",
+      "stair_4",
+      "stair_5",
+      "stair_6",
+      "stair_7",
+      "stair_8",
+      "stair_9",
+      "stair_10",
+      "stair_11",
+      "stair_12",
+      "stair_13",
+      "stair_14",
+      "stair_15",
+      "stair_16",
+      "steel_min"
+    ]
+  },
+  "pile_caps": {
+    "engine": "lib/engine/design/foundation/pile_cap_engine.dart",
+    "paired": {
+      "pile_capacity": "PILE CAPACITY",
+      "pile_in_uplift": "PILE IN UPLIFT",
+      "punching_column": "PUNCHING AT COLUMN",
+      "punching_pile": "PUNCHING AT PILE",
+      "one_way_shear": "ONE-WAY SHEAR",
+      "flexure_x": "FLEXURE X",
+      "flexure_y": "FLEXURE Y",
+      "clear_spacing": "CLEAR SPACING",
+      "crack_width": "CRACK WIDTH",
+      "bearing": "BEARING",
+      "anchorage": "الربط ANCHORAGE",
+      "strut_and_tie": "الشديلة STRUT AND TIE",
+      "pile_spacing": "تباعد الخوازيق PILE SPACING"
+    },
+    "unpaired": [
+      "steel_min"
+    ],
+    "note": "the engine emits these three rows with both languages in one string, so the name it prints is the same in either page language; the spec supplies the two names the row should carry"
+  },
+  "combined_footings": {
+    "engine": "lib/engine/design/foundation/combined_footing_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "soil_pressure",
+      "rigidity",
+      "shear_longitudinal",
+      "shear_transverse",
+      "punching",
+      "flexure_steel",
+      "steel_min"
+    ]
+  },
+  "ribbed": {
+    "engine": "lib/engine/design/slab/ribbed_slab.dart",
+    "paired": {},
+    "unpaired": [
+      "dimensions",
+      "bearing",
+      "rib_flexure",
+      "steel_min"
+    ]
+  },
+  "waffle": {
+    "engine": "lib/engine/design/slab/slab_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "dimensions",
+      "bearing",
+      "rib_flexure",
+      "steel_min"
+    ],
+    "note": "the waffle rows are computed by the slab engine; no waffle engine file of its own"
+  },
+  "slabs": {
+    "engine": "lib/engine/design/slab/slab_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "min_steel",
+      "fire_cover",
+      "durability_cover",
+      "cover_verdict",
+      "spacing_ceiling"
+    ]
+  },
+  "columns": {
+    "engine": "lib/engine/design/column/column_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "axial",
+      "bending_x",
+      "bending_y",
+      "steel_min",
+      "steel_pct",
+      "slenderness",
+      "axial",
+      "bending_x",
+      "bending_y",
+      "steel_min",
+      "steel_pct",
+      "slenderness",
+      "axial",
+      "bending_x",
+      "bending_y",
+      "steel_min",
+      "steel_pct",
+      "slenderness"
+    ]
+  },
+  "punching": {
+    "engine": "lib/engine/design/punching/punching_engine.dart",
+    "paired": {},
+    "unpaired": [
+      "punch_stress",
+      "punch_cap",
+      "punch_moment_transfer",
+      "punch_exact"
+    ]
+  },
+  "portal_frame": {
+    "engine": "lib/engine/design/frame/frame_joint_checks.dart",
+    "paired": {},
+    "unpaired": [
+      "joint_a1",
+      "joint_a2",
+      "joint_b",
+      "joint_c",
+      "joint_shear",
+      "column_utilisation"
+    ]
+  },
+  "panelled": {
+    "engine": "lib/engine/design/beam/panelled_beams.dart",
+    "paired": {},
+    "unpaired": [
+      "b1_ceiling",
+      "b1_steel_min",
+      "b2_ceiling",
+      "b2_steel_min"
+    ]
+  }
+}
