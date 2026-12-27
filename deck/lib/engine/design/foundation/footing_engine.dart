@@ -384,6 +384,7 @@ class FootingResult {
     /// length it is developed over.
     required this.dowelDiaMm,
     required this.dowelLengthMm,
+    required this.barDiaMm,
     required this.puKN,
     required this.serviceKN,
     required this.exM,
@@ -572,6 +573,10 @@ class FootingResult {
 
   /// The dowel's diameter and developed length, mm.
   final double dowelDiaMm, dowelLengthMm;
+
+  /// The mesh bar's diameter, mm: the bar the spacings and the bar counts were
+  /// worked out for.
+  final double barDiaMm;
 
 
   double _bandSpacing(double steelMm2, double widthMm, double fallback) {
@@ -1166,6 +1171,7 @@ class FootingsDesign {
       coverMm: c.coverMm,
       dowelDiaMm: c.columnBarMm,
       dowelLengthMm: c.dowelCompressionMm,
+      barDiaMm: c.footingBarMm,
       puKN: f.puKN,
       serviceKN: service,
       exM: ex,
