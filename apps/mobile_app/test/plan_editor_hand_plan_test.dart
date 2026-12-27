@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/design/building_3d.dart';
@@ -41,7 +42,7 @@ Future<void> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    MaterialApp(theme: appTheme(Brightness.dark),
       builder: appSheetScope,
       home: PlanEditorScreen(initial: PlanDoc.empty),
     ),

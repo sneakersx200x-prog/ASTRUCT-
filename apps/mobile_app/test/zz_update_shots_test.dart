@@ -14,6 +14,7 @@ import 'package:astruct/update/download_report.dart';
 import 'package:astruct/update/install_apk.dart';
 import 'package:astruct/update/release_manifest.dart';
 import 'package:astruct/update/update_dialog.dart';
+import 'package:astruct/app_theme.dart';
 
 // Every state of the notice, drawn, so the words and the layout can be looked at
 // instead of described. Run with --update-goldens to write the pictures:
@@ -54,6 +55,7 @@ Widget _host({
   Future<bool> Function()? openSettings,
   PageOpener? openPage,
 }) => MaterialApp(
+  theme: appTheme(Brightness.dark),
   debugShowCheckedModeBanner: false,
   // The app wraps itself in this when the language is Arabic (main.dart); the
   // pictures have to carry the same direction or the layout they show is not

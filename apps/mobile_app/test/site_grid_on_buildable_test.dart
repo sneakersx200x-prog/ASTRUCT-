@@ -10,6 +10,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/design/polygon_plan.dart';
 import 'package:astruct/design/site_geometry.dart';
 import 'package:astruct/layout_engine.dart';
+import 'package:astruct/app_theme.dart';
 
 void main() {
   testWidgets('the grid the engine makes on an 18 x 12 plot with a 2 m setback', (
@@ -58,6 +59,7 @@ void main() {
     expect(model.planAreaM2, closeTo(180, 1e-6));
     await tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.dark),
         home: Scaffold(
           backgroundColor: const Color(0xFF06121F),
           body: Center(

@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/layout_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -57,8 +58,8 @@ void main() {
     AppState.instance.setLanguage('ar');
   });
 
-  Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 3400);
+  Future<void> pump(WidgetTester tester, {double heightPx = 3400}) async {
+    tester.view.physicalSize = Size(1080, heightPx);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     // The screen keeps its fields in controllers created once, in initState. A
@@ -66,7 +67,7 @@ void main() {
     // on the previous case's numbers. Tearing the tree down first makes every
     // case start from the project it set.
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: LayoutScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
   }
@@ -76,6 +77,23 @@ void main() {
     await expectLater(
       find.byType(LayoutScreen),
       matchesGoldenFile('goldens/layout_plan_inputs.png'),
+    );
+  });
+
+  // The same page at a height no phone has, so nothing sits below the fold.
+  //
+  // The 360 x 1133 picture is what he sees, and it is the one that matters for
+  // "does this look right". It cannot answer "is anything clipped or on top of
+  // something else further down", because further down is not in the picture.
+  // This one can: the whole form is laid out at once and a field that overlaps
+  // its neighbour or runs off the edge shows up here and nowhere else.
+  testWidgets('the whole inputs page, with nothing below the fold', (
+    tester,
+  ) async {
+    await pump(tester, heightPx: 7200);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/layout_plan_inputs_tall.png'),
     );
   });
 
@@ -274,7 +292,7 @@ void main() {
     );
 
     // Opening the screen again keeps his edit: 19 columns, not 20.
-    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: LayoutScreen()));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('THE GRID'),

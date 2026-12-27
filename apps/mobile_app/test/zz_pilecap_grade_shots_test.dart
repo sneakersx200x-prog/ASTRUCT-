@@ -12,6 +12,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/pile_cap_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -34,7 +35,7 @@ Future<void> _shoot(WidgetTester t, String name) async {
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    const MaterialApp(debugShowCheckedModeBanner: false, home: PileCapScreen()),
+    MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: PileCapScreen()),
   );
   await t.pumpAndSettle();
   await expectLater(

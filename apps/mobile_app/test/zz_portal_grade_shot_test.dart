@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/portal_frame_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -32,8 +33,7 @@ Future<void> _boot(WidgetTester t, {double? fcu, double? fy}) async {
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    const MaterialApp(
-      debugShowCheckedModeBanner: false,
+    MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false,
       home: PortalFrameScreen(),
     ),
   );

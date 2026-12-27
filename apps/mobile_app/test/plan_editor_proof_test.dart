@@ -12,6 +12,8 @@ import 'package:astruct/plan_editor/plan_geometry.dart';
 import 'package:astruct/plan_editor/plan_doc.dart';
 import 'package:astruct/plan_editor/plan_editor_screen.dart';
 
+import 'package:astruct/app_theme.dart';
+
 import 'app_frame.dart';
 
 // The four things that were said to be done and had never been seen: a column
@@ -49,8 +51,10 @@ Future<void> _pump(WidgetTester tester, PlanDoc doc) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      // The app root publishes the sheet's palette above the navigator; a
-      // harness that does not is a screen no user ever sees.
+      // The app root publishes the sheet's palette above the navigator, and it
+      // publishes it for the theme in force: a harness with no theme hands the
+      // sheet Material's light default and paints a screen no user ever sees.
+      theme: appTheme(Brightness.dark),
       builder: appSheetScope,
       home: PlanEditorScreen(initial: doc),
     ),

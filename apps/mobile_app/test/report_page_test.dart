@@ -13,6 +13,7 @@ import 'package:astruct/report/report_page.dart';
 import 'package:astruct/report/slab_report.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
+import 'package:astruct/app_theme.dart';
 
 // The page as it will be printed, rendered at A4 and inspected as a picture
 // before it goes anywhere near him.
@@ -103,6 +104,7 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     await t.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.light),
         debugShowCheckedModeBanner: false,
         home: Center(
           child: RepaintBoundary(

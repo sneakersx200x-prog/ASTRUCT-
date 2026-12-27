@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/punching_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -34,8 +35,7 @@ Future<void> _shoot(WidgetTester t, String name) async {
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    const MaterialApp(
-      debugShowCheckedModeBanner: false,
+    MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false,
       home: PunchingScreen(),
     ),
   );
@@ -44,6 +44,12 @@ Future<void> _shoot(WidgetTester t, String name) async {
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/$name.png'),
   );
+  // The screen writes a value on the way up and the store answers with a 400 ms
+  // debounced save. The picture is taken and the test ends before it fires, and
+  // the binding then fails the test for the timer - a red line about the test's
+  // clock, not about the screen. Dropped here, not fired: a write that lands
+  // after this test is the next test's project.
+  AppState.instance.store.cancelPendingSave();
 }
 
 void main() {

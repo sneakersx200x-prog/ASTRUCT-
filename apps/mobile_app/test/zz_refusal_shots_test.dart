@@ -15,6 +15,7 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/stairs_screen.dart';
 import 'package:astruct/stairs_project.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -44,7 +45,7 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      MaterialApp(debugShowCheckedModeBanner: false, home: screen),
+      MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false, home: screen),
     );
     await t.pumpAndSettle();
     await expectLater(
@@ -66,8 +67,7 @@ void main() {
     AppState.instance.project = null;
     AppState.instance.startProjectIfNone('refusal stairs');
     await t.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
+      MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false,
         home: StairsScreen(),
       ),
     );

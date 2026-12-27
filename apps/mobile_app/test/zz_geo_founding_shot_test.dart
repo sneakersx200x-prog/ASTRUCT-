@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/geotech_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -47,8 +48,7 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
+      MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false,
         home: GeotechScreen(),
       ),
     );

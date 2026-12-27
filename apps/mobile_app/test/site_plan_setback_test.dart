@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/polygon_plan.dart';
 import 'package:astruct/design/site_geometry.dart';
+import 'package:astruct/app_theme.dart';
 
 const _plot = [
   SitePoint(0, 0),
@@ -37,6 +38,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: appTheme(Brightness.dark),
         home: Scaffold(
           backgroundColor: const Color(0xFF06121F),
           body: Center(

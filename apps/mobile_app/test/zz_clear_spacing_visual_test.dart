@@ -1,11 +1,12 @@
 // A look at the schedules the clause now changes: one that passes and one that
 // fails, drawn by the app's own table. Run with --update-goldens to write the
 // two pictures; the point is to read them, not to pin them.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/design/bar_schedule_table.dart';
 import 'package:astruct/slab_two_way.dart';
+import 'package:astruct/app_theme.dart';
 
 import 'schedule_materials_fixture.dart';
 
@@ -32,6 +33,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(430, 900));
       await tester.pumpWidget(
         MaterialApp(
+          theme: appTheme(Brightness.light),
           home: Scaffold(
             backgroundColor: Colors.white,
             body: SingleChildScrollView(

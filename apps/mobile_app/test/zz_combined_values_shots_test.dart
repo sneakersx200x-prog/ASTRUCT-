@@ -12,6 +12,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/combined_footing_screen.dart';
+import 'package:astruct/app_theme.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -34,8 +35,7 @@ Future<void> _shoot(WidgetTester t, String name) async {
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    const MaterialApp(
-      debugShowCheckedModeBanner: false,
+    MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false,
       home: CombinedFootingScreen(),
     ),
   );
@@ -75,8 +75,7 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(
-        debugShowCheckedModeBanner: false,
+      MaterialApp(theme: appTheme(Brightness.dark), debugShowCheckedModeBanner: false,
         home: CombinedFootingScreen(),
       ),
     );
