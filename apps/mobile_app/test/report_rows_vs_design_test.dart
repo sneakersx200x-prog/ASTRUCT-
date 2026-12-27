@@ -19,8 +19,8 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/footing_engine.dart';
+import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/pile_cap_engine.dart';
-import 'footing_fixture.dart' show hisFootings;
 
 /// The area of one bar, mm².
 double _barArea(double diaMm) => math.pi * diaMm * diaMm / 4;
@@ -150,6 +150,32 @@ void main() {
       '${design.asProvidedY.toStringAsFixed(0)} mm²/m against '
       '${requiredX.toStringAsFixed(0)} / ${requiredY.toStringAsFixed(0)} '
       'required',
+    );
+  });
+
+  test('the pile cap top mesh row carries the bar the engine chose', () {
+    const input = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    final design = PileCapDesign.tryFrom(input)!;
+    final r = designPileCap(input)!;
+    final schedule = pileCapElementSchedule(input, r, design: design);
+    final top = schedule.rows.firstWhere((row) => row.mark == 'PC1-T');
+    // The row used to say the engine chose no bar and no spacing. It chose
+    // both, so the row carries both, and the count stays the sheet's 39 with
+    // the count the chosen spacing gives printed beside it.
+    expect(top.diameterMm, design.topBarMmChosen);
+    expect(top.spacingMm, design.topSpacingMm);
+    expect(top.count, 39, reason: 'the count is the sheet and the BOQ follows it');
+    expect(top.rule, contains('6-7-2-2-6'));
+    expect(
+      top.rule,
+      contains('${design.barsTopFromSpacing}'),
+      reason: 'the count the chosen spacing gives is on the row',
+    );
+    // ignore: avoid_print
+    print(
+      'top mesh: phi ${top.diameterMm.toStringAsFixed(0)} at '
+      '${top.spacingMm.toStringAsFixed(0)} mm, count ${top.count}, chosen spacing '
+      'gives ${design.barsTopFromSpacing}',
     );
   });
 }

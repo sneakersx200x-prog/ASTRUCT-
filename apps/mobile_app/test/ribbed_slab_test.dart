@@ -574,11 +574,15 @@ void main() {
     test('e above 700 mm is refused, naming the clause and the limit', () {
       // 800 mm also lifts the topping requirement to e/10 = 80, so the spacing
       // is the one asked about here.
+      // The engine names the measurement it compared, not just the feature: a
+      // ribbed panel is held to the CLEAR space e, a waffle to the centres
+      // b + e, and a label that does not say which hides which number the
+      // limit was put against.
       final f = _dims(e: 800)
           .failures()
-          .firstWhere((f) => f.what == 'the clear space between ribs');
+          .firstWhere((f) => f.what == 'the clear space between ribs, e');
       expect(f.clause, '6-2-2-1 p.6-14');
-      expect(f.what, 'the clear space between ribs');
+      expect(f.what, 'the clear space between ribs, e');
       expect(f.required, contains('700'));
     });
 
@@ -612,8 +616,11 @@ void main() {
   // (3-2-6), not 6-2-2-5. There is no 6-2-2-5 on the page.
   group('the waffle limits of 6-2-3', () {
     test('the spacing is 1500 mm, not 700', () {
+      // 6-2-3 on p.6-15 limits the distance between rib AXES, b + e, to 1.5 m,
+      // not the clear space: 1300 clear with a 120 rib is 1420 centres and
+      // passes, where 1400 clear would be 1520 and would not.
       expect(
-        _dims(kind: RibbedKind.waffle, e: 1400, ts: 120).failures(),
+        _dims(kind: RibbedKind.waffle, e: 1300, ts: 120).failures(),
         isEmpty,
       );
       expect(
@@ -622,7 +629,7 @@ void main() {
           e: 1600,
           ts: 140,
         ).failures().map((f) => f.what),
-        contains('the spacing between rib centres'),
+        contains('the spacing between rib centres, b + e'),
       );
     });
 

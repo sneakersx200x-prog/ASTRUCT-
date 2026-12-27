@@ -654,9 +654,15 @@ const Map<String, ({String clause, String page})> kPileCapCheckSources = {
   'punching_column': (clause: '4-2-2-3 on p.4-28', page: ''),
   'punching_pile': (clause: '4-2-2-3 on p.4-28', page: ''),
   'one_way_shear': (clause: '4-2-2-2 on p.4-19', page: ''),
+  // The engine checks both directions: a rectangular cap's governing direction
+  // was invisible while the row printed one, and the same for its mesh. The two
+  // Y rows carry the same clauses as their X rows, because they are the same
+  // clause read on the other section.
+  'one_way_shear_y': (clause: '4-2-2-2 on p.4-19', page: ''),
   'flexure_x': (clause: '4-1 on p.4-4', page: ''),
   'flexure_y': (clause: '4-1 on p.4-4', page: ''),
   'clear_spacing': (clause: '7-3-3-1 on p.7-6', page: ''),
+  'clear_spacing_y': (clause: '7-3-3-1 on p.7-6', page: ''),
   // The crack clause is 4-3-2-2 «حالات حدود التشرخ» on p.4-66, with [4-83] to
   // [4-85] on p.4-67, k2 and [4-86] on p.4-70, and the limits in Table 4-12 on
   // p.4-69. It is not 4-2-3-4: that number is the redistribution of torsion

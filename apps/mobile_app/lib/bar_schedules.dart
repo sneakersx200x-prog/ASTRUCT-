@@ -1474,12 +1474,21 @@ ElementSchedule noWallsInProjectSchedule() => ElementSchedule(
 // Pile cap
 // ---------------------------------------------------------------------------
 
-/// One cap: the bottom bars the engine counts, and the top mesh it sizes by
-/// area but does not choose bars for.
+/// One cap: the bottom bars the engine counts, and the top mesh it sizes from
+/// cl 6-7-2-2-6 and chooses a diameter and a spacing for.
+///
+/// The top mesh used to print as a row that could not be counted, with the
+/// reason "the engine ... chooses no bar and no spacing for it". That sentence
+/// was false: the engine chooses both (PileCapDesign.topBarMmChosen and
+/// topSpacingMm). The row prints them now. Its COUNT stays the 39 the
+/// engineer's own sheet holds, because that is the number the bill of
+/// quantities is built on, and the row says so beside the count the chosen
+/// spacing would give.
 ElementSchedule pileCapElementSchedule(
   PileCapInput i,
-  PileCapResult r,
-) => ElementSchedule(
+  PileCapResult r, {
+  PileCapDesign? design,
+}) => ElementSchedule(
   code: 'PC1',
   kind: 'Pile cap',
   gap: GapKind.sampleInput,
@@ -1502,16 +1511,40 @@ ElementSchedule pileCapElementSchedule(
           'the engine\'s own bar count and spacing in one direction; the length is the cap face '
           'to face less the cover, with no anchorage added',
     ),
-    BarScheduleRow.uncounted(
-      mark: 'PC1-T',
-      role: 'top mesh',
-      gap: GapKind.noBarCall,
-      cannotCount: trf(
-        'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no '
-        'spacing for it, so there is no count here',
-        [sym(r.asTop.toStringAsFixed(0))],
+    if (design != null)
+      BarScheduleRow(
+        mark: 'PC1-T',
+        role: 'top mesh',
+        diameterMm: design.topBarMmChosen,
+        spacingMm: design.topSpacingMm,
+        cutMm: i.l - 2 * i.coverMm,
+        count: design.barsTopEachWay,
+        shape: ScheduleShape.straight,
+        rule: trf(
+          'cl 6-7-2-2-6, 0.10 % of the gross section each way: {0} mm²/m at {1} mm thick. The '
+          'diameter and the spacing are the engine own choice from that area, phi {2} at '
+          '{3} mm. The count is the 39 your sheet holds and the BOQ follows it; the chosen '
+          'spacing gives {4}, so the two disagree until you say which governs.',
+          [
+            sym(r.asTop.toStringAsFixed(0)),
+            sym(i.thicknessMm.toStringAsFixed(0)),
+            sym(design.topBarMmChosen.toStringAsFixed(0)),
+            sym(design.topSpacingMm.toStringAsFixed(0)),
+            sym('${design.barsTopFromSpacing}'),
+          ],
+        ),
+      )
+    else
+      BarScheduleRow.uncounted(
+        mark: 'PC1-T',
+        role: 'top mesh',
+        gap: GapKind.noBarCall,
+        cannotCount: trf(
+          'the cap is not designed at this call site, so the diameter and spacing the engine '
+          'chooses for the top mesh ({0} mm²/m) are not printed here',
+          [sym(r.asTop.toStringAsFixed(0))],
+        ),
       ),
-    ),
   ],
   notes: [
     'This cap is the app\'s sample input, not a cap in the building. His file does carry a cap '
