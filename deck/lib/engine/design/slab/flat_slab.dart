@@ -272,7 +272,7 @@ class FlatSlabInput {
     this.columnType = 1,
     this.unbalancedMomentKnm,
     this.panel = FlatSlabPanel.interior,
-    this.support = FlatSlabSupport.a,
+    this.supportManual,
     this.circularColumn = false,
   });
 
@@ -336,7 +336,40 @@ class FlatSlabInput {
 
   /// Which panel of table 6-5 this is, and which edge support its detail has.
   final FlatSlabPanel panel;
-  final FlatSlabSupport support;
+  /// The engineer's own choice of edge-support type, when he made one. Null is
+  /// nobody having chosen, and then [support] derives it from the page's own
+  /// definition instead of asking: type b is an edge beam at least three slab
+  /// thicknesses deep, and a panel with no edge beam at all is type a. The
+  /// derivation is shown on screen and can be overridden; an override wins and
+  /// says so.
+  final FlatSlabSupport? supportManual;
+
+  /// The edge-support type of table 6-5: the engineer's when he made one, the
+  /// page's definition when he did not.
+  FlatSlabSupport get support {
+    final manual = supportManual;
+    if (manual != null) return manual;
+    final beam = edgeBeamDepthMm;
+    if (beam == null) return FlatSlabSupport.a;
+    return beam >= 3 * thicknessMm ? FlatSlabSupport.b : FlatSlabSupport.a;
+  }
+
+  /// Whether the type came from the page's definition or from the engineer.
+  bool get supportIsDerived => supportManual == null;
+
+  /// The line under the field: which type, and the numbers behind it.
+  String get supportNote {
+    final manual = supportManual;
+    if (manual != null) return 'support ${manual.label}: entered by the engineer';
+    final beam = edgeBeamDepthMm;
+    if (beam == null) {
+      return 'support a: no edge beam in the model, and type b needs one at '
+          'least three slab thicknesses deep (${(3 * thicknessMm).toStringAsFixed(0)} mm here)';
+    }
+    return 'support ${support.label}: the edge beam is '
+        '${beam.toStringAsFixed(0)} mm against ${(3 * thicknessMm).toStringAsFixed(0)} mm '
+        '(three times the slab)';
+  }
 
   /// True when the project has not entered a cover. A cover of -1 is the
   /// caller saying so: the slab's effective depth is then not the engineer's
@@ -867,9 +900,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         value: stripMoments.length.toDouble(),
         note: _fmt(
           'table 6-5, p.6-24: {0} moments from the static moment, for a {1} '
-          'with edge support type {2}. The table\'s own footnote, which defines '
-          'the two edge support types, was not legible in the scan, so the type '
-          'is the engineer\'s and the app does not choose it',
+          'with edge support type {2}. The type is read off the page\'s own '
+          'definition on p.6-25: a is no edge beams, b is edge beams at least '
+          'three slab thicknesses deep',
           [
             stripMoments.length.toString(),
             input.panel.label,
@@ -889,6 +922,68 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           'the equivalent frame of 6-2-5-4 is not implemented',
       ),
     );
+  }
+
+  // ---- eqs 6-19a and 6-19b: the floor under an interior span's top steel ---
+  //
+  // Printed p.6-25: "يجب ألا تقل عزوم الانحناء السالبة في منتصف البحور الداخلية
+  // عن القيم التالية" in the case of heavy live load, p > 1.5 g -
+  //
+  //   M = [g - (2p/3)] (L2/40)  [L1 - (2/3)D]^2   column strip, eq [6-19a]
+  //   M = [g - (2p/3)] (L2/100) [L1 - (2/3)D]^2   middle strip, eq [6-19b]
+  //
+  // A heavy live load lifts the middle of an interior span, and the top steel
+  // there is what holds it: without this floor the span's top steel is designed
+  // for the support moment alone. The trigger is a ratio to the dead load, not
+  // an absolute intensity.
+  final liveLoad = input.liveLoadKnm2;
+  final deadLoad = input.deadLoadKnm2;
+  final heavyLive = liveLoad != null &&
+      deadLoad != null &&
+      deadLoad > 0 &&
+      liveLoad > 1.5 * deadLoad;
+  if (heavyLive) {
+    final g = deadLoad;
+    final pLive = liveLoad;
+    final l1 = input.spanXM;
+    final l2 = input.spanYM;
+    final dD = input.columnXmm / 1000;
+    // The printed bracket is negative under its own trigger: p > 1.5 g makes
+    // 2p/3 > g. The moment it gives is a hogging moment - a negative moment at
+    // the middle of the span - so what the top steel carries is its magnitude.
+    final base =
+        (g - 2 * pLive / 3).abs() * math.pow(l1 - 2 * dD / 3, 2).toDouble();
+    for (final (strip, divisor, eq) in [
+      ('column strip', 40.0, '6-19a'),
+      ('middle strip', 100.0, '6-19b'),
+    ]) {
+      final moment = base * l2 / divisor;
+      final widthM = strip == 'column strip'
+          ? math.min(input.spanXM, input.spanYM) / 2
+          : math.min(input.spanXM, input.spanYM) / 2;
+      checks.add(
+        FlatSlabCheck(
+          name: '6-19: the minimum negative moment at the middle of the '
+              'interior span, $strip',
+          state: FlatSlabState.pass,
+          isCheck: false,
+          value: moment / (widthM <= 0 ? 1 : widthM),
+          note: _fmt(
+            'eq [$eq], p.6-25: [g - 2p/3] (L2/{0}) [L1 - 2D/3]^2 with g = {1} '
+            'and p = {2} kN/m2 (p > 1.5 g), which is {3} kNm over the {4} m '
+            'width of the strip, per metre. A computed value, not a check: it '
+            'is the floor the top steel of that span has to reach',
+            [
+              divisor.toStringAsFixed(0),
+              g.toStringAsFixed(2),
+              pLive.toStringAsFixed(2),
+              moment.toStringAsFixed(1),
+              widthM.toStringAsFixed(2),
+            ],
+          ),
+        ),
+      );
+    }
   }
 
   // ---- the steel, by the app's own bar rules -----------------------------

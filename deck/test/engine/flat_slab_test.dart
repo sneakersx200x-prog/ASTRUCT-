@@ -23,6 +23,7 @@ FlatSlabInput slab({
   double? panelWidth,
   bool circular = false,
   double storeyHeight = 3.0,
+  double? edgeBeamDepth,
 }) => FlatSlabInput(
   spanXM: spanX,
   spanYM: spanY,
@@ -45,6 +46,7 @@ FlatSlabInput slab({
   dropPanelWidthMm: panelWidth,
   circularColumn: circular,
   storeyHeightM: storeyHeight,
+  edgeBeamDepthMm: edgeBeamDepth,
 );
 
 void main() {
@@ -583,6 +585,73 @@ void main() {
       expect(
         r.checks.firstWhere((c) => c.name == 'static moment').state,
         isNot(FlatSlabState.notComputed),
+      );
+    });
+  });
+
+  // eqs 6-19a and 6-19b, printed p.6-25: the floor under the top steel of an
+  // interior span's middle, for a heavy live load (p > 1.5 g).
+  group('6-19, p.6-25: the top steel at the middle of an interior span', () {
+    List<FlatSlabCheck> rows(FlatSlabResult r) =>
+        r.checks.where((c) => c.name.startsWith('6-19:')).toList();
+
+    test('a heavy live load puts the two moments on the page', () {
+      // dead 3, live 6: 6 > 4.5, so the equations apply.
+      final r = flatSlabDesign(slab(dead: 3, live: 6));
+      final found = rows(r);
+      expect(found.length, 2, reason: 'the column strip and the middle strip');
+      expect(found[0].name, contains('column strip'));
+      expect(found[1].name, contains('middle strip'));
+      // [g - 2p/3] = 3 - 4 = -1: the printed bracket is negative because the
+      // moment is hogging. What the top steel carries is its magnitude, and the
+      // row prints that per metre of strip.
+      expect(found[0].value!, greaterThan(0));
+      expect(found[0].note, contains('6-19a'));
+      expect(found[1].note, contains('6-19b'));
+    });
+
+    test('a live load at or under 1.5 g does not put them there', () {
+      final r = flatSlabDesign(slab(dead: 5, live: 7.5));
+      expect(rows(r), isEmpty, reason: '7.5 is not over 1.5 x 5');
+      final under = flatSlabDesign(slab(dead: 5, live: 4));
+      expect(rows(under), isEmpty);
+    });
+
+    test('the trigger is a ratio to the dead load, not an intensity', () {
+      // The same 6 kN/m2 is heavy over a 3 kN/m2 dead load and not over 5.
+      expect(rows(flatSlabDesign(slab(dead: 3, live: 6))), isNotEmpty);
+      expect(rows(flatSlabDesign(slab(dead: 5, live: 6))), isEmpty);
+    });
+
+    test('the column strip takes 2.5 times the middle strip', () {
+      // L2/40 against L2/100, on the same bracket: the ratio is 100/40.
+      final r = flatSlabDesign(slab(dead: 1, live: 3));
+      final found = rows(r);
+      expect(found.length, 2);
+      final column = found[0].value!;
+      final middle = found[1].value!;
+      expect(column / middle, closeTo(2.5, 1e-9));
+    });
+  });
+
+  group('the edge-support type is read off the page, not asked for', () {
+    test('no edge beam is type a', () {
+      final r = flatSlabDesign(slab());
+      expect(r.checks.firstWhere((c) => c.name == 'strip moments').note,
+          contains('support a'));
+    });
+
+    test('an edge beam three slab thicknesses deep is type b', () {
+      // 200 mm slab: 600 mm is exactly three thicknesses.
+      final b = flatSlabDesign(slab(edgeBeamDepth: 600));
+      expect(
+        b.checks.firstWhere((c) => c.name == 'strip moments').note,
+        contains('support b'),
+      );
+      final a = flatSlabDesign(slab(edgeBeamDepth: 550));
+      expect(
+        a.checks.firstWhere((c) => c.name == 'strip moments').note,
+        contains('support a'),
       );
     });
   });
