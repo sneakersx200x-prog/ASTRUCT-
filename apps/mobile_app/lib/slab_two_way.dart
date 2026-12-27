@@ -160,11 +160,18 @@ class TwoWayDesign {
       serviceMNegLong;
 
   /// The crack check of cl. 4-3-2-2 on this panel, or the reason it did not
-  /// run. It refuses by name when the exposure section or Ec is not held, the
-  /// same way the beam does, because the mildest section is not assumed.
+  /// run. It refuses by name when the exposure section is not held, the same
+  /// way the beam does, because the mildest section is not assumed.
+  ///
+  /// Ec is not an argument. It used to be: this method refused with "Ec has no
+  /// source in the app yet", and the only caller passes no arguments, so every
+  /// slab in the app printed "crack width not checked" while the check itself
+  /// was computing - `crackCheckForRectangularSection` derives Ec from fcu with
+  /// `ecFromFcu`, and never needed it from outside. A refusal that no caller
+  /// can satisfy is not a guard, it is a screen that says a number is missing
+  /// when the number is there.
   String crackLine({
     ExposureSection? section,
-    double? ecMpa,
     int? barCount,
     double? fy,
   }) {
@@ -172,10 +179,6 @@ class TwoWayDesign {
       return 'REVIEW | slab panel: crack width not checked. Exposure section is '
           'not set (Table 4-11 of cl. 4-3-2-2); the mildest section is not '
           'assumed';
-    }
-    if (ecMpa == null) {
-      return 'REVIEW | slab panel: crack width not checked. Ec (N/mm2) has no '
-          'source in the app yet, and it is not defaulted';
     }
     if (fy == null) {
       return 'REVIEW | slab panel: crack width not checked. f_y is not held on '

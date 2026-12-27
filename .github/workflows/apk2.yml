@@ -221,6 +221,15 @@ jobs:
       - name: the red counter counts each test once
         run: python3 tool/suite_reds.py --selftest
 
+      # A patch built on a tree that has moved is a patch that does not apply,
+      # and three arrived that way in one day - one base had never heard of the
+      # file it patched, another was eighteen hours behind the header it was
+      # reviewing, a third was 256 files behind. This refuses a base that is not
+      # a descendant of the official head, or is more than twenty commits behind
+      # it, before a hunk is applied.
+      - name: a patch base is on the official head
+        run: python3 tool/patch_base.py --selftest
+
       # 140 strings sat in guide/*.json and never reached a screen, and 35 that
       # were on the screen had no JSON behind them, because nothing compared the
       # two. This fails when a JSON is edited and lib/*_guide.dart is not

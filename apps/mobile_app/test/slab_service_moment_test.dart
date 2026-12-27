@@ -57,6 +57,38 @@ void main() {
     final d = _panel()!;
     expect(d.crackLine(), startsWith('REVIEW'));
     expect(d.crackLine(), contains('Exposure section'));
-    expect(d.crackLine(section: ExposureSection.first), contains('Ec'));
+    expect(
+      d.crackLine(section: ExposureSection.first),
+      contains('f_y'),
+      reason: 'Ec is no longer an argument - crackCheckForRectangularSection '
+          'derives it from fcu - so the first thing missing after the section '
+          'is the grade',
+    );
+  });
+
+  // The crack check of cl. 4-3-2-2 ran on nothing before this: `crackLine`
+  // refused with "Ec has no source in the app yet", and the only caller passes
+  // no arguments, so every slab printed "crack width not checked" while the
+  // check underneath derived Ec from fcu and computed. A refusal no caller can
+  // satisfy is a screen that says a number is missing when the number is there.
+  test('the crack check runs on a panel whose section is held', () {
+    final d = _panel()!;
+    // f_y is not a field of the design: it is the project's, so the caller
+    // supplies it. Given both, nothing is missing and the check computes.
+    final line = d.crackLine(section: ExposureSection.first, fy: 400);
+    expect(
+      line.startsWith('REVIEW'),
+      isFalse,
+      reason: 'the section and the service moment are both held, so nothing '
+          'here is missing: $line',
+    );
+    expect(line, contains('4-3-2'));
+  });
+
+  test('and it still refuses, by name, when the section is not held', () {
+    final d = _panel()!;
+    final line = d.crackLine();
+    expect(line, startsWith('REVIEW'));
+    expect(line, contains('Exposure section'));
   });
 }
