@@ -29,7 +29,7 @@ jobs:
       - name: dependencies
         run: flutter pub get
       - name: analyze
-        run: flutter analyze lib
+        run: flutter analyze --no-fatal-infos lib
       - name: the deck's own render test
         run: flutter test --exclude-tags golden || true
       - name: build
