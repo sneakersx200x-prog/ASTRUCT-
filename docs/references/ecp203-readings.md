@@ -1621,8 +1621,7 @@ pages read below: printed ٦-٦١ is PDF 252, printed ٦-٦٤ is PDF 255.
 
 | clause | page_printed | page_pdf | what it says |
 | --- | --- | --- | --- |
-| 6-5-2-6-1 | 6-61 | 252 | The minimum vertical steel of a wall: 0.80 % mild / 0.45 % high-strength for a section wholly in tension, 0.40 % for a section wholly in compression, 0.25 % of the actual concrete area with mild steel in the flexure case, 0.15 % (f_cu ≤ 30) or 0.18 % (f_cu ≥ 40) with high-strength steel - **and the total vertical steel is never below 0.40 %**. |
-| table (6-14) | 6-62 | 253 | The same as a table, three rows: fully in tension 0.80 / 0.45 / 0.45, fully in compression 0.40 / 0.40 / 0.40, flexure 0.25 / 0.15 / 0.18 **provided the total is not less than 0.40 %**. |
+| 6-5-2-6-1 | 6-61 | 252 | The minimum vertical steel of a wall: 0.80 % mild / 0.45 % high-strength for a section wholly in tension, 0.40 % for a section wholly in compression, 0.25 % of the actual concrete area with mild steel in the flexure case, 0.15 % (f_cu ≤ 30) or 0.18 % (f_cu ≥ 40) with high-strength steel - **and the total vertical steel is never below 0.40 %**. **Table (6-14) on the same page prints the same rule as three rows:** fully in tension 0.80 / 0.45 / 0.45, fully in compression 0.40 / 0.40 / 0.40, flexure 0.25 / 0.15 / 0.18, provided the total is not less than 0.40 %. |
 | 6-5-2-6-2 | 6-62 | 253 | Horizontal steel: 0.30 % (fy = 240) or 0.25 % (fy ≥ 350) of the actual concrete area, bar ≥ 8 mm, spacing ≤ 200 mm or the wall thickness, whichever is smaller; closed ties when the vertical steel exceeds 1 %. |
 | 6-5-3-7 | 6-64 | 255 | **Read, and it does not govern a reinforced wall**: it is the minimum for walls considered unreinforced - 0.30 % mild / 0.20 % high-strength in each direction. A designed wall is not that class. |
 
