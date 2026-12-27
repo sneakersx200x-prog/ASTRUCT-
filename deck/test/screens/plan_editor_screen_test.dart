@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
@@ -285,9 +286,11 @@ void main() {
 
     await tester.longPressAt(canvas.center + const Offset(70, 0));
     await tester.pump();
-    expect(find.byIcon(Icons.content_copy), findsOneWidget);
+    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.content_copy));
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Offset the selected wall')));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
 
@@ -354,8 +357,10 @@ void main() {
     // W1 is the boundary; the piece of W2 above it goes.
     await tester.longPressAt(origin + canvas.screenOf(const Offset(1, 0)));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.content_cut));
-    await tester.pump();
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Cut a wall back to this one')));
+    await tester.pumpAndSettle();
 
     await tester.tapAt(origin + canvas.screenOf(const Offset(4, 1.5)));
     await tester.pump();
@@ -378,6 +383,48 @@ void main() {
     await tester.pump();
     final Map<String, dynamic> back = _rows(state).firstWhere((Map<String, dynamic> r) => r['id'] == 'W2');
     expect((back['y1'] as num).toDouble(), 2);
+  });
+
+  testWidgets('extend grows the row: 2.00 becomes 4.00, and undo puts it back', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 2, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
+    ]);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+
+    // W2 is what it grows to; he taps the short wall near its far end.
+    await tester.longPressAt(origin + canvas.screenOf(const Offset(4, 1.5)));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Grow a wall until it reaches this one')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(1.8, 0)));
+    await tester.pump();
+
+    final Map<String, dynamic> w1 = _rows(state).firstWhere((Map<String, dynamic> r) => r['id'] == 'W1');
+    expect((w1['x1'] as num).toDouble(), closeTo(4, 1e-9));
+    final double grew = ((w1['x1'] as num) - (w1['x0'] as num)).toDouble();
+    expect(grew, closeTo(4, 1e-9));
+
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.pump();
+    final Map<String, dynamic> back = _rows(state).firstWhere((Map<String, dynamic> r) => r['id'] == 'W1');
+    expect((back['x1'] as num).toDouble(), 2);
   });
 
   testWidgets('two walls 150 mm apart do not print their labels on top of each other', (
@@ -438,8 +485,7 @@ void main() {
     await tester.pump();
 
     // Every one of the held wall's buttons, and the toolbar, on a 360 px screen.
-    expect(find.byIcon(Icons.content_copy), findsOneWidget);
-    expect(find.byIcon(Icons.content_cut), findsOneWidget);
+    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
     expect(find.byIcon(Icons.delete_outline), findsOneWidget);
     // An overflow would have thrown by now; the test failing here is the report.
     expect(tester.takeException(), isNull);
@@ -465,7 +511,9 @@ void main() {
 
     await tester.longPressAt(canvas.center + const Offset(70, 0));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.content_copy));
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Offset the selected wall')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), '0');
@@ -505,7 +553,7 @@ void main() {
     // Hold the wall, then add a door: a door is cut in a wall, so it needs one.
     await tester.longPressAt(canvas.center + const Offset(70, 0));
     await tester.pump();
-    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(PopupMenuItem<String>).first);
     await tester.pumpAndSettle();
@@ -536,7 +584,7 @@ void main() {
     await tester.pumpWidget(_app(state));
     await tester.pump();
 
-    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(PopupMenuItem<String>).at(2));
     await tester.pumpAndSettle();
@@ -721,7 +769,7 @@ void main() {
     // The menu is door, window, then the furniture in the library's own order:
     // desk, chair, bed, sofa, wardrobe, table, counter, sink, wc, bathtub.
     Future<void> addAt(int index) async {
-      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(PopupMenuItem<String>).at(index));
       await tester.pumpAndSettle();

@@ -4376,6 +4376,12 @@ const Map<String, String> _ar = {
   'the distance must be a number above zero': 'المسافة لازم رقم أكبر من صفر',
   'Offset the selected wall': 'إزاحة الحيطة المختارة',
   'Cut a wall back to this one': 'اقص حيطة على الحيطة دي',
+  'Grow a wall until it reaches this one': 'طوّل حيطة لحد الحيطة دي',
+  'Wall tools': 'أدوات الحيطة',
+  'this is the wall it grows to: tap the wall that is too short':
+      'دي الحيطة اللي بتطوّل عليها: دوس على الحيطة القصيرة',
+  'it does not reach the held wall even if it grows, so nothing changed':
+      'مش هتوصل للحيطة الممسوكة حتى لو اتمددت، فمفيش حاجة اتغيرت',
   'this is the wall you are cutting back to: tap the wall that goes':
       'دي الحيطة اللي بتقص عليها: دوس على الحيطة اللي هتتشال',
   'these two do not cross inside the wall, so there is nothing to cut':

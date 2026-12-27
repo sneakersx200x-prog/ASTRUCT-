@@ -472,14 +472,58 @@ List<DimSpan> dimensionChain(PlanWall w, List<PlanOpening> openings) {
 /// [u] along the second. Null when they are parallel or cross only outside one
 /// of them - a wall that has to be extended to meet another is not a crossing.
 ({double t, double u, Offset at})? crossingOf(Offset a, Offset b, Offset ca, Offset cb) {
+  final ({double t, double u, Offset at})? x = crossingOfLines(a, b, ca, cb);
+  if (x == null) return null;
+  if (x.t < -1e-9 || x.t > 1 + 1e-9 || x.u < -1e-9 || x.u > 1 + 1e-9) return null;
+  return x;
+}
+
+/// Where two runs would meet if their lines went on: [t] along the first run
+/// (outside 0..1 when it has to be extended to get there) and [u] along the
+/// second. Null when the lines are parallel.
+({double t, double u, Offset at})? crossingOfLines(Offset a, Offset b, Offset ca, Offset cb) {
   final Offset d1 = b - a, d2 = cb - ca;
   final double den = d1.dx * d2.dy - d1.dy * d2.dx;
   if (den.abs() < 1e-12) return null;
   final Offset w = ca - a;
   final double t = (w.dx * d2.dy - w.dy * d2.dx) / den;
   final double u = (w.dx * d1.dy - w.dy * d1.dx) / den;
-  if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) return null;
   return (t: t, u: u, at: a + d1 * t);
+}
+
+/// The run [a]-[b] grown until it reaches the boundary [ca]-[cb], at the end
+/// nearest [tap].
+///
+/// The growth is a change to the row, so the length in the project is the length
+/// on the drawing. It only ever grows the end he tapped: a wall that got longer
+/// at the other end would be a wall he did not touch getting a new length, and a
+/// length nobody asked for is a length nobody checked.
+///
+/// Refused, with nothing written: the two lines are parallel, the meeting point
+/// is off the end of the boundary wall (the wall would grow past the wall it is
+/// growing to), or the wall already reaches it - that is a trim, not an extend.
+({Offset a, Offset b})? extendRunToBoundary({
+  required Offset a,
+  required Offset b,
+  required Offset ca,
+  required Offset cb,
+  required Offset tap,
+}) {
+  final ({double t, double u, Offset at})? x = crossingOfLines(a, b, ca, cb);
+  if (x == null) return null;
+  // The meeting has to be on the boundary wall itself, not on the line it lies
+  // on: extending past the wall it grows to is not a join.
+  if (x.u < -1e-9 || x.u > 1 + 1e-9) return null;
+  final bool atStart = (tap - a).distance <= (tap - b).distance;
+  if (atStart) {
+    // The first end goes out to the meeting point, which has to be behind it.
+    if (x.t > -1e-9) return null;
+    if ((x.at - a).distance < 0.05) return null;
+    return (a: x.at, b: b);
+  }
+  if (x.t < 1 + 1e-9) return null;
+  if ((x.at - b).distance < 0.05) return null;
+  return (a: a, b: x.at);
 }
 
 /// The run [a]-[b] cut back to the boundary [ca]-[cb], with the part on the

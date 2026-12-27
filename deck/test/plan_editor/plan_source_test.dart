@@ -314,6 +314,75 @@ void main() {
       expect(next.single['id'], 'W1');
     });
 
+    group('extend: a wall grown until it reaches another', () {
+      test('the tapped end grows to the boundary and the length grows with it', () {
+        final ({Offset a, Offset b})? r = extendRunToBoundary(
+          a: const Offset(0, 0),
+          b: const Offset(2, 0),
+          ca: const Offset(4, -2),
+          cb: const Offset(4, 2),
+          tap: const Offset(1.8, 0),
+        );
+        expect(r, isNotNull);
+        expect(r!.a.dx, 0);
+        expect(r.b.dx, closeTo(4, 1e-9));
+        // 2.00 m became 4.00 m: the row states the length the drawing shows.
+        expect((r.b - r.a).distance, closeTo(4, 1e-9));
+      });
+
+      test('the other end grows when that is the one he tapped', () {
+        final ({Offset a, Offset b})? r = extendRunToBoundary(
+          a: const Offset(2, 0),
+          b: const Offset(5, 0),
+          ca: const Offset(0, -2),
+          cb: const Offset(0, 2),
+          tap: const Offset(2.2, 0),
+        );
+        expect(r, isNotNull);
+        expect(r!.a.dx, closeTo(0, 1e-9));
+        expect(r.b.dx, 5);
+      });
+
+      test('parallel walls never meet, so nothing grows', () {
+        expect(
+          extendRunToBoundary(
+            a: const Offset(0, 0),
+            b: const Offset(2, 0),
+            ca: const Offset(0, 1),
+            cb: const Offset(4, 1),
+            tap: const Offset(1.8, 0),
+          ),
+          isNull,
+        );
+      });
+
+      test('a wall that already reaches the boundary is left alone', () {
+        expect(
+          extendRunToBoundary(
+            a: const Offset(0, 0),
+            b: const Offset(4, 0),
+            ca: const Offset(4, -2),
+            cb: const Offset(4, 2),
+            tap: const Offset(3.8, 0),
+          ),
+          isNull,
+        );
+      });
+
+      test('it will not grow past the end of the wall it grows to', () {
+        expect(
+          extendRunToBoundary(
+            a: const Offset(0, 0),
+            b: const Offset(2, 0),
+            ca: const Offset(4, 1),
+            cb: const Offset(4, 3),
+            tap: const Offset(1.8, 0),
+          ),
+          isNull,
+        );
+      });
+    });
+
     group('trim: a wall cut back to the wall it meets', () {
       test('a tap on the first piece moves the wall start to the crossing', () {
         final ({Offset a, Offset b})? r = trimRunToBoundary(

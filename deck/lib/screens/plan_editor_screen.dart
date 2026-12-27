@@ -69,6 +69,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// next tap names the wall to cut back to it.
   bool _trimming = false;
 
+  /// True while the extend tool is out: the same boundary, and the next tap
+  /// names the wall to grow until it reaches it.
+  bool _extending = false;
+
   /// The distance typed in the offset dialog. It lives here and not inside the
   /// dialog because the dialog is gone before its closing animation ends, and a
   /// controller disposed while its field is still on screen is a field reading a
@@ -370,6 +374,53 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() => _trimming = false);
   }
 
+  /// Grow a wall until it reaches the held wall.
+  ///
+  /// It is trim the other way round, so it refuses the same things and one more:
+  /// the length only ever grows at the end he tapped. A wall made longer at the
+  /// far end would be a wall he did not touch getting a new length, and a length
+  /// nobody asked for is a length nobody checked.
+  void _extendToBoundary(String wallId, Offset at) {
+    final String? boundaryId = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null || boundaryId == null) return;
+    if (wallId == boundaryId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('this is the wall it grows to: tap the wall that is too short'))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    Map<String, dynamic>? grow, edge;
+    for (final Map<String, dynamic> r in rows) {
+      if ('${r['id']}' == wallId) grow = r;
+      if ('${r['id']}' == boundaryId) edge = r;
+    }
+    if (grow == null || edge == null) return;
+    final ({Offset a, Offset b})? next = extendRunToBoundary(
+      a: Offset(_num(grow['x0']), _num(grow['y0'])),
+      b: Offset(_num(grow['x1']), _num(grow['y1'])),
+      ca: Offset(_num(edge['x0']), _num(edge['y0'])),
+      cb: Offset(_num(edge['x1']), _num(edge['y1'])),
+      tap: at,
+    );
+    if (next == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('it does not reach the held wall even if it grows, so nothing changed'))),
+      );
+      return;
+    }
+    final Map<String, dynamic> row = Map<String, dynamic>.from(grow);
+    row['x0'] = next.a.dx;
+    row['y0'] = next.a.dy;
+    row['x1'] = next.b.dx;
+    row['y1'] = next.b.dy;
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, row));
+    setState(() => _extending = false);
+  }
+
   /// A second wall beside the one he selected, [distanceM] away on one side.
   ///
   /// It is a new row, not a moved one: the wall he has keeps its name, its
@@ -604,8 +655,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 }),
                 onItemMoved: _moveItem,
                 measuring: _measuring,
-                trimMode: _trimming,
-                onTrimTap: _trimToBoundary,
+                cutMode: _trimming || _extending,
+                onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
                 overlappingItems: _clashing(src),
                 label: ts(context, size: 12),
                 refitToken: _refit,
@@ -728,23 +779,64 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             ],
           ),
           if (_selected != null)
-            IconButton(
-              tooltip: tr('Offset the selected wall'),
-              visualDensity: VisualDensity.compact,
-              onPressed: _offsetSelected,
-              icon: const Icon(Icons.content_copy, size: 18),
-            ),
-          if (_selected != null)
-            IconButton(
-              tooltip: tr('Cut a wall back to this one'),
-              visualDensity: VisualDensity.compact,
-              onPressed: () => setState(() => _trimming = !_trimming),
-              icon: Icon(Icons.content_cut, size: 18, color: _trimming ? t.green : null),
+            PopupMenuButton<String>(
+              tooltip: tr('Wall tools'),
+              icon: const Icon(Icons.build_outlined, size: 18),
+              onSelected: (String v) {
+                switch (v) {
+                  case 'offset':
+                    _offsetSelected();
+                  case 'trim':
+                    setState(() {
+                      _trimming = true;
+                      _extending = false;
+                    });
+                  case 'extend':
+                    setState(() {
+                      _extending = true;
+                      _trimming = false;
+                    });
+                }
+              },
+              itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'offset',
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.content_copy, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Offset the selected wall'))),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'trim',
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.content_cut, size: 18, color: _trimming ? t.green : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Cut a wall back to this one'))),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'extend',
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.open_in_full, size: 18, color: _extending ? t.green : null),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(tr('Grow a wall until it reaches this one'))),
+                    ],
+                  ),
+                ),
+              ],
             ),
           if (_selected != null)
             IconButton(
               tooltip: tr('Delete the selected wall'),
               visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
               onPressed: _deleteSelected,
               icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
             ),

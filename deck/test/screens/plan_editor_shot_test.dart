@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
@@ -215,7 +216,9 @@ void main() {
     // Hold the bottom wall and offset it 1.20 m to the inside of the room.
     await tester.longPressAt(origin + canvas.screenOf(const Offset(4, 0)));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.content_copy));
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Offset the selected wall')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '1.20');
     await tester.pump();
@@ -257,14 +260,49 @@ void main() {
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
     await tester.longPressAt(origin + canvas.screenOf(const Offset(1, 0)));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.content_cut));
-    await tester.pump();
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Cut a wall back to this one')));
+    await tester.pumpAndSettle();
     await tester.tapAt(origin + canvas.screenOf(const Offset(4, 1.5)));
     await tester.pumpAndSettle();
 
     await expectLater(
       find.byType(PlanEditorScreen),
       matchesGoldenFile('goldens/plan_editor_trim.png'),
+    );
+  });
+
+  testWidgets('a wall grown to reach the wall it stops short of: 2.00 becomes 4.00', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 2, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
+    ]);
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+    await tester.longPressAt(origin + canvas.screenOf(const Offset(4, 1.5)));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.build_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Grow a wall until it reaches this one')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(1.8, 0)));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_extend.png'),
     );
   });
 
