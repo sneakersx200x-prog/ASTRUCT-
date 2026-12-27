@@ -334,11 +334,14 @@ class JointDetailPainter extends CustomPainter {
     // being designed is the only heavy line on the sheet. They run past the
     // member on both sides - a column's steel does not stop at the joint - so
     // they leave the view instead of stopping in mid-air.
+    // Three weights, not two: the bar being designed is heavy, the column's own
+    // bar is medium, and a tie is thin. On one weight and one grey the column's
+    // bar disappeared into the tie leg it sits on.
     final colBarR = math.max(1.4, 16 / 2 * k);
     final colBarPaint = Paint()
       ..color = dim
-      ..strokeWidth = 0.9;
-    for (final x in [ox + cover + colBarR, ox + colW - cover - colBarR]) {
+      ..strokeWidth = math.max(1.4, 16 * k * 0.45);
+    for (final x in [ox + cover + colBarR + 2, ox + colW - cover - colBarR - 2]) {
       canvas.drawLine(
         Offset(x, oy - slabT - 8),
         Offset(x, oy + colD + 8),
