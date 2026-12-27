@@ -1,0 +1,30 @@
+name: Analyze
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Get packages
+        working-directory: apps/mobile_app
+        run: flutter pub get
+      - name: Analyze
+        working-directory: apps/mobile_app
+        run: flutter analyze --no-fatal-infos
+      - name: Count errors
+        working-directory: apps/mobile_app
+        run: |
+          n=$(flutter analyze --no-fatal-infos 2>&1 | grep -c 'error •' || true)
+          echo "error bullets: $n"
+          test "$n" -eq 0
