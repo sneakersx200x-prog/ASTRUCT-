@@ -9,6 +9,18 @@ import 'crack_width.dart' as cw;
 /// block, against ECP 203-2025. Every figure this engine produces is checked
 /// in `test/pile_cap_parity_test.dart` against the cell his sheet computes it
 /// in. Where his sheet leaves a value NOT COMPUTED, this engine does too.
+/// Why a cap has no design, as a name rather than a sentence: the screen
+/// translates it and the tests hold it, so a test cannot pass because a
+/// sentence was reworded.
+enum PileCapRefusal {
+  /// An input the design reads is absent, or a pile has no position in the
+  /// layout. The names are in [PileCapInput.missing], in the same order.
+  missingInput,
+
+  /// The pile loads the distribution produced do not add up to Pu.
+  unbalancedPiles,
+}
+
 class PileCapInput {
   const PileCapInput({
     this.lengthMm = 5200,
@@ -621,6 +633,19 @@ class PileCapDesign {
   }
 
   /// The cap's derived numbers, or null when the input is missing a grade.
+  /// Why a cap has no design, in the order the design reads its inputs.
+  ///
+  /// `tryFrom` returned null and nothing else, so every caller invented its own
+  /// sentence for it - and the schedule invented the same wrong one every time:
+  /// "the concrete and steel grades are not entered", printed for a cap whose
+  /// grades were entered and whose pile count did not match its layout. A
+  /// refusal a caller has to guess is a refusal that lies.
+  static PileCapRefusal? refusalFor(PileCapInput input) {
+    if (input.missing.isNotEmpty) return PileCapRefusal.missingInput;
+    final d = PileCapDesign._(input);
+    return d.distributionBalanced ? null : PileCapRefusal.unbalancedPiles;
+  }
+
   static PileCapDesign? tryFrom(PileCapInput input) {
     if (input.missing.isNotEmpty) return null;
     // The area decides how much steel, the steel decides how close the bars

@@ -1342,13 +1342,6 @@ ElementSchedule footingsRefusedSchedule(
 /// and no service load was told to go and enter the grades it had already
 /// entered - a sentence about the wrong input, which sends the reader to the
 /// wrong place and reads as the screen not listening.
-List<String> pileCapMissingInputs(PileCapInput i) => [
-  if (i.fcu == null) 'the concrete grade f_cu',
-  if (i.fy == null) 'the steel grade f_y',
-  if (i.psKn == null) 'the service pile load',
-  if (i.maxAggregateMm == null) 'the nominal maximum aggregate size',
-];
-
 ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
   code: 'PC—0',
   kind: 'Pile cap',
@@ -1365,9 +1358,12 @@ ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
         'grades has no bars to count. Enter them on the pile cap screen.',
         [
           sym(
-            pileCapMissingInputs(i).isEmpty
-                ? 'the cap inputs'
-                : pileCapMissingInputs(i).join(' · '),
+            // The engine's own list, in the engine's own order: the row used to
+            // check two of the four itself, so a cap whose pile count did not
+            // match its layout was told its grades were missing.
+            i.missing.isEmpty
+                ? 'the pile loads do not add up to Pu'
+                : i.missing.join(' · '),
           ),
         ],
       ),

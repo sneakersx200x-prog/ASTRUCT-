@@ -80,7 +80,10 @@ void main() {
       const PileCapInput(
         fcu: 30,
         fy: 400,
-        pileCount: 6,
+        // Nine piles and nine positions: six piles on the nine-position
+        // default layout is a cap whose loads are divided by six while the
+        // coordinates come from nine, which the engine refuses by name.
+        pileCount: 9,
         pileCapacityKn: 1800,
         maxAggregateMm: 20,
       ),

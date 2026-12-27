@@ -274,4 +274,28 @@ void main() {
     final small = input.copyWith(columnXMm: 300, columnYMm: 350);
     expect(small.minThicknessMm, 400);
   });
+  group('a refusal names itself, it is not a sentence a caller invents', () {
+    test('no grades is missingInput', () {
+      expect(
+        PileCapDesign.refusalFor(const PileCapInput()),
+        PileCapRefusal.missingInput,
+      );
+    });
+
+    test('a pile with no position is missingInput, and the name says which', () {
+      // Six piles on the nine-position default layout: the loads divide by six
+      // and the coordinates come from nine, which is an input error the engine
+      // refuses - and the row used to call it "the grades are not entered".
+      const i = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20, pileCount: 6);
+      expect(PileCapDesign.refusalFor(i), PileCapRefusal.missingInput);
+      expect(i.missing.join(' '), contains('position for every pile'));
+    });
+
+    test('a complete cap has no refusal, and it designs', () {
+      const i = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+      expect(PileCapDesign.refusalFor(i), isNull);
+      expect(PileCapDesign.tryFrom(i), isNotNull);
+    });
+  });
+
 }
