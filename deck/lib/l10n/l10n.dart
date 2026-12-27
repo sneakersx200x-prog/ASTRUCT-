@@ -1495,6 +1495,15 @@ const Map<String, String> _ar = {
   'Steel provided per metre': 'الحديد المقدم لكل متر',
   'Pile load, ultimate': 'حمل الخازوق، الأقصى',
   'Anchorage': 'التماسك',
+  // The footing's own six rows, carried from the branch that built them and
+  // recorded here so an Arabic screen does not print English. NEEDS ARABIC
+  // REVIEW: these five were the engine's nameAr strings, moved to the
+  // dictionary by the nameKey migration, and the l10n owner has not read them.
+  'Thickness iteration': 'تكرار السماكة',
+  'Bearing pressure': 'ضغط التربة',
+  'Full contact': 'تلامس كامل',
+  'Embedment floor': 'الحد الأدنى للتثبيت',
+  'Tension route': 'مسار الشد',
   'The cap screen, its card and its checks': 'شاشة القاعدة، كرتها وفحوصاتها',
   'Pile caps designed': 'قواعد خازوقية مصممة',
   'STRUT AND TIE': 'الشديلة',

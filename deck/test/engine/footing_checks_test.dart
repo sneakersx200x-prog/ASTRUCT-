@@ -26,8 +26,7 @@ void main() {
       // A check that says nothing about why is not reviewable.
       for (final c in checks) {
         expect(c.source.reference, isNotEmpty);
-        expect(c.nameEn, isNotEmpty);
-        expect(c.nameAr, isNotEmpty);
+        expect(c.nameKey, isNotEmpty);
       }
     }
   });
