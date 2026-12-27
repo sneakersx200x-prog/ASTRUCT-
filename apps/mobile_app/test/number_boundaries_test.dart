@@ -18,6 +18,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
+import 'package:astruct/layout_screen.dart';
+import 'package:astruct/plan_screen.dart';
+import 'package:astruct/project_store.dart';
 
 /// Raw parses that are not user input, and how many times each line appears.
 const Map<String, int> allowedRawParses = <String, int>{
@@ -245,5 +252,143 @@ void main() {
           'coveredFields promises these fields and the test never types into '
           'them: ${missing.join(', ')}',
     );
+  });
+
+  // The shapes a number arrives in, typed into real fields on real screens.
+  // ٢٥٠ is the easy one; these are the three that a phone keyboard produces
+  // without asking: the thousands separator, the decimal separator, and the
+  // mixed number a man types when his keyboard is half English and half Arabic.
+  group('the numbers a keyboard produces', () {
+    late Directory tmp;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('astruct-formats');
+      AppState.instance.store.dispose();
+      AppState.instance.store = ProjectStore(root: tmp);
+      AppState.instance.project = Project(
+        name: 'Site',
+        modules: {
+          'layout': {'floors': 5, 'thickness': 140.0, 'fy': 400.0, 'live': 2.0},
+          'slab': {'fcu': 30.0},
+        },
+      );
+      AppState.instance.setLanguage('en');
+    });
+
+    tearDown(() async {
+      AppState.instance.store.dispose();
+      if (await tmp.exists()) await tmp.delete(recursive: true);
+      AppState.instance.store = ProjectStore();
+      AppState.instance.project = null;
+    });
+
+    void phone(WidgetTester tester, {double height = 3400}) {
+      tester.view.physicalSize = Size(1080, height);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('١٢٬٥٠٠ with the Arabic thousands separator is 12500', (
+      tester,
+    ) async {
+      phone(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+      await tester.pump();
+
+      await tester.scrollUntilVisible(
+        find.text('Slab thickness'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
+      await tester.pump();
+      final field = find.descendant(
+        of: find.ancestor(
+          of: find.text('Slab thickness'),
+          matching: find.byType(SheetField),
+        ),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, '١٢٬٥٠٠');
+      await tester.pump();
+
+      expect(
+        AppState.instance.project!.number('layout', 'thickness', 0),
+        12500,
+        reason: '١٢٬٥٠٠ is twelve thousand five hundred, not 12 and not 0',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+    });
+
+    testWidgets('2٥0, typed half on each keyboard, is 250', (tester) async {
+      await tester.runAsync(() async {
+        await AppState.instance.ensureLoaded();
+        await AppState.instance.createProject(
+          name: 'مشروع',
+          xSpans: const [4.00, 6.50, 5.25],
+          ySpans: const [7.00, 5.50],
+          floors: 6,
+          storeyHeightM: 3.20,
+        );
+        await AppState.instance.flush();
+      });
+      phone(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+      await tester.pump();
+      await tester.scrollUntilVisible(
+        find.text('THE GRID'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
+      await tester.pump();
+
+      // The floors box: the 2 is an English digit, the ٥ an Arabic one. One
+      // digit is not a reason to drop the number.
+      final floors = find.byWidgetPredicate(
+        (w) => w is TextField && w.controller?.text == '6',
+        description: 'the floors field',
+      );
+      await tester.enterText(floors, '2٥0');
+      await tester.pump();
+      expect(
+        AppState.instance.model.floors,
+        250,
+        reason: '2٥0 is 250: every digit is read, whichever keyboard typed it',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+    });
+
+    testWidgets('٦٫٥ with the Arabic decimal separator is 6.5', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+      await tester.pump();
+
+      await tester.scrollUntilVisible(
+        find.text('Live load'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
+      await tester.pump();
+      final field = find.descendant(
+        of: find.ancestor(
+          of: find.text('Live load'),
+          matching: find.byType(SheetField),
+        ),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, '٦٫٥');
+      await tester.pump();
+      expect(
+        AppState.instance.project!.number('layout', 'live', 0),
+        6.5,
+        reason: 'the Arabic decimal separator is a decimal point',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+    });
   });
 }

@@ -393,6 +393,17 @@ void main() {
           reason: '$label typed as ٢٥٠ must store 250 in $key',
         );
       }
+
+      // A clear span is a fraction as often as not: ٦٫٥ m.
+      final span = formFieldLabelled('Clear short m');
+      await reveal(tester, allLabelled('Clear short m'));
+      await tester.enterText(span, '٦٫٥');
+      await tester.pump();
+      expect(
+        AppState.instance.project!.number('ribbed', 'shortSpanM', 0),
+        6.5,
+        reason: '٦٫٥ m is six and a half',
+      );
       await tester.pump(const Duration(milliseconds: 600));
     });
   });
@@ -431,6 +442,15 @@ void main() {
       7,
       reason:
           'floors typed as ٧ must be seven storeys, not the one-floor fallback',
+    );
+
+    // The storey height on the same screen takes a fraction.
+    await tester.enterText(fieldShowing('3.2'), '٦٫٥');
+    await tester.pump();
+    expect(
+      AppState.instance.model.storeyHeightM,
+      6.5,
+      reason: '٦٫٥ m is six and a half, and this box takes a fraction',
     );
     await tester.pump(const Duration(milliseconds: 600));
   });
