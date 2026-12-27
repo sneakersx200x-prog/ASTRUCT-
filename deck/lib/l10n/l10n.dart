@@ -18,6 +18,38 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The tie beams: the sheet's own section inputs and the member this build
+  // adds. The estimate and the design are printed side by side, and the two
+  // sentences say which is which.
+  'Tie beams': 'كمرات الربط',
+  'Ties': 'كمرات الربط',
+  'The ties': 'كمرات الربط',
+  'Formwork, tie beams': 'شدة كمرات الربط',
+  'The section and the materials': 'المقطع والمواد',
+  'From the sheet and the project': 'من الشيت والمشروع',
+  'The tie beams are measured between footings': 'كمرات الربط بتتقاس بين القواعد',
+  'No footing has reached this screen: the ties run between the pads the Footings page designs, and without them there is no clear length to measure': 'مفيش قواعد وصلت للشاشة: كمرات الربط بتمشي بين القواعد اللي صفحة القواعد بتصمّمها، ومن غيرها مفيش طول صافي يتقاس',
+  'The design is refused': 'التصميم مرفوض',
+  'No tie here': 'مفيش كمرة ربط هنا',
+  'The estimate and the design': 'التقدير والتصميم',
+  'one per pair of neighbouring footings': 'واحدة بين كل قاعدتين متجاورتين',
+  'Clear length': 'الطول الصافي',
+  'between the footing faces, not the grid': 'بين أوجه القواعد، مش خط الشبكة',
+  'Sheet rate, estimate': 'معدل الشيت — تقديري',
+  'the sheet\'s 100 kg/m3: an estimate, not a design («تقديري», BOQ B30 OPEN)': 'معدل الشيت 100 كجم/م³: تقدير مش تصميم («تقديري»، وBOQ B30 بيسيب توزيع الأقطار OPEN)',
+  'Designed steel': 'الحديد المصمَّم',
+  'The difference': 'الفرق',
+  'the estimate less the design: the sheet never sized a bar here, so the gap is the rate, not an error in the member': 'التقدير ناقص التصميم: الشيت عمره ما قاس سيخ هنا، فالفرق هو المعدل، مش خطأ في العنصر',
+  'The clause this member stands on': 'البند اللي العنصر ده واقف عليه',
+  'Read from the printed copy': 'مقروء من النسخة المطبوعة',
+  'Foundation tie beam': 'كمرة ربط القواعد',
+  'ECP 203-2025 has no clause for foundation tie beams: the minimum steel is 6-7-1 item 2 (p.6-69), and the design follows the rectangular-section rules': 'الكود مالهوش بند لكمرات ربط القواعد — الحد الأدنى من 6-7-1، والتصميم بقواعد القطاع المستطيل',
+  'Shear-wall coupling beams': 'الكمرات الرابطة بين حوائط القص',
+  'a different member: the tie between two coupled shear walls, read on p.6-93 and p.6-94 (figure 6-44, Eq 6-66). It is not the tie between two footings': 'عنصر تاني: الكمرة الرابطة بين حائطي قص مترابطين، مقروءة على ص.6-93 و6-94 (شكل 6-44، معادلة 6-66). مش كمرة الربط بين قاعدتين',
+  'Minimum steel': 'الحد الأدنى للحديد',
+  '0.25 % of the concrete section for mild steel, 0.15 % rising to 0.18 % for ribbed steel at f_cu 30 to 40, and never fewer than five 12 mm bars per metre': '0.25٪ من مقطع الخرسانة للصلب العادي، و0.15٪ لحد 0.18٪ للصلب عالي المقاومة عند f_cu من 30 لـ40، ومش أقل من خمسة أسياخ 12 مم في المتر',
+  'Seismic axial force': 'القوة المحورية الزلزالية',
+  'a tie beam between footings exists to carry the frame\'s lateral action into the ground, and that force needs a lateral analysis per member. This design carries the tie\'s own weight only, and says so': 'كمرة الربط بين القواعد موجودة عشان تنقل الأثر الجانبي للإطار للأرض، والقوة دي محتاجة تحليل جانبي لكل عنصر. التصميم ده شايل الوزن الذاتي بس، وبيقول كده',
   'Soil': 'التربة',
   'No project open': 'مفيش مشروع مفتوح',
   'Founding depth': 'عمق التأسيس',

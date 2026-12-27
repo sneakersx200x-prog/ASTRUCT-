@@ -33,6 +33,7 @@ import 'package:astruct/l10n/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
+import '../foundation/tie_beam_engine.dart';
 import '../model/building_model.dart';
 
 /// One element's concrete: the number, or why there is none.
@@ -100,6 +101,7 @@ class ConcreteQuantities {
     required ColumnsDesign columns,
     required FootingsDesign footings,
     PileCapDesign? pileCap,
+    TieBeamDesign? tieBeams,
   }) {
     final parts = <ConcretePart>[];
 
@@ -156,6 +158,8 @@ class ConcreteQuantities {
     final beam = _beams(model);
     parts.add(beam);
 
+    parts.add(_tieBeams(tieBeams));
+
     parts.add(
       ConcretePart(
         id: 'pile_cap',
@@ -183,13 +187,58 @@ class ConcreteQuantities {
 
   /// The beams: width × the depth below the slab × the clear length between
   /// column faces, over every floor.
-  ///
   /// A line whose depth the design did not produce has no section, so the beams
   /// are not measured at all and the reason names how many lines that is. A
   /// measure of the lines that happened to be sized would print a total that
   /// looks complete.
   static ConcretePart _beams(BuildingModel model) =>
       beamPart(model, model.beamDepthPerLine);
+
+  /// The tie beams: the section the project set, over the clear length between
+  /// the footings' faces, once - they are a ground-floor member and no floor
+  /// count multiplies them.
+  ///
+  /// A project with no tie-beam design gets no amount and a sentence, not a
+  /// zero: a zero reads as "measured, and there are none", and the two are
+  /// different facts about a foundation.
+  static ConcretePart _tieBeams(TieBeamDesign? tieBeams) {
+    if (tieBeams == null) {
+      return ConcretePart(
+        id: 'tie_beams',
+        label: tr('Tie beams'),
+        unit: 'm3',
+        volumeM3: null,
+        source: 'the tie beams between neighbouring footings',
+        missing: 'no tie-beam design has run for this project',
+      );
+    }
+    if (!tieBeams.designed) {
+      return ConcretePart(
+        id: 'tie_beams',
+        label: tr('Tie beams'),
+        unit: 'm3',
+        volumeM3: null,
+        source: 'the tie beams between neighbouring footings',
+        missing: tieBeams.missing.isNotEmpty
+            ? 'the tie-beam design is refused: ${tieBeams.missing.join(', ')}'
+            : tieBeams.refused.isEmpty
+            ? 'the tie-beam design produced no run'
+            : tieBeams.refused.first.$2,
+      );
+    }
+    final c = tieBeams.config;
+    return ConcretePart(
+      id: 'tie_beams',
+      label: tr('Tie beams'),
+      unit: 'm3',
+      volumeM3: tieBeams.concreteM3,
+      source:
+          '${tieBeams.count} ties, '
+          '${c.widthMm.toStringAsFixed(0)} × ${c.depthMm.toStringAsFixed(0)} mm, '
+          'over ${tieBeams.lengthM.toStringAsFixed(3)} m of clear length between '
+          'footing faces = ${tieBeams.concreteM3.toStringAsFixed(3)} m3',
+    );
+  }
 
 }
 
