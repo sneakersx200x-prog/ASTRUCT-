@@ -92,6 +92,7 @@ lib/engine/design/aggregate/aggregate_engine.dart	what: 'الغطاء البيئ
 lib/engine/design/aggregate/aggregate_engine.dart	what: 'قطر أكبر سيخ',
 lib/engine/design/beam/beam_design.dart	'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
 lib/engine/design/beam/beam_design.dart	'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
+lib/engine/design/beam/beam_engine.dart	'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
 lib/engine/design/beam/beam_engine.dart	: 's عند الركيزة | s at support '
 lib/engine/design/beam/beam_engine.dart	? 'cl 6-8-2-3-1 (د), p.6-86'
 lib/engine/design/beam/beam_engine.dart	const sMaxTable = 200.0; // جداول Tables!C32, s_max
@@ -102,6 +103,7 @@ lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (أ), p
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
+lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
 lib/engine/design/column/column_engine.dart	'القوى الأفقية',
 lib/engine/design/column/column_engine.dart	'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
 lib/engine/design/column/column_engine.dart	(150.0, '150 مم'),

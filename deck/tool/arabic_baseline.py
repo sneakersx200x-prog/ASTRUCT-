@@ -33,7 +33,7 @@ WS = re.compile(r'\s+')
 # reported three citation lines as new Arabic that the test accepts, and a
 # `--check` in the gate would have gone red on a clean tree. One rule, one
 # implementation of it: the pattern is copied here verbatim.
-CITATION_LETTER = re.compile(r'\d+(?:-\d+)*-([\u0621-\u064A])')
+CITATION_LETTER = re.compile(r'[0-9]+(?:-[0-9]+)*-([\u0621-\u064A])')
 TATWEEL = '\u0640'
 
 
