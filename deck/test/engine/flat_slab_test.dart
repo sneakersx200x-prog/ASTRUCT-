@@ -12,6 +12,7 @@ FlatSlabInput slab({
   double spanX = 6,
   double spanY = 5,
   double column = 400,
+  double? columnY,
   int panelsX = 3,
   int panelsY = 3,
   double live = 3,
@@ -31,7 +32,7 @@ FlatSlabInput slab({
   coverMm: 25,
   barDiaMm: 12,
   columnXmm: column,
-  columnYmm: column,
+  columnYmm: columnY ?? column,
   columnReactionKn: reaction,
   fcu: fcu,
   fy: fy,
@@ -659,10 +660,45 @@ void main() {
     });
   });
 
-  group('6-2-5-2-e, p.6-19: a drop panel is left undivided', () {
-    test('the strips are not divided on the half-panel width, and the row says '
-        'why', () {
+  group('6-19, p.6-25: D is the column dimension along the span it shortens', () {
+    double midspanMomentX(FlatSlabResult r) => r.stripMoments
+        .firstWhere(
+          (m) => m.direction == 'X' && m.kind == 'interior span midspan negative',
+        )
+        .momentKnm;
+    double midspanMomentY(FlatSlabResult r) => r.stripMoments
+        .firstWhere(
+          (m) => m.direction == 'Y' && m.kind == 'interior span midspan negative',
+        )
+        .momentKnm;
+
+    test('a column deeper across Y shortens the Y span and not the X one', () {
+      final narrow = flatSlabDesign(
+        slab(dead: 4, live: 6.5, column: 400, columnY: 400),
+      );
+      final deep = flatSlabDesign(
+        slab(dead: 4, live: 6.5, column: 400, columnY: 800),
+      );
+      expect(midspanMomentX(deep), closeTo(midspanMomentX(narrow), 1e-9));
+      expect(midspanMomentY(deep), lessThan(midspanMomentY(narrow)));
+    });
+  });
+
+  group('6-2-5-2-e, p.6-19: a drop panel takes the drop\'s own width', () {
+    test('the column strip is the drop panel width, not half the panel', () {
       final r = flatSlabDesign(slab(drop: true, panelDepth: 50, panelWidth: 2000));
+      expect(r.stripMoments, isNotEmpty);
+      expect(
+        r.stripMoments
+            .where((m) => m.strip == 'column strip')
+            .every((m) => m.stripWidthM == 2.0),
+        isTrue,
+      );
+    });
+
+    test('a drop panel with no width entered leaves the strips undivided, and '
+        'says why', () {
+      final r = flatSlabDesign(slab(drop: true, panelDepth: 50));
       expect(r.stripMoments, isEmpty);
       final row = r.checks.firstWhere((c) => c.name == 'strip widths');
       expect(row.state, FlatSlabState.notComputed);

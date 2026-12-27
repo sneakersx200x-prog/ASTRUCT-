@@ -282,9 +282,14 @@ const Set<String> kClauseNoteHashes = {
   '3a152b9df621', // flat_slab.dart
   '45d9aa1eda03', // flat_slab.dart
   '4245376d4fe4', // flat_slab.dart
-  '09ee84954825', // flat_slab.dart
   'b190e3c1d639', // flat_slab.dart
+  '49fe91949aef', // flat_slab.dart
+  'a426f264fc11', // flat_slab.dart
 };
+
+/// The most open debt the harness will accept. It only ever moves down: a new
+/// clause-citing note that no test asserts pushes the count over it and fails.
+const int kDebtCeiling = 256;
 
 /// Notes whose effect a test asserts today.
 const Set<String> kTestedClauseNoteHashes = {
@@ -307,6 +312,7 @@ const Set<String> kTestedClauseNoteHashes = {
   '3a152b9df621',
   '45d9aa1eda03',
   '4245376d4fe4',
-  '09ee84954825',
   'b190e3c1d639',
+  '49fe91949aef',
+  'a426f264fc11',
 };

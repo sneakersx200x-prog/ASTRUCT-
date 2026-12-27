@@ -489,6 +489,10 @@ FlatSlabSteel flatSlabSteelFor({
   required double fy,
   double capMm = 200,
 }) {
+  // The bars are set out on the app's own 25 mm grid (BarGrid.setout25 in
+  // input/tools/bar_spacing.dart). That number is the app's convention, not one
+  // read off a page: no clause read so far names a bar setout grid.
+  // unverified: transcribed
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final asMin = maxOf4(
@@ -849,22 +853,25 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         limit: null,
         note: _fmt(
           'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} '
-          'kN/m2. It is a computed value, not a check: the check on it is the '
-          'steel below',
+          'kN/m2. D is the column\'s dimension along L1: the page defines L1, '
+          'L2 and W and leaves D, so that is the app\'s reading of an undefined '
+          'symbol, not a printed definition. It is a computed value, not a '
+          'check: the check on it is the steel below',
           [w.toStringAsFixed(2)],
         ),
       ),
     );
   }
 
-  final columnStripMm = math.min(input.spanXM, input.spanYM) * 1000 / 2;
-
   // 6-2-5-2-e divides the bays' slabs into strips as shape 6-7 does: the column
   // strip is half the smaller bay dimension, "except where a drop panel is used,
-  // when its width is taken equal to the width of the drop panel". The engine
-  // does not read the drop's width, so a panel with one is left undivided rather
-  // than divided by the wrong width.
-  final stripsDivided = !input.hasDropPanel;
+  // when its width is taken equal to the width of the drop panel". So a panel
+  // with a drop panel takes the drop's own width, and one without a drop width
+  // entered is left undivided rather than divided by the wrong width.
+  final dropWidthMm = input.hasDropPanel ? input.dropPanelWidthMm : null;
+  final columnStripMm = dropWidthMm ??
+      math.min(input.spanXM, input.spanYM) * 1000 / 2;
+  final stripsDivided = !input.hasDropPanel || dropWidthMm != null;
 
   // ---- table 6-5: the moments in each strip ------------------------------
   final stripMoments = <FlatSlabStripMoment>[];
@@ -935,16 +942,16 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     );
   }
 
-  if (input.hasDropPanel && momentX != null && momentY != null) {
+  if (input.hasDropPanel && dropWidthMm == null && momentX != null) {
     checks.add(
       FlatSlabCheck(
         name: 'strip widths',
         state: FlatSlabState.notComputed,
         note:
             '6-2-5-2-e, p.6-19 takes the column strip as the drop panel\'s own '
-            'width where a drop panel is used, and the engine does not read that '
-            'width: the strips are not divided, so table 6-5\'s moments are not '
-            'put into them for this panel',
+            'width where a drop panel is used, and this panel has a drop panel '
+            'with no width entered: the strips are not divided, so table 6-5\'s '
+            'moments are not put into them',
       ),
     );
   }
@@ -975,12 +982,17 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       dead > 0 &&
       live > 1.5 * dead;
   if (heavyLive) {
-    for (final (direction, l1, l2) in [
-      ('X', input.spanXM, input.spanYM),
-      ('Y', input.spanYM, input.spanXM),
+    // D is the column's dimension in the direction of the span it is subtracted
+    // from: [6-18] takes L1 and D in the same direction, and the text on p.6-24
+    // defines L1, L2 and W and leaves D to the equation's own reading. So the X
+    // direction takes columnXmm and the Y direction columnYmm, which is the same
+    // choice the static moment above already makes.
+    for (final (direction, l1, l2, dCol) in [
+      ('X', input.spanXM, input.spanYM, input.columnXmm),
+      ('Y', input.spanYM, input.spanXM, input.columnYmm),
     ]) {
       final bracket =
-          (dead - 2 * live / 3).abs() * math.pow(l1 - 2 * input.columnXmm / 3000, 2).toDouble();
+          (dead - 2 * live / 3).abs() * math.pow(l1 - 2 * dCol / 3000, 2).toDouble();
       for (final columnStrip in [true, false]) {
         final acrossM = direction == 'X' ? input.spanYM : input.spanXM;
         final stripWidthM = columnStrip
@@ -1064,8 +1076,12 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       isCheck: false,
       value: columnStripMm,
       note: 
-        '6-2-5-2-e, p.6-19: with no drop panel the column strip is half the '
-        'smaller panel dimension and the middle strip is the rest',
+        input.hasDropPanel
+            ? '6-2-5-2-e, p.6-19: with a drop panel the column strip is the '
+                  'drop panel\'s own width and the middle strip is the rest of '
+                  'the bay across the direction of bending'
+            : '6-2-5-2-e, p.6-19: with no drop panel the column strip is half '
+                  'the smaller panel dimension and the middle strip is the rest',
     ),
   );
 

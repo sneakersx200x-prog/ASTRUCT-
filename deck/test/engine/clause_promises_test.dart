@@ -56,10 +56,19 @@ void main() {
 
   test('the debt is counted, not hidden', () {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
-    expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
-    // The number is the report's: promises made, promises asserted, debt.
-    expect(kTestedClauseNoteHashes.length, 21);
-    expect(open.length, 256);
+    // The counts are the report's - promises made, promises asserted, debt - and
+    // they are printed, not compared: a test that compares a number stops
+    // checking anything the moment the number moves for an honest reason. What
+    // is asserted is the set of notes: every note counted as asserted is a real
+    // note, and the debt does not grow.
+    printOnFailure('promises: ${kClauseNoteHashes.length}, '
+        'asserted: ${kTestedClauseNoteHashes.length}, debt: ${open.length}');
+    expect(kTestedClauseNoteHashes.difference(kClauseNoteHashes), isEmpty,
+        reason: 'a note counted as asserted is not in the tracked set');
+    expect(open.length, lessThanOrEqualTo(kDebtCeiling),
+        reason: 'the debt grew to ${open.length}, over the ceiling of '
+            '$kDebtCeiling: a note cites a clause and no test asserts it. '
+            'Assert it, or lower the ceiling with a reason');
   });
 }
 

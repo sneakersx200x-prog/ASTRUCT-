@@ -30,22 +30,44 @@ finds it before it finds a wrong number.
   beams, b is edge beams at least three slab thicknesses deep. The engine derives
   the type from the edge beam depth and prints the numbers behind the answer; an
   engineer who overrides it keeps his choice and the line says so.
-- **A panel with a drop panel is not divided into strips.** 6-2-5-2-e, p.6-19
+- **A panel with a drop panel takes the drop's own width.** 6-2-5-2-e, p.6-19
   (read from the page, footer ٦-١٩): the column strip is half the smaller bay
   dimension "except where a drop panel is used, when its width is taken equal to
-  the width of the drop panel". The engine does not read the drop's width, so a
-  panel with one now prints `strip widths: not computed` with that reason instead
-  of dividing by the half-panel width, which would put table 6-5's moments in
-  strips that are the wrong size. The arithmetic needed is the drop panel's own
-  width, which the input already carries as `dropPanelWidthMm`; what is missing is
-  the reading of how the clause means it to be measured (the drop's width across,
-  or a sixth of the panel each way from the column's centre).
-- **D in Eqs [6-18] and [6-19] for a rectangular column is not settled.** The
-  page gives D as the column dimension without saying which one, and the engine
-  uses `columnXmm` for both directions, which is right for a square column and
-  unproven for a rectangular one. The dimension along the span being bent is the
-  likely reading - it is the one that shortens the effective span - but the page
-  has not been read to say so.
+  the width of the drop panel". The engine now uses `dropPanelWidthMm` for the
+  column strip in both directions and gives the middle strip the rest of the bay.
+  The page does not say whether the drop's width is the same in both directions;
+  the input carries one width, so one width is used, and a drop panel entered
+  without a width leaves the strips undivided with that reason rather than
+  divided by the wrong number.
+- **Condition 2 of 6-2-5-5-أ carries two limits and an edge-bay rule, and only one
+  is implemented.** p.6-24 (read from the page): adjacent bays within 10% of the
+  larger dimension; bays that are not adjacent within 20% of the larger; and an
+  edge bay may be shorter than an interior one and may not be longer. The engine
+  checks the 10% between adjacent bays (`adjacentDiff`) and neither of the other
+  two, because the input carries one span per direction and not the list of bays
+  the other two need. A project with a non-adjacent bay 25% off, or an edge bay
+  longer than its interior neighbour, gets a design the method does not allow.
+- **`ψ` of [6-17] is not applied, and its formulas have not been read here.**
+  Another agent transcribed them as [6-17b] for edge columns and [6-17c] for
+  interior ones, with `0.3 < ψ < 1.00` and `α·L2a/L1a <= 1.00`. That is a
+  transcription and not a reading of this file's own: nothing in the engine uses
+  it, and it will not be applied until p.6-23 is read here. Same for the
+  distribution percentages of table 6-4 (75/25, 80/20, 55/45): they overlap the
+  job table 6-5 already does, and which one governs for which panel is exactly
+  what reading p.6-23 has to settle.
+- **D in Eqs [6-18] and [6-19]: the page does not define it, and the engine reads
+  it per direction.** p.6-24 (footer ٦-٢٤) defines L1, L2 and W under [6-18] and
+  leaves D to the equation. The reading taken is the one the equation forces:
+  L1 - 2D/3 subtracts a column dimension from a span in the same direction, so
+  the X direction takes `columnXmm` and Y takes `columnYmm`. The static moment
+  already did this; the [6-19] rows did not and used `columnXmm` in both, which
+  is wrong for a rectangular column and is now fixed. This is the app's reading
+  of an undefined symbol, not a printed definition, and a test pins the
+  behaviour for a 400 x 800 column.
+- **The 25 mm bar setout has no clause behind it.** `flatSlabSteelFor` passes
+  `BarGrid.setout25`, whose 25 mm is the app's own convention in
+  `input/tools/bar_spacing.dart`. No clause read so far names a setout grid for
+  slab bars. Marked `unverified: transcribed` at the call site.
 - **The two clauses overlap between 1.5 g and 2 g.** The empirical method is
   allowed while p <= 2 g (condition 3 of 6-2-5-6) and the [6-19] floor starts at
   p > 1.5 g, so a panel between the two has both. Above 2 g the method is
