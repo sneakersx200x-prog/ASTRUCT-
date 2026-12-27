@@ -108,8 +108,11 @@ class SheetComposer {
     if (w <= 0 || h <= 0) return null;
     final availH = (a.top - a.bottom) - frame.u(labelMm) - frame.u(8);
     if (availH <= 0) return null;
+    // The area is in model units and the drawing is in building millimetres:
+    // the paper the drawing would take is its own size over the scale, so the
+    // scale it needs is its size times the sheet's units, over the area.
     return _scaleFor(
-      math.max(w / (a.right - a.left), h / availH),
+      math.max(w * _u / (a.right - a.left), h * _u / availH),
       _commonTextHeight(drawing),
     );
   }
@@ -167,9 +170,12 @@ class SheetComposer {
         continue;
       }
 
-      // The fit is a ratio, so it reads the same in model units as in paper
-      // millimetres: the drawing is drawn at 1:[denominator] of the building.
-      final need = math.max(w / availW, h / availH);
+      // The paper the drawing would take at 1:[denominator] is its own size over
+      // the denominator; the area is in model units, one paper millimetre being
+      // unitsPerMm of them. So the scale it needs is its size times the sheet's
+      // units over the area - the sheet's units cancel only when they are one,
+      // and a 1:100 plate that forgot them drew its cap a hundred times over.
+      final need = math.max(w * _u / availW, h * _u / availH);
       // The drawing's words are authored at the size its own scale prints them
       // at, and they are placed at that size or shrunk - never enlarged: an
       // enlarged word runs into the line the drawing spaced under it, and a

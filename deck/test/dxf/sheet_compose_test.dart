@@ -309,4 +309,71 @@ void main() {
     expect(e.maxX - e.minX, closeTo(420 * 50, 0.01));
     expect(e.maxY - e.minY, closeTo(297 * 50, 0.01));
   });
+  test('every dimension in the written file measures what it prints', () {
+    // Read the file, not the model. The writer fixes a dimension's text before
+    // the points move (dxf_document.dart:671: a scaled detail prints the
+    // member's own length), so a test that compares text to text - or compares
+    // two DxfDimension objects - cannot see the lie: the model is right and the
+    // file says something else. This one parses the written DXF, takes the two
+    // points the dimension measures (group codes 13/23 and 14/24), measures the
+    // distance between them, and holds it against the number the dimension
+    // prints (group code 1, or the measurement itself when it prints "<>").
+    final f = frame().copyWith(unitsPerMm: 50);
+    final c = SheetComposer(frame: f)
+      ..place(stair, label: 'STAIR ST1', scale: SheetScale.s1to50);
+    final doc = c.build();
+    expect(c.problems, isEmpty, reason: c.problems.join('\n'));
+
+    final dims = _dimensionsIn(doc.toDxf());
+    expect(dims, isNotEmpty, reason: 'the plate writes its dimensions');
+    expect(dims, hasLength(stair.entities.whereType<DxfDimension>().length));
+
+    for (final d in dims) {
+      final meas = math.sqrt(
+        math.pow(d.x2 - d.x1, 2) + math.pow(d.y2 - d.y1, 2),
+      );
+      final printed = d.text == '<>' || d.text.isEmpty
+          ? meas.roundToDouble()
+          : double.parse(d.text);
+      expect(meas, greaterThan(100),
+          reason: 'a dimension on a plate measures millimetres of building, '
+              'not millimetres of paper: it measures $meas and prints '
+              '${d.text}');
+      expect(printed, closeTo(meas, 1.0),
+          reason: 'the file measures $meas and prints ${d.text}');
+    }
+  });
+}
+
+/// One dimension as the file writes it: the two points it measures and the text
+/// it prints.
+class _FileDim {
+  _FileDim(this.x1, this.y1, this.x2, this.y2, this.text);
+  final double x1, y1, x2, y2;
+  final String text;
+}
+
+/// Every DIMENSION in a DXF string, read the way a reader reads it: group code
+/// and value, pairs until the next entity.
+List<_FileDim> _dimensionsIn(String dxf) {
+  final lines = dxf.split('\n');
+  final out = <_FileDim>[];
+  var i = 0;
+  while (i < lines.length - 1) {
+    final code = lines[i].trim();
+    final value = lines[i + 1].trim();
+    if (code == '0' && value == 'DIMENSION') {
+      final g = <String, String>{};
+      i += 2;
+      while (i < lines.length - 1 && lines[i].trim() != '0') {
+        g[lines[i].trim()] = lines[i + 1].trim();
+        i += 2;
+      }
+      double at(String c) => double.tryParse(g[c] ?? '') ?? 0;
+      out.add(_FileDim(at('13'), at('23'), at('14'), at('24'), g['1'] ?? ''));
+      continue;
+    }
+    i += 2;
+  }
+  return out;
 }
