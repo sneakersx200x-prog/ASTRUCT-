@@ -44,6 +44,20 @@ const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
   'DETAIL A': PaperScale(1 / 10),
 };
 
+/// The scale each view prints at when it has a sheet of its own.
+///
+/// A sheet per view is not a demotion: on A4 a view gets 190 mm of width and
+/// 244 mm of height, so the plan goes to 1:20 and the elevation to 1:30 - finer
+/// than the same views on a shared A3, where five of them at 2.5 mm text do not
+/// fit and the scales had to come down to 1:40 and 1:50.
+const Map<String, PaperScale> kStairViewSheetScales = <String, PaperScale>{
+  'PLAN': PaperScale(1 / 20),
+  'SIDE VIEW': PaperScale(1 / 40),
+  'ELEVATION': PaperScale(1 / 30),
+  'SECTION': PaperScale(1 / 10),
+  'DETAIL A': PaperScale(1 / 5),
+};
+
 /// The rows the five views are laid on, on one A3 sheet.
 ///
 /// Five views at trade scales do not fit side by side: their widths add to more
@@ -732,7 +746,7 @@ class StairViewPainter extends CustomPainter {
     // reads above its line, then down, then sideways. Sixteen tries, and the
     // first box that is inside the sheet and clear of every line wins.
     final List<Offset> tries = <Offset>[Offset.zero];
-    for (final double k in <double>[0.7, 1.3, 1.9, 2.5]) {
+    for (final double k in <double>[0.7, 1.3, 1.9, 2.5, 3.4, 4.4, 5.6]) {
       tries.add(Offset(0, -h * k));
       tries.add(Offset(0, h * k));
       tries.add(Offset(-w * 0.18, -h * k));
@@ -742,7 +756,7 @@ class StairViewPainter extends CustomPainter {
     // the whole width of its box, not just its height: clearing it takes a move
     // as big as the box is wide. The first list was heights only, which is why
     // the slope label never came off its line.
-    for (final double k in <double>[0.45, 0.8, 1.15]) {
+    for (final double k in <double>[0.45, 0.8, 1.15, 1.6]) {
       tries.add(Offset(0, -(h + w * k)));
       tries.add(Offset(0, h + w * k));
     }
@@ -1031,6 +1045,10 @@ class StairSheetPainter extends CustomPainter {
     this.labelStyle,
     this.marginMm = 10,
     this.gapMm = kCellGapMinMm,
+    this.rows = kStairSheetRows,
+    this.paperWidthMm = DrawingScale.a3WidthMm,
+    this.paperHeightMm = DrawingScale.a3HeightMm,
+    this.sheetScales = kStairSheetScales,
   });
 
   final StairSheets sheets;
@@ -1069,6 +1087,15 @@ class StairSheetPainter extends CustomPainter {
   final TextStyle? labelStyle;
   final double marginMm, gapMm;
 
+  /// The rows of views on this sheet, and the paper it is drawn on. One row of
+  /// one view is a sheet per view: an A4 with a single view at a scale it can
+  /// be read at, which is what a shop drawing is.
+  final List<List<String>> rows;
+  final double paperWidthMm, paperHeightMm;
+
+  /// The scale each view prints at on this sheet.
+  final Map<String, PaperScale> sheetScales;
+
   /// The sheet this painter is drawing onto, when it has one.
   final DrawingScale? paper = null;
 
@@ -1076,8 +1103,9 @@ class StairSheetPainter extends CustomPainter {
   /// Exposed because the test that checks the packing reads the same numbers.
   List<StairSheetCell> layout(
     double paperWidthMm, {
-    double paperHeightMm = DrawingScale.a3HeightMm,
+    double? paperHeightMm,
   }) {
+    final double paperHeight = paperHeightMm ?? this.paperHeightMm;
     final Map<String, StairView> byTitle = <String, StairView>{
       for (final StairView v in sheets.all) v.title: v,
     };
@@ -1092,16 +1120,17 @@ class StairSheetPainter extends CustomPainter {
     // The block is at the foot of the sheet and the views are packed above it:
     // the title block comes out of the same paper the drawings are on, so it is
     // reserved before the rows are placed, not drawn over them afterwards.
-    final double footMm = paperHeightMm - marginMm - titleBlockMm - gapMm;
+    final double footMm = paperHeight - marginMm - titleBlockMm - gapMm;
     double y = marginMm;
-    for (final List<String> row in kStairSheetRows) {
+    for (final List<String> row in rows) {
       double x = marginMm;
       double rowH = 0;
       for (final String name in row) {
         final StairView? found = byTitle[name];
         if (found == null) continue;
         final StairView v = found;
-        final PaperScale scale = stairSheetScale(v);
+        final PaperScale scale =
+            sheetScales[v.title] ?? stairSheetScale(v);
         final _Extent e = _extentOf(v, scale: scale, labelStyle: labelStyle);
         final double w = e.widthMm * scale.paperPerModel + 2 * kCellPadMm;
         final double h = e.heightMm * scale.paperPerModel + 2 * kCellPadMm;
@@ -1125,6 +1154,26 @@ class StairSheetPainter extends CustomPainter {
     final double lowest = cells.isEmpty
         ? marginMm
         : cells.map((StairSheetCell c) => c.bottomMm).reduce(math.max);
+    // The views are centred in the space above the title block. A sheet with
+    // one view on it and four fifths of the paper empty reads as a drawing
+    // somebody forgot to finish; the same drawing in the middle of its paper
+    // reads as a sheet.
+    final double used = lowest - marginMm;
+    final double avail = footMm - marginMm;
+    final double shift = avail > used ? (avail - used) / 2 : 0;
+    if (shift > 0) {
+      for (var i = 0; i < cells.length; i++) {
+        final StairSheetCell c = cells[i];
+        cells[i] = StairSheetCell(
+          view: c.view,
+          scale: c.scale,
+          leftMm: c.leftMm,
+          topMm: c.topMm + shift,
+          widthMm: c.widthMm,
+          heightMm: c.heightMm,
+        );
+      }
+    }
     if (lowest > footMm + 1e-6) {
       throw StateError(
         'the stair sheet does not fit: the views reach '
@@ -1277,10 +1326,10 @@ class StairSheetPainter extends CustomPainter {
     // The sheet is A3: the canvas is a rendering of that page at whatever
     // resolution it was given, so one millimetre of paper is this many pixels.
     final DrawingScale sheet = DrawingScale.forSheet(
-      widthMm: DrawingScale.a3WidthMm,
+      widthMm: paperWidthMm,
       px: size.width,
     );
-    for (final StairSheetCell c in layout(size.width)) {
+    for (final StairSheetCell c in layout(paperWidthMm)) {
       final double px = sheet.px(c.leftMm);
       final double py = sheet.px(c.topMm);
       final double pw = sheet.px(c.widthMm);
@@ -1357,9 +1406,9 @@ class StairSheetPainter extends CustomPainter {
   /// row each, drawn with the same paper scale as everything else so its text
   /// is a millimetre size and not a screen size.
   void _titleBlock(Canvas canvas, DrawingScale sheet, Size size) {
-    final double wMm = DrawingScale.a3WidthMm - 2 * marginMm;
+    final double wMm = paperWidthMm - 2 * marginMm;
     final double x = sheet.px(marginMm);
-    final double y = sheet.px(DrawingScale.a3HeightMm - marginMm - titleBlockMm);
+    final double y = sheet.px(paperHeightMm - marginMm - titleBlockMm);
     final double w = sheet.px(wMm);
     final double h = sheet.px(titleBlockMm);
     final AppTokens ink = this.ink;
