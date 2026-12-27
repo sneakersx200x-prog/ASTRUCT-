@@ -888,39 +888,53 @@ class SeismicActions {
       // two words swapped («غير إستاتيكي خطى» reads non-static linear); the
       // English gloss on the same line says non-linear static, and the English
       // decides: a non-linear static analysis may drop the vertical component.
-      return const VerticalGate(
+      return VerticalGate(
         applies: false,
         caseName: null,
-        reason:
-            'البند (5): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
-            'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
-            'على نفس السطر بيحسم المعنى.)',
+        reason: pickText(
+          'البند (5): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
+              'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
+              'على نفس السطر بيحسم المعنى.)',
+          'item (5): a non-linear static analysis, so the clause allows the '
+              'vertical component to be left out. (The printed Arabic reverses '
+              'it, and the English on the same line settles the meaning.)',
+        ),
       );
     }
     if (avgOverG != null && avgOverG > 0.25) {
-      return const VerticalGate(
+      return VerticalGate(
         applies: true,
         caseName: VerticalCase.acceleration,
-        reason:
-            'a_vg أكبر من 0.25g، فالبند (1) بيطلب المركبة الرأسية لكل المنشآت.',
+        reason: pickText(
+          'a_vg أكبر من 0.25g، فالبند (1) بيطلب المركبة الرأسية لكل المنشآت.',
+          'a_vg is greater than 0.25g, so item (1) asks for the vertical '
+              'component on every structure.',
+        ),
       );
     }
     if (longestSpanM != null && longestSpanM >= 20.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.longSpan,
-        reason:
-            'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
-            'للعناصر ذات بحور 20.0 م أو أكثر.',
+        reason: pickText(
+          'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
+              'للعناصر ذات بحور 20.0 م أو أكثر.',
+          'the longest span is ${longestSpanM.toStringAsFixed(1)} m, and the '
+              'clause asks for it on elements spanning 20.0 m or more.',
+        ),
       );
     }
     if (longestCantileverM != null && longestCantileverM > 5.0) {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.cantilever,
-        reason:
-            'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
-            'بيطلبها للكوابيل اللي تزيد على 5.0 م (8-7-3-5-2 ص145).',
+        reason: pickText(
+          'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
+              'بيطلبها للكوابيل اللي تزيد على 5.0 م (8-7-3-5-2 ص145).',
+          'the longest cantilever is '
+              '${longestCantileverM.toStringAsFixed(1)} m, and the clause asks '
+              'for it on cantilevers over 5.0 m (8-7-3-5-2 p.145).',
+        ),
       );
     }
     if (prestressedBeams == true) {
@@ -956,18 +970,28 @@ class SeismicActions {
       return VerticalGate(
         applies: null,
         caseName: null,
-        reason:
-            'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
-            'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
+        reason: pickText(
+          'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
+              'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
+          'none of the six cases was met by what is entered, and '
+              '${unstated.join(' and ')} is not entered. A case that is not '
+              'entered is not a no: the clause is asked, not guessed.',
+        ),
       );
     }
-    return const VerticalGate(
+    return VerticalGate(
       applies: false,
       caseName: null,
-      reason:
-          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من 20.0 م، '
-          'وأطول كابولي ≤ 5.0 م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
-          'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
+      reason: pickText(
+        'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من 20.0 م، '
+            'وأطول كابولي ≤ 5.0 م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة '
+            'ولا عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
+        'none of the six cases was met: a_vg ≤ 0.25g, the longest span is '
+            'under 20.0 m, the longest cantilever is 5.0 m or less, and there '
+            'are no prestressed beams, no beams carrying columns and no '
+            'seismic isolation - so the clause does not ask for the vertical '
+            'component.',
+      ),
     );
   }
 
@@ -1460,13 +1484,20 @@ extension SeismicRun on SeismicActions {
     // or damped structure. It stops before any number.
     if (i.baseIsolated) {
       gates.add(
-        const SeismicGate(
+        SeismicGate(
           clause: '8-4-2-5',
           page: 'p.126',
-          printed: 'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
-          message:
-              'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، '
-              'ومفيش حساب بطيف مش معمول للحالة دي.',
+          printed: pickText(
+            'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
+            'The design spectrum is not enough for structures on rubber '
+                'bearings or with dampers',
+          ),
+          message: pickText(
+            'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، '
+                'ومفيش حساب بطيف مش معمول للحالة دي.',
+            'The structure has base isolation or dampers - chapter eight does '
+                'not cover it, and there is no spectrum computed for that case.',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);
@@ -1481,7 +1512,10 @@ extension SeismicRun on SeismicActions {
           clause: clause,
           page: page,
           printed: what,
-          message: 'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
+          message: pickText(
+            'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
+            'Missing input: $what - no number is computed without it.',
+          ),
           codeRefusal: false,
         ),
       );
@@ -1726,11 +1760,17 @@ extension SeismicRun on SeismicActions {
     final r = SeismicActions.responseFactor(i.system!, i.ductility);
     if (r == null) {
       gates.add(
-        const SeismicGate(
+        SeismicGate(
           clause: 'table 8-8',
           page: 'p.155',
-          printed: 'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
-          message: 'مستوى المطاولة مش متحدد، وR مفيش رقم من غيره.',
+          printed: pickText(
+            'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
+            'R for moment frames: 7.0 for adequate ductility, 5.0 for limited',
+          ),
+          message: pickText(
+            'مستوى المطاولة مش متحدد، وR مفيش رقم من غيره.',
+            'The ductility level is not set, and R has no number without it.',
+          ),
           codeRefusal: false,
         ),
       );
@@ -1741,14 +1781,21 @@ extension SeismicRun on SeismicActions {
     // permitted, which is a refusal and not a preference.
     if (i.flatSlabInSystem && i.ductility == DuctilityLevel.adequate) {
       gates.add(
-        const SeismicGate(
+        SeismicGate(
           clause: '6-8-2-3',
           book: '203',
           page: 'p.6-86',
-          printed: 'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
-          message:
-              'بلاطة مسطحة داخل إطار بمطاولية كافية — ممنوع بالنص (6-8-2-3 p.6-86). '
-              'يا إما مطاولية محدودة، يا إما بلاطة مش مسطحة.',
+          printed: pickText(
+            'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
+            'Flat slabs are not permitted in frames of adequate ductility',
+          ),
+          message: pickText(
+            'بلاطة مسطحة داخل إطار بمطاولية كافية — ممنوع بالنص (6-8-2-3 p.6-86). '
+                'يا إما مطاولية محدودة، يا إما بلاطة مش مسطحة.',
+            'A flat slab inside a frame of adequate ductility - not permitted '
+                'by the text (6-8-2-3 p.6-86). Either limited ductility, or a '
+                'slab that is not flat.',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);
@@ -1765,10 +1812,17 @@ extension SeismicRun on SeismicActions {
           SeismicGate(
             clause: '8-b-2',
             page: 'p.156',
-            printed: 'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
-            message:
-                'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
-                'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.',
+            printed: pickText(
+              'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
+              'Equation (B-1) is for structures up to 60 m high',
+            ),
+            message: pickText(
+              'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
+                  'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.',
+              'The height is ${_n(heightM, 1)} m - over 60 m, so (B-1) is not '
+                  'allowed. A period from an analysis (B-2 or a computer) is '
+                  'needed, capped at 1.2 x ${_n(codeT, 4)} s.',
+            ),
           ),
         );
         return stop(SeismicStatus.incomplete);
