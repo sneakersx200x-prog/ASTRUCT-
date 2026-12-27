@@ -16,6 +16,7 @@ lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-25',
 lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-26',
 lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-28',
 lib/engine/design/aggregate/aggregate_engine.dart	table: 'جدول 2-29',
+lib/engine/design/beam/beam_crack.dart	'the exposure section is not chosen: Table 4-11 gives four and the app does '
 lib/engine/design/beam/beam_design.dart	'check for bearing (cl 4-2-4-1, p.4-49)',
 lib/engine/design/beam/beam_design.dart	'check for lateral slenderness (cl 6-3-1-7, p.6-38)',
 lib/engine/design/beam/beam_engine.dart	'(cl 4-2-4-1, p.4-49)';
@@ -433,6 +434,7 @@ lib/engine/input/text/l10n.dart	'tables 2-1 to 2-3': 'جداول ⁦2-1⁩ إل�
 lib/engine/input/text/l10n.dart	'tables 2-25 / 2-26 / 2-28': 'جداول \u20662-25\u2069 / \u20662-26\u2069 / \u20662-28\u2069',
 lib/engine/input/text/l10n.dart	'the building is irregular - the simplified method is refused by the text, and the alternative, a multi-mode analysis (8-7-3-3 p.139), is not implemented here. There is no base shear, no distribution and no drift from this module.': 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
 lib/engine/input/text/l10n.dart	'the element forces from the earthquake are not computed here: the module gives the storey forces (F_i and V_i) and nothing more. Distributing them on the resisting elements needs the frame analysis with the real stiffnesses (8-7-3-2-3 p.137), and that is not implemented.': 'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار (F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
+lib/engine/input/text/l10n.dart	'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
 lib/engine/input/text/l10n.dart	'the table prints {0} for this row and leaves the choice inside the governorate to the site; the governing one - the higher - is taken, which is what clause 8-4-1-4 asks for': 'الجدول بيطبع {0} للسطر ده وبيسيب الاختيار جوه المحافظة للموقع؛ وبيتاخد الحاكم — الأعلى — وده اللي بند 8-4-1-4 بيطلبه',
 lib/engine/input/text/l10n.dart	'{0}: no bar in this schedule is at centres, so cl. 7-3-3-1 item b has no row to check.': '{0}: مفيش سيخ في الجدول ده على مسافات، فبند 7-3-3-1 فقرة ب مش عنده صف يتراجع.',
 lib/engine/input/text/l10n.dart	'{0}: the floor of clause 8-4-2-1-4, a_g is not below it':
@@ -453,10 +455,12 @@ lib/engine/input/text/l10n.dart	'مفيش مدة حريق متسجلة، فال�
 lib/engine/input/text/l10n.dart	'وصلة مونوليث — تصميم الوصلات (clause 6-6-2)',
 lib/engine/input/text/l10n.dart	kWaiverFyCorrectionNote: 'بند 4-3-1-3-1 (ب)، مطبوع ص. 4-65: قيم الجدول تقسم على المعادلة [4-81]. الجدول مقرر عند fy = 420 ميجا باسكال والمشروع ده عند {0}، فنسب L/d مقسومة على 0.40 + fy/700 = {1}: فوق 420 النسبة بتصغر والبلاطة بتتخن، وتحتها النسبة بتكبر والبلاطة بترق',
 lib/engine/input/tools/concrete_modulus.dart	const String kEcBasisEn = 'Eq [2-1], p.2-23 (PDF 51), 2-3-3-1';
+lib/engine/input/tools/crack_width.dart	'${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
 lib/engine/input/tools/crack_width.dart	'${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
 lib/engine/input/tools/crack_width.dart	'f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
 lib/engine/input/tools/crack_width.dart	'p.4-67; f_sr / f_s is taken as M_cr / M, which p.4-70 makes the same '
 lib/engine/input/tools/crack_width.dart	'the slab cap (t - c)/3 of p.4-70 is not applied here because c at the '
+lib/engine/input/tools/crack_width.dart	'w_kmax p.4-69)$scan';
 lib/engine/input/tools/crack_width.dart	? ' [reading of p.4-67 assumed from the scan]'
 lib/engine/input/tools/development_length.dart	: (table != null && adopted == table ? 'table 4-9' : 'Eq 4-66');
 lib/engine/input/tools/development_length.dart	: (table != null && adopted == table ? 'جدول 4-9' : 'معادلة 4-66');
@@ -502,6 +506,12 @@ lib/engine/input/tools/slab_ribbed_two_way_tables.dart	: 'Table 6-2-b, p.6-15';
 lib/engine/input/tools/slab_ribbed_two_way_tables.dart	? 'Table 6-2-a, p.6-9'
 lib/engine/input/tools/spacing_requirement.dart	static const String page = 'p.7-6';
 lib/engine/results/pending_clauses.dart	'6-5-2-6 | the printed number of clause 6-2-5-6 (chapter-6 index: printed 6-5-2-6, app 6-2-5-6, p.6-26 «الأحمال التصميمية المؤثرة على كمرة الحافة») - the app already cites 6-2-5-6 in punching_engine, l10n and punching_screen',
+lib/report/doc_l10n.dart	'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحي ب5 ك.نيوتن/م² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} مم²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدي عزم عند الركيزة من عنده.',
+lib/report/doc_l10n.dart	'Table 4-10 waiver at': 'حد الإعفاء، جدول 4-10',
+lib/report/doc_l10n.dart	'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} مم · محتاج ld + 0.30d = {1} مم · عنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلمه {4} / {5} مم',
+lib/report/doc_l10n.dart	'the ld line, one for the table': 'طول التماسك: البند 4-2-5-1',
+lib/report/doc_l10n.dart	'البند 4-2-5-1 بمعاملاته المكتوبة على السطر، ومقارنة البند 4-2-5-3-1 '
+lib/report/slab_report.dart	_row('Table 4-10 waiver at', _f(panel.waiverRequiredMm), 'mm',
 lib/screens/inputs_screen.dart	_NumField('beam', 'width', 'Beam width', 'table 2-26', 250, 'mm'),
 lib/screens/inputs_screen.dart	_NumField('cover', 'beam', 'Beam cover', 'Inputs C33 · table 2-26', 25, 'mm'),
 lib/screens/inputs_screen.dart	_NumField('cover', 'column', 'Column cover', 'Inputs C34 · table 2-28', 25, 'mm'),
