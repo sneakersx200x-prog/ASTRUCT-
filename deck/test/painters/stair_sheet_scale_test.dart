@@ -400,6 +400,12 @@ void main() {
     expect(painter.lostDims, contains('t 150'));
     expect(painter.lostDims, contains('c 20'));
     expect(painter.omittedLine, startsWith('OMITTED'));
+    // And the sheet is not for issue: a caller that exports a PDF asks this
+    // first, and the sheet carries the stamp across its middle while it is
+    // true - a line above the title block is a line a reader skips.
+    expect(painter.isIssuable, isFalse);
+    expect(painter.issueStamp, startsWith('NOT FOR ISSUE'));
+    expect(painter.issueStamp, contains('${painter.lostDims.length}'));
     for (final String dim in painter.lostDims) {
       expect(painter.omittedLine, contains(dim));
     }

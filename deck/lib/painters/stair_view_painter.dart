@@ -1011,6 +1011,19 @@ class StairSheetPainter extends CustomPainter {
   /// dimension was dropped, and the second reads as complete when it is not.
   final List<String> lostDims = <String>[];
 
+  /// Whether this sheet may be issued.
+  ///
+  /// A sheet that lost a dimension is not a sheet with a footnote: it is a
+  /// sheet a builder must not cut to. The small line above the title block says
+  /// which numbers are missing; this says the sheet is not for issue, and a
+  /// caller that exports PDFs is expected to ask it.
+  bool get isIssuable => lostDims.isEmpty;
+
+  /// The stamp the sheet carries while it is not issuable, or empty.
+  String get issueStamp => lostDims.isEmpty
+      ? ''
+      : 'NOT FOR ISSUE  ·  ${lostDims.length} DIMENSIONS OMITTED';
+
   /// The line the sheet prints when it is short of numbers, or empty.
   String get omittedLine => lostDims.isEmpty
       ? ''
@@ -1213,6 +1226,42 @@ class StairSheetPainter extends CustomPainter {
       canvas.restore();
     }
     _titleBlock(canvas, sheet, size);
+    _issueStamp(canvas, sheet, size);
+  }
+
+  /// A sheet that is not for issue says so across its middle, not only in a
+  /// line above the title block: eight points of type at the foot of an A3 is a
+  /// line a reader skips, and the reader here is a builder.
+  void _issueStamp(Canvas canvas, DrawingScale sheet, Size size) {
+    final String stamp = issueStamp;
+    if (stamp.isEmpty) return;
+    final AppTokens ink = this.ink;
+    final double px = sheet.textPx(9);
+    final TextPainter tp = TextPainter(
+      text: TextSpan(
+        text: stamp,
+        style: TextStyle(
+          fontSize: px,
+          fontWeight: FontWeight.w800,
+          color: ink.text,
+          fontFamily: labelStyle?.fontFamily,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final double cx = size.width / 2, cy = size.height / 2;
+    final Rect box = Rect.fromCenter(
+      center: Offset(cx, cy),
+      width: tp.width + sheet.px(12),
+      height: tp.height + sheet.px(8),
+    );
+    final Paint rule = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = sheet.strokePx(SheetPen.outline) * 2
+      ..color = ink.text;
+    canvas.drawRect(box, rule);
+    canvas.drawRect(box.deflate(sheet.px(1.5)), rule);
+    tp.paint(canvas, Offset(box.left + sheet.px(6), box.top + sheet.px(4)));
   }
 
   /// The title block: a ruled box at the foot of the sheet, its fields on one
