@@ -608,11 +608,15 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // not a margin, so a section that needs stirrups is detailed with at
         // least T10. It is a detailing rule of this app, not a code clause.
         if (r.q > r.qcu && bar < 10) continue;
-        // A section that cannot carry the torsion is not a candidate.
+        // A section that cannot carry the torsion is not a candidate. When the
+        // torsion itself could not be computed, that is recorded: it is a
+        // different answer from "this section is too small for it", and the
+        // failure row has to say which of the two stopped the search.
         if (inp.torsionKNm > 0 &&
             (r.torsion == null ||
                 r.torsion!.refused ||
                 r.torsion!.steel == null)) {
+          torsionUncomputed = true;
           continue;
         }
         // Two moments, two faces. The sagging moment is carried on the bottom
@@ -670,14 +674,6 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       if (area >= bestArea) continue;
       final (ok, r, d2, w2, legs, bar) = tryAt(depth, w, cap: true);
       if (ok) {
-        // A candidate whose torsion could not be computed is not a section that
-        // is too small for it: it is a check that never ran, and the failure
-        // sentence below has to say which of the two stopped the search.
-        if (inp.torsionKNm > 0 &&
-            (r.torsion == null || r.torsion!.refused || r.torsion!.steel == null)) {
-          torsionUncomputed = true;
-          continue;
-        }
         best = r;
         bestDepth = d2;
         bestWidth = w2;
@@ -762,16 +758,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
       [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
     );
-  } else if (flexureOnly <= 0) {
-    // No depth up to the limit carried the moment on flexure alone: the section
-    // was driven by shear. Without this branch the search's answer fell through
-    // to the sentence below and read as if flexure had settled it.
-    governing = gov(
-      'not settled by flexure alone: no depth up to the limit carried the moment on flexure alone, '
-      'so the section was driven by shear and the buildable stirrup spacing ({0} mm)',
-      [bestDepth.toStringAsFixed(0)],
-    );
-  } else if (flexureOnly < bestDepth) {
+  } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
     governing = gov(
       'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
       [flexureOnly.toStringAsFixed(0)],

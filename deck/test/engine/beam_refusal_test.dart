@@ -67,6 +67,22 @@ void main() {
     expect(d.shearOk, isFalse);
   });
 
+  test('a torsion that never ran is partial, not a section that is too small', () {
+    // 50 kNm at this line: no candidate can have its torsion computed, so the
+    // search stops on a calculation that never ran. The row says so instead of
+    // telling the reader his beam is too small.
+    final BeamDesign d = designBeamLine(
+      _line(),
+      const BeamDesignInputs(fcu: 30, fy: 400, torsionKNm: 50),
+    );
+    expect(d.assumptions.length, 2);
+    expect(
+      d.assumptions.last,
+      contains('partial, not failed'),
+      reason: 'the reason the search stopped is a torsion check that never ran',
+    );
+  });
+
   test('a computed ceiling still reads as before', () {
     final BeamDesign d = _withShearCeiling(3.13);
     expect(d.shearLine, contains('q_umax 3.13 MPa'));
