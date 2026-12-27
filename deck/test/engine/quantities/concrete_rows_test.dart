@@ -1,0 +1,95 @@
+// The concrete, member by member, added up by hand.
+//
+// The small model is 4 m x 5 m, two floors, a 150 mm slab, 400 mm columns and
+// 250 mm beams, every line 400 mm deep:
+//
+//   slab   = 4 x 5 x 0.150 x 2                         = 6.000 m3, one panel
+//   X beam = 0.250 x 0.250 x (4 - 0.4) x 2             = 0.450 m3 each
+//   Y beam = 0.250 x 0.250 x (5 - 0.4) x 2             = 0.575 m3 each
+//   beams  = 2 x 0.450 + 2 x 0.575                     = 2.050 m3
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
+import 'package:astruct/engine/design/quantities/concrete_rows.dart';
+
+BuildingModel smallModel() => BuildingModel(
+  xSpans: const <double>[4],
+  ySpans: const <double>[5],
+  floors: 2,
+  slabThicknessM: 0.15,
+  columnSideM: 0.4,
+  beamWidthM: 0.25,
+);
+
+void main() {
+  group('the concrete, member by member', () {
+    test('a slab row is one panel, and the rows are the slab', () {
+      final model = smallModel();
+      final rows = slabRows(model);
+      expect(rows.length, 1);
+      expect(rows.first.id, 'slab_S1');
+      expect(rows.first.areaM2, closeTo(20.0, 1e-12));
+      expect(rows.first.count, 2, reason: 'over two floors');
+      // 4 x 5 x 0.150 x 2 = 6.000 m3
+      expect(rows.first.volumeM3, closeTo(6.0, 1e-12));
+      // The part is the sum of its rows, not a second measure of them.
+      expect(rowsSum(rows), closeTo(slabPart(model).volumeM3!, 1e-12));
+    });
+
+    test('a beam row is one span, and the rows are the beams', () {
+      final model = smallModel();
+      final depths = <String, double>{'X1': 400, 'X2': 400, 'Y1': 400, 'Y2': 400};
+      final rows = beamRows(model, depths);
+      expect(rows.length, 4, reason: 'four lines, one span each');
+      final x = rows.where((r) => r.id.startsWith('beam_X'));
+      final y = rows.where((r) => r.id.startsWith('beam_Y'));
+      for (final r in x) {
+        // Clear length between column faces: 4 - 0.4 = 3.6 m.
+        expect(r.lengthM, closeTo(3.6, 1e-12));
+        expect(r.volumeM3, closeTo(0.25 * 0.25 * 3.6 * 2, 1e-12));
+      }
+      for (final r in y) {
+        expect(r.lengthM, closeTo(4.6, 1e-12));
+        expect(r.volumeM3, closeTo(0.25 * 0.25 * 4.6 * 2, 1e-12));
+      }
+      expect(rowsSum(rows), closeTo(2.05, 1e-12));
+      expect(
+        rowsSum(rows),
+        closeTo(beamPart(model, depths).volumeM3!, 1e-12),
+        reason: 'the bill line is these rows added up',
+      );
+      // The row says its own section, so it can be checked on the drawing.
+      expect(rows.first.section, '250 × 400 mm');
+    });
+
+    test('a line the design did not size has no row, and no beam is claimed',
+        () {
+      final model = smallModel();
+      final rows = beamRows(model, <String, double>{'X1': 400});
+      expect(rows.length, 1);
+      expect(beamPart(model, <String, double>{'X1': 400}).volumeM3, isNull);
+    });
+
+    test('a column row is one group, at the number its design holds', () {
+      final model = smallModel();
+      final columns = modelColumnDesign(
+        model,
+        ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+      );
+      final rows = columnRows(columns);
+      expect(rows.length, columns.groups.length);
+      expect(rowsSum(rows), closeTo(columns.concreteM3, 1e-9));
+      for (final r in rows) {
+        final g = columns.groups.firstWhere((g) => 'column_${g.code}' == r.id);
+        expect(r.volumeM3, closeTo(g.concreteM3, 1e-12));
+        expect(r.lengthM, closeTo(g.groupHeightM, 1e-12));
+      }
+    });
+
+    test('no cap designed means no cap row, not a row of zero', () {
+      expect(pileCapRows(null), isEmpty);
+    });
+  });
+}

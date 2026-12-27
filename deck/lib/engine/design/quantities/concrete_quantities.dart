@@ -34,6 +34,7 @@ import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
+import 'concrete_rows.dart';
 
 /// One element's concrete: the number, or why there is none.
 class ConcretePart {
@@ -219,9 +220,22 @@ ConcretePart slabPart(BuildingModel model) {
   // reading the plan area itself uses (`BuildingModel.planAreaM2`), and the
   // conservative one: a hole counted through one floor too many gives a smaller
   // slab than the building has, never a bigger one.
+  //
+  // The volume is the sum of the rows, not a second measure of the same thing:
+  // panel by panel, and the openings taken out as a row of their own.
+  final rows = slabRows(model);
+  if (rows.isEmpty) {
+    return ConcretePart(
+      id: 'slabs',
+      label: tr('Slabs'),
+      unit: 'm3',
+      volumeM3: null,
+      source: 'the floor area at the slab thickness, over every floor',
+      missing: 'the plan has no area yet',
+    );
+  }
   final openingArea = model.openings.fold<double>(0.0, (a, o) => a + polygonArea(o));
-  final perFloor = math.max(0.0, panelArea - openingArea);
-  final volume = perFloor * t * model.floors;
+  final volume = rowsSum(rows);
   return ConcretePart(
     id: 'slabs',
     label: tr('Slabs'),
@@ -272,22 +286,9 @@ ConcretePart beamPart(
     );
   }
   final t = model.slabThicknessM;
-  var volume = 0.0;
-  for (final line in lines) {
-    final depthM = depthMmPerLine[line.name]! / 1000;
-    final widthM =
-        (model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000) / 1000;
-    final belowSlab = depthM - t;
-    if (belowSlab <= 0 || widthM <= 0) continue;
-    var length = 0.0;
-    for (final b in line.beams) {
-      // Between column faces: the column at each end already counts its own
-      // section over its full height.
-      length += math.max(0.0, b.spanM - model.columnSideM);
-    }
-    volume += widthM * belowSlab * length;
-  }
-  volume *= model.floors;
+  // The sum of the rows: span by span, each between column faces, the column at
+  // each end already counting its own section over its full height.
+  final volume = rowsSum(beamRows(model, depthMmPerLine));
   return ConcretePart(
     id: 'beams',
     label: tr('Beams'),
