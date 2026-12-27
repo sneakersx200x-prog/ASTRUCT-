@@ -84,3 +84,28 @@ Found by looking at the render, not by reading the code:
    `HALF LANDING 1.5FLIGHT 1 · 9 risers`. The anchors are geometry's.
 2. **`phi12` is printed where `Ø12` is meant** (`S1 phi12 @ 200` on the detail).
    A symbol, spelled out, on a shop drawing.
+
+## `influence/building_frame_view.dart` — what is in it, and what is mine
+
+Read before porting anything. The file is **579 lines of screen**, not a
+drawing: a `StatefulWidget` holding an axis picker (`X`/`Y`), a line picker, a
+support picker, chips and a `setState` on every change, and it hands the picture
+to `frame_painter.dart` (already ported here as `painters/frame_section_painter`)
+plus the influence painters (also ported). Its own header says what it does:
+the project's own grid, its members at their real sections, turned into a frame
+the frame engine solves, and every number on it the result of a full solve.
+
+So the split is the usual one: the **screen** belongs to whoever owns screens,
+and the **drawing** is what this branch owes. The drawing's decision, in one
+line: *which member carries what* - the grid line's frame with each member at
+its own b x h and the solved envelope written on it, which a single beam's line
+cannot show.
+
+What is already here for it: `engine/design/frame/frame3d.dart` (the frame
+engine), `engine/design/frame/frame_envelope.dart`, and
+`painters/frame_section_painter.dart`. What is not: the step that turns the
+building's grid into a `Frame` - the old app did it in `building_frame.dart`,
+which has not been looked at yet.
+
+Not started. The next run reads `building_frame.dart` first, writes the decision
+line above into a commit, and only then draws.
