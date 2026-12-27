@@ -1275,7 +1275,7 @@ class StairDrawing {
       segs.add(
         SheetSeg(
           SheetPoint(f.x1 - proj, topBarY),
-          SheetPoint(f.x1 + detail.ldMm, topBarY),
+          SheetPoint(f.x1 + cover, topBarY),
           strong: true,
           layer: SheetLayer.rebar,
           mark: 'S1',
@@ -1323,42 +1323,38 @@ class StairDrawing {
     final s1a = _markOrNull(detail, 'S1A');
     if (s1a != null) {
       final ld = detail.ldMm;
-      final straight = s1a.shape == 'straight';
       for (final f in flights) {
         final x = f.x1;
         final barY = soffitAt(f, x) + barLine;
+        // Across the landing, then down the flight soffit for Ld: the bar
+        // turns where the concrete turns, which is the only way it reaches Ld
+        // on both sides of the kink and stays inside the slab.
         segs.add(
           SheetSeg(
             SheetPoint(x + landing - cover, barY),
-            SheetPoint(x - cover, barY),
+            SheetPoint(x + cover, barY),
             strong: true,
             layer: SheetLayer.rebar,
             mark: 'S1A',
           ),
         );
-        if (!straight) {
-          // A landing too short to hold Ld: the bar turns at the kink and runs
-          // down the flight for the rest, which is the only way it stays in
-          // the concrete.
-          final rest = math.max(0.0, ld - landing);
-          segs.add(
-            SheetSeg(
-              SheetPoint(x - cover, barY),
-              SheetPoint(
-                x - cover - rest * cosT,
-                barY - rest * math.sin(theta),
-              ),
-              strong: true,
-              layer: SheetLayer.rebar,
-              mark: 'S1A',
+        segs.add(
+          SheetSeg(
+            SheetPoint(x + cover, barY),
+            SheetPoint(
+              x + cover - ld * cosT,
+              barY - ld * math.sin(theta),
             ),
-          );
-        }
+            strong: true,
+            layer: SheetLayer.rebar,
+            mark: 'S1A',
+          ),
+        );
       }
       texts.add(
         SheetText(
           SheetPoint(flights.first.x1 + landing * 0.1, soffitAt(flights.first, flights.first.x1) + barLine - 150),
-          'S1A · ${s1a.count} BARS · ${straight ? "STRAIGHT IN THE LANDING, Ld = ${ld.round()} mm" : "ONE CRANK AT THE KINK: THE LANDING IS SHORTER THAN Ld"}',
+          'S1A · ${s1a.count} BARS · ONE CRANK AT THE KINK, Ld = ${ld.round()} mm EACH SIDE',
           heightMm: 38,
         ),
       );

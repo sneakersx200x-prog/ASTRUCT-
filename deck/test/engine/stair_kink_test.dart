@@ -53,16 +53,11 @@ void main() {
           'S1A must reach L_d each side of the corner: '
           '${s1a.cutLengthMm} mm against 2 L_d = ${2 * ld} mm',
     );
-    // The shape is a result of the landing, not a fixed answer: a landing that
-    // holds Ld keeps the bar straight inside it, a landing shorter than Ld
-    // makes the bar turn at the kink and run down the flight. This test states
-    // the rule, and the next one holds it against a short landing.
-    final landingHoldsLd = d.landingMm >= d.ldMm;
-    expect(s1a.shape, landingHoldsLd ? 'straight' : 'one crank',
-        reason: 'landing ${d.landingMm} against Ld ${d.ldMm}');
+    // Ld governs, not the landing: the bar must reach Ld past the kink on both
+    // sides, and the concrete turns at the kink, so the bar turns with it. It
+    // is cranked on every stair, not straight on the long-landing ones.
+    expect(s1a.shape, 'one crank');
     expect(s1a.position, 'bottom');
-    // And the bar reaches Ld from the corner: straight, that is the landing
-    // leg; cranked, the landing leg plus the flight leg.
     expect(s1a.cutLengthMm, greaterThan(0));
   });
 

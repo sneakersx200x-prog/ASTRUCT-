@@ -41,10 +41,9 @@ Two shapes, one right and one wrong:
 
 - `s1aShapeFor(landingMm:, ldMm:, coverMm:, bendProjectionMm:)` returns the
   shape and the cut length. The detailer calls it; `stair_s1a_shape_test` calls
-  it with numbers and no stair in the file. The boundary case - a landing
-  exactly equal to `Ld` - is covered, and it is the case a legal stair never
-  produces: on the sample stair the landing is 1187 mm against `Ld` 660, so
-  every legal sample takes the same branch and the other branch never runs.
+  it with numbers and no stair in the file, and covers landings shorter than
+  `Ld`, equal to it and longer - the range a single legal sample never spans,
+  because one stair has one landing.
 - A rule written inline in the detailer and tested through a whole stair covers
   only the branches that stair happens to reach. The cranked branch of the same
   rule was written, compiled and never executed by a test until the rule was

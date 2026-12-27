@@ -102,12 +102,15 @@ class StairBarMark {
   required double coverMm,
   required double bendProjectionMm,
 }) {
-  if (landingMm >= ldMm) {
-    return (shape: 'straight', cutMm: landingMm - coverMm);
-  }
+  // Ld governs, not the landing. The bar must reach Ld past the kink on the
+  // landing side AND on the flight side, and the concrete changes direction at
+  // the kink, so the bar turns with it: it is cranked whatever the landing is.
+  // A straight bar that stopped at the kink reached Ld on one side only, and a
+  // straight bar that carried on past it left the concrete, because the
+  // flight's soffit has already risen above the landing's.
   return (
     shape: 'one crank',
-    cutMm: landingMm - coverMm + (ldMm - landingMm) - bendProjectionMm,
+    cutMm: landingMm - coverMm + ldMm - bendProjectionMm,
   );
 }
 
@@ -1044,14 +1047,10 @@ class StairDetailer {
       coverMm: base.coverMm,
       bendProjectionMm: bendProjection,
     );
-    final landingHoldsLd = landing >= ld;
     marks.add(
       StairBarMark(
         mark: 'S1A',
-        role: landingHoldsLd
-            ? 'upper landing bottom, straight, the landing holds Ld'
-            : 'upper landing bottom, one crank at the kink: the landing is '
-                'shorter than Ld',
+        role: 'upper landing bottom, cranked at the kink, Ld each side',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
         count: mainCount * flightCount,
