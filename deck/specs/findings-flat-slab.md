@@ -56,7 +56,10 @@ finds it before it finds a wrong number.
   across the direction of analysis. It exists to give `I_ec` for the equivalent
   frame of 6-2-5-4, which the engine does not implement, so nothing consumes it
   and it is not applied. That is a reason, not a gap: wiring it into the empirical
-  method would be the wrong family of clause.
+  method would be the wrong family of clause. Worth naming as a class: a formula
+  that is right but in the wrong method passes every test it is given, because
+  the number is right and only its place is wrong. The check that catches it is
+  the clause's own title and its consumer, not the arithmetic.
 - **Table 6-4 is not the table this method divides by, and there is no conflict
   with 6-5.** p.6-23, read here: table 6-4's own title is the distribution "in
   flat slabs designed as continuous frames", and its percentages are 75/25 for an
