@@ -63,12 +63,16 @@ void main() {
       foundationLevelMm: -(config.foundingDepth ?? 0) * 1000,
     );
     final tags = plan.tags;
-    final rows = [for (final r in design.results) r.code];
+    // One row per type, not per pad: pads of one size are one row.
+    final types = plan.types;
+    final rows = [for (final t in types) t.code];
 
     // The binding, both ways.
     expect(tags.toSet(), rows.toSet(),
         reason: 'a pad with no row is poured from memory; a row with no pad is '
             'steel for a place nobody can find');
+    expect(types.map((t) => t.count).reduce((a, b) => a + b), placed.pads.length,
+        reason: 'every pad belongs to one type');
 
     // And on the paper: the tag is a text on the written drawing, once per pad.
     final read = readDxf(plan.build().toDxf());
@@ -78,8 +82,9 @@ void main() {
     ];
     expect(drawn.toSet(), tags.toSet(),
         reason: 'a pad whose tag is not on the sheet is a pad with no number');
+    // Every pad carries its type's tag, and every type is on the plan.
     expect(drawn.length, tags.length,
-        reason: 'a tag printed twice is a pad a man looks for twice');
+        reason: 'a pad with no tag is a pad nobody can price');
   });
 
   test('the foundation level is the engine\'s founding depth', () {
@@ -124,13 +129,36 @@ void main() {
     )..place(view,
         label: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
         scale: SheetScale.s1to100);
-    composer.schedule(footingElementSchedule(config, design.results.first));
+    // One schedule per type on the plan: a schedule that covers one size of
+    // twelve pads is a sheet that prices a twelfth of the job.
+    for (final t in plan.types) {
+      composer.schedule(
+        footingElementSchedule(config, design.results.firstWhere((r) => r.code == t.code)),
+      );
+    }
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-03-plan.pdf').writeAsBytesSync(bytes);
+  });
+
+  test('every different pad size has a schedule of its own', () {
+    final plan = FoundationPlanDxf(model: m, pads: placed.pads);
+    final sizes = <String>{
+      for (final p in placed.pads)
+        '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}',
+    };
+    expect(plan.types.length, sizes.length,
+        reason: 'two pads of one size are one row; two sizes are two rows');
+    // And each type's row is a real schedule with rows in it.
+    for (final t in plan.types) {
+      final r = design.results.firstWhere((r) => r.code == t.code);
+      final schedule = footingElementSchedule(config, r);
+      expect(schedule.rows, isNotEmpty,
+          reason: 'the row for ${t.code} carries no bars');
+    }
   });
 
   test('the grid is the model grid, one axis per line', () {

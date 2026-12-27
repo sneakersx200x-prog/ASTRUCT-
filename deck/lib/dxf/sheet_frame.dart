@@ -378,10 +378,15 @@ class SheetFrame {
     // rule, and the fourth row's top is three rows under it. Counting the fourth
     // from four rows down put it on the block's own bottom edge, where it read
     // as part of the maker's bar.
+    // The Arabic line is the label alone and the value stands on the English
+    // line under it: a label and a Latin value set in one Arabic run come out
+    // glued - 'Building Aالمشروع:' - because the bidi puts the colon at the far
+    // end of the line and the space with it. The label on its own line cannot
+    // glue to anything.
     value(SheetField('Project', project).line, left + u(3), rowsTop,
-        ar: '${arabicOf('Project') ?? 'Project'}: ${project ?? '—'}');
+        ar: arabicOf('Project'));
     value(SheetField('Level', level).line, left + u(3), rowsTop - rowH,
-        ar: '${arabicOf('Level') ?? 'Level'}: ${level ?? '—'}');
+        ar: arabicOf('Level'));
     // The sheet's number is its own Latin run: inside an Arabic line the
     // hyphens of S-12-wall take the paragraph's direction and the Arabic letter
     // beside it lands in the middle of the word (S-12-وall). Two entities, and

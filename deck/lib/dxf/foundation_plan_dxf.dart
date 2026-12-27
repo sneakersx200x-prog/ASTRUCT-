@@ -91,9 +91,10 @@ class FoundationPlanDxf {
       final l = p.lengthM * 1000;
       doc.rect(cx - w / 2, cy - l / 2, w, l, layer: _layerOutline);
       // The tag names the schedule row, not the steel: a tag is read at the pad
-      // and the steel is read off the row it names.
+      // and the steel is read off the row it names. Pads of one size carry one
+      // tag, because they are one row.
       doc.text(
-        p.id,
+        typeOf[p.id]!,
         x: cx + w / 2 + 120,
         y: cy + l / 2 + 120,
         heightMm: 180,
@@ -137,8 +138,41 @@ class FoundationPlanDxf {
     return doc;
   }
 
-  /// The codes the plan prints, one per pad: what a schedule row has to match.
-  List<String> get tags => [for (final p in pads) p.id];
+  /// The type code of each pad: the code of the first pad of its size.
+  ///
+  /// Twelve pads are not twelve rows. Pads of one size are one row - a man
+  /// setting out reads the same number on every pad of that size, and the
+  /// schedule carries one set of bars for them. A pad whose size no other pad
+  /// shares is a type of one.
+  Map<String, String> get typeOf {
+    final firstOf = <String, String>{};
+    for (final p in pads) {
+      final key = '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
+          'x${p.depthM.toStringAsFixed(2)}';
+      firstOf.putIfAbsent(key, () => p.id);
+    }
+    return {
+      for (final p in pads)
+        p.id: firstOf[
+            '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
+            'x${p.depthM.toStringAsFixed(2)}']!,
+    };
+  }
+
+  /// The distinct types on the plan, in the order they first appear, each with
+  /// how many pads carry it: what the schedule has to have one of each.
+  List<({String code, int count})> get types {
+    final of = typeOf;
+    final counts = <String, int>{};
+    for (final p in pads) {
+      counts[of[p.id]!] = (counts[of[p.id]!] ?? 0) + 1;
+    }
+    return [for (final e in counts.entries) (code: e.key, count: e.value)];
+  }
+
+  /// The codes the plan prints, one per pad: the type it belongs to, so a pad
+  /// and its row carry one number between them.
+  List<String> get tags => [for (final p in pads) typeOf[p.id]!];
 
   /// The room the grid keeps outside the last axis, so a caller laying out a
   /// dimension chain knows where the axes begin.
