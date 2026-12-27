@@ -61,7 +61,15 @@ class BuildingFrame {
     required this.bays,
     required this.columnSections,
     required this.beamSection,
+    this.refusal,
   });
+
+  /// Why this frame is not solved, when it is not: a column with no section
+  /// from the column engine is not a column, and a frame solved on the beam's
+  /// section instead prints numbers that belong to another element. The frame
+  /// carries the sentence so the screen can say it instead of drawing a picture
+  /// of a building nobody designed.
+  final String? refusal;
 
   final FrameModel model;
   final String label;
@@ -183,7 +191,7 @@ BuildingFrame buildBuildingFrame(
         : 'كمرة $lineName من محرك الكمرات',
   );
 
-  FrameSection columnSectionAt(int i, int storey) {
+  FrameSection? columnSectionAt(int i, int storey) {
     final k = building.columns.indexWhere(
       (c) => axis == 'X'
           ? (c.i == i && c.j == lineIndex)
@@ -201,15 +209,34 @@ BuildingFrame buildBuildingFrame(
         }
       }
     }
-    return beamSection;
+    // Not the beam's section: an element that is not the one the frame is
+    // about is worse than no element, because the numbers still come out.
+    return null;
   }
 
   final columnSections = <List<FrameSection>>[];
+  final missingColumns = <String>[];
   for (var f = 0; f < floors; f++) {
-    columnSections.add([
-      for (var i = 0; i < xs.length; i++) columnSectionAt(i, f + 1),
-    ]);
+    final row = <FrameSection>[];
+    for (var i = 0; i < xs.length; i++) {
+      final sec = columnSectionAt(i, f + 1);
+      if (sec == null) {
+        missingColumns.add('C${i + 1}-${f + 1}');
+        // The model still has to be built so the frame can be reported as
+        // refused rather than crash; the refusal is what the screen reads.
+        row.add(beamSection);
+      } else {
+        row.add(sec);
+      }
+    }
+    columnSections.add(row);
   }
+  final refusal = missingColumns.isEmpty
+      ? null
+      : 'the column section is not computed for '
+            '${missingColumns.take(3).join(', ')}'
+            '${missingColumns.length > 3 ? ' and ${missingColumns.length - 3} more' : ''}'
+            ': the frame is not solved on another element\'s section';
 
   // --- the frame ------------------------------------------------------------
   final nodes = <FrameNode>[];
@@ -304,6 +331,7 @@ BuildingFrame buildBuildingFrame(
     bays: List<double>.unmodifiable(spans),
     columnSections: columnSections,
     beamSection: beamSection,
+    refusal: refusal,
   );
 }
 

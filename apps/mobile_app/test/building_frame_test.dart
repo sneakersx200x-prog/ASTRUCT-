@@ -100,6 +100,21 @@ void main() {
     );
   });
 
+  test('a frame with no column section is refused, not solved on the beam', () {
+    // The column engine needs the two grades. With none there is no column
+    // section, and the frame used to fall back to the beam's - 250 x 700
+    // standing where the column is - and print numbers for it.
+    AppState.instance.project!.setValue('slab', 'fcu', null);
+    AppState.instance.project!.setValue('slab', 'fy', null);
+    final f = buildBuildingFrame(building, axis: 'X', lineIndex: 0);
+    expect(f.refusal, isNotNull);
+    expect(f.refusal, contains('column section is not computed'));
+    // And with the grades it is not refused.
+    AppState.instance.project!.setValue('slab', 'fcu', 30.0);
+    AppState.instance.project!.setValue('slab', 'fy', 400.0);
+    expect(buildBuildingFrame(building, axis: 'X', lineIndex: 0).refusal, isNull);
+  });
+
   test(
     'the base is fixed: a fixed base carries a moment, a pinned one does not',
     () {

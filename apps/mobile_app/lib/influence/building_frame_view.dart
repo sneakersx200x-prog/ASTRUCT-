@@ -245,12 +245,22 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
             ),
           ),
           const SizedBox(height: 4),
+          // A refused frame says why, in place of the line that would describe
+          // the sections it does not have. The numbers below are still drawn -
+          // they are what the frame solved - so the sentence is what keeps them
+          // from reading as a building.
           Text(
-            'المقاطع من محركي التصميم، لا من رقم مكتوب هنا: '
-            'الأعمدة \u2066${_columnSectionsText(bf)}\u2069 مم، '
-            'والكمرات \u2066${bf.beamSection.label}\u2069 مم '
-            'لخط \u2066${_axis == 'X' ? 'X' : 'Y'}${line + 1}\u2069 من محرك الكمرات.',
-            style: TextStyle(color: p.textSecondary, fontSize: 10, height: lineHeight(1.4)),
+            bf.refusal != null
+                ? 'الإطار مش محلول: ${bf.refusal}'
+                : 'المقاطع من محركي التصميم، لا من رقم مكتوب هنا: '
+                      'الأعمدة \u2066${_columnSectionsText(bf)}\u2069 مم، '
+                      'والكمرات \u2066${bf.beamSection.label}\u2069 مم '
+                      'لخط \u2066${_axis == 'X' ? 'X' : 'Y'}${line + 1}\u2069 من محرك الكمرات.',
+            style: TextStyle(
+              color: bf.refusal != null ? p.review : p.textSecondary,
+              fontSize: 10,
+              height: lineHeight(1.4),
+            ),
           ),
         ]),
         _card(p, [
