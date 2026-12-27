@@ -519,7 +519,7 @@ const Map<String, String> _ar = {
   'table (6-2-a): below one on every printed row. The note in the code on where the remainder goes is not read in this app, so this screen does not say.': 'جدول (6-2-a): أقل من واحد في كل سطر مطبوع. الملاحظة اللي في الكود عن مصير الباقي مش متقرأة في التطبيق ده، فالشاشة مش بتقول حاجة عنها.',
   'table (6-2-b): exactly one, the whole load on the two directions':
       'جدول (6-2-b): واحد بالظبط، الحمل كله على الاتجاهين',
-  'A complete flange with a live load above 5 kN/m² has no printed alpha and beta: the code sends it to table (6-3), which is the flat slab thickness table. That panel is refused rather than distributed with (6-2-a).': 'الشفة الكاملة مع حمل حي أعلى من 5 كN/م² ملهاش ألفا وبيتا مطبوعة: الكود بيحولها لجدول (6-3)، اللي هو جدول سمك البلاطة المسطحة. البلاطة دي بتترفض ومش بتتوزع بجدول (6-2-a).',
+  'A complete flange with a live load above 5 kN/m² takes alpha and beta from table 3-6, which the note above the table on printed 6-9 names. This app does not carry table 3-6, so the panel is refused rather than distributed with the table for 5 kN/m² or less.': 'الشفة الكاملة مع حمل حي أعلى من 5 كN/م² بتاخد ألفا وبيتا من جدول (٣-٦)، والملاحظة اللي فوق الجدول على المطبوع ٦-٩ بتسمّيه. والتطبيق مش شايل جدول (٣-٦)، فالبلاطة بتترفض بدل ما تتوزع بجدول 5 كN/م² أو أقل.',
   'not a design: the review above says why, and the spacing this row would print is the minimum fallback': 'مش تصميم: المراجعة اللي فوق بتقول السبب، والمسافة اللي السطر ده بيطبعها هي أقصى مسافة يسمح بها الحد الأدنى للحديد، مش مسافة مصممة.',
   // The bar schedule's refusal: the one page whose output is cut from, and the
   // names of the inputs it refuses to print without.

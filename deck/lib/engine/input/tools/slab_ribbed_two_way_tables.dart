@@ -6,19 +6,20 @@
 /// Their sum is therefore not one by construction, and a table whose rows sum
 /// below one is not missing anything.
 ///
-/// Table (6-2-a), p.6-9: solid slabs on walls and two-way ribbed slabs whose
-/// **compression flange is complete**. The page prints it (أ-٢-٦), which in the
-/// print's mirror numbering reads 6-2-a. The rows sum 0.792 at r = 1.0 rising
-/// to 0.902 at r = 2.0.
+/// The first table, printed 6-9: solid slabs on walls and two-way ribbed slabs
+/// whose **compression flange is complete**. The page prints its number as
+/// «جدول (٦-١)» - the chapter's first table, not (أ-٢-٦) and not 6-2-a, which is
+/// what this file called it before the page was read again. The rows sum 0.792
+/// at r = 1.0 rising to 0.902 at r = 2.0.
 ///
-/// Two cells were read from a scan that carries a smudge: alpha at r = 1.2
-/// (0.543) and beta at r = 1.7 (0.093). They are transcribed as read, and the
-/// r = 1.2 row is also the one the index read as missing a digit. Check them
-/// against a cleaner copy before either is quoted on a sheet.
+/// Every cell was checked against the page on printed 6-9 (PDF 200) and all
+/// twenty-two match: alpha at r = 1.2 is 0.543 and beta at r = 1.7 is 0.093, the
+/// two the scan made doubtful.
 ///
-/// Table (6-2-b), p.6-15: ribbed slabs whose **compression flange is
-/// incomplete**. The rows sum 1.000 exactly, which falls out of the numbers and
-/// is not a rule.
+/// The second table, printed 6-16 (PDF 206): ribbed slabs whose **compression
+/// flange is incomplete**. The rows sum 1.000 exactly, which falls out of the
+/// numbers and is not a rule. Its own printed number has not been read; the
+/// `6-2-b` label below is the app's and goes when someone reads the page.
 ///
 /// The two tables are separate transcriptions of separate printed tables.
 ///
@@ -30,10 +31,10 @@ library;
 
 /// Which flange the slab has, and so which table applies.
 enum CompressionFlange {
-  /// Table (6-2-a) p.6-9. α + β < 1.
+  /// The table printed 6-9, «جدول (٦-١)». α + β < 1.
   complete,
 
-  /// Table (6-2-b) p.6-15. α + β = 1.
+  /// The table printed 6-16. α + β = 1.
   incomplete,
 }
 
@@ -56,16 +57,17 @@ class TwoWayAlphaBeta {
   /// rather than printed. The sheet says so.
   final bool interpolated;
 
-  /// α + β. Below 1 on table (6-2-a), exactly 1 on table (6-2-b).
+  /// α + β. Below 1 on the table printed 6-9, exactly 1 on the one printed
+  /// 6-16.
   double get sum => alpha + beta;
 
   /// The clause the row comes from, for the sheet.
   String get basis => flange == CompressionFlange.complete
-      ? 'Table 6-2-a, p.6-9'
-      : 'Table 6-2-b, p.6-15';
+      ? 'Table 6-1, p.6-9'
+      : 'Table 6-2-b, p.6-16';
 }
 
-/// Table (6-2-a) p.6-9: complete compression flange.
+/// The table printed 6-9: complete compression flange.
 final Map<double, List<double>> kAlphaBetaCompleteFlange = {
   1.0: [0.396, 0.396],
   1.1: [0.473, 0.333],
@@ -80,7 +82,7 @@ final Map<double, List<double>> kAlphaBetaCompleteFlange = {
   2.0: [0.849, 0.053],
 };
 
-/// Table (6-2-b) p.6-15: incomplete compression flange.
+/// The table printed 6-16: incomplete compression flange.
 final Map<double, List<double>> kAlphaBetaIncompleteFlange = {
   1.0: [0.500, 0.500],
   1.1: [0.595, 0.405],

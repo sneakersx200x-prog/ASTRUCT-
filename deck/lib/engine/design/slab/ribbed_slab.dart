@@ -19,11 +19,16 @@
 // goes to table (6-2-b) at any live load. 6-2-1-5-2 p.6-9 is the solid slab
 // clause and is not cited for a ribbed panel.
 //   flange incomplete (type 2)  → table (6-2-b), α + β = 1, at any live load.
-//   flange complete (type 1), live load ≤ 5 kN/m² → table (6-2-a), α + β < 1.
-//   flange complete, live load > 5 kN/m² → the code sends this case to table
-//   (6-3), and table (6-3) is the flat slab's minimum **thickness** table, not
-//   an α/β table. There is no printed α/β for it, so it is refused here rather
-//   than distributed with (6-2-a), which is a different assumption.
+//   flange complete (type 1), live load ≤ 5 kN/m² → the table printed 6-9,
+//   α + β < 1.
+//   flange complete, live load > 5 kN/m² → the note above that table on 6-9
+//   reads «أما في حالة الأحمال الأكبر من 5 كيلو نيوتن/م² فتستخدم قيمة β, α
+//   الموجودة بجدول (٣-٦)»: the page sends the case to **table 3-6**, in
+//   chapter 3. This file used to read that as table (6-3) and then point out
+//   that (6-3) is the flat slab's minimum thickness table - which is true of
+//   6-3 and beside the point, because the page never says 6-3. The chapter-3
+//   table is not carried by this app, so the case is still refused, and the
+//   refusal says why: the coefficients are printed, in a table we do not have.
 import 'dart:math' as math;
 
 import '../../input/tools/development_length.dart';
@@ -244,22 +249,22 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
           'Table (6-2)',
     );
   }
-  // The heavy live load with a complete flange: case (ب)(1) of 6-2-2-3
-  // sends it to table
-  // (6-3), and (6-3) is the flat slab's minimum thickness table. No α/β is
-  // printed for this case, and (6-2-a) is a different assumption.
+  // The heavy live load with a complete flange: the note above the table on 6-9
+  // sends it to table 3-6, and this app does not carry table 3-6. The α/β for
+  // this case is printed - just not here - so the refusal names the table that
+  // would answer it instead of saying no coefficients exist.
   return const RibbedTwoWayBranch(
     clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(1)',
     caseInWords:
         'full compression flange, live load above 5 kN/m\u00b2 \u2192 '
-        'Table (6-3)',
+        'Table 3-6',
     refusal:
-        'The code sends a complete compression flange with a live load above '
-        '5 kN/m² to table (6-3), and table (6-3) is the flat slab minimum '
-        'thickness table, not an α/β table. No α/β values are printed for this '
-        'case, and table (6-2-a) is not used for it: the two rest on different '
-        'assumptions. Design the panel as a flat slab, or state the flange as '
-        'incomplete and use table (6-2-b).',
+        'A complete compression flange with a live load above 5 kN/m² takes its '
+        'alpha and beta from table 3-6: the note above the table on printed 6-9 '
+        'says so in the page\'s own words. This app does not carry table 3-6, so '
+        'the panel is refused rather than distributed with the table for 5 kN/m² '
+        'or less, which is a different load case. Supply table 3-6, or state the '
+        'flange as incomplete and use the table printed 6-16.',
   );
 }
 
