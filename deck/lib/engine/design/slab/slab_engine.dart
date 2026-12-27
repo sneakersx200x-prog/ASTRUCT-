@@ -492,6 +492,32 @@ class SlabInputs {
     return fire > durab ? fire : durab;
   }
 
+  /// The cover requirements that are known, by name: the fire period's and the
+  /// durability exposure's, each only when the project states it.
+  Map<String, double> get knownCoverLegs {
+    final fire = requiredCover;
+    final durab = durabilityCoverMm;
+    return <String, double>{
+      if (fire != null) 'fire': fire,
+      if (durab != null && durab > 0) 'durability': durab,
+    };
+  }
+
+  /// The leg the provided cover falls short of, or null when it meets every
+  /// known one.
+  ///
+  /// A leg the project has not set does not hold this open. The greater of a
+  /// number and an unknown is not a number, so [governingCover] stays null - but
+  /// 20 mm against a fire requirement of 25 mm is short whatever the durability
+  /// cover turns out to be, and saying REVIEW there hides a shortfall behind an
+  /// unanswered question. The two are different answers to different questions.
+  String? get shortCoverLeg {
+    for (final MapEntry<String, double> e in knownCoverLegs.entries) {
+      if (cover < e.value) return e.key;
+    }
+    return null;
+  }
+
   /// The sheet's rho_s (Loads!C19), the fourth term of the minimum-steel MAX.
   /// The fy <= 280 branch uses sl_pm, which is not transcribed, so that branch
   /// returns null and the screen says REVIEW.
@@ -595,21 +621,23 @@ class SlabInputs {
       ),
       Computed(
         'حكم الغطاء | Cover verdict',
-        governingCover == null
-            ? 'REVIEW'
-            : (cover >= governingCover!
-                  ? 'PASS'
-                  : 'FAIL  $cover < ${governingCover!.toStringAsFixed(0)}'),
+        shortCoverLeg != null
+            ? 'FAIL  $cover < ${knownCoverLegs[shortCoverLeg]!.toStringAsFixed(0)}'
+            : (knownCoverLegs.length == 2 ? 'PASS' : 'REVIEW'),
         '',
-        governingCover == null
-            ? 'cover ≥ MAX(durability, fire), one leg unknown'
-            : 'cover ≥ MAX(durability, fire)',
-        governingCover == null
-            ? Verification.review
-            : Verification.codeVerified,
-        governingCover == null
-            ? 'حكم الغطاء موقوف: الغطاء للدوام غير محدد | the cover verdict is held open because the durability cover is not set'
-            : 'Slabs!M13; the comparison is cover against the greater of Tables 2-1 to 2-3 and Table 2-25, cl 2-4-4-3-2-1',
+        shortCoverLeg != null
+            ? 'cover ≥ the $shortCoverLeg requirement'
+            : (knownCoverLegs.length == 2
+                  ? 'cover ≥ MAX(durability, fire)'
+                  : 'cover ≥ MAX(durability, fire), one leg unknown'),
+        shortCoverLeg != null || knownCoverLegs.length == 2
+            ? Verification.codeVerified
+            : Verification.review,
+        shortCoverLeg != null
+            ? 'the cover provided is short of the $shortCoverLeg requirement, and the other leg cannot make it up: MAX takes the greater of the two'
+            : (knownCoverLegs.length == 2
+                  ? 'Slabs!M13; the comparison is cover against the greater of Tables 2-1 to 2-3 and Table 2-25, cl 2-4-4-3-2-1'
+                  : 'the cover verdict is held open because the durability cover is not set'),
       ),
     ];
   }
