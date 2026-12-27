@@ -188,7 +188,7 @@ class SlabReport {
         'works out to at the entered diameter.'),
   );
 
-  pw.Page page(ReportFonts f) {
+  pw.Page page(ReportFonts f, {PdfPageFormat? paper}) {
     final d = doc;
     final flow = <pw.Widget>[
       for (final s in d.sections) ...[
@@ -235,6 +235,7 @@ class SlabReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       minDrawingHeight: 112,
+      paper: paper,
     );
   }
 }
@@ -563,7 +564,7 @@ class _SlabSection {
         top: height - yBottom,
         child: pw.Container(
           width: 0.5,
-          height: (yBottom - m.y0) + 14,
+          height: (yBottom - m.y0) + 18,
           color: DrawingPalette.ink,
         ),
       ),
@@ -587,7 +588,7 @@ class _SlabSection {
       ),
       pw.Positioned(
         left: m.x0 + 2,
-        top: _top(m.y0, height) + 14,
+        top: _top(m.y0, height) + 18,
         child: _label(
           '${docTr(lang, 'cover')} ${cover.toStringAsFixed(0)}',
           small,

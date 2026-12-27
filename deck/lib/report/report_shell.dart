@@ -264,6 +264,12 @@ class ReportShell {
     int sheetNumber = 1,
     int sheetCount = 1,
     double? minDrawingHeight,
+
+    /// The paper this sheet is printed on. A4 unless the sheet asks for
+    /// another size: the page box is a parameter, not a fact about the
+    /// drawing, and a drawing that has to prove it survives a bigger sheet
+    /// cannot do it through a constant.
+    PdfPageFormat? paper,
   }) => _fixedPage(
     f: f,
     lang: lang,
@@ -284,6 +290,7 @@ class ReportShell {
     // The writer's floor travels with the page: without this line the shell
     // took its own default and every writer's number was ignored.
     minDrawingHeight: minDrawingHeight,
+    paper: paper,
   );
 
   static pw.Page _fixedPage({
@@ -318,7 +325,14 @@ class ReportShell {
     /// that draws must hand its own number in and the shell refuses to build
     /// one that does not.
     double? minDrawingHeight,
+
+    /// The paper. Everything the shell places - the title block, the meta
+    /// strip, the flow's limit, the footer - is measured against this box, so
+    /// a sheet on another size is the same sheet on another size.
+    PdfPageFormat? paper,
   }) {
+    final paperW = paper?.width ?? pageWidth;
+    final paperH = paper?.height ?? pageHeight;
     // One sheet is one page, in both languages, always.
     //
     // A flowing page here let a sheet run onto a second page whenever its
@@ -334,7 +348,7 @@ class ReportShell {
     // painted outside the page box - which is what `pw.Page` silently does to
     // whatever runs past the foot.
     return pw.Page(
-      pageFormat: PdfPageFormat.a4,
+      pageFormat: paper ?? PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(
         sideMargin,
         topMargin,
@@ -350,7 +364,7 @@ class ReportShell {
         double heightOf(pw.Widget w) {
           w.layout(
             ctx,
-            pw.BoxConstraints(maxWidth: pageWidth - sideMargin * 2),
+            pw.BoxConstraints(maxWidth: paperW - sideMargin * 2),
           );
           return w.box!.height;
         }
@@ -385,7 +399,7 @@ class ReportShell {
                 lang,
                 _cap(note),
                 _style(f, lang, 6.4, color: muted),
-                maxWidth: pageWidth - sideMargin * 2,
+                maxWidth: paperW - sideMargin * 2,
               ),
             ) +
             footerReserve +
@@ -398,7 +412,7 @@ class ReportShell {
                         documentTitle,
                       )
                 : 0);
-        final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
+        final flowLimit = paperH - topMargin - bottomMargin - fixed;
 
         return pw.Stack(
           children: [
@@ -488,7 +502,7 @@ class ReportShell {
                           lang,
                           _cap(note),
                           _style(f, lang, 6.4, color: muted),
-                          maxWidth: pageWidth - sideMargin * 2,
+                          maxWidth: paperW - sideMargin * 2,
                         )
                       : _Measured(
                           'note',
@@ -500,7 +514,7 @@ class ReportShell {
                             lang,
                             _cap(note),
                             _style(f, lang, 6.4, color: muted),
-                            maxWidth: pageWidth - sideMargin * 2,
+                            maxWidth: paperW - sideMargin * 2,
                           ),
                         )),
                   pw.SizedBox(height: footerReserve),

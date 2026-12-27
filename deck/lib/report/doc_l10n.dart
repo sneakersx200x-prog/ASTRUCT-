@@ -228,6 +228,16 @@ const Map<String, String> docAr = {
   'PASS · t = {0} ≥ {1} mm ({2})': 'ناجح · t = {0} ≥ {1} mm ({2})',
   'FAIL · t = {0} < {1} mm required ({2})': 'راسب · t = {0} < {1} مم والمطلوب أكتر ({2})',
   '6-2-1-2-1 item 2': '6-2-1-2-1 بند 2',
+  'INFLUENCE LINES': 'خطوط التأثير',
+  'One beam · span {0} m · ordinates per unit load':
+      'كمرة واحدة · بحر {0} م · الإحداثيات لكل وحدة حمل',
+  'Values': 'القيم',
+  '{0} · right of the section': '{0} · يمين القطاع',
+  '{0} · left of the section': '{0} · شمال القطاع',
+  'engine · influence line': 'المحرك · خط التأثير',
+  'Influence lines': 'خطوط التأثير',
+  'Every line of the set over the span, drawn to the scale printed beside it, with the value at the peak written on the line it belongs to. The ordinates are per unit load; the table carries the same numbers.':
+      'كل خط في المجموعة على البحر، مرسوم بالمقياس المكتوب جنبه، وقيمة القمة مكتوبة على الخط اللي بتخصه. الإحداثيات لكل وحدة حمل؛ والجدول فيه نفس الأرقام.',
   'cl. {0}': 'بند {0}',
   'cl. {0}, p. {1}': 'بند {0}، ص. {1}',
   '{0}, p. {1}': '{0}، ص. {1}',

@@ -1,10 +1,14 @@
 import 'dart:typed_data';
 
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../engine/design/frame/beam_model.dart';
+import '../engine/design/frame/influence_line.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
 import 'report_fonts.dart';
+import 'influence_report.dart';
 import 'slab_report.dart';
 
 /// Turning a writer's page into a file.
@@ -27,6 +31,9 @@ class ReportBuild {
     bool isDemo = false,
     DateTime? date,
     bool compress = true,
+
+    /// The paper the sheet is printed on; A4 when it is not named.
+    PdfPageFormat? paper,
   }) async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
@@ -46,7 +53,48 @@ class ReportBuild {
         revision: revision,
         isDemo: isDemo,
         date: date,
-      ).page(f),
+      ).page(f, paper: paper),
+    );
+    return doc.save();
+  }
+
+  /// The combined sheet: every influence line of one beam drawn over its span,
+  /// with the values the lines were drawn from in a table under them.
+  static Future<Uint8List> influenceSheet({
+    required String lang,
+    required Project project,
+    required BeamModel model,
+    required InfluenceSet set,
+    double? sectionX,
+    String member = 'Influence lines',
+    String revision = 'A',
+    bool isDemo = false,
+    DateTime? date,
+    bool compress = true,
+
+    /// The paper the sheet is printed on; A4 when it is not named.
+    PdfPageFormat? paper,
+  }) async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(
+      compress: compress,
+      title: '$member — ${project.name}',
+      author: 'ASTRUCT',
+      creator: 'ASTRUCT',
+      producer: 'ASTRUCT',
+    );
+    doc.addPage(
+      InfluenceReport(
+        lang: lang,
+        project: project,
+        model: model,
+        set: set,
+        sectionX: sectionX,
+        member: member,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ).page(f, paper: paper),
     );
     return doc.save();
   }
