@@ -1981,7 +1981,10 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-7-3-2-1',
           page: 'p.136',
-          printed: 'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
+          printed: pickText(
+            'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
+            'T₁ ≤ 4T_C or T₁ ≤ 2.0 s',
+          ),
           message:
               pickText(
             'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
@@ -2001,9 +2004,12 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'lambda',
-        'λ = ${_n(lambda, 2)} — T₁ ${_n(t1, 4)} ث '
+        pickText(
+            'λ = ${_n(lambda, 2)} — T₁ ${_n(t1, 4)} ث '
             '${lambda == 0.85 ? "≤" : ">"} 2T_C = ${_n(2 * factors.tc, 3)} ث '
             'وعدد الأدوار $storeyCount (8-7-3-2-2 p.137)',
+            'λ = ${_n(lambda, 2)} - T₁ ${_n(t1, 4)} s ${lambda == 0.85 ? "≤" : ">"} 2T_C = ${_n(2 * factors.tc, 3)} s, and the storey count is $storeyCount (8-7-3-2-2 p.137)',
+          ),
         clause: '8-7-3-2-2',
         page: 'p.137',
       ),
@@ -2028,8 +2034,11 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'weight',
-        'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} ك.ن — ψ_EI = ${_n(psi, 2)} '
+        pickText(
+            'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} ك.ن — ψ_EI = ${_n(psi, 2)} '
             '(جدول 8-7 p.134)',
+            'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} kN - ψ_EI = ${_n(psi, 2)} (table 8-7 p.134)',
+          ),
         clause: '8-7-1',
         page: 'p.134',
       ),
@@ -2443,8 +2452,11 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         't1',
-        'T₁ = ${_n(t1, 4)} ث — ${i.periodSource == PeriodSource.codeFormula ? "المعادلة (B-1): C_t ${_n(ct, 3)} × H^0.75" : "من التحليل، بسقف 1.2 × (B-1) = ${_n(1.2 * codeT, 4)} ث"} '
+        pickText(
+            'T₁ = ${_n(t1, 4)} ث — ${i.periodSource == PeriodSource.codeFormula ? "المعادلة (B-1): C_t ${_n(ct, 3)} × H^0.75" : "من التحليل، بسقف 1.2 × (B-1) = ${_n(1.2 * codeT, 4)} ث"} '
             '(ملحق 8-ب p.156)',
+            'T₁ = ${_n(t1, 4)} s - ${i.periodSource == PeriodSource.codeFormula ? "equation (B-1)" : "from the analysis"} (annex 8-B p.156)',
+          ),
         clause: '8-b-2',
         page: 'p.156',
       ),
