@@ -964,9 +964,16 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         c.verdict == CheckVerdict.notApplicable,
   );
   // W is the total factored load per unit area, and it is the engineer's: the
-  // dead and live loads entered, with the app's own factors. The static moment
-  // and the punching force both come from it.
-  final w = (dead ?? 0) * 1.4 + (live ?? 0) * 1.6 + input.selfWeightKnm2 * 1.4;
+  // dead and live loads he entered, with the app's own factors. It is null when
+  // either load is not entered, and it used to be `(dead ?? 0) * 1.4 +
+  // (live ?? 0) * 1.6 + self-weight` - which turned a missing live load into
+  // 1.4 dead alone. The static moment is gated on the six conditions, so it
+  // never saw the zeroed W; the punching force did, because it is derived from W
+  // when no reaction is entered, and a slab with no live load passed a punching
+  // check on the dead load and its own weight.
+  final double? w = (dead == null || live == null)
+      ? null
+      : dead * 1.4 + live * 1.6 + input.selfWeightKnm2 * 1.4;
   double? momentX;
   double? momentY;
   if (!conditionsMet) {
@@ -981,12 +988,15 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       ),
     );
   } else {
+    // Every condition passed, and condition 3 is live against dead: both loads
+    // are entered here, so W exists.
+    final double wPanel = w!;
     final l2x = input.spanYM;
     final l2y = input.spanXM;
     final l1x = input.spanXM - 2 * input.columnXmm / 3000;
     final l1y = input.spanYM - 2 * input.columnYmm / 3000;
-    momentX = w * l2x / 8 * l1x * l1x;
-    momentY = w * l2y / 8 * l1y * l1y;
+    momentX = wPanel * l2x / 8 * l1x * l1x;
+    momentY = wPanel * l2y / 8 * l1y * l1y;
     checks.add(
       _check(
         name: 'static moment',
@@ -1000,7 +1010,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           'L2 and W and leaves D, so that is the app\'s reading of an undefined '
           'symbol, not a printed definition. It is a computed value, not a '
           'check: the check on it is the steel below',
-          [w.toStringAsFixed(2)],
+          [wPanel.toStringAsFixed(2)],
         ),
       ),
     );
@@ -1267,8 +1277,13 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     // the panel's own factored load over the tributary of an interior column,
     // which is the panel: L1 x L2. An edge or corner column's tributary depends
     // on the layout around it and is not guessed here.
-    final derivedReactionKn = (w > 0 && input.spanXM > 0 && input.spanYM > 0)
-        ? w * input.spanXM * input.spanYM * input.columnTributaryFraction
+    // A derived demand needs a load to derive it from: with either load missing
+    // W is null, the derived force is zero, and the row below says it is not
+    // computed instead of comparing a capacity with a number the app made up.
+    final double? wNow = w;
+    final derivedReactionKn =
+        (wNow != null && wNow > 0 && input.spanXM > 0 && input.spanYM > 0)
+        ? wNow * input.spanXM * input.spanYM * input.columnTributaryFraction
         : 0.0;
     final qupKn = input.columnReactionKn > 0
         ? input.columnReactionKn
@@ -1323,7 +1338,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
                   'tributary of this column - against the punching capacity of '
                   'the perimeter at d = {2} mm',
                   [
-                    w.toStringAsFixed(2),
+                    w!.toStringAsFixed(2),
                     input.columnTributaryFraction == 1.0
                         ? 'the whole'
                         : input.columnTributaryFraction == 0.5
