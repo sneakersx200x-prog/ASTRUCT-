@@ -302,6 +302,7 @@ class FootingInput {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
+    this.momentsEntered = true,
   });
 
   final String code;
@@ -313,6 +314,15 @@ class FootingInput {
   final double mxKNm;
   final double myKNm;
   final int dowelCount;
+
+  /// Whether the two moments above are numbers somebody has, or the zero a
+  /// missing one leaves behind.
+  ///
+  /// Zero is a moment: a footing designed on zero moment and one designed on a
+  /// moment nobody supplied come out at the same size, and only one of them is
+  /// a design. A row built from the model says which it is, and the list this
+  /// replaces could not say it at all.
+  final bool momentsEntered;
 }
 
 /// One designed footing: the row of the sheet.
@@ -604,6 +614,16 @@ class FootingResult {
   final double maxGrossPressure;
   final double minGrossPressure;
   final double utilisation;
+
+  /// The sentence this row is read with when the two moments behind it were
+  /// never entered, or null when they were.
+  ///
+  /// The size, the bearing pressure and the utilisation all follow from the
+  /// eccentricity, which follows from the moments. On zeroes they come out as
+  /// a footing sized for a column carrying no moment, and that number reads as
+  /// a design. It is not one: the row says so, and [FootingsDesign.worstUtilisation]
+  /// does not let it govern.
+  String? momentsNotComputed;
   final double availableEmbedmentMm;
   final double dowelCompressionMm;
   final double dowelTensionMm;
@@ -787,8 +807,23 @@ class FootingsDesign {
       results.fold(0.0, (s, r) => s + r.excavationM3);
   double get maxThicknessMm =>
       results.isEmpty ? 0 : results.map((r) => r.thicknessMm).reduce(math.max);
-  double get worstUtilisation =>
-      results.isEmpty ? 0 : results.map((r) => r.utilisation).reduce(math.max);
+
+  /// The highest utilisation of the rows that have one. A row whose moments
+  /// were never entered has no utilisation to compare - it carries the sentence
+  /// instead - so it cannot govern the family.
+  double get worstUtilisation {
+    final computed = [
+      for (final r in results)
+        if (r.momentsNotComputed == null) r.utilisation,
+    ];
+    return computed.isEmpty ? 0 : computed.reduce(math.max);
+  }
+
+  /// The rows that are not a design, by code, with the reason they are not.
+  List<(String, String)> get notComputed => [
+    for (final r in results)
+      if (r.momentsNotComputed != null) (r.code, r.momentsNotComputed!),
+  ];
 
   /// The design, iterated until the thickness it adopts stops moving.
   ///
@@ -801,7 +836,15 @@ class FootingsDesign {
   /// pass adopted until two passes agree, and [FootingResult.netAllowableSheet]
   /// keeps the sheet's own single-pass number beside it for the comparison.
   FootingResult _design(FootingInput f) {
-    if (!config.iterateSizing) return _designAt(f, config.assumedThicknessM);
+    if (!config.iterateSizing) {
+      final r = _designAt(f, config.assumedThicknessM);
+      if (!f.momentsEntered) {
+        r.momentsNotComputed =
+            'not computed: the moments are not entered, so the eccentricity '
+            'this footing is sized on does not exist';
+      }
+      return r;
+    }
     var thicknessM = config.assumedThicknessM;
     var result = _designAt(f, thicknessM);
     var passes = 1;
@@ -813,6 +856,11 @@ class FootingsDesign {
       passes++;
     }
     result.sizingPasses = passes;
+    if (!f.momentsEntered) {
+      result.momentsNotComputed =
+          'not computed: the moments are not entered, so the eccentricity this '
+          'footing is sized on does not exist';
+    }
     return result;
   }
 
@@ -1721,7 +1769,8 @@ FootingsDesign footingsForModel(
       skipped.add(
         FootingSkipped(
           column: name,
-          reason: 'the column has no design rows: its design was refused or '
+          reason:
+              'the column has no design rows: its design was refused or '
               'never ran',
         ),
       );
@@ -1735,7 +1784,8 @@ FootingsDesign footingsForModel(
       skipped.add(
         FootingSkipped(
           column: name,
-          reason: 'the column\'s sizing loop did not settle in '
+          reason:
+              'the column\'s sizing loop did not settle in '
               '${ground.settlePasses} passes, so the load it carries is short',
         ),
       );
