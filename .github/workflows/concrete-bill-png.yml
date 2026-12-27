@@ -1,0 +1,59 @@
+name: Concrete bill PNG
+
+# The bill's table as a picture, from the widget the screen mounts - not a
+# drawing of it, and not a hand-typed sheet. This workflow is a picture taker,
+# never a gate: the gate is Analyze, which runs on its own file and its own
+# triggers, and nothing here can hold a branch.
+#
+# It fires on a push to deck/quantities-layer only, and on demand. The test it
+# runs writes build/concrete-bill.png and prints the picture's hash; the same
+# test fails if that hash no longer matches test/widgets/concrete_bill_table.hash,
+# so a table that changed cannot arrive with a picture of the table before it.
+
+on:
+  push:
+    branches: ['deck/quantities-layer']
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: concrete-bill-png-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  picture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deck
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: dependencies
+        run: flutter pub get
+      # The test font draws boxes: Arabic needs a face that has the letters.
+      - name: the Arabic face
+        run: |
+          set -euo pipefail
+          curl -sSLo test/widgets/NotoNaskhArabic-Regular.ttf \
+            https://github.com/notofonts/arabic/raw/main/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Regular.ttf
+          ls -l test/widgets/NotoNaskhArabic-Regular.ttf
+      - name: the picture
+        run: |
+          set -euo pipefail
+          flutter test test/widgets/concrete_bill_table_png_test.dart --reporter expanded | tee picture.txt
+          grep 'picture hash' picture.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: concrete-bill-png
+          path: deck/build/concrete-bill.png
+          if-no-files-found: error

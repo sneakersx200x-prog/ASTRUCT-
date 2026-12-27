@@ -1,0 +1,158 @@
+// The bill's concrete table, member by member, with the steel lines that put the
+// sheet's own measure beside the execution one.
+//
+// The screen mounts this; it computes nothing. Every number here comes from the
+// engine - the parts from `ConcreteQuantities`, the rows from `concrete_rows.dart`,
+// the steel lines from the board - so the picture and the printed bill cannot
+// disagree.
+import 'package:flutter/material.dart';
+
+import '../engine/design/quantities/concrete_quantities.dart';
+import '../engine/design/quantities/concrete_rows.dart';
+import '../engine/design/quantities/quantity_board.dart';
+import '../engine/input/text/l10n.dart';
+
+class ConcreteBillTable extends StatelessWidget {
+  const ConcreteBillTable({
+    super.key,
+    required this.board,
+    required this.rows,
+    this.fontFamily,
+    this.width = 880,
+  });
+
+  final QuantityBoard board;
+  final List<ConcreteRow> rows;
+  final String? fontFamily;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 13,
+      color: Colors.black,
+      height: 1.35,
+    );
+    final head = base.copyWith(fontWeight: FontWeight.bold, fontSize: 13.5);
+    final bold = base.copyWith(fontWeight: FontWeight.bold);
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        width: width,
+        color: Colors.white,
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tr('Concrete, member by member'),
+              style: head.copyWith(fontSize: 17),
+              textAlign: TextAlign.right,
+            ),
+            const SizedBox(height: 10),
+            _headRow(head),
+            const Divider(height: 1, color: Colors.black),
+            for (final part in board.concrete.parts) ..._part(base, bold, part),
+            const SizedBox(height: 18),
+            Text(
+              tr("Steel, with the sheet's own measure"),
+              style: head.copyWith(fontSize: 17),
+              textAlign: TextAlign.right,
+            ),
+            const SizedBox(height: 10),
+            _steelHead(head),
+            const Divider(height: 1, color: Colors.black),
+            for (final line in board.sectionById('steel')!.lines)
+              _steelRow(base, bold, line),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _part(TextStyle base, TextStyle bold, ConcretePart part) {
+    final mine = rows.where((r) => r.partId == part.id).toList();
+    return [
+      if (mine.isEmpty)
+        _row(base, [
+          part.label,
+          '',
+          '',
+          '',
+          '',
+          part.volumeM3 == null ? '—' : part.volumeM3!.toStringAsFixed(3),
+        ], bold: true)
+      else ...[
+        _row(bold, [
+          part.label,
+          '',
+          '',
+          '',
+          '',
+          part.volumeM3 == null ? '—' : part.volumeM3!.toStringAsFixed(3),
+        ]),
+        for (final r in mine)
+          _row(base, [
+            '',
+            r.member,
+            r.section,
+            r.lengthM != null
+                ? '${r.lengthM!.toStringAsFixed(2)} m'
+                : (r.areaM2 != null
+                      ? '${r.areaM2!.toStringAsFixed(2)} m2'
+                      : ''),
+            '×${r.count}',
+            r.volumeM3.toStringAsFixed(3),
+          ]),
+      ],
+    ];
+  }
+
+  Widget _steelRow(TextStyle base, TextStyle bold, QuantityLine line) {
+    final style = line.isTotal ? bold : (line.isComparison ? base.copyWith(color: const Color(0xFF444444)) : base);
+    return _row(style, [
+      line.label,
+      line.missing ?? '',
+      '',
+      '',
+      '',
+      line.amount == null ? '—' : line.amount!.toStringAsFixed(1),
+    ]);
+  }
+
+  Widget _headRow(TextStyle style) => _row(style, [
+    tr('Item'),
+    tr('Member'),
+    tr('Section'),
+    tr('Length / area'),
+    tr('Count'),
+    tr('Volume m3'),
+  ]);
+
+  Widget _steelHead(TextStyle style) => _row(style, [
+    tr('Item'),
+    '',
+    '',
+    '',
+    '',
+    tr('Weight kg'),
+  ]);
+
+  Widget _row(TextStyle style, List<String> cells, {bool bold = false}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 22, child: Text(cells[0], style: style)),
+        Expanded(flex: 34, child: Text(cells[1], style: style)),
+        Expanded(flex: 14, child: Text(cells[2], style: style)),
+        Expanded(flex: 12, child: Text(cells[3], style: style)),
+        Expanded(flex: 6, child: Text(cells[4], style: style)),
+        Expanded(flex: 12, child: Text(cells[5], style: style, textAlign: TextAlign.left)),
+      ],
+    ),
+  );
+}
