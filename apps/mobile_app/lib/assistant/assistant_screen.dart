@@ -745,11 +745,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 ],
               ),
             ),
-          if (e.id.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text(e.id, style: style(9, muted)),
-            ),
         ],
       ),
     );
