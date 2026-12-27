@@ -239,10 +239,14 @@ class _BeamsScreenState extends State<BeamsScreen> {
               BeamVerdict.fail ||
               BeamVerdict.inputBlocked => ElementStatus.fail.colour(context),
             },
+      // The line that has no design, not the first line in the list: the hint
+      // used to describe lines.first, and when that line was designed the
+      // sentence fell through to a default that named the loads - a cause the
+      // engine never gave. A line with a design is not a refusal.
       stateHint: worst == null
           ? (lines.isEmpty
                 ? null
-                : 'not designed: ${beamLineRefusal(model, lines.first) ?? 'the loads are not entered'}.')
+                : _refusalHint(model, lines))
           : '${worst.verdict.en}: ${worst.reason}. '
                 '${failing.isEmpty ? 'All ${verdicts.length} lines pass.' : '${failing.length} of ${verdicts.length} lines ask something; the first is: ${failing.first.reason}.'}',
       tabs: const ['BEAMS', 'CHECKS AND TESTS'],
@@ -429,6 +433,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
       ),
     ];
   }
+}
+
+/// The strip's one sentence for a sheet with no verdict: the reason the
+/// engine gave for the first line that has none.
+String? _refusalHint(BuildingModel model, List<BeamLine> lines) {
+  for (final l in lines) {
+    final why = beamLineRefusal(model, l);
+    if (why != null) return 'not designed: $why.';
+  }
+  return null;
 }
 
 /// A line the engine refused, in the list where it belongs: its name, and the
