@@ -13,7 +13,10 @@
 import '../engine/design/foundation/pile_cap_engine.dart';
 import '../engine/design/seismic/seismic_note_text.dart';
 import '../report/identity.dart';
+import 'dart:math' as math;
+
 import 'dxf_document.dart';
+import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this drawing uses, named as the other writers in this folder name
 // them: the drawer owns the vocabulary and will unify it, so a writer takes the
@@ -44,7 +47,11 @@ class PileCapDxf {
     this.date,
     this.isDemo = true,
     this.plotDenominator = 50,
+    this.language = SheetLanguage.english,
   });
+
+  /// The language the sheet prints in: a parameter, as on every other writer.
+  final SheetLanguage language;
 
   /// The scale the sheet is plotted at, as the denominator: 50 for 1:50. It
   /// decides one thing - whether the bars are drawn one by one or every k-th,
@@ -193,7 +200,8 @@ class PileCapDxf {
     required ({List<double> positions, double pitchMm, int drawnEvery}) along,
   }) {
     final i = design.i;
-    doc.text('PLAN', x: 0, y: w + 340, heightMm: 120, layer: _layerText);
+    doc.text(language.say('PLAN'),
+        x: 0, y: w + 340, heightMm: 120, layer: _layerText);
     doc.rect(0, 0, l, w, layer: _layerOutline);
 
     // The bar mat first, then the piles and the column on top of it: a pile
@@ -250,7 +258,7 @@ class PileCapDxf {
     final i = design.i;
     final t = i.thicknessMm;
     doc.text(
-      'SECTION',
+      language.say('SECTION'),
       x: x,
       y: y + t + 520,
       heightMm: 120,
@@ -341,8 +349,10 @@ class PileCapDxf {
     required ({List<double> positions, double pitchMm, int drawnEvery}) along,
   }) {
     var at = y - design.i.pileDiameterMm - 900;
+    // Collected, because an Arabic block is anchored on its right edge.
+    final rows = <(String, double)>[];
     void row(String s, {double size = 80}) {
-      doc.text(s, x: x, y: at, heightMm: size, layer: _layerText);
+      rows.add((s, size));
       at -= size * 1.8;
     }
 
@@ -350,24 +360,49 @@ class PileCapDxf {
       '$name   ${_whole(l)} x ${_whole(w)} x ${_whole(design.i.thicknessMm)}',
       size: 130,
     );
-    row('PILES: ${design.i.pileCount} Ø${_whole(design.i.pileDiameterMm)}');
-    row(
-      'BARS: ${design.barsX} Ø${_whole(design.i.bottomBarMm)} @ '
-      '${_whole(along.pitchMm)}   (${_drawn(along.positions, along.drawnEvery).length} '
-      'of ${design.barsX} drawn at 1:${_whole(plotDenominator)})',
-    );
-    row('As provided = ${_whole(design.asPerMetre)} mm2/m');
+    row(language.say('PILES: {0} Ø{1}',
+        ['${design.i.pileCount}', _whole(design.i.pileDiameterMm)]));
+    row(language.say(
+        'BARS: {0} Ø{1} @ {2}   ({3} of {4} drawn at 1:{5})', [
+      '${design.barsX}',
+      _whole(design.i.bottomBarMm),
+      _whole(along.pitchMm),
+      '${_drawn(along.positions, along.drawnEvery).length}',
+      '${design.barsX}',
+      _whole(plotDenominator),
+    ]));
+    row(language.say('As provided = {0} mm2/m', [_whole(design.asPerMetre)]));
     // The cover is on the sheet because it is what the mat is set from, and a
     // cap drawn without it is a cap whose steel has no stated depth.
-    row('COVER: ${_whole(design.i.coverMm)} mm');
-    row(
-      'COLUMN: ${_whole(design.i.columnXMm)} x ${_whole(design.i.columnYMm)}',
-    );
+    row(language.say('COVER: {0} mm', [_whole(design.i.coverMm)]));
+    row(language.say('COLUMN: {0} x {1}',
+        [_whole(design.i.columnXMm), _whole(design.i.columnYMm)]));
     // The same sentence the screen carries: the cap's numbers were not checked
     // against a seismic action, because none reached them.
     at -= 40;
-    for (final line in seismicNoteLines()) {
+    for (final line in seismicNoteLines(
+      maxChars: language == SheetLanguage.arabic ? 40 : 46,
+      lang: language == SheetLanguage.arabic ? 'ar' : 'en',
+    )) {
       row(line, size: 55);
+    }
+
+    final arabic = language == SheetLanguage.arabic;
+    final width = rows.fold<double>(
+      0,
+      (w, r) => math.max(w, r.$1.length * r.$2 * 0.7),
+    );
+    var pen = y - design.i.pileDiameterMm - 900;
+    for (final (text, size) in rows) {
+      doc.text(
+        text,
+        x: arabic ? x + width : x,
+        y: pen,
+        heightMm: size,
+        layer: _layerText,
+        align: arabic ? DxfAlign.right : DxfAlign.left,
+      );
+      pen -= size * 1.8;
     }
     return at;
   }
@@ -376,14 +411,14 @@ class PileCapDxf {
     final y = at;
     doc.line(0, y, width, y, layer: _layerTitle);
     doc.text(
-      'PILE CAP $name   PLAN AND SECTION   (mm)',
+      language.say('PILE CAP {0}   PLAN AND SECTION   (mm)', [name]),
       x: 0,
       y: y - 300,
       heightMm: 150,
       layer: _layerTitle,
     );
     doc.text(
-      'Project: $projectName',
+      language.say('Project: {0}', [projectName]),
       x: 0,
       y: y - 480,
       heightMm: 90,
@@ -395,7 +430,7 @@ class PileCapDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp',
+      language.say('Rev {0}   {1}', [revision, stamp]),
       x: 0,
       y: y - 620,
       heightMm: 75,

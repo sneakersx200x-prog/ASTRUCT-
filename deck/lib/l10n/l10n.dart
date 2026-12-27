@@ -1861,6 +1861,15 @@ const Map<String, String> _ar = {
   // are already in this file for the walls' rows; these are the four headers,
   // the word for a row with no number, and the steel line.
   'MARK': 'العلامة',
+  // The pile cap's rows.
+  'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
+  'BARS: {0} Ø{1} @ {2}   ({3} of {4} drawn at 1:{5})':
+      'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} مرسومة على 1:{5})',
+  'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',
+  'COVER: {0} mm': 'الغطاء: {0} mm',
+  'COLUMN: {0} x {1}': 'العمود: {0} × {1}',
+  'PILE CAP {0}   PLAN AND SECTION   (mm)':
+      'قاعدة خازوق {0}   مسقط وقطاع   (mm)',
   'The two columns are set out from the grid on {0}.':
       'العمودين متحددين من الشبكة على اللوحة {0}.',
   'This design carries the vertical loads alone because the seismic module is built but not yet connected to the calculation, so the seismic case has to be checked separately until it is.':

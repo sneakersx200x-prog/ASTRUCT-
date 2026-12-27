@@ -12,6 +12,8 @@ import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/dxf/combined_footing_dxf.dart';
+import 'package:astruct/dxf/pile_cap_dxf.dart';
+import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 
 import '../engine/stair_project_test_support.dart';
@@ -176,6 +178,8 @@ void main() {
     RegExp(r'^As = '), // symbols and numbers, no English word
     RegExp(r'^Lc = '),
     RegExp(r'^CF1'), // the footing's marks
+    RegExp(r'^PC1'), // the cap's mark and its dimensions
+    RegExp(r'^ECP 203-2025   ASTRUCT$'), // the code and the app's name
     RegExp(r'^COMBINED FOOTING CF1$'), // the view's label: the mark
     RegExp(r'^COMBINED FOOTING DETAILS$'), // the plate's title, data
     RegExp(r'^S-06-combined-footing$'),
@@ -293,6 +297,24 @@ void main() {
     return readDxf(composer.build().toDxf()).texts;
   }
 
+
+  /// The pile cap's drawing, which has no plate of the set yet (S-05 is refused
+  /// until its top mesh has bars) but is printed on the sheet it is called onto.
+  List<DxfText> arabicPileCapDrawing() {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    return readDxf(
+      PileCapDxf(
+        design: design,
+        name: 'PC1',
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+        language: SheetLanguage.arabic,
+      ).build().toDxf(),
+    ).texts;
+  }
+
   /// The English on one Arabic plate against its baseline: a line added fails,
   /// a line that has been translated fails too, so the list can only shrink.
   void holdToBaseline(List<DxfText> texts, String baselinePath) {
@@ -363,5 +385,11 @@ void main() {
       () {
     holdToBaseline(arabicFootingPlate(),
         'test/dxf/plate_arabic_baseline_footing.txt');
+  });
+
+  test('the Arabic pile cap drawing carries no English the allowlist does not name',
+      () {
+    holdToBaseline(arabicPileCapDrawing(),
+        'test/dxf/plate_arabic_baseline_pilecap.txt');
   });
 }
