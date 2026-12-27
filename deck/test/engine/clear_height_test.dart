@@ -36,7 +36,22 @@ void main() {
     });
   });
 
-  group('a joint the frame did not solve', () {
+  group('a column at the same joint', () {
+    test('3.50 m storey over a 650 mm joint is 2.85 m clear', () {
+      // The frame's own figure for this joint: 3.50 - 0.65 = 2.85. If this
+      // function answers anything else, the frame and the column disagree about
+      // the same height and the difference is real, not rounding.
+      final r = wallClearHeightAtJoint(
+        storeyHeightM: 3.5,
+        jointCode: 'C1',
+        depthMmByJoint: const <String, double>{'C1': 650},
+      );
+      expect(r.metres, closeTo(2.85, 1e-9));
+      expect(r.known, isTrue);
+    });
+  });
+
+  group('a joint the frame did not analyse', () {
     test('has no clear height, and is not the full storey', () {
       // C1 is solved at 600 mm; C2 is not in the map at all. The old
       // building-wide 700 mm would have given 2.30 m, and a zero-depth beam
@@ -47,7 +62,7 @@ void main() {
         depthMmByJoint: const <String, double>{'C1': 600},
       );
       expect(r.metres, isNull);
-      expect(r.missing, <ClearHeightMissing>[ClearHeightMissing.jointNotInMap]);
+      expect(r.missing, <ClearHeightMissing>[ClearHeightMissing.unanalysed]);
     });
 
     test('and a frame with no map at all says so in its own word', () {
@@ -57,7 +72,7 @@ void main() {
         depthMmByJoint: null,
       );
       expect(r.metres, isNull);
-      expect(r.missing, <ClearHeightMissing>[ClearHeightMissing.frameNotSolved]);
+      expect(r.missing, <ClearHeightMissing>[ClearHeightMissing.frameNotAnalysed]);
     });
   });
 

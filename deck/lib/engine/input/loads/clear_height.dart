@@ -1,5 +1,7 @@
-// The clear height a wall stands in: the storey height less the deepest beam
-// that meets it at its joint.
+// The clear height: the storey height less the deepest beam that meets the
+// joint. One rule, and it serves both the column and the wall - a column
+// shortened by one number and a wall standing in a height worked out from
+// another is the same building measured twice.
 //
 // The column engine carries `beamMaxDepthMm = 700`, one number for the whole
 // building, and every column is shortened by it. A column with no deep beam
@@ -19,14 +21,18 @@
 // height here, carried as null with the key that says why, and it is up to the
 // caller to refuse the wall load rather than to invent one.
 
-/// Why a wall's clear height could not be read.
+/// Why a clear height could not be read.
+///
+/// One vocabulary for the frame, the column and the wall: the frame names a
+/// joint it did not analyse `unanalysed`, and this file uses the same word
+/// rather than a second name for the same state.
 enum ClearHeightMissing {
-  /// The frame produced no map at all: nothing has been solved yet.
-  frameNotSolved,
+  /// The frame produced no map at all: nothing has been analysed yet.
+  frameNotAnalysed,
 
-  /// The frame solved other joints, but not this one. Not a zero-depth beam:
+  /// The frame analysed other joints, but not this one. Not a zero-depth beam:
   /// the joint has no design, so the height under it is unknown.
-  jointNotInMap,
+  unanalysed,
 
   /// The beam is as deep as the storey or deeper: the geometry is wrong
   /// somewhere, and a negative clear height is not a wall.
@@ -56,6 +62,9 @@ class WallClearHeight {
 
 /// The clear height under the deepest beam meeting [jointCode].
 ///
+/// This is the one rule for the column and the wall: the column engine and the
+/// wall load both read their height here rather than each carrying its own.
+///
 /// [depthMmByJoint] is the frame's answer: a joint code (`C1`, `C2`) to the
 /// depth of the deepest beam meeting it, in mm. Pass it straight from
 /// `beamDepthByJoint`; do not substitute a building-wide number for a joint
@@ -68,13 +77,13 @@ WallClearHeight wallClearHeightAtJoint({
   if (depthMmByJoint == null) {
     return const WallClearHeight(
       metres: null,
-      missing: <ClearHeightMissing>[ClearHeightMissing.frameNotSolved],
+      missing: <ClearHeightMissing>[ClearHeightMissing.frameNotAnalysed],
     );
   }
   if (!depthMmByJoint.containsKey(jointCode)) {
     return const WallClearHeight(
       metres: null,
-      missing: <ClearHeightMissing>[ClearHeightMissing.jointNotInMap],
+      missing: <ClearHeightMissing>[ClearHeightMissing.unanalysed],
     );
   }
   final double depthMm = depthMmByJoint[jointCode]!;
