@@ -49,6 +49,9 @@ BeamLineLoads? computeBeamLineLoads(
     gridIndex: index - 1,
     panels: model.slabPanels,
     wuKnm2: wu,
+    // The line's own spans, not the grid's bays: where a column is missing the
+    // beam crosses the bay and carries every panel it runs past.
+    spans: [for (final b in line.beams) (b.startM, b.endM)],
   );
   if (shares.length != line.beams.length) return null;
   final moment = <double>[];
@@ -223,6 +226,10 @@ BeamLineDesign? designBeamLineWithLoads(
   // fallback past that: the section depth, the steel and the lever arm all come
   // off the two grades, and 30/400 used to stand in for them - so the beam was
   // designed for another building and printed a plausible section.
+  // A line with no span has no beam: every column but one on it was cut away
+  // by the site or an opening, and a member needs two supports. Null, not a
+  // design on a zero-length span.
+  if (line.beams.isEmpty) return null;
   final projectMaterials = materialsReadiness(inputs);
   final gradeFcu = fcu ?? projectMaterials.fcu;
   final gradeFy = fy ?? projectMaterials.fy;

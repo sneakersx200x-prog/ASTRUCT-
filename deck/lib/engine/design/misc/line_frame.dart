@@ -265,14 +265,21 @@ LineFrameMesh buildLineFrame(
 /// The column a line's support stands on: line `X{k}` runs at grid index j = k-1
 /// with its supports in increasing i, and `Y{k}` runs at i = k-1 with its
 /// supports in increasing j.
+///
+/// A support index is the index into the line's own list of columns, which is
+/// the grid index only while every intersection has a column. With a column
+/// missing the two part company, and the line is what says which column a
+/// support carries.
+ColumnNode? columnAtSupport(BeamLine line, int support) =>
+    support < 0 || support >= line.supports.length ? null : line.supports[support];
+
 int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
+  final line = model.beamLineNamed(lineName);
+  final column = line == null ? null : columnAtSupport(line, support);
+  if (column == null) return null;
   final columns = model.columns;
-  final axis = lineName.isEmpty ? 'X' : lineName[0];
-  final k = int.tryParse(lineName.substring(1)) ?? 1;
   for (var c = 0; c < columns.length; c++) {
-    final col = columns[c];
-    if (axis == 'X' && col.j == k - 1 && col.i == support) return c;
-    if (axis == 'Y' && col.i == k - 1 && col.j == support) return c;
+    if (columns[c].id == column.id) return c;
   }
   return null;
 }
@@ -328,9 +335,8 @@ LineFrameResult? solveLineFrame(
   // design does not build. The band of a storey is its group, from the same
   // floors-per-group the design uses to cut the groups.
   double widthAt(int support, int level) {
-    final idx = columnIndexAtSupport(model, line.name, support);
-    if (idx == null) return uniformWidth;
-    final col = model.columns[idx];
+    final col = columnAtSupport(line, support);
+    if (col == null) return uniformWidth;
     // The key comes from column_sections.dart, the same function the space
     // frame uses: a key format is a contract, and a contract with two
     // definitions is not one.

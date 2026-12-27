@@ -1843,8 +1843,23 @@ ColumnsDesign modelColumnDesign(
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
     // The X line at this column's y shares its moment with the column at
     // support index i; the Y line at its x does the same at index j.
+    final xLine = model.beamLineNamed('X${c.j + 1}');
+    final yLine = model.beamLineNamed('Y${c.i + 1}');
     final xFrame = frames['X${c.j + 1}'];
     final yFrame = frames['Y${c.i + 1}'];
+    // The support a column stands on is not its grid index once a column is
+    // missing: the line's supports are renumbered, and reading support i for
+    // grid index i would hand this column the reaction and the moment of the
+    // column next to it. Read the support from the line's own list of columns.
+    final xSupport = xLine?.supportIndexOf(c);
+    final ySupport = yLine?.supportIndexOf(c);
+    if (xSupport == null || ySupport == null) {
+      // The line does not stand on this column at all, so the model and its
+      // lines disagree. A reaction read from another support is a number for
+      // another column, which is the one thing this design must not print.
+      unanalysed.add('C${c.id}');
+      continue;
+    }
     // The moment the column receives now differs by storey, because the frame
     // is solved storey by storey. The design takes the envelope over the
     // storeys, and the card lists what each storey gives, so a group that
@@ -1859,8 +1874,8 @@ ColumnsDesign modelColumnDesign(
       ];
     }
 
-    var xByStorey = momentsAt(xFrame, c.i);
-    var yByStorey = momentsAt(yFrame, c.j);
+    var xByStorey = momentsAt(xFrame, xSupport);
+    var yByStorey = momentsAt(yFrame, ySupport);
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey, or the column is refused: a storey the envelope did not
@@ -1906,10 +1921,7 @@ ColumnsDesign modelColumnDesign(
     // is a column carrying nothing, which is not a column anybody asked for.
     // The column is refused by name instead of being sized on a zero.
     (BeamLine, BeamLineDesign)? lineDesign(String lineName) {
-      final line = model.beamLines.cast<BeamLine?>().firstWhere(
-        (l) => l != null && l.name == lineName,
-        orElse: () => null,
-      );
+      final line = model.beamLineNamed(lineName);
       if (line == null) return null;
       final d = designBeamLineWithLoads(
         model,
@@ -1930,7 +1942,7 @@ ColumnsDesign modelColumnDesign(
     final fy = yDesign.$2.reactionFactor;
     final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
     final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
-    if (c.i >= ex.length || c.j >= ey.length) {
+    if (xSupport >= ex.length || ySupport >= ey.length) {
       // The column's support index is outside the line it stands under: the
       // model and the line disagree, and a reaction read from the wrong index
       // is a number for another column.
@@ -1951,7 +1963,7 @@ ColumnsDesign modelColumnDesign(
         // to carry the largest reaction any pattern can put on it. The moments
         // still come from the frame, which is what tells you how the joint
         // shares.
-        reactionKN: ex[c.i] * fx + ey[c.j] * fy,
+        reactionKN: ex[xSupport] * fx + ey[ySupport] * fy,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xByStorey,

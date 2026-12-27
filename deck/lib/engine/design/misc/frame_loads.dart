@@ -353,9 +353,13 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     selfKN += l.selfWeightKnm * l.spanM;
     wallKN += l.wallKnm * l.spanM;
   }
+  // The floor the balance is measured against: the bays less the openings in
+  // them, because the lines no longer carry a panel's hole either. Measuring
+  // the slab against the gross bay while the lines carry the net one would
+  // print the hole as a loss.
   var area = 0.0;
   for (final p in model.panels) {
-    area += (p.x1 - p.x0) * (p.y1 - p.y0);
+    area += p.loadAreaM2;
   }
 
   return FrameLoadResult(

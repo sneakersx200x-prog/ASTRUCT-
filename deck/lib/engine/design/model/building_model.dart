@@ -6,6 +6,8 @@
 // is connectivity, so the tributary area is computed here by geometry, and the
 // area his schedule states for each column is kept beside it as the check.
 
+import 'dart:math' as math;
+
 import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
 import '../../input/project/site_geometry.dart';
@@ -44,12 +46,18 @@ class PanelNode {
     required this.y0,
     required this.y1,
     required this.areaM2,
+    required this.loadAreaM2,
     required this.loadKN,
   });
   final String id;
   final int i, j;
   final double x0, x1, y0, y1;
   final double areaM2;
+
+  /// The part of the bay that has slab in it: the bay less the openings that
+  /// fall inside it. A hole is not floor, and the load over it is not carried
+  /// by anything. Equal to [areaM2] on a bay with no hole.
+  final double loadAreaM2;
 
   /// What the panel carries, or null while the project has no design load: a
   /// panel with a load of zero would print as a panel carrying nothing.
@@ -60,6 +68,7 @@ class BeamNode {
   const BeamNode({
     required this.id,
     required this.axis,
+    required this.startM,
     required this.spanM,
     required this.tributaryWidthM,
     required this.lineLoadKNm,
@@ -69,6 +78,14 @@ class BeamNode {
   });
   final String id;
   final String axis;
+
+  /// Where the span begins on its line, in metres from the grid origin: the
+  /// position of the column it rests on at its first end.
+  ///
+  /// It is not always a grid line. When a column is missing the beam runs on
+  /// to the next column that exists, so this is the position of a support and
+  /// not a multiple of the spans.
+  final double startM;
   final double spanM;
   final double tributaryWidthM;
 
@@ -91,6 +108,10 @@ class BeamNode {
   /// False when no panel touches the span: the shares are then absent rather
   /// than zero, and a caller can say the line carries no slab.
   final bool fromPanels;
+
+  /// Where the span ends on its line, in metres from the grid origin: the
+  /// position of the column at its second end.
+  double get endM => startM + spanM;
 
   /// The moment a fully loaded simple span carries, w L² / 8, which is the
   /// number the beam design will start from. Null with the line load.
@@ -583,47 +604,83 @@ class BuildingModel {
     return out;
   }
 
-  /// A column at every intersection of the grid lines.
+  /// A column at every intersection of the grid lines, less the ones the site
+  /// or an opening removes.
+  ///
+  /// The skip rule is the site's and the openings': an intersection outside
+  /// the buildable polygon or inside a hole is not a column, and everything
+  /// that depends on the columns is read from the list this returns. A beam
+  /// rests on one of these and on nothing else.
+  ///
+  /// The area each column carries is its own cell: the part of the plot closer
+  /// to it than to any other column that exists, less the openings that fall
+  /// in it. That is [tributaryAreas], the same rule the layout uses for the
+  /// columns it places and for one added or removed by hand, so the model and
+  /// the plan cannot disagree about what a column carries. On a full grid it
+  /// is the half-span rectangle his schedule prints (7.5, 15 and 30 m2 on his
+  /// plan); with a column missing it is not, and it must not be, because the
+  /// floor that column stood under is still there and still has to reach a
+  /// support. The cells add up to the buildable area less the openings,
+  /// whatever was removed, and a sum that is short is load arriving nowhere.
   List<ColumnNode> get columns {
     final explicit = explicitColumns;
     if (explicit != null) return explicit;
+    final cached = _columns;
+    if (cached != null) return cached;
     final xs = xLines, ys = yLines;
-    final out = <ColumnNode>[];
-    var k = 1;
+    final g = siteGeometry;
+    // Which intersections survive. This is the one place the rule runs, so
+    // nothing downstream can disagree with it about which columns exist.
+    final kept = <(int, int)>[];
     for (var i = 0; i < xs.length; i++) {
       for (var j = 0; j < ys.length; j++) {
-        // Half the span to each side, and the whole span where there is no
-        // neighbour: that is the tributary rectangle a column really carries.
-        final left = i == 0 ? 0.0 : xSpans[i - 1] / 2;
-        final right = i == xs.length - 1 ? 0.0 : xSpans[i] / 2;
-        final down = j == 0 ? 0.0 : ySpans[j - 1] / 2;
-        final up = j == ys.length - 1 ? 0.0 : ySpans[j] / 2;
-        final area = (left + right) * (down + up);
-        final onEdgeX = i == 0 || i == xs.length - 1;
-        final onEdgeY = j == 0 || j == ys.length - 1;
-        final kind = onEdgeX && onEdgeY
-            ? 'corner'
-            : (onEdgeX || onEdgeY ? 'edge' : 'interior');
         final at = SitePoint(xs[i], ys[j]);
-        final g = siteGeometry;
         if (g != null && !g.contains(at.x, at.y)) continue;
         if (openings.any((o) => pointInPolygon(o, at))) continue;
-        out.add(
-          ColumnNode(
-            id: 'C$k',
-            i: i,
-            j: j,
-            xM: xs[i],
-            yM: ys[j],
-            tributaryM2: area,
-            kind: kind,
-          ),
-        );
-        k++;
+        kept.add((i, j));
       }
     }
-    return out;
+    final boundary =
+        g?.buildable ??
+        [
+          SitePoint(0, 0),
+          SitePoint(widthM, 0),
+          SitePoint(widthM, depthM),
+          SitePoint(0, depthM),
+        ];
+    final areas = tributaryAreas(
+      boundary: boundary,
+      points: [for (final (i, j) in kept) SitePoint(xs[i], ys[j])],
+      openings: openings,
+    );
+    final out = <ColumnNode>[];
+    var k = 1;
+    for (final (i, j) in kept) {
+      // The kind is where the column stands on the grid, not what its
+      // neighbours happen to be: a column at the perimeter is an edge column
+      // whether or not the column beside it was cut out.
+      final onEdgeX = i == 0 || i == xs.length - 1;
+      final onEdgeY = j == 0 || j == ys.length - 1;
+      final kind = onEdgeX && onEdgeY
+          ? 'corner'
+          : (onEdgeX || onEdgeY ? 'edge' : 'interior');
+      out.add(
+        ColumnNode(
+          id: 'C$k',
+          i: i,
+          j: j,
+          xM: xs[i],
+          yM: ys[j],
+          tributaryM2: k - 1 < areas.length ? areas[k - 1] : 0.0,
+          kind: kind,
+        ),
+      );
+      k++;
+    }
+    return _columns = out;
   }
+
+  List<ColumnNode>? _columns;
 
   /// What one column carries at one floor, or null while there is no design
   /// load: a column designed on nothing is a column nobody sized.
@@ -641,6 +698,11 @@ class BuildingModel {
   }
 
   /// A slab panel: one bay of the grid, with the load it carries.
+  ///
+  /// The load is the bay's area less whatever part of an opening falls inside
+  /// it: the slab over a hole is not there, so the beam beside it does not
+  /// carry it and no column receives it. [PanelNode.areaM2] stays the bay's own
+  /// area, because that is what the bay is; the load reads the other number.
   List<PanelNode> get panels {
     final xs = xLines, ys = yLines;
     final out = <PanelNode>[];
@@ -648,6 +710,11 @@ class BuildingModel {
     for (var i = 0; i < xSpans.length; i++) {
       for (var j = 0; j < ySpans.length; j++) {
         final area = xSpans[i] * ySpans[j];
+        var hole = 0.0;
+        for (final o in openings) {
+          hole += polygonAreaInRect(o, xs[i], ys[j], xs[i + 1], ys[j + 1]);
+        }
+        final net = math.max(0.0, area - hole);
         out.add(
           PanelNode(
             id: 'S$k',
@@ -658,7 +725,8 @@ class BuildingModel {
             y0: ys[j],
             y1: ys[j + 1],
             areaM2: area,
-            loadKN: designLoadKnm2 == null ? null : area * designLoadKnm2!,
+            loadAreaM2: net,
+            loadKN: designLoadKnm2 == null ? null : net * designLoadKnm2!,
           ),
         );
         k++;
@@ -668,88 +736,153 @@ class BuildingModel {
   }
 
   /// The panels as plain geometry, so the one distribution rule can be asked
-  /// about them without going back through the model.
+  /// about them without going back through the model. A panel with a hole in
+  /// it hands the rule the fraction of its bay that still has slab, so its
+  /// edge shares carry the panel's own load and not a load over the hole.
   List<SlabPanelGeometry> get slabPanels => [
     for (final p in panels)
-      SlabPanelGeometry(x0: p.x0, x1: p.x1, y0: p.y0, y1: p.y1),
+      SlabPanelGeometry(
+        x0: p.x0,
+        x1: p.x1,
+        y0: p.y0,
+        y1: p.y1,
+        loadFraction: p.areaM2 <= 0
+            ? 1.0
+            : (p.loadAreaM2 / p.areaM2).clamp(0.0, 1.0),
+      ),
   ];
 
-  /// A beam on a grid line between two adjacent lines of columns.
+  /// The beams of the building: on every grid line, between the columns that
+  /// exist on that line.
+  ///
+  /// A beam rests on a column. Where the grid has an intersection that the
+  /// columns do not - the site cut it off, or an opening took it - the beam
+  /// does not stop there: it runs on to the next column on the line, and its
+  /// span is that longer distance. A span that kept the grid bay would be a
+  /// beam resting on nothing, and the load over the bay it crosses would reach
+  /// no column at all.
   ///
   /// Its load is not its tributary width times the areal load. The slab is
   /// two-way: in this plan the X lines' tributaries add up to the whole depth
   /// and the Y lines' to the whole width, so both directions at full tributary
   /// carry the floor twice. What each line carries is his Beams!Q, the
   /// shear-equivalent share of the panels beside the span, computed by
-  /// [slabShareOnBeam] in slab_load_distribution.dart. [tributaryWidthM] stays
-  /// as geometry, for the plan and for a line outside the slab.
-  List<BeamNode> get beams {
-    final xs = xLines, ys = yLines;
-    final geometry = slabPanels;
-    final wu = designLoadKnm2;
-    final out = <BeamNode>[];
+  /// [slabShareOnBeam] in slab_load_distribution.dart, summed over every panel
+  /// the span runs past. [tributaryWidthM] stays as geometry, for the plan and
+  /// for a line outside the slab.
+  List<BeamLine> get beamLines {
+    final cols = columns;
+    final out = <BeamLine>[];
     var k = 1;
-    // Beams running in X, one per grid line in Y, between adjacent X lines.
-    for (var j = 0; j < ys.length; j++) {
+    // Beams running in X, one line per grid line in Y, standing on the columns
+    // of that line in increasing x.
+    for (var j = 0; j < yLines.length; j++) {
+      final supports = [
+        for (final c in cols)
+          if (c.j == j) c,
+      ]..sort((a, b) => a.xM.compareTo(b.xM));
       final down = j == 0 ? 0.0 : ySpans[j - 1] / 2;
-      final up = j == ys.length - 1 ? 0.0 : ySpans[j] / 2;
-      final width = down + up;
-      final shares = beamLineShares(
-        xLines: xs,
-        yLines: ys,
-        alongX: true,
-        gridIndex: j,
-        panels: geometry,
-        wuKnm2: wu,
+      final up = j == yLines.length - 1 ? 0.0 : ySpans[j] / 2;
+      out.add(
+        _beamLine(
+          name: 'X${j + 1}',
+          axis: 'along X, on grid line ${yLines[j].toStringAsFixed(1)} m',
+          alongX: true,
+          gridIndex: j,
+          supports: supports,
+          tributaryWidthM: down + up,
+          firstId: k,
+        ),
       );
-      for (var i = 0; i < xSpans.length; i++) {
-        final share = shares[i];
-        out.add(
-          BeamNode(
-            id: 'B$k',
-            axis: 'X',
-            spanM: xSpans[i],
-            tributaryWidthM: width,
-            lineLoadKNm: share.shearKnm,
-            slabMomentKNm: share.momentKnm,
-            slabShearKNm: share.shearKnm,
-            fromPanels: share.fromPanels,
-          ),
-        );
-        k++;
-      }
+      k += out.last.beams.length;
     }
-    // Beams running in Y, one per grid line in X.
-    for (var i = 0; i < xs.length; i++) {
+    // Beams running in Y, one line per grid line in X.
+    for (var i = 0; i < xLines.length; i++) {
+      final supports = [
+        for (final c in cols)
+          if (c.i == i) c,
+      ]..sort((a, b) => a.yM.compareTo(b.yM));
       final left = i == 0 ? 0.0 : xSpans[i - 1] / 2;
-      final right = i == xs.length - 1 ? 0.0 : xSpans[i] / 2;
-      final width = left + right;
-      final shares = beamLineShares(
-        xLines: xs,
-        yLines: ys,
-        alongX: false,
-        gridIndex: i,
-        panels: geometry,
-        wuKnm2: wu,
+      final right = i == xLines.length - 1 ? 0.0 : xSpans[i] / 2;
+      out.add(
+        _beamLine(
+          name: 'Y${i + 1}',
+          axis: 'along Y, on grid line ${xLines[i].toStringAsFixed(1)} m',
+          alongX: false,
+          gridIndex: i,
+          supports: supports,
+          tributaryWidthM: left + right,
+          firstId: k,
+        ),
       );
-      for (var j = 0; j < ySpans.length; j++) {
-        final share = shares[j];
-        out.add(
-          BeamNode(
-            id: 'B$k',
-            axis: 'Y',
-            spanM: ySpans[j],
-            tributaryWidthM: width,
-            lineLoadKNm: share.shearKnm,
-            slabMomentKNm: share.momentKnm,
-            slabShearKNm: share.shearKnm,
-            fromPanels: share.fromPanels,
-          ),
-        );
-        k++;
-      }
+      k += out.last.beams.length;
     }
     return out;
+  }
+
+  /// One line's spans, from the columns standing on it.
+  BeamLine _beamLine({
+    required String name,
+    required String axis,
+    required bool alongX,
+    required int gridIndex,
+    required List<ColumnNode> supports,
+    required double tributaryWidthM,
+    required int firstId,
+  }) {
+    final spans = <(double, double)>[
+      for (var s = 0; s + 1 < supports.length; s++)
+        alongX
+            ? (supports[s].xM, supports[s + 1].xM)
+            : (supports[s].yM, supports[s + 1].yM),
+    ];
+    final shares = beamLineShares(
+      xLines: xLines,
+      yLines: yLines,
+      alongX: alongX,
+      gridIndex: gridIndex,
+      panels: slabPanels,
+      wuKnm2: designLoadKnm2,
+      spans: spans,
+    );
+    final beams = <BeamNode>[
+      for (var s = 0; s < spans.length; s++)
+        BeamNode(
+          id: 'B${firstId + s}',
+          axis: alongX ? 'X' : 'Y',
+          startM: spans[s].$1,
+          spanM: spans[s].$2 - spans[s].$1,
+          tributaryWidthM: tributaryWidthM,
+          lineLoadKNm: s < shares.length ? shares[s].shearKnm : null,
+          slabMomentKNm: s < shares.length ? shares[s].momentKnm : null,
+          slabShearKNm: s < shares.length ? shares[s].shearKnm : null,
+          fromPanels: s < shares.length && shares[s].fromPanels,
+        ),
+    ];
+    return BeamLine(
+      name: name,
+      axis: axis,
+      beams: beams,
+      supports: supports,
+      alongX: alongX,
+      gridIndex: gridIndex,
+    );
+  }
+
+  /// The beams as one list, line by line: the shape the screens that walk
+  /// every member read.
+  List<BeamNode> get beams => [
+    for (final line in beamLines) ...line.beams,
+  ];
+
+  /// The line with this name, or null when the model has no such line. A
+  /// caller that reads a line by name gets nothing rather than another line's
+  /// spans, which is what a list index would have given it.
+  BeamLine? beamLineNamed(String name) {
+    for (final line in beamLines) {
+      if (line.name == name) return line;
+    }
+    return null;
   }
 
   /// The area his workbook's own column schedule states, for the columns it
@@ -770,49 +903,50 @@ class BuildingModel {
 /// One grid line's worth of beams: the spans of a single continuous member,
 /// taken in order along the line. This is what the beam engine solves and what
 /// a tap on a beam opens.
+///
+/// [supports] are the columns the line stands on, in order: one more than the
+/// spans, and the reason the spans are what they are. A line whose columns
+/// were cut back has fewer, longer spans, and the load of the bays it runs
+/// past goes to the supports that remain.
 class BeamLine {
-  BeamLine({required this.name, required this.axis, required this.beams});
+  BeamLine({
+    required this.name,
+    required this.axis,
+    required this.beams,
+    this.supports = const [],
+    this.alongX = true,
+    this.gridIndex = 0,
+  });
   final String name;
   final String axis;
   final List<BeamNode> beams;
 
+  /// The columns under this line, in increasing distance along it.
+  final List<ColumnNode> supports;
+
+  /// True for a line running in X, false for one running in Y: the axis the
+  /// spans are measured along.
+  final bool alongX;
+
+  /// The grid line the beam sits on: an index into the other direction's
+  /// lines, so the line's own position is `yLines[gridIndex]` for an X line
+  /// and `xLines[gridIndex]` for a Y line.
+  final int gridIndex;
+
   double get totalSpanM => beams.fold(0.0, (a, b) => a + b.spanM);
 
   /// The line's first span's line load, or null while the project has no
-  /// design load.
-  double? get lineLoadKNm => beams.first.lineLoadKNm;
+  /// design load, or while the line has no span to carry one.
+  double? get lineLoadKNm => beams.isEmpty ? null : beams.first.lineLoadKNm;
   bool get continuous => beams.length > 1;
-}
 
-extension BeamLines on BuildingModel {
-  /// Every beam line in the model, X lines first and then Y lines, each named
-  /// by the grid line it sits on.
-  List<BeamLine> get beamLines {
-    final out = <BeamLine>[];
-    final n = beams;
-    var i = 0;
-    for (var j = 0; j < yLines.length; j++) {
-      final line = n.sublist(i, i + xSpans.length);
-      out.add(
-        BeamLine(
-          name: 'X${j + 1}',
-          axis: 'along X, on grid line ${(yLines[j]).toStringAsFixed(1)} m',
-          beams: line,
-        ),
-      );
-      i += xSpans.length;
+  /// Where this column's support sits on the line, or null when the line does
+  /// not stand on it. A support index is not the column's grid index: with a
+  /// column missing, the supports are renumbered and the two stop agreeing.
+  int? supportIndexOf(ColumnNode column) {
+    for (var s = 0; s < supports.length; s++) {
+      if (supports[s].id == column.id) return s;
     }
-    for (var k = 0; k < xLines.length; k++) {
-      final line = n.sublist(i, i + ySpans.length);
-      out.add(
-        BeamLine(
-          name: 'Y${k + 1}',
-          axis: 'along Y, on grid line ${(xLines[k]).toStringAsFixed(1)} m',
-          beams: line,
-        ),
-      );
-      i += ySpans.length;
-    }
-    return out;
+    return null;
   }
 }

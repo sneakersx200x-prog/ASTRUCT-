@@ -211,17 +211,17 @@ ModelFrame3 frame3ForModel(
 
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
     final inertia = beamB * depth * depth * depth / 12;
-    final alongX = line.axis.toLowerCase().contains('x');
-    final fixedIndex = alongX
-        ? int.tryParse(line.name.substring(1)) ?? 1
-        : int.tryParse(line.name.substring(1)) ?? 1;
     for (var s = 0; s < line.beams.length; s++) {
       final span = line.beams[s].spanM;
       final w = wFor(s);
       totalLoad += w * span * (levels - 1);
-      // The two columns this span joins.
-      final a = _columnAt(columns, alongX, fixedIndex - 1, s);
-      final b = _columnAt(columns, alongX, fixedIndex - 1, s + 1);
+      // The two columns this span joins: the line's own supports, because a
+      // span between two grid lines is a span between two columns only while
+      // every column on the line exists. Reading support s as grid index s
+      // joined a beam to a column the building does not have, and left the
+      // beam that runs past it out of the frame entirely.
+      final a = _columnIndexIn(columns, line, s);
+      final b = _columnIndexIn(columns, line, s + 1);
       if (a == null || b == null) continue;
       for (var l = 1; l < levels; l++) {
         members.add(
@@ -263,15 +263,15 @@ ModelFrame3 frame3ForModel(
   );
 }
 
-/// The index in [columns] of the column at (i, j), or null.
-int? _columnAt(List<ColumnNode> columns, bool alongX, int fixed, int moving) {
+/// The index in [columns] of the column standing at support [support] of
+/// [line], or null when the line has no such support.
+int? _columnIndexIn(List<ColumnNode> columns, BeamLine line, int support) {
+  final column = support < 0 || support >= line.supports.length
+      ? null
+      : line.supports[support];
+  if (column == null) return null;
   for (var k = 0; k < columns.length; k++) {
-    final c = columns[k];
-    if (alongX
-        ? (c.j == fixed && c.i == moving)
-        : (c.i == fixed && c.j == moving)) {
-      return k;
-    }
+    if (columns[k].id == column.id) return k;
   }
   return null;
 }
