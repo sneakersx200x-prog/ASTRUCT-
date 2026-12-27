@@ -443,7 +443,8 @@ class FlangeCondition {
   final String text;
 }
 
-/// cl 6-8-2-2-2, printed p.6-84: in a seismic beam the first link sits 50 mm
+/// cl 6-8-2-2-2, printed pp.6-83 and 6-84 (heading, (أ) and (ب) on ٦-٨٣;
+/// (ج) to (هـ) on ٦-٨٤): in a seismic beam the first link sits 50 mm
 /// from the face of the support, and the links in the critical region are no
 /// further apart than the least of h/4, 8 × the smallest longitudinal bar, 24 ×
 /// the link diameter and 200 mm; over the rest of the span, no more than the
@@ -644,14 +645,19 @@ SeismicStirrupLimits seismicStirrupLimits({
             : 'counted, as the ordinary shear check does',
         source: adequate
             ? 'cl 6-8-2-3-1 (د), p.6-86'
-            : 'cl 6-8-2-2-2 has no such item; the shear check stands',
+            : 'cl 6-8-2-2-2 (ج), p.6-84 sets the design shear from the '
+                  'probable moments at both hinges; it does not say to '
+                  'neglect the concrete, and the engine has no probable '
+                  'moments to start from',
       ),
       SeismicStirrupRow(
         requirement: 'beam width and depth',
         value: adequate
             ? 'b >= 300 mm, h >= 250 mm'
             : 'not applicable: the clause sets no minimum section',
-        source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+        source: adequate
+            ? 'cl 6-8-2-3-1 (أ), p.6-86'
+            : 'cl 6-8-2-2-2, pp.6-83 and 6-84',
       ),
       SeismicStirrupRow(
         requirement: 'laps',
@@ -660,7 +666,9 @@ SeismicStirrupLimits seismicStirrupLimits({
                   'h/4 and 100 mm; no lap inside the beam-column connection or '
                   'the critical regions'
             : 'not applicable: the clause sets no lap rule',
-        source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+        source: adequate
+            ? 'cl 6-8-2-3-1 (ج), p.6-86'
+            : 'cl 6-8-2-2-2, pp.6-83 and 6-84',
       ),
       // The line below is the one that keeps getting reapplied to beams. It is
       // a column rule: cl 6-8-2-2-3 (أ), p.6-84 takes s0 from half the smallest
