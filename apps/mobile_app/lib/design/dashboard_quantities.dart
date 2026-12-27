@@ -53,7 +53,11 @@ DashboardQuantities dashboardQuantities({
 }) {
   final steel = <String, double>{};
   for (final e in elements) {
-    final kg = e.totalKg * e.elements;
+    // One element's weight, once. `elements` is how many identical elements the
+    // schedule stands for, and mergeIdentical has already multiplied every row
+    // count by it, so multiplying here counted a merged group three or four
+    // times over: the board's steel was 3.7 times the page's.
+    final kg = e.totalKg;
     if (kg <= 0) continue;
     steel[e.kind] = (steel[e.kind] ?? 0) + kg;
   }

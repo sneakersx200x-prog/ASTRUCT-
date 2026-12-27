@@ -31,7 +31,9 @@ void main() {
       thicknessOverrideMm: 140,
     )!;
     final rows = slabBarSchedule(d);
-    expect(rows.map((r) => r.mark), ['B1', 'B2', 'B3', 'B4']);
+    // Six marks: each hogging direction is the third that runs past the P.I.
+    // and the two thirds that stop at it (4-2-5-3-2 أ).
+    expect(rows.map((r) => r.mark), ['B1', 'B2a', 'B2', 'B3', 'B4a', 'B4']);
     // The drawing takes bottomShort: rows[0].bar ... topLong: rows[3].bar. The
     // schedule's own element prints the same four marks with the same bars.
     final element = slabElementSchedule(d, code: 'S1', nominalMaxAggMm: 20);

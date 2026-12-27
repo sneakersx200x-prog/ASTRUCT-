@@ -87,7 +87,16 @@ class SlabBarRow {
 /// The count of a bottom bar is one layer across the panel; a top bar is a strip
 /// at each of the two supports it serves, which is why it carries both a
 /// per-strip count and the number of strips.
-List<SlabBarRow> slabBarSchedule(TwoWayDesign d) {
+List<SlabBarRow> slabBarSchedule(
+  TwoWayDesign d, {
+  /// The panel's support width, mm, and how many of each direction's ends are
+  /// continuous. Both are needed by 4-2-5-3-2 item ب, which measures from the
+  /// inner face of an end support; a caller holding neither passes neither and
+  /// the row says the item was not applied.
+  double? supportWidthMm,
+  int? shortContinuity,
+  int? longContinuity,
+}) {
   // The grade the panel was designed on, from the design itself: a schedule
   // that asks for a grade again is a schedule that can be given another one.
   final fcu = d.fcu;
@@ -110,12 +119,103 @@ List<SlabBarRow> slabBarSchedule(TwoWayDesign d) {
 
   double bottomCut(double spanMm) => spanMm + 2 * embedBottom;
 
-  // His extra-top-bar rule: a quarter of the span inside the panel, plus 0.15 m
-  // past the support axis, hooked at that end.
-  double topCut(double spanMm) => spanMm / 4 + 150;
+  // 4-2-5-3-2 item أ, printed 4-56: the steel resisting hogging continues past
+  // the point where that moment is zero (P.I.) by max(0.3d + 10 phi,
+  // 0.3d + L/20, d), and one third of it runs that far while the rest stop at
+  // the P.I.
+  //
+  // The rule this replaced was `span/4 + 0.15`: L/4 is not in the clause, and
+  // the 0.15 m is 4-2-5-3-1-أ, a beam's sagging bar. It was cited from
+  // Bars!I42, which is a beam cell (Beam B12, 2 phi 16 x 1.65 m on a 6.00 m
+  // span), so the slab's own length had no source in his workbook at all.
+  double piMm(double spanMm, double mNeg, double mPos) {
+    final sum = mNeg + mPos;
+    if (mNeg <= 0 || sum <= 0) return spanMm / 2;
+    return spanMm / 2 * mNeg / sum;
+  }
+
+  double extMm(double dMm, double phiMm, double spanMm) => math.max(
+    math.max(0.3 * dMm + 10 * phiMm, 0.3 * dMm + spanMm / 20),
+    dMm,
+  );
 
   // The top strips are one at each of the two supports the bars serve.
   const topStrips = 2;
+
+  // The two rows a hogging direction carries: the third that runs past the P.I.
+  // by the clause's extension, and the two thirds that stop at the P.I.
+  List<SlabBarRow> topRows({
+    required String mark,
+    required String role,
+    required BarLine bar,
+    required double spanMm,
+    required double dMm,
+    required double mNeg,
+    required double mPos,
+    required double acrossMm,
+    required int? continuity,
+    required double? supportWidthMm,
+  }) {
+    final x0 = piMm(spanMm, mNeg, mPos);
+    final ext = extMm(dMm, bar.diameter, spanMm);
+    final perStrip = count(acrossMm, bar.spacingMm);
+    // Item ب: at an end support every hogging bar runs l_a = max(d, 12 phi)
+    // from the INNER FACE of that support, half the support's width past the
+    // axis this schedule measures from. A direction with no continuous end is
+    // the case it governs; without the width there is no inner face to measure
+    // from, and the row then says the item was not applied rather than inventing
+    // a length from the axis.
+    final endSupport = continuity == 0;
+    final laMm = math.max(dMm, 12 * bar.diameter);
+    final bApplies = endSupport && supportWidthMm != null;
+    final cut = bApplies ? supportWidthMm / 2 + laMm : x0;
+    // One third of the bars in every strip run the extra length, rounded up so
+    // the third the clause asks for is never fewer than a third.
+    final longPerStrip = (perStrip / 3).ceil();
+    final shortPerStrip = perStrip - longPerStrip;
+    final rule =
+        '4-2-5-3-2 أ, printed 4-56: the hogging steel runs to the point where '
+        'its moment is zero, x0 = (L/2)·M-/(M- + M+) = '
+        '(${spanMm.toStringAsFixed(0)}/2) × ${mNeg.toStringAsFixed(1)}/'
+        '(${mNeg.toStringAsFixed(1)} + ${mPos.toStringAsFixed(1)}) = '
+        '${x0.toStringAsFixed(0)} mm from the support axis; one third of the '
+        'bars then run a further max(0.3d + 10Φ, 0.3d + L/20, d) = max('
+        '${(0.3 * dMm + 10 * bar.diameter).toStringAsFixed(0)}, '
+        '${(0.3 * dMm + spanMm / 20).toStringAsFixed(0)}, '
+        '${dMm.toStringAsFixed(0)}) = ${ext.toStringAsFixed(0)} mm past it. '
+        'Item ب (l_a at an end support): '
+        '${bApplies ? 'applied - every bar runs l_a = max(d, 12Φ) = '
+              '${laMm.toStringAsFixed(0)} mm from the inner face, half the '
+              '${supportWidthMm.toStringAsFixed(0)} mm support plus that' : endSupport ? 'NOT applied: this direction has no continuous end, so the item governs, but the support width is not known here' : 'not this direction: it has a continuous end'}. '
+        'Item ح (transverse steel where fy > 420 and the pitch is under 150 mm) '
+        'is not evaluated: the grade is not an argument here';
+    return [
+      SlabBarRow(
+        mark: '${mark}a',
+        role: role,
+        bar: bar,
+        shape: BarShape.hookedOne,
+        perStrip: longPerStrip,
+        strips: topStrips,
+        number: longPerStrip * topStrips,
+        cutMm: bApplies ? cut : x0 + ext,
+        rule: '$rule. This is that third',
+        ruleSource: '4-2-5-3-2 أ, ص.٤-٥٦',
+      ),
+      SlabBarRow(
+        mark: mark,
+        role: role,
+        bar: bar,
+        shape: BarShape.hookedOne,
+        perStrip: shortPerStrip,
+        strips: topStrips,
+        number: shortPerStrip * topStrips,
+        cutMm: cut,
+        rule: '$rule. These are the two thirds that stop at the P.I.',
+        ruleSource: '4-2-5-3-2 أ, ص.٤-٥٦',
+      ),
+    ];
+  }
 
   final rows = <SlabBarRow>[
     SlabBarRow(
@@ -130,17 +230,17 @@ List<SlabBarRow> slabBarSchedule(TwoWayDesign d) {
       rule: 'span + 2 x 0.75 Ld',
       ruleSource: 'Bars!I46, L39',
     ),
-    SlabBarRow(
+    ...topRows(
       mark: 'B2',
       role: 'top, short',
       bar: b[1],
-      shape: BarShape.hookedOne,
-      perStrip: count(longMm, b[1].spacingMm),
-      strips: topStrips,
-      number: count(longMm, b[1].spacingMm) * topStrips,
-      cutMm: topCut(shortMm),
-      rule: 'span/4 + 0.15 m past the support axis',
-      ruleSource: 'Bars!I42, L40',
+      spanMm: shortMm,
+      dMm: d.dShortMm,
+      mNeg: d.mNegShort,
+      mPos: d.mPosShort,
+      acrossMm: longMm,
+      continuity: shortContinuity,
+      supportWidthMm: supportWidthMm,
     ),
     SlabBarRow(
       mark: 'B3',
@@ -154,17 +254,17 @@ List<SlabBarRow> slabBarSchedule(TwoWayDesign d) {
       rule: 'span + 2 x 0.75 Ld',
       ruleSource: 'Bars!I46, L39',
     ),
-    SlabBarRow(
+    ...topRows(
       mark: 'B4',
       role: 'top, long',
       bar: b[3],
-      shape: BarShape.hookedOne,
-      perStrip: count(shortMm, b[3].spacingMm),
-      strips: topStrips,
-      number: count(shortMm, b[3].spacingMm) * topStrips,
-      cutMm: topCut(longMm),
-      rule: 'span/4 + 0.15 m past the support axis',
-      ruleSource: 'Bars!I42, L40',
+      spanMm: longMm,
+      dMm: d.dLongMm,
+      mNeg: d.mNegLong,
+      mPos: d.mPosLong,
+      acrossMm: shortMm,
+      continuity: longContinuity,
+      supportWidthMm: supportWidthMm,
     ),
   ];
   return rows;

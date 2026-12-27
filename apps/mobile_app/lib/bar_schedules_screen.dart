@@ -752,6 +752,12 @@ _ScheduleSet _buildScheduleSet(
         code: p.id,
         coverMm: covers.covers.slabMm,
         nominalMaxAggMm: projectAggregateMm(),
+        // The beam the panel bears on, and the continuity the design was
+        // computed with: 4-2-5-3-2 item ب measures from the inner face of an
+        // end support, and the face is half this width past the axis.
+        supportWidthMm: model.beamWidthM * 1000,
+        shortContinuity: c.shortSide,
+        longContinuity: c.longSide,
       ),
     );
   }
@@ -943,6 +949,43 @@ _ScheduleSet _buildScheduleSet(
   ];
 
   // Elements that are the same element repeated get one schedule, not one each.
+/// One storey of a plan's element, multiplied by the storeys the building has.
+ElementSchedule perStorey(ElementSchedule e, int floors) {
+  if (floors <= 1) return e;
+  return ElementSchedule(
+    code: e.code,
+    kind: e.kind,
+    gap: e.gap,
+    elements: e.elements,
+    basis: trf('{0}, on each of {1} storeys', [e.basis, sym('$floors')]),
+    rows: [
+      for (final r in e.rows)
+        r.count == 0
+            ? r
+            : BarScheduleRow(
+                mark: r.mark,
+                role: r.role,
+                diameterMm: r.diameterMm,
+                spacingMm: r.spacingMm,
+                shape: r.shape,
+                cutMm: r.cutMm,
+                count: r.count * floors,
+                rule: r.rule,
+                gap: r.gap,
+              ),
+    ],
+    notes: [
+      trf(
+        'One storey of this element, multiplied by the {0} storeys the building has: the plan '
+        'holds one floor, and his own bill multiplies the slab and beam rows by n_floors '
+        '(BOQ D20, D22)',
+        [sym('$floors')],
+      ),
+      ...e.notes,
+    ],
+  );
+}
+
   List<ElementSchedule> mergeRepeats(List<ElementSchedule> list) {
     final out = <ElementSchedule>[];
     final used = <int>{};
@@ -962,8 +1005,18 @@ _ScheduleSet _buildScheduleSet(
   }
 
   // Every family, not just the slabs: the same rule, applied where it holds.
-  final mergedSlabs = mergeRepeats(slabs);
-  final mergedBeams = mergeRepeats(beams);
+  // The plan is one storey's. The bill is the building's: his own bill
+  // multiplies exactly these two families by n_floors (BOQ D20
+  // SUMPRODUCT(sl_mass,sl_apan)*n_floors, D22 SUM(bm_mbot)*n_floors), and his
+  // beam cell Beams!G6 (1.2018 t) is one storey's. The columns already carry the
+  // whole shaft in their own group height and a footing is one per column
+  // location, so neither is multiplied here.
+  final mergedSlabs = mergeRepeats(slabs)
+      .map((e) => perStorey(e, model.floors))
+      .toList();
+  final mergedBeams = mergeRepeats(beams)
+      .map((e) => perStorey(e, model.floors))
+      .toList();
   final mergedColumns = mergeRepeats(columns);
   final mergedFootings = mergeRepeats(footings);
   final mergedWalls = mergeRepeats(walls);

@@ -251,9 +251,23 @@ ElementSchedule slabElementSchedule(
   /// project that holds none, and the panel then gets a row that names it
   /// instead of a schedule whose spacing was never checked.
   double? nominalMaxAggMm,
+
+  /// The support the panel bears on, and how many of each direction's ends are
+  /// continuous: 4-2-5-3-2 item ب measures an end support's hogging bars from
+  /// its inner face, so the width is the distance from the axis the schedule
+  /// uses. Null passes nothing on, and the row then says the item was not
+  /// applied.
+  double? supportWidthMm,
+  int? shortContinuity,
+  int? longContinuity,
 }) {
   // The grade the panel was designed on, from the design itself.
-  final rows = slabBarSchedule(d);
+  final rows = slabBarSchedule(
+    d,
+    supportWidthMm: supportWidthMm,
+    shortContinuity: shortContinuity,
+    longContinuity: longContinuity,
+  );
   final id = code;
   if (nominalMaxAggMm == null) {
     return noAggregateSchedule(
