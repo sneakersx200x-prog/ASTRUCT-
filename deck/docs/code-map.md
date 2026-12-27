@@ -75,6 +75,7 @@ What is checked so far:
 | 23-2 | 51 | 2-3-3-1 modulus of elasticity, 2-3-3-2 Poisson, 2-3-3-3 thermal |
 | 24-2 | 52 | 2-3-3-4 drying shrinkage |
 | 26-2 | 55 | 2-3-3-5 creep |
+| 16-2 | 44 | 2-5-5-2 minimum mechanical properties of reinforcement, table 2-7 |
 | 4-4 | 84 | chapter 4, Eq [4-1] |
 | 23-4 | 103 | chapter 4 minimum reinforcement, Eq [4-40], [4-41] |
 
@@ -86,6 +87,13 @@ What is checked so far:
 
 and 2-3-3-2, same page: **ν = 0.20 uncracked** (Eq [2-2-a]), **ν = 0.00
 cracked** (Eq [2-2-b]).
+
+The steel's modulus is defined at **2-5-5-2, printed page 16-2 (PDF 44)**:
+"معاير المرونة: هو ميل العلاقة الخطية بين الإجهاد والانفعال في منطقة المرونة". That
+page gives the definition and table 2-7's minimum properties, and **it does not
+print the number** — the value sits with table 2-8, which is the next page and
+is not read yet. E_s is therefore still not a source the code has given us, and
+the crack-width chain stops there until it is.
 
 This is the number the crack-width row has been refusing for: 4-3-2 needs the
 steel stress in the cracked section, that needs E_c, and E_c had no source.
