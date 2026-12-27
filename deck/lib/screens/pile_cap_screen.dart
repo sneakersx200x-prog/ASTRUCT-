@@ -205,8 +205,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
   };
 
   Widget _row(CapCheck c) {
-    final demand = c.demand;
-    final capacity = c.capacity;
+    // A row that is not computed prints no numbers, whatever the engine left on
+    // it: two figures beside "not computed" read as a comparison somebody made.
+    // The rule is on the verdict, so a new row cannot forget it.
+    final demand = c.verdict == CapVerdict.notComputed ? null : c.demand;
+    final capacity = c.verdict == CapVerdict.notComputed ? null : c.capacity;
     final value = demand == null
         ? '\u2014'
         : '${demand.toStringAsFixed(1)}'

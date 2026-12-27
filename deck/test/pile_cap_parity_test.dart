@@ -264,6 +264,36 @@ void main() {
     });
   });
 
+  test('a row that is not computed carries no numbers', () {
+    final input = PileCapInput(
+      fcu: 30,
+      fy: 420,
+      maxAggregateMm: 20,
+      puKn: 6000,
+      pileCount: 9,
+      pileFractions: _ninePiles,
+      exposureWmaxMm: 0.2,
+    );
+    final r = designPileCap(input)!;
+    for (final c in r.checks) {
+      if (c.verdict != CapVerdict.notComputed) continue;
+      expect(c.demand, isNull, reason: '${c.name} is not computed but carries a demand');
+      expect(c.capacity, isNull, reason: '${c.name} is not computed but carries a capacity');
+    }
+  });
+
+  test('the spacing row names the requirement and the provision', () {
+    final r = designPileCap(_cap())!;
+    final row = r.checks.firstWhere((c) => c.name.contains('PILE SPACING'));
+    // 3 phi = 1800 is the requirement; the spacing provided is the capacity.
+    expect(row.demand, 1800);
+    expect(row.capacity, greaterThan(1800));
+    expect(row.verdict, CapVerdict.withinLimit);
+    expect(row.note, contains('Required: a centre spacing of at least 3 φ'));
+    expect(row.note, contains('Provided:'));
+    expect(row.note, contains('a larger spacing is not a failure'));
+  });
+
   test('the sweep the sheet difference was measured on', () {
     // Bars and width per cap, as recorded in
     // deck/specs/findings-pile-cap-crack.md. A change here is a change to a

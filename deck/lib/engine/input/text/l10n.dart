@@ -1814,6 +1814,7 @@ const Map<String, String> _ar = {
   'x: section {0} mm from the edge, {1} N/mm². y: section {2} mm, {3} N/mm². {4}': 'x: مقطع على ‎{0}‎ مم من الحرف، ‎{1}‎ ن/مم². وy: مقطع على ‎{2}‎ مم، ‎{3}‎ ن/مم². {4}',
   'The cap is square, so the two sections are equal.': 'الكاب مربع، فالمقطعين متساويين.',
   'The cap is not square: the two directions have different sections, and the row takes the larger stress.': 'الكاب مش مربع: الاتجاهين ليهم مقاطعين مختلفين، والصف بياخد الإجهاد الأكبر.',
+  'Required: a centre spacing of at least 3 φ = {0} mm. Provided: {1} mm. The requirement is the demand and the spacing provided is the capacity, so the row passes when the bars stand at least 3 φ apart - a larger spacing is not a failure.': 'المطلوب: مسافة بين المراكز ٣ φ = ‎{0}‎ مم على الأقل. والمتاح: ‎{1}‎ مم. الطلب هو المطلوب، والسعة هي المسافة المتاحة، فالصف بيعدّي لما الأسياخ تبقى بعيدة عن بعض ٣ φ على الأقل — والمسافة الأكبر مش فشل.',
   'CALCULATION': 'حساب',
   'LABORATORY': 'معمل',
   'SCHEDULES / BARS': 'الجداول / الأسياخ',

@@ -1220,8 +1220,8 @@ PileCapResult? designPileCap(PileCapInput input) {
           name: tr('PILE CAPACITY'),
           verdict: CapVerdict.notComputed,
           unit: 'kN',
-          capacity: input.pileCapacityKn,
-          demand: d.pileLoadMaxKn,
+          // No demand and no capacity: the ultimate load and the allowable are
+          // not a comparison, and two numbers beside "not computed" read as one.
           note: trf(
             'No {0} ({1}): the allowable capacity is a service value and the '
             'ultimate load is not one. Q max is {2} kN at the ultimate load. '
@@ -1438,7 +1438,16 @@ PileCapResult? designPileCap(PileCapInput input) {
         input.pileDiameterMm * 3,
         d.minSpacing,
         'mm',
-        note: '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.',
+        note: trf(
+          'Required: a centre spacing of at least 3 φ = {0} mm. Provided: '
+          '{1} mm. The requirement is the demand and the spacing provided is '
+          'the capacity, so the row passes when the bars stand at least 3 φ '
+          'apart - a larger spacing is not a failure.',
+          [
+            (input.pileDiameterMm * 3).toStringAsFixed(0),
+            d.minSpacing.toStringAsFixed(0),
+          ],
+        ),
       ),
     ],
   );
