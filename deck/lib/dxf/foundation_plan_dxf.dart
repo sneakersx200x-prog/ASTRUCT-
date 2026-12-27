@@ -67,7 +67,17 @@ class FoundationPlanDxf {
 
     // The grid first: everything else is placed against it, and a pad drawn
     // before its axes is a pad whose axes were moved to suit it.
-    final grid = SheetGrid(xs: xs, ys: ys);
+    // The grid's words are set from the plan's own size, so they print at a
+    // readable height at whatever scale the plate is drawn: a plan of a 15 m
+    // building at 1:100 needs its letters a sixtieth of the plan, not a fixed
+    // 180 units that prints at 1.8 mm.
+    final span = math.max(xs.last - xs.first, ys.last - ys.first);
+    final grid = SheetGrid(
+      xs: xs,
+      ys: ys,
+      textHeightMm: math.max(180, span / 60),
+      bubbleMm: math.max(300, span / 45),
+    );
     // The plan's own bounds: the axes and the pads, and no more. The grid runs a
     // fixed distance past this, so a plan on a large sheet does not draw its
     // axes across the white.

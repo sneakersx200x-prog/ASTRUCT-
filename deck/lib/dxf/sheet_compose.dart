@@ -49,7 +49,7 @@ class _PendingView {
 class SheetComposer {
   SheetComposer({
     required this.frame,
-    this.textMm = 2.8,
+    this.textMm = 3.5,
     this.labelMm = 3.5,
     this.publishWithGaps = false,
   });
