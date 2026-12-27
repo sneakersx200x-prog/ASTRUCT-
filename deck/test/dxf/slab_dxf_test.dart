@@ -20,7 +20,10 @@ void main() {
   );
   final panel = designOneWayPanel(
     spanM: 4.0,
-    otherSpanM: 8.0,
+    // 4.0 x 8.4, not 4.0 x 8.0: a ratio of exactly 2.00 is a two-way panel
+    // (2-1-2-6 definition 2, p.6-4; 2-1-2-6-3-1 item 1, p.6-7), and this module
+    // refuses one. This test is about the drawing, so its panel is one-way.
+    otherSpanM: 8.4,
     wu: 12.5,
     fcu: inputs.fcu,
     fy: inputs.fy,
