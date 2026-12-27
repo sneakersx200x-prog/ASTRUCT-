@@ -299,7 +299,23 @@ void main() {
     // the equation, 517 after the permitted reduction - and the floor of item
     // ج on 4-51 is 40 phi = 640 mm, so the floor is what the hook lands on.
     // Still over the 450 the joint offers.
-    expect(d.continuity.beamTopLdHookedMm, closeTo(640, 0.5));
+    // A 90 degree hook is alpha 0.75, table (4-7) on printed 4-52: the
+    // equation gives 1011.09 x 0.75 = 758.32 mm, and the permitted reduction -
+    // the steel required over the steel there, 375.0 / (2 T16 = 402.12) =
+    // 0.93255 - carries it to 758.32 x 0.93255 = 707.17 mm. The floor of item
+    // ج on 4-51 is 40 phi = 640 mm, and 707.17 is above it, so here the
+    // equation governs and the floor does not.
+    //
+    // This pin used to be 640. The floor governed when the demand was 274 mm2
+    // (758.32 x 0.68 = 517, under the floor); the corrected load raised the
+    // beam's negative moment to 375 and the hook length with it. 640 was the
+    // floor, not the answer, and the two only coincide at one demand.
+    expect(d.continuity.beamTopLdHookedMm, closeTo(707.17, 0.5));
+    expect(
+      d.continuity.beamTopLdHookedMm,
+      greaterThan(40 * _input.topBarMm),
+      reason: 'the equation governs here, above the floor of 40 phi',
+    );
     expect(d.continuity.beamTopAnchoredWithHook, isFalse);
     // Bend diameter: 16 mm bar on a 400 grade, 6 phi.
     expect(d.continuity.bendDiameterMm, closeTo(96, 1e-9));
