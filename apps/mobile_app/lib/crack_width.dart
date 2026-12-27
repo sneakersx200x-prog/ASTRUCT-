@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'ecp_modulus.dart';
 import 'slab_deflection.dart' show fctrNmm2;
 
 // Crack width, ECP 203-2025 cl. 4-3-2 «حالات حدود التشريخ» (p.4-66 to p.4-70).
@@ -223,23 +224,13 @@ String crackLine(CrackWidthResult r) {
       '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
 }
 
-/// The modulus of the concrete, N/mm2, for the cracked-section steel stress.
-///
-/// Required, and it throws rather than defaulting. The app does have a source
-/// for Ec: ECP 203/2025 cl. 2-3-3-1, Eq.[2-1], E_c = 4400 sqrt(f_cu), p.2-23,
-/// in ecp_modulus.dart. The default is still not taken here because it changes
-/// the answer a crack check reports, and this function has no f_cu to give the
-/// equation; threading one through is a change of its own.
-double concreteModulusOrThrow({required double? ecMpa}) {
-  if (ecMpa == null || ecMpa <= 0) {
-    throw StateError(
-      'Ec (N/mm2) is required for the cracked-section steel stress of '
-      'cl. 4-3-2; the source is cl. 2-3-3-1 Eq.[2-1] (4400 sqrt f_cu), but it '
-      'is not defaulted here because this call has no f_cu to give it',
-    );
-  }
-  return ecMpa;
-}
+// The modulus of the concrete is not an input any more and it cannot be
+// missing: ECP 203/2025 cl. 2-3-3-1, Eq.[2-1] prints E_c = 4400 sqrt(f_cu)
+// (p.2-23, read at 400 dpi), and this check already carries f_cu.
+// ecp_modulus.dart holds the equation. There is no null path left to guard
+// because there is no longer a value to pass in: the old concreteModulusOrThrow
+// threw on a missing Ec, and a missing Ec was only possible while Ec was a
+// field someone had to set.
 
 /// The crack check of a rectangular beam or slab, from its service moment.
 ///
@@ -258,13 +249,12 @@ CrackWidthResult crackCheckForRectangularSection({
   required double fcu,
   required double fy,
   required double serviceMomentKnm,
-  required double ecMpa,
   double esMpa = 200000,
   bool sustainedLoad = false,
   bool plainBars = false,
   bool axialTension = false,
 }) {
-  final ec = concreteModulusOrThrow(ecMpa: ecMpa);
+  final ec = ecFromFcu(fcu);
   final as = barCount * 3.141592653589793 * barDiaMm * barDiaMm / 4;
   final ig = bMm * hMm * hMm * hMm / 12;
   final yt = hMm / 2;

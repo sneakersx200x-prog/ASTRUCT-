@@ -1426,9 +1426,8 @@ String beamCrackRow(BeamDesign d, BeamDesignInputs inp) {
     fcu: inp.fcu,
     fy: inp.fy,
     serviceMomentKnm: d.serviceMomentKNm,
-    ecMpa: inp.concreteModulusMpa ?? ec.ecMpa(inp.fcu),
   );
   return '${crackLine(r)}  ·  on ${count} T${inp.bottomBarMm.toStringAsFixed(0)} '
       'read back from As ${trf('{0} mm2', [d.asPosMm2.toStringAsFixed(0)])}, at the service '
-      'moment above  ·  ${ec.ecSourceLine(overridden: inp.concreteModulusMpa != null)}';
+      'moment above  ·  ${ec.ecSourceLine(overridden: false)}';
 }

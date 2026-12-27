@@ -16,7 +16,6 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 import 'crack_width.dart';
-import 'ec_modulus.dart' as ec;
 
 enum FootingType {
   interior(1),
@@ -1437,7 +1436,6 @@ class FootingsDesign {
             fcu: c.fcu!,
             fy: c.fy!,
             serviceMomentKnm: serviceMoment,
-            ecMpa: c.ecMpa ?? ec.ecMpa(c.fcu!),
           );
           crackText = crackLine(r);
         }

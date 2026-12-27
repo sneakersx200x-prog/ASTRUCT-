@@ -2535,7 +2535,6 @@ StairCheck _crackWidthRow({
     fcu: fcu,
     fy: fy,
     serviceMomentKnm: serviceMoment,
-    ecMpa: ec.mpa,
   );
   final head = r.passes ? 'PASS' : 'FAIL';
   // A width of zero is not a width: it is the section below its cracking

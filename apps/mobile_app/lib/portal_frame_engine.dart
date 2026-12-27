@@ -36,7 +36,6 @@ import 'ecp_modulus.dart';
 import 'frame_joint_checks.dart';
 import 'frame_solver.dart';
 import 'seismic_engine.dart' show DuctilityLevel;
-import 'ec_modulus.dart';
 
 /// Which of the two joint types of 6-6-1 this frame is.
 ///

@@ -216,7 +216,6 @@ class TwoWayDesign {
       fcu: fcu,
       fy: fy,
       serviceMomentKnm: moment,
-      ecMpa: ecMpa,
     );
     return cw.crackLine(r);
   }

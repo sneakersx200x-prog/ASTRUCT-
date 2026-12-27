@@ -30,7 +30,6 @@ import 'dart:math' as math;
 import 'ecp_modulus.dart';
 import 'frame_solver.dart';
 import 'portal_frame_engine.dart';
-import 'ec_modulus.dart';
 
 /// A uniform load over part of the bay, kN/m, positive downward.
 class PortalUdl {

@@ -515,7 +515,6 @@ class PileCapDesign {
           fcu: i.fcu!,
           fy: i.fy!,
           serviceMomentKnm: i.msXKnm!,
-          ecMpa: i.ecMpa!,
         );
         wk = r.wkMm;
         crackRatio = wk / r.wMaxMm;
