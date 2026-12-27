@@ -6,10 +6,40 @@ import 'eq/eq_node.dart';
 
 enum WallStepStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
 
+/// Where a clause's text came from. The distinction is the point: an engineer
+/// reading a row has to know whether the number under it was read on the page
+/// or arrived from somebody else's reading.
+enum ClauseProvenance {
+  /// The page was opened on the scan and the heading and text were read there.
+  read,
+
+  /// The text came from another reading and has not been checked here.
+  transcribed,
+
+  /// Not a check the engine computes: a decision recorded, with its reason.
+  recorded,
+}
+
 class WallClause {
   final String ref;
   final String page;
-  const WallClause(this.ref, this.page);
+
+  /// The clause's printed text, in Arabic, as it stands on the page. Empty when
+  /// nobody has written it down yet, which is most of them.
+  final String printed;
+
+  final ClauseProvenance provenance;
+
+  /// The number the engine uses and where it came from, e.g. '0.25 % x Ac'.
+  final String engineValue;
+
+  const WallClause(
+    this.ref,
+    this.page, {
+    this.printed = '',
+    this.provenance = ClauseProvenance.transcribed,
+    this.engineValue = '',
+  });
 }
 
 class WallGuideStep {
