@@ -114,8 +114,13 @@ class ConcreteQuantities {
             'the ${footings.results.length} footings on the Footings pages, '
             'summed from their own designs',
         missing: footings.results.isEmpty
-            ? 'no footing has been designed: the columns it stands on have no '
-                  'design yet, or the bearing pressure is not entered'
+            ? tpl(
+                'no footing has been designed: the columns it stands on have no '
+                    'design yet, or the bearing pressure is not entered',
+                'لا قاعدة مصمَّمة: الأعمدة التي تقف عليها ليس لها تصميم بعد، أو '
+                    'ضغط التحمّل غير مُدخل',
+                const [],
+              )
             : null,
       ),
     );
@@ -130,7 +135,11 @@ class ConcreteQuantities {
             : footings.results.fold<double>(0.0, (a, r) => a + r.leanM3),
         source: 'the blinding under each footing, from the same pages',
         missing: footings.results.isEmpty
-            ? 'no footing has been designed, so there is no blinding under one'
+            ? tpl(
+                'no footing has been designed, so there is no blinding under one',
+                'لا قاعدة مصمَّمة، فلا نظافة تحتها',
+                const [],
+              )
             : null,
       ),
     );
@@ -145,8 +154,12 @@ class ConcreteQuantities {
             'the ${columns.groups.length} column groups on the Column pages, '
             'each section over its own storeys',
         missing: columns.groups.isEmpty
-            ? 'no column has been designed: the project has no grades, or the '
-                  'frame did not reach a column'
+            ? tpl(
+                'no column has been designed: the project has no grades, or the '
+                    'frame did not reach a column',
+                'لا عمود مصمَّم: المشروع بلا أدوار، أو الإطار لم يصل إلى عمود',
+                const [],
+              )
             : null,
       ),
     );
@@ -170,7 +183,11 @@ class ConcreteQuantities {
                   '${pileCap.i.widthMm.toStringAsFixed(0)} × '
                   '${pileCap.i.thicknessMm.toStringAsFixed(0)} mm',
         missing: pileCap == null
-            ? 'the project has set no cap, so no concrete is counted for one'
+            ? tpl(
+                'the project has set no cap, so no concrete is counted for one',
+                'المشروع لم يضع قاعدة خازوقية، فلا خرسانة محسوبة لها',
+                const [],
+              )
             : null,
       ),
     );
@@ -211,8 +228,12 @@ ConcretePart slabPart(BuildingModel model) {
       volumeM3: null,
       source: 'the floor area at the slab thickness, over every floor',
       missing: t <= 0
-          ? 'the slab thickness is not set'
-          : 'the plan has no area yet',
+          ? tpl(
+              'the slab thickness is not set',
+              'سماكة البلاطة غير مُدخلة',
+              const [],
+            )
+          : tpl('the plan has no area yet', 'المسقط ليس له مساحة بعد', const []),
     );
   }
   // The model keeps an opening as its polygon, without the floor range the
@@ -279,7 +300,11 @@ ConcretePart beamPart(
       unit: 'm3',
       volumeM3: null,
       source: 'the beam lines at their designed sections',
-      missing: 'the model has no beam line',
+      missing: tpl(
+        'the model has no beam line',
+        'الموديل ليس فيه خط كمرة',
+        const [],
+      ),
     );
   }
   if (unsized.isNotEmpty) {
@@ -289,10 +314,14 @@ ConcretePart beamPart(
       unit: 'm3',
       volumeM3: null,
       source: 'the beam lines at their designed sections',
-      missing:
-          '${unsized.length} of ${lines.length} beam lines have no designed '
-          'section, so no beam is measured: '
-          '${unsized.map((l) => l.name).join(", ")}',
+      missing: tpl(
+        '${unsized.length} of ${lines.length} beam lines have no designed '
+            'section, so no beam is measured: '
+            '${unsized.map((l) => l.name).join(", ")}',
+        '${unsized.length} من ${lines.length} خط كمرة بلا مقطع مصمَّم، فلا كمرة '
+            'تُحسب: ${unsized.map((l) => l.name).join("، ")}',
+        const [],
+      ),
     );
   }
   final t = model.slabThicknessM;

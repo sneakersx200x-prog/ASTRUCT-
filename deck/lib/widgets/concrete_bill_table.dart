@@ -56,6 +56,21 @@ class ConcreteBillTable extends StatelessWidget {
             _headRow(head),
             const Divider(height: 1, color: Colors.black),
             for (final part in board.concrete.parts) ..._part(base, bold, part),
+            // The two measures of the same concrete, under the table they are
+            // measures of: the sheet's way and the calculation, with the whole
+            // difference named under them.
+            for (final line in board.sectionById('concrete')!.comparisons)
+              _row(
+                base.copyWith(color: const Color(0xFF444444)),
+                [
+                  line.label,
+                  '',
+                  '',
+                  '',
+                  '',
+                  line.amount == null ? '—' : line.amount!.toStringAsFixed(3),
+                ],
+              ),
             const SizedBox(height: 18),
             Text(
               tr("Steel, with the sheet's own measure"),
@@ -68,6 +83,7 @@ class ConcreteBillTable extends StatelessWidget {
             for (final line in board.sectionById('steel')!.lines)
               _steelRow(base, bold, line),
             ..._notes(base, board),
+            ..._comparisonNotes(base, board),
           ],
         ),
       ),
@@ -122,6 +138,19 @@ class ConcreteBillTable extends StatelessWidget {
       '',
       line.amount == null ? '—' : line.amount!.toStringAsFixed(1),
     ]);
+  }
+
+  /// The sentences the comparison lines carry, under the table: the split of a
+  /// difference is read as prose, not as a column of numbers.
+  List<Widget> _comparisonNotes(TextStyle base, QuantityBoard board) {
+    final style = base.copyWith(fontSize: 12, color: const Color(0xFF333333));
+    return [
+      for (final line in board.sectionById('concrete')!.comparisons)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text('• ${line.label}: ${line.source}', style: style),
+        ),
+    ];
   }
 
   /// Why a line has no number, under the table and not inside its cell: a

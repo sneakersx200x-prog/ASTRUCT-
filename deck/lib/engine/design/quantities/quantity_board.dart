@@ -544,10 +544,26 @@ class QuantityBoard {
   }
 
   static String _sumNote(List<ConcretePart> parts) {
-    final missing = parts.where((p) => !p.designed).length;
-    if (missing == 0) return 'the lines above, added';
-    return 'the lines above, added; $missing of ${parts.length} members are '
-        'not designed and add nothing, and each one says why';
+    final missing = parts.where((p) => !p.designed).toList();
+    if (missing.isEmpty) {
+      return tpl(
+        'the lines above, added; every member the building has is counted',
+        'السطور فوق، مجموعة؛ وكل عنصر في المبنى محسوب',
+        const [],
+      );
+    }
+    // An incomplete total that reads as a total is worse than a stop: a number
+    // with a hole in it goes into a priced bill, and nothing on the page says
+    // the hole is there. So the sentence starts with the hole and names what
+    // is missing from it.
+    final names = missing.map((p) => p.label).join('، ');
+    return tpl(
+      'INCOMPLETE: ${missing.length} of ${parts.length} members are not '
+          'counted, so this total is short by them - $names',
+      'الإجمالي ناقص: ${missing.length} من ${parts.length} عنصراً غير محسوب، '
+          'فالمجموع أقل منها — $names',
+      const [],
+    );
   }
 }
 
