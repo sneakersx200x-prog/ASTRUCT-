@@ -306,7 +306,7 @@ class _Row extends StatelessWidget {
         // The figure and its unit are one left-to-right run inside the
         // Arabic word, so a limit never reads "kN·m 112.5".
         : '${tr(check.rule == BoardRule.floor ? 'min' : 'max')} '
-              '\u200E$rawLimit\u200E';
+              '\u2066$rawLimit\u2069';
     final label = TextStyle(fontSize: 13, color: p.ink);
     final value = label.copyWith(fontWeight: FontWeight.w800);
     final small = TextStyle(fontSize: 11, color: p.muted);

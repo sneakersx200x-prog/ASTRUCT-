@@ -1572,7 +1572,7 @@ class _LayerRow extends StatelessWidget {
               Expanded(
                 child: _MiniNum(
                   key: ValueKey('strength-$index'),
-                  label: layer.kind.cohesive ? 'cu (kPa)' : '\u200Eφ°\u200E',
+                  label: layer.kind.cohesive ? 'cu (kPa)' : '\u2066φ°\u2069',
                   emptyIsMissing: true,
                   value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
                   onChanged: onStrength,

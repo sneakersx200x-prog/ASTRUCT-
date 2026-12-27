@@ -510,7 +510,7 @@ class _Line extends StatelessWidget {
               Expanded(child: Text(label, style: s(type.item))),
               const SizedBox(width: 10),
               Text(
-                '\u200E$value\u200E',
+                '\u2066$value\u2069',
                 style: s(type.value).copyWith(color: tone),
               ),
             ],

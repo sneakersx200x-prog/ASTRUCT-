@@ -126,7 +126,7 @@ class FrameJointCheck {
 
   /// The same line wrapped in an isolate, for a paragraph that runs right to
   /// left: without it the relation is mirrored, and "2 < 3" is printed "2 > 3".
-  String get displayLine => '\u200E$valueLine\u200E';
+  String get displayLine => '\u2066$valueLine\u2069';
 }
 
 /// The four rows of 6-8-2-3-2: (أ) twice, (ب), and (ج).

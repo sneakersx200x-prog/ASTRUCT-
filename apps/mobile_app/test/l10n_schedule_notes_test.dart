@@ -100,7 +100,7 @@ void main() {
       if (RegExp(r'[\u0600-\u06FF]{2,}').hasMatch(s)) {
         if (_latinIsAllowed(s)) return;
         // Arabic with English left inside it: a note half translated. Real
-        // debt, counted and printed rather than passed over - seven of them on
+        // debt, counted and printed rather than passed over - two of them on
         // the day the rule was tightened (2026-12-27, at 7db64aca), and the
         // ceiling only goes down. A tenth one stops this walk.
         halfEnglish.add(s);
@@ -122,15 +122,15 @@ void main() {
     }
     // ignore: avoid_print
     print('checked ${elements.length} elements, ${missing.length} missing, '
-        '${halfEnglish.length} half-English / ceiling: 7');
+        '${halfEnglish.length} half-English / ceiling: 2');
     for (final h in halfEnglish) {
       // ignore: avoid_print
       print('half-English: $h');
     }
     expect(missing, isEmpty);
-    expect(halfEnglish.length, lessThanOrEqualTo(7),
+    expect(halfEnglish.length, lessThanOrEqualTo(2),
         reason: 'a note is Arabic with English left in it, and there are more '
-            'of them than the seven recorded on 2026-12-27 at 7db64aca:\n'
+            'of them than the two recorded on 2026-12-27 at 7db64aca:\n'
             '${halfEnglish.join('\n')}');
   });
 }

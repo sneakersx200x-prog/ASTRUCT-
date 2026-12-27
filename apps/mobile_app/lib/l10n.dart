@@ -4664,15 +4664,15 @@ String ltrRefs(String s) {
   var depth = 0;
   for (var i = 0; i < s.length; i++) {
     final c = s[i];
-    if (c == '') depth++;
-    if (c == '' && depth > 0) depth--;
+    if (c == '\u2066') depth++;
+    if (c == '\u2069' && depth > 0) depth--;
     if (depth > 0) continue;
     final m = _ltrRun.matchAsPrefix(s, i);
     if (m == null) continue;
     out.write(s.substring(last, i));
-    out.write('');
+    out.write('\u2066');
     out.write(m.group(0));
-    out.write('');
+    out.write('\u2069');
     last = m.end;
     i = m.end - 1;
   }
@@ -4702,7 +4702,7 @@ final RegExp _ltrRun = RegExp(
 /// its numbers in the wrong order - "checks, 0 failing 12" is what
 /// `'$n checks, $f failing'` becomes in Arabic. The numbers go in their own
 /// isolate; the words around them are the sentence.
-String ltrIsolate(String text) => '$text';
+String ltrIsolate(String text) => '\u2066$text\u2069';
 
 /// A page citation. The number is the file's own and does not move; the
 /// prefix is presentation, so it follows the language: `p.4-72` on an English
@@ -4757,7 +4757,7 @@ String arName(String s) => s;
 /// A formula inside an Arabic sentence: `2R + T = 630 mm` is one
 /// left-to-right run, wrapped so bidi cannot split it at a line break and hang
 /// the "=" on the wrong side. A formula is read as one thing or not at all.
-String expr(String s) => isArabic ? '$s' : s;
+String expr(String s) => isArabic ? '\u2066$s\u2069' : s;
 
 String sizePair(Object w, Object h) =>
     isArabic ? '$w × $h' : '$w × $h';

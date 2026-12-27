@@ -480,8 +480,8 @@ class _HallFrameViewState extends State<HallFrameView> {
           const SizedBox(height: 4),
           Text(
             trf(
-              'The ratio {0} ({1}) on {2} m: the depth runs from \u200E{3}\u200E '
-              'to \u200E{4}\u200E mm.',
+              'The ratio {0} ({1}) on {2} m: the depth runs from {3} '
+              'to {4} mm.',
               [
                 depth.ratio,
                 depth.source,
@@ -537,7 +537,7 @@ class _HallFrameViewState extends State<HallFrameView> {
           if (beamMm < depth.shallowestMm - 0.5)
             Text(
               trf(
-                'The chosen depth is below the ratio\'s limit by \u200E{0}\u200E '
+                'The chosen depth is below the ratio\'s limit by {0} '
                 'mm - the lecture\'s own example on p 34 took 1.40 m instead of '
                 '1.43 m, 28.6 mm below the ratio.',
                 ['${(depth.shallowestMm - beamMm).round()}'],
@@ -629,8 +629,8 @@ class _HallFrameViewState extends State<HallFrameView> {
           ),
           Text(
             trf(
-              'Equilibrium residual \u200E{0}\u200E · total load \u200E{1}\u200E '
-              'kN · \u200EΣV = {2}\u200E kN',
+              'Equilibrium residual {0} · total load {1} '
+              'kN · ΣV = {2} kN',
               [
                 fmt(result.residual),
                 fmt(_loadKNm * _spanM),
@@ -671,8 +671,8 @@ class _HallFrameViewState extends State<HallFrameView> {
           Text(
             trf(
               'The member is designed for M and N together (lecture 8, p 14), '
-              'not for the moment alone: a column \u200E{0}\u200E mm with a '
-              'moment \u200E{1}\u200E kN·m and an axial force \u200E{2}\u200E kN '
+              'not for the moment alone: a column {0} mm with a '
+              'moment {1} kN·m and an axial force {2} kN '
               'is not a column with the same moment and no force.',
               ['${colMm.round()}', fmt(result.mEaveKNm), fmt(result.vKN)],
             ),
@@ -1376,8 +1376,8 @@ class _HallFrameViewState extends State<HallFrameView> {
           const SizedBox(height: 4),
           Text(
             trf(
-              'gap \u200E{0}\u200E mm · x = \u200E{1}\u200E mm · '
-              'e = \u200E{2}\u200E mm - {3}',
+              'gap {0} mm · x = {1} mm · '
+              'e = {2} mm - {3}',
               [
                 '${hinge.gapMm.round()}',
                 '${hinge.xMm.round()}',

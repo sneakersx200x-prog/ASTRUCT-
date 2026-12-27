@@ -426,7 +426,7 @@ class BeamPdfReport {
   /// and nothing is reordered by guesswork.
   static List<pw.Widget> _runs(ReportFonts f, String text) {
     final clean = text
-        .replaceAll('\u200E', '')
+        .replaceAll('\u2069', '')
         .replaceAll('\u200E', '')
         .replaceAll('\u200f', '')
         .replaceAll('\u200e', '');

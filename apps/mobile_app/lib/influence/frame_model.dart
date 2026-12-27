@@ -132,20 +132,20 @@ class FrameModel {
         '3m + r - 3j = ${3 * members.length} + $r - ${3 * nodes.length} = $d';
     if (d < 0) {
       return pickText(
-        'غير مستقر: \u200E$expr\u200E — ناقص \u200E${-d}\u200E قيد. ضيف ركيزة أو عضو قبل أي حساب.',
-        'Unstable: \u200E$expr\u200E - short by \u200E${-d}\u200E restraint(s). '
+        'غير مستقر: \u2066$expr\u2069 — ناقص \u2066${-d}\u2069 قيد. ضيف ركيزة أو عضو قبل أي حساب.',
+        'Unstable: \u2066$expr\u2069 - short by \u2066${-d}\u2069 restraint(s). '
             'Add a support or a member before any calculation.',
       );
     }
     if (d == 0) {
       return pickText(
-        'محدد استاتيكياً: \u200E$expr\u200E.',
-        'Statically determinate: \u200E$expr\u200E.',
+        'محدد استاتيكياً: \u2066$expr\u2069.',
+        'Statically determinate: \u2066$expr\u2069.',
       );
     }
     return pickText(
-      'غير محدد استاتيكياًً بدرجة \u200E$d\u200E: \u200E$expr\u200E.',
-      'Statically indeterminate to degree \u200E$d\u200E: \u200E$expr\u200E.',
+      'غير محدد استاتيكياًً بدرجة \u2066$d\u2069: \u2066$expr\u2069.',
+      'Statically indeterminate to degree \u2066$d\u2069: \u2066$expr\u2069.',
     );
   }
 

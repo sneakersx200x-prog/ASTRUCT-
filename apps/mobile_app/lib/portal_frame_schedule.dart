@@ -251,7 +251,7 @@ String _formula(String mark, double cutMm, List<double> terms) {
       written.write(' ${t < 0 ? '−' : '+'} ${_m(t.abs())}');
     }
   }
-  return '\u200E$mark ${_m(cutMm)} = $written\u200E';
+  return '\u2066$mark ${_m(cutMm)} = $written\u2069';
 }
 
 /// A closed link's cut, written as the perimeter inside the cover, the two hook
@@ -272,6 +272,6 @@ String _linkFormula(
     coverMm: coverMm,
     linkDiaMm: linkDiaMm,
   );
-  return '\u200E$mark ${_m(cut)} = ${_m(perimeter)} + 2×${_m(tail)} + '
-      '2×${(bend / 1000).toStringAsFixed(3)}\u200E';
+  return '\u2066$mark ${_m(cut)} = ${_m(perimeter)} + 2×${_m(tail)} + '
+      '2×${(bend / 1000).toStringAsFixed(3)}\u2069';
 }

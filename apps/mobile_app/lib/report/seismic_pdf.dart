@@ -329,8 +329,8 @@ class SeismicPdfReport {
     // and neither report font has a glyph for them.
     String paper(String s) => shapeArabic(
       s
-          .replaceAll('\u200E', '')
-          .replaceAll('\u200E', '')
+          .replaceAll('\u2066', '')
+          .replaceAll('\u2069', '')
           .replaceAll('\u200e', '')
           .replaceAll('\u200f', ''),
     );

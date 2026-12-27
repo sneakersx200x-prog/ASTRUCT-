@@ -701,7 +701,7 @@ const String kSampleSoilRefusalAr =
     // line: an unisolated run is laid out left to right, and the bracket
     // after it goes with the run instead of with the sentence.
     'الطبقات لسه عيّنة لحد ما تعدل بيانات طبقة '
-    '(النوع، من/إلى، \u200ESPT\u200E، \u200Ecu\u200E أو \u200Eφ\u200E، \u200Eq_all\u200E) '
+    '(النوع، من/إلى، \u2066SPT\u2069، \u2066cu\u2069 أو \u2066φ\u2069، \u2066q_all\u2069) '
     'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلوا التربة بتاعتك، '
     'لأنهم مش بيقولوا حاجة عن مقاومتها.';
 

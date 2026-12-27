@@ -255,7 +255,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// for 828 mm - because the number and the unit were two runs and the
   /// paragraph is right to left. One isolate keeps them together and in order.
   static String _mm(double v, {int digits = 0}) =>
-      '\u200E${v.toStringAsFixed(digits)} مم\u200E';
+      '\u2066${v.toStringAsFixed(digits)} مم\u2069';
 
   /// The colours the elevation is drawn in. One place, so the frame on an
   /// incomplete project and the frame on a designed one are the same picture.
@@ -1132,8 +1132,8 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 // bar under them splits the same pair, and a reader who has to
                 // guess which is which reads the wrong column.
                 cell(
-                  '\u200E${left.toStringAsFixed(1)} / '
-                  '${right.toStringAsFixed(1)}\u200E kN '
+                  '\u2066${left.toStringAsFixed(1)} / '
+                  '${right.toStringAsFixed(1)}\u2069 kN '
                   '${tr('(left / right)')}',
                   bold: true,
                 ),
@@ -1273,7 +1273,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     // Arabic sentence were being reordered, and "2Ø16" came out as "2016" - a
     // bar callout that reads as a year. The isolate marks are invisible and
     // cost nothing; the callout then keeps its own order in any sentence.
-    String bar(int count, double dia) => '\u200E$countØ${dia.round()}\u200E';
+    String bar(int count, double dia) => '\u2066$countØ${dia.round()}\u2069';
     final bars =
         '${tr('Longitudinal bars')}: '
         '${tr('beam')} ${bar(steel.beamTopBars, steel.topBarMm)} '
@@ -1282,7 +1282,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         '${bar(steel.columnFaceBars, steel.columnBarMm)} ${tr('a face')}';
     final ties =
         '${tr('Hoops and stirrups')}: '
-        '\u200EØ${steel.hoopDiaMm.round()}@${steel.hoopSpacingMm.round()}\u200E '
+        '\u2066Ø${steel.hoopDiaMm.round()}@${steel.hoopSpacingMm.round()}\u2069 '
         '${tr('in the joint')}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1306,7 +1306,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         item(
           p.brand,
           '${tr('Anchorage the joint offers')}: '
-          '\u200E${steel.columnBarAvailableMm.round()} mm\u200E = '
+          '\u2066${steel.columnBarAvailableMm.round()} mm\u2069 = '
           '${tr('Beam depth')} ${steel.beamDepthMm.round()} − '
           '${tr('cover')} ${steel.coverMm.round()}',
         ),

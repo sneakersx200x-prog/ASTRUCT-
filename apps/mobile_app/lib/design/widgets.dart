@@ -270,7 +270,7 @@ class MNumberUnit extends StatelessWidget {
   /// Every figure with its unit inside a sentence, isolated so the sentence
   /// cannot lay the unit out in front of its digits.
   static String inText(String text) =>
-      text.replaceAllMapped(_run, (m) => '\u200E${m[0]}\u200E');
+      text.replaceAllMapped(_run, (m) => '\u2066${m[0]}\u2069');
 
   // Longest first, so a figure with «kN·m» is one run and not «kN» with an
   // «·m» left outside it: a unit that is only half inside the isolate is a
