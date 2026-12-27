@@ -165,13 +165,14 @@ void main() {
         rows.map((r) => r.role).join(' | '),
         'bottom, short | top, short | bottom, long | top, long',
       );
-      // B1: 41 bars of 10 mm at 5,750 mm: 41 x 5.750 x 0.617 = 145.4 kg.
-      expect(rows[0].number, 41);
+      // B1: 38 bars of 10 mm at 5,750 mm on the sheet's 5 mm grid:
+      // 38 x 5.750 x 0.6167 = 134.7 kg.
+      expect(rows[0].number, 38);
       expect(rows[0].cutMm, closeTo(5750, 1e-9));
-      expect(rows[0].weightKg, closeTo(41 * 5.75 * 0.6167, 0.1));
-      // The panel's four rows are its whole steel: 421.6 kg over 30 m2.
+      expect(rows[0].weightKg, closeTo(38 * 5.75 * 0.6167, 0.1));
+      // The panel's four rows are its whole steel: 404.8 kg over 30 m2.
       final total = rows.fold<double>(0.0, (a, r) => a + r.weightKg);
-      expect(total, closeTo(421.6, 0.5));
+      expect(total, closeTo(404.8, 0.5));
     });
 
     test('the bill carries the slabs over every floor, once', () {

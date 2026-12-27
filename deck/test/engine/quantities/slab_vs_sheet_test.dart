@@ -6,7 +6,11 @@
 // recorded, and the cell is named beside it.
 //
 // The bill printed 14.1 kg/m2 for this panel where the sheet prints 9.61, and
-// the difference had to be a number, not a shrug. It is two numbers:
+// the difference had to be a number, not a shrug. The first pass answered it
+// with the length rule alone; then the spacing grid was corrected from 25 mm to
+// the sheet's own 5 mm (FLOOR(...,5), Slabs!BD24), which took the same design
+// from 523.6 to 462.0 mm2/m for a 452 mm2/m requirement. The numbers below are
+// after that correction. The difference is two numbers:
 //
 //   1. the moments are the sheet's, to the digit (16.629 / 20.605 / 12.090 /
 //      17.689 against Slabs!AB24 / AC24 / AE24 / AF24), so no moment is
@@ -14,8 +18,8 @@
 //   2. the sheet's 9.61 kg/m2 is an AREA formula, ((BH+BJ) + 0.4*(BI+BK)) *
 //      0.00785, while the schedule is a CUT LENGTH: hooks on the bottom bars,
 //      0.25 L + 0.15 m past the support on the top bars, two top strips a
-//      direction. The same areas give 9.61 by the sheet's formula and 13.34 by
-//      the schedule, and the 39 % between them is those lengths.
+//      direction. The same areas give 9.61 by the sheet's formula and 12.59 by
+//      the schedule, and the 31 % between them is those lengths.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/slab/slab_schedule.dart';
@@ -89,7 +93,7 @@ void main() {
     expect(sheetWeightFormula(sheet), closeTo(9.611, 0.01));
   });
 
-  test('the same areas weigh 39 % more as cut lengths than as an area formula',
+  test('the same areas weigh 31 % more as cut lengths than as an area formula',
       () {
     // Slabs!AU24 is an area formula: it carries no hook and weights the top
     // steel at 0.4 of the span. The schedule is a cut length: 0.75 Ld hooked at
@@ -98,8 +102,8 @@ void main() {
     final byFormula = sheetWeightFormula(sheet);
     final bySchedule = scheduleKg(sheet) / 30; // the panel is 5 x 6 = 30 m2
     expect(byFormula, closeTo(9.611, 0.01));
-    expect(bySchedule, closeTo(13.34, 0.01));
-    expect(bySchedule / byFormula, closeTo(1.39, 0.01));
+    expect(bySchedule, closeTo(12.59, 0.01));
+    expect(bySchedule / byFormula, closeTo(1.31, 0.01));
   });
 
   test('the app\'s own panel: 130 mm, because a 6.00 m span is outside Eq 4-82',
@@ -117,9 +121,10 @@ void main() {
     expect(sheetWeightFormula(app), closeTo(10.576, 0.01));
   });
 
-  test('the bill\'s 14.1 kg/m2 is the schedule, not a second design', () {
-    // 421.6 kg over the panel's 30 m2, from the four rows of the schedule.
-    expect(scheduleKg(app), closeTo(421.6, 0.5));
-    expect(scheduleKg(app) / 30, closeTo(14.05, 0.02));
+  test('the bill\'s slab weight is the schedule, not a second design', () {
+    // 404.8 kg over the panel's 30 m2, from the four rows of the schedule, with
+    // the 5 mm grid: 38 T10 bottom bars where the 25 mm grid gave 41.
+    expect(scheduleKg(app), closeTo(404.8, 0.5));
+    expect(scheduleKg(app) / 30, closeTo(13.49, 0.02));
   });
 }
