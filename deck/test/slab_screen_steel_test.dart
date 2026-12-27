@@ -71,6 +71,10 @@ void main() {
       _host(SlabScreen(project: _project(), model: _model())),
     );
     await tester.pump();
+    // The list builds lazily, so the card below the fold is scrolled to before
+    // it is looked for.
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pump();
     expect(find.textContaining('Bottom, short span', skipOffstage: false), findsOneWidget);
     expect(find.textContaining('Bottom, long span', skipOffstage: false), findsOneWidget);
     // The numbers are mm2/m and they are there, not a dash.
@@ -88,6 +92,8 @@ void main() {
       _host(SlabScreen(project: _project(), model: _model(withLoads: false))),
     );
     await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pump();
     // The thickness rows still show their own steel; the two-way card is the
     // one that has nothing to say, and it says it by not listing a direction.
     expect(find.textContaining('Bottom, short span', skipOffstage: false), findsNothing);
@@ -99,7 +105,34 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(SlabScreen(project: _project())));
     await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pump();
     expect(find.textContaining('the building and its loads', skipOffstage: false),
         findsOneWidget);
+  });
+  testWidgets('the slab kind decides the self weight: hollow is lighter', (
+    WidgetTester tester,
+  ) async {
+    // Solid 250 mm is 25 x 0.25 = 6.25 kN/m2. A hollow-block floor at the same
+    // overall depth weighs less, because part of that depth is void - and the
+    // screen asks which one it is rather than assuming the heavy case.
+    final p = _project();
+    p.setValue('slab', 'thickness', 250);
+    await tester.pumpWidget(_host(SlabScreen(project: p, model: _model())));
+    await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.textContaining('6.25', skipOffstage: false), findsOneWidget);
+    // Back to the top for the picker, which is in the first card.
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('slabKind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hollow block').last);
+    await tester.pumpAndSettle();
+    expect(p.value<String>('slab', 'kind'), 'hollowBlock');
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.textContaining('6.25', skipOffstage: false), findsNothing);
   });
 }

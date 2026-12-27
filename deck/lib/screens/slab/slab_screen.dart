@@ -9,8 +9,10 @@ import 'package:flutter/services.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/design/slab/slab_schedule.dart';
+import '../../engine/design/slab/slab_self_weight.dart';
 import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/slab/two_way_from_model.dart';
+import '../../engine/input/materials/material_tables.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -26,6 +28,13 @@ class SlabField {
   final String labelEn;
   final String unit;
 }
+
+/// The slab's kind. It decides how the slab's own weight is worked out: a solid
+/// 250 mm slab weighs 25 x 0.25 = 6.25 kN/m2, and a hollow-block floor at the
+/// same overall depth weighs less because part of that depth is void.
+const List<SlabField> kSlabKindFields = <SlabField>[
+  SlabField('kind', 'Slab kind', ''),
+];
 
 const List<SlabField> kSlabFields = <SlabField>[
   SlabField('fcu', 'Concrete fcu', 'MPa'),
@@ -58,7 +67,33 @@ class _SlabScreenState extends State<SlabScreen> {
       TextEditingController(text: _text(_read(f.key))),
   ];
 
+  late SlabKind _kind = SlabKind.values.firstWhere(
+    (SlabKind k) => k.name == widget.project?.value<String>('slab', 'kind'),
+    orElse: () => SlabKind.solid,
+  );
+
   double? _read(String key) => widget.project?.maybeNumber('slab', key);
+
+  void _writeKind(SlabKind? k) {
+    if (k == null) return;
+    setState(() => _kind = k);
+    final Project? p = widget.project;
+    if (p == null) return;
+    p.modules['slab'] ??= <String, dynamic>{};
+    p.modules['slab']!['kind'] = k.name;
+    final writer = widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  /// The slab's own weight for the kind that is chosen, from the engine that
+  /// knows a hollow-block floor is not a solid one.
+  SlabSelfWeight get _self => slabSelfWeight(
+    SlabSelfInputs(
+      kind: _kind,
+      thicknessM: (_read('thickness') ?? 0) / 1000,
+      concreteKnm3: kReinforcedConcreteDensityKnM3,
+    ),
+  );
 
   static String _text(double? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v');
@@ -155,6 +190,32 @@ class _SlabScreenState extends State<SlabScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(tr('Slab kind'), style: ts(context, size: 13)),
+                    ),
+                    SizedBox(
+                      width: 150,
+                      child: DropdownButton<SlabKind>(
+                        key: const ValueKey<String>('slabKind'),
+                        isExpanded: true,
+                        value: _kind,
+                        items: <DropdownMenuItem<SlabKind>>[
+                          for (final SlabKind k in SlabKind.values)
+                            DropdownMenuItem<SlabKind>(
+                              value: k,
+                              child: Text(tr(k.labelEn), style: ts(context, size: 12)),
+                            ),
+                        ],
+                        onChanged: _writeKind,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               for (int i = 0; i < kSlabFields.length; i++)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -248,10 +309,40 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
         const SizedBox(height: 18),
         SectionCard(
+          title: tr('Slab self weight'),
+          subtitle: tr('from the kind and the thickness'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(tr('Slab self weight'),
+                          style: ts(context, size: 13)),
+                    ),
+                    Text(
+                      _self.knm2 == null
+                          ? tr('Not computed')
+                          : '${_self.knm2!.toStringAsFixed(2)} kN/m²',
+                      style: ts(context, size: 14, weight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              if (_self.knm2 == null)
+                Text(
+                  '${tr('missing')}: ${_self.missing.map((SlabSelfMissing m) => m.name).join(' · ')}',
+                  style: ts(context, size: 11.5, color: t.amber),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
           title: oneWay ? tr('One-way steel') : tr('Two-way steel'),
-          subtitle: (oneWay ? oneWayPanel : panel) == null
-              ? tr('Not computed')
-              : tr('the first bay, with the load the project carries'),
+          subtitle: tr('the first bay, with the load the project carries'),
           child: oneWay
               ? (oneWayPanel == null
                   ? Text(

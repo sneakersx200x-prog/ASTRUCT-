@@ -57,6 +57,20 @@ class MortarMix {
 /// so the row was read from the picture, not from extracted text.
 const double kMortarDensityKnM3 = 21;
 
+/// Reinforced concrete's density, kN/m3.
+///
+/// ECP 201/2012 table (1-3) «الأوزان النوعية للمواد المختلفة», printed p.17,
+/// under «أولا: مواد البناء / الخرسانة المسلحة»: خرسانة مسلحة بركام سليسى 25
+/// kN/m3 (2500 kg/m3), and the dolomite-aggregate row beside it also 25. The
+/// plain concrete rows below them are 22 for both aggregates, so the reinforced
+/// figure is the one a slab, beam, column or footing is weighed with.
+///
+/// Read on the page image, 2026-12-27. The PDF is a scan with no text layer, so
+/// the row was read from the picture, not from extracted text. The table's first
+/// page is printed p.17 (PDF 37); p.18 is aggregate and stone, p.19 masonry,
+/// p.20 mortar and timber.
+const double kReinforcedConcreteDensityKnM3 = 25;
+
 /// A brick from `جداول Tables` B146:G151.
 ///
 /// The sheet names its three size columns length, width and height and puts
