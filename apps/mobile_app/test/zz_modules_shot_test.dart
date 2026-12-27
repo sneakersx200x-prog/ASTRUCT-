@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'boot_for_render.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_theme.dart';
 import 'package:astruct/design/dashboard_screen.dart';
@@ -29,7 +31,10 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    await _loadFonts();
+    await bootForRender();
+  });
 
   Future<void> pump(WidgetTester t, Widget home, Brightness b) async {
     t.view.physicalSize = const Size(360, 900);
