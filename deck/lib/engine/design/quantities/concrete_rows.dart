@@ -116,10 +116,16 @@ List<ConcreteRow> slabRows(BuildingModel model) {
 ///
 /// A line the design did not size has no row: the part above it is not measured
 /// at all, and says which lines those are.
+/// With [fullSection], the beam is measured at its whole depth instead of the
+/// depth below the slab: the sheet's way, where the strip over the beam is
+/// counted in the slab and again in the beam. It is here so the two measures
+/// can be printed beside each other and the difference named, not so anything
+/// can be added to the bill twice.
 List<ConcreteRow> beamRows(
   BuildingModel model,
-  Map<String, double> depthMmPerLine,
-) {
+  Map<String, double> depthMmPerLine, {
+  bool fullSection = false,
+}) {
   final t = model.slabThicknessM;
   if (t <= 0 || model.floors < 1) return const [];
   final out = <ConcreteRow>[];
@@ -127,7 +133,7 @@ List<ConcreteRow> beamRows(
     final depthMm = depthMmPerLine[line.name];
     if (depthMm == null) continue;
     final widthMm = model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000;
-    final belowSlab = depthMm / 1000 - t;
+    final belowSlab = fullSection ? depthMm / 1000 : depthMm / 1000 - t;
     if (belowSlab <= 0 || widthMm <= 0) continue;
     var k = 0;
     for (final b in line.beams) {

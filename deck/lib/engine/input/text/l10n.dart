@@ -4124,6 +4124,8 @@ const Map<String, String> _ar = {
   'lean concrete': 'خرسانة نظافة',
   'Concrete, member by member': 'الخرسانة، عضواً عضواً',
   "Steel, with the sheet's own measure": 'الحديد، ومعه مقياس الشيت',
+  "Concrete, the sheet's method": 'الخرسانة، بطريقة الشيت',
+  'Concrete, by the calculation': 'الخرسانة، بالحساب الصح',
   'Item': 'البند',
   'Member': 'العضو',
   'Section': 'القطاع',

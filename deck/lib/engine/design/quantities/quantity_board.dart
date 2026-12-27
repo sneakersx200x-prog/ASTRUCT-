@@ -22,6 +22,7 @@ import '../slab/slab_panels_for_model.dart';
 import '../slab/slab_schedule.dart';
 import '../slab/slab_two_way.dart';
 import 'concrete_quantities.dart';
+import 'concrete_rows.dart';
 import 'steel_quantities.dart';
 
 /// One line of the bill.
@@ -210,6 +211,26 @@ class QuantityBoard {
           amount: concrete.totalM3,
           source: _sumNote(concrete.parts),
           isTotal: true,
+        ),
+        // The two measures of the same concrete, side by side, and the whole of
+        // their difference named member by member. Neither joins the total: the
+        // bill's number is the sum of the parts above, and a comparison that
+        // could be added to it would be a second answer.
+        QuantityLine(
+          id: 'concrete_sheet_method',
+          label: tr('Concrete, the sheet\'s method'),
+          unit: 'm3',
+          amount: concreteSheetMethodM3(model, concrete),
+          source: concreteSheetMethodNote(model, concrete),
+          isComparison: true,
+        ),
+        QuantityLine(
+          id: 'concrete_by_calculation',
+          label: tr('Concrete, by the calculation'),
+          unit: 'm3',
+          amount: concrete.totalM3,
+          source: concreteDifferenceNote(model, concrete),
+          isComparison: true,
         ),
       ],
     );
@@ -516,4 +537,62 @@ class QuantityBoard {
     return 'the lines above, added; $missing of ${parts.length} members are '
         'not designed and add nothing, and each one says why';
   }
+}
+
+/// The concrete the way the sheet measures it: the slab at its full area and
+/// every beam at its whole depth, so the strip of slab over each beam is
+/// counted in the slab and again in the beam. Everything else is the design's
+/// own number, which is why the two measures differ only in the beams.
+double concreteSheetMethodM3(BuildingModel model, ConcreteQuantities concrete) {
+  final beams = concrete.byId('beams');
+  if (beams == null || !beams.designed) return concrete.totalM3;
+  final full = rowsSum(
+    beamRows(model, model.beamDepthPerLine, fullSection: true),
+  );
+  return concrete.totalM3 - beams.counted + full;
+}
+
+/// What the sheet's measure does, in the line's own words.
+String concreteSheetMethodNote(BuildingModel model, ConcreteQuantities concrete) {
+  final beams = concrete.byId('beams');
+  if (beams == null || !beams.designed) {
+    return 'the beams are not measured here, so this is the same number as the '
+        'calculation';
+  }
+  final full = rowsSum(
+    beamRows(model, model.beamDepthPerLine, fullSection: true),
+  );
+  return 'the slab at its full area and every beam at its whole depth, so the '
+      'strip of slab over each beam is counted in the slab and again in the '
+      'beam: the beams are ${full.toStringAsFixed(3)} m3 this way against '
+      '${beams.counted.toStringAsFixed(3)} m3 measured below the slab. The '
+      'columns, the footings and the blinding are their own designs in both';
+}
+
+/// The difference between the two measures, member by member, and which one is
+/// right.
+String concreteDifferenceNote(
+  BuildingModel model,
+  ConcreteQuantities concrete,
+) {
+  final beams = concrete.byId('beams');
+  if (beams == null || !beams.designed) {
+    return 'the beams are not measured, so there is no difference to name';
+  }
+  final full = rowsSum(
+    beamRows(model, model.beamDepthPerLine, fullSection: true),
+  );
+  final diff = full - beams.counted;
+  final same = concrete.parts
+      .where((p) => p.id != 'beams')
+      .map((p) => p.label)
+      .join(', ');
+  return 'the beams\' depth below the slab, so the strip over each beam is '
+      'counted once. The whole difference of ${diff.toStringAsFixed(3)} m3 is '
+      'that strip and it belongs to one member: the beams are '
+      '${beams.counted.toStringAsFixed(3)} m3 measured below the slab and '
+      '${full.toStringAsFixed(3)} m3 at their whole depth. $same are the same '
+      'number in both, so they add nothing to the difference. The measure below '
+      'the slab is the right one: the slab already holds the strip, and the '
+      'sheet\'s method counts it twice';
 }

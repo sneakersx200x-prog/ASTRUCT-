@@ -10,9 +10,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/design/quantities/concrete_rows.dart';
+import 'package:astruct/engine/design/quantities/quantity_board.dart';
 
 BuildingModel smallModel() => BuildingModel(
   xSpans: const <double>[4],
@@ -88,8 +90,40 @@ void main() {
       }
     });
 
+    test('the two measures of the concrete, and the whole difference named', () {
+      final model = smallModel();
+      final depths = <String, double>{
+        'X1': 400,
+        'X2': 400,
+        'Y1': 400,
+        'Y2': 400,
+      };
+      final below = beamPart(model, depths);
+      expect(below.volumeM3, closeTo(2.05, 1e-12));
+      // At their whole depth the same beams are 3.280 m3, and the whole
+      // difference is the strip of slab inside them: 1.230 m3.
+      final full = rowsSum(beamRows(model, depths, fullSection: true));
+      expect(full, closeTo(3.28, 1e-12));
+      expect(full - below.counted, closeTo(1.23, 1e-12));
+      // The strip is the beams' width times the slab over their length: the
+      // same 1.230 m3, measured the other way round, so the difference is not a
+      // rounding artefact of the rows.
+      expect(0.25 * 0.15 * (2 * 3.6 + 2 * 4.6) * 2, closeTo(1.23, 1e-12));
+    });
+
     test('no cap designed means no cap row, not a row of zero', () {
       expect(pileCapRows(null), isEmpty);
     });
   });
 }
+
+// The two measures of the same concrete: the sheet's way counts the strip over
+// every beam in the slab and again in the beam, the calculation counts it once.
+//
+//   slab            = 4 x 5 x 0.150 x 2          = 6.000 m3
+//   beams below     = 2.050 m3 (added up above)
+//   beams full      = 2 x 0.250 x 0.400 x 3.6 x 2 = 1.440
+//                     2 x 0.250 x 0.400 x 4.6 x 2 = 1.840   -> 3.280 m3
+//   the sheet's way = 6.000 - 2.050 + 3.280       = 7.230 m3
+//   the difference  = 3.280 - 2.050               = 1.230 m3, all of it the
+//                     strip of slab inside the beams
