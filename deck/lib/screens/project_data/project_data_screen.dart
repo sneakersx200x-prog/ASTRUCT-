@@ -98,6 +98,9 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final double? current = double.tryParse(_c.text.trim().replaceAll(',', '.'));
+    // Four to a row, and three when four would leave one alone on the last row:
+    // a line with one chip in it reads as a field missing its other values.
+    final int _perRow = widget.choices.length % 4 == 1 ? 3 : 4;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
@@ -140,18 +143,26 @@ class _ProjectChoiceState extends State<ProjectChoice> {
             ],
           ),
           const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: <Widget>[
-              for (final double v in widget.choices)
-                _Chip(
-                  label: _plain(v),
-                  selected: current != null && (current - v).abs() < 1e-9,
-                  onTap: () => _set(v),
-                ),
-            ],
-          ),
+          // Four to a row, whatever the width: a Wrap leaves one chip alone on
+          // the last line, and a line with one chip in it reads as a field that
+          // is missing its other values.
+          for (int row = 0; row < widget.choices.length; row += _perRow)
+            Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : 6),
+              child: Row(
+                children: <Widget>[
+                  for (final double v in widget.choices.skip(row).take(_perRow))
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: _Chip(
+                        label: _plain(v),
+                        selected: current != null && (current - v).abs() < 1e-9,
+                        onTap: () => _set(v),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
