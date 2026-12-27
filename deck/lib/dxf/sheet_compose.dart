@@ -228,6 +228,14 @@ class SheetComposer {
   /// Lays [schedule] into the schedule column, under the ones already there.
   void schedule(ElementSchedule schedule) => _schedules.add(schedule);
 
+  /// A block that belongs to the element and not to its drawing: the numbers
+  /// the sheet states about the element. It is drawn in the side column under
+  /// the schedule, so the column is not two thirds empty and the drawing is not
+  /// asked to carry a paragraph.
+  void panel(DxfDocument block) => _panelDoc = block;
+
+  DxfDocument? _panelDoc;
+
   /// The plate, drawn. The frame first, so nothing the views or the schedule
   /// draw is hidden under a rule.
   DxfDocument build() {
@@ -245,6 +253,7 @@ class SheetComposer {
     frame.draw(doc);
     _placeViews(doc);
     _drawSchedules(doc);
+    _drawPanel(doc);
     _checkStatedScale();
     _checkSchedules();
     _checkFill();
@@ -425,6 +434,38 @@ class SheetComposer {
       }
     }
     return best;
+  }
+
+  /// The element's own block, fitted to the column's width and set on the
+  /// column's floor, its words at the plate's own text size.
+  void _drawPanel(DxfDocument doc) {
+    final p = _panelDoc;
+    if (p == null) return;
+    final a = frame.scheduleArea;
+    final e = p.extent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return;
+    final colW = a.right - frame.u(3) - (a.left + frame.u(3));
+    final f = colW / w;
+    final authored = _commonTextHeight(p);
+    final copy = DxfDocument();
+    copy.addDrawing(p);
+    if (authored > 0) {
+      copy.scaleText(textMm * frame.unitsPerMm / (authored * f));
+    }
+    final placedH = h * f;
+    final bottom = a.bottom + frame.u(4);
+    if (placedH > a.top - a.bottom) {
+      _problems.add('the element block is taller than the schedule column');
+      return;
+    }
+    doc.addDrawing(
+      copy,
+      dx: a.left + frame.u(3) - e.minX * f,
+      dy: bottom - e.minY * f,
+      scale: f,
+    );
   }
 
   void _drawSchedules(DxfDocument doc) {

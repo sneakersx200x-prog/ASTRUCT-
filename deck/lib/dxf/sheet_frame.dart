@@ -363,8 +363,31 @@ class SheetFrame {
         ar: '${arabicOf('Project') ?? 'Project'}: ${project ?? '—'}');
     value(SheetField('Level', level).line, left + u(3), rowsTop - rowH,
         ar: '${arabicOf('Level') ?? 'Level'}: ${level ?? '—'}');
-    value('Sheet $number', left + u(3), rowsTop - rowH * 2,
-        ar: '${arabicOf('Sheet') ?? 'Sheet'} $number');
+    // The sheet's number is its own Latin run: inside an Arabic line the
+    // hyphens of S-12-wall take the paragraph's direction and the Arabic letter
+    // beside it lands in the middle of the word (S-12-وall). Two entities, and
+    // the layout carries the order.
+    final sheetAr = _bothLanguages ? arabicOf('Sheet') : null;
+    if (sheetAr != null) {
+      final rowMm = rowH / u(1);
+      doc.text(sheetAr,
+          x: left + u(3),
+          y: rowsTop - rowH * 2 - u(rowMm * 0.36),
+          heightMm: u(rowMm * 0.30),
+          layer: textLayer);
+      doc.text(number,
+          x: left + u(22),
+          y: rowsTop - rowH * 2 - u(rowMm * 0.36),
+          heightMm: u(rowMm * 0.30),
+          layer: textLayer);
+      doc.text('Sheet $number',
+          x: left + u(3),
+          y: rowsTop - rowH * 2 - u(rowMm * 0.84),
+          heightMm: u(rowMm * 0.19),
+          layer: textLayer);
+    } else {
+      value('Sheet $number', left + u(3), rowsTop - rowH * 2);
+    }
     value('Scale $scale', mid + u(3), rowsTop - rowH * 2,
         ar: '${arabicOf('Scale') ?? 'Scale'} $scale');
     value('Rev $revision', left + u(3), rowsTop - rowH * 3,
