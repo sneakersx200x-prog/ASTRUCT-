@@ -897,19 +897,31 @@ class _Openings extends StatefulWidget {
   State<_Openings> createState() => _OpeningsState();
 }
 
+/// The opening after one of its four edges is typed into its box.
+///
+/// [field] is 0 for x0, 1 for y0, 2 for x1 and 3 for y1, the order the boxes are
+/// drawn in. The text comes from a field on an Arabic keyboard, so it is read
+/// with parseNumber; a box that does not hold a number leaves the opening as it
+/// was rather than moving an edge to zero.
+SlabOpening openingAfterTypedEdge(SlabOpening o, int field, String typed) {
+  final v = parseNumber(typed);
+  if (v == null) return o;
+  return SlabOpening(
+    x0: field == 0 ? v : o.x0,
+    y0: field == 1 ? v : o.y0,
+    x1: field == 2 ? v : o.x1,
+    y1: field == 3 ? v : o.y1,
+    level: o.level,
+    label: o.label,
+  );
+}
+
 class _OpeningsState extends State<_Openings> {
   late List<SlabOpening> _list = [...widget.openings];
 
   void _set(int i, int field, String raw) {
-    final v = parseNumber(raw);
-    if (v == null) return;
-    final o = _list[i];
-    final next = SlabOpening(
-      x0: field == 0 ? v : o.x0,
-      y0: field == 1 ? v : o.y0,
-      x1: field == 2 ? v : o.x1,
-      y1: field == 3 ? v : o.y1,
-    );
+    final next = openingAfterTypedEdge(_list[i], field, raw);
+    if (identical(next, _list[i])) return;
     _list = [..._list]..[i] = next;
     widget.onChange(_list);
     setState(() {});
