@@ -198,8 +198,8 @@ class SlabReport {
           ReportShell.row(f, lang, r.label, r.value, r.unit, r.source, r.tag),
         if (s.note.isNotEmpty)
           pw.Padding(
-            padding: const pw.EdgeInsets.only(top: 2, bottom: 2),
-            child: pw.Text(s.note, style: f.t(7, color: ReportShell.muted)),
+            padding: const pw.EdgeInsets.only(top: 3, bottom: 3),
+            child: ReportShell.run(f, lang, s.note, size: 8.6, bold: true),
           ),
         pw.SizedBox(height: 8),
       ],
@@ -483,6 +483,10 @@ class _SlabSection {
   /// line it belonged to.
   double _top(double y, double height) => height - y;
 
+  /// The column the two steel marks hang from, inside the band and clear of
+  /// the break and the cover dimension at the left end.
+  static const double _leaderX = _leftGutter + 56;
+
   /// A label on the drawing, set in the face its language needs: the writer
   /// joins no letters, so an Arabic label is shaped here, and nothing else in
   /// this file has to know which way it runs.
@@ -551,35 +555,71 @@ class _SlabSection {
       // The cover, under the left break beside its own dimension: inside the
       // band there is no room - 180 mm of slab at 1:20 is five points - and a
       // label printed inside it landed on the bars.
+      // Inside the band, over the hatching, on a white patch: below the band
+      // there is the dimension line, and the words sat on it.
       pw.Positioned(
-        left: m.x0 + 18,
-        top: _top(m.y0, height) + 6,
-        child: _label(
-          '${docTr(lang, 'cover')} ${cover.toStringAsFixed(0)}',
-          small,
+        left: m.x0 + 12,
+        top: _top(m.y0, height) - 10,
+        child: pw.Container(
+          color: PdfColors.white,
+          padding: const pw.EdgeInsets.symmetric(horizontal: 1),
+          child: _label(
+            '${docTr(lang, 'cover')} ${cover.toStringAsFixed(0)}',
+            small,
+          ),
         ),
       ),
-      // The two marks sit over the band, one above the other, each over the
-      // first bar of the layer it names: they used to be printed inside the
-      // band, on top of each other and on top of the cover.
+      // Each mark sits on the side of the band its steel is on - bottom steel
+      // under the band, top steel over it - and a leader joins the words to the
+      // row of bars they name. Both marks used to sit over the band, one above
+      // the other, and "bottom" was the upper of the two: a reader could not
+      // tell which note belonged to which steel, and on a placing drawing that
+      // is the one thing the note is for.
       pw.Positioned(
-        left: math.min(bottomBarX, m.x1 - 90),
-        top: _top(m.y0 + m.h, height) - 30,
-        child: _label(markBottom, style),
+        left: _leaderX,
+        top: height - yBottom,
+        child: pw.Container(
+          width: 0.5,
+          height: (yBottom - m.y0) + 7,
+          color: DrawingPalette.ink,
+        ),
       ),
       pw.Positioned(
-        left: math.min(topBarX, m.x1 - 90),
-        top: _top(m.y0 + m.h, height) - 18,
+        left: _leaderX + 3,
+        top: _top(m.y0, height) + 7,
+        child: _label(markBottom, style),
+      ),
+      if (panel.asNeg > 0)
+        pw.Positioned(
+          left: _leaderX,
+          top: _top(m.y0 + m.h, height) - 11,
+          child: pw.Container(
+            width: 0.5,
+            height: ((m.y0 + m.h) - yTop) + 11,
+            color: DrawingPalette.ink,
+          ),
+        ),
+      pw.Positioned(
+        left: _leaderX + 3,
+        top: _top(m.y0 + m.h, height) - 19,
         child: _label(markTop, panel.asNeg > 0 ? style : small),
       ),
       pw.Positioned(
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 28,
         child: _label(
-          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm',
-              [_scaleDenominator.toStringAsFixed(0)]),
+          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm', const []),
           small,
         ),
+      ),
+      // The scale itself is a Latin run of its own: inside the Arabic sentence
+      // the writer laid 1:20 out as 1:201, so the number and its colon are a
+      // line apart from the words that name it.
+      pw.Positioned(
+        left: m.x0 + 2,
+        top: _top(m.dimY, height) + 36,
+        child: pw.Text('1:${_scaleDenominator.toStringAsFixed(0)}',
+            style: f.t(6, color: ReportShell.muted)),
       ),
     ];
   }

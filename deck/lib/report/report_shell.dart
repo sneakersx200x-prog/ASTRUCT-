@@ -220,6 +220,23 @@ class ReportShell {
     );
   }
 
+  /// One run of the sheet's language, set in the sheet's face: a writer's
+  /// sentence that is not a table cell and not a paragraph. The verdict line is
+  /// one - the most important sentence on a sheet, so it is set in the ink and
+  /// not in the muted grey a note is set in.
+  static pw.Widget run(
+    ReportFonts f,
+    String lang,
+    String text, {
+    double size = 8,
+    bool bold = false,
+    PdfColor? color,
+  }) => _t(
+    lang,
+    _s(lang, text),
+    _style(f, lang, size, weight: bold ? pw.FontWeight.bold : null, color: color),
+  );
+
   /// A sheet, in either language: one fixed page, the tables at the top and
   /// the drawing filling whatever is left.
   ///
@@ -789,7 +806,7 @@ class ReportShell {
         width: 32,
         child: _t(
           lang,
-          _s(lang, _cap(unit)),
+          _cap(unit),
           _style(f, lang, 7.2, color: muted),
           align: arabic ? pw.TextAlign.right : null,
         ),
@@ -857,13 +874,15 @@ class ReportShell {
       // sheet does. Set raw inside a right-to-left Directionality it printed
       // with its letters unjoined and its words in the wrong order: "52022085
       // :دوك — فلخ" instead of his own name.
-      pw.Text(shapeArabic(Ownership.copyrightAr), style: f.ar(7.2)),
+      if (DocLang.isArabic(lang))
+        pw.Text(shapeArabic(Ownership.copyrightAr), style: f.ar(7.2))
+      else
+        pw.Text(Ownership.developedByEnLatin, style: f.t(6.8, color: muted)),
       // The Latin line, in Latin. [Ownership.developedByEn] follows the
       // reader's language, and in an Arabic build it came back as his Arabic
       // sentence a second time - printed left to right in the Latin face, which
       // laid the words out backwards and turned his own name into a second,
       // unreadable one. A line in a Latin style is a Latin line.
-      pw.Text(Ownership.developedByEnLatin, style: f.t(6.8, color: muted)),
       pw.Text(Ownership.productLine, style: f.t(6.8, color: muted)),
     ],
   );

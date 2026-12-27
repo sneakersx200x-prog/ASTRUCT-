@@ -183,7 +183,7 @@ const Map<String, String> docAr = {
   'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} علوي',
   'no top steel required': 'مفيش حديد علوي مطلوب',
   'detail · {0} mm of {1} mm shown': 'تفصيلة · {0} من {1} مم',
-  'Scale 1:{0} on A4 · dimensions in mm': 'مقياس ١:{0} على A4 · الأبعاد بالمليمتر',
+  'Scale 1:{0} on A4 · dimensions in mm': 'المقياس على A4 · الأبعاد بالمليمتر',
   'Section through the panel, drawn at the scale printed beside it: the thickness and cover it was designed for, and the bars its steel area works out to at the entered diameter.':
       'قطاع في البلاطة، بالمقياس المكتوب جنبه: السماكة والغطاء اللي اتصممت عليهم، والأسياخ اللي مساحة حديدها بتطلّعها بالقطر المدخل.',
   'cover': 'الغطاء',
@@ -225,7 +225,7 @@ const Map<String, String> docAr = {
       'الكود المصري ECP 203-2025 · بلاطة مصمتة باتجاه واحد · بلاطة واحدة · {0} مم، fcu {1}، fy {2}',
   'the absolute minimum of cl. {0}, p. {1}': 'الحد الأدنى المطلق، {0}، ص. {1}',
   '{0}/{1}, {2}, p. {3}': '{0}/{1}، {2}، ص. {3}',
-  'PASS · t = {0} ≥ {1} mm ({2})': 'ناجح · t = {0} ≥ {1} مم ({2})',
+  'PASS · t = {0} ≥ {1} mm ({2})': 'ناجح · t = {0} ≥ {1} mm ({2})',
   'FAIL · t = {0} < {1} mm required ({2})': 'راسب · t = {0} < {1} مم والمطلوب أكتر ({2})',
   '6-2-1-2-1 item 2': '6-2-1-2-1 بند 2',
   'cl. {0}': 'بند {0}',
