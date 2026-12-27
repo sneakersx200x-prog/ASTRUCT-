@@ -468,6 +468,58 @@ List<DimSpan> dimensionChain(PlanWall w, List<PlanOpening> openings) {
   ];
 }
 
+/// Where two runs cross, as a parameter along the first: [t] in 0..1, and
+/// [u] along the second. Null when they are parallel or cross only outside one
+/// of them - a wall that has to be extended to meet another is not a crossing.
+({double t, double u, Offset at})? crossingOf(Offset a, Offset b, Offset ca, Offset cb) {
+  final Offset d1 = b - a, d2 = cb - ca;
+  final double den = d1.dx * d2.dy - d1.dy * d2.dx;
+  if (den.abs() < 1e-12) return null;
+  final Offset w = ca - a;
+  final double t = (w.dx * d2.dy - w.dy * d2.dx) / den;
+  final double u = (w.dx * d1.dy - w.dy * d1.dx) / den;
+  if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) return null;
+  return (t: t, u: u, at: a + d1 * t);
+}
+
+/// The run [a]-[b] cut back to the boundary [ca]-[cb], with the part on the
+/// side of [tap] taken away.
+///
+/// The cut is the crossing point itself, so the wall's row ends where the two
+/// walls meet: the part that goes is gone from the project, not hidden on the
+/// screen. A wall trimmed in the view and whole in the data would be counted
+/// whole in the quantities, drawn whole on the sheet and exported whole to the
+/// DXF - three answers where there is one wall.
+///
+/// Null when there is nothing to cut: the two do not cross inside both of them,
+/// the crossing is already the end he tapped from, or what is left is too short
+/// to be a wall.
+({Offset a, Offset b})? trimRunToBoundary({
+  required Offset a,
+  required Offset b,
+  required Offset ca,
+  required Offset cb,
+  required Offset tap,
+}) {
+  final ({double t, double u, Offset at})? x = crossingOf(a, b, ca, cb);
+  if (x == null) return null;
+  final Offset d = b - a;
+  final double l2 = d.distanceSquared;
+  if (l2 < 1e-12) return null;
+  // Which side of the crossing the finger is on decides which piece goes.
+  final double tTap = ((tap - a).dx * d.dx + (tap - a).dy * d.dy) / l2;
+  final Offset cut = x.at;
+  if (tTap < x.t) {
+    // He tapped the first piece: the wall now starts at the crossing.
+    if ((cut - a).distance < 0.05) return null;
+    if ((b - cut).distance < 0.05) return null;
+    return (a: cut, b: b);
+  }
+  if ((b - cut).distance < 0.05) return null;
+  if ((cut - a).distance < 0.05) return null;
+  return (a: a, b: cut);
+}
+
 /// A run moved sideways by [distanceM], on the side of the wall's own left
 /// (looking from its first end to its second) when [left] is true.
 ///

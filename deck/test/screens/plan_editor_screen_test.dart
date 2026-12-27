@@ -330,6 +330,56 @@ void main() {
     expect(_rows(state).map((Map<String, dynamic> r) => r['id']), <String>['W1']);
   });
 
+  testWidgets('trim cuts the row: the part that goes is gone from the project, and undo puts it back', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
+    ]);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+
+    // W1 is the boundary; the piece of W2 above it goes.
+    await tester.longPressAt(origin + canvas.screenOf(const Offset(1, 0)));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.content_cut));
+    await tester.pump();
+
+    await tester.tapAt(origin + canvas.screenOf(const Offset(4, 1.5)));
+    await tester.pump();
+
+    final Map<String, dynamic> w2 = _rows(state).firstWhere((Map<String, dynamic> r) => r['id'] == 'W2');
+    // The tapped piece is the one above the crossing, so the wall now ends
+    // there: 2.00 m from y -2 to y 0, not the 4.00 it was.
+    expect((w2['x0'] as num).toDouble(), 4);
+    expect((w2['y0'] as num).toDouble(), closeTo(-2, 1e-9));
+    expect((w2['x1'] as num).toDouble(), 4);
+    expect((w2['y1'] as num).toDouble(), closeTo(0, 1e-9));
+    final double left = ((w2['y1'] as num) - (w2['y0'] as num)).toDouble();
+    expect(left, closeTo(2, 1e-9));
+
+    // Nothing was deleted and nothing was added: two walls before, two after.
+    expect(_rows(state), hasLength(2));
+
+    // And undo puts the whole wall back.
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.pump();
+    final Map<String, dynamic> back = _rows(state).firstWhere((Map<String, dynamic> r) => r['id'] == 'W2');
+    expect((back['y1'] as num).toDouble(), 2);
+  });
+
   testWidgets('two walls 150 mm apart do not print their labels on top of each other', (
     WidgetTester tester,
   ) async {
@@ -387,8 +437,9 @@ void main() {
     await tester.longPressAt(canvas.center + const Offset(60, 0));
     await tester.pump();
 
-    // Both of the held wall's buttons, and the toolbar, are on a 360 px screen.
+    // Every one of the held wall's buttons, and the toolbar, on a 360 px screen.
     expect(find.byIcon(Icons.content_copy), findsOneWidget);
+    expect(find.byIcon(Icons.content_cut), findsOneWidget);
     expect(find.byIcon(Icons.delete_outline), findsOneWidget);
     // An overflow would have thrown by now; the test failing here is the report.
     expect(tester.takeException(), isNull);

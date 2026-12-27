@@ -4375,6 +4375,11 @@ const Map<String, String> _ar = {
   'Offset to the right': 'إزاحة لليمين',
   'the distance must be a number above zero': 'المسافة لازم رقم أكبر من صفر',
   'Offset the selected wall': 'إزاحة الحيطة المختارة',
+  'Cut a wall back to this one': 'اقص حيطة على الحيطة دي',
+  'this is the wall you are cutting back to: tap the wall that goes':
+      'دي الحيطة اللي بتقص عليها: دوس على الحيطة اللي هتتشال',
+  'these two do not cross inside the wall, so there is nothing to cut':
+      'الاتنين مش بيتقاطعوا جوّه الحيطة، فمفيش حاجة تتقص',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

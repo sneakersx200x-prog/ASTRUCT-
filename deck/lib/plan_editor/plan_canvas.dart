@@ -105,6 +105,8 @@ class PlanCanvas extends StatefulWidget {
     this.showDimensions = true,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
+    this.trimMode = false,
+    this.onTrimTap,
   });
 
   final PlanSource source;
@@ -126,6 +128,14 @@ class PlanCanvas extends StatefulWidget {
   /// A desk or a chair he held his finger on, and where he dragged it.
   final void Function(String itemId)? onItemSelected;
   final void Function(String itemId, Offset to)? onItemMoved;
+
+  /// True while the trim tool is out: a tap names a wall to cut back to the
+  /// boundary the page is holding, and it does not draw, move or measure.
+  final bool trimMode;
+
+  /// A tap in trim mode: the wall under the finger, and where on it he tapped,
+  /// which is the side of the crossing that goes.
+  final void Function(String wallId, Offset at)? onTrimTap;
   final String? selectedItemId;
 
   /// The pieces that stand on a wall. They are drawn in warning, and nothing
@@ -363,8 +373,8 @@ class PlanCanvasState extends State<PlanCanvas> {
       _dragging = false;
       _held = false;
       final Offset at = _view.toModel(e.localPosition);
-      final String? item = _itemAt(at);
-      final ({String id, bool start})? picked = item == null ? _endAt(at) : null;
+      final String? item = widget.trimMode ? null : _itemAt(at);
+      final ({String id, bool start})? picked = (widget.trimMode || item != null) ? null : _endAt(at);
       setState(() {
         _movingItem = item;
         _itemTo = item == null ? null : at;
@@ -441,6 +451,26 @@ class PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
     if (_pointers.isNotEmpty) return;
 
+    if (wasSingle && widget.trimMode) {
+      final Offset at = _view.toModel(e.localPosition);
+      final String? id = _wallAt(at);
+      setState(() {
+        // The tool takes the tap. Nothing else may also act on it, or a tap that
+        // was meant to cut a wall would start drawing one behind it.
+        _moving = null;
+        _moveTo = null;
+        _movingItem = null;
+        _itemTo = null;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _hit = null;
+        _dragging = false;
+        _downScreen = null;
+      });
+      if (id != null) widget.onTrimTap?.call(id, at);
+      return;
+    }
     if (wasSingle && widget.measuring && _hit != null) {
       setState(() {
         // The tool takes the tap: nothing else may also act on it. A tap on a

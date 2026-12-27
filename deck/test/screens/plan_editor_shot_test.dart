@@ -237,6 +237,37 @@ void main() {
     );
   });
 
+  testWidgets('a wall trimmed back to the wall it meets: 2.00 m, and the row says 2.00', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+      <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
+    ]);
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+    await tester.longPressAt(origin + canvas.screenOf(const Offset(1, 0)));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.content_cut));
+    await tester.pump();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(4, 1.5)));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_trim.png'),
+    );
+  });
+
   testWidgets('two walls 150 mm apart: one label, not two on top of each other', (
     WidgetTester tester,
   ) async {

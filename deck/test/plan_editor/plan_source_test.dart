@@ -314,6 +314,76 @@ void main() {
       expect(next.single['id'], 'W1');
     });
 
+    group('trim: a wall cut back to the wall it meets', () {
+      test('a tap on the first piece moves the wall start to the crossing', () {
+        final ({Offset a, Offset b})? r = trimRunToBoundary(
+          a: const Offset(0, 0),
+          b: const Offset(8, 0),
+          ca: const Offset(4, -2),
+          cb: const Offset(4, 2),
+          tap: const Offset(1, 0),
+        );
+        expect(r, isNotNull);
+        expect(r!.a.dx, closeTo(4, 1e-9));
+        expect(r.a.dy, closeTo(0, 1e-9));
+        expect(r.b.dx, closeTo(8, 1e-9));
+        // What is left is 4.00 m of the 8.00: the cut is in the data, so the
+        // quantities and the DXF get 4.00 too.
+        expect((r.b - r.a).distance, closeTo(4, 1e-9));
+      });
+
+      test('a tap on the second piece moves the wall end to the crossing', () {
+        final ({Offset a, Offset b})? r = trimRunToBoundary(
+          a: const Offset(0, 0),
+          b: const Offset(8, 0),
+          ca: const Offset(4, -2),
+          cb: const Offset(4, 2),
+          tap: const Offset(7, 0),
+        );
+        expect(r, isNotNull);
+        expect(r!.a.dx, 0);
+        expect(r.b.dx, closeTo(4, 1e-9));
+        expect((r.b - r.a).distance, closeTo(4, 1e-9));
+      });
+
+      test('two walls that only would meet if extended have nothing to cut', () {
+        final ({Offset a, Offset b})? r = trimRunToBoundary(
+          a: const Offset(0, 0),
+          b: const Offset(2, 0),
+          ca: const Offset(4, -2),
+          cb: const Offset(4, 2),
+          tap: const Offset(1, 0),
+        );
+        expect(r, isNull);
+      });
+
+      test('parallel walls never cross, so nothing is cut', () {
+        expect(
+          trimRunToBoundary(
+            a: const Offset(0, 0),
+            b: const Offset(8, 0),
+            ca: const Offset(0, 1),
+            cb: const Offset(8, 1),
+            tap: const Offset(2, 0),
+          ),
+          isNull,
+        );
+      });
+
+      test('a wall already cut at that crossing is left alone', () {
+        expect(
+          trimRunToBoundary(
+            a: const Offset(4, 0),
+            b: const Offset(8, 0),
+            ca: const Offset(4, -2),
+            cb: const Offset(4, 2),
+            tap: const Offset(5, 0),
+          ),
+          isNull,
+        );
+      });
+    });
+
     group('offset: a wall drawn beside a wall', () {
       test('it is the same length, the same direction, and the distance asked for', () {
         final (Offset a, Offset b) = offsetRun(

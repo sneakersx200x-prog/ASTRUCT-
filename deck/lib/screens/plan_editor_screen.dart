@@ -65,6 +65,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// True while the measuring tool is out.
   bool _measuring = false;
 
+  /// True while the trim tool is out: the held wall is the boundary, and the
+  /// next tap names the wall to cut back to it.
+  bool _trimming = false;
+
   /// The distance typed in the offset dialog. It lives here and not inside the
   /// dialog because the dialog is gone before its closing animation ends, and a
   /// controller disposed while its field is still on screen is a field reading a
@@ -315,6 +319,57 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() => _selected = null);
   }
 
+  /// Cut a wall back to the held wall.
+  ///
+  /// The cut is written to the row: the part that goes is gone from the project,
+  /// not hidden on the drawing. A wall trimmed only in the view would still be
+  /// whole in the quantities, on the sheet and in the DXF - three answers where
+  /// there is one wall.
+  ///
+  /// The piece that goes is the piece he tapped. Nothing is deleted: the row is
+  /// the same row with a shorter run, so its name and its openings stay, and an
+  /// opening left outside the shorter wall says so the way it already does.
+  void _trimToBoundary(String wallId, Offset at) {
+    final String? boundaryId = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null || boundaryId == null) return;
+    if (wallId == boundaryId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('this is the wall you are cutting back to: tap the wall that goes'))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    Map<String, dynamic>? cut, edge;
+    for (final Map<String, dynamic> r in rows) {
+      if ('${r['id']}' == wallId) cut = r;
+      if ('${r['id']}' == boundaryId) edge = r;
+    }
+    if (cut == null || edge == null) return;
+    final ({Offset a, Offset b})? next = trimRunToBoundary(
+      a: Offset(_num(cut['x0']), _num(cut['y0'])),
+      b: Offset(_num(cut['x1']), _num(cut['y1'])),
+      ca: Offset(_num(edge['x0']), _num(edge['y0'])),
+      cb: Offset(_num(edge['x1']), _num(edge['y1'])),
+      tap: at,
+    );
+    if (next == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('these two do not cross inside the wall, so there is nothing to cut'))),
+      );
+      return;
+    }
+    final Map<String, dynamic> row = Map<String, dynamic>.from(cut);
+    row['x0'] = next.a.dx;
+    row['y0'] = next.a.dy;
+    row['x1'] = next.b.dx;
+    row['y1'] = next.b.dy;
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, row));
+    setState(() => _trimming = false);
+  }
+
   /// A second wall beside the one he selected, [distanceM] away on one side.
   ///
   /// It is a new row, not a moved one: the wall he has keeps its name, its
@@ -549,6 +604,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 }),
                 onItemMoved: _moveItem,
                 measuring: _measuring,
+                trimMode: _trimming,
+                onTrimTap: _trimToBoundary,
                 overlappingItems: _clashing(src),
                 label: ts(context, size: 12),
                 refitToken: _refit,
@@ -676,6 +733,13 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               visualDensity: VisualDensity.compact,
               onPressed: _offsetSelected,
               icon: const Icon(Icons.content_copy, size: 18),
+            ),
+          if (_selected != null)
+            IconButton(
+              tooltip: tr('Cut a wall back to this one'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => setState(() => _trimming = !_trimming),
+              icon: Icon(Icons.content_cut, size: 18, color: _trimming ? t.green : null),
             ),
           if (_selected != null)
             IconButton(
