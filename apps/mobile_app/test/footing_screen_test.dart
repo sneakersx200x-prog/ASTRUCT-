@@ -144,10 +144,12 @@ void main() {
     await tester.scrollUntilVisible(
       find.text(second.code),
       300,
-      scrollable: find.descendant(
-        of: find.byType(ListView),
-        matching: find.byType(Scrollable),
-      ),
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(find.text(second.code).first);
     await tester.pumpAndSettle();
@@ -156,6 +158,30 @@ void main() {
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
     expect(await _detailCode(tester), second.code);
+  });
+
+  testWidgets('a row whose load the chain did not compute says so in place of '
+      'the number', (tester) async {
+    // The chain computed every one of these loads; the flag is set false on one
+    // row to drive the state the chain produces on a project whose design load
+    // is not entered, which is a project five minutes into using the app.
+    final row = FootingsProject.shared.columns.first;
+    row.puKnown = false;
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
+    await tester.pumpAndSettle();
+    // The row is there, with the sentence where the axial load would be.
+    expect(find.text(row.code), findsWidgets);
+    expect(
+      find.textContaining(
+        'Footing ${row.code} is not designed: its load is not computed',
+      ),
+      findsWidgets,
+    );
+    // And a row the chain did compute still prints its load.
+    expect(find.textContaining('Pu '), findsWidgets);
   });
 
   testWidgets('the detail card names the selected footing', (tester) async {
@@ -181,24 +207,32 @@ void main() {
     await tester.pumpAndSettle();
 
     // The rows are the project's own - one per column of the model - and not
-    // the four starter examples the screen used to open on. The first row's
-    // load is the one the load chain computes for that column.
-    FootingsProject.shared = FootingsProject();
-    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('INPUTS'));
-    await tester.pumpAndSettle();
+    // the four starter examples the screen used to open on. The starter project
+    // is not put in their place here: a project with no soil and no grades
+    // designs nothing, and a screen with nothing designed shows the strip that
+    // names what is missing rather than a table of rows.
     final project = FootingsProject.shared;
-    expect(find.text(project.columns.first.code), findsWidgets);
     // The table the cover comes from is an input at the top of this tab.
     expect(find.textContaining('Exposure class'), findsWidgets);
     expect(find.textContaining('Table 4-13'), findsWidgets);
-    // The rows below the fold are built as they are scrolled to, so the last
-    // one is reached rather than assumed on screen.
+    // The columns are below all of that, and a list builds what it can see, so
+    // each row is reached rather than assumed on screen. The scrollable is the
+    // scaffold's own list: `find.byType(Scrollable).first` is the tab bar,
+    // which scrolls sideways and never reaches a row.
+    final list = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text(project.columns.first.code),
+      300,
+      scrollable: list.first,
+    );
+    expect(find.text(project.columns.first.code), findsWidgets);
     await tester.scrollUntilVisible(
       find.text(project.columns.last.code),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: list.first,
     );
     expect(find.text(project.columns.last.code), findsWidgets);
   });
@@ -220,6 +254,21 @@ void main() {
     // By its label, not by its value: 664.2 against 664 is a coincidence of
     // formatting, and a finder that depends on how a number is printed breaks
     // the next time someone changes a decimal. The label is stable.
+    // The row is below the fold on this phone and a list builds what it can
+    // see, so the field is scrolled to before it is looked for.
+    // Scrolled to by the row's own code, which is built before the field
+    // inside it: a finder on the field is empty until the row exists, and
+    // dragUntilVisible evaluates its target before it drags.
+    await tester.scrollUntilVisible(
+      find.text(FootingsProject.shared.columns.first.code),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     final field = find.widgetWithText(TextFormField, 'Pu kN').first;
     // The design the screen is showing before the edit, read from the same
     // object the screen reads: a second model of the world built here from the

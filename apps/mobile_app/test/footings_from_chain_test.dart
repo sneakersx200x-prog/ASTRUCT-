@@ -57,28 +57,33 @@ void main() {
       () {
     enterEverything();
     final m = AppState.instance.model;
-    // Every column but C1 has a length: C1's own weight is not in the chain, so
-    // its base load is partial and the row must not call it known.
-    final lengths = {
-      for (final c in m.columns)
-        if (c.id != 'C1') c.id: 16.729,
-    };
-    // With the project's own loads, so the chain is a computed one: a chain
-    // built without them computes nothing for anybody and every row is unknown.
-    final chain = BuildingChain.build(
+    // A chain with the project's loads computes a load for every column.
+    final computed = BuildingChain.build(
       m,
       loads: AppState.instance.loads,
-      columnLengthsM: lengths,
+      columnLengthsM: {for (final c in m.columns) c.id: 16.729},
     );
-    final rows = FootingsProject.fromModel(m, chain);
-    final c1 = rows.columns.firstWhere((c) => c.code == 'C1');
-    final c2 = rows.columns.firstWhere((c) => c.code == 'C2');
-    expect(c1.puKnown, isFalse, reason: 'no length, so no weight, so not known');
-    expect(c2.puKnown, isTrue);
-    // A chain with no design load has computed nothing for anybody.
+    final known = FootingsProject.fromModel(m, computed);
+    expect(known.columns.every((c) => c.puKnown), isTrue);
+    // A chain built with no design load has computed nothing for anybody, and
+    // every row says so.
     final none = BuildingChain.build(m);
     final bare = FootingsProject.fromModel(m, none);
     expect(bare.columns.every((c) => !c.puKnown), isTrue);
+    // A column with no length is not this flag: its load is computed, with its
+    // own weight missing, and the chain's stage carries that note. The row is
+    // not called unknown for it, or every project whose levels are not settled
+    // would read "not designed" on all twelve rows.
+    final partial = BuildingChain.build(
+      m,
+      loads: AppState.instance.loads,
+      columnLengthsM: {
+        for (final c in m.columns)
+          if (c.id != 'C1') c.id: 16.729,
+      },
+    );
+    final rows = FootingsProject.fromModel(m, partial);
+    expect(rows.columns.firstWhere((c) => c.code == 'C1').puKnown, isTrue);
   });
 
   test('a footing seeded before the loads carries the chain once they arrive', () {

@@ -381,11 +381,17 @@ class LoadChain {
   /// else. Zero when the element is not a solid the chain weighs.
   double selfWeightOf(String id) => _sumFrom(kSelfWeight, id);
 
-  /// Whether this column's load at the base is computed: the chain has a design
-  /// load to run on and the column has a length to weigh. A row that carries a
-  /// number the chain did not compute must not call it known.
-  bool puKnownFor(String columnId) =>
-      arealKNm2 != null && !columnsWithoutLength.contains(columnId);
+  /// Whether this column's load at the base is computed: the chain had a design
+  /// load to run on. A row that carries a number the chain did not compute must
+  /// not call it known.
+  ///
+  /// A column with no length is a different thing and is not this flag: its own
+  /// weight is missing from a load that was computed, the chain says so on the
+  /// stage that carries it (`noSelfWeight`), and calling the row unknown would
+  /// put "not designed" on every row of every project whose levels are not
+  /// settled yet - which is most of them, because the column's length needs a
+  /// footing thickness and the footing needs the load.
+  bool puKnownFor(String columnId) => arealKNm2 != null;
 
   List<ChainLink> leavingFrom(String id) => [
     for (final l in links)
