@@ -659,6 +659,25 @@ void main() {
     });
   });
 
+  group('6-2-5-2-e, p.6-19: a drop panel is left undivided', () {
+    test('the strips are not divided on the half-panel width, and the row says '
+        'why', () {
+      final r = flatSlabDesign(slab(drop: true, panelDepth: 50, panelWidth: 2000));
+      expect(r.stripMoments, isEmpty);
+      final row = r.checks.firstWhere((c) => c.name == 'strip widths');
+      expect(row.state, FlatSlabState.notComputed);
+    });
+
+    test('a panel without a drop panel is divided as before', () {
+      final r = flatSlabDesign(slab());
+      expect(r.stripMoments, isNotEmpty);
+      expect(
+        r.checks.where((c) => c.name == 'strip widths'),
+        isEmpty,
+      );
+    });
+  });
+
   group('the edge-support type is read off the page, not asked for', () {
     test('no edge beam is type a', () {
       final r = flatSlabDesign(slab());

@@ -420,7 +420,10 @@ class FlatSlabResult {
   final double? staticMomentXKnm;
   final double? staticMomentYKnm;
 
-  /// Half the smaller panel dimension: the column strip of 6-2-5-2-e.
+  /// Half the smaller panel dimension: the column strip of 6-2-5-2-e, for a
+  /// panel with no drop panel. The clause's other case - a drop panel, where the
+  /// column strip is the drop's own width - is not applied; see
+  /// specs/findings-flat-slab.md.
   final double columnStripWidthMm;
 
   /// Table 6-5's moments in each direction and each strip, in kNm, or empty
@@ -856,9 +859,16 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
 
   final columnStripMm = math.min(input.spanXM, input.spanYM) * 1000 / 2;
 
+  // 6-2-5-2-e divides the bays' slabs into strips as shape 6-7 does: the column
+  // strip is half the smaller bay dimension, "except where a drop panel is used,
+  // when its width is taken equal to the width of the drop panel". The engine
+  // does not read the drop's width, so a panel with one is left undivided rather
+  // than divided by the wrong width.
+  final stripsDivided = !input.hasDropPanel;
+
   // ---- table 6-5: the moments in each strip ------------------------------
   final stripMoments = <FlatSlabStripMoment>[];
-  if (momentX != null && momentY != null) {
+  if (momentX != null && momentY != null && stripsDivided) {
     for (final (direction, m) in [('X', momentX), ('Y', momentY)]) {
       // The strip widths of 6-2-5-2-e: the column strip is half the smaller
       // panel dimension, the middle strip is what is left of the panel across
@@ -921,6 +931,20 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
           'table 6-5 divides the static moment, and the static moment is not '
           'computed: the approximate method does not apply to this panel and '
           'the equivalent frame of 6-2-5-4 is not implemented',
+      ),
+    );
+  }
+
+  if (input.hasDropPanel && momentX != null && momentY != null) {
+    checks.add(
+      FlatSlabCheck(
+        name: 'strip widths',
+        state: FlatSlabState.notComputed,
+        note:
+            '6-2-5-2-e, p.6-19 takes the column strip as the drop panel\'s own '
+            'width where a drop panel is used, and the engine does not read that '
+            'width: the strips are not divided, so table 6-5\'s moments are not '
+            'put into them for this panel',
       ),
     );
   }
@@ -1040,8 +1064,8 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       isCheck: false,
       value: columnStripMm,
       note: 
-        '6-2-5-2-e, p.6-19: half the smaller panel dimension; the middle strip '
-        'is the rest',
+        '6-2-5-2-e, p.6-19: with no drop panel the column strip is half the '
+        'smaller panel dimension and the middle strip is the rest',
     ),
   );
 

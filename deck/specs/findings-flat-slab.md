@@ -30,6 +30,16 @@ finds it before it finds a wrong number.
   beams, b is edge beams at least three slab thicknesses deep. The engine derives
   the type from the edge beam depth and prints the numbers behind the answer; an
   engineer who overrides it keeps his choice and the line says so.
+- **A panel with a drop panel is not divided into strips.** 6-2-5-2-e, p.6-19
+  (read from the page, footer ٦-١٩): the column strip is half the smaller bay
+  dimension "except where a drop panel is used, when its width is taken equal to
+  the width of the drop panel". The engine does not read the drop's width, so a
+  panel with one now prints `strip widths: not computed` with that reason instead
+  of dividing by the half-panel width, which would put table 6-5's moments in
+  strips that are the wrong size. The arithmetic needed is the drop panel's own
+  width, which the input already carries as `dropPanelWidthMm`; what is missing is
+  the reading of how the clause means it to be measured (the drop's width across,
+  or a sixth of the panel each way from the column's centre).
 - **D in Eqs [6-18] and [6-19] for a rectangular column is not settled.** The
   page gives D as the column dimension without saying which one, and the engine
   uses `columnXmm` for both directions, which is right for a square column and

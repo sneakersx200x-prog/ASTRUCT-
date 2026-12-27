@@ -282,7 +282,8 @@ const Set<String> kClauseNoteHashes = {
   '3a152b9df621', // flat_slab.dart
   '45d9aa1eda03', // flat_slab.dart
   '4245376d4fe4', // flat_slab.dart
-  'db46a0b58e6e', // flat_slab.dart
+  '09ee84954825', // flat_slab.dart
+  'b190e3c1d639', // flat_slab.dart
 };
 
 /// Notes whose effect a test asserts today.
@@ -306,5 +307,6 @@ const Set<String> kTestedClauseNoteHashes = {
   '3a152b9df621',
   '45d9aa1eda03',
   '4245376d4fe4',
-  'db46a0b58e6e',
+  '09ee84954825',
+  'b190e3c1d639',
 };
