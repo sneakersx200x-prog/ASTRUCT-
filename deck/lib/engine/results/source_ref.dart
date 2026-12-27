@@ -289,7 +289,12 @@ class SourceRef {
       case SourceKind.method:
         return _t('method: $referenceText', 'طريقة: $referenceText');
       case SourceKind.office:
-        return _t('office value: $referenceText', 'قيمة من التطبيق: $referenceText');
+        // The reference on an office row is a sentence the dictionary carries,
+        // not an address: translating only the wrapper printed
+        // "قيمة من التطبيق: the code is silent on a plain-concrete layer...".
+        // The reference is resolved through the dictionary first, then wrapped.
+        final String officeRef = _arabic ? arOf(referenceText) : referenceText;
+        return _t('office value: $officeRef', 'قيمة من التطبيق: $officeRef');
       case SourceKind.unaccounted:
         return _t('NO SOURCE: $referenceText', 'بلا مصدر: $referenceText');
     }
