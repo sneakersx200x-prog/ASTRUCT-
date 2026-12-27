@@ -74,7 +74,7 @@ void main() {
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     // An image on the page is an /Image XObject; the blank box had none.
-    expect(String.fromCharCodes(bytes).contains('/Image'), isTrue);
+    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
     File('/downloads/beam-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }

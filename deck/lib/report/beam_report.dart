@@ -26,6 +26,15 @@ import 'report_shell.dart';
 /// The height the section is drawn for, in points: 56 mm of paper.
 const double _sectionPaperHeight = 46 / 25.4 * 72;
 
+/// Why the beam has no section to draw, or null when it has one. A sheet that
+/// prints "250 × 0 mm" and a blank box is a sheet that pretends to know a
+/// section it was never given.
+String? beamSizeRefusal(BeamDesignInputs inputs, BeamDesign design) =>
+    inputs.widthMm <= 0 || design.depthMm <= 0
+        ? 'NO SECTION: the width or the depth is not entered, so the sheet has '
+            'no section to draw. Enter the section and print again.'
+        : null;
+
 class BeamSheet {
   const BeamSheet._();
 
@@ -76,6 +85,16 @@ class BeamSheet {
         child: pw.Column(
         mainAxisSize: pw.MainAxisSize.min,
         children: [
+          if (sectionPng == null)
+            pw.Text(
+              docTr(lang, beamSizeRefusal(inputs, design) ?? 'NO SECTION'),
+              style: pw.TextStyle(
+                font: f.latin,
+                fontSize: 9,
+                color: PdfColors.black,
+              ),
+            )
+          else
           pw.Image(
             pw.MemoryImage(sectionPng!),
             height:
@@ -86,6 +105,7 @@ class BeamSheet {
           // The bar call under the section, in the sheet's own text: the same
           // line the painter would set, from the same function, so the drawing
           // and the page cannot disagree about the steel.
+          if (sectionPng != null)
           pw.Text(
             BeamSectionPainter.barCallFor(design, inputs),
             style: pw.TextStyle(
@@ -227,11 +247,13 @@ class BeamSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
-      sectionPng: await BeamSectionPainter.png(
-        design: design,
-        inputs: inputs,
-        t: AppTokens.light,
-      ),
+      sectionPng: beamSizeRefusal(inputs, design) == null
+          ? await BeamSectionPainter.png(
+              design: design,
+              inputs: inputs,
+              t: AppTokens.light,
+            )
+          : null,
     ));
     return doc.save();
   }

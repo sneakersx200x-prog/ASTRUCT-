@@ -34,6 +34,29 @@ void main() {
     File('/downloads/beam-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 
+  test('a beam with no width refuses instead of drawing a blank section',
+      () async {
+    // The question he asked: what happens when the export button is pressed
+    // before the dimensions are entered. It used to print "250 x 0 mm" over an
+    // empty box. Now the sheet says why there is no drawing.
+    final BeamDesignInputs none =
+        BeamDesignInputs(fcu: 30, fy: 400, widthMm: 0);
+    final BeamDesign d = designBeamLine(result, none);
+    expect(beamSizeRefusal(none, d), isNotNull);
+    final List<int> bytes = await BeamSheet.pdf(
+      lang: 'en',
+      project: Project(name: 'Nile building'),
+      design: d,
+      result: result,
+      inputs: none,
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    // No drawing on the page, because there is no section to draw: no image
+    // XObject at all. (`/Image` alone is not the test - the writer names a
+    // resource /Image in its page dictionary whether or not one is placed.)
+    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isFalse);
+  });
+
   test('the numbers on the sheet are the engine\'s, not the report\'s', () {
     // The design is the engine's: if it changes, this test asks the engine again
     // rather than holding a fixture that drifts.

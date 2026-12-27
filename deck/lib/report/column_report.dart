@@ -1,0 +1,531 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../engine/design/column/circular_column.dart';
+import '../engine/design/column/column_engine.dart';
+import '../engine/input/project/project.dart';
+import '../painters/column_section_painter.dart';
+import '../theme/tokens.dart';
+import 'doc_digits.dart';
+import 'doc_l10n.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+
+/// The height the section is drawn for, in points: 46 mm of paper.
+const double _columnSectionPaperHeight = 46 / 25.4 * 72;
+
+/// One column as a sheet: the load it carries, the section that came out of the
+/// sizing loop, the steel, the ties, and the two capacity checks - every number
+/// a field of the engine's own group result.
+///
+/// The sheet exists because a column could be designed and not reported: the
+/// engine sizes a group and nothing put it on paper. The rows are built by
+/// [rows] rather than inside the page, so a test can hold every printed number
+/// against the group it came from without reading a PDF.
+class ColumnSheet {
+  const ColumnSheet._();
+
+  /// The numbers on the sheet, as (label, value, unit, note, tag). Each value is
+  /// read from [group]; none is typed here.
+  static List<(String, String, String, String, String)> rows(
+    ColumnGroupResult group,
+  ) =>
+      <(String, String, String, String, String)>[
+        (
+          'Axial load  Pu',
+          group.puKN.toStringAsFixed(1),
+          'kN',
+          'on the group, from the frame',
+          'DESIGN',
+        ),
+        (
+          'Magnified axial  Pd',
+          group.pdKN.toStringAsFixed(1),
+          'kN',
+          'raised for slenderness and eccentricity',
+          'DESIGN',
+        ),
+        (
+          'Axial capacity  P cap',
+          group.pCapKN.toStringAsFixed(1),
+          'kN',
+          'at the section designed',
+          group.pCapKN >= group.pdKN ? 'PASS' : 'FAIL',
+        ),
+        (
+          'Axial utilisation',
+          group.axialUtil.toStringAsFixed(3),
+          '-',
+          'Pd / P cap',
+          group.axialUtil <= 1 ? 'PASS' : 'FAIL',
+        ),
+        (
+          'Design moment  Mx',
+          group.mdXKNm.toStringAsFixed(1),
+          'kN·m',
+          'about the strong axis',
+          'DESIGN',
+        ),
+        (
+          'Design moment  My',
+          group.mdYKNm.toStringAsFixed(1),
+          'kN·m',
+          'about the weak axis',
+          'DESIGN',
+        ),
+        (
+          'Moment capacity  Mx / My',
+          '${group.mCapXKNm.toStringAsFixed(1)} / '
+              '${group.mCapYKNm.toStringAsFixed(1)}',
+          'kN·m',
+          'biaxial, from the section designed',
+          group.bendingUtil <= 1 ? 'PASS' : 'FAIL',
+        ),
+        (
+          'Slenderness  λ',
+          '${group.lambda.toStringAsFixed(2)} / '
+              '${group.slenderness.allowedLimit.toStringAsFixed(0)}',
+          '-',
+          group.slenderness.state.name,
+          group.slenderness.refused ? 'FAIL' : 'PASS',
+        ),
+        (
+          'Steel provided  As',
+          group.asProvidedMm2.toStringAsFixed(0),
+          'mm²',
+          'minimum ${group.asMinMm2.toStringAsFixed(0)} mm²',
+          'DESIGN',
+        ),
+        (
+          'Steel ratio  μ',
+          '${group.steelPct.toStringAsFixed(2)} / '
+              '${group.steelMaxPct.toStringAsFixed(2)}',
+          '%',
+          'ECP 203-2025 cl. 6-4-7-b, by the column\'s position',
+          group.steelOverMax ? 'FAIL' : 'PASS',
+        ),
+        (
+          'Bars',
+          '${group.barCount} Ø${group.barDiaMm.round()}',
+          'mm',
+          '${group.barsPerFaceB} on the b face, '
+              '${group.barsPerFaceH} on the h face',
+          'DESIGN',
+        ),
+        (
+          'Ties',
+          'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()}'
+              '/${group.stirrupMidMm.round()}',
+          'mm',
+          'the tight spacing over ${group.confineLengthMm.round()} mm',
+          'DESIGN',
+        ),
+      ];
+
+  /// What the sheet must say when a check did not pass, in one sentence, or
+  /// null when every check passed. A sheet that prints bars without saying a
+  /// check failed is a sheet that lies to the man who builds it.
+  static String? verdict(ColumnGroupResult group) {
+    final List<String> failed = <String>[];
+    if (group.pCapKN < group.pdKN) failed.add('the axial capacity is under Pd');
+    if (group.axialUtil > 1) failed.add('the axial utilisation is over 1');
+    if (group.bendingUtil > 1) failed.add('the biaxial moment is over capacity');
+    if (group.slenderness.refused) {
+      failed.add('the slenderness ratio is over its cap and the column is '
+          'refused');
+    }
+    if (group.steelOverMax) failed.add('the steel ratio is over its ceiling');
+    if (!group.publishedCarriesDemand) {
+      failed.add('the published size does not carry its own demand');
+    }
+    if (!group.settled) failed.add('the sizing loop did not settle');
+    if (failed.isEmpty) return null;
+    return 'NOT A DESIGN: ${failed.join('; ')}. The numbers above are what the '
+        'engine reached; the sheet is printed so the refusal can be read, not '
+        'so the column can be built from it.';
+  }
+
+  /// Why no section is drawn, or null when there is one to draw.
+  static String? sizeRefusal(ColumnGroupResult group) =>
+      group.bMm <= 0 || group.hMm <= 0 || group.barCount <= 0
+          ? 'NO SECTION: the column has no size or no bars, so the sheet has no '
+              'section to draw. Enter the section on the card and print again.'
+          : null;
+
+  /// The page, from the shell every sheet shares.
+  static pw.Page page({
+    required ReportFonts f,
+    required String lang,
+    required Project project,
+    required ColumnGroupResult group,
+    required double coverMm,
+    String member = 'Column',
+    String revision = 'A',
+    DateTime? date,
+    bool isDemo = false,
+    int sheetNumber = 1,
+    int sheetCount = 1,
+    Uint8List? sectionPng,
+  }) {
+    return ReportShell.page(
+      f: f,
+      lang: lang,
+      member: docTr(lang, member),
+      subtitle: 'ECP 203-2025 · reinforced concrete column · one group',
+      projectName: project.name,
+      revision: revision,
+      date: date ?? DateTime.now(),
+      isDemo: isDemo,
+      meta: <(String, String)>[
+        (
+          'Section',
+          '${group.bMm.round()} × ${group.hMm.round()} mm',
+        ),
+        ('Group', '${group.code} · ${group.groupHeightM.toStringAsFixed(2)} m'),
+        ('Cover', '${docNumber(lang, coverMm.toStringAsFixed(0))} mm'),
+        ('Position', group.type.label),
+        ('Bars', '${group.barCount} Ø${group.barDiaMm.round()}'),
+      ],
+      drawing: (double height) => pw.Center(
+        child: pw.Column(
+          mainAxisSize: pw.MainAxisSize.min,
+          children: <pw.Widget>[
+            if (sectionPng == null)
+              pw.Text(
+                docTr(lang, sizeRefusal(group) ?? 'NO SECTION'),
+                style: pw.TextStyle(
+                  font: f.latin,
+                  fontSize: 9,
+                  color: PdfColors.black,
+                ),
+              )
+            else
+            pw.Image(
+              pw.MemoryImage(sectionPng!),
+              height: height < _columnSectionPaperHeight
+                  ? height
+                  : _columnSectionPaperHeight,
+              fit: pw.BoxFit.contain,
+            ),
+            pw.SizedBox(height: 6),
+            // The bar call in the sheet's own text, from the same function the
+            // painter uses: the drawing and the page cannot disagree.
+            pw.Text(
+              ColumnSectionPainter.barCallFor(
+                barCount: group.barCount,
+                barDiaMm: group.barDiaMm,
+                tieDiaMm: group.stirrupDiaMm,
+                tieSpacingMm: group.stirrupEndMm,
+              ),
+              style: pw.TextStyle(
+                font: f.latin,
+                fontSize: 8,
+                color: PdfColors.black,
+              ),
+            ),
+          ],
+        ),
+      ),
+      flow: <pw.Widget>[
+        ReportShell.section(f, lang, 'AXIAL', <pw.Widget>[
+          for (final r in rows(group).take(4))
+            ReportShell.row(
+              f,
+              lang,
+              r.$1,
+              docNumber(lang, r.$2),
+              r.$3,
+              r.$4,
+              r.$5,
+            ),
+        ]),
+        ReportShell.section(f, lang, 'BENDING AND SLENDERNESS', <pw.Widget>[
+          for (final r in rows(group).skip(4).take(4))
+            ReportShell.row(
+              f,
+              lang,
+              r.$1,
+              docNumber(lang, r.$2),
+              r.$3,
+              r.$4,
+              r.$5,
+            ),
+        ]),
+        ReportShell.section(f, lang, 'STEEL', <pw.Widget>[
+          for (final r in rows(group).skip(8))
+            ReportShell.row(
+              f,
+              lang,
+              r.$1,
+              docNumber(lang, r.$2),
+              r.$3,
+              r.$4,
+              r.$5,
+            ),
+        ]),
+        if (verdict(group) != null)
+          pw.Container(
+            margin: const pw.EdgeInsets.only(top: 8),
+            padding: const pw.EdgeInsets.all(6),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(width: 0.8, color: PdfColors.black),
+            ),
+            child: pw.Text(
+              docTr(lang, verdict(group)!),
+              style: pw.TextStyle(
+                font: f.latin,
+                fontSize: 8,
+                color: PdfColors.black,
+              ),
+            ),
+          ),
+      ],
+      note: docTr(
+        lang,
+        'Every number on this sheet is a field of the column design: the load '
+        'and the moments from the frame, the section from the sizing loop, the '
+        'steel and the ties from the engine. Nothing here is typed in by the '
+        'report.',
+      ),
+      documentTitle: docTr(lang, member),
+      minDrawingHeight: sectionPng == null ? 0 : 150,
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+    );
+  }
+
+  /// The circular column's rows: the same sheet, on the round engine's numbers,
+  /// and every check it ran printed with its own state - including the ones
+  /// that came back `not computed`, because a check that was never compared is
+  /// not a check that passed.
+  static List<(String, String, String, String, String)> circularRows(
+    CircularColumnResult result,
+    CircularColumnInput input,
+  ) =>
+      <(String, String, String, String, String)>[
+        (
+          'Diameter  D',
+          input.diameterMm.toStringAsFixed(0),
+          'mm',
+          'circular section',
+          'DESIGN',
+        ),
+        (
+          'Bars',
+          '${input.bars} Ø${input.barDiaMm.round()}',
+          'mm',
+          'round the tie',
+          'DESIGN',
+        ),
+        (
+          'Ties',
+          'Ø${input.linkDiaMm.round()}@${input.linkSpacingMm.round()}',
+          'mm',
+          'from the circular engine',
+          'DESIGN',
+        ),
+        (
+          'Demand moment  M',
+          result.demandKnm.toStringAsFixed(1),
+          'kN·m',
+          'sqrt(Mx² + My²)',
+          'ARITHMETIC ONLY',
+        ),
+        (
+          'Moment capacity',
+          result.capacityKnm?.toStringAsFixed(1) ?? 'not computed',
+          'kN·m',
+          result.capacityKnm == null
+              ? 'no neutral axis was found at this axial'
+              : 'at the demand\'s own direction',
+          result.capacityKnm == null
+              ? 'NOT COMPUTED'
+              : (result.capacityKnm! >= result.demandKnm ? 'PASS' : 'FAIL'),
+        ),
+        (
+          'Steel ratio  μ',
+          (result.steelRatio * 100).toStringAsFixed(2),
+          '%',
+          'of the gross area',
+          'DESIGN',
+        ),
+        (
+          'Slenderness  λ',
+          result.slenderness == null
+              ? 'not computed'
+              : '${result.slenderness!.toStringAsFixed(2)} / '
+                  '${result.slendernessLimit?.toStringAsFixed(0) ?? '?'}',
+          '-',
+          result.slendernessLimit == null
+              ? 'the bracing was never stated, so there is no limit'
+              : 'clear height over the diameter',
+          result.slenderness == null || result.slendernessLimit == null
+              ? 'NOT COMPUTED'
+              : (result.slenderness! <= result.slendernessLimit!
+                  ? 'PASS'
+                  : 'FAIL'),
+        ),
+        for (final CircularCheck c in result.checks)
+          (
+            'Check: ${c.name}',
+            c.value == null ? 'not computed' : c.value!.toStringAsFixed(2),
+            c.limit == null ? '-' : c.limit!.toStringAsFixed(2),
+            c.note,
+            switch (c.state) {
+              CircularState.pass => 'PASS',
+              CircularState.fail => 'FAIL',
+              CircularState.review => 'REVIEW',
+              CircularState.notComputed => 'NOT COMPUTED',
+              CircularState.notApplicable => 'N/A',
+            },
+          ),
+      ];
+
+  /// The circular column's sheet.
+  static Future<Uint8List> circularPdf({
+    required String lang,
+    required Project project,
+    required CircularColumnResult result,
+    required CircularColumnInput input,
+    String member = 'Column',
+    String revision = 'A',
+    DateTime? date,
+    bool isDemo = false,
+  }) async {
+    final ReportFonts f = await ReportFonts.load();
+    final List<(String, String, String, String, String)> rows =
+        circularRows(result, input);
+    final int split = math.min(4, rows.length);
+    final pw.Document doc = pw.Document(
+      title: '$member — ${project.name}',
+      author: 'ASTRUCT',
+      creator: 'ASTRUCT',
+      producer: 'ASTRUCT',
+    );
+    final Uint8List? png = await ColumnSectionPainter.png(
+      bMm: input.diameterMm,
+      hMm: input.diameterMm,
+      barCount: input.bars,
+      coverMm: input.coverMm,
+      barDiaMm: input.barDiaMm,
+      tieDiaMm: input.linkDiaMm,
+      shape: ColumnShape.circular,
+      t: AppTokens.light,
+    );
+    doc.addPage(ReportShell.page(
+      f: f,
+      lang: lang,
+      member: docTr(lang, member),
+      subtitle: 'ECP 203-2025 · circular reinforced concrete column',
+      projectName: project.name,
+      revision: revision,
+      date: date ?? DateTime.now(),
+      isDemo: isDemo,
+      meta: <(String, String)>[
+        ('Section', 'Ø${input.diameterMm.round()} mm'),
+        ('Cover', '${docNumber(lang, input.coverMm.toStringAsFixed(0))} mm'),
+        ('Bars', '${input.bars} Ø${input.barDiaMm.round()}'),
+        ('Height', '${docNumber(lang, input.clearHeightMm.toStringAsFixed(2))} m'),
+        ('Pu', '${docNumber(lang, input.puKn.toStringAsFixed(1))} kN'),
+      ],
+      drawing: (double height) => pw.Center(
+        child: pw.Column(
+          mainAxisSize: pw.MainAxisSize.min,
+          children: <pw.Widget>[
+            if (png == null)
+              pw.Text(
+                docTr(lang, 'NO SECTION: the diameter or the bars are not '
+                    'entered, so the sheet has no section to draw.'),
+                style: pw.TextStyle(
+                    font: f.latin, fontSize: 9, color: PdfColors.black),
+              )
+            else
+              pw.Image(
+                pw.MemoryImage(png),
+                height: height < _columnSectionPaperHeight
+                    ? height
+                    : _columnSectionPaperHeight,
+                fit: pw.BoxFit.contain,
+              ),
+            pw.SizedBox(height: 6),
+            pw.Text(
+              ColumnSectionPainter.barCallFor(
+                barCount: input.bars,
+                barDiaMm: input.barDiaMm,
+                tieDiaMm: input.linkDiaMm,
+                tieSpacingMm: input.linkSpacingMm,
+              ),
+              style:
+                  pw.TextStyle(font: f.latin, fontSize: 8, color: PdfColors.black),
+            ),
+          ],
+        ),
+      ),
+      flow: <pw.Widget>[
+        ReportShell.section(f, lang, 'SECTION AND LOAD', <pw.Widget>[
+          for (final r in rows.take(split))
+            ReportShell.row(
+                f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
+        ]),
+        ReportShell.section(f, lang, 'CHECKS', <pw.Widget>[
+          for (final r in rows.skip(split))
+            ReportShell.row(
+                f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
+        ]),
+      ],
+      note: docTr(
+        lang,
+        'Every number on this sheet is a field of the circular column design. '
+        'A check that was never compared is printed as not computed, and no '
+        'number stands in its place.',
+      ),
+      documentTitle: docTr(lang, member),
+      minDrawingHeight: png == null ? 0 : 150,
+    ));
+    return doc.save();
+  }
+
+  /// The sheet as bytes, for a caller that wants one column on its own.
+  static Future<Uint8List> pdf({
+    required String lang,
+    required Project project,
+    required ColumnGroupResult group,
+    required double coverMm,
+    String member = 'Column',
+    String revision = 'A',
+    DateTime? date,
+    bool isDemo = false,
+  }) async {
+    final ReportFonts f = await ReportFonts.load();
+    final pw.Document doc = pw.Document(
+      title: '$member — ${project.name}',
+      author: 'ASTRUCT',
+      creator: 'ASTRUCT',
+      producer: 'ASTRUCT',
+    );
+    doc.addPage(page(
+      f: f,
+      lang: lang,
+      project: project,
+      group: group,
+      coverMm: coverMm,
+      member: member,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      sectionPng: await ColumnSectionPainter.png(
+        bMm: group.bMm,
+        hMm: group.hMm,
+        barCount: group.barCount,
+        coverMm: coverMm,
+        barDiaMm: group.barDiaMm,
+        tieDiaMm: group.stirrupDiaMm,
+        t: AppTokens.light,
+      ),
+    ));
+    return doc.save();
+  }
+}
