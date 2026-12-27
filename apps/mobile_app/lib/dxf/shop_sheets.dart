@@ -2088,6 +2088,9 @@ DxfDocument footingDetailsSheet({
     number: page == 0 ? 'S-03' : 'S-03${String.fromCharCode(96 + page)}',
     title: page == 0 ? 'FOUNDATION DETAILS' : 'FOUNDATION DETAILS (CONT.)',
     scale: 100,
+    // The plan of each footing and its section are drawn at different scales,
+    // and each one prints its own beside it.
+    viewsHaveOwnScales: true,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -2180,7 +2183,10 @@ DxfDocument footingDetailsSheet({
     doc.text(
       '${(f.sizeBM * 1000).toStringAsFixed(0)} x '
       '${(f.sizeLM * 1000).toStringAsFixed(0)} x ${f.thicknessMm.toStringAsFixed(0)}'
-      '   ${f.code}   SCALE 1:${(100 / fit).round()}',
+      // One scale covers both views of this detail, and it says so: the plan
+      // and the section are one drawing at one scale, so the label names both
+      // rather than leaving the section without a scale of its own.
+      '   ${f.code}   PLAN AND SECTION   SCALE 1:${(100 / fit).round()}',
       x: cx,
       // Clear of the column dimension above the plan: the dimension's own text
       // box rises a full text height over its anchor, and a heading set 1.4 mm
@@ -2314,6 +2320,8 @@ DxfDocument columnStoreySheet({
         '(levels ${lowLevel.toStringAsFixed(2)} to '
         '${highLevel.toStringAsFixed(2)})',
     scale: 100,
+    // The elevation and the section are each dimensioned at their own scale.
+    viewsHaveOwnScales: true,
     // The sheet follows the set's paper. It carries an elevation and a section
     // for every column group on the floor, so if a project prints the set on A3
     // this is the sheet that needs the closest look: its details are the ones

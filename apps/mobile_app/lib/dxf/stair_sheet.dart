@@ -78,6 +78,9 @@ DxfDocument stairSheetDxf({
     number: 'S-09',
     title: 'STAIR DETAILS',
     scale: 100,
+    // All four views are drawn at 1:50 and each says so beside it, so the cell
+    // states the ratio instead of sending the reader to look for it.
+    drawingScale: 50,
     // The column layout the rest of the set prints in: the notes stand in the
     // column down the right, and the four views get the sheet's full height
     // instead of being laid under them. Laid across the whole paper the

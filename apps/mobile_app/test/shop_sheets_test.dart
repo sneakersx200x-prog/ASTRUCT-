@@ -161,8 +161,11 @@ void main() {
         reason: '${e.name} prints the scale it is drawn at, or AS NOTED',
       );
       if (asNoted) {
-        final views = RegExp(r'(ELEVATION|SECTION|PLAN|DETAIL) 1:\d+')
-            .allMatches(text);
+        // Either a view named with its own scale, or one label that covers the
+        // views it belongs to ("PLAN AND SECTION   SCALE 1:50").
+        final views = RegExp(
+          r'(ELEVATION|SECTION|PLAN|DETAIL)[^\n]*1:\d+',
+        ).allMatches(text);
         expect(
           views,
           isNotEmpty,

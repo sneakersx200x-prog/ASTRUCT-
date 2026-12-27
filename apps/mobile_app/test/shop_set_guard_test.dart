@@ -515,7 +515,14 @@ void main() {
           .map((t) => t.text.trim())
           .toList();
       for (final t in texts) {
-        if (!t.toUpperCase().contains('PLAN')) continue;
+        // A plan's own title, not any line that happens to contain the word: a
+        // footing detail's "PLAN AND SECTION SCALE 1:50" is a 2.5 m footing and
+        // fits A3 at 1:50 with room to spare.
+        final upper = t.toUpperCase();
+        final isPlanTitle = RegExp(r'(FOUNDATION|COLUMN|BEAM|SLAB|FRAME)\s+PLAN')
+                .hasMatch(upper) &&
+            !upper.contains('SECTION');
+        if (!isPlanTitle) continue;
         if (!t.contains('1:')) continue;
         expect(
           t.contains('1:50'),
