@@ -23,6 +23,8 @@ import 'dxf/dxf_set_sources.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
 import 'design/tokens.dart';
+import 'development_length.dart';
+import 'materials/steel_quantity.dart';
 import 'pile_cap_project.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
@@ -342,6 +344,48 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('With his 8% waste'),
                 trf('{0} kg', [(set.totalKg * 1.08).toStringAsFixed(1)]),
               ),
+              // The bill's four parts, each with what it is computed from. The
+              // schedule's own rows are the designed steel; the laps and the
+              // anchored ends are what the rows state their cuts do not already
+              // hold; the waste is the 8 % his own bill carries as st_waste
+              // (Tables!C81), practice and not a code value. A part with no
+              // number is printed as a word, never as zero.
+              ...() {
+                final grades = projectMaterialsForSchedule();
+                final bill = SteelQuantity.of(
+                  schedules: set.building,
+                  // The lap is the sheet's own 800 mm (FM8); Ld is resolved per
+                  // bar below, so no single Ld is passed.
+                  ldMm: null,
+                  lapMm: 800,
+                  ldMmFor: grades.fcu == null || grades.fy == null
+                      ? null
+                      : (d) => developmentLengthMm(
+                          phiMm: d,
+                          fy: grades.fy!,
+                          fcu: grades.fcu!,
+                          surface: BarSurface.deformed,
+                        ),
+                  wastePercent: 8,
+                );
+                String part(String name) {
+                  final p = bill.part(name);
+                  return p.kg == null
+                      ? tr('not computed')
+                      : trf('{0} kg', [p.kg!.toStringAsFixed(1)]);
+                }
+
+                return [
+                  _stat(tr('Designed'), part('designed')),
+                  _stat(tr('Laps'), part('laps')),
+                  _stat(tr('Anchorage'), part('anchorage')),
+                  _stat(tr('Waste 8%'), part('waste')),
+                  _stat(
+                    tr('Bill total'),
+                    trf('{0} kg', [bill.computedKg.toStringAsFixed(1)]),
+                  ),
+                ];
+              }(),
             ],
           ),
           // The figure above is what has been counted, and this says what it is

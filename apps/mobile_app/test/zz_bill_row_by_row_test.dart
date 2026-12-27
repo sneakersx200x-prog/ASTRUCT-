@@ -99,5 +99,15 @@ void main() {
       'steel ${kg.toStringAsFixed(1)} kg (his bill 1,544.96)',
     );
     line('qAllow in this project: ${footingsConfigFromAppState().qAllow}');
+
+    // What can be asserted: the page's total is the elements' total, and the
+    // bill's four parts add up to the bill. The sheet's own figures are printed
+    // above and NOT asserted: this project enters 150 kPa where his sheet sizes
+    // on 250, so its pads are 1.77 times his and its steel follows. An expect on
+    // 52.79 m3 would be an assertion that two different soils are one.
+    final sum = elements.fold<double>(0, (a, e) => a + e.totalKg);
+    expect(sum, closeTo(setTotalKgForTest(), 1e-6));
+    line('the elements sum to ${sum.toStringAsFixed(1)} kg, the page to '
+        '${setTotalKgForTest().toStringAsFixed(1)} kg');
   });
 }

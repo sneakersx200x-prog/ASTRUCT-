@@ -1142,6 +1142,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (!f.hasBandB || f.bandEdgeBarsB > 0)
         BarScheduleRow(
           mark: '${f.code}-B',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
           role: f.hasBandB
               ? 'bottom, B direction, outside the band'
               : 'bottom, B direction',
@@ -1159,6 +1162,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
         ),
       BarScheduleRow(
         mark: '${f.code}-L',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
         role: f.hasBandL
             ? 'bottom, L direction, outside the band'
             : 'bottom, L direction',
@@ -1179,6 +1185,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (f.hasBandB)
         BarScheduleRow(
           mark: '${f.code}-Bm',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
           role: 'central band, B direction',
           diameterMm: f.footingBarMm,
           spacingMm: f.bandSpacingBMm,
@@ -1206,6 +1215,9 @@ ElementSchedule _footingSchedule(FootingsConfig c, FootingResult f) {
       if (f.hasBandL)
         BarScheduleRow(
           mark: '${f.code}-Lm',
+        // Two ends, each developed: the cut carries 12 d, so the bill adds the
+        // development length the row states above it.
+        anchorages: 2,
           role: 'central band, L direction',
           diameterMm: f.footingBarMm,
           spacingMm: f.bandSpacingLMm,
@@ -1611,6 +1623,8 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
                 count: r.count * n,
                 rule: r.rule,
                 gap: r.gap,
+                laps: r.laps,
+                anchorages: r.anchorages,
               ),
     ],
     notes: [
