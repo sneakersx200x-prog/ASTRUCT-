@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/nav_items.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/inputs_screen.dart';
+import '../screens/project_data/project_data_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/beams/beams_screen.dart';
@@ -39,6 +40,8 @@ class AppShell extends StatelessWidget {
             ? const ProjectsScreen()
             : app.navId == 'dashboard'
             ? const DashboardScreen()
+            : app.navId == 'project'
+            ? const ProjectDataScreen()
             : app.navId == 'inputs'
             ? const InputsScreen()
             : app.navId == 'slabs'
