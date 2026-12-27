@@ -242,8 +242,16 @@ class BarScheduleTable extends StatelessWidget {
           ),
           SizedBox(
             width: _shapeW,
+            // The shape is a word on the Arabic sheet, and a word in a 40 px
+            // column at 9 px broke in the middle: "مستقيم" printed as "مستقي"
+            // and a lone "م" under it. Arabic does not break inside a word, so
+            // the cell is drawn a little smaller and never wraps: the longest
+            // label this column carries is measured at 8.5 and fits.
             child: Text(
               r.shape.label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.clip,
               style: _cell(p).copyWith(color: p.muted, fontSize: 9),
             ),
           ),
