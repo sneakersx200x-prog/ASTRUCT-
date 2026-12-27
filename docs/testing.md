@@ -179,3 +179,23 @@ guards it carries - `waits_have_a_way_out_test` and `no_raw_error_on_screen_test
 rather than assumed. The branch itself is dead and is kept only so nobody
 re-derives it. Do not merge it; merging it would bring back the version of the
 guard whose failure was hoped for.
+
+## `flutter analyze` does not answer with its exit code
+
+`flutter analyze` returns 1 on a tree with no errors in it, because the tree has
+warnings and infos and the flag that stops infos from failing the build does not
+make the command succeed. A script that reads `$?` therefore reads "red" on
+every run, and a check that is red on every run is a check people learn to
+ignore - which is how fifty-three reds lived on `train` with nobody seeing them.
+
+The answer is the error lines, counted:
+
+```
+flutter analyze --no-fatal-infos > /tmp/an.txt 2>&1
+echo "exit=$?"
+grep -c 'error •' /tmp/an.txt
+```
+
+Zero `error •` is a clean tree. Anything else is a broken one, whatever the last
+line of the output says. The gate's analyze step already works this way; a
+script written by hand has to.
