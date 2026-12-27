@@ -160,23 +160,26 @@ class SplashOverlay extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+          // The word is the button. No box, no border, but the whole 56px band
+          // and its full width are tappable, so the target did not shrink with
+          // the frame around it.
           SizedBox(
-            height: 48,
-            child: Material(
-              color: t.inverse,
-              borderRadius: BorderRadius.circular(10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: onStart,
-                child: Center(
-                  child: Text(
-                    isAr ? 'ابدأ' : 'Start',
-                    style: TextStyle(
-                      color: t.onInverse,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0,
-                    ),
+            height: 56,
+            width: double.infinity,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onStart,
+              child: Center(
+                child: Text(
+                  isAr ? 'ابدأ' : 'Start',
+                  style: TextStyle(
+                    color: t.inverse,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
+                    shadows: const <Shadow>[
+                      Shadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 1)),
+                    ],
                   ),
                 ),
               ),
