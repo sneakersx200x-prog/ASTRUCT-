@@ -574,11 +574,15 @@ void main() {
     test('e above 700 mm is refused, naming the clause and the limit', () {
       // 800 mm also lifts the topping requirement to e/10 = 80, so the spacing
       // is the one asked about here.
+      // The failure names the measurement it compared, not just the
+      // dimension: «e» here, because 6-2-2-1 limits the clear space and 6-2-3
+      // limits the centres. The name is the clause's own word, so it is read
+      // exactly.
       final f = _dims(e: 800)
           .failures()
-          .firstWhere((f) => f.what == 'the clear space between ribs');
+          .firstWhere((f) => f.what == 'the clear space between ribs, e');
       expect(f.clause, '6-2-2-1 p.6-14');
-      expect(f.what, 'the clear space between ribs');
+      expect(f.what, 'the clear space between ribs, e');
       expect(f.required, contains('700'));
     });
 
