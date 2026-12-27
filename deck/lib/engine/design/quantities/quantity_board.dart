@@ -1,0 +1,417 @@
+// The bill of quantities: what the project's own designs add up to, per family.
+//
+// Ported from the old app's `report/boq_pdf.dart`, with the report's page
+// stripped off: this is the numbers and the sentences that name where each one
+// came from, and a screen or a report prints them. The old app's own test
+// (`boq_adds_up_test`) is the rule kept here - every total is the sum of the
+// parts printed under it, to the last digit, and every line names the design it
+// came from.
+//
+// A member the project has not designed is not a zero and not a guess: it is a
+// line with no amount, the reason it has none, and the total says how many
+// lines it left out. A bill that quietly omits a family looks complete and is
+// not.
+import '../column/column_engine.dart';
+import '../foundation/footing_engine.dart';
+import '../foundation/pile_cap_engine.dart';
+import '../model/building_model.dart';
+import '../schedule/schedule_engine.dart';
+import 'concrete_quantities.dart';
+
+/// One line of the bill.
+class QuantityLine {
+  const QuantityLine({
+    required this.id,
+    required this.label,
+    required this.unit,
+    required this.amount,
+    required this.source,
+    this.missing,
+    this.isTotal = false,
+  });
+
+  /// A stable key for the line, so a test or a screen can name it.
+  final String id;
+
+  /// The label, untranslated: the screen puts it through the dictionary.
+  final String label;
+
+  /// The unit the amount is in: `m3`, `m2`, `kg`, `t`.
+  final String unit;
+
+  /// Null when the project has no design for this member. Never zero in place
+  /// of a missing design.
+  final double? amount;
+
+  /// Where the number comes from, in words.
+  final String source;
+
+  /// Why there is no amount, when there is none.
+  final String? missing;
+
+  /// True on the one line a section adds up to.
+  final bool isTotal;
+
+  bool get measured => amount != null;
+
+  /// What joins the total. A member that was not designed adds nothing.
+  double get counted => amount ?? 0;
+}
+
+/// One family of the bill, its parts and its total.
+class QuantitySection {
+  const QuantitySection({
+    required this.id,
+    required this.heading,
+    required this.unit,
+    required this.lines,
+  });
+
+  final String id;
+  final String heading;
+  final String unit;
+  final List<QuantityLine> lines;
+
+  /// The parts, in the order the page prints them.
+  List<QuantityLine> get parts =>
+      lines.where((l) => !l.isTotal).toList(growable: false);
+
+  /// The total line.
+  QuantityLine? get totalLine {
+    for (final l in lines) {
+      if (l.isTotal) return l;
+    }
+    return null;
+  }
+
+  /// The sum of the parts. The total line is this number, not a second one.
+  double get partsSum => parts.fold<double>(0.0, (a, l) => a + l.counted);
+
+  /// The lines this section could not measure.
+  List<QuantityLine> get notMeasured =>
+      parts.where((l) => !l.measured).toList(growable: false);
+}
+
+/// The bill for one building.
+class QuantityBoard {
+  QuantityBoard({
+    required this.concrete,
+    required this.sections,
+    required this.storeys,
+  });
+
+  final ConcreteQuantities concrete;
+  final List<QuantitySection> sections;
+
+  /// How many storeys the one-storey figures were multiplied by.
+  final int storeys;
+
+  /// The concrete total, m3: the sum of the parts of the concrete section.
+  ///
+  /// This is the one concrete figure in the app. The materials takeoff and the
+  /// cost card are given this number; neither re-derives one.
+  double get concreteM3 => _section('concrete').partsSum;
+
+  /// The reinforcement total, kg: the sum of the parts of its section.
+  double get steelKg => _section('steel').partsSum;
+
+  double get steelTonnes => steelKg / 1000;
+
+  /// The formwork total, m2.
+  double get formworkM2 => _section('formwork').partsSum;
+
+  double get excavationM3 => _section('earthwork').partsSum;
+
+  QuantitySection _section(String id) =>
+      sections.firstWhere((s) => s.id == id);
+
+  QuantitySection? sectionById(String id) {
+    for (final s in sections) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  /// Every line of the whole bill that has no amount, with the section it is
+  /// in: what a reader has to know before he prices anything.
+  List<QuantityLine> get notMeasured => <QuantityLine>[
+    for (final s in sections) ...s.notMeasured,
+  ];
+
+  /// The bill, from the designs this project has made.
+  ///
+  /// [schedule] is the bar schedule of one storey - the beams' rows and the
+  /// slab marks - and it is multiplied by [BuildingModel.floors] here, once.
+  /// The columns and the footings already carry the whole building, so their
+  /// steel is not multiplied again.
+  static QuantityBoard of({
+    required BuildingModel model,
+    required ColumnsDesign columns,
+    required FootingsDesign footings,
+    required BarSchedule schedule,
+    PileCapDesign? pileCap,
+  }) {
+    final storeys = model.floors;
+    final concrete = ConcreteQuantities.of(
+      model: model,
+      columns: columns,
+      footings: footings,
+      pileCap: pileCap,
+    );
+
+    final footingSteel = footings.totalSteelKg;
+    final columnSteel = columns.groups.fold<double>(
+      0.0,
+      (a, g) => a + g.steelKg,
+    );
+    final capSteel = pileCap == null
+        ? null
+        : pileCap.steelBottomKg + pileCap.steelTopKg;
+    final beamSteel = schedule.steelKg * storeys;
+    final slabSteel = schedule.slabSteelKg * storeys;
+
+    final concreteSection = QuantitySection(
+      id: 'concrete',
+      heading: 'CONCRETE',
+      unit: 'm3',
+      lines: <QuantityLine>[
+        for (final p in concrete.parts)
+          QuantityLine(
+            id: p.id,
+            label: p.label,
+            unit: p.unit,
+            amount: p.volumeM3,
+            source: p.source,
+            missing: p.missing,
+          ),
+        QuantityLine(
+          id: 'concrete_total',
+          label: 'Concrete, total',
+          unit: 'm3',
+          amount: concrete.totalM3,
+          source: _sumNote(concrete.parts),
+          isTotal: true,
+        ),
+      ],
+    );
+
+    final steelSection = QuantitySection(
+      id: 'steel',
+      heading: 'REINFORCEMENT',
+      unit: 'kg',
+      lines: <QuantityLine>[
+        QuantityLine(
+          id: 'steel_footings',
+          label: 'Footings',
+          unit: 'kg',
+          amount: footings.results.isEmpty ? null : footingSteel,
+          source: 'bars, dowels and mesh, summed from the Footings pages',
+          missing: footings.results.isEmpty
+              ? 'no footing has been designed, so no footing steel is counted'
+              : null,
+        ),
+        QuantityLine(
+          id: 'steel_columns',
+          label: 'Columns',
+          unit: 'kg',
+          amount: columns.groups.isEmpty ? null : columnSteel,
+          source: 'main steel and stirrups, summed from the Column pages',
+          missing: columns.groups.isEmpty
+              ? 'no column has been designed, so no column steel is counted'
+              : null,
+        ),
+        QuantityLine(
+          id: 'steel_pile_cap',
+          label: 'Pile cap',
+          unit: 'kg',
+          amount: capSteel,
+          source: pileCap == null
+              ? 'not designed'
+              : 'bottom ${pileCap.steelBottomKg.toStringAsFixed(1)} and top '
+                    '${pileCap.steelTopKg.toStringAsFixed(1)}, from the Pile cap page',
+          missing: pileCap == null
+              ? 'the project has set no cap, so no cap steel is counted'
+              : null,
+        ),
+        QuantityLine(
+          id: 'steel_beams',
+          label: 'Beams',
+          unit: 'kg',
+          amount: schedule.rows.isEmpty ? null : beamSteel,
+          source:
+              'the bar schedule is one storey: '
+              '${schedule.steelKg.toStringAsFixed(1)} kg x $storeys storeys; '
+              'the stirrups are outside that schedule',
+          missing: schedule.rows.isEmpty
+              ? 'no beam line has been designed, so the schedule has no rows'
+              : null,
+        ),
+        QuantityLine(
+          id: 'steel_slabs',
+          label: 'Slabs',
+          unit: 'kg',
+          amount: schedule.slabMarks.isEmpty ? null : slabSteel,
+          source:
+              'the slab marks are one floor: '
+              '${schedule.slabSteelKg.toStringAsFixed(1)} kg x $storeys floors',
+          missing: schedule.slabMarks.isEmpty
+              ? 'no slab panel has been designed, so no slab steel is counted'
+              : null,
+        ),
+        QuantityLine(
+          id: 'steel_total',
+          label: 'Steel, total',
+          unit: 'kg',
+          amount: _sumOf(<double?>[
+            footings.results.isEmpty ? null : footingSteel,
+            columns.groups.isEmpty ? null : columnSteel,
+            capSteel,
+            schedule.rows.isEmpty ? null : beamSteel,
+            schedule.slabMarks.isEmpty ? null : slabSteel,
+          ]),
+          source:
+              'the lines above, added; laps are in no page of this set, and a '
+              'line with no amount adds nothing',
+          isTotal: true,
+        ),
+      ],
+    );
+
+    final formworkSection = QuantitySection(
+      id: 'formwork',
+      heading: 'FORMWORK',
+      unit: 'm2',
+      lines: <QuantityLine>[
+        QuantityLine(
+          id: 'formwork_footings',
+          label: 'Formwork, footings',
+          unit: 'm2',
+          amount: footings.results.isEmpty
+              ? null
+              : footings.results.fold<double>(0.0, (a, r) => a + r.formworkM2),
+          source: 'the sides of the ${footings.results.length} footings',
+          missing: footings.results.isEmpty
+              ? 'no footing has been designed, so it has no sides to form'
+              : null,
+        ),
+        QuantityLine(
+          id: 'formwork_pile_cap',
+          label: 'Formwork, pile cap',
+          unit: 'm2',
+          amount: pileCap?.formworkM2,
+          source: pileCap == null
+              ? 'not designed'
+              : 'the four sides of the cap',
+          missing: pileCap == null
+              ? 'the project has set no cap, so no formwork is counted for one'
+              : null,
+        ),
+        QuantityLine(
+          id: 'formwork_total',
+          label: 'Formwork, total',
+          unit: 'm2',
+          amount: _sumOf(<double?>[
+            footings.results.isEmpty
+                ? null
+                : footings.results.fold<double>(
+                    0.0,
+                    (a, r) => a + r.formworkM2,
+                  ),
+            pileCap?.formworkM2,
+          ]),
+          source: 'the two lines above, added',
+          isTotal: true,
+        ),
+      ],
+    );
+
+    final earthworkSection = QuantitySection(
+      id: 'earthwork',
+      heading: 'EARTHWORK',
+      unit: 'm3',
+      lines: <QuantityLine>[
+        QuantityLine(
+          id: 'excavation',
+          label: 'Excavation',
+          unit: 'm3',
+          amount: footings.results.isEmpty
+              ? null
+              : footings.totalExcavationM3,
+          source: 'from the Footings pages, each pit at its own depth',
+          missing: footings.results.isEmpty
+              ? 'no footing has been designed, so nothing is excavated for one'
+              : null,
+        ),
+        QuantityLine(
+          id: 'backfill',
+          label: 'Backfill',
+          unit: 'm3',
+          amount: footings.results.isEmpty
+              ? null
+              : footings.results.fold<double>(0.0, (a, r) => a + r.backfillM3),
+          source: 'from the Footings pages',
+          missing: footings.results.isEmpty
+              ? 'no footing has been designed, so there is no pit to backfill'
+              : null,
+        ),
+      ],
+    );
+
+    final settingOutSection = QuantitySection(
+      id: 'setting_out',
+      heading: 'SETTING OUT',
+      unit: 'm2',
+      lines: <QuantityLine>[
+        QuantityLine(
+          id: 'footing_plan_area',
+          label: 'Footing plan area',
+          unit: 'm2',
+          amount: footings.results.isEmpty
+              ? null
+              : footings.results.fold<double>(
+                  0.0,
+                  (a, r) => a + r.sizeBM * r.sizeLM,
+                ),
+          source:
+              'the sum of the ${footings.results.length} plan areas, for the '
+              'setting out',
+          missing: footings.results.isEmpty
+              ? 'no footing has been designed, so it has no plan area'
+              : null,
+        ),
+      ],
+    );
+
+    return QuantityBoard(
+      concrete: concrete,
+      storeys: storeys,
+      sections: List<QuantitySection>.unmodifiable(<QuantitySection>[
+        concreteSection,
+        steelSection,
+        formworkSection,
+        earthworkSection,
+        settingOutSection,
+      ]),
+    );
+  }
+
+  /// The sum of the parts that were measured, or null when none was: a total
+  /// over nothing is not a zero, it is a bill with nothing on it.
+  static double? _sumOf(List<double?> parts) {
+    var any = false;
+    var sum = 0.0;
+    for (final p in parts) {
+      if (p == null) continue;
+      any = true;
+      sum += p;
+    }
+    return any ? sum : null;
+  }
+
+  static String _sumNote(List<ConcretePart> parts) {
+    final missing = parts.where((p) => !p.designed).length;
+    if (missing == 0) return 'the lines above, added';
+    return 'the lines above, added; $missing of ${parts.length} members are '
+        'not designed and add nothing, and each one says why';
+  }
+}
