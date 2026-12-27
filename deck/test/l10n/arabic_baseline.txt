@@ -182,6 +182,8 @@ lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-2-3 (أ), 
 lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (أ), p.6-87',
 lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ب), p.6-87',
 lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]',
+lib/engine/design/foundation/combined_footing_rigidity.dart	source: const SourceRef.code('6-7-3-2-أ', page: '6-74'),
+lib/engine/design/foundation/combined_footing_rigidity.dart	source: const SourceRef.code('6-7-3-2-ب', page: '6-74'),
 lib/engine/design/foundation/footing_engine.dart	'compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, '
 lib/engine/design/foundation/footing_engine.dart	FootingType.corner => 'ركني',
 lib/engine/design/foundation/footing_engine.dart	FootingType.edge => 'طرفي',
@@ -518,6 +520,8 @@ lib/engine/design/loads/combination_engine.dart	message: 'مفيش حالة أح
 lib/engine/design/loads/loads_engine.dart	const inputs = 'المدخلات Inputs';
 lib/engine/design/loads/loads_engine.dart	const loads = 'الأحمال Loads';
 lib/engine/design/loads/loads_engine.dart	const slabs = 'البلاطات Slabs';
+lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-ب', page: '4-74'),
+lib/engine/design/misc/water_section_engine.dart	source: const SourceRef.code('4-3-2-7-هـ', page: '4-75'),
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
 lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
@@ -772,6 +776,7 @@ lib/engine/design/stair/stair_detailing.dart	'{0} تثبيت رأسي في هب�
 lib/engine/design/stair/stair_detailing.dart	'{0} متاحة ({1} تحمل زائد {2} عرض الركيزة)، والمطلوب {3} '
 lib/engine/design/stair/stair_detailing.dart	'{0} متاحة مقابل {1} بكسرة {2}° ({3} مستقيم): ناقص {4}، {5}. '
 lib/engine/design/stair/stair_detailing.dart	'{0} مم تباعد، والحد {1} مم',
+lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م حديد سفلي واصل للركائز مقابل {1} مم²/م مطلوب: ثلث '
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب في الوش العلوي',
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب في وش البسطة العلوي',
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب',
@@ -784,6 +789,8 @@ lib/engine/design/stair/stair_detailing.dart	'البلاطة المسطحة عن
 lib/engine/design/stair/stair_detailing.dart	'البلاطة لوحدها: بلاطة البسطة مش قادرة تشيل رحلة، والمرجع بيطلب كمرة '
 lib/engine/design/stair/stair_detailing.dart	'التحمل ({3}) جوه الكمرة أو الحيطة، عند {4}. اكتب العرض ده '
 lib/engine/design/stair/stair_detailing.dart	'الحديد الرئيسي {0}، والحديد المكسح مش أصغر من {1}: سيخ الرحلة '
+lib/engine/design/stair/stair_detailing.dart	'الحديد السفلي عند الركائز',
+lib/engine/design/stair/stair_detailing.dart	'الحديد الموجب {2} مم²/م في منتصف البحر',
 lib/engine/design/stair/stair_detailing.dart	'الحديد هنا ملهاش حل حقيقي: زوّد سماكة القطاع لحد ما الحد '
 lib/engine/design/stair/stair_detailing.dart	'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
 lib/engine/design/stair/stair_detailing.dart	'السلم بيوصل {5} {6} المستوى. القلبات بتتختار من الأرضي للسقف '
@@ -893,7 +900,7 @@ lib/engine/design/stair/stair_detailing.dart	tpl('Riser, maximum', 'القائم
 lib/engine/design/stair/stair_detailing.dart	tpl('Riser, minimum', 'القائمة، الأدنى', const []),
 lib/engine/design/stair/stair_detailing.dart	tpl('Risers in one flight', 'عدد القوائم في الرحلة', const []),
 lib/engine/design/stair/stair_shear.dart	' سماكة {0} mm كانت هتعدّي — الخرسانة هي اللي شايلة القص في البلاطة '
-lib/engine/design/stair/stair_shear.dart	'(4-2-3-2)، فاللي بيتحرك هو السماكة مش الكانات',
+lib/engine/design/stair/stair_shear.dart	'(4-2-2-2)، فاللي بيتحرك هو السماكة مش الكانات',
 lib/engine/design/stair/stair_shear.dart	'({8})، و f_cu = {6}{7}',
 lib/engine/design/stair/stair_shear.dart	'V = R cos(الميل)؛ والرحلة مفيهاش حمل مركّز في الموديل ده، فحالتين الحمل '
 lib/engine/design/stair/stair_shear.dart	'd/2 من وش البسطة على المحور ده؛ ورد الفعل بيتحلل على المقطع، '
@@ -901,16 +908,18 @@ lib/engine/design/stair/stair_shear.dart	'{0} — q_u = {1} N/mm2 مقابل q_c
 lib/engine/design/stair/stair_shear.dart	'افتراضات العنصر المايل، مش بنود.';
 lib/engine/design/stair/stair_shear.dart	'العمق الفعّال {0}: الغطاء ونص القطر أتخن من السماكة، فمفيش قطاع '
 lib/engine/design/stair/stair_shear.dart	'القص بيتحسب على محور الرحلة المايل، والعمق الفعّال بيتقاس عمودي على المحور '
-lib/engine/design/stair/stair_shear.dart	'المركّز في شكل (4-6) مش واصلين. البند 4-2-3 في الكود مكتوب لبلاطة أفقية: دي '
+lib/engine/design/stair/stair_shear.dart	'المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة أفقية: دي '
 lib/engine/design/stair/stair_shear.dart	'ده (مش السماكة الأفقية، اللي أكبر بـ 1/cos الميل)؛ والمقطع الحرج على مسافة '
 lib/engine/design/stair/stair_shear.dart	'رتبة الخرسانة مش مذكورة، فمفيش q_cu نقارن بيه. اكتب fcu في المشروع.',
 lib/engine/design/stair/stair_shear.dart	'في 4-25). V = {3} kN على d/2 من الوش، و d = {4} mm عمودي على الميل '
 lib/engine/design/stair/stair_shear.dart	'مش محسوب — d = {0} mm، مفيش قطاع',
 lib/engine/design/stair/stair_shear.dart	'مش محسوب — رتبة الخرسانة مش مذكورة',
-lib/engine/design/stair/stair_shear.dart	'معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-3-2 '
+lib/engine/design/stair/stair_shear.dart	'معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-2-2 '
 lib/engine/design/stair/stair_shear.dart	'نتحقق منه.',
 lib/engine/design/stair/stair_shear.dart	: tpl('FAIL', 'فشل', const []);
 lib/engine/design/stair/stair_shear.dart	? tpl('PASS', 'عدّى', const [])
+lib/engine/design/strut_and_tie/strut_and_tie_engine.dart	SourceRef get source => const SourceRef.code('6-11-3-2-2-ج', page: '6-107');
+lib/engine/design/strut_and_tie/strut_and_tie_engine.dart	source: const SourceRef.code('6-11-3-2-2-هـ', page: '6-108'),
 lib/engine/design/torsion/torsion_engine.dart	'only, and the item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses '
 lib/engine/design/walls/wall_engine.dart	'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
 lib/engine/design/walls/wall_engine.dart	: 'حائط نحيف');
