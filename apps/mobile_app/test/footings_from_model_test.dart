@@ -151,11 +151,24 @@ void main() {
   //
   // The rows used to carry the model's one 500 mm section and a zero moment,
   // which is a footing designed concentric on a column that is not the one the
-  // columns screen designed. Both numbers below are the app's own, measured on
-  // his default building (5 + 5 + 5 m by 6 + 6 m, five storeys, his seven
-  // loads): ten of the twelve footings get wider, none gets narrower, and the
-  // depth falls on the same ten because the column the dowels anchor into
-  // shrank. Footing concrete 20.77 -> 20.15 m3.
+  // columns screen designed. The comparison below is on his default building
+  // (5 + 5 + 5 m by 6 + 6 m, five storeys, his seven loads).
+  //
+  // Both sides are designed on the app's own chain, `buildingChain`, which is
+  // the chain the seed itself reads. The baseline used to be
+  // `BuildingChain.build(model)` with no wall, and on this building the wall is
+  // the whole of the difference: the app's chain carries his 11.024 kN/m wall
+  // (3.724 kN/m2 over 2.96 m) on the 54 m exterior perimeter, 595.30 kN a
+  // storey, and the bare chain carries none, so C1's base load was 426.77 kN
+  // there against 661.03 kN here - +234.26 kN, +54.9%. Sizing the same footing
+  // on the two chains moved its plan from 1.20 x 1.25 to 1.60 x 1.60, which is
+  // a wall's weight and not a column design, so a test about the column design
+  // cannot use the bare chain as its baseline. Load held equal, the design's
+  // own effect is: every one of the twelve plans gets wider (the section the
+  // dowels anchor into shrank to 450 on ten of them and the moment it now
+  // carries reaches all twelve), none gets narrower, and the depth falls on ten
+  // and rises on the two interior columns whose plan barely moved. Footing
+  // concrete 25.25 -> 25.87 m3, up 2.4%.
   void configure(FootingsProject p) {
     p
       ..setAllowableBearing(250)
@@ -208,12 +221,16 @@ void main() {
     );
   });
 
-  test('ten footings get wider and none gets narrower', () {
+  test('every footing gets wider and none gets narrower', () {
     installFullFixtureProject(fullFixtureProject(fy: 400));
     addTearDown(clearFullFixtureProject);
     final model = AppState.instance.model;
 
-    final before = FootingsProject.fromModel(model, BuildingChain.build(model));
+    // The chain the seed reads, built before the seed replaces the project, so
+    // both sides are the same building and the only thing that differs between
+    // them is the column design.
+    final chain = AppState.instance.buildingChain;
+    final before = FootingsProject.fromModel(model, chain);
     configure(before);
 
     FootingsProject.shared = FootingsProject(columns: []);
@@ -233,21 +250,23 @@ void main() {
       concreteBefore += areaBefore * b[i].thicknessMm / 1000;
       concreteAfter += areaAfter * a[i].thicknessMm / 1000;
     }
-    expect(wider, 10);
+    expect(wider, 12);
     expect(narrower, 0);
 
     final c1 = a.firstWhere((r) => r.code == 'C1');
     final c5 = a.firstWhere((r) => r.code == 'C5');
-    // The corner grows most: the moment it now carries is not zero.
-    expect(c1.sizeBM, closeTo(1.40, 1e-9));
-    expect(c1.sizeLM, closeTo(1.40, 1e-9));
+    // The corner grows most: its section falls to 450 and the moment it now
+    // carries is not zero, so 1.45 x 1.50 becomes 1.60 x 1.60.
+    expect(c1.sizeBM, closeTo(1.60, 1e-9));
+    expect(c1.sizeLM, closeTo(1.60, 1e-9));
     expect(c1.thicknessMm, closeTo(450, 1e-9));
-    // The interior column keeps its 500 mm section, so its footing keeps its
-    // plan; only the moment it now carries reaches it.
-    expect(c5.sizeBM, closeTo(2.80, 1e-9));
-    expect(c5.thicknessMm, closeTo(500, 1e-9));
-    // Wider plans against thinner sections, and the concrete falls by 3%.
-    expect(concreteBefore, closeTo(20.77, 0.05));
-    expect(concreteAfter, closeTo(20.15, 0.05));
+    // The interior column keeps its 500 mm section, so its plan moves by the
+    // 50 mm step the moment costs it, and its depth rises a step: 550.
+    expect(c5.sizeBM, closeTo(2.85, 1e-9));
+    expect(c5.thicknessMm, closeTo(550, 1e-9));
+    // Wider plans against thinner sections on ten of the twelve: the concrete
+    // rises 2.4%, not falls.
+    expect(concreteBefore, closeTo(25.25, 0.05));
+    expect(concreteAfter, closeTo(25.87, 0.05));
   });
 }
