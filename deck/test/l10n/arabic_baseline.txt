@@ -555,10 +555,12 @@ lib/engine/design/quantities/quantity_board.dart	'الإجمالي ناقص: ${m
 lib/engine/design/quantities/quantity_board.dart	'الافتراضي، ومبنى الشيت نفسه لسه محتاج توصيل',
 lib/engine/design/quantities/quantity_board.dart	'البلاطة بمساحتها كاملة وكل كمرة بعمقها كله، فيُعدّ شريط البلاطة فوق كل '
 lib/engine/design/quantities/quantity_board.dart	'الحديد الرئيسي فوق، فمش بيتجمع عليه. مكانه هنا عشان مقياس الشيت يتقرا '
+lib/engine/design/quantities/quantity_board.dart	'الروابط الداخلية: ٠٫٦ من وزن الربطة الخارجية، تقدير الشيت، وليست طولاً '
 lib/engine/design/quantities/quantity_board.dart	'السطر',
 lib/engine/design/quantities/quantity_board.dart	'السطور فوق، مجموعة؛ وكل عنصر في المبنى محسوب',
 lib/engine/design/quantities/quantity_board.dart	'الطريقتين فلا تضيف شيئاً للفرق. والمقياس تحت البلاطة هو الصح: البلاطة '
 lib/engine/design/quantities/quantity_board.dart	'المحرك لا يصمّم كمرات ربط: الموديل لا يحمل هذه العائلة، فلا حديد '
+lib/engine/design/quantities/quantity_board.dart	'المقيسة، Tables!C81 — نسبة الشيت، مطبَّقة على الوزن لا على خطة قص',
 lib/engine/design/quantities/quantity_board.dart	'تحت البلاطة. والأعمدة والقواعد والنظافة بأرقام تصاميمها في الطريقتين',
 lib/engine/design/quantities/quantity_board.dart	'تحمل الشريط أصلاً، وطريقة الشيت تعدّه مرتين. والمقارنة على الموديل '
 lib/engine/design/quantities/quantity_board.dart	'جنبه',
@@ -566,8 +568,10 @@ lib/engine/design/quantities/quantity_board.dart	'عمق الكمرات تحت �
 lib/engine/design/quantities/quantity_board.dart	'فالمجموع أقل منها — $names',
 lib/engine/design/quantities/quantity_board.dart	'كمرة في البلاطة ومرة أخرى في الكمرة: الكمرات ${full.toStringAsFixed(3)} '
 lib/engine/design/quantities/quantity_board.dart	'م3 بهذه الطريقة مقابل ${beams.counted.toStringAsFixed(3)} م3 محسوبة '
+lib/engine/design/quantities/quantity_board.dart	'مقيساً',
 lib/engine/design/quantities/quantity_board.dart	'نفس البلاطات مقصوصة بطريقة الحصر وموزونة لوحدها: الرقم ده داخل في بند '
 lib/engine/design/quantities/quantity_board.dart	'نفس التصميم بمعادلة الشيت على السمك ده؛ التنفيذ '
+lib/engine/design/quantities/quantity_board.dart	'هالك الحديد: ${steel.wastePercent.toStringAsFixed(0)}٪ من البنود الأربعة '
 lib/engine/design/quantities/quantity_board.dart	'يعطي 130 والشيت أخذ 140).';
 lib/engine/design/quantities/quantity_board.dart	'يُحسب لها. والشيت فيه 622.50 كجم لكمرات الربط، وهذا هو كل هذا '
 lib/engine/design/quantities/quantity_board.dart	: ' وبمقياس الشيت على سمك الشيت نفسه الفرق '

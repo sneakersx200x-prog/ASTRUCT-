@@ -47,6 +47,20 @@ class ConcreteBillTable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            // What this table does and does not claim, before any number in it
+            // is read. A man who reads "checked" as "the design is right" builds
+            // on a choice nobody verified here.
+            Text(
+              tr('The weights are verified arithmetically: each is a count, a '
+                  'cut length and a weight per metre, re-added by hand.'),
+              style: base.copyWith(fontSize: 11.5, color: const Color(0xFF555555)),
+            ),
+            Text(
+              tr('The choice of sections and bars is not verified here - that '
+                  'is design, and it is verified in the checks.'),
+              style: base.copyWith(fontSize: 11.5, color: const Color(0xFF555555)),
+            ),
+            const SizedBox(height: 8),
             Text(
               tr('Concrete, member by member'),
               style: head.copyWith(fontSize: 17),
@@ -101,6 +115,7 @@ class ConcreteBillTable extends StatelessWidget {
             ..._notes(base, board),
             ..._comparisonNotes(base, board),
             ..._inventory(base, board),
+            ..._approximations(base, board),
           ],
         ),
       ),
@@ -155,6 +170,24 @@ class ConcreteBillTable extends StatelessWidget {
       '',
       line.amount == null ? '—' : line.amount!.toStringAsFixed(1),
     ]);
+  }
+
+  /// The numbers in this table that are coefficients rather than measurements,
+  /// in one place, so they are read before the bill is priced.
+  List<Widget> _approximations(TextStyle base, QuantityBoard board) {
+    final style = base.copyWith(fontSize: 12, color: const Color(0xFF333333));
+    return [
+      const SizedBox(height: 12),
+      Text(
+        tr('Numbers that are allowances, not measurements'),
+        style: style.copyWith(fontWeight: FontWeight.bold),
+      ),
+      for (final a in board.approximations)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text('• $a', style: style),
+        ),
+    ];
   }
 
   /// What the building has and what the model has of it, under the table: the

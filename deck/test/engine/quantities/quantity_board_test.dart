@@ -326,6 +326,38 @@ void main() {
       }
     });
 
+    test('every line says whether it is measured or allowed', () {
+      // A coefficient read as a measurement is a number nobody can re-add going
+      // into a price. The waste is the only coefficient among the steel items,
+      // and the two coefficients the bill carries are listed in one place with
+      // where they come from.
+      final steel = board.sectionById('steel')!;
+      final coefficients = steel.lines
+          .where((l) => l.basis == QuantityBasis.coefficient)
+          .map((l) => l.id)
+          .toList();
+      expect(coefficients.join(','), 'steel_waste');
+      for (final line in steel.lines.where((l) => !l.isComparison)) {
+        expect(
+          line.basis == QuantityBasis.measured ||
+              line.basis == QuantityBasis.coefficient,
+          isTrue,
+          reason: '${line.id} has no basis',
+        );
+      }
+      // Every allowance names where it comes from: a rate with no source is a
+      // number the bill cannot defend.
+      expect(board.approximations.length, greaterThanOrEqualTo(2));
+      for (final a in board.approximations) {
+        expect(a.length, greaterThan(30), reason: 'no source in: $a');
+        expect(
+          a.contains('Tables!C81') || a.contains('sheet'),
+          isTrue,
+          reason: 'an allowance with no source: $a',
+        );
+      }
+    });
+
     test('one call builds the same bill the designs built by hand', () {
       // The screen's entry point: a model and nothing else. It must be the same
       // bill, to the kilogram - a second path that decides which design feeds

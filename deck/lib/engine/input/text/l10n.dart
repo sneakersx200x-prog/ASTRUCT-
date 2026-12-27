@@ -4128,6 +4128,11 @@ const Map<String, String> _ar = {
   'Stair': 'سلم',
   'Neck columns': 'ميدات',
   'Steel, family by family': 'الحديد، عائلة عائلة',
+  'The weights are verified arithmetically: each is a count, a cut length and a weight per metre, re-added by hand.':
+      'الأوزان متحققة حسابياً: كل وزن عدد أسياخ × طول قص × وزن المتر، وأُعيد جمعه باليد.',
+  'The choice of sections and bars is not verified here - that is design, and it is verified in the checks.':
+      'اختيار المقاطع والأسياخ غير متحقق هنا — ذلك تصميم، وتحققه في الفحوصات.',
+  'Numbers that are allowances, not measurements': 'أرقام تقديرية، وليست قياسات',
   'short': 'ناقص',
   'not represented in the model': 'غير ممثَّل في الموديل',
   'Parapet': 'برابيت (حائط السطح)',

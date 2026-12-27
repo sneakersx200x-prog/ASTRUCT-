@@ -27,6 +27,20 @@ import 'concrete_rows.dart';
 import 'member_inventory.dart';
 import 'steel_quantities.dart';
 
+/// Where a line's number comes from: a length and a section, or a coefficient
+/// somebody chose.
+///
+/// The difference matters at the point of buying. A measured number can be
+/// re-added from the drawing; a coefficient cannot, and a coefficient read as a
+/// measurement is a number nobody can check going into a price.
+enum QuantityBasis {
+  /// Count x cut length x weight per metre, or area x thickness: re-addable.
+  measured,
+
+  /// A percentage or a ratio: the sheet's 8 % waste, the inner tie's 0.6.
+  coefficient,
+}
+
 /// One line of the bill.
 class QuantityLine {
   const QuantityLine({
@@ -38,6 +52,7 @@ class QuantityLine {
     this.missing,
     this.isTotal = false,
     this.isComparison = false,
+    this.basis = QuantityBasis.measured,
   });
 
   /// A stable key for the line, so a test or a screen can name it.
@@ -66,6 +81,9 @@ class QuantityLine {
   /// same design weighed the way the workbook weighs it. A comparison that
   /// joined the total would double the bill.
   final bool isComparison;
+
+  /// Whether the number was measured or allowed.
+  final QuantityBasis basis;
 
   bool get measured => amount != null;
 
@@ -147,6 +165,30 @@ class QuantityBoard {
   double get steelKg => steel.totalKg;
 
   double get steelTonnes => steelKg / 1000;
+
+  /// Every number in the bill that is a coefficient rather than a measurement,
+  /// in one place: what a reader is trusting when he prices the bill.
+  ///
+  /// A coefficient is not a mistake - the sheet has these two, and the bill
+  /// applies them because the sheet does. But a coefficient read as a measured
+  /// quantity is a number nobody can re-add, and this list is where it says so.
+  List<String> get approximations => <String>[
+    tpl(
+      'the steel allowance: ${steel.wastePercent.toStringAsFixed(0)} % of the '
+          'four measured items, Tables!C81 - the sheet\'s rate, applied to the '
+          'weight and not to a cut plan',
+      'هالك الحديد: ${steel.wastePercent.toStringAsFixed(0)}٪ من البنود الأربعة '
+          'المقيسة، Tables!C81 — نسبة الشيت، مطبَّقة على الوزن لا على خطة قص',
+      const [],
+    ),
+    tpl(
+      'the inner ties: 0.6 of the outer tie\'s weight, the sheet\'s allowance, '
+          'not a measured length',
+      'الروابط الداخلية: ٠٫٦ من وزن الربطة الخارجية، تقدير الشيت، وليست طولاً '
+          'مقيساً',
+      const [],
+    ),
+  ];
 
   /// The formwork total, m2.
   double get formworkM2 => _section('formwork').partsSum;
@@ -364,6 +406,11 @@ class QuantityBoard {
             missing: steel.rows.isEmpty
                 ? 'nothing has been designed yet, so there is no steel to count'
                 : null,
+            // The allowance is a percentage of the four measured items, not a
+            // measured weight: it is marked so nobody prices it as a quantity.
+            basis: item == SteelItem.waste
+                ? QuantityBasis.coefficient
+                : QuantityBasis.measured,
           ),
         for (final c in steel.sheetMethod) ...<QuantityLine>[
           QuantityLine(
