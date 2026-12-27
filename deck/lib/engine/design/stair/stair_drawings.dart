@@ -1008,7 +1008,9 @@ class StairDrawing {
         SheetPoint(tread, 0),
         SheetPoint(tread, riser),
         'R ${riser.round()}',
-        offset: 90,
+        // Clear of the riser's own line: the label is wider than the gap the
+        // old offset left, and the last digits ran along the line.
+        offset: 300,
       ),
     );
     dims.add(

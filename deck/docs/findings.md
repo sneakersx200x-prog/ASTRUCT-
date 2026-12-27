@@ -131,3 +131,22 @@ plan with every going drawn heavy is a black rectangle. The geometry has one
 on the detail, where every concrete line is a face. Before it can be global the
 layer set needs an outline and a division, and that is the stair agent's
 contract, not this branch's.
+
+## The label-on-a-line guard: the list it found
+
+Run over the five stair views on A3, it reports thirteen collisions:
+
+| view | label |
+| --- | --- |
+| side view | `R 167` (twice), `S2 TOP` (twice), `SLOPE 29.3 deg` (three times) |
+| elevation | `HALF LANDING 1.50 m`, `STOREY 3.00 m` |
+| section | `RISER 167`, `S1` (twice) |
+| detail | `RISER 167` |
+
+The plan is clean. Each of these is a label whose box crosses a concrete or bar
+line - the fault that put `2.37 m` across a step line, fixed by moving the
+dimension rather than the label. They are geometry anchors, so they are the
+stair agent's to place; the painter moves a label a few pixels off a line but it
+cannot invent room the anchor does not have.
+
+The guard is not committed until the list is empty.
