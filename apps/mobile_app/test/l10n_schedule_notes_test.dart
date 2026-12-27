@@ -40,7 +40,12 @@ bool _latinIsAllowed(String text) {
   // A name inside «…» is a name: a workbook tab, a table, a printed sheet.
   // It is quoted because it is the thing itself, and translating it would
   // send the reader looking for a tab that does not exist.
-  final s = text.replaceAll(RegExp(r'«[^»]*»'), ' ');
+  final s = text
+      .replaceAll(RegExp(r'«[^»]*»'), ' ')
+      // The isolates are zero-width on a device and invisible here: left in,
+      // `n_floors` reads as `n`, `_floors`, because the direction marks sit
+      // between the letters. Strip them before looking at the words.
+      .replaceAll(RegExp('[\u2066-\u2069\u200E\u200F]'), '');
   // A token runs through its digits: read as letters only, `B2a` split into
   // `B` and `a`, and every bar mark then looked like an English word.
   for (final m in RegExp(r'[A-Za-zØ][A-Za-zØ0-9._/_-]*').allMatches(s)) {
@@ -55,6 +60,7 @@ bool _latinIsAllowed(String text) {
     if (RegExp(r'^[A-Za-z]{1,3}\d+(-[A-Za-z]{1,3}\d+)+$').hasMatch(w)) {
       continue; // C1-G1, S2-B3: an element mark, not a word
     }
+    // ignore: avoid_print
     return false;
   }
   return true;
@@ -122,13 +128,13 @@ void main() {
     }
     // ignore: avoid_print
     print('checked ${elements.length} elements, ${missing.length} missing, '
-        '${halfEnglish.length} half-English / ceiling: 1');
+        '${halfEnglish.length} half-English / ceiling: 0');
     for (final h in halfEnglish) {
       // ignore: avoid_print
       print('half-English: $h');
     }
     expect(missing, isEmpty);
-    expect(halfEnglish.length, lessThanOrEqualTo(1),
+    expect(halfEnglish.length, lessThanOrEqualTo(0),
         reason: 'a note is Arabic with English left in it, and there are more '
             'of them than the one recorded on 2026-12-27 at 7db64aca:\n'
             '${halfEnglish.join('\n')}');
