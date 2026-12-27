@@ -139,4 +139,37 @@ void main() {
     expect(find.textContaining('ribGeometry', skipOffstage: false),
         findsOneWidget);
   });
+
+  testWidgets('a hollow-block floor weighs what its ribs and block say', (
+    WidgetTester tester,
+  ) async {
+    // ts 60, b 120, e 400, t 300, block 8, concrete 25:
+    //   below = 0.24, S = e + b = 520
+    //   topping 0.06 x 25              = 1.500
+    //   ribs    (120/520) x 0.24 x 25  = 1.385
+    //   blocks  (400/520) x 0.24 x 8   = 1.477
+    //   total                          = 4.36 kN/m2
+    final p = _project();
+    p.setValue('slab', 'kind', 'hollowBlock');
+    p.setValue('slab', 'thickness', 250);
+    p.setValue('slab', 'topping', 60);
+    p.setValue('slab', 'ribWidth', 120);
+    p.setValue('slab', 'ribSpace', 400);
+    p.setValue('slab', 'ribDepth', 300);
+    p.setValue('slab', 'blockDensity', 8);
+    await tester.pumpWidget(_host(SlabScreen(project: p, model: _model())));
+    await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.textContaining('4.36', skipOffstage: false), findsOneWidget);
+
+    // A lighter block is a lighter floor: the input moves and the figure moves
+    // with it. 4 instead of 8 takes the block part to 0.738, total 3.62.
+    await tester.enterText(find.byKey(const ValueKey<String>('blockDensity')),
+        '4');
+    await tester.pump();
+    expect(find.textContaining('4.36', skipOffstage: false), findsNothing);
+    expect(find.textContaining('3.62', skipOffstage: false), findsOneWidget);
+    expect(p.value<double>('slab', 'blockDensity'), 4);
+  });
 }

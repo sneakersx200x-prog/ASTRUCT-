@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/model/building_model.dart';
+import '../../engine/design/slab/ribbed_slab.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_self_weight.dart';
@@ -44,6 +45,19 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('thickness', 'Thickness t', 'mm'),
 ];
 
+/// A hollow-block floor's own dimensions, the four `ribbed_slab.dart` states:
+/// the topping over the blocks ts, the rib's width b, the clear space between
+/// ribs e (not the centres), and the overall depth t. The block's density is the
+/// engineer's input: nothing in the code carries it, and a figure nobody entered
+/// would be inherited by every beam and column in the building.
+const List<SlabField> kSlabRibFields = <SlabField>[
+  SlabField('topping', 'Topping ts', 'mm'),
+  SlabField('ribWidth', 'Rib width b', 'mm'),
+  SlabField('ribSpace', 'Clear space e', 'mm'),
+  SlabField('ribDepth', 'Overall depth t', 'mm'),
+  SlabField('blockDensity', 'Block density', 'kN/m³'),
+];
+
 class SlabScreen extends StatefulWidget {
   const SlabScreen({super.key, this.project, this.save, this.model});
 
@@ -64,6 +78,11 @@ class SlabScreen extends StatefulWidget {
 class _SlabScreenState extends State<SlabScreen> {
   late final List<TextEditingController> _c = <TextEditingController>[
     for (final SlabField f in kSlabFields)
+      TextEditingController(text: _text(_read(f.key))),
+  ];
+
+  late final List<TextEditingController> _rc = <TextEditingController>[
+    for (final SlabField f in kSlabRibFields)
       TextEditingController(text: _text(_read(f.key))),
   ];
 
@@ -92,8 +111,29 @@ class _SlabScreenState extends State<SlabScreen> {
       kind: _kind,
       thicknessM: (_read('thickness') ?? 0) / 1000,
       concreteKnm3: kReinforcedConcreteDensityKnM3,
+      ribs: _ribs,
+      blockKnm3: _rvalue(4),
     ),
   );
+
+  /// The ribbed panel the self weight is worked out on, built from the four
+  /// fields and handed to the engine as `RibbedDimensions` - the object that
+  /// owns the e-versus-S convention, so this screen never reads the spacing
+  /// itself. Null until all four are entered.
+  RibbedDimensions? get _ribs {
+    final double? ts = _rvalue(0);
+    final double? b = _rvalue(1);
+    final double? e = _rvalue(2);
+    final double? t = _rvalue(3);
+    if (ts == null || b == null || e == null || t == null) return null;
+    return RibbedDimensions(
+      kind: RibbedKind.ribbed,
+      toppingMm: ts,
+      ribWidthMm: b,
+      ribSpacingMm: e,
+      depthMm: t,
+    );
+  }
 
   static String _text(double? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v');
@@ -103,10 +143,32 @@ class _SlabScreenState extends State<SlabScreen> {
     for (final TextEditingController c in _c) {
       c.dispose();
     }
+    for (final TextEditingController c in _rc) {
+      c.dispose();
+    }
     super.dispose();
   }
 
   double? _value(int i) => double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
+
+  double? _rvalue(int i) =>
+      double.tryParse(_rc[i].text.trim().replaceAll(',', '.'));
+
+  void _writeRib(int i, String raw) {
+    final Project? p = widget.project;
+    setState(() {});
+    if (p == null) return;
+    p.modules['slab'] ??= <String, dynamic>{};
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.modules['slab']!.remove(kSlabRibFields[i].key);
+    } else {
+      p.modules['slab']![kSlabRibFields[i].key] = v;
+    }
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? ProjectStore().save;
+    writer(p);
+  }
 
   List<SlabField> get _missing {
     final List<SlabField> out = <SlabField>[];
@@ -331,6 +393,55 @@ class _SlabScreenState extends State<SlabScreen> {
                   ],
                 ),
               ),
+              if (_kind == SlabKind.hollowBlock) ...<Widget>[
+                const Divider(height: 18),
+                for (int i = 0; i < kSlabRibFields.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(tr(kSlabRibFields[i].labelEn),
+                              style: ts(context, size: 13)),
+                        ),
+                        SizedBox(
+                          width: 110,
+                          child: TextField(
+                            key: ValueKey<String>(kSlabRibFields[i].key),
+                            controller: _rc[i],
+                            textAlign: TextAlign.center,
+                            keyboardType:
+                                const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                            ],
+                            style: ts(context, size: 14, weight: FontWeight.w600),
+                            decoration: const InputDecoration(isDense: true),
+                            onChanged: (String v) => _writeRib(i, v),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          width: 52,
+                          child: Text(kSlabRibFields[i].unit,
+                              style: ts(context, size: 11, color: t.muted)),
+                        ),
+                      ],
+                    ),
+                  ),
+                // The code's own limits on a ribbed panel, from the same object
+                // the weight is worked out on: 6-2-2-1 p.6-14 for e, b and ts.
+                for (final RibLimitFailure f in _ribs?.failures() ??
+                    const <RibLimitFailure>[])
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      '${f.clause}: ${f.what} = ${f.given} ${f.unit}, '
+                      'the code requires ${f.required}',
+                      style: ts(context, size: 11.5, color: t.amber),
+                    ),
+                  ),
+              ],
               if (_self.knm2 == null)
                 Text(
                   '${tr('missing')}: ${_self.missing.map((SlabSelfMissing m) => m.name).join(' · ')}',
