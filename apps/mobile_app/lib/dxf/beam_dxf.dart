@@ -33,6 +33,7 @@ class BeamDxf {
     this.textScale = 1.0,
     this.drawText = true,
     this.dimTextMm = 75,
+    this.sectionScale = 1.0,
   });
 
   final BeamLine line;
@@ -59,6 +60,13 @@ class BeamDxf {
   /// happens to leave.
   final bool drawText;
 
+  /// The section is drawn larger than the elevation, the way a beam section is
+  /// always drawn: at the elevation's own scale a 250 x 650 section prints
+  /// 10 x 26 mm at 1:25, and three bars across 10 mm are three specks. This is
+  /// the factor the section is enlarged by, so its printed scale is the
+  /// elevation's divided by it.
+  final double sectionScale;
+
   /// The dimension numbers' height, in the drawing's own units. The sheet sets
   /// it from the scale it will print at.
   final double dimTextMm;
@@ -72,11 +80,39 @@ class BeamDxf {
 
     final b = design.widthMm;
     final h = design.depthMm;
-    final span = (line.beams.first.spanM * 1000).roundToDouble();
+    // The whole line, not its first span: the beam is designed continuously
+    // over its supports, and an elevation that stops at the first support shows
+    // a continuous member as a simply supported one.
+    final span = (line.totalSpanM * 1000).roundToDouble();
 
-    _elevation(doc, length: span, depth: h);
+    // The supports, at the ends of every span the line is designed over: a beam
+    // drawn floating in the air says nothing about where its steel is anchored.
+    var run = 0.0;
+    final supports = <double>[0];
+    for (final bm in line.beams) {
+      run += bm.spanM * 1000;
+      supports.add(run);
+    }
+    _elevation(doc, length: span, depth: h, supports: supports);
     final sectionX = span + 1200;
-    _section(doc, x: sectionX, y: 0, b: b, h: h);
+    if (sectionScale == 1.0) {
+      _section(doc, x: sectionX, y: 0, b: b, h: h);
+    } else {
+      // The section on its own sheet of paper, then placed enlarged: the text
+      // it carries is divided by the same factor, so it prints at the size the
+      // sheet asked for and not at the enlarged one.
+      final sec = DxfDocument(title: 'Beam ${line.name} section');
+      addElementLayers(sec);
+      _section(
+        sec,
+        x: 0,
+        y: 0,
+        b: b,
+        h: h,
+        dimText: dimTextMm / sectionScale,
+      );
+      doc.addDrawing(sec, dx: sectionX, dy: 0, scale: sectionScale);
+    }
     if (drawText) {
       _labels(doc, x: sectionX, y: 0, b: b, h: h);
       _title(doc, width: sectionX + b + 900);
@@ -91,6 +127,7 @@ class BeamDxf {
     DxfDocument doc, {
     required double length,
     required double depth,
+    List<double> supports = const [],
   }) {
     if (drawText) {
       doc.text(
@@ -135,12 +172,49 @@ class BeamDxf {
       );
     }
 
+    // The supports under the ends and under every internal support: a block of
+    // the column it lands on, drawn below the beam's soffit.
+    for (final at in supports) {
+      final x0 = (at - 150).clamp(0.0, length);
+      final x1 = (at + 150).clamp(0.0, length);
+      doc.rect(x0, -_t(450), x1 - x0, _t(450), layer: DxfLayers.concrete);
+    }
+
+    // The link spacing, dimensioned at the left end where it is set out: the
+    // note says the spacing, the dimension shows which gap it is measured over.
+    if (spacing > 0 && spacing * 2 < length) {
+      doc.dimension(
+        a: DxfPoint(inset, depth),
+        b: DxfPoint(inset + spacing, depth),
+        axis: DxfDimAxis.x,
+        lineAtMm: depth + _t(300),
+        layer: DxfLayers.dims,
+        textHeightMm: dimTextMm,
+        arrowMm: _t(35),
+        textOverride: _whole(spacing),
+      );
+    }
+
+    // The cut line for the section beside it: the two views are one detail, and
+    // the letter at each end is what says the section is this beam cut here.
+    final mid = length / 2;
+    doc.line(mid, -_t(150), mid, depth + _t(150), layer: DxfLayers.dims);
+    for (final y in [depth + _t(150), -_t(150)]) {
+      doc.text(
+        'A',
+        x: mid + _t(60),
+        y: y,
+        heightMm: dimTextMm,
+        layer: DxfLayers.dims,
+      );
+    }
+
     // The span, under the beam; the depth, at its left.
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(length, 0),
       axis: DxfDimAxis.x,
-      lineAtMm: _t(-400),
+      lineAtMm: _t(-750),
       layer: DxfLayers.dims,
       textHeightMm: dimTextMm,
       arrowMm: _t(35),
@@ -196,7 +270,9 @@ class BeamDxf {
     required double y,
     required double b,
     required double h,
+    double? dimText,
   }) {
+    final dt = dimText ?? dimTextMm;
     if (drawText) {
       doc.text(
         'SECTION',
@@ -207,6 +283,13 @@ class BeamDxf {
       );
     }
     doc.rect(x, y, b, h, layer: DxfLayers.concrete);
+    doc.text(
+      'SECTION A-A',
+      x: x,
+      y: y - _t(700),
+      heightMm: dt,
+      layer: DxfLayers.text,
+    );
 
     final inset = inputs.coverMm + design.stirrupBarMm / 2;
     doc.rect(
@@ -250,7 +333,7 @@ class BeamDxf {
       axis: DxfDimAxis.x,
       lineAtMm: y - _t(420),
       layer: DxfLayers.dims,
-      textHeightMm: dimTextMm,
+      textHeightMm: dt,
       arrowMm: _t(35),
     );
     doc.dimension(
@@ -259,7 +342,7 @@ class BeamDxf {
       axis: DxfDimAxis.y,
       lineAtMm: x - _t(320),
       layer: DxfLayers.dims,
-      textHeightMm: dimTextMm,
+      textHeightMm: dt,
       arrowMm: _t(35),
     );
   }

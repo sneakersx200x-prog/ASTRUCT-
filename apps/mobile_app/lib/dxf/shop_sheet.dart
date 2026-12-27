@@ -128,6 +128,11 @@ class BarRow {
 
 /// A sheet: frame, title block, bar schedule, notes, and the drawing area the
 /// sheet's own view fills.
+/// The paper margin, mm, from the paper's edge to the frame. The sheet draws
+/// its frame at this distance and the guards measure against the same number,
+/// so a title block that sits on the frame line is inside it by definition.
+const double kSheetMarginMm = 6.0;
+
 /// The paper a sheet prints on. A3 is the set's paper: it is what an office
 /// printer takes and what a man can carry up a stair. A2 is for the one sheet
 /// that has more on it than an A3 can hold at a readable size, and a sheet says
@@ -159,12 +164,18 @@ class ShopSheet {
     required this.scale,
     int? drawingScale,
     this.notesWmm = 88.0,
-    this.paper = SheetPaper.a3,
+    SheetPaper? paper,
     this.notToScale = false,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
-  }) : drawingScale = drawingScale ?? scale;
+  }) : paper = paper ?? defaultPaper,
+       drawingScale = drawingScale ?? scale;
+
+  /// The paper a set prints on when a sheet does not name its own. Set once for
+  /// the set (`builtShopSheets` does it from the project's own setting), so a
+  /// drawing set is folded, filed and printed at one size.
+  static SheetPaper defaultPaper = SheetPaper.a2;
 
   final String projectName;
 
@@ -225,7 +236,11 @@ class ShopSheet {
   /// actually has (drawingAreaFor) rather than the empty one.
   double get smallMm => 2.5 * scale;
 
-  double get margin => 5.0 * scale;
+  /// The paper margin, one number for the sheet and for the guard that
+  /// measures it. It was 5 mm here and 6 mm in the guard, and the difference
+  /// put a 1 mm band of the title block outside the frame the set is judged
+  /// against - two copies of one number always drift.
+  double get margin => kSheetMarginMm * scale;
   double get marginLeft => 20.0 * scale;
 
   /// The notes column down the right-hand edge: a defined zone, not a strip at
@@ -276,7 +291,12 @@ class ShopSheet {
     // multiple of the text size breaks the next time a row height changes.
     // +1 row: the total sits under the last mark, and a strip measured without
     // it leaves the total line below the sheet's bottom margin.
-    final needed = smallMm * 10.6 + (perBlock + 1) * rowH;
+    // The strip is the sum of what stands in it, band by band: the heading
+    // (7.2 small), the gap under the heading rule (1.75 rows), the rows, the
+    // closing rule (0.4 of a row) and the total's own band (0.9 of a row).
+    // As 10.6 small + (rows + 1) rows the total landed on the closing rule -
+    // the strip was a row short at the foot.
+    final needed = smallMm * 7.2 + (perBlock + 1.75 + 0.4 + 0.9) * rowH;
     final cap = h * (notToScale ? 0.78 : 0.30);
     return needed > cap ? cap : needed;
   }
@@ -558,7 +578,7 @@ class ShopSheet {
     doc.text(
       'TOTAL ON THIS SHEET ${total.toStringAsFixed(1)} kg',
       x: x0 + width - smallMm * 1.2,
-      y: bottom + smallMm * 1.0,
+      y: bottom + smallMm * 0.8,
       heightMm: smallMm,
       layer: DxfLayers.title,
       align: DxfAlign.right,

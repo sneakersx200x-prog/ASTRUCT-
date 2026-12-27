@@ -20,6 +20,7 @@ import 'walls_store.dart';
 import 'cover_inputs.dart';
 import 'stairs_project.dart';
 import 'app_settings.dart';
+import 'dxf/shop_sheet.dart' show SheetPaper;
 import 'beams_store.dart';
 import 'plan_columns.dart';
 import 'columns_store.dart';
@@ -996,6 +997,23 @@ class SlabSettings {
     if (cover == null) 'the cover',
     if (barDiameter == null) 'the bar diameter',
   ];
+}
+
+/// The paper the drawing set prints on, from the project's own setting.
+///
+/// A set is printed, folded and filed at one size, so the size belongs to the
+/// project and not to the code: the office that prints A3 sets sets A3 here and
+/// every sheet of the set follows. The default is A2, and a project that has
+/// never been asked prints A2.
+SheetPaper sheetPaperFromAppState() {
+  final p = AppState.instance.project;
+  final raw = p?.modules['sheet']?['paper'];
+  if (raw is String) {
+    for (final paper in SheetPaper.values) {
+      if (paper.label.toLowerCase() == raw.toLowerCase()) return paper;
+    }
+  }
+  return SheetPaper.a2;
 }
 
 SlabSettings slabSettingsFromAppState() {

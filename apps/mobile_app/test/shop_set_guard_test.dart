@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/cover_inputs.dart';
+import 'package:astruct/dxf/shop_sheet.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/stair_sheet.dart';
 import 'package:astruct/footing_engine.dart';
@@ -62,9 +63,10 @@ void main() {
     final numbers = sheets.map((s) => s.number).toList();
     for (final n in [
       'S-00', 'S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07',
-      'S-08', 'S-09', 'S-10',
+      'S-08', 'S-09',
       // The continuation sheets: four footing sizes at two a sheet, and one
-      // column sheet per floor.
+      // column sheet per floor. S-10 is not here: this project has no walls,
+      // and a sheet with a heading and no drawing is not a sheet.
       'S-03a', 'S-05a', 'S-05b', 'S-05c', 'S-05d', 'S-11',
     ]) {
       expect(numbers, contains(n), reason: '$n is in the set');
@@ -77,15 +79,18 @@ void main() {
       // The paper is printed in the title block, and the frame follows it: an
       // A2 sheet checked against an A3 frame reports problems that are not
       // there.
-      final isA2 = dxf.contains('A2   Rev');
-      final right = (isA2 ? 594.0 : 420.0) * 100 - 600;
-      final top = (isA2 ? 420.0 : 297.0) * 100 - 600;
+      // The paper is a cell of the title block, not a phrase: the sheet prints
+      // the label on its own, beside the SIZE label, so the file is read for
+      // that text rather than for a sentence that used to hold it.
+      final isA2 = readDxf(dxf).texts.any((t) => t.text.trim() == 'A2');
+      final right = (isA2 ? 594.0 : 420.0) * 100 - kSheetMarginMm * 100;
+      final top = (isA2 ? 420.0 : 297.0) * 100 - kSheetMarginMm * 100;
       final problems = sheetProblems(
         dxf,
         name: s.number,
         printed: true,
-        left: 600,
-        bottom: 600,
+        left: kSheetMarginMm * 100,
+        bottom: kSheetMarginMm * 100,
         right: right,
         top: top,
       );
@@ -111,7 +116,7 @@ void main() {
       );
       // The paper is named on the sheet.
       expect(
-        dxf.contains('A3   Rev') || dxf.contains('A2   Rev'),
+        readDxf(dxf).texts.any((t) => t.text.trim() == 'A3' || t.text.trim() == 'A2'),
         isTrue,
         reason: '${s.number} does not name its paper',
       );
@@ -129,12 +134,28 @@ void main() {
     }
   });
 
-  test('the columns sheet is the only A2, and it is the one that needs it', () {
-    final a2 = [
-      for (final s in sheets)
-        if (s.sheet.toDxf().contains('A2   Rev')) s.number,
-    ];
-    expect(a2, everyElement(startsWith('S-05')));
-    expect(a2, isNotEmpty);
+  test('the set prints on one paper, and the default is A2', () {
+    // The paper belongs to the project, not to the sheet: a set is folded and
+    // filed at one size, and a sheet that picks its own arrives at A3 among A2
+    // sheets. The size is a project setting with A2 as its default, and every
+    // sheet of the set follows it - checked in shop_dimension_chain_test, which
+    // builds the same set on A3 and on the default.
+    for (final s in sheets) {
+      final texts = readDxf(s.sheet.toDxf()).texts
+          .map((t) => t.text.trim())
+          .toList();
+      expect(texts, contains('A2'), reason: '${s.number} is not on the set paper');
+      expect(texts, isNot(contains('A3')), reason: '${s.number} is on A3 alone');
+    }
+  });
+
+  test('a project with no walls has no wall sheet, and the index closes up', () {
+    final numbers = sheets.map((s) => s.number).toList();
+    expect(numbers, isNot(contains('S-10')));
+    // The cover lists what was built, so the wall sheet is not on it either.
+    final cover = readDxf(sheets.first.sheet.toDxf()).texts
+        .map((t) => t.text.trim())
+        .toList();
+    expect(cover, isNot(contains('S-10')));
   });
 }

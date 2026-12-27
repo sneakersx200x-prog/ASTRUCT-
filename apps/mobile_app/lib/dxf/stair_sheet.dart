@@ -141,8 +141,19 @@ DxfDocument stairSheetDxf({
     StairDrawing.sheets(detail),
     // The area the sheet as built actually has: it carries no schedule across
     // its foot, so asking for one with six rows reserved 22.5 mm of paper that
-    // nothing was drawn in, and pushed the tables into the drawings.
-    sheet.drawnArea,
+    // nothing was drawn in, and pushed the tables into the drawings. The foot
+    // band also has to clear the title block, which sits in the same band at
+    // the right: the band started level with the paper's margin and its own
+    // tables printed through the title block's lines.
+    (
+      x0: sheet.drawnArea.x0,
+      y0: math.max(
+        sheet.drawnArea.y0,
+        sheet.margin + sheet.titleH + sheet.smallMm * 1.5,
+      ),
+      x1: sheet.drawnArea.x1,
+      y1: sheet.drawnArea.y1,
+    ),
     detail: detail,
     // The bay plan needs a cell of its own: it is 4723 x 3943 mm against the
     // stair plan's 3560 x 2300, so it is not the plan cell's drawing. Until it
@@ -171,9 +182,11 @@ void _views(
   // 1:25 / 1:20 / 1:50 do not fit: on an A3 that set leaves 40 to 226 mm of
   // white, measured. These scales do fit, and each cell says what it is.
   final mm = sheet.scale;
-  // The foot band is the cutting list's own height: seven rows and a heading at
-  // 3.75 mm is 30 mm, and a 25 mm band put the table's heading in the drawings.
-  const footMm = 36.0;
+  // The foot band is the cutting list's own height: a heading, seven rows at
+  // 4.75 mm, the total under them and the two lines that say what the shapes
+  // and the cut lengths mean. At 36 mm the total and those two lines printed
+  // below the band, through the title block; the sum is 52.
+  const footMm = 52.0;
   final footTop = area.y0 + footMm * mm;
   final drawingsH = area.y1 - footTop;
   const gap = 4.0; // mm between cells

@@ -199,8 +199,10 @@ DxfDocument foundationPlanSheet({
   DateTime? date,
   bool isDemo = true,
   // The paper and the drawing scale are parameters so a test can print the same
-  // plan at 1:100 and at 1:50 and compare what the dimensions say.
-  SheetPaper paper = SheetPaper.a2,
+  // plan at 1:100 and at 1:50 and compare what the dimensions say. A null paper
+  // is the set's own paper, so this sheet follows the project's setting like
+  // every other sheet in the set.
+  SheetPaper? paper,
   int? drawingScale,
 }) {
   final rows = <BarRow>[];
@@ -233,7 +235,8 @@ DxfDocument foundationPlanSheet({
     title: 'FOUNDATION PLAN',
     scale: 100,
     paper: paper,
-    drawingScale: drawingScale ?? planDrawingScale(model, paper),
+    drawingScale: drawingScale ??
+        planDrawingScale(model, paper ?? ShopSheet.defaultPaper),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -254,7 +257,14 @@ DxfDocument foundationPlanSheet({
     ],
   );
 
-  final g = drawGrid(doc, sheet, model);
+  // The largest footing's half-size, so the bubbles stand outside the
+  // footings and not inside them.
+  var reachMm = 0.0;
+  for (final f in footings.results) {
+    final half = math.max(f.sizeBM, f.sizeLM) * 1000 / 2;
+    if (half > reachMm) reachMm = half;
+  }
+  final g = drawGrid(doc, sheet, model, outerMm: reachMm);
 
   // The footings, each at its column's own position, with its mark under it.
   // A footing's mark is its column's id with the footing's own suffix, so the
@@ -273,16 +283,42 @@ DxfDocument foundationPlanSheet({
     // The mark sits at the footing's top right corner, clear of both grid
     // lines: under the footing it falls among the dimension chain, and on the
     // grid line it is read through the line.
+    // The mark and the size, right-aligned against the footing's left edge and
+    // above it: inside the footing they sit on the two grid lines that cross
+    // there, and to the right of the last axis they run into its bubbles.
+    // On the first axis the label goes to the right of the footing: to its
+    // left is the dimension chain, and a size read through the chain is a size
+    // read twice.
+    final firstAxis = (cx - g.px(0)).abs() < 1;
+    final labelX = firstAxis
+        // Clear of the vertical grid line on its own axis, and clear of the
+        // dimension chain that runs down the left of the plan.
+        ? cx + sheet.smallMm * 1.0
+        : cx - wMm / 2 - sheet.smallMm * 0.6;
+    final labelAlign = firstAxis ? DxfAlign.left : DxfAlign.right;
     doc.text(
       f.code,
-      // A constant offset, so the mark's position is the column's position at
-      // the plan's scale and nothing else: a mark placed off the footing's own
-      // edge moves with the footing's size, and then two footings no longer
-      // read at one scale.
-      x: cx + sheet.smallMm * 2.2,
-      y: cy + sheet.smallMm * 1.2,
+      x: labelX,
+      // The mark on top, the size under it: the plan is read mark first, then
+      // the size the man setting the footing out works to.
+      y: cy + lMm / 2 + sheet.smallMm * 2.0,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
+      align: labelAlign,
+    );
+    doc.text(
+      '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}',
+      x: labelX,
+      // On the first axis the size sits inside the footing's upper corner, a
+      // line below the mark: at the same height as the mark it ran into the
+      // next footing's size, and a size read as its neighbour's is the wrong
+      // footing cast.
+      y: cy +
+          lMm / 2 +
+          (firstAxis ? -sheet.smallMm * 0.9 : sheet.smallMm * 0.5),
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+      align: labelAlign,
     );
   }
 
@@ -320,6 +356,22 @@ class PlanGrid {
   double py(double yMm) => oy + yMm * fit;
 }
 
+/// The scales a drawing is read at. A sheet is drawn at one of these and the
+/// SCALE cell prints that same number; anything between two of them is a scale
+/// nobody has a bar for.
+const List<int> kStandardScales = [10, 20, 25, 50, 100, 200, 250, 500];
+
+/// The largest standard scale at or below [fit] (sheet units per model mm).
+/// [unitScale] is the sheet's own units per paper millimetre.
+double standardFit(double fit, double unitScale) {
+  if (fit <= 0) return fit;
+  final needed = unitScale / fit; // the 1:n this fit works out to
+  for (final s in kStandardScales) {
+    if (s >= needed) return unitScale / s;
+  }
+  return unitScale / kStandardScales.last;
+}
+
 /// The largest standard scale at which [model]'s grid fits [paper]'s drawing
 /// zone. One place decides a plan's scale: the sheet header and the geometry
 /// both read this, so a plan is never drawn at one scale and labelled at another.
@@ -335,32 +387,72 @@ int planDrawingScale(BuildingModel model, SheetPaper paper) {
 }
 
 /// Draws [model]'s grid inside [sheet]'s drawing area and returns the transform.
-PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
+/// [outerMm] is how far the members reach beyond the axes, in model
+/// millimetres: a footing of 2250 mm stands 1125 mm past its grid line, and a
+/// bubble placed just outside the axis lands inside that footing. The grid's
+/// frame is the members' frame, and the bubbles stand outside it.
+PlanGrid drawGrid(
+  DxfDocument doc,
+  ShopSheet sheet,
+  BuildingModel model, {
+  double outerMm = 0,
+}) {
   final area = sheet.drawnArea;
   final totalX = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
   final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
-  final availW = (area.x1 - area.x0) - sheet.textMm * 6;
-  final availH = (area.y1 - area.y0) - sheet.textMm * 14;
-  final rawFit = math.min(availW / totalX, availH / totalY);
+  final availW = (area.x1 - area.x0) - sheet.textMm * 4;
+  final availH = (area.y1 - area.y0) - sheet.textMm * 6;
+  // The bands the plan carries - bubbles at both ends, the dimension chain, the
+  // title under it - are subtracted before the scale is chosen. Choosing the
+  // scale on the plan alone and then clamping the annotations put the plan's
+  // own bubbles outside the sheet when the members reached past the axes.
+  final padUp = sheet.smallMm * (3.6 + 0.6);
+  final padDown = sheet.smallMm * (4.6 + 3.4) + sheet.textMm * 1.6;
+  final padLeft = sheet.smallMm * (4.6 + 3.4) + sheet.dimTextMm * 3;
+  final padRight = sheet.smallMm * (3.6 + 0.9);
+  final fitW = (availW - padLeft - padRight) / (totalX + 2 * outerMm);
+  final fitH = (availH - padUp - padDown) / (totalY + 2 * outerMm);
+  final rawFit = math.min(fitW, fitH);
   // The drawn scale is the sheet's declared drawing scale, so the geometry and
   // the SCALE cell are one number. rawFit is only a guard: a sheet that cannot
-  // hold its plan at that scale is drawn as large as it fits.
-  final fit = math.min(rawFit, sheet.fitUnits);
+  // hold its plan at that scale steps down to the next standard scale, never to
+  // 1:58 - a drawing is read at the scales on the scale bar, and a number
+  // between two of them is a number nobody can measure against.
+  final fit = standardFit(math.min(rawFit, sheet.fitUnits), sheet.scale.toDouble());
   var ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
   var oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
   // The grid carries more than its lines: a row of bubbles above it and the
   // dimension chain below and to the left. Centring the grid alone puts the
   // bubbles over the frame on a plan that fills its zone, so the grid is pulled
   // back inside the room its own annotations need.
-  const bubbleMm = 2600.0, chainMm = 3600.0;
-  if (oy + totalY * fit + bubbleMm > area.y1) {
-    oy = area.y1 - bubbleMm - totalY * fit;
+  // The grid's own annotations are sheet distances, not model distances: a
+  // bubble 1400 model mm above the grid prints 28 mm above it at 1:50 and
+  // 14 mm at 1:100, so a plan that fits its zone at one scale overruns it at
+  // the next. Every offset below is measured on the paper.
+  final ext = sheet.smallMm * 1.2;
+  final bubbleAt = sheet.smallMm * 3.6;
+  final dimAt = sheet.smallMm * 4.6;
+  // A bubble stands outside the frame on every axis, at both ends: clear of
+  // the plan's own edge, and on the sides that carry a dimension chain, clear
+  // of that too. Drawn inside, a circle lands in a footing and its letter is
+  // read through the footing's bars.
+  final outer = outerMm * fit;
+  final bubbleFar = outer + dimAt + sheet.smallMm * 3.4;
+  final bubbleUp = outer + bubbleAt + sheet.smallMm * 0.6;
+  final bubbleRight = outer + bubbleAt + sheet.smallMm * 0.9;
+  final chainDown = bubbleFar;
+  final chainLeft = bubbleFar;
+  if (oy + totalY * fit + bubbleUp > area.y1) {
+    oy = area.y1 - bubbleUp - totalY * fit;
   }
-  if (ox - chainMm < area.x0) {
-    ox = area.x0 + chainMm;
+  if (ox + totalX * fit + bubbleRight > area.x1) {
+    ox = area.x1 - bubbleRight - totalX * fit;
   }
-  if (oy < area.y0 + chainMm) {
-    oy = area.y0 + chainMm;
+  if (ox - chainLeft < area.x0) {
+    ox = area.x0 + chainLeft;
+  }
+  if (oy - chainDown < area.y0 + sheet.textMm * 1.6) {
+    oy = area.y0 + sheet.textMm * 1.6 + chainDown;
   }
 
   double px(double xMm) => ox + xMm * fit;
@@ -382,53 +474,55 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   for (var i = 0; i < xs.length; i++) {
     doc.line(
       px(xs[i]),
-      py(-600),
+      py(0) - outer - ext,
       px(xs[i]),
-      py(totalY + 600),
+      py(totalY) + outer + ext,
       layer: DxfLayers.dims,
     );
-    doc.circle(
-      px(xs[i]),
-      py(totalY + 1400),
-      sheet.smallMm * 0.9,
-      layer: DxfLayers.dims,
-    );
-    doc.text(
-      String.fromCharCode(65 + i),
-      x: px(xs[i]) - sheet.smallMm * 0.5,
-      y: py(totalY + 1400) - sheet.smallMm * 0.6,
-      heightMm: sheet.smallMm,
-      layer: DxfLayers.dims,
-    );
+    // Both ends: the top of the axis and, below the dimension chain, its foot.
+    for (final atY in [
+      py(totalY) + outer + bubbleAt,
+      py(0) - bubbleFar + sheet.smallMm * 0.6,
+    ]) {
+      doc.circle(px(xs[i]), atY, sheet.smallMm * 0.9, layer: DxfLayers.dims);
+      doc.text(
+        String.fromCharCode(65 + i),
+        x: px(xs[i]) - sheet.smallMm * 0.5,
+        y: atY - sheet.smallMm * 0.6,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.dims,
+      );
+    }
   }
   for (var j = 0; j < ys.length; j++) {
     doc.line(
-      px(-600),
+      px(0) - outer - ext,
       py(ys[j]),
-      px(totalX + 600),
+      px(totalX) + outer + ext,
       py(ys[j]),
       layer: DxfLayers.dims,
     );
-    doc.circle(
-      px(-1400),
-      py(ys[j]),
-      sheet.smallMm * 0.9,
-      layer: DxfLayers.dims,
-    );
-    doc.text(
-      '${j + 1}',
-      x: px(-1400) - sheet.smallMm * 0.5,
-      y: py(ys[j]) - sheet.smallMm * 0.6,
-      heightMm: sheet.smallMm,
-      layer: DxfLayers.dims,
-    );
+    // Outside the dimension chain on the left, outside the plan on the right.
+    for (final atX in [
+      px(0) - bubbleFar + sheet.smallMm * 0.6,
+      px(totalX) + outer + bubbleAt,
+    ]) {
+      doc.circle(atX, py(ys[j]), sheet.smallMm * 0.9, layer: DxfLayers.dims);
+      doc.text(
+        '${j + 1}',
+        x: atX - sheet.smallMm * 0.5,
+        y: py(ys[j]) - sheet.smallMm * 0.6,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.dims,
+      );
+    }
   }
   for (var i = 0; i < model.xSpans.length; i++) {
     doc.dimension(
-      a: DxfPoint(px(xs[i]), py(-1600)),
-      b: DxfPoint(px(xs[i + 1]), py(-1600)),
+      a: DxfPoint(px(xs[i]), py(0) - ext),
+      b: DxfPoint(px(xs[i + 1]), py(0) - ext),
       axis: DxfDimAxis.x,
-      lineAtMm: py(-2600),
+      lineAtMm: py(0) - dimAt,
       layer: DxfLayers.dims,
       textHeightMm: sheet.dimTextMm,
       arrowMm: sheet.smallMm * 0.35,
@@ -440,10 +534,10 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   }
   for (var j = 0; j < model.ySpans.length; j++) {
     doc.dimension(
-      a: DxfPoint(px(-2600), py(ys[j])),
-      b: DxfPoint(px(-2600), py(ys[j + 1])),
+      a: DxfPoint(px(0) - dimAt, py(ys[j])),
+      b: DxfPoint(px(0) - dimAt, py(ys[j + 1])),
       axis: DxfDimAxis.y,
-      lineAtMm: px(-3600),
+      lineAtMm: px(0) - dimAt,
       layer: DxfLayers.dims,
       textHeightMm: sheet.dimTextMm,
       arrowMm: sheet.smallMm * 0.35,
@@ -506,7 +600,6 @@ DxfDocument columnPlanSheet({
     number: 'S-04',
     title: 'COLUMN PLAN',
     scale: 100,
-    paper: SheetPaper.a2,
     drawingScale: planDrawingScale(model, SheetPaper.a2),
     revision: revision,
     date: date,
@@ -527,7 +620,13 @@ DxfDocument columnPlanSheet({
     ],
   );
 
-  final g = drawGrid(doc, sheet, model);
+    // Half the widest column: the bubbles stand outside the columns.
+  var reachMm = 0.0;
+  for (final g in columns.groups) {
+    final half = math.max(g.bMm, g.hMm) / 2;
+    if (half > reachMm) reachMm = half;
+  }
+  final g = drawGrid(doc, sheet, model, outerMm: reachMm);
   // One size per column: the group that starts with the column's own id.
   final byId = <String, ColumnGroupResult>{};
   for (final grp in columns.groups) {
@@ -541,12 +640,30 @@ DxfDocument columnPlanSheet({
     final cx = g.px(c.xM * 1000);
     final cy = g.py(c.yM * 1000);
     doc.rect(cx - bMm / 2, cy - hMm / 2, bMm, hMm, layer: DxfLayers.concrete);
+    // Mark and size, right-aligned above the column: inside it a 400 mm column
+    // prints 4 mm wide at 1:100 and the label is wider than the member.
+    final firstAxis = (cx - g.px(0)).abs() < 1;
+    final labelX = firstAxis
+        ? cx + sheet.smallMm * 1.0
+        : cx - bMm / 2 - sheet.smallMm * 0.5;
+    final labelAlign = firstAxis ? DxfAlign.left : DxfAlign.right;
     doc.text(
       c.id,
-      x: cx + sheet.smallMm * 2.2,
-      y: cy + sheet.smallMm * 1.2,
+      x: labelX,
+      y: cy + hMm / 2 + sheet.smallMm * 0.4,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
+      align: labelAlign,
+    );
+    doc.text(
+      '${(grp?.bMm ?? 500).round()}x${(grp?.hMm ?? 500).round()}',
+      x: labelX,
+      y: cy +
+          hMm / 2 +
+          (firstAxis ? -sheet.smallMm * 0.9 : sheet.smallMm * 1.9),
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+      align: labelAlign,
     );
   }
   final scaleText = (100 / g.fit).round();
@@ -574,9 +691,14 @@ DxfDocument beamFramePlanSheet({
   bool isDemo = true,
 }) {
   final rows = <BarRow>[];
+  // The section each line was designed at, so the plan prints the depth the
+  // schedule was priced from and not a second opinion.
+  final sections = <String, String>{};
   for (final line in model.beamLines) {
     final design = designBeamLineWithLoads(model, line);
     if (design == null) continue;
+    sections[line.name] =
+        '${design.design.widthMm.round()}x${design.design.depthMm.round()}';
     // The bars are the schedule's, not a second rule's: the same chooser that
     // prices this line is what the plan and the schedule both print.
     final call = drawnBeamCalls(
@@ -660,10 +782,31 @@ DxfDocument beamFramePlanSheet({
         g.py(at),
         layer: DxfLayers.concrete,
       );
+      // Inside the panel, just under its own line: at the right end the top
+      // beam's name landed on the top vertical beam's name ("Y4" over "X3"),
+      // and at the left end it landed on the grid's own bubble.
+      // Under its own line, inside the panel - except on the first line, where
+      // under it is the dimension chain and the bay numbers are read through
+      // the beam's name. There the label goes above the line instead.
+      final labelY = at == g.ys.first
+          ? g.py(at) + sheet.smallMm * 1.2
+          : g.py(at) - sheet.smallMm * 2.4;
       doc.text(
         line.name,
-        x: g.px(totalX) + sheet.smallMm * 0.6,
-        y: g.py(at) - sheet.smallMm * 0.5,
+        // Clear of the vertical beam's own label, which stands at the left end
+        // of every horizontal line: at 1 mm apart the two were printed on top
+        // of each other at the top left corner.
+        x: g.px(0) + sheet.smallMm * 5.0,
+        y: labelY,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.text,
+      );
+      // The section beside the name: b x h, the depth the beam is drawn and
+      // scheduled at.
+      doc.text(
+        sections[line.name] ?? '',
+        x: g.px(0) + sheet.smallMm * 8.4,
+        y: labelY,
         heightMm: sheet.smallMm,
         layer: DxfLayers.text,
       );
@@ -677,10 +820,19 @@ DxfDocument beamFramePlanSheet({
       );
       // The name sits to the right of its own grid line, not across it: a
       // vertical line through a two-character label is a line through it.
+      // Inside the panel, under the top line: above it the name lands on the
+      // axis bubble, and a name read through a bubble is not read.
       doc.text(
         line.name,
         x: g.px(at) + sheet.smallMm * 0.5,
-        y: g.py(totalY) + sheet.smallMm * 0.6,
+        y: g.py(totalY) - sheet.smallMm * 1.2,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.text,
+      );
+      doc.text(
+        sections[line.name] ?? '',
+        x: g.px(at) + sheet.smallMm * 0.5,
+        y: g.py(totalY) - sheet.smallMm * 2.7,
         heightMm: sheet.smallMm,
         layer: DxfLayers.text,
       );
@@ -771,7 +923,10 @@ DxfDocument barBendingScheduleSheet({
   const blocks = 2;
   final blockW = (area.x1 - area.x0) / blocks;
   final perBlock = (entries.length / blocks).ceil();
-  final cols = [0.00, 0.26, 0.37, 0.45, 0.52, 0.60, 0.76, 0.88];
+  // The stations leave SHAPE the room its own heading needs: at 0.45 and 0.52
+  // the heading printed over the next column's, and "SHAPENo" is a column a
+  // reader cannot find.
+  final cols = [0.00, 0.25, 0.36, 0.44, 0.55, 0.63, 0.78, 0.90];
   final heads = ['MARK', 'SHEET', 'BAR', 'SHAPE', 'No', 'SPACING', 'CUT', 'kg'];
 
   void header(double x, double y) {
@@ -928,11 +1083,18 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   Levels? levels,
   SlabSettings slabSettings = const SlabSettings(),
   List<WallDesign> walls = const [],
+  /// The paper the whole set prints on. A set is folded, filed and printed at
+  /// one size, so this is set once for the set and read by every sheet: a sheet
+  /// that decides its own paper arrives at A3 among A2 sheets.
+  SheetPaper? paper,
   DxfDocument? stairSheet,
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
 }) {
+  // One paper for this set, for every sheet built inside it.
+  ShopSheet.defaultPaper = paper ?? SheetPaper.a2;
+
   /// The cover line for one member family.
   String coverFor(String key) =>
       covers == null ? coverNote : StairCover.forMember(covers, key).line;
@@ -1107,19 +1269,24 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
     ),
     if (stairSheet != null)
       (number: 'S-09', title: 'STAIR DETAILS', sheet: stairSheet),
-    (
-      number: 'S-10',
-      title: 'WALL ELEVATIONS AND SECTIONS',
-      sheet: wallsSheet(
-        walls: walls,
-        projectName: projectName,
-        levelNote: topSoffit,
-        coverNote: coverFor('slab'),
-        revision: revision,
-        date: date,
-        isDemo: isDemo,
+    // A project with no walls gets no wall sheet: an empty sheet with a
+    // heading on it is a sheet the site opens twice looking for a drawing that
+    // was never made. The index is built from this list, so the numbering
+    // closes up behind it.
+    if (walls.isNotEmpty)
+      (
+        number: 'S-10',
+        title: 'WALL ELEVATIONS AND SECTIONS',
+        sheet: wallsSheet(
+          walls: walls,
+          projectName: projectName,
+          levelNote: topSoffit,
+          coverNote: coverFor('slab'),
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+        ),
       ),
-    ),
   ];
 
   // The bar schedule is built after every other sheet, because it is their
@@ -1414,6 +1581,9 @@ DxfDocument beamDetailsSheet({
       distinct[key] = d;
     }
   }
+  // Two to a sheet: at three the cell is too short for a 1:10 section, and the
+  // bars in a section read at 1:20 are specks. A detail the man building the
+  // beam cannot read is worth less than a sheet with paper left on it.
   const perSheet = 2;
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
@@ -1437,7 +1607,35 @@ DxfDocument beamDetailsSheet({
     final beamCalls = drawnBeamCalls(
       beamElementSchedules(model, line, lineDesign).first,
     );
-    var drawing = BeamDxf(
+    // The elevation at the largest standard scale that fits its cell, the
+    // section at the largest standard scale that keeps it readable: two views
+    // of one beam at two scales is how a beam detail is drawn, and 1:16 or
+    // 1:19 is a scale no bar on the bar scale can be read against.
+    final spanMm = line.beams.fold<double>(0, (a, b) => a + b.spanM) * 1000;
+    final cellWMm = cellW * 0.01;
+    final cellHMm = cellH * 0.01;
+    var elevScale = kStandardScales.last;
+    for (final sc in kStandardScales) {
+      if (spanMm / sc <= cellWMm * 0.80 &&
+          d.design.depthMm / sc <= cellHMm * 0.30) {
+        elevScale = sc;
+        break;
+      }
+    }
+    // The section is fitted to the cell it sits in, not to a fixed 70 mm: at
+    // three details a sheet the cell is shorter than that, and a section taller
+    // than its cell runs into the sheet's own bar schedule.
+    var secScale = kStandardScales.last;
+    for (final sc in kStandardScales) {
+      if (d.design.depthMm / sc <= cellHMm * 0.50 &&
+          d.design.widthMm / sc <= cellWMm * 0.20) {
+        secScale = sc;
+        break;
+      }
+    }
+    final fit = sheet.scale / elevScale;
+    final sectionFactor = elevScale / secScale;
+    final drawing = BeamDxf(
       line: line,
       design: d.design,
       inputs: d.inputs,
@@ -1446,28 +1644,14 @@ DxfDocument beamDetailsSheet({
       date: date,
       isDemo: isDemo,
       drawText: false,
-    ).build();
-    var e = drawing.geometryExtent;
-    var w = e.maxX - e.minX;
-    var h = e.maxY - e.minY;
-    var fit = math.min(0.92 * cellW / w, 0.80 * cellH / h);
-    // The dimension numbers are text like any other: set them in the drawing's
-    // units so they print at 2.5 mm at this scale.
-    drawing = BeamDxf(
-      line: line,
-      design: d.design,
-      inputs: d.inputs,
-      calls: beamCalls,
-      projectName: projectName,
-      date: date,
-      isDemo: isDemo,
-      drawText: false,
+      // The dimension numbers are text like any other: set them in the
+      // drawing's units so they print at 2.5 mm at this scale.
       dimTextMm: sheet.smallMm / fit,
+      sectionScale: sectionFactor,
     ).build();
-    e = drawing.geometryExtent;
-    w = e.maxX - e.minX;
-    h = e.maxY - e.minY;
-    fit = math.min(0.92 * cellW / w, 0.80 * cellH / h);
+    final e = drawing.geometryExtent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
 
     final col = i % perRow;
     final row = i ~/ perRow;
@@ -1488,7 +1672,7 @@ DxfDocument beamDetailsSheet({
     doc.text(
       '${d.design.widthMm.toStringAsFixed(0)} x '
       '${d.design.depthMm.toStringAsFixed(0)}   ${d.name}   '
-      'SCALE 1:${(100 / fit).round()}',
+      'ELEVATION 1:$elevScale   SECTION 1:$secScale',
       x: cx,
       y: ly,
       heightMm: labelH,
@@ -1794,10 +1978,11 @@ DxfDocument columnStoreySheet({
         '(levels ${lowLevel.toStringAsFixed(2)} to '
         '${highLevel.toStringAsFixed(2)})',
     scale: 100,
-    // A2 for this sheet and no other: it carries an elevation and a section for
-    // every column group on the floor, and at A3 the sections came out with text
-    // under the 2.5 mm a site copy has to hold.
-    paper: SheetPaper.a2,
+    // The sheet follows the set's paper. It carries an elevation and a section
+    // for every column group on the floor, so if a project prints the set on A3
+    // this is the sheet that needs the closest look: its details are the ones
+    // that lose legibility first, and the sheet guard measures the printed text
+    // on whichever paper the set was built at.
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -1933,6 +2118,16 @@ DxfDocument columnStoreySheet({
       d = viewOf(g, part, wordScale);
       fit = fitOf(d);
     }
+    // The loop stops within a unit of the sheet's size, and a unit is a
+    // hundredth of a millimetre: a drawing that settled a hair under 2.5 mm
+    // prints text the site cannot hold, so the last word is rounded up onto the
+    // floor rather than left under it.
+    var lastPrinted = d.smallestText * fit;
+    if (lastPrinted < sheet.smallMm) {
+      wordScale *= sheet.smallMm / lastPrinted * 1.0005;
+      d = viewOf(g, part, wordScale);
+      fit = fitOf(d);
+    }
     final printed = baseText * wordScale * fit;
     final ex = d.extent;
     return (
@@ -1958,11 +2153,14 @@ DxfDocument columnStoreySheet({
     for (var k = 0; k < 2; k++) {
       final part = k == 0 ? ColumnPart.elevation : ColumnPart.section;
       final name = k == 0 ? 'ELEVATION' : 'SECTION';
-      final s = settle(g, part, half, cellH);
+      // The band under the pair belongs to the sheet's own notes: the
+      // drawing is fitted above it, or its bottom dimension prints through
+      // the bar line the sheet writes under it.
+      final s = settle(g, part, half, cellH - sheet.smallMm * 6.0);
       final ex = s.doc.extent;
       final cx = groupX + k * half + (half - s.w * s.fit) / 2;
-      final cy = groupY + sheet.smallMm * 3.2 +
-          (cellH - sheet.smallMm * 3.2 - s.h * s.fit) / 2;
+      final cy = groupY + sheet.smallMm * 6.0 +
+          (cellH - sheet.smallMm * 6.0 - s.h * s.fit) / 2;
       doc.addDrawing(
         s.doc,
         dx: cx - ex.minX * s.fit,

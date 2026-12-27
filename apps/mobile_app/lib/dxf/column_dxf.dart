@@ -98,14 +98,14 @@ void addElementLayers(DxfDocument doc) {
   // dimensions and the hatching the thinnest. It has to hold in a greyscale
   // print, where the colour is gone and the weight is all that is left.
   doc.layer(DxfLayers.concrete, kDxfBlack, lineWeightMm: 0.35);
-  doc.layer(DxfLayers.bars, kDxfMainBarColor, lineWeightMm: 0.25);
+  doc.layer(DxfLayers.bars, kDxfMainBarColor, lineWeightMm: 0.30);
   doc.layer(
     DxfLayers.links,
     kDxfLinkColor,
     lineWeightMm: 0.25,
     trueColor: kDxfLinkRgb,
   );
-  doc.layer(DxfLayers.mesh, kDxfMeshColor, lineWeightMm: 0.25);
+  doc.layer(DxfLayers.mesh, kDxfMeshColor, lineWeightMm: 0.18);
   doc.layer(
     DxfLayers.hidden,
     kDxfBlack,
@@ -123,10 +123,12 @@ void addElementLayers(DxfDocument doc) {
     lineType: 'DASHDOT',
     lineWeightMm: 0.18,
   );
+  // 0.35 mm, the same weight as the geometry it warns about: a warning drawn
+  // thinner than the drawing is a warning read as one more thin line.
   doc.layer(
     DxfLayers.warn,
     kDxfWarnColor,
-    lineWeightMm: 0.25,
+    lineWeightMm: 0.35,
     trueColor: kDxfWarnRgb,
   );
 }

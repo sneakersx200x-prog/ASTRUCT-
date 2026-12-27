@@ -247,6 +247,9 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     levels: AppState.instance.levels,
     stairSheet: stair,
     slabSettings: slabSettingsFromAppState(),
+    // The paper is the project's setting, not the code's: an office that prints
+    // A3 sets A3 on the project and the whole set follows.
+    paper: sheetPaperFromAppState(),
     walls: designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig),
     date: stamp,
     isDemo: isDemo,

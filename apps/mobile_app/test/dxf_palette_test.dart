@@ -151,15 +151,26 @@ void main() {
       greaterThan(weights['MESH']!),
       reason: 'a link reads heavier than the secondary steel',
     );
-    expect(
-      weights['MESH']!,
-      greaterThan(weights['CONCRETE']!),
-      reason: 'steel reads heavier than the concrete around it',
-    );
+    // The hierarchy separates three things, and the shape is not one of them
+    // reversed: the outline of the member is the heaviest line on the sheet
+    // (it is the member), the steel inside it is one class thinner and ordered
+    // main bar > link > mesh, and the dimension is the thinnest thing drawn.
+    // The sheet is read at arm's length in greyscale, where the width is the
+    // only thing left carrying that meaning.
     expect(
       weights['CONCRETE']!,
+      greaterThan(weights['REBAR']!),
+      reason: 'the outline reads heavier than the steel it holds',
+    );
+    expect(
+      weights['MESH']!,
       greaterThan(weights['DIM']!),
-      reason: 'the outline reads heavier than the dimension it carries',
+      reason: 'the steel reads heavier than the dimension it carries',
+    );
+    expect(
+      weights['DIM']!,
+      lessThanOrEqualTo(13),
+      reason: 'the dimension stays the thinnest line on the sheet',
     );
   });
 
