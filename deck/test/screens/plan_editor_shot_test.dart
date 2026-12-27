@@ -174,13 +174,15 @@ void main() {
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
 
-    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tap(find.byIcon(Icons.straighten));
     await tester.pump();
-    // Two points on the drawing: the two ends of the left wall.
-    await tester.tapAt(Offset(canvas.left + 34, canvas.top + 380));
+    // The two ends of W2, which the wall itself states as 8.00: the measurement
+    // has to say the same number the wall says.
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+    await tester.tapAt(origin + canvas.screenOf(const Offset(0, 6)));
     await tester.pump();
-    await tester.tapAt(Offset(canvas.left + 34, canvas.top + 560));
+    await tester.tapAt(origin + canvas.screenOf(const Offset(8, 6)));
     await tester.pump();
 
     await expectLater(

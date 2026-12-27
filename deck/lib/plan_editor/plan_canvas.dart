@@ -187,6 +187,20 @@ class PlanCanvasState extends State<PlanCanvas> {
   Offset? _mA;
   Offset? _mB;
 
+  /// Where a model point sits on the glass. The drawing's own transform, so a
+  /// test (or a screen that wants to point at something) uses the same mapping
+  /// the painter does instead of guessing one.
+  Offset screenOf(Offset model) => _view.toScreen(model);
+
+  /// The measurement as the drawing has it: the two points and the distance in
+  /// metres. The number the chip prints is this one, so a test can ask for the
+  /// number instead of reading a picture.
+  ({Offset? a, Offset? b, double? lengthM}) get measurement => (
+    a: _mA,
+    b: _mB,
+    lengthM: (_mA == null || _mB == null) ? null : (_mB! - _mA!).distance,
+  );
+
   /// Clears the measurement: the tool leaves nothing behind.
   void clearMeasure() {
     setState(() {
@@ -417,6 +431,16 @@ class PlanCanvasState extends State<PlanCanvas> {
 
     if (wasSingle && widget.measuring && _hit != null) {
       setState(() {
+        // The tool takes the tap: nothing else may also act on it. A tap on a
+        // wall's end also picks that end up for a drag, and a measurement that
+        // left a ghost wall behind it would be two answers to one tap.
+        _moving = null;
+        _moveTo = null;
+        _movingItem = null;
+        _itemTo = null;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
         if (_mA == null || _mB != null) {
           _mA = _hit!.point;
           _mB = null;
@@ -915,7 +939,11 @@ class PlanCanvasPainter extends CustomPainter {
     // A measurement in pixels is a number about the phone, not about the room.
     final Offset d = bs - as;
     final double len = (b - a).distance;
-    final Offset n = len < 1e-6 ? const Offset(0, -1) : Offset(-d.dy / len, d.dx / len);
+    // The offset is in screen pixels, so the direction is normalised on the
+    // screen distance: dividing it by the length in metres put the chip a
+    // thousand pixels away and clamped it to the bottom of the canvas.
+    final double sLen = d.distance;
+    final Offset n = sLen < 1e-6 ? const Offset(0, -1) : Offset(-d.dy / sLen, d.dx / sLen);
     final double dx = b.dx - a.dx, dy = b.dy - a.dy;
     final String text =
         '${lengthText(len)} m · ${angleText(segmentAngleDeg(a, b))}° · Δx ${lengthText(dx.abs())} · Δy ${lengthText(dy.abs())}';
@@ -928,7 +956,7 @@ class PlanCanvasPainter extends CustomPainter {
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: size.width - 28);
-    final Offset at = mid + n * 26;
+    final Offset at = mid + n * 46;
     final double x = at.dx.clamp(tp.width / 2 + 8, math.max(tp.width / 2 + 8, size.width - tp.width / 2 - 8));
     final double y = at.dy.clamp(tp.height / 2 + 8, math.max(tp.height / 2 + 8, size.height - tp.height / 2 - 8));
     final RRect r = RRect.fromRectAndRadius(

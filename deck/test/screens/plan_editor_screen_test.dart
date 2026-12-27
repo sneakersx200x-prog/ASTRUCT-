@@ -396,6 +396,79 @@ void main() {
     expect(state.project!.modules['walls']?['rows'], isNull);
   });
 
+  // A measuring tool that lies is worse than no tool: these ask the canvas for
+  // the number it prints, on two walls whose lengths the model states, at two
+  // screen sizes so the scale is different in each.
+  Future<void> measureWalls(WidgetTester tester, Size size) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = size;
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(
+      Project(
+        name: 'قياس',
+        modules: <String, Map<String, dynamic>>{
+          'model': <String, dynamic>{
+            'xSpans': <double>[8],
+            'ySpans': <double>[6],
+            'floors': 1,
+            'storeyHeights': <double>[3.1],
+          },
+          'walls': <String, dynamic>{
+            'rows': <Map<String, dynamic>>[
+              <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+              <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 6, 't': 250, 'h': 3100, 'level': 0},
+            ],
+          },
+        },
+      ),
+    );
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.straighten));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    // screenOf is the canvas's own space; a tap is in the window's.
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+
+    await tester.tapAt(origin + canvas.screenOf(const Offset(0, 0)));
+    await tester.pump();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(8, 0)));
+    await tester.pump();
+    expect(
+      canvas.measurement.lengthM,
+      closeTo(8.0, 1e-9),
+      reason: 'W1 is 8.00 m on the row and must measure 8.00',
+    );
+
+    // A third tap starts a new reading: the two ends of W2.
+    await tester.tapAt(origin + canvas.screenOf(const Offset(0, 6)));
+    await tester.pump();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(0, 0)));
+    await tester.pump();
+    expect(
+      canvas.measurement.lengthM,
+      closeTo(6.0, 1e-9),
+      reason: 'W2 is 6.00 m on the row and must measure 6.00',
+    );
+  }
+
+  testWidgets('measuring a wall end to end gives its own length on a 390 px phone', (
+    WidgetTester tester,
+  ) async {
+    await measureWalls(tester, const Size(390, 844));
+  });
+
+  testWidgets('and the same length on a 360 px phone, where the scale differs', (
+    WidgetTester tester,
+  ) async {
+    await measureWalls(tester, const Size(360, 700));
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {
