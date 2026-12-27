@@ -190,6 +190,23 @@ String? beamLineRefusal(
   return null;
 }
 
+/// The same refusal as a dictionary key and its argument, so the screen prints
+/// it in the reader's language. [beamLineRefusal] stays as the fallback for a
+/// caller with no dictionary.
+String? beamLineRefusalKey(
+  BuildingModel model,
+  BeamLine line, {
+  double? fcu,
+  double? fy,
+}) {
+  final m = materialsReadiness(model.inputs);
+  final f = fcu ?? m.fcu;
+  final y = fy ?? m.fy;
+  if (f == null || y == null) return 'beam.refusal.grades';
+  if (model.designLoadKnm2 == null) return model.designLoadMissingKey ?? 'beam.refusal.loads';
+  return null;
+}
+
 /// Null when the project has no design load, or when a design load handed in
 /// beside the loads disagrees with them: the caller prints the reason instead
 /// of designing a beam on a number nobody gave.

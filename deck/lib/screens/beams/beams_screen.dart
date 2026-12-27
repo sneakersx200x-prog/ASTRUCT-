@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../engine/input/text/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -70,15 +71,26 @@ class _BeamsScreenState extends State<BeamsScreen> {
     if (_selected >= lines.length) _selected = 0;
     final BeamLine line = lines[_selected];
     final BeamLineDesign? design = designBeamLineWithLoads(model, line);
-    final String? refusal = design == null ? beamLineRefusal(model, line) : null;
+    final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
+    final String? refusal = refusalKey == null
+        ? null
+        : tr(refusalKey).replaceAll('{0}', _missingGrades(model)).replaceAll('{1}', '—');
 
     return DesignScreen(
       titleEn: 'Beams',
       subtitle: '${lines.length} ${tr('beam lines')} · ${tr('from the grid')}',
       statusWord: design == null ? tr('Not computed') : null,
       statusColor: design == null ? t.amber : null,
+      // A refused line shows the engine's reason where the drawing would be,
+      // and the card shrinks to it: a 190-point empty box with a dash in it
+      // reads as a hang, not as a refusal.
+      drawingHeight: design == null ? 54 : 190,
       drawing: design == null
-          ? Center(child: Text('—', style: ts(context, size: 22, color: t.faint)))
+          ? Text(
+              refusal ?? tr('Not computed'),
+              textAlign: TextAlign.center,
+              style: ts(context, size: 12.5, color: t.amber),
+            )
           : BeamSectionDrawing(
               widthMm: design.design.widthMm,
               depthMm: design.design.depthMm,
@@ -165,6 +177,11 @@ class _BeamsScreenState extends State<BeamsScreen> {
         ),
       ],
     );
+  }
+
+  String _missingGrades(BuildingModel model) {
+    final m = materialsReadiness(model.inputs);
+    return <String>[if (m.fcu == null) 'f_cu', if (m.fy == null) 'f_y'].join(' · ');
   }
 
   Widget _row(BuildContext context, AppTokens t, String label, double value, String unit) {

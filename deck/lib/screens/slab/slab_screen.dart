@@ -193,7 +193,7 @@ class _SlabScreenState extends State<SlabScreen> {
                             ),
                             if (r.state != Verification.definition)
                               Text(
-                                r.state.name.toUpperCase(),
+                                tr(r.state.label),
                                 style: ts(context, size: 9.5, color: _stateColor(t, r.state)),
                               ),
                           ],
