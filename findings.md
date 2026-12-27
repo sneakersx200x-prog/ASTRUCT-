@@ -1,0 +1,87 @@
+# Findings from the suite-reds triage
+
+Every entry is a fact found while clearing the red suite, with where it lives and
+what it costs. Entries marked **open** are waiting on a decision or on paper;
+entries marked **fixed** were closed by a commit on `fix/suite-reds-triage`.
+
+## The strip says the best thing, not the worst
+
+**open — screen.** `slab_screen` prints `WORKING` on the strip and on every panel
+row while the same page carries "Not computed: exposure class is not set, and 7
+more" and the deflection path is not computed at all. The reader sees the word
+first and the list second, so the page reads as finished when it is not. The
+rule that comes out of it: **the strip states the worst thing on the page, never
+the best.** A panel that carries its thickness but whose deflection was never
+checked is `PARTIAL`, not `WORKING`.
+
+Evidence: `test/slab_review_reason_test.dart` — the 140 mm case asks for
+`PARTIAL` and the page says `WORKING`; the 60 mm case asks for `REVIEW` and,
+once the fixture reaches the sheet, gets it.
+
+## A thickness fixture that never reached the sheet
+
+**fixed.** `slab_review_reason_test` wrote `'slab': {'thickness': 60}` into the
+project; the screen reads the thickness through
+`AppState.instance.setSlabThicknessMm`, so the fixture designed the panels at the
+app's own 140 and compared that 140 with itself. The test now sets it the way
+the app does and asserts the state landed before it asserts the result.
+
+## A guard that measured comments instead of code
+
+**fixed.** `thickness_citation_test` read whole files as text, so it tripped on
+the comment in `stair_deflection.dart` that explains why `6-2-1-2-2` is *not*
+the thickness clause — the guard reporting the note that agrees with it. It now
+strips `//`, `///` and `/* */` and reads code only.
+
+## Thickness ratios cite the bending-moments clause
+
+**open — engineering content, waiting on the print.** With the scan fixed, it
+finds `stair_engine.dart:471`, `:473` and `:475`: the span/40, span/35 and
+span/30 thickness ratios cite `6-2-1-2-2 on printed 6-4`. `6-2-1-2-1` is the
+minimum-thickness clause and `6-2-1-2-2` is the bending moments of the same
+page. Nobody has changed it: a citation is a claim about a page and needs the
+page.
+
+## Citations from the sheet are taken as verified
+
+**open.** `citation_status.dart` maps both `6-2-1-2-1` and `6-2-1-2-2` to
+`workbook`, which means any clause number that came out of the workbook passes
+as a source. A guard should record "needs verification" for those, not pass
+them.
+
+## A wait with no ceiling is a hang
+
+**fixed.** `charts_screen`'s eight-second timeout only called `setState`: it
+repainted "Designing the column groups..." for ever instead of leaving it. An
+isolate that hangs never returns a future to react to, so the ceiling now sits
+on the await itself and the room designs on this thread past it. **Every await
+on a long computation needs a ceiling and a defined behaviour past it.**
+
+## Units in Arabic prose
+
+**open — one batch, not fifty.** About fifty sentences in `l10n.dart` print
+`ك.ن` where the unit is `kN`. Units and symbols stay Latin (`kN`, `m`, `mm`,
+`Ø`, `fcu`); only the prose is Arabic. The batch has to convert all of them,
+refresh the Arabic goldens once, and land a test that fails if `ك.ن` appears in
+a sentence that reaches the reader.
+
+## A chip that leaves its strip
+
+**open — layout.** `wind_sheet_360_scale_test` shows the state chip's right edge
+past 360 px at a 3.0 scale: the chip does not shrink inside the strip and the
+title pays for it.
+
+## A test that passes and fails on the same code
+
+**open — flaky.** `cut_walls_test` reported five open walls at yaw 0.0 in one
+run and passed in the next, on unchanged code. A test that changes its answer
+teaches people to ignore red.
+
+## Reading one screenful as the whole page
+
+**fixed as a class.** A list builds only what it can see, so a test that reads
+one snapshot misses every row below the fold — and a test that scrolls deep
+misses the rows it scrolled past. `screenWords()` in `test/app_frame.dart`
+walks the page from the top, unions what it finds, and skips what the user
+cannot see (`Offstage`, a hidden `Visibility`, `Opacity(0)`). Fifteen reds
+across nine files were this, not the screens they were testing.

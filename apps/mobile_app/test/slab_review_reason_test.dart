@@ -29,10 +29,16 @@ void main() {
           'fy': 400,
           'cover': 20,
           'barDia': 10,
-          if (thickness != null) 'thickness': double.parse(thickness),
         },
       },
     );
+    // The thickness is the model's one number, not this module's own: the
+    // screen writes it through setSlabThicknessMm, and a fixture that writes
+    // 'slab': {'thickness': 60} into the project designs the panels at the
+    // app's 140 and then compares that 140 against itself.
+    if (thickness != null) {
+      AppState.instance.setSlabThicknessMm(double.parse(thickness));
+    }
     // The seven loads are his facts now: a project opens without them and the
     // panels refuse with a reason instead of designing on the app's numbers.
     enterLoads();
@@ -44,6 +50,16 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.pumpAndSettle();
+    // The state is checked before it is compared: a test that builds a state
+    // and does not confirm it landed compares a result with itself and passes.
+    if (thickness != null) {
+      final shown = (await screenWords(tester)).join('\n');
+      expect(
+        shown,
+        contains('t $thickness vs'),
+        reason: 'the $thickness mm fixture did not reach the sheet',
+      );
+    }
   }
 
   testWidgets('a slab under the thickness Eq 4-82 asks shows REVIEW and why', (
