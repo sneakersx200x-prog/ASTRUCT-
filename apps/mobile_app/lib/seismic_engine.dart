@@ -1572,7 +1572,10 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-4-2-6',
           page: 'p.126',
-          printed: 'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+          printed: pickText(
+            'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+            'The period must carry more than 90% of the participating mass',
+          ),
           message:
               'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
               'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.',
@@ -2101,10 +2104,17 @@ extension SeismicRun on SeismicActions {
         SeismicGate(
           clause: '8-8-2-2',
           page: 'p.151',
-          printed: 'غير مسموح أن يزيد المعامل θ عن 0.30',
-          message:
-              'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
-              'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.',
+          printed: pickText(
+            'غير مسموح أن يزيد المعامل θ عن 0.30',
+            'The factor θ may not exceed 0.30',
+          ),
+          message: pickText(
+            'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
+                'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.',
+            'θ = ${_n(thetaMax, 3)} > 0.30 - the structure is not permitted by '
+                'the code. It needs strengthening or a redesign, and no '
+                'seismic force is handed over from this state.',
+          ),
         ),
       );
       return stop(SeismicStatus.refused);

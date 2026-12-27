@@ -302,7 +302,9 @@ void main() {
       final r = SeismicActions.run(cairo(drift: driftFor(0.34)));
       expect(r.status, SeismicStatus.refused);
       expect(r.values, isNull);
-      expect(r.gates.single.message, contains('غير مسموح'));
+      // The engine hands over both languages now; the test runs in English,
+      // so it reads the English half. The Arabic half is the guard's business.
+      expect(r.gates.single.message, contains('not permitted'));
     });
 
     test('theta is per storey, and the worst one governs the factor', () {
