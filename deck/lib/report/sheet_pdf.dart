@@ -12,6 +12,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'drawing_palette.dart';
+import 'arabic_shape.dart';
 import 'report_fonts.dart';
 import 'shop_sheet.dart';
 
@@ -138,16 +139,35 @@ double _sin(double a) => math.sin(a);
 /// A word is a widget and not a canvas call: the font the deck bundles is a
 /// widget font, and a canvas needs a font bound to the document. Placing the
 /// text as a widget keeps one font path for the whole report.
+
+/// True when the string carries an Arabic letter, in either its base block or
+/// its presentation forms.
+bool _hasArabic(String s) => s.runes.any(
+      (r) => (r >= 0x0600 && r <= 0x06FF) || (r >= 0xFE70 && r <= 0xFEFF),
+    );
+
+/// True when the string still holds base Arabic letters, which is the only
+/// case that needs shaping: a line already in presentation forms is in them.
+bool _unshaped(String s) => s.runes.any((r) => r >= 0x0600 && r <= 0x06FF);
+
 List<pw.Widget> _labels(ShopSheet sheet, ReportFonts fonts, PdfColor ink) {
   const mm = PdfPageFormat.mm;
   final out = <pw.Widget>[];
   for (final e in sheet.entities) {
     if (e is! ShopText) continue;
     final size = e.heightMm * mm;
+    // The flag is what the sheet's writer set; a string that carries Arabic
+    // letters is Arabic whether the flag was set or not, and the face and the
+    // shaping both follow the letters rather than the flag.
+    final arabic = e.arabic || _hasArabic(e.text);
+    // Stored letters, not presentation forms: the writer is not consistent
+    // about shaping before it hands the string over, so the page shapes the
+    // one it can still recognise and leaves a shaped line alone.
+    final body = _unshaped(e.text) ? shapeArabic(e.text) : e.text;
     // The width a face will take is not measured here: an estimate of 0.55 of
     // the height per character is what the sheet's own wrapping uses, and the
     // two agreeing matters more than either being exact.
-    final width = e.text.length * e.heightMm * 0.55 * mm;
+    final width = body.length * e.heightMm * 0.55 * mm;
     final left = switch (e.align) {
       ShopAlign.left => e.x * mm,
       ShopAlign.centre => e.x * mm - width / 2,
@@ -162,7 +182,7 @@ List<pw.Widget> _labels(ShopSheet sheet, ReportFonts fonts, PdfColor ink) {
         child: pw.SizedBox(
           width: width + 1,
           child: pw.Text(
-            e.text,
+            body,
             textAlign: switch (e.align) {
               ShopAlign.left => pw.TextAlign.left,
               ShopAlign.centre => pw.TextAlign.center,
@@ -172,11 +192,15 @@ List<pw.Widget> _labels(ShopSheet sheet, ReportFonts fonts, PdfColor ink) {
               // An Arabic note prints in the Arabic face, and the string is
               // already shaped and in visual order: shaping it again here would
               // join letters that a line break already separated.
-              font: e.arabic
+              font: arabic
                   ? fonts.arabic
                   : (e.bold ? fonts.bold : fonts.latin),
               fontSize: size,
               color: ink,
+              // One string can hold both scripts: a Latin value beside an
+              // Arabic label. The face above draws its own script and prints
+              // the other as a solid box unless the other faces sit behind it.
+              fontFallback: [fonts.latin, fonts.arabic, fonts.bold],
             ),
           ),
         ),

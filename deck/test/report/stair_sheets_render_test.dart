@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:astruct/report/report_fonts.dart';
@@ -28,21 +29,40 @@ void main() {
     final d = stairSheetDataForTheSet();
     final fonts = await ReportFonts.load();
     final sheets = <String, ShopSheet>{
-      'S-01': stairSheet01(d: d, block: stairSetBlock, notes: stairSetNotes),
-      'S-02': stairSheet02(d: d, block: stairSetBlock, notes: stairSetNotes),
-      'S-03': stairSheet03(d: d, block: stairSetBlock, notes: stairSetNotes),
-      'S-04': stairSheet04(d: d, block: stairSetBlock, notes: stairSetNotes),
-      'S-05': stairSheet05(d: d, block: stairSetBlock, notes: stairSetNotes),
-      'S-06': stairSheet06(d: d, block: stairSetBlock, siteNotes: stairSetNotes),
+      'S-01': stairSheet01(d: d, block: stairBlockFor('S-01'), notes: stairSetNotes),
+      'S-02': stairSheet02(d: d, block: stairBlockFor('S-02'), notes: stairSetNotes),
+      'S-03': stairSheet03(d: d, block: stairBlockFor('S-03'), notes: stairSetNotes),
+      'S-04': stairSheet04(d: d, block: stairBlockFor('S-04'), notes: stairSetNotes),
+      'S-05': stairSheet05(d: d, block: stairBlockFor('S-05'), notes: stairSetNotes),
+      'S-06': stairSheet06(d: d, block: stairBlockFor('S-06'), siteNotes: stairSetNotes),
     };
+    final fallbacks = <String>[];
     Directory('build/sheets').createSync(recursive: true);
     for (final e in sheets.entries) {
       // ignore: avoid_print
       print('${e.key} faults=${e.value.faults.length} ink=${e.value.inkFraction}');
       expect(e.value.entities, isNotEmpty, reason: '${e.key} drew nothing');
-      final doc = pw.Document();
-      doc.addPage(shopSheetPage(sheet: e.value, fonts: fonts));
-      File('build/sheets/${e.key}.pdf').writeAsBytesSync(await doc.save());
+      final captured = <String>[];
+      await runZoned(() async {
+        final doc = pw.Document();
+        doc.addPage(shopSheetPage(sheet: e.value, fonts: fonts));
+        File('build/sheets/${e.key}.pdf').writeAsBytesSync(await doc.save());
+      }, zoneSpecification: ZoneSpecification(
+        print: (self, parent, zone, line) => captured.add(line),
+      ));
+      // A glyph the face cannot draw is not a warning: the package fills its
+      // place with a solid box, and the sheet goes to the client with a black
+      // bar where a word was. The guard is the absence of the fallback message,
+      // not the presence of the fonts: the fonts loaded fine when every glyph
+      // on the page was a box.
+      fallbacks.addAll(captured.where((l) => l.contains('Unable to find a font')));
     }
+    expect(
+      fallbacks,
+      isEmpty,
+      reason: 'a glyph the face cannot draw is printed as a solid box, and the '
+          'sheet ships with a black bar where a word was: ${fallbacks.length} '
+          'fallback(s), first: ${fallbacks.isEmpty ? '' : fallbacks.first}',
+    );
   });
 }

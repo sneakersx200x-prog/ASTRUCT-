@@ -86,6 +86,21 @@ const ShopTitleBlock stairSetBlock = ShopTitleBlock(
   date: '2026-12-28',
 );
 
+/// The same block for a given sheet number. One block shared by six sheets
+/// printed S-01 on all of them; the number is the one field a set must not
+/// share.
+ShopTitleBlock stairBlockFor(String sheetNo) => ShopTitleBlock(
+      project: stairSetBlock.project,
+      client: stairSetBlock.client,
+      consultant: stairSetBlock.consultant,
+      title: stairSetBlock.title,
+      subtitle: stairSetBlock.subtitle,
+      scale: stairSetBlock.scale,
+      sheetNo: sheetNo,
+      revision: stairSetBlock.revision,
+      date: stairSetBlock.date,
+    );
+
 const List<String> stairSetNotes = <String>[
   'All dimensions in millimetres unless noted otherwise.',
   'Concrete grade and steel grade as stated in the STAIR DATA table.',
