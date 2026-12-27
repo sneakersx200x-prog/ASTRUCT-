@@ -19,6 +19,7 @@ import 'frame_painter.dart';
 import 'frame_solver.dart';
 import 'influence_line.dart';
 import 'influence_painters.dart';
+import '../../l10n.dart';
 
 class BuildingFrameView extends StatefulWidget {
   const BuildingFrameView({
@@ -79,7 +80,11 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
           Text(
             'مفيش مشروع مفتوح، فمفيش مبنى أقرأ منه المناسيب والبحور. '
             'افتح مشروع أو اكتب أبعاده من شاشة المشروع، والشاشة تقرا منه.',
-            style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.6),
+            style: TextStyle(
+              color: p.textSecondary,
+              fontSize: 12,
+              height: lineHeight(1.6),
+            ),
           ),
         ],
       ),
@@ -309,7 +314,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 10,
-                height: 1.5,
+                height: lineHeight(1.5),
               ),
             ),
           ]),

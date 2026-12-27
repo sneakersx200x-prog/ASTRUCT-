@@ -183,7 +183,7 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
     measured:
         'not applicable: the frame analysis this screen designs on takes the '
         'gross section, and no effective stiffness is applied',
-    source: 'cl 6-8-1-3, p.6-80, naming 6-1-ي',
+    source: 'cl 6-8-1-3, p.6-80, naming 6-1-7',
     verdict: ColumnSeismicVerdict.notApplicable,
   ),
 ];

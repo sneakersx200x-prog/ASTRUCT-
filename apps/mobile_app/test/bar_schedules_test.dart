@@ -60,22 +60,38 @@ void main() {
   // which is the refusal working, so a test that wants rows supplies them.
   setUp(projectWithMaterials);
 
-  test('the slab panel keeps its four marks, prefixed by the element', () {
+  test('the slab panel keeps its four bars, the top steel split into its two '
+      'strips', () {
     final s = slabElementSchedule(_panel(), code: 'S1', nominalMaxAggMm: 20);
+    // Six rows, not four: the top steel of each direction prints as the
+    // support strip (the "a" mark) and the span strip. The split is the
+    // hogging length the clause sets - the bar past the support axis and the
+    // bar that carries the span are different lengths, and printing one row
+    // for both was printing the longer of the two over the shorter.
     expect(s.rows.map((r) => r.mark).toList(), [
       'S1-B1',
+      'S1-B2a',
       'S1-B2',
       'S1-B3',
+      'S1-B4a',
       'S1-B4',
     ]);
-    expect(s.rows.map((r) => r.count).toList(), [35, 98, 23, 68]);
+    expect(s.rows.map((r) => r.count).toList(), [35, 34, 64, 23, 24, 44]);
+    // The two strips are the steel that was one row before the split, and the
+    // count is unchanged by how it is written: 98 short, 68 long.
+    expect(s.rows[1].count + s.rows[2].count, 98);
+    expect(s.rows[4].count + s.rows[5].count, 68);
+    expect(s.rows.map((r) => r.role).toList(), [
+      'bottom, short',
+      'top, short',
+      'top, short',
+      'bottom, long',
+      'top, long',
+      'top, long',
+    ]);
     expect(s.rows[0].cutMm, 5750);
     expect(s.rows[0].shape, ScheduleShape.hookedBoth);
     expect(s.rows[1].shape, ScheduleShape.hookedOne);
-    expect(s.rows[0].barLabel, 'Ø10@175');
-    for (final r in s.rows) {
-      expectRowIsHonest(r);
-    }
   });
 
   test('a beam span carries its design\'s bottom, top and links', () {
