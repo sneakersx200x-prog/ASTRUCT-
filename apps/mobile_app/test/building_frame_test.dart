@@ -16,12 +16,25 @@ void main() {
   // The engines read the project's grades, and this test designs a column and a
   // beam through them: the project holds the 30/400 the assertions below name,
   // so the sections are the engines' own and not the model's placeholder.
-  setUpAll(() {
+  // setUp, not setUpAll: the suite's flutter_test_config registers a setUp that
+  // resets the app state before every test, so a project built in setUpAll is
+  // gone by the time the first test runs. Every test in this file was reading a
+  // null project - the app's default 5 floors at 3.1 m with no grades - while
+  // comparing against a 3-floor 3.0 m config it built by hand.
+  setUp(() {
     final p = AppState.instance.startProjectIfNone('building frame');
+    AppState.instance.project = p;
     p.setValue('slab', 'fcu', 30.0);
     p.setValue('slab', 'fy', 400.0);
+    // The frame reads the project's own model, so the project is written to the
+    // building the assertions are about.
+    p.setValue('model', 'xSpans', <double>[5, 5, 5]);
+    p.setValue('model', 'ySpans', <double>[6, 6]);
+    p.setValue('model', 'floors', 3);
+    p.setValue('model', 'storeyHeightM', 3.0);
+    p.setValue('model', 'storeyHeights', <double>[3.0, 3.0, 3.0]);
   });
-  tearDownAll(() => AppState.instance.project = null);
+  tearDown(() => AppState.instance.project = null);
 
   final building = BuildingModel(
     xSpans: const [5, 5, 5],
