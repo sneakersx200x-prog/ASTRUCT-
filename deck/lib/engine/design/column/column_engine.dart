@@ -308,30 +308,26 @@ class ColumnsConfig {
   ///
   ///   A_req = P_u / (k1 f_cu + rho_trial (k2 f_y - k1 f_cu))
   ///
-  /// NO SOURCE IS RECORDED FOR ANY OF THEM. That is a defect in its own right:
-  /// they decide the section of every column in the building, and nobody can say
-  /// which sheet cell they came from or which clause, if any, stands behind them.
+  /// Where they come from, read off the workbook (b501q): the sheet's own named
+  /// cells c_k1 = 0.35, c_k2 = 0.67 and c_rho_t = 0.012 on the «جداول Tables»
+  /// sheet at C38, C39 and C44, and the sheet's Columns formula reads the same
+  /// three by those names. So the defaults are the sheet's, and the sizing gap
+  /// between this engine and the sheet is not in these numbers.
   ///
-  /// What the numbers say about k1 in particular: on the sheet's own reactions
-  /// (workbookDesign) k1 = 0.35 gives 36.71 m3 of concrete over the twelve
-  /// columns, and the sheet's own total is 47.73 m3. k1 = 0.20 gives 47.49 m3,
-  /// within half a per cent, and its largest side is 600 against the sheet's
-  /// 550. None of the config's other knobs - seismic, brace state, fire period,
-  /// the moment coefficients, the minimum dimension - moves the concrete total
-  /// at all, so the gap is this coefficient and not those defaults.
-  ///
-  /// It is NOT changed here. A sheet that sizes on a service load, or on a
-  /// coefficient the code does not print, is a reference and not a source: the
-  /// sizing cell has to be read before either number is adopted, and until then
-  /// 0.35 stays and this comment is the record that it is unsourced.
+  /// That was checked the hard way: on the sheet's own reactions k1 = 0.35 gives
+  /// 36.71 m3 of concrete where the sheet's row 6 prints 48.54, and k1 = 0.20
+  /// happens to land near the sheet's total - which looked like a coefficient
+  /// error and is not one. The gap is the chain after this line: the sheet sizes
+  /// on T*U with U the moment factor, runs three passes with an averaging step
+  /// this engine does not have, and takes the running maximum upward through the
+  /// group stack.
   final double k1;
 
-  /// k2, the steel term's coefficient. Unsourced, like [k1]: see above.
+  /// k2, the steel term's coefficient: c_k2 = 0.67, «جداول Tables» C39.
   final double k2;
 
-  /// The trial steel ratio the sizing formula assumes, 1.2 %. Unsourced, and it
-  /// moves the answer in the opposite direction to [k1]: at 2.0 % the concrete
-  /// total falls to 31.91 m3 on the same reactions.
+  /// The trial steel ratio the sizing formula assumes: c_rho_t = 0.012,
+  /// «جداول Tables» C44. 1.2 %.
   final double rhoTrial;
   final double areaRatio;
   final double deadFactor;
