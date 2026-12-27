@@ -123,14 +123,14 @@ class SeismicInput {
     this.place,
     this.agG,
     this.spectralType,
-    this.nearMediterraneanCoast = false,
-    this.southOfSafagaWithin40Km = false,
+    this.nearMediterraneanCoast,
+    this.southOfSafagaWithin40Km,
     this.soil,
     this.importance,
     this.use,
     this.system,
     this.ductility,
-    this.flatSlabInSystem = false,
+    this.flatSlabInSystem,
     this.storeys = const [],
     this.planLengthM,
     this.planWidthM,
@@ -139,12 +139,12 @@ class SeismicInput {
     this.periodSource = PeriodSource.codeFormula,
     this.analysisPeriodS,
     this.participatingMassRatio,
-    this.baseIsolated = false,
     this.frictionCoefficient,
     this.requiredOverturningFactor,
     this.requiredSlidingFactor,
     this.separateModels = false,
-    this.driftLimitFixedElements = false,
+    this.driftLimitFixedElements,
+    this.baseIsolated = false,
   });
 
   /// A place the table (8-2-b) p.119 names. Null with [agG] null is a stop.
@@ -155,8 +155,8 @@ class SeismicInput {
   final double? agG;
 
   final SpectralType? spectralType;
-  final bool nearMediterraneanCoast;
-  final bool southOfSafagaWithin40Km;
+  final bool? nearMediterraneanCoast;
+  final bool? southOfSafagaWithin40Km;
   final SoilClass? soil;
   final ImportanceGroup? importance;
   final BuildingUse? use;
@@ -165,7 +165,7 @@ class SeismicInput {
 
   /// A flat slab inside a frame of adequate ductility is refused by 6-8-2-3
   /// p.6-86: "not permitted", not "less preferred".
-  final bool flatSlabInSystem;
+  final bool? flatSlabInSystem;
 
   final List<SeismicStorey> storeys;
 
@@ -192,7 +192,6 @@ class SeismicInput {
 
   /// Clause 8-4-2-5 item 3 p.126: the design spectrum is not sufficient for a
   /// base-isolated or damped structure.
-  final bool baseIsolated;
 
   /// Sliding: the friction coefficient between the base and the soil. The code
   /// asks for the check (8-8-2-4 p.151) and does not print a value.
@@ -210,7 +209,11 @@ class SeismicInput {
 
   /// Clause 8-8-3-2 p.154: 0.010 h for structures whose non-structural
   /// elements are fixed so they cannot interact, 0.0075 h otherwise.
-  final bool driftLimitFixedElements;
+  final bool? driftLimitFixedElements;
+
+  /// Base-isolated structures. Read by the vertical-case table; the analysis of
+  /// an isolated base is not built, so the flag refuses rather than designs.
+  final bool baseIsolated;
 }
 
 /// A gate: a limit the chapter states, the clause and page that state it, and

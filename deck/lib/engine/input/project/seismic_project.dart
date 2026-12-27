@@ -80,14 +80,14 @@ SeismicInput? decodeSeismicInput(String? raw) {
     place: _s(m['place']),
     agG: _d(m['ag']),
     spectralType: _enumOf(SpectralType.values, m['type']),
-    nearMediterraneanCoast: _b(m['coast']) ?? false,
-    southOfSafagaWithin40Km: _b(m['safaga']) ?? false,
+    nearMediterraneanCoast: _b(m['coast']),
+    southOfSafagaWithin40Km: _b(m['safaga']),
     soil: _enumOf(SoilClass.values, m['soil']),
     importance: _enumOf(ImportanceGroup.values, m['importance']),
     use: _enumOf(BuildingUse.values, m['use']),
     system: _enumOf(StructuralSystem.values, m['system']),
     ductility: _enumOf(DuctilityLevel.values, m['ductility']),
-    flatSlabInSystem: _b(m['flatSlab']) ?? false,
+    flatSlabInSystem: _b(m['flatSlab']),
     storeys: [
       for (final row in (m['storeys'] as List? ?? const []))
         if (row is List && row.length >= 3)
@@ -109,6 +109,6 @@ SeismicInput? decodeSeismicInput(String? raw) {
     frictionCoefficient: _d(m['friction']),
     requiredOverturningFactor: _d(m['reqOverturning']),
     requiredSlidingFactor: _d(m['reqSliding']),
-    driftLimitFixedElements: _b(m['driftFixed']) ?? false,
+    driftLimitFixedElements: _b(m['driftFixed']),
   );
 }

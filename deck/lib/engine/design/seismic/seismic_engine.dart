@@ -326,6 +326,7 @@ enum VerticalCase {
 
   /// Base-isolated structures.
   baseIsolated,
+
 }
 
 /// What 8-7-3-5-2 says about one building, and why.
@@ -950,6 +951,23 @@ extension SeismicRun on SeismicActions {
     }
 
     need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123');
+    // The four flags below decide numbers and permissions, so "not entered" is a
+    // question, not a «no»: a project that never stated the coast is not a
+    // project inland, and a system that was never asked about a flat slab is not
+    // a system without one.
+    // English here on purpose: lib/engine carries no new Arabic (the guard
+    // stops it), so the text the screen shows comes from its own dictionary.
+    need(i.southOfSafagaWithin40Km != null,
+        'site within 40 km south of Safaga (raises a_g to a floor of 0.15)', '8-4-2-1-4', 'p.120');
+    need(i.nearMediterraneanCoast != null,
+        'site near the Mediterranean coast (adds type-2 spectrum to the comparison)',
+        '8-4-2-1', 'p.120');
+    need(i.flatSlabInSystem != null,
+        'flat slab in the system (turns on the 6-8-2-3 refusal for adequate ductility)',
+        '6-8-2-3', 'p.6-86');
+    need(i.driftLimitFixedElements != null,
+        'non-structural elements fixed so they cannot interact (drift limit 0.0075 or 0.010)',
+        '8-8-3-2', 'p.154');
     need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
     need(i.importance != null, 'مجموعة الأهمية', 'table 8-9', 'p.149');
     need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
@@ -1115,7 +1133,7 @@ extension SeismicRun on SeismicActions {
     // 8-4-2-1-4 p.120: the Red Sea coast south of Safaga, within 40 km, is
     // designed for a_g not less than 0.15 g - a floor over the city table.
     var agFloored = false;
-    if (i.southOfSafagaWithin40Km && ag < 0.15) {
+    if (i.southOfSafagaWithin40Km == true && ag < 0.15) {
       ag = 0.15;
       agFloored = true;
     }
@@ -1153,7 +1171,7 @@ extension SeismicRun on SeismicActions {
 
     // 6-8-2-3 p.6-86: a flat slab inside a frame of adequate ductility is not
     // permitted, which is a refusal and not a preference.
-    if (i.flatSlabInSystem && i.ductility == DuctilityLevel.adequate) {
+    if (i.flatSlabInSystem == true && i.ductility == DuctilityLevel.adequate) {
       gates.add(
         const SeismicGate(
           clause: '6-8-2-3',
@@ -1231,7 +1249,7 @@ extension SeismicRun on SeismicActions {
       r: r,
     );
     double? altSd;
-    if (i.nearMediterraneanCoast) {
+    if (i.nearMediterraneanCoast == true) {
       final other = type == SpectralType.type1
           ? SpectralType.type2
           : SpectralType.type1;
@@ -1491,7 +1509,7 @@ extension SeismicRun on SeismicActions {
     // 10 — the drift limit, 8-8-3-2 p.154: d_r nu ≤ 0.0075 h, or 0.010 h for
     // elements fixed so they cannot interact. nu is the same importance group
     // as gamma_I (table 8-10 p.154).
-    final driftLimitRatio = i.driftLimitFixedElements ? 0.010 : 0.0075;
+    final driftLimitRatio = i.driftLimitFixedElements == true ? 0.010 : 0.0075;
     var worstDrift = 0.0;
     var worstHeight = 0.0;
     for (var k = 0; k < i.storeys.length; k++) {
