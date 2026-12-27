@@ -102,6 +102,24 @@ void main() {
     }
   });
 
+  test('on A3 landscape the views print at the scales the sheet wants', () {
+    // 420 x 297 mm landscape less the shell's margins: what the A3 drawing page
+    // will hand the layout once the shell takes its page format as a parameter.
+    // This is the test that says the scales came back, not the eye.
+    const mm = 2.834645669;
+    final layout = StairSheetLayout.choose(
+      sheets,
+      maxWidth: 400 * mm,
+      maxHeight: 200 * mm,
+    );
+    expect(
+      [for (final v in layout.views) v.denominator],
+      [20, 25, 10],
+      reason: 'A3 must carry the side view at 1:20, the plan at 1:25 and the '
+          'detail at 1:10 - a coarser one means the page still cannot hold it',
+    );
+  });
+
   test('a view that cannot fit refuses by name instead of shrinking', () {
     // The guard has to bite: 20 pt wide is narrower than any drafting scale
     // allows for a 5 m stair, and the sheet must say so rather than print the
