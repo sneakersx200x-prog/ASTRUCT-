@@ -1,5 +1,25 @@
 # Findings from the suite-reds triage
 
+## The rule this file keeps finding
+
+**A word, a state or a number that says something has to prove it in the same
+place, or it may not say it.** Four shapes of the same defect turned up in one
+day:
+
+1. **A flag that says fine without a check** - `citation_status.dart` marks any
+   clause that came out of the workbook as verified, so `6-2-1-2-2` passes as a
+   source for the thickness.
+2. **A state that says working without the work** - the slab strip printed
+   `WORKING` over seven unset inputs and a deflection path that was never
+   computed.
+3. **A word that says incomplete without the reason** - `PARTIAL` on its own
+   sends the reader hunting for what is missing.
+4. **A number that appears without its inputs** - an `L/t`, a `w_k`, a `sigma_s`
+   printed without the `f_cu`, `f_y` or span it came from is not a number, it is
+   a guess with a decimal point.
+
+Each entry below is one instance, with where it lives and what it costs.
+
 Every entry is a fact found while clearing the red suite, with where it lives and
 what it costs. Entries marked **open** are waiting on a decision or on paper;
 entries marked **fixed** were closed by a commit on `fix/suite-reds-triage`.
