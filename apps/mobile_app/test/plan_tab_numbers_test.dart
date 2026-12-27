@@ -93,8 +93,17 @@ void main() {
   }
 
   Future<void> scrollToSurface(WidgetTester tester) async {
+    // The scaffold's own list, not the first Scrollable on the page: the first
+    // one is the tab strip, and dragging that scrolls nothing - the surface was
+    // never reached and every row on it read as missing.
+    final page = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     for (var i = 0; i < 14 && find.byType(PlanEditor).evaluate().isEmpty; i++) {
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.drag(page, const Offset(0, -400));
       await tester.pumpAndSettle();
     }
     await tester.ensureVisible(find.byType(PlanEditor));
@@ -122,9 +131,12 @@ void main() {
     // The sheet builds what it shows: the label sits below the column rows.
     await scrollToSurface(tester);
     final sentence = tributarySentence(m, m.columns);
+    // The page, read the whole way down: the label sits below the column rows
+    // and a list builds only what it can see.
+    final words = (await screenWords(tester)).join('\n');
     expect(m.planAreaM2, closeTo(48, 1e-9));
     expect(sentence, contains('48.00 m²'));
-    expect(find.text(sentence), findsOneWidget);
+    expect(words, contains(sentence));
   });
 
   testWidgets('a column row prints that column\'s area and its base load', (
@@ -137,13 +149,15 @@ void main() {
     final c = m.columns.first;
     // The corner column of a 4 by 3 bay carries a quarter of one bay.
     expect(c.tributaryM2, closeTo(3.0, 1e-9));
+    final rowWords = (await screenWords(tester)).join('\n');
     expect(
-      find.textContaining('${c.tributaryM2.toStringAsFixed(2)} m²'),
-      findsWidgets,
+      rowWords,
+      contains('${c.tributaryM2.toStringAsFixed(2)} m²'),
+      reason: 'the area of ${c.id} is on its row',
     );
     expect(
-      find.text(m.loadAtBaseOn(c)!.toStringAsFixed(1)),
-      findsWidgets,
+      rowWords,
+      contains(m.loadAtBaseOn(c)!.toStringAsFixed(1)),
       reason: 'the base load of ${c.id} is on its row',
     );
   });
