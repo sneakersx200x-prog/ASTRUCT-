@@ -8,6 +8,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/design/slab/two_way_from_model.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/loads/loads_inputs.dart';
@@ -97,6 +98,51 @@ void main() {
     expect(edge.continuousEdgeCount, 3);
     // Middle: panels on all four sides.
     expect(middle.continuousEdgeCount, 4);
+  });
+
+  test('a bay twice as long as it is wide is designed one-way', () {
+    // 3.00 x 8.00 m: L/S = 2.67, so the two-way tables do not apply and the
+    // panel is designed on its short side as a one-metre strip.
+    final model = BuildingModel(
+      xSpans: const <double>[3, 3],
+      ySpans: const <double>[8, 8],
+      floors: 5,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.16,
+      loads: _model().loads,
+    );
+    final two = twoWayPanelFromModel(model, i: 0, j: 0, fcu: 30, fy: 400);
+    expect(two == null || !two.twoWay, isTrue,
+        reason: 'a 3.00 x 8.00 bay is not a two-way panel');
+    final one = oneWayPanelFromModel(model, i: 0, j: 0, fcu: 30, fy: 400)!;
+    expect(one.applicable, isTrue);
+    expect(one.asPos, greaterThan(0));
+    expect(one.asMinPerMetreMm2, greaterThan(0));
+  });
+
+  test('the one-way steel moves with the live load too', () {
+    final light = BuildingModel(
+      xSpans: const <double>[3, 3],
+      ySpans: const <double>[8, 8],
+      floors: 5,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.16,
+      loads: _model(live: 2.0).loads,
+    );
+    final heavy = BuildingModel(
+      xSpans: const <double>[3, 3],
+      ySpans: const <double>[8, 8],
+      floors: 5,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.16,
+      loads: _model(live: 6.0).loads,
+    );
+    final a = oneWayPanelFromModel(light, i: 0, j: 0, fcu: 30, fy: 400)!;
+    final b = oneWayPanelFromModel(heavy, i: 0, j: 0, fcu: 30, fy: 400)!;
+    expect(b.mPos, greaterThan(a.mPos));
   });
 
 }

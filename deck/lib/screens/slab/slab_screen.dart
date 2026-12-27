@@ -124,6 +124,21 @@ class _SlabScreenState extends State<SlabScreen> {
             coverMm: inputs.cover,
             barMm: inputs.barDiameter,
           );
+    // A bay longer than twice its short side is designed one-way, on the short
+    // side: the two-way tables do not apply to it, and the one-way panel is the
+    // clause's own route.
+    final bool oneWay = panel == null || !panel.twoWay;
+    final PanelResult? oneWayPanel = oneWay && widget.model != null && inputs != null
+        ? oneWayPanelFromModel(
+            widget.model!,
+            i: 0,
+            j: 0,
+            fcu: inputs.fcu,
+            fy: inputs.fy,
+            coverMm: inputs.cover,
+            barMm: inputs.barDiameter,
+          )
+        : null;
     final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -227,11 +242,42 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
         const SizedBox(height: 18),
         SectionCard(
-          title: tr('Two-way steel'),
-          subtitle: panel == null
+          title: oneWay ? tr('One-way steel') : tr('Two-way steel'),
+          subtitle: (oneWay ? oneWayPanel : panel) == null
               ? tr('Not computed')
               : tr('the first bay, with the load the project carries'),
-          child: panel == null
+          child: oneWay
+              ? (oneWayPanel == null
+                  ? Text(
+                      '${tr('Not computed')} — ${tr('missing')}: '
+                      '${widget.model == null ? tr('the building and its loads') : tr('the grades')}',
+                      style: ts(context, size: 12.5, color: t.amber),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (final (String, double) row in <(String, double)>[
+                          ('Bottom, short span', oneWayPanel.asPos),
+                          ('Top, short span', oneWayPanel.asNeg),
+                          ('Minimum per metre', oneWayPanel.asMinPerMetreMm2),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(tr(row.$1), style: ts(context, size: 13)),
+                                ),
+                                Text(
+                                  '${row.$2.toStringAsFixed(0)} mm²/m',
+                                  style: ts(context, size: 14, weight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ))
+              : panel == null
               ? Text(
                   '${tr('Not computed')} — ${tr('missing')}: '
                   '${widget.model == null ? tr('the building and its loads') : tr('the grades')}',
