@@ -26,6 +26,7 @@ import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
 import '../../results/slab_thickness_verdict.dart';
 import '../../input/tools/slab_two_way_tables.dart';
+import '../../input/tools/bar_spacing.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
 ///
@@ -339,7 +340,8 @@ SlabBarChoice chooseBar(double requiredMm2) {
         requiredMm2: requiredMm2,
         maxProvidedMm2: mostProvided,
       );
-    final spacing = (1000 * area / requiredMm2 / 25).floorToDouble() * 25;
+    // 25 mm: the slab schedule's grid.
+    final spacing = roundDownToGrid(1000 * area / requiredMm2, BarGrid.setout25);
     if (spacing < kSlabMinSpacingMm) continue;
     final s = math.min(spacing, kSlabMaxSpacingMm);
     return SlabBarChoice(

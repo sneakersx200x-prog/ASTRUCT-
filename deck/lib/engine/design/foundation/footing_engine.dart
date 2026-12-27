@@ -14,6 +14,7 @@ import '../../input/tools/development_length.dart';
 import 'dart:math' as math;
 
 import '../../input/tools/k_limits.dart';
+import '../../input/tools/bar_spacing.dart';
 
 enum FootingType {
   interior(1),
@@ -562,7 +563,9 @@ class FootingResult {
     final perM = steelMm2 / (widthMm / 1000);
     final area = math.pi * footingBarMm * footingBarMm / 4;
     if (perM <= 0) return fallback;
-    return math.max(25, (area * 1000 / perM / 5).floor() * 5).toDouble();
+    // 5 mm: the footing engine's own grid, named here rather than rounded
+    // inline, and floored at 25 mm for the band.
+    return math.max(25.0, roundDownToGrid(area * 1000 / perM, BarGrid.practice5));
   }
 
   int _bandCount(double steelMm2, double widthMm, double fallback) {

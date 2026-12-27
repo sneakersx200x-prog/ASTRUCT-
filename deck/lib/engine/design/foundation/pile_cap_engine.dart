@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../input/text/l10n.dart';
+import '../../input/tools/bar_spacing.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
@@ -633,7 +634,8 @@ class PileCapDesign {
   /// The spacing that provides [requiredMm2] with [dia], at or under 250 mm,
   /// rounded down to 25 mm and never tighter than 100 mm.
   double _topSpacing(double requiredMm2, double dia) {
-    final s = (1000 * _barArea(dia) / requiredMm2 / 25).floorToDouble() * 25;
+    // 25 mm: the cap schedule's grid.
+    final s = roundDownToGrid(1000 * _barArea(dia) / requiredMm2, BarGrid.setout25);
     return s.clamp(100.0, 250.0);
   }
 

@@ -37,6 +37,7 @@ import './stair_engine.dart';
 import './stair_shear.dart';
 import './stair_space.dart';
 import '../../input/text/l10n.dart';
+import '../../input/tools/bar_spacing.dart';
 
 /// One bar mark: what is cut, how many, and where it sits.
 class StairBarMark {
@@ -2703,7 +2704,8 @@ class StairDetailer {
     if (asRequired <= 0) return capMm;
     final area = math.pi * diaMm * diaMm / 4;
     final exact = 1000 * area / asRequired;
-    final stepped = (exact / 5).floor() * 5.0;
+    // 5 mm: the detailing's own grid for the secondary marks.
+    final stepped = roundDownToGrid(exact, BarGrid.practice5);
     return math.min(capMm, math.max(50.0, stepped));
   }
 
