@@ -52,3 +52,13 @@ guards enforce the rule: `test/l10n/reference_digits_guard_test.dart` fails on a
 reference in Arabic-Indic digits (baseline empty - no debt left) and on a
 reference that is not isolated (`reference_isolation_baseline.txt`, 547 lines,
 the dictionary's inline refs, to be wrapped and the baseline emptied).
+
+## A digit conversion ships with its isolation, in the same change
+
+Converting Arabic-Indic digits to Latin without isolating them does not fix the
+line, it moves the defect: Arabic-Indic digits keep their dash in an Arabic
+line, Latin digits flip it (`4-8` prints as `8-4`). So a conversion and the
+`\u2066…\u2069` that makes it safe are one change, never two - and when the
+number comes out of an engine as a finished line, the isolate belongs inside
+the engine, not in the screen that prints it. `test/l10n/dash_order_render_test.dart`
+is the picture that settled it; run it with `--tags diagnostic --run-skipped`.
