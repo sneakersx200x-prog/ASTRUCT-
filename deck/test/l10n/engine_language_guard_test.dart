@@ -15,6 +15,7 @@ void main() {
     final Set<String> baseline = File('test/l10n/engine_arabic_baseline.txt')
         .readAsLinesSync()
         .where((String l) => l.trim().isNotEmpty)
+        .map((String l) => l.trim())
         .toSet();
     final List<String> fresh = <String>[];
     for (final FileSystemEntity e in Directory('lib/engine').listSync(recursive: true)) {
@@ -22,10 +23,10 @@ void main() {
       if (e.path.endsWith('input/text/l10n.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
-        if (lines[i].trimLeft().startsWith('//')) continue;
-        if (!arabic.hasMatch(lines[i])) continue;
-        final String at = '${e.path}:${i + 1}';
-        if (!baseline.contains(at)) fresh.add(at);
+        final String t = lines[i].trim();
+        if (t.isEmpty || t.startsWith('//')) continue;
+        if (!arabic.hasMatch(t)) continue;
+        if (!baseline.contains(t)) fresh.add('${e.path}:${i + 1}  $t');
       }
     }
     expect(fresh, isEmpty, reason: 'new Arabic in an engine:\n${fresh.join('\n')}');

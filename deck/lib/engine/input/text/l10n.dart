@@ -4048,6 +4048,12 @@ const Map<String, String> _ar = {
   'Structural plan': 'المسقط الإنشائي',
   'Material cost': 'تكلفة المواد',
 
+  // The labels the l10n widgets are rendered with, so the render proves the
+  // translation and not only the layout.
+  'Moment  Mx': 'العزم Mx',
+  'Eccentricity': 'اللامركزية',
+  "the project's grade": 'رتبة المشروع',
+  'written to the sheet': 'مكتوب في الشيت',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
