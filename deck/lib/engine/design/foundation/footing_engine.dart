@@ -507,10 +507,17 @@ class FootingResult {
   // 18 bars out of the 17 the direction has, and the edge rows fell to zero.
   // The band redistributes the direction's steel; it cannot add to it, so the
   // count is also capped at the direction's own.
+  // [bandWidthBMm] is millimetres already - the engine sets it as
+  // `max(sizeB * 1000, column + thickness)` - and [_bandCount] takes its width
+  // in millimetres. Multiplying by 1000 again made the width a million
+  // millimetres, and although [_bandSpacing] divides by the same width so the
+  // per-metre steel nearly cancels, the 25 mm floor and the 5 mm grid do not:
+  // the count came out one bar short (50 where the band holds 51 on a 2000 mm
+  // strip at 10000 mm2), and the edge rows are what is left of the direction.
   int get bandBarsB =>
-      math.min(barsB, _bandCount(bandSteelBMm2, bandWidthBMm * 1000, spacingB));
+      math.min(barsB, _bandCount(bandSteelBMm2, bandWidthBMm, spacingB));
   int get bandBarsL =>
-      math.min(barsL, _bandCount(bandSteelLMm2, bandWidthLMm * 1000, spacingL));
+      math.min(barsL, _bandCount(bandSteelLMm2, bandWidthLMm, spacingL));
 
   /// The band's width as cl 6-7-2-2-5 defines it: the short side, or the
   /// column's dimension along the long side plus the footing's thickness,

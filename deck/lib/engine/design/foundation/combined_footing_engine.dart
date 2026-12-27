@@ -375,9 +375,16 @@ class CombinedFootingDesign {
     ].where((v) => v.isFinite).reduce((a, b) => a > b ? a : b);
     final barArea = math.pi * i.bottomBarMm * i.bottomBarMm / 4;
     barsLongitudinal = (asAdoptedMm2 / barArea).ceil();
+    // The cover is measured to the face of the bar, not to its centre: the
+    // clear width between the two outer bars is the width less two covers and
+    // one bar, and the centres divide that. Taking the centres off the cover
+    // line put half a bar outside the cover at both ends, and the two ends were
+    // not symmetrical - on a 2000 mm base with 75 mm cover and 15 bars it read
+    // 132.14 mm with the first centre at 75, so the bar's face sat at 67.
     barSpacingMm = barsLongitudinal <= 1
         ? 0
-        : (i.widthMm - 2 * i.coverMm) / (barsLongitudinal - 1);
+        : (i.widthMm - 2 * i.coverMm - i.bottomBarMm) /
+              (barsLongitudinal - 1);
 
     // Transverse: the cantilever out from the column face, per metre of width.
     transverseArmMm = (i.widthMm - i.c1yMm) / 2;
@@ -416,9 +423,10 @@ class CombinedFootingDesign {
         ? asTopRequiredMm2
         : asMinMm2;
     barsTop = (asTopAdopted / topBarArea).ceil();
+    // The same measure as the bottom mesh: the cover is to the bar's face.
     barSpacingTopMm = barsTop <= 1
         ? 0
-        : (i.widthMm - 2 * i.coverMm) / (barsTop - 1);
+        : (i.widthMm - 2 * i.coverMm - i.topBarMm) / (barsTop - 1);
 
     // Block 12. The strap equalises the pressure when the resultant is not under
     // the base centre: M_s = V_u |e|, carried over the clear span between the
