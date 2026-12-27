@@ -6,6 +6,8 @@ import 'package:pdf/widgets.dart' as pw;
 import '../engine/design/beam/beam_design.dart';
 import '../engine/design/beam/continuous_beam.dart';
 import '../engine/input/project/project.dart';
+import '../painters/beam_section_painter.dart';
+import '../theme/tokens.dart';
 import 'doc_digits.dart';
 import 'doc_l10n.dart';
 import 'report_fonts.dart';
@@ -21,6 +23,9 @@ import 'report_shell.dart';
 /// A row's source is a field, not a number typed here: `As` on the sheet is
 /// `design.asPosMm2` or it is not printed. A sheet an engineer signs cannot carry
 /// a number whose provenance is the report.
+/// The height the section is drawn for, in points: 56 mm of paper.
+const double _sectionPaperHeight = 46 / 25.4 * 72;
+
 class BeamSheet {
   const BeamSheet._();
 
@@ -39,6 +44,7 @@ class BeamSheet {
     bool isDemo = false,
     int sheetNumber = 1,
     int sheetCount = 1,
+    Uint8List? sectionPng,
   }) {
     final double spanM = result.spans.isEmpty ? 0 : result.spans.first.lengthM;
     final double moment = result.designMoment;
@@ -59,11 +65,38 @@ class BeamSheet {
         ('Cover', '${docNumber(lang, inputs.coverMm.toStringAsFixed(0))} mm'),
         ('Span', '${docNumber(lang, spanM.toStringAsFixed(2))} m'),
       ],
-      // The beam's section is drawn by the section painter, which belongs to
-      // the screens' side of the deck; this sheet carries the numbers and the
-      // prose, and the drawing is handed in when it exists. A blank box is
-      // better than a drawing the report invented.
-      drawing: (double height) => pw.SizedBox(height: height),
+      // The section, drawn by the beam's own painter and placed as an image at
+      // the page's own resolution: a stretched thumbnail is a drawing nobody can
+      // measure, and a beam sheet without the steel in it is not a sheet.
+      // Printed at the size it was authored at, never stretched: the section
+      // is laid out for 56 mm on paper, so its numbers print at 3 mm. Handing
+      // the page's whole remaining height to it would blow the drawing up and
+      // take the numbers with it.
+      drawing: (double height) => pw.Center(
+        child: pw.Column(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          pw.Image(
+            pw.MemoryImage(sectionPng!),
+            height:
+                height < _sectionPaperHeight ? height : _sectionPaperHeight,
+            fit: pw.BoxFit.contain,
+          ),
+          pw.SizedBox(height: 6),
+          // The bar call under the section, in the sheet's own text: the same
+          // line the painter would set, from the same function, so the drawing
+          // and the page cannot disagree about the steel.
+          pw.Text(
+            BeamSectionPainter.barCallFor(design, inputs),
+            style: pw.TextStyle(
+              font: f.latin,
+              fontSize: 8,
+              color: PdfColors.black,
+            ),
+          ),
+        ],
+        ),
+      ),
       flow: <pw.Widget>[
         ReportShell.section(f, lang, 'FLEXURE', <pw.Widget>[
           ReportShell.row(
@@ -157,7 +190,7 @@ class BeamSheet {
       // The sheet has no drawing of its own yet, so its drawing floor is the
       // smallest a sheet carries rather than the 150 pt a drawn view needs: a
       // floor the drawing does not use is a band of empty paper on every beam.
-      minDrawingHeight: 0,
+      minDrawingHeight: sectionPng == null ? 0 : 150,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );
@@ -194,6 +227,11 @@ class BeamSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
+      sectionPng: await BeamSectionPainter.png(
+        design: design,
+        inputs: inputs,
+        t: AppTokens.light,
+      ),
     ));
     return doc.save();
   }
