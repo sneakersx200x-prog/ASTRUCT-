@@ -35,6 +35,14 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pumpWidget(const AstructApp(webFonts: false));
       await tester.pump(const Duration(seconds: 1));
+      // The app opens on the start screen and stays there until the way in is
+      // pressed. There is no clip to play in a test, so the button is on the
+      // first frame; before it is pressed there is no shell and no dashboard.
+      // This test used to look for the dashboard here, so it asserted against a
+      // screen that had not been reached yet.
+      expect(find.text('Start'), findsOneWidget);
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
       expect(find.text('Dashboard'), findsWidgets);
       expect(tester.takeException(), isNull);
     }

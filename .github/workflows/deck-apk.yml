@@ -3,6 +3,10 @@ name: Deck APK
 # The deck is its own app: one pubspec under deck/, no design engine in it, and
 # the numbers it shows are the mock data in deck/lib/data. This builds exactly
 # that, so what the phone installs is the interface and nothing else.
+#
+# The file that comes out is unsigned. The key is not in this repository, and a
+# key anyone can download is a key anyone can sign a fake update with, so the
+# APK is signed after it is downloaded, where the key is kept.
 
 on:
   workflow_dispatch:
@@ -11,6 +15,15 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # The version the file carries. Android refuses an update whose versionCode is
+  # not above the one installed, so this only ever moves up, and the check below
+  # fails the run when deck/pubspec.yaml disagrees with it: the last two builds
+  # went out as versionCode 1 and could not be installed over the app on his
+  # phone at all.
+  BUILD_NAME: '0.1.1'
+  BUILD_NUMBER: '41'
 
 jobs:
   apk:
@@ -23,24 +36,63 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.3
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: dependencies
         run: flutter pub get
+      - name: the pubspec carries the version this run builds
+        run: |
+          set -euo pipefail
+          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1)
+          echo "pubspec $V, this run $BUILD_NAME+$BUILD_NUMBER"
+          test "$V" = "$BUILD_NAME+$BUILD_NUMBER" || {
+            echo "::error::deck/pubspec.yaml says $V and this workflow says $BUILD_NAME+$BUILD_NUMBER; the file would not install over the last one"
+            exit 1
+          }
       - name: analyze
         run: flutter analyze --no-fatal-infos lib
-      - name: the deck's own render test
-        run: flutter test --exclude-tags golden || true
+      # A real gate. This step used to end in `|| true`, so a red tree built and
+      # published a green-looking APK; 15 tests passed and 1 failed on the run
+      # that shipped deck-1.0-40.
+      - name: the deck's own tests
+        run: flutter test
       - name: build
         run: |
           set -o pipefail
-          until flutter build apk --release --target-platform android-arm64; do
+          until flutter build apk --release \
+                  --target-platform android-arm64 \
+                  --build-name "$BUILD_NAME" \
+                  --build-number "$BUILD_NUMBER"; do
             if [ "$attempt" -ge 3 ]; then echo "::error::the APK build failed"; exit 1; fi
             attempt=$((attempt + 1)); sleep $((attempt * 45))
           done
         env:
           attempt: 0
+      # Read back what actually came out of the build, rather than trusting the
+      # flags that went in.
+      - name: the file is the one that was asked for
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT2" dump badging "$APK" > badging.txt
+          CODE=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" badging.txt | head -1)
+          NAME=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          echo "versionCode=$CODE versionName=$NAME"
+          test "$CODE" = "$BUILD_NUMBER" || {
+            echo "::error::versionCode is $CODE, this run asked for $BUILD_NUMBER"
+            exit 1
+          }
+          test "$NAME" = "$BUILD_NAME" || {
+            echo "::error::versionName is $NAME, this run asked for $BUILD_NAME"
+            exit 1
+          }
+          grep -E "native-code: 'arm64-v8a'$" badging.txt || {
+            echo "::error::the file is not arm64 only"
+            grep native-code badging.txt || true
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: deck-apk

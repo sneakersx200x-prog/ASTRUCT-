@@ -27,13 +27,29 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // One ABI: his phone, and every phone made since about 2016. Flutter's
+        // default build carries the arm32 and x86_64 engines as well, which is
+        // about 8 MB of metered data for code the phone will never run.
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    // The plugin puts the other engines back after the filter above, so the
+    // folders are kept out of the package itself.
+    packaging {
+        jniLibs {
+            excludes += setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Unsigned on purpose: the key is not in this repository, and a key
+            // anyone can download is a key anyone can sign a fake update with.
+            // The file this produces is signed afterwards, where the key is kept.
+            signingConfig = null
         }
     }
 }
