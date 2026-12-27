@@ -524,7 +524,15 @@ class BeamLineScreen extends StatelessWidget {
             },
           ),
           Text(
-            line.axis,
+            // The grid line the beam sits on. The model builds the sentence in
+            // both languages, but a line loaded from a stored project carries
+            // the English one, so the print site reads the number out of
+            // whatever it was given and says it in the reader's language.
+            isArabic
+                ? 'على المحور ${line.axis.contains('along X') ? 'X' : 'Y'}، '
+                      'على خط الشبكة '
+                      '${RegExp(r'grid line ([0-9.]+)').firstMatch(line.axis)?.group(1) ?? ''} م'
+                : line.axis,
             style: const TextStyle(fontSize: 11, color: Color(0xFF8CA0B8)),
           ),
           const SizedBox(height: 10),
