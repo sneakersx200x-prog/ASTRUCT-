@@ -167,3 +167,60 @@ Produced by `tool/dead_symbols.py`. A reference in `test/` does not make a symbo
 | `windFor` | lib/engine/design/wind/wind_engine.dart |
 | `workbookDesign` | lib/engine/design/column/column_engine.dart |
 | `writeBeamTorsion` | lib/engine/design/torsion/torsion_input.dart |
+
+## Against the six screens that exist today
+
+`deck/lib/screens` holds six screens: dashboard, projects, inputs, flat_slab, slab and pile_cap. Every other module is reached through `placeholder_screen`. So a symbol with no caller is one of two things, and they are not the same news:
+
+- **8 defect(s)** - the feature has a screen and the symbol is still not called;
+- **39 waiting for a screen** - the module is written and tested ahead of its UI.
+
+| symbol | feature | screen | test refs | verdict |
+|---|---|---|---|---|
+| `bearingA2FromSpread` | foundation | pile_cap_screen (pile caps only) | 2 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `combinedFootingRigidityChecks` | foundation | pile_cap_screen (pile caps only) | 1 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `designOneWayPanel` | slab | slab_screen, flat_slab_screen | 2 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `designTwoWaySolid` | slab | slab_screen, flat_slab_screen | 5 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `fencePadChecks` | foundation | pile_cap_screen (pile caps only) | 1 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `footingsForModel` | foundation | pile_cap_screen (pile caps only) | 15 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `slabAnchorage` | slab | slab_screen, flat_slab_screen | 2 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `slabSelfWeight` | slab | slab_screen, flat_slab_screen | 4 | DEFECT: a screen exists for this feature and the symbol is not called |
+| `beamDeflection` | beam | no beam screen | 15 | waiting for a screen |
+| `blockDepthAtLimitMm` | beam | no beam screen | 1 | waiting for a screen |
+| `circularColumnDesign` | column | no column screen | 16 | waiting for a screen |
+| `clearLanguageOverride` | input | no screen | 4 | waiting for a screen |
+| `columnDimensionCheck` | aggregate | no aggregate screen | 8 | waiting for a screen |
+| `columnPlacementProblem` | layout | no layout screen | 4 | waiting for a screen |
+| `designCorbel` | beam | no beam screen | 18 | waiting for a screen |
+| `designDeepBeam` | beam | no beam screen | 17 | waiting for a screen |
+| `designJoint` | frame | no frame screen | 1 | waiting for a screen |
+| `designStrutAndTie` | strut_and_tie | no strut-and-tie screen | 3 | waiting for a screen |
+| `envelopeOfFrame` | frame | no frame screen | 2 | waiting for a screen |
+| `grainBed` | aggregate | no aggregate screen | 3 | waiting for a screen |
+| `grainBedSideMm` | aggregate | no aggregate screen | 1 | waiting for a screen |
+| `grainShapeOf` | aggregate | no aggregate screen | 2 | waiting for a screen |
+| `lBoundary` | layout | no layout screen | 5 | waiting for a screen |
+| `lSectionProperties` | beam | no beam screen | 1 | waiting for a screen |
+| `panelWithinClause` | layout | no layout screen | 3 | waiting for a screen |
+| `panelledAverageLoad` | beam | no beam screen | 3 | waiting for a screen |
+| `panelledBeamDepthSuggestionMm` | beam | no beam screen | 6 | waiting for a screen |
+| `panelledBeamFor` | beam | no beam screen | 8 | waiting for a screen |
+| `panelledContinuousMoments` | beam | no beam screen | 5 | waiting for a screen |
+| `panelledMethodFor` | beam | no beam screen | 5 | waiting for a screen |
+| `panelledShares` | beam | no beam screen | 5 | waiting for a screen |
+| `panelledSlabAsMm2PerM` | beam | no beam screen | 5 | waiting for a screen |
+| `panelledSlabFor` | beam | no beam screen | 3 | waiting for a screen |
+| `perimeterBeamFor` | beam | no beam screen | 2 | waiting for a screen |
+| `rectangleBoundary` | layout | no layout screen | 12 | waiting for a screen |
+| `refusalNumbers` | input | no screen | 1 | waiting for a screen |
+| `scheduleForModel` | schedule | no schedule screen | 1 | waiting for a screen |
+| `scheduleWithPanels` | schedule | no schedule screen | 3 | waiting for a screen |
+| `spacingAudit` | aggregate | no aggregate screen | 2 | waiting for a screen |
+| `suggestColumnLayout` | layout | no layout screen | 23 | waiting for a screen |
+| `tSectionProperties` | beam | no beam screen | 2 | waiting for a screen |
+| `tankWallMinRatioPercent` | misc | no screen | 7 | waiting for a screen |
+| `triangleBoundary` | layout | no layout screen | 5 | waiting for a screen |
+| `twoWayThicknessRequiredMm` | layout | no layout screen | 1 | waiting for a screen |
+| `verdictUnder` | input | no screen | 6 | waiting for a screen |
+| `wallsCodeCover` | aggregate | no aggregate screen | 8 | waiting for a screen |
+| `waterSectionCard` | misc | no screen | 1 | waiting for a screen |
