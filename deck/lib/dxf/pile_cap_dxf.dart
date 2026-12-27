@@ -62,7 +62,9 @@ class PileCapDxf {
   final DateTime? date;
   final bool isDemo;
 
-  DxfDocument build() {
+  /// [sheet] false is the drawing as a view: no border and no title block of
+  /// its own, for a plate that draws those once.
+  DxfDocument build({bool sheet = true}) {
     final doc = DxfDocument(title: 'Pile cap $name');
     _addLayers(doc);
 

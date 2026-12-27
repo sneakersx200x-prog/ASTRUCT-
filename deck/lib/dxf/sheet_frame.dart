@@ -131,13 +131,26 @@ class SheetFrame {
   /// title block, and left of the schedule column.
   ({double left, double bottom, double right, double top}) get drawingArea {
     final m = SheetPaper.marginMm;
-    final blockTop = m + _titleBlockHeightMm + _notesHeightMm;
+    final blockTop = m + _titleBlockHeightMm + notesHeightMm;
     return (
       left: m,
       bottom: blockTop,
       right: widthMm - m - scheduleColumnMm,
       top: heightMm - m,
     );
+  }
+
+  /// How tall the notes at the foot are, mm, measured from the lines they
+  /// actually wrap to.
+  ///
+  /// It is measured rather than fixed because the drawing area starts above it:
+  /// a band assumed to be no height puts a view's last dimension on top of note
+  /// 3. The lines are the same ones [_notes] draws, from the same wrap.
+  double get notesHeightMm {
+    if (notes.isEmpty) return 0;
+    final lines = _noteLines();
+    // The heading, then a line's own leading, then the gap under the block.
+    return 10 + lines.length * _noteLineMm + 4;
   }
 
   /// The column the bar schedule is laid into.
@@ -152,7 +165,7 @@ class SheetFrame {
   }
 
   static const double _titleBlockHeightMm = 70;
-  static const double _notesHeightMm = 0;
+  static const double _noteLineMm = 6.4;
 
   /// Draws the paper, the frame, the title block, the notes and the scale cell.
   /// Nothing is drawn outside the paper.
@@ -175,37 +188,71 @@ class SheetFrame {
 
   void _titleBlock(DxfDocument doc) {
     const m = SheetPaper.marginMm;
-    final blockW = math.min(180.0, widthMm - 2 * m - scheduleColumnMm);
+    final blockW = math.min(190.0, widthMm - 2 * m - scheduleColumnMm);
     final left = m;
     final bottom = m;
     final top = bottom + _titleBlockHeightMm;
 
-    doc.line(left, top, left + blockW, top, layer: _frameLayer);
-    doc.line(left + blockW, bottom, left + blockW, top, layer: _frameLayer);
+    doc.rect(left, bottom, blockW, _titleBlockHeightMm, layer: _frameLayer);
 
-    var at = top - 8;
-    void row(String s, {double size = 4.5}) {
-      doc.text(s, x: left + 4, y: at, heightMm: size, layer: _textLayer);
-      at -= size * 2.2;
+    // The title in a band across the top of the block: what a man reads from
+    // across the table before he reads anything else.
+    const titleBandMm = 16.0;
+    final titleRule = top - titleBandMm;
+    doc.line(left, titleRule, left + blockW, titleRule, layer: _frameLayer);
+    doc.text(
+      title,
+      x: left + 3,
+      y: titleRule + 5,
+      heightMm: 6,
+      layer: _textLayer,
+    );
+
+    // Four rows under it, and a bar at the foot for the maker and the code.
+    // The rules are drawn first and every value is placed inside a cell of
+    // them: a value that lands on a rule is a value nobody reads, which is what
+    // the block did when the rows and the cell lines were counted separately.
+    const barMm = 8.0;
+    final rowsTop = titleRule;
+    final rowsBottom = bottom + barMm;
+    final rowH = (rowsTop - rowsBottom) / 4;
+    for (var i = 1; i < 4; i++) {
+      final y = rowsTop - rowH * i;
+      doc.line(left, y, left + blockW, y, layer: _frameLayer);
     }
+    final mid = left + blockW / 2;
+    // The divider only between the rows that carry two values: the project and
+    // the level are one long value each.
+    doc.line(mid, rowsTop - rowH * 2, mid, rowsBottom, layer: _frameLayer);
 
-    // What the sheet is, first and largest: the title is what a man reads from
-    // across the table. Then the fields a set is filed, levelled and revised by,
-    // one to a line so no value is read as part of its neighbour.
-    row(title, size: 7);
-    row(SheetField('Project', project).line);
-    row(SheetField('Level', level).line);
-    row('Sheet $number   Scale $scale');
-    row('Rev $revision   ${_dateLine()}');
-    row('$kAppName   ECP 203-2025', size: 3.5);
+    void value(String s, double x, double rowTop, {double size = 3.6}) => doc.text(
+      s,
+      x: x,
+      y: rowTop - 7.5,
+      heightMm: size,
+      layer: _textLayer,
+    );
 
-    // The cell rules, so the block reads as a table and not as a list.
-    final cellTop = top - 20;
-    doc.line(left, cellTop, left + blockW, cellTop, layer: _textLayer);
-    for (var i = 1; i < 3; i++) {
-      final x = left + blockW * i / 3;
-      doc.line(x, bottom, x, cellTop, layer: _textLayer);
-    }
+    // The rows are counted from the title rule down: row one starts at the
+    // rule, and the fourth row's top is three rows under it. Counting the fourth
+    // from four rows down put it on the block's own bottom edge, where it read
+    // as part of the maker's bar.
+    value(SheetField('Project', project).line, left + 3, rowsTop);
+    value(SheetField('Level', level).line, left + 3, rowsTop - rowH);
+    value('Sheet $number', left + 3, rowsTop - rowH * 2);
+    value('Scale $scale', mid + 3, rowsTop - rowH * 2);
+    value('Rev $revision', left + 3, rowsTop - rowH * 3);
+    value(_dateLine(), mid + 3, rowsTop - rowH * 3);
+
+    // The bar at the foot: what made the sheet and to what code.
+    doc.line(left, rowsBottom, left + blockW, rowsBottom, layer: _frameLayer);
+    doc.text(
+      '$kAppName   ECP 203-2025',
+      x: left + 3,
+      y: bottom + 2.4,
+      heightMm: 3.0,
+      layer: _textLayer,
+    );
   }
 
   String _dateLine() {
@@ -217,19 +264,28 @@ class SheetFrame {
     return 'Date $y-$mo-$day';
   }
 
+  /// The notes as the sheet prints them: numbered, wrapped on words, one run
+  /// per line. Public so the composer can measure what it is placing above.
+  List<String> _noteLines() {
+    final maxChars = ((widthMm - 2 * SheetPaper.marginMm - scheduleColumnMm) /
+            (3.2 * 0.7))
+        .floor();
+    return [
+      for (var i = 0; i < notes.length; i++)
+        ...wrap('${i + 1}. ${notes[i]}', maxChars),
+    ];
+  }
+
   void _notes(DxfDocument doc) {
     if (notes.isEmpty) return;
     const m = SheetPaper.marginMm;
     final left = m + 4;
-    final maxChars = ((widthMm - 2 * m - scheduleColumnMm) / (3.2 * 0.7)).floor();
-    var at = m + _titleBlockHeightMm + 10;
-    doc.text('NOTES', x: left, y: at, heightMm: 4, layer: _textLayer);
-    at -= 9;
-    for (var i = 0; i < notes.length; i++) {
-      for (final line in _wrap('${i + 1}. ${notes[i]}', maxChars)) {
-        doc.text(line, x: left, y: at, heightMm: 3.2, layer: _textLayer);
-        at -= 6.4;
-      }
+    final top = m + _titleBlockHeightMm + notesHeightMm;
+    doc.text('NOTES', x: left, y: top - 4, heightMm: 4, layer: _textLayer);
+    var at = top - 4 - _noteLineMm - 1;
+    for (final line in _noteLines()) {
+      doc.text(line, x: left, y: at, heightMm: 3.2, layer: _textLayer);
+      at -= _noteLineMm;
     }
   }
 
@@ -248,7 +304,7 @@ class SheetFrame {
   /// Wraps on words, never mid-word, and never returns a line longer than
   /// [maxChars]: a note that runs off the sheet is a note nobody reads to the
   /// end.
-  static List<String> _wrap(String s, int maxChars) {
+  static List<String> wrap(String s, int maxChars) {
     final words = s.split(' ');
     final out = <String>[];
     var line = '';
@@ -265,6 +321,14 @@ class SheetFrame {
     return out;
   }
 
-  static const String _frameLayer = 'frame';
-  static const String _textLayer = 'text';
+  // The sheet's own two layers, named apart from any element's: an element
+  // drawing writes its notes on 'text' too, and two documents on one page that
+  // share a layer name cannot be turned off one at a time. A man who wants the
+  // schedule gone turns off 'sheetText'; one who wants the drawing gone turns
+  // off its own layers and keeps the sheet.
+  static const String frameLayer = 'sheet';
+  static const String textLayer = 'sheetText';
+
+  static const String _frameLayer = frameLayer;
+  static const String _textLayer = textLayer;
 }
