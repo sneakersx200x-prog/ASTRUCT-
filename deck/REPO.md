@@ -29,3 +29,17 @@ The 2025 print reverses Arabic-Indic digits inside a number: `٣-٦` on paper is
 `6-3`. An address is stored in Latin digits in a field or a constant and
 printed into a sentence from there. It is never typed inside a translated
 string, where the reversal, the direction and the guard all act on it at once.
+
+## The guard and the file it compares against are one rule
+
+`test/l10n/arabic_scan.dart` decides whether a line fails the build;
+`tool/arabic_baseline.py` writes the baseline that line is compared against. They
+are two languages holding one rule, and they drifted: Python's `\d` accepts
+Arabic-Indic digits, Dart's does not, so the tool left a line out of the baseline
+that the guard then counted as new. The baseline said 1190 and the guard said
+1192 on the same tree, and no regeneration could close the gap, because the tool
+that writes the reference read a different rule than the test that checks it.
+
+`tool/parity_check.sh` fails when the two patterns stop agreeing, on a sample of
+every digit set and every clause letter. A rule that lives in two languages is
+not a rule until something compares the two readings.
