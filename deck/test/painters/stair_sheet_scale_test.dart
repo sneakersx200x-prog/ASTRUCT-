@@ -142,4 +142,51 @@ void main() {
       expect(c.scale, stairSheetScale(c.view));
     }
   });
+
+  test('what each painter draws stays inside the cell it was given', () {
+    // The cell is measured by the composer, and a cell measured right proves
+    // nothing about what was drawn in it: the first composed sheet had every
+    // cell inside the margin and the plan's grid running past its neighbour.
+    // So the painter reports the ink it laid down and this holds the ink, not
+    // the box, to the cell.
+    final StairSheetPainter painter = StairSheetPainter(
+      sheets: _sheets(),
+      t: AppTokens.dark,
+    );
+    final double pxPerMm = DrawingScale.pxForMm(1);
+    final List<StairSheetCell> cells = painter.layout(DrawingScale.a3WidthMm);
+    for (final StairSheetCell c in cells) {
+      final double pw = c.widthMm * pxPerMm;
+      final double ph = c.heightMm * pxPerMm;
+      final StairViewPainter vp = StairViewPainter(
+        view: c.view,
+        t: AppTokens.dark,
+        paper: DrawingScale.onSheet(
+          widthMm: c.widthMm,
+          px: pw,
+          scale: c.scale,
+        ),
+        frameMarginMm: 0,
+        labelStyle: const TextStyle(fontFamily: 'Roboto'),
+      );
+      vp.paint(Canvas(ui.PictureRecorder()), Size(pw, ph));
+
+      final Rect? ink = vp.paintedBounds;
+      expect(ink, isNotNull, reason: '${c.view.title} drew nothing');
+      const double tol = 1.0;
+      expect(ink!.left, greaterThanOrEqualTo(-tol), reason: c.view.title);
+      expect(ink.top, greaterThanOrEqualTo(-tol), reason: c.view.title);
+      expect(ink.right, lessThanOrEqualTo(pw + tol),
+          reason: '${c.view.title} draws ${ink.right.toStringAsFixed(1)} pt '
+              'wide in a ${pw.toStringAsFixed(1)} pt cell');
+      expect(ink.bottom, lessThanOrEqualTo(ph + tol),
+          reason: '${c.view.title} draws ${ink.bottom.toStringAsFixed(1)} pt '
+              'deep in a ${ph.toStringAsFixed(1)} pt cell');
+      for (final Rect r in vp.paintedLabelRects) {
+        expect(r.left, greaterThanOrEqualTo(-tol), reason: c.view.title);
+        expect(r.right, lessThanOrEqualTo(pw + tol),
+            reason: '${c.view.title}: a label runs past the cell');
+      }
+    }
+  });
 }

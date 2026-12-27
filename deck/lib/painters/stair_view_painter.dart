@@ -37,9 +37,9 @@ import 'drawing_scale.dart';
 /// fits the sheet's margin box with room for its labels, measured from the
 /// model's own extent - not fitted after the fact.
 const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
-  'PLAN': PaperScale(1 / 20),
-  'SIDE VIEW': PaperScale(1 / 25),
-  'ELEVATION': PaperScale(1 / 25),
+  'PLAN': PaperScale(1 / 30),
+  'SIDE VIEW': PaperScale(1 / 30),
+  'ELEVATION': PaperScale(1 / 30),
   'SECTION': PaperScale(1 / 10),
   'DETAIL A': PaperScale(1 / 5),
 };
@@ -47,10 +47,15 @@ const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
 /// The rows the five views are laid on, on one A3 sheet.
 ///
 /// Five views at trade scales do not fit side by side: their widths add to more
-/// than the sheet. Packed into rows and measured, they take 250 mm of the 277 mm
-/// between the margins - 129 for the top row, 115 for the second, and the gaps.
-/// The packing was searched, not guessed: every combination of trade scales was
-/// tried and this is the one with the coarsest scales that still fits.
+/// than the sheet. Packed into rows and measured - **with the labels counted,
+/// which the first packing did not do** - they take 242 mm of the 277 mm
+/// between the margins: 123 for the top row, 113 for the second, and the gap.
+///
+/// The scales were 1:20 / 1:25 / 1:25 / 1:10 / 1:5 and the packing read 250 of
+/// 277 mm, because it measured the geometry's lines only. A label is part of
+/// the drawing: counted, the same five views need 437 mm of height - 1.6
+/// sheets - and the three widest have to come to 1:30 to sit on one. The
+/// drawing that fits the paper is the one that was measured honestly.
 const List<List<String>> kStairSheetRows = <List<String>>[
   <String>['SIDE VIEW', 'ELEVATION'],
   <String>['PLAN', 'DETAIL A', 'SECTION'],
@@ -125,6 +130,32 @@ class StairViewPainter extends CustomPainter {
   @visibleForTesting
   final List<List<Offset>> paintedLines = <List<Offset>>[];
 
+  /// Everything this painter actually put ink on, in pixels of its own canvas.
+  ///
+  /// The cell a view is given is measured by the composer, and the composer
+  /// measuring the right rectangle proves nothing about what the painter drew
+  /// inside it: a view that overruns its cell passes every test that reads the
+  /// cell. So the painter reports what it drew and the test holds that to the
+  /// cell - the drawing is checked, not the box.
+  Rect? _drawn;
+
+  @visibleForTesting
+  Rect? get paintedBounds => _drawn;
+
+  void _see(Rect r) {
+    if (r.left.isNaN || r.top.isNaN) return;
+    // Only what survives the clip is ink on the paper: a line the cell cuts is
+    // not drawn, and counting it would report an overrun the reader cannot see.
+    final Rect? clip = _clip;
+    final Rect seen = clip == null ? r : r.intersect(clip);
+    if (seen.width < 0 || seen.height < 0) return;
+    _drawn = _drawn == null ? seen : _drawn!.expandToInclude(seen);
+  }
+
+  Rect? _clip;
+
+  void _seePoints(Offset a, Offset b) => _see(Rect.fromPoints(a, b));
+
   Color _colour(SheetLayer l) => switch (l) {
     SheetLayer.rebar => t.steel,
     SheetLayer.concrete => t.concrete,
@@ -138,6 +169,11 @@ class StairViewPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     _boxWidth = math.max(80, size.width - 8);
     _size = size;
+    // First line of every painter that draws inside a rectangle: nothing leaves
+    // it. A cell that is computed right and a drawing that runs out of it looks
+    // like a cell that is wrong, and the next reader moves the wrong number.
+    _clip = Rect.fromLTWH(0, 0, size.width, size.height);
+    canvas.clipRect(_clip!);
     if (view.segs.isEmpty && view.circles.isEmpty) {
       _empty(canvas, size);
       return;
@@ -206,6 +242,7 @@ class StairViewPainter extends CustomPainter {
           s.layer == SheetLayer.hidden) {
         paintedLines.add(<Offset>[at(s.a), at(s.b)]);
       }
+      _seePoints(at(s.a), at(s.b));
       final Paint paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = _stroke(_penMm(s))
@@ -218,9 +255,11 @@ class StairViewPainter extends CustomPainter {
     }
 
     for (final SheetCircle c in view.circles) {
+      final double r = math.max(0.8, c.diaMm / 2 * scale);
+      _see(Rect.fromCircle(center: at(c.centre), radius: r));
       canvas.drawCircle(
         at(c.centre),
-        math.max(0.8, c.diaMm / 2 * scale),
+        r,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _stroke(SheetPen.bar)
@@ -229,6 +268,15 @@ class StairViewPainter extends CustomPainter {
     }
 
     for (final SheetDim d in view.dims) {
+      final double len = (SheetPoint(d.b.x - d.a.x, d.b.y - d.a.y)).length;
+      if (len > 1e-9) {
+        final double nx = -(d.b.y - d.a.y) / len * d.offset;
+        final double ny = (d.b.x - d.a.x) / len * d.offset;
+        _seePoints(
+          at(SheetPoint(d.a.x + nx, d.a.y + ny)),
+          at(SheetPoint(d.b.x + nx, d.b.y + ny)),
+        );
+      }
       _dimension(canvas, d, at, scale);
     }
 
@@ -237,6 +285,7 @@ class StairViewPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = _stroke(SheetPen.link)
         ..color = _colour(a.layer);
+      _seePoints(at(a.from), at(a.to));
       _arrow(canvas, at(a.from), at(a.to), paint);
       if (a.label.isNotEmpty) {
         _label(
@@ -281,6 +330,7 @@ class StairViewPainter extends CustomPainter {
 
     for (var i = 0; i < notes.length; i++) {
       final double y = box.bottom + 4 + i * 13;
+      _see(Rect.fromLTWH(0, y - 12, size.width, 14));
       drawText(
         canvas,
         '${i + 1}.',
@@ -594,6 +644,7 @@ class StairViewPainter extends CustomPainter {
     );
     paintedLabelRects.add(placed);
     paintedLabelTexts.add(text);
+    _see(placed);
     drawText(
       canvas,
       text,
@@ -750,18 +801,89 @@ class StairSheetPainter extends CustomPainter {
     return cells;
   }
 
+  /// The box a view needs on the sheet, in model millimetres.
+  ///
+  /// The same shape the painter fits itself to - lines, circles, arrows,
+  /// dimensions, and the labels themselves. The first version measured the
+  /// lines only, and a cell measured from its lines is a cell that is right
+  /// while the label belonging to the drawing sits outside it: `DETAIL A`'s
+  /// title and `WAIST` printed past the cell's edge on the first composed
+  /// sheet. A label is part of the drawing, so it is part of the cell.
+  /// The width the view needs at a scale, in paper millimetres, labels
+  /// included. Public so a test can print the packing instead of guessing it.
+  static double extentMm(StairView v) => _extentOf(v).widthMm;
+  static double extentHeightMm(StairView v) => _extentOf(v).heightMm;
+
   static _Extent _extentOf(StairView v) {
     double minX = double.infinity, maxX = -double.infinity;
     double minY = double.infinity, maxY = -double.infinity;
+    void see(double x, double y) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+
     for (final SheetSeg s in v.segs) {
-      minX = s.a.x < minX ? s.a.x : minX;
-      maxX = s.a.x > maxX ? s.a.x : maxX;
-      minY = s.a.y < minY ? s.a.y : minY;
-      maxY = s.a.y > maxY ? s.a.y : maxY;
+      see(s.a.x, s.a.y);
+      see(s.b.x, s.b.y);
+    }
+    for (final SheetCircle c in v.circles) {
+      see(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2);
+      see(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2);
+    }
+    for (final SheetArrow a in v.arrows) {
+      see(a.from.x, a.from.y);
+      see(a.to.x, a.to.y);
+    }
+    for (final SheetDim d in v.dims) {
+      final double len = (SheetPoint(d.b.x - d.a.x, d.b.y - d.a.y)).length;
+      if (len < 1e-9) continue;
+      final double nx = -(d.b.y - d.a.y) / len * d.offset;
+      final double ny = (d.b.x - d.a.x) / len * d.offset;
+      see(d.a.x + nx, d.a.y + ny);
+      see(d.b.x + nx, d.b.y + ny);
+    }
+    // The drawing's own width first, so a label is measured against something:
+    // a caption forty characters long is wider than a 3 m stair at 1:25 and
+    // would make the cell as wide as the sheet, but a caption wraps inside its
+    // cell (`_label` wraps at the drawing's width) while a dimension does not.
+    // So a label may widen the cell by at most half the drawing again; beyond
+    // that it is prose, and prose wraps.
+    final double geomW = maxX.isFinite ? maxX - minX : 0;
+    final double labelRoom = geomW * 0.5;
+    for (final SheetText s in v.texts) {
+      if (s.isNote) continue;
+      // A label's advance is about six tenths of its cap height per character
+      // on the faces these sheets use, and the estimate is deliberately generous:
+      // a cell a little too big leaves white space, a cell a little too small
+      // puts the label outside the drawing it names.
+      final double raw = s.text.length * s.heightMm * 0.62;
+      final double w = labelRoom > 0 ? math.min(raw, labelRoom) : raw;
+      final double left = switch (s.align) {
+        SheetAlign.left => s.at.x,
+        SheetAlign.centre => s.at.x - w / 2,
+        SheetAlign.right => s.at.x - w,
+      };
+      final double right = switch (s.align) {
+        SheetAlign.left => s.at.x + w,
+        SheetAlign.centre => s.at.x + w / 2,
+        SheetAlign.right => s.at.x,
+      };
+      see(left, s.at.y - s.heightMm);
+      see(right, s.at.y + s.heightMm * 0.2);
     }
     if (!minX.isFinite) return const _Extent(1, 1);
     return _Extent(maxX - minX, maxY - minY);
   }
+
+  /// The ink a sheet is plotted in.
+  ///
+  /// A drawing is dark ink on white paper. The dark theme's ink is near-white,
+  /// so a sheet composed with it plots as a ghost - the first composed A3 was
+  /// legible on a white background only where the steel's blue showed through.
+  /// The theme decides a screen; the paper decides the plot.
+  AppTokens get ink => t.isDark ? AppTokens.light : t;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -777,10 +899,13 @@ class StairSheetPainter extends CustomPainter {
       final double pw = sheet.px(c.widthMm);
       final double ph = sheet.px(c.heightMm);
       canvas.save();
+      // The cell is a window on the sheet: a view that outgrows its cell is cut
+      // here rather than printed over its neighbour.
+      canvas.clipRect(Rect.fromLTWH(px, py, pw, ph));
       canvas.translate(px, py);
       StairViewPainter(
         view: c.view,
-        t: t,
+        t: ink,
         labelStyle: labelStyle,
         paper: DrawingScale.onSheet(
           widthMm: c.widthMm,
