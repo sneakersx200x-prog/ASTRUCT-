@@ -20,6 +20,8 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
   'Against his sheet': 'مقابل شيتّه',
+  'd = {0} (calculated)': 'd = {0} (محسوب)',
+  'd = {0}': 'd = {0}',
   'L = {0} m, {1} m shown': 'L = {0} م، و{1} م معروضة',
   'L = {0} m': 'L = {0} م',
   '{0} stirrups at {1}': '{0} كانة على {1}',

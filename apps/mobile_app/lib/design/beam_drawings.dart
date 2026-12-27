@@ -276,7 +276,9 @@ class _SectionPainter extends CustomPainter {
       }
       _text(
         canvas,
-        statedD == null ? 'd = ${_n(dValue)} (calc)' : 'd = ${_n(dValue)}',
+        statedD == null
+            ? trf('d = {0} (calculated)', [_n(dValue)])
+            : trf('d = {0}', [_n(dValue)]),
         Offset(dx - 6, (r.top + bottomYForD) / 2),
         rotate: -math.pi / 2,
       );
