@@ -7,7 +7,7 @@
 //
 // The span/30 thickness minimum of 6-2-1-2-2 on printed 6-4 is a different rule
 // and it is not what exempts a member: a waist can meet it and still sit above
-// the table's ratio, and then the calculation cl. 3-4-1 asks for is required.
+// the table's ratio, and then the calculation cl. 4-3-1 asks for is required.
 //
 // These cases were written against the older row, which said EXEMPT whenever the
 // thickness minimum was met and printed the thickness on the row. The row now

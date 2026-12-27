@@ -36,6 +36,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
+import 'package:astruct/engine/input/tools/outcome.dart';
 
 const _config = WallConfig(
   fcu: 25,
@@ -75,6 +76,35 @@ const _wall = WallInput(
 );
 
 void main() {
+  // The family's own entry point, not the single-wall function: a test that
+  // drives `designWall` directly is testing the path that cannot refuse, which
+  // is how the slab refusal came to be tested through the one consumer that had
+  // a length guard.
+  test('the family entry designs every wall, and refuses with a reason', () {
+    final settled = designWalls([_wall, _wall], _config);
+    expect(settled, isA<Settled<List<WallDesign>>>());
+    switch (settled) {
+      case Settled(:final value):
+        expect(value, hasLength(2));
+        for (final d in value) {
+          expect(d.capacityCheck, startsWith('OK'));
+        }
+      case Refused():
+        fail('a wall with a full config is designed');
+    }
+
+    final refused = designWalls([_wall], null);
+    expect(refused, isA<Refused<List<WallDesign>>>());
+    switch (refused) {
+      case Settled():
+        fail('a wall with no config has no design');
+      case Refused(:final code, :final numbers, :final rows):
+        expect(code, RefusalCode.missingInputs);
+        expect(numbers[RefusalKeys.requested], 1);
+        expect(rows, isEmpty);
+    }
+  });
+
   test('the slenderness chain is the clause arithmetic', () {
     final d = designWall(_wall, _config);
     expect(d.r, closeTo(1.0, 1e-12));

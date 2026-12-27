@@ -1,4 +1,4 @@
-// The cl. 3-4-1 calculation, and the field it refuses without.
+// The cl. 4-3-1 calculation, and the field it refuses without.
 //
 // The row is not allowed to invent the sustained share of the live load: the
 // code does not give it, and a default here would be a deflection on a load

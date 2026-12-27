@@ -23,7 +23,7 @@
 // the old row called it exempt on that basis alone. At the default 150 mm the
 // ratio is 21.0 and the member is exempt on both counts.
 //
-// Where the ratio is exceeded, cl. 3-4-1 applies: total deflection under all
+// Where the ratio is exceeded, cl. 4-3-1 applies: total deflection under all
 // loads, measured from the support level, not more than L/250 (Eq [4-74]) for
 // beams and one-way and two-way slabs, L/450 (Eq [4-75]) for a cantilever, with
 // the long-term part multiplied by alpha = xi / (1 + 50 mu') (Eq [4-73], printed
@@ -125,7 +125,7 @@ StairDeflectionExemption stairDeflectionExemption({
   );
 }
 
-/// The calculation cl. 3-4-1 asks for when table 4-10 does not exempt the
+/// The calculation cl. 4-3-1 asks for when table 4-10 does not exempt the
 /// member, with every term it used kept on the object so the row can print them.
 ///
 /// What the code gives: the limit (L/250, Eq [4-74], and L/450, Eq [4-75], for
@@ -216,7 +216,7 @@ class StairDeflectionCalculation {
       '${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')}';
 }
 
-/// The cl. 3-4-1 calculation for a flight, or null when an input it needs is
+/// The cl. 4-3-1 calculation for a flight, or null when an input it needs is
 /// not there. The caller names what is missing; nothing here is assumed.
 ///
 /// The flight is treated as a one-way member on its horizontal span, at its

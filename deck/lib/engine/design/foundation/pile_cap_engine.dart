@@ -421,21 +421,58 @@ class PileCapDesign {
     bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
     bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
 
-    // Cracking, his C180 to C189.
-    asPerMetre = asProvidedX / (i.widthMm / 1000);
+    // Cracking, his C180 to C189, in both directions.
+    //
+    // This block computed X and only X, and the row it fed printed PASS on a
+    // direction nobody had looked at. That is not a display defect and not a
+    // missing feature: it is a green verdict on a member that would crack in
+    // service. On the 5200 x 3400 cap in pile_cap_crack_test, X comes out 0.988
+    // and Y 1.319 against a limit of 1.0 - the old check passed a cap whose own
+    // crack limit it fails - and a cap that passes here goes into a building. Each direction takes its own spread and its own
+    // service moment - the X bars are spread across the width and run the
+    // length, the Y bars the other way round - and the row carries both, so the
+    // one that governs can be named.
     aCef =
         1000 *
         math.min(
           2.5 * (i.coverMm + i.bottomBarMm / 2),
           (i.thicknessMm - i.coverMm) / 3,
         );
+    double crackRatioOf({
+      required double asProvidedMm2,
+      required double spreadMm,
+      required double momentKNm,
+    }) {
+      final perMetre = asProvidedMm2 / (spreadMm / 1000);
+      final rho = perMetre / aCef;
+      final sRmI = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rho;
+      final ms = momentKNm / 1.4;
+      final fsI = ms * 1e6 / (asProvidedMm2 * 0.9 * flexureDepth);
+      final wkI = 1.7 * sRmI * (fsI / 200000);
+      return wkI / i.exposureWmaxMm;
+    }
+
+    asPerMetre = asProvidedX / (i.widthMm / 1000);
     rhoR = asPerMetre / aCef;
     sRm = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rhoR;
     momentService = momentX / 1.4;
     fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
     epsSm = fs / 200000;
     wk = 1.7 * sRm * epsSm;
-    crackRatio = wk / i.exposureWmaxMm;
+    crackRatioX = crackRatioOf(
+      asProvidedMm2: asProvidedX,
+      spreadMm: i.widthMm,
+      momentKNm: momentX,
+    );
+    crackRatioY = crackRatioOf(
+      asProvidedMm2: asProvidedY,
+      spreadMm: i.lengthMm,
+      momentKNm: momentY,
+    );
+    crackRatio = math.max(crackRatioX, crackRatioY);
+    // Which direction the row is about, so a refusal can name it.
+    crackGovernsY = crackRatioY > crackRatioX;
+    crackGoverns = crackGovernsY ? 'Y' : 'X';
 
     // Strut and tie, his C150 to C156: geometry and statics only.
     strutArmX = math.max(
@@ -471,12 +508,20 @@ class PileCapDesign {
     anchorageRatio = ldAdopted / availableAnchorage;
 
     // Quantities, his C287 to C291.
+    //
+    // Both directions, each with its own count and its own cut length. The line
+    // used to be `barsX * 2 * (width - 2 cover)`: the 2 stood for "two
+    // directions" and both of them were weighed as X bars cut to the width. A
+    // rectangular cap came out with one direction's steel counted twice, and the
+    // direction it left out was the one whose bars are longer.
+    //
+    // Which cut length belongs to which count is fixed by the spacing above:
+    // barsX are spread across the width, so they run along the length, and barsY
+    // are spread along the length, so they run across the width.
+    final bottomKgPerM = _barArea(i.bottomBarMm) / 1e6 * 7850;
     steelBottomKg =
-        barsX *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
-        1000 *
-        (_barArea(i.bottomBarMm) / 1e6 * 7850);
+        barsX * (i.lengthMm - 2 * i.coverMm) / 1000 * bottomKgPerM +
+        barsY * (i.widthMm - 2 * i.coverMm) / 1000 * bottomKgPerM;
     // cl. 6-7-2-2-6: 0.10% of the gross section, each way, for shrinkage and
     // temperature steel. The area is the clause's; the diameter is chosen from
     // it at the largest spacing that still provides it, so no bar size is
@@ -495,14 +540,17 @@ class PileCapDesign {
     // the diameter beside it is the engine's is a number with no single source.
     barsTopFromSpacing =
         ((i.widthMm - 2 * i.coverMm) / topSpacingMm).floor() + 1;
+    // The top mat, the same way: one count each way, and the length each
+    // direction's bars are actually cut to.
+    final topKgPerM = _barArea(topBarMmChosen) / 1e6 * 7850;
     steelTopKg =
-        barsTopEachWay *
-        2 *
-        (i.widthMm - 2 * i.coverMm) /
-        1000 *
-        (_barArea(topBarMmChosen) / 1e6 * 7850);
+        barsTopEachWay * (i.lengthMm - 2 * i.coverMm) / 1000 * topKgPerM +
+        barsTopEachWay * (i.widthMm - 2 * i.coverMm) / 1000 * topKgPerM;
     concreteM3 = i.lengthMm * i.widthMm * i.thicknessMm / 1e9;
-    formworkM2 = 4 * i.lengthMm * i.thicknessMm / 1e6;
+    // The formwork is the cap's four sides, so the whole perimeter: the line
+    // read `4 * length`, which is the perimeter of a square cap and a short
+    // count on every rectangular one.
+    formworkM2 = 2 * (i.lengthMm + i.widthMm) * i.thicknessMm / 1e6;
 
     // Validation block, his C47 to C60.
     minEdgeDistance = math.min(
@@ -590,6 +638,13 @@ class PileCapDesign {
   /// can place a bar at; [tryFrom] widens the bar until this holds.
   late final bool bottomMatClearOkX, bottomMatClearOkY;
   bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
+
+  /// The crack ratio in each direction, and which of them governs. Both are
+  /// carried because the row that refuses has to say which direction it refused
+  /// on: a single number is the same answer for two different checks.
+  late final double crackRatioX, crackRatioY;
+  late final bool crackGovernsY;
+  late final String crackGoverns;
 
   late final double asPerMetre,
       aCef,

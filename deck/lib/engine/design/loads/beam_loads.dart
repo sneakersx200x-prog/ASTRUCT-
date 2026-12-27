@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../input/tools/outcome.dart';
+
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -79,6 +81,20 @@ BeamLineLoads? computeBeamLineLoads(
 ///
 /// The self weight depends on the section the load sizes, so the design runs
 /// twice: once with the wall only, then again with the depth that produced.
+///
+/// The service axis is NOT built here yet, and three defects that were fixed in
+/// the old app's service path have to arrive with it rather than after it:
+///
+///   - the service beam's own weight was read one pass late, so it was zero;
+///   - the service axis had two paths and the wrong one won;
+///   - the slab guard left the load-path page and the service axis could be
+///     absent entirely.
+///
+/// None of the three can be present in this file today, because there is no
+/// service axis in it: the design load carries the self weight at the dead
+/// factor and nothing here computes a service-load beam. Whoever builds that
+/// axis takes the three fixes with it from the first line, so the number it
+/// starts from is the one the old tree ended up with.
 class BeamLineDesign {
   const BeamLineDesign({
     required this.design,
@@ -248,6 +264,11 @@ BeamLineDesign? designBeamLineWithLoads(
   var depthMm = 0.0;
   var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
   late BeamDesign d;
+
+  /// Set when no section the engine is allowed to look for carries the moment.
+  /// It is carried out with its numbers instead of being turned into a zero
+  /// depth, so a screen has something to say and nothing to show as a design.
+  Refused<BeamDesign>? refusal;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(
     maxAbsMomentKNm: 0,
@@ -363,7 +384,23 @@ BeamLineDesign? designBeamLineWithLoads(
       hoggingOverrideKNm: envelope.designHoggingKNm,
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
-    d = designBeamLine(r, usedInputs);
+    // The engine answers with the design or the refusal, and the refusal is
+    // carried out of here rather than read as a zero depth: `d.depthMm <= 0`
+    // used to end the loop and leave the caller with whatever the last pass
+    // produced, which is a beam shown as designed with no section behind it.
+    final outcome = designBeamLine(r, usedInputs);
+    switch (outcome) {
+      case Refused<BeamDesign>(:final numbers, :final detail):
+        refusal = Refused<BeamDesign>(
+          code: RefusalCode.notEnoughCapacity,
+          numbers: numbers,
+          detail: detail,
+        );
+        break;
+      case Settled<BeamDesign>(:final value):
+        d = value;
+    }
+    if (refusal != null) break;
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
     // His AB: concrete weight of the web below the slab.

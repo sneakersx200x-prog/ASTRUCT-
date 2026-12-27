@@ -26,8 +26,14 @@ import '../../input/tools/outcome.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
-import 'walls_engine.dart'
-    show WallSeismicMinimums, wallSeismicMinimums, SixFiveSteel, sixFiveSteel;
+import 'seismic_minimums.dart'
+    show
+        WallSeismicMinimums,
+        wallSeismicMinimums,
+        SixFiveSteel,
+        sixFiveSteel,
+        WallThickness,
+        wallThickness;
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
@@ -273,6 +279,30 @@ class WallDesign {
     required this.mcb,
     required this.p0,
     required this.mCap,
+    required this.wallAspect,
+    required this.ductileWall,
+    required this.isShearWallBySection,
+    required this.wallTypeCheck,
+    required this.eccentricityMm,
+    required this.insideCore,
+    required this.simplifiedMethodAllowed,
+    required this.methodCheck,
+    required this.fireThicknessMm,
+    required this.fireCoverMm,
+    required this.fireOk,
+    required this.fireCheck,
+    required this.coverRequiredMm,
+    required this.coverOk,
+    required this.coverCheck,
+    required this.shearAlphaC,
+    required this.shearQMax,
+    required this.shearQAct,
+    required this.shearDemand,
+    required this.shearCapacity,
+    required this.shearOk,
+    required this.shearCapped,
+    required this.shearConcreteDropped,
+    required this.shearCheck,
     required this.momentCheck,
     required this.steelMaxCheck,
     required this.barDiaMm,
@@ -376,6 +406,48 @@ class WallDesign {
   final double? mCap;
 
   /// حكم مسار العزم, AQ.
+  /// The wall's type: hw/lw on the engine's own 2.0 split (no page prints it),
+  /// and 6-8-1-1's section test, lw/t >= 5.
+  final double? wallAspect;
+  final bool? ductileWall;
+  final bool? isShearWallBySection;
+  final String wallTypeCheck;
+
+  /// The simplified-method gate of cl 6-5-2-1-2 (p.6-60): the eccentricity, the
+  /// core test, and whether the method is allowed at all. Null where the inputs
+  /// it needs are absent.
+  final double? eccentricityMm;
+  final bool? insideCore;
+  final bool? simplifiedMethodAllowed;
+  final String methodCheck;
+
+  /// The fire period's thickness and cover from Table 2-29 (p.2-41), and whether
+  /// the wall meets both. Null where the table has no cell for this wall.
+  final double? fireThicknessMm;
+  final double? fireCoverMm;
+  final bool? fireOk;
+  final String fireCheck;
+
+  /// The durability cover of Table 4-13 (p.4-72) for the exposure class, and
+  /// whether the cover in use meets it. Null where the class is absent or
+  /// outside 1 to 4, and then [coverCheck] says which.
+  final double? coverRequiredMm;
+  final bool? coverOk;
+  final String coverCheck;
+
+  /// The shear of the wall, cl 6-8-3-5. Null where the clause cannot be applied
+  /// - no Q_u entered, or a wall outside its class - and then [shearCheck] says
+  /// which, rather than a pass.
+  final double? shearAlphaC;
+  final double? shearQMax;
+  final double? shearQAct;
+  final double? shearDemand;
+  final double? shearCapacity;
+  final bool? shearOk;
+  final bool shearCapped;
+  final bool shearConcreteDropped;
+  final String shearCheck;
+
   final String momentCheck;
 
   /// فحص الحد الأقصى للتسليح, AC against AJ — 6-5-2-2-1, printed p.6-61.
@@ -865,6 +937,244 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // The wall's type, 6-8-1-1 on printed p.6-78: the clause defines a shear wall
+  // by its section - an element whose length is five times its thickness or more
+  // - and not by its height. The hw/lw >= 2 split below is this engine's own
+  // classification; no page prints it, and the row says so rather than hanging a
+  // clause number on it. "Low-rise" here is hw/lw, which is not the sheet's
+  // "short wall" of lambda < 15: two different questions about one wall.
+  final wallAspect = (w.height != null && w.length != null && w.length! > 0)
+      ? w.height! / w.length!
+      : null;
+  final bool? ductileWall = wallAspect == null ? null : wallAspect >= 2.0;
+  final bool? isShearWallBySection =
+      (w.t != null && w.length != null && w.t! > 0)
+      ? w.length! / w.t! >= 5
+      : null;
+  final String wallTypeCheck;
+  if (wallAspect == null) {
+    wallTypeCheck = 'REVIEW: enter H and L | enter H and L (mm)';
+  } else if (isShearWallBySection == null) {
+    wallTypeCheck = 'REVIEW: enter t and L (mm)';
+  } else {
+    wallTypeCheck =
+        '${ductileWall! ? 'low-rise/elongated (hw/lw >= 2)' : 'squat (hw/lw < 2)'}'
+        ' - hw/lw = ${wallAspect.toStringAsFixed(2)}, the engine\'s own split '
+        '(no page prints it); 6-8-1-1 p.6-78 defines a shear wall by section: '
+        'lw/t = ${(w.length! / w.t!).toStringAsFixed(2)} '
+        '${isShearWallBySection ? '>= 5, so it is one' : '< 5, so it is not'}';
+  }
+
+  // The simplified-method gate, cl 6-5-2-1-2 on printed p.6-60: the method is
+  // allowed only while (a) the resultant is inside the core, e <= t/6, (b) the
+  // vertical steel reaches As,min, and (c) the thickness clears the gate. When it
+  // is not allowed the wall is designed as a column section by the general route
+  // 6-5-2-1-1 (p.6-58) and Eq 6-56 does not apply - so the gate is carried as a
+  // verdict, not as a footnote.
+  final double? eccentricityMm = (w.puKn != null && w.puKn! > 0 && w.m2Knm != null)
+      ? w.m2Knm! / w.puKn! * 1000
+      : null;
+  final bool? insideCore = (eccentricityMm == null || w.t == null)
+      ? null
+      : eccentricityMm <= w.t! / 6;
+  final WallThickness? wallThicknessCheck =
+      (w.t != null && w.length != null && w.t! > 0)
+      ? wallThickness(
+          tMm: w.t!,
+          clearStoreyHeightMm: w.huMm,
+          effectiveHeightMm: he ?? 0,
+          lengthMm: w.length!,
+          seismic: w.seismicWall,
+        )
+      : null;
+  final bool? simplifiedMethodAllowed =
+      (insideCore == null || asMinTotalMm2 == null || asProvided == null ||
+          wallThicknessCheck == null)
+      ? null
+      : insideCore &&
+            asProvided! >= asMinTotalMm2! &&
+            wallThicknessCheck.ok(w.t!);
+  final String methodCheck;
+  if (simplifiedMethodAllowed == null) {
+    methodCheck =
+        'REVIEW: the simplified-method gate needs e, rho, As,min, t and L '
+        '(6-5-2-1-2, p.6-60)';
+  } else if (simplifiedMethodAllowed) {
+    methodCheck =
+        'OK the simplified method is allowed (6-5-2-1-2, p.6-60): e = '
+        '${_n(eccentricityMm!)} <= t/6 = ${_n(w.t! / 6)} mm, As '
+        '${_n(asProvided!)} >= ${_n(asMinTotalMm2!)} mm2, and t ${_n(w.t!)} '
+        '>= ${_n(wallThicknessCheck!.governing)} mm '
+        '(${wallThicknessCheck.governingClause})';
+  } else {
+    methodCheck =
+        'FAIL the simplified method is not allowed: '
+        '${insideCore == false ? 'the resultant is outside the core (e = '
+                  '${_n(eccentricityMm!)} > t/6 = ${_n(w.t! / 6)} mm)' : ''}'
+        '${insideCore != false && asProvided! < asMinTotalMm2! ? 'the vertical steel is under As,min' : ''}'
+        '${insideCore != false && asProvided! >= asMinTotalMm2! ? 'the thickness is under the gate' : ''}'
+        ' - the wall is designed as a column section by 6-5-2-1-1 (p.6-58) and '
+        'Eq 6-56 does not apply';
+  }
+
+  // Fire, cl 2-4-4-3-2-5 on printed p.2-40 and Table 2-29 on p.2-41.
+  //
+  // Table 2-29 has three rows by the wall's steel percentage and six columns by
+  // the required fire period, and each cell gives a thickness and a cover. Where
+  // the table prints no cell - a wall under 0.40 % at 120 minutes and above -
+  // the wall is outside the table, and that is a refusal rather than a number.
+  double? fireThicknessMm;
+  double? fireCoverMm;
+  bool? fireOk;
+  String fireCheck;
+  const fireDurations = [30, 60, 90, 120, 180, 240];
+  const fireCovers = [20.0, 20.0, 25.0, 25.0, 30.0, 30.0];
+  final fireMin = w.fireMin;
+  if (fireMin == null) {
+    fireCheck =
+        'REVIEW: the fire period is not entered (30, 60, 90, 120, 180 or 240 '
+        'minutes) - Table 2-29 p.2-41';
+  } else if (!fireDurations.contains(fireMin)) {
+    fireCheck = 'REVIEW: the fire period is one of Table 2-29\'s columns: '
+        '30, 60, 90, 120, 180 or 240 minutes';
+  } else if (w.rhoPct == null || w.rhoPct! <= 0) {
+    fireCheck = 'REVIEW: enter rho % - Table 2-29\'s row is the steel '
+        'percentage, and a wall with none is the plain concrete class of 6-5-3';
+  } else {
+    final idx = fireDurations.indexOf(fireMin);
+    final mu = w.rhoPct!;
+    final List<double?> row = mu < 0.4
+        ? <double?>[150, 150, 200, null, null, null]
+        : (mu < 1.0
+              ? <double?>[150, 150, 150, 200, 250, 250]
+              : <double?>[150, 150, 150, 150, 250, 250]);
+    fireThicknessMm = row[idx];
+    fireCoverMm = fireCovers[idx];
+    if (fireThicknessMm == null) {
+      fireCheck =
+          'REVIEW: Table 2-29 has no cell for a wall under 0.40 % steel at '
+          '${fireMin ~/ 60} hour(s) - p.2-41';
+    } else if (w.t == null) {
+      fireCheck = 'REVIEW: enter t (mm)';
+    } else {
+      final tOk = w.t! >= fireThicknessMm!;
+      final cOk = c.cover >= fireCoverMm!;
+      fireOk = tOk && cOk;
+      fireCheck = fireOk
+          ? 'OK t ${_n(w.t!)} >= ${_n(fireThicknessMm!)} and cover '
+                '${_n(c.cover)} >= ${_n(fireCoverMm!)} mm '
+                '(Table 2-29, p.2-41, ${_n(fireMin.toDouble())} min)'
+          : 'FAIL t ${_n(w.t!)} vs ${_n(fireThicknessMm!)} and cover '
+                '${_n(c.cover)} vs ${_n(fireCoverMm!)} mm '
+                '(Table 2-29, p.2-41, ${_n(fireMin.toDouble())} min)';
+    }
+  }
+
+  // Durability cover, Table 4-13 on printed p.4-72 (the walls and solid slabs
+  // column). The sheet's 25 mm is a constant, never checked against a class: it
+  // passes classes 1 and 2 and fails 3 and 4, and nothing said which it was.
+  //
+  // Two rows, split at f_cu 25: 20/25/30/40 mm at or below it, 20/20/25/35 above
+  // it, for exposure classes 1 to 4. The class is an input and is refused when it
+  // is absent or outside 1 to 4 rather than assumed.
+  double? coverRequiredMm;
+  bool? coverOk;
+  String coverCheck;
+  final cls = w.exposureClass;
+  if (cls == null) {
+    coverCheck =
+        'REVIEW: the exposure class is not entered - Table 4-11 p.4-68 and '
+        'Table 4-13 p.4-72; the sheet\'s 25 mm passes classes 1 and 2 only';
+  } else if (cls < 1 || cls > 4) {
+    coverCheck = 'REVIEW: the exposure class is 1 to 4 - Table 4-13 p.4-72';
+  } else {
+    const lowGrade = [20.0, 25.0, 30.0, 40.0]; // f_cu <= 25
+    const highGrade = [20.0, 20.0, 25.0, 35.0]; // f_cu > 25
+    coverRequiredMm = (c.fcu <= 25 ? lowGrade : highGrade)[cls - 1];
+    coverOk = c.cover >= coverRequiredMm;
+    coverCheck = coverOk
+        ? 'OK ${_n(c.cover)} >= ${_n(coverRequiredMm)} mm '
+              '(Table 4-13, p.4-72, class ${_n(cls.toDouble())})'
+        : 'FAIL ${_n(c.cover)} < ${_n(coverRequiredMm)} mm '
+              '(Table 4-13, p.4-72, class ${_n(cls.toDouble())})';
+  }
+
+  // Shear of a shear wall, cl 6-8-3-5, printed pp.6-92/6-93 (PDF 285/286).
+  //
+  // The engine never checked shear. The sheet has no shear column at all, so the
+  // demand comes from the analysis - and a wall designed with no shear check is a
+  // wall with a verdict on every requirement except the one that cracks it.
+  //
+  // The capacity is the clause's own:
+  //   q_max = 0.9 alpha_c sqrt(f_cu/gamma_c) + mu_st f_y/gamma_s, capped at
+  //   0.55 sqrt(f_cu/gamma_c) - the cap is the plain concrete number, no alpha_c.
+  //   alpha_c = 0.18 at hw/lw <= 1.5, 0.133 at >= 2.0, linear between.
+  // The demand: q_u = Q_u / (t Lw) on the gross section, and for a wall with the
+  // required ductility the clause takes «مرة وربع» - one and a quarter - on it
+  // (6-8-3-5-b, printed 6-93), and lets the concrete in the critical region be
+  // ignored while the axial load is under 0.05 f_cu A_c. The multiple is on the
+  // demand, not an amplification of a capacity.
+  //
+  // Outside the clause's scope it refuses rather than passing: no Q_u is no
+  // check, and a wall with no vertical steel is the plain concrete class of 6-5-3,
+  // which this engine does not design.
+  final ductile = w.seismicWall == true;
+  final aspect = (w.height != null && w.length != null && w.length! > 0)
+      ? w.height! / w.length!
+      : null;
+  double? shearAlphaC;
+  double? shearSteelTerm;
+  double? shearQMax;
+  double? shearQAct;
+  double? shearDemand;
+  double? shearCapacity;
+  bool? shearOk;
+  bool shearCapped = false;
+  bool shearConcreteDropped = false;
+  String shearCheck;
+  if (w.t == null || w.length == null || w.t! <= 0 || w.length! <= 0) {
+    shearCheck = 'REVIEW: enter t and L | enter t and L (mm)';
+  } else if (aspect == null) {
+    shearCheck = 'REVIEW: enter H | enter H (mm)';
+  } else if (w.qU == null) {
+    shearCheck =
+        'REVIEW: Q_u is not entered - the sheet has no shear column and the '
+        'demand comes from the analysis (6-8-3-5, p.6-92)';
+  } else if (w.rhoPct == null || w.rhoPct! <= 0) {
+    shearCheck =
+        'REVIEW: a wall with no vertical steel is the plain concrete class of '
+        '6-5-3, which this engine does not design';
+  } else {
+    shearAlphaC = aspect <= 1.5
+        ? 0.18
+        : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
+    final sq = math.sqrt(c.fcu / 1.5);
+    // OPEN QUESTION, and the highest-risk number in this file: Eq [4-34] is
+    // where mu_st comes from, and this line takes it as the distributed steel
+    // ratio rho directly. If 4-34 defines mu_st as anything else - a ratio on a
+    // different area, or with a factor - then every wall shear capacity in the
+    // app is out by that factor. It is not to be "tidied" into certainty: the
+    // page has to answer first. See the note in seismic_elements.dart.
+    shearSteelTerm = w.rhoPct! / 100 * c.fy / 1.15;
+    final firstTerm = 0.9 * shearAlphaC! * sq + shearSteelTerm;
+    final cap = 0.55 * sq;
+    shearCapped = firstTerm > cap;
+    shearQMax = shearCapped ? cap : firstTerm;
+    final area = w.t! * w.length!;
+    shearQAct = w.qU! * 1000 / area;
+    shearDemand = ductile ? 1.25 * shearQAct : shearQAct;
+    shearConcreteDropped = ductile && w.puKn != null
+        ? w.puKn! * 1000 < 0.05 * c.fcu * area
+        : false;
+    shearCapacity = shearConcreteDropped ? shearSteelTerm : shearQMax;
+    shearOk = shearDemand! <= shearCapacity!;
+    shearCheck = shearOk
+        ? 'OK ${shearDemand!.toStringAsFixed(3)} <= '
+              '${shearCapacity!.toStringAsFixed(3)} N/mm2 (6-8-3-5, p.6-93)'
+        : 'FAIL ${shearDemand!.toStringAsFixed(3)} > '
+              '${shearCapacity!.toStringAsFixed(3)} N/mm2 (6-8-3-5, p.6-93)';
+  }
+
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
   String momentCheck;
   if (ac == null) {
@@ -913,6 +1223,30 @@ WallDesign designWall(WallInput w, WallConfig c) {
     mcb: mcb,
     p0: p0,
     mCap: mCap,
+    wallAspect: wallAspect,
+    ductileWall: ductileWall,
+    isShearWallBySection: isShearWallBySection,
+    wallTypeCheck: wallTypeCheck,
+    eccentricityMm: eccentricityMm,
+    insideCore: insideCore,
+    simplifiedMethodAllowed: simplifiedMethodAllowed,
+    methodCheck: methodCheck,
+    fireThicknessMm: fireThicknessMm,
+    fireCoverMm: fireCoverMm,
+    fireOk: fireOk,
+    fireCheck: fireCheck,
+    coverRequiredMm: coverRequiredMm,
+    coverOk: coverOk,
+    coverCheck: coverCheck,
+    shearAlphaC: shearAlphaC,
+    shearQMax: shearQMax,
+    shearQAct: shearQAct,
+    shearDemand: shearDemand,
+    shearCapacity: shearCapacity,
+    shearOk: shearOk,
+    shearCapped: shearCapped,
+    shearConcreteDropped: shearConcreteDropped,
+    shearCheck: shearCheck,
     momentCheck: momentCheck,
     steelMaxCheck: steelMaxCheck,
     barDiaMm: barDiaMm,

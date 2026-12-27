@@ -182,6 +182,7 @@ class ColumnsConfig {
     // argument rather than a constant so the stop can be tested from outside:
     // a cap nobody can reach is a guard nobody has seen work.
     this.settlePassCap = 6,
+    this.sheetSelfWeight = false,
   });
 
   /// The two grades, from the project. Null when the project has not entered
@@ -191,6 +192,21 @@ class ColumnsConfig {
 
   /// The most passes the sizing loop may take. See [settlePassCap] above.
   final int settlePassCap;
+
+  /// Whether the column's self weight is taken on the minimum section, which is
+  /// what the sheet's own S column does, or on the section actually adopted.
+  ///
+  /// The sheet's S is lf_D*g_conc*MAX(R, c_min_eff^2)/1e6*M*1.1: R is the
+  /// strength-only required area, floored at c_min_eff^2 = 250*250. On a light
+  /// upper group that floor is what it uses, so the sheet carries 14.44 kN of
+  /// self weight on a 500x500 column six metres tall, whose own weight is
+  /// 1.4*25*0.25*6 = 52.5 kN: it is short by 38.06 kN, 11% of that group's load.
+  /// False - the default - carries the built section's weight, which is the
+  /// heavier and the safe direction, and lands the same section everywhere but
+  /// at a grid boundary. True reproduces the sheet cell for cell, and is what
+  /// the sheet-comparison test runs on so the chain itself can be checked
+  /// against row 6 to the gram.
+  final bool sheetSelfWeight;
 
   /// What this config is missing, named one at a time.
   List<String> get missing => [
@@ -304,8 +320,30 @@ class ColumnsConfig {
   final double muMax;
   final double minDimMm;
   final double maxDimMm;
+  /// The three numbers the sizing formula is made of:
+  ///
+  ///   A_req = P_u / (k1 f_cu + rho_trial (k2 f_y - k1 f_cu))
+  ///
+  /// Where they come from, read off the workbook (b501q): the sheet's own named
+  /// cells c_k1 = 0.35, c_k2 = 0.67 and c_rho_t = 0.012 on the «جداول Tables»
+  /// sheet at C38, C39 and C44, and the sheet's Columns formula reads the same
+  /// three by those names. So the defaults are the sheet's, and the sizing gap
+  /// between this engine and the sheet is not in these numbers.
+  ///
+  /// That was checked the hard way: on the sheet's own reactions k1 = 0.35 gives
+  /// 36.71 m3 of concrete where the sheet's row 6 prints 48.54, and k1 = 0.20
+  /// happens to land near the sheet's total - which looked like a coefficient
+  /// error and is not one. The gap is the chain after this line: the sheet sizes
+  /// on T*U with U the moment factor, runs three passes with an averaging step
+  /// this engine does not have, and takes the running maximum upward through the
+  /// group stack.
   final double k1;
+
+  /// k2, the steel term's coefficient: c_k2 = 0.67, «جداول Tables» C39.
   final double k2;
+
+  /// The trial steel ratio the sizing formula assumes: c_rho_t = 0.012,
+  /// «جداول Tables» C44. 1.2 %.
   final double rhoTrial;
   final double areaRatio;
   final double deadFactor;
@@ -751,6 +789,19 @@ double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
 double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
 
 /// The whole design: every location, every group, plus the sheet's summary.
+/// The design moment one storey group carries on one axis.
+///
+/// The sheet reads one moment per row from its frame analysis: each group has
+/// its own V and W. Where the caller has those, they are the group's own moment
+/// and are used as they stand. Where it has a single joint moment for the whole
+/// column - the app's plane frame gives one number per joint - that number is
+/// shared: the top group takes it whole, and a group below takes half, because
+/// the joint it hangs from sits between two columns and this one carries half.
+double _momentAt(List<double> byStorey, double single, int i, int ng) {
+  if (i < byStorey.length) return byStorey[i];
+  return (i + 1 == ng ? 1.0 : 0.5) * single;
+}
+
 class ColumnsDesign {
   ColumnsDesign(
     this.config,
@@ -893,91 +944,105 @@ class ColumnsDesign {
     final steps = List<int>.filled(8, 0);
     final fromAbove = List<bool>.filled(8, false);
 
+    // The sheet's own sizing chain, cell for cell. R and Z are the strength
+    // only area, AA/AB its two sides on the 50 mm grid, and AE/AH/AK the load at
+    // a trial section: the larger of the factored axial and the axial plus the
+    // two eccentricities, each with its own second-order term.
+    //
+    //   AE = MAX(T*U, T*(1 + 6*MAX(0,AC + dx)/AA + 6*MAX(0,AD + dy)/AB))
+    //   dx = (EO*N*1000)^2 / (2000*AA), taken only when EO*N*1000/MIN(AA,AB) > Y
+    //
+    // EO*N*1000 is the effective length in mm - 1.2 x the clear height - and Y
+    // is the slenderness limit, 10 for a column the building is not braced for
+    // and 15 where it is, cl 6-4-2. The sheet carries no 0.05*b reduction on the
+    // eccentricity. The engine subtracted one here, which sized a section on a
+    // smaller moment than the check below demands of it.
     double secondOrder(double lam, double divisor, double minDim) =>
         lam / minDim > lambdaLimit ? lam * lam / (2000 * divisor) : 0.0;
 
-    (double, double) sizeFrom(
+    double demandAt(
       double t,
       double factor,
-      double b0,
-      double h0,
-      double ex,
-      double ey,
+      double ac,
+      double ad,
+      double b,
+      double h,
       double lam,
     ) {
-      final pd = math.max(
+      final small = math.min(b, h);
+      final dx = secondOrder(lam, b, small);
+      final dy = secondOrder(lam, h, small);
+      return math.max(
         t * factor,
         t *
             (1 +
-                6 *
-                    math.max(
-                      0,
-                      ex + secondOrder(lam, b0, math.min(b0, h0)) - 0.05 * b0,
-                    ) /
-                    b0 +
-                6 *
-                    math.max(
-                      0,
-                      ey + secondOrder(lam, h0, math.min(b0, h0)) - 0.05 * h0,
-                    ) /
-                    h0),
+                6 * math.max(0.0, ac + dx) / b +
+                6 * math.max(0.0, ad + dy) / h),
       );
-      final b = math.max(
+    }
+
+    double sideFor(double demand) => math.max(
+      c.minDimMm,
+      _ceilTo(math.sqrt(demand * 1000 / c.sizingDenominator / c.areaRatio), 50),
+    );
+
+    double meanSide(double from, double demand) =>
+        (from +
+            math.sqrt(
+              demand * 1000 / c.sizingDenominator / c.areaRatio,
+            )) /
+        2;
+
+    // The three passes, in the sheet's own rounding: AA/AB from the strength
+    // only load, AF/AG from AE at AA/AB, AI from the mean of AF and the side AH
+    // asks for, AL from the mean of AI and the side AK asks for. The sheet
+    // FLOORs the first mean and CEILINGs the second, and both directions carry
+    // weight: at the section where the slenderness test flips, a mean that
+    // floors back onto its own size rests one grid step under the demand its
+    // last pass carried, and the CEILinged second step is what takes that step.
+    // AN/AO are the larger of the two passes, so a pass that comes down cannot
+    // shrink what an earlier pass asked for. Every side is MAXed with
+    // c_min_eff, which is the sheet's floor in all three passes.
+    ({double b, double h, double aa, double ab, double ai, double al}) sheetChain(
+      double t,
+      double factor,
+      double ac,
+      double ad,
+      double lam,
+    ) {
+      final z = t * factor * 1000 / c.sizingDenominator;
+      final aa = math.max(c.minDimMm, _ceilTo(math.sqrt(z / c.areaRatio), 50));
+      final ab = math.max(c.minDimMm, _ceilTo(aa * c.areaRatio, 50));
+      final af = sideFor(demandAt(t, factor, ac, ad, aa, ab, lam));
+      final ag = math.max(c.minDimMm, _ceilTo(af * c.areaRatio, 50));
+      final ai = math.max(
         c.minDimMm,
-        _ceilTo(math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50),
+        _floorTo(meanSide(af, demandAt(t, factor, ac, ad, af, ag, lam)), 50),
       );
-      final h = math.max(c.minDimMm, _ceilTo(b * c.areaRatio, 50));
-      return (b, h);
+      final aj = math.max(c.minDimMm, _ceilTo(ai * c.areaRatio, 50));
+      final al = math.max(
+        c.minDimMm,
+        _ceilTo(meanSide(ai, demandAt(t, factor, ac, ad, ai, aj, lam)), 50),
+      );
+      final am = math.max(c.minDimMm, _ceilTo(al * c.areaRatio, 50));
+      return (b: math.max(ai, al), h: math.max(aj, am), aa: aa, ab: ab, ai: ai, al: al);
     }
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
       final lam = c.effectiveLengthFactor * clear[i] * 1000;
-      final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
-      final ey = t > 0 ? share * loc.myKNm * 1000 / t : 0.0;
-      final z = t * factor * 1000 / c.sizingDenominator;
-      zReq[i] = z;
-      final b0 = math.max(c.minDimMm, _ceilTo(math.sqrt(z / c.areaRatio), 50));
-      final h0 = math.max(c.minDimMm, _ceilTo(b0 * c.areaRatio, 50));
-      // The damped step: d <- (d + f(d)) / 2, rounded once per step and
-      // rounded down, so a step can never round itself up into a size its own
-      // demand did not ask for, and no MAX over passes can publish a number the
-      // loop did not settle on. What is published is the size the loop came to
-      // rest at, not whichever pass happened to be last.
-      var b = b0;
-      var h = h0;
-      var n = 0;
-      var tookCarryStep = false;
-      while (n < 40) {
-        final s = sizeFrom(t, factor, b, h, ex, ey, lam);
-        final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, 50));
-        final nh = math.max(c.minDimMm, _floorTo((h + s.$2) / 2, 50));
-        n++;
-        if (nb == b && nh == h) break;
-        b = nb;
-        h = nh;
-      }
-      // The mean of a size and the size one grid step above it floors back to
-      // the same size, so the damped step can rest one step under its own
-      // demand. That gap is closed here, once, by taking the size the demand
-      // asks for at the size the loop rested on. It is taken, not iterated: a
-      // mean step through it would put the loop back into the oscillation this
-      // replaced.
-      var up = sizeFrom(t, factor, b, h, ex, ey, lam);
-      while ((up.$1 > b + 1e-9 || up.$2 > h + 1e-9) && n < 44) {
-        b = math.max(b, up.$1);
-        h = math.max(h, up.$2);
-        tookCarryStep = true;
-        n++;
-        up = sizeFrom(t, factor, b, h, ex, ey, lam);
-      }
-      an[i] = b;
-      ao[i] = h;
-      steps[i] = n;
-      iterated[i] = b != b0 || h != h0;
-      carried[i] = tookCarryStep;
+      final mxg = _momentAt(loc.mxByStoreyKNm, loc.mxKNm, i, ng);
+      final myg = _momentAt(loc.myByStoreyKNm, loc.myKNm, i, ng);
+      final ac = t > 0 ? mxg * 1000 / t : 0.0;
+      final ad = t > 0 ? myg * 1000 / t : 0.0;
+      zReq[i] = t * factor * 1000 / c.sizingDenominator;
+      final chain = sheetChain(t, factor, ac, ad, lam);
+      an[i] = chain.b;
+      ao[i] = chain.h;
+      steps[i] = 3;
+      iterated[i] = chain.b != chain.aa || chain.h != chain.ab;
+      carried[i] = chain.al > chain.ai + 1e-9;
     }
 
     // A column is never smaller than the group above it.
@@ -1007,7 +1072,8 @@ class ColumnsDesign {
       correction[i] = running;
     }
     final pu = [
-      for (var i = 0; i < 8; i++) i < ng ? puBase[i] + correction[i] : 0.0,
+      for (var i = 0; i < 8; i++)
+        i < ng ? puBase[i] + (c.sheetSelfWeight ? 0.0 : correction[i]) : 0.0,
     ];
 
     // The correction above can lift a group's demand past the grid step its
@@ -1033,18 +1099,20 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        final share = i + 1 == ng ? 1.0 : 0.5;
         final lam = c.effectiveLengthFactor * clear[i] * 1000;
-        final exi = share * loc.mxKNm * 1000 / t;
-        final eyi = share * loc.myKNm * 1000 / t;
-        var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
-        var guard = 0;
-        while ((up.$1 > ap[i] + 1e-9 || up.$2 > aq[i] + 1e-9) && guard < 8) {
-          ap[i] = math.max(ap[i], up.$1);
-          aq[i] = math.max(aq[i], up.$2);
+        final exi =
+            _momentAt(loc.mxByStoreyKNm, loc.mxKNm, i, ng) * 1000 / t;
+        final eyi =
+            _momentAt(loc.myByStoreyKNm, loc.myKNm, i, ng) * 1000 / t;
+        // The chain is a function of the load, not of the section it last
+        // published, so one call is the whole answer for this pass: what the
+        // passes iterate is the load, through the weight of the section the
+        // chain returns.
+        final chain = sheetChain(t, factor, exi, eyi, lam);
+        if (chain.b > ap[i] + 1e-9 || chain.h > aq[i] + 1e-9) {
+          ap[i] = math.max(ap[i], chain.b);
+          aq[i] = math.max(aq[i], chain.h);
           moved = true;
-          guard++;
-          up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
         }
       }
       if (!moved) {
@@ -1067,7 +1135,7 @@ class ColumnsDesign {
         correction[i] = running;
       }
       for (var i = 0; i < ng; i++) {
-        pu[i] = puBase[i] + correction[i];
+        pu[i] = puBase[i] + (c.sheetSelfWeight ? 0.0 : correction[i]);
       }
     }
     for (var i = ng - 1; i >= 0; i--) {
@@ -1100,7 +1168,8 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      final mxg = _momentAt(loc.mxByStoreyKNm, loc.mxKNm, i, ng);
+      final myg = _momentAt(loc.myByStoreyKNm, loc.myKNm, i, ng);
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
@@ -1111,11 +1180,11 @@ class ColumnsDesign {
       final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
       final ex = math.max(
         0,
-        share * loc.mxKNm * 1000 / pu[i] + secondX - 0.05 * b,
+        mxg * 1000 / pu[i] + secondX,
       );
       final ey = math.max(
         0,
-        share * loc.myKNm * 1000 / pu[i] + secondY - 0.05 * h,
+        myg * 1000 / pu[i] + secondY,
       );
       final pd = math.max(
         pu[i] * factor,
@@ -1162,11 +1231,11 @@ class ColumnsDesign {
       );
       final mdX = math.max(
         math.max(0.05 * b, 20) * pu[i] / 1000,
-        share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0),
+        mxg + (slender ? pu[i] * secondX / 1000 : 0),
       );
       final mdY = math.max(
         math.max(0.05 * h, 20) * pu[i] / 1000,
-        share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0),
+        myg + (slender ? pu[i] * secondY / 1000 : 0),
       );
       final majorX = mdX / depthX > mdY / depthY;
       final mEqX = majorX ? mdX + beta * depthX / depthY * mdY : mdX;
@@ -1200,9 +1269,26 @@ class ColumnsDesign {
       final bt = math.max(2, (asX / barArea).ceil());
       final bu = math.max(2, (asY / barArea).ceil());
       final bv = 2 * bt + 2 * bu - 4;
+      // The sheet's own floor, BX = MAX(BV, CEILING(0.008*AP*AQ/(PI*d^2/4),2)):
+      // 0.8% of the gross section whatever the load, rounded up to an even
+      // number of bars.
+      //
+      // SOURCE: the sheet's practice, not a clause. The workbook carries the
+      // number in its own constants - c_mu_min 0.008, c_mu_active 0.006 in
+      // «جداول Tables» - and prints BX from it, but no clause number and page
+      // have been read for it here, so it is recorded the way the moment factors
+      // are: the sheet's rule, taken as it stands, and named as such. It is not
+      // offered as a code requirement, and it is not to be quoted as one. The engine's minimum was 0.8% of the axial formula and
+      // 0.6% of the section (muActive), neither of which is 0.8% of the
+      // section: on a 500x500 that is 0.008*250000 = 2 000 mm2, ten 16 mm bars
+      // against the eight it was picking, which is where most of the 0.71 t the
+      // steel total was short came from.
       var bw = math.max(
         c.minBars,
-        (math.max(axialAs, asMinTotalMm2) / barArea).ceil(),
+        math.max(
+          (math.max(axialAs, asMinTotalMm2) / barArea).ceil(),
+          (c.muMin * area / barArea).ceil(),
+        ),
       );
       if (bw.isOdd) bw += 1;
       final bx = math.max(bv, bw);
@@ -1225,15 +1311,18 @@ class ColumnsDesign {
       // check the row carries: the size printed beside the demand has to be the
       // size that demand needs, and the capacity at that size has to cover the
       // demand at that size.
-      final requiredAtSize = sizeFrom(
-        pu[i],
-        factor,
-        b,
-        h,
-        pu[i] > 0 ? share * loc.mxKNm * 1000 / pu[i] : 0.0,
-        pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
-        lamMm,
+      final requiredB = sideFor(
+        demandAt(
+          pu[i],
+          factor,
+          pu[i] > 0 ? mxg * 1000 / pu[i] : 0.0,
+          pu[i] > 0 ? myg * 1000 / pu[i] : 0.0,
+          b,
+          h,
+          lamMm,
+        ),
       );
+      final requiredH = math.max(c.minDimMm, _ceilTo(requiredB * c.areaRatio, 50));
       final p0Actual = (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
 
       double mCap(double pBal, double mBal, int bars, double depth) {
@@ -1255,10 +1344,10 @@ class ColumnsDesign {
       // demand asks for fits inside the published size, and the capacity model
       // passes at it. The second half is not optional - the first alone is a
       // sizing rule's opinion, and a rule can pass a section the capacity
-      // fails. sizeFrom never looks at where the bars go; mCap does.
+      // fails. demandAt never looks at where the bars go; mCap does.
       final carries =
-          requiredAtSize.$1 <= b + 1e-9 &&
-          requiredAtSize.$2 <= h + 1e-9 &&
+          requiredB <= b + 1e-9 &&
+          requiredH <= h + 1e-9 &&
           pd <= pCap + 1e-9 &&
           bendingUtil <= 1.0 + 1e-9;
 
@@ -1324,10 +1413,18 @@ class ColumnsDesign {
       );
       final stirrupCount = tie.count;
       final cutLength = tie.cutLengthM;
+      // The sheet's own bar length, CR: BX*(M + 4*lap)*d^2/162.2, where M is
+      // the group height and the four laps are the sheet's own count - one at
+      // the base and one at each joint the group spans, taken as four whatever
+      // the group's storey count is. The engine counted a single lap here, which
+      // is the length of a bar in a one-storey column and short for a group of
+      // three: on C1-G1 it is 10*(9.5+4.16)*1.578 = 215.6 kg against
+      // 10*(9.5+1.04)*1.578 = 166.3 kg, a 49 kg shortfall on one row.
       const lapMm = 1040.0;
+      const lapsPerGroup = 4;
       final mainKg =
           bx *
-          (height[i] + math.max(0.6, lapMm / 1000)) *
+          (height[i] + lapsPerGroup * lapMm / 1000) *
           c.barDiaMm *
           c.barDiaMm /
           162.2;
@@ -1366,8 +1463,8 @@ class ColumnsDesign {
           sizeIterated: iterated[i],
           sizeCarriedByStep: carried[i],
           sizeSteps: steps[i],
-          requiredBAtSizeMm: requiredAtSize.$1,
-          requiredHAtSizeMm: requiredAtSize.$2,
+          requiredBAtSizeMm: requiredB,
+          requiredHAtSizeMm: requiredH,
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
           asMinMm2: asMinTotalMm2,

@@ -105,7 +105,7 @@ class StairInput {
     this.toothNoseMm,
     this.toothRiserMm,
     // The share of the live load that is sustained, for the deflection
-    // calculation cl. 3-4-1 asks for when table 4-10 does not exempt the
+    // calculation cl. 4-3-1 asks for when table 4-10 does not exempt the
     // member. Null until the project states it: a share invented here would be
     // a deflection nobody measured, and the row says which field it is missing.
     this.liveSustainedShare,
