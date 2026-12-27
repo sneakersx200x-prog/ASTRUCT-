@@ -34,6 +34,62 @@ void main() {
       ),
   ];
 
+  test('the beam, the wall and the column enter the design chain at the dead '
+      'factor', () {
+    // A one-storey building, so the three weights are one of each and the
+    // arithmetic is the chain's own.
+    final m = model(floors: 1);
+    final loads = m.loads;
+    final lengths = {for (final c in m.columns) c.id: 3.1};
+    final serviceAreal = (loads.totalDeadKnm2 ?? 0) + (loads.liveKnm2 ?? 0);
+    final design = LoadChain.build(
+      m,
+      columnLengthsM: lengths,
+      wallKnm2: loads.wallKnm2,
+      wallHeightM: loads.wallHeightM,
+    );
+    // The same chain with the areal load before the factors: the service one.
+    final service = LoadChain.build(
+      m,
+      columnLengthsM: lengths,
+      wallKnm2: loads.wallKnm2,
+      wallHeightM: loads.wallHeightM,
+      arealKnm2Override: serviceAreal,
+      weighAtDesignFactors: false,
+    );
+    // The three stages are found by the label the chain gives them, not by a
+    // constant this file cannot see.
+    String stageId(LoadChain c, String label) =>
+        c.elements.firstWhere((e) => e.label == label).id;
+    double from(LoadChain c, String label) =>
+        c.links.where((l) => l.from == stageId(c, label)).fold(0.0, (a, l) => a + l.loadKN);
+
+    // All three are dead load, so the design chain carries each of them at the
+    // dead factor and the service chain at 1.0. Before this they were the same
+    // number in both chains, which is how a column came to be designed on its
+    // slab at 1.4D + 1.6L and on everything standing above it at 1.0.
+    expect(
+      from(design, 'Beam self weight'),
+      closeTo(from(service, 'Beam self weight') * loads.deadFactor, 1e-9),
+      reason: 'the beams own weight is dead load',
+    );
+    expect(
+      from(design, 'Walls'),
+      closeTo(from(service, 'Walls') * loads.deadFactor, 1e-9),
+      reason: 'the wall is dead load',
+    );
+    expect(
+      from(design, 'Column self weight'),
+      closeTo(from(service, 'Column self weight') * loads.deadFactor, 1e-9),
+      reason: 'the column is dead load',
+    );
+    // Each weight is a real number, so none of the three comparisons above is
+    // 0 against 0.
+    for (final id in ['Beam self weight', 'Walls', 'Column self weight']) {
+      expect(from(service, id), greaterThan(0), reason: id);
+    }
+  });
+
   test('a panel splits into two triangles and two trapezoids that add up', () {
     final chain = LoadChain.build(model());
     // 5 x 6 m panel: short side 5, long 6, ratio 1.2 so it is two-way.
@@ -103,7 +159,10 @@ void main() {
     // What the beams add a floor is worked from the design's depth, and what
     // the columns and the soil take is the two together: 12913.95 when the
     // beam was 500 mm deep, 13195.2 when it is 700.
-    final beams = beamWeightPerFloor(m);
+    // The beams' weight is dead load, so the chain carries it at the dead
+    // factor now: 5 x (2313.54 + 1.4 x 252.375) = 13334.325, where it used to
+    // be 12829.575 with the beams at 1.0.
+    final beams = m.deadFactor * beamWeightPerFloor(m);
     final total = 5 * ((chain.panelTotalKN ?? 0) + beams);
     expect(chain.panelTotalKN, closeTo(2313.54, 1e-9));
     expect(chain.columnTotalBaseKN, closeTo(total, 1e-9));
@@ -127,7 +186,9 @@ void main() {
     // reactions of their columns plus the beams' weight - so the test does not
     // re-derive it. What it holds is the law: the part that reaches soil plus
     // the part that has no path make the whole, and both are non-zero.
-    final total = 5 * ((chain.panelTotalKN ?? 0) + beamWeightPerFloor(m));
+    // At the dead factor, as the chain carries it: the beams' weight is dead.
+    final total =
+        5 * ((chain.panelTotalKN ?? 0) + m.deadFactor * beamWeightPerFloor(m));
     expect(chain.soilTotalKN, greaterThan(0));
     expect(chain.noPathKN, greaterThan(0));
     expect(chain.soilTotalKN + chain.noPathKN, closeTo(total, 1e-6));
@@ -158,7 +219,10 @@ void main() {
     // 52.5, and the supports take the sum either way.
     final depthMm = m.beamDepthPerLine['X1'] ?? m.beamDepthM * 1000;
     final net = depthMm / 1000 - m.slabThicknessM;
-    final own = 3 * m.beamWidthM * (net > 0 ? net : 0.0) * 25.0 * 5;
+    // At the dead factor: the line's own weight is dead load, and the chain
+    // now says so. 1.4 x 33.75 = 47.25 where the line is 500 mm deep.
+    final own =
+        3 * m.beamWidthM * (net > 0 ? net : 0.0) * 25.0 * 5 * m.deadFactor;
     expect(lineLoad, closeTo(240.99375 + own, 1e-6));
     expect(reactions.fold(0.0, (a, b) => a + b), closeTo(lineLoad, 1e-6));
     // And they are not four equal quarters: a continuous beam's interior

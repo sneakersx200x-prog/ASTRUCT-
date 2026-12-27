@@ -733,6 +733,14 @@ class LoadChain {
     /// lines separately instead of one total nobody can take apart.
     LoadModel? loads,
 
+    /// Whether the beam's own weight, the wall and the column enter at the
+    /// project's dead factor. A design chain does; the service chain does not,
+    /// and says so here instead of having the chain infer it from an areal
+    /// override - the two questions are different ones, and a caller that hands
+    /// in a different areal load for another reason would have moved the
+    /// weights with it.
+    bool weighAtDesignFactors = true,
+
     /// The areal load to run the chain on, when it is not the design one.
     ///
     /// One use: the service chain. The floor's weight on a panel is the only
@@ -746,6 +754,14 @@ class LoadChain {
     final xs = model.xLines, ys = model.yLines;
     final nx = model.xSpans.length, ny = model.ySpans.length;
     final w = arealKnm2Override ?? model.designLoadKnm2;
+    // The three weights the panel load does not carry - the beam's own, the
+    // wall's and the column's - are dead load, so they enter at the project's
+    // own dead factor, read from the model and never written as a literal. They
+    // used to enter at 1.0 in both chains, and the comment above the override
+    // claimed that was already right: the slab came in at the factored areal
+    // while everything standing on it came in unfactored, so every column and
+    // footing was short by (deadFactor - 1) of those weights.
+    final weightFactor = weighAtDesignFactors ? model.deadFactor : 1.0;
 
     // No design load: there is no chain to follow, so none is built. Every
     // stage says so, and a chain of zeros would carry the zero to the soil
@@ -958,7 +974,7 @@ class LoadChain {
       final knm = includeBeamWeight
           ? model.beamSelfWeightKnm(lineName, depthPerLineM: depthPerLine)
           : 0.0;
-      final own = knm * spanM;
+      final own = knm * spanM * weightFactor;
       final net = model.beamNetDepthM(lineName, depthPerLineM: depthPerLine);
       if (own > 0) {
         beamWeightTotal += own;
@@ -991,7 +1007,7 @@ class LoadChain {
           ),
         );
       } else if (exterior) {
-        final load = wallKnm2 * wallHeightM * spanM;
+        final load = wallKnm2 * wallHeightM * spanM * weightFactor;
         wallTotal += load;
         links.add(
           ChainLink(
@@ -1166,8 +1182,11 @@ class LoadChain {
           noLength.add(id);
           continue;
         }
-        final kn =
-            model.columnSideM * model.columnSideM * length * concreteKnm3;
+        final kn = model.columnSideM *
+            model.columnSideM *
+            length *
+            concreteKnm3 *
+            weightFactor;
         if (kn <= 0) continue;
         selfWeight[id] = kn;
       }

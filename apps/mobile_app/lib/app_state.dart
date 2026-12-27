@@ -932,6 +932,7 @@ class AppState {
       // The beams and the walls are at 1.0 in this chain already, so this is
       // the one number that has to change to make the whole chain unfactored.
       arealKnm2Override: service ? loadsResult?.service : null,
+      weighAtDesignFactors: !service,
       m,
       footings: footings,
       columnLengthsM: lengths,
