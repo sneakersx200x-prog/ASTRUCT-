@@ -194,6 +194,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         open: app.project?.id == p.id,
                         building: app.project?.id == p.id ? _buildingLine(app, p).dims : null,
                         mark: app.project?.id == p.id ? _buildingLine(app, p).mark : null,
+                        markName: app.project?.id == p.id ? _buildingLine(app, p).markName : null,
                         onOpen: _busy ? null : () => _open(p),
                         onRename: _busy ? null : () => _rename(p),
                         onDelete: _busy ? null : () => _delete(p),
@@ -219,7 +220,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   ///
   /// The geometry is read from the same keys `AppState.model` reads, so the
   /// card and the design cannot disagree about how many floors there are.
-  ({String dims, String? mark}) _buildingLine(AppState app, Project p) {
+  ({String dims, String? mark, String? markName}) _buildingLine(
+      AppState app, Project p) {
     final List<double> x = p.numbers('model', 'xSpans', const <double>[]);
     final List<double> y = p.numbers('model', 'ySpans', const <double>[]);
     final double? floors = p.maybeNumber('model', 'floors');
@@ -227,6 +229,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       return (
         dims: tr('No building yet: the project holds no geometry'),
         mark: null,
+        markName: null,
       );
     }
     final double width = x.fold(0.0, (double a, double b) => a + b);
@@ -246,12 +249,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // and one key follows it: eleven keys on a card 390 px wide ran off the end
     // of two lines and the reader saw an ellipsis instead of a reason.
     final List<String> gaps = app.modelGaps;
+    // The name of the first missing input is a widget of its own, not the tail
+    // of one sentence: a field's name that wraps between its two words reads as
+    // two different fields, and «وزن المكعب / للخرسانة» on two lines is exactly
+    // that. It is one line or it is cut with an ellipsis, whole.
     return (
       dims: dims,
       mark: gaps.isEmpty
           ? null
-          : trf('loads missing ({0}) · enter them on the loads screen · {1}',
-              <String>['${gaps.length}', _gapName(gaps.first)]),
+          : trf('loads missing ({0}) · enter them on the loads screen ·',
+              <String>['${gaps.length}']),
+      markName: gaps.isEmpty ? null : _gapName(gaps.first),
     );
   }
 }
@@ -337,6 +345,7 @@ class _ProjectRow extends StatelessWidget {
     required this.open,
     required this.building,
     this.mark,
+    this.markName,
     required this.onOpen,
     required this.onRename,
     required this.onDelete,
@@ -350,6 +359,10 @@ class _ProjectRow extends StatelessWidget {
   /// What the design is still waiting for, beside the dimensions: the project
   /// has its geometry and has not entered a load, and the card says which.
   final String? mark;
+
+  /// The first missing input by name, kept apart from [mark] so it wraps as a
+  /// unit: a field's name broken between its words reads as two fields.
+  final String? markName;
   final VoidCallback? onOpen;
   final VoidCallback? onRename;
   final VoidCallback? onDelete;
@@ -403,11 +416,25 @@ class _ProjectRow extends StatelessWidget {
           ),
           if (mark != null) ...<Widget>[
             const SizedBox(height: 3),
-            Text(
-              mark!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10.5, color: t.amber, height: 1.3),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(
+                  mark!,
+                  style: TextStyle(fontSize: 10.5, color: t.amber, height: 1.3),
+                ),
+                if (markName != null)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 190),
+                    child: Text(
+                      ' ${markName!}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10.5, color: t.amber, height: 1.3),
+                    ),
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: 6),

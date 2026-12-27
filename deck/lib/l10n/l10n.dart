@@ -1599,8 +1599,8 @@ const Map<String, String> _ar = {
       'من كثافة الطوب والسماكة والمحارة على الوشين',
   'not said': 'مش متقال',
   'loads missing': 'أحمال ناقصة',
-  'loads missing ({0}) · enter them on the loads screen · {1}':
-      'أحمال ناقصة ({0}) · ادخلها من شاشة الأحمال · {1}',
+  'loads missing ({0}) · enter them on the loads screen ·':
+      'أحمال ناقصة ({0}) · ادخلها من شاشة الأحمال ·',
   'from the kind and the thickness': 'من النوع والسماكة',
   'Topping ts': 'التسميكة ts',
   'Rib width b': 'عرض العصب b',

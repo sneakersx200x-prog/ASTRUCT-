@@ -98,3 +98,28 @@ Two habits that keep it honest:
 - A comment that quotes a number is checked against the line beside it. If it
   quotes 2.96 or 12.853 or 700, that number is in the code on the next line or
   the comment is wrong.
+
+## A displayed string breaks at a separator, never inside a thing
+
+The rule from the shop drawings (`SheetFrame.wrap`) applies to every string on
+every screen, not only to notes on a sheet:
+
+- A number and its unit are one piece: `210.0 mm²/m`, never `210.0` on one line
+  and `mm²/m` on the next.
+- A field's name is one piece: «وزن المكعب للخرسانة» is one field, and a card
+  that breaks it between its two words reads as two fields.
+- A clause address is one piece: `4-2-1-2-4-ج` does not break at its hyphens.
+
+A line breaks at its separators - `·`, a comma, the end of a sentence - and a
+piece that does not fit is cut with an ellipsis **as a whole**, or moved to the
+next line as a whole. It is never split inside itself.
+
+In Flutter that means the piece is its own widget: `softWrap: false` with
+`overflow: TextOverflow.ellipsis` inside a `ConstrainedBox`, laid out in a `Wrap`
+beside the sentence it belongs to. One `Text` holding sentence and piece
+together hands the decision to the line breaker, which knows nothing about what
+the words mean.
+
+Seen on the projects card, 2026-12-27: «أحمال ناقصة (11) · ادخلها من شاشة
+الأحمال · وزن المكعب / للخرسانة» - the field's name split across two lines and
+read as two fields.
