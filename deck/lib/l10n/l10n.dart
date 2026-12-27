@@ -1495,6 +1495,35 @@ const Map<String, String> _ar = {
   'Steel provided per metre': 'الحديد المقدم لكل متر',
   'Pile load, ultimate': 'حمل الخازوق، الأقصى',
   'Anchorage': 'التماسك',
+  // The flat slab page's own labels, carried from the branch dictionary that
+  // built the page. Two had no Arabic there and are marked for review.
+  '6-19 gives the moment and not the length: the length is yours': 'البند 6-19 بيدي العزم مش الطول: الطول قرارك',
+  'DROP PANEL': 'بلاطة السقوط',
+  'Flat slab': 'بلاطة مسطحة',
+  'PUNCHING': 'اختراق القص',
+  'SPAN-MIDDLE TOP BARS': 'حديد علوي في منتصف البحر',
+  'STEEL IN EACH STRIP': 'الحديد في كل شريحة',
+  'THE EMPIRICAL METHOD, 6-2-5-5': 'الطريقة التقريبية ٦-٢-٥-٥',
+  'THE METHOD\'S CONDITIONS': 'شروط الطريقة',
+  'default': 'افتراضي',
+  'detailing not computed': 'التفصيل مش محسوب',
+  'each with its own clause': 'كل رقم ببنده',
+  'every row the engine makes, with its key and its source': 'كل صفوف المحرك بمعرّفها ومصدرها',
+  'interior (default)': 'داخلي (افتراضي)',
+  'leave both empty when there is none': 'سيبهما فاضيين لو مفيش سقوط',
+  'per square metre, before the app\'s own factors': 'للمتر المربع، قبل معاملات التطبيق',
+  'provides': 'يوفي',
+  'short': 'ناقص',
+  'six rows of panels each way, and their spans': 'صفوف البواكي في الاتجاهين وبحورها',
+  'the check that governs a flat slab, at the top of the page': 'الفحص اللي بيحكم البلاطة المسطحة، في أول الصفحة',
+  'the engine made no punching row for this panel': 'المحرك ماعملش صف اختراق للبلاطة دي',
+  'the four kinds, each on its own line': 'الأنواع الأربعة، كل نوع في سطر',
+  'the panel, its columns and its drop panel': 'الباكية وأعمدتها وسقوطها',
+  // NEEDS ARABIC REVIEW: written here so an Arabic screen does not print English.
+  'the panel\'s edge': 'حرف البلاطة',
+  'the two groups of top steel are drawn apart on purpose': 'مجموعتي الحديد العلوي مرسومين منفصلين عن قصد',
+  // NEEDS ARABIC REVIEW: written here so an Arabic screen does not print English.
+  '{0} fields still hold the app\'s default values': '{0} خانة لسه فيها القيم الافتراضية بتاعة التطبيق',
   'Flat slabs': 'البلاطات المسطحة',
   // The cap and the flat slab print these under their check rows. The English
   // is the key the engine hands to tr/trf; the Arabic is the same sentence in
