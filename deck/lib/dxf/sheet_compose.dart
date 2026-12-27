@@ -608,8 +608,20 @@ class SheetComposer {
     double widthUnits,
   ) {
     final chars = (widthUnits / (heightUnits * textAspect)).floor().clamp(8, 200);
+    // An Arabic paragraph is anchored on its right edge: its first word sits at
+    // the right of the column, and a line wrapped and drawn from the left reads
+    // ragged on the side the eye starts from.
+    final arabic = frame.language == SheetLanguage.arabic;
+    final right = x + widthUnits;
     for (final line in SheetFrame.wrap(s, chars)) {
-      doc.text(line, x: x, y: y, heightMm: heightUnits, layer: _textLayer);
+      doc.text(
+        line,
+        x: arabic ? right : x,
+        y: y,
+        heightMm: heightUnits,
+        layer: _textLayer,
+        align: arabic ? DxfAlign.right : DxfAlign.left,
+      );
       y -= heightUnits * 1.6;
     }
     return y;
