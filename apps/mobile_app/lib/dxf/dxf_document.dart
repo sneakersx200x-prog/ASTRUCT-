@@ -1370,7 +1370,21 @@ class _DxfBuilder {
 
     // The text, at the middle of the dimension line, above it.
     final label = dim.textOverride ?? _mm(dim.measuredMm);
-    final mid = DxfPoint((a1.x + b1.x) / 2, (a1.y + b1.y) / 2);
+    // A number wider than the line it measures does not fit between the two
+    // extension lines: centred, its ends hang over both of them, and the
+    // extension line runs through the digits. It goes beyond the far arrow
+    // instead, where its own edge clears the line it is read against.
+    final labelW = label.length * textH * 0.72;
+    var slide = 0.0;
+    if (len > 0 && labelW > len) {
+      slide = len / 2 + labelW / 2 + textH * 0.35;
+    }
+    final ux0 = len == 0 ? 1.0 : (b1.x - a1.x) / len;
+    final uy0 = len == 0 ? 0.0 : (b1.y - a1.y) / len;
+    final mid = DxfPoint(
+      (a1.x + b1.x) / 2 + ux0 * slide,
+      (a1.y + b1.y) / 2 + uy0 * slide,
+    );
     final normal = DxfPoint(-(b1.y - a1.y), b1.x - a1.x);
     final nlen = math.sqrt(normal.x * normal.x + normal.y * normal.y);
     final off = nlen == 0

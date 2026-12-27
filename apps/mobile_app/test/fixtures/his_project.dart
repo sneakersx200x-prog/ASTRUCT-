@@ -112,7 +112,13 @@ HisProject hisProject() {
     ySpans: const [6, 6], // Layout D19:D20
     loads: loads,
     floors: 5, // Layout A12/A13 used bays, Loads C45 overall 15.5 m
-    storeyHeightM: 3.1, // 15.5 m over 5 storeys
+    // His Columns sheet states the heights it designed at, not an average:
+    // M10 gives 9.5 m over the first three floors and M11 gives 6.0 m over the
+    // last two, which is a 3.50 m ground storey and 3.00 m above it. The
+    // average, 15.5 m over five, cut the ground group's bars 200 mm short and
+    // the upper group's 200 mm long.
+    storeyHeightM: 3.1, // the fallback the screens read; heightsM governs
+    storeyHeights: const [3.5, 3.0, 3.0, 3.0, 3.0],
   );
   return HisProject(
     name: hisProjectName,

@@ -1355,7 +1355,8 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
             ),
             coverNote: coverFor('column'),
             storey: floor,
-            storeyNote: 'floor to floor ${model.storeyHeightM.toStringAsFixed(2)} m',
+            storeyNote: 'floor to floor '
+                '${model.heightsM[floor - 1].toStringAsFixed(2)} m',
             revision: revision,
             date: date,
             isDemo: isDemo,
@@ -2097,12 +2098,16 @@ DxfDocument columnStoreySheet({
   final groups = columns.groups
       .where((g) => g.code.endsWith('-$band'))
       .toList();
-  final lowLevel = (storey - 1) * model.storeyHeightM;
-  final highLevel = storey * model.storeyHeightM;
+  // The storey's own height, not the building's average: a 3.50 m ground
+  // storey under 3.00 m floors is 15.5 m over five, and an average of 3.10 m
+  // cuts the ground floor's bars 400 mm short and overruns the others.
+  final storeyHeightM = model.heightsM[storey - 1];
+  final lowLevel = model.levelOf(storey - 1);
+  final highLevel = model.levelOf(storey);
 
   final rows = <BarRow>[];
   for (final g in groups) {
-    final height = model.storeyHeightM * 1000;
+    final height = storeyHeightM * 1000;
     rows.add(
       BarRow(
         mark: '${g.code} MAIN',
@@ -2200,12 +2205,15 @@ DxfDocument columnStoreySheet({
     ],
   );
 
-  // One detail per distinct section in this storey, two to a sheet.
+  // One detail per distinct section in this storey, four to a sheet: two rows
+  // of two. Two to a sheet dropped the widest section of the band - on this
+  // building 500x500 - because a page was built for every floor but no
+  // continuation page was, so C5 and C8 were scheduled and never drawn.
   final distinct = <String, ColumnGroupResult>{};
   for (final g in groups) {
     distinct.putIfAbsent('${g.bMm.round()}x${g.hMm.round()}', () => g);
   }
-  const perSheet = 2;
+  const perSheet = 4;
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
@@ -2236,7 +2244,7 @@ DxfDocument columnStoreySheet({
         projectName: projectName,
         date: date,
         isDemo: isDemo,
-        heightMmOverride: model.storeyHeightM * 1000,
+        heightMmOverride: storeyHeightM * 1000,
         titleStrip: false,
         labelBlock: false,
         textScale: textScale,
