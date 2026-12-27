@@ -87,6 +87,20 @@ class Project {
     return v != null;
   }
 
+  /// The value the project holds, or null when it holds none.
+  ///
+  /// The difference between "not entered" and zero is the difference between an
+  /// empty field and a number he typed. A read that falls back to 0 makes the
+  /// two the same number, and the screen then shows 0 for a field nobody filled
+  /// in. A caller that needs a number can still write `?? 0`; what it cannot do
+  /// is get one without knowing it made that choice.
+  double? maybeNumber(String module, String key) {
+    final v = modules[module]?[key];
+    if (v is num) return v.toDouble();
+    if (v is String) return parseNumber(v);
+    return null;
+  }
+
   double number(String module, String key, double fallback) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();

@@ -99,7 +99,10 @@ class _InputsScreenState extends State<InputsScreen> {
             member: AggregateMember.beam,
             smallestFormworkMm: inputs.beamWidthMm,
             largestBarMm: beamBottomBarMm(inputs),
-            clearSpacingMm: inputs.number('beam', 'clearSpacing', 0),
+            // The engine takes a number, so a missing input still reaches it as
+            // 0; the screen keeps the null so the row can print an empty field
+            // as an empty field. The 0 here is a call argument, not a value.
+            clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
           ),
         );
         final CoverReadiness covers = coverReadiness(inputs);
@@ -282,7 +285,9 @@ class _InputsScreenState extends State<InputsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    c.limitMm == null ? '—' : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                    c.missingInput || c.limitMm == null
+                        ? '—'
+                        : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
