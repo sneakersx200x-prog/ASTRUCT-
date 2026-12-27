@@ -13,6 +13,9 @@ import 'dart:math' as math;
 /// code asks for is a gap the steel has to clear.
 double _ceilRequirement(double mm) => (mm * 10).ceilToDouble() / 10;
 
+/// Isolates a run so the bidi algorithm cannot move it inside the sentence.
+String _iso(String s) => '\u2068$s\u2069';
+
 String _mm(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
@@ -101,14 +104,18 @@ SpacingRequirement spacingRequirement({
   }
 
   final review = bundle && bundleEquivalentMm <= 0;
+  // One sentence, with every number isolated, and no stray symbol standing on
+  // its own: a bare «ب =» beside Arabic and digits is exactly the shape that
+  // came back reordered on the screen. The requirement is said in words.
   final note = review
-      ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_mm(required)} من الشرطين المعلومين '
-            'فقط — الحكم مراجعة حتى يتقرأ'
+      ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_iso(_mm(required))} من الشرطين '
+            'المعلومين فقط، والحكم مراجعة حتى يتقرأ.'
       : bundle
-      ? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
-            '${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
-      : 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
-            'الحاكم $governing';
+      ? 'الحزمة: المطلوب أكبر من القطر المكافئ ${_iso(_mm(bundleEquivalentMm))}، ومن '
+            '${_iso('١٫٥')} × المقاس ${_iso(_mm(byAgg))}، ومن المقاس زائد ${_iso('١٥')} '
+            'مم. الحاكم ${_iso(_mm(required))} مم.'
+      : 'السيخ المفرد: المطلوب أكبر من قطر السيخ ${_iso(_mm(byBar))}، ومن ${_iso('١٫٥')} '
+            '× المقاس ${_iso(_mm(byAgg))}. الحاكم ${_iso(_mm(required))} مم.';
 
   return SpacingRequirement(
     requiredMm: _ceilRequirement(required),
