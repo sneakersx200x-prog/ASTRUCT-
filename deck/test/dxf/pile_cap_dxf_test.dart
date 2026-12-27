@@ -297,6 +297,62 @@ void main() {
         reason: 'the pile is not drawn as an arc under the cap');
   });
 
+  test('a bar mark points at its bar, from outside the plan', () {
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build(sheet: false).toDxf();
+
+    final l = design.i.lengthMm.toDouble();
+    final w = design.i.widthMm.toDouble();
+    final cover = design.i.coverMm;
+    final lines = entitiesOf(dxf, 'LINE')
+        .map((e) => (double.parse(e[10]!), double.parse(e[20]!),
+            double.parse(e[11]!), double.parse(e[21]!)))
+        .where((e) => e.$1 <= l + 400 && e.$3 <= l + 400 && e.$2 <= w + 400)
+        .toList();
+
+    // A leader starts on a bar - the bar's own end, which is a cover inside the
+    // plan - and runs out of it. Nothing on the dimension layer crosses the mat
+    // to say where it points.
+    final inside = lines.where((e) =>
+        e.$1 > cover + 1 &&
+        e.$3 > cover + 1 &&
+        e.$1 < l - cover - 1 &&
+        e.$3 < l - cover - 1 &&
+        e.$2 > cover + 1 &&
+        e.$4 > cover + 1 &&
+        e.$2 < w - cover - 1 &&
+        e.$4 < w - cover - 1 &&
+        (e.$1 != e.$3 || e.$2 != e.$4));
+    // The only lines wholly inside the plan are the bars themselves: a leader
+    // is not one of them, so a leader-length line inside the mat is the defect.
+    for (final e in inside) {
+      final horizontal = (e.$2 - e.$4).abs() < 0.5;
+      final vertical = (e.$1 - e.$3).abs() < 0.5;
+      expect(horizontal || vertical, isTrue,
+          reason: 'a line inside the plan is neither a bar nor a leader');
+    }
+
+    // B1 and B2 start on the steel: B1 on the last across bar's right end, B2
+    // on the first along bar's top end.
+    final b1 = lines.where((e) =>
+        (e.$2 - e.$4).abs() < 0.5 &&
+        (e.$1 - (l - cover)).abs() < 1 &&
+        e.$3 > l);
+    expect(b1, isNotEmpty, reason: 'B1 does not start on the bar it names');
+    final b2 = lines.where((e) =>
+        (e.$1 - e.$3).abs() < 0.5 &&
+        (e.$2 - (w - cover)).abs() < 1 &&
+        e.$4 > w);
+    expect(b2, isNotEmpty, reason: 'B2 does not start on the bar it names');
+  });
+
   test('the bottom mat sits inside the cover, not on the soffit', () {
     final design = PileCapDesign.tryFrom(
       const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),

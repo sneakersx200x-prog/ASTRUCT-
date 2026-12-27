@@ -252,29 +252,32 @@ class PileCapDxf {
     // The two marks, each on a leader to the direction it names. A bar drawn
     // without a mark is a line: a fixer cannot order steel from a line.
     void mark(String text, double fromX, double fromY, double toX, double toY) {
+      // The leader starts on the steel itself, and a dot marks the bar it
+      // starts on: a leader that stops beside a bar names a place, not a bar.
+      doc.circle(fromX, fromY, 26, layer: _layerDims);
       doc.line(fromX, fromY, toX, toY, layer: _layerDims);
       doc.line(toX, toY, toX + 120, toY, layer: _layerDims);
       doc.text(text, x: toX + 140, y: toY - 40, heightMm: 100, layer: _layerText);
     }
 
-    // Each leader starts on a bar of its own direction, near the plan's edge:
-    // a leader from the middle of the mat crosses the whole drawing to say
-    // which way its bars run.
+    // Each leader takes a bar's own end and runs out of the plan: a leader from
+    // the middle of the mat crosses the whole drawing to say which way its bars
+    // run, and a line across a mat is a line a man reads as steel.
     final lastAcross = across.positions.last;
     final firstAlong = along.positions.first;
     mark(
       'B1  Ø${_whole(i.bottomBarMm)} @ ${_whole(design.spacingX)}',
-      l * 0.62,
+      l - i.coverMm,
       lastAcross,
-      l * 0.62,
-      w + 420,
+      l + 300,
+      lastAcross,
     );
     mark(
       'B2  Ø${_whole(i.bottomBarMm)} @ ${_whole(design.spacingY)}',
       firstAlong,
-      w,
+      w - i.coverMm,
       firstAlong,
-      w + 820,
+      w + 320,
     );
 
     // The piles, at the positions the design holds.
