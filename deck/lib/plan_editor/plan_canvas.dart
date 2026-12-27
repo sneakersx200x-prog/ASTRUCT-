@@ -215,6 +215,11 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// The boxes of the labels the drawing wrote, as of the last frame.
   List<Rect> get labels => List<Rect>.unmodifiable(_labels);
 
+  /// The numbers too short for their span, as balloons with their lengths, as of
+  /// the last frame.
+  final List<({int n, String text})> _balloons = <({int n, String text})>[];
+  List<({int n, String text})> get balloons => List<({int n, String text})>.unmodifiable(_balloons);
+
   /// The measurement as the drawing has it: the two points and the distance in
   /// metres. The number the chip prints is this one, so a test can ask for the
   /// number instead of reading a picture.
@@ -636,6 +641,7 @@ class PlanCanvasState extends State<PlanCanvas> {
                 measureB: _mB,
                 showDimensions: widget.showDimensions,
                 labelSink: _labels,
+                balloonSink: _balloons,
               ),
             ),
           ),
@@ -667,6 +673,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.measureB,
     this.showDimensions = true,
     this.labelSink,
+    this.balloonSink,
   });
 
   final AppTokens t;
@@ -699,6 +706,17 @@ class PlanCanvasPainter extends CustomPainter {
   /// of a person having to squint at a picture.
   final List<Rect>? labelSink;
 
+  /// The numbers that did not fit on their span, in the order they were met:
+  /// the balloon's number and the length it stands for. A number too long for
+  /// its span is not dropped any more - a chain with a number missing cannot be
+  /// added up by the man reading it - it is numbered, and the numbers are
+  /// listed under the drawing.
+  final List<({int n, String text})> _balloons = <({int n, String text})>[];
+
+  /// Where the balloons went, when the page is watching: a test can then ask
+  /// whether the chain still adds up with them in it.
+  final List<({int n, String text})>? balloonSink;
+
   /// Every piece of text already on this frame, as the box it takes. A label is
   /// written only where it does not land on another label: a number printed over
   /// a number is a number nobody reads, and the cure is to leave the later one
@@ -717,7 +735,9 @@ class PlanCanvasPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _taken.clear();
+    _balloons.clear();
     labelSink?.clear();
+    balloonSink?.clear();
     _grid(canvas, size);
     // Every band is filled first and the whole set is outlined once. Two walls
     // that meet are one corner, not two rectangles whose end caps cross inside
@@ -767,7 +787,10 @@ class PlanCanvasPainter extends CustomPainter {
     for (final PlanItem it in source.items) {
       _item(canvas, it);
     }
-    if (showDimensions) _dimensions(canvas);
+    if (showDimensions) {
+      _dimensions(canvas);
+      _balloonList(canvas, size);
+    }
     _measure(canvas, size);
     _pending(canvas);
     _movingEnd(canvas);
@@ -874,7 +897,18 @@ class PlanCanvasPainter extends CustomPainter {
     final TextStyle small = label.copyWith(fontSize: 11, color: t.text, fontWeight: FontWeight.w600);
     final TextStyle dim = label.copyWith(fontSize: 11, color: t.blue, fontWeight: FontWeight.w600);
     _inside(canvas, w.id, a + u * (len * 0.30) + side, small, size);
-    _inside(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim, size);
+    // The length runs along the wall, the way a drawing writes a dimension: a
+    // horizontal number beside a vertical wall reads as a horizontal distance,
+    // and the man reading it has to work out which it is. The id stays level -
+    // a name is not a measurement.
+    final TextPainter tp = TextPainter(
+      text: TextSpan(text: lengthText(w.lengthM), style: dim),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    if (!_labelAlong(canvas, tp, a + u * (len * 0.70) + side, math.atan2(d.dy, d.dx))) {
+      _inside(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim, size);
+    }
   }
 
   /// Text drawn where it was put, unless that puts it off the canvas: then it is
@@ -1061,7 +1095,13 @@ class PlanCanvasPainter extends CustomPainter {
         if ((p2 - p1).distance >= tp.width + 8) {
           final Offset at = (p1 + p2) / 2 + ns * 8;
           final double angle = math.atan2(p2.dy - p1.dy, p2.dx - p1.dx);
-          _labelAlong(canvas, tp, at, angle);
+          if (!_labelAlong(canvas, tp, at, angle)) {
+            // It would land on another label: it becomes a balloon instead of
+            // disappearing, so the chain still adds up on paper.
+            _balloon(canvas, (p1 + p2) / 2, ns, text, dim);
+          }
+        } else {
+          _balloon(canvas, (p1 + p2) / 2, ns, text, dim);
         }
       }
 
@@ -1079,6 +1119,77 @@ class PlanCanvasPainter extends CustomPainter {
         maxLines: 1,
       )..layout();
       _labelAlong(canvas, total, (t1 + t2) / 2 + ns * 8, math.atan2(t2.dy - t1.dy, t2.dx - t1.dx));
+    }
+  }
+
+  /// A span too short to hold its number gets a numbered circle and a line in
+  /// the list under the drawing. The number is kept, not dropped: a chain with a
+  /// number missing is a chain the man reading it cannot add up.
+  void _balloon(Canvas canvas, Offset at, Offset normal, String text, TextStyle style) {
+    final int n = _balloons.length + 1;
+    _balloons.add((n: n, text: text));
+    balloonSink?.add((n: n, text: text));
+    // The circle goes where it covers nothing: the same rule the labels follow,
+    // because a balloon over a number is the same defect with a circle round it.
+    Offset c = at + normal * 12;
+    for (final double d in <double>[12, -12, 26, -26, 40]) {
+      final Offset cand = at + normal * d;
+      final Rect box = Rect.fromCenter(center: cand, width: 18, height: 18);
+      if (_free(box)) {
+        c = cand;
+        _taken.add(box);
+        break;
+      }
+    }
+    canvas.drawCircle(c, 8, Paint()..color = t.bg.op(0.95));
+    canvas.drawCircle(
+      c,
+      8,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = t.blue,
+    );
+    final TextPainter num = TextPainter(
+      text: TextSpan(text: '$n', style: style.copyWith(fontSize: 9, fontWeight: FontWeight.w700)),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    num.paint(canvas, c - Offset(num.width / 2, num.height / 2));
+  }
+
+  /// The numbers that did not fit, listed under the drawing: one line per
+  /// balloon, in the corner the chain starts from.
+  void _balloonList(Canvas canvas, Size size) {
+    if (_balloons.isEmpty) return;
+    final TextStyle style = label.copyWith(fontSize: 10, color: t.blue, fontWeight: FontWeight.w600);
+    final List<TextPainter> lines = <TextPainter>[
+      for (final ({int n, String text}) b in _balloons)
+        TextPainter(
+          text: TextSpan(text: '${b.n}  ${b.text} m', style: style),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout(),
+    ];
+    final double w = lines.fold<double>(0, (double m, TextPainter p) => math.max(m, p.width)) + 14;
+    final double h = lines.fold<double>(0, (double m, TextPainter p) => m + p.height + 2) + 8;
+    // The other corner from the scale bar, which owns the bottom left.
+    final Rect box = Rect.fromLTWH(size.width - w - 8, size.height - h - 8, w, h);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.circular(6)),
+      Paint()..color = t.bg.op(0.92),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.circular(6)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..color = t.blue.op(0.6),
+    );
+    double y = box.top + 4;
+    for (final TextPainter p in lines) {
+      p.paint(canvas, Offset(box.left + 7, y));
+      y += p.height + 2;
     }
   }
 
