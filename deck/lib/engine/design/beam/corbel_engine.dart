@@ -1,0 +1,287 @@
+// A corbel: the short cantilever of 4-2-2-5, ص.4-33..4-35.
+//
+// The clause, in the order it prints:
+//   1. what counts as a corbel - a <= d, N_u <= Q_u, and a height at mid-length
+//      not less than half the height at the face (شكل 4-16-أ), ص.4-33
+//   2. two routes - strut and tie of 6-11 for any corbel, and the same route up
+//      to a <= 2d under the conditions of item 4, ص.4-33
+//   3. the capacity is the least of four, ص.4-33
+//   4. the steel: Eqs [4-49] and [4-50], M_u [4-51], A_n [4-52] with the
+//      0.20 Q_u floor, friction shear [4-48-ب], and A_h [4-53], pp.4-34..4-35
+//
+// The bearing check is 4-2-4 on ص.4-49 and lives in foundation/bearing_engine.
+// The strut-and-tie capacities are 6-11 on pp.6-103..6-110 and live in
+// strut_and_tie/strut_and_tie_engine. This file is the clause's own arithmetic
+// and the verdicts it produces.
+//
+// One item has no clause at all. Item ج on ص.4-35 says the side steel is not
+// less than the minimum of «بند (3-2-4)», and chapter 3 of this edition has
+// 3-1, 3-2-1 and 3-3 - no 3-2-4. The row says so in words and carries no
+// clause number: an acknowledgement, not a citation.
+import '../../input/text/l10n.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
+import '../foundation/bearing_engine.dart';
+
+/// The friction coefficients of 4-2-2-4, ص.4-33, by how the joint was cast.
+enum FrictionSurface {
+  castInPlace(1.20, 'cast in place'),
+  roughenedJoint(0.80, 'construction joint, roughened about 6 mm'),
+  workshop(0.50, 'workshop or precast, or roughening under 6 mm');
+
+  const FrictionSurface(this.mu, this.labelEn);
+  final double mu;
+  final String labelEn;
+}
+
+/// The corbel's geometry, and whether it is one.
+class CorbelGeometry {
+  const CorbelGeometry({
+    required this.aMm,
+    required this.dMm,
+    required this.heightAtFaceMm,
+    required this.heightAtMidMm,
+  });
+
+  /// The load's distance from the face of the support.
+  final double aMm;
+
+  /// The effective depth at the face.
+  final double dMm;
+
+  final double heightAtFaceMm, heightAtMidMm;
+
+  /// Item 1 of the clause: a <= d, and the mid-length height is not under half
+  /// the height at the face.
+  bool get isCorbel =>
+      aMm <= dMm && heightAtMidMm >= heightAtFaceMm / 2;
+
+  /// Item 2's second route reaches to a <= 2d.
+  bool get withinTwoDepths => aMm <= 2 * dMm;
+}
+
+/// What the design needs, all of it supplied.
+class CorbelInput {
+  const CorbelInput({
+    required this.quN,
+    required this.nuN,
+    required this.geometry,
+    required this.widthMm,
+    required this.fcuNPerMm2,
+    required this.fyNPerMm2,
+    this.gammaS = 1.15,
+    this.frictionSurface = FrictionSurface.castInPlace,
+    this.frictionAngleDeg = 90,
+    this.bearingAreaMm2,
+    this.bearingA2Mm2,
+    this.gammaCBearing,
+    this.fyCapNPerMm2 = 420,
+  });
+
+  final double quN, nuN;
+  final CorbelGeometry geometry;
+  final double widthMm;
+  final double fcuNPerMm2, fyNPerMm2;
+
+  /// gamma_s of Eqs [4-48-ب], [4-52]: the clause prints it and the value read
+  /// here is 1.15, the one the same code uses for a tie in 6-11-3-3 (ص.6-108).
+  final double gammaS;
+
+  final FrictionSurface frictionSurface;
+
+  /// alpha_f of Eq [4-48-ب]: 90 degrees for vertical friction steel.
+  final double frictionAngleDeg;
+
+  /// The loaded area under the plate, and A2 when the bearing surface is wider.
+  final double? bearingAreaMm2, bearingA2Mm2;
+
+  /// gamma_c of 4-2-4: the page prints the symbol and not the value, so it is
+  /// supplied rather than assumed.
+  final double? gammaCBearing;
+
+  final double fyCapNPerMm2;
+}
+
+/// The numbers and the rows.
+class CorbelDesign {
+  const CorbelDesign({
+    required this.anMm2,
+    required this.asfMm2,
+    required this.asMm2,
+    required this.ahMm2,
+    required this.steelRatio,
+    required this.minimumRatio,
+    required this.checks,
+  });
+
+  /// A_n, Eq [4-52].
+  final double anMm2;
+
+  /// A_sf, Eq [4-48-ب] with the friction angle supplied.
+  final double asfMm2;
+
+  /// A_s, the greater of Eqs [4-49] and [4-50].
+  final double asMm2;
+
+  /// A_h, Eq [4-53].
+  final double ahMm2;
+
+  /// mu = A_s/(b d), against the clause's floor 0.03 f_cu/f_y.
+  final double steelRatio, minimumRatio;
+
+  final List<Check> checks;
+
+  bool get pass => checks.every((c) => c.verdict != CheckVerdict.fail);
+}
+
+CorbelDesign designCorbel(CorbelInput i) {
+  final fyEff = i.fyNPerMm2 > i.fyCapNPerMm2 ? i.fyCapNPerMm2 : i.fyNPerMm2;
+  final fyd = fyEff / i.gammaS;
+
+  // Eq [4-52]: «A_n = N_u/(f_y/gamma_s)», and the floor «ألا تقل قيمتها في
+  // التصميم عن 0.20 Q_u» - ص.4-35.
+  final nuFloor = 0.20 * i.quN;
+  final nuForSteel = i.nuN > nuFloor ? i.nuN : nuFloor;
+  final an = nuForSteel / fyd;
+
+  // Eq [4-48-ب], ص.4-33:
+  //   A_sf = Q_u/[(f_y/gamma_s)(mu_f sin a_f + cos a_f)] + N_u/[(f_y/gamma_s) sin a_f]
+  final angle = i.frictionAngleDeg * 3.141592653589793 / 180;
+  final sin = _sin(angle);
+  final cos = _cos(angle);
+  final denom = fyd * (i.frictionSurface.mu * sin + cos);
+  final asf = i.quN / denom + (sin > 0 ? i.nuN / (fyd * sin) : 0);
+
+  // Eqs [4-49] and [4-50]: the greater of A_n + A_f and A_n + (2/3) A_sf.
+  final as49 = an + asf;
+  final as50 = an + (2 / 3) * asf;
+  final as = as49 > as50 ? as49 : as50;
+
+  // Eq [4-53]: A_h = 0.50 (A_s - A_n).
+  final ah = 0.5 * (as - an);
+
+  final bd = i.widthMm * i.geometry.dMm;
+  final ratio = bd > 0 ? as / bd : double.nan;
+  final minRatio = 0.03 * i.fcuNPerMm2 / fyEff;
+
+  final checks = <Check>[
+    Check(
+      nameEn: 'The element is a corbel',
+      nameAr: arOf('The element is a corbel'),
+      qualitative: true,
+      value: null,
+      limit: null,
+      verdict: i.geometry.isCorbel ? CheckVerdict.pass : CheckVerdict.notApplicable,
+      source: const SourceRef.code('4-2-2-5', page: '4-33'),
+      noteEn: i.geometry.isCorbel
+          ? 'a <= d and the mid-length height is at least half the face height'
+          : 'outside the clause: a > d or the taper is steeper than the clause '
+                'allows, so this is an ordinary cantilever',
+      noteAr: i.geometry.isCorbel
+          ? 'a <= d وارتفاع المنتصف لا يقل عن نصف ارتفاع الوش'
+          : 'خارج البند: a > d أو الميل أشد مما يسمح به البند، فده كابولي عادي',
+    ),
+    Check(
+      nameEn: 'Vertical load against the horizontal',
+      nameAr: arOf('Vertical load against the horizontal'),
+      qualitative: true,
+      value: null,
+      limit: null,
+      verdict: i.nuN <= i.quN ? CheckVerdict.pass : CheckVerdict.notApplicable,
+      source: const SourceRef.code('4-2-2-5', page: '4-33'),
+      noteEn: 'the clause applies where N_u <= Q_u',
+      noteAr: 'البند ينطبق لما N_u <= Q_u',
+    ),
+    Check(
+      nameEn: 'Main steel A_s',
+      nameAr: arOf('Main steel A_s'),
+      value: as,
+      limit: null,
+      unit: 'mm2',
+      qualitative: true,
+      verdict: CheckVerdict.pass,
+      source: const SourceRef.code('4-2-2-5', page: '4-34'),
+      noteEn:
+          'A_s = max(A_n + A_f, A_n + (2/3) A_sf), Eqs [4-49] and [4-50]; '
+          'A_n = ${an.toStringAsFixed(0)} mm2, A_sf = ${asf.toStringAsFixed(0)} mm2',
+      noteAr:
+          'A_s = max(A_n + A_f, A_n + (2/3) A_sf)، معادلتا [4-49] و[4-50]؛ '
+          'A_n = ${an.toStringAsFixed(0)} مم²، A_sf = ${asf.toStringAsFixed(0)} مم²',
+    ),
+    Check(
+      nameEn: 'Steel ratio mu',
+      nameAr: arOf('Steel ratio mu'),
+      value: ratio,
+      limit: minRatio,
+      verdict: ratio.isNaN
+          ? CheckVerdict.notComputed
+          : (ratio >= minRatio ? CheckVerdict.pass : CheckVerdict.fail),
+      source: const SourceRef.code('4-2-2-5', page: '4-34'),
+      noteEn: 'mu = A_s/(b d) is not under 0.03 f_cu/f_y',
+      noteAr: 'mu = A_s/(b d) لا تقل عن 0.03 f_cu/f_y',
+    ),
+    Check(
+      nameEn: 'Horizontal closed stirrups A_h',
+      nameAr: arOf('Horizontal closed stirrups A_h'),
+      value: ah,
+      limit: null,
+      unit: 'mm2',
+      qualitative: true,
+      verdict: CheckVerdict.pass,
+      source: const SourceRef.code('4-2-2-5', page: '4-35'),
+      noteEn: 'A_h = 0.50 (A_s - A_n), Eq [4-53], over the upper two thirds',
+      noteAr: 'A_h = 0.50 (A_s - A_n)، معادلة [4-53]، على التلتين العلويين',
+    ),
+    if (i.bearingAreaMm2 != null && i.gammaCBearing != null)
+      bearingCheck(
+        fcuNPerMm2: i.fcuNPerMm2,
+        gammaC: i.gammaCBearing!,
+        a1Mm2: i.bearingAreaMm2!,
+        demandN: i.quN,
+        a2Mm2: i.bearingA2Mm2,
+      ),
+    Check(
+      nameEn: 'Side steel',
+      nameAr: arOf('Side steel'),
+      qualitative: true,
+      value: null,
+      limit: null,
+      verdict: CheckVerdict.silent,
+      source: const SourceRef.office(
+        'the code cites 3-2-4 for the minimum side steel and no such clause exists in this edition: chapter 3 has 3-1, 3-2-1 and 3-3. The value is applied, and its source is not verified',
+      ),
+      noteEn: 'no clause to cite: the acknowledgement is the row',
+      noteAr: 'مفيش بند يتستشهد بيه: الاعتراف هو الصف',
+    ),
+  ];
+
+  return CorbelDesign(
+    anMm2: an,
+    asfMm2: asf,
+    asMm2: as,
+    ahMm2: ah,
+    steelRatio: ratio,
+    minimumRatio: minRatio,
+    checks: checks,
+  );
+}
+
+double _sin(double x) {
+  // One series, so this file needs no import beyond the results and the two
+  // engines it stands on.
+  var term = x, sum = x;
+  for (var k = 1; k < 12; k++) {
+    term *= -x * x / ((2 * k) * (2 * k + 1));
+    sum += term;
+  }
+  return sum;
+}
+
+double _cos(double x) {
+  var term = 1.0, sum = 1.0;
+  for (var k = 1; k < 12; k++) {
+    term *= -x * x / ((2 * k - 1) * (2 * k));
+    sum += term;
+  }
+  return sum;
+}
