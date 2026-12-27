@@ -1344,6 +1344,22 @@ const Map<String, String> docAr = {
   'Sheets': 'الأوراق',
   'Source': 'المصدر',
 
+  // The clause references and the thickness sentence. The words around a
+  // reference are the sheet's language; the number inside it is Latin, because
+  // it is read aloud, copied and looked up in the code.
+  'cl. {0}': 'بند {0}',
+  'cl. {0} · p. {1}': 'بند {0} · ص. {1}',
+  'cl. {0} · item {1}': 'بند {0} · النقطة {1}',
+  'cl. {0} · item {1} · p. {2}': 'بند {0} · النقطة {1} · ص. {2}',
+  't = {0} ≥ {1} mm': 'السمك {0} ≥ {1} مم',
+  't = {0} < {1} mm required': 'السمك {0} < {1} مم المطلوب',
+  'the absolute minimum · {0}': 'الحد المطلق · {0}',
+  '{0}/{1} · {2}': '{0}/{1} · {2}',
+
+  'Solid slab panel': 'بلاطة مصمتة',
+  'ECP 203-2025 · one-way solid slab · one panel · {0} mm, fcu {1}, fy {2}':
+      'الكود المصري 203-2025 · بلاطة مصمتة باتجاه واحد · بحر واحد · {0} مم، fcu {1}، fy {2}',
+
   'INVALID INPUT': 'مدخل غير صحيح',
   'NOT COMPUTED': 'لم يُحسب',
   'COMPUTED': 'محسوب',

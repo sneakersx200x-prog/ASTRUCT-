@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
+import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_doc.dart';
 import 'report_fonts.dart';
@@ -95,11 +96,12 @@ class SlabReport {
     ]),
     ReportSection('Minimum thickness', [
       _row('Required', _f(panel.minThickness.requiredMm), 'mm',
-          panel.minThickness.clause),
+          _clause(lang, panel.minThickness.clause, panel.minThickness.page)),
       _row('Table 4-10 waiver at', _f(panel.waiverRequiredMm), 'mm',
           panel.waiverApplies ? 'applies to this panel' : 'not reached'),
       _row('Thickness check', panel.thicknessOk ? 'PASS' : 'FAIL', '',
-          panel.minThickness.verdict(inputs.thickness), 'CODE-VERIFIED'),
+          _thicknessVerdict(lang, panel.minThickness, inputs.thickness),
+          'CODE-VERIFIED'),
     ]),
     ReportSection('Flexure', [
       _row('M+', _f2(panel.mPos), 'kN.m/m', 'span moment'),
@@ -108,14 +110,15 @@ class SlabReport {
           'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asPos))} mm'),
       _row('As- required', _f(panel.asNeg), 'mm2/m',
           'Ø${_f(inputs.barDiameter)} @ ${_f(spacingFor(panel.asNeg))} mm'),
-      _row('As min', _f(panel.asMinPerMetreMm2), 'mm2/m', 'cl. 6-2-1-2-3'),
-      _row('Moment limit', _f2(panel.muLim), 'kN.m/m', 'cl. 6-2-1-2'),
+      _row('As min', _f(panel.asMinPerMetreMm2), 'mm2/m',
+          _clause(lang, '6-2-1-2-3', '')),
+      _row('Moment limit', _f2(panel.muLim), 'kN.m/m', _clause(lang, '6-2-1-2', '')),
       _row('Flexure check', panel.flexureOk ? 'PASS' : 'FAIL', '', '',
           'ARITHMETIC ONLY'),
     ]),
     ReportSection('Shear', [
       _row('q', _f2(panel.q), 'N/mm2', 'at d from the face'),
-      _row('qcu', _f2(panel.qcu), 'N/mm2', 'cl. 6-2-1-2-4'),
+      _row('qcu', _f2(panel.qcu), 'N/mm2', _clause(lang, '6-2-1-2-4', '')),
       _row('Shear check', panel.shearOk ? 'PASS' : 'FAIL', '', '',
           'ARITHMETIC ONLY'),
     ]),
@@ -131,6 +134,55 @@ class SlabReport {
         tag: tag,
       );
 
+  /// A clause and its page in the form the sheet prints: "بند 6-2-1-2-1 · ص.
+  /// 6-4". The number stays Latin so it can be read aloud, copied, and found in
+  /// the code; the words around it are the sheet's language, and they live in
+  /// the dictionary with the rest of the paper's words.
+  static String _clause(String lang, String clause, String page) {
+    final parts = clause.split(' item ');
+    final String sub = parts.length > 1 ? _arabicDigits(parts[1]) : '';
+    if (sub.isNotEmpty && page.isNotEmpty) {
+      return docTrf(lang, 'cl. {0} · item {1} · p. {2}', [parts.first, sub, page]);
+    }
+    if (sub.isNotEmpty) {
+      return docTrf(lang, 'cl. {0} · item {1}', [parts.first, sub]);
+    }
+    if (page.isNotEmpty) {
+      return docTrf(lang, 'cl. {0} · p. {1}', [parts.first, page]);
+    }
+    return docTrf(lang, 'cl. {0}', [parts.first]);
+  }
+
+  /// The thickness verdict without the word PASS: the row beside it already
+  /// says the verdict, and a line that says it twice reads as two checks.
+  static String _thicknessVerdict(
+    String lang,
+    SlabMinThickness min,
+    double thicknessMm,
+  ) {
+    final t = _f(thicknessMm);
+    final req = _f(min.requiredMm);
+    final head = min.passes(thicknessMm)
+        ? docTrf(lang, 't = {0} ≥ {1} mm', [t, req])
+        : docTrf(lang, 't = {0} < {1} mm required', [t, req]);
+    final bare = _clause(lang, min.clause.split(' item ').first, min.page);
+    final basis = min.floorGoverns
+        ? docTrf(lang, 'the absolute minimum · {0}', [bare])
+        : docTrf(lang, '{0}/{1} · {2}',
+            [min.twoWay ? 'a' : 'L', _f(min.divisor), bare]);
+    return '$head · $basis';
+  }
+
+  /// A small number in the sheet's own digits: an item count is read as a word
+  /// beside a clause, not as part of its number.
+  static String _arabicDigits(String s) {
+    final out = StringBuffer();
+    for (final int c in s.runes) {
+      out.writeCharCode(c >= 0x30 && c <= 0x39 ? c + 0x0660 - 0x30 : c);
+    }
+    return out.toString();
+  }
+
   static String _f(double v) => v.toStringAsFixed(0);
   static String _f2(double v) => v.toStringAsFixed(2);
 
@@ -145,9 +197,9 @@ class SlabReport {
         label: 'Date',
         value: (date ?? DateTime.now()).toIso8601String().substring(0, 10),
       ),
-      const ReportRow(label: 'Source', value: 'engine · slab'),
     ],
     sections: sections,
+    source: 'engine · slab',
     verdictWord: verdictWord,
     verdictNote: verdictNote,
     drawingNote:
@@ -175,12 +227,14 @@ class SlabReport {
     return ReportShell.page(
       f: f,
       lang: lang,
-      member: member,
+      member: docTrf(lang, member, const []),
       // The basis first, then the two numbers a reader checks the rest
       // against: the sheet says what code it was designed to, and on what.
-      subtitle: 'ECP 203-2025 · one-way solid slab · one panel · '
-          '${_f(inputs.thickness)} mm, fcu ${_f(inputs.fcu)}, '
-          'fy ${_f(inputs.fy)}',
+      subtitle: docTrf(
+        lang,
+        'ECP 203-2025 · one-way solid slab · one panel · {0} mm, fcu {1}, fy {2}',
+        [_f(inputs.thickness), _f(inputs.fcu), _f(inputs.fy)],
+      ),
       projectName: projectName,
       revision: revision,
       date: date ?? DateTime.now(),

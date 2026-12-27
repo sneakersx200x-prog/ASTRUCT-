@@ -53,6 +53,7 @@ class ReportDoc {
     required this.verdictWord,
     required this.verdictNote,
     this.drawingNote = '',
+    this.source = '',
   });
 
   final String projectName;
@@ -65,6 +66,11 @@ class ReportDoc {
 
   /// What the drawing on the page is, said in words under it.
   final String drawingNote;
+
+  /// Which part of the engine produced the numbers. It is data, not paper: a
+  /// sheet that goes to a site is read by a man who does not need the name of a
+  /// module, and a Latin key in an Arabic header reads as a leak.
+  final String source;
 
   /// Every verification state that appears on the page, so the reader knows what
   /// the tags mean without being told.
