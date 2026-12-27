@@ -23,6 +23,7 @@ import 'package:astruct/engine/design/quantities/quantity_board.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
 import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/widgets/concrete_bill_table.dart';
 
@@ -41,10 +42,23 @@ void main() {
   testWidgets('the bill table renders, and its picture is the one on record', (
     tester,
   ) async {
+    // The picture is of the bill in the language the man reads it in. The
+    // board's labels are translated as it is built, so the language is set
+    // before anything is built.
+    currentLanguage = 'ar';
+
     // The Arabic has to come out as Arabic, not as the test font's boxes: the
     // workflow puts a face beside this test before it runs, and a picture of
     // boxes is not a picture of the bill.
     final font = File('test/widgets/Amiri-Regular.ttf');
+    if (Platform.environment['BILL_PNG'] != '1') {
+      // Only the picture workflow takes a picture: the ordinary suite has no
+      // face to draw Arabic with, and a run that cannot see the picture has no
+      // business judging it.
+      // ignore: avoid_print
+      print('not taking a picture here: BILL_PNG is not 1');
+      return;
+    }
     if (!font.existsSync() || font.lengthSync() < 50000) {
       fail(
         'no Arabic face at ${font.path}: the workflow fetches it before running '

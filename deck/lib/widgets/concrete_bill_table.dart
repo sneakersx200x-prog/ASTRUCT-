@@ -148,10 +148,29 @@ class ConcreteBillTable extends StatelessWidget {
       children: [
         Expanded(flex: 22, child: Text(cells[0], style: style)),
         Expanded(flex: 34, child: Text(cells[1], style: style)),
-        Expanded(flex: 14, child: Text(cells[2], style: style)),
-        Expanded(flex: 12, child: Text(cells[3], style: style)),
-        Expanded(flex: 6, child: Text(cells[4], style: style)),
-        Expanded(flex: 12, child: Text(cells[5], style: style, textAlign: TextAlign.left)),
+        // A section and a volume are Latin digits and a multiplication sign:
+        // left to right, or the reader gets "mm 450 x 2 x 2".
+        Expanded(
+          flex: 14,
+          child: Text(cells[2], style: style, textDirection: TextDirection.ltr),
+        ),
+        Expanded(
+          flex: 12,
+          child: Text(cells[3], style: style, textDirection: TextDirection.ltr),
+        ),
+        Expanded(
+          flex: 6,
+          child: Text(cells[4], style: style, textDirection: TextDirection.ltr),
+        ),
+        Expanded(
+          flex: 12,
+          child: Text(
+            cells[5],
+            style: style,
+            textAlign: TextAlign.left,
+            textDirection: TextDirection.ltr,
+          ),
+        ),
       ],
     ),
   );

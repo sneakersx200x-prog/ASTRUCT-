@@ -47,6 +47,8 @@ jobs:
             https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf
           test "$(stat -c%s test/widgets/Amiri-Regular.ttf)" -gt 50000
       - name: the picture
+        env:
+          BILL_PNG: '1'
         run: |
           set -euo pipefail
           flutter test test/widgets/concrete_bill_table_png_test.dart --reporter expanded | tee picture.txt
