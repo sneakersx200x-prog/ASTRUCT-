@@ -516,10 +516,21 @@ class FootingResult {
   /// one the sheet can express: a spacing at least 5 mm tighter than the
   /// uniform one, 5 mm being the step the schedule rounds to. Below that the
   /// two are the same number and the row would be noise.
+  // The share is not the test; the counts are. A share of 0.98 on 17 bars
+  // rounds the band to all 17 and leaves the edges with none, and the sheet
+  // then printed a row of 0 bars - a cutting list with a line that says "no
+  // steel here" on a footing that has steel. The band is printed only when it
+  // leaves the edges something to build.
   bool get hasBandB =>
-      bandShareB > 0 && bandShareB < 0.999 && bandSpacingBMm <= spacingB - 5;
+      bandShareB > 0 &&
+      bandShareB < 0.999 &&
+      bandSpacingBMm <= spacingB - 5 &&
+      barsB > bandBarsB;
   bool get hasBandL =>
-      bandShareL > 0 && bandShareL < 0.999 && bandSpacingLMm <= spacingL - 5;
+      bandShareL > 0 &&
+      bandShareL < 0.999 &&
+      bandSpacingLMm <= spacingL - 5 &&
+      barsL > bandBarsL;
 
   /// What the two edge zones get once the band has taken its share. The clause
   /// moves steel from the edges to the middle; it does not add steel, so the

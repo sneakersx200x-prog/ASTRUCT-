@@ -82,6 +82,24 @@ void main() {
     }
   });
 
+  test('no row on any schedule is a row of zero bars', () {
+    // A row of 0 bars is a line on a cutting list that says "no steel here" on
+    // a member that has steel. The footing band produced one: a band share of
+    // 0.98 on 17 bars rounds the band to all 17 and leaves the edge row at 0.
+    for (final e in scheduleElementsForTest()) {
+      for (final r in e.rows) {
+        // A row that says why it has no number is a refusal, not a row of
+        // zero: it prints the reason in place of the count.
+        if (r.cannotCount.isNotEmpty) continue;
+        expect(
+          r.count,
+          greaterThan(0),
+          reason: '${e.code} ${r.mark}: count ${r.count}',
+        );
+      }
+    }
+  });
+
   test('no element prints a weight from a count of zero', () {
     for (final e in scheduleElementsForTest()) {
       for (final r in e.rows) {
