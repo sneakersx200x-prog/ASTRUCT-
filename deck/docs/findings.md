@@ -136,14 +136,16 @@ contract, not this branch's.
 
 Run over the five stair views on A3, it reports thirteen collisions:
 
+First run: thirteen. After the painter steps a label off a line (up first, then
+down, then sideways, sixteen tries), seven are left:
+
 | view | label |
 | --- | --- |
-| side view | `R 167` (twice), `S2 TOP` (twice), `SLOPE 29.3 deg` (three times) |
-| elevation | `HALF LANDING 1.50 m`, `STOREY 3.00 m` |
-| section | `RISER 167`, `S1` (twice) |
-| detail | `RISER 167` |
+| side view | `S2 TOP` (twice), `SLOPE 29.3 deg` (three times) |
+| elevation | `HALF LANDING 1.50 m` |
+| section | `RISER 167` |
 
-The plan is clean. Each of these is a label whose box crosses a concrete or bar
+The plan and the detail are clean. Each of these is a label whose box crosses a concrete or bar
 line - the fault that put `2.37 m` across a step line, fixed by moving the
 dimension rather than the label. They are geometry anchors, so they are the
 stair agent's to place; the painter moves a label a few pixels off a line but it

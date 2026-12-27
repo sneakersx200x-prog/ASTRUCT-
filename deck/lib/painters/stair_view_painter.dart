@@ -467,10 +467,22 @@ class StairViewPainter extends CustomPainter {
     // box is moved off them: a few pixels at a time, up then down, until it is
     // clear. A label belongs beside the line, not on it.
     Rect placed = box.shift(Offset(shiftX, shiftY));
-    for (var step = 0; step <= 6; step++) {
-      final double dy = step.isEven ? step * 4.0 : -step * 4.0;
-      final Rect candidate = box.shift(Offset(shiftX, shiftY + dy));
+    final double h = measure.height, w = measure.width;
+    // A spiral of small moves: the label keeps its anchor unless it is standing
+    // on a line, and then it steps off - up first, because a dimension label
+    // reads above its line, then down, then sideways. Sixteen tries, and the
+    // first box that is inside the sheet and clear of every line wins.
+    final List<Offset> tries = <Offset>[Offset.zero];
+    for (final double k in <double>[0.7, 1.3, 1.9, 2.5]) {
+      tries.add(Offset(0, -h * k));
+      tries.add(Offset(0, h * k));
+      tries.add(Offset(-w * 0.18, -h * k));
+      tries.add(Offset(w * 0.18, -h * k));
+    }
+    for (final Offset t in tries) {
+      final Rect candidate = box.shift(Offset(shiftX + t.dx, shiftY + t.dy));
       if (candidate.top < edge || candidate.bottom > _size.height - edge) continue;
+      if (candidate.left < edge || candidate.right > _size.width - edge) continue;
       if (!paintedLines.any((List<Offset> l) => _crosses(candidate, l[0], l[1]))) {
         placed = candidate;
         break;
