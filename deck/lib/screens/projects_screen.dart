@@ -241,11 +241,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     ]);
     // The reason, by key, so the mark says what is missing rather than that
     // something is. The geometry is here, so every remaining gap is an input
-    // the design needs and the project has not entered.
+    // the design needs and the project has not entered. The count comes first
+    // and one key follows it: eleven keys on a card 390 px wide ran off the end
+    // of two lines and the reader saw an ellipsis instead of a reason.
     final List<String> gaps = app.modelGaps;
     return (
       dims: dims,
-      mark: gaps.isEmpty ? null : '${tr('loads missing')}: ${gaps.join(' · ')}',
+      mark: gaps.isEmpty
+          ? null
+          : trf('loads missing ({0}) · {1}',
+              <String>['${gaps.length}', gaps.first]),
     );
   }
 }

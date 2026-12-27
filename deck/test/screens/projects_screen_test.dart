@@ -85,8 +85,9 @@ void main() {
     expect(find.textContaining('Floors 5', skipOffstage: false), findsOneWidget);
     // And the mark is beside them, not in their place, with the key that is
     // missing as its reason.
-    expect(find.textContaining('loads missing', skipOffstage: false), findsOneWidget);
-    expect(find.textContaining('loads.live', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('loads missing (11)', skipOffstage: false),
+        findsOneWidget);
+    expect(find.textContaining('loads.gConc', skipOffstage: false), findsOneWidget);
     // The refusal line the card used to show is gone from this card.
     expect(find.textContaining('no geometry', skipOffstage: false), findsNothing);
   });
