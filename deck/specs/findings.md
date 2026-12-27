@@ -65,6 +65,12 @@ bill inherits that: 8 % is not a check on anything, it is the sheet's own
 assumption applied to the app's own measured items. **One source, one failure -
 and no second crossing to check it against.**
 
+**The bill says a quantity, not how to cut it.** Waste taken as a percentage of
+weight means the bill never tells the man that a bar cut at 11.4 m off a 12 m
+stock loses half a metre, or how many such cuts there are. The better answer is
+not a finer percentage, it is a cut plan; that is not today's work and it is
+recorded here as the next thing the steel needs.
+
 **What the 8 % is taken on, exactly.** The allowance is a percentage of the
 four measured items' **weight** (`measured * steelWastePercentFromSheet / 100`),
 not of their lengths and not of a bar count. That matters: waste in steel is

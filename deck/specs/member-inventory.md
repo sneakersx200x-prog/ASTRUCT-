@@ -57,6 +57,16 @@ is missing": it is **"the cantilever takes zero moment and nothing says so"**,
 which is the worst of the three states, because a missing member shows as a gap
 and this one shows as a design.
 
+**How many today: none.** On the default building all 12 grid intersections
+carry a column and the model makes 17 spans over 7 lines, so no beam end is
+free and the item is dormant rather than active. It is dormant in the same way
+a missing fire door is dormant: the first plan with a balcony makes it live, and
+nothing in the app will say so. A column is skipped when its intersection falls
+outside the site polygon or inside an opening, which is the only way a beam end
+can lose its support - and in that case the design still treats it as
+supported, so the count above is the count of free ends the model would produce,
+not the count of ends that have a column under them.
+
 **Not in this list on purpose.** Formwork, earthwork, masonry and plaster are
 carried by their own sections of the bill and are not concrete members; the
 inventory is about the concrete a building has and the model does not.
