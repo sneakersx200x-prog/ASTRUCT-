@@ -89,3 +89,122 @@ SlabTopMeshRequirement slabTopMeshRequirement({
     requiredMm2PerM: applies ? math.max(fraction, floor) : 0,
   );
 }
+
+/// What a bar line the engineer has called actually provides, mm²/m:
+/// one bar's area times the number of bars in a metre.
+///
+/// A spacing of zero or less is not a bar line, and this returns zero rather
+/// than infinity; the caller checks the inputs before it gets here, and a zero
+/// from here is never read as "no mesh provided" - that is `null`'s job.
+double slabTopMeshProvidedMm2PerM({
+  required double diameterMm,
+  required double spacingMm,
+}) {
+  if (diameterMm <= 0 || spacingMm <= 0) return 0;
+  final double oneBar = math.pi * diameterMm * diameterMm / 4;
+  return oneBar * 1000 / spacingMm;
+}
+
+/// Why a verdict could not be reached. A key, not a sentence: the screen
+/// translates it, and the engine carries no language in a key.
+enum SlabTopMeshMissing {
+  /// The engineer has not called the top mesh yet, so there is nothing to
+  /// measure. Not zero: zero would say the slab has no mesh.
+  providedSteel,
+}
+
+/// Where a top mesh stands against بند ٩.
+enum SlabTopMeshState {
+  /// The clause does not reach this slab: 160 mm or under.
+  notRequired,
+  meets,
+  fails,
+  cannotBeChecked,
+}
+
+/// بند ٩ against the mesh the engineer has actually called.
+///
+/// The clause gives a floor, so the only question it can answer is whether the
+/// called mesh is at or above it. A mesh nobody called is not a failure and not
+/// a zero: it is [SlabTopMeshState.cannotBeChecked] with the reason named, which
+/// is the same shape every other missing input in this app takes.
+class SlabTopMeshVerdict {
+  const SlabTopMeshVerdict({
+    required this.state,
+    required this.requiredMm2PerM,
+    required this.thicknessMm,
+    this.providedMm2PerM,
+    this.shortfallMm2PerM = 0,
+    this.missing,
+  });
+
+  final SlabTopMeshState state;
+  final double requiredMm2PerM;
+  final double thicknessMm;
+  final double? providedMm2PerM;
+
+  /// How much the called mesh is short by, zero unless the state is [fails].
+  final double shortfallMm2PerM;
+  final SlabTopMeshMissing? missing;
+
+  /// The line the screen prints, with the substitution written out.
+  String get line => switch (state) {
+    SlabTopMeshState.notRequired =>
+      'مفيش حكم من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم',
+    SlabTopMeshState.cannotBeChecked =>
+      'مفيش حكم: الشبكة العلوية مش مدخلة، والبند بيطلب ${_f(requiredMm2PerM)} مم²/م '
+          '(بند ٩، ص.٦-٧)',
+    SlabTopMeshState.meets =>
+      'الشبكة العلوية ${_f(providedMm2PerM!)} مم²/م ≥ المطلوب ${_f(requiredMm2PerM)} مم²/م '
+          '— مطابق لبند ٩ (ص.٦-٧)',
+    SlabTopMeshState.fails =>
+      'الشبكة العلوية ${_f(providedMm2PerM!)} مم²/م أقل من المطلوب ${_f(requiredMm2PerM)} مم²/م '
+          '— ناقص ${_f(shortfallMm2PerM)} مم²/م (بند ٩، ص.٦-٧)',
+  };
+
+  static String _f(double v) => v.toStringAsFixed(1);
+}
+
+/// بند ٩ for one direction, against the mesh called for it.
+///
+/// [providedMm2PerM] is null until the engineer calls a bar line: a mesh nobody
+/// entered has no area, and inventing one would turn "not asked yet" into
+/// "checked and passing".
+SlabTopMeshVerdict slabTopMeshVerdict({
+  required SlabTopMeshRequirement requirement,
+  required double? providedMm2PerM,
+}) {
+  if (!requirement.applies) {
+    return SlabTopMeshVerdict(
+      state: SlabTopMeshState.notRequired,
+      requiredMm2PerM: 0,
+      thicknessMm: requirement.thicknessMm,
+      providedMm2PerM: providedMm2PerM,
+    );
+  }
+  final double required = requirement.requiredMm2PerM;
+  if (providedMm2PerM == null) {
+    return SlabTopMeshVerdict(
+      state: SlabTopMeshState.cannotBeChecked,
+      requiredMm2PerM: required,
+      thicknessMm: requirement.thicknessMm,
+      missing: SlabTopMeshMissing.providedSteel,
+    );
+  }
+  final double provided = providedMm2PerM;
+  if (provided >= required) {
+    return SlabTopMeshVerdict(
+      state: SlabTopMeshState.meets,
+      requiredMm2PerM: required,
+      thicknessMm: requirement.thicknessMm,
+      providedMm2PerM: provided,
+    );
+  }
+  return SlabTopMeshVerdict(
+    state: SlabTopMeshState.fails,
+    requiredMm2PerM: required,
+    thicknessMm: requirement.thicknessMm,
+    providedMm2PerM: provided,
+    shortfallMm2PerM: required - provided,
+  );
+}
