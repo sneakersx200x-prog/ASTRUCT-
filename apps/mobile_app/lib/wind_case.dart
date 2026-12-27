@@ -74,11 +74,52 @@ List<double> tributaryHeights(List<double> storeyHeightsM) {
   if (storeyHeightsM.isEmpty) return const [];
   final out = <double>[];
   for (var i = 0; i < storeyHeightsM.length; i++) {
-    final below = i == 0 ? storeyHeightsM[i] : storeyHeightsM[i - 1];
-    final above = i == storeyHeightsM.length - 1
-        ? storeyHeightsM[i]
-        : storeyHeightsM[i + 1];
-    out.add((above + below) / 4);
+    // The band whose force acts at this storey's top: half of this storey and
+    // half of the one above it. The roof has no storey above, so it takes half
+    // of its own, and the wall below the ground storey's mid-height carries its
+    // force into the foundation, not into the frame - which is why the sum is
+    // the building's height less half the ground storey, not the whole height.
+    final below = storeyHeightsM[i];
+    final above = i + 1 == storeyHeightsM.length ? 0.0 : storeyHeightsM[i + 1];
+    out.add((below + above) / 2);
+  }
+  return out;
+}
+
+/// The building's storeys as wind bands, from its own geometry.
+///
+/// The band at a storey's top covers half of that storey and half of the one
+/// above it ([tributaryHeights]), so the sum of the tributary heights is the
+/// building's height less half the ground storey - the wall below that belongs
+/// to the foundation, and a band that claimed it would put its force into the
+/// frame twice.
+///
+/// [levelM] is the storey's top, from the model's own storey heights: the
+/// overturning moment is each band's force times this lever, so a level that is
+/// not the model's is a moment about a floor that does not exist.
+///
+/// The faces are the plan's own: the width across the wind is the dimension
+/// perpendicular to [axis], and the depth along it is the dimension in the
+/// wind's direction.
+List<WindStoreyBand> storeyBandsFor({
+  required List<double> storeyHeightsM,
+  required double widthAcrossWindM,
+  required double depthAlongWindM,
+}) {
+  final t = tributaryHeights(storeyHeightsM);
+  final out = <WindStoreyBand>[];
+  var level = 0.0;
+  for (var i = 0; i < storeyHeightsM.length; i++) {
+    level += storeyHeightsM[i];
+    out.add(
+      WindStoreyBand(
+        index: i + 1,
+        levelM: level,
+        tributaryHeightM: t[i],
+        widthAcrossWindM: widthAcrossWindM,
+        depthAlongWindM: depthAlongWindM,
+      ),
+    );
   }
   return out;
 }

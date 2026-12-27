@@ -12,6 +12,7 @@ import 'loads_engine.dart';
 import 'building_model.dart';
 import 'frame3_for_model.dart';
 import 'lateral_cases_for_project.dart';
+import 'wind_project.dart';
 import 'column_engine.dart';
 import 'column_convergence.dart';
 import 'footing_engine.dart';
@@ -1425,26 +1426,52 @@ class AppState {
   /// it is not 'limited'.
   /// The lateral cases this project can produce for the space frame.
   ///
-  /// Seismic only, today: the seismic page saves its input and the module
-  /// produces storey forces from it, so the case can be built without a
-  /// widget. Wind is not in this list because the wind page saves its own page
-  /// under `kWindModule` / `kWindInputKey`, and a reader takes it from there
-  /// with `decodeWindPage` rather than through a lateral case. The sentence
-  /// that used to stand here said the wind page saved none of its inputs; that
-  /// stopped being true when it started writing the whole page on every change,
-  /// and the stale comment sent an agent looking for a feature that was there.
-  List<LateralCase> get lateralCasesForFrame => seismicLateralCases(
-    decodeSeismicInput(
-      project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
-    ),
-  ).cases;
+  /// Every lateral case the project can produce: seismic along both axes, and
+  /// wind along both. Each page saves its own input under its own module key,
+  /// so both can be built without a widget - a case that only exists on a
+  /// screen cannot reach a design.
+  ///
+  /// The two are alternatives of one action, never a sum: the frame takes them
+  /// as separate cases and the envelope takes the worst.
+  List<LateralCase> get lateralCasesForFrame => [
+    ...seismicLateralCases(
+      decodeSeismicInput(
+        project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+      ),
+    ).cases,
+    ..._windCases.cases,
+  ];
 
-  /// The sentence the seismic case is missing with, or null when it is there.
-  String? get lateralCaseMissing => seismicLateralCases(
-    decodeSeismicInput(
-      project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
-    ),
-  ).missing;
+  /// The reason a lateral case is missing, for each action that has none.
+  ///
+  /// Both reasons, joined: a project with neither wind nor seismic is missing
+  /// two things, and naming one of them leaves the reader fixing the other
+  /// forever.
+  String? get lateralCaseMissing {
+    final why = [
+      seismicLateralCases(
+        decodeSeismicInput(
+          project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
+        ),
+      ).missing,
+      _windCases.missing,
+    ].whereType<String>().toList();
+    return why.isEmpty ? null : why.join(' · ');
+  }
+
+  ({List<LateralCase> cases, String? missing}) get _windCases {
+    final m = model;
+    final heights =
+        m.storeyHeights ??
+        List<double>.filled(m.floors, m.storeyHeightM, growable: false);
+    return windLateralCases(
+      page: decodeWindPage(project?.modules[kWindModule]?[kWindInputKey] as String?),
+      storeyHeightsM: heights,
+      // A push along X meets the faces whose width is the plan's Y dimension.
+      widthAcrossWindM: m.ySpans.fold(0.0, (a, b) => a + b),
+      depthAlongWindM: m.xSpans.fold(0.0, (a, b) => a + b),
+    );
+  }
 
   DuctilityLevel? get frameDuctility => decodeSeismicInput(
     project?.modules[kSeismicModule]?[kSeismicInputKey] as String?,
