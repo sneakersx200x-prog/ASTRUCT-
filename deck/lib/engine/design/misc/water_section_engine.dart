@@ -133,3 +133,115 @@ List<Check> waterSectionChecks({
     ),
   ];
 }
+
+/// One row of the section's card: what it is, the number, the unit, where the
+/// number came from, and the verdict when the row is a check.
+///
+/// The card is data and not a widget: nothing under lib/engine draws, and the
+/// screen that renders this reads the same rows a test reads.
+class WaterCardRow {
+  const WaterCardRow({
+    required this.labelKey,
+    required this.value,
+    required this.unit,
+    required this.source,
+    this.verdict,
+  });
+
+  /// The dictionary key the screen translates. English, like every key.
+  final String labelKey;
+  final double value;
+  final String unit;
+  final SourceRef source;
+
+  /// Null on a row that states a number rather than judging it.
+  final CheckVerdict? verdict;
+}
+
+/// The rows the water section card shows, in reading order.
+///
+/// The classification is the last row and it is a statement, not a number: the
+/// 2025 code has no chapter for tanks or silos - its nine chapters are general,
+/// materials, general design considerations, the ultimate limit state,
+/// prestressed concrete, analysis and element details, detailing, quality
+/// control and execution - so the section is designed under the crack chapter's
+/// sections 3 and 4 and the card says the code is silent on the structure. The
+/// previous edition is not in our hands, so that silence is recorded as not
+/// checked rather than as silence.
+List<WaterCardRow> waterSectionCard({
+  required double fctrNPerMm2,
+  required double axialStressNPerMm2,
+  required double bendingStressNPerMm2,
+  required double tMm,
+  double? providedSteelRatioPercent,
+}) {
+  final tv = waterEffectiveThickness(
+    tMm: tMm,
+    axialStressNPerMm2: axialStressNPerMm2,
+    bendingStressNPerMm2: bendingStressNPerMm2,
+  );
+  final eta = waterEtaFromTable(tv);
+  final checks = waterSectionChecks(
+    fctrNPerMm2: fctrNPerMm2,
+    axialStressNPerMm2: axialStressNPerMm2,
+    bendingStressNPerMm2: bendingStressNPerMm2,
+    tMm: tMm,
+    providedSteelRatioPercent: providedSteelRatioPercent,
+  );
+  return <WaterCardRow>[
+    WaterCardRow(
+      labelKey: 'Concrete tensile strength f_ctr',
+      value: fctrNPerMm2,
+      unit: 'N/mm2',
+      source: const SourceRef.code('4-3-2-7', page: '4-74'),
+    ),
+    WaterCardRow(
+      labelKey: 'Tensile stress from the axial force',
+      value: axialStressNPerMm2,
+      unit: 'N/mm2',
+      source: const SourceRef.method('transformed section, n = 10, Eq [4-87]'),
+    ),
+    WaterCardRow(
+      labelKey: 'Tensile stress from the moment',
+      value: bendingStressNPerMm2,
+      unit: 'N/mm2',
+      source: const SourceRef.method('transformed section, n = 10, Eq [4-87]'),
+    ),
+    WaterCardRow(
+      labelKey: 'Effective thickness t_v',
+      value: tv,
+      unit: 'mm',
+      source: const SourceRef.code('4-3-2-7-ب', page: '4-75'),
+    ),
+    WaterCardRow(
+      labelKey: 'Factor eta1 eta',
+      value: eta,
+      unit: '',
+      source: const SourceRef.code('4-3-2-7-ب', page: '4-75'),
+    ),
+    WaterCardRow(
+      labelKey: 'Tensile stress against its limit',
+      value: checks[0].value ?? 0,
+      unit: 'N/mm2',
+      source: checks[0].source,
+      verdict: checks[0].verdict,
+    ),
+    WaterCardRow(
+      labelKey: 'Minimum steel of sections 3 and 4',
+      value: checks[1].limit ?? 0,
+      unit: '%',
+      source: checks[1].source,
+      verdict: checks[1].verdict,
+    ),
+    WaterCardRow(
+      labelKey: 'The code on a tank as a structure',
+      value: 0,
+      unit: '',
+      source: const SourceRef.office(
+        'the 2025 code has no tank or silo chapter; the previous edition is not '
+        'in our hands, so its silence is not checked',
+      ),
+      verdict: CheckVerdict.silent,
+    ),
+  ];
+}

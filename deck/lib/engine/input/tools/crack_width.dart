@@ -144,6 +144,10 @@ class CrackWidthResult {
   final bool assumedFromScan;
 
   bool get passes => wkMm <= wMaxMm;
+
+  /// True when the section did not crack: the bracket of [4-85] went to zero or
+  /// below, so eps_sm and the width are computed zeroes and not measurements.
+  bool get uncracked => epsSm <= 0;
 }
 
 /// Crack width of a section in bending, cl. 4-3-2.
@@ -183,8 +187,10 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   final epsSm = bracket * i.steelStressMpa / 200000;
   if (bracket <= 0) {
     notes.add(
-      'M_cr/M >= 1: the section is at or below its cracking moment, so '
-      'no crack is computed and the width below is an upper bound',
+      'M_cr/M >= 1: the service moment is at or below the cracking moment, so '
+      'the section is not cracked and there is no crack width to report. This '
+      'is the code saying the cracked-section hypothesis does not apply here, '
+      'not a missing number',
     );
   }
   final wk = beta * sRm * (epsSm < 0 ? 0 : epsSm);
@@ -222,6 +228,15 @@ String crackLine(CrackWidthResult r) {
   final scan = r.assumedFromScan
       ? ' [reading of p.4-67 assumed from the scan]'
       : '';
+  // A width of zero is not a width: it is the section at or below its cracking
+  // moment. Printing "0.000 mm" beside a 0.30 mm limit reads as a member that
+  // passed a measurement nobody made.
+  if (r.uncracked) {
+    return '$verdict | no crack: the section is at or below its cracking '
+        'moment (M_cr/M >= 1), so no width is computed; the limit is '
+        '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 '
+        'w_kmax p.4-69)$scan';
+  }
   return '$verdict | crack width ${r.wkMm.toStringAsFixed(3)} mm against '
       '${r.wMaxMm.toStringAsFixed(2)} mm (cl. 4-3-2, eq [4-83], Table 4-12 w_kmax p.4-69)$scan';
 }

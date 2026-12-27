@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'arabic_scan.dart';
+
 /// The engines carry no new Arabic.
 ///
 /// An engine that prints a sentence in one language is an engine no other
@@ -29,6 +31,10 @@ void main() {
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;
         if (!arabic.hasMatch(lines[i])) continue;
+        // A clause item's letter is part of the number it is printed in:
+        // 4-2-5-1-ج is a citation and 4-2-5-1 is a shorter one. Every other
+        // Arabic letter on the line still fails. The rule is arabic_scan.dart.
+        if (onlyCitationArabic(lines[i])) continue;
         // Keyed by the line's own text, not by its number: an insertion
         // above an Arabic line is not new Arabic. See tool/arabic_baseline.py.
         final String at = keyOf(e.path, lines[i].trim());
