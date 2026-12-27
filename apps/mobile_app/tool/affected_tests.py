@@ -76,6 +76,7 @@ def main():
     ap.add_argument('--head', default='HEAD')
     ap.add_argument('--list', action='store_true', help='print the test paths')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--out', help='write the answer here, making the directory')
     args = ap.parse_args()
 
     changed = [os.path.join(ROOT, os.path.relpath(p, 'apps/mobile_app'))
@@ -122,6 +123,12 @@ def main():
                 selected = tests
                 why = ('%d changed lib file(s) and no test file imports them, '
                        'so the whole suite runs rather than nothing' % len(changed_lib))
+
+    # The tool writes its answer where it is told to, and a caller that has not
+    # made the directory is a caller with a bug of its own; the answer still
+    # gets written. One missing `mkdir -p` in a workflow cost a run.
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)) or '.', exist_ok=True)
 
     if args.json:
         import json
