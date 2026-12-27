@@ -30,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules_screen.dart';
+import 'package:astruct/wind_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/column_screen.dart';
 
@@ -193,6 +194,10 @@ void main() {
     'columns': const ColumnScreen(),
     'beams': const BeamsScreen(),
     'bar schedules': const BarSchedulesScreen(),
+    // The wind screen reads its stop reasons from the engine, so the guard is
+    // the only thing that sees them: they printed English until the reasons,
+    // their effects and the option lists became dictionary entries.
+    'wind': const WindScreen(),
   };
 
   for (final e in screens.entries) {

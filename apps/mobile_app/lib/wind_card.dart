@@ -77,10 +77,11 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
       rows.add(
         WindRow(
           tr(r.what),
-          r.code,
+          tr('not set'),
           source: [
-            if (r.clause.isNotEmpty) '$windCode cl. ${r.clause}',
-            if (r.page.isNotEmpty) 'p. ${r.page}',
+            if (r.clause.isNotEmpty)
+              trf('{0} cl. {1}', [windCode, r.clause]),
+            if (r.page.isNotEmpty) trf('p. {0}', [r.page]),
           ].join(', '),
           note: '${tr(r.why)}${r.effect.isEmpty ? '' : '  ${tr('Stops:')} ${tr(r.effect)}'}',
           isCaveat: true,
@@ -123,7 +124,7 @@ List<WindRow> windCardRows(WindResult result, {WindCaseResult? special}) {
     WindRow(
       'C_s',
       path.cs.toStringAsFixed(3),
-      source: '$windCode annex 7-A, p. 7-104',
+      source: trf('{0} annex 7-A, p. 7-104', [windCode]),
       note: path.csBasis,
     ),
   );
@@ -211,10 +212,10 @@ List<WindRow> _caseRows(WindCaseResult c) {
     rows.add(
       WindRow(
         tr(r.what),
-        r.code,
+        tr('not set'),
         source: [
-          if (r.clause.isNotEmpty) '$windCode cl. ${r.clause}',
-          if (r.page.isNotEmpty) 'p. ${r.page}',
+          if (r.clause.isNotEmpty) trf('{0} cl. {1}', [windCode, r.clause]),
+          if (r.page.isNotEmpty) trf('p. {0}', [r.page]),
         ].join(', '),
         note: '${tr(r.why)}${r.effect.isEmpty ? '' : '  ${tr('Stops:')} ${tr(r.effect)}'}',
         isCaveat: true,
@@ -224,10 +225,12 @@ List<WindRow> _caseRows(WindCaseResult c) {
   for (final g in c.gates) {
     rows.add(
       WindRow(
-        g.notComputed
-            ? 'Gate not computed: h/d is not entered'
-            : (g.passed ? 'Gate passed' : 'Gate failed'),
-        g.code,
+        tr(
+          g.notComputed
+              ? 'Gate not computed: h/d is not entered'
+              : (g.passed ? 'Gate passed' : 'Gate failed'),
+        ),
+        tr(g.notComputed ? 'not computed' : (g.passed ? 'passed' : 'failed')),
         source: [
           g.clause,
           if (g.page.isNotEmpty) 'p. ${g.page}',
@@ -258,7 +261,7 @@ List<WindRow> _caseRows(WindCaseResult c) {
 WindRow _unitsRow() => WindRow(
   tr('Units'),
   tr('kN and kN/m2'),
-  source: '$windCode chapter 7, p. 7-83',
+  source: trf('{0} chapter 7, p. 7-83', [windCode]),
   note: tr(
       'chapter 7 is in kilonewtons throughout. The 1 kgf = 10 N simplification '
       'of annex 2-4 belongs to another chapter and is not used here, and no '

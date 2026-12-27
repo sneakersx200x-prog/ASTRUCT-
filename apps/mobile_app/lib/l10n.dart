@@ -4416,6 +4416,15 @@ const Map<String, String> _ar = {
   'The special cases are computed one at a time and do not combine: a chimney standing on a building is a chimney and a building, and this page does not add the two.': 'الحالات الخاصة بتتحسب واحدة واحدة ومش بتتجمع: المدخنة اللي واقفة على مبنى هي مدخنة ومبنى، والصفحة دي مش بتحسب الاتنين مع بعض.',
   'table (7-1)': 'جدول (7-1)',
   'table (7-2)': 'جدول (7-2)',
+  'passed': 'مطابق',
+  'failed': 'غير مطابق',
+  'Gate not computed: h/d is not entered': 'الفحص مش محسوب: h/d مش مدخل',
+  'Gate passed': 'الفحص مطابق',
+  'Gate failed': 'الفحص غير مطابق',
+  '{0} cl. {1}': '{0} بند {1}',
+  'p. {0}': 'ص. {0}',
+  '{0} annex 7-A, p. 7-104': '{0} ملحق 7-A، ص. 7-104',
+  '{0} chapter 7, p. 7-83': '{0} الباب 7، ص. 7-83',
 
 };
 
