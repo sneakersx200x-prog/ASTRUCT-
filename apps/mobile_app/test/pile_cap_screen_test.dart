@@ -74,6 +74,14 @@ void main() {
 
     final input = const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
     expect(find.text('${input.lengthMm.toStringAsFixed(0)}'), findsWidgets);
+    // The tab is a lazy list: the load field is below the fold on a phone and
+    // is not built until the list has scrolled to it, so reading it without
+    // scrolling said "not there" about a field that was only further down.
+    await tester.scrollUntilVisible(
+      find.text('${input.puKn.toStringAsFixed(0)}'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('${input.puKn.toStringAsFixed(0)}'), findsWidgets);
   });
 
@@ -83,6 +91,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // 6000 kN typed with Arabic-Indic digits, because that is his keyboard.
+    // Scrolled to first: the field is below the fold and a lazy list has not
+    // built it yet.
+    await tester.scrollUntilVisible(
+      find.text('6000'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     final field = find.text('6000').first;
     await tester.enterText(field, '١٢٠٠٠');
     await tester.testTextInput.receiveAction(TextInputAction.done);
