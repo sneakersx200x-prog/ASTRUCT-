@@ -273,6 +273,10 @@ class WallDesign {
     required this.mcb,
     required this.p0,
     required this.mCap,
+    required this.fireThicknessMm,
+    required this.fireCoverMm,
+    required this.fireOk,
+    required this.fireCheck,
     required this.coverRequiredMm,
     required this.coverOk,
     required this.coverCheck,
@@ -388,6 +392,13 @@ class WallDesign {
   final double? mCap;
 
   /// حكم مسار العزم, AQ.
+  /// The fire period's thickness and cover from Table 2-29 (p.2-41), and whether
+  /// the wall meets both. Null where the table has no cell for this wall.
+  final double? fireThicknessMm;
+  final double? fireCoverMm;
+  final bool? fireOk;
+  final String fireCheck;
+
   /// The durability cover of Table 4-13 (p.4-72) for the exposure class, and
   /// whether the cover in use meets it. Null where the class is absent or
   /// outside 1 to 4, and then [coverCheck] says which.
@@ -897,6 +908,59 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // Fire, cl 2-4-4-3-2-5 on printed p.2-40 and Table 2-29 on p.2-41.
+  //
+  // Table 2-29 has three rows by the wall's steel percentage and six columns by
+  // the required fire period, and each cell gives a thickness and a cover. Where
+  // the table prints no cell - a wall under 0.40 % at 120 minutes and above -
+  // the wall is outside the table, and that is a refusal rather than a number.
+  double? fireThicknessMm;
+  double? fireCoverMm;
+  bool? fireOk;
+  String fireCheck;
+  const fireDurations = [30, 60, 90, 120, 180, 240];
+  const fireCovers = [20.0, 20.0, 25.0, 25.0, 30.0, 30.0];
+  final fireMin = w.fireMin;
+  if (fireMin == null) {
+    fireCheck =
+        'REVIEW: the fire period is not entered (30, 60, 90, 120, 180 or 240 '
+        'minutes) - Table 2-29 p.2-41';
+  } else if (!fireDurations.contains(fireMin)) {
+    fireCheck = 'REVIEW: the fire period is one of Table 2-29\'s columns: '
+        '30, 60, 90, 120, 180 or 240 minutes';
+  } else if (w.rhoPct == null || w.rhoPct! <= 0) {
+    fireCheck = 'REVIEW: enter rho % - Table 2-29\'s row is the steel '
+        'percentage, and a wall with none is the plain concrete class of 6-5-3';
+  } else {
+    final idx = fireDurations.indexOf(fireMin);
+    final mu = w.rhoPct!;
+    final List<double?> row = mu < 0.4
+        ? <double?>[150, 150, 200, null, null, null]
+        : (mu < 1.0
+              ? <double?>[150, 150, 150, 200, 250, 250]
+              : <double?>[150, 150, 150, 150, 250, 250]);
+    fireThicknessMm = row[idx];
+    fireCoverMm = fireCovers[idx];
+    if (fireThicknessMm == null) {
+      fireCheck =
+          'REVIEW: Table 2-29 has no cell for a wall under 0.40 % steel at '
+          '${fireMin ~/ 60} hour(s) - p.2-41';
+    } else if (w.t == null) {
+      fireCheck = 'REVIEW: enter t (mm)';
+    } else {
+      final tOk = w.t! >= fireThicknessMm!;
+      final cOk = c.cover >= fireCoverMm!;
+      fireOk = tOk && cOk;
+      fireCheck = fireOk
+          ? 'OK t ${_n(w.t!)} >= ${_n(fireThicknessMm!)} and cover '
+                '${_n(c.cover)} >= ${_n(fireCoverMm!)} mm '
+                '(Table 2-29, p.2-41, ${_n(fireMin.toDouble())} min)'
+          : 'FAIL t ${_n(w.t!)} vs ${_n(fireThicknessMm!)} and cover '
+                '${_n(c.cover)} vs ${_n(fireCoverMm!)} mm '
+                '(Table 2-29, p.2-41, ${_n(fireMin.toDouble())} min)';
+    }
+  }
+
   // Durability cover, Table 4-13 on printed p.4-72 (the walls and solid slabs
   // column). The sheet's 25 mm is a constant, never checked against a class: it
   // passes classes 1 and 2 and fails 3 and 4, and nothing said which it was.
@@ -1044,6 +1108,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
     mcb: mcb,
     p0: p0,
     mCap: mCap,
+    fireThicknessMm: fireThicknessMm,
+    fireCoverMm: fireCoverMm,
+    fireOk: fireOk,
+    fireCheck: fireCheck,
     coverRequiredMm: coverRequiredMm,
     coverOk: coverOk,
     coverCheck: coverCheck,
