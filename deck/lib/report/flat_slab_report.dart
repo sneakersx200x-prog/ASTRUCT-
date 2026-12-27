@@ -70,7 +70,25 @@ class FlatSlabReport {
     return docTr(lang, 'PASS');
   }
 
+  /// Whether the page may leave the office as an issued drawing. It may not
+  /// while a number it needs is missing or a check failed: a sheet a builder
+  /// prices from has to say so on itself, not in a covering message.
+  bool get forIssue =>
+      defaultFields == 0 &&
+      !result.checks.any(
+        (c) =>
+            c.verdict == CheckVerdict.notComputed ||
+            c.verdict == CheckVerdict.fail,
+      );
+
   String get stateNote {
+    final body = _stateBody;
+    return forIssue
+        ? body
+        : '${docTr(lang, 'NOT FOR ISSUE')} \u00b7 $body';
+  }
+
+  String get _stateBody {
     if (defaultFields > 0) {
       return docTrf(
         lang,
@@ -253,9 +271,7 @@ class FlatSlabReport {
         length == null ? '\u2014' : _f(length),
         length == null ? '' : 'mm',
         length == null
-            ? 'the clause gives the moment and not the length, and none is '
-                  'entered: the bars are drawn without a length rather than with '
-                  'one the app made up'
+            ? 'the clause gives the moment, not the length'
             : 'entered by the engineer, not computed by the clause',
         length == null ? 'NOT COMPUTED' : 'ENTERED',
       ),

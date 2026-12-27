@@ -87,6 +87,12 @@ void main() {
     );
     expect(asDefaults.stateWord, 'NOT COMPUTED');
     expect(asDefaults.stateNote, contains('default values'));
+    expect(asDefaults.stateNote, contains('NOT FOR ISSUE'));
+    // This panel cannot be issued: the span-middle bar length is not computed
+    // and the punching check fails. A page is for issue only when every row is
+    // computed and passing, and the getter is what decides it, not the caller.
+    expect(asEntered.forIssue, isFalse);
+    expect(asEntered.stateNote, contains('NOT FOR ISSUE'));
     expect(asEntered.stateWord, isNot('NOT COMPUTED'),
         reason: 'with the numbers entered the design ran and is judged');
   });
@@ -131,5 +137,8 @@ void main() {
     expect(words, contains('1800'));
     // And the sheet says which clause the span-middle bars rest on.
     expect(words, contains('6-19'));
+    // The sheet carries its own issue status: a page a builder prices from has
+    // to say on itself that it is not for issue.
+    expect(words, contains('NOT FOR ISSUE'));
   });
 }
