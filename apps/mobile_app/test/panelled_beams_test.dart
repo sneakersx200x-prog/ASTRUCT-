@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/panelled_beams.dart';
+// App-only: this import is here for the cross-check test that compares the
+// module's own copy of the clause minimum with the application's. It is the
+// one import in this file that a clean engine does not carry; the test that
+// uses it goes with the app, not with the module.
 import 'package:astruct/beam_engine.dart' show beamAsMinMm2;
 import 'package:astruct/panelled_math.dart';
 
