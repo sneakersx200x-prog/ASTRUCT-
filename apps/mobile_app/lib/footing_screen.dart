@@ -400,6 +400,16 @@ class _FootingScreenState extends State<FootingScreen> {
       'settlement engine, and the allowable entered carries the report\'s own '
       'value';
 
+  /// Whether the chain computed the load this row was designed on. The row
+  /// carries the flag; the result carries the number, and the number is only
+  /// worth printing when the flag says it was computed.
+  bool _loadKnown(FootingResult f) {
+    for (final c in FootingsProject.shared.columns) {
+      if (c.code == f.code) return c.puKnown;
+    }
+    return true;
+  }
+
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
     final tone = f.utilisation > 1.0
@@ -449,11 +459,21 @@ class _FootingScreenState extends State<FootingScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    trf('Pu {0} kN   ·   q {1} / {2} kPa', [
-                      f.puKN.toStringAsFixed(0),
-                      f.maxPressure.toStringAsFixed(0),
-                      f.netAllowable.toStringAsFixed(0),
-                    ]),
+                    // A row the chain did not compute a load for says so in
+                    // place of the number. The row still shows: the column is
+                    // real, and what is missing is the load, not the footing.
+                    _loadKnown(f)
+                        ? trf('Pu {0} kN   ·   q {1} / {2} kPa', [
+                            f.puKN.toStringAsFixed(0),
+                            f.maxPressure.toStringAsFixed(0),
+                            f.netAllowable.toStringAsFixed(0),
+                          ])
+                        : trf(
+                            'Footing {0} is not designed: its load is not '
+                            'computed by the chain, because a length or a load '
+                            'is missing.',
+                            [f.code],
+                          ),
                     style: TextStyle(
                       fontSize: 8.5,
                       letterSpacing: track(0.5),

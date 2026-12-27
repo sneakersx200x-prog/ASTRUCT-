@@ -1212,6 +1212,10 @@ const Map<String, String> _ar = {
   '{0} tools. Nothing else moved: every screen is still one tap from the home page.': '{0} أداة. ومفيش حاجة تانية اتغيرت: كل شاشة لسه بعيدة ضغطة واحدة من الصفحة الرئيسية.',
   // The space frame's refusal for a model that carries no gravity load. Key is
   // the engine's constant kFrameNoLoadRefusal, character for character.
+  // A footing row whose load the chain did not compute. The key is the
+  // sentence the screen prints in place of the number: a row that prints an
+  // axial load the chain never computed is the defect this sentence closes.
+  'Footing {0} is not designed: its load is not computed by the chain, because a length or a load is missing.': 'قاعدة العمود {0} مش متصممة: الحمل مش محسوب في السلسلة، لأن الطول أو الأحمال ناقصة.',
   'The frame has no gravity load: the project holds no design load for its lines, so there is nothing to analyse. A frame solved without it answers a question nobody asked.': 'الإطار مفيهوش حمل جاذبية: المشروع مفيهوش حمل تصميم لخطوطه، فمفيش حاجة تتحلل. إطار بيتحل من غير الحمل ده بيجاوب على سؤال محدش سأله.',
   // The column engine's refusal for a seismic project with no seismic case.
   // The key is the engine's constant kSeismicCaseRefusal, character for
