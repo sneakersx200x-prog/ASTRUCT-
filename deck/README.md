@@ -33,6 +33,7 @@ flutter run -d chrome        # أو -d windows / أي موبايل متوصل
 | `deck/inputs-screen` | المنسّق | شاشة المدخلات |
 | `deck/drop-carried-copy` | المنسّق | حذف الشجرة القديمة |
 | `deck/goldens` | المنسّق | فرع مؤقت بيرسم الـgoldens، مش للدمج |
+| `verification-rows` | وكيل التحقق | صفوف شاشة التحقق كبيانات + أربع حراس. نسخة مرآة على `deck/verification-rows` عشان البوابة تشتغل — البوابة بتشتغل على `deck-main` و`deck/**` بس |
 
 ## قبل أي دفع: أمر واحد
 
