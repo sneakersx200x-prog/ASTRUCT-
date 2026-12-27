@@ -1,0 +1,221 @@
+// التربة — three values the design cannot start without, and the cell each one
+// comes from in the workbook.
+//
+// One rule decides the shape of this file: a read card does not carry an edit
+// field. The card prints what the project holds and where it came from; the
+// number is changed on its own screen, one field at a time, and the card shows
+// the result when it comes back. A field inside a read card makes two places
+// that can change one value, and the second one is always the one nobody
+// remembers.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../engine/input/project/project.dart';
+import '../../state/project_store.dart';
+import '../../state/app_state.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/pressable.dart';
+import '../../widgets/section_card.dart';
+
+/// One soil value, with the workbook cell that defines it.
+class SoilField {
+  const SoilField({
+    required this.key,
+    required this.label,
+    required this.unit,
+    required this.cell,
+    this.decimals = 2,
+  });
+
+  /// The key inside the project's 'soil' module.
+  final String key;
+  final String label;
+  final String unit;
+
+  /// Where the sheet keeps it, printed beside the field so a reader can go back
+  /// to the workbook and check it in a second.
+  final String cell;
+  final int decimals;
+}
+
+const List<SoilField> kSoilFields = <SoilField>[
+  SoilField(key: 'bearing', label: 'قدرة تحمل التربة المسموحة', unit: 'kN/m²', cell: 'Inputs!C90'),
+  SoilField(key: 'foundingDepth', label: 'عمق التأسيس', unit: 'م', cell: 'Inputs!C91'),
+  SoilField(key: 'unitWeight', label: 'وزن التربة فوق القاعدة', unit: 'kN/m³', cell: 'Inputs!C92'),
+];
+
+class SoilSection extends StatelessWidget {
+  const SoilSection({super.key, required this.project, this.save, this.onChanged});
+
+  /// The open project, or null when none is open. A null project still shows
+  /// the fields, with an em dash for every value: the screen says what it does
+  /// not know instead of showing a zero nobody typed.
+  final Project? project;
+
+  /// How the changed project is written back. Given in a test.
+  final Future<SaveResult> Function(Project)? save;
+
+  /// Called after a value is written, so the screen above can rebuild.
+  final VoidCallback? onChanged;
+
+  double? _value(String key) => project?.maybeNumber('soil', key);
+
+  Future<void> _edit(BuildContext context, SoilField f) async {
+    final Project? p = project;
+    if (p == null) return;
+    final double? next = await Navigator.of(context).push<double>(
+      MaterialPageRoute<double>(
+        fullscreenDialog: true,
+        builder: (BuildContext c) => ValueEditorScreen(
+          title: f.label,
+          unit: f.unit,
+          cell: f.cell,
+          initial: _value(f.key),
+        ),
+      ),
+    );
+    if (next == null) return;
+    p.modules['soil'] ??= <String, dynamic>{};
+    p.modules['soil']![f.key] = next;
+    final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
+    final SaveResult r = await writer(p);
+    if (r.ok) onChanged?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return SectionCard(
+      title: 'التربة',
+      subtitle: project == null ? 'مفيش مشروع مفتوح' : 'كل قيمة وخليتها في الشيت',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final SoilField f in kSoilFields) ...<Widget>[
+            Pressable(
+              onTap: project == null ? null : () => _edit(context, f),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(f.label, style: ts(context, size: 13)),
+                          const SizedBox(height: 2),
+                          Text(f.cell, style: ts(context, size: 10.5, color: t.faint)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      _value(f.key) == null ? '—' : _num(_value(f.key)!, f.decimals),
+                      style: ts(context, size: 15, weight: FontWeight.w600),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(f.unit, style: ts(context, size: 11, color: t.muted)),
+                    if (project != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      Icon(Icons.chevron_left, size: 16, color: t.muted),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _num(double v, int decimals) {
+  final String s = v.toStringAsFixed(decimals);
+  return s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
+}
+
+/// One field, its unit and its cell. Nothing else: the screen exists to write
+/// one number and to say where that number lives in the sheet.
+class ValueEditorScreen extends StatefulWidget {
+  const ValueEditorScreen({
+    super.key,
+    required this.title,
+    required this.unit,
+    required this.cell,
+    this.initial,
+  });
+
+  final String title;
+  final String unit;
+  final String cell;
+  final double? initial;
+
+  @override
+  State<ValueEditorScreen> createState() => _ValueEditorScreenState();
+}
+
+class _ValueEditorScreenState extends State<ValueEditorScreen> {
+  late final TextEditingController _c = TextEditingController(
+    text: widget.initial == null ? '' : _num(widget.initial!, 3),
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _commit() {
+    final String raw = _c.text.trim();
+    if (raw.isEmpty) {
+      // An empty field is not a zero. It closes with nothing and the card goes
+      // back to an em dash.
+      Navigator.of(context).pop<double>();
+      return;
+    }
+    final double? v = double.tryParse(raw.replaceAll(',', '.'));
+    if (v == null) {
+      setState(() => _error = 'مش رقم');
+      return;
+    }
+    Navigator.of(context).pop<double>(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text('الخلية في الشيت: ${widget.cell}', style: ts(context, size: 12, color: t.muted)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _c,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+              ],
+              decoration: InputDecoration(
+                labelText: widget.title,
+                suffixText: widget.unit,
+                errorText: _error,
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _commit(),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(onPressed: _commit, child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+  }
+}

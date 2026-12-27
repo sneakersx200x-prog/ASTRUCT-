@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
+import 'inputs/soil_section.dart';
 import '../data/models.dart';
 
 /// The inputs, and the two numbers the code derives from them before any design
@@ -134,6 +135,11 @@ class _InputsScreenState extends State<InputsScreen> {
                     ? 'كل قيم الغطاء موجودة في المشروع'
                     : 'ناقص: ${covers.unset.join(' · ')}',
                 child: _coverTable(context, t, covers.covers, governing),
+              ),
+              const SizedBox(height: 18),
+              SoilSection(
+                project: inputs.project,
+                onChanged: () => setState(() {}),
               ),
               const SizedBox(height: 18),
               Text(

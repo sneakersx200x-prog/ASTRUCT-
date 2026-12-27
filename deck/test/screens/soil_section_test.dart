@@ -1,0 +1,80 @@
+// The soil card and its editor. Three things are held here: the card prints the
+// workbook cell beside every value, a missing value prints an em dash and never
+// a zero, and the number is changed on its own screen and lands in the project.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/screens/inputs/soil_section.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/state/project_store.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Widget _host(Widget child) {
+  final AppState s = AppState(webFonts: false)..isAr = true;
+  return AppScope(
+    state: s,
+    child: MaterialApp(
+      theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+      debugShowCheckedModeBanner: false,
+      builder: (BuildContext c, Widget? w) =>
+          Directionality(textDirection: TextDirection.rtl, child: w!),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    ),
+  );
+}
+
+Project _project(Map<String, Map<String, dynamic>> modules) =>
+    Project(name: 'اختبار', modules: modules);
+
+void main() {
+  testWidgets('the card prints each cell, and a missing value is an em dash', (WidgetTester tester) async {
+    await tester.pumpWidget(_host(SoilSection(project: _project(<String, Map<String, dynamic>>{}))));
+    await tester.pump();
+    for (final String cell in <String>['Inputs!C90', 'Inputs!C91', 'Inputs!C92']) {
+      expect(find.text(cell), findsOneWidget, reason: cell);
+    }
+    expect(find.text('—'), findsNWidgets(3));
+    expect(find.text('0'), findsNothing);
+  });
+
+  testWidgets('a held value is printed, not the em dash', (WidgetTester tester) async {
+    await tester.pumpWidget(_host(SoilSection(
+      project: _project(<String, Map<String, dynamic>>{
+        'soil': <String, dynamic>{'bearing': 250.0, 'foundingDepth': 1.5, 'unitWeight': 18.0},
+      }),
+    )));
+    await tester.pump();
+    expect(find.text('250'), findsOneWidget);
+    expect(find.text('1.5'), findsOneWidget);
+    expect(find.text('18'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+  });
+
+  testWidgets('editing one field writes that field and nothing else', (WidgetTester tester) async {
+    final Project p = _project(<String, Map<String, dynamic>>{
+      'soil': <String, dynamic>{'bearing': 250.0},
+    });
+    Project? saved;
+    await tester.pumpWidget(_host(SoilSection(
+      project: p,
+      save: (Project q) async {
+        saved = q;
+        return SaveResult.saved(DateTime(2026, 12, 27));
+      },
+    )));
+    await tester.pump();
+
+    await tester.tap(find.text('قدرة تحمل التربة المسموحة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Inputs!C90'), findsWidgets);
+
+    await tester.enterText(find.byType(TextField), '300');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.modules['soil']!['bearing'], 300.0);
+    expect(saved!.modules['soil']!.containsKey('foundingDepth'), isFalse);
+  });
+}
