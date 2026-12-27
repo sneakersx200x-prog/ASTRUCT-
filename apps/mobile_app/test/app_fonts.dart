@@ -49,31 +49,17 @@ Future<void> loadAppFonts() async {
   // sheet's dimensions, its axis letters and its scale bar became. The
   // variable file stays first, alone, where it exists, so a tree that has it
   // renders exactly as before.
-  // The seven static instances pubspec registers, not the variable file.
-  //
-  // Manrope.ttf is a variable face whose wght axis defaults to 200, and the
-  // renderer does not apply fontWeight to a variable font: with that file in
-  // the collection every Latin string in every golden was drawn ExtraLight
-  // while the app drew 400-800. The statics carry their own weights, so the
-  // engine can match what the code asks for.
-  await load('Manrope', [
-    'assets/fonts/Manrope-w200.ttf',
-    'assets/fonts/Manrope-w300.ttf',
-    'assets/fonts/Manrope-w400.ttf',
-    'assets/fonts/Manrope-w500.ttf',
-    'assets/fonts/Manrope-w600.ttf',
-    'assets/fonts/Manrope-w700.ttf',
-    'assets/fonts/Manrope-w800.ttf',
-  ]);
-  // The Arabic face the theme names first in its fallback list. It was never
-  // loaded here at all, so every Arabic string in every golden was drawn by
-  // Noto - a different set of letterforms - and every bold was synthesised.
-  await load('IBMPlexSansArabic', [
-    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
-    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
-    'assets/fonts/IBMPlexSansArabic-Bold.ttf',
-  ]);
+  await load(
+    'Manrope',
+    File('assets/fonts/Manrope.ttf').existsSync()
+        ? ['assets/fonts/Manrope.ttf']
+        : [
+            'assets/fonts/Manrope-w400.ttf',
+            'assets/fonts/Manrope-w500.ttf',
+            'assets/fonts/Manrope-w600.ttf',
+            'assets/fonts/Manrope-w700.ttf',
+          ],
+  );
   await load('NotoSansArabic', ['assets/fonts/NotoSansArabic-Regular.ttf']);
   // The maths face. Without it every symbol in an equation card is drawn in
   // the test's fallback face, which paints one solid box per glyph: the
