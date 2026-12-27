@@ -177,12 +177,20 @@ class ColumnsConfig {
     this.firstStoreyFactor = 0.90,
     this.floorFactor = 1.00,
     this.fireHours = 2,
+    // How many times the sizing loop may grow a section before it has to stop.
+    // Six is enough for every building this app has designed, and it is an
+    // argument rather than a constant so the stop can be tested from outside:
+    // a cap nobody can reach is a guard nobody has seen work.
+    this.settlePassCap = 6,
   });
 
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
   final double? fcu;
   final double? fy;
+
+  /// The most passes the sizing loop may take. See [settlePassCap] above.
+  final int settlePassCap;
 
   /// What this config is missing, named one at a time.
   List<String> get missing => [
@@ -635,7 +643,7 @@ class ColumnGroupResult {
   /// refused here rather than printed: the numbers on the row are what the loop
   /// reached, not a design.
   String get convergenceCheck => settled
-      ? 'OK settled in $settlePasses of 6 passes'
+      ? 'OK settled in $settlePasses passes'
       : 'REVIEW: did not settle in $settlePasses passes - the section was still '
             'growing when the loop stopped, so the load on it is short by its '
             'own last increment of self weight and this row is not a design';
@@ -1018,7 +1026,7 @@ class ColumnsDesign {
     // silent truncation.
     var settled = false;
     var passes = 0;
-    for (var pass = 0; pass < 6; pass++) {
+    for (var pass = 0; pass < c.settlePassCap; pass++) {
       passes = pass + 1;
       var moved = false;
       for (var i = 0; i < ng; i++) {
