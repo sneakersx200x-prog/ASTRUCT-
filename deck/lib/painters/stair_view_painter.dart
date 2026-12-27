@@ -479,6 +479,14 @@ class StairViewPainter extends CustomPainter {
       tries.add(Offset(-w * 0.18, -h * k));
       tries.add(Offset(w * 0.18, -h * k));
     }
+    // A label on a diagonal - the slope, the bar over a crank - is crossed for
+    // the whole width of its box, not just its height: clearing it takes a move
+    // as big as the box is wide. The first list was heights only, which is why
+    // the slope label never came off its line.
+    for (final double k in <double>[0.45, 0.8, 1.15]) {
+      tries.add(Offset(0, -(h + w * k)));
+      tries.add(Offset(0, h + w * k));
+    }
     var onLine = false;
     for (final Offset t in tries) {
       final Rect candidate = box.shift(Offset(shiftX + t.dx, shiftY + t.dy));
