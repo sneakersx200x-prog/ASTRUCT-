@@ -472,7 +472,7 @@ class PileCapDesign {
     // assumed.
     asTopPerMetre = 0.0010 * 1000 * i.thicknessMm;
     topBarMmChosen = i.topBarMm ?? _chooseTopBar(asTopPerMetre);
-    topSpacingMm = _topSpacing(asTopPerMetre, topBarMmChosen);
+    topSpacingMm = _topSpacing(asTopPerMetre, topBarMmChosen, i.widthMm);
     // The count is still the sheet's own 39 bars each way, and it is not
     // derived from the area: it is more than the shrinkage requirement asks
     // (φ16 at 250 already provides 804 mm2/m against the 800 an 800 mm cap
@@ -630,10 +630,20 @@ class PileCapDesign {
     return PileCapBarOption.diameters.last;
   }
 
-  /// The spacing that provides [requiredMm2] with [dia], at or under 250 mm,
-  /// rounded down to 25 mm and never tighter than 100 mm.
-  double _topSpacing(double requiredMm2, double dia) {
-    final s = (1000 * _barArea(dia) / requiredMm2 / 25).floorToDouble() * 25;
+  /// The spacing that provides [requiredMm2] with [dia] across [widthMm].
+  ///
+  /// No grid. The workbook derives the cap's spacing from the bar COUNT -
+  /// PileCap!C142 is ROUNDUP(MAX(As, min)/(pi/4 phi^2)) and C144 is
+  /// (width - 2 cover)/(count - 1) - so the spacing is a consequence of the
+  /// count, not a number rounded to a grid. Rounding it to 25 mm printed a
+  /// spacing the sheet never shows. The 100 and 250 mm bounds are the engine's
+  /// own buildable limits and stay as limits, not as a grid.
+  double _topSpacing(double requiredMm2, double dia, double widthMm) {
+    if (requiredMm2 <= 0 || widthMm <= 0) return 250;
+    final areaBar = _barArea(dia);
+    final count = (requiredMm2 * widthMm / 1000 / areaBar).ceil();
+    if (count < 2) return 250;
+    final s = (widthMm - 2 * i.coverMm) / (count - 1);
     return s.clamp(100.0, 250.0);
   }
 
@@ -828,6 +838,7 @@ class CapCheck {
 /// [PileCapDesign] so the screen, the sheet and the tests cannot disagree.
 class PileCapResult {
   const PileCapResult({
+    required this.topSpacingMm,
     required this.centroidX,
     required this.centroidY,
     required this.sumX2,
@@ -883,6 +894,10 @@ class PileCapResult {
     required this.checks,
   });
 
+  /// The top mat's spacing, mm. The cap's own bar count sets it -
+  /// (width - 2 cover) / (bars - 1), as PileCap!C144 prints it - so it is not a
+  /// number rounded to a grid.
+  final double topSpacingMm;
   final double centroidX, centroidY, sumX2, sumY2;
   final List<double> pileLoads;
   final double pileLoadMaxKn, pileLoadMinKn, sumQ;
@@ -970,6 +985,7 @@ PileCapResult? designPileCap(PileCapInput input) {
   );
 
   return PileCapResult(
+    topSpacingMm: d.topSpacingMm,
     centroidX: d.centroidX,
     centroidY: d.centroidY,
     sumX2: d.sumDx2,

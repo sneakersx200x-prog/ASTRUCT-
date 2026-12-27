@@ -72,7 +72,7 @@ class StairBars {
     return StairBarCall(
       what: 'DIST',
       diaMm: dia,
-      spacingMm: spacingFor(design.distribution, dia, capMm: 300),
+      spacingMm: spacingFor(design.distribution, dia, capMm: 300, grid: BarGrid.setout25),
       fromAreaMm2: design.distribution,
     );
   }
@@ -83,7 +83,7 @@ class StairBars {
     return StairBarCall(
       what: 'TOP MESH',
       diaMm: 8,
-      spacingMm: spacingFor(design.topMesh, 8, capMm: 300),
+      spacingMm: spacingFor(design.topMesh, 8, capMm: 300, grid: BarGrid.setout25),
       fromAreaMm2: design.topMesh,
     );
   }
@@ -94,7 +94,8 @@ class StairBars {
     return StairBarCall(
       what: 'BOTTOM OVER SUPPORTS',
       diaMm: input.barMm,
-      spacingMm: spacingFor(design.bottomAtSupports, input.barMm, capMm: 200),
+      spacingMm: spacingFor(design.bottomAtSupports, input.barMm, capMm: 200,
+          grid: BarGrid.setout25),
       fromAreaMm2: design.bottomAtSupports,
     );
   }

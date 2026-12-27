@@ -2,14 +2,14 @@
 // honest answer about what this check can and cannot catch.
 //
 // Read off the print:
-//   printed 4-25 (PDF 105), 4-2-3-2 'Slabs and Footings': a slab is designed on
+//   printed 4-25 (PDF 105), 4-2-2-2 'Slabs and Footings': a slab is designed on
 //     the basis that the concrete alone resists the shear, per Eq [4-29] -
 //     there is no shear reinforcement in a slab to count.
-//   printed 4-19 (PDF 99), 4-2-3-1-3: q_cu(uncracked) = 0.16 sqrt(f_cu/gamma_c)
+//   printed 4-19 (PDF 99), 4-2-2-1-3: q_cu(uncracked) = 0.16 sqrt(f_cu/gamma_c)
 //     N/mm2, Eq [4-29].
-//   printed 4-20 (PDF 100), fig (4-6): the critical section is d/2 from the face
+//   printed 4-20 (PDF 100), fig (4-9): the critical section is d/2 from the face
 //     of the support.
-// Nothing in 4-2-3 is written for an inclined member. The four assumptions that
+// Nothing in 4-2-2 is written for an inclined member. The four assumptions that
 // fills are printed on the check's own line (kStairShearAssumptions) and are
 // this app's, not the code's.
 //
@@ -50,7 +50,7 @@ void main() {
     expect(row.detail, contains('q_u ='));
     expect(row.detail, contains('q_cu ='));
     expect(row.detail, contains('Eq [4-29] on 4-19'));
-    expect(row.detail, contains('4-2-3-2 on 4-25'));
+    expect(row.detail, contains('4-2-2-2 on 4-25'));
     // The four assumptions are on the line, not only in the module.
     expect(row.detail, contains('inclined axis'));
     expect(row.detail, contains('d/2 from the landing face'));
