@@ -28,7 +28,7 @@ void main() {
       ..setValue('slab', 'fy', 400.0);
   }
 
-  test('the frame weighs the beams exactly what the chain weighs', () {
+  test('the frame weighs the beams at the dead factor the chain carries', () {
     enterEverything();
     final m = AppState.instance.model;
     final inputs = FrameLoadInputs.ofLoads(m.loads);
@@ -42,8 +42,11 @@ void main() {
     }
     // Not "close to": the same law, the same lines, the same depths. A frame
     // that weighs the beams differently from the chain is a frame whose joints
-    // carry a number the footings never see.
-    expect(total, closeTo(chain.beamWeightKN, 1e-9));
+    // carry a number the footings never see. The two are the same weight read
+    // at the two places it is used: `selfWeightKnm` is the member's weight,
+    // 252.375 kN over these lines, and the chain's stage total is that weight
+    // as the design carries it, at the dead factor - 353.325.
+    expect(total * m.deadFactor, closeTo(chain.beamWeightKN, 1e-9));
     expect(total, greaterThan(0));
   });
 

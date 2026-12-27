@@ -75,7 +75,12 @@ void main() {
     enterLoads();
     enterFootingInputs();
     AppState.instance.touch('levels', 'slopeX', 0.0);
-    // 27.515 roof - 10.105 bottom of footing - 0.500 footing = 16.91. The 0.500
+    // 27.515 roof - 10.105 bottom of footing - 0.550 footing = 16.86. The
+    // footing was 0.500 until the mixed-loading fix raised this column's design
+    // load by (deadFactor - 1) of the beam, wall and column weight it stands on
+    // and the footing took one 50 mm step. The 0.550 is still the thickness of
+    // cl. 6-7-1 (p.6-69), max(300, the column's
+    // least side, 400 mm floor, ceil(d_required + cover + barDepth)), on this
     // is the footing thickness of cl. 6-7-1 (p.6-69), max(300, the column's
     // least side, 400 mm floor, ceil(d_required + cover + barDepth)), on this
     // project's loads. This read 16.696 while the thickness was 0.714: that
@@ -83,7 +88,10 @@ void main() {
     // the dowel's anchorage, not on the depth of the concrete. It is a
     // detailing output now (dowelEmbedRequiredMm), so the column is 214 mm
     // longer than the number this test was written against.
-    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.91, 1e-9));
+    // 16.86 now, not 16.91: the mixed-loading fix raised the column's design
+    // load, the footing under it took one 50 mm step thicker, and the column
+    // between the top of that footing and the roof is 50 mm shorter.
+    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.86, 1e-9));
 
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -103,10 +111,10 @@ void main() {
     // The ground at x = 15 is 0.30 m lower, so the column there is 0.30 m
     // longer and the one at the origin is unchanged.
     expect(AppState.instance.levelsInput.groundSlopeX, closeTo(-0.02, 1e-9));
-    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.91, 1e-9));
+    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.86, 1e-9));
     expect(
       AppState.instance.levels.columnLengthAt(15, 0),
-      closeTo(17.21, 1e-9),
+      closeTo(17.16, 1e-9),
     );
     // The project save is debounced; let its timer run out before the test
     // ends, or the framework reports it as a leak.
