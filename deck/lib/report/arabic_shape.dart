@@ -171,13 +171,34 @@ String shapeArabic(String input) {
 }
 
 /// A letter, a digit or a mark that rides with a Latin run.
+///
+/// The technical marks are in here for one reason: a unit is a single object.
+/// `m²` and `kN/m³` came apart when the superscript was read as Arabic - the
+/// two went to opposite ends of the line, and a sheet printed "kN/m 25³". The
+/// same is true of `≤ 25`, of `t_c`, and of a Greek symbol in a formula: each
+/// is part of the run it sits in, not a break in it.
 bool _isLatin(int c) =>
-    (c >= 0x30 && c <= 0x39) ||
-    (c >= 0x41 && c <= 0x5A) ||
-    (c >= 0x61 && c <= 0x7A) ||
-    c == 0x2E ||
-    c == 0x2D ||
-    c == 0x25;
+    (c >= 0x30 && c <= 0x39) || // 0-9
+    (c >= 0x41 && c <= 0x5A) || // A-Z
+    (c >= 0x61 && c <= 0x7A) || // a-z
+    (c >= 0x370 && c <= 0x3FF) || // Greek
+    c == 0x2E || // .
+    c == 0x2D || // -
+    c == 0x25 || // %
+    c == 0x5F || // _
+    c == 0xB0 || // degree
+    c == 0xB1 || // plus-minus
+    c == 0xB2 || // superscript two
+    c == 0xB3 || // superscript three
+    c == 0xB7 || // middle dot
+    c == 0xB9 || // superscript one
+    c == 0xD7 || // times
+    c == 0xF7 || // divide
+    c == 0x2032 || // prime
+    c == 0x2033 || // double prime
+    c == 0x2260 || // not equal
+    c == 0x2264 || // less or equal
+    c == 0x2265; // greater or equal
 
 /// Space and the punctuation that sits inside an English sentence.
 bool _isNeutral(int c) =>
