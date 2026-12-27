@@ -4004,6 +4004,13 @@ const Map<String, String> _ar = {
   // guess what the number under it meant.
   'Bearing at each end': 'التحمل عند كل طرف',
   'Support width at the landing': 'عرض الركيزة عند البسطة',
+  // The two landing-span sentences and the cantilever one: the stair detailing
+  // asks for them, and they were missing, so an Arabic row carried an English
+  // clause line. The Arabic is the one ar-final carries for the same rows.
+  '6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment':
+      '6-2-1-2-1 إلى 6-2-1-2-3، على عزم الكابولي',
+  'one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3':
+      'تصميم بلاطة اتجاه واحد على بحر البسطة، 6-2-1-2-1 إلى 6-2-1-2-3',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

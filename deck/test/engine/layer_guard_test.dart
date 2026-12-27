@@ -26,6 +26,8 @@ const _knownInversions = <String, Set<String>>{
   // input and the class is a design's, so the class belongs in `input/` beside
   // the values it holds. Moving those four classes is the next cut; until then
   // these five lines are the whole of the debt.
+  // The load model is the one that reads a design for a single function:
+  // referenceLoadsInputs, the sheet's own reference set, which the engine owns.
   'lib/engine/input/loads/load_model.dart': {'design/loads/loads_engine.dart'},
   'lib/engine/input/project/combined_footing_project.dart': {
     'design/foundation/combined_footing_engine.dart',

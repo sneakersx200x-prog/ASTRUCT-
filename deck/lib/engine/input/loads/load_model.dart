@@ -13,7 +13,8 @@
 //
 // Pure Dart: no Flutter, no file.
 
-import '../../design/loads/loads_engine.dart';
+import 'loads_inputs.dart';
+import '../../design/loads/loads_engine.dart' show referenceLoadsInputs;
 
 class LoadModel {
   const LoadModel({

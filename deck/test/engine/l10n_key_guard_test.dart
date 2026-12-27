@@ -21,12 +21,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// English sentences each file asks for and the dictionary does not hold.
 const _debt = <String, int>{
-  // Three clause strings stair_detailing asks for that the dictionary carried
-  // over from the stairs branch does not hold: the two landing-span sentences
-  // and the cantilever-moment one. They print English inside an Arabic row
-  // until the Arabic from ar-final is merged into the dictionary. Named here
-  // so the count cannot grow unnoticed.
-  'lib/engine/design/stair/stair_detailing.dart': 3,
   // The screens are not in this tree: only the engines were carried onto the
   // deck, so the debt they carry is not counted here.
   'lib/engine/analysis_screen.dart': 1,

@@ -5,76 +5,13 @@
 // is named beside it. The engine is not the evaluator: it does not read his
 // formulas, it does the arithmetic itself and then the test compares the two.
 
+import '../../input/loads/loads_inputs.dart';
 import '../../input/tools/eval_graph.dart';
 import '../../input/tools/eval_value.dart';
 
-/// The inputs his file takes for the areal loads, each with the cell it lives in.
-/// The code's load factors, his Tables!C9 and C10.
-///
-/// They are constants of the design, not inputs: a factor is the same 1.4 and
-/// 1.6 on every project that is designed to this code, and a box for it invites
-/// a load factor to be changed by accident. They are printed on the screen with
-/// the clause and are not editable.
-const double kGammaDead = 1.4;
-const double kGammaLive = 1.6;
+export '../../input/loads/loads_inputs.dart';
 
-class LoadsInputs {
-  const LoadsInputs({
-    required this.gConc,
-    required this.tSlab,
-    this.finishes,
-    this.plaster,
-    this.partitions,
-    this.extra,
-    this.roofFinishes,
-    this.live,
-    this.roofLive,
-  });
 
-  final double gConc; // kN/m3  Inputs!C30
-  /// The slab's thickness in mm. It is not an input of this screen: the model
-  /// holds the slab's thickness once, and this is that number. Two homes for
-  /// one thickness is two answers to the same question.
-  final double tSlab; // mm     Slabs!I11, read from the model
-
-  /// The seven that are his facts about his building, each null until he
-  /// enters it. A load that was never entered is not zero: zero is a claim that
-  /// the floor carries nothing, and everything downstream would inherit it.
-  final double? finishes; // kN/m2  Loads!C23
-  final double? plaster; // kN/m2  Loads!C24
-  final double? partitions; // kN/m2  Inputs!C76
-  final double? extra; // kN/m2  Inputs!C77
-  final double? roofFinishes; // kN/m2  Inputs!C78
-  final double? live; // kN/m2  Inputs!C135
-  final double? roofLive; // kN/m2  Inputs!C79
-
-  static const Map<String, String> cells = {
-    'gConc': 'C30',
-    'tSlab': 'I11',
-    'finishes': 'C23',
-    'plaster': 'C24',
-    'partitions': 'C76',
-    'extra': 'C77',
-    'roofFinishes': 'C78',
-    'live': 'C135',
-    'roofLive': 'C79',
-  };
-
-  /// The names of the inputs that have not been entered, in the order the
-  /// screen prints them, so a screen can say what is missing instead of
-  /// showing nothing.
-  List<String> get missing => [
-    if (finishes == null) 'finishes',
-    if (plaster == null) 'soffit plaster',
-    if (partitions == null) 'partitions',
-    if (extra == null) 'extra dead',
-    if (roofFinishes == null) 'roof finishes',
-    if (live == null) 'live load, floor',
-    if (roofLive == null) 'live load, roof',
-  ];
-
-  bool get complete => missing.isEmpty;
-}
 
 /// What the chain produces, each value with the cell his sheet stores it in.
 /// The sheet's sfr: `Footings!B9 = MIN(sf_ratio, wu_f / ws_f)`.
