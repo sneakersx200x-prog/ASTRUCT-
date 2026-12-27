@@ -61,6 +61,11 @@ const Map<String, String> _ar = {
   'ported': 'منقولة',
   'Ported, not connected': 'منقولة، مش موصولة',
   'Not in this app': 'مش في التطبيق',
+  'stated by hand (Inputs!C106)': 'مدخل يدوي (Inputs!C106)',
+  'The effective length factor stated for the columns is not a positive number, so no H0 is taken from it and no column is designed.':
+      'معامل الطول الفعال المكتوب للأعمدة مش رقم موجب، فمفيش H0 بيتأخد منه ومفيش عمود بيتصمم.',
+  'ke = {0} is stated by hand. The lowest cell of {1} is {2}: the value is below the table for this building, so the column is designed on the stated factor and the basis of that number is to be reviewed.':
+      'ke = {0} مدخل يدوي. أقل خلية في {1} هي {2}: القيمة أقل من الجدول للمبنى ده، فالعمود بيتصمم على المعامل المدخل وأساس الرقم ده محتاج مراجعة.',
   'The sheet holds these five': 'الشيت بيحتفظ بالخمسة دول',
   'Results': 'النتائج',
   'Not computed': 'مش محسوب',

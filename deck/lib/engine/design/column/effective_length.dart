@@ -72,7 +72,56 @@ class EffectiveLength {
   final ColumnEndCase? topCase;
   final ColumnEndCase? bottomCase;
 
+  /// True when the ratio was stated by hand and sits below the lowest cell of
+  /// the table the building's bracing state would read. The design runs on the
+  /// stated value - it is the engineer's, and the sheet carries it - and the
+  /// row says so, because a number under the table is a decision to be seen and
+  /// not a number to be discovered later.
+  final bool belowTable;
+
   bool get ok => ratio != null;
+}
+
+/// The lowest ratio either table prints: table 6-1's 0.75 and table 6-2's 1.20.
+///
+/// Read off the maps rather than typed beside them, so a corrected cell moves
+/// the mark with it.
+double _lowest(Map<ColumnEndCase, Map<ColumnEndCase, double?>> t) {
+  double? low;
+  for (final row in t.values) {
+    for (final v in row.values) {
+      if (v == null) continue;
+      if (low == null || v < low) low = v;
+    }
+  }
+  return low ?? 0;
+}
+
+/// The sheet's own route: `Inputs!C106` states H0/H itself and `Inputs!C140`
+/// says whether it came from the table or was entered.
+///
+/// The code prints the tables as the route for an ordinary building and the
+/// general route (Eq 6-33/6-34) beside them; a factor the engineer states is
+/// his, and the design runs on it. What the app does not do is stay silent when
+/// the stated factor is below the table for the building's bracing state: it
+/// designs on the value and marks the row, so the basis is visible on the page
+/// and in the report.
+EffectiveLength effectiveLengthManual({
+  required double ke,
+  required bool braced,
+  ColumnEndCase? top,
+  ColumnEndCase? bottom,
+}) {  if (!ke.isFinite || ke <= 0) {
+    return const EffectiveLength(refusalKey: kEffectiveLengthManualInvalid);
+  }
+  final double lowest = _lowest(braced ? _braced : _unbraced);
+  return EffectiveLength(
+    ratio: ke,
+    source: kEffectiveLengthManual,
+    belowTable: lowest > 0 && ke < lowest - 1e-9,
+    topCase: top,
+    bottomCase: bottom,
+  );
 }
 
 /// The two tables, read by row (top end) and column (bottom end).
@@ -141,6 +190,28 @@ const String kEffectiveLengthBottomNotInTable =
 
 const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
 const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';
+
+/// The lowest ratio the table for this bracing state prints, so a stated factor
+/// can be compared with it without a second copy of the numbers.
+double effectiveLengthLowest({required bool braced}) =>
+    _lowest(braced ? _braced : _unbraced);
+
+/// The source line a stated factor carries.
+const String kEffectiveLengthManual = 'stated by hand (Inputs!C106)';
+
+const String kEffectiveLengthManualInvalid =
+    'The effective length factor stated for the columns is not a positive '
+    'number, so no H0 is taken from it and no column is designed.';
+
+/// The mark on a stated factor that sits below the table for this building.
+///
+/// {0} is the stated factor and {1} the lowest cell of the table the bracing
+/// state reads. It is a mark and not a refusal: the design runs on the stated
+/// value, and the sentence says what the value is being compared with.
+const String kEffectiveLengthBelowTable =
+    'ke = {0} is stated by hand. The lowest cell of {1} is {2}: the value is '
+    'below the table for this building, so the column is designed on the '
+    'stated factor and the basis of that number is to be reviewed.';
 
 /// The ratio H0/H for one column, or the reason there is none.
 ///

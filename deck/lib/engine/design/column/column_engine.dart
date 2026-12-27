@@ -172,6 +172,11 @@ class ColumnsConfig {
     // loosest cell of the wrong table.
     this.topEndCase,
     this.bottomEndCase,
+    // The sheet's own route, `Inputs!C106` with `Inputs!C140` saying where it
+    // came from. Stated, it wins over the tables: the engineer's factor is his,
+    // and a factor under the table is designed on and marked rather than
+    // refused. Null leaves the pair of end cases to decide.
+    this.keManual,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
@@ -325,6 +330,9 @@ class ColumnsConfig {
   final double concreteDensity;
   final ColumnEndCase? topEndCase;
   final ColumnEndCase? bottomEndCase;
+
+  /// H0/H stated by hand, `Inputs!C106`. Null when the tables decide it.
+  final double? keManual;
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;
@@ -398,11 +406,44 @@ class ColumnsConfig {
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
   /// H0/H, from the pair of end cases, by the table the building is in.
-  EffectiveLength get effectiveLength => effectiveLengthRatio(
-    braced: isBraced,
-    top: topEndCase,
-    bottom: bottomEndCase,
-  );
+  EffectiveLength get effectiveLength {
+    final double? ke = keManual;
+    if (ke != null) {
+      return effectiveLengthManual(
+        ke: ke,
+        braced: isBraced,
+        top: topEndCase,
+        bottom: bottomEndCase,
+      );
+    }
+    return effectiveLengthRatio(
+      braced: isBraced,
+      top: topEndCase,
+      bottom: bottomEndCase,
+    );
+  }
+
+  /// The sentence a row carries when the stated factor sits below the table
+  /// this building's bracing state reads, or null when it does not.
+  ///
+  /// A mark, not a refusal: the design runs on the stated factor, and the row
+  /// says what that factor is being compared with.
+  String? get keMark {
+    final EffectiveLength e = effectiveLength;
+    final double? ke = e.ratio;
+    if (!e.belowTable || ke == null) return null;
+    final bool bracedNow = isBraced;
+    return kEffectiveLengthBelowTable
+        .replaceFirst('{0}', ke.toStringAsFixed(2))
+        .replaceFirst(
+          '{1}',
+          bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
+        )
+        .replaceFirst(
+          '{2}',
+          effectiveLengthLowest(braced: bracedNow).toStringAsFixed(2),
+        );
+  }
 
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
@@ -466,6 +507,7 @@ class ColumnsConfig {
     concreteDensity: concreteDensity,
     topEndCase: topEndCase,
     bottomEndCase: bottomEndCase,
+    keManual: keManual,
     stirrupFactor: stirrupFactor,
     stirrupMaxMm: stirrupMaxMm,
     stirrupEndMm: stirrupEndMm,
@@ -769,9 +811,15 @@ class ColumnGroupResult {
     required this.barDiaMm,
     required this.stirrupDiaMm,
     required this.tie,
+    this.keMark,
   });
 
   final String code;
+
+  /// The mark a stated effective-length factor earns when it sits below the
+  /// table: the row is designed on the stated value and says so.
+  final String? keMark;
+
   final ColumnType type;
   final int group;
   final bool active;
@@ -1563,6 +1611,7 @@ class ColumnsDesign {
       final strain = _strainCheck['${loc.id}|${i + 1}'];
       rows.add(
         ColumnGroupResult(
+          keMark: c.keMark,
           code: 'C${loc.id}-G${i + 1}',
           type: loc.type,
           group: i + 1,

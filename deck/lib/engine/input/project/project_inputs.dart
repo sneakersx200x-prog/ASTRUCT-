@@ -197,6 +197,18 @@ class DemoMaterials {
   static const double barMm = 10;
 }
 
+/// The effective length factor the project states by hand, `Inputs!C106`, or
+/// null when the tables decide it.
+///
+/// The sheet carries this number with a source beside it (`Inputs!C140`), and
+/// the column engine designs on it rather than on the end-case pair: a factor
+/// the engineer stated is his, and one below the table is marked, not refused.
+double? columnKeManual(ProjectInputs i) {
+  final double? v = i.project?.value<num>('column', 'ke')?.toDouble();
+  if (v == null || !v.isFinite || v <= 0) return null;
+  return v;
+}
+
 MaterialsReadiness materialsReadiness(ProjectInputs i) {
   final p = i.project;
   if (p == null) {
