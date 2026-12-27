@@ -553,9 +553,35 @@ DxfDocument columnPlanSheet({
   DateTime? date,
   bool isDemo = true,
 }) {
+  // Which columns each group actually carries. A group is one size and one
+  // bar call for several columns, and a schedule that prints only the group's
+  // own code leaves the man taking off steel unable to say which columns the
+  // weight belongs to.
+  final members = <String, List<String>>{};
+  final groupOfColumn = <String, String>{};
+  for (final grp in columns.groups) {
+    final id = grp.code.split('-').first;
+    groupOfColumn.putIfAbsent(id, () => grp.code);
+  }
+  for (final c in model.columns) {
+    final code = groupOfColumn[c.id];
+    if (code == null) continue;
+    members.putIfAbsent(code, () => []).add(c.id);
+  }
+  // C1,C3,C6,C9,C12 prints as C1,3,6,9,12: the prefix is the same on every id
+  // and the column is 185 mm wide.
+  String membersOf(String code) {
+    final list = members[code];
+    if (list == null || list.isEmpty) return '';
+    final head = list.first.substring(0, 1);
+    final rest = list.map((e) => e.substring(1)).join(',');
+    return '$head$rest';
+  }
+
   final rows = <BarRow>[];
   for (final g in columns.groups) {
     final height = g.groupHeightM * 1000;
+    final who = membersOf(g.code);
     rows.add(
       BarRow(
         mark: '${g.code} MAIN',

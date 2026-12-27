@@ -49,6 +49,7 @@ class BarRow {
     required this.purpose,
     this.quantity = 1,
     this.shape = BarShape.straight,
+    this.members = const [],
   });
 
   final String mark;
@@ -68,6 +69,11 @@ class BarRow {
   /// per bar, not one line per column.
   final int quantity;
 
+  /// The elements this row's bar belongs to, when the row is one mark over
+  /// several of them: C1-G1 and C3-G1 and C9-G1 are one bar call over three
+  /// columns, and a take-off that cannot see which three cannot price it.
+  final List<String> members;
+
   /// 7850 kg/m3 for steel: the weight of one bar times the number of them, times
   /// the number of identical elements. Merging two rows into one mark with a
   /// count leaves this unchanged.
@@ -78,7 +84,18 @@ class BarRow {
 
   /// The mark as it prints: the mark, and the count when more than one element
   /// carries it.
-  String get printedMark => quantity > 1 ? '$mark ($quantity)' : mark;
+  String get printedMark {
+    // A mark over several elements prints the elements, not a count: a man
+    // taking off steel has to know which columns the weight belongs to, and
+    // the list is the count.
+    // The band is the same on every member (it is part of the merge key), so
+    // the list prints the column ids only: C1-G1 MAIN over C1, C2, C3, C10.
+    if (members.length > 1) {
+      final ids = members.map((m) => m.split('-').first).join(',');
+      return '$mark [$ids]';
+    }
+    return quantity > 1 ? '$mark ($quantity)' : mark;
+  }
 
   /// Two rows are the same bar when everything a cutter needs matches: the
   /// storey the element stands in, what the bar is for, its diameter, its
@@ -119,6 +136,11 @@ class BarRow {
           lengthMm: held.lengthMm,
           purpose: held.purpose,
           quantity: held.quantity + r.quantity,
+          shape: held.shape,
+          members: [
+            ...(held.members.isEmpty ? [held.mark.split(' ').first] : held.members),
+            ...(r.members.isEmpty ? [r.mark.split(' ').first] : r.members),
+          ],
         );
       }
     }
@@ -462,12 +484,15 @@ class ShopSheet {
         layer: DxfLayers.text,
         align: right ? DxfAlign.right : DxfAlign.left,
       );
+      // The mark column is the wide one: it carries the columns the row's
+      // steel belongs to, and a list that runs into the bar is a list read as
+      // part of it.
       head('MARK', 0.01);
-      head('BAR', 0.30);
-      head('No', 0.44, right: true);
-      head('SPACING', 0.48);
-      head('CUT', 0.66, right: true);
-      head('kg', 0.84, right: true);
+      head('BAR', 0.42);
+      head('No', 0.60, right: true);
+      head('SPACING', 0.64);
+      head('CUT', 0.80, right: true);
+      head('kg', 0.98, right: true);
       if (sheetNumbers != null) head('SHEET', 0.83);
       yc -= rowHc;
       doc.line(x0c, yc + rowHc * 0.9, x0c + columnW, yc + rowHc * 0.9,
@@ -478,18 +503,18 @@ class ShopSheet {
         doc.text(r.printedMark, x: x0c + columnW * 0.01, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text);
         doc.text('phi ${r.diaMm.toStringAsFixed(0)}',
-            x: x0c + columnW * 0.30, y: yc + rowHc * 0.35,
+            x: x0c + columnW * 0.42, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text);
-        doc.text('${r.count}', x: x0c + columnW * 0.44, y: yc + rowHc * 0.35,
+        doc.text('${r.count}', x: x0c + columnW * 0.60, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
         doc.text(r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
-            x: x0c + columnW * 0.48, y: yc + rowHc * 0.35,
+            x: x0c + columnW * 0.64, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text);
         doc.text(r.lengthMm.toStringAsFixed(0),
-            x: x0c + columnW * 0.66, y: yc + rowHc * 0.35,
+            x: x0c + columnW * 0.80, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
         doc.text(r.weightKg.toStringAsFixed(1),
-            x: x0c + columnW * 0.84, y: yc + rowHc * 0.35,
+            x: x0c + columnW * 0.98, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
         total += r.weightKg;
       }
@@ -833,6 +858,34 @@ class ShopSheet {
             : (needed <= room ? 1.0 : (room / needed).clamp(0.6, 1.0)));
     for (final b in body) {
       y -= smallMm * b.lead * k;
+      // The note's number is Latin on both lines. The Arabic face renders a
+      // Latin digit run in the Arabic script's own digits, so the number is
+      // written as its own run in the Latin face at the column's right edge and
+      // the Arabic follows it to the left: 1. in both languages, the words
+      // alone in Arabic.
+      final numbered = b.arabic
+          ? RegExp(r'^(\d+)\.\s(.*)$').firstMatch(b.text)
+          : null;
+      if (numbered != null) {
+        final rightEdge = x + panelW - smallMm * 2.4 - smallMm * b.indent;
+        doc.text(
+          '${numbered.group(1)}.',
+          x: rightEdge,
+          y: y,
+          heightMm: smallMm,
+          layer: DxfLayers.text,
+          align: DxfAlign.right,
+        );
+        doc.text(
+          numbered.group(2)!,
+          x: rightEdge - smallMm * 1.8,
+          y: y,
+          heightMm: smallMm,
+          layer: DxfLayers.text,
+          align: DxfAlign.right,
+        );
+        continue;
+      }
       doc.text(
         b.text,
         // Arabic sits on the column's right edge, where a reader looks for it.
@@ -848,7 +901,7 @@ class ShopSheet {
     // The box is the notes and a margin round them: paper under a box that
     // holds nothing reads as notes that went missing.
     final boxBottom = y - smallMm * 1.6;
-    doc.rect(x0, boxBottom, notesW, yTop - boxBottom, layer: 'SHEET');
+    doc.rect(x0, boxBottom, panelW, yTop - boxBottom, layer: 'SHEET');
   }
 }
 

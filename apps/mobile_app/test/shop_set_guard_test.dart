@@ -158,4 +158,37 @@ void main() {
         .toList();
     expect(cover, isNot(contains('S-10')));
   });
+
+  test('every sheet total is the sum of its own rows', () {
+    // A bar schedule whose total is not its rows is a schedule nobody can
+    // order steel from: the take-off is read off the total and the rows are
+    // read off the drawing, and the two have to be one number.
+    for (final s in sheets) {
+      // S-11 is the compiled schedule of the whole set: its total is the set's,
+      // not its own page's, and it is checked where it is built.
+      if (s.number.startsWith('S-11')) continue;
+      final rows = sheetBarRows[s.number] ?? const <BarRow>[];
+      if (rows.isEmpty) continue;
+      var sum = 0.0;
+      for (final r in rows) {
+        sum += r.weightKg;
+      }
+      final totals = readDxf(s.sheet.toDxf()).texts
+          .map((t) => t.text.trim())
+          // The stair's sheet prints its total as 'TOTAL 131.3 kg': one
+          // wording per sheet family, the same rule under both.
+          .where((t) => t.startsWith('TOTAL ON THIS SHEET') || t.startsWith('TOTAL '))
+          .toList();
+      expect(totals, isNotEmpty, reason: '${s.number} prints no total');
+      final printed = double.parse(
+        RegExp(r'([0-9]+\.[0-9])').firstMatch(totals.first)!.group(1)!,
+      );
+      expect(
+        printed,
+        closeTo(sum, 0.15),
+        reason: '${s.number}: the total prints $printed but its rows add to '
+            '${sum.toStringAsFixed(1)}',
+      );
+    }
+  });
 }
