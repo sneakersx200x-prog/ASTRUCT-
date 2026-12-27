@@ -95,6 +95,29 @@ def run_suite(log_path):
     return proc.returncode
 
 
+# The list only shrinks.
+#
+# Every red in here was red at ddd46b30 before the narrow branch touched it, and
+# each one carries the todo that owns it. Adding a red is how a suite turns
+# green without getting better, so the count is a ceiling: it may fall, never
+# rise, and every run prints it.
+CEILING = 24
+
+
+def count_known(known):
+    return sum(len(tests) for tests in known.values())
+
+
+def check_ceiling(known):
+    n = count_known(known)
+    print('known reds: %d listed, ceiling %d' % (n, CEILING))
+    if n > CEILING:
+        print('known reds: FAILED, the list grew to %d. It only shrinks: fix a '
+              'red, do not list it.' % n)
+        return 1
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--from', dest='src', help='a captured flutter test json log')
@@ -102,6 +125,8 @@ def main():
     args = ap.parse_args()
 
     known = load_list()
+    if check_ceiling(known) != 0:
+        return 1
     if args.list:
         for file, tests in sorted(known.items()):
             for test, (reason, owner) in sorted(tests.items()):
