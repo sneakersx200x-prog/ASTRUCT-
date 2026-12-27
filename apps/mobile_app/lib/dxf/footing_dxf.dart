@@ -298,22 +298,22 @@ class FootingDxf {
     // the line prints the edge zones the band left behind.
     row(
       footing.hasBandB
-          ? 'Bars B, outside the band: ${footing.bandEdgeBarsB} phi '
+          ? 'Bars B, outside the band: ${footing.bandEdgeBarsB} Ø '
                 '${_whole(config.footingBarMm)} @ ${_whole(footing.bandEdgeSpacingBMm)}'
-          : 'Bars B: ${footing.barsB} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingB)}',
+          : 'Bars B: ${footing.barsB} Ø${_whole(config.footingBarMm)} @ ${_whole(footing.spacingB)}',
     );
     row(
       footing.hasBandL
-          ? 'Bars L, outside the band: ${footing.bandEdgeBarsL} phi '
+          ? 'Bars L, outside the band: ${footing.bandEdgeBarsL} Ø '
                 '${_whole(config.footingBarMm)} @ ${_whole(footing.bandEdgeSpacingLMm)}'
-          : 'Bars L: ${footing.barsL} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingL)}',
+          : 'Bars L: ${footing.barsL} Ø${_whole(config.footingBarMm)} @ ${_whole(footing.spacingL)}',
     );
     // Eq [6-59]: the strip is its own line. A drawing whose label block prints
     // one spacing over a plan that has two is a drawing that contradicts
     // itself.
     if (footing.hasBandB) {
       row(
-        'Band B: ${footing.bandBarsB} phi ${_whole(config.footingBarMm)} @ '
+        'Band B: ${footing.bandBarsB} Ø${_whole(config.footingBarMm)} @ '
         '${_whole(footing.bandSpacingBMm)} over the middle '
         '${_whole(footing.bandWidthBMm)} (${(footing.bandShareB * 100).toStringAsFixed(0)}% of the B steel: cl 6-7-2-2-5, Eq [6-59], p.6-70)',
         size: 70,
@@ -321,7 +321,7 @@ class FootingDxf {
     }
     if (footing.hasBandL) {
       row(
-        'Band L: ${footing.bandBarsL} phi ${_whole(config.footingBarMm)} @ '
+        'Band L: ${footing.bandBarsL} Ø${_whole(config.footingBarMm)} @ '
         '${_whole(footing.bandSpacingLMm)} over the middle '
         '${_whole(footing.bandWidthLMm)} (${(footing.bandShareL * 100).toStringAsFixed(0)}% of the L steel: cl 6-7-2-2-5, Eq [6-59], p.6-70)',
         size: 70,
@@ -332,7 +332,7 @@ class FootingDxf {
     // The bar's anchorage, and the tail the detail needs when the footing is
     // thinner than it. Not a thickness: cl 4-2-5-1-ج sizes the bar.
     row(
-      'Dowel anchorage ${_whole(footing.anchorageMm)} (40 phi) '
+      'Dowel anchorage ${_whole(footing.anchorageMm)} (40 Ø) '
       '${footing.dowelBent ? "bent, tail ${_whole(footing.dowelTailMm)}" : "straight"}',
       size: 70,
     );

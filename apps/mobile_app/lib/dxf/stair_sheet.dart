@@ -1735,7 +1735,7 @@ void _barMarks(
   // sheet is a 90 degree bend at the module's own internal diameter, and the
   // cut length is the developed length of the shape beside it.
   doc.text(
-    'Shapes: bends 90 deg, internal diameter 4 phi. '
+    'Shapes: bends 90 deg, internal diameter 4 Ø. '
     'CUT is the developed length of the shape shown.',
     x: x,
     y: at - rowH * 1.2,

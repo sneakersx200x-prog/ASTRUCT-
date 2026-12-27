@@ -212,9 +212,9 @@ class PileCapDxf {
       '$name   ${_whole(l)} x ${_whole(w)} x ${_whole(design.i.thicknessMm)}',
       size: 130,
     );
-    row('PILES: ${design.i.pileCount} phi ${_whole(design.i.pileDiameterMm)}');
+    row('PILES: ${design.i.pileCount} Ø${_whole(design.i.pileDiameterMm)}');
     row(
-      'BARS: ${design.barsX} phi ${_whole(design.i.bottomBarMm)} @ ${_whole(design.spacingX)}',
+      'BARS: ${design.barsX} Ø${_whole(design.i.bottomBarMm)} @ ${_whole(design.spacingX)}',
     );
     row('As provided = ${_whole(design.asPerMetre)} mm2/m');
     // The cover is on the sheet because it is what the mat is set from, and a

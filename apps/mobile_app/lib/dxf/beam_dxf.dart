@@ -232,7 +232,7 @@ class BeamDxf {
     // chain of forty dimensions across a beam is unreadable.
     if (drawText) {
       doc.text(
-        'LINKS phi ${_whole(design.stirrupBarMm)} @ ${_whole(spacing)} c/c',
+        'LINKS Ø${_whole(design.stirrupBarMm)} @ ${_whole(spacing)} c/c',
         x: 0,
         y: depth + _t(120),
         heightMm: _t(70),

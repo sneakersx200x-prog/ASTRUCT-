@@ -225,13 +225,13 @@ class CombinedFootingDxf {
       'utilisation = ${design.utilisation.toStringAsFixed(3)}',
     );
     row(
-      'LONGITUDINAL: ${longitudinal.count} phi ${_whole(longitudinal.dia)} '
+      'LONGITUDINAL: ${longitudinal.count} Ø${_whole(longitudinal.dia)} '
       '@ ${_whole(longitudinal.spacingMm)} c/c   '
       '(${_whole(longitudinal.provided)} provided, '
       '${_whole(longitudinal.required)} required)',
     );
     row(
-      'TRANSVERSE: phi ${_whole(transverse.dia)} '
+      'TRANSVERSE: Ø${_whole(transverse.dia)} '
       '@ ${_whole(transverse.spacingMm)} c/c   '
       '(${_whole(transverse.provided)} provided, '
       '${_whole(transverse.required)} required)',
@@ -239,7 +239,7 @@ class CombinedFootingDxf {
     row(
       top == null
           ? 'TOP: none'
-          : 'TOP: ${top.count} phi ${_whole(top.dia)} '
+          : 'TOP: ${top.count} Ø${_whole(top.dia)} '
                 '@ ${_whole(top.spacingMm)} c/c   '
                 '(${_whole(top.provided)} provided, '
                 '${_whole(top.required)} required)',

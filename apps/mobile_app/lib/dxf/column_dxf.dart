@@ -143,7 +143,7 @@ void addElementLayers(DxfDocument doc) {
 List<String> columnScheduleRow(ColumnGroupResult g, ColumnsConfig c) => [
   g.code,
   '${_whole(g.bMm)} x ${_whole(g.hMm)}',
-  '${g.barCount} phi ${_whole(g.barDiaMm)}',
+  '${g.barCount} Ø${_whole(g.barDiaMm)}',
   'Ø${_whole(g.stirrupDiaMm)} @ ${_whole(g.stirrupEndMm)} / '
       '${_whole(g.stirrupMidMm)}',
   _whole(c.coverMm),

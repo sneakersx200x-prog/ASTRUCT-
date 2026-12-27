@@ -964,12 +964,12 @@ DxfDocument barBendingScheduleSheet({
     notes: [
       'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
       'CUT is the cut length. Bar legs (A/B/C) are not yet broken out.',
-      'The weight is the engine\'s own, at 0.00617 x phi squared kg per metre.',
+      'The weight is the engine\'s own, at 0.00617 x Ø² kg per metre.',
     ],
     notesAr: [
       'كل صف هو صف على لوحة: عمود SHEET بيقول أي لوحة بتسرده.',
       'CUT هو طول القطع. أرجل السيخ (A/B/C) لسه ما اتفصلتش.',
-      'الوزن من المحرك نفسه، على 0.00617 × φ² كجم لكل متر.',
+      'الوزن من المحرك نفسه، على 0.00617 × Ø² كجم لكل متر.',
     ],
   );
 
@@ -1760,7 +1760,7 @@ DxfDocument beamDetailsSheet({
     );
     ly -= labelH * 1.6;
     doc.text(
-      'LINKS phi ${d.design.stirrupBarMm.round()} @ '
+      'LINKS Ø${d.design.stirrupBarMm.round()} @ '
       '${d.design.stirrupSpacingMm.round()} c/c   '
       'As min ${d.design.asMinMm2.round()} mm2',
       x: cx,
@@ -1931,9 +1931,9 @@ DxfDocument footingDetailsSheet({
     // call, the cover and the dowels are what a fixer builds from.
     var labelY = cy - sheet.smallMm * 1.6;
     for (final line in [
-      'Bars B: ${f.barsB} phi ${footings.config.footingBarMm.round()} '
+      'Bars B: ${f.barsB} Ø${footings.config.footingBarMm.round()} '
           '@ ${f.spacingB.round()}',
-      'Bars L: ${f.barsL} phi ${footings.config.footingBarMm.round()} '
+      'Bars L: ${f.barsL} Ø${footings.config.footingBarMm.round()} '
           '@ ${f.spacingL.round()}',
       'Cover ${footings.config.coverMm.round()}   d = ${f.dActualMm.round()}',
       'Dowels: ${f.dowelCount}',
@@ -2329,7 +2329,7 @@ String _lapZoneText(double fcu, double fy, double diaMm, {bool? bentHooks}) {
       : '${(bentHooks ? hooked : straight).toStringAsFixed(0)}'
             '${bentHooks ? ' hooked' : ''}';
   return 'LAP ZONE   Ld = $length mm '
-      '(${factor.toStringAsFixed(0)} phi, tension, Table 4-9)';
+      '(${factor.toStringAsFixed(0)} Ø, tension, Table 4-9)';
 }
 
 String _lapNote(double fcu, double fy, double diaMm, {bool? bentHooks}) {
@@ -2346,8 +2346,8 @@ String _lapNote(double fcu, double fy, double diaMm, {bool? bentHooks}) {
       : bentHooks
       ? '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
       : '${straight.toStringAsFixed(0)} mm for a straight bar';
-  return 'Ld = $both for phi ${diaMm.toStringAsFixed(0)} '
-      '(${factor.toStringAsFixed(0)} phi, tension, fcu '
+  return 'Ld = $both for Ø${diaMm.toStringAsFixed(0)} '
+      '(${factor.toStringAsFixed(0)} Ø, tension, fcu '
       '${fcu.toStringAsFixed(0)}, fy ${fy.toStringAsFixed(0)}), Table 4-9.';
 }
 
@@ -2369,7 +2369,7 @@ String _lapNoteAr(double fcu, double fy, double diaMm, {bool? bentHooks}) {
       ? '${hooked.toStringAsFixed(0)} مم بخطاف مكسوح (x0.75)'
       : '${straight.toStringAsFixed(0)} مم للسيخ المستقيم';
   return 'Ld = $both لقطر ${diaMm.toStringAsFixed(0)} '
-      '(${factor.toStringAsFixed(0)} phi، شد، fcu '
+      '(${factor.toStringAsFixed(0)} Ø، شد، fcu '
       '${fcu.toStringAsFixed(0)}، fy ${fy.toStringAsFixed(0)})، جدول 4-9.';
 }
 
