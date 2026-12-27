@@ -50,6 +50,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The wall he held his finger on: the one the delete button would remove.
   String? _selected;
 
+  /// The desk or chair he held his finger on.
+  String? _selectedItem;
+
+  /// The library: what a new piece of furniture is, in metres. A door and a
+  /// window are not in this list - they are openings cut in a wall, and the only
+  /// thing that makes them is a row in `walls`/`openings`.
+  static const Map<String, (String, double, double)> _furniture = <String, (String, double, double)>{
+    'desk': ('D', 1.4, 0.7),
+    'chair': ('C', 0.5, 0.5),
+  };
+
   /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
   /// space it has now: a wall that was on screen before the sheet opened must not
   /// end up under it.
@@ -113,6 +124,116 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // save to finish before showing it would leave a wall he drew invisible for
     // as long as the phone takes to write the file - and a drag started in that
     // gap would draw a second wall on top of it.
+    setState(() {});
+  }
+
+  /// A door or a window: an opening in the wall he selected, in the middle of it.
+  ///
+  /// It is a row in `walls`/`openings` and nothing else, so the wall carries it:
+  /// move the wall and the door moves, shorten it past the door and the door
+  /// falls outside and says so - the same rule the openings screen applies.
+  void _addOpening({required double widthM, required double heightM, required double sillM, required String kind}) {
+    final String? wallId = _selected;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    if (wallId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('hold a wall first: a door is cut in a wall'))),
+      );
+      return;
+    }
+    final PlanSource src = planSourceOf(p);
+    PlanWall? wall;
+    for (final PlanWall w in src.walls) {
+      if (w.id == wallId) wall = w;
+    }
+    if (wall == null) return;
+    if (wall.lengthM < widthM) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(trf('the wall is {0} m and the opening is {1} m', <String>[lengthText(wall.lengthM), lengthText(widthM)]))),
+      );
+      return;
+    }
+    final List<Map<String, dynamic>> rows = openingRows(p);
+    final String id = 'O${rows.length + 1}';
+    final double from = (wall.lengthM - widthM) / 2;
+    _remember(wallRows(p));
+    app.writeValue(
+      kWallModule,
+      kOpeningRowsKey,
+      <Map<String, dynamic>>[
+        ...rows,
+        <String, dynamic>{
+          'id': id,
+          'wallId': wallId,
+          'from': from,
+          'width': widthM,
+          'height': heightM,
+          'sill': sillM,
+          'kind': kind,
+        },
+      ],
+    );
+    setState(() {});
+  }
+
+  /// A desk or a chair, at the middle of what he is looking at. It is a row in
+  /// `plan`/`items`, and no engine reads that key: furniture carries no load and
+  /// is counted in nothing.
+  void _addItem(String kind) {
+    final (String prefix, double w, double d) = _furniture[kind] ?? ('X', 0.6, 0.6);
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final Offset at = _canvas.currentState?.centre ?? Offset.zero;
+    app.writeValue(
+      kPlanModule,
+      kItemRowsKey,
+      withItemRow(rows, itemRow(id: nextItemId(rows, prefix), kind: kind, at: at, wM: w, dM: d)),
+    );
+    setState(() {});
+  }
+
+  /// Turns the selected piece by [deg] degrees. A desk is not always along the
+  /// wall it stands beside.
+  void _turnItem(double deg) {
+    final String? id = _selectedItem;
+    final Project? p = context.app.project;
+    if (id == null || p == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    final double a = (row['angle'] is num ? (row['angle'] as num).toDouble() : 0) + deg;
+    row['angle'] = ((a % 360) + 360) % 360;
+    _remember(itemRows(p));
+    rows[i] = row;
+    context.app.writeValue(kPlanModule, kItemRowsKey, rows);
+    setState(() {});
+  }
+
+  void _deleteItem() {
+    final String? id = _selectedItem;
+    final Project? p = context.app.project;
+    if (id == null || p == null) return;
+    _remember(itemRows(p));
+    context.app.writeValue(kPlanModule, kItemRowsKey, withoutItemRow(itemRows(p), id));
+    setState(() => _selectedItem = null);
+  }
+
+  void _moveItem(String id, Offset to) {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = itemRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    row['x'] = to.dx;
+    row['y'] = to.dy;
+    rows[i] = row;
+    context.app.writeValue(kPlanModule, kItemRowsKey, rows);
     setState(() {});
   }
 
@@ -233,7 +354,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 onWallDrawn: _drawWall,
                 onWallEndMoved: _moveEnd,
                 selectedId: _selected,
-                onWallSelected: (String id) => setState(() => _selected = id),
+                onWallSelected: (String id) => setState(() {
+                  _selected = id;
+                  _selectedItem = null;
+                }),
+                selectedItemId: _selectedItem,
+                onItemSelected: (String id) => setState(() {
+                  _selectedItem = id;
+                  _selected = null;
+                }),
+                onItemMoved: _moveItem,
                 label: ts(context, size: 12),
                 refitToken: _refit,
               ),
@@ -246,9 +376,28 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   Widget _header(AppTokens t, PlanSource src) {
-    final String count = src.walls.isEmpty
-        ? tr('no walls yet: tap twice to draw one')
-        : trf('{0} walls · {1} openings', <String>['${src.walls.length}', '${src.openings.length}']);
+    // The counts are two pairs and not one sentence: a number and its word in
+    // one right-to-left string come out in whichever order the numerals happen
+    // to land, and a count that reads as the other count is worse than no count.
+    final Widget count = src.walls.isEmpty
+        ? Text(
+            tr('no walls yet: tap twice to draw one'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ts(context, size: 11, color: t.muted),
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _count(t, '${src.walls.length}', tr('walls')),
+              const SizedBox(width: 8),
+              _count(t, '${src.openings.length}', tr('Openings')),
+              if (src.items.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 8),
+                _count(t, '${src.items.length}', tr('furniture')),
+              ],
+            ],
+          );
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -260,36 +409,81 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         children: <Widget>[
           Icon(Icons.architecture, size: 18, color: t.blue),
           const SizedBox(width: 8),
-          Text(tr('Plan drawing'), style: ts(context, size: 14, weight: FontWeight.w700)),
-          const SizedBox(width: 10),
+          Text(tr('Plan drawing'), style: ts(context, size: 13, weight: FontWeight.w700)),
+          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              count,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ts(context, size: 11, color: t.muted),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: count,
             ),
+          ),
+          if (_selectedItem != null)
+            IconButton(
+              tooltip: tr('Turn it a quarter turn'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _turnItem(90),
+              icon: const Icon(Icons.rotate_90_degrees_ccw, size: 18),
+            ),
+          if (_selectedItem != null)
+            IconButton(
+              tooltip: tr('Delete the selected item'),
+              visualDensity: VisualDensity.compact,
+              onPressed: _deleteItem,
+              icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
+            ),
+          PopupMenuButton<String>(
+            tooltip: tr('Add'),
+            icon: const Icon(Icons.add, size: 20),
+            onSelected: (String v) {
+              switch (v) {
+                case 'door':
+                  _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
+                case 'window':
+                  _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
+                default:
+                  _addItem(v);
+              }
+            },
+            itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
+              PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
+              PopupMenuItem<String>(value: 'desk', child: Text(tr('Desk'))),
+              PopupMenuItem<String>(value: 'chair', child: Text(tr('Chair'))),
+            ],
           ),
           if (_selected != null)
             IconButton(
               tooltip: tr('Delete the selected wall'),
+              visualDensity: VisualDensity.compact,
               onPressed: _deleteSelected,
               icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
             ),
           IconButton(
             tooltip: tr('Undo'),
+            visualDensity: VisualDensity.compact,
             onPressed: _history.isEmpty ? null : _undo,
             icon: const Icon(Icons.undo, size: 18),
           ),
-          TextButton.icon(
+          IconButton(
+            tooltip: tr('DONE'),
+            visualDensity: VisualDensity.compact,
             onPressed: () => _canvas.currentState?.done(),
-            icon: const Icon(Icons.check, size: 16),
-            label: Text(tr('DONE'), style: ts(context, size: 12, weight: FontWeight.w700)),
+            icon: const Icon(Icons.check, size: 18),
           ),
         ],
       ),
     );
   }
+
+  Widget _count(AppTokens t, String n, String word) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(n, style: ts(context, size: 11, weight: FontWeight.w700, color: t.muted)),
+      const SizedBox(width: 3),
+      Text(word, style: ts(context, size: 11, color: t.muted)),
+    ],
+  );
 
   Widget _sheet(AppTokens t, PlanSource src) {
     final int rows = src.walls.length + src.openings.length + src.hanging.length;

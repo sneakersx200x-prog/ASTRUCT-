@@ -4341,6 +4341,16 @@ const Map<String, String> _ar = {
   'The row goes, and its openings stay in the project marked as hanging. Undo puts the row back.':
       'الصف بيتشال، وفتحاته تفضل في المشروع معلّقة بسببها. والـundo بيرجّع الصف.',
   'Delete the selected wall': 'احذف الحيطة المختارة',
+  'Door': 'باب',
+  'Window': 'شباك',
+  'Desk': 'مكتب',
+  'Chair': 'كرسي',
+  'Turn it a quarter turn': 'لفّه ربع لفة',
+  'Delete the selected item': 'احذف العنصر المختار',
+  'hold a wall first: a door is cut in a wall':
+      'امسك حيطة الأول: الباب بيتقطع في حيطة',
+  'the wall is {0} m and the opening is {1} m': 'الحيطة {0} م والفتحة {1} م',
+  'furniture': 'أثاث',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

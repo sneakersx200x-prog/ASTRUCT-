@@ -21,6 +21,13 @@ const String kWallModule = 'walls';
 const String kWallRowsKey = 'rows';
 const String kOpeningRowsKey = 'openings';
 
+/// Where the things that are not structure live: a desk, a chair. They are rows
+/// in the project like everything else on the drawing, and nothing computes
+/// them: no load, no quantity, no check. A piece of furniture that reached an
+/// engine would be a load nobody put there.
+const String kPlanModule = 'plan';
+const String kItemRowsKey = 'items';
+
 /// A wall as the drawing needs it: where it runs, how thick, how high, and
 /// whether anybody has designed it.
 class PlanWall {
@@ -66,11 +73,19 @@ class PlanOpening {
     required this.widthM,
     required this.heightM,
     required this.sillM,
+    this.kind = 'opening',
   });
 
   final String id;
   final String wallId;
   final double fromM, widthM, heightM, sillM;
+
+  /// `door`, `window`, or `opening` for a row that came from the openings screen
+  /// before the library existed. A door and a window are the same hole in the
+  /// wall and are drawn differently: a door opens, a window does not.
+  final String kind;
+
+  bool get isDoor => kind == 'door';
 }
 
 /// Why a row is not on the drawing.
@@ -101,17 +116,48 @@ class PlanHanging {
   final String detail;
 }
 
+/// A thing on the drawing that is not structure: a desk, a chair.
+class PlanItem {
+  const PlanItem({
+    required this.id,
+    required this.kind,
+    required this.at,
+    required this.angleDeg,
+    required this.wM,
+    required this.dM,
+  });
+
+  final String id;
+
+  /// What it is: `desk`, `chair`.
+  final String kind;
+
+  /// Its centre, in metres.
+  final Offset at;
+
+  /// How far it is turned, in degrees anticlockwise. A desk is not always along
+  /// the wall it is drawn beside.
+  final double angleDeg;
+
+  /// Its two sides, metres: the one across the front and the one along it.
+  final double wM, dM;
+}
+
 /// What the plan draws, and what it cannot.
 class PlanSource {
   const PlanSource({
     required this.walls,
     required this.openings,
     required this.hanging,
+    this.items = const <PlanItem>[],
   });
 
   final List<PlanWall> walls;
   final List<PlanOpening> openings;
   final List<PlanHanging> hanging;
+
+  /// Desks and chairs: drawn, and nothing else. Empty when the project has none.
+  final List<PlanItem> items;
 
   bool get isEmpty => walls.isEmpty;
 
@@ -152,6 +198,16 @@ List<Map<String, dynamic>> openingRows(Project? p) {
 }
 
 /// Read the project into what the drawing shows.
+/// The furniture rows the project holds.
+List<Map<String, dynamic>> itemRows(Project? p) {
+  final Object? raw = p?.modules[kPlanModule]?[kItemRowsKey];
+  if (raw is! List) return <Map<String, dynamic>>[];
+  return <Map<String, dynamic>>[
+    for (final Object? r in raw)
+      if (r is Map) Map<String, dynamic>.from(r),
+  ];
+}
+
 PlanSource planSourceOf(Project? p) {
   final List<Map<String, dynamic>> rows = wallRows(p);
   final List<PlanWall> walls = <PlanWall>[];
@@ -224,12 +280,77 @@ PlanSource planSourceOf(Project? p) {
         widthM: w,
         heightM: h,
         sillM: sill,
+        kind: '${r['kind'] ?? 'opening'}',
       ),
     );
   }
 
-  return PlanSource(walls: walls, openings: openings, hanging: hanging);
+  final List<PlanItem> items = <PlanItem>[];
+  for (final Map<String, dynamic> r in itemRows(p)) {
+    final String id = '${r['id'] ?? ''}';
+    final double x = _num(r['x']), y = _num(r['y']);
+    final double w = _num(r['w']), d = _num(r['d']);
+    final double a = _num(r['angle']);
+    if (id.isEmpty || x.isNaN || y.isNaN) continue;
+    items.add(
+      PlanItem(
+        id: id,
+        kind: '${r['kind'] ?? 'item'}',
+        at: Offset(x, y),
+        angleDeg: a.isNaN ? 0 : a,
+        wM: w.isNaN || w <= 0 ? 0.6 : w,
+        dM: d.isNaN || d <= 0 ? 0.6 : d,
+      ),
+    );
+  }
+
+  return PlanSource(walls: walls, openings: openings, hanging: hanging, items: items);
 }
+
+/// The next furniture name: D1, D2 ... for desks, C1, C2 ... for chairs.
+String nextItemId(List<Map<String, dynamic>> rows, String prefix) {
+  var n = 1;
+  final Set<String> taken = <String>{for (final Map<String, dynamic> r in rows) '${r['id']}'};
+  while (taken.contains('$prefix$n')) {
+    n++;
+  }
+  return '$prefix$n';
+}
+
+/// One furniture row. `angle` is degrees anticlockwise; nothing computes it.
+Map<String, dynamic> itemRow({
+  required String id,
+  required String kind,
+  required Offset at,
+  double angleDeg = 0,
+  double wM = 0.6,
+  double dM = 0.6,
+}) => <String, dynamic>{
+  'id': id,
+  'kind': kind,
+  'x': at.dx,
+  'y': at.dy,
+  'angle': angleDeg,
+  'w': wM,
+  'd': dM,
+};
+
+/// The rows with [row] written in place of the row of the same name, or added.
+List<Map<String, dynamic>> withItemRow(
+  List<Map<String, dynamic>> rows,
+  Map<String, dynamic> row,
+) {
+  final List<Map<String, dynamic>> out = <Map<String, dynamic>>[
+    for (final Map<String, dynamic> r in rows) if ('${r['id']}' == '${row['id']}') row else r,
+  ];
+  if (!out.any((Map<String, dynamic> r) => '${r['id']}' == '${row['id']}')) out.add(row);
+  return out;
+}
+
+List<Map<String, dynamic>> withoutItemRow(List<Map<String, dynamic>> rows, String id) =>
+    <Map<String, dynamic>>[
+      for (final Map<String, dynamic> r in rows) if ('${r['id']}' != id) r,
+    ];
 
 /// The next wall name the project has not used: W1, W2, ... The name is the
 /// project's, not the drawing's, so a wall drawn here is the wall the walls

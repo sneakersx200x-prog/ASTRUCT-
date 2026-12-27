@@ -247,6 +247,88 @@ void main() {
     expect(_rows(state), hasLength(1));
   });
 
+  testWidgets('a door from the library is an opening row in the wall, not an item on the drawing', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+
+    // Hold the wall, then add a door: a door is cut in a wall, so it needs one.
+    await tester.longPressAt(canvas.center + const Offset(70, 0));
+    await tester.pump();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuItem<String>).first);
+    await tester.pumpAndSettle();
+
+    final Object? openings = state.project!.modules['walls']?['openings'];
+    expect(openings, isA<List<dynamic>>());
+    final List<dynamic> rows = openings! as List<dynamic>;
+    expect(rows, hasLength(1));
+    final Map<String, dynamic> door = Map<String, dynamic>.from(rows.single as Map);
+    expect(door['wallId'], _rows(state).single['id']);
+    expect(door['width'], 0.9);
+    expect(door['sill'], 0);
+    // It is not furniture: nothing about it is in the items key.
+    expect(state.project!.modules['plan']?['items'], isNull);
+  });
+
+  testWidgets('a desk is a row of its own, it turns, and it is in no wall or opening', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuItem<String>).at(2));
+    await tester.pumpAndSettle();
+
+    final Object? raw = state.project!.modules['plan']?['items'];
+    expect(raw, isA<List<dynamic>>());
+    final List<dynamic> items = raw! as List<dynamic>;
+    expect(items, hasLength(1));
+    final Map<String, dynamic> desk = Map<String, dynamic>.from(items.single as Map);
+    expect(desk['kind'], 'desk');
+    expect(desk['angle'], 0);
+    // Furniture is not a wall and not an opening.
+    expect(state.project!.modules['walls']?['rows'], isNull);
+    expect(state.project!.modules['walls']?['openings'], isNull);
+
+    // Held, it is selected, and one button turns it.
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.longPressAt(canvas.center);
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.rotate_90_degrees_ccw));
+    await tester.pump();
+
+    final Map<String, dynamic> turned =
+        Map<String, dynamic>.from((state.project!.modules['plan']!['items'] as List<dynamic>).single as Map);
+    expect(turned['angle'], 90);
+  });
+
   testWidgets('a project with no walls says so instead of showing an empty grid', (
     WidgetTester tester,
   ) async {

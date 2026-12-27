@@ -60,6 +60,36 @@ Project _project() => Project(
   },
 );
 
+/// The same plan with a door, a window and a desk: the library on one picture.
+Project _furnished() => Project(
+  name: 'مفروشة',
+  modules: <String, Map<String, dynamic>>{
+    'model': <String, dynamic>{
+      'xSpans': <double>[5, 5, 5],
+      'ySpans': <double>[4, 4],
+      'floors': 2,
+      'storeyHeights': <double>[3.1, 3.1],
+    },
+    'walls': <String, dynamic>{
+      'rows': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+        <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 6, 'x1': 8, 'y1': 6, 't': 250, 'h': 3100, 'level': 0},
+        <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 6, 't': 200, 'h': 3100, 'level': 0},
+      ],
+      'openings': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'O1', 'wallId': 'W1', 'from': 3.4, 'width': 0.9, 'height': 2.1, 'sill': 0, 'kind': 'door'},
+        <String, dynamic>{'id': 'O2', 'wallId': 'W2', 'from': 2.0, 'width': 1.2, 'height': 1.4, 'sill': 0.9, 'kind': 'window'},
+      ],
+    },
+    'plan': <String, dynamic>{
+      'items': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 2.2, 'y': 3.4, 'angle': 30, 'w': 1.4, 'd': 0.7},
+        <String, dynamic>{'id': 'C1', 'kind': 'chair', 'x': 3.6, 'y': 2.6, 'angle': 0, 'w': 0.5, 'd': 0.5},
+      ],
+    },
+  },
+);
+
 Future<AppState> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   tester.view.devicePixelRatio = 1.0;
@@ -90,6 +120,21 @@ void main() {
     );
     await g.up();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a door, a window and a desk on one canvas', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_furnished());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_library.png'),
+    );
   });
 
   testWidgets('the page with the sheet closed: the canvas is the page', (WidgetTester tester) async {

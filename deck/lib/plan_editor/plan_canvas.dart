@@ -96,6 +96,9 @@ class PlanCanvas extends StatefulWidget {
     this.onWallEndMoved,
     this.onWallSelected,
     this.selectedId,
+    this.onItemSelected,
+    this.onItemMoved,
+    this.selectedItemId,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
   });
@@ -115,6 +118,11 @@ class PlanCanvas extends StatefulWidget {
 
   /// The wall the page is acting on, drawn as such.
   final String? selectedId;
+
+  /// A desk or a chair he held his finger on, and where he dragged it.
+  final void Function(String itemId)? onItemSelected;
+  final void Function(String itemId, Offset to)? onItemMoved;
+  final String? selectedItemId;
 
   final TextStyle label;
   final SnapSettings settings;
@@ -158,6 +166,10 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// release of a hold is not a tap: without this, holding a wall to select it
   /// would also finish the wall that was being drawn, and a hold would draw.
   bool _held = false;
+
+  /// The piece of furniture being dragged, and where its centre is going.
+  String? _movingItem;
+  Offset? _itemTo;
   double? _pinchStart;
   Offset? _pinchFocal;
 
@@ -223,6 +235,23 @@ class PlanCanvasState extends State<PlanCanvas> {
     return null;
   }
 
+  /// The model point in the middle of the canvas, where a new desk goes.
+  Offset get centre => _view.toModel(Offset(_size.width / 2, _size.height / 2));
+
+  /// The furniture under [p]: the point taken into the piece's own frame, turned
+  /// by its angle, and asked whether it is inside its two sides.
+  String? _itemAt(Offset p) {
+    final double pad = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM) / 2;
+    for (final PlanItem it in widget.source.items) {
+      final double a = -it.angleDeg * math.pi / 180;
+      final Offset d = p - it.at;
+      final double x = d.dx * math.cos(a) - d.dy * math.sin(a);
+      final double y = d.dx * math.sin(a) + d.dy * math.cos(a);
+      if (x.abs() <= it.wM / 2 + pad && y.abs() <= it.dM / 2 + pad) return it.id;
+    }
+    return null;
+  }
+
   /// Puts [model] in the middle of the canvas: used when the rows sheet opens,
   /// so the wall being edited is not left under it.
   void focusOn(Offset model) {
@@ -283,8 +312,12 @@ class PlanCanvasState extends State<PlanCanvas> {
       _downScreen = e.localPosition;
       _dragging = false;
       _held = false;
-      final ({String id, bool start})? picked = _endAt(_view.toModel(e.localPosition));
+      final Offset at = _view.toModel(e.localPosition);
+      final String? item = _itemAt(at);
+      final ({String id, bool start})? picked = item == null ? _endAt(at) : null;
       setState(() {
+        _movingItem = item;
+        _itemTo = item == null ? null : at;
         _moving = picked;
         _moveTo = picked == null ? null : _view.toModel(e.localPosition);
         _updateCursor(e.localPosition);
@@ -322,6 +355,10 @@ class PlanCanvasState extends State<PlanCanvas> {
 
     if (_downScreen != null && (e.localPosition - _downScreen!).distance > 8) {
       _dragging = true;
+    }
+    if (_movingItem != null) {
+      setState(() => _itemTo = _snapForMove(_view.toModel(e.localPosition), (id: _movingItem!, start: false)));
+      return;
     }
     if (_moving != null) {
       setState(() => _moveTo = _snapForMove(_view.toModel(e.localPosition), _moving!));
@@ -361,6 +398,18 @@ class PlanCanvasState extends State<PlanCanvas> {
         _downScreen = null;
         _moving = null;
         _moveTo = null;
+      });
+      return;
+    }
+    final String? movingItem = _movingItem;
+    final Offset? itemTo = _itemTo;
+    if (wasSingle && movingItem != null) {
+      setState(() {
+        if (_dragging && itemTo != null) widget.onItemMoved?.call(movingItem, itemTo);
+        _movingItem = null;
+        _itemTo = null;
+        _dragging = false;
+        _downScreen = null;
       });
       return;
     }
@@ -442,7 +491,15 @@ class PlanCanvasState extends State<PlanCanvas> {
         }
         return GestureDetector(
           onLongPressStart: (LongPressStartDetails d) {
-            final String? id = _wallAt(_view.toModel(d.localPosition));
+            final Offset at = _view.toModel(d.localPosition);
+            final String? item = _itemAt(at);
+            if (item != null) {
+              _held = true;
+              done();
+              widget.onItemSelected?.call(item);
+              return;
+            }
+            final String? id = _wallAt(at);
             if (id == null) return;
             _held = true;
             // Holding a wall ends the run being drawn: the finger is naming a
@@ -471,6 +528,7 @@ class PlanCanvasState extends State<PlanCanvas> {
                 movingStart: _moving?.start ?? false,
                 moveTo: _moveTo,
                 selectedId: widget.selectedId,
+                selectedItemId: widget.selectedItemId,
               ),
             ),
           ),
@@ -496,6 +554,7 @@ class PlanCanvasPainter extends CustomPainter {
     this.movingStart = false,
     this.moveTo,
     this.selectedId,
+    this.selectedItemId,
   });
 
   final AppTokens t;
@@ -514,6 +573,9 @@ class PlanCanvasPainter extends CustomPainter {
   /// The wall the page is acting on: drawn with a heavier edge, so the row the
   /// delete button would remove is the wall he can see.
   final String? selectedId;
+
+  /// The piece of furniture the page is acting on.
+  final String? selectedItemId;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -562,6 +624,9 @@ class PlanCanvasPainter extends CustomPainter {
     }
     for (final PlanOpening o in source.openings) {
       _opening(canvas, o);
+    }
+    for (final PlanItem it in source.items) {
+      _item(canvas, it);
     }
     _pending(canvas);
     _movingEnd(canvas);
@@ -719,6 +784,27 @@ class PlanCanvasPainter extends CustomPainter {
       ..strokeWidth = 1.2;
     canvas.drawLine(fs + n, fs - n, jamb);
     canvas.drawLine(ts + n, ts - n, jamb);
+
+    // A door opens: the leaf and its swing, on one side of the wall. A window is
+    // the hole alone. Without this the two are the same picture, and a plan in
+    // which a door and a window cannot be told apart is a plan nobody can read.
+    if (o.isDoor) {
+      final Offset leaf = fs + n / (half + 1.4) * (o.widthM * view.pxPerM);
+      canvas.drawLine(fs, leaf, Paint()
+        ..color = t.muted
+        ..strokeWidth = 1.1);
+      final Rect arc = Rect.fromCircle(center: fs, radius: l);
+      canvas.drawArc(
+        arc,
+        math.atan2(n.dy, n.dx),
+        math.atan2((ts - fs).dy, (ts - fs).dx) - math.atan2(n.dy, n.dx),
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = t.muted.op(0.8),
+      );
+    }
     if (l > 34) {
       drawText(
         canvas,
@@ -727,6 +813,34 @@ class PlanCanvasPainter extends CustomPainter {
         label.copyWith(fontSize: 10, color: t.muted, fontWeight: FontWeight.w600),
       );
     }
+  }
+
+  /// A desk or a chair: a rectangle turned by its own angle, with its name. It
+  /// carries no structural weight and is drawn in a lighter tone than the walls
+  /// so it never reads as one.
+  void _item(Canvas canvas, PlanItem it) {
+    final Offset c = view.toScreen(it.at);
+    final double w = it.wM * view.pxPerM, d = it.dM * view.pxPerM;
+    if (w < 2 || d < 2) return;
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(-it.angleDeg * math.pi / 180);
+    final Rect r = Rect.fromCenter(center: Offset.zero, width: w, height: d);
+    canvas.drawRect(r, Paint()..color = t.violet.op(0.18));
+    canvas.drawRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = it.id == selectedItemId ? 2.4 : 1.1
+        ..color = it.id == selectedItemId ? t.amber : t.violet.op(0.85),
+    );
+    canvas.restore();
+    drawText(
+      canvas,
+      it.id,
+      c,
+      label.copyWith(fontSize: 10, color: t.violet, fontWeight: FontWeight.w600),
+    );
   }
 
   void _pending(Canvas canvas) {
@@ -881,6 +995,7 @@ class PlanCanvasPainter extends CustomPainter {
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
       old.selectedId != selectedId ||
+      old.selectedItemId != selectedItemId ||
       old.movingId != movingId ||
       old.moveTo != moveTo ||
       old.t != t;
