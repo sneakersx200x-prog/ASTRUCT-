@@ -134,5 +134,9 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pump();
     expect(find.textContaining('6.25', skipOffstage: false), findsNothing);
+    // And it says why: the rib geometry and the block's density are what a
+    // hollow-block floor needs and this screen does not hold yet.
+    expect(find.textContaining('ribGeometry', skipOffstage: false),
+        findsOneWidget);
   });
 }

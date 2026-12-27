@@ -10,6 +10,7 @@
 //   total                           = 4.361538
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/slab/ribbed_slab.dart';
 import 'package:astruct/engine/design/slab/slab_self_weight.dart';
 
 void main() {
@@ -41,6 +42,22 @@ void main() {
   });
 
   group('a hollow-block floor', () {
+    /// A ribbed panel from `ribbed_slab.dart`, which is where the four numbers
+    /// and their conventions live: for a ribbed slab the spacing field is the
+    /// clear space e between ribs, and the centre spacing is e + b.
+    RibbedDimensions ribs({
+      double topping = 60,
+      double rib = 120,
+      double space = 400,
+      double depth = 300,
+    }) => RibbedDimensions(
+      kind: RibbedKind.ribbed,
+      toppingMm: topping,
+      ribWidthMm: rib,
+      ribSpacingMm: space,
+      depthMm: depth,
+    );
+
     SlabSelfWeight run({
       double? topping = 60,
       double? rib = 120,
@@ -48,15 +65,21 @@ void main() {
       double? depth = 300,
       double? block = 8,
       double concrete = 25,
+      bool withRibs = true,
     }) => slabSelfWeight(
       SlabSelfInputs(
         kind: SlabKind.hollowBlock,
         thicknessM: 0,
         concreteKnm3: concrete,
-        toppingMm: topping,
-        ribWidthMm: rib,
-        ribSpacingMm: space,
-        depthMm: depth,
+        ribs: withRibs && topping != null && rib != null && space != null &&
+                depth != null
+            ? ribs(
+                topping: topping,
+                rib: rib,
+                space: space,
+                depth: depth,
+              )
+            : null,
         blockKnm3: block,
       ),
     );
@@ -88,11 +111,27 @@ void main() {
       expect(light, lessThan(heavy));
     });
 
-    test('every missing input is named, and the list is not one word', () {
-      final r = run(topping: null, rib: null, space: null, depth: null, block: null);
+    test('no rib geometry and no block density are named separately', () {
+      final r = run(withRibs: false, block: null);
       expect(r.knm2, isNull);
-      expect(r.missing.length, 5);
-      expect(r.missing, contains(SlabSelfMissing.blockDensity));
+      expect(r.missing, <SlabSelfMissing>[
+        SlabSelfMissing.ribGeometry,
+        SlabSelfMissing.blockDensity,
+      ]);
+    });
+
+    test('geometry without a block density names only the density', () {
+      final r = run(block: null);
+      expect(r.missing, <SlabSelfMissing>[SlabSelfMissing.blockDensity]);
+    });
+
+    test('the centre spacing is e + b, not e, so the shares add to one', () {
+      // e = 400, b = 120: S = 520, and 120/520 + 400/520 = 1. Reading the
+      // spacing field as S here would weigh 400 mm of floor per rib and lose
+      // 120 mm of it.
+      final r = run();
+      expect(r.working, contains('0.231')); // 120/520
+      expect(r.working, contains('0.769')); // 400/520
     });
 
     test('a topping as deep as the floor is not a floor', () {

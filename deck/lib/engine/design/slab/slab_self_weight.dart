@@ -15,7 +15,7 @@
 //
 // The concrete's own density is an input too: ECP 201 gives the unit weights in
 // جدول (1-3), ص.17..23, and the project carries the value it read there.
-import 'dart:math' as math;
+import './ribbed_slab.dart';
 
 /// The two floors this app can weigh. The name is about the construction, not
 /// about a cover table's slab type, which is a different question about the same
@@ -32,27 +32,28 @@ enum SlabKind {
 /// the screen translates it, and the engine carries no language.
 enum SlabSelfMissing {
   thickness,
-  topping,
-  ribWidth,
-  ribSpacing,
-  depth,
+
+  /// The ribbed panel's own dimensions: topping, rib width, spacing, depth.
+  /// They are one input, because they are one thing - the panel - and because
+  /// their conventions are the ones `ribbed_slab.dart` defines, not a second
+  /// set invented here.
+  ribGeometry,
   blockDensity,
   toppingNotThinnerThanDepth,
   blockDensityAboveZero,
 }
 
-/// What the self weight is computed from. The geometry is the ribbed panel's
-/// own: e the clear space between ribs, b the rib width, so one rib carries a
-/// strip S = e + b, and the blocks fill the rest of the depth under the topping.
+/// What the self weight is computed from. The hollow-block floor's geometry is
+/// `RibbedDimensions` from `ribbed_slab.dart`, not a second copy of the same
+/// four numbers: e the clear space between ribs, b the rib width, so one rib
+/// carries a strip S = e + b, and the blocks fill the rest of the depth under
+/// the topping.
 class SlabSelfInputs {
   const SlabSelfInputs({
     required this.kind,
     required this.thicknessM,
     required this.concreteKnm3,
-    this.toppingMm,
-    this.ribWidthMm,
-    this.ribSpacingMm,
-    this.depthMm,
+    this.ribs,
     this.blockKnm3,
   });
 
@@ -65,17 +66,13 @@ class SlabSelfInputs {
   /// kN/m3, from the project's reading of جدول (1-3), ص.17..23.
   final double concreteKnm3;
 
-  /// The topping over the blocks, mm.
-  final double? toppingMm;
-
-  /// The rib's width, mm.
-  final double? ribWidthMm;
-
-  /// The clear space between two ribs, mm: e, not the centres S.
-  final double? ribSpacingMm;
-
-  /// The floor's overall depth, mm.
-  final double? depthMm;
+  /// The ribbed panel's dimensions, as `ribbed_slab.dart` states them: one
+  /// field, `ribSpacingMm`, that means the clear space e for a ribbed panel and
+  /// the centre spacing S for a waffle, read here through its two getters
+  /// (`clearSpaceMm`, `centreSpacingMm`) and never by this file's own reading
+  /// of the field. That convention has caught this engine twice; it is not
+  /// duplicated here.
+  final RibbedDimensions? ribs;
 
   /// The block's own density, kN/m3. The engineer's input.
   final double? blockKnm3;
@@ -122,19 +119,17 @@ SlabSelfWeight slabSelfWeight(SlabSelfInputs i) {
   }
 
   final missing = <SlabSelfMissing>[
-    if (i.toppingMm == null) SlabSelfMissing.topping,
-    if (i.ribWidthMm == null) SlabSelfMissing.ribWidth,
-    if (i.ribSpacingMm == null) SlabSelfMissing.ribSpacing,
-    if (i.depthMm == null) SlabSelfMissing.depth,
+    if (i.ribs == null) SlabSelfMissing.ribGeometry,
     if (i.blockKnm3 == null) SlabSelfMissing.blockDensity,
   ];
   if (missing.isNotEmpty) return SlabSelfWeight(knm2: null, missing: missing);
 
-  final top = i.toppingMm! / 1000;
-  final b = i.ribWidthMm!;
-  final e = i.ribSpacingMm!;
-  final s = e + b;
-  final d = i.depthMm! / 1000;
+  final ribs = i.ribs!;
+  final top = ribs.toppingMm / 1000;
+  final b = ribs.ribWidthMm;
+  final e = ribs.clearSpaceMm;
+  final s = ribs.centreSpacingMm;
+  final d = ribs.depthMm / 1000;
   final below = d - top;
   if (!(top > 0) || !(below > 0) || !(b > 0) || !(e > 0) || !(g > 0)) {
     return const SlabSelfWeight(
@@ -155,15 +150,15 @@ SlabSelfWeight slabSelfWeight(SlabSelfInputs i) {
   final ribShare = b / s;
   final blockShare = e / s;
   final topping = top * g;
-  final ribs = ribShare * below * g;
+  final ribPart = ribShare * below * g;
   final blocks = blockShare * below * i.blockKnm3!;
-  final total = topping + ribs + blocks;
+  final total = topping + ribPart + blocks;
   return SlabSelfWeight(
     knm2: total,
     working:
         'topping ${(top * 1000).toStringAsFixed(0)} mm x ${_n(g)} = '
         '${_n(topping)}; ribs ${_n(ribShare)} x '
-        '${(below * 1000).toStringAsFixed(0)} mm x ${_n(g)} = ${_n(ribs)}; '
+        '${(below * 1000).toStringAsFixed(0)} mm x ${_n(g)} = ${_n(ribPart)}; '
         'blocks ${_n(blockShare)} x '
         '${(below * 1000).toStringAsFixed(0)} mm x ${_n(i.blockKnm3!)} = '
         '${_n(blocks)}; total ${_n(total)} kN/m2',
