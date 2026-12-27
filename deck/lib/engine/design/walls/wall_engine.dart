@@ -23,6 +23,7 @@ import 'dart:math' as math;
 
 import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/outcome.dart';
+import './wall_bars.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
@@ -279,6 +280,10 @@ class WallDesign {
     required this.barSpacingMm,
     required this.asProvidedPerFaceMm2,
     required this.steelSpacingCheck,
+    required this.horizontalBarDiaMm,
+    required this.horizontalBarSpacingMm,
+    required this.horizontalProvidedPerFaceMm2,
+    required this.horizontalSpacingCheck,
     required this.seismic,
     required this.seismicVerticalCheck,
     required this.seismicVerticalBarCheck,
@@ -393,12 +398,23 @@ class WallDesign {
   final double? barDiaMm, barSpacingMm;
 
   /// The steel that arrangement actually provides on one face, mm². It is at or
-  /// above [asPerFace]: a wall is never detailed under the area it was designed
-  /// for.
+  /// above the area the design asked for: a wall is never detailed under the
+  /// area it was designed for.
   final double? asProvidedPerFaceMm2;
 
   /// The spacing rule and the arrangement's verdict, in words.
   final String steelSpacingCheck;
+
+  /// The horizontal steel's bar and spacing, and the steel one face carries,
+  /// mm². The two directions are two requirements on two areas with two
+  /// spacing ceilings (250 mm vertical from 6-5-2-2-1 p.6-61, 200 mm horizontal
+  /// from 6-5-2-2 p.6-62, both 200 mm in the seismic chapter), so they are two
+  /// calls and never one averaged pair.
+  final double? horizontalBarDiaMm, horizontalBarSpacingMm;
+  final double? horizontalProvidedPerFaceMm2;
+
+  /// The horizontal spacing rule and the arrangement's verdict, in words.
+  final String horizontalSpacingCheck;
 
   /// The seismic minimums of cl 6-8-3-3, with the governing comparison against
   /// 6-5 inside them. Carried as numbers as well as sentences so a schedule or
@@ -815,54 +831,77 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // The bar and the spacing, chosen from the area the design already holds.
   //
   // The engine computed As/face above; it never said which bar provides it. The
-  // rules are the wall's own: the spacing may not exceed min(3t, 300) - the
-  // 6-5 limit on the vertical steel of a wall - and may not be tighter than the
-  // bar itself, because a spacing under the diameter is not a wall anyone can
-  // build. The smallest diameter that meets both wins, and the steel it provides
-  // is never under the area required: n is the ceiling of the division, so the
-  // arrangement rounds up and not down.
+  // rules are the wall's own and they are printed in the code: 250 mm on the
+  // vertical spacing and 200 mm on the horizontal (6-5-2-2-1 p.6-61 and 6-5-2-2
+  // p.6-62), tightened to 200 mm on both when the wall is in the seismic system
+  // (6-8-3-3-1-ب and 6-8-3-3-2-ب, p.6-91). The choice is made once, in
+  // wall_bars.dart, so this engine and the walls screen cannot detail one wall
+  // two ways.
+  //
+  // The area the bars carry is not the entered ratio alone: it is the larger of
+  // the 6-5 minimum, the seismic floor of 0.25 % and the ratio, because a wall
+  // detailed under the minimum its own rows print is a wall whose drawing and
+  // whose design disagree. The minimum is applied here, to the choice, instead
+  // of being printed beside it.
   double? barDiaMm;
   double? barSpacingMm;
   double? asProvidedPerFace;
+  double? horizontalBarDiaMm;
+  double? horizontalBarSpacingMm;
+  double? horizontalProvidedPerFace;
   String steelSpacingCheck;
+  String horizontalSpacingCheck;
   final tMm = w.t;
   final lengthMm = w.length;
   if (asPerFace == null || asPerFace <= 0) {
     steelSpacingCheck = 'REVIEW: ادخل rho | enter rho %';
+    horizontalSpacingCheck = 'REVIEW: ادخل rho | enter rho %';
   } else if (tMm == null || tMm <= 0 || lengthMm == null || lengthMm <= 0) {
     steelSpacingCheck = 'REVIEW: ادخل t و L | enter t and L';
+    horizontalSpacingCheck = 'REVIEW: ادخل t و L | enter t and L';
   } else {
-    final cap = math.min(3 * tMm, 300.0);
-    const candidates = [10.0, 12.0, 16.0, 20.0, 25.0, 32.0];
-    (double, double, double)? chosen;
-    for (final d in candidates) {
-      final aBar = math.pi * d * d / 4;
-      final n = (asPerFace / aBar).ceil();
-      if (n <= 0) continue;
-      // A spacing is a whole millimetre: the division is floored, so the bars
-      // sit at a number a fixer can set, and the comparison against the cap and
-      // the bar needs no tolerance.
-      final sMm = (lengthMm / n).floorToDouble();
-      if (sMm > cap) continue;
-      if (sMm <= d) continue;
-      chosen = (d, sMm, n * aBar);
-      break;
-    }
-    if (chosen == null) {
-      steelSpacingCheck =
-          'FAIL no arrangement meets ${_n(cap)} mm spacing and a spacing over '
-          'the bar for ${_n(asPerFace)} mm2 per face — the wall needs a thicker '
-          'section or a larger rho';
-    } else {
-      final (d, sMm, provided) = chosen;
-      barDiaMm = d;
-      barSpacingMm = sMm;
-      asProvidedPerFace = provided;
-      steelSpacingCheck =
-          'OK T${_n(d)}@${_n(sMm)} — '
-          '${_n(provided)} >= ${_n(asPerFace)} mm2 per face, '
-          'spacing ${_n(sMm)} <= ${_n(cap)} (min(3t, 300))';
-    }
+    // 6-5's own minimum for the vertical steel, from the same function the
+    // walls engine asks, and the seismic floor of 6-8-3-3-1 (أ) beside it.
+    final verticalRequiredMm2 = math.max(
+      math.max(sixFive?.asMinTotalMm2 ?? 0, 0.0025 * ac!),
+      asProvided!,
+    );
+    // 6-5-2-2-2 p.6-62: 0.30 % for mild steel, 0.25 % from fy 350, against the
+    // 0.25 % floor of 6-8-3-3-2 (أ). The sheet carries no horizontal input, so
+    // this area has no ratio to be lifted by.
+    final hRatio = c.fy >= 350 ? 0.25 : 0.30;
+    final horizontalRequiredMm2 = math.max(hRatio / 100.0 * ac!, 0.0025 * ac!);
+    final bars = wallBarsFor(
+      verticalRequiredTotalMm2PerM: wallAreaPerMetre(
+        totalMm2: verticalRequiredMm2,
+        lengthMm: lengthMm,
+      ),
+      horizontalRequiredTotalMm2PerM: wallAreaPerMetre(
+        totalMm2: horizontalRequiredMm2,
+        lengthMm: lengthMm,
+      ),
+      seismicWall: w.seismicWall,
+      verticalAreaBasis:
+          'the larger of the 6-5 minimum, the 0.25 % seismic floor and rho '
+          '${w.rhoPct!.toStringAsFixed(2)} % = ${_n(verticalRequiredMm2)} mm2',
+      horizontalAreaBasis:
+          'the larger of ${hRatio.toStringAsFixed(2)} % and 0.25 % of the '
+          'section = ${_n(horizontalRequiredMm2)} mm2',
+    );
+    barDiaMm = bars.vertical.placed ? bars.vertical.diameterMm : null;
+    barSpacingMm = bars.vertical.placed ? bars.vertical.spacingMm : null;
+    asProvidedPerFace = bars.vertical.placed
+        ? bars.vertical.providedPerFaceMm2PerM * lengthMm / 1000
+        : null;
+    steelSpacingCheck = bars.vertical.note;
+    horizontalBarDiaMm = bars.horizontal.placed ? bars.horizontal.diameterMm : null;
+    horizontalBarSpacingMm = bars.horizontal.placed
+        ? bars.horizontal.spacingMm
+        : null;
+    horizontalProvidedPerFace = bars.horizontal.placed
+        ? bars.horizontal.providedPerFaceMm2PerM * lengthMm / 1000
+        : null;
+    horizontalSpacingCheck = bars.horizontal.note;
   }
 
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
@@ -919,6 +958,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
     barSpacingMm: barSpacingMm,
     asProvidedPerFaceMm2: asProvidedPerFace,
     steelSpacingCheck: steelSpacingCheck,
+    horizontalBarDiaMm: horizontalBarDiaMm,
+    horizontalBarSpacingMm: horizontalBarSpacingMm,
+    horizontalProvidedPerFaceMm2: horizontalProvidedPerFace,
+    horizontalSpacingCheck: horizontalSpacingCheck,
     seismic: seismic,
     seismicVerticalCheck: seismicVerticalCheck,
     seismicVerticalBarCheck: seismicVerticalBarCheck,

@@ -11,6 +11,8 @@
 // Pure Dart: no Flutter import, so it runs and is tested on its own.
 import 'dart:math' as math;
 
+import './wall_bars.dart';
+
 enum StepBasis { code, assumption, arithmetic }
 
 class StepValue {
@@ -426,6 +428,7 @@ List<StepValue> seismicMinimumSteps(
   WallSeismicMinimums m, {
   required double rhoPct,
   required bool? seismicWall,
+  WallBars? chosenBars,
 }) {
   final out = <StepValue>[];
   // Whether the clause is required at all is a question about the wall, not
@@ -454,16 +457,35 @@ List<StepValue> seismicMinimumSteps(
     ),
   );
 
-  // 6-8-3-3-1 (ب) — the bar and the spacing.
+  // 6-8-3-3-1 (ب) — the bar and the spacing. The engine now chooses them from
+  // the area, so a blank pair is no longer a gap in the design: the row prints
+  // the arrangement the engine detailed, and the entered pair, when there is
+  // one, is still what gets compared - a detail somebody typed is the wall's
+  // detail and not the engine's to overwrite.
   final vb = m.verticalBarMm, vs = m.verticalSpacingMm;
   if (vb == null || vs == null) {
-    out.add(
-      const StepValue.notComputed(
-        'seismic_vertical_bar',
-        'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
-            'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
-      ),
-    );
+    final chosen = chosenBars?.vertical;
+    if (chosen != null) {
+      out.add(
+        StepValue.computed(
+          'seismic_vertical_bar',
+          '6-8-3-3-1 (ب) p.6-91: التفريد المختار ${chosen.call} لكل وش — '
+              'القطر ${fmt(chosen.diameterMm, 0)} مم ≥ ${fmt(chosen.minBarMm, 0)} مم '
+              'والتباعد ${fmt(chosen.spacingMm, 0)} مم ≤ ${fmt(chosen.maxSpacingMm, 0)} مم '
+              '(${chosen.maxSpacingClause}) — ${chosen.satisfiesDesign ? "مقبول" : "مرفوض"}'
+              '${seismicWall == false ? " · والحائط مش زلزالي، فالسقف المطبق سقف 6-5-2-2-1، و6-8-3-3-1 (ب) كان هيطلب ٢٠٠ مم" : ""}',
+          StepBasis.code,
+        ),
+      );
+    } else {
+      out.add(
+        const StepValue.notComputed(
+          'seismic_vertical_bar',
+          'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
+              'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
+        ),
+      );
+    }
   } else {
     final ok = m.verticalBarOk! && m.verticalSpacingOk!;
     out.add(
@@ -496,13 +518,27 @@ List<StepValue> seismicMinimumSteps(
   // 6-8-3-3-2 (ب).
   final hb = m.horizontalBarMm, hs = m.horizontalSpacingMm;
   if (hb == null || hs == null) {
-    out.add(
-      const StepValue.notComputed(
-        'seismic_horizontal_bar',
-        'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
-            'والتباعد ≤ ٢٠٠ مم.',
-      ),
-    );
+    final chosen = chosenBars?.horizontal;
+    if (chosen != null) {
+      out.add(
+        StepValue.computed(
+          'seismic_horizontal_bar',
+          '6-8-3-3-2 (ب) p.6-91: التفريد المختار ${chosen.call} لكل وش — '
+              'القطر ${fmt(chosen.diameterMm, 0)} مم ≥ ${fmt(chosen.minBarMm, 0)} مم '
+              'والتباعد ${fmt(chosen.spacingMm, 0)} مم ≤ ${fmt(chosen.maxSpacingMm, 0)} مم '
+              '(${chosen.maxSpacingClause}) — ${chosen.satisfiesDesign ? "مقبول" : "مرفوض"}',
+          StepBasis.code,
+        ),
+      );
+    } else {
+      out.add(
+        const StepValue.notComputed(
+          'seismic_horizontal_bar',
+          'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
+              'والتباعد ≤ ٢٠٠ مم.',
+        ),
+      );
+    }
   } else {
     final ok = m.horizontalBarOk! && m.horizontalSpacingOk!;
     out.add(
@@ -951,6 +987,54 @@ class WallsEngine {
     final floorGoverns = s65.floorGoverns;
     final axialFactor = s65.axialFactor;
     final asProvided = i.rho / 100.0 * ac;
+    // 6-5-2-2-2 p.6-62: the horizontal ratio, 0.30 % for mild steel and 0.25 %
+    // from fy 350. Needed by the bars below as well as by step 10, so it is
+    // read once.
+    final hRatio = highStrength ? 0.25 : 0.30;
+
+    // The seismic minimums of 6-8-3-3 with the governing comparison against
+    // 6-5, computed once here: steps 9 and 10 size the bars on them and 15ب
+    // prints them. Two computations of one minimum would be two truths about
+    // one wall.
+    final mins = wallSeismicMinimums(
+      acMm2: ac,
+      verticalProvidedMm2: asProvided,
+      vertical65Mm2: asMinTotalMm2,
+      horizontal65Pct: hRatio,
+      verticalBarMm: i.verticalBarMm,
+      verticalSpacingMm: i.verticalSpacingMm,
+      horizontalBarMm: i.horizontalBarMm,
+      horizontalSpacingMm: i.horizontalSpacingMm,
+    );
+
+    // The bars the wall is detailed with, in each direction on its own area.
+    //
+    // The area a direction is sized on is the larger of what the clauses require
+    // and what the entered ratio carries: the ratio is what every other row of
+    // this wall reads - the shear's μst, the fire table's row, the 1 % line that
+    // turns the ties on - so a bar under it would leave the wall's own rows
+    // disagreeing with its own detail. Where the ratio is under the clause
+    // minimum the minimum is what the bars carry, which is the point: the
+    // minimum is applied to the choice instead of being printed beside it.
+    final verticalRequiredMm2 = math.max(mins.verticalRequiredMm2, asProvided);
+    final bars = wallBarsFor(
+      verticalRequiredTotalMm2PerM: wallAreaPerMetre(
+        totalMm2: verticalRequiredMm2,
+        lengthMm: i.lw,
+      ),
+      horizontalRequiredTotalMm2PerM: wallAreaPerMetre(
+        totalMm2: mins.horizontalRequiredMm2,
+        lengthMm: i.lw,
+      ),
+      seismicWall: i.seismicWall,
+      verticalAreaBasis:
+          'the larger of the governing minimum ${fmt(verticalRequiredMm2, 0)} mm2 '
+          'and rho ${fmt(i.rho, 2)} % = ${fmt(asProvided, 0)} mm2',
+      horizontalAreaBasis:
+          'the larger of ${fmt(hRatio, 2)} % and 0.25 % of the section = '
+          '${fmt(mins.horizontalRequiredMm2, 0)} mm2',
+      verticalBarMm: i.verticalBarMm,
+    );
 
     // 5 — simplified method gate, 6-5-2-1-2 p.6-60. Its verdict is carried
     // into 7 and 8: the code forbids the method for this wall, so those steps
@@ -1082,24 +1166,50 @@ class WallsEngine {
 
     // 9 — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
     final asMinPerM = asMinTotalMm2 / i.lw * 1000.0;
+    // The bar that carries that area, in the same row: an area and the bar it
+    // becomes are one answer, and a row that stops at the area leaves the
+    // reader to divide it into a diameter and a spacing the app was asked for.
+    final vBarRow = bars.vertical.placed
+        ? ' · التفريد: ${bars.vertical.call} لكل وش — '
+              '${fmt(bars.vertical.providedPerFaceMm2PerM, 0)} مم²/م للوش '
+              '(${fmt(bars.vertical.providedTotalMm2PerM, 0)} مم²/م للوشين)، '
+              'القطر ≥ ${fmt(bars.vertical.minBarMm, 0)} مم والتباعد ≤ '
+              '${fmt(bars.vertical.maxSpacingMm, 0)} مم '
+              '(${bars.vertical.maxSpacingClause})'
+        : ' · مفيش تفريد: أقصى ما يعطيه أكبر سيخ في الجدول عند '
+              '${fmt(wallMinSpacingMm, 0)} مم هو '
+              '${fmt(bars.vertical.maxProvidedPerFaceMm2PerM, 0)} مم²/م للوش، '
+              'ناقص ${fmt(bars.vertical.shortfallPerFaceMm2PerM, 0)} مم²/م — '
+              'الحائط محتاج سمك أكبر أو مساحة أقل';
     out.add(
       StepValue.computed(
         'vertical_steel',
         'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول 6-14، p.6-62) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
             ' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى 6-5-2-2 على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
-            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
+            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)'
+            '$vBarRow',
         StepBasis.code,
       ),
     );
 
     // 10 — horizontal steel, 6-5-2-2 p.6-62.
-    final hRatio = highStrength ? 0.25 : 0.30;
     final asH = hRatio / 100.0 * ac;
     final asHPerM = hRatio / 100.0 * i.t * 1000.0;
+    final hBarRow = bars.horizontal.placed
+        ? ' · التفريد: ${bars.horizontal.call} لكل وش — '
+              '${fmt(bars.horizontal.providedPerFaceMm2PerM, 0)} مم²/م للوش '
+              '(${fmt(bars.horizontal.providedTotalMm2PerM, 0)} مم²/م للوشين)، '
+              'القطر ≥ ${fmt(bars.horizontal.minBarMm, 0)} مم والتباعد ≤ '
+              '${fmt(bars.horizontal.maxSpacingMm, 0)} مم '
+              '(${bars.horizontal.maxSpacingClause})'
+        : ' · مفيش تفريد أفقي: أقصى ما يعطيه أكبر سيخ في الجدول '
+              '${fmt(bars.horizontal.maxProvidedPerFaceMm2PerM, 0)} مم²/م للوش، '
+              'ناقص ${fmt(bars.horizontal.shortfallPerFaceMm2PerM, 0)} مم²/م';
     out.add(
       StepValue.computed(
         'horizontal_steel',
-        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
+        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي (6-5-2-2 p.6-62)، و١٠ مم للحائط الزلزالي (6-8-3-3-2-ب p.6-91) · التباعد ≤ ٢٠٠ مم في الحالتين'
+            '$hBarRow',
         StepBasis.code,
       ),
     );
@@ -1340,18 +1450,10 @@ class WallsEngine {
     // اللي فوق زي ما هي — مفيش سطر هنا بيشيلها ولا بيضعّفها.
     out.addAll(
       seismicMinimumSteps(
-        wallSeismicMinimums(
-          acMm2: ac,
-          verticalProvidedMm2: asProvided,
-          vertical65Mm2: asMinTotalMm2,
-          horizontal65Pct: hRatio,
-          verticalBarMm: i.verticalBarMm,
-          verticalSpacingMm: i.verticalSpacingMm,
-          horizontalBarMm: i.horizontalBarMm,
-          horizontalSpacingMm: i.horizontalSpacingMm,
-        ),
+        mins,
         rhoPct: i.rho,
         seismicWall: i.seismicWall,
+        chosenBars: bars,
       ),
     );
 
