@@ -4288,6 +4288,8 @@ const Map<String, String> _units = {
   'N/mm²': 'ن/مم\u200E\u200E²',
   'MPa': 'م.ب',
   'no.': '',
+  'the wall table prints three rows by reinforcement ratio and one cover row, 30 minutes to 4 hours, p.2-41':
+      'جدول الحوائط يطبع ثلاثة صفوف بنسبة التسليح وصفًّا للغطاء، من ٣٠ دقيقة إلى ٤ ساعات؛ ص.٢-٤١',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is

@@ -319,14 +319,24 @@ class CoverInputs {
   // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
   // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
   //
-  // The cover is not one number for every aggregate. جدول ٢-٢٥ prints 30 mm at
-  // 2 h for a siliceous aggregate where the other aggregates take 25, and the
-  // note on p 2-38 says the same in words: 30 mm on slabs and beams is good
-  // protection up to two hours. The row reads the aggregate, so a siliceous
-  // slab at 2 h asks 30 and not 25.
+  // جدول ٢-٢٥ p.2-39 reads, at 1, 1.5, 2, 3 and 4 hours: siliceous 20, 25, 30,
+  // 40, 50; carbonate or medium weight 20, 25, 30, 40, 40. At two hours every
+  // aggregate asks 30 mm and the aggregate only separates the row at four
+  // hours, so this is 30 for all three. His workbook's Fire sheet, headed ECP
+  // 203-2018, reads 25 here; the 2025 print raised it, and 25 would leave a
+  // slab 5 mm short of the minimum it is being checked against.
+  /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous and the rest agree
+  /// at 1, 1.5, 2 and 3 hours and separate at 4: 50 against 40.
   double get _slabFireCoverMm {
-    if (fireHours != 2) return 0;
-    return aggregate == AggregateType.siliceous ? 30 : 25;
+    final siliceous = aggregate == AggregateType.siliceous;
+    return switch (fireHours) {
+      1 => 20,
+      1.5 => 25,
+      2 => 30,
+      3 => 40,
+      4 => siliceous ? 50 : 40,
+      _ => 0,
+    };
   }
 
   // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
@@ -366,11 +376,16 @@ class CoverInputs {
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
+  /// The width band جدول ٢-٢٦ prints: 120, 180 or 250 and up. The band is the
+  /// section's own width, not its continuity; continuity picks the row inside
+  /// the band (continuous beams have a 2 h cell at 180, simply supported ones
+  /// print a dash there).
   double get beamBandMm =>
-      beamWidthMm < 180 ? 120 : (beamContinuous ? 180 : 250);
+      beamWidthMm < 180 ? 120 : (beamWidthMm < 250 ? 180 : 250);
 
   /// No cover reaches two hours at the 120 mm band.
-  bool get beamTwoHourImpossible => beamBandMm < 180;
+  bool get beamTwoHourImpossible =>
+      beamBandMm < 180 || (beamBandMm == 180 && !beamContinuous);
 
   /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {

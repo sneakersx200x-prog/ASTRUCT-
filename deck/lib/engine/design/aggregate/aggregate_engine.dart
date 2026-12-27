@@ -541,14 +541,17 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         ),
       );
     case AggregateMember.wall:
-      return const AggregateFireEffect(
+      // جدول ٢-٢٩، ص.٢-٤١: three rows by reinforcement ratio and a cover row,
+      // read in full; the wall's own row is `wallFireRow` below.
+      return AggregateFireEffect(
         table: 'جدول 2-29',
-        page: '—',
+        page: 'p.2-41',
         variesWithAggregate: false,
-        state: CheckState.review,
-        text:
-            'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
-            'بدل ما نستعير صف عنصر تاني',
+        state: CheckState.pass,
+        text: arOf(
+          'the wall table prints three rows by reinforcement ratio and one cover '
+          'row, 30 minutes to 4 hours, p.2-41',
+        ),
       );
     case AggregateMember.footing:
     case AggregateMember.pileCap:
@@ -1058,6 +1061,55 @@ ColumnDimensionCheck columnDimensionCheck({
                 'hours ({3}): the section is small, not the cover',
       [_mm(leastMm), _mm(required), fireHours.toString(), kind.labelAr],
     ),
+  );
+}
+
+/// جدول ٢-٢٩، ص.٢-٤١: أقل سمك حائط وسمك الغطاء الخرساني بحسب نسبة التسليح
+/// وزمن التحمل للحريق.
+///
+/// الأعمدة ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤ ساعات:
+///   μ < 0.4 %          150, 150, 200,  —,  —,  —
+///   0.4 % < μ < 1 %    150, 150, 150, 200, 250, 250
+///   μ > 1 %            150, 150, 150, 150, 250, 250
+///   الغطاء لكل النسب    20,  20,  25,  25,  30,  30
+class WallFireRow {
+  const WallFireRow({
+    required this.allowed,
+    required this.thicknessMm,
+    required this.coverMm,
+    required this.hours,
+  });
+
+  /// False where the table prints a dash: that wall and ratio do not reach this
+  /// period at all.
+  final bool allowed;
+  final double thicknessMm;
+  final double coverMm;
+  final double hours;
+}
+
+const List<double> _wallHours = [0.5, 1, 1.5, 2, 3, 4];
+const List<double> _wallCover = [20, 20, 25, 25, 30, 30];
+const List<double?> _wallUnder04 = [150, 150, 200, null, null, null];
+const List<double?> _wall04to1 = [150, 150, 150, 200, 250, 250];
+const List<double?> _wallOver1 = [150, 150, 150, 150, 250, 250];
+
+/// Null when the period is not one the table prints.
+WallFireRow? wallFireRow({
+  required double ratioPercent,
+  required double fireHours,
+}) {
+  final at = _wallHours.indexWhere((h) => (h - fireHours).abs() < 1e-9);
+  if (at < 0) return null;
+  final row = ratioPercent < 0.4
+      ? _wallUnder04
+      : (ratioPercent < 1.0 ? _wall04to1 : _wallOver1);
+  final thickness = row[at];
+  return WallFireRow(
+    allowed: thickness != null,
+    thicknessMm: thickness ?? 0,
+    coverMm: _wallCover[at],
+    hours: fireHours,
   );
 }
 

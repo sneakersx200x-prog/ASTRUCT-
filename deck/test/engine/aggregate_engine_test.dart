@@ -413,4 +413,44 @@ void _mediumWeightTests() {
       300,
     );
   });
+
+  group('جدول ٢-٢٩، ص.٢-٤١: الحوائط', () {
+    // Three ratio rows and one cover row, 30 minutes to 4 hours. Read off the
+    // print, and the workbook's Walls block matches it cell for cell.
+    test('the three rows, all six periods', () {
+      const hours = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
+      final under04 = [
+        for (final h in hours) wallFireRow(ratioPercent: 0.3, fireHours: h)!,
+      ];
+      expect([for (final r in under04) r.thicknessMm], [150, 150, 200, 0, 0, 0]);
+      expect([for (final r in under04) r.allowed],
+          [true, true, true, false, false, false]);
+
+      final mid = [
+        for (final h in hours) wallFireRow(ratioPercent: 0.7, fireHours: h)!,
+      ];
+      expect([for (final r in mid) r.thicknessMm], [150, 150, 150, 200, 250, 250]);
+      expect([for (final r in mid) r.allowed], List.filled(6, true));
+
+      final over = [
+        for (final h in hours) wallFireRow(ratioPercent: 1.5, fireHours: h)!,
+      ];
+      expect([for (final r in over) r.thicknessMm], [150, 150, 150, 150, 250, 250]);
+
+      // One cover row for every ratio.
+      expect([for (final r in over) r.coverMm], [20, 20, 25, 25, 30, 30]);
+      expect([for (final r in mid) r.coverMm], [20, 20, 25, 25, 30, 30]);
+    });
+
+    test('a period the table does not print claims nothing', () {
+      expect(wallFireRow(ratioPercent: 0.7, fireHours: 2.5), isNull);
+    });
+
+    test('the wall is no longer a review', () {
+      expect(
+        fireEffectOf(AggregateType.carbonate, AggregateMember.wall).state,
+        CheckState.pass,
+      );
+    });
+  });
 }
