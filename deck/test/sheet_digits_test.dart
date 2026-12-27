@@ -1,6 +1,6 @@
 // The digit rule, tested on the output and on the failure that made it a rule.
 
-import 'package:deck/design/sheet_digits.dart';
+import 'package:astruct/design/sheet_digits.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
