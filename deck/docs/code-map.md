@@ -56,3 +56,8 @@ the loads code. Two rules follow:
 For a tank wall the clause that does the work is 4-3-2, crack width: a wall
 that holds water is governed by how wide the cracks are allowed to be, not by
 a clause that names tanks.
+
+**The tank in one line:** no clause of its own; its action comes from the loads
+code through 1-2-3-1, and its design is governed by 4-3-2 (crack width) over
+chapter 4's member rules. Searching for a clause that names a tank is the
+search that ends in citing the nearest one.
