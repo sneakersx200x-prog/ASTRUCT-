@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../input/tools/outcome.dart';
+
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -261,6 +263,11 @@ BeamLineDesign? designBeamLineWithLoads(
   var depthMm = 0.0;
   var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
   late BeamDesign d;
+
+  /// Set when no section the engine is allowed to look for carries the moment.
+  /// It is carried out with its numbers instead of being turned into a zero
+  /// depth, so a screen has something to say and nothing to show as a design.
+  Refused<BeamDesign>? refusal;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(
     maxAbsMomentKNm: 0,
@@ -373,7 +380,23 @@ BeamLineDesign? designBeamLineWithLoads(
       hoggingOverrideKNm: envelope.designHoggingKNm,
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
-    d = designBeamLine(r, usedInputs);
+    // The engine answers with the design or the refusal, and the refusal is
+    // carried out of here rather than read as a zero depth: `d.depthMm <= 0`
+    // used to end the loop and leave the caller with whatever the last pass
+    // produced, which is a beam shown as designed with no section behind it.
+    final outcome = designBeamLine(r, usedInputs);
+    switch (outcome) {
+      case Refused<BeamDesign>(:final numbers, :final detail):
+        refusal = Refused<BeamDesign>(
+          code: RefusalCode.notEnoughCapacity,
+          numbers: numbers,
+          detail: detail,
+        );
+        break;
+      case Settled<BeamDesign>(:final value):
+        d = value;
+    }
+    if (refusal != null) break;
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
     // His AB: concrete weight of the web below the slab.

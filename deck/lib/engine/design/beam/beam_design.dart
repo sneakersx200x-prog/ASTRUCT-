@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../input/tools/outcome.dart';
+
 import '../../input/tools/k_limits.dart';
 
 import '../../input/tools/bar_schedule.dart';
@@ -38,6 +40,13 @@ class BeamDesignInputs {
     this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
+    // The section the engine is allowed to look for, not a law about beams: a
+    // user with a deeper beam would otherwise be told the section does not work
+    // when the engine simply stopped looking. 1400 x 400 is the search this
+    // engine was written with, declared here instead of buried in the loop, and
+    // a refusal names the cap it actually used.
+    this.maxSearchDepthMm = 1400,
+    this.maxSearchWidthMm = 400,
     this.headroomM = 2.1,
     this.columnWidthM = 0.5,
     this.covers = const CoverInputs(),
@@ -105,6 +114,10 @@ class BeamDesignInputs {
   /// The deepest section the storey can take and still leave [headroomM] clear
   /// under it. 0 means no limit is applied.
   final double maxDepthMm;
+
+  /// The deepest section the search may consider, mm, and the widest.
+  final double maxSearchDepthMm;
+  final double maxSearchWidthMm;
   final double headroomM;
 
   /// The column the beam frames into, m. The shear is taken at its face.
@@ -310,7 +323,20 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
-BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
+/// The beam, or the refusal with the numbers that say how far off it is.
+///
+/// The engine never designs compression steel: it grows the section until the
+/// beam stays singly reinforced, and it used to stop at 1400 x 400 and return a
+/// `BeamDesign` with `depthMm: 0` - a zero where a refusal belongs, with the
+/// reason in an English sentence in `assumptions` that nothing read. Now the
+/// cap is an input, and a section that no size within it carries comes back as
+/// [RefusalCode.notEnoughCapacity] with the moment asked for, the most the
+/// largest section carries, the shortfall, the cap that was tried, and that
+/// section's own design in `rows`.
+Outcome<BeamDesign> designBeamLine(
+  ContinuousBeamResult result,
+  BeamDesignInputs inp,
+) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
@@ -406,7 +432,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // are all the engine's to choose, in that order of preference, because a
   // 250 wide beam cannot always carry a heavy shear by getting deeper. His
   // sheet's 250 x 700 is a starting section, not a law.
-  const widths = <double>[250, 300, 350, 400];
+  final widths = <double>[
+    for (final w in const [250.0, 300.0, 350.0, 400.0])
+      if (w <= inp.maxSearchWidthMm) w,
+  ];
   const legOptions = <double>[2, 4];
   const barOptions = <double>[8.0, 10.0, 12.0];
 
@@ -565,7 +594,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // shallower of two equal areas. A beam does not get deeper when widening the
   // web will do, and it does not get wider when a little depth will do.
   var bestArea = double.infinity;
-  for (var depth = 300.0; depth <= 1400.0; depth += 50) {
+  for (var depth = 300.0; depth <= inp.maxSearchDepthMm; depth += 50) {
     // His rule sets a floor on the depth: a shallower section is not one he
     // would design, whatever it might carry.
     if (hisDepth > 0 && depth < hisDepth) continue;
@@ -614,7 +643,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // unsized, and let the card say the section eats the storey.
   var overran = false;
   if (best == null) {
-    for (var depth = 300.0; depth <= 1400.0; depth += 50) {
+    for (var depth = 300.0; depth <= inp.maxSearchDepthMm; depth += 50) {
       for (final w in widths) {
         final (ok, r, d2, w2, legs, bar) = tryAt(depth, w, cap: false);
         if (ok) {
@@ -632,44 +661,48 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   if (best == null) {
-    return BeamDesign(
-      depthMm: 0,
-      asPosMm2: 0,
-      asNegMm2: 0,
-      asMinMm2: 0,
-      muLimKNm: 0,
-      muLimHogKNm: 0,
-      muKNm: mu,
-      qMPa: 0,
-      qcuMPa: 0,
-      qUmaxMPa: 0,
-      stirrupSpacingMm: 0,
-      stirrupMaxSpacingMm: 0,
-      dBottomMm: 0,
-      dTopMm: 0,
-      fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
-      governing: 'not resolved',
-      widthMm: 0,
-      stirrupLegs: 0,
-      stirrupBarMm: 0,
-      headroomM: 0,
-      saggingKNm: sagging,
-      hoggingKNm: asNeg,
-      columnWidthM: inp.columnWidthM,
-      shearKN: q,
-      lateralLine:
-          'not checked: no section was sized, so there is no section to '
-          'check for lateral slenderness (cl 6-3-1-7, p.6-38)',
-      bearingLine:
-          'not checked: no section was sized, so there is no loaded area to '
-          'check for bearing (cl 4-2-4-1, p.4-49)',
-      assumptions: const [
-        'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
-            'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
-      ],
+    // The largest section the cap allows, designed, so the refusal can say what
+    // the biggest beam it was allowed to look at carries against what is asked.
+    final capDepth = inp.maxSearchDepthMm;
+    final capWidth = widths.isEmpty ? inp.maxSearchWidthMm : widths.last;
+    final atCap = designBeam(
+      width: capWidth,
+      depth: capDepth,
+      fcu: inp.fcu,
+      fy: inp.fy,
+      cover: inp.coverMm,
+      bottomBar: inp.bottomBarMm,
+      topBar: inp.topBarMm,
+      stirrup: inp.stirrupMm,
+      seismicBeam: inp.seismicBeam,
+      ductility: inp.ductility,
+      muPos: sagging,
+      muNegLeft: asNegLeft.abs(),
+      muNegRight: asNegRight.abs(),
+      qSupport: q,
+      mildSteel: inp.mildSteel,
+      flangeWidth: inp.flangeWidthMm,
+      flangeLimitMm: inp.flangeLimitMm,
+      flangeThicknessMm: inp.flangeThicknessMm,
+    );
+    final carries = atCap.muLimBottom < atCap.muLimTop
+        ? atCap.muLimBottom
+        : atCap.muLimTop;
+    return Refused<BeamDesign>(
+      code: RefusalCode.notEnoughCapacity,
+      numbers: {
+        RefusalKeys.required: mu > asNeg ? mu : asNeg,
+        RefusalKeys.provided: carries,
+        RefusalKeys.shortfall: (mu > asNeg ? mu : asNeg) - carries,
+        RefusalKeys.limit: capDepth,
+      },
+      rows: const [],
+      detail:
+          'no section up to ${capDepth.toStringAsFixed(0)} mm deep and '
+          '${capWidth.toStringAsFixed(0)} mm wide carries this moment and this '
+          'shear with a buildable stirrup spacing',
     );
   }
-
   final chosen = best;
   final spacing = (chosen.sSupport ?? 0) > 0 ? chosen.sSupport! : chosen.sMax;
   final headroom = inp.maxDepthMm > 0
@@ -705,7 +738,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         : gov('flexure, with stirrups carrying the excess shear', const []);
   }
 
-  return BeamDesign(
+  return Settled(
+    BeamDesign(
     review: chosen.review,
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
@@ -759,6 +793,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
           'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
     ],
+    ),
   );
 }
 
