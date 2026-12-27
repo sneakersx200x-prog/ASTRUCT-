@@ -5,6 +5,7 @@ import '../screens/dashboard_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../screens/projects_screen.dart';
+import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
 import '../widgets/save_banner.dart';
@@ -38,6 +39,8 @@ class AppShell extends StatelessWidget {
             ? const DashboardScreen()
             : app.navId == 'inputs'
             ? const InputsScreen()
+            : app.navId == 'slabs'
+            ? const SlabScreen()
             : PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );

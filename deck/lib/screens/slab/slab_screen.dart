@@ -173,7 +173,7 @@ class _SlabScreenState extends State<SlabScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(r.label, style: ts(context, size: 13)),
+                              Text(_arabicOnly(r.label), style: ts(context, size: 13)),
                               if (r.formula.isNotEmpty)
                                 Text(r.formula, style: ts(context, size: 10.5, color: t.faint)),
                             ],
@@ -183,8 +183,14 @@ class _SlabScreenState extends State<SlabScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: <Widget>[
-                            Text('${r.value} ${r.unit}'.trim(),
-                                style: ts(context, size: 14, weight: FontWeight.w600)),
+                            // The number and its unit are one thing: isolated
+                            // together, they read '115.0 mm'. Split by the RTL
+                            // paragraph they read as a unit with no number and
+                            // a number with no unit.
+                            Text(
+                              _pair(_valueText(r), r.unit),
+                              style: ts(context, size: 14, weight: FontWeight.w600),
+                            ),
                             if (r.state != Verification.definition)
                               Text(
                                 r.state.name.toUpperCase(),
@@ -201,6 +207,30 @@ class _SlabScreenState extends State<SlabScreen> {
       ],
     );
   }
+
+  /// The Arabic half of an engine label. The engine carries both languages in
+  /// one string; the screen is Arabic, so it prints one.
+  String _arabicOnly(String label) {
+    final List<String> parts = label.split('|');
+    if (parts.length < 2) return label.trim();
+    for (final String part in parts) {
+      if (RegExp(r'[\u0600-\u06FF]').hasMatch(part)) return part.trim();
+    }
+    return parts.first.trim();
+  }
+
+  /// A value that is the verdict word is not a value: the engine hands back its
+  /// own verdict in `value` on a few rows, and printing it there puts the same
+  /// word on the row twice. An em dash stands where a number should be.
+  String _valueText(Computed r) {
+    final String v = r.value.trim();
+    if (v.isEmpty) return '—';
+    if (v.toUpperCase() == r.state.name.toUpperCase()) return '—';
+    return v;
+  }
+
+  String _pair(String value, String unit) =>
+      '\u2066${value.isEmpty ? '' : value}${unit.isEmpty ? '' : ' $unit'}\u2069'.trim();
 
   Color? _stateColor(AppTokens t, Verification v) {
     switch (v) {
