@@ -126,7 +126,10 @@ void main() {
     expect(r.wkFlexureOnly / r.wMax, greaterThan(2.2));
   });
 
-  test('minimum and top steel, cl 6-7-1 and 6-7-1-3 (cells C237, C238)', () {
+  // cl. 6-7-1 has no numbered sub-clauses: its contents are five numbered
+  // items, and the two this test reads are items 3 and 5, p.6-69. The name used
+  // to cite 6-7-1-3, which is a clause number the print does not carry.
+  test('minimum and top steel, cl 6-7-1 items 3 and 5 (cells C237, C238)', () {
     expect(r.asMin, closeTo(2250, 1e-9));
     expect(r.asTop, closeTo(1500, 1e-9));
     expect(r.asProvidedPerM, greaterThan(r.asMin));
