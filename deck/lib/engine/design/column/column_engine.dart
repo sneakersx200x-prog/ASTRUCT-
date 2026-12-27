@@ -1762,7 +1762,71 @@ const Map<String, (double, double)> _strainCheck = {
 };
 
 /// The workbook's current state: 12 active locations, two groups each.
-ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
+/// A section the engineer chose, judged at the loads the model carries.
+///
+/// The engine designs: it grows the section until the rows pass, so a design's
+/// own rows all pass and a page of green says nothing. This is the other
+/// question, the one an engineer asks with a section already drawn: does this
+/// one hold? The section replaces the engine's on every group and the same rows
+/// are made on his numbers, so a capacity below its demand is a failure on that
+/// row and not a section the engine would have picked.
+class SectionCheck {
+  const SectionCheck({required this.design, this.refusal});
+
+  final ColumnsDesign design;
+
+  /// Set when the section cannot be built at all, and then there is nothing to
+  /// read off the rows: the cover and the bars do not fit inside it, so there
+  /// is no concrete section to compare anything against. The sentence carries
+  /// the three numbers, because "not computed" alone tells the engineer
+  /// nothing he can act on.
+  final String? refusal;
+
+  bool get buildable => refusal == null;
+
+  /// Every row of every active group, in the design's order.
+  List<ColumnGroupResult> get groups => design.groups;
+}
+
+/// The least a section can be and still hold one bar behind its cover, mm.
+double leastBuildableSectionMm(ColumnsConfig c) =>
+    2 * (c.coverMm + c.stirrupDiaMm) + c.barDiaMm;
+
+/// Judges [bMm] by [hMm] against the workbook's loads.
+///
+/// The refusal is a comparison of three numbers and not a threshold of taste:
+/// a section narrower than two covers, two stirrups and one bar has no room for
+/// a bar, so the engine's capacity at that section would be a number about
+/// concrete that is not there.
+SectionCheck checkSection({
+  required double bMm,
+  required double hMm,
+  ColumnsConfig config = const ColumnsConfig(),
+}) {
+  final double least = leastBuildableSectionMm(config);
+  if (bMm < least || hMm < least) {
+    return SectionCheck(
+      design: ColumnsDesign(config, const <ColumnLocation>[]),
+      refusal:
+          'the cover ${config.coverMm.toStringAsFixed(0)} mm and the bars need '
+          '${least.toStringAsFixed(0)} mm on each side, and the section is '
+          '${bMm.toStringAsFixed(0)} by ${hMm.toStringAsFixed(0)} mm',
+    );
+  }
+  final ColumnsDesign plain = workbookDesign(config);
+  final Map<String, double> overrides = <String, double>{};
+  for (final ColumnGroupResult g in plain.groups) {
+    if (!g.active) continue;
+    overrides['${g.code}:b'] = bMm;
+    overrides['${g.code}:h'] = hMm;
+  }
+  return SectionCheck(design: workbookDesign(config, overrides));
+}
+
+ColumnsDesign workbookDesign([
+  ColumnsConfig config = const ColumnsConfig(),
+  Map<String, double> overrides = const {},
+]) =>
     ColumnsDesign(config, [
       ColumnLocation(
         id: 1,
@@ -1860,7 +1924,7 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
         myKNm: 100.328672917,
         sourceCells: 'Calc!E151+Calc!D551',
       ),
-    ]);
+    ], overrides: overrides);
 
 /// The columns the app designs on its own, from its own model.
 ///
