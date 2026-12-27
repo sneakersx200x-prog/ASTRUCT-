@@ -259,7 +259,7 @@ class _ToolsHeader extends StatelessWidget {
           children: [
             IconButton(
               onPressed: () => Navigator.of(context).maybePop(),
-              icon: Icon(Icons.chevron_left, size: 18, color: p.ink),
+              icon: Icon(Icons.arrow_back, size: 17, color: p.ink),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
               tooltip: tr('Back'),

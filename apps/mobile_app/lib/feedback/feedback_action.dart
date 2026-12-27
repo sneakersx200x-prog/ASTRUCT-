@@ -35,7 +35,13 @@ class FeedbackAction extends StatelessWidget {
     final ar = AppState.instance.language == 'ar';
     return IconButton(
       tooltip: ar ? 'بلغ عن مشكلة' : 'Report a problem',
-      icon: const Icon(Icons.flag_outlined, size: 13),
+      // The outlined flag at 13 px is a pole and a hairline: in the bar it read
+      // as a cut shape rather than an icon. Filled, at 14, and on the same
+      // 24x28 box as the controls beside it - the default 48x48 padding was
+      // also what made the group too wide for the row and scaled it down.
+      icon: const Icon(Icons.flag_rounded, size: 14),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 24, minHeight: 28),
       onPressed: () => showFeedbackSheet(
         context,
         screen: screen,

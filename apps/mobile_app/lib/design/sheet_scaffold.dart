@@ -438,13 +438,14 @@ class SheetTopBar extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Icon(
-                    Icons.chevron_left,
-                    size: 18,
-                    color: context.palette.muted,
-                  ),
+                // A chevron pinned to ltr points left in an Arabic bar, which
+                // is the direction of going forward. arrow_back mirrors with
+                // the text direction, so it points right in Arabic - the way
+                // back actually goes here - and left in English.
+                icon: Icon(
+                  Icons.arrow_back,
+                  size: 17,
+                  color: context.palette.muted,
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
