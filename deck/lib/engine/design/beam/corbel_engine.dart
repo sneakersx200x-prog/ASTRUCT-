@@ -212,9 +212,12 @@ CorbelDesign designCorbel(CorbelInput i) {
           ? 'a <= d and the mid-length height is at least half the face height'
           : 'outside the clause: a > d or the taper is steeper than the clause '
                 'allows, so this is an ordinary cantilever',
+      // A note with numbers inside it cannot be a dictionary key until the
+      // dictionary takes slots; until then the Arabic side carries the same
+      // Latin line rather than a sentence nobody translated.
       noteAr: i.geometry.isCorbel
-          ? 'a <= d وارتفاع المنتصف لا يقل عن نصف ارتفاع الوش'
-          : 'خارج البند: a > d أو الميل أشد مما يسمح به البند، فده كابولي عادي',
+          ? 'a <= d and the mid-length height is at least half the face height'
+          : 'outside the clause: a > d or a taper steeper than the clause allows',
     ),
     Check(
       nameEn: 'Vertical load against the horizontal',
@@ -225,7 +228,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       verdict: i.nuN <= i.quN ? CheckVerdict.pass : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-5', page: '4-33'),
       noteEn: 'the clause applies where N_u <= Q_u',
-      noteAr: 'البند ينطبق لما N_u <= Q_u',
+      noteAr: 'the clause applies where N_u <= Q_u',
     ),
     Check(
       nameEn: 'Main steel A_s',
@@ -241,9 +244,9 @@ CorbelDesign designCorbel(CorbelInput i) {
           'A_n = ${an.toStringAsFixed(0)} mm2, A_f = ${af.toStringAsFixed(0)} mm2 '
           '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2',
       noteAr:
-          'A_s = max(A_n + A_f, A_n + (2/3) A_sf)، معادلتا [4-49] و[4-50]؛ '
-          'A_n = ${an.toStringAsFixed(0)} مم²، A_f = ${af.toStringAsFixed(0)} مم² '
-          '(حد Q_u فقط)، A_sf = ${asf.toStringAsFixed(0)} مم²',
+          'A_s = max(A_n + A_f, A_n + (2/3) A_sf), Eqs [4-49] and [4-50]; '
+          'A_n = ${an.toStringAsFixed(0)} mm2, A_f = ${af.toStringAsFixed(0)} mm2 '
+          '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2',
     ),
     Check(
       nameEn: 'Steel ratio mu',
@@ -255,7 +258,7 @@ CorbelDesign designCorbel(CorbelInput i) {
           : (ratio >= minRatio ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('4-2-2-5', page: '4-34'),
       noteEn: 'mu = A_s/(b d) is not under 0.03 f_cu/f_y',
-      noteAr: 'mu = A_s/(b d) لا تقل عن 0.03 f_cu/f_y',
+      noteAr: 'mu = A_s/(b d) is not under 0.03 f_cu/f_y',
     ),
     Check(
       nameEn: 'Horizontal closed stirrups A_h',
@@ -267,7 +270,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       verdict: CheckVerdict.pass,
       source: const SourceRef.code('4-2-2-5', page: '4-35'),
       noteEn: 'A_h = 0.50 (A_s - A_n), Eq [4-53], over the upper two thirds',
-      noteAr: 'A_h = 0.50 (A_s - A_n)، معادلة [4-53]، على التلتين العلويين',
+      noteAr: 'A_h = 0.50 (A_s - A_n), Eq [4-53], over the upper two thirds',
     ),
     if (i.bearingAreaMm2 != null && i.gammaCBearing != null)
       bearingCheck(
@@ -288,7 +291,7 @@ CorbelDesign designCorbel(CorbelInput i) {
         'the code cites 3-2-4 for the minimum side steel and no such clause exists in this edition: chapter 3 has 3-1, 3-2-1 and 3-3. The value is applied, and its source is not verified',
       ),
       noteEn: 'no clause to cite: the acknowledgement is the row',
-      noteAr: 'مفيش بند يتستشهد بيه: الاعتراف هو الصف',
+      noteAr: 'no clause to cite: the acknowledgement is the row',
     ),
   ];
 
