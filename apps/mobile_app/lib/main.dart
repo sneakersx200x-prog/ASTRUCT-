@@ -18,6 +18,7 @@ import 'design/results_board.dart';
 import 'results_board_feed.dart';
 import 'materials/project_materials.dart';
 import 'design/dashboard_screen.dart';
+import 'design/project_model.dart';
 import 'plan_editor/plan_doc.dart';
 import 'footing_engine.dart';
 import 'building_model.dart';
@@ -321,7 +322,19 @@ Widget _dashboard() {
   if (cached != null) return cached;
 
   final model = _dashModel();
-  final design = footingsForModel(model, config: sampleFootingsConfig).results;
+  // The project's own soil, not the sample's. The card used to size its pads on
+  // sampleFootingsConfig - qAllow 250 written into the code - whatever the
+  // project's own report said, so its concrete belonged to another building.
+  // When the project holds no soil there is no footing design at all, and the
+  // card says so rather than printing the sample's numbers or a zero.
+  final footingDesign = footingsForModel(
+    covers: coverInputsFromAppState(),
+    model,
+    config: footingsConfigFromAppState(),
+    lateralCases: AppState.instance.lateralCasesForFrame,
+  );
+  final design = footingDesign.results;
+  final soilMissing = footingDesign.refusal != null;
   double sum(double Function(FootingResult) of) =>
       design.fold(0.0, (a, r) => a + of(r));
   // One source for each quantity, and the total is the parts: the card used to
@@ -344,10 +357,18 @@ Widget _dashboard() {
     bill: bill,
   );
   final widget = DashboardScreen(
-    concreteM3: quantities.concreteM3,
-    steelKg: quantities.steelKg,
+    // Not zero and not the sample's: nothing is computed without the project's
+    // own soil, and the note under the cards says which input is missing.
+    concreteM3: soilMissing ? null : quantities.concreteM3,
+    steelKg: soilMissing ? null : quantities.steelKg,
     formworkM2: sum((r) => r.formworkM2),
     footings: design.length,
+    quantitiesNote: soilMissing
+        ? tr(
+            'the project\'s soil is not entered, so no footing is designed: '
+            'the footings\' steel and concrete are not computed',
+          )
+        : null,
     checks: _dashChecks(design),
     // The twelve families the board can feed, and the three this screen
     // actually calls today. Printed together: a board showing one family's rows
@@ -460,7 +481,14 @@ class _BuildFailure extends StatelessWidget {
 /// The one building the dashboard describes: the cards, the checks and the
 /// plan all read this, so a number on one panel cannot belong to a different
 /// building from the drawing beside it.
-BuildingModel _dashModel() => BuildingModel();
+/// The building the card is about: the project's own, never the code's default.
+///
+/// `BuildingModel()` is a villa of [5, 5, 5] by [6, 6] with the reference load
+/// model, and this screen printed its floors, its width, its depth, its footing
+/// count and its concrete as the open project's. The schedule page reads the
+/// project through `projectModelForScreen`, so the two screens were pricing two
+/// different buildings.
+BuildingModel _dashModel() => projectModelForScreen();
 
 /// The same model drawn as a plan: a column at every grid intersection and a
 /// wall along every grid line, taken from the model's own spans rather than

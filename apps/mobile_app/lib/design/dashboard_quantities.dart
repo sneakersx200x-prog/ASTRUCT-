@@ -79,15 +79,12 @@ DashboardQuantities dashboardQuantities({
     addPart('Waste 8%', bill.wasteKg);
   }
 
-  // The footings are elements of the building too. They used to be the whole
-  // total on their own; here they are one part beside the others, which is what
-  // they are. A footing schedule is an element like the rest, so when the
-  // element list already carries its bars the design's own figure would count
-  // the same steel a second time: the part is added only when nothing named it.
-  final footingSteel = footings.fold<double>(0, (a, r) => a + r.kgTotal);
-  if (footingSteel > 0 && !steel.containsKey('Footing')) {
-    steel['Footing'] = (steel['Footing'] ?? 0) + footingSteel;
-  }
+  // The footings are not added here. A footing is an element like any other,
+  // and the element list already carries one schedule per pad with its bars
+  // counted, so `footings` in this function is not a second source of steel: it
+  // is the source of the pads' concrete, which the element rows do not carry.
+  // Adding its kgTotal as well counted every pad twice, and a guard on top of
+  // that would be a promise about a case that cannot happen.
 
   final concrete = <String, double>{};
   final footingConcrete = footings.fold<double>(0, (a, r) => a + r.concreteM3);

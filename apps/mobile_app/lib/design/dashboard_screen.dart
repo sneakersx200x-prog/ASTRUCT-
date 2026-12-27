@@ -34,10 +34,15 @@ class DashboardScreen extends StatefulWidget {
     required this.steelByElement,
     required this.concreteByElement,
     required this.materials,
+    this.quantitiesNote,
   });
 
-  final double concreteM3;
-  final double steelKg;
+  // Null when the project holds nothing to compute them from - no soil report,
+  // so no footing is designed and the footings' steel and concrete do not exist.
+  // A card that prints 0 for that is a lie, and a card that prints the sample's
+  // numbers is someone else's building.
+  final double? concreteM3;
+  final double? steelKg;
   final double formworkM2;
   final int footings;
   final List<BoardCheck> checks;
@@ -68,6 +73,10 @@ class DashboardScreen extends StatefulWidget {
   /// sheet's own arithmetic. When an input is missing the card names it instead
   /// of printing a zero that was never computed.
   final ProjectMaterials materials;
+
+  /// What the two quantity cards say under their numbers, when the caller has
+  /// something to say about them. Defaults to the count the cards used to print.
+  final String? quantitiesNote;
 
   /// The dashboard is the app's home screen. The flag stays as an escape
   /// hatch to the old module grid - `--dart-define=DASHBOARD_ONLY=false` - and
@@ -122,7 +131,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final steelByElement = widget.steelByElement;
     final concreteByElement = widget.concreteByElement;
     final materials = widget.materials;
-    final note = '$footings footings, from the engine';
+    final note = widget.quantitiesNote ?? '$footings footings, from the engine';
     final cards = <Widget>[
       // The six cards his page carries, in its order. Four of them have no
       // engine behind them yet, and they say so in place instead of holding
@@ -134,9 +143,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         icon: Icons.view_in_ar_outlined,
         value: concreteM3,
         parts: [for (final e in concreteByElement.values) e],
-        secondary: footings > 0
+        secondary: footings > 0 && concreteM3 != null
             ? trf('{0} m³ per footing', [
-                ltrIsolate((concreteM3 / footings).toStringAsFixed(2)),
+                ltrIsolate((concreteM3! / footings).toStringAsFixed(2)),
               ])
             : null,
         unit: 'm³',
@@ -148,9 +157,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         icon: Icons.blur_on_outlined,
         value: steelKg,
         parts: [for (final e in steelByElement.values) e],
-        secondary: concreteM3 > 0
+        secondary: (concreteM3 ?? 0) > 0 && steelKg != null
             ? trf('{0} kg / m³ concrete', [
-                ltrIsolate((steelKg / concreteM3).toStringAsFixed(1)),
+                ltrIsolate((steelKg! / concreteM3!).toStringAsFixed(1)),
               ])
             : null,
         unit: 'kg',
