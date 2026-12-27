@@ -95,6 +95,14 @@ print the number** — the value sits with table 2-8, which is the next page and
 is not read yet. E_s is therefore still not a source the code has given us, and
 the crack-width chain stops there until it is.
 
+**Table 2-8, printed 17-2 (PDF 45), read: it is not there either.** It lists the
+grades and their minimum yield and elongation (B400C-R 400, B500C-R 500,
+B600C-R 600, B700C-R 700; B350DWR 350 through B700D-R 700), and table 2-9 gives
+bar bend diameters. Neither prints a modulus. So chapter 2 defines the steel's
+modulus and never gives its number: the value belongs to a chapter that uses
+it, and the next place to look is chapter 4's design assumptions or chapter 6's
+analysis, not the materials chapter.
+
 This is the number the crack-width row has been refusing for: 4-3-2 needs the
 steel stress in the cracked section, that needs E_c, and E_c had no source.
 For f_cu = 25, E_c = 4400 × 5 = **22000 N/mm²**. Nothing here is a default -
