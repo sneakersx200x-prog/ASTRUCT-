@@ -18,6 +18,53 @@ void main() {
     store = ProjectStore(root: tmp);
   });
 
+  // The debounce is production behaviour and it stays: a keystroke writes the
+  // project a moment later, by itself, with nobody cancelling anything. The
+  // widget tests call cancelPendingSave() because a widget test ends before the
+  // timer fires, not because the timer is wrong. This is the line that says so,
+  // and it fails if anyone ever "fixes" the pending timer by removing the
+  // debounce from the store.
+  //
+  // The debounce is shortened here, not removed: 400 ms of real waiting in a
+  // suite adds up and is a timing bet. FakeAsync cannot run this test - the
+  // write is real file I/O, and a future outside the fake zone never completes -
+  // so the window is made short instead of the clock made fake.
+  test('the debounce writes the project by itself, with nobody flushing',
+      () async {
+    final p = await store.create('debounce', sourceBuild: 'build311');
+    p.setValue('slab', 'fcu', 42.0);
+    final file = File('${tmp.path}/${p.fileName}');
+
+    Future<Object?> fcuOnDisk() async {
+      final written =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final slab =
+          (written['modules'] as Map<String, dynamic>)['slab']
+              as Map<String, dynamic>?;
+      return slab?['fcu'];
+    }
+
+    store.saveSoon(p, after: const Duration(milliseconds: 40));
+    // Nothing on disk yet: waiting is the whole point of a debounce. The file
+    // exists already - create() wrote it - so the measurement is the value in
+    // it, not whether it is there.
+    expect(
+      await fcuOnDisk(),
+      isNot(42.0),
+      reason: 'the write happened at once, before the debounce waited',
+    );
+
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+
+    // The save happened, and nobody asked for it: no flush(), no cancel.
+    expect(
+      await fcuOnDisk(),
+      42.0,
+      reason: 'the debounce never fired',
+    );
+  });
+
+
   tearDown(() async {
     store.dispose();
     if (await tmp.exists()) await tmp.delete(recursive: true);
