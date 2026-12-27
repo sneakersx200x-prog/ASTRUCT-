@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../input/project/element_fields.dart';
+import '../../input/tools/foundation_steel.dart';
 import '../../input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
@@ -194,7 +195,8 @@ class PileCapInput {
   /// 400 mm or the smaller column dimension, whichever is larger. It is not
   /// 250 mm: a check against 250 passes a cap the code refuses, and the
   /// default cap here is thinner than the code's floor.
-  double get minThicknessMm => math.max(400, math.min(columnXMm, columnYMm));
+  double get minThicknessMm =>
+      math.max(kPileCapMinThicknessMm, math.min(columnXMm, columnYMm));
 }
 
 /// One row of his diameter-selection table, C277 to C280: every diameter in
@@ -388,15 +390,18 @@ class PileCapDesign {
         i.gammaC /
         1e6;
 
-    // Minimum steel, cl 6-7-1: 0.15 percent at fcu 30, rising to 0.18 at
-    // 40, and never less than 5 phi 12 per metre.
-    rhoMin = i.fy! <= 350
-        ? 0.0025
-        : (i.fcu! <= 30
-              ? 0.0015
-              : (i.fcu! >= 40 ? 0.0018 : 0.0015 + (i.fcu! - 30) / 10 * 0.0003));
+    // Minimum steel, cl 6-7-1 item 2 on printed p.6-69: 0.25 percent for mild
+    // steel, and for deformed steel 0.15 at fcu 30 rising on the clause's own
+    // straight line to 0.18 at 40, and never less than five 12 mm bars per
+    // metre. The figures and the line live in foundation_steel.dart, named,
+    // because they were four literals here and a literal is not a clause.
+    rhoMin = foundationSteelRatio(fcu: i.fcu!, deformed: !(i.fy! <= 350));
     asMinPerM = rhoMin * 1000 * i.thicknessMm;
-    stripMinPerM = 5 * 113.1;
+    stripMinPerM = kFoundationStripMinBarsPerMetre *
+        3.14159265358979 *
+        kFoundationStripMinBarMm *
+        kFoundationStripMinBarMm /
+        4;
     asMinPerMetre = math.max(asMinPerM, stripMinPerM);
 
     // Crack requirement, his C265 and C267, and the diameter the cap adopts.
@@ -404,8 +409,17 @@ class PileCapDesign {
     asCrackY = _asForCrack(momentY);
     asRequiredX = math.max(asX, asCrackX);
     asRequiredY = math.max(asY, asCrackY);
-    barsX = (asRequiredX / _barArea(i.bottomBarMm)).ceil();
-    barsY = (asRequiredY / _barArea(i.bottomBarMm)).ceil();
+    // A cap whose moment is past its capacity has no area to divide: the
+    // flexure row says so with an infinite demand, and asking a bar count of it
+    // threw before the row could print. No bars is the honest count when there
+    // is no section to put them in, and the row that matters is the one that
+    // failed.
+    barsX = asRequiredX.isFinite
+        ? (asRequiredX / _barArea(i.bottomBarMm)).ceil()
+        : 0;
+    barsY = asRequiredY.isFinite
+        ? (asRequiredY / _barArea(i.bottomBarMm)).ceil()
+        : 0;
     spacingX = barsX <= 1 ? 0 : (i.widthMm - 2 * i.coverMm) / (barsX - 1);
     spacingY = barsY <= 1 ? 0 : (i.lengthMm - 2 * i.coverMm) / (barsY - 1);
     asProvidedX = barsX * _barArea(i.bottomBarMm);
@@ -481,7 +495,7 @@ class PileCapDesign {
     // temperature steel. The area is the clause's; the diameter is chosen from
     // it at the largest spacing that still provides it, so no bar size is
     // assumed.
-    asTopPerMetre = 0.0010 * 1000 * i.thicknessMm;
+    asTopPerMetre = kFoundationShrinkageSteel * 1000 * i.thicknessMm;
     topBarMmChosen = i.topBarMm ?? _chooseTopBar(asTopPerMetre);
     topSpacingMm = _topSpacing(asTopPerMetre, topBarMmChosen, i.widthMm);
     // The count is still the sheet's own 39 bars each way, and it is not
@@ -968,17 +982,32 @@ PileCapResult? designPileCap(PileCapInput input) {
 
   // His C271: the crack width this cap would have had if it were sized on the
   // flexure alone, which is the reason the crack check governs the bar size.
-  final flexBars = (d.asX / barArea(input.bottomBarMm)).ceil();
+  //
+  // A cap whose moment is past its own capacity has no flexural area at all -
+  // the row says so with an infinite demand - and asking a bar count of it used
+  // to throw before any row could print. No bars is the honest count, and the
+  // crack width of a section with no steel is not a number to compare: it is
+  // infinite, and the row fails on it rather than the engine crashing.
+  final bool hasFlexuralSection = d.asX.isFinite;
+  final flexBars = hasFlexuralSection
+      ? (d.asX / barArea(input.bottomBarMm)).ceil()
+      : 0;
   final flexProvided = flexBars * barArea(input.bottomBarMm);
-  final flexPerM = flexProvided / input.lengthMm * 1000;
-  final flexRhoTerm = 0.1 * input.bottomBarMm / (flexPerM / d.aCef);
-  final wkFlexureOnly =
-      1.7 *
-      (50 + flexRhoTerm) *
-      ((d.momentService * 1e6) / (flexProvided * 0.9 * d.flexureDepth)) /
-      200000;
+  final flexPerM = flexProvided > 0
+      ? flexProvided / input.lengthMm * 1000
+      : 0.0;
+  final flexRhoTerm = flexPerM > 0
+      ? 0.1 * input.bottomBarMm / (flexPerM / d.aCef)
+      : 0.0;
+  final wkFlexureOnly = flexProvided > 0
+      ? 1.7 *
+            (50 + flexRhoTerm) *
+            ((d.momentService * 1e6) /
+                (flexProvided * 0.9 * d.flexureDepth)) /
+            200000
+      : double.infinity;
 
-  final asTop = 0.0010 * 1000 * input.thicknessMm;
+  final asTop = kFoundationShrinkageSteel * 1000 * input.thicknessMm;
 
   CapCheck check(
     String name,
@@ -1201,14 +1230,14 @@ PileCapResult? designPileCap(PileCapInput input) {
         note: 'cl 4-2-4-1 with the factor of 2.',
       ),
       check(
-        'الربط ANCHORAGE',
+        tr('ANCHORAGE'),
         d.ldAdopted,
         d.availableAnchorage,
         'mm',
         note: 'L_d against the length from the column face to the cap edge less the cover.',
       ),
-      const CapCheck(
-        name: 'الشديلة STRUT AND TIE',
+      CapCheck(
+        name: tr('STRUT AND TIE'),
         verdict: CapVerdict.notComputed,
         unit: '-',
         // cl 6-7-2-4 (printed p.6-73): the pile cap is designed by the strut
@@ -1221,11 +1250,46 @@ PileCapResult? designPileCap(PileCapInput input) {
         note: 'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
       ),
       check(
-        'تباعد الخوازيق PILE SPACING',
+        tr('PILE SPACING'),
         input.pileDiameterMm * 3,
         d.minSpacing,
         'mm',
         note: '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.',
+      ),
+      // cl 6-7-1 item 2, printed p.6-69: the least tensile steel, against what
+      // the bottom of this cap actually carries. The minimum is the larger of
+      // the clause's percentage and its five-bar floor, and which of the two
+      // governs is on the row: a reader comparing a number has to know what he
+      // is comparing against.
+      check(
+        tr('MINIMUM TENSILE STEEL'),
+        d.asMinPerMetre,
+        flexPerM,
+        'mm2/m',
+        note: trf(
+          'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against '
+          'the bottom steel this cap carries: {0} percent of Ac governs here, '
+          'and the five 12 mm bars per metre floor {1}.',
+          [
+            (d.rhoMin * 100).toStringAsFixed(3),
+            d.asMinPerM >= d.stripMinPerM
+                ? 'is under it'
+                : 'is the larger of the two',
+          ],
+        ),
+      ),
+      // cl 6-7-1 item 5, printed p.6-69: a pile cap is at least 400 mm thick and
+      // never less than the smaller column dimension. The engine sized on this
+      // floor and never said on the row whether the cap it designed met it.
+      check(
+        tr('MINIMUM THICKNESS'),
+        input.minThicknessMm,
+        input.thicknessMm,
+        'mm',
+        note: tr(
+          'cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column '
+          'dimension, whichever is larger, against the thickness designed.',
+        ),
       ),
     ],
   );

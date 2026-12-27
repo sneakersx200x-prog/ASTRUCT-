@@ -151,9 +151,6 @@ lib/engine/design/foundation/footing_engine.dart	'compression and the 40 phi flo
 lib/engine/design/foundation/footing_engine.dart	FootingType.corner => 'ركني',
 lib/engine/design/foundation/footing_engine.dart	FootingType.edge => 'طرفي',
 lib/engine/design/foundation/footing_engine.dart	FootingType.interior => 'داخلي',
-lib/engine/design/foundation/pile_cap_engine.dart	'الربط ANCHORAGE',
-lib/engine/design/foundation/pile_cap_engine.dart	'تباعد الخوازيق PILE SPACING',
-lib/engine/design/foundation/pile_cap_engine.dart	name: 'الشديلة STRUT AND TIE',
 lib/engine/design/frame/beam_model.dart	if (!(s > 0)) return 'طول البحر لازم يكون أكبر من صفر.';
 lib/engine/design/frame/beam_model.dart	if (spans.isEmpty) return 'مفيش بحر. ارسم بحر واحد على الأقل.';
 lib/engine/design/frame/beam_model.dart	if (supportCount == 0) return 'مفيش ركيزة. الكمرة مش ثابتة.';

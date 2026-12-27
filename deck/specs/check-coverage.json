@@ -84,14 +84,16 @@
       "clear_spacing": "CLEAR SPACING",
       "crack_width": "CRACK WIDTH",
       "bearing": "BEARING",
-      "anchorage": "الربط ANCHORAGE",
-      "strut_and_tie": "الشديلة STRUT AND TIE",
-      "pile_spacing": "تباعد الخوازيق PILE SPACING"
+      "anchorage": "ANCHORAGE",
+      "strut_and_tie": "STRUT AND TIE",
+      "pile_spacing": "PILE SPACING",
+      "steel_min": "MINIMUM TENSILE STEEL"
     },
-    "unpaired": [
-      "steel_min"
-    ],
-    "note": "the engine emits these three rows with both languages in one string, so the name it prints is the same in either page language; the spec supplies the two names the row should carry"
+    "unpaired": [],
+    "note": "the four bilingual names now go through tr(); MINIMUM THICKNESS is a check the deck makes that ar6 did not (cl 6-7-1 item 5, p.6-69), so it is recorded as an extra rather than added to the 114",
+    "extra": [
+      "MINIMUM THICKNESS"
+    ]
   },
   "combined_footings": {
     "engine": "lib/engine/design/foundation/combined_footing_engine.dart",

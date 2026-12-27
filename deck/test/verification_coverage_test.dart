@@ -116,7 +116,12 @@ void main() {
       final Set<String> emitted = cap.checks
           .map((CapCheck c) => c.name)
           .toSet();
-      final Set<String> expected = capPaired.values.cast<String>().toSet();
+      final Set<String> expected = <String>{
+        ...capPaired.values.cast<String>(),
+        ...((coverage['pile_caps'] as Map<String, dynamic>)['extra']
+                as List<dynamic>)
+            .cast<String>(),
+      };
       expect(emitted.difference(expected), isEmpty, reason: 'emitted, not in the spec');
       expect(expected.difference(emitted), isEmpty, reason: 'in the spec, not emitted');
       expect(emitted, expected);
@@ -165,21 +170,20 @@ void main() {
       }
     });
 
-    test('the rows it does not emit are named as gaps, with the reason', () {
-      final List<String> unpaired =
-          ((coverage['pile_caps'] as Map<String, dynamic>)['unpaired']
-                  as List<dynamic>)
-              .cast<String>();
-      expect(unpaired, isNotEmpty);
-      for (final String id in unpaired) {
-        final Map<String, dynamic> spec = rows.firstWhere(
-          (Map<String, dynamic> r) =>
-              r['element'] == 'pile_caps' && r['id'] == id,
-        );
-        // A gap is a row with a clause and a name: it is missing from the
-        // engine, not from the code.
-        expect(spec['clause'], isNotEmpty, reason: id);
-        expect(spec['nameAr'], isNotEmpty, reason: id);
+    test('it has no gaps left, and the row it makes that the spec did not is '
+        'recorded as an extra', () {
+      final Map<String, dynamic> c = coverage['pile_caps'] as Map<String, dynamic>;
+      expect((c['unpaired'] as List<dynamic>), isEmpty);
+      final List<String> extra =
+          ((c['extra'] as List<dynamic>?) ?? <dynamic>[]).cast<String>();
+      expect(extra, isNotEmpty);
+      for (final String name in extra) {
+        // An extra is a check the deck makes; the 114 are ar6's inventory, so an
+        // addition is recorded rather than folded into the count.
+        expect(name, isNotEmpty);
+        expect(rows.any((Map<String, dynamic> r) =>
+            r['element'] == 'pile_caps' && r['nameEn'] == name), isFalse,
+            reason: '$name is in the spec, so it is not an extra');
       }
     });
   });
@@ -195,18 +199,17 @@ void main() {
           .length;
       if (paired.length == total && total > 0) wired.add(e.key);
     }
-    // The pile cap is the first element whose rows are all backed by its own
-    // engine: 13 of its 14 rows are emitted, and the fourteenth is named as a
-    // gap. These numbers are what a report quotes, and they change only with a
-    // pairing, never with a sentence.
-    expect(wired, isEmpty, reason: 'no element is complete: the pile cap is 13/14');
+    // The pile cap is the first element whose every row is backed by its own
+    // engine, and the only one so far. These numbers are what a report quotes,
+    // and they change only with a pairing, never with a sentence.
+    expect(wired, <String>['pile_caps']);
     final int pairedRows = coverage.values
         .map((dynamic c) =>
             ((c as Map<String, dynamic>)['paired'] as Map<String, dynamic>?)
                 ?.length ??
             0)
         .fold<int>(0, (int a, int b) => a + b);
-    expect(pairedRows, 13);
+    expect(pairedRows, 14);
     expect(rows.length, 114);
   });
 }

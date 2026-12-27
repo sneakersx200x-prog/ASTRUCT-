@@ -1554,6 +1554,11 @@ const Map<String, String> _ar = {
   'The cap screen, its card and its checks': 'شاشة القاعدة، كرتها وفحوصاتها',
   'Pile caps designed': 'قواعد خازوقية مصممة',
   'STRUT AND TIE': 'الشديلة',
+  'PILE SPACING': 'تباعد الخوازيق',
+  'MINIMUM TENSILE STEEL': 'الحد الأدنى لتسليح الشد',
+  'MINIMUM THICKNESS': 'الحد الأدنى للسماكة',
+  'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against the bottom steel this cap carries: {0} percent of Ac governs here, and the five 12 mm bars per metre floor {1}.': 'أقل تسليح شد في البند 6-7-1 بند 2 (ص.6-69) مقابل حديد القاع اللي الكاب شايله: نسبة {0} في المية من Ac هي الحاكمة هنا، وحد الخمس أسياخ 12 مم في المتر {1}.',
+  'cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column dimension, whichever is larger, against the thickness designed.': 'البند 6-7-1 بند 5 (ص.6-69): 400 مم أو أصغر بعد للعمود، أيهما أكبر، مقابل السماكة المصممة.',
   'ANCHORAGE': 'الربط',
   'the cap is not designed: f_cu and f_y are the project\'s grades and neither is entered':
       'القاعدة مش متصممة: f_cu وf_y هما درجات المشروع ومفيش ولا واحد منهم مدخل',
