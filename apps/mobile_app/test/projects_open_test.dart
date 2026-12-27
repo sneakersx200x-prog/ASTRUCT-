@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
-import 'package:astruct/design/app_bottom_bar.dart';
+import 'package:astruct/design/deck_shell.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
@@ -22,8 +22,8 @@ import 'support/memory_store.dart';
 /// The Projects item on the bar, and only that one: the home screen prints the
 /// word as a heading too.
 final _barProjects = find.descendant(
-  of: find.byType(AppBottomBar),
-  matching: find.text('Projects'),
+  of: find.byType(DeckBottomBar),
+  matching: find.text(DeckPlace.project.en),
 );
 
 void main() {

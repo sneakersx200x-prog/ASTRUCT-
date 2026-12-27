@@ -757,6 +757,17 @@ const Map<String, String> _ar = {
   'Projects': 'المشاريع',
   'Tools': 'الأدوات',
   'Settings': 'الإعدادات',
+  'Design and takeoff': 'تصميم وحصر',
+  'Help': 'المساعدة',
+  'There is no help page in this build yet. The guide screens are reached from each module.':
+      'مفيش صفحة مساعدة في النسخة دي لسه. الأدلة بتتفتح من كل موديول.',
+  'Notifications': 'الإشعارات',
+  'Nothing to show. This build does not raise notifications yet.':
+      'مفيش حاجة تتعرض. النسخة دي مش بتبعت إشعارات لسه.',
+  'Design code': 'كود التصميم',
+  'ECP 203 / 201 - preliminary, not an execution approval.':
+      'ECP 203 / 201 — أولي، مش اعتماد تنفيذ.',
+
   'About': 'عن التطبيق',
   'Inputs': 'المدخلات',
   'Columns': 'الأعمدة',

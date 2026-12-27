@@ -236,7 +236,7 @@ class _HomePremiumState extends State<HomePremium> {
     // this screen, unchanged - the frame moves, the app does not.
     return DeckShell(
       title: tr('Modules'),
-      subtitle: projectName ?? AppState.instance.projectName,
+      subtitle: tr('Design and takeoff'),
       current: DeckPlace.modules,
       arabic: AppState.instance.language == 'ar',
       onTheme: () {

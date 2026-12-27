@@ -274,6 +274,7 @@ class DeckBottomBar extends StatelessWidget {
               for (final DeckPlace place in DeckPlace.values)
                 Expanded(
                   child: _BottomTile(
+                    key: ValueKey<String>('bar-${place.name}'),
                     place: place,
                     label: arabic ? place.ar : place.en,
                     selected: place == current,
@@ -290,6 +291,7 @@ class DeckBottomBar extends StatelessWidget {
 
 class _BottomTile extends StatelessWidget {
   const _BottomTile({
+    super.key,
     required this.place,
     required this.label,
     required this.selected,
