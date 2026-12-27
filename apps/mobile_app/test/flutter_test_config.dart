@@ -201,7 +201,13 @@ class BlankGuard extends GoldenFileComparator {
       '${(picture.inkShare * 100).toStringAsFixed(1)}% is anything else. '
       'A picture that is one colour is an asset that never decoded or a screen '
       'that never painted, not a master: check the images the screen draws '
-      '(precache after the first pump, and the asset names it actually uses).',
+      '(precache after the first pump, and the asset names it actually uses). '
+      'Two different faults wear this face and they are not the same fault: a '
+      'screen that paints nothing because the CODE is broken, and a run whose '
+      'app fonts never loaded because the ENVIRONMENT is missing them. This '
+      'frame cannot tell them apart, so do not read it as either on its own: '
+      'load the fonts (loadAppFonts) and run the file again before believing '
+      'it, and believe CI over a machine without them.',
     );
   }
 }
