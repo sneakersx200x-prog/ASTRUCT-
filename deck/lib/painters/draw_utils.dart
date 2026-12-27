@@ -2,6 +2,32 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// The direction a run of text is laid out in: right to left when its first
+/// strong character is Arabic, left to right otherwise.
+///
+/// Every painter in this folder used to force [TextDirection.ltr], which is
+/// right for `Ø16 @ 200` and wrong for a word in Arabic: the glyphs of a shaped
+/// Arabic word were placed left to right, so the word printed backwards and a
+/// sentence printed in the reverse order of its words. The direction belongs to
+/// the text, not to the drawing.
+TextDirection directionOf(String text) {
+  for (final r in text.runes) {
+    if (_isArabic(r)) return TextDirection.rtl;
+    if (_isLatin(r)) return TextDirection.ltr;
+  }
+  return TextDirection.ltr;
+}
+
+bool _isArabic(int r) =>
+    (r >= 0x0600 && r <= 0x06FF) || // Arabic
+    (r >= 0x0750 && r <= 0x077F) || // Arabic supplement
+    (r >= 0x08A0 && r <= 0x08FF) || // Arabic extended-A
+    (r >= 0xFB50 && r <= 0xFDFF) || // presentation forms A
+    (r >= 0xFE70 && r <= 0xFEFF); // presentation forms B
+
+bool _isLatin(int r) =>
+    (r >= 0x41 && r <= 0x5A) || (r >= 0x61 && r <= 0x7A);
+
 /// Draws single-line text anchored at [anchor]. [align] says which point of the
 /// text box sits on the anchor: Alignment.center = centred, centerLeft = text
 /// starts at the anchor, centerRight = text ends at the anchor.
@@ -15,7 +41,7 @@ void drawText(
 }) {
   final TextPainter tp = TextPainter(
     text: TextSpan(text: text, style: style),
-    textDirection: TextDirection.ltr,
+    textDirection: directionOf(text),
     maxLines: 1,
     ellipsis: '…',
   )..layout(maxWidth: maxWidth);

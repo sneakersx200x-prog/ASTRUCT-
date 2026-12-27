@@ -24,6 +24,7 @@ import '../engine/design/slab/slab_schedule.dart';
 import '../engine/design/slab/slab_two_way.dart';
 import '../engine/input/text/l10n.dart';
 import '../theme/tokens.dart';
+import 'draw_utils.dart';
 
 class SlabPanel3D extends StatelessWidget {
   const SlabPanel3D({
@@ -207,7 +208,7 @@ class SlabPanel3DPainter extends CustomPainter {
     // the long span's dimension.
     final labelPainter = TextPainter(
       text: TextSpan(text: label, style: _numberStyle),
-      textDirection: TextDirection.ltr,
+      textDirection: directionOf(label),
     )..layout();
     final padLeft = 18 + labelPainter.width + 10;
     const pad = 12.0, padBottom = 26.0;
@@ -377,7 +378,7 @@ class SlabPanel3DPainter extends CustomPainter {
     canvas.drawLine(Offset(lx, lowerCorner.dy), lowerCorner, lead);
     final tp = TextPainter(
       text: TextSpan(text: label, style: _numberStyle),
-      textDirection: TextDirection.ltr,
+      textDirection: directionOf(label),
     )..layout();
     tp.paint(
       canvas,
@@ -514,7 +515,7 @@ class SlabPanel3DPainter extends CustomPainter {
       }
       final tp = TextPainter(
         text: TextSpan(text: text, style: _numberStyle),
-        textDirection: TextDirection.ltr,
+        textDirection: directionOf(text),
       )..layout();
       // The words are set level, not turned with the line: an engineering
       // drawing writes its dimensions horizontally, and a number running up a
