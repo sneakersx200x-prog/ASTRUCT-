@@ -101,18 +101,13 @@ class FootingsConfig {
     this.betaEdge = 1.30,
     this.betaCorner = 1.50,
     this.gammaC = 1.5,
-    // The sheet computes this: Footings!B9 = MIN(Tables!C101, Loads!C32 /
-    // Loads!C35). It used to be the number that division gave on one project,
-    // 1.44496908375492, carried as a constant - right until the dead/live split
-    // changes and then silently wrong. A screen now sets it from the project's
-    // own loads through FootingsProject.setServiceRatio; the value here is only
-    // the starting point, and serviceRatioCapped says whether the 1.5 ceiling
-    // is what decided it.
-    // No default. 1.44496908375492 was the division Loads!C32 / Loads!C35 gave
-    // on one project, frozen to fifteen digits and carried as if it were a
-    // property of footings. It is the dead/live split of the loads the footing
-    // is under, so it is read from this project's loads, and a project that has
-    // not got them has no service load to size on.
+    // Service/factored ratio: min(1.5, dead / live) - same as Footings!B9
+    // = MIN(Tables!C101, Loads!C32 / Loads!C35) in the workbook.
+    // There is no project input for it and no FootingsProject class:
+    // the 1.44496908375492 that used to sit here was one project's quotient,
+    // saved as if it were a constant.
+    // No default: a project that has not got the loads has no service load to
+    // size on, and serviceRatioCapped says whether the 1.5 ceiling decided it.
     this.serviceRatio,
     this.serviceRatioCapped = false,
     this.minThicknessStep = 50,
