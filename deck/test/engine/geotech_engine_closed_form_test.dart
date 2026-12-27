@@ -135,13 +135,7 @@ void main() {
       expect(r.notes.any((n) => n.contains('γ')), isTrue);
     });
 
-    test('a weightless layer contributes no stress, which it does not',
-        skip: 'DEFECT in geotech_engine.dart:1814-1831: _sigmaV subtracts '
-            '9.81 per metre below the water table even where gamma is zero, so a '
-            'weightless submerged layer gives sigma-v = -9.81 kPa, a negative '
-            'skin of -2.844 kPa and -32.169 kN of capacity instead of zero. The '
-            'file says at :1820-1824 that such a layer contributes no stress. '
-            'Not fixed here: the engine is not to be edited in this round.',
+    test('a weightless layer contributes no stress: no weight, no buoyancy',
         () {
       final r = pileCapacity(const PileInputs(
         type: PileType.boredCastInSitu,
@@ -153,11 +147,16 @@ void main() {
         ],
         gwtDepthM: 2,
       ));
-      // What it should be: no weight, no stress, no skin.
+      // No unit weight means no weight, and therefore no water in this
+      // arithmetic to subtract: the layer carries no skin at all.
       expect(r.layers.first.unitSkinKpa, closeTo(0, 1e-9));
-      // What it is today: -2.8444045328 kPa, and -32.169457 kN of skin.
-      expect(r.layers.first.unitSkinKpa, closeTo(-2.8444045328, 1e-9));
-      expect(r.layers.first.capacityKN, closeTo(-32.1694573829, 1e-9));
+      expect(r.layers.first.capacityKN, closeTo(0, 1e-9));
+      // What it was before the fix in this branch: _sigmaV subtracted 9.81 per
+      // metre below the table even where gamma was zero, so this layer read
+      // sigma'v = -9.81 kPa, unit skin -2.8444045328 kPa and capacity
+      // -32.1694573829 kN. The capacity is still marked short, because the
+      // number it rests on is missing.
+      expect(r.review, isTrue);
     });
   });
 
