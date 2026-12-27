@@ -9,6 +9,17 @@ import 'package:astruct/pile_cap_engine.dart';
 
 import 'pile_cap_fixture.dart';
 
+/// A check by its name, not by its place in the list.
+///
+/// The list grew at its head - PILE CAPACITY and PILE IN UPLIFT were added
+/// before the punching rows - so every index after them moved by two, and a
+/// test that asked for `checks[9]` was handed the clear-spacing row while its
+/// comment still said bearing. The numbers it compares are the sheet's and
+/// they did not change; only the position did. A name is what a reader checks
+/// anyway.
+CapCheck _check(PileCapResult r, String name) =>
+    r.checks.firstWhere((c) => c.name.contains(name));
+
 void main() {
   final input = samplePileCapInput();
   final r = designPileCap(input)!;
@@ -40,7 +51,7 @@ void main() {
       closeTo(1.70, 1e-12),
       reason: 'the 1.70 ceiling of 4-46-c, not the sheet\'s C87',
     );
-    expect(r.checks[2].ratio!, closeTo(0.27804600655508577, 1e-12));
+    expect(_check(r, 'PUNCHING AT COLUMN').ratio!, closeTo(0.27804600655508577, 1e-12));
   });
 
   test('punching at the pile (cells C95..C101)', () {
@@ -51,7 +62,7 @@ void main() {
       closeTo(1.70, 1e-12),
       reason: 'the same 4-46-c ceiling applies at the pile',
     );
-    expect(r.checks[3].ratio!, closeTo(0.04431178507346742, 1e-12));
+    expect(_check(r, 'PUNCHING AT PILE').ratio!, closeTo(0.04431178507346742, 1e-12));
   });
 
   test('one-way shear both directions (cells C106..C123)', () {
@@ -62,7 +73,7 @@ void main() {
     expect(r.qUx, closeTo(0.273747604708459, 1e-12));
     expect(r.qUy, closeTo(0.273747604708459, 1e-12));
     expect(r.qCu, closeTo(0.715541752799933, 1e-12));
-    expect(r.checks[4].ratio!, closeTo(0.38257390800366, 1e-12));
+    expect(_check(r, 'ONE-WAY SHEAR X').ratio!, closeTo(0.38257390800366, 1e-12));
   });
 
   test('flexure at the column faces (cells C129..C144)', () {
@@ -85,13 +96,30 @@ void main() {
     },
   );
 
-  test('crack width as designed is 0.199 against 0.20 (cells C181..C190)', () {
-    expect(r.sRm, closeTo(143.79531312882364, 1e-9));
-    expect(r.fs, closeTo(162.8238354364334, 1e-9));
-    expect(r.wk, closeTo(0.19901308741205292, 1e-12));
-    expect(r.checks[8].ratio!, closeTo(0.9950654370602646, 1e-12));
-    expect(r.checks[8].verdict, CapVerdict.withinLimit);
-  });
+  test(
+    'at the sheet\'s service moment the cap is uncracked, and the width is 0 '
+    '(cells C181..C190)',
+    () {
+      // The sheet prints 0.199 mm against 0.20 here, and that number is the
+      // sheet's because its strain carried no (1 - b1 b2 (M_cr/M)^2) bracket
+      // of Eq [4-83] - the note at the head of pile_cap_crack_test says the
+      // same thing from the other side. With the bracket:
+      //   M_cr = f_ctr I_g / y_t = 0.6 sqrt(30) x 5200 x 1500^3 / 12 / 750
+      //        = 6408 kN.m
+      // against the sheet's own service moment, 6840 / 1.4 = 4886 kN.m, so
+      // M_cr/M > 1, the bracket is negative and no crack is computed. A width
+      // printed there would be a number the clause does not produce.
+      //
+      // What the sheet sized is untouched: the crack steel is sized on the
+      // service stress, not on the width, so the 23491 mm2 and the 75 bars
+      // stand, and only the printed width changes.
+      expect(r.sRm, closeTo(143.79531312882364, 1e-9));
+      expect(r.fs, closeTo(162.8238354364334, 1e-9));
+      expect(r.wk, 0);
+      expect(_check(r, 'CRACK WIDTH').verdict, CapVerdict.withinLimit);
+      expect(r.crackLine, startsWith('PASS'));
+    },
+  );
 
   test('sized on flexure alone the same cap fails at 0.458 (cell C271)', () {
     expect(r.wkFlexureOnly, closeTo(0.457910365695295, 1e-12));
@@ -113,8 +141,8 @@ void main() {
     expect(r.bearingCapacity, closeTo(9648, 1e-9));
     expect(r.ld, closeTo(972.203468478169, 1e-9));
     expect(r.ldAvailable, closeTo(1125, 1e-9));
-    expect(r.checks[9].ratio!, closeTo(0.621890547263682, 1e-12));
-    expect(r.checks[10].ratio!, closeTo(0.864180860869484, 1e-12));
+    expect(_check(r, 'BEARING').ratio!, closeTo(0.621890547263682, 1e-12));
+    expect(_check(r, 'ANCHORAGE').ratio!, closeTo(0.864180860869484, 1e-12));
   });
 
   test('strut geometry, and the stress limit stays uncomputed (cells C150..C158)', () {
@@ -138,7 +166,7 @@ void main() {
   test('geometry: edge distance 780, pile spacing 1820 against 3 phi 1800 (C51, C53)', () {
     expect(r.minEdge, closeTo(780, 1e-9));
     expect(r.minSpacing, closeTo(1820, 1e-9));
-    expect(r.checks[12].ratio!, closeTo(0.989010989010989, 1e-12));
+    expect(_check(r, 'PILE SPACING').ratio!, closeTo(0.989010989010989, 1e-12));
   });
 
   test(

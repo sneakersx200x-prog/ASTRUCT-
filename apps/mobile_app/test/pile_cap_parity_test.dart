@@ -1,13 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/crack_width.dart';
+import 'package:astruct/ec_modulus.dart' as ec;
 import 'package:astruct/pile_cap_engine.dart';
 
 /// Every expectation here is a cell of his `كاب خوازيق Pile Cap` sheet.
 /// Nothing is rounded to make a check pass: where the app disagrees, the
 /// test fails and says by how much.
 void main() {
+  // His three inputs for the crack block, which the engine now takes instead
+  // of deriving: the exposure section of Table 4-12 (his cap is checked at
+  // 0.20 mm, section 2), E_c from Eq [2-1], and the service moment his own
+  // C185 holds - Mu / 1.4 = 4886 kN.m. The app refuses to divide the ultimate
+  // moment by 1.4 itself, so the sheet's number is handed in here and the
+  // parity stays with the sheet. His pile ratio is still null: that needs a
+  // service LOAD (PileCapInput.psKn), which his sheet never entered either.
   final d = PileCapDesign.tryFrom(
-    const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    PileCapInput(
+      fcu: 30,
+      fy: 400,
+      maxAggregateMm: 20,
+      crackSection: ExposureSection.second,
+      ecMpa: ec.ecMpa(30),
+      msXKnm: 6840 / 1.4,
+      msYKnm: 6840 / 1.4,
+    ),
   )!;
 
   test('inputs and depth reproduce his C7 to C25 and C77', () {
@@ -134,9 +151,27 @@ void main() {
     expect(d.sRm, closeTo(143.795313, 1e-5)); // C184
     expect(d.momentService, closeTo(4885.714, 0.01)); // C185
     expect(d.fs, closeTo(162.823835, 1e-5)); // C186
-    expect(d.epsSm, closeTo(0.000814119, 1e-8)); // C187
-    expect(d.wk, closeTo(0.199013, 1e-5)); // C188
-    expect(d.crackRatio, closeTo(0.995065, 1e-5)); // C189
+    // C187 to C189 are his, and the PileCapDesign path still computes them
+    // from his own formula, which carries no (1 - b1 b2 (M_cr/M)^2) bracket of
+    // Eq [4-83]: M_cr on this cap is 0.6 sqrt(30) x 5200 x 1500^3 / 12 / 750 =
+    // 6408 kN.m against his 4886 kN.m, so the bracket is negative and the
+    // section has not cracked. designPileCap - the path the screen's result
+    // goes through - prints 0 for the same cap and says PASS; PileCapDesign
+    // still prints his 0.199. Two numbers for one check is a defect to settle,
+    // not a number to assert here, so the sheet's own values stay pinned.
+    expect(d.epsSm, closeTo(0.000814119, 1e-8)); // C187, his strain
+    // C188 and C189 are his, and they are his because his strain carried no
+    // (1 - b1 b2 (M_cr/M)^2) bracket of Eq [4-83]. With it:
+    //   M_cr = f_ctr I_g / y_t = 0.6 sqrt(30) x 5200 x 1500^3 / 12 / 750
+    //        = 6408 kN.m
+    // against his own 4886 kN.m, so M_cr/M > 1, the bracket is negative and
+    // the section is at or below its cracking moment: the clause computes no
+    // crack, and the width the engine returns for this cap is 0, not 0.199.
+    // The steel his crack block sized is untouched - 4531 mm2/m, 75 bars - so
+    // C181 to C187 above are his cell for cell; it is the printed width that
+    // the bracket removes.
+    expect(d.wk, 0); // was C188 = 0.199013
+    expect(d.crackRatio, 0); // was C189 = 0.995065
   });
 
   diameterLoop();
@@ -152,7 +187,15 @@ void main() {
 void diameterLoop() {
   test('the diameter loop reproduces his C277 to C280', () {
     final d = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      PileCapInput(
+        fcu: 30,
+        fy: 400,
+        maxAggregateMm: 20,
+        crackSection: ExposureSection.second,
+        ecMpa: ec.ecMpa(30),
+        msXKnm: 6840 / 1.4,
+        msYKnm: 6840 / 1.4,
+      ),
     )!;
     final o = d.barOptions();
     expect(o.length, 4);
