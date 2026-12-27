@@ -51,7 +51,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     _text('slabDead', i.slabDeadKnm2);
     _text('finishes', i.finishesDeadKnm2);
     _text('live', i.liveKnm2);
-    _text('wall', i.wallKnm);
+    // No wall entered leaves the field empty: a 0 in it answers "is there a
+    // wall?" with "yes, weighing nothing", which is a different building.
+    if (i.wallKnm > 0) _text('wall', i.wallKnm);
     _text('deadFactor', i.deadFactor);
     _text('liveFactor', i.liveFactor);
   }

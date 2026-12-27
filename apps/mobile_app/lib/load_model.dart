@@ -30,8 +30,8 @@ class LoadModel {
     required this.liveKnm2,
     required this.deadFactor,
     required this.liveFactor,
-    required this.wallKnm2,
-    required this.wallHeightM,
+    this.wallKnm2,
+    this.wallHeightM,
   });
 
   /// The project's loads: the seven inputs of the Loads screen, the slab's
@@ -43,8 +43,8 @@ class LoadModel {
   factory LoadModel.of(
     LoadsInputs i, {
     required double slabThicknessM,
-    required double wallKnm2,
-    required double wallHeightM,
+    double? wallKnm2,
+    double? wallHeightM,
     SlabKind slabKind = SlabKind.solid,
     double? toppingMm,
     double? ribWidthMm,
@@ -147,11 +147,22 @@ class LoadModel {
   /// The wall on the exterior beam lines: what a square metre of it weighs, and
   /// the clear height it stands in. One input and one product, so the beams,
   /// the frame and the load chain cannot weigh the same wall three ways.
-  final double wallKnm2;
-  final double wallHeightM;
+  ///
+  /// Null until both are entered. A project that has not said what its walls
+  /// weigh has no wall in it, and the app used to answer 11.024 kN/m for that
+  /// project because a reference value stood in for the missing input: the
+  /// screen showed a wall the project did not have.
+  final double? wallKnm2;
+  final double? wallHeightM;
 
   /// The wall line load on an exterior beam line, kN/m: his C43, computed.
-  double get wallKnm => wallKnm2 * wallHeightM;
+  /// Null when the project has not entered both halves of it.
+  double? get wallKnm {
+    final w = wallKnm2;
+    final h = wallHeightM;
+    if (w == null || h == null) return null;
+    return w * h;
+  }
 
   /// The total dead load, kN/m2: the slab's own weight and the four inputs.
   double? get totalDeadKnm2 {

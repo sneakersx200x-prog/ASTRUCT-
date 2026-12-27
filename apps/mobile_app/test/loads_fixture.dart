@@ -56,6 +56,14 @@ void putLoadsFor(Project p, double wuKnm2, {double slabThicknessM = 0.14}) {
     'roofFinishes': 2,
     'live': live,
     'roofLive': 2,
+    // The wall as well, because the building these tests describe has one: his
+    // Loads C43 is 11.024 kN/m over a 2.96 m clear height. The app used to read
+    // that into every project whether it was entered or not, so a fixture that
+    // omitted it was still loaded with it. Now the input has to be there for
+    // the wall to be, and a fixture that leaves it out is describing a building
+    // with no walls on its exterior lines.
+    'wallKnm2': 11.024 / 2.96,
+    'wallHeight': 2.96,
   }.entries) {
     p.setValue('loads', e.key, e.value);
   }

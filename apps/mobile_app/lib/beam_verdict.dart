@@ -52,7 +52,11 @@ class BeamVerdictResult {
 
 BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
   final d = line.design;
-  final covers = line.inputs.covers;
+  // The fire table's width row is read for the line's own continuity: a line
+  // with more than one span is continuous, a single span is simply supported.
+  final covers = line.inputs.covers.withGeometry(
+    beamContinuous: line.continuous,
+  );
 
   // A check that broke comes first. A missing input means the checks below it
   // did not run, but it does not mean nothing ran: shear and flexure are

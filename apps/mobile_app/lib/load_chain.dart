@@ -206,6 +206,7 @@ class LoadChain {
     required this.selfWeightKN,
     this.beamWeightKN = 0,
     this.wallKN = 0,
+    this.wallEntered = false,
     this.pilesPerFooting = 0,
     this.pileCapacityKN,
     this.columnsWithoutLength = const [],
@@ -239,6 +240,11 @@ class LoadChain {
   /// beam inside the slab is not counted again - the slab's weight is already
   /// in the areal load, and a full depth would put it in twice.
   final double beamWeightKN;
+
+  /// Whether the project entered a wall at all: a weight per square metre and
+  /// a height. False is "no wall", which is a different answer from a wall that
+  /// weighs nothing.
+  final bool wallEntered;
 
   /// The walls the beams carry over one floor, in kN: the exterior lines' wall
   /// height at the wall's own weight per square metre. Zero when the project
@@ -446,7 +452,13 @@ class LoadChain {
         name: 'Walls',
         perFloorKN: wallKN,
         totalKN: wallKN * floors,
-        source: 'the exterior lines only, the wall height at the wall weight',
+        // A zero here is a project with no wall entered, and the stage says
+        // which of the two it is: the app used to read 11.024 kN/m into every
+        // project, so "no wall" and "wall not entered" both arrived as a wall.
+        source: wallEntered
+            ? 'the exterior lines only, the wall height at the wall weight'
+            : 'no wall is entered: the Loads screen holds no wall weight and '
+                  'height, so the exterior lines carry none',
         kind: ChainSource.derived,
       ),
       ChainStage(
@@ -1285,6 +1297,7 @@ class LoadChain {
       selfWeightKN: selfWeight.values.fold(0.0, (a, b) => a + b),
       beamWeightKN: beamWeightTotal,
       wallKN: wallTotal,
+      wallEntered: wallKnm2 > 0 && wallHeightM > 0,
       pilesPerFooting: pilesPerFooting,
       pileCapacityKN: pileCapacityKN,
       columnsWithoutLength: noLength,

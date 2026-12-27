@@ -442,7 +442,10 @@ class BuildingModel {
   /// metre times the height it stands in, the same product the load chain uses.
   /// A wall weighed twice, differently, in two modules is a number nobody can
   /// trust.
-  double get wallLoadKNm => loads.wallKnm;
+  /// Null when the project has not entered its walls: the beams then carry
+  /// no wall, and the chain says so rather than a reference value standing
+  /// in for an input nobody made.
+  double? get wallLoadKNm => loads.wallKnm;
 
   /// His dead-load factor, Tables C9, from the load model and nowhere else.
   double get deadFactor => loads.deadFactor;

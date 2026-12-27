@@ -102,7 +102,14 @@ class BeamLineDesign {
     this.serviceSpanLoadsKNm = const [],
     this.serviceSlabMomentKNm = 0,
     this.serviceSlabShearKNm = 0,
+    this.continuous = true,
   });
+
+  /// Whether the line is one continuous member: more than one span. The fire
+  /// table's width row depends on it, so it is the line's own fact and not a
+  /// project setting - a 200 mm simply supported line needs 250 mm at two
+  /// hours, and calling it continuous would pass a line the code fails.
+  final bool continuous;
 
   /// The moment the section is designed for, after redistribution.
   final double redistributedMomentKNm;
@@ -283,7 +290,9 @@ BeamLineDesign? designBeamLineWithLoads(
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
-  final wall = exterior ? model.wallLoadKNm : 0.0;
+  // A project with no wall entered has no wall on its exterior lines; the
+  // chain states the missing input, and the design does not invent one.
+  final wall = exterior ? (model.wallLoadKNm ?? 0.0) : 0.0;
   final designLoad = model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;
@@ -466,6 +475,10 @@ BeamLineDesign? designBeamLineWithLoads(
     d = designBeamLine(
       r,
       usedInputs,
+      // A line with more than one span is one continuous member; a single span
+      // is simply supported. جدول ٢-٢٦ asks 180 mm of width for the first and
+      // 250 mm for the second, so the classification is the line's own.
+      continuous: line.beams.length > 1,
       // Both from the same beam: the factored solve above and the service
       // solve beside it run on the same spans with the same self weight.
       serviceMomentKNm: serviceResult?.maxSagging.abs() ?? 0,
@@ -484,6 +497,7 @@ BeamLineDesign? designBeamLineWithLoads(
     design: d,
     result: r,
     inputs: usedInputs,
+    continuous: line.beams.length > 1,
     elasticMomentKNm: envelope.maxAbsMomentKNm,
     redistributedMomentKNm: envelope.designAbsMomentKNm,
     elasticHoggingKNm: envelope.maxHoggingKNm,
