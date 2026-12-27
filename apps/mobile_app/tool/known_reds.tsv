@@ -17,3 +17,7 @@ open_project_one_path_test.dart	opening a project seeds its footings and bumps t
 open_project_one_path_test.dart	no screen assigns the open project directly	lib/charts_design_iso.dart:105 بيسند AppState.instance.project — موجود على الشجرة قبل شغلي — revert-proved	todo-01MAJY2N3PC0CXRM395KRCFBD3
 aggregate_one_home_test.dart	the type chosen on the cover card is the aggregate module type	30 مقابل 0.0 على الشجرة قبل أي تعديل مني — اتأكدت بالرجوع للأصل — revert-proved	todo-01MATGQN3BKM0VVXSNATDM8SXR
 aggregate_one_home_test.dart	an old project's own copy is still read	30 مقابل 0.0 على الشجرة قبل أي تعديل مني — اتأكدت بالرجوع للأصل — revert-proved	todo-01MATGQN3BKM0VVXSNATDM8SXR
+place_screen_test.dart	the menu opens the region screen, and Cairo answers from the tables	أحمر على `7db64aca` قبل شغل النهاردة كله (قِيس في worktree على الأساس، ٤ تستات في الملف أحمر هناك) — مش من شغلنا	todo-01MAQ8WGKK4WMD2RR469QSP64K
+place_screen_test.dart	the wind page opens on the site the governorate holds	أحمر على `7db64aca` قبل شغل النهاردة — نفس الملف	todo-01MAQ8WGKK4WMD2RR469QSP64K
+place_screen_test.dart	a governorate table (7-1) prints no row for is refused by name	أحمر على `7db64aca` قبل شغل النهاردة — نفس الملف	todo-01MAQ8WGKK4WMD2RR469QSP64K
+place_screen_test.dart	a wind design follows the Place page when the governorate changes under it	أحمر على `7db64aca` قبل شغل النهاردة — نفس الملف	todo-01MAQ8WGKK4WMD2RR469QSP64K
