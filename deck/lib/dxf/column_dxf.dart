@@ -231,9 +231,11 @@ class ColumnDxf {
     // bars the design puts on each face between them. A face that carries no
     // bar between its corners is drawn with its corners only.
     final barInset = cover + tieDia + barDia / 2;
+    // The bars between the corners: n of them spread evenly, so the first and
+    // the last do not land on the corners and print a bar that is not there.
     void along(double fromX, double fromY, double toX, double toY, int n) {
       for (var i = 0; i < n; i++) {
-        final t = n == 1 ? 0.5 : i / (n - 1);
+        final t = (i + 1) / (n + 1);
         doc.circle(
           x + fromX + (toX - fromX) * t,
           fromY + (toY - fromY) * t,
