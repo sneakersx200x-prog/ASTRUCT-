@@ -237,17 +237,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(width: 4),
                       Text(
                         tr('Dashboard'),
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const [
-                            'IBMPlexSansArabic',
-                            'NotoSansMath',
-                            'NotoSansArabic',
-                          ],
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: p.ink,
-                        ),
+                        style: (Theme.of(context).textTheme.bodySmall ??
+                                const TextStyle())
+                            .copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink,
+                            ),
                       ),
                       const Spacer(),
                       Text(

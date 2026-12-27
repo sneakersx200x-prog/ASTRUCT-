@@ -84,18 +84,6 @@ guide_render_test.dart	the moved citations, in the real screen	unclassified	5.08
 hall_frame_golden_test.dart	hall frame tab: two hinged, no soil data	unclassified	33.95% 247485px	2026-12-26
 inputs_screen_golden_test.dart	the defaults, untouched: his four numbers and no plaster	unclassified	71.90% 465905px	2026-12-26
 inputs_screen_golden_test.dart	the two routes: one passing plain, one only through plaster	unclassified	71.90% 465900px	2026-12-26
-layout_screen_golden_test.dart	12 x 18 m plot, 1% fall, residential: the suggestion	unclassified	17.95% 73299px	2026-12-26
-layout_screen_golden_test.dart	an L-shaped plot	unclassified	18.91% 77215px	2026-12-26
-layout_screen_golden_test.dart	fy 400: the multiplier is applied and the screen says REVIEW	unclassified	24.59% 100368px	2026-12-26
-layout_screen_golden_test.dart	fy 420: the table as printed, no correction	unclassified	23.80% 97143px	2026-12-26
-layout_screen_golden_test.dart	same plot, 3% fall and a 5 kN/m2 live load	unclassified	17.95% 73299px	2026-12-26
-layout_screen_golden_test.dart	the columns, with one picked	unclassified	19.90% 81228px	2026-12-26
-layout_screen_golden_test.dart	the plot and the inputs	unclassified	19.37% 79065px	2026-12-26
-layout_screen_golden_test.dart	the same screen in Arabic	unclassified	17.70% 72248px	2026-12-26
-layout_screen_golden_test.dart	the screen opens on the plot the project already holds	unclassified	19.51% 79654px	2026-12-26
-layout_screen_golden_test.dart	the suggested grid drawn on the plot	unclassified	19.07% 77846px	2026-12-26
-layout_screen_golden_test.dart	why the 12 x 18 grid stops at the 6 m the clause covers	unclassified	24.59% 100368px	2026-12-26
-layout_screen_golden_test.dart	why this grid	unclassified	24.51% 100062px	2026-12-26
 layout_transfer_test.dart	a triangular plot transfers too	unclassified	96.88% 395496px	2026-12-26
 layout_transfer_test.dart	an L-shaped plot transfers as its own columns, and the model draws it	unclassified	91.10% 371918px	2026-12-26
 layout_transfer_test.dart	an empty model takes the 20 columns, their spans and their levels	unclassified	92.39% 377155px	2026-12-26

@@ -25,6 +25,7 @@ class DrawingInk {
     required this.cover,
     required this.dim,
     required this.text,
+    required this.type,
   });
 
   /// The concrete outline: the heaviest line on the drawing.
@@ -49,6 +50,15 @@ class DrawingInk {
 
   /// Every number and letter.
   final Color text;
+
+  /// The face the drawing's own text is set in, taken from the theme.
+  ///
+  /// A TextPainter has no ancestor to inherit a DefaultTextStyle from, so the
+  /// face has to be handed to it. Carrying the theme's own style here means
+  /// levelPainter copies one that already names the family and its Arabic
+  /// fallbacks, instead of building a second one from scratch - the shape that
+  /// draws Arabic twice.
+  final TextStyle type;
 
   // Widths, in logical pixels. A 360-wide phone draws at these; the same
   // drawing at 3x for a page keeps the ratios because they scale with the
@@ -100,6 +110,11 @@ class DrawingInk {
     // was there and could not be seen.
     final sheet = SheetPalette.of(context);
     final dark = sheet.brightness == Brightness.dark;
+    // The face the drawing's text is set in. Taken from the theme rather than
+    // written here, so a section's numbers carry the same family and Arabic
+    // fallbacks as the sheet they are printed on.
+    final type =
+        Theme.of(context).textTheme.bodySmall ?? const TextStyle();
     final on = sheet.ink;
     if (dark) {
       return DrawingInk(
@@ -116,6 +131,7 @@ class DrawingInk {
         cover: MColors.coverFace,
         dim: on.withValues(alpha: 0.60),
         text: on.withValues(alpha: 0.92),
+        type: type,
       );
     }
     return DrawingInk(
@@ -126,6 +142,7 @@ class DrawingInk {
       cover: MColors.coverFace,
       dim: on.withValues(alpha: 0.58),
       text: on.withValues(alpha: 0.92),
+      type: type,
     );
   }
 }
@@ -186,9 +203,7 @@ void paintLevelMark(
 TextPainter levelPainter(DrawingInk ink, String text) => TextPainter(
   text: TextSpan(
     text: text,
-    style: TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
+    style: ink.type.copyWith(
       fontSize: DrawingInk.tDim,
       fontWeight: FontWeight.w600,
       color: ink.text,

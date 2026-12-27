@@ -67,15 +67,16 @@ class VerificationTab extends StatelessWidget {
     FontWeight weight = FontWeight.w400,
     double spacing = 0,
     Color? colour,
-  }) => TextStyle(
-    fontFamily: 'Manrope',
-    fontFamilyFallback: const ['NotoSansArabic'],
-    fontSize: size,
-    height: height,
-    fontWeight: weight,
-    letterSpacing: spacing,
-    color: colour ?? context.palette.ink,
-  );
+  }) {
+    final base = Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    return base.copyWith(
+      fontSize: size,
+      height: height,
+      fontWeight: weight,
+      letterSpacing: spacing,
+      color: colour ?? context.palette.ink,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -252,3 +252,45 @@ Measured 26 December 2026: 217 masters red out of the tree's 417.
 | `home_final_light_en.png` | 0.23% | `unclassified` |  |
 | `projects_tab_list.png` | 0.15% | `unclassified` |  |
 | `guide_chooser.png` | 0.05% | `unclassified` |  |
+
+## The face is in the theme now, and a style that replaces one has to ask for it
+
+Measured 27 December 2026 on `db0a07fa` (release/v1.18.5-39).
+
+**The tab strip was drawn in the platform default.** `SheetTabs._style` built a
+`TextStyle` from scratch with no `fontFamily` and handed it to an
+`AnimatedDefaultTextStyle`, which *replaces* the style a `Text` would inherit. A
+style passed to `Text(style:)` merges and inherits the theme's face; a style
+that replaces one has to ask for it. On a phone the strip drew in Roboto
+instead of Manrope; in a golden it drew one box per glyph, because the harness
+has no Roboto to fall back to. Fixed on the release line in `7084be1d`, which
+copies the ambient style. The same shape was found in five more files and fixed
+in `39af0761`: `stairs_screen.dart:198`, `verification_tab.dart:70`,
+`drawing_ink.dart:189`, `dashboard_screen.dart:240` and both labels in
+`storey_selector.dart`. `DrawingInk.of` now carries the theme's style, because
+a `TextPainter` has no ancestor to inherit one from.
+
+`test/ui_text_style_from_scratch_test.dart` has a second check for this shape:
+a `DefaultTextStyle` or `AnimatedDefaultTextStyle` handed a style with no
+family, inline or through a helper in the same file. The family baseline cannot
+see it - that baseline counts styles with a family of their own, and this defect
+is a style with none. The new check is a wall, not a baseline: the tree has no
+other site.
+
+**The layout family is not recorded, and the file is not this lane's.**
+`layout_screen_golden_test.dart` pumps a bare `MaterialApp`; `LayoutScreen`
+reads `SheetPalette.of`, which asserts when no `SheetScope` is above it, so
+thirteen cases threw before one golden was compared and nothing had
+photographed that screen since the palette landed. It also sets the language in
+`setUp`, which puts every case in Arabic instead of the cases that ask for it.
+The fix is to pump through `appFrame` and set the language per case; the agent
+that owns the file has it. No master of this family was recorded here: the
+twelve that were photographed on the old base were thrown away in the rebase
+rather than committed, because they were pictures of a header the release had
+already replaced.
+
+**A RenderFlex overflow reported from this file was the harness.** The 263 px
+overflow in "a column taken off stays off when the screen is opened again" was
+measured under the bare `MaterialApp`, with no palette and the wrong face.
+Through `appFrame` the case overflows nothing and passes. Nothing was wrong
+with the screen.

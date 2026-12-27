@@ -195,14 +195,14 @@ class _StairsScreenState extends State<StairsScreen> {
                     tr(
                       'Not a code check: the 2025 print has no design clause for stairs',
                     ),
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 11.5,
-                      height: lineHeight(1.3),
-                      fontWeight: FontWeight.w700,
-                      color: p.ink,
-                    ),
+                    style: (Theme.of(context).textTheme.bodySmall ??
+                            const TextStyle())
+                        .copyWith(
+                          fontSize: 11.5,
+                          height: lineHeight(1.3),
+                          fontWeight: FontWeight.w700,
+                          color: p.ink,
+                        ),
                   ),
                 ),
                 Icon(
