@@ -1,45 +1,74 @@
-// The health dot is only worth anything if the number it compares against is
-// real. The first registered check takes its expected value from the workbook
-// (Pile Cap!C270 = 30.0 mm for a 20 mm aggregate and φ20 bars), so these tests
-// hold three things: the value is the workbook's, the engine reaches it, and a
-// wrong value actually turns the dot red.
+// The health dot is only worth having if it can fail. These tests hold four
+// things: every check carries a number read from a workbook cell and names the
+// cell it came from; the engines land on those numbers; a disagreement turns
+// the dot red and prints both numbers; and an engine that returns nothing
+// leaves the dot grey instead of green.
 
 import 'package:astruct/splash/health.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+HealthCheck _byName(String needle) =>
+    kHealthChecks.firstWhere((HealthCheck c) => c.name.contains(needle));
+
 void main() {
-  test('the registered check carries the workbook value', () {
+  test('every check carries a sheet value and says where it came from', () {
     expect(kHealthChecks, isNotEmpty);
-    expect(kHealthChecks.first.expected, '30.0');
+    for (final HealthCheck c in kHealthChecks) {
+      expect(c.expected, isNotEmpty, reason: c.name);
+      expect(c.source, contains('b499pz'), reason: c.name);
+      expect(c.source, contains('!'), reason: '${c.name}: no cell in the source');
+    }
   });
 
-  test('the check names its clause and its sheet, so the number is traceable', () {
-    final HealthCheck c = kHealthChecks.first;
-    // 7-3-3-1 is the clear-spacing rule. 2-2-2-1 is the aggregate-size rule and
-    // gives a different number; a check that drifted onto it would still pass
-    // silently on the wrong member, so the name has to say which one it is.
+  test('the pile cap check names 7-3-3-1 and not 2-2-2-1', () {
+    final HealthCheck c = _byName('كاب خوازيق');
+    // 7-3-3-1 limits the clear spacing, floor = max(φb, 1.5 × aggregate).
+    // 2-2-2-1 limits the aggregate size itself to two thirds of the clear
+    // spacing. Different rule, different number: a check that drifted onto the
+    // wrong one would pass over a member that fails.
     expect(c.name, contains('7-3-3-1'));
     expect(c.name, isNot(contains('2-2-2-1')));
-    expect(c.source, contains('b499pz'));
+    expect(c.expected, '30.0');
     expect(c.source, contains('C270'));
   });
 
-  test('the engine reaches the workbook floor for the pile cap case', () {
+  test('the slab checks name Table 6-1 and their own cells', () {
+    final List<HealthCheck> slabs = kHealthChecks
+        .where((HealthCheck c) => c.name.contains('بلاطة'))
+        .toList();
+    expect(slabs.length, 4);
+    for (final HealthCheck c in slabs) {
+      expect(c.name, contains('جدول 6-1'));
+      expect(c.source, contains('Slabs!'));
+      expect(c.source, contains('25'));
+    }
+  });
+
+  test('every engine lands on the workbook number', () {
     final HealthReport report = HealthReport.runAll(kHealthChecks);
-    final String detail = report.results
-        .map((HealthResult r) => '${r.check.name}: ${r.detail}')
-        .join(' | ');
+    final String detail =
+        report.results.map((HealthResult r) => '${r.check.name}: ${r.detail}').join(' | ');
     expect(report.status, HealthStatus.pass, reason: detail);
   });
 
-  test('a value that does not match turns the dot red', () {
+  test('a number that does not match turns the dot red and prints both', () {
     final HealthReport report = HealthReport.runAll(<HealthCheck>[
-      HealthCheck(name: 'probe', expected: '31.0', run: kHealthChecks.first.run),
+      HealthCheck(
+        name: 'probe',
+        expected: '16.7',
+        run: _byName('M+ قصير').run,
+        source: 'probe',
+        tolerance: 0.01,
+      ),
     ]);
     expect(report.status, HealthStatus.fail);
+    final String detail = report.results.single.detail;
+    expect(detail, startsWith('طلع')); // what the engine said
+    expect(detail, contains('16.6')); // the engine's number
+    expect(detail, contains('المتوقع 16.7')); // the sheet's number, both on screen
   });
 
-  test('a check whose engine returns nothing is not run, never a pass', () {
+  test('an engine that returns nothing leaves the dot grey, never green', () {
     final HealthReport report = HealthReport.runAll(<HealthCheck>[
       HealthCheck(name: 'probe', expected: '30.0', run: () => null),
     ]);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart' show AggregateType;
 import '../theme/tokens.dart';
+import 'slab_checks.dart';
 
 /// Health of the calculation engines, as measured — never as assumed.
 ///
@@ -17,6 +18,7 @@ class HealthCheck {
     required this.expected,
     required this.run,
     this.source = '',
+    this.tolerance = 0.005,
   });
 
   /// Shown in the details sheet, e.g. "SUM-PU".
@@ -30,6 +32,11 @@ class HealthCheck {
   /// screen can always be traced back to the sheet it came from — and so a
   /// reader can tell when the sheet behind it has moved on.
   final String source;
+
+  /// How far the engine's number may sit from the sheet's before it counts as a
+  /// disagreement. Absolute, in the check's own unit: tight for a coefficient,
+  /// looser for an area in mm².
+  final double tolerance;
 
   /// Runs the engine on the reference case. Returns null when the engine is
   /// not wired yet (it must not pretend to have passed).
@@ -62,7 +69,7 @@ class HealthReport {
         if (e == null) {
           out.add(HealthResult(c, HealthStatus.pass, 'طلع ${_fmt(v)}'));
         } else {
-          final bool ok = (v - e).abs() < 0.005;
+          final bool ok = (v - e).abs() <= c.tolerance;
           out.add(HealthResult(
             c,
             ok ? HealthStatus.pass : HealthStatus.fail,
@@ -130,7 +137,8 @@ class HealthReport {
 /// of the clear spacing. Both are real, both belong in the app, and they are
 /// different numbers: comparing the wrong one of the two would show a green dot
 /// over a member that fails, and nobody looks twice at a green dot.
-const List<HealthCheck> kHealthChecks = <HealthCheck>[
+final List<HealthCheck> kHealthChecks = <HealthCheck>[
+  ...slabChecks(),
   HealthCheck(
     name: 'التباعد الصافي · cl 7-3-3-1 · كاب خوازيق C270',
     expected: '30.0',
