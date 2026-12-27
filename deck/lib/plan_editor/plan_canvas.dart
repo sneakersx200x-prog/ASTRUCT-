@@ -897,7 +897,18 @@ class PlanCanvasPainter extends CustomPainter {
     final TextStyle small = label.copyWith(fontSize: 11, color: t.text, fontWeight: FontWeight.w600);
     final TextStyle dim = label.copyWith(fontSize: 11, color: t.blue, fontWeight: FontWeight.w600);
     _inside(canvas, w.id, a + u * (len * 0.30) + side, small, size);
-    _inside(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim, size);
+    // The length runs along the wall, the way a drawing writes a dimension: a
+    // horizontal number beside a vertical wall reads as a horizontal distance,
+    // and the man reading it has to work out which it is. The id stays level -
+    // a name is not a measurement.
+    final TextPainter tp = TextPainter(
+      text: TextSpan(text: lengthText(w.lengthM), style: dim),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    if (!_labelAlong(canvas, tp, a + u * (len * 0.70) + side, math.atan2(d.dy, d.dx))) {
+      _inside(canvas, lengthText(w.lengthM), a + u * (len * 0.70) + side, dim, size);
+    }
   }
 
   /// Text drawn where it was put, unless that puts it off the canvas: then it is
