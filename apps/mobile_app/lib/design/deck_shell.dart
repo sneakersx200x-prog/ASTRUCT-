@@ -147,6 +147,7 @@ class DeckTopBar extends StatelessWidget {
   final bool compact;
   final bool arabic;
   final VoidCallback? onBack;
+  final bool backBesideTitle;
 
   @override
   Widget build(BuildContext context) {
