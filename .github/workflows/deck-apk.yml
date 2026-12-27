@@ -142,8 +142,13 @@ jobs:
           # the runner's temporary directory, so it is never a file in the tree
           # and never a path someone has to remember to create.
           if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ]; then
-            echo "::error::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD مش موجودين — شوف README، قسم الإصدار."
-            exit 1
+            # No key in this repository means the file is built here and signed
+            # where the key lives, then uploaded by hand. The build still runs:
+            # an artifact that only exists when the key is present is an
+            # artifact that is missing exactly when someone needs to sign one.
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD مش موجودين — الملف هيتبنى من غير توقيع ومش هيتنشر. شوف README، قسم الإصدار."
+            exit 0
           fi
           KS="${RUNNER_TEMP}/release-keystore.jks"
           printf '%s' "${KEYSTORE_B64}" | base64 -d > "${KS}"
