@@ -225,8 +225,14 @@ const Map<String, String> docAr = {
       'الكود المصري ECP 203-2025 · بلاطة مصمتة باتجاه واحد · بلاطة واحدة · {0} mm، fcu {1}، fy {2}',
   'the absolute minimum of cl. {0}, p. {1}': 'الحد الأدنى المطلق، {0}، ص. {1}',
   '{0}/{1}, {2}, p. {3}': '{0}/{1}، {2}، ص. {3}',
-  'PASS · t = {0} ≥ {1} mm ({2})': 'ناجح · t = {0} ≥ {1} mm ({2})',
-  'FAIL · t = {0} < {1} mm required ({2})': 'راسب · t = {0} < {1} mm والمطلوب أكتر ({2})',
+  // The equation on its own line, the verdict and the reference on the next.
+  // One line carrying both a Latin equation and an Arabic reference is a line
+  // the bidi orders for you, and the reading came back with the equation split
+  // across the clause. A line with no Arabic letter in it is set left to right
+  // by the shell, so the equation gets its own line and keeps its own order.
+  'PASS · t = {0} ≥ {1} mm ({2})': 't = {0} ≥ {1} mm\nناجح ({2})',
+  'FAIL · t = {0} < {1} mm required ({2})':
+      't = {0} < {1} mm\nراسب · المطلوب أكتر ({2})',
   '6-2-1-2-1 item 2': '6-2-1-2-1 بند 2',
   'INFLUENCE LINES': 'خطوط التأثير',
   'One beam · span {0} m · ordinates per unit load':
