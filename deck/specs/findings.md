@@ -119,3 +119,18 @@
 - **الأرقام:** `μ<0.4 %` = ١٥٠، ١٥٠، ٢٠٠، —، —، — · `0.4–1 %` = ١٥٠، ١٥٠، ١٥٠، ٢٠٠، ٢٥٠، ٢٥٠ · `>1 %` = ١٥٠، ١٥٠، ١٥٠، ١٥٠، ٢٥٠، ٢٥٠ · الغطاء = ٢٠، ٢٠، ٢٥، ٢٥، ٣٠، ٣٠.
 - **الحالة:** «مراجعة» اتشالت؛ الحالة `pass` والنص بيقول الجدول مطبوع بصفحته.
 - **التست:** الصفوف التلاتة كلها × الست أعمدة + الغطاء + الشرطات (غير مسموح) + ٢٫٥ ساعة (`null`).
+
+## The slab's top steel: the claim is in the patch, the field is not in the code
+
+The audit that added the column and beam guards also brought a test,
+`slab_min_top_steel_test.dart`, that asserts `d.mHogMidSpan` — the hogging moment
+at midspan of a two-way panel. `mHogMidSpan` is not defined on `TwoWayDesign`, in
+the patch or anywhere else in the tree, so the test cannot load on any commit.
+It is removed here rather than invented: a getter added to make a test compile is
+a number nobody derived.
+
+The item stays open. Six of the slab's nine steel items in the benchmark inventory
+have no effect in the code — the top mesh over panels thicker than 160 mm, the
+bottom steel extended a third of the span into the supports, the kms at a fifth of
+the span among them. A test that names the missing moment is the right shape of
+test; it needs the moment to exist first.
