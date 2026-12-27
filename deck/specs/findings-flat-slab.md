@@ -47,14 +47,39 @@ finds it before it finds a wrong number.
   two, because the input carries one span per direction and not the list of bays
   the other two need. A project with a non-adjacent bay 25% off, or an edge bay
   longer than its interior neighbour, gets a design the method does not allow.
-- **`ψ` of [6-17] is not applied, and its formulas have not been read here.**
-  Another agent transcribed them as [6-17b] for edge columns and [6-17c] for
-  interior ones, with `0.3 < ψ < 1.00` and `α·L2a/L1a <= 1.00`. That is a
-  transcription and not a reading of this file's own: nothing in the engine uses
-  it, and it will not be applied until p.6-23 is read here. Same for the
-  distribution percentages of table 6-4 (75/25, 80/20, 55/45): they overlap the
-  job table 6-5 already does, and which one governs for which panel is exactly
-  what reading p.6-23 has to settle.
+- **`ψ` of [6-17] is read now, and it belongs to the frame method, not to this
+  one.** p.6-23 (footer ٦-٢٣), read here: [6-17a] `I_ec = ψ I_g`; [6-17b] for edge
+  columns `ψ = [0.6 + 0.4 (α L2a/L1a)] (L2a/L1a)^2`; [6-17c] for interior columns
+  `ψ = [0.3 + 0.7 (α L2a/L1a)] (L2a/L1a)^2`; with `0.3 < ψ < 1.00` and
+  `α L2a/L1a <= 1.00`; `α` the beam's second moment of area over the slab strip's;
+  L1a and L2a the mean of the two spans either side of the column, along and
+  across the direction of analysis. It exists to give `I_ec` for the equivalent
+  frame of 6-2-5-4, which the engine does not implement, so nothing consumes it
+  and it is not applied. That is a reason, not a gap: wiring it into the empirical
+  method would be the wrong family of clause.
+- **Table 6-4 is not the table this method divides by, and there is no conflict
+  with 6-5.** p.6-23, read here: table 6-4's own title is the distribution "in
+  flat slabs designed as continuous frames", and its percentages are 75/25 for an
+  interior bay's negative moment, 80/20 for an exterior bay's negative moment and
+  55/45 for the positive moment, column strip / middle strip. Table 6-5, p.6-24,
+  divides the empirical method's static moment M. Two tables, two methods; the
+  engine implements 6-2-5-5 and divides by 6-5, and applying 6-4 here would be
+  the same mistake as citing 6-2-5-5 for a flat slab analysed as a frame. The
+  earlier note in this file that called the two tables a conflict was wrong and
+  is corrected here.
+- **Clause ج of 6-2-5-2, p.6-23, is not applied.** When the column strip is taken
+  as the drop panel's width, the moment it resists is increased in proportion to
+  the increase in its width, and the middle strip's may be reduced, provided the
+  two together do not fall below table 6-4's values. That is written for the
+  frame method's distribution; the empirical path divides M by table 6-5's
+  percentages and gives each strip the steel for its own width, which is what
+  makes a wider column strip carry more. Recorded rather than applied because the
+  clause's own numbers are table 6-4's.
+- **Clause ب of 6-2-5-2, p.6-23, caps the negative moment at the column face and
+  is not applied.** "لا يلزم اعتبار انحناء سالبة أكبر من تلك الموجودة والمجاورة
+  لوجه العمود" - no negative moment larger than the one at the column face need
+  be considered. The engine has no column-face moment to cap against until the
+  frame method exists.
 - **D in Eqs [6-18] and [6-19]: the page does not define it, and the engine reads
   it per direction.** p.6-24 (footer ٦-٢٤) defines L1, L2 and W under [6-18] and
   leaves D to the equation. The reading taken is the one the equation forces:
