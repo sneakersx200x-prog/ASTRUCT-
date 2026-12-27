@@ -56,8 +56,6 @@ class BeamSheet {
     int sheetNumber = 1,
     int sheetCount = 1,
     Uint8List? sectionPng,
-    Uint8List? bottomShapePng,
-    Uint8List? topShapePng,
   }) {
     final double spanM = result.spans.isEmpty ? 0 : result.spans.first.lengthM;
     final double moment = result.designMoment;
@@ -142,7 +140,6 @@ class BeamSheet {
             'DESIGN',
             shape: ScheduleShape.straight,
             diaMm: inputs.bottomBarMm,
-            shapePng: bottomShapePng,
           ),
           ReportShell.steelRow(
             f,
@@ -154,7 +151,6 @@ class BeamSheet {
             'DESIGN',
             shape: ScheduleShape.straight,
             diaMm: inputs.topBarMm,
-            shapePng: topShapePng,
           ),
           ReportShell.row(
             f,
@@ -257,16 +253,6 @@ class BeamSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
-      bottomShapePng: await barShapePng(
-        shape: ScheduleShape.straight,
-        diaMm: inputs.bottomBarMm,
-        cutMm: 0,
-      ),
-      topShapePng: await barShapePng(
-        shape: ScheduleShape.straight,
-        diaMm: inputs.topBarMm,
-        cutMm: 0,
-      ),
       sectionPng: beamSizeRefusal(inputs, design) == null
           ? await BeamSectionPainter.png(
               design: design,

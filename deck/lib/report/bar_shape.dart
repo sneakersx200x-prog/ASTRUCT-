@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/input/tools/bar_schedule.dart';
 
@@ -16,14 +18,33 @@ import '../engine/input/tools/bar_schedule.dart';
 /// through a bend radius, a link is a closed rectangle, a cranked bar has its
 /// two kinks where the geometry puts them.
 ///
-/// The signature is the one the sheets share, so a second table does not write a
-/// second drawing of the same bar:
+/// The geometry is written once, against [BarPen], and there are two pens: the
+/// Canvas a picture is made on, and the pdf page's own graphics. So a shape is a
+/// picture in one place and page elements in the other, and neither is a second
+/// drawing of the same bar.
+///
+/// The signature the sheets share:
 ///
 /// ```dart
-/// paintBarShape(canvas, box, shape, diaMm, cutMm);
+/// paintBarShape(canvas, box, shape, diaMm, cutMm);   // a Canvas
+/// barShapeWidget(shape: s, diaMm: d)                 // a pdf page, vector
 /// ```
-void paintBarShape(
-  Canvas canvas,
+abstract class BarPen {
+  /// The pen's weight in the box's own units, before anything is drawn.
+  void setWeight(double weight);
+  void moveTo(double x, double y);
+  void lineTo(double x, double y);
+  void close();
+  void stroke();
+  void fill();
+}
+
+/// The bar's geometry, drawn with whatever [pen] draws on.
+///
+/// One drawing for both backends: a change here is a change on the phone, in the
+/// PDF and in anything else that brings a pen.
+void paintBarShapeOn(
+  BarPen pen,
   Rect box,
   ScheduleShape shape,
   double diaMm,
@@ -37,11 +58,7 @@ void paintBarShape(
   // box is a fixed 34 x 12 pt: a term that saturates would draw a 12 mm bar and
   // a 16 mm one with the same pen, and the two rows would carry the same
   // drawing. That is what a floor-only rule did - both fell on the floor.
-  final Paint ink = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = math.max(0.06, 0.05 + 0.0025 * diaMm) * box.height
-    ..strokeCap = StrokeCap.round
-    ..color = const Color(0xFF11161C);
+  pen.setWeight(math.max(0.06, 0.05 + 0.0025 * diaMm) * box.height);
 
   // The bar is drawn to its own proportions: the long run is the cut length
   // less what the bends take, and every leg is a fixed multiple of the
@@ -55,43 +72,179 @@ void paintBarShape(
 
   switch (shape) {
     case ScheduleShape.straight:
-      canvas.drawLine(Offset(left, y), Offset(right, y), ink);
+      pen
+        ..moveTo(left, y)
+        ..lineTo(right, y)
+        ..stroke();
 
     case ScheduleShape.hookedOne:
-      canvas.drawLine(Offset(left + leg, y), Offset(right, y), ink);
-      canvas.drawLine(Offset(left + leg, y), Offset(left + leg, y - leg), ink);
+      pen
+        ..moveTo(left + leg, y)
+        ..lineTo(right, y)
+        ..stroke()
+        ..moveTo(left + leg, y)
+        ..lineTo(left + leg, y - leg)
+        ..stroke();
 
     case ScheduleShape.hookedBoth:
-      canvas.drawLine(Offset(left + leg, y), Offset(right - leg, y), ink);
-      canvas.drawLine(Offset(left + leg, y), Offset(left + leg, y - leg), ink);
-      canvas.drawLine(
-          Offset(right - leg, y), Offset(right - leg, y - leg), ink);
+      pen
+        ..moveTo(left + leg, y)
+        ..lineTo(right - leg, y)
+        ..stroke()
+        ..moveTo(left + leg, y)
+        ..lineTo(left + leg, y - leg)
+        ..stroke()
+        ..moveTo(right - leg, y)
+        ..lineTo(right - leg, y - leg)
+        ..stroke();
 
     case ScheduleShape.closedLink:
       // A link closes on itself: a rectangle with the two ends meeting at a
       // corner, which is where a stirrup's hook is.
       final Rect r = Rect.fromLTRB(left, box.top, right, box.bottom);
-      canvas.drawRect(r, ink);
       final double hook = math.min(leg, r.width * 0.25);
-      canvas.drawLine(Offset(r.left, r.top), Offset(r.left + hook, r.top), ink);
-      canvas.drawLine(Offset(r.right, r.bottom),
-          Offset(r.right - hook, r.bottom), ink);
+      pen
+        ..moveTo(r.left, r.top)
+        ..lineTo(r.right, r.top)
+        ..lineTo(r.right, r.bottom)
+        ..lineTo(r.left, r.bottom)
+        ..close()
+        ..stroke()
+        ..moveTo(r.left, r.top)
+        ..lineTo(r.left + hook, r.top)
+        ..stroke()
+        ..moveTo(r.right, r.bottom)
+        ..lineTo(r.right - hook, r.bottom)
+        ..stroke();
 
     case ScheduleShape.cranked:
       // The two kinks of a stair bar: the run, a short riser, the run again.
       final double kink = math.min(box.height * 0.3, leg);
       final double midL = left + (right - left) * 0.33;
       final double midR = left + (right - left) * 0.67;
-      final Path p = Path()
+      pen
         ..moveTo(left, y + kink / 2)
         ..lineTo(midL, y + kink / 2)
         ..lineTo(midL, y - kink / 2)
         ..lineTo(midR, y - kink / 2)
         ..lineTo(midR, y + kink / 2)
-        ..lineTo(right, y + kink / 2);
-      canvas.drawPath(p, ink);
+        ..lineTo(right, y + kink / 2)
+        ..stroke();
   }
 }
+
+/// The Canvas pen: what a picture is made with.
+class CanvasBarPen implements BarPen {
+  CanvasBarPen(this.canvas, {this.color = const Color(0xFF11161C)});
+
+  final Canvas canvas;
+  final Color color;
+  final Path _path = Path();
+  double _weight = 1;
+
+  @override
+  void setWeight(double weight) => _weight = weight;
+
+  @override
+  void moveTo(double x, double y) => _path.moveTo(x, y);
+
+  @override
+  void lineTo(double x, double y) => _path.lineTo(x, y);
+
+  @override
+  void close() => _path.close();
+
+  @override
+  void stroke() {
+    canvas.drawPath(
+      _path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _weight
+        ..strokeCap = StrokeCap.round
+        ..color = color,
+    );
+    _path.reset();
+  }
+
+  @override
+  void fill() {
+    canvas.drawPath(_path, Paint()..color = color);
+    _path.reset();
+  }
+}
+
+/// The page pen: what a PDF page is drawn with, as page elements and not as a
+/// picture. A shape on a sheet that prints at A1 is read at A1, and a picture
+/// softens at that size.
+class PdfBarPen implements BarPen {
+  PdfBarPen(this.g, {this.ink = PdfColors.black});
+
+  final PdfGraphics g;
+  final PdfColor ink;
+  double _weight = 1;
+
+  @override
+  void setWeight(double weight) => _weight = weight;
+
+  @override
+  void moveTo(double x, double y) => g.moveTo(x, y);
+
+  @override
+  void lineTo(double x, double y) => g.lineTo(x, y);
+
+  @override
+  void close() => g.closePath();
+
+  @override
+  void stroke() {
+    g
+      ..setColor(ink)
+      ..setLineWidth(_weight)
+      ..strokePath();
+  }
+
+  @override
+  void fill() {
+    g
+      ..setColor(ink)
+      ..setFillColor(ink)
+      ..fillPath();
+  }
+}
+
+/// The same shape on a Canvas, for a picture.
+void paintBarShape(
+  Canvas canvas,
+  Rect box,
+  ScheduleShape shape,
+  double diaMm,
+  double cutMm,
+) =>
+    paintBarShapeOn(CanvasBarPen(canvas), box, shape, diaMm, cutMm);
+
+/// The bar as a widget on a PDF page: page elements, drawn by the same geometry
+/// as the picture, at the size it is laid out at.
+pw.Widget barShapeWidget({
+  required ScheduleShape shape,
+  required double diaMm,
+  double cutMm = 0,
+  double widthPt = 34,
+  double heightPt = 12,
+  PdfColor ink = PdfColors.black,
+}) =>
+    pw.CustomPaint(
+      size: PdfPoint(widthPt, heightPt),
+      painter: (PdfGraphics canvas, PdfPoint size) {
+        paintBarShapeOn(
+          PdfBarPen(canvas, ink: ink),
+          Rect.fromLTWH(0, 0, widthPt, heightPt),
+          shape,
+          diaMm,
+          cutMm,
+        );
+      },
+    );
 
 /// The same shape as a PNG for a PDF page, at the size it prints. Null when the
 /// box has no room: a blank box on a table reads as a missing shape, and a

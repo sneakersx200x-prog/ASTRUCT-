@@ -12,6 +12,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/bar_shape.dart';
@@ -118,6 +120,40 @@ void main() {
       cutMm: 0,
     );
     expect(tie, isNot(equals(a)));
+  });
+
+  test('a page draws the bar as elements, and two bars draw twice as many',
+      () async {
+    // The rule: a shape on a page is page elements, never a picture, because a
+    // shop sheet prints at A1 and a picture softens there. And the count of
+    // elements follows the count of bars: two bars cannot print what one bar
+    // printed.
+    Future<int> ops(int bars) async {
+      final pw.Document doc = pw.Document(compress: false);
+      doc.addPage(pw.Page(
+        pageFormat: const PdfPageFormat(200, 100),
+        build: (context) => pw.Column(
+          children: <pw.Widget>[
+            for (int i = 0; i < bars; i++)
+              barShapeWidget(
+                shape: ScheduleShape.hookedBoth,
+                diaMm: 16,
+              ),
+          ],
+        ),
+      ));
+      final String text = String.fromCharCodes(await doc.save());
+      expect(text.contains('/Subtype/Image'), isFalse,
+          reason: 'the shape is elements, not a picture');
+      return RegExp(r'(?<![A-Za-z])(?:m|l|S)(?![A-Za-z])')
+          .allMatches(text)
+          .length;
+    }
+
+    final int one = await ops(1);
+    final int two = await ops(2);
+    expect(one, greaterThan(0));
+    expect(two, greaterThan(one));
   });
 
   test('the shape reaches a page as a PNG at the size it prints', () async {

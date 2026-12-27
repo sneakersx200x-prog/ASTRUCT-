@@ -52,44 +52,6 @@ class SlabReport {
   final int sheetNumber;
   final int sheetCount;
 
-  /// The bar drawn beside the steel rows, made once at the entered diameter.
-  /// It is not made inside [page]: a page is built synchronously and a picture
-  /// is not.
-  Uint8List? barsPng;
-
-  /// The report with its bar drawn, for a caller that prints it.
-  static Future<SlabReport> load({
-    required String lang,
-    required Project project,
-    required SlabInputs inputs,
-    required PanelResult panel,
-    String member = 'Solid slab panel',
-    String revision = 'A',
-    bool isDemo = false,
-    DateTime? date,
-    int sheetNumber = 1,
-    int sheetCount = 1,
-  }) async {
-    final SlabReport r = SlabReport(
-      lang: lang,
-      project: project,
-      inputs: inputs,
-      panel: panel,
-      member: member,
-      revision: revision,
-      isDemo: isDemo,
-      date: date,
-      sheetNumber: sheetNumber,
-      sheetCount: sheetCount,
-    );
-    r.barsPng = await barShapePng(
-      shape: ScheduleShape.straight,
-      diaMm: inputs.barDiameter,
-      cutMm: 0,
-    );
-    return r;
-  }
-
   /// The bar spacing the required steel works out to, at the entered diameter.
   /// A spacing is what a bar schedule and a fixer both need; the engine hands
   /// back an area, and the sheet is where the area becomes something buildable.
@@ -284,7 +246,6 @@ class SlabReport {
               shape: shape,
               diaMm: r.shapeDiaMm,
               barCount: r.shapeBarCount,
-              shapePng: barsPng,
             )
           else
             ReportShell.row(f, lang, r.label, r.value, r.unit, r.source, r.tag),

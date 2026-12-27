@@ -198,8 +198,6 @@ class ColumnSheet {
     int sheetNumber = 1,
     int sheetCount = 1,
     Uint8List? sectionPng,
-    Uint8List? barsPng,
-    Uint8List? tiesPng,
   }) {
     return ReportShell.page(
       f: f,
@@ -317,7 +315,6 @@ class ColumnSheet {
                 shape: shape,
                 diaMm: dia,
                 barCount: n,
-                shapePng: shape == ScheduleShape.straight ? barsPng : tiesPng,
               )
             else
               ReportShell.row(
@@ -577,16 +574,6 @@ class ColumnSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
-      barsPng: await barShapePng(
-        shape: ScheduleShape.straight,
-        diaMm: group.barDiaMm,
-        cutMm: 0,
-      ),
-      tiesPng: await barShapePng(
-        shape: ScheduleShape.closedLink,
-        diaMm: group.stirrupDiaMm,
-        cutMm: 0,
-      ),
       sectionPng: await ColumnSectionPainter.png(
         bMm: group.bMm,
         hMm: group.hMm,

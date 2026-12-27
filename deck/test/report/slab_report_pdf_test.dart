@@ -128,8 +128,8 @@ void main() {
           if (r.shape != null && r.shapeBarCount > 0) r,
     ];
     expect(barRows, hasLength(2), reason: 'As+ and As- are the two bars');
-    expect(images, barRows.length * 2,
-        reason: 'one bar glyph per steel row, and no raster for the drawing');
+    expect(images, 0,
+        reason: 'the bar is drawn as page elements, and the drawing already was');
     // The minimum is a floor, not a bar: no shape. And the two that draw carry
     // the entered diameter, not a diameter typed into the sheet.
     final asMin = doc.sections

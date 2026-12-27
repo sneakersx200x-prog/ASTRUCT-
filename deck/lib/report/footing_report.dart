@@ -225,7 +225,6 @@ class FootingSheet {
     int sheetNumber = 1,
     int sheetCount = 1,
     FootingPlan? plan,
-    Uint8List? barsPng,
   }) {
     return ReportShell.page(
       f: f,
@@ -336,7 +335,6 @@ class FootingSheet {
                 shape: shape,
                 diaMm: dia,
                 barCount: n,
-                shapePng: barsPng,
               )
             else
               ReportShell.row(
@@ -391,11 +389,6 @@ class FootingSheet {
       result: result,
       coverMm: coverMm,
       barDiaMm: barDiaMm,
-      barsPng: await barShapePng(
-        shape: ScheduleShape.straight,
-        diaMm: barDiaMm,
-        cutMm: 0,
-      ),
       member: member,
       revision: revision,
       date: date,

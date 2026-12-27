@@ -52,15 +52,12 @@ void main() {
       inputs: none,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    // No section on the page, because there is none to draw. The two bar-shape
-    // images the steel rows carry are still there, and nothing else: a section
-    // would be a third, larger one.
+    // No raster anywhere on the page: the section is absent because there is
+    // none to draw, and the bar shape beside the steel row is page elements,
+    // not a picture - a shape that prints at A1 must not soften at A1.
     final int images =
         '/Subtype/Image'.allMatches(String.fromCharCodes(bytes)).length;
-    // One shape (As+ has steel, As- is zero and carries none), named twice in
-    // the file: the object and its resource.
-    expect(images, 2,
-        reason: 'the sheet carries the two bar shapes and no section image');
+    expect(images, 0, reason: 'nothing on the sheet is a picture');
   });
 
   test('the numbers on the sheet are the engine\'s, not the report\'s', () {

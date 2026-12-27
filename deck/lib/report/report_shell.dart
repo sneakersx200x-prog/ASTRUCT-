@@ -788,7 +788,6 @@ class ReportShell {
     required ScheduleShape shape,
     required double diaMm,
     double cutMm = 0,
-    Uint8List? shapePng,
     SourceKind sourceKind = SourceKind.engine,
     int? barCount,
   }) {
@@ -805,13 +804,13 @@ class ReportShell {
     if (!has) {
       return row(f, lang, label, value, unit, source, tag, sourceKind: sourceKind);
     }
-    final pw.Widget shapeBox = shapePng == null
-        ? pw.SizedBox(width: 34, height: 12)
-        : pw.SizedBox(
-            width: 34,
-            height: 12,
-            child: pw.Image(pw.MemoryImage(shapePng), fit: pw.BoxFit.contain),
-          );
+    // Page elements, not a picture: the shape prints at A1 as sharply as at A4,
+    // and a man scaling off the sheet can tell the bar from the rule beside it.
+    final pw.Widget shapeBox = pw.SizedBox(
+      width: 34,
+      height: 12,
+      child: barShapeWidget(shape: shape, diaMm: diaMm, cutMm: cutMm),
+    );
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: <pw.Widget>[
