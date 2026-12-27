@@ -77,18 +77,20 @@ void main() {
       for (final c in m.columns) c.id: levels.columnLengthAt(c.xM, c.yM)!,
     };
     final chain = LoadChain.build(m, columnLengthsM: lengths);
-    // C1 at the origin: 0.5 x 0.5 x 16.729 x 25 = 104.55625 kN.
+    // C1 at the origin: 0.5 x 0.5 x 16.729 x 25 = 104.55625 kN of concrete, and
+    // a column is dead load, so it enters the chain at the dead factor:
+    // 1.4 x 104.55625 = 146.37875 kN.
     final c1 = chain
         .arrivingAt('C1')
         .where((l) => l.from == LoadChain.kSelfWeight)
         .single;
-    expect(c1.loadKN, closeTo(104.55625, 1e-9));
-    // C10 at x = 15: 0.25 x 17.029 x 25 = 106.43125 kN.
+    expect(c1.loadKN, closeTo(146.37875, 1e-9));
+    // C10 at x = 15: 0.25 x 17.029 x 25 = 106.43125 kN, at 1.4 = 149.00375.
     final c10 = chain
         .arrivingAt('C10')
         .where((l) => l.from == LoadChain.kSelfWeight)
         .single;
-    expect(c10.loadKN, closeTo(106.43125, 1e-9));
+    expect(c10.loadKN, closeTo(149.00375, 1e-9));
   });
 
   test('with the holes and the weights in, the chain still closes', () {
@@ -149,8 +151,9 @@ void main() {
     expect(chain.noPathKN, closeTo(0, 1e-9));
     expect(chain.soilTotalKN, closeTo(inKN, 1e-6));
     expect(chain.differenceKN, closeTo(0, 1e-6));
-    // The self weight is real, not zero: twelve columns of 16.7 to 17 m.
-    expect(chain.selfWeightKN, greaterThan(1200));
-    expect(chain.selfWeightKN, lessThan(1300));
+    // The self weight is real, not zero: twelve columns of 16.7 to 17 m, which
+    // is 1265.9 kN of concrete and 1772.3 at the dead factor it now enters at.
+    expect(chain.selfWeightKN, greaterThan(1700));
+    expect(chain.selfWeightKN, lessThan(1800));
   });
 }

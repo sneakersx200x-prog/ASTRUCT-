@@ -46,8 +46,9 @@ void main() {
     //   X1 line (Y line 1, the edge, 450 mm deep): the three 5 m segments carry
     //   one 45 degree triangle each, 6.25 m2, so 18.75 m2 x 12.853 = 240.99375
     //   kN over 15 m, which is 16.06625 kN/m; plus its own weight,
-    //   0.25 x (0.450 - 0.140) x 25 = 1.9375 kN/m. 18.00375 kN/m on three equal
-    //   spans gives an end reaction of 0.4 w L = 36.0075 kN.
+    //   0.25 x (0.450 - 0.140) x 25 = 1.9375 kN/m, which is dead load and
+    //   enters at the dead factor: 1.4 x 1.9375 = 2.7125. 18.77875 kN/m on
+    //   three equal spans gives an end reaction of 0.4 w L = 37.5575 kN.
     //   It was 500 mm here until the moment redistribution lowered the line's
     //   design moment and the card designed it at 450: the web is 60 mm
     //   shallower, 0.3125 kN/m lighter, 0.625 kN off the end reaction a floor,
@@ -56,17 +57,19 @@ void main() {
     //
     //   Y1 line (X line 1, 650 mm deep): two 6 m segments, one 45 degree
     //   trapezoid each, 8.75 m2, so 17.5 m2 x 12.853 = 224.9275 kN over 12 m,
-    //   which is 18.74395833 kN/m; plus 0.25 x (0.650 - 0.140) x 25 = 3.1875.
-    //   21.93145833 kN/m on two equal spans gives 0.375 w L = 49.34578125 kN.
+    //   which is 18.74395833 kN/m; plus 0.25 x (0.650 - 0.140) x 25 = 3.1875
+    //   of dead weight, at 1.4: 4.4625. 23.20645833 kN/m on two equal spans
+    //   gives 0.375 w L = 52.21453125 kN.
     //
-    //   36.0075 + 49.34578125 = 85.35328125 kN a floor, 426.76640625 at the
-    //   base over five. The 58.359375 the old number was short by is exactly
-    //   the two lines' own weight in those reactions.
+    //   37.5575 + 52.21453125 = 89.77203125 kN a floor, 448.86015625 at the
+    //   base over five. Before the weights entered at the dead factor this was
+    //   426.76640625: the difference, 22.09375, is 0.4 of the two lines' own
+    //   weight in those reactions (11.046875 a floor, 55.234375 over five).
     //
     // No wall is in this number: the wall is a parameter the chain is given,
     // and this test builds the chain without one.
     final c1 = project.columns.firstWhere((c) => c.code == 'C1');
-    expect(c1.puKN, closeTo(426.76640625, 1e-9));
+    expect(c1.puKN, closeTo(448.86015625, 1e-9));
     expect(c1.type.name, 'corner');
     // An interior column takes more than a corner does: C5 is an interior
     // support of two lines, and the chain's own edges give its load.
@@ -160,15 +163,16 @@ void main() {
   // the whole of the difference: the app's chain carries his 11.024 kN/m wall
   // (3.724 kN/m2 over 2.96 m) on the 54 m exterior perimeter, 595.30 kN a
   // storey, and the bare chain carries none, so C1's base load was 426.77 kN
-  // there against 661.03 kN here - +234.26 kN, +54.9%. Sizing the same footing
-  // on the two chains moved its plan from 1.20 x 1.25 to 1.60 x 1.60, which is
-  // a wall's weight and not a column design, so a test about the column design
-  // cannot use the bare chain as its baseline. Load held equal, the design's
-  // own effect is: every one of the twelve plans gets wider (the section the
-  // dowels anchor into shrank to 450 on ten of them and the moment it now
-  // carries reaches all twelve), none gets narrower, and the depth falls on ten
-  // and rises on the two interior columns whose plan barely moved. Footing
-  // concrete 25.25 -> 25.87 m3, up 2.4%.
+  // there against 776.82 kN here - +350.05 kN - of which 234.26 is the wall and
+  // the rest is the beams' and the column's own weight at the dead factor.
+  // Sizing the same footing on the two chains moves its plan from 1.20 x 1.25
+  // to 1.70 x 1.70, which is a wall's weight and not a column design, so a test
+  // about the column design cannot use the bare chain as its baseline. Load
+  // held equal, the design's own effect is: every one of the twelve plans gets
+  // wider (the section the dowels anchor into shrank to 450 on ten of them and
+  // the moment it now carries reaches all twelve), none gets narrower, and the
+  // depth falls on ten and rises on the two interior columns whose plan barely
+  // moved. Footing concrete 29.18 -> 28.73 m3, down 1.6%.
   void configure(FootingsProject p) {
     p
       ..setAllowableBearing(250)
@@ -256,17 +260,18 @@ void main() {
     final c1 = a.firstWhere((r) => r.code == 'C1');
     final c5 = a.firstWhere((r) => r.code == 'C5');
     // The corner grows most: its section falls to 450 and the moment it now
-    // carries is not zero, so 1.45 x 1.50 becomes 1.60 x 1.60.
-    expect(c1.sizeBM, closeTo(1.60, 1e-9));
-    expect(c1.sizeLM, closeTo(1.60, 1e-9));
+    // carries is not zero, so 1.60 x 1.60 becomes 1.70 x 1.70.
+    expect(c1.sizeBM, closeTo(1.70, 1e-9));
+    expect(c1.sizeLM, closeTo(1.70, 1e-9));
     expect(c1.thicknessMm, closeTo(450, 1e-9));
     // The interior column keeps its 500 mm section, so its plan moves by the
     // 50 mm step the moment costs it, and its depth rises a step: 550.
-    expect(c5.sizeBM, closeTo(2.85, 1e-9));
+    expect(c5.sizeBM, closeTo(2.90, 1e-9));
+    expect(c5.sizeLM, closeTo(2.95, 1e-9));
     expect(c5.thicknessMm, closeTo(550, 1e-9));
-    // Wider plans against thinner sections on ten of the twelve: the concrete
-    // rises 2.4%, not falls.
-    expect(concreteBefore, closeTo(25.25, 0.05));
-    expect(concreteAfter, closeTo(25.87, 0.05));
+    // Wider plans against thinner sections on ten of the twelve, and the two
+    // interior columns deeper: the concrete falls 1.6%.
+    expect(concreteBefore, closeTo(29.18, 0.05));
+    expect(concreteAfter, closeTo(28.73, 0.05));
   });
 }

@@ -55,7 +55,7 @@ void main() {
     }
   });
 
-  test('C1: 7.500 m2 x 12.853 is 96.40, and the column takes 85.35 - so the '
+  test('C1: 7.500 m2 x 12.853 is 96.40, and the column takes 89.77 - so the '
       'area is not the multiplier', () {
     final m = model();
     final chain = LoadChain.build(m);
@@ -65,9 +65,13 @@ void main() {
     // 89.181406 until the wall stopped being read into every project: the
     // default 11.024 kN/m over 2.96 m was never entered, and 3.828 of C1's
     // 89.18 was that wall. The number is the engine's, read after the fix.
-    expect(s.arrivingKN, closeTo(85.35328125, 1e-6));
-    // -7.216094 with the wall that was read into every project; -11.044 without it.
-    expect(s.gapKN, closeTo(-11.04421875, 1e-6));
+    // 85.35328125 until the beams' own weight entered at the dead factor: the
+    // 11.046875 a floor that weight contributes at 1.0 now enters at 1.4, so
+    // +4.41875 and 89.77203125. The gap to the panel's 96.3975 narrows with it.
+    expect(s.arrivingKN, closeTo(89.77203125, 1e-6));
+    // -7.216094 with the wall that was read into every project; -11.044 without
+    // it; -6.62546875 now that the weight is factored.
+    expect(s.gapKN, closeTo(-6.62546875, 1e-6));
     expect(s.arrivingKN, isNot(closeTo(s.panelShareKN, 1e-9)));
   });
 }
