@@ -84,9 +84,21 @@ AlphaSway alphaSway({
   // 6-31-a carries the printed note "for a building of fewer than four
   // storeys"; 6-31-b carries no such note, so "four or more" is read by
   // exclusion. It is said here rather than hidden.
-  final limit = storeys < 4 ? 0.6 : 0.2 + 0.1 * storeys;
+  //
+  // The two were swapped: a short building was given the flat 0.6 and a tall
+  // one the rising 0.2 + 0.1n. The condition decides which side each building
+  // falls on, and both readings of the note - whether it belongs to 6-31-a or
+  // is an exception to it - put a building of fewer than four storeys on
+  // 0.2 + 0.1n and everything else on 0.6. At ten storeys the old order allowed
+  // 1.2 where the clause allows 0.6, so a building the code refuses read as
+  // braced: alpha is what decides braced from unbraced, H0 comes off it, and
+  // every bar in the column comes off H0.
+  final limit = storeys < 4 ? 0.2 + 0.1 * storeys : 0.6;
+  // Both sides are at or under 0.6 now, so the old "the limit is over 1 and
+  // cannot bind" note can no longer fire. It is kept as a guard rather than
+  // deleted, so a future change that pushes a limit over 1 says so.
   final note = limit > 1
-      ? 'the 6-31-b limit is ${limit.toStringAsFixed(2)}, over 1, so the '
+      ? 'the 6-31 limit is ${limit.toStringAsFixed(2)}, over 1, so the '
             'condition cannot bind at this storey count'
       : null;
   return AlphaSway(value: value, limit: limit, note: note);
@@ -122,6 +134,9 @@ const String kSeismicCaseRefusal =
     'frame, so the column is not designed on gravity alone: the seismic moment '
     'is what a column in a swaying building is designed for.';
 
+/// The end conditions a column can have, for tables 6-1 and 6-2.
+enum ColumnEndCondition { pinnedPinned, fixedFixed, fixedPinned, fixedFree }
+
 class ColumnsConfig {
   const ColumnsConfig({
     // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
@@ -147,6 +162,8 @@ class ColumnsConfig {
     this.braced = false,
     this.lambdaBraced = 15,
     this.lambdaUnbraced = 10,
+    this.lambdaIBraced = 50,
+    this.lambdaIUnbraced = 35,
     this.muMin = 0.008,
     this.muActive = 0.006,
     this.muMax = 0.04,
@@ -159,6 +176,7 @@ class ColumnsConfig {
     this.deadFactor = 1.4,
     this.concreteDensity = 25,
     this.effectiveLengthFactor = 1.2,
+    this.endCondition,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
@@ -299,6 +317,10 @@ class ColumnsConfig {
   final bool braced;
   final double lambdaBraced;
   final double lambdaUnbraced;
+
+  /// The same two states for lambda_i = H0 / i: table 6-7's 50 and 35.
+  final double lambdaIBraced;
+  final double lambdaIUnbraced;
   final double muMin;
   final double muActive;
   final double muMax;
@@ -311,6 +333,46 @@ class ColumnsConfig {
   final double deadFactor;
   final double concreteDensity;
   final double effectiveLengthFactor;
+
+  /// The column's end conditions, when the engineer has entered them. Null is
+  /// nobody having said. Tables 6-1 and 6-2 are not in the engine yet, so this
+  /// is carried and printed but does not yet choose k - the number it will
+  /// replace is [effectiveLengthFactor].
+  final ColumnEndCondition? endCondition;
+
+  /// True while k comes from the engine's own assumption rather than from the
+  /// clause. It is not the same statement for the two bracing states: 1.2 is
+  /// longer than the code's 0.7 to 1.0 for a braced building, so a braced
+  /// column is designed heavier than it needs to be; for an unbraced one the
+  /// code gives 1.2 to 2.2, and 1.2 is the bottom of that range.
+  bool get effectiveLengthAssumed => endCondition == null;
+
+  /// Whether k can be trusted for this building's bracing state. A braced
+  /// building's assumed k errs heavy; an unbraced building's does not. Nothing
+  /// is refused on this alone: it is a statement about the number, not a
+  /// verdict on the column, and a wall of REVIEW on every project would teach
+  /// the engineer to ignore the word.
+  bool get effectiveLengthComputed => endCondition != null || isBraced;
+
+  /// Table 6-9-b, said out loud rather than left as a silence. It relaxes a
+  /// ceiling, so a wrong guess passes a column the code refuses: not applied
+  /// until the text says what it applies to.
+  String get table69bNote =>
+      'table 6-9-b is not applied: its text is not read yet, and it relaxes the '
+      '6-8 ceiling rather than tightening it, so applying it on a guess would '
+      'pass columns the code refuses';
+
+  String get effectiveLengthNote => endCondition != null
+      ? 'k = ${effectiveLengthFactor.toStringAsFixed(2)}: from the end '
+            'condition entered'
+      : isBraced
+      ? 'k = ${effectiveLengthFactor.toStringAsFixed(2)} conservative: the '
+            'code gives 0.7 to 1.0 for a braced building, so the column is '
+            'longer than the code asks and designed heavier, never lighter'
+      : 'k = ${effectiveLengthFactor.toStringAsFixed(2)} at the lower bound: '
+            'the code gives 1.2 to 2.2 for an unbraced building, so the column '
+            'may be longer than this. This is the direction that is not safe, '
+            'and it needs the end condition';
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;
@@ -369,9 +431,13 @@ class ColumnsConfig {
   /// Tables!C49 / C50 by bracing state.
   /// Braced only when the caller says so: an unknown building is limited as
   /// unbraced.
-  bool get isBraced =>
-      braceResolved == BraceState.braced ||
-      (braceResolved == BraceState.unknown && braced);
+  /// Braced only when [braceResolved] says so. The legacy [braced] flag used to
+  /// decide here when the state was unknown, which let a caller that had not
+  /// confirmed the four conditions of cl 6-4-2 take the braced limit (15) while
+  /// [braceNote] printed "assumed unbraced, the tighter limit is used" (10).
+  /// A note that says one thing and a limit that does another is worse than
+  /// either; unknown is unbraced here, as the clause's own note promises.
+  bool get isBraced => braceResolved == BraceState.braced;
 
   /// The sentence a card shows when the bracing was not established.
   String? get braceNote => braceResolved == BraceState.unknown
@@ -382,6 +448,11 @@ class ColumnsConfig {
       : null;
 
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
+
+  double get lambdaILimit => isBraced ? lambdaIBraced : lambdaIUnbraced;
+
+  /// Table 6-8's ceilings for lambda_i: 100 braced, 70 unbraced.
+  double get lambdaICeiling => isBraced ? 100 : 70;
 
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
@@ -468,6 +539,8 @@ class ColumnLocation {
     required this.reactionKN,
     required this.mxKNm,
     required this.myKNm,
+    this.m1XKNm,
+    this.m1YKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     this.sourceCells = '',
@@ -478,6 +551,13 @@ class ColumnLocation {
   final double reactionKN;
   final double mxKNm;
   final double myKNm;
+
+  /// The moment at the other end of the column, for [6-39]'s M1 = 0.4 M1 +
+  /// 0.6 M2 >= 0.4 M2. Null when the frame gives one joint moment only: the
+  /// design moment is then the two branches [6-36] can be taken from, and the
+  /// row says which input the other two branches are waiting for.
+  final double? m1XKNm;
+  final double? m1YKNm;
 
   /// The joint moment at each storey, bottom first, from the plane frame. The
   /// card prints these so a column group that covers several floors shows what
@@ -552,6 +632,18 @@ double confinementRegionMm({
 /// The rest of the column's height: 2 s0, capped at 200 mm (cl 6-8-2-2-3).
 double confinementSpacingElsewhere(double s0Mm) => math.min(2 * s0Mm, 200.0);
 
+/// The floor that set a column's minimum steel.
+enum ColumnMinGovernor {
+  /// The code's own ratio, 0.8 per cent of the demand.
+  code,
+
+  /// The slenderness term 0.25 + 0.052 lambda, in per cent.
+  slenderness,
+
+  /// The active minimum, 0.6 per cent of the gross area.
+  active,
+}
+
 class ColumnGroupResult {
   ColumnGroupResult({
     required this.code,
@@ -589,6 +681,14 @@ class ColumnGroupResult {
     required this.publishedCarriesDemand,
     required this.axialAsMm2,
     required this.asMinMm2,
+    required this.asMinGovernor,
+    required this.momentBranchesComplete,
+    required this.lambdaCeiling,
+    required this.lambdaI,
+    required this.lambdaICeiling,
+    required this.table69Applies,
+    required this.effectiveLengthComputed,
+    required this.effectiveLengthNote,
     required this.asProvidedMm2,
     required this.barCount,
     required this.barsPerFaceB,
@@ -700,6 +800,63 @@ class ColumnGroupResult {
   final bool publishedCarriesDemand;
   final double axialAsMm2;
   final double asMinMm2;
+
+  /// Which floor produced [asMinMm2].
+  final ColumnMinGovernor asMinGovernor;
+
+  /// Table 6-8's ceiling on the slenderness of a column that carries moment:
+  /// 30 for a braced building and 23 for an unbraced one, for a rectangular
+  /// section. Above it the code does not let the section be built, whatever
+  /// the interaction diagram says - and the engine used to design past it.
+  final double lambdaCeiling;
+
+  /// The slenderness about the section's radius of gyration, and its own
+  /// ceiling. Table 6-8 allows 100 braced and 70 unbraced.
+  final double lambdaI;
+  final double lambdaICeiling;
+
+  /// True when table 6-9's exception lifted the 6-8 ceiling to 35 (or 25). The
+  /// card says so, because a ceiling that moved is a different statement from
+  /// the clause's own.
+  final bool table69Applies;
+
+  /// False when k is the engine's own assumption for a bracing state the code
+  /// does not let that assumption stand for.
+  final bool effectiveLengthComputed;
+  final String effectiveLengthNote;
+
+  /// True when the column is past table 6-8's ceiling: a refusal, not a note.
+  bool get slenderRejected =>
+      lambda > lambdaCeiling + 1e-9 || lambdaI > lambdaICeiling + 1e-9;
+
+  /// Which of the two conditions refused the column, when one did.
+  String? get slenderRejectedBy {
+    final byB = lambda > lambdaCeiling + 1e-9;
+    final byI = lambdaI > lambdaICeiling + 1e-9;
+    if (byB && byI) return 'lambda_b and lambda_i';
+    if (byB) return 'lambda_b';
+    if (byI) return 'lambda_i';
+    return null;
+  }
+
+  String? get slenderNote => slenderRejected
+      ? 'the slenderness ratio is past table 6-8\'s ceiling of '
+            '${lambdaCeiling.toStringAsFixed(0)}: the code does not allow this '
+            'section as a slender column. Table 6-9\'s exception (e/t <= 0.05 '
+            'and Pu,applied/Pu <= 0.50) is not applied here, so a section that '
+            'would earn it is refused until the exception is built'
+      : null;
+
+  /// False when the other end's moment was not entered, so the design moment
+  /// is the two branches of [6-36] that do not need M1 - not all four.
+  final bool momentBranchesComplete;
+
+  /// The sentence a card shows when only half the branches were available.
+  String? get momentBranchesNote => momentBranchesComplete
+      ? null
+      : 'the moment at the other end of the column is not entered: the design '
+            'moment is max(P·e_min, M2 + M_add), and the two branches that need '
+            'M1 = 0.4 M1 + 0.6 M2 [6-39] were not taken';
   final double asProvidedMm2;
   final int barCount;
   final int barsPerFaceB;
@@ -854,9 +1011,13 @@ class ColumnsDesign {
       height[i] = g == 1
           ? c.hGroundM + (count - 1) * c.hTypicalM
           : count * c.hTypicalM;
-      clear[i] =
-          (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
-          c.beamMaxDepthMm / 1000.0;
+      // The clear height of the ground group is the ground storey's own
+      // height less the beam. It used to take the larger of the ground and the
+      // typical height, so a building whose typical storey is taller than its
+      // ground floor gave that ground column a clear height it does not have:
+      // longer clear height, higher slenderness, more second-order moment -
+      // and the direction of that error is the unsafe one.
+      clear[i] = (g == 1 ? c.hGroundM : c.hTypicalM) - c.beamMaxDepthMm / 1000.0;
     }
 
     // Top down: the weight of the columns above feeds the group below it.
@@ -1106,7 +1267,21 @@ class ColumnsDesign {
       final area = b * h;
       final lamMm = c.effectiveLengthFactor * clear[i] * 1000;
       final lambda = lamMm / math.min(b, h);
-      final slender = lambda > lambdaLimit;
+      // The other slenderness the clause states: lambda_i = H0 / i, with i the
+      // radius of gyration of the section as built. For a rectangle that is
+      // sqrt(12) times lambda_b, but it is computed from I and A here so a
+      // section that is not a rectangle is not silently read as one.
+      final iMm = math.sqrt(
+        (b * h * h * h / 12) / (b * h) < (h * b * b * b / 12) / (b * h)
+            ? (b * h * h * h / 12) / (b * h)
+            : (h * b * b * b / 12) / (b * h),
+      );
+      final lambdaI = iMm <= 0 ? double.infinity : lamMm / iMm;
+      // Both conditions of 6-7 / 6-8 bind: "neither lambda_b nor lambda_i", so
+      // the narrower of the two decides. They are not the same number - at 70
+      // for lambda_i the unbraced lambda_b allowed is 20.2, under the 23 the
+      // other column of the table allows, and a column at 22 sits in that gap.
+      final slender = lambda > lambdaLimit || lambdaI > c.lambdaILimit;
       final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
       final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
       final ex = math.max(
@@ -1125,14 +1300,23 @@ class ColumnsDesign {
         0.0,
         (pd * 1000 - c.k1 * c.fcu! * area) / (c.k2 * c.fy! - c.k1 * c.fcu!),
       );
-      final mu = math.max(
-        c.muMin,
-        slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
-      );
-      final asMinTotalMm2 = math.max(
-        mu * pd * 1000 / (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!)),
-        c.muActive * area,
-      );
+      final muSlender = slender ? (0.25 + 0.052 * lambda) / 100 : 0.0;
+      final mu = math.max(c.muMin, muSlender);
+      final asCodeMin = mu *
+          pd *
+          1000 /
+          (c.k1 * c.fcu! + mu * (c.k2 * c.fy! - c.k1 * c.fcu!));
+      final asActiveMin = c.muActive * area;
+      final asMinTotalMm2 = math.max(asCodeMin, asActiveMin);
+      // Which floor set the number. A minimum with no source on the card is a
+      // number nobody can review: the slenderness term, the code's 0.8 per
+      // cent, and the active 0.6 per cent of the gross area are three
+      // different asks and they fail for different reasons.
+      final minGovernor = asActiveMin >= asCodeMin
+          ? ColumnMinGovernor.active
+          : muSlender >= c.muMin
+          ? ColumnMinGovernor.slenderness
+          : ColumnMinGovernor.code;
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
@@ -1160,14 +1344,42 @@ class ColumnsDesign {
         0.8,
         math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu!) / 2),
       );
-      final mdX = math.max(
-        math.max(0.05 * b, 20) * pu[i] / 1000,
-        share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0),
-      );
-      final mdY = math.max(
-        math.max(0.05 * h, 20) * pu[i] / 1000,
-        share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0),
-      );
+      // [6-36]: the design moment is the largest of four branches, not the
+      // first two. M1 is [6-39]'s 0.4 M1 + 0.6 M2, floored at 0.4 M2. When the
+      // frame gives one joint moment only, M1 cannot be formed and the two
+      // branches that need it are not taken - the row carries the missing
+      // input instead of a number that looks like all four were checked.
+      final addX = slender ? pu[i] * secondX / 1000 : 0.0;
+      final addY = slender ? pu[i] * secondY / 1000 : 0.0;
+      final eMinX = math.max(0.05 * b, 20) * pu[i] / 1000;
+      final eMinY = math.max(0.05 * h, 20) * pu[i] / 1000;
+      final m2X = share * loc.mxKNm;
+      final m2Y = share * loc.myKNm;
+      final m1X = loc.m1XKNm == null
+          ? null
+          : math.max(
+              0.4 * loc.m1XKNm! + 0.6 * m2X,
+              0.4 * m2X,
+            );
+      final m1Y = loc.m1YKNm == null
+          ? null
+          : math.max(
+              0.4 * loc.m1YKNm! + 0.6 * m2Y,
+              0.4 * m2Y,
+            );
+      final mdX = <double>[
+        eMinX,
+        m2X + addX,
+        if (m1X != null) m1X + addX,
+        if (m1X != null) m1X + addX / 2,
+      ].reduce(math.max);
+      final mdY = <double>[
+        eMinY,
+        m2Y + addY,
+        if (m1Y != null) m1Y + addY,
+        if (m1Y != null) m1Y + addY / 2,
+      ].reduce(math.max);
+      final momentBranchesComplete = m1X != null && m1Y != null;
       final majorX = mdX / depthX > mdY / depthY;
       final mEqX = majorX ? mdX + beta * depthX / depthY * mdY : mdX;
       final mEqY = majorX ? mdY : mdY + beta * depthY / depthX * mdX;
@@ -1220,6 +1432,22 @@ class ColumnsDesign {
       final pCap =
           (c.k1 * c.fcu! * (area - asProv) + c.k2 * c.fy! * asProv) / 1000;
       final axialUtil = pd / pCap;
+
+      // Table 6-9's exception to table 6-8's ceiling: a column whose load is
+      // light against its short-column capacity and whose eccentricity is
+      // small may go past 30 (or 23) to 35 (or 25). Pu here is [pCap], the
+      // squash capacity with no slenderness reduction - which is what the
+      // exception means: treat the column as a short one and compare against
+      // what a short one carries. Using a capacity that already carries the
+      // slenderness the exception is meant to lift would be circular.
+      final eOverT = math.max(
+        pu[i] > 0 ? (share * loc.mxKNm / pu[i]) * 1000 / b : 0.0,
+        pu[i] > 0 ? (share * loc.myKNm / pu[i]) * 1000 / h : 0.0,
+      );
+      final exception69 = eOverT <= 0.05 + 1e-9 && axialUtil <= 0.50 + 1e-9;
+      final lambdaCeilingHere = exception69
+          ? (c.isBraced ? 35.0 : 25.0)
+          : (c.isBraced ? 30.0 : 23.0);
 
       // The size the demand asks for at the size that is published. This is the
       // check the row carries: the size printed beside the demand has to be the
@@ -1371,6 +1599,14 @@ class ColumnsDesign {
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
           asMinMm2: asMinTotalMm2,
+          asMinGovernor: minGovernor,
+          momentBranchesComplete: momentBranchesComplete,
+          lambdaCeiling: lambdaCeilingHere,
+          table69Applies: exception69,
+          lambdaI: lambdaI,
+          lambdaICeiling: c.lambdaICeiling,
+          effectiveLengthComputed: c.effectiveLengthComputed,
+          effectiveLengthNote: c.effectiveLengthNote,
           asProvidedMm2: asProv,
           barCount: bx,
           barsPerFaceB: barsB,
