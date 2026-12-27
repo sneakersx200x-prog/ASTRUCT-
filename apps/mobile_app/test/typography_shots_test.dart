@@ -51,7 +51,6 @@ void main() {
   Widget dashboard() => DashboardScreen(
     concreteM3: 41.2,
     steelKg: 3860,
-    formworkM2: 210,
     footings: 12,
     checks: [],
     materials: projectMaterialsFor(
