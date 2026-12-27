@@ -462,9 +462,32 @@ List<DimSpan> dimensionChain(PlanWall w, List<PlanOpening> openings) {
   for (final double c in cuts) {
     if (unique.isEmpty || (c - unique.last).abs() > 1e-6) unique.add(c);
   }
+  // A piece shorter than 5 mm is not a piece: nothing in a building is 3 mm
+  // long, and a sliver between a door and the end of its wall is an artefact of
+  // where the door was typed, not a length anybody builds or checks. The chain
+  // divides at another point instead - the sliver joins the piece beside it, and
+  // every number on the chain is a real one that adds up to the wall.
+  const double minPiece = 0.005;
+  final List<double> edges = <double>[unique.first];
+  for (var i = 1; i < unique.length; i++) {
+    // Exactly 5 mm is a piece: the comparison carries a sliver of slack so that
+    // 8.000 - 7.995 is not read as 4.9999 mm and thrown away.
+    if (unique[i] - edges.last + 1e-9 < minPiece) continue;
+    edges.add(unique[i]);
+  }
+  // The last edge is always the far end of the wall: a sliver at that end joins
+  // the piece before it rather than leaving the wall a few millimetres short.
+  if ((edges.last - len).abs() > 1e-9) {
+    if (edges.length == 1) {
+      edges.add(len);
+    } else if (len - edges.last < minPiece) {
+      edges[edges.length - 1] = len;
+    } else {
+      edges.add(len);
+    }
+  }
   return <DimSpan>[
-    for (var i = 1; i < unique.length; i++)
-      if (unique[i] - unique[i - 1] > 1e-6) DimSpan(unique[i - 1], unique[i]),
+    for (var i = 1; i < edges.length; i++) DimSpan(edges[i - 1], edges[i]),
   ];
 }
 

@@ -277,6 +277,22 @@ void main() {
       expect(chain.last.toM, 8.0);
       expect(chain.fold<double>(0, (double a, DimSpan s) => a + s.lengthM), closeTo(8.0, 1e-9));
     });
+
+    test('a piece under 5 mm is not a piece: the chain divides somewhere else', () {
+      // A door typed 3 mm short of the wall end leaves a 3 mm sliver. Nothing in
+      // a building is 3 mm long: the sliver joins the piece beside it.
+      final List<DimSpan> chain = dimensionChain(w, <PlanOpening>[opening(6.497, 1.5)]);
+      expect(chain, hasLength(2));
+      expect(chain.map((DimSpan s) => double.parse(s.lengthM.toStringAsFixed(3))), <double>[6.497, 1.503]);
+      expect(chain.last.toM, closeTo(8.0, 1e-9));
+      expect(chain.fold<double>(0, (double a, DimSpan s) => a + s.lengthM), closeTo(8.0, 1e-9));
+    });
+
+    test('a piece of exactly 5 mm is a piece, and it is measured', () {
+      final List<DimSpan> chain = dimensionChain(w, <PlanOpening>[opening(6.495, 1.5)]);
+      expect(chain, hasLength(3));
+      expect(chain.last.lengthM, closeTo(0.005, 1e-9));
+    });
   });
 
   group('writing a wall back', () {
