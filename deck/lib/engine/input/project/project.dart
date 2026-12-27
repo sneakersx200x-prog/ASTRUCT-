@@ -87,6 +87,20 @@ class Project {
     return v != null;
   }
 
+  /// The value the project holds, or null when it holds none.
+  ///
+  /// The difference between "not entered" and zero is the difference between an
+  /// empty field and a number he typed. A read that falls back to 0 makes the
+  /// two the same number, and the screen then shows 0 for a field nobody filled
+  /// in. A caller that needs a number can still write `?? 0`; what it cannot do
+  /// is get one without knowing it made that choice.
+  double? maybeNumber(String module, String key) {
+    final v = modules[module]?[key];
+    if (v is num) return v.toDouble();
+    if (v is String) return parseNumber(v);
+    return null;
+  }
+
   double number(String module, String key, double fallback) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();
@@ -174,8 +188,15 @@ void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
   final model = modules['model'];
   if (model == null) return;
   if (model.containsKey('storeyHeights')) return;
-  final floors = (model['floors'] as num?)?.toInt() ?? 5;
-  final height = (model['storeyHeightM'] as num?)?.toDouble() ?? 3.1;
+  // Nothing is invented here. This used to fill five storeys of 3.1 m when the
+  // project held neither, and the design then worked on a building nobody
+  // described: the storey heights are the one input a wall load follows, so a
+  // made-up 3.1 m came back as wrong steel. The single height of the older
+  // schema is repeated only when the project really holds it and really holds
+  // a storey count.
+  final floors = (model['floors'] as num?)?.toInt();
+  final height = (model['storeyHeightM'] as num?)?.toDouble();
+  if (floors == null || height == null) return;
   model['storeyHeights'] = List<double>.filled(floors < 1 ? 1 : floors, height);
 }
 

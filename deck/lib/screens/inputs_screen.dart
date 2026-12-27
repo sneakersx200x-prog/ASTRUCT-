@@ -11,6 +11,8 @@ import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
+import 'inputs/floors_section.dart';
+import 'inputs/soil_section.dart';
 import '../data/models.dart';
 
 /// The inputs, and the two numbers the code derives from them before any design
@@ -100,7 +102,10 @@ class _InputsScreenState extends State<InputsScreen> {
             member: AggregateMember.beam,
             smallestFormworkMm: inputs.beamWidthMm,
             largestBarMm: beamBottomBarMm(inputs),
-            clearSpacingMm: inputs.number('beam', 'clearSpacing', 0),
+            // The engine takes a number, so a missing input still reaches it as
+            // 0; the screen keeps the null so the row can print an empty field
+            // as an empty field. The 0 here is a call argument, not a value.
+            clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
           ),
         );
         final CoverReadiness covers = coverReadiness(inputs);
@@ -133,6 +138,16 @@ class _InputsScreenState extends State<InputsScreen> {
                     ? 'كل قيم الغطاء موجودة في المشروع'
                     : 'ناقص: ${covers.unset.join(' · ')}',
                 child: _coverTable(context, t, covers.covers, governing),
+              ),
+              const SizedBox(height: 18),
+              SoilSection(
+                project: inputs.project,
+                onChanged: () => setState(() {}),
+              ),
+              const SizedBox(height: 18),
+              FloorsSection(
+                project: inputs.project,
+                onChanged: () => setState(() {}),
               ),
               const SizedBox(height: 18),
               Text(
@@ -294,7 +309,9 @@ class _InputsScreenState extends State<InputsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    c.limitMm == null ? '—' : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                    c.missingInput || c.limitMm == null
+                        ? '—'
+                        : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),

@@ -45,6 +45,10 @@ class ProjectInputs {
   double number(String module, String key, double fallback) =>
       project?.number(module, key, fallback) ?? fallback;
 
+  /// The project's own value, or null when the project does not hold one. Use
+  /// this wherever the screen has to tell an empty field from a typed zero.
+  double? maybeNumber(String module, String key) => project?.maybeNumber(module, key);
+
   /// A value the project holds, spelled the way the app prints it: a whole
   /// number without a decimal tail, anything else as it is.
   String text(String module, String key, Object fallback) {
