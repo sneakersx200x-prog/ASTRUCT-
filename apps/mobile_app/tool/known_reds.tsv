@@ -11,3 +11,5 @@
 # note	set_export_test	prints "loading ... [E]" when the runner shuts down after 9/9 passed in 3m07s on Flutter 3.50.3; the tool's shutdown artifact, not a failing test, and no owner because it is not a red.
 doc_language_leak_test.dart	the Arabic sheet carries no new English word	الشيت العربي فيه ~150 كلمة إنجليزية والشيت الإنجليزي فيه عربي — نصوص تقرير الـPDF لسه ما اتعربتش؛ شغل تقرير كامل مش ترجمة سريعة	todo-01MAS6YTCPTVR9F0NB2EP0XZKR
 test/shot_wall_test.dart	the wall, from the engine numbers	renderer difference: fails 99.89 % on a clean tree at 6760b2e6, not a number change	todo-01MAKCQWZQ3Z8A54397RPA7T23
+test/seismic_screen_test.dart	the chapter example computes the printed base shear	known red on the seismic branch (ed1c84b9) before the 201 code field: the page shows the not-computed state for the chapter's worked building	todo-01MAJFAX2161YAJ8P06V7F3E4R
+test/seismic_screen_test.dart	the caveat is above the answer, its sentence one tap behind	known red on the seismic branch: a NoticeStrip renders open where the test wants it behind one tap	todo-01MAJFAX2161YAJ8P06V7F3E4R

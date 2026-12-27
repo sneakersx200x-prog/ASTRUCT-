@@ -21,6 +21,10 @@ void _project({String language = 'ar'}) {
       'app': {'language': language, 'theme': 'dark'},
     },
   );
+  // The screen reads AppState.language, which prefers the session value over
+  // the project's `app/language`: writing the project alone leaves the screen
+  // in English and every Arabic assertion here finds nothing.
+  AppState.instance.setLanguage(language);
   AppState.instance.revision.value++;
 }
 
