@@ -88,6 +88,7 @@ class TwoWayDesign {
     required this.asMinPerMetreMm2,
     required this.fcu,
     required this.muLim,
+    required this.muLimLong,
     required this.qu,
     required this.qcu,
     this.wuKnm2 = 0,
@@ -137,7 +138,7 @@ class TwoWayDesign {
   /// with a 30 default, and a panel designed on 25 was scheduled on 30: 90 mm
   /// short on every bottom bar, 180 at 20.
   final double fcu;
-  final double muLim, qu, qcu;
+  final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
   /// share of it that reaches the support. Printed on the report so the shear
@@ -273,14 +274,13 @@ class TwoWayDesign {
 
   /// The line a screen or a sheet prints for the deflection, PARTIAL included.
   String get deflectionLine => deflectionVerdict.line;
-  bool get flexureOk => [
-    mPosShort,
-    mNegShort,
-    mPosLong,
-    mNegLong,
-    mPosShortCode,
-    mPosLongCode,
-  ].every((m) => m <= muLim);
+  bool get flexureOk =>
+      mPosShort <= muLim &&
+      mNegShort <= muLim &&
+      mPosShortCode <= muLim &&
+      mPosLong <= muLimLong &&
+      mNegLong <= muLimLong &&
+      mPosLongCode <= muLimLong;
   bool get shearOk => qu <= qcu;
 
   /// Steel weight per square metre from the required areas, the top steel
@@ -544,6 +544,11 @@ TwoWayDesign? designTwoWaySolid({
   final asNegLong = steel(mNegLong, dLong);
 
   final muLim = kKlimFor(fy) * fcd * 1000 * dShort * dShort / 1e6;
+  // The long direction is the shallower section, so its own limit is lower. One
+  // limit taken from the short direction let a long-direction moment that is
+  // over its section's capacity read as passing: at d = 85 against 95 the limit
+  // was about a quarter too high.
+  final muLimLong = kKlimFor(fy) * fcd * 1000 * dLong * dLong / 1e6;
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
   final qu =
       wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
@@ -583,6 +588,7 @@ TwoWayDesign? designTwoWaySolid({
     asNegLong: asNegLong,
     asMinPerMetreMm2: asMinPerMetreMm2,
     muLim: muLim,
+    muLimLong: muLimLong,
     qu: qu,
     qcu: qcu,
     wuKnm2: wuKnm2,
