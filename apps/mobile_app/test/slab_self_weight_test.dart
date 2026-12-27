@@ -121,9 +121,11 @@ void main() {
       depthMm: 140,
       blockKnm3: 8,
     );
-    // 1.4 x (2.412 + 3.395) + 1.6 x 2.000 = 11.330
+    // 1.4 x (2.412 + 3.395) + 1.6 x 2.000 = 11.3298, not the 11.330 the
+    // comment used to round to: 1.4 x 5.807 is 8.1298, and the assertion was
+    // holding the engine to a three-decimal rounding of its own arithmetic.
     expect(ribbed.slabSelfKnm2, closeTo(2.412, 1e-12));
-    expect(ribbed.factoredKnm2, closeTo(11.330, 1e-9));
+    expect(ribbed.factoredKnm2, closeTo(11.3298, 1e-9));
 
     final noBlock = ribbed.copyWith();
     expect(noBlock.blockKnm3, isNotNull);
