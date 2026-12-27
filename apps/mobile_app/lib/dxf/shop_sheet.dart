@@ -155,6 +155,10 @@ class BarRow {
   }
 }
 
+/// A weight as the schedule prints it: one decimal, and the total is added up
+/// from these, so the column on the paper adds up exactly.
+double printedKg(double kg) => double.parse(kg.toStringAsFixed(1));
+
 /// A sheet: frame, title block, bar schedule, notes, and the drawing area the
 /// sheet's own view fills.
 /// The paper margin, mm, from the paper's edge to the frame. The sheet draws
@@ -523,7 +527,12 @@ class ShopSheet {
         doc.text(r.weightKg.toStringAsFixed(1),
             x: x0c + columnW * 0.98, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text, align: DxfAlign.right);
-        total += r.weightKg;
+        // The total is the sum of the numbers printed above it, at the
+        // precision they are printed at. A man takes his steel off the last
+        // line: a total that is the sum of the unrounded weights is a total
+        // that does not add up on the paper, and the error shows up in the
+        // yard, not on the sheet.
+        total += printedKg(r.weightKg);
       }
       yc -= rowHc;
       doc.line(x0c, yc + rowHc * 0.9, x0c + columnW, yc + rowHc * 0.9,
@@ -647,7 +656,7 @@ class ShopSheet {
       var subtotal = 0.0;
       for (var i = from; i < to; i++) {
         final r = bars[i];
-        subtotal += r.weightKg;
+        subtotal += printedKg(r.weightKg);
         cell(r.printedMark, 0.01, size: smallMm);
         if (withSheet) {
           cell(
@@ -705,7 +714,10 @@ class ShopSheet {
       // sheet is a sheet a reader has to check. The strip prints one total.
     }
 
-    final total = bars.fold<double>(0, (a, b) => a + b.weightKg);
+    // The sum of the numbers printed above it, at the precision they print at:
+    // the reader adds up the column on the paper, and the total has to agree
+    // with the column, not with the unrounded weights behind it.
+    final total = bars.fold<double>(0, (a, b) => a + printedKg(b.weightKg));
     // One total. A single block's subtotal IS the sheet total, and printing the
     // same number twice in two places is how a reader comes to doubt both.
     doc.text(

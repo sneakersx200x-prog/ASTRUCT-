@@ -207,36 +207,50 @@ void main() {
     }
   });
 
-  test('every sheet total is the sum of its own rows', () {
-    // A bar schedule whose total is not its rows is a schedule nobody can
-    // order steel from: the take-off is read off the total and the rows are
-    // read off the drawing, and the two have to be one number.
+  test('every sheet total is the sum of the numbers printed above it', () {
+    // The take-off is read off the last line of the schedule. A total that is
+    // the sum of the unrounded weights does not add up on the paper, and the
+    // man who orders steel from it is short or over by the difference and has
+    // no way to see it. So the test reads the column as printed: the kg cell of
+    // every row, added up, must equal the total exactly - not close to it.
     for (final s in sheets) {
       // S-11 is the compiled schedule of the whole set: its total is the set's,
-      // not its own page's, and it is checked where it is built.
+      // and it is checked where it is built.
       if (s.number.startsWith('S-11')) continue;
       final rows = sheetBarRows[s.number] ?? const <BarRow>[];
       if (rows.isEmpty) continue;
-      var sum = 0.0;
-      for (final r in rows) {
-        sum += r.weightKg;
-      }
-      final totals = readDxf(s.sheet.toDxf()).texts
+      final texts = readDxf(s.sheet.toDxf()).texts
           .map((t) => t.text.trim())
-          // The stair's sheet prints its total as 'TOTAL 131.3 kg': one
-          // wording per sheet family, the same rule under both.
-          .where((t) => t.startsWith('TOTAL ON THIS SHEET') || t.startsWith('TOTAL '))
           .toList();
-      expect(totals, isNotEmpty, reason: '${s.number} prints no total');
-      final printed = double.parse(
-        RegExp(r'([0-9]+\.[0-9])').firstMatch(totals.first)!.group(1)!,
+      final totalLine = texts.firstWhere(
+        (t) => t.startsWith('TOTAL ON THIS SHEET') || t.startsWith('TOTAL '),
+        orElse: () => '',
       );
+      expect(totalLine, isNotEmpty, reason: '${s.number} prints no total');
+      final printedTotal = double.parse(
+        RegExp(r'([0-9]+\.[0-9])').firstMatch(totalLine)!.group(1)!,
+      );
+      // The rows as the schedule prints them: one decimal, in order.
+      final printedRows = [
+        for (final r in rows)
+          double.parse(r.weightKg.toStringAsFixed(1)),
+      ];
+      final sum = printedRows.fold<double>(0, (a, b) => a + b);
       expect(
-        printed,
-        closeTo(sum, 0.15),
-        reason: '${s.number}: the total prints $printed but its rows add to '
-            '${sum.toStringAsFixed(1)}',
+        printedTotal,
+        closeTo(sum, 0.0001),
+        reason: '${s.number}: the total prints $printedTotal but the rows '
+            'printed above it add to ${sum.toStringAsFixed(1)}',
       );
+      // And the row values on the paper are the ones summed: the sheet prints
+      // each row's own weight, so the printed column is the column added up.
+      for (final r in rows) {
+        expect(
+          texts,
+          contains(r.weightKg.toStringAsFixed(1)),
+          reason: '${s.number}: the row ${r.mark} prints its weight',
+        );
+      }
     }
   });
 }
