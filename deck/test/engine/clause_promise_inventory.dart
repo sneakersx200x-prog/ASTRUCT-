@@ -163,7 +163,6 @@ const Set<String> kClauseNoteHashes = {
   'bc8417a1dd90', // stair_detailing.dart
   '7a6286e1e77f', // stair_detailing.dart
   'e444920c22a5', // stair_detailing.dart
-  'ef1041837c2a', // stair_detailing.dart
   '009248a3b0c6', // stair_detailing.dart
   '9371b6c8d025', // stair_detailing.dart
   'a8f36b6e6109', // stair_detailing.dart
@@ -268,6 +267,11 @@ const Set<String> kClauseNoteHashes = {
   'e27bbc433559', // wind_special.dart
   'd70fdbd74906', // wind_special.dart
   'bb564a5a801a', // wind_special.dart
+  '4ac0f9ed953b', // stair_detailing.dart
+  'de1074b07e30', // stair_detailing.dart
+  'c8f9b27446c4', // stair_detailing.dart
+  '7925087e8370', // stair_detailing.dart
+  '25b451e0961f', // stair_detailing.dart
 };
 
 /// Notes whose effect a test asserts today.

@@ -22,7 +22,7 @@
 //   labelled as practice wherever it is printed, never as a clause.
 //
 // ECP 203-2025 has no stair clause of its own; the flight is designed as a
-// one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, which is what
+// one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-2-3, which is what
 // stair_engine.dart does. Nothing in this file claims otherwise.
 
 import 'dart:math' as math;

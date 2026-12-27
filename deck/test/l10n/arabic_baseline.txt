@@ -41,35 +41,23 @@ lib/engine/design/aggregate/aggregate_engine.dart	'${_mm(table)} مم من ال�
 lib/engine/design/aggregate/aggregate_engine.dart	'${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
 lib/engine/design/aggregate/aggregate_engine.dart	'${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
 lib/engine/design/aggregate/aggregate_engine.dart	'${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
-lib/engine/design/aggregate/aggregate_engine.dart	'(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
 lib/engine/design/aggregate/aggregate_engine.dart	'(${req.governing}) — الحديد ده مش هيتصب';
 lib/engine/design/aggregate/aggregate_engine.dart	'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
 lib/engine/design/aggregate/aggregate_engine.dart	'البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
 lib/engine/design/aggregate/aggregate_engine.dart	'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
 lib/engine/design/aggregate/aggregate_engine.dart	'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من $governing. '
-lib/engine/design/aggregate/aggregate_engine.dart	'بدل ما نستعير صف عنصر تاني',
 lib/engine/design/aggregate/aggregate_engine.dart	'بيدخل جوه ${_mm(0)} — القطاع نفسه محتاج مراجعة';
 lib/engine/design/aggregate/aggregate_engine.dart	'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
-lib/engine/design/aggregate/aggregate_engine.dart	'صف متوسط الوزن في ${ColumnDimensionCheck.table} مش مقروء في نسختنا، '
 lib/engine/design/aggregate/aggregate_engine.dart	'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
 lib/engine/design/aggregate/aggregate_engine.dart	'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
 lib/engine/design/aggregate/aggregate_engine.dart	'غالبا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
 lib/engine/design/aggregate/aggregate_engine.dart	'غالبا متوسط الوزن (طفلة ممددة أو خبث) — يتأكد من التقرير',
-lib/engine/design/aggregate/aggregate_engine.dart	'فمفيش حكم على بعد العمود',
-lib/engine/design/aggregate/aggregate_engine.dart	'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
 lib/engine/design/aggregate/aggregate_engine.dart	'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
-lib/engine/design/aggregate/aggregate_engine.dart	'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
-lib/engine/design/aggregate/aggregate_engine.dart	'متوسط الوزن مش مقروء في نسختنا، فمفيش حكم بدل ما ناخد رقمه'
 lib/engine/design/aggregate/aggregate_engine.dart	'مفيش حل بالمقاسات المتاحة: مش صفوف ولا قطر أصغر ولا توسيع '
-lib/engine/design/aggregate/aggregate_engine.dart	'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
-lib/engine/design/aggregate/aggregate_engine.dart	'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
 lib/engine/design/aggregate/aggregate_engine.dart	'هيعشّش بين الأسياخ.',
 lib/engine/design/aggregate/aggregate_engine.dart	'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
 lib/engine/design/aggregate/aggregate_engine.dart	: 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
-lib/engine/design/aggregate/aggregate_engine.dart	: 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
 lib/engine/design/aggregate/aggregate_engine.dart	: 'أقل مسافة صافية بين الأسياخ (b)',
-lib/engine/design/aggregate/aggregate_engine.dart	: 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي أقل بُعد ٢٥٠ مم عند ساعتين',
-lib/engine/design/aggregate/aggregate_engine.dart	: 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
 lib/engine/design/aggregate/aggregate_engine.dart	: 'الحد الأقصى في الخرسانة المسلحة',
 lib/engine/design/aggregate/aggregate_engine.dart	: 'المسافة الصافية ${_iso(_mm(actual))} مم أقل من المطلوب '
 lib/engine/design/aggregate/aggregate_engine.dart	: 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
@@ -77,11 +65,7 @@ lib/engine/design/aggregate/aggregate_engine.dart	: 'المقاس ${_mm(i.nomina
 lib/engine/design/aggregate/aggregate_engine.dart	: 'تلتين المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
 lib/engine/design/aggregate/aggregate_engine.dart	: 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
-lib/engine/design/aggregate/aggregate_engine.dart	? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'أقل مسافة صافية بين الحزم (a)'
-lib/engine/design/aggregate/aggregate_engine.dart	? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
-lib/engine/design/aggregate/aggregate_engine.dart	? 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي مقروء (٢٥٠ مم عند ساعتين) وصف '
-lib/engine/design/aggregate/aggregate_engine.dart	? 'الجدول يفصل صفين: سيليسي، وكربوناتي أو متوسط الوزن. صف السليسي مش مقروء في '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
 lib/engine/design/aggregate/aggregate_engine.dart	? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
 lib/engine/design/aggregate/aggregate_engine.dart	? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
@@ -788,13 +772,16 @@ lib/engine/design/stair/stair_detailing.dart	'{0} تثبيت رأسي في هب�
 lib/engine/design/stair/stair_detailing.dart	'{0} متاحة ({1} تحمل زائد {2} عرض الركيزة)، والمطلوب {3} '
 lib/engine/design/stair/stair_detailing.dart	'{0} متاحة مقابل {1} بكسرة {2}° ({3} مستقيم): ناقص {4}، {5}. '
 lib/engine/design/stair/stair_detailing.dart	'{0} مم تباعد، والحد {1} مم',
+lib/engine/design/stair/stair_detailing.dart	'{0} مم عرض ركيزة مقابل {1} مم مطلوب: تلات أرباع البلاطة '
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م حديد سفلي واصل للركائز مقابل {1} مم²/م مطلوب: ثلث '
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب في الوش العلوي',
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب في وش البسطة العلوي',
 lib/engine/design/stair/stair_detailing.dart	'{0} مم²/م موجود، و{1} مم²/م مطلوب',
 lib/engine/design/stair/stair_detailing.dart	'{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.٤-٦٨)، على عزم '
 lib/engine/design/stair/stair_detailing.dart	'{0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 3-4-1 بيتحسب. {2}. '
+lib/engine/design/stair/stair_detailing.dart	'{2} مم، ومش أقل من ١٠٠ مم',
 lib/engine/design/stair/stair_detailing.dart	'اكتب العمق والصف ده يفحص التثبيت الرأسي فيه.',
+lib/engine/design/stair/stair_detailing.dart	'الأحمال المركزة (٦-٢-١-٥)',
 lib/engine/design/stair/stair_detailing.dart	'الارتفاع الصافي بين القلبات',
 lib/engine/design/stair/stair_detailing.dart	'البسطة فيها {0} متاحة، والمطلوب {1} تثبيت (Ld)',
 lib/engine/design/stair/stair_detailing.dart	'البلاطة المسطحة عند المنسوب ده مش شايلة حمل السلم. قول هي إيه.',
@@ -817,6 +804,7 @@ lib/engine/design/stair/stair_detailing.dart	'المنسوب ده بتاخد ك�
 lib/engine/design/stair/stair_detailing.dart	'النسبة المكتوبة {0}٪ مش نسبة بين ٠٪ و١٠٠٪',
 lib/engine/design/stair/stair_detailing.dart	'الهبوط عند البسطة السفلية',
 lib/engine/design/stair/stair_detailing.dart	'بتتعامل كعنصر في اتجاه واحد على بحرها الأفقي عند قطاع السماكة، وده '
+lib/engine/design/stair/stair_detailing.dart	'بسطة برّه الموديل: القص والعزوم هنا مبنيين على حمل w لكل متر '
 lib/engine/design/stair/stair_detailing.dart	'بكسرة {4}° ({5} مستقيم)، {6}',
 lib/engine/design/stair/stair_detailing.dart	'بيتقاس من وش الركيزة: {0} مستقيم، و{1} بكسرة {2}°، من '
 lib/engine/design/stair/stair_detailing.dart	'تثبيت حديد البسطة في ركيزتها',
@@ -832,6 +820,7 @@ lib/engine/design/stair/stair_detailing.dart	'طول التثبيت L_d هو أ�
 lib/engine/design/stair/stair_detailing.dart	'عدّى — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}',
 lib/engine/design/stair/stair_detailing.dart	'عدّى — مراكز التداخل {0} مقابل الحد {1} (1.3 × تداخل {2})',
 lib/engine/design/stair/stair_detailing.dart	'عرض الركيزة اللي البسطة قاعدة عليها مش مذكور. طول التثبيت Ld '
+lib/engine/design/stair/stair_detailing.dart	'عرض الركيزة تحت البسطة',
 lib/engine/design/stair/stair_detailing.dart	'على السلم والسطر يحسب.',
 lib/engine/design/stair/stair_detailing.dart	'عليها.',
 lib/engine/design/stair/stair_detailing.dart	'عند منسوب الأرضية حتى لو البلاطة اللي جنبها مش شايلة حاجة من '
@@ -849,10 +838,14 @@ lib/engine/design/stair/stair_detailing.dart	'لبسطة سيخ واحد، فم�
 lib/engine/design/stair/stair_detailing.dart	'لوحده، وأي حاجة بتزيد الارتفاع لازم تبقى في الارتفاع ده.',
 lib/engine/design/stair/stair_detailing.dart	'متكسر عند الكرانك',
 lib/engine/design/stair/stair_detailing.dart	'محتاجين {0} بالغطاء والحديد والكسرة، و{2} {1}',
+lib/engine/design/stair/stair_detailing.dart	'مربع على الرحلة كلها.',
+lib/engine/design/stair/stair_detailing.dart	'مش قابل للحكم. دخّله والصف يحسب.',
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — القطاع متحدد، بس الرحلة مفيهاش رتبة خرسانة أو صلب يتفحص '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — رتبة الحديد f_y مش في المشروع، وجدول 4-10 بيتقرأ من خلال '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨) مش مذكور للسلم ده، وفحص '
+lib/engine/design/stair/stair_detailing.dart	'مش مدعوم — الموديل بيحمل أحمال موزعة بس. أي حمل مركّز على رحلة أو '
+lib/engine/design/stair/stair_detailing.dart	'مش مذكور — مفيش عرض ركيزة مذكور للبسطة دي، فحد البند ٦-٢-١-١-٢ '
 lib/engine/design/stair/stair_detailing.dart	'مش منطبق — السلم ده مفيهوش أطوال متداخلة: كل علامة ماشية من بسطة '
 lib/engine/design/stair/stair_detailing.dart	'مطلوبة هناك',
 lib/engine/design/stair/stair_detailing.dart	'معفي بجدول 4-10 — {0}. النسبة اللي بتعفّي من الحساب هي اللي بتحكم، '
@@ -1268,6 +1261,35 @@ lib/engine/results/source_ref.dart	return _t('◐ code, not verified', '◐ كو
 lib/engine/results/source_ref.dart	return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';
 lib/guide_numbers.dart	String get cite => '$clause · ص.$page';
 lib/report/identity.dart	'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085';
+lib/report/stair_report.dart	'الرقم المكتوب في الجدول.'),
+lib/report/stair_report.dart	'المناظر الثلاثة مرسومة على المقياس المكتوب جانب اسم كل منظر، والبار '
+lib/report/stair_report.dart	'تحت كل منظر مرسوم على نفس المقياس: اللي يقيس بالبار لازم يطلع نفس '
+lib/report/stair_report.dart	: 'رُفعت من ${_f(w.thicknessRaisedFromMm!)}'),
+lib/report/stair_report.dart	? 'التصميم'
+lib/report/stair_report.dart	? 'لا ينطبق'
+lib/report/stair_report.dart	ReportRow(label: 'البحر', value: _f(w.spanMm), unit: 'mm',
+lib/report/stair_report.dart	ReportRow(label: 'الدرجة', value: _f(s.treadMm), unit: 'mm',
+lib/report/stair_report.dart	ReportRow(label: 'السماكة', value: _f(w.thicknessMm), unit: 'mm',
+lib/report/stair_report.dart	ReportRow(label: 'العزم', value: _f(w.design.momentDesignKnmPerM),
+lib/report/stair_report.dart	ReportRow(label: 'القائمة', value: _f(s.riserMm), unit: 'mm',
+lib/report/stair_report.dart	ReportRow(label: 'القلبة', value: '${w.index}', unit: '',
+lib/report/stair_report.dart	ReportRow(label: 'عدد القوائم', value: '${s.totalRisers}', unit: '',
+lib/report/stair_report.dart	ReportRow(label: 'عرض السلم', value: _f(s.widthMm), unit: 'mm',
+lib/report/stair_report.dart	ReportSection('الأبعاد', [
+lib/report/stair_report.dart	ReportSection('البنود', [
+lib/report/stair_report.dart	ReportSection('الحديد', [
+lib/report/stair_report.dart	ReportSection('القلبة الحاكمة', [
+lib/report/stair_report.dart	if (failed.isNotEmpty) return 'فاشل: ${failed.join('، ')}';
+lib/report/stair_report.dart	if (unverified > 0) return '$unverified بند لسه محتاج مراجعة';
+lib/report/stair_report.dart	label: 'باقي البنود',
+lib/report/stair_report.dart	return 'كل البنود عدّت';
+lib/report/stair_report.dart	source: 'الطول المدفون', tag: 'CODE-VERIFIED'),
+lib/report/stair_report.dart	source: 'القلبة الأطول'),
+lib/report/stair_report.dart	source: 'المساحة المحلولة'),
+lib/report/stair_report.dart	source: 'الهبوط ${_f(s.midLandingMm)}'),
+lib/report/stair_report.dart	source: 'كل بند لم يعدّ مذكور أعلاه بالاسم',
+lib/report/stair_report.dart	source: 'هندسة السلم'),
+lib/report/stair_report.dart	unit: 'عدّت',
 lib/screens/dashboard/checks_card.dart	'الكود المصري 203 / 201 · أولي، وليست موافقة تنفيذ',
 lib/screens/dashboard/checks_card.dart	? context.tr('ECP 203 / 201 · preliminary', 'الكود المصري 203 / 201 · أولي')
 lib/screens/dashboard/checks_card.dart	cell('Check', 'الفحص', null),

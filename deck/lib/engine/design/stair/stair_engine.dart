@@ -3,7 +3,7 @@
 // Every number here comes from that sheet's own calculation order, and the
 // clause each step cites is the clause the sheet cites. The sheet is explicit
 // that this edition has no design clause for stairs: the flight is a one-way
-// solid slab under the slab clauses 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing
+// solid slab under the slab clauses 6-2-1-1-1, 6-2-1-2 and 6-2-1-2-3. Nothing
 // here invents a clause of its own.
 import 'dart:math' as math;
 
@@ -677,7 +677,7 @@ class StairEngine {
         : 1000 * (math.pi * i.barMm * i.barMm / 4) / spacing;
     final topMesh = t > 160 ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4) : 0.0;
     // Distribution steel: the clause's floor is a COUNT, not an area. Item 7 of
-    // 6-2-1-3 on printed 6-6 (PDF 198) says not fewer than five bars per metre;
+    // 6-2-1-2-3 item 7 on printed 6-6 (PDF 198) says not fewer than five bars a metre;
     // this used to take four times the main bar's area, which is a different
     // quantity - at phi 12 that is 452 mm2/m, about nine phi 8 bars a metre, and
     // it happened to clear the clause without ever expressing it. The count is

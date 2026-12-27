@@ -140,6 +140,47 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'Dimensions':
+      'الأبعاد',
+  'Going':
+      'الدرجة',
+  'Riser':
+      'القائمة',
+  'Risers':
+      'عدد القوائم',
+  'Stair width':
+      'عرض السلم',
+  'Governing flight':
+      'القلبة الحاكمة',
+  'Flight':
+      'القلبة',
+  'Span':
+      'البحر',
+  'Thickness':
+      'السماكة',
+  'Moment':
+      'العزم',
+  'Reinforcement':
+      'الحديد',
+  'Buried length':
+      'الطول المدفون',
+  'Checks':
+      'البنود',
+  'Other checks':
+      'باقي البنود',
+  'passed':
+      'عدّت',
+  'not applicable':
+      'لا ينطبق',
+  'Failing':
+      'فاشل',
+  'all checks passed':
+      'كل البنود عدّت',
+  'every check that did not pass is named above':
+      'كل بند لم يعدّ مذكور أعلاه بالاسم',
+  'The three views are drawn at the scale printed beside each name, and the bar under each view is drawn at that same scale: a reader who measures with the bar must read back the number in the table.':
+      'المناظر الثلاثة مرسومة على المقياس المكتوب جانب اسم كل منظر، والبار تحت كل منظر مرسوم على نفس المقياس: اللي يقيس بالبار لازم يطلع نفس الرقم المكتوب في الجدول.',
+
   'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.': 'الورقة دي مفيهاش اسم مشروع، فمش ممكن تتحفظ في ملف ولا ترجع لحاجة. سمّي المشروع، والورقة هتطبعه في بلوك العنوان.',
   'REVIEW: a check on this wall has no verdict at all, so the wall is not closed':
       'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',

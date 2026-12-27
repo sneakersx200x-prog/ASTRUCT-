@@ -598,8 +598,8 @@ class StairDetailer {
         position: 'bottom',
         areaPerMetre: _areaFor(distDia, 200),
         source:
-            'minimum steel, 6-2-1-3 item 6: the section needs it even where '
-            'the moment does not',
+            'minimum steel, 6-2-1-2-3 item 1 on printed 6-6: the section needs '
+            'it even where the moment does not',
       ),
     );
     final nosingLength =
@@ -1580,6 +1580,85 @@ class StairDetailer {
           tag: StairTag.codeVerified,
         ),
       );
+      // 6-2-1-1-2 on printed 6-3: the support is not less than three quarters
+      // of the slab's thickness, with a floor of 100 mm. The width was an input
+      // the span used and no row judged; a number computed without its clause is
+      // a number without a source.
+      final supportWidth = base.supportWidthMm;
+      final minSupportMm = math.max(0.75 * d.designThicknessMm, 100.0);
+      checks.add(
+        StairCheck(
+          name: tpl(
+            'Support width under the landing',
+            'عرض الركيزة تحت البسطة',
+            const [],
+          ),
+          passes: supportWidth != null &&
+              supportWidth + 1e-6 >= minSupportMm,
+          value: supportWidth == null
+              ? ''
+              : '${supportWidth.toStringAsFixed(0)} mm',
+          limit: '${minSupportMm.toStringAsFixed(0)} mm',
+          detail: supportWidth == null
+              ? tpl(
+                  'NOT STATED  no support width is stated for this landing, so '
+                      'the 6-2-1-1-2 floor cannot be judged. Enter it and the '
+                      'row calculates.',
+                  'مش مذكور — مفيش عرض ركيزة مذكور للبسطة دي، فحد البند ٦-٢-١-١-٢ '
+                      'مش قابل للحكم. دخّله والصف يحسب.',
+                  const [],
+                )
+              : tpl(
+                  '{0} mm of support against {1} mm required: three quarters '
+                      'of the {2} mm slab, and never less than 100 mm',
+                  '{0} مم عرض ركيزة مقابل {1} مم مطلوب: تلات أرباع البلاطة '
+                      '{2} مم، ومش أقل من ١٠٠ مم',
+                  [
+                    isArabic
+                        ? '\u2066${supportWidth.toStringAsFixed(0)}\u2069'
+                        : '${supportWidth.toStringAsFixed(0)}',
+                    isArabic
+                        ? '\u2066${minSupportMm.toStringAsFixed(0)}\u2069'
+                        : '${minSupportMm.toStringAsFixed(0)}',
+                    isArabic
+                        ? '\u2066${d.designThicknessMm.toStringAsFixed(0)}\u2069'
+                        : '${d.designThicknessMm.toStringAsFixed(0)}',
+                  ],
+                ),
+          source:
+              '6-2-1-1-2 on printed 6-3 (PDF 194): the support is not less than '
+              'three quarters of the slab thickness, and its least value is '
+              '100 mm',
+          tag: StairTag.codeVerified,
+        ),
+      );
+      // 6-2-1-5 is the concentrated-load clause, and this model has no point
+      // load in it. That is a scope limit, and the sheet says so where an
+      // engineer would look for it rather than leaving him to discover it.
+      checks.add(
+        StairCheck(
+          name: tpl(
+            'Concentrated loads (6-2-1-5)',
+            'الأحمال المركزة (٦-٢-١-٥)',
+            const [],
+          ),
+          passes: true,
+          notApplicable: true,
+          qualitative: true,
+          detail: tpl(
+            'NOT SUPPORTED  this model carries distributed loads only. A point '
+                'load on a flight or a landing is outside it: the shear and the '
+                'moments here assume w per square metre over the whole flight.',
+            'مش مدعوم — الموديل بيحمل أحمال موزعة بس. أي حمل مركّز على رحلة أو '
+                'بسطة برّه الموديل: القص والعزوم هنا مبنيين على حمل w لكل متر '
+                'مربع على الرحلة كلها.',
+            const [],
+          ),
+          source:
+              '6-2-1-5 on printed 6-10: concentrated loads on slabs. The clause '
+              'is not reached by this model, which is why the row says so',
+        ),
+      );
       checks.add(
         StairCheck(
           name: tpl('Main bar spacing', 'تباعد الحديد الرئيسي', const []),
@@ -2212,7 +2291,7 @@ class StairDetailer {
       landingBeamDesign: landingBeamDesign,
       notes: [
         'The 2025 print has no stair clause. The flight is designed as a '
-            'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
+            'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-2-3, and the '
             'drawing says so where a reader will look for a clause.',
         'The main bar is cranked at the bottom kink: '
             '${space.slopeDeg.toStringAsFixed(1)} degrees, a 4 phi bend, with '
@@ -2424,7 +2503,7 @@ class StairDetailer {
     final codeMin = minPct * 1000 * designT;
     final asDist = math.max(fivePhiEight, codeMin);
     // 8 mm distribution bars: the guide's distribution step (STAIR-13) names
-    // them and cites items 4 and 7 of 6-2-1-3, so this is a named number and
+    // them and cites items 4 and 7 of 6-2-1-2-3, so this is a named number and
     // not one this module chose. The area above it is the greater of five such
     // bars per metre and the code minimum.
     const distDia = 8.0;
