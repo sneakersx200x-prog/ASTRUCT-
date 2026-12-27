@@ -144,7 +144,7 @@ List<String> columnScheduleRow(ColumnGroupResult g, ColumnsConfig c) => [
   g.code,
   '${_whole(g.bMm)} x ${_whole(g.hMm)}',
   '${g.barCount} phi ${_whole(g.barDiaMm)}',
-  'phi ${_whole(g.stirrupDiaMm)} @ ${_whole(g.stirrupEndMm)} / '
+  'Ø${_whole(g.stirrupDiaMm)} @ ${_whole(g.stirrupEndMm)} / '
       '${_whole(g.stirrupMidMm)}',
   _whole(c.coverMm),
   _whole(g.asProvidedMm2),
@@ -398,12 +398,12 @@ class ColumnDxf {
       if (barCallouts) {
       note(
         y + endZone / 2,
-        'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(endSpacing)}',
+        'Ø${_whole(drawing.linkDiaMm)} @ ${_whole(endSpacing)}',
         'top & bottom, L_conf = ${_whole(group.confineLengthMm)}',
       );
       note(
         y + view.breakStartDrawnMm / 2,
-        'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(midSpacing)}',
+        'Ø${_whole(drawing.linkDiaMm)} @ ${_whole(midSpacing)}',
         'between (middle)',
       );
       }

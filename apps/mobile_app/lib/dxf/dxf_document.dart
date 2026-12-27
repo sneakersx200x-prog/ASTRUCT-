@@ -1343,15 +1343,22 @@ class _DxfBuilder {
     if (len > 0) {
       final ux = dx / len, uy = dy / len;
       final px = -uy, py = ux;
+      // A closed triangle: the tip, and the two corners of the base either side
+      // of the line. Three points on one side made a sliver a third of the
+      // arrow's width, and a sliver at 150 dpi is an arrowhead nobody can see -
+      // the dimension then reads as a number on a line with no ends.
       void arrowAt(DxfPoint tip, double sx, double sy) {
+        final bx = tip.x + sx * arrow, by = tip.y + sy * arrow;
+        // DXF writes a solid's corners 1, 2, 4, 3 and the reader un-crosses
+        // them: the triangle is written tip, base, tip, base so it reads back
+        // as tip, base, base, tip. Written in order, the fourth corner lands on
+        // the first and the arrow fills nothing.
         out.add(
           DxfSolid(
             tip,
-            DxfPoint(tip.x + sx * arrow, tip.y + sy * arrow),
-            DxfPoint(
-              tip.x + sx * arrow + px * arrow / 6,
-              tip.y + sy * arrow + py * arrow / 6,
-            ),
+            DxfPoint(bx + px * arrow / 6, by + py * arrow / 6),
+            tip,
+            d: DxfPoint(bx - px * arrow / 6, by - py * arrow / 6),
             layer: dim.layer,
           ),
         );

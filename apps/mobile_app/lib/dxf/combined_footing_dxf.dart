@@ -320,7 +320,7 @@ class _Call {
   final int count;
 
   String get call =>
-      'phi ${dia.toStringAsFixed(0)} @ '
+      'Ø${dia.toStringAsFixed(0)} @ '
       '${spacingMm.toStringAsFixed(0)} c/c';
 
   bool get satisfies => provided + 1e-6 >= required;

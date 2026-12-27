@@ -502,7 +502,7 @@ class ShopSheet {
         yc -= rowHc;
         doc.text(r.printedMark, x: x0c + columnW * 0.01, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text);
-        doc.text('phi ${r.diaMm.toStringAsFixed(0)}',
+        doc.text('Ø${r.diaMm.toStringAsFixed(0)}',
             x: x0c + columnW * 0.42, y: yc + rowHc * 0.35,
             heightMm: smallMm, layer: DxfLayers.text);
         doc.text('${r.count}', x: x0c + columnW * 0.60, y: yc + rowHc * 0.35,
@@ -661,7 +661,7 @@ class ShopSheet {
           h: rowH * 0.55,
         );
         cell(
-          'phi ${r.diaMm.toStringAsFixed(0)}',
+          'Ø${r.diaMm.toStringAsFixed(0)}',
           withSheet ? 0.40 : 0.36,
           right: true,
         );

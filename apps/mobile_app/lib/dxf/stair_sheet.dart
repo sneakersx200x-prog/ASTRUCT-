@@ -1687,7 +1687,7 @@ void _barMarks(
       h: rowH * 0.72,
     );
     doc.text(
-      'phi ${m.diameterMm.toStringAsFixed(0)}',
+      'Ø${m.diameterMm.toStringAsFixed(0)}',
       x: x + w * cols[3],
       y: at,
       heightMm: hText,

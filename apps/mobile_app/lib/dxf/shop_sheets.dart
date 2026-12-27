@@ -234,9 +234,16 @@ DxfDocument foundationPlanSheet({
     number: 'S-02',
     title: 'FOUNDATION PLAN',
     scale: 100,
+    // The column layout: notes, schedule and title block down the right, so the
+    // plan gets the sheet's full height and is drawn at 1:50.
+    columnLayout: true,
     paper: paper,
     drawingScale: drawingScale ??
-        planDrawingScale(model, paper ?? ShopSheet.defaultPaper),
+        planDrawingScale(
+          model,
+          paper ?? ShopSheet.defaultPaper,
+          columnLayout: true,
+        ),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -366,15 +373,31 @@ double standardFit(double fit, double unitScale) {
 /// The largest standard scale at which [model]'s grid fits [paper]'s drawing
 /// zone. One place decides a plan's scale: the sheet header and the geometry
 /// both read this, so a plan is never drawn at one scale and labelled at another.
-int planDrawingScale(BuildingModel model, SheetPaper paper) {
-  final usableW = paper.widthMm - 28.0 - 7.0 - 88.0 - 14.0;
-  final usableH = paper.heightMm - 7.0 - 7.0 - 40.0 - 20.0;
-  final xMm = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
-  final yMm = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
-  for (final s in const [25, 50, 100, 200]) {
+int planDrawingScale(
+  BuildingModel model,
+  SheetPaper paper, {
+  bool columnLayout = false,
+}) {
+  // The column layout leaves the drawing the full height of the sheet and a
+  // width of about 380 mm on A2; the strip layout took a third of the height
+  // for the schedule. Two layouts, two usable areas - a scale chosen for the
+  // strip layout caps a column-layout plan at 1:100 for ever.
+  final usableW = columnLayout
+      ? paper.widthMm - 2 * kSheetMarginMm - 185.0 - 4.0
+      : paper.widthMm - 28.0 - 7.0 - 88.0 - 14.0;
+  final usableH = columnLayout
+      ? paper.heightMm - 2 * kSheetMarginMm - 45.0
+      : paper.heightMm - 7.0 - 7.0 - 40.0 - 20.0;
+  // The members stand outside the axes - a footing reaches half its size past
+  // its grid line - so the plan is wider than the building by that much on
+  // both sides. 1.3 is the allowance for it; the grid's own fit is the final
+  // word.
+  final xMm = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000 * 1.3;
+  final yMm = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000 * 1.3;
+  for (final s in kStandardScales) {
     if (xMm / s <= usableW && yMm / s <= usableH) return s;
   }
-  return 200;
+  return kStandardScales.last;
 }
 
 /// Draws [model]'s grid inside [sheet]'s drawing area and returns the transform.
@@ -391,16 +414,19 @@ PlanGrid drawGrid(
   final area = sheet.drawnArea;
   final totalX = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
   final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
-  final availW = (area.x1 - area.x0) - sheet.textMm * 4;
-  final availH = (area.y1 - area.y0) - sheet.textMm * 6;
+  final availW = (area.x1 - area.x0) - sheet.textMm * 1;
+  final availH = (area.y1 - area.y0) - sheet.textMm * 3;
   // The bands the plan carries - bubbles at both ends, the dimension chain, the
   // title under it - are subtracted before the scale is chosen. Choosing the
   // scale on the plan alone and then clamping the annotations put the plan's
   // own bubbles outside the sheet when the members reached past the axes.
   final padUp = sheet.smallMm * (3.6 + 0.6);
   final padDown = sheet.smallMm * (4.6 + 3.4) + sheet.textMm * 1.6;
-  final padLeft = sheet.smallMm * (4.6 + 3.4) + sheet.dimTextMm * 3;
-  final padRight = sheet.smallMm * (3.6 + 0.9);
+  // The bands measured off the drawing: the chain down the left with its
+  // numbers, and the bubbles down the right. Nothing is added twice - the
+  // members' own reach past the axes is the outerMm term.
+  final padLeft = sheet.smallMm * 7.6;
+  final padRight = sheet.smallMm * 4.2;
   final fitW = (availW - padLeft - padRight) / (totalX + 2 * outerMm);
   final fitH = (availH - padUp - padDown) / (totalY + 2 * outerMm);
   final rawFit = math.min(fitW, fitH);
@@ -519,7 +545,9 @@ PlanGrid drawGrid(
       lineAtMm: py(0) - dimAt,
       layer: DxfLayers.dims,
       textHeightMm: sheet.dimTextMm,
-      arrowMm: sheet.smallMm * 0.35,
+      // 2.25 mm on the paper: a dimension's arrowhead is read at arm's length
+      // on a site copy, and a 0.9 mm triangle is a dot.
+      arrowMm: sheet.smallMm * 0.9,
       // The printed number is the building's own millimetres, read from the
       // model before any scaling: a dimension that measures the drawing
       // doubles when the drawing scale changes, and a bay of 5 m reads 10 m.
@@ -534,7 +562,9 @@ PlanGrid drawGrid(
       lineAtMm: px(0) - dimAt,
       layer: DxfLayers.dims,
       textHeightMm: sheet.dimTextMm,
-      arrowMm: sheet.smallMm * 0.35,
+      // 2.25 mm on the paper: a dimension's arrowhead is read at arm's length
+      // on a site copy, and a 0.9 mm triangle is a dot.
+      arrowMm: sheet.smallMm * 0.9,
       textOverride: (model.ySpans[j] * 1000).round().toString(),
     );
   }
@@ -624,7 +654,11 @@ DxfDocument columnPlanSheet({
     // the right, so the plan gets the sheet's full height and can be drawn at
     // 1:50.
     columnLayout: true,
-    drawingScale: planDrawingScale(model, SheetPaper.a2),
+    drawingScale: planDrawingScale(
+      model,
+      ShopSheet.defaultPaper,
+      columnLayout: true,
+    ),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -770,6 +804,12 @@ DxfDocument beamFramePlanSheet({
     number: 'S-06',
     title: 'BEAM FRAME PLAN',
     scale: 100,
+    columnLayout: true,
+    drawingScale: planDrawingScale(
+      model,
+      ShopSheet.defaultPaper,
+      columnLayout: true,
+    ),
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -997,7 +1037,7 @@ DxfDocument barBendingScheduleSheet({
         layer: DxfLayers.text,
       );
       doc.text(
-        'phi ${r.diaMm.toStringAsFixed(0)}',
+        'Ø${r.diaMm.toStringAsFixed(0)}',
         x: x + blockW * cols[2],
         y: y,
         heightMm: small,
@@ -1059,7 +1099,7 @@ DxfDocument barBendingScheduleSheet({
   final dias = byDia.keys.toList()..sort();
   final parts = [
     for (final d in dias)
-      'phi ${d.toStringAsFixed(0)}: ${byDia[d]!.toStringAsFixed(1)} kg',
+      'Ø${d.toStringAsFixed(0)}: ${byDia[d]!.toStringAsFixed(1)} kg',
   ];
   doc.text(
     parts.join('     '),
@@ -2226,10 +2266,10 @@ DxfDocument columnStoreySheet({
     // The bar notes of the elevation, at the sheet's own size and outside the
     // drawing: inside it they were fitted with it and shrank it.
     doc.text(
-      'phi ${g.barDiaMm.toStringAsFixed(0)} @ '
+      'Ø${g.barDiaMm.toStringAsFixed(0)} @ '
       '${g.stirrupEndMm.toStringAsFixed(0)} top & bottom, '
       'L_conf = ${g.confineLengthMm.toStringAsFixed(0)}   |   '
-      'phi ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
+      'Ø${g.stirrupDiaMm.toStringAsFixed(0)} @ '
       '${g.stirrupMidMm.toStringAsFixed(0)} between (middle)',
       x: groupX,
       y: groupY + sheet.smallMm * 2.6,
@@ -2702,7 +2742,7 @@ DxfDocument wallsSheet({
                 '${engineArea == null ? 'no area' : '${engineArea.toStringAsFixed(0)} mm2/m'}',
           ]
         : [
-            'phi ${call!.diaMm.toStringAsFixed(0)} @ '
+            'Ø${call!.diaMm.toStringAsFixed(0)} @ '
                 '${call.spacingMm.toStringAsFixed(0)} c/c both faces',
             '(${call.providedMm2.toStringAsFixed(0)} mm2/m provided)',
           ];

@@ -159,6 +159,54 @@ void main() {
     expect(cover, isNot(contains('S-10')));
   });
 
+  test('every column is scheduled exactly once per band and bar type', () {
+    // The take-off is read column by column: a man cuts the steel for C7 and
+    // has to find C7 in the schedule. A row covers several columns when they
+    // share one bar call, and the row prints the columns it covers, so the
+    // coverage is readable and checkable: for each band and each bar type the
+    // rows of that band and type cover every column of the building exactly
+    // once - no column missing (its steel is nowhere) and none twice (its steel
+    // is ordered twice).
+    final rows = sheetBarRows['S-04'] ?? const <BarRow>[];
+    expect(rows, isNotEmpty, reason: 'S-04 prints no schedule to check');
+    // The columns the building has, from the model the sheet was drawn from.
+    final columns = {for (final c in model.columns) c.id};
+    expect(columns.length, 12, reason: 'the fixture is a 12 column building');
+    // band|bar type -> the column ids the rows of that band and type cover.
+    final covered = <String, List<String>>{};
+    for (final r in rows) {
+      final parts = r.mark.split(' ');
+      final type = parts.length > 1 ? parts[1] : '';
+      final codes = r.members.isEmpty ? [parts.first] : r.members;
+      for (final code in codes) {
+        final dash = code.lastIndexOf('-');
+        final band = dash < 0 ? '' : code.substring(dash + 1);
+        covered
+            .putIfAbsent('$band|$type', () => <String>[])
+            .add(code.split('-').first);
+      }
+    }
+    expect(
+      covered.keys.toSet(),
+      {'G1|MAIN', 'G1|LINKS', 'G2|MAIN', 'G2|LINKS'},
+      reason: 'S-04 schedules $covered',
+    );
+    for (final e in covered.entries) {
+      final ids = e.value;
+      expect(
+        ids.toSet().length,
+        ids.length,
+        reason: '${e.key} prints a column twice: $ids',
+      );
+      expect(
+        ids.toSet(),
+        columns,
+        reason: '${e.key} covers ${ids.toSet().length} of ${columns.length} '
+            'columns: ${ids.toSet()}',
+      );
+    }
+  });
+
   test('every sheet total is the sum of its own rows', () {
     // A bar schedule whose total is not its rows is a schedule nobody can
     // order steel from: the take-off is read off the total and the rows are
