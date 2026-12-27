@@ -14,6 +14,12 @@ import 'sheet_frame.dart';
 // so the whole plate can be composed here without waiting on the tree's
 // assembler.
 //
+// The plate is drawn in the sheet's model units, where one paper millimetre is
+// [SheetFrame.unitsPerMm] units, and the drawing is placed at 1:1 inside it. A
+// plate drawn in paper millimetres measures the paper: a 3000 mm flight came out
+// 60 units long with "3000" written over it, so the number on the sheet and the
+// number a man measures in AutoCAD were two different numbers.
+//
 // Two rules are enforced rather than documented:
 //
 //  * a view is drawn at one of [SheetScale]'s standards, chosen as the first
@@ -48,12 +54,12 @@ class SheetComposer {
 
   final SheetFrame frame;
 
-  /// The height every word on the plate prints at, mm. A view drawn at 1:100
-  /// and a view drawn at 1:20 both print their words at this size, because a
-  /// plate is read at one distance whatever its views are scaled to.
+  /// The height every word on the plate prints at, mm of paper. A view drawn at
+  /// 1:100 and a view drawn at 1:20 both print their words at this size, because
+  /// a plate is read at one distance whatever its views are scaled to.
   final double textMm;
 
-  /// The height of a view's label, mm.
+  /// The height of a view's label, mm of paper.
   final double labelMm;
 
   /// The width a character takes at its own height. Used to wrap a line into
@@ -84,10 +90,29 @@ class SheetComposer {
   /// words is a plate a man can still build from - as long as he is told.
   List<String> get notes => List.unmodifiable(_notes);
 
+  double get _u => frame.unitsPerMm;
+
   /// Places [drawing] in the drawing area. Views stack top to bottom in the
   /// order they are placed.
   void place(DxfDocument drawing, {required String label, SheetScale? scale}) =>
       _views.add(_PendingView(drawing, label, scale));
+
+  /// The scale [place] would draw [drawing] at when no scale is stated, so a
+  /// caller can stamp it on the title block before the plate is drawn. Measured
+  /// for a plate with one view: a plate of two views states 'as noted'.
+  SheetScale? scaleFor(DxfDocument drawing) {
+    final a = frame.drawingArea;
+    final e = drawing.extent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return null;
+    final availH = (a.top - a.bottom) - frame.u(labelMm) - frame.u(8);
+    if (availH <= 0) return null;
+    return _scaleFor(
+      math.max(w / (a.right - a.left), h / availH),
+      _commonTextHeight(drawing),
+    );
+  }
 
   /// Lays [schedule] into the schedule column, under the ones already there.
   void schedule(ElementSchedule schedule) => _schedules.add(schedule);
@@ -100,11 +125,11 @@ class SheetComposer {
     _placed.clear();
     final doc = DxfDocument(
       title: '${frame.number} ${frame.title}',
-      paperWidthMm: frame.widthMm,
-      paperHeightMm: frame.heightMm,
-      // The plate is drawn in paper millimetres: the paper is the model space,
-      // so its viewport is 1:1 and each view carries its own scale in its label.
-      plotScale: 1,
+      paperWidthMm: frame.paper.widthMm,
+      paperHeightMm: frame.paper.heightMm,
+      // The plate is drawn in model units and the layout prints it at the
+      // sheet's own scale: one paper millimetre is unitsPerMm units.
+      plotScale: frame.unitsPerMm,
     );
     frame.draw(doc);
     _placeViews(doc);
@@ -116,9 +141,9 @@ class SheetComposer {
   void _placeViews(DxfDocument doc) {
     if (_views.isEmpty) return;
     final a = frame.drawingArea;
-    const gapMm = 12.0;
+    final gap = frame.u(12);
     final slotH =
-        ((a.top - a.bottom) - gapMm * (_views.length - 1)) / _views.length;
+        ((a.top - a.bottom) - gap * (_views.length - 1)) / _views.length;
     var top = a.top;
 
     for (final v in _views) {
@@ -126,11 +151,11 @@ class SheetComposer {
       final w = e.maxX - e.minX;
       final h = e.maxY - e.minY;
       final availW = a.right - a.left;
-      final availH = slotH - labelMm - 8;
+      final availH = slotH - frame.u(labelMm) - frame.u(8);
 
       if (w <= 0 || h <= 0) {
         _problems.add('${v.label}: the drawing has no geometry to place');
-        top -= slotH + gapMm;
+        top -= slotH + gap;
         continue;
       }
       if (availH <= 0) {
@@ -138,10 +163,12 @@ class SheetComposer {
           '${v.label}: the sheet is too short for ${_views.length} view(s) and '
           'their labels',
         );
-        top -= slotH + gapMm;
+        top -= slotH + gap;
         continue;
       }
 
+      // The fit is a ratio, so it reads the same in model units as in paper
+      // millimetres: the drawing is drawn at 1:[denominator] of the building.
       final need = math.max(w / availW, h / availH);
       // The drawing's words are authored at the size its own scale prints them
       // at, and they are placed at that size or shrunk - never enlarged: an
@@ -151,25 +178,28 @@ class SheetComposer {
       final scale = v.scale ?? _scaleFor(need, authored);
       if (scale == null) {
         _problems.add(
-          '${v.label}: ${w.round()} x ${h.round()} mm does not fit the drawing '
-          'area even at ${SheetScale.values.last.label}, so it is not drawn',
+          '${v.label}: ${w.round()} x ${h.round()} units does not fit the '
+          'drawing area even at ${SheetScale.values.last.label}, so it is not '
+          'drawn',
         );
-        top -= slotH + gapMm;
+        top -= slotH + gap;
         continue;
       }
 
-      final s = 1 / scale.denominator;
-      final placedW = w * s;
-      final placedH = h * s;
+      // Model units in one millimetre of the drawing: the sheet's own units per
+      // paper millimetre, over the view's scale.
+      final f = _u / scale.denominator;
+      final placedW = w * f;
+      final placedH = h * f;
       final left = a.left + (availW - placedW) / 2;
-      final bottom = top - labelMm - 8 - placedH;
+      final bottom = top - frame.u(labelMm) - frame.u(8) - placedH;
 
       // The element's words are the element's own size - authored for the scale
       // it was drawn at - so they are re-set to the plate's. Proportionally, not
       // by levelling them: a drawing authored with a 140 heading and a 65 note
       // keeps that ratio, and levelling the two to one height makes the note run
-      // into the line above it. The most common height becomes [textMm]; every
-      // other keeps its place in the hierarchy.
+      // into the line above it. The most common height becomes the plate's text
+      // size; every other keeps its place in the hierarchy.
       final copy = DxfDocument();
       copy.addDrawing(v.drawing);
       if (authored > 0) {
@@ -190,9 +220,9 @@ class SheetComposer {
 
       doc.addDrawing(
         copy,
-        dx: left - e.minX * s,
-        dy: bottom - e.minY * s,
-        scale: s,
+        dx: left - e.minX * f,
+        dy: bottom - e.minY * f,
+        scale: f,
       );
       _placed.add((label: v.label, scale: scale));
 
@@ -201,8 +231,8 @@ class SheetComposer {
       doc.text(
         '${v.label}    SCALE ${scale.label}',
         x: left + placedW / 2,
-        y: bottom - labelMm - 3,
-        heightMm: labelMm,
+        y: bottom - frame.u(labelMm) - frame.u(3),
+        heightMm: frame.u(labelMm),
         layer: _textLayer,
         align: DxfAlign.centre,
       );
@@ -218,7 +248,7 @@ class SheetComposer {
           '${a.right.round()},${a.top.round()}',
         );
       }
-      top -= slotH + gapMm;
+      top -= slotH + gap;
     }
   }
 
@@ -274,13 +304,13 @@ class SheetComposer {
   void _drawSchedules(DxfDocument doc) {
     if (_schedules.isEmpty) return;
     final a = frame.scheduleArea;
-    final left = a.left + 3;
-    final widthMm = a.right - 3 - left;
-    var y = a.top - 14;
-    final bottomLimit = a.bottom + 4;
+    final left = a.left + frame.u(3);
+    final widthMm = a.right - frame.u(3) - left;
+    var y = a.top - frame.u(14);
+    final bottomLimit = a.bottom + frame.u(4);
 
     for (final s in _schedules) {
-      if (y - 20 < bottomLimit) {
+      if (y - frame.u(20) < bottomLimit) {
         _problems.add(
           '${s.code}: the schedule column has no room left for it; the sheet '
           'needs another column or a second sheet',
@@ -291,65 +321,88 @@ class SheetComposer {
         '${s.code} - ${s.kind}',
         x: left,
         y: y,
-        heightMm: 3.6,
+        heightMm: frame.u(3.6),
         layer: _textLayer,
       );
-      y -= 5.5;
+      y -= frame.u(5.5);
       // What the rows are counted per, wrapped to the column: a basis sentence
       // is written for a man, not measured for a 64 mm column, and an unwrapped
       // one runs out over the drawing.
-      y = _wrapped(doc, s.basis, left, y, 2.2, widthMm);
-      y -= 4;
+      y = _wrapped(doc, s.basis, left, y, frame.u(2.2), widthMm);
+      y -= frame.u(4);
 
       // The header, at the x of each column's own numbers, so a number is read
       // under its own word.
-      doc.text('MARK', x: left, y: y, heightMm: 2.2, layer: _textLayer);
-      doc.text('BAR', x: left + _colBar, y: y, heightMm: 2.2, layer: _textLayer);
-      doc.text('CUT', x: left + _colCut, y: y, heightMm: 2.2, layer: _textLayer);
-      doc.text('No.', x: left + _colNo, y: y, heightMm: 2.2, layer: _textLayer);
+      doc.text('MARK', x: left, y: y, heightMm: frame.u(2.2), layer: _textLayer);
+      doc.text(
+        'BAR',
+        x: left + frame.u(_colBar),
+        y: y,
+        heightMm: frame.u(2.2),
+        layer: _textLayer,
+      );
+      doc.text(
+        'CUT',
+        x: left + frame.u(_colCut),
+        y: y,
+        heightMm: frame.u(2.2),
+        layer: _textLayer,
+      );
+      doc.text(
+        'No.',
+        x: left + frame.u(_colNo),
+        y: y,
+        heightMm: frame.u(2.2),
+        layer: _textLayer,
+      );
       // The rule under the header, clear of the words above it: a rule through
       // a header's descenders is a header nobody reads.
-      y -= 3.0;
-      doc.line(left, y, a.right - 3, y, layer: _textLayer);
-      y -= 4.5;
+      y -= frame.u(3.0);
+      doc.line(left, y, a.right - frame.u(3), y, layer: _textLayer);
+      y -= frame.u(4.5);
 
       for (final r in s.rows) {
-        if (y - 14 < bottomLimit) {
+        if (y - frame.u(14) < bottomLimit) {
           _problems.add(
             '${s.code}: ${s.rows.length} rows do not fit the schedule column; '
             'the sheet would print a table short of its own steel',
           );
           return;
         }
-        y -= 4.2;
-        doc.text(r.mark, x: left, y: y, heightMm: 2.4, layer: _textLayer);
+        y -= frame.u(4.2);
+        doc.text(r.mark, x: left, y: y, heightMm: frame.u(2.4), layer: _textLayer);
         doc.text(
           r.counted ? r.barLabel : 'not counted',
-          x: left + _colBar,
+          x: left + frame.u(_colBar),
           y: y,
-          heightMm: 2.4,
+          heightMm: frame.u(2.4),
           layer: _textLayer,
         );
-        doc.text(
-          r.counted ? r.cutMm.toStringAsFixed(0) : '-',
-          x: left + _colCut,
-          y: y,
-          heightMm: 2.4,
-          layer: _textLayer,
-        );
-        doc.text(
-          r.counted ? '${r.count}' : '-',
-          x: left + _colNo,
-          y: y,
-          heightMm: 2.4,
-          layer: _textLayer,
-        );
+        // A row with no number prints its reason where its numbers would be,
+        // and prints nothing in the two cells it has no number for: a '-' under
+        // a reason is a cell a man reads as a zero.
+        if (r.counted) {
+          doc.text(
+            r.cutMm.toStringAsFixed(0),
+            x: left + frame.u(_colCut),
+            y: y,
+            heightMm: frame.u(2.4),
+            layer: _textLayer,
+          );
+          doc.text(
+            '${r.count}',
+            x: left + frame.u(_colNo),
+            y: y,
+            heightMm: frame.u(2.4),
+            layer: _textLayer,
+          );
+        }
         // Where the bar sits, under its own mark: a row read off the table is
         // placed on the drawing by this line, not by the mark alone.
         final under = r.counted ? r.role : r.cannotCount;
-        y -= 3.4;
-        y = _wrapped(doc, under, left, y, 1.9, widthMm);
-        y -= 0.8;
+        y -= frame.u(3.4);
+        y = _wrapped(doc, under, left, y, frame.u(1.9), widthMm);
+        y -= frame.u(0.8);
       }
 
       y = _wrapped(
@@ -357,15 +410,15 @@ class SheetComposer {
         'steel ${s.totalKg.toStringAsFixed(1)} kg',
         left,
         y,
-        2.2,
+        frame.u(2.2),
         widthMm,
       );
-      y -= 8;
+      y -= frame.u(8);
     }
   }
 
-  /// Draws [s] wrapped to [widthMm] at [heightMm], and returns the y of the next
-  /// free line under it. The character budget is the width over the width a
+  /// Draws [s] wrapped to [widthUnits] at [heightUnits], and returns the y of the
+  /// next free line under it. The character budget is the width over the width a
   /// character takes at that height, so a line that fits the column is a line
   /// that stays inside it.
   double _wrapped(
@@ -373,13 +426,13 @@ class SheetComposer {
     String s,
     double x,
     double y,
-    double heightMm,
-    double widthMm,
+    double heightUnits,
+    double widthUnits,
   ) {
-    final chars = (widthMm / (heightMm * textAspect)).floor().clamp(8, 200);
+    final chars = (widthUnits / (heightUnits * textAspect)).floor().clamp(8, 200);
     for (final line in SheetFrame.wrap(s, chars)) {
-      doc.text(line, x: x, y: y, heightMm: heightMm, layer: _textLayer);
-      y -= heightMm * 1.6;
+      doc.text(line, x: x, y: y, heightMm: heightUnits, layer: _textLayer);
+      y -= heightUnits * 1.6;
     }
     return y;
   }
