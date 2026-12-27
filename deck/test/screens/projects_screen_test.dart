@@ -85,7 +85,11 @@ void main() {
     expect(find.textContaining('Floors 5', skipOffstage: false), findsOneWidget);
     // And the mark is beside them, not in their place, with the key that is
     // missing as its reason.
+    // The mark says what to do about it, not only how many: a count on its own
+    // tells a man something is wrong and leaves him to guess where to fix it.
     expect(find.textContaining('loads missing (11)', skipOffstage: false),
+        findsOneWidget);
+    expect(find.textContaining('enter them on the loads screen', skipOffstage: false),
         findsOneWidget);
     // The engineer's name for the field, not the key the project stores it
     // under: the same label the loads screen prints for the same input.

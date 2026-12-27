@@ -250,7 +250,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       dims: dims,
       mark: gaps.isEmpty
           ? null
-          : trf('loads missing ({0}) · {1}',
+          : trf('loads missing ({0}) · enter them on the loads screen · {1}',
               <String>['${gaps.length}', _gapName(gaps.first)]),
     );
   }
