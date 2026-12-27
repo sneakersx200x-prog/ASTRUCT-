@@ -38,6 +38,7 @@ void main() {
     required String label,
     required ElementSchedule schedule,
     required List<String> notes,
+    DxfDocument? panel,
     bool refused = false,
   }) {
     // The paper the drawing wants: the one that prints it largest. A set is
@@ -75,6 +76,7 @@ void main() {
       ),
     )..place(view, label: label, scale: scale);
     composer.schedule(schedule);
+    if (panel != null) composer.panel(panel);
 
     final doc = composer.build();
 
@@ -269,12 +271,20 @@ void main() {
       number: 'S-12-wall',
       title: 'WALL DETAILS',
       level: 'TYPICAL FLOOR',
+      // The drawing without its numbers: the numbers are their own block, set
+      // in the side column under the schedule.
       view: WallDxf(
         wall: wall,
         coverMm: wallConfig.cover,
         projectName: 'Building A',
         date: DateTime(2026, 12, 27),
-      ).build(sheet: false),
+      ).build(sheet: false, numbers: false),
+      panel: WallDxf(
+        wall: wall,
+        coverMm: wallConfig.cover,
+        projectName: 'Building A',
+        date: DateTime(2026, 12, 27),
+      ).numbersBlock(),
       label: 'WALL W1',
       schedule: wallElementSchedule(wall),
       // The wall engine chooses its bars now (wall_bars.dart), so the plate is
