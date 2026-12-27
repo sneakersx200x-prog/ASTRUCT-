@@ -76,4 +76,27 @@ void main() {
   test('a grid position that is not there is not a panel', () {
     expect(twoWayPanelFromModel(_model(), i: 5, j: 0, fcu: 30, fy: 400), isNull);
   });
+  test('a corner panel has two continuous sides, an edge three, the middle four', () {
+    // A 2 x 2 grid: all four panels are corners. A 3 x 3 grid: the four corner
+    // panels have none, the four edge panels one, the middle one four.
+    final grid3 = BuildingModel(
+      xSpans: const <double>[4, 4, 4],
+      ySpans: const <double>[4, 4, 4],
+      floors: 5,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.14,
+      loads: _model().loads,
+    );
+    final corner = twoWayPanelFromModel(grid3, i: 0, j: 0, fcu: 30, fy: 400)!;
+    final edge = twoWayPanelFromModel(grid3, i: 1, j: 0, fcu: 30, fy: 400)!;
+    final middle = twoWayPanelFromModel(grid3, i: 1, j: 1, fcu: 30, fy: 400)!;
+    // Corner: two neighbours (right and up), so two continuous sides.
+    expect(corner.continuousEdgeCount, 2);
+    // Edge: three neighbours.
+    expect(edge.continuousEdgeCount, 3);
+    // Middle: panels on all four sides.
+    expect(middle.continuousEdgeCount, 4);
+  });
+
 }
