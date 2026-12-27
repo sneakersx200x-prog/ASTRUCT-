@@ -4507,6 +4507,23 @@ const Map<String, String> _ar = {
       'دي الحيطة اللي بتقص عليها: دوس على الحيطة اللي هتتشال',
   'these two do not cross inside the wall, so there is nothing to cut':
       'الاتنين مش بيتقاطعوا جوّه الحيطة، فمفيش حاجة تتقص',
+  'Project': 'المشروع',
+  'Sheet': 'اللوحة',
+  'Scale': 'المقياس',
+  'Rev': 'الإصدار',
+  'Date': 'التاريخ',
+  'NOTES': 'ملاحظات',
+  'BAR SCHEDULE': 'جدول حديد التسليح',
+  'WALL DETAILS': 'تفاصيل الحوائط',
+  'STAIR DETAILS': 'تفاصيل السلم',
+  'COMBINED FOOTING': 'قاعدة مشتركة',
+  'PILE CAP': 'لبشة الخوازيق',
+  'All dimensions in millimetres unless stated otherwise.':
+      'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
+  'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.':
+      'رتبة الخرسانة f_cu = 30 ن/مم²، والحديد f_y = 400 ن/مم2.',
+  'Bar marks refer to the schedule on the right of this sheet.':
+      'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4551,6 +4568,7 @@ const Map<String, String> _statusAr = {
   'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
   'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
   '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
+
 };
 
 bool get isArabic => currentLanguage == 'ar';
@@ -4561,11 +4579,13 @@ String punchStateWord(PunchState state) => switch (state) {
   PunchState.fail => tr('FAIL'),
   PunchState.review => tr('REVIEW'),
   PunchState.notComputed => tr('NOT COMPUTED'),
+
 };
 
 /// A unit, in the reader's language: the symbol stays Latin, the unit is
 /// Arabic. Decided here once instead of at three hundred call sites.
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
+
 
 const Map<String, String> _units = {
   'm2': 'م\u200E\u200E²',

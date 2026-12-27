@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../l10n/l10n.dart' show translations;
 import '../report/identity.dart';
 import 'dxf_document.dart';
 
@@ -108,6 +109,7 @@ class SheetFrame {
     required this.scale,
     this.project,
     this.revision = 'A',
+    this.language = SheetLanguage.english,
     this.date,
     this.level,
     this.notes = const [],
@@ -180,7 +182,11 @@ class SheetFrame {
   /// The rectangle the views go in, in model units: inside the frame, above the
   /// notes and the title block, and left of the schedule column.
   ({double left, double bottom, double right, double top}) get drawingArea {
-    final blockTop = _m + u(_titleBlockHeightMm) + notesHeightMm;
+    // Six millimetres of air above the notes: a view that fills its cell puts
+    // its own label on the band's edge without it, and a label on top of the
+    // word NOTES is a label nobody reads.
+    final blockTop = _m + u(_titleBlockHeightMm) + notesHeightMm +
+        (notes.isEmpty ? 0 : u(notesAirMm));
     return (
       left: _m,
       bottom: blockTop,
@@ -199,8 +205,37 @@ class SheetFrame {
     );
   }
 
+  /// Which language this plate is drawn in.
+  ///
+  /// One design is drawn twice: the paper that goes to the site and the DXF
+  /// that goes to AutoCAD. AutoCAD breaks the Arabic encoding - a decision
+  /// already taken - so the DXF is always English, and the paper carries both
+  /// languages, the Arabic first and the English smaller under it.
+  ///
+  /// It is a parameter and never a test inside the drawing code: a caller that
+  /// forgets it gets English, which is the safe direction, and the DXF export
+  /// cannot pick up Arabic from whatever the app is set to.
+  final SheetLanguage language;
+
+  bool get _bothLanguages => language == SheetLanguage.arabic;
+
+  /// The Arabic twin of an English string the plate carries, or null when the
+  /// dictionary has none.
+  ///
+  /// Read from [translations] and not through `tr()`: `tr()` answers in the
+  /// app's chosen language, and a plate carries both languages at once - the
+  /// Arabic first, the English smaller under it - whatever the screen is set
+  /// to. A key the dictionary does not hold yet prints English only, and the
+  /// test below names it, so a plate never invents an Arabic word of its own.
+  static String? arabicOf(String en) => translations[en];
+
   static const double _titleBlockHeightMm = 70;
   static const double _noteLineMm = 6.4;
+
+  /// Air between the drawing area's foot and the notes band, mm. The composer
+  /// adds the same number when it measures a plate, so the page it chooses and
+  /// the page it draws are the same page.
+  static const double notesAirMm = 4;
 
   /// How tall the notes at the foot are, in model units, measured from the lines
   /// they actually wrap to.
@@ -211,7 +246,11 @@ class SheetFrame {
   double get notesHeightMm {
     if (notes.isEmpty) return 0;
     final lines = _noteLines();
-    return u(10 + lines.length * _noteLineMm + 4);
+    // The heading is two lines on a plate that carries both languages, and the
+    // band it needs grows with it: a heading counted as one line put NOTES on
+    // top of note 1.
+    final heading = _bothLanguages ? 6.0 : 0.0;
+    return u(10 + heading + lines.length * _noteLineMm + 4);
   }
 
   /// Draws the paper, the frame, the title block, the notes and the scale cell.
@@ -244,13 +283,16 @@ class SheetFrame {
     // across the table before he reads anything else.
     final titleRule = top - u(16);
     doc.line(left, titleRule, left + blockW, titleRule, layer: frameLayer);
-    doc.text(
-      title,
-      x: left + u(3),
-      y: titleRule + u(5),
-      heightMm: u(6),
-      layer: textLayer,
-    );
+    final titleAr = arabicOf(title);
+    if (_bothLanguages && titleAr != null) {
+      doc.text(titleAr,
+          x: left + u(3), y: titleRule + u(11), heightMm: u(6), layer: textLayer);
+      doc.text(title,
+          x: left + u(3), y: titleRule + u(4.4), heightMm: u(3.6), layer: textLayer);
+    } else {
+      doc.text(title,
+          x: left + u(3), y: titleRule + u(5), heightMm: u(6), layer: textLayer);
+    }
 
     // Four rows under it, and a bar at the foot for the maker and the code.
     // The rules are drawn first and every value is placed inside a cell of
@@ -268,25 +310,59 @@ class SheetFrame {
     // the level are one long value each.
     doc.line(mid, rowsTop - rowH * 2, mid, rowsBottom, layer: frameLayer);
 
-    void value(String s, double x, double rowTop, {double sizeMm = 3.6}) =>
-        doc.text(
-          s,
-          x: x,
-          y: rowTop - u(7.5),
-          heightMm: u(sizeMm),
-          layer: textLayer,
-        );
+    // Every row is two lines: the Arabic on the row's upper line, the English
+    // under it at two thirds the height. Two text entities, never one line, so
+    // the guard that reads each line for a single language still passes.
+    void value(String s, double x, double rowTop, {String? ar}) {
+      final a = _bothLanguages ? (ar ?? arabicOf(s)) : null;
+      if (a != null) {
+        doc.text(a,
+            x: x, y: rowTop - u(5.0), heightMm: u(3.4), layer: textLayer);
+        doc.text(s,
+            x: x, y: rowTop - u(9.2), heightMm: u(2.2), layer: textLayer);
+      } else {
+        doc.text(s,
+            x: x, y: rowTop - u(7.5), heightMm: u(3.6), layer: textLayer);
+      }
+    }
 
     // The rows are counted from the title rule down: row one starts at the
     // rule, and the fourth row's top is three rows under it. Counting the fourth
     // from four rows down put it on the block's own bottom edge, where it read
     // as part of the maker's bar.
-    value(SheetField('Project', project).line, left + u(3), rowsTop);
-    value(SheetField('Level', level).line, left + u(3), rowsTop - rowH);
-    value('Sheet $number', left + u(3), rowsTop - rowH * 2);
-    value('Scale $scale', mid + u(3), rowsTop - rowH * 2);
-    value('Rev $revision', left + u(3), rowsTop - rowH * 3);
-    value(_dateLine(), mid + u(3), rowsTop - rowH * 3);
+    value(SheetField('Project', project).line, left + u(3), rowsTop,
+        ar: '${arabicOf('Project') ?? 'Project'}: ${project ?? '—'}');
+    value(SheetField('Level', level).line, left + u(3), rowsTop - rowH,
+        ar: '${arabicOf('Level') ?? 'Level'}: ${level ?? '—'}');
+    value('Sheet $number', left + u(3), rowsTop - rowH * 2,
+        ar: '${arabicOf('Sheet') ?? 'Sheet'} $number');
+    value('Scale $scale', mid + u(3), rowsTop - rowH * 2,
+        ar: '${arabicOf('Scale') ?? 'Scale'} $scale');
+    value('Rev $revision', left + u(3), rowsTop - rowH * 3,
+        ar: '${arabicOf('Rev') ?? 'Rev'} $revision');
+    // The date is its own entity: inside an Arabic line a run of digits joined
+    // by hyphens takes the paragraph's direction and 2026-12-27 prints
+    // 27-12-2026. Two entities, and the layout carries the order.
+    final dateAr = _bothLanguages ? arabicOf('Date') : null;
+    if (dateAr != null) {
+      doc.text(dateAr,
+          x: mid + u(3),
+          y: rowsTop - rowH * 3 - u(5.0),
+          heightMm: u(3.4),
+          layer: textLayer);
+      doc.text(_dateOnly(),
+          x: mid + u(30),
+          y: rowsTop - rowH * 3 - u(5.0),
+          heightMm: u(3.4),
+          layer: textLayer);
+      doc.text(_dateLine(),
+          x: mid + u(3),
+          y: rowsTop - rowH * 3 - u(9.2),
+          heightMm: u(2.2),
+          layer: textLayer);
+    } else {
+      value(_dateLine(), mid + u(3), rowsTop - rowH * 3);
+    }
 
     // The bar at the foot: what made the sheet and to what code.
     doc.line(left, rowsBottom, left + blockW, rowsBottom, layer: frameLayer);
@@ -297,6 +373,24 @@ class SheetFrame {
       heightMm: u(3.0),
       layer: textLayer,
     );
+  }
+
+  String _dateOnly() {
+    final d = date;
+    if (d == null) return '—';
+    final y = d.year.toString().padLeft(4, '0');
+    final mo = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return '$y-$mo-$day';
+  }
+
+  String _dateLineArabic() {
+    final d = date;
+    if (d == null) return '${arabicOf('Date') ?? 'Date'} ${arabicOf('not stated') ?? 'not stated'}';
+    final y = d.year.toString().padLeft(4, '0');
+    final mo = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return '${arabicOf('Date') ?? 'Date'} $y-$mo-$day';
   }
 
   String _dateLine() {
@@ -324,8 +418,16 @@ class SheetFrame {
     if (notes.isEmpty) return;
     final left = _m + u(4);
     final top = _m + u(_titleBlockHeightMm) + notesHeightMm;
-    doc.text('NOTES', x: left, y: top - u(4), heightMm: u(4), layer: textLayer);
-    var at = top - u(4) - u(_noteLineMm) - u(1);
+    final notesAr = _bothLanguages ? arabicOf('NOTES') : null;
+    if (notesAr != null) {
+      doc.text(notesAr, x: left, y: top - u(5), heightMm: u(4), layer: textLayer);
+      doc.text('NOTES',
+          x: left, y: top - u(9.4), heightMm: u(2.4), layer: textLayer);
+    } else {
+      doc.text('NOTES',
+          x: left, y: top - u(4), heightMm: u(4), layer: textLayer);
+    }
+    var at = top - u(4) - u(_bothLanguages ? 6 : 0) - u(_noteLineMm) - u(1);
     for (final line in _noteLines()) {
       doc.text(line, x: left, y: at, heightMm: u(3.2), layer: textLayer);
       at -= u(_noteLineMm);
@@ -335,13 +437,16 @@ class SheetFrame {
   void _scheduleColumn(DxfDocument doc) {
     final a = scheduleArea;
     doc.line(a.left, a.bottom, a.left, a.top, layer: frameLayer);
-    doc.text(
-      'BAR SCHEDULE',
-      x: a.left + u(3),
-      y: a.top - u(8),
-      heightMm: u(4),
-      layer: textLayer,
-    );
+    final schedAr = _bothLanguages ? arabicOf('BAR SCHEDULE') : null;
+    if (schedAr != null) {
+      doc.text(schedAr,
+          x: a.left + u(3), y: a.top - u(5), heightMm: u(3.6), layer: textLayer);
+      doc.text('BAR SCHEDULE',
+          x: a.left + u(3), y: a.top - u(9), heightMm: u(2.4), layer: textLayer);
+    } else {
+      doc.text('BAR SCHEDULE',
+          x: a.left + u(3), y: a.top - u(8), heightMm: u(4), layer: textLayer);
+    }
   }
 
   /// Wraps on words, never mid-word, and never returns a line longer than
@@ -372,3 +477,7 @@ class SheetFrame {
   static const String frameLayer = 'sheet';
   static const String textLayer = 'sheetText';
 }
+
+/// The languages a plate can be drawn in. English for the DXF, both for the
+/// paper: the Arabic first, the English smaller under it.
+enum SheetLanguage { english, arabic }

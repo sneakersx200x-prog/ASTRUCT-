@@ -185,7 +185,7 @@ class SheetComposer {
       );
       if (f.notesHeightMm > tallest) tallest = f.notesHeightMm;
     }
-    return 70 + tallest;
+    return 70 + tallest + SheetFrame.notesAirMm;
   }
 
   static SheetScale? _toSheetScale(PaperScale sc) {
@@ -345,14 +345,37 @@ class SheetComposer {
 
       // The label under the view: what it is and what it is drawn at, read
       // before any number on it.
-      doc.text(
-        '${v.label}    SCALE ${scale.label}',
-        x: left + placedW / 2,
-        y: bottom - frame.u(labelMm) - frame.u(3),
-        heightMm: frame.u(labelMm),
-        layer: _textLayer,
-        align: DxfAlign.centre,
-      );
+      // The label under the view, in the plate's language: the Arabic with the
+      // English under it at two thirds, or the English alone on a DXF.
+      final labelEn = '${v.label}    SCALE ${scale.label}';
+      final scaleAr = SheetFrame.arabicOf('Scale');
+      if (frame.language == SheetLanguage.arabic && scaleAr != null) {
+        doc.text(
+          '${v.label}    $scaleAr ${scale.label}',
+          x: left + placedW / 2,
+          y: bottom - frame.u(labelMm) - frame.u(2.4),
+          heightMm: frame.u(labelMm),
+          layer: _textLayer,
+          align: DxfAlign.centre,
+        );
+        doc.text(
+          labelEn,
+          x: left + placedW / 2,
+          y: bottom - frame.u(labelMm) - frame.u(5.6),
+          heightMm: frame.u(labelMm * 0.66),
+          layer: _textLayer,
+          align: DxfAlign.centre,
+        );
+      } else {
+        doc.text(
+          labelEn,
+          x: left + placedW / 2,
+          y: bottom - frame.u(labelMm) - frame.u(3),
+          heightMm: frame.u(labelMm),
+          layer: _textLayer,
+          align: DxfAlign.centre,
+        );
+      }
 
       if (left < a.left - 0.01 ||
           left + placedW > a.right + 0.01 ||

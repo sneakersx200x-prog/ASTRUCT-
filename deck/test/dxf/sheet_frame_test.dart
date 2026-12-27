@@ -179,4 +179,69 @@ void main() {
     if (!out.existsSync()) out.createSync(recursive: true);
     File('${out.path}/sheet-frame-a3.dxf').writeAsStringSync(text);
   });
+  // The plate is drawn twice from one design: the paper the site reads and the
+  // DXF AutoCAD opens. AutoCAD breaks the Arabic encoding, so the DXF is
+  // English whatever the app is set to, and the language is a parameter on the
+  // frame and never a test inside the drawing code.
+  DxfDocument plateIn(SheetLanguage language) {
+    final doc = DxfDocument(title: 'Sheet');
+    SheetFrame(
+      paper: SheetPaper.a3,
+      title: 'WALL DETAILS',
+      number: 'S-12',
+      scale: '1:20',
+      project: 'Building A',
+      date: DateTime(2026, 12, 27),
+      level: 'TYPICAL FLOOR',
+      // The notes are handed in already in the plate's language: the frame
+      // draws the words it is given, and the composer owns which language the
+      // words are in.
+      notes: language == SheetLanguage.arabic
+          ? const [
+              'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
+              'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.',
+            ]
+          : const [
+              'All dimensions in millimetres unless stated otherwise.',
+              'Bar marks refer to the schedule on the right of this sheet.',
+            ],
+      language: language,
+    ).draw(doc);
+    return doc;
+  }
+
+  test('the DXF carries no Arabic at all, whatever the app is set to', () {
+    final texts = readDxf(plateIn(SheetLanguage.english).toDxf())
+        .texts
+        .map((t) => t.text)
+        .toList();
+    final arabic = texts.where((t) => RegExp(r'[\u0600-\u06FF]').hasMatch(t));
+    expect(arabic, isEmpty,
+        reason: 'the DXF is the file AutoCAD opens and Arabic breaks there: '
+            '${arabic.join(' | ')}');
+    expect(texts, contains('WALL DETAILS'));
+    expect(texts, contains('NOTES'));
+  });
+
+  test('the paper carries both languages, the Arabic first and above', () {
+    final doc = plateIn(SheetLanguage.arabic);
+    final texts = readDxf(doc.toDxf()).texts;
+
+    final titleAr = texts.firstWhere((t) => t.text == 'تفاصيل الحوائط');
+    final titleEn = texts.firstWhere((t) => t.text == 'WALL DETAILS');
+    expect(titleAr.y, greaterThan(titleEn.y),
+        reason: 'the Arabic sits above its English twin: Arabic at '
+            '${titleAr.y.round()}, English at ${titleEn.y.round()}');
+    expect(titleAr.height, greaterThan(titleEn.height),
+        reason: 'the Arabic is the larger line, the English is set under it');
+
+    // The notes are the sheet's own words, in the language the site reads.
+    expect(texts.any((t) => t.text.contains('كل الأبعاد بالمليمترات')), isTrue,
+        reason: 'note 1 is Arabic on an Arabic plate');
+    // The date keeps its own order: inside an Arabic line 2026-12-27 prints
+    // 27-12-2026, so it is its own entity.
+    expect(texts.any((t) => t.text == '2026-12-27'), isTrue,
+        reason: 'the date is drawn as its own Latin run');
+  });
+
 }

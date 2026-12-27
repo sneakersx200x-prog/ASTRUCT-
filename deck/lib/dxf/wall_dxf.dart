@@ -90,11 +90,16 @@ class WallDxf {
     _elevation(doc, l: lMm, h: hMm);
     // The plan under the elevation, then the numbers under the plan, then the
     // strip: one column, read downwards, the way a wall sheet is read.
-    const planY = -1400.0;
+    // The plan sits a clear gap under the elevation's dimension line, and the
+    // numbers sit directly under the plan: a block left floating in the middle
+    // of the paper with the plan far above it is a plate a man reads in two
+    // pieces. 600 mm below the elevation's face is 30 mm on paper at 1:20, and
+    // 350 mm under the plan is 17.5 mm - a line of air, not a hole.
+    const planY = -1100.0;
     _plan(doc, t: tMm, l: lMm, y: planY);
-    _labels(doc, x: 0, y: planY - tMm - 700, t: tMm, l: lMm, h: hMm);
+    _labels(doc, x: 0, y: planY - tMm - 380, t: tMm, l: lMm, h: hMm);
     if (sheet) {
-      _title(doc, width: lMm + 1200, footY: planY - tMm - 3600);
+      _title(doc, width: lMm + 1200, footY: planY - tMm - 2400);
       _frameContent(doc);
     }
     return doc;
