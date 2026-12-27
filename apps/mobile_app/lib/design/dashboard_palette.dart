@@ -23,7 +23,22 @@ abstract final class DeckDark {
   static const teal = Color(0xFF2DD4BF);
   static const cyan = Color(0xFF38BDF8);
   static const indigo = Color(0xFF818CF8);
+
+  /// Not in the deck. Kept because a module glyph already uses it: the sheet
+  /// names ten spectrum hues, the element cards need a few more, and removing a
+  /// colour a screen draws in is a change to that screen, not to the palette.
   static const fuchsia = Color(0xFFE879F9);
+
+  /// The deck's own inverse pair: the colour of a filled control and the ink
+  /// that reads on it. In the deck the interface is neutral, so the "action"
+  /// colour is the text colour turned into a ground - white on black, black on
+  /// paper - never a blue.
+  static const inverse = Color(0xFFFAFAFA);
+  static const onInverse = Color(0xFF09090B);
+
+  /// Amber that holds as text on this ground. The spectrum amber is a fill; a
+  /// review word set in it is unreadable on the dark surface.
+  static const warn = Color(0xFFFBBF24);
 }
 
 abstract final class DeckLight {
@@ -50,5 +65,14 @@ abstract final class DeckLight {
   // eight element cards can each hold a different colour without borrowing one
   // of the three reserved for the verdict.
   static const indigo = Color(0xFF6366F1);
+
+  /// See DeckDark.fuchsia: used by module_glyphs, not named by the deck.
   static const fuchsia = Color(0xFFC026D3);
+
+  /// See DeckDark.inverse.
+  static const inverse = Color(0xFF0A0A0B);
+  static const onInverse = Color(0xFFFAFAFA);
+
+  /// See DeckDark.warn: on paper the review word is the darker amber.
+  static const warn = Color(0xFFB45309);
 }
