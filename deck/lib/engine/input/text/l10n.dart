@@ -4088,6 +4088,14 @@ const Map<String, String> _ar = {
   'Structural plan': 'المسقط الإنشائي',
   'Material cost': 'تكلفة المواد',
 
+  // The strut-and-tie engine (6-11). The equations are symbols and stay Latin;
+  // the names of the four checks are words and belong here.
+  'Strut capacity': 'مقاومة الضاغط',
+  'Tie capacity': 'مقاومة الشداد',
+  'Node capacity': 'مقاومة العقدة',
+  'Strut angle to the member axis': 'زاوية ميل الضاغط على محور العنصر',
+  'the strut is not steeper than 26 degrees to the axis':
+      'يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4202,6 +4210,14 @@ String tr(String en) {
   // would sit between the braces and the number and the fill would miss.
   return s.contains('{') ? s : ltrRefs(s);
 }
+
+/// The Arabic twin of a dictionary key, whatever the page's language is now.
+///
+/// `tr` answers in the reader's language, which is right for a screen and wrong
+/// for a result type that carries both sides: a `Check` built while the page was
+/// English would hold the English string in its Arabic field and print English
+/// on an Arabic screen. A row that stores both sides asks this instead.
+String arOf(String en) => _ar[en] ?? en;
 
 /// The one place a two-language pair is chosen for a sentence the dictionary
 /// cannot hold: one the engine builds with its own numbers inside it.
