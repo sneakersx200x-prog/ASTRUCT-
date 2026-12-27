@@ -7,8 +7,9 @@ the answer, and it is checked rather than remembered.
 
     https://github.com/sneakersx200x-prog/ASTRUCT-
 
-The `origin` remote in some clones points at `Rc-design-suite`, which is a
-different repository that shares the same history. A `git fetch origin` in one
+The `origin` remote in some clones points at `/workspace/repo`, which is
+`Rc-design-suite`: a different repository that shares the same history. Use the
+URL, never the local remote, whatever `git remote -v` says. A `git fetch origin` in one
 of those clones will not bring you the tree the app is built from. Fetch by URL:
 
     git fetch https://github.com/sneakersx200x-prog/ASTRUCT-.git \
