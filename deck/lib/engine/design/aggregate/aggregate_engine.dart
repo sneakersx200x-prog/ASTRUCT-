@@ -388,16 +388,16 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       AggregateCheck(
         id: 'clear',
-        title: 'ثلثا المسافة الصافية',
+        title: 'تلتين المسافة الصافية',
         actualMm: i.nominalMaxMm,
         limitMm: limit,
         clause: kAggregateClause,
         page: kAggregatePage,
         state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
         reason: i.nominalMaxMm <= limit
-            ? 'ثلثا المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
+            ? 'تلتين المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
                   '${_iso(_mm(limit))} مم، والمقاس ${_iso(_mm(i.nominalMaxMm))} مم يدخل.'
-            : 'ثلثا المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
+            : 'تلتين المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
                   '${_iso(_mm(limit))} مم فقط، والركام ${_iso(_mm(i.nominalMaxMm))} مم '
                   'هيعشّش بين الأسياخ.',
       ),
@@ -406,7 +406,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       const AggregateCheck(
         id: 'clear',
-        title: 'ثلثا المسافة الصافية',
+        title: 'تلتين المسافة الصافية',
         actualMm: 0,
         limitMm: null,
         clause: kAggregateClause,
