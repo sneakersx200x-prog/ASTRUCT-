@@ -317,7 +317,7 @@ class QuantityBoard {
             label: tr('{0}, execution').replaceFirst('{0}', tr(c.element)),
             unit: 'kg',
             amount: c.executionKg,
-            source: c.note,
+            source: _executionNote(c),
             isComparison: true,
           ),
           QuantityLine(
@@ -506,6 +506,19 @@ class QuantityBoard {
 
   /// What the two measures disagree by, and how much of it is the method and
   /// how much is the slab being thinner than the sheet's.
+  /// The execution half of the pair, said plainly: it is a part of the main
+  /// line above, not an addition to it. A reader who adds the two gets a
+  /// number that is neither the bill nor the design.
+  static String _executionNote(SheetMethodLine c) => tpl(
+    'the same panels cut the bill\'s way, weighed on their own: this number is '
+        'already inside the main line above, so it is not added to it. It is '
+        'here so the sheet\'s own measure can be read beside it',
+    'نفس البلاطات مقصوصة بطريقة الحصر وموزونة لوحدها: الرقم ده داخل في بند '
+        'الحديد الرئيسي فوق، فمش بيتجمع عليه. مكانه هنا عشان مقياس الشيت يتقرا '
+        'جنبه',
+    const [],
+  );
+
   static String _comparisonNote(SheetMethodLine c) {
     final method = c.methodDifferenceKg;
     final thickness = c.thicknessDifferenceKg;

@@ -188,7 +188,10 @@ class ConcreteBillTable extends StatelessWidget {
   List<Widget> _comparisonNotes(TextStyle base, QuantityBoard board) {
     final style = base.copyWith(fontSize: 12, color: const Color(0xFF333333));
     return [
-      for (final line in board.sectionById('concrete')!.comparisons)
+      for (final line in <QuantityLine>[
+        ...board.sectionById('concrete')!.comparisons,
+        ...board.sectionById('steel')!.comparisons,
+      ])
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text('• ${line.label}: ${line.source}', style: style),
