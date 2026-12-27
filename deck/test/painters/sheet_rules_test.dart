@@ -165,9 +165,12 @@ void main() {
       // cent is the floor, and the cells here reach 71 to 98.
       final double fx = c.widthMm / s.frameWidthMm;
       final double fy = c.heightMm / s.frameHeightMm;
-      // The drawing fills the axis the paper binds it on; the other follows the
-      // drawing's own proportions, and a section is long and low on any page.
-      expect(math.max(fx, fy), greaterThan(0.70),
+      // The page is the one the drawing fills best, measured on the side it
+      // fills least - so the weaker ratio is the number to hold, and the strong
+      // side only has to be respectable. A section is long and low on any page,
+      // and a page chosen for its long side alone is the pale sheet that was
+      // rejected: 3 mm more drawing for a quarter of the sheet empty.
+      expect(math.max(fx, fy), greaterThan(0.65),
           reason: '${v.title}: the cell is ${(math.max(fx, fy) * 100).round()}% '
               'of the frame on its long side');
       expect(math.min(fx, fy), greaterThan(0.40),

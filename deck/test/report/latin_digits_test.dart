@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/l10n/l10n.dart' show translations;
-import 'package:astruct/report/doc_l10n.dart' show docAr, docNumber;
+import 'package:astruct/report/doc_digits.dart' show docNumber;
+import 'package:astruct/report/doc_l10n.dart' show docAr;
 
 /// Digits are Latin, in both languages and on every sheet.
 ///

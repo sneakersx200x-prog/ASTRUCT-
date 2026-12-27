@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -6,8 +7,10 @@ import 'package:pdf/widgets.dart' as pw;
 import '../engine/design/frame/beam_model.dart';
 import '../engine/design/frame/influence_line.dart';
 import '../engine/input/project/project.dart';
+
 import 'doc_l10n.dart';
 import 'drawing_palette.dart';
+import 'report_build.dart';
 import 'report_doc.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -221,7 +224,6 @@ class InfluenceReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       minDrawingHeight: 120,
-      paper: paper,
     );
   }
 
@@ -529,4 +531,49 @@ class _InfluenceDrawing {
       ),
     ];
   }
+}
+
+/// The influence sheet as a document, without adding a method to [ReportBuild].
+///
+/// `ReportBuild` is another agent's file: a sheet builder that belongs to this
+/// one is an extension here, so the shared file is not touched for one sheet.
+/// The influence sheet as a document, for a caller that has no [ReportBuild] to
+/// hand: the sheet builder is the report's, and it is called from the report's
+/// own tests and from the screen.
+Future<Uint8List> influenceSheetDocument({
+  required String lang,
+  required Project project,
+  required BeamModel model,
+  required InfluenceSet set,
+  double? sectionX,
+  String member = 'Influence lines',
+  String revision = 'A',
+  bool isDemo = false,
+  DateTime? date,
+  bool compress = true,
+  PdfPageFormat? paper,
+}) async {
+  final ReportFonts f = await ReportFonts.load();
+  final pw.Document doc = pw.Document(
+    compress: compress,
+    title: '$member — ${project.name}',
+    author: 'ASTRUCT',
+    creator: 'ASTRUCT',
+    producer: 'ASTRUCT',
+  );
+  final InfluenceReport report = InfluenceReport(
+    lang: lang,
+    project: project,
+    model: model,
+    set: set,
+    sectionX: sectionX,
+    member: member,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  for (final pw.Page page in report.pages(f, paper: paper)) {
+    doc.addPage(page);
+  }
+  return doc.save();
 }

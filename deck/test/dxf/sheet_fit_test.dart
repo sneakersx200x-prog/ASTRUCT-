@@ -42,24 +42,47 @@ void main() {
     expect(largestScaleThatFits(huge, const SheetSize(190, 190)), isNull);
   });
 
-  test('the page is the one that prints the drawing biggest', () {
-    final SheetFit fit = paperFor(contentAt);
-    // 5000 mm at 1:20 is 250 mm of paper: it fits A4 landscape's 277 mm of
-    // width and not A4 portrait's 190, so the page is chosen by the drawing and
-    // not by which page is smallest.
-    expect(fit.page.widthMm, greaterThanOrEqualTo(297));
-    expect(fit.drawnMm, greaterThan(240),
-        reason: 'the drawing prints ${fit.drawnMm} mm long on ${fit}');
-    // And it fills the frame it was given, by the rule's own floors.
+  test('the page is the one the drawing fills best, not the one it prints '
+      'longest on', () {
+    // Two pages the drawing fits and fills, where the bigger one gives a longer
+    // drawing and a worse fill: 300 mm of paper at 1:1 on A4 fills 81 per cent
+    // of the height; the same 300 mm on A3 fills 58. The longer drawing is not
+    // the better plate - the emptier sheet is a paler sheet, and a pale sheet is
+    // rejected whatever its millimetres say.
+    SheetSize wide(PaperScale s) =>
+        SheetSize(300 * s.paperPerModel + 6, 120 * s.paperPerModel + 6);
+    final SheetFit fit = paperFor(wide);
     expect(fillsFrame(fit.cell, fit.frame), isTrue, reason: '$fit');
+    // A4 portrait at 1:1: the drawing is 306 mm wide, which does not fit 190 -
+    // so the page that wins is the one with the highest weaker ratio of the
+    // pairs that pass, and the test prints it rather than assuming it.
+    final double fx = fit.cell.widthMm / fit.frame.widthMm;
+    final double fy = fit.cell.heightMm / fit.frame.heightMm;
+    expect(fx > 0.70 && fy > 0.40, isTrue, reason: '$fit');
+    // No page does better on its weaker side.
+    for (final SheetSize page in kSheetPages) {
+      final SheetSize frame = sheetFrame(page, titleBlockMm: 0);
+      final PaperScale? s = largestScaleThatFits(wide, frame);
+      if (s == null) continue;
+      final SheetSize c = wide(s);
+      final double rx = c.widthMm / frame.widthMm;
+      final double ry = c.heightMm / frame.heightMm;
+      final double worse = rx < ry ? rx : ry;
+      if (rx > 0.70 && ry > 0.40) {
+        expect(worse, lessThanOrEqualTo((fx < fy ? fx : fy) + 1e-9),
+            reason: '${page.widthMm}x${page.heightMm} at ${s.label} fills '
+                '${(worse * 100).round()}% of its weaker side, and the chosen '
+                'page fills ${((fx < fy ? fx : fy) * 100).round()}%');
+      }
+    }
   });
 
-  test('a drawing that prints the same size on two pages takes the smaller',
-      () {
-    // 100 x 100 mm at 1:10 is 10 mm: every page prints it at 1:1, and the tie
-    // is broken towards the smaller sheet.
-    SheetSize small(PaperScale s) => SheetSize(100 * s.paperPerModel + 4, 100);
-    final SheetFit fit = paperFor(small);
+  test('a drawing that fills two pages equally takes the smaller', () {
+    // 150 mm at 1:1 fills 81 per cent of an A4 frame and 39 of an A3 one, so the
+    // A4 wins on the ratio as well as on the size - and a drawing that filled
+    // both the same would still go on the A4.
+    SheetSize small(PaperScale s) => SheetSize(150 * s.paperPerModel + 4, 150);
+    final SheetFit fit = paperFor(small, titleBlockMm: 28);
     expect(fit.page.widthMm, 210);
     expect(fit.scale.label, '1:1');
   });

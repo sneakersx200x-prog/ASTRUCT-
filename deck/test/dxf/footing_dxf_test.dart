@@ -32,7 +32,7 @@ void main() {
   ]);
   final pad = design.results.first;
 
-  DxfFooting build() => DxfFooting(pad);
+  DxfFooting build() => DxfFooting(pad, config);
 
   test('the drawing opens as a millimetre DXF with its layers', () {
     final dxf = build().doc().toDxf();
@@ -57,11 +57,11 @@ void main() {
     // pad whose depth was worked out from a different one.
     final dxf = build().doc().toDxf();
     expect(
-      dxf.contains('COVER ${pad.coverMm.toStringAsFixed(0)} mm'),
+      dxf.contains('COVER ${config.coverMm.toStringAsFixed(0)} mm'),
       isTrue,
-      reason: 'the design used ${pad.coverMm} mm',
+      reason: 'the design used ${config.coverMm} mm',
     );
-    expect(pad.coverMm, greaterThan(0));
+    expect(config.coverMm, greaterThan(0));
   });
 
   test('the bars and the numbers are the engine numbers', () {
@@ -72,9 +72,9 @@ void main() {
         greaterThanOrEqualTo(pad.barsB + pad.barsL));
     // Required and provided are both on the line and each says which it is.
     final prov = 1000 / pad.spacingB * 3.141592653589793 *
-        pad.barDiaMm * pad.barDiaMm / 4;
+        config.footingBarMm * config.footingBarMm / 4;
     expect(
-      dxf.contains('B: ${pad.barsB} Ø${pad.barDiaMm.toStringAsFixed(0)} @ '
+      dxf.contains('B: ${pad.barsB} Ø${config.footingBarMm.toStringAsFixed(0)} @ '
           '${pad.spacingB.toStringAsFixed(0)} c/c — As req '
           '${pad.asB.toStringAsFixed(0)}, prov ${prov.toStringAsFixed(0)} mm2/m'),
       isTrue,
@@ -83,8 +83,8 @@ void main() {
     expect(dxf.contains('As min ${pad.asMinTotalMm2.toStringAsFixed(0)} mm2'),
         isTrue);
     expect(dxf.contains('DOWELS ${pad.dowelCount} Ø'
-        '${pad.dowelDiaMm.toStringAsFixed(0)} x '
-        '${pad.dowelLengthMm.toStringAsFixed(0)} mm'), isTrue);
+        '${config.columnBarMm.toStringAsFixed(0)} x '
+        '${pad.dowelCompressionMm.toStringAsFixed(0)} mm'), isTrue);
     expect('DIMENSION'.allMatches(dxf).length, greaterThanOrEqualTo(4));
     // One circle per dowel the design counts, on the column's layer.
     expect(doc.entities.where((e) => e.layer == FootingDxf.column).length,
@@ -93,9 +93,16 @@ void main() {
   });
 }
 
+/// The drawing, built from the design and the config it was designed against.
+///
+/// The cover and the bar diameter are the config's: the design reads them from
+/// there, so a drawing that read them from anywhere else would print a pad
+/// whose depth was worked out from a different cover. The dowel is the
+/// column's own bar carried into the pad, which is the config's column bar.
 class DxfFooting {
-  const DxfFooting(this.pad);
+  const DxfFooting(this.pad, this.config);
   final FootingResult pad;
+  final FootingsConfig config;
 
   dynamic doc() => FootingDxf.document(
     project: Project(name: 'Test building'),
@@ -105,8 +112,8 @@ class DxfFooting {
     cantileverBM: pad.cantileverBM,
     cantileverLM: pad.cantileverLM,
     thicknessMm: pad.thicknessMm,
-    coverMm: pad.coverMm,
-    barDiaMm: pad.barDiaMm,
+    coverMm: config.coverMm,
+    barDiaMm: config.footingBarMm,
     barsB: pad.barsB,
     barsL: pad.barsL,
     spacingBMm: pad.spacingB,
@@ -116,8 +123,8 @@ class DxfFooting {
     asMinMm2: pad.asMinTotalMm2,
     dActualMm: pad.dActualMm,
     dowelCount: pad.dowelCount,
-    dowelDiaMm: pad.dowelDiaMm,
-    dowelLengthMm: pad.dowelLengthMm,
+    dowelDiaMm: config.columnBarMm,
+    dowelLengthMm: pad.dowelCompressionMm,
     date: DateTime(2026, 12, 27),
   );
 }

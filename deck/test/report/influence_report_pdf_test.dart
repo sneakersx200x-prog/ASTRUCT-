@@ -29,7 +29,7 @@ void main() {
 
   test('the combined sheet is one page carrying the lines and their values', () async {
     final set = influenceLines(beam(), sections: const [3.0], steps: 60);
-    final bytes = await ReportBuild.influenceSheet(
+    final bytes = await influenceSheetDocument(
       lang: 'ar',
       project: Project(name: 'Nile building'),
       model: beam(),
@@ -86,7 +86,7 @@ void main() {
       ['RA · أقصى', 'RA · أدنى'],
     );
 
-    final bytes = await ReportBuild.influenceSheet(
+    final bytes = await influenceSheetDocument(
       lang: 'ar',
       project: Project(name: 'Nile building'),
       model: beam,
@@ -119,7 +119,7 @@ void main() {
       (PdfPageFormat.a4, 'A4'),
       (PdfPageFormat.a3, 'A3'),
     ]) {
-      final bytes = await ReportBuild.influenceSheet(
+      final bytes = await influenceSheetDocument(
         lang: 'ar',
         project: Project(name: 'Nile building'),
         model: beam(),
