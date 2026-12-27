@@ -34,7 +34,7 @@ class Sidebar extends StatelessWidget {
           ),
         );
       } else {
-        navChildren.add(const SizedBox(height: 12));
+        navChildren.add(const SizedBox(height: 8));
       }
       for (final NavItem item in g.items) {
         navChildren.add(
@@ -238,7 +238,7 @@ class _NavTile extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.only(bottom: 1),
       child: Pressable(
         onTap: onTap,
         radius: 10,
@@ -246,7 +246,10 @@ class _NavTile extends StatelessWidget {
         border: border,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: SizedBox(
-          height: 38,
+          // 32, not 38: the deck fits twelve places and three group headings in
+          // an 810 window with the footer in view. Twelve tiles at 38 pushed the
+          // last one under the development-build card.
+          height: 32,
           child: Row(
             children: <Widget>[
               Icon(item.icon, size: 18, color: fg),

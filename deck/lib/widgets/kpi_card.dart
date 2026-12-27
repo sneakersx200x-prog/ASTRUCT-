@@ -56,11 +56,18 @@ class KpiCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(context, size: 12.5, weight: FontWeight.w500, color: t.muted),
+                // The deck prints every card title whole - "Reinforcing steel",
+                // "Gravel / dolomite" - at this width. A title that ends in an
+                // ellipsis reads as a value that did not fit, so the label
+                // shrinks instead of being cut.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: ts(context, size: 12.5, weight: FontWeight.w500, color: t.muted),
+                  ),
                 ),
               ),
             ],
