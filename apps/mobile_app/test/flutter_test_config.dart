@@ -161,7 +161,7 @@ class BlankGuard extends GoldenFileComparator {
   }
 
   Future<void> _refuseIfDrifted(Uri golden, Uint8List imageBytes) async {
-    if (Platform.environment['GOLDEN_ALLOW_DRIFT'] == '1') return;
+    final allowDrift = Platform.environment['GOLDEN_ALLOW_DRIFT'] == '1';
     final File file;
     try {
       // The runner resolves a golden against the test file's directory, and the
@@ -178,6 +178,27 @@ class BlankGuard extends GoldenFileComparator {
     if (!file.existsSync()) return;
     final share = await differingShare(await file.readAsBytes(), imageBytes);
     if (share == null || share <= _driftLimit) return;
+    // A bypass is a decision, and a decision without a written reason is a
+    // habit. GOLDEN_ALLOW_DRIFT=1 on its own is not enough: the file that names
+    // the golden, the share, the limit, the reason and whether anyone looked at
+    // the picture has to be in test/goldens/BYPASSES.md first. A commit message
+    // is forgotten; the file stays.
+    if (allowDrift) {
+      final name = file.uri.pathSegments.last;
+      final log = File('${Directory.current.path}/test/goldens/BYPASSES.md');
+      final recorded =
+          log.existsSync() && log.readAsStringSync().contains(name);
+      if (recorded) return;
+      throw TestFailure(
+        'GOLDEN_ALLOW_DRIFT=1 is set, but test/goldens/BYPASSES.md names no '
+        '"$name". It differs from its master on '
+        '${(share * 100).toStringAsFixed(1)}% of the picture (limit '
+        '${(_driftLimit * 100).toStringAsFixed(0)}%). Record the golden, the '
+        'share, the limit, the reason and whether the picture was looked at, '
+        'then run again. A bypass nobody wrote down is a master that became a '
+        'picture of whatever the code did today.',
+      );
+    }
     throw TestFailure(
       'Refusing to record "$golden": it differs from its master on '
       '${(share * 100).toStringAsFixed(1)}% of the picture, over the '

@@ -1,0 +1,19 @@
+# Golden bypasses
+
+Every time a master is re-recorded over the drift limit with
+`GOLDEN_ALLOW_DRIFT=1`, the run has to be able to find the decision written
+here. `test/flutter_test_config.dart` refuses the bypass when the golden's file
+name is not in this file, so this is not a note beside the work: it is the
+condition for the work to run.
+
+The drift limit is 25 % of the picture. Below it, a redraw is recorded without
+asking. Above it, someone has to say what changed and that they looked.
+
+| golden | measured drift | limit | why it moved | looked at the picture |
+| --- | --- | --- | --- | --- |
+| `load_chain_columns.png` | 26.9 % | 25 % | The chain's conservation was broken: one storey's input was compared with the whole building's soil, so every column read a 528 kN leak and the chip said LEAK over a footings figure that matched to 0.00. `LoadChain.buildingFloors` and `BuildingChain.soilKN` fixed it; the numbers on the screen moved (Load at the base 1185.90 → 766.40) and the chip went back to BALANCED. | yes — chip green, "MATCHES THE CHAIN", differs by 0.00 kN |
+| `load_chain_panels.png` | 27.5 % | 25 % | Same fix, read from the slab end: S1's one-floor load is the beam ends' shares now (385.59 kN on 30.000 m2), and the wall that was read into every project is gone. | yes — BALANCED, S1 30.000 m2, B1/B4/B10/B12 listed |
+| `footings_from_model.png` | 52.0 % | 25 % | The wall stopped being read into every project that never entered one, and the test that records this picture used to assert a row labelled "C1" that the screen has never printed (it failed the same way on `0eeffd51`, before any of this work). The test now asserts what the tab prints - the columns block and "the design follows these" - and the picture is recorded from that state. | yes — 12 COLUMNS, the soil report's numbers, REVIEW chip |
+
+A bypass recorded here is not a judgement that the new picture is right. It is a
+record of what was decided, by whom, and whether anyone looked.
