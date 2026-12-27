@@ -78,14 +78,31 @@ enum FlatSlabState {
 /// refusal names them.
 String _failedConditions(List<Check> conditions) {
   final failed = conditions
-      .where((c) =>
-          c.verdict == CheckVerdict.fail || c.verdict == CheckVerdict.notComputed)
+      .where((c) => c.verdict == CheckVerdict.fail)
       .map((c) => c.nameEn)
       .toList();
-  if (failed.isEmpty) return 'no condition is the cause';
-  return failed.length == 1
-      ? 'the condition that does not hold is "${failed.single}"'
-      : 'the conditions that do not hold are ${failed.map((f) => '"$f"').join(', ')}';
+  // A condition that was never compared is not a condition that failed: the
+  // project does not hold what the method needs, and a reader told "condition 2
+  // failed" would go looking for a bad bay instead of a missing field. A saved
+  // project from before these fields existed lands here, and the sentence has to
+  // say so.
+  final missing = conditions
+      .where((c) => c.verdict == CheckVerdict.notComputed)
+      .map((c) => c.nameEn)
+      .toList();
+  final parts = <String>[];
+  if (missing.isNotEmpty) {
+    parts.add('the project does not hold what the method needs, so '
+        '${missing.length == 1 ? 'this condition was' : 'these conditions were'} '
+        'never compared: ${missing.map((m) => '"$m"').join(', ')}');
+  }
+  if (failed.isNotEmpty) {
+    parts.add(failed.length == 1
+        ? 'the condition that does not hold is "${failed.single}"'
+        : 'the conditions that do not hold are '
+              '${failed.map((f) => '"$f"').join(', ')}');
+  }
+  return parts.isEmpty ? 'no condition is the cause' : parts.join('; and ');
 }
 
 /// One row of the flat slab's answer, in the app's one shape.
@@ -392,6 +409,9 @@ class FlatSlabInput {
   final double? midspanTopLengthMm;
 
   /// 1 interior, 2 edge, 3 corner - the same code the punching engine reads.
+  /// It is derived from the panel's edge type unless it is given: an edge panel
+  /// punches on an edge column's perimeter, and a check that read "interior" for
+  /// an edge panel would measure the wrong perimeter and pass.
   final int columnType;
 
   final double? unbalancedMomentKnm;
@@ -448,6 +468,13 @@ class FlatSlabInput {
   double clearSpanXm() => spanXM - columnXmm / 1000;
 
   double clearSpanYm() => spanYM - columnYmm / 1000;
+
+  /// The column type the punching engine reads, from the panel's own edge type:
+  /// an interior panel has an interior column, and either kind of edge panel has
+  /// an edge column. A corner panel is not one of the three edge types, so a
+  /// caller that has one passes `columnType` itself.
+  int get punchingColumnType =>
+      columnType != 1 ? columnType : (edge == FlatSlabEdge.interior ? 1 : 2);
 
   /// The thickness of the slab inside the drop panel.
   double get panelThicknessMm =>
@@ -913,6 +940,10 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         c.verdict == CheckVerdict.pass ||
         c.verdict == CheckVerdict.notApplicable,
   );
+  // W is the total factored load per unit area, and it is the engineer's: the
+  // dead and live loads entered, with the app's own factors. The static moment
+  // and the punching force both come from it.
+  final w = (dead ?? 0) * 1.4 + (live ?? 0) * 1.6 + input.selfWeightKnm2 * 1.4;
   double? momentX;
   double? momentY;
   if (!conditionsMet) {
@@ -927,10 +958,6 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       ),
     );
   } else {
-    // W is the total factored load per unit area, and it is the engineer's: the
-    // dead and live loads entered, with the app's own factors.
-    final w =
-        (dead ?? 0) * 1.4 + (live ?? 0) * 1.6 + input.selfWeightKnm2 * 1.4;
     final l2x = input.spanYM;
     final l2y = input.spanXM;
     final l1x = input.spanXM - 2 * input.columnXmm / 3000;
@@ -1213,12 +1240,26 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       ),
     );
   } else {
+    // The punching force. The engineer's reaction when he entered one; otherwise
+    // the panel's own factored load over the tributary of an interior column,
+    // which is the panel: L1 x L2. An edge or corner column's tributary depends
+    // on the layout around it and is not guessed here.
+    final derivedReactionKn =
+        (input.punchingColumnType == 1 &&
+            w > 0 &&
+            input.spanXM > 0 &&
+            input.spanYM > 0)
+        ? w * input.spanXM * input.spanYM
+        : 0.0;
+    final qupKn = input.columnReactionKn > 0
+        ? input.columnReactionKn
+        : derivedReactionKn;
     punching = PunchInput(
-      columnType: input.columnType,
+      columnType: input.punchingColumnType,
       aMm: input.columnXmm,
       bMm: input.columnYmm,
       dMm: dPanel > 0 ? dPanel : d,
-      qupKn: input.columnReactionKn,
+      qupKn: qupKn,
       momentKnm: input.unbalancedMomentKnm,
       circular: input.circularColumn,
     ).design(PunchConfig(fcu: input.fcu));
@@ -1241,20 +1282,35 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       // A reaction of zero is not a punching shear that passed: the ratio is
       // 0/capacity = 0, and 0 <= 1 reads as a check. Nothing on the perimeter,
       // nothing to compare.
-      final reactionEntered = input.columnReactionKn > 0;
+      final reactionEntered = qupKn > 0;
+      final derived = input.columnReactionKn <= 0 && qupKn > 0;
       checks.add(
         _check(
           name: 'punching',
           state: !reactionEntered
               ? FlatSlabState.notComputed
               : (ratio <= 1.0 ? FlatSlabState.pass : FlatSlabState.fail),
-          value: reactionEntered ? input.columnReactionKn : null,
+          value: reactionEntered ? qupKn : null,
           limit: reactionEntered ? punching.capacityKn : null,
           note: !reactionEntered
-              ? 
-                  'the column reaction is not entered, so there is no punching '
-                  'demand to compare with the capacity of the perimeter: a '
-                  'reaction of zero would read as a shear of zero and pass'
+              ? (input.punchingColumnType != 1
+                    ? 'the column reaction is not entered, and this is not an '
+                          'interior column: an edge or corner column\'s '
+                          'tributary depends on the layout, so it is not '
+                          'derived here'
+                    : 'the column reaction is not entered and the factored load '
+                          'is not either, so there is no punching demand to '
+                          'compare with the capacity of the perimeter: a '
+                          'reaction of zero would read as a shear of zero and '
+                          'pass')
+              : derived
+              ? _fmt(
+                  'the app\'s own demand, not the engineer\'s: the factored '
+                  'load W = {0} kN/m2 over the panel L1 x L2, the tributary of '
+                  'an interior column, against the punching capacity of the '
+                  'perimeter at d = {1} mm',
+                  [w.toStringAsFixed(2), d.toStringAsFixed(0)],
+                )
               : _fmt(
                   input.circularColumn
                       ? 'the column reaction against the punching capacity of '

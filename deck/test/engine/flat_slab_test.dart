@@ -509,6 +509,11 @@ void main() {
     expect(r.state, isNot(FlatSlabState.pass));
   });
 
+  // A reaction of zero used to mean "no punching verdict", because a zero
+  // demand over a capacity reads as a pass. The flat slab's demand is the
+  // panel's own load, so an interior column with no reaction entered is
+  // computed from the panel; an edge column's tributary is not guessed, and
+  // that is the case that stays not computed.
   test('a column that carries nothing has no punching verdict', () {
     final r = flatSlabDesign(
       FlatSlabInput(
@@ -530,9 +535,36 @@ void main() {
       ),
     );
     final punching = r.checks.firstWhere((c) => c.nameEn == 'punching');
+    // Interior panel, loads entered: the app derives the demand from the panel.
+    expect(punching.value, isNotNull);
+    expect(punching.note(), contains("the app's own demand"));
+  });
+
+  test('an edge column with nothing entered has no punching verdict', () {
+    final r = flatSlabDesign(
+      FlatSlabInput(
+        spanXM: 6,
+        spanYM: 5,
+        thicknessMm: 200,
+        coverMm: 20,
+        barDiaMm: 12,
+        columnXmm: 400,
+        columnYmm: 400,
+        columnReactionKn: 0,
+        fcu: 30,
+        fy: 420,
+        panelsX: 3,
+        panelsY: 3,
+        liveLoadKnm2: 3,
+        deadLoadKnm2: 5,
+        adjacentSpanDiff: 0.05,
+        edge: FlatSlabEdge.exteriorWithoutBeam,
+      ),
+    );
+    final punching = r.checks.firstWhere((c) => c.nameEn == 'punching');
     expect(punching.verdict, CheckVerdict.notComputed);
     expect(punching.value, isNull);
-    expect(punching.limit, isNull);
+    expect(punching.note(), contains('tributary'));
   });
 
   // The conditions of cl. 6-2-5-6, on the cases where a wrong limit shows.
@@ -673,6 +705,40 @@ void main() {
     });
   });
 
+  group('punching: the demand is the panel\'s when the engineer gives none', () {
+    test('an interior column takes the factored load over L1 x L2', () {
+      final r = flatSlabDesign(slab(reaction: 0, dead: 4, live: 6.5));
+      final row = r.checks.firstWhere((c) => c.nameEn == 'punching');
+      expect(row.value, isNotNull,
+          reason: 'the panel has a load and a column has a tributary');
+      // W = 4*1.4 + 6.5*1.6 + self weight, over 6 x 5 m.
+      expect(row.value, greaterThan(0));
+      expect(row.note(), contains("the app's own demand"));
+    });
+
+    test('an entered reaction is used as it is, and is the engineer\'s', () {
+      final r = flatSlabDesign(slab(reaction: 300, dead: 4, live: 6.5));
+      final row = r.checks.firstWhere((c) => c.nameEn == 'punching');
+      expect(row.value, 300);
+      expect(row.note(), isNot(contains("the app's own demand")));
+    });
+
+    test('the edge panel punches on an edge column, not an interior one', () {
+      final interior = flatSlabDesign(slab(reaction: 0, dead: 4, live: 6.5));
+      final edge = flatSlabDesign(
+        slab(reaction: 0, dead: 4, live: 6.5,
+            edge: FlatSlabEdge.exteriorWithoutBeam),
+      );
+      final a = interior.checks.firstWhere((c) => c.nameEn == 'punching');
+      final b = edge.checks.firstWhere((c) => c.nameEn == 'punching');
+      // The edge panel's own demand is not derived, so its row carries no
+      // number - and the perimeter it would have measured on is an edge one.
+      expect(a.value, isNotNull);
+      expect(b.value, isNull);
+      expect(b.note(), contains('tributary'));
+    });
+  });
+
   group('6-2-5-6, p.6-24: the rest of condition 2', () {
     test('a bay a quarter off a non-adjacent bay stops the method', () {
       final r = flatSlabDesign(slab(adjacentDiff: 0.05, nonAdjacentDiff: 0.25));
@@ -728,6 +794,35 @@ void main() {
         CheckVerdict.pass,
       );
       expect(shorter.staticMomentXKnm, isNotNull);
+    });
+
+    test('a project without the fields says what it is missing, not that a '
+        'condition failed', () {
+      // A project saved before these fields existed: the difference and the two
+      // bay spans are simply not there.
+      final r = flatSlabDesign(
+        FlatSlabInput(
+          spanXM: 6,
+          spanYM: 5,
+          thicknessMm: 200,
+          coverMm: 25,
+          barDiaMm: 12,
+          columnXmm: 400,
+          columnYmm: 400,
+          columnReactionKn: 300,
+          fcu: 30,
+          fy: 420,
+          panelsX: 3,
+          panelsY: 3,
+          liveLoadKnm2: 3,
+          deadLoadKnm2: 5,
+          adjacentSpanDiff: 0.05,
+        ),
+      );
+      final row = r.checks.firstWhere((c) => c.nameEn == 'static moment');
+      expect(row.note(), contains('does not hold what the method needs'));
+      expect(row.note(), contains('never compared'));
+      expect(row.note(), isNot(contains('the condition that does not hold')));
     });
 
     test('the refusal names the condition that stopped it', () {

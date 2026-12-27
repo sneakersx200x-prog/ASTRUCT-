@@ -251,6 +251,21 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     ),
     const SizedBox(height: 12),
     SectionCard(
+      title: tr('THE METHOD\'S CONDITIONS'),
+      subtitle: tr('six rows of panels each way, and their spans'),
+      child: Column(
+        children: [
+          _field('Rows of panels each way, L1', 'panelsX'),
+          _field('Rows of panels each way, L2', 'panelsY'),
+          _field('Bays that are not adjacent, largest difference',
+              'nonAdjacentDiff'),
+          _field('Edge bay span', 'edgeBay', unit: 'm'),
+          _field('Interior bay span', 'interiorBay', unit: 'm'),
+        ],
+      ),
+    ),
+    const SizedBox(height: 12),
+    SectionCard(
       title: tr('DROP PANEL'),
       subtitle: tr('leave both empty when there is none'),
       child: Column(
@@ -282,21 +297,6 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         children: [
           _field('Dead load', 'dead', unit: 'kN/m2'),
           _field('Live load', 'live', unit: 'kN/m2'),
-        ],
-      ),
-    ),
-    const SizedBox(height: 12),
-    SectionCard(
-      title: tr('THE METHOD\'S CONDITIONS'),
-      subtitle: tr('six rows of panels each way, and their spans'),
-      child: Column(
-        children: [
-          _field('Rows of panels each way, L1', 'panelsX'),
-          _field('Rows of panels each way, L2', 'panelsY'),
-          _field('Bays that are not adjacent, largest difference',
-              'nonAdjacentDiff'),
-          _field('Edge bay span', 'edgeBay', unit: 'm'),
-          _field('Interior bay span', 'interiorBay', unit: 'm'),
         ],
       ),
     ),
