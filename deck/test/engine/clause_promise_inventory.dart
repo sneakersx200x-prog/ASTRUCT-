@@ -149,6 +149,7 @@ const Set<String> kClauseNoteHashes = {
   '73f1b8264f54', // stair_detailing.dart
   '749465cf349a', // footing_engine.dart
   '75ac15659306', // stair_deflection.dart
+  '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
   '780aa66ca94b', // stair_detailing.dart
   '782d8395a1bc', // panelled_beams.dart
@@ -273,6 +274,7 @@ const Set<String> kClauseNoteHashes = {
   'ea7ec27ace71', // seismic_engine.dart
   'eaf37f0e7a51', // walls_engine.dart
   'eb026fce9a90', // walls_engine.dart
+  'ee1d279dcacd', // column_seismic_detail.dart
   'eefc28e509ba', // doubly_reinforced.dart
   'ef1041837c2a', // stair_detailing.dart
   'ef15cde1850d', // beam_engine.dart
@@ -281,7 +283,6 @@ const Set<String> kClauseNoteHashes = {
   'f12ccad40c32', // panelled_beams.dart
   'f297427fde01', // flat_slab.dart
   'f2ce0ca49a06', // stair_shear.dart
-  'f3be90845bcd', // column_seismic_detail.dart
   'f490547a17d1', // panelled_beams.dart
   'f4c471c46a77', // deep_beam_engine.dart
   'f4f60b0fa18f', // ribbed_slab.dart

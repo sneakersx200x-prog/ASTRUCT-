@@ -43,3 +43,33 @@ that writes the reference read a different rule than the test that checks it.
 `tool/parity_check.sh` fails when the two patterns stop agreeing, on a sample of
 every digit set and every clause letter. A rule that lives in two languages is
 not a rule until something compares the two readings.
+## A page number beside a clause is a page that carries the clause
+
+A page that *mentions* a clause is not a page that *prints* it. Citing a clause
+with a page whose only connection is a cross-reference in a sentence is the same
+defect as citing a page nobody opened: a reader who goes there, looks for the
+heading and does not find it stops trusting every other number on the sheet.
+
+The page written beside a clause is the page its heading is printed on. When the
+heading is on the page before, the page before is the page.
+
+## Read a heading at 900 dpi, with the footer on the same page
+
+A clause number and a page number are both read from the page image, at 900 dpi,
+with the footer in the same read. Two letters in this scan are one dot apart:
+ج and ح differ by the dot under the letter, ز and د by the dot above it. At
+300 dpi they are the same shape, and a table built from 300 dpi reads is a table
+that will be believed and be wrong.
+
+Any row whose evidence is a single letter read below 900 dpi is `unverified`
+until it is read again. `docs/ch4-page-reads.md` records what that costs: a whole
+table of chapter 4 addresses that had to be corrected a row at a time.
+
+## One row, one clause
+
+A row that cites two clauses in one line cannot be corrected one clause at a
+time: a tool that counts citations sees one, and a reader who fixes the first
+clause leaves the second standing. When a row needs two clauses, it is two rows.
+
+The same holds for a page: one row, one page. A row whose two clauses sit on
+different pages cannot carry a page at all until it is split.

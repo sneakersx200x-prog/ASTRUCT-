@@ -155,6 +155,10 @@ class ColumnsConfig {
     this.maxDimMm = 1000,
     this.k1 = 0.35,
     this.k2 = 0.67,
+    // A trial ratio for sizing a first section, not a minimum from a clause.
+    // It is close to the 1.2 per cent spiral-core floor of cl 6-4-7 on p.6-55
+    // by coincidence: nothing in the code ties the two together, and changing
+    // the clause would not change this number.
     this.rhoTrial = 0.012,
     this.areaRatio = 1.0,
     this.deadFactor = 1.4,
@@ -903,8 +907,11 @@ class ColumnGroupResult {
 /// section resolved through the same resistance equation the design uses,
 /// floored by the active minimum.
 ///
-/// The percentage is a constant with a source question still open: `muMin`
-/// defaults to 0.008 and **no printed clause read so far gives it** — the only
+/// The percentage is a constant that now has a source: `muMin` defaults to
+/// 0.008, which is the 0.80 per cent floor of cl 6-4-7 (أ) printed on p.6-55
+/// (Eq [6-48] 0.25 + 0.015 lambda for a rectangular section, and 1.2 per cent
+/// of the spiral core for a spiral column). It was written here before the page
+/// was read; the page agrees with the number. The earlier text said — the only
 /// percentage read is 1 to 6 per cent of (Ag - As) for a composite column,
 /// 4-2-1-2-4-6 item 6, p.4-13. Recorded in specs/findings.md. It lives in one
 /// constant so a change moves the tests with it.

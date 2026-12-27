@@ -242,7 +242,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'أ',
       text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
       state: DetailingState.partial,
-      where: 'column/column_seismic_detail.dart:198 columnSeismicDetail',
+      where: 'column/column_seismic_detail.dart:206 columnSeismicDetail',
       note:
           'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
           'واحد منهم بيرفض القطاع.',
