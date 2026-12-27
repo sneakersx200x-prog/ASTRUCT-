@@ -37,6 +37,19 @@ jobs:
           test -s /tmp/astruct-slab-en.pdf || { echo "::error::the test ran but wrote no PDF at /tmp/astruct-slab-en.pdf"; exit 1; }
           test -s /tmp/astruct-slab-ar.pdf || { echo "::error::the test ran but wrote no Arabic PDF at /tmp/astruct-slab-ar.pdf"; exit 1; }
           ls -l /tmp/astruct-slab-en.pdf
+      - name: the Arabic sheet's drawing is not in English
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pdftotext -f 1 -l 1 /tmp/astruct-slab-ar.pdf /tmp/ar.txt
+          # Units and the bar call-out are Latin by decision: the sheet is read beside
+          # a drawing whose dimensions are Latin. What must not survive is a word.
+          bad=$(grep -o -E '\b(top|bottom|shown|Scale|detail|on A4|Section through|drawn at)\b' /tmp/ar.txt | sort -u | tr '\n' ' ' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::the Arabic sheet carries English words from the drawing: $bad"
+            exit 1
+          fi
+          echo "the Arabic sheet's words are Arabic"
       - name: hand the page back
         uses: actions/upload-artifact@v4
         with:
