@@ -501,26 +501,31 @@ class StairViewPainter extends CustomPainter {
     return _Bounds(minX, minY, maxX, maxY);
   }
 
-  /// Makes [p] reach the drawing: true when it already touches an entity or a
-  /// witness, and when a witness line can be drawn from the nearest entity.
-  bool _connect(Canvas canvas, Offset p, Paint paint) {
+  /// Runs a witness line from the point a dimension measures to the dimension
+  /// line, and says whether that point is a real thing.
+  ///
+  /// [measured] is the feature - where the bar is, where the face is - and
+  /// [onDimLine] is where the number sits. The witness is what joins them, and
+  /// a dimension without one is a number floating beside the drawing. The
+  /// measured point has to be on an entity, or within four millimetres of
+  /// paper of one; further than that and the number is about something this
+  /// view does not show, so it is not drawn.
+  bool _witness(Canvas canvas, Offset measured, Offset onDimLine, Paint paint) {
     double best = double.infinity;
     for (final List<Offset> l in paintedLines) {
-      final double d = _distanceTo(p, l[0], l[1]);
+      final double d = _distanceTo(measured, l[0], l[1]);
       if (d < best) best = d;
     }
-    if (best < 1e-6) return true;
     for (final List<Offset> l in paintedWitnesses) {
-      if (_distanceTo(p, l[0], l[1]) < 1e-6) return true;
+      final double d = _distanceTo(measured, l[0], l[1]);
+      if (d < best) best = d;
     }
-    // The nearest entity, and how far a witness may run: four millimetres of
-    // paper is a witness line, twenty is a line across the drawing.
-    final double limit = paper == null ? 24 : paper!.px(4);
+    final double limit = paper == null ? 40 : paper!.px(12);
     if (best > limit) return false;
-    final Offset? entity = _nearestOnLines(p);
-    if (entity == null) return false;
-    paintedWitnesses.add(<Offset>[entity, p]);
-    canvas.drawLine(entity, p, paint);
+    final Offset entity =
+        best < 1e-6 ? measured : (_nearestOnLines(measured) ?? measured);
+    paintedWitnesses.add(<Offset>[entity, onDimLine]);
+    canvas.drawLine(entity, onDimLine, paint);
     return true;
   }
 
@@ -559,7 +564,7 @@ class StairViewPainter extends CustomPainter {
     // cuts. So both ends have to reach something the drawing really has - on an
     // entity, or along a witness line this painter draws from the nearest
     // entity. When nothing is near enough, the dimension is not drawn at all.
-    if (!_connect(canvas, a2, paint) || !_connect(canvas, b2, paint)) {
+    if (!_witness(canvas, a, a2, paint) || !_witness(canvas, b, b2, paint)) {
       droppedDims.add(d.text);
       return;
     }
