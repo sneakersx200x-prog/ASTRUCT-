@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/misc/water_section_engine.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/results/source_ref.dart';
 
 void main() {
   group('the eta table of (4-16), p.4-75', () {
@@ -111,6 +112,48 @@ void main() {
       expect(rows(provided: 0.20)[1].verdict, CheckVerdict.fail);
       expect(rows(provided: null)[1].verdict, CheckVerdict.notComputed);
       expect(rows(provided: null)[1].value, isNull);
+    });
+  });
+
+  group('the card rows', () {
+    List<WaterCardRow> card({double? provided = 0.30}) => waterSectionCard(
+      fctrNPerMm2: 3.5496,
+      axialStressNPerMm2: 0.1882,
+      bendingStressNPerMm2: 2.3256,
+      tMm: 850,
+      providedSteelRatioPercent: provided,
+    );
+
+    test('eight rows, in reading order, each with a source', () {
+      final rows = card();
+      expect(rows.length, 8);
+      for (final r in rows) {
+        expect(r.labelKey, isNotEmpty);
+      }
+      expect(rows.first.labelKey, contains('f_ctr'));
+      expect(rows[3].value, closeTo(918.8, 0.1)); // t_v
+      expect(rows[4].value, 1.40); // eta over 600 mm
+    });
+
+    test('the two checks carry their verdicts, the numbers do not', () {
+      final rows = card();
+      expect(rows[5].verdict, CheckVerdict.pass);
+      expect(rows[6].verdict, CheckVerdict.pass);
+      expect(rows[0].verdict, isNull);
+      expect(rows[3].verdict, isNull);
+    });
+
+    test('the classification row says the code is silent, and says why', () {
+      final rows = card();
+      final last = rows.last;
+      expect(last.verdict, CheckVerdict.silent);
+      expect(last.source.kind, SourceKind.office);
+      expect(last.source.reference, contains('no tank or silo chapter'));
+      expect(last.source.reference, contains('not'));
+    });
+
+    test('steel below rho_min fails that row', () {
+      expect(card(provided: 0.20)[6].verdict, CheckVerdict.fail);
     });
   });
 }
