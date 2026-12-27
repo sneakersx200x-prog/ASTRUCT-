@@ -54,6 +54,13 @@ const List<SlabField> kSlabTopMeshFields = <SlabField>[
   SlabField('topMeshSpacing', 'Top mesh spacing', 'mm'),
 ];
 
+/// The one sentence a hollow-block project gets from the design cards, and the
+/// reason it is one sentence rather than a number: the ribs are not designed
+/// here, so there is nothing to print. The weight is still worked out above it,
+/// because a hollow-block floor's weight is a real answer this app has.
+const String kRibbedNotDesigned =
+    'Ribbed slabs are not designed in this version yet - the app does not work out the ribs, so it will not print a solid slab\'s design for a ribbed floor';
+
 /// A hollow-block floor's own dimensions, the four `ribbed_slab.dart` states:
 /// the topping over the blocks ts, the rib's width b, the clear space between
 /// ribs e (not the centres), and the overall depth t. The block's density is the
@@ -376,6 +383,14 @@ class _SlabScreenState extends State<SlabScreen> {
     // though it were the floor's: a four-bay slab read as one number, and the
     // bay with the long span - the one that governs - was never asked.
     final List<_BayLine> bayLines = _bayLines(inputs);
+    // A hollow-block floor is weighed on this screen and **not designed**: the
+    // ribbed module `ribbed_slab.dart` holds the whole design - the branch, the
+    // moments, the sub-slab, the topping steel, the curtailment - and nothing
+    // calls it. So a hollow-block project used to fall through to the solid-slab
+    // design at the same overall depth and be told it carries a solid slab's
+    // moment. That is not the same floor and it is not in the safe direction, so
+    // the design cards name the gap instead of printing a number for it.
+    final bool ribsNotDesigned = _kind == SlabKind.hollowBlock;
     final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
     // بند ٩: the mesh the floor needs is the largest any bay asks for, and the
     // verdict is against the bar line the engineer called - or the reason there
@@ -465,7 +480,13 @@ class _SlabScreenState extends State<SlabScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (inputs == null)
+              if (ribsNotDesigned)
+                Text(
+                  tr(kRibbedNotDesigned),
+                  key: const ValueKey<String>('ribbedNotDesigned'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              else if (inputs == null)
                 Text(
                   '${tr('Not computed')} — ${tr('missing')}: '
                   '${_missing.map((SlabField f) => tr(f.labelEn)).join(' · ')}',
@@ -600,7 +621,13 @@ class _SlabScreenState extends State<SlabScreen> {
           subtitle: widget.model == null
               ? tr('Not computed')
               : tr('each bay on its own spans'),
-          child: widget.model == null
+          child: ribsNotDesigned
+              ? Text(
+                  tr(kRibbedNotDesigned),
+                  key: const ValueKey<String>('ribbedNotDesignedBays'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              : widget.model == null
               ? Text(
                   '${tr('Not computed')} — ${tr('missing')}: '
                   '${tr('the building and its loads')}',
@@ -642,7 +669,13 @@ class _SlabScreenState extends State<SlabScreen> {
         SectionCard(
           title: tr('Top mesh (cl ٩)'),
           subtitle: tr('the mesh the clause asks for, and the one called'),
-          child: Column(
+          child: ribsNotDesigned
+              ? Text(
+                  tr(kRibbedNotDesigned),
+                  key: const ValueKey<String>('ribbedNotDesignedMesh'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (int i = 0; i < kSlabTopMeshFields.length; i++)

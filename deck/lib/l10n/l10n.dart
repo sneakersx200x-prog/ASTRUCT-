@@ -1421,6 +1421,7 @@ const Map<String, String> _ar = {
   'bottom, L direction': 'سفلي، اتجاه L',
   'bottom, across the cap': 'سفلي، عرض القاعدة',
   'top mesh': 'شبكة علوية',
+  "Ribbed slabs are not designed in this version yet - the app does not work out the ribs, so it will not print a solid slab's design for a ribbed floor": 'البلاطات ذات الأعصاب مش متصممة في النسخة دي بعد — التطبيق مش بيحسب الأعصاب، فمش هيطبع تصميم بلاطة مصمتة لبلاطة ذات أعصاب',
   'Top mesh (cl ٩)': 'الشبكة العلوية (بند ٩)',
   'the mesh the clause asks for, and the one called': 'الشبكة اللي البند بيطلبها، واللي متسمّاة',
   'Top mesh bar db': 'قطر سيخ الشبكة العلوية',
