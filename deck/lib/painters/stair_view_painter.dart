@@ -74,6 +74,11 @@ class StairViewPainter extends CustomPainter {
   @visibleForTesting
   final List<double> paintedStrokePx = <double>[];
 
+  /// Where every label ended up, in pixels, for the test that holds the sheet
+  /// to its margins.
+  @visibleForTesting
+  final List<Rect> paintedLabelRects = <Rect>[];
+
   Color _colour(SheetLayer l) => switch (l) {
     SheetLayer.rebar => t.steel,
     SheetLayer.concrete => t.concrete,
@@ -111,11 +116,15 @@ class StairViewPainter extends CustomPainter {
         notes.isEmpty ? 0 : math.min(size.height * 0.32, 6 + notes.length * 13);
     // Room on the right for a dimension label that stands outside its own line
     // (the section's `t`), and at the foot for the notes block.
+    // The drawing is fitted inside the margin, not inside the canvas: a label
+    // that lands on the trim is a label that has to be pushed back, and pushing
+    // it back puts it on top of the one above it. Fit where the paper allows.
+    final double edge = paper == null ? 4.0 : paper!.px(10);
     final Rect box = Rect.fromLTWH(
-      6,
-      6,
-      math.max(20, size.width - 12 - 24),
-      math.max(20, size.height - 12 - noteBand - 4),
+      edge,
+      edge,
+      math.max(20, size.width - 2 * edge - 24),
+      math.max(20, size.height - 2 * edge - noteBand),
     );
 
     final _Bounds b = _bounds(marks);
@@ -395,30 +404,40 @@ class StairViewPainter extends CustomPainter {
       textDirection: directionOf(text),
       maxLines: 1,
     )..layout(maxWidth: _boxWidth);
-    final double halfW = measure.width / 2;
     // A margin from the sheet's edge, not zero: a dimension printed against the
-    // trim is a dimension the guillotine takes. Ten millimetres on paper, and a
-    // few pixels on a card that has no paper.
+    // trim is a dimension the guillotine takes.
     final double edge = paper == null ? 4.0 : paper!.px(10);
-    final double lo = switch (align) {
-      SheetAlign.left => edge,
-      SheetAlign.centre => edge + halfW,
-      SheetAlign.right => edge + measure.width,
-    };
-    final double hi = switch (align) {
-      SheetAlign.left => _size.width - measure.width - edge,
-      SheetAlign.centre => _size.width - halfW - edge,
-      SheetAlign.right => _size.width - edge,
-    };
-    // Both edges: the plan's own height dimension sits at a negative model x
-    // and printed against the left edge of the sheet, half of it off the paper.
-    final Offset pulled = Offset(
-      hi < lo ? anchor.dx : anchor.dx.clamp(lo, hi),
-      anchor.dy.clamp(
-        edge + measure.height,
-        math.max(edge + measure.height, _size.height - edge),
-      ),
+
+    // The label is fitted by its own box, not by its anchor. Clamping the
+    // anchor assumed a direction - `PLAN` printed with its top edge ten
+    // millimetres from the trim and the rest of it off the sheet, because the
+    // anchor was pulled to the margin and the text hangs above it. The box is
+    // the thing that has to be inside the paper.
+    final Rect box = Rect.fromLTRB(
+      switch (align) {
+        SheetAlign.left => anchor.dx,
+        SheetAlign.centre => anchor.dx - measure.width / 2,
+        SheetAlign.right => anchor.dx - measure.width,
+      },
+      anchor.dy - measure.height,
+      switch (align) {
+        SheetAlign.left => anchor.dx + measure.width,
+        SheetAlign.centre => anchor.dx + measure.width / 2,
+        SheetAlign.right => anchor.dx,
+      },
+      anchor.dy,
     );
+    double shiftX = 0, shiftY = 0;
+    if (box.left < edge) shiftX = edge - box.left;
+    if (box.right + shiftX > _size.width - edge) {
+      shiftX = _size.width - edge - box.right;
+    }
+    if (box.top < edge) shiftY = edge - box.top;
+    if (box.bottom + shiftY > _size.height - edge) {
+      shiftY = _size.height - edge - box.bottom;
+    }
+    final Offset pulled = anchor + Offset(shiftX, shiftY);
+    paintedLabelRects.add(box.shift(Offset(shiftX, shiftY)));
     drawText(
       canvas,
       text,

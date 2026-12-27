@@ -265,4 +265,39 @@ void main() {
     expect(DrawingScale.pt(DrawingScale.minTextMm) * 25.4 / 72, closeTo(2.5, 1e-12));
     expect(DrawingScale.mmOfPt(6), lessThan(DrawingScale.minTextMm));
   });
+
+  test('every label lands inside the sheet, ten millimetres off the trim',
+      () async {
+    // The class of defect, not one drawing: a label clamped by its anchor
+    // printed `PLAN` with its top edge ten millimetres from the trim and the
+    // rest of it off the paper, because the text hangs above its anchor. The
+    // box is what has to be inside the sheet, so the box is what is checked.
+    final DrawingScale sheet = DrawingScale.forSheet(
+      widthMm: DrawingScale.a3WidthMm,
+      px: DrawingScale.pxForMm(DrawingScale.a3WidthMm),
+    );
+    final double w = DrawingScale.pxForMm(DrawingScale.a3WidthMm);
+    final double h = DrawingScale.pxForMm(DrawingScale.a3HeightMm);
+    final double edge = sheet.px(10);
+
+    for (final StairView v in _sheets().all) {
+      final StairViewPainter p = StairViewPainter(
+        view: v,
+        t: AppTokens.dark,
+        paper: sheet,
+        labelStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontFamilyFallback: <String>['IBM Plex Sans Arabic'],
+        ),
+      );
+      p.paint(Canvas(ui.PictureRecorder()), Size(w, h));
+      expect(p.paintedLabelRects, isNotEmpty, reason: v.title);
+      for (final Rect r in p.paintedLabelRects) {
+        expect(r.left, greaterThanOrEqualTo(edge - 1e-6), reason: v.title);
+        expect(r.top, greaterThanOrEqualTo(edge - 1e-6), reason: v.title);
+        expect(r.right, lessThanOrEqualTo(w - edge + 1e-6), reason: v.title);
+        expect(r.bottom, lessThanOrEqualTo(h - edge + 1e-6), reason: v.title);
+      }
+    }
+  });
 }
