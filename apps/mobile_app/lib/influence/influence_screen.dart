@@ -33,6 +33,7 @@ import 'influence_guide.dart';
 import 'truss_custom.dart';
 import 'truss_model.dart';
 import 'truss_solver.dart';
+import '../number_input.dart' as digits;
 
 class InfluenceScreen extends StatefulWidget {
   const InfluenceScreen({
@@ -2133,7 +2134,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                     decoration: const InputDecoration(isDense: true),
                     onFieldSubmitted: (v) => setState(
-                      () => _deadPer[i] = (double.tryParse(v) ?? _deadPer[i])
+                      () => _deadPer[i] = (digits.parseNumber(v) ?? _deadPer[i])
                           .clamp(0, 60),
                     ),
                   ),
@@ -2155,7 +2156,7 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
                     style: TextStyle(color: p.textPrimary, fontSize: 11.5),
                     decoration: const InputDecoration(isDense: true),
                     onFieldSubmitted: (v) => setState(
-                      () => _livePer[i] = (double.tryParse(v) ?? _livePer[i])
+                      () => _livePer[i] = (digits.parseNumber(v) ?? _livePer[i])
                           .clamp(0, 60),
                     ),
                   ),

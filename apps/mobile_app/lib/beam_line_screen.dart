@@ -36,6 +36,7 @@ import 'dxf/dxf_export_button.dart';
 import 'report/beam_pdf.dart';
 import 'report/report_action.dart';
 import 'ec_modulus.dart' as ec;
+import 'number_input.dart';
 
 /// The line's verdict, in one vocabulary: the word the list screen shows and
 /// the reason the check gave, side by side.
@@ -1355,7 +1356,7 @@ class _BeamTorsionFieldState extends State<BeamTorsionField> {
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (raw) {
-                final t = double.tryParse(raw.trim());
+                final t = parseNumber(raw);
                 if (t == null) return;
                 _write(t: t);
               },

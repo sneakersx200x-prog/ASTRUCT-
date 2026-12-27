@@ -15,6 +15,7 @@ import 'aggregate_iso_geometry.dart';
 import 'aggregate_writer.dart';
 import 'app_state.dart';
 import 'design/tokens.dart';
+import 'number_input.dart';
 
 /// The drawing itself. [sizeMm] is the nominal maximum size, [angular] says
 /// whether the grains are crushed (sharp, uneven) or rounded (gravel).
@@ -229,7 +230,7 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
   @override
   void initState() {
     super.initState();
-    _sizeMm = double.tryParse(_size.text) ?? kDefaultNominalMaxMm;
+    _sizeMm = parseNumber(_size.text) ?? kDefaultNominalMaxMm;
   }
 
   @override
@@ -367,7 +368,7 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
                       ),
                     ),
                     onChanged: (v) => setState(
-                      () => _sizeMm = double.tryParse(v.trim()) ?? _sizeMm,
+                      () => _sizeMm = parseNumber(v) ?? _sizeMm,
                     ),
                   ),
                 ),

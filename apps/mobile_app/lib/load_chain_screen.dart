@@ -8,6 +8,7 @@ import 'footings_project.dart';
 import 'building_chain.dart';
 import 'load_chain.dart';
 import 'l10n.dart';
+import 'number_input.dart';
 
 // The load chain screen: one graph, read from two ends.
 //
@@ -900,7 +901,7 @@ class _OpeningsState extends State<_Openings> {
   late List<SlabOpening> _list = [...widget.openings];
 
   void _set(int i, int field, String raw) {
-    final v = double.tryParse(raw.trim());
+    final v = parseNumber(raw);
     if (v == null) return;
     final o = _list[i];
     final next = SlabOpening(

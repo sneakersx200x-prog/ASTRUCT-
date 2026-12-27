@@ -1145,7 +1145,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         unit: 'mm',
         controller: _confineField,
         onChanged: (raw) {
-          final v = double.tryParse(raw.replaceAll(',', '.'));
+          final v = parseNumber(raw);
           if (v == null || v <= 0) return;
           AppState.instance.touch('columns', 'confineMin', v);
           setState(() {});

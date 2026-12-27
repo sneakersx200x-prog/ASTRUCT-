@@ -21,6 +21,7 @@ import 'design/site_plan.dart';
 import 'design/tokens.dart';
 import 'layout_engine.dart';
 import 'l10n.dart';
+import 'number_input.dart';
 
 class LayoutScreen extends StatefulWidget {
   const LayoutScreen({super.key});
@@ -286,12 +287,12 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   void _touch(String key, String v) {
-    final parsed = double.tryParse(v.trim());
+    final parsed = parseNumber(v);
     AppState.instance.touch('layout', key, parsed);
     setState(() {});
   }
 
-  double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+  double _v(TextEditingController c) => parseNumber(c.text) ?? 0;
 
   /// The plot as the shape fields describe it, or null when they do not
   /// describe one.
@@ -315,8 +316,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
         for (final chunk in _custom.text.split(';')) {
           final parts = chunk.split(',');
           if (parts.length != 2) continue;
-          final x = double.tryParse(parts[0].trim());
-          final y = double.tryParse(parts[1].trim());
+          final x = parseNumber(parts[0]);
+          final y = parseNumber(parts[1]);
           if (x == null || y == null) continue;
           pts.add(SitePoint(x, y));
         }
@@ -345,10 +346,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   /// The opening, when the four numbers make a rectangle.
   List<List<SitePoint>> get _openings {
-    final x = double.tryParse(_opX.text.trim());
-    final y = double.tryParse(_opY.text.trim());
-    final w = double.tryParse(_opW.text.trim());
-    final d = double.tryParse(_opD.text.trim());
+    final x = parseNumber(_opX.text);
+    final y = parseNumber(_opY.text);
+    final w = parseNumber(_opW.text);
+    final d = parseNumber(_opD.text);
     if (x == null || y == null || w == null || d == null || w <= 0 || d <= 0)
       return const [];
     return [
@@ -388,18 +389,18 @@ class _LayoutScreenState extends State<LayoutScreen> {
     final slopeText = _slope.text.trim();
     return SiteInput(
       boundary: b,
-      floors: int.tryParse(_floors.text.trim()),
-      liveLoadKnm2: double.tryParse(_live.text.trim()),
-      slabThicknessMm: double.tryParse(_thickness.text.trim()),
-      fyMpa: double.tryParse(_fy.text.trim()),
-      fcuMpa: double.tryParse(AppState.instance.text('slab', 'fcu', '30')),
-      minBayM: double.tryParse(_minBay.text.trim()),
+      floors: parseInteger(_floors.text),
+      liveLoadKnm2: parseNumber(_live.text),
+      slabThicknessMm: parseNumber(_thickness.text),
+      fyMpa: parseNumber(_fy.text),
+      fcuMpa: parseNumber(AppState.instance.text('slab', 'fcu', '30')),
+      minBayM: parseNumber(_minBay.text),
       columnSideM: _projectColumnSideM,
       openings: _openings,
-      slopePercent: slopeText.isEmpty ? null : double.tryParse(slopeText),
+      slopePercent: slopeText.isEmpty ? null : parseNumber(slopeText),
       slopeDirectionDeg: slopeText.isEmpty
           ? null
-          : double.tryParse(_slopeDir.text.trim()),
+          : parseNumber(_slopeDir.text),
     );
   }
 

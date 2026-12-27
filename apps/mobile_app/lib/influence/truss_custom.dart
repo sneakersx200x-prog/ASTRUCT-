@@ -12,12 +12,18 @@ library;
 import 'dart:math' as math;
 
 import '../l10n.dart';
+import '../number_input.dart';
 
 import 'truss_model.dart';
 
 /// نتيجة قراءة النص: عقد وأعضاء، أو سبب رفض بالنص.
 ({List<TrussJoint> joints, List<TrussMember> members, String? error})
 parseTrussInput({required String jointsText, required String membersText}) {
+  // The text comes from two boxes he types in, on a keyboard that offers ٠-٩
+  // and ٫. Everything below splits and parses ASCII, so a joint typed ٤٫٥ was
+  // refused as "not a number" while the box showed a number.
+  jointsText = normalizeNumberText(jointsText);
+  membersText = normalizeNumberText(membersText);
   final joints = <TrussJoint>[];
   final jointLines = jointsText
       .split(RegExp(r'[\n;]+'))

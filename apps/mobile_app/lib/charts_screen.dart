@@ -33,6 +33,7 @@ import 'l10n.dart';
 import 'wall_engine.dart';
 import 'walls_store.dart';
 import 'wall_interaction.dart';
+import 'number_input.dart';
 
 class ChartsScreen extends StatefulWidget {
   const ChartsScreen({super.key, this.model});
@@ -2855,7 +2856,7 @@ class _EditFieldState extends State<_EditField> {
   double? _sent;
 
   void _commit() {
-    final v = double.tryParse(_c.text.trim());
+    final v = parseNumber(_c.text);
     if (v == null || v <= 0 || v == _sent) return;
     _sent = v;
     widget.onChanged(v);
