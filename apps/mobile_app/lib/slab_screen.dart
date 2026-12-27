@@ -176,6 +176,23 @@ class _SlabScreenState extends State<SlabScreen> {
   /// The sentence behind the chip: what the word means here, and how many
   /// panels are asking.
   String get _statusHint {
+    // A word without its reason makes the reader hunt: PARTIAL says there is
+    // something and not what it is, which is worse than a word that claims too
+    // much. When the page is partial because an input is not set, the hint is
+    // that input by name and how many more there are - the same sentence the
+    // strip prints, beside the word it explains.
+    final unset = coverReadinessFromAppState().unset;
+    if (_pageStatus == ElementStatus.partial &&
+        _status == ElementStatus.working &&
+        unset.isNotEmpty) {
+      final first = tr(unset.first);
+      return unset.length == 1
+          ? trf('Not computed: {0} is not set', [first])
+          : trf('Not computed: {0} is not set, and {1} more', [
+              first,
+              '${unset.length - 1}',
+            ]);
+    }
     final full = _statusWord;
     final parts = full.split(' · ');
     final count = parts.length > 1 ? parts[1] : null;

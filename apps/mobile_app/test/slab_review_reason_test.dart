@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
 import 'package:astruct/slab_screen.dart';
 
 import 'app_frame.dart';
@@ -97,6 +98,17 @@ void main() {
       texts.where((t) => t.trim() == 'WORKING'),
       isEmpty,
       reason: 'the strip may not claim WORKING over inputs that are not set',
+    );
+    // And the word carries its reason: a PARTIAL with no sentence beside it
+    // says there is something without saying what, which sends the reader
+    // hunting - worse than a word that claims too much.
+    final sheet = tester.widget<SheetScaffold>(find.byType(SheetScaffold));
+    expect(sheet.stateWord, 'PARTIAL');
+    expect(sheet.stateHint, contains('Not computed:'));
+    expect(
+      sheet.stateHint,
+      isNot(contains('what a panel asks is written on its own row')),
+      reason: 'the hint names the input, it is not the generic line',
     );
     expect(
       texts.firstWhere((t) => t.contains('L/t'), orElse: () => ''),
