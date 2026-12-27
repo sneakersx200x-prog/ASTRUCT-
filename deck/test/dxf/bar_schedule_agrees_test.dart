@@ -94,16 +94,22 @@ void main() {
       reason: 'the sheet prints the spacing the table states',
     );
 
-    // And the longitudinal row is the engine's own count and spacing.
+    // And the longitudinal row is the same call the sheet prints, read off the
+    // sheet rather than rebuilt from the engine: a test that rebuilds the
+    // expected string from the engine cannot see the two disagree, because it
+    // would be comparing the engine with itself.
     final b = schedule.rows.firstWhere((r) => r.mark == 'CF1-B');
     expect(b.diameterMm, design.i.bottomBarMm);
-    expect(b.spacingMm, design.barSpacingMm);
     expect(b.count, design.barsLongitudinal);
+    final line = RegExp(r'LONGITUDINAL: (\d+) Ø(\d+) @ (\d+) c/c')
+        .firstMatch(sheet);
+    expect(line, isNotNull, reason: 'the sheet states the longitudinal call');
+    expect(int.parse(line!.group(1)!), b.count);
+    expect(double.parse(line.group(2)!), b.diameterMm);
     expect(
-      sheet,
-      contains('LONGITUDINAL: ${design.barsLongitudinal} Ø'
-          '${design.i.bottomBarMm.toStringAsFixed(0)} @ '
-          '${design.barSpacingMm.toStringAsFixed(0)} c/c'),
+      double.parse(line.group(3)!),
+      closeTo(b.spacingMm!, 0.5),
+      reason: 'the pitch on the sheet is the pitch in the table',
     );
   });
 

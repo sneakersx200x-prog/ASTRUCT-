@@ -102,4 +102,40 @@ void main() {
       );
     }
   });
+
+  test('the plan draws the mat the call prints, between the covers', () {
+    // Seventy-five bars at 68 over five metres is a black block at any print
+    // size, so the plan shows every third one and says so - but the mat it shows
+    // still has to be the mat the call states: the same count, the same pitch,
+    // and both ends half a diameter inside their cover.
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final dxf = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build().toDxf();
+
+    final half = design.i.bottomBarMm / 2;
+    final cover = design.i.coverMm;
+    final width = design.i.widthMm;
+    final bars = readDxf(dxf)
+        .lines
+        .where((l) => l.layer == 'mainSteel')
+        .where((l) => (l.y1 - l.y2).abs() < 0.5 && (l.x2 - l.x1).abs() > 1000)
+        .where((l) => l.y1 > 0 && l.y1 < width)
+        .map((l) => l.y1)
+        .toList()
+      ..sort();
+    expect(bars, isNotEmpty);
+    expect(bars.first, closeTo(cover + half, 0.01));
+    expect(bars.last, closeTo(width - cover - half, 0.01));
+    expect(bars.first + bars.last, closeTo(width, 0.01),
+        reason: 'the mat is symmetric about the centre line');
+    expect(bars.length, lessThan(design.barsX),
+        reason: 'a five-metre mat is not drawn bar by bar at this scale');
+    expect(dxf, contains('of ${design.barsX} drawn at 1:50'));
+  });
 }

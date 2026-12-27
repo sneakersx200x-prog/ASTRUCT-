@@ -42,7 +42,14 @@ class CombinedFootingDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.plotDenominator = 50,
   });
+
+  /// The scale the sheet is plotted at, as the denominator: 50 for 1:50. It
+  /// decides one thing only - whether the bars are drawn one by one or every
+  /// k-th, because a mat whose pitch prints under 3 mm is a filled area and not
+  /// a drawing.
+  final double plotDenominator;
 
   final CombinedFootingDesign design;
   final String mark;
@@ -136,8 +143,6 @@ class CombinedFootingDxf {
           add(b.x, b.y, b.x, b.y);
           add(c.x, c.y, c.x, c.y);
           if (d != null) add(d.x, d.y, d.x, d.y);
-        default:
-          break;
       }
     }
     if (!l.isFinite || !b.isFinite || !r.isFinite || !t.isFinite) return;
@@ -178,16 +183,12 @@ class CombinedFootingDxf {
     // count and spacing; the transverse bars run the width at the spacing their
     // area needs.
     final longitudinal = _longitudinalCall();
-    var at = i.coverMm + i.bottomBarMm / 2;
-    while (at <= w - i.coverMm) {
+    for (final at in _drawn(longitudinal.positionsMm, longitudinal.drawnEvery)) {
       doc.line(i.coverMm, at, l - i.coverMm, at, layer: _layerMainSteel);
-      at += longitudinal.spacingMm;
     }
     final transverse = _transverseCall();
-    at = i.coverMm + i.bottomBarMm / 2;
-    while (at <= l - i.coverMm) {
+    for (final at in _drawn(transverse.positionsMm, transverse.drawnEvery)) {
       doc.line(at, i.coverMm, at, w - i.coverMm, layer: _layerMesh);
-      at += transverse.spacingMm;
     }
 
     doc.dimension(
@@ -256,7 +257,7 @@ class CombinedFootingDxf {
       layer: _layerDims,
     );
     doc.text(
-      'BOTTOM ${longitudinal.call}   COVER ${i.coverMm.toStringAsFixed(0)}',
+      'BOTTOM ${longitudinal.callLine}   COVER ${i.coverMm.toStringAsFixed(0)}',
       x: 0,
       y: at - 320,
       heightMm: 80,
@@ -264,14 +265,32 @@ class CombinedFootingDxf {
     );
   }
 
-  /// The longitudinal call: the engine's own count, bar and spacing.
-  _Call _longitudinalCall() => _Call(
-    dia: i.bottomBarMm,
-    spacingMm: design.barSpacingMm,
-    count: design.barsLongitudinal,
-    provided: design.barsLongitudinal * barAreaMm2(i.bottomBarMm),
-    required: design.asAdoptedMm2,
-  );
+  /// The longitudinal call: the engine's count, laid out across the width.
+  ///
+  /// The count is the design - it is the area over one bar - so the pitch is
+  /// what is left over that many gaps between the covers. The engine's own
+  /// barSpacingMm divides the width less the covers by the gaps, which puts the
+  /// outermost bars' centres on the cover line and their edges half a diameter
+  /// outside it; the layout here starts and ends at half a diameter in, which is
+  /// where the drawing has always put them.
+  _Call _longitudinalCall() {
+    final m = _mat(
+      extentMm: i.widthMm,
+      coverMm: i.coverMm,
+      diaMm: i.bottomBarMm,
+      count: design.barsLongitudinal,
+      plotDenominator: plotDenominator,
+    );
+    return _Call(
+      dia: i.bottomBarMm,
+      spacingMm: m.pitchMm,
+      count: design.barsLongitudinal,
+      provided: design.barsLongitudinal * barAreaMm2(i.bottomBarMm),
+      required: design.asAdoptedMm2,
+      positionsMm: m.positions,
+      drawnEvery: m.drawnEvery,
+    );
+  }
 
   /// The transverse call: the engine states an area per metre, so the spacing
   /// comes from the shared helper, which rounds down and never short.
@@ -286,12 +305,21 @@ class CombinedFootingDxf {
       capMm: 300,
       grid: BarGrid.setout25,
     );
+    final m = _mat(
+      extentMm: design.lengthMm,
+      coverMm: i.coverMm,
+      diaMm: i.bottomBarMm,
+      pitchMm: spacing,
+      plotDenominator: plotDenominator,
+    );
     return _Call(
       dia: i.bottomBarMm,
-      spacingMm: spacing,
-      count: 0,
-      provided: providedMm2PerM(i.bottomBarMm, spacing),
+      spacingMm: m.pitchMm,
+      count: m.positions.length,
+      provided: providedMm2PerM(i.bottomBarMm, m.pitchMm),
       required: design.asTransverseAdoptedPerM,
+      positionsMm: m.positions,
+      drawnEvery: m.drawnEvery,
     );
   }
 
@@ -421,24 +449,110 @@ class CombinedFootingDxf {
   }
 }
 
-/// One bar call, with the area it provides and the area it was made for.
+/// One bar call, with the area it provides and the area it was made for, and the
+/// layout it stands in.
+///
+/// The layout is here on purpose. The sheet printed "15 bars at 132" over a plan
+/// that drew fourteen: the call was made from the engine's count and the plan
+/// was made from a loop that stepped until it ran out of width, so the two were
+/// two answers to one question. Now one layout answers it, and both read it.
 class _Call {
-  const _Call({
+  _Call({
     required this.dia,
     required this.spacingMm,
     required this.count,
     required this.provided,
     required this.required,
+    this.positionsMm = const [],
+    this.drawnEvery = 1,
   });
 
   final double dia, spacingMm, provided, required;
   final int count;
 
+  /// Where every bar stands, in the direction it is spaced along.
+  final List<double> positionsMm;
+
+  /// 1 when every bar is drawn; k when the mat is drawn every k-th bar because
+  /// at this plot scale the bars would print as one black block.
+  final int drawnEvery;
+
   String get call =>
       'Ø${dia.toStringAsFixed(0)} @ '
       '${spacingMm.toStringAsFixed(0)} c/c';
 
+  /// The call as it is printed: the count, and what the drawing shows of it.
+  String get callLine => drawnEvery > 1
+      ? '$call   ($count bars, drawn ${_everyWord(drawnEvery)})'
+      : '$call   ($count bars)';
+
   bool get satisfies => provided + 1e-6 >= required;
 }
 
+/// One mat, laid out once from what governs it.
+///
+/// The bars stand between the covers at half a diameter in, so the outermost
+/// bar's edge is on the cover and not its centre. When the design states the
+/// count, the count governs and the pitch is what is left over that many gaps;
+/// when the design states the pitch, the pitch governs and the count is what
+/// fits. The last bar always lands on the far cover, so the mat is symmetric -
+/// a mat that starts at one cover and stops short of the other is a mat nobody
+/// can check.
+///
+/// [plotDenominator] is the scale the sheet is plotted at. A pitch that prints
+/// under 3 mm is not a bar, it is a filled area, so the drawing shows every
+/// k-th bar and says so in the call.
+({List<double> positions, double pitchMm, int drawnEvery}) _mat({
+  required double extentMm,
+  required double coverMm,
+  required double diaMm,
+  int? count,
+  double? pitchMm,
+  double plotDenominator = 50,
+}) {
+  final first = coverMm + diaMm / 2;
+  final last = extentMm - coverMm - diaMm / 2;
+  final span = last - first;
+  if (span <= 0) {
+    return (positions: <double>[], pitchMm: 0, drawnEvery: 1);
+  }
+  late final int n;
+  late final double pitch;
+  if (count != null && count > 1) {
+    n = count;
+    pitch = span / (n - 1);
+  } else {
+    pitch = pitchMm ?? 0;
+    n = pitch <= 0 ? 1 : (span / pitch).floor() + 1;
+  }
+  final positions = [for (var k = 0; k < n; k++) first + k * pitch];
+  final pitchOnPaper = pitch / plotDenominator;
+  final every = pitchOnPaper >= 3 ? 1 : (3 / pitchOnPaper).ceil();
+  return (positions: positions, pitchMm: pitch, drawnEvery: every);
+}
+
 String _whole(double v) => v.toStringAsFixed(0);
+
+/// "every 2nd", "every 3rd", "every 4th": an ordinal a reader does not stumble
+/// over. "every 2th" is what a bare suffix produces, and it was on the sheet.
+String _everyWord(int k) {
+  final suffix = switch (k % 10) {
+    1 when k % 100 != 11 => 'st',
+    2 when k % 100 != 12 => 'nd',
+    3 when k % 100 != 13 => 'rd',
+    _ => 'th',
+  };
+  return 'every $k$suffix';
+}
+
+/// The bars a drawing shows: every k-th one, and always the last, so the mat's
+/// extent is on the sheet even when the pitch is too fine to draw bar by bar.
+List<double> _drawn(List<double> positions, int every) {
+  if (positions.isEmpty || every <= 1) return positions;
+  final out = <double>[];
+  for (var k = 0; k < positions.length; k += every) {
+    out.add(positions[k]);
+  }
+  if (out.last != positions.last) out.add(positions.last);
+  return out;
+}
