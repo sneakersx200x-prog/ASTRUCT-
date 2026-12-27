@@ -82,4 +82,18 @@ void main() {
     expect(shallow, closeTo(landingTop - 150, 1e-6));
     expect(deep, closeTo(landingTop - 200, 1e-6));
   });
+
+  test('the opening the stair was checked against reaches the result', () {
+    // The result says what the stair needs; without what the building gives, a
+    // report cannot write the sentence an engineer acts on.
+    final StairSpaceResult r = StairSpaceSolver.solve(
+      const StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800),
+      project: _project(),
+    );
+    expect(r.openingLengthMm, 4000);
+    expect(r.openingWidthMm, 2800);
+    // And the need is beside it, so the two can be printed as one sentence.
+    expect(r.requiredLengthMm, greaterThan(0));
+    expect(r.requiredWidthMm, greaterThan(0));
+  });
 }

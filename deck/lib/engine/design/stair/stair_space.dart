@@ -308,6 +308,8 @@ class StairSpaceResult {
     required this.flightRunMm,
     required this.midLandingMm,
     required this.landingThicknessMm,
+    required this.openingLengthMm,
+    required this.openingWidthMm,
     required this.requiredLengthMm,
     required this.requiredWidthMm,
     required this.widthMm,
@@ -335,6 +337,15 @@ class StairSpaceResult {
   /// drawn at 150 and nothing said so. An input that does not reach the result
   /// is an input the app ignores.
   final double landingThicknessMm;
+
+  /// The opening the stair was checked against, carried from the input.
+  ///
+  /// The result already says what the stair needs (`requiredLengthMm`,
+  /// `requiredWidthMm`); without what the building gives, a report cannot write
+  /// the sentence an engineer acts on - "the opening you have is 4000, the stair
+  /// needs 4200" - and the reader is left with a number and nothing to compare
+  /// it to.
+  final double openingLengthMm, openingWidthMm;
   final double flightRunMm, midLandingMm;
 
   /// What the arrangement needs of the opening, and what the opening gives.
@@ -427,6 +438,8 @@ class StairSpaceSolver {
       );
       return StairSpaceResult(
         landingThicknessMm: i.landingThicknessMm,
+        openingLengthMm: i.openingLengthMm,
+        openingWidthMm: i.openingWidthMm,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: 0,
@@ -502,6 +515,8 @@ class StairSpaceSolver {
       );
       return _result(
         landingThicknessMm: i.landingThicknessMm,
+        openingLengthMm: i.openingLengthMm,
+        openingWidthMm: i.openingWidthMm,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: totalRisers,
@@ -549,6 +564,8 @@ class StairSpaceSolver {
       );
       return _result(
         landingThicknessMm: i.landingThicknessMm,
+        openingLengthMm: i.openingLengthMm,
+        openingWidthMm: i.openingWidthMm,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: totalRisers,
@@ -691,6 +708,8 @@ class StairSpaceSolver {
 
     return _result(
       landingThicknessMm: i.landingThicknessMm,
+      openingLengthMm: i.openingLengthMm,
+      openingWidthMm: i.openingWidthMm,
       layout: layout,
       fits: fits,
       totalRisers: totalRisers,
@@ -783,6 +802,8 @@ class StairSpaceSolver {
 
   static StairSpaceResult _result({
     required double landingThicknessMm,
+    required double openingLengthMm,
+    required double openingWidthMm,
     required StairLayout layout,
     required bool fits,
     required int totalRisers,
@@ -815,6 +836,8 @@ class StairSpaceSolver {
       flightRunMm: flightRunMm,
       midLandingMm: midLandingMm,
       landingThicknessMm: landingThicknessMm,
+      openingLengthMm: openingLengthMm,
+      openingWidthMm: openingWidthMm,
       requiredLengthMm: requiredLengthMm,
       requiredWidthMm: requiredWidthMm,
       widthMm: widthMm,
