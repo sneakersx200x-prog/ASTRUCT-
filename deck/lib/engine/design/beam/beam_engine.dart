@@ -24,7 +24,7 @@ import '../torsion/torsion_engine.dart';
 // sits on. Both are stated with their clause, and a check whose inputs are not
 // held says so instead of passing quietly.
 
-/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-37.
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-38.
 ///
 /// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
 /// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
@@ -59,7 +59,7 @@ LateralSlenderness lateralSlendernessCheck({
 }) {
   final b = webWidthMm;
   final d = effectiveDepthMm > 0 ? effectiveDepthMm : 0.0;
-  // cl. 6-3-1-7, printed p.6-37: MIN(40 b, 200 b^2/d) for a simply supported or
+  // cl. 6-3-1-7, printed p.6-38: MIN(40 b, 200 b^2/d) for a simply supported or
   // continuous beam and MIN(20 b, 80 b^2/d) for a cantilever held against side
   // sway at its support - half the span's limit on both terms, and only for
   // that cantilever. The names carry `limit` so the ledger can see the numbers.
@@ -360,7 +360,7 @@ class BeamResult {
     final l = lateral;
     if (l == null) {
       return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-37)';
+          '(cl 6-3-1-7, p.6-38)';
     }
     final span = l.cantilever ? 'a cantilever' : 'a span';
     final head = l.ok ? 'PASS' : 'FAIL';
@@ -370,7 +370,7 @@ class BeamResult {
               'support the beam does not have';
     return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
         '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-37): $tail';
+        '(cl 6-3-1-7, p.6-38): $tail';
   }
 
   /// What the bearing check says, in words, including when it was not
