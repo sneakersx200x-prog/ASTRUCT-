@@ -328,7 +328,6 @@ BeamLineDesign? designBeamLineWithLoads(
   final serviceIntensity =
       (lmService.totalDeadKnm2 ?? 0) + (lmService.liveKnm2 ?? 0);
   final serviceSlab = computeBeamLineLoads(model, line, serviceIntensity);
-  var serviceSelf = 0.0;
   var self = 0.0;
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
@@ -346,9 +345,16 @@ BeamLineDesign? designBeamLineWithLoads(
     // The service moments the checks run on, beside the factored ones the
     // section is designed on: same spans, same panel chain, no factors.
     if (serviceSlab != null) {
+      // The same wall and the same self weight as the factored spans in this
+      // pass, at 1.0. It used to read `serviceSelf`, which was assigned from
+      // `self` at the end of the previous pass - after the spans were built -
+      // and was therefore always one pass behind, zero in every pass this loop
+      // runs. The service beam then carried no self weight at all: on a
+      // dead-only building the factored/service ratio came out 0.6407 at C1
+      // instead of 1/1.4 = 0.7143, short by exactly the beam's own weight.
       serviceSpanLoads = [
         for (var i = 0; i < line.beams.length; i++)
-          serviceSlab.momentKNm[i] + wall + serviceSelf,
+          serviceSlab.momentKNm[i] + wall + self,
       ];
       serviceResult = ContinuousBeam([
         for (var i = 0; i < line.beams.length; i++)
@@ -475,7 +481,6 @@ BeamLineDesign? designBeamLineWithLoads(
     );
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
-    serviceSelf = self;
     // His AB: concrete weight of the web below the slab. The same law the
     // chain and the frame read - one function, three callers.
     self = model.beamSelfWeightKnmAtDepth(depthMm);
