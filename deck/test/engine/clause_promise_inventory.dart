@@ -23,6 +23,7 @@ const Set<String> kClauseNoteHashes = {
   '0afe357d8654', // combination_engine.dart
   '0b12efab8810', // column_seismic_detail.dart
   '0b654cdea59e', // bar_schedules.dart
+  '91e31da0c9be', // bar_schedules.dart
   '0cf41233c072', // flat_slab.dart
   '0d87d091e2e7', // combination_engine.dart
   '0e1f57131025', // corbel_engine.dart

@@ -225,7 +225,12 @@ void main() {
         .where((l) => l.layer == 'mainSteel' && (l.x1 - l.x2).abs() < 0.01)
         .toList();
     expect(verticals.length, greaterThan(2));
-    final xs = verticals.map((l) => l.x1).toList()..sort();
+    // The bars are drawn in two staggered sets now - the lower bars run up to
+    // the casting joint, the upper ones start a lap below it - so the pitch is
+    // measured inside one set: the lines that start at the same level.
+    final bottom = verticals.map((l) => l.y1).reduce(math.min);
+    final lower = verticals.where((l) => (l.y1 - bottom).abs() < 0.01).toList();
+    final xs = lower.map((l) => l.x1).toList()..sort();
     final pitch = (xs.last - xs.first) / (xs.length - 1);
     final dia = design2.barDiaMm!;
     final drawnPerMetre = math.pi / 4 * dia * dia * 1000 / pitch;
@@ -238,7 +243,8 @@ void main() {
       lessThan(1.0),
       reason: 'the sheet says $printed mm2/m a face; the drawn bars at '
           '${pitch.round()} mm over ${xs.length} lines are '
-          '${drawnPerMetre.toStringAsFixed(1)} mm2/m a face',
+          '${drawnPerMetre.toStringAsFixed(1)} mm2/m a face over ${lower.length} '
+          'bars at that level',
     );
 
     final perFace = texts.firstWhere((t) => t.startsWith('As per face:'));
@@ -263,9 +269,11 @@ void main() {
     final horizontals = doc.lines
         .where((l) => l.layer == 'mesh' && (l.y1 - l.y2).abs() < 0.01)
         .toList();
-    expect(vRow.count, verticals.length * 2,
+    // One bar is drawn in two segments at the lap, so the count is the bars at
+    // one level, not the lines: 33 a face, 66 both faces.
+    expect(vRow.count, lower.length * 2,
         reason: 'the table counts ${vRow.count} vertical bars, the drawing '
-            'holds ${verticals.length} a face');
+            'holds ${lower.length} a face');
     expect(hRow.count, horizontals.length * 2,
         reason: 'the table counts ${hRow.count} horizontal bars, the drawing '
             'holds ${horizontals.length} a face');
