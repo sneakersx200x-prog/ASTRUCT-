@@ -8,6 +8,8 @@ import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 import 'package:astruct/dxf/combined_footing_dxf.dart';
+import 'package:astruct/dxf/pile_cap_dxf.dart';
+import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
 import '../engine/stair_project_test_support.dart';
 
@@ -103,5 +105,32 @@ void main() {
           '${design.i.bottomBarMm.toStringAsFixed(0)} @ '
           '${design.barSpacingMm.toStringAsFixed(0)} c/c'),
     );
+  });
+
+  test('the pile cap table and its sheet state one bar', () {
+    // The sheet prints BARS: 75 20 @ 68 from the cap's design. The table is
+    // built from designPileCap, which wraps that same design and adds the crack
+    // checks - so the two must carry one bar, and this is where that is held.
+    const input = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    final design = PileCapDesign.tryFrom(input)!;
+    final result = designPileCap(input)!;
+
+    final sheet = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build().toDxf();
+    final schedule = pileCapElementSchedule(input, result);
+    final bottom = schedule.rows.firstWhere((r) => r.mark == 'PC1-B');
+
+    expect(
+      sheet,
+      contains('BARS: ${design.barsX} Ø${input.bottomBarMm.toStringAsFixed(0)} '
+          '@ ${design.spacingX.toStringAsFixed(0)}'),
+    );
+    expect(bottom.diameterMm, input.bottomBarMm);
+    expect(bottom.spacingMm, design.spacingX);
+    expect(bottom.count, design.barsX);
   });
 }
