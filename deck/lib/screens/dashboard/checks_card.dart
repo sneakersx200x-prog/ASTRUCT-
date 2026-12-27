@@ -207,7 +207,17 @@ class _CheckRowView extends StatelessWidget {
             width: _wStatus,
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: StatusChip(status: data.status, compact: true),
+              // The status column is a fixed width so the header and every row
+              // line up. A chip whose word is wider than the column - a longer
+              // word, a wider font, or the reader's own text size turned up -
+              // overflowed it and painted a striped bar over the table instead
+              // of the word. scaleDown leaves it alone when it fits and shrinks
+              // it only when it does not.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: StatusChip(status: data.status, compact: true),
+              ),
             ),
           ),
         ],
