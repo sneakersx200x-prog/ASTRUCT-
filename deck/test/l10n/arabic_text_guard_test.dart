@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'arabic_scan.dart';
+
 /// No new Arabic inside a source file that is not the dictionary.
 ///
 /// A word typed into a widget is a word the key table never sees, so it cannot
@@ -12,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// not in the baseline, so the debt cannot grow.
 void main() {
   test('no Arabic literal outside the dictionary and outside the baseline', () {
-    final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
     final Set<String> baseline = File('test/l10n/arabic_baseline.txt')
         .readAsLinesSync()
         .where((String l) => l.trim().isNotEmpty)
@@ -26,10 +27,7 @@ void main() {
       // sentence twice and freeze it in the file that is not the source.
       if (e.path.endsWith('lib/wall_guide.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
-      for (int i = 0; i < lines.length; i++) {
-        if (lines[i].trimLeft().startsWith('//')) continue;
-        if (!arabic.hasMatch(lines[i])) continue;
-        final String at = '${e.path}:${i + 1}';
+      for (final String at in arabicViolations(e.path, lines)) {
         if (!baseline.contains(at)) fresh.add(at);
       }
     }
