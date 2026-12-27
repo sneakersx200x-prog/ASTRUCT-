@@ -99,24 +99,32 @@ void main() {
   });
 
   test('the plan prints its own page', () async {
+    // The plate is the set's language, not the writer's default: a set that
+    // carries one Arabic sheet and one English sheet is two sets stapled
+    // together, and the language is the caller's to state once.
     final plan = FoundationPlanDxf(
       model: m,
       pads: placed.pads,
       foundationLevelMm: -(config.foundingDepth ?? 0) * 1000,
+      language: SheetLanguage.arabic,
     );
     final view = plan.build(sheet: false);
     final composer = SheetComposer(
       frame: SheetFrame(
         paper: SheetPaper.a1,
-        title: 'FOUNDATION PLAN',
+        title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
         number: 'S-03',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),
-        level: 'FOUNDATION -1.500',
-        notes: const ['All dimensions in millimetres unless stated otherwise.'],
+        level: SheetFrame.arabicOf('FOUNDATION -1.500') ?? 'FOUNDATION -1.500',
+        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+        language: SheetLanguage.arabic,
       ),
-    )..place(view, label: 'FOUNDATION PLAN', scale: SheetScale.s1to100);
+    )..place(view,
+        label: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
+        scale: SheetScale.s1to100);
+    composer.schedule(footingElementSchedule(config, design.results.first));
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
     final bytes = await PlatePage.pdf(doc);

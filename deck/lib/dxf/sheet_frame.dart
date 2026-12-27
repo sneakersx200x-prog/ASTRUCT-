@@ -114,7 +114,7 @@ class SheetFrame {
     this.date,
     this.level,
     this.notes = const [],
-    this.scheduleColumnMm = 70,
+    this.scheduleColumnMm = 76,
     this.unitsPerMm = 1,
   });
 

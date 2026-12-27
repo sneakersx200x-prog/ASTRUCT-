@@ -26,6 +26,7 @@ class SheetGrid {
     this.bubbleMm = 300,
     this.textHeightMm = 120,
     this.overshootMm = 900,
+    this.axisRoomMm = 320,
   });
 
   /// The axis positions, in drawing units, in the order they are numbered.
@@ -50,21 +51,29 @@ class SheetGrid {
     return round == 0 ? base : '$base$round';
   }
 
-  /// Where the bubbles stand, in units from the plan's own edge: the room the
-  /// plan has to leave for them, and the line a dimension chain must stay
-  /// inside. A chain drawn outside the axes puts its numbers under the bubbles.
-  double get roomMm => math.max(bubbleMm, textHeightMm) * 2.4;
+  /// How far the axes run past the plan's own edge, in units: a fixed distance,
+  /// not a share of the sheet.
+  ///
+  /// They used to run to the drawing area's edge, which on a plan that fills a
+  /// fifth of the sheet drew four long lines across white paper and left the
+  /// bubbles stuck to the drawing. A fixed distance is right whether the plan is
+  /// large or small.
+  final double axisRoomMm;
 
+  /// The order going out from the plan: the plan, its partial chain, the overall
+  /// chain, the end of the axis, the bubble. A chain that lands past the axis end
+  /// puts its numbers under the bubbles.
   void draw(
     DxfDocument doc, {
-    required double leftTo,
-    required double rightTo,
-    required double bottomTo,
-    required double topTo,
+    required ({double minX, double maxX, double minY, double maxY}) around,
     String layer = 'dims',
     String textLayer = 'text',
   }) {
     if (xs.isEmpty || ys.isEmpty) return;
+    final leftTo = math.min(around.minX, xs.first) - axisRoomMm;
+    final rightTo = math.max(around.maxX, xs.last) + axisRoomMm;
+    final bottomTo = math.min(around.minY, ys.first) - axisRoomMm;
+    final topTo = math.max(around.maxY, ys.last) + axisRoomMm;
 
     // The lines first, so a bubble is drawn over its own axis and not under the
     // next one.
@@ -75,10 +84,9 @@ class SheetGrid {
       doc.line(leftTo, y, rightTo, y, layer: layer);
     }
 
-    // A bubble at each end of each axis: the reader standing at the top of a
+    // A bubble at each end of each axis: the reader standing at the head of a
     // large plan cannot follow a number that is only under it, and the one at
-    // the left cannot follow a letter that is only on the left. Four edges, and
-    // an axis is read from whichever one he is standing at.
+    // the left cannot follow a letter that is only on the left.
     for (var i = 0; i < xs.length; i++) {
       final x = xs[i];
       for (final y in [bottomTo, topTo]) {
@@ -107,8 +115,7 @@ class SheetGrid {
     }
   }
 
-  /// How far the grid reaches past its own axes, so a plan can be laid out with
-  /// room for the bubbles at its foot and its left.
-  static double bubbleRoom(double bubbleMm, double textHeightMm) =>
-      math.max(bubbleMm, textHeightMm) * 2;
+  /// The room a dimension chain has inside the axes: the caller lays its chains
+  /// out within this, so no chain lands under a bubble.
+  double get chainRoomMm => axisRoomMm * 0.8;
 }

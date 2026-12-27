@@ -68,16 +68,18 @@ class FoundationPlanDxf {
     // The grid first: everything else is placed against it, and a pad drawn
     // before its axes is a pad whose axes were moved to suit it.
     final grid = SheetGrid(xs: xs, ys: ys);
-    final room = grid.roomMm;
-    final leftTo = xs.first - room * 3;
-    final rightTo = xs.last + room * 3;
-    final bottomTo = ys.first - room * 3;
-    final topTo = ys.last + room * 3;
+    // The plan's own bounds: the axes and the pads, and no more. The grid runs a
+    // fixed distance past this, so a plan on a large sheet does not draw its
+    // axes across the white.
+    var minX = xs.first, maxX = xs.last, minY = ys.first, maxY = ys.last;
+    for (final p in pads) {
+      minX = math.min(minX, p.xM * 1000 - p.widthM * 500);
+      maxX = math.max(maxX, p.xM * 1000 + p.widthM * 500);
+      minY = math.min(minY, p.yM * 1000 - p.lengthM * 500);
+      maxY = math.max(maxY, p.yM * 1000 + p.lengthM * 500);
+    }
     grid.draw(doc,
-        leftTo: leftTo,
-        rightTo: rightTo,
-        bottomTo: bottomTo,
-        topTo: topTo,
+        around: (minX: minX, maxX: maxX, minY: minY, maxY: maxY),
         layer: _layerDims,
         textLayer: _layerText);
 
@@ -108,11 +110,14 @@ class FoundationPlanDxf {
         ['${unplaced.length}'],
       );
       doc.text(note,
-          x: xs.first, y: bottomTo - room * 2, heightMm: 130, layer: _layerText);
+          x: xs.first,
+          y: minY - grid.axisRoomMm * 2,
+          heightMm: 130,
+          layer: _layerText);
     }
 
     // The levels the engine states, and nothing else.
-    var levelY = bottomTo - room * 3.2;
+    var levelY = minY - grid.axisRoomMm * 3.2;
     for (final pair in [
       ('EXCAVATION LEVEL', excavationLevelMm),
       ('FOUNDATION LEVEL', foundationLevelMm),
@@ -137,7 +142,7 @@ class FoundationPlanDxf {
 
   /// The room the grid keeps outside the last axis, so a caller laying out a
   /// dimension chain knows where the axes begin.
-  static double roomFor(SheetGrid grid) => grid.roomMm;
+  static double roomFor(SheetGrid grid) => grid.axisRoomMm;
 }
 
 /// The width and height a plan of these pads needs, in millimetres, with the
@@ -148,7 +153,7 @@ class FoundationPlanDxf {
 ) {
   final xs = gridLines(model.xSpans).map((m) => m * 1000).toList();
   final ys = gridLines(model.ySpans).map((m) => m * 1000).toList();
-  final room = const SheetGrid(xs: [0], ys: [0]).roomMm * 3;
+  final room = const SheetGrid(xs: [0], ys: [0]).axisRoomMm * 2;
   var minX = xs.first, maxX = xs.last, minY = ys.first, maxY = ys.last;
   for (final p in pads) {
     minX = math.min(minX, p.xM * 1000 - p.widthM * 500);

@@ -11,11 +11,12 @@ import 'dxf_guard.dart';
 void main() {
   test('the axes are one per grid line, numbered without a gap', () {
     // Three bays one way and two the other: four axes and three.
-    const xs = [0.0, 5000.0, 10000.0, 15000.0];
+    const xs = [0.0, 5000.0, 10000.0, 12320.0];
     const ys = [0.0, 6000.0, 12000.0];
     final doc = DxfDocument();
     const grid = SheetGrid(xs: xs, ys: ys);
-    grid.draw(doc, leftTo: -3000, rightTo: 18000, bottomTo: -3000, topTo: 15000);
+    grid.draw(doc,
+        around: (minX: 0, maxX: 15000, minY: 0, maxY: 12000));
     final read = readDxf(doc.toDxf());
 
     final numbers = [for (var i = 0; i < xs.length; i++) SheetGrid.numberAt(i)];
@@ -43,20 +44,26 @@ void main() {
         .toList();
     expect(vertical.length, xs.length);
     expect(horizontal.length, ys.length);
+    // A fixed room past the plan, not the sheet's edge: 320 units on every axis.
     for (final l in vertical) {
-      expect(l.y1 == -3000 || l.y2 == -3000, isTrue,
-          reason: 'an axis does not reach the drawing edge');
+      final low = l.y1 < l.y2 ? l.y1 : l.y2;
+      final high = l.y1 < l.y2 ? l.y2 : l.y1;
+      expect(low, closeTo(-320, 0.5), reason: 'the foot of an axis');
+      expect(high, closeTo(12320, 0.5), reason: 'the head of an axis');
     }
     for (final l in horizontal) {
-      expect(l.x1 == -3000 || l.x2 == -3000, isTrue,
-          reason: 'an axis does not reach the drawing edge');
+      final low = l.x1 < l.x2 ? l.x1 : l.x2;
+      final high = l.x1 < l.x2 ? l.x2 : l.x1;
+      expect(low, closeTo(-320, 0.5), reason: 'the left of an axis');
+      expect(high, closeTo(15320, 0.5), reason: 'the right of an axis');
     }
   });
 
   test('the bubbles sit on all four edges', () {
     final doc = DxfDocument();
     const grid = SheetGrid(xs: [0.0, 5000.0], ys: [0.0, 6000.0]);
-    grid.draw(doc, leftTo: -3000, rightTo: 18000, bottomTo: -3000, topTo: 15000);
+    grid.draw(doc,
+        around: (minX: 0, maxX: 15000, minY: 0, maxY: 12000));
     final read = readDxf(doc.toDxf());
     final bubbles = doc.entities.whereType<DxfCircle>().toList();
     // Four edges, both ends of every axis: eight for two axes each way.
@@ -64,19 +71,19 @@ void main() {
         reason: 'a bubble at each end of every axis, on all four edges');
     for (final b in bubbles) {
       bool near(double a, double b) => (a - b).abs() < 0.5;
-      final onEdge = near(b.centre.y, -3000) ||
-          near(b.centre.y, 15000) ||
-          near(b.centre.x, -3000) ||
-          near(b.centre.x, 18000);
+      final onEdge = near(b.centre.y, -320) ||
+          near(b.centre.y, 12320) ||
+          near(b.centre.x, -320) ||
+          near(b.centre.x, 15320);
       expect(onEdge, isTrue, reason: 'a bubble is not on an edge');
     }
     // Each of the four edges carries its own count: two numbers at the foot and
     // two at the head, two letters on the left and two on the right.
     for (final edge in [
-      (0.0, -3000.0, 'foot'),
-      (0.0, 15000.0, 'head'),
-      (-3000.0, 0.0, 'left'),
-      (18000.0, 0.0, 'right'),
+      (0.0, -320.0, 'foot'),
+      (0.0, 12320.0, 'head'),
+      (-320.0, 0.0, 'left'),
+      (15320.0, 0.0, 'right'),
     ]) {
       final onEdge = edge.$3 == 'foot' || edge.$3 == 'head'
           ? bubbles.where((b) => (b.centre.y - edge.$2).abs() < 0.5)
