@@ -150,11 +150,23 @@ SetPdfReport setForModel(
   // the project, both of which are fixed for the length of this call, so it is
   // computed here and handed on.
   //
-  // Two, not one: the bill's footing figure has always been designed without
-  // the project's cover (the engine's own placeholder), while the sheets are
-  // designed with it. That difference is a separate question and it is not
-  // this change's to answer, so both are computed exactly as they were and the
-  // rest of the set reuses them.
+  // Two, not one, and they stay two. Read this before merging them.
+  //
+  // The two calls differ in one argument: the sheets pass the project's cover
+  // inputs, the bill passes none (the engine's own placeholder). On his
+  // building that changes nothing in the footing bill - twelve footings, the
+  // same steel to the last kilogram at 25, 30 and 40 mm - because the argument
+  // reaches the COLUMN design inside footingsForModel (covers.columnMm and
+  // covers.fireHours, and nothing else), and his columns are governed by the
+  // axial and the minimum steel, so their section does not move. It does move
+  // their moment capacity on all twenty-four rows and their bar count on two.
+  //
+  // "Zero difference" is therefore a fact about one building, not about every
+  // project: where the bending governs the column, the cover moves the section,
+  // and the footing moves with it. Merging the two calls would save one
+  // modelColumnDesign and would silently decide, for every project, which cover
+  // a footing is designed on. Measured 27 Dec 2026; the measurement is the
+  // reason, and it is not a licence to merge.
   final footingsForBill = footingsForModel(
     model,
     config: footingsConfigFromAppState(),
