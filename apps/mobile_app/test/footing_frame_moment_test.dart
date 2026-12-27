@@ -67,16 +67,27 @@ void main() {
       BuildingChain.build(m),
       columnDesign: AppState.instance.settledColumns,
     );
-    final row = rows.columns.firstWhere((c) => c.code == m.columns.first.id);
+    final index = rows.columns.indexWhere(
+      (c) => c.code == m.columns.first.id,
+    );
+    var row = rows.columns[index];
     expect(row.momentBelowFrame, isFalse, reason: 'in use equals the frame');
 
-    // He types a smaller number. The design stays his; the row says what it is.
-    row.mxKNm = row.frameMxKNm! * 0.5;
+    // He types a smaller number, through the path the screen types on:
+    // `update` is what marks the moment his - a field assigned straight
+    // on the row leaves `momentsEntered` false, and a row the app made is not
+    // flagged for a number it did not receive. The design stays his; the row
+    // says what it is.
+    final frameMx = row.frameMxKNm!;
+    rows.update(index, mxKNm: frameMx * 0.5);
+    row = rows.columns[index];
+    expect(row.momentsEntered, isTrue, reason: 'the number is his now');
     expect(row.momentBelowFrame, isTrue);
     expect(row.momentDifferenceText, isNotNull);
 
     // Above the frame is his call, and not a review.
-    row.mxKNm = row.frameMxKNm! * 1.5;
+    rows.update(index, mxKNm: frameMx * 1.5);
+    row = rows.columns[index];
     expect(row.momentBelowFrame, isFalse);
   });
 
