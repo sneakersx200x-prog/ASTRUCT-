@@ -201,10 +201,10 @@ void main() {
       final Rect? solid = vp.solidBounds;
       expect(solid, isNotNull, reason: c.view.title);
       for (final List<Offset> target in vp.paintedDimTargets) {
-        expect(solid!.inflate(2).contains(target[0]), isTrue,
+        expect(solid!.inflate(pxPerMm * 2).contains(target[0]), isTrue,
             reason: '${c.view.title}: a dimension measures outside the drawing '
                 'at ${target[0]}');
-        expect(solid.inflate(2).contains(target[1]), isTrue,
+        expect(solid.inflate(pxPerMm * 2).contains(target[1]), isTrue,
             reason: '${c.view.title}: a dimension measures outside the drawing '
                 'at ${target[1]}');
       }

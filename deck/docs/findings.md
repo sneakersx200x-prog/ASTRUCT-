@@ -215,3 +215,27 @@ Two causes, and they are not the same fault:
   the feature, in `stair_drawings.dart` - the painter already reads
   `SheetLayer.dim` segments as guides and will draw the dimension again the
   moment they exist.
+
+## A pale sheet is a rejected sheet: check at print size, never on a thumbnail
+
+The rule, in his words: a pale, unclear sheet is rejected. A line that shows at
+100% disappears at 40%, so a thumbnail is evidence of nothing - and a downscaled
+preview is what made a hairlined sheet look acceptable for a whole session.
+
+Checked at 300 dpi on A3, three things, in `test/painters/print_size_test.dart`:
+the thinnest line is at least 1.5 px (0.127 mm), the smallest text is at least
+the 2.5 mm floor, and the raster is dark ink rather than a ghost (darkest pixel
+under 60 of 255, and enough of the page carrying ink to be a drawing).
+
+What the check found, the moment it ran: `DrawingScale` held one number for two
+units. `pxPerMm` was pixels per **model** millimetre and `strokePx`/`textPx`
+multiplied **paper** millimetres by it, so at 1:30 a 0.18 mm pen came out
+0.07 px - a hairline, invisible on paper, which is exactly the complaint. The
+type now carries both: `pxPerMm` for model, `paperPxPerMm` for paper, and `px()`
+is paper because that is the unit a pen weight and a text height are written in.
+
+The consequence, and the next thing to fix: text now prints at its paper size,
+and the composed sheet's cells are still laid out around text measured as if it
+were drawn at its model size. The extents are measured with a real `TextPainter`
+now, but the notes and captions need to be a measured block under each drawing
+rather than free labels inside the cell - until they are, the sheet is crowded.

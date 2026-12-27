@@ -53,7 +53,8 @@ class PaperScale {
 
 /// Millimetres to pixels, for the sheet the drawing is going onto.
 class DrawingScale {
-  const DrawingScale(this.pxPerMm, {this.scale});
+  const DrawingScale(this.pxPerMm, {this.scale, double? paperPxPerMm})
+    : paperPxPerMm = paperPxPerMm ?? pxPerMm;
 
   /// A sheet with a declared scale: the drawing is drawn at [scale], so a model
   /// millimetre is `sheetPxPerMm * scale.paperPerModel` pixels and nothing has
@@ -64,7 +65,11 @@ class DrawingScale {
     required PaperScale scale,
   }) {
     final double sheetPxPerMm = px / math.max(widthMm, 1e-9);
-    return DrawingScale(sheetPxPerMm * scale.paperPerModel, scale: scale);
+    return DrawingScale(
+      sheetPxPerMm * scale.paperPerModel,
+      scale: scale,
+      paperPxPerMm: sheetPxPerMm,
+    );
   }
 
   /// A sheet of known width, rendered at a known pixel width. A3 landscape is
@@ -93,7 +98,19 @@ class DrawingScale {
   /// when a view is fitted to its own box.
   static const double maxTextMm = 6;
 
+  /// Pixels per millimetre of the **model** - what a point on the drawing is
+  /// measured in.
   final double pxPerMm;
+
+  /// Pixels per millimetre of **paper** - what a pen weight, a text height and
+  /// a margin are measured in.
+  ///
+  /// The two are not the same number on a scaled sheet, and treating them as
+  /// one is what made the drawings pale: at 1:30 a 0.18 mm pen came out at
+  /// 0.07 px, because the pen weight was multiplied by the model's scale
+  /// instead of the paper's. A drawing drawn with hairlines prints as a ghost,
+  /// and a ghost sheet is a rejected sheet.
+  final double paperPxPerMm;
 
   /// The scale this drawing is at, when it has one. Null means the drawing was
   /// fitted to the space it was given and its scale is whatever came out.
@@ -102,7 +119,9 @@ class DrawingScale {
   /// The scale as a sheet writes it, or null when there is none to write.
   String? get scaleLabel => scale?.label;
 
-  double px(double mm) => mm * pxPerMm;
+  /// A **paper** millimetre in pixels: the unit every pen weight, text height
+  /// and margin on a sheet is written in.
+  double px(double mm) => mm * paperPxPerMm;
 
   /// The same millimetres in PDF points: a point is 1/72 inch, so a millimetre
   /// is 72/25.4 of one. The report draws in points and the painters draw in
@@ -129,12 +148,15 @@ class DrawingScale {
   bool operator ==(Object other) =>
       other is DrawingScale &&
       other.pxPerMm == pxPerMm &&
+      other.paperPxPerMm == paperPxPerMm &&
       other.scale == scale;
 
   @override
-  int get hashCode => Object.hash(pxPerMm, scale);
+  int get hashCode => Object.hash(pxPerMm, paperPxPerMm, scale);
 
   @override
   String toString() =>
-      'DrawingScale(${pxPerMm.toStringAsFixed(3)} px/mm${scale == null ? '' : ', ${scale!.label}'})';
+      'DrawingScale(${pxPerMm.toStringAsFixed(3)} px/model-mm, '
+      '${paperPxPerMm.toStringAsFixed(3)} px/paper-mm'
+      '${scale == null ? '' : ', ${scale!.label}'})';
 }

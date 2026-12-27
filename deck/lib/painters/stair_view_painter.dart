@@ -39,9 +39,9 @@ import 'drawing_scale.dart';
 const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
   'PLAN': PaperScale(1 / 30),
   'SIDE VIEW': PaperScale(1 / 30),
-  'ELEVATION': PaperScale(1 / 30),
-  'SECTION': PaperScale(1 / 10),
-  'DETAIL A': PaperScale(1 / 5),
+  'ELEVATION': PaperScale(1 / 40),
+  'SECTION': PaperScale(1 / 20),
+  'DETAIL A': PaperScale(1 / 10),
 };
 
 /// The rows the five views are laid on, on one A3 sheet.
@@ -57,8 +57,8 @@ const Map<String, PaperScale> kStairSheetScales = <String, PaperScale>{
 /// sheets - and the three widest have to come to 1:30 to sit on one. The
 /// drawing that fits the paper is the one that was measured honestly.
 const List<List<String>> kStairSheetRows = <List<String>>[
-  <String>['SIDE VIEW', 'ELEVATION'],
-  <String>['PLAN', 'DETAIL A', 'SECTION'],
+  <String>['SIDE VIEW', 'SECTION'],
+  <String>['ELEVATION', 'PLAN', 'DETAIL A'],
 ];
 
 /// The scale a view prints at, by its title.
@@ -198,9 +198,13 @@ class StairViewPainter extends CustomPainter {
       final Offset a = l[0], b = l[1];
       final Offset ab = b - a;
       final double len2 = ab.dx * ab.dx + ab.dy * ab.dy;
-      final Offset on = len2 < 1e-9
-          ? a
-          : a + ab * ((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2;
+      // The parameter is clamped to the segment: the nearest point on the
+      // infinite line can sit past the end of the line, and a point past the
+      // end is not on the drawing.
+      final double t = len2 < 1e-9
+          ? 0.0
+          : (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len2).clamp(0.0, 1.0);
+      final Offset on = a + ab * t;
       final double d = (on - p).distance;
       if (d < bestD) {
         bestD = d;
@@ -540,7 +544,8 @@ class StairViewPainter extends CustomPainter {
     // outside the box the solid marks occupy is measuring a shape the view does
     // not show - the SECTION's `t 150` sat at x = 1480 in a section 1100 wide.
     final Rect? solid = _solid;
-    if (solid != null && !solid.inflate(limit).contains(measured)) return false;
+    final double hair = paper == null ? 1.0 : paper!.px(2);
+    if (solid != null && !solid.inflate(hair).contains(measured)) return false;
     if (best > limit) return false;
     final Offset entity =
         best < 1e-6 ? measured : (_nearestOnLines(measured) ?? measured);
@@ -1070,7 +1075,7 @@ class StairSheetPainter extends CustomPainter {
         if (found == null) continue;
         final StairView v = found;
         final PaperScale scale = stairSheetScale(v);
-        final _Extent e = _extentOf(v);
+        final _Extent e = _extentOf(v, scale: scale, labelStyle: labelStyle);
         final double w = e.widthMm * scale.paperPerModel + 2 * kCellPadMm;
         final double h = e.heightMm * scale.paperPerModel + 2 * kCellPadMm;
         cells.add(StairSheetCell(
@@ -1114,10 +1119,17 @@ class StairSheetPainter extends CustomPainter {
   /// sheet. A label is part of the drawing, so it is part of the cell.
   /// The width the view needs at a scale, in paper millimetres, labels
   /// included. Public so a test can print the packing instead of guessing it.
-  static double extentMm(StairView v) => _extentOf(v).widthMm;
-  static double extentHeightMm(StairView v) => _extentOf(v).heightMm;
+  static double extentMm(StairView v, {PaperScale? scale, TextStyle? labelStyle}) =>
+      _extentOf(v, scale: scale, labelStyle: labelStyle).widthMm;
+  static double extentHeightMm(StairView v,
+          {PaperScale? scale, TextStyle? labelStyle}) =>
+      _extentOf(v, scale: scale, labelStyle: labelStyle).heightMm;
 
-  static _Extent _extentOf(StairView v) {
+  static _Extent _extentOf(
+    StairView v, {
+    PaperScale? scale,
+    TextStyle? labelStyle,
+  }) {
     double minX = double.infinity, maxX = -double.infinity;
     double minY = double.infinity, maxY = -double.infinity;
     void see(double x, double y) {
@@ -1147,22 +1159,40 @@ class StairSheetPainter extends CustomPainter {
       see(d.a.x + nx, d.a.y + ny);
       see(d.b.x + nx, d.b.y + ny);
     }
-    // The drawing's own width first, so a label is measured against something:
-    // a caption forty characters long is wider than a 3 m stair at 1:25 and
-    // would make the cell as wide as the sheet, but a caption wraps inside its
-    // cell (`_label` wraps at the drawing's width) while a dimension does not.
-    // So a label may widen the cell by at most half the drawing again; beyond
-    // that it is prose, and prose wraps.
-    final double geomW = maxX.isFinite ? maxX - minX : 0;
-    final double labelRoom = geomW * 0.5;
+    // The labels, measured at the size they actually print at.
+    //
+    // This used to estimate a label as six tenths of its model height per
+    // character - which is a fine estimate of a label drawn at its model size
+    // and a bad one of a label clamped up to the 2.5 mm floor a sheet carries.
+    // On a 1:30 view the floor is 75 model millimetres, so the estimate came
+    // out five times too small and the cells were laid out for text that was
+    // never going to fit in them. The cell now measures the text the painter
+    // will draw, with the same face and the same floor.
     for (final SheetText s in v.texts) {
       if (s.isNote) continue;
-      // A label's advance is about six tenths of its cap height per character
-      // on the faces these sheets use, and the estimate is deliberately generous:
-      // a cell a little too big leaves white space, a cell a little too small
-      // puts the label outside the drawing it names.
-      final double raw = s.text.length * s.heightMm * 0.62;
-      final double w = labelRoom > 0 ? math.min(raw, labelRoom) : raw;
+      final double paperMm = scale == null
+          ? s.heightMm
+          : math.max(s.heightMm * scale.paperPerModel, DrawingScale.minTextMm);
+      final double modelMm =
+          scale == null ? paperMm : paperMm / scale.paperPerModel;
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: s.text,
+          style: (labelStyle ??
+                  const TextStyle(fontFamilyFallback: <String>['NotoSansArabic']))
+              .copyWith(fontSize: paperMm, fontWeight: s.bold ? FontWeight.w800 : FontWeight.w600),
+        ),
+        textDirection: directionOf(s.text),
+        maxLines: 1,
+      )..layout();
+      final double rawW =
+          scale == null ? tp.width : tp.width / scale.paperPerModel;
+      // A caption longer than the drawing is a caption that wraps when it is
+      // drawn (`_label` wraps at the drawing's width), so it may not widen the
+      // cell past the drawing either: measuring it unclamped made every cell as
+      // wide as its longest sentence, and five views stopped fitting an A3.
+      final double geom = maxX.isFinite ? maxX - minX : rawW;
+      final double w = geom > 0 ? math.min(rawW, geom) : rawW;
       final double left = switch (s.align) {
         SheetAlign.left => s.at.x,
         SheetAlign.centre => s.at.x - w / 2,
@@ -1173,8 +1203,8 @@ class StairSheetPainter extends CustomPainter {
         SheetAlign.centre => s.at.x + w / 2,
         SheetAlign.right => s.at.x,
       };
-      see(left, s.at.y - s.heightMm);
-      see(right, s.at.y + s.heightMm * 0.2);
+      see(left, s.at.y - modelMm);
+      see(right, s.at.y + modelMm * 0.2);
     }
     if (!minX.isFinite) return const _Extent(1, 1);
     return _Extent(maxX - minX, maxY - minY);
