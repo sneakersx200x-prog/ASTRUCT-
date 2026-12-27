@@ -1887,7 +1887,12 @@ class _InfluenceScreenState extends State<InfluenceScreen> {
         isDense: true,
         underline: const SizedBox.shrink(),
         dropdownColor: p.surface,
-        style: TextStyle(color: p.textPrimary, fontSize: 11),
+        // A DropdownButton hands this style to its items as a
+        // DefaultTextStyle, which replaces the one they would inherit: a style
+        // with no family draws them in the platform default - Roboto on a
+        // phone, a filled box per glyph in a golden. Ask the theme.
+        style: (Theme.of(context).textTheme.bodySmall ?? const TextStyle())
+            .copyWith(color: p.textPrimary, fontSize: 11),
         items: [
           for (var n = 0; n < _joints.length; n++)
             DropdownMenuItem<int>(value: n, child: Text('N${n + 1}')),

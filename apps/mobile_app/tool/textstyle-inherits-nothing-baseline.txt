@@ -1,0 +1,36 @@
+# The styles handed to something that cannot inherit a face: a TextPainter,
+# a RichText, a DropdownButton. Each draws in the platform default - Roboto
+# on a phone, one filled box per glyph in a golden. Found one at a time: the
+# tab strip, DrawingInk's level painter, the joint picker on the free-truss
+# screen. The count only goes down, like textstyle-from-scratch-baseline.txt:
+# fix a site and lower its number here.
+#
+lib/aggregate_iso.dart	1
+lib/charts_screen.dart	5
+lib/design/beam_diagram_drawing.dart	1
+lib/design/beam_drawings.dart	3
+lib/design/combined_footing_drawing.dart	1
+lib/design/continuous_beam_diagrams.dart	1
+lib/design/footing_drawings.dart	2
+lib/design/force_line_painters.dart	1
+lib/design/iso_frame.dart	1
+lib/design/pile_cap_drawing.dart	2
+lib/design/pile_cap_section_drawing.dart	1
+lib/design/polygon_plan.dart	1
+lib/design/rectangle_plan.dart	1
+lib/design/site_plan.dart	1
+lib/design/slab_drawings.dart	2
+lib/design/stair_view.dart	1
+lib/design/tie_detail_drawing.dart	2
+lib/design/wall_drawings.dart	1
+lib/frame_actions_screen.dart	1
+lib/frame_loads_screen.dart	4
+lib/influence/influence_painters.dart	6
+lib/levels_screen.dart	2
+lib/painters.dart	1
+lib/plan_editor.dart	1
+lib/portal_frame_drawing.dart	1
+lib/portal_frame_steel.dart	1
+lib/slab_drawing.dart	1
+lib/slab_panel_3d.dart	1
+lib/wall_editor.dart	1
