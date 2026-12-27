@@ -130,9 +130,14 @@ def main():
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)) or '.', exist_ok=True)
 
+    answer = {'why': why, 'tests': [os.path.relpath(t, ROOT) for t in selected]}
+    if args.out:
+        import json as _json
+        with open(args.out, 'w', encoding='utf-8') as f:
+            f.write(_json.dumps(answer))
     if args.json:
         import json
-        print(json.dumps({'why': why, 'tests': [os.path.relpath(t, ROOT) for t in selected]}))
+        print(json.dumps(answer))
         return 0
     if args.list:
         for t in selected:
