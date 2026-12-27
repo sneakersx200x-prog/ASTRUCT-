@@ -6,6 +6,8 @@
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
+import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
@@ -21,31 +23,17 @@ class ScreenEntry {
   final bool connected;
 }
 
-/// The nineteen screens of the old tree, in the workbook's order - the same
-/// nineteen docs/screens.md lists, so the counter's denominator is the list and
-/// not a number typed beside it. Connected means the screen exists here and
-/// calls an engine that returns what it prints.
-const List<ScreenEntry> kScreens = <ScreenEntry>[
-  ScreenEntry('projects', 'Projects', true),
-  ScreenEntry('inputs', 'Inputs', true),
-  ScreenEntry('slab', 'Slabs', true),
-  ScreenEntry('slabs', 'Panel table', false),
-  ScreenEntry('beams', 'Beams', false),
-  ScreenEntry('beam_line', 'Beam line', false),
-  ScreenEntry('column', 'Columns', false),
-  ScreenEntry('footing', 'Footings', false),
-  ScreenEntry('combined_footing', 'Combined footing', false),
-  ScreenEntry('pile_cap', 'Pile cap', false),
-  ScreenEntry('plan', 'Plan', false),
-  ScreenEntry('panel', 'Panels', false),
-  ScreenEntry('loads', 'Loads', false),
-  ScreenEntry('new_project', 'New project', false),
-  ScreenEntry('settings', 'Settings', false),
-  ScreenEntry('frame_loads', 'Frame loads', false),
-  ScreenEntry('frame_actions', 'Frame actions', false),
-  ScreenEntry('design_system', 'Design system', false),
-  ScreenEntry('splash', 'Splash', true),
-];
+/// The screens that call an engine and print what it returned. This is the only
+/// hand-written list left: the screens themselves come from [Nav], so a screen
+/// added to the sidebar appears here without anyone remembering to add it, and
+/// the counter cannot drift from the navigation it counts.
+const Set<String> kConnectedScreenIds = <String>{'projects', 'inputs', 'slabs'};
+
+/// One row per navigation item, in the sidebar's order.
+List<ScreenEntry> get kScreens => <ScreenEntry>[
+      for (final NavGroup g in Nav.groups)
+        for (final NavItem i in g.items) ScreenEntry(i.id, i.en, kConnectedScreenIds.contains(i.id)),
+    ];
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
