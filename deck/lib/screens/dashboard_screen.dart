@@ -38,7 +38,7 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('pile_cap', 'Pile cap', false),
   ScreenEntry('plan', 'Plan', false),
   ScreenEntry('panel', 'Panels', false),
-  ScreenEntry('loads', 'Loads', false),
+  ScreenEntry('loads', 'Loads', true),
   ScreenEntry('new_project', 'New project', false),
   ScreenEntry('settings', 'Settings', false),
   ScreenEntry('frame_loads', 'Frame loads', false),
