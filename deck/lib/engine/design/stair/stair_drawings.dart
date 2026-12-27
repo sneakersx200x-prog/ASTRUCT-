@@ -1270,10 +1270,12 @@ class StairDrawing {
           mark: 'S1',
         ),
       );
+      // S1 turns horizontal in the landing and passes the kink by L_d: that
+      // is the length the mark is cut at, so it is the length drawn.
       segs.add(
         SheetSeg(
           SheetPoint(f.x1 - proj, topBarY),
-          SheetPoint(f.x1 + landing - cover, topBarY),
+          SheetPoint(f.x1 + detail.ldMm, topBarY),
           strong: true,
           layer: SheetLayer.rebar,
           mark: 'S1',
@@ -1313,46 +1315,31 @@ class StairDrawing {
       );
     }
 
-    // S1A is the steel over the support of the SUSPENDED landing, and this
-    // stair has one: the half landing at +1.50 m, spanning between the two
-    // flights with nothing under it. The top landing is the upper floor slab -
-    // the flight laps into the slab's own top steel there - and the bottom is
-    // on the ground. So the mark belongs at the half landing, not at the top:
-    // the count was right and the place was wrong.
+    // S1A: the landing's bottom bar, STRAIGHT into the flight, L_d past the
+    // corner. At a concave kink the two bars cross instead of bending - the
+    // flight's bar runs into the landing (S1) and the landing's bar runs into
+    // the flight (S1A) - so the corner is tied without a bend and the concrete
+    // behind the bar is not pushed off by its thrust.
     final s1a = _markOrNull(detail, 'S1A');
-    if (s1a != null && flights.length > 1) {
-      final first = flights.first;
-      final midBarY = soffitAt(first, first.x1) + barLine;
-      segs.add(
-        SheetSeg(
-          SheetPoint(first.x1 + landing - cover, midBarY),
-          SheetPoint(first.x1 - proj, midBarY),
-          strong: true,
-          layer: SheetLayer.rebar,
-          mark: 'S1A',
-        ),
-      );
-      segs.add(
-        SheetSeg(
-          SheetPoint(first.x1 - proj, midBarY),
-          SheetPoint(
-            first.x1 - proj - bottomLeg * cosT,
-            midBarY - bottomLeg * math.sin(theta),
+    if (s1a != null) {
+      final run = math.min(detail.ldMm, landing);
+      for (final f in flights) {
+        final x = f.x1;
+        final barY = soffitAt(f, x) + barLine;
+        segs.add(
+          SheetSeg(
+            SheetPoint(x + landing - cover, barY),
+            SheetPoint(x - run, barY),
+            strong: true,
+            layer: SheetLayer.rebar,
+            mark: 'S1A',
           ),
-          strong: true,
-          layer: SheetLayer.rebar,
-          mark: 'S1A',
-        ),
-      );
-      // The reason, on the drawing, next to the bar.
+        );
+      }
       texts.add(
         SheetText(
-          SheetPoint(
-            first.x1 + landing * 0.1,
-            midBarY - 140,
-          ),
-          'S1A · ${s1a.count} BARS · TOP STEEL OVER THE SUSPENDED LANDING '
-          'AT +1.50 m',
+          SheetPoint(flights.first.x1 + landing * 0.1, soffitAt(flights.first, flights.first.x1) + barLine - 150),
+          'S1A · ${s1a.count} BARS · STRAIGHT INTO THE FLIGHT, Ld = ${run.round()} mm PAST THE KINK',
           heightMm: 38,
         ),
       );

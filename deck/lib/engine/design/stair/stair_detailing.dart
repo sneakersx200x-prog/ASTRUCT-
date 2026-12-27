@@ -937,11 +937,7 @@ class StairDetailer {
     // one at the top FACE, which is concave; the soffit kink is convex from
     // inside the concrete and the bar turns there, pushing its thrust into the
     // concrete.
-    // The top leg runs to the end of the landing, not to Ld. Ld is the
-    // shortest anchorage the bar may have, not the place it stops: stopping at
-    // 660 left the bar 526 mm short of the landing's end, a corner with no
-    // steel in it, which is the defect he circled on the sheet.
-    final legTop = landing - base.coverMm;
+    final legTop = math.min(ld, landing);
     // One bend, at the bottom kink, and that is all: the bottom kink is convex
     // and its bend closes towards the cover, so the thrust the bend develops
     // pushes into the concrete. The top kink is concave - the flight meets the
@@ -1016,45 +1012,20 @@ class StairDetailer {
     // rather than bend: the flight's bars run into the landing (S1) and the
     // landing's bars run into the flight (S1A), and each passes the corner by
     // Ld, so the two lengths overlap and the corner is tied without a bend.
-    // One crank, not a straight bar. A straight bar laid at the landing's
-    // bottom steel level is 147 mm past the support face before it climbs out
-    // through the flight's top face - it cannot carry Ld into the flight at
-    // all, so the mark that said `straight` was a schedule a bender cannot
-    // make. The bar turns at the same soffit kink the main bar turns at, which
-    // is convex and takes a bend, and runs Ld down the slope beside it.
-    final s1aLandingLeg = landing - base.coverMm + turnInset;
-    final s1aSlopeLeg = ld + turnInset;
-    final s1aBend = 2 * bendProjection - bendRadius * theta;
-    final s1aPrinted = <double>[
-      for (final v in [s1aLandingLeg, s1aSlopeLeg])
-        double.parse(v.toStringAsFixed(1)),
-    ];
-    final s1aBendPrinted = double.parse(s1aBend.toStringAsFixed(2));
-    final s1aLength = s1aPrinted[0] + s1aPrinted[1] - s1aBendPrinted;
     marks.add(
       StairBarMark(
         mark: 'S1A',
-        role: 'upper landing bottom, one crank down into the flight',
+        role: 'upper landing bottom, straight into the flight',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
-        // ONE upper landing, so one set of bars: the count was
-        // `mainCount * flightCount`, which cut and paid for a second landing's
-        // steel that the stair does not have - fourteen bars against the seven
-        // the drawing shows.
-        count: mainCount,
-        cutLengthMm: s1aLength,
-        shape: 'one crank',
+        count: mainCount * flightCount,
+        cutLengthMm: legTop + math.min(ld, landing),
+        shape: 'straight',
         position: 'bottom',
         areaPerMetre: asMain,
         source:
-            'the landing side of the kink: horizontal in the landing, then Ld '
-            'down the slope beside the main bar, Eq 4-66 (4-50); the turn is '
-            'at the convex soffit kink, detailing practice',
-        lengthBreakdown:
-            '${s1aPrinted[0].toStringAsFixed(1)} + '
-            '${s1aPrinted[1].toStringAsFixed(1)} '
-            '- bend ${s1aBendPrinted.toStringAsFixed(2)} = '
-            '${s1aLength.toStringAsFixed(1)}',
+            'the landing side of the concave kink; Ld past the corner, '
+            'Eq 4-66 (4-50); detailing practice',
       ),
     );
 

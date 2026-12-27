@@ -21,6 +21,7 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_drawings.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
+import 'package:astruct/engine/input/project/project.dart';
 
 StairDetail _detail([StairInput? base]) {
   const space = StairSpaceInput(
@@ -28,7 +29,8 @@ StairDetail _detail([StairInput? base]) {
     openingWidthMm: 2300,
     stairWidthMm: 1100,
   );
-  final solved = StairSpaceSolver.solve(space);
+  final project = Project(name: 'ASTRUCT - SAMPLE STAIR');
+  final solved = StairSpaceSolver.solve(space, project: project);
   return StairDetailer.detail(
     spaceInput: space,
     base: base ?? const StairInput(fy: 400, fcu: 25, coverMm: 20),
