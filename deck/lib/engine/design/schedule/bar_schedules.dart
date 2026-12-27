@@ -1333,7 +1333,17 @@ ElementSchedule combinedFootingElementSchedule(
               mark: 'CF1-B',
               role: 'bottom, along the length',
               diameterMm: i.bottomBarMm,
-              spacingMm: d.barSpacingMm,
+              // The pitch the drawing lays these bars at: the count is the
+              // design, and the gap is what is left between half a diameter
+              // inside each cover. The engine's own barSpacingMm divides the
+              // width less the covers by the gaps, which puts the outermost
+              // bars' centres on the cover line - half a diameter outside where
+              // the drawing puts them - so the table and the sheet printed two
+              // pitches for one mat.
+              spacingMm: d.barsLongitudinal <= 1
+                  ? 0.0
+                  : (i.widthMm - 2 * i.coverMm - i.bottomBarMm) /
+                        (d.barsLongitudinal - 1),
               cutMm: cut,
               count: d.barsLongitudinal,
               shape: ScheduleShape.straight,

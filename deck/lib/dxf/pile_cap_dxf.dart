@@ -43,7 +43,14 @@ class PileCapDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.plotDenominator = 50,
   });
+
+  /// The scale the sheet is plotted at, as the denominator: 50 for 1:50. It
+  /// decides one thing - whether the bars are drawn one by one or every k-th,
+  /// because a mat whose pitch prints under 3 mm is a filled area, not a
+  /// drawing.
+  final double plotDenominator;
 
   final PileCapDesign design;
 
@@ -62,12 +69,29 @@ class PileCapDxf {
     final l = design.i.lengthMm;
     final w = design.i.widthMm;
 
-    _plan(doc, l: l, w: w);
+    // The mat, laid out once: the plan draws it and the call line prints it, so
+    // the two cannot disagree about how many bars there are.
+    final across = _mat(
+      extentMm: w,
+      coverMm: design.i.coverMm,
+      diaMm: design.i.bottomBarMm,
+      count: design.barsY,
+      plotDenominator: plotDenominator,
+    );
+    final along = _mat(
+      extentMm: l,
+      coverMm: design.i.coverMm,
+      diaMm: design.i.bottomBarMm,
+      count: design.barsX,
+      plotDenominator: plotDenominator,
+    );
+
+    _plan(doc, l: l, w: w, across: across, along: along);
     final sectionX = l + 1400;
     _section(doc, x: sectionX, y: 0, l: l);
     // The title follows the notes instead of standing at a fixed -2600: the
     // seismic sentence grew a line, and the title rule crossed its last line.
-    final labelsEnd = _labels(doc, x: sectionX, y: 0, l: l, w: w);
+    final labelsEnd = _labels(doc, x: sectionX, y: 0, l: l, w: w, along: along);
     _title(doc, width: sectionX + l + 900, at: labelsEnd - 500);
     _frameContent(doc);
 
@@ -142,8 +166,6 @@ class PileCapDxf {
           add(b.x, b.y, b.x, b.y);
           add(c.x, c.y, c.x, c.y);
           if (d != null) add(d.x, d.y, d.x, d.y);
-        default:
-          break;
       }
     }
     if (!l.isFinite || !b.isFinite || !r.isFinite || !t.isFinite) return;
@@ -159,7 +181,13 @@ class PileCapDxf {
     );
   }
 
-  void _plan(DxfDocument doc, {required double l, required double w}) {
+  void _plan(
+    DxfDocument doc, {
+    required double l,
+    required double w,
+    required ({List<double> positions, double pitchMm, int drawnEvery}) across,
+    required ({List<double> positions, double pitchMm, int drawnEvery}) along,
+  }) {
     final i = design.i;
     doc.text('PLAN', x: 0, y: w + 340, heightMm: 120, layer: _layerText);
     doc.rect(0, 0, l, w, layer: _layerOutline);
@@ -167,13 +195,11 @@ class PileCapDxf {
     // The bar mat first, then the piles and the column on top of it: a pile
     // buried under forty lines of steel is a pile a fixer cannot set out.
     final cover = i.coverMm;
-    if (design.spacingX > 0) {
-      for (var y = cover; y <= w - cover; y += design.spacingX) {
-        doc.line(cover, y, l - cover, y, layer: _layerMainSteel);
-      }
-      for (var x = cover; x <= l - cover; x += design.spacingX) {
-        doc.line(x, cover, x, w - cover, layer: _layerMesh);
-      }
+    for (final y in _drawn(across.positions, across.drawnEvery)) {
+      doc.line(cover, y, l - cover, y, layer: _layerMainSteel);
+    }
+    for (final x in _drawn(along.positions, along.drawnEvery)) {
+      doc.line(x, cover, x, w - cover, layer: _layerMesh);
     }
 
     // The piles, at the positions the design holds.
@@ -308,6 +334,7 @@ class PileCapDxf {
     required double y,
     required double l,
     required double w,
+    required ({List<double> positions, double pitchMm, int drawnEvery}) along,
   }) {
     var at = y - design.i.pileDiameterMm - 900;
     void row(String s, {double size = 80}) {
@@ -321,7 +348,9 @@ class PileCapDxf {
     );
     row('PILES: ${design.i.pileCount} Ø${_whole(design.i.pileDiameterMm)}');
     row(
-      'BARS: ${design.barsX} Ø${_whole(design.i.bottomBarMm)} @ ${_whole(design.spacingX)}',
+      'BARS: ${design.barsX} Ø${_whole(design.i.bottomBarMm)} @ '
+      '${_whole(along.pitchMm)}   (${_drawn(along.positions, along.drawnEvery).length} '
+      'of ${design.barsX} drawn at 1:${_whole(plotDenominator)})',
     );
     row('As provided = ${_whole(design.asPerMetre)} mm2/m');
     // The cover is on the sheet because it is what the mat is set from, and a
@@ -379,3 +408,46 @@ class PileCapDxf {
 }
 
 String _whole(double v) => v.toStringAsFixed(0);
+
+/// One mat, laid out once from what governs it: the count when the design states
+/// it, the pitch when the design states that. The bars stand half a diameter
+/// inside the covers, so the mat is symmetric - a mat that starts at one cover
+/// and stops short of the other is a mat nobody can check.
+({List<double> positions, double pitchMm, int drawnEvery}) _mat({
+  required double extentMm,
+  required double coverMm,
+  required double diaMm,
+  int? count,
+  double? pitchMm,
+  double plotDenominator = 50,
+}) {
+  final first = coverMm + diaMm / 2;
+  final last = extentMm - coverMm - diaMm / 2;
+  final span = last - first;
+  if (span <= 0) return (positions: <double>[], pitchMm: 0, drawnEvery: 1);
+  late final int n;
+  late final double pitch;
+  if (count != null && count > 1) {
+    n = count;
+    pitch = span / (n - 1);
+  } else {
+    pitch = pitchMm ?? 0;
+    n = pitch <= 0 ? 1 : (span / pitch).floor() + 1;
+  }
+  final positions = [for (var k = 0; k < n; k++) first + k * pitch];
+  final pitchOnPaper = pitch / plotDenominator;
+  final every = pitchOnPaper >= 3 ? 1 : (3 / pitchOnPaper).ceil();
+  return (positions: positions, pitchMm: pitch, drawnEvery: every);
+}
+
+/// The bars a drawing shows: every k-th, and always the last, so the mat's
+/// extent is on the sheet even when the pitch is too fine to draw bar by bar.
+List<double> _drawn(List<double> positions, int every) {
+  if (positions.isEmpty || every <= 1) return positions;
+  final out = <double>[];
+  for (var k = 0; k < positions.length; k += every) {
+    out.add(positions[k]);
+  }
+  if (out.last != positions.last) out.add(positions.last);
+  return out;
+}
