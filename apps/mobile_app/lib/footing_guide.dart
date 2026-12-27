@@ -309,14 +309,14 @@ const List<FootingGuideStep> footingGuideSteps = [
   ),
 ];
 const List<FootingGuideStep> capGuideSteps = [
+  // The printed title of 6-7-1 is «اعتبارات عامة», and the cap is
+  // what its sub-clauses talk about: the card is titled with the clause and
+  // says the cap in the line under it. A card titled with a description and
+  // citing a clause whose title is something else reads as a quotation.
   FootingGuideStep(
     id: 'CAP-01',
     key: 'thick',
     n: '1',
-    // The printed title of 6-7-1 is «اعتبارات عامة», and the cap is
-    // what its sub-clauses talk about: the card is titled with the clause and
-    // says the cap in the line under it. A card titled with a description and
-    // citing a clause whose title is something else reads as a quotation.
     title: 'اعتبارات عامة',
     check: 'سمك هامة الخازوق: 400 مم، وبعد العمود، وبحيث يفي بالقص.',
     cell:
@@ -541,8 +541,7 @@ const List<FootingMove> footingGuideMoves = [
   FootingMove(
     '6-7-4',
     'بند الخوازيق',
-    '6-7-4 هو البلاطات الخرسانية المرتكزة على التربة — p.6-75\n'
-    '6-7-5 هو الأساسات المعرضة لأحمال الزلازل — p.6-77',
+    '6-7-4 هو البلاطات الخرسانية المرتكزة على التربة — p.6-75، و6-7-5 هو الأساسات المعرضة لأحمال الزلازل — p.6-77',
   ),
 ];
 const List<FootingGuideElement> footingGuideElements = [
