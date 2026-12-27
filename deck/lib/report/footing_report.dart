@@ -23,6 +23,27 @@ const double _footingPlanPaperHeight = 56 / 25.4 * 72;
 /// `barsL` at `spacingL` the other, which is what a footing's bottom mat is.
 /// The central band cl 6-59 densifies is drawn at the width the engine
 /// computed, because a mat drawn evenly is a mat that under-provides in it.
+/// What the sheet got when it asked for a plan: one of two states, and no way to
+/// read the image without having dealt with the refusal. A nullable `png` lets a
+/// caller paint a blank box and never notice; this makes the compiler ask.
+sealed class FootingPlan {
+  const FootingPlan();
+}
+
+class FootingPlanDrawn extends FootingPlan {
+  const FootingPlanDrawn(this.png, {this.bandNote});
+  final Uint8List png;
+
+  /// The line the plan carries when the central band covers the whole width:
+  /// a reader looking for a densified band has to be told there is none.
+  final String? bandNote;
+}
+
+class FootingPlanRefused extends FootingPlan {
+  const FootingPlanRefused(this.reason);
+  final String reason;
+}
+
 class FootingSheet {
   const FootingSheet._();
 
@@ -134,13 +155,45 @@ class FootingSheet {
         ),
       ];
 
-  /// Why the plan is not drawn, or null when it is.
-  static String? planRefusal(FootingResult r) =>
-      r.sizeBM <= 0 || r.sizeLM <= 0 || r.barsB <= 0 || r.barsL <= 0
-          ? 'NO PLAN: the footing has no size or no mesh, so the sheet has no '
-              'plan to draw. Enter the load and the soil pressure and print '
-              'again.'
-          : null;
+  /// The plan, as one of two states: drawn, or refused with its reason.
+  static Future<FootingPlan> plan({
+    required FootingResult r,
+    required double coverMm,
+    required double barDiaMm,
+  }) async {
+    if (r.sizeBM <= 0 || r.sizeLM <= 0 || r.barsB <= 0 || r.barsL <= 0) {
+      return const FootingPlanRefused(
+        'NO PLAN: the footing has no size or no mesh, so the sheet has no plan '
+        'to draw. Enter the load and the soil pressure and print again.',
+      );
+    }
+    final Uint8List? png = await FootingPlanPainter.png(
+      sizeBM: r.sizeBM * 1000,
+      sizeLM: r.sizeLM * 1000,
+      columnBMm: r.columnBMm,
+      columnHMm: r.columnHMm,
+      barsB: r.barsB,
+      barsL: r.barsL,
+      spacingBMm: r.spacingB,
+      spacingLMm: r.spacingL,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      bandWidthMm: r.bandWidthBMm,
+      t: AppTokens.light,
+    );
+    if (png == null) {
+      return const FootingPlanRefused('NO PLAN: the plan has nothing to draw.');
+    }
+    // cl 6-59's band is a width the short-direction steel is densified in. When
+    // that width reaches the whole footing there is no band to densify, and the
+    // mat is uniform - which the drawing cannot show, so it says it.
+    final double shortMm = (r.sizeBM < r.sizeLM ? r.sizeBM : r.sizeLM) * 1000;
+    final String? bandNote = r.bandWidthBMm >= shortMm
+        ? 'the central band covers the full width, so the short-direction steel '
+            'is uniform'
+        : null;
+    return FootingPlanDrawn(png, bandNote: bandNote);
+  }
 
   static pw.Page page({
     required ReportFonts f,
@@ -155,7 +208,7 @@ class FootingSheet {
     bool isDemo = false,
     int sheetNumber = 1,
     int sheetCount = 1,
-    Uint8List? planPng,
+    FootingPlan? plan,
   }) {
     return ReportShell.page(
       f: f,
@@ -184,23 +237,34 @@ class FootingSheet {
         child: pw.Column(
           mainAxisSize: pw.MainAxisSize.min,
           children: <pw.Widget>[
-            if (planPng == null)
+            if (plan is FootingPlanRefused)
               pw.Text(
-                docTr(lang, planRefusal(result) ?? 'NO PLAN'),
+                docTr(lang, plan.reason),
                 style: pw.TextStyle(
                   font: f.latin,
                   fontSize: 9,
                   color: PdfColors.black,
                 ),
               )
-            else
+            else if (plan is FootingPlanDrawn)
               pw.Image(
-                pw.MemoryImage(planPng),
+                pw.MemoryImage(plan.png),
                 height: height < _footingPlanPaperHeight
                     ? height
                     : _footingPlanPaperHeight,
                 fit: pw.BoxFit.contain,
               ),
+            if (plan is FootingPlanDrawn && plan.bandNote != null) ...[
+              pw.SizedBox(height: 4),
+              pw.Text(
+                docTr(lang, plan.bandNote!),
+                style: pw.TextStyle(
+                  font: f.latin,
+                  fontSize: 7,
+                  color: PdfColors.black,
+                ),
+              ),
+            ],
             pw.SizedBox(height: 6),
             // The mesh, as the two lines the mat is: a grid in both directions,
             // each at its own spacing.
@@ -242,7 +306,7 @@ class FootingSheet {
         'from the moments. The central band is the one cl 6-59 densifies.',
       ),
       documentTitle: docTr(lang, member),
-      minDrawingHeight: planPng == null ? 0 : 150,
+      minDrawingHeight: plan is FootingPlanDrawn ? 150 : 0,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );
@@ -266,22 +330,11 @@ class FootingSheet {
       creator: 'ASTRUCT',
       producer: 'ASTRUCT',
     );
-    final Uint8List? planPng = planRefusal(result) == null
-        ? await FootingPlanPainter.png(
-            sizeBM: result.sizeBM * 1000,
-            sizeLM: result.sizeLM * 1000,
-            columnBMm: result.columnBMm,
-            columnHMm: result.columnHMm,
-            barsB: result.barsB,
-            barsL: result.barsL,
-            spacingBMm: result.spacingB,
-            spacingLMm: result.spacingL,
-            coverMm: coverMm,
-            barDiaMm: barDiaMm,
-            bandWidthMm: result.bandWidthBMm,
-            t: AppTokens.light,
-          )
-        : null;
+    final FootingPlan plan = await FootingSheet.plan(
+      r: result,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+    );
     doc.addPage(page(
       f: f,
       lang: lang,
@@ -293,7 +346,7 @@ class FootingSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
-      planPng: planPng,
+      plan: plan,
     ));
     return doc.save();
   }

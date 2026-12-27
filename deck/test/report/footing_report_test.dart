@@ -92,6 +92,23 @@ void main() {
     expect(byLabel['Concrete'], result.concreteM3.toStringAsFixed(2));
   });
 
+  test('the plan comes back as drawn or refused, and the compiler asks', () async {
+    // The sealed result: a caller cannot read a png without having dealt with
+    // the refusal, and a refused plan carries the sentence to show.
+    final FootingPlan drawn = await FootingSheet.plan(
+      r: result,
+      coverMm: config.coverMm,
+      barDiaMm: config.footingBarMm,
+    );
+    expect(drawn, isA<FootingPlanDrawn>());
+    expect((drawn as FootingPlanDrawn).png.length, greaterThan(1000));
+    // The band covers the whole short side on this pad, so the sheet must say
+    // the mat is uniform - a reader looking for a densified band is told there
+    // is none.
+    expect(drawn.bandNote, isNotNull);
+    expect(drawn.bandNote, contains('uniform'));
+  });
+
   test('the plan is a PNG at the size it prints', () async {
     final Uint8List? png = await FootingPlanPainter.png(
       sizeBM: result.sizeBM * 1000,

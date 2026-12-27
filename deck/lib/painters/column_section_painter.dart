@@ -230,15 +230,17 @@ class ColumnSectionPainter extends CustomPainter {
     final double h = hMm * scale;
     final Offset o = Offset(padMm * ppm + (boxW - w) / 2, padMm * ppm);
 
-    final Paint ink = Paint()..color = const Color(0xFF000000);
+    // The printed palette: red for the main bars, blue for the ties, black for
+    // the outline and the dimensions, the three the page's legend names.
+    final Paint ink = Paint()..color = const Color(0xFFC62828);
     final Paint line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(0.5 * ppm, 0.30 * ppm)
-      ..color = const Color(0xFF000000);
+      ..color = const Color(0xFF11161C);
     final Paint light = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(0.35 * ppm, 0.18 * ppm)
-      ..color = const Color(0xFF666666);
+      ..color = const Color(0xFF1565C0);
 
     // The concrete, and the tie at the cover.
     final double c = (coverMm + tieDiaMm) * scale;
@@ -260,24 +262,25 @@ class ColumnSectionPainter extends CustomPainter {
       canvas.drawCircle(Offset(o.dx + p.dx * scale, o.dy + p.dy * scale), r, ink);
     }
 
+    final Paint dimInk = Paint()..color = const Color(0xFF11161C);
     final TextStyle dimStyle = _dimStyle(fontFamily, ppm);
     if (shape == ColumnShape.circular) {
       // One diameter, dimensioned under the circle: a line through the section
       // crosses the bars and reads as geometry that is not there.
-      _dim(canvas, ink, dimStyle,
+      _dim(canvas, dimInk, dimStyle,
           from: Offset(o.dx, o.dy + h),
           to: Offset(o.dx + w, o.dy + h),
           horizontal: true,
           text: 'Ø${bMm.round()}',
           ppm: ppm);
     } else {
-      _dim(canvas, ink, dimStyle,
+      _dim(canvas, dimInk, dimStyle,
           from: Offset(o.dx, o.dy + h),
           to: Offset(o.dx + w, o.dy + h),
           horizontal: true,
           text: '${bMm.round()}',
           ppm: ppm);
-      _dim(canvas, ink, dimStyle,
+      _dim(canvas, dimInk, dimStyle,
           from: Offset(o.dx + w, o.dy),
           to: Offset(o.dx + w, o.dy + h),
           horizontal: false,

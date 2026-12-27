@@ -99,15 +99,16 @@ class FootingPlanPainter extends CustomPainter {
     final double h = sizeLM * scale;
     final Offset o = Offset(padMm * ppm + (boxW - w) / 2, padMm * ppm);
 
-    final Paint ink = Paint()..color = const Color(0xFF000000);
+    final Paint ink = Paint()..color = const Color(0xFF11161C);
     final Paint line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(0.5 * ppm, 0.30 * ppm)
-      ..color = const Color(0xFF000000);
+      ..color = const Color(0xFF11161C);
+    // The palette: the mesh is green, the pad's outline black, the column grey.
     final Paint meshInk = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.25 * ppm, 0.13 * ppm)
-      ..color = const Color(0xFF000000);
+      ..strokeWidth = math.max(0.30 * ppm, 0.15 * ppm)
+      ..color = const Color(0xFF2E7D32);
     final Paint band = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(0.35 * ppm, 0.18 * ppm)
@@ -145,8 +146,13 @@ class FootingPlanPainter extends CustomPainter {
       Rect.fromLTWH(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2, cw, ch),
       line,
     );
-    // The column is hatched so it reads as a column and not as a hole.
-    for (double x = 0; x < cw; x += 3 * ppm) {
+    // The column is hatched so it reads as a column and not as a hole. The
+    // hatch is clipped to the column: a hatch line that runs out of its own
+    // rectangle is a line the reader takes for a bar.
+    canvas.save();
+    canvas.clipRect(
+        Rect.fromLTWH(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2, cw, ch));
+    for (double x = -ch; x < cw + ch; x += 3 * ppm) {
       canvas.drawLine(
         Offset(o.dx + (w - cw) / 2 + x, o.dy + (h - ch) / 2),
         Offset(o.dx + (w - cw) / 2 + x - ch, o.dy + (h - ch) / 2 + ch),
@@ -155,6 +161,17 @@ class FootingPlanPainter extends CustomPainter {
           ..strokeWidth = math.max(0.2 * ppm, 0.1 * ppm),
       );
     }
+    canvas.restore();
+
+    // The column's own width, dimensioned on the plan: a reader who measures
+    // the drawing must find the column's size on it, not only in the table.
+    _dim(canvas, ink, dimStyle0(ppm, fontFamily),
+        from: Offset(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2),
+        to: Offset(o.dx + (w + cw) / 2, o.dy + (h - ch) / 2),
+        horizontal: true,
+        text: '${columnBMm.round()} × ${columnHMm.round()}',
+        ppm: ppm,
+        inside: true);
 
     // The two sizes of the pad, dimensioned.
     final TextStyle dimStyle = TextStyle(
@@ -177,6 +194,13 @@ class FootingPlanPainter extends CustomPainter {
         ppm: ppm);
   }
 
+  static TextStyle dimStyle0(double ppm, String family) => TextStyle(
+        fontFamily: family,
+        fontSize: 2.6 * ppm,
+        color: const Color(0xFF11161C),
+        height: 1.0,
+      );
+
   void _dim(
     Canvas canvas,
     Paint ink,
@@ -186,7 +210,20 @@ class FootingPlanPainter extends CustomPainter {
     required bool horizontal,
     required String text,
     required double ppm,
+    bool inside = false,
   }) {
+    if (inside) {
+      // A dimension inside the drawing: the line on the column's own top edge
+      // with a tick at each end, and the number above it.
+      canvas.drawLine(from, to, ink);
+      for (final Offset p in [from, to]) {
+        canvas.drawLine(
+            Offset(p.dx, p.dy - 1.2 * ppm), Offset(p.dx, p.dy + 1.2 * ppm), ink);
+      }
+      drawSheetText(canvas, text, Offset((from.dx + to.dx) / 2, from.dy - 1.4 * ppm),
+          style, align: Alignment.bottomCenter, maxWidth: to.dx - from.dx + 20 * ppm);
+      return;
+    }
     const double gap = 1.2;
     const double ext = 2.0;
     final double arrow = 1.6 * ppm;

@@ -183,7 +183,7 @@ class BeamSectionPainter extends CustomPainter {
     final double h = depthMm * scale;
     final Offset o = Offset(padMm * ppm + (boxW - w) / 2, padMm * ppm);
 
-    final Paint ink = Paint()..color = const Color(0xFF000000);
+    final Paint ink = Paint()..color = const Color(0xFFC62828);
     final Paint line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(0.5 * ppm, 0.30 * ppm)
