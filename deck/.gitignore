@@ -1,3 +1,10 @@
 .dart_tool/
 build/
 test/screens/failures/
+
+# Golden failures are a run's output, not the repo's content: flutter_test writes
+# the master, test, masked and isolated images next to whichever test failed, and
+# a tree that carries them grows by megabytes per red run.
+test/failures/
+test/l10n/failures/
+test/engine/failures/
