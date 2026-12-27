@@ -4400,3 +4400,11 @@ String sizePair(Object w, Object h) =>
 /// gone; an equation is set on its own line where it needs to stand apart. See
 /// [ltrRefs].
 String sym(String s) => s;
+
+/// The Arabic twin of a dictionary key, whatever the page's language is now.
+///
+/// `tr` answers in the reader's language, which is right for a screen and wrong
+/// for a result type that carries both sides: a `Check` built while the page was
+/// English would hold the English string in its Arabic field and print English
+/// on an Arabic screen. A row that stores both sides asks this instead.
+String arOf(String en) => _ar[en] ?? en;
