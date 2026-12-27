@@ -2191,9 +2191,12 @@ extension SeismicRun on SeismicActions {
         : 1.0;
     if (band == ThetaBand.amplify) {
       notes.add(
-        'θ = ${_n(thetaMax, 3)} في نطاق 0.10–0.20 = كل قوى الزلزال مضروبة في '
+        pickText(
+            'θ = ${_n(thetaMax, 3)} في نطاق 0.10–0.20 = كل قوى الزلزال مضروبة في '
         '1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). '
         'المعامل نفسه مدى من 1.11 لـ1.25 حسب θ، فبيتحسب بالـθ الفعلي مش برقم ثابت.',
+            'θ = ${_n(thetaMax, 3)} is inside 0.10-0.20, so every seismic force is multiplied by 1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 item 3 p.151). The factor itself runs from 1.11 to 1.25 with θ, so it is computed from the actual θ and not from a fixed number.',
+          ),
       );
     }
 
