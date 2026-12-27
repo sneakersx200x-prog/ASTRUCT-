@@ -85,6 +85,32 @@ class StairBarMark {
       count * cutLengthMm / 1000 * diameterMm * diameterMm / 162.2;
 }
 
+/// The shape S1A takes, from the landing and Ld alone.
+///
+/// The landing's bottom bar crosses the concave kink. If the landing is long
+/// enough to hold Ld the bar lies straight inside it; if it is not, the bar
+/// turns at the kink and runs down the flight for the rest, because a bar that
+/// carried on straight past the kink would leave the concrete - the flight's
+/// soffit has already risen above the landing's.
+///
+/// It is a function of two numbers and nothing else, so it is tested as one:
+/// a rule checked through a whole legal stair only covers the cases that stair
+/// happens to produce.
+({String shape, double cutMm}) s1aShapeFor({
+  required double landingMm,
+  required double ldMm,
+  required double coverMm,
+  required double bendProjectionMm,
+}) {
+  if (landingMm >= ldMm) {
+    return (shape: 'straight', cutMm: landingMm - coverMm);
+  }
+  return (
+    shape: 'one crank',
+    cutMm: landingMm - coverMm + (ldMm - landingMm) - bendProjectionMm,
+  );
+}
+
 /// One flight, designed: the geometry the space gave it, and the slab design
 /// that geometry asks for.
 class StairFlight {
@@ -1012,10 +1038,13 @@ class StairDetailer {
     // rather than bend: the flight's bars run into the landing (S1) and the
     // landing's bars run into the flight (S1A), and each passes the corner by
     // Ld, so the two lengths overlap and the corner is tied without a bend.
+    final s1a = s1aShapeFor(
+      landingMm: landing,
+      ldMm: ld,
+      coverMm: base.coverMm,
+      bendProjectionMm: bendProjection,
+    );
     final landingHoldsLd = landing >= ld;
-    final s1aCut = landingHoldsLd
-        ? landing - base.coverMm
-        : landing - base.coverMm + (ld - landing) - bendProjection;
     marks.add(
       StairBarMark(
         mark: 'S1A',
@@ -1026,14 +1055,14 @@ class StairDetailer {
         diameterMm: base.barMm,
         spacingMm: spacingMain,
         count: mainCount * flightCount,
-        cutLengthMm: s1aCut,
+        cutLengthMm: s1a.cutMm,
         // The shape is a RESULT of the landing, not a choice. A bar that
         // crosses the kink at the landing's bottom level leaves the concrete
         // there - the flight's soffit has already risen - so a landing long
         // enough to hold the bar keeps it straight inside the landing, and a
         // landing too short to hold it makes the bar turn at the kink and run
         // down the flight for the rest.
-        shape: landingHoldsLd ? 'straight' : 'one crank',
+        shape: s1a.shape,
         position: 'bottom',
         areaPerMetre: asMain,
         source:
