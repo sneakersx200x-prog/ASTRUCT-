@@ -54,10 +54,6 @@ class AppShell extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               const TopBar(compact: true),
-              // Every screen in this build shows the mock banner, not the
-              // dashboard alone: a card that prints 417 kg/m3 on a screen of
-              // its own is not covered by a strip that sits over another one.
-              const MockBanner(),
               // The store's own answer, on every screen: a save that failed is
               // not allowed to be invisible because the reader moved on.
               const SaveBanner(),
@@ -97,33 +93,3 @@ class AppShell extends StatelessWidget {
 /// a figure like 417 kg/m3 that looks like a mix design is the one thing a
 /// reader could carry into a real job. The strip says which it is, and it says
 /// it on the screen the figure is on.
-class MockBanner extends StatelessWidget {
-  const MockBanner({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      color: t.warn.withOpacity(0.12),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.info_outline, size: 14, color: t.warn),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              'بيانات تجريبية — مش حساب تصميم',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: t.warn,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
