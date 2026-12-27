@@ -121,3 +121,18 @@ finds it before it finds a wrong number.
   cited to the printed code and to Fig 4-13, and no circular result is presented
   as sheet-verified. Its benchmark is the section's own model worked a second
   time outside the engine.
+
+- **The equivalent frame of 6-2-5-4 is a second method and it is not implemented.**
+  It is not a gap in this one: it is the path that `ψ` of [6-17] and table 6-4
+  serve, it analyses the panel as a frame instead of dividing a static moment,
+  and it needs the columns' stiffnesses, the column capitals and the pattern
+  loading. The engine refuses it by name on every panel it refuses 6-2-5-5 on,
+  and the two methods are not interchangeable: a panel outside the empirical
+  method's conditions is not designed by this engine at all.
+- **The rule this element taught, and it belongs in `code-map.md`:** a design
+  method's applicability conditions are checked before the number, not after it.
+  A method applied outside its conditions does not produce a number that is
+  slightly off; it produces a number that is wrong and looks computed. So every
+  condition is its own row with its own limit, the design refuses to compute
+  when one fails, and the refusal names the condition rather than saying "one of
+  the conditions does not hold".

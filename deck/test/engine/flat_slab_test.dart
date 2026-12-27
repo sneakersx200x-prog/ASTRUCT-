@@ -20,6 +20,13 @@ FlatSlabInput slab({
   double live = 3,
   double dead = 5,
   double adjacentDiff = 0.05,
+  // A complete project supplies the whole of condition 2: the bays that are not
+  // adjacent, and the edge bay against its interior neighbour. A test input that
+  // leaves them out is a project the method is not allowed on, which is a
+  // different test.
+  double nonAdjacentDiff = 0.05,
+  double edgeBay = 4.0,
+  double interiorBay = 5.0,
   FlatSlabEdge edge = FlatSlabEdge.interior,
   bool drop = false,
   double? panelDepth,
@@ -43,6 +50,9 @@ FlatSlabInput slab({
   liveLoadKnm2: live,
   deadLoadKnm2: dead,
   adjacentSpanDiff: adjacentDiff,
+  nonAdjacentSpanDiff: nonAdjacentDiff,
+  edgeBayM: edgeBay,
+  interiorBayM: interiorBay,
   edge: edge,
   hasDropPanel: drop,
   dropPanelDepthMm: panelDepth,
@@ -660,6 +670,71 @@ void main() {
         expect(s.asRequiredMm2, greaterThan(0));
         expect(s.asProvidedMm2, greaterThanOrEqualTo(s.asRequiredMm2));
       }
+    });
+  });
+
+  group('6-2-5-6, p.6-24: the rest of condition 2', () {
+    test('a bay a quarter off a non-adjacent bay stops the method', () {
+      final r = flatSlabDesign(slab(adjacentDiff: 0.05, nonAdjacentDiff: 0.25));
+      final row = r.checks.firstWhere(
+        (c) => c.nameEn == 'condition 2: bays that are not adjacent',
+      );
+      expect(row.verdict, CheckVerdict.fail);
+      expect(row.limit, 0.20);
+      expect(r.staticMomentXKnm, isNull,
+          reason: 'a method outside its conditions computes nothing');
+    });
+
+    test('a fifth off a non-adjacent bay is allowed', () {
+      final r = flatSlabDesign(slab(adjacentDiff: 0.05, nonAdjacentDiff: 0.19));
+      expect(
+        r.checks
+            .firstWhere(
+              (c) => c.nameEn == 'condition 2: bays that are not adjacent',
+            )
+            .verdict,
+        CheckVerdict.pass,
+      );
+      expect(r.staticMomentXKnm, isNotNull);
+    });
+
+    test('an edge bay longer than its interior neighbour stops the method', () {
+      final longer = flatSlabDesign(
+        slab(adjacentDiff: 0.05, nonAdjacentDiff: 0.10, edgeBay: 5.5,
+            interiorBay: 5.0),
+      );
+      expect(
+        longer.checks
+            .firstWhere(
+              (c) => c.nameEn == 'condition 2: the edge bay is not longer',
+            )
+            .verdict,
+        CheckVerdict.fail,
+      );
+      expect(longer.staticMomentXKnm, isNull);
+    });
+
+    test('a shorter edge bay is what the clause allows', () {
+      final shorter = flatSlabDesign(
+        slab(adjacentDiff: 0.05, nonAdjacentDiff: 0.10, edgeBay: 4.0,
+            interiorBay: 5.0),
+      );
+      expect(
+        shorter.checks
+            .firstWhere(
+              (c) => c.nameEn == 'condition 2: the edge bay is not longer',
+            )
+            .verdict,
+        CheckVerdict.pass,
+      );
+      expect(shorter.staticMomentXKnm, isNotNull);
+    });
+
+    test('the refusal names the condition that stopped it', () {
+      final r = flatSlabDesign(slab(adjacentDiff: 0.05, nonAdjacentDiff: 0.25));
+      final row = r.checks.firstWhere((c) => c.nameEn == 'static moment');
+      expect(row.note(), contains('bays that are not adjacent'));
+      expect(row.note(), isNot(contains('one of its six conditions')));
     });
   });
 

@@ -35,6 +35,11 @@ void main() {
     // The adjacent bays' spans are an input of the method, and a missing one is
     // not a zero: without it condition 2 is not computed and the method stops.
     adjacentSpanDiff: 0.05,
+    // Condition 2 is three limits, and a project supplies all three: the bays
+    // that are not adjacent, and the edge bay against its interior neighbour.
+    nonAdjacentSpanDiff: 0.05,
+    edgeBayM: 4,
+    interiorBayM: 5,
   );
 
   Future<void> pump(WidgetTester tester) async {

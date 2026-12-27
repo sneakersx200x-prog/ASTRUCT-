@@ -280,11 +280,13 @@ const Set<String> kClauseNoteHashes = {
   '0791d8e443c6', // flat_slab.dart
   '193238634ad3', // flat_slab.dart
   '3a152b9df621', // flat_slab.dart
-  '45d9aa1eda03', // flat_slab.dart
   '4245376d4fe4', // flat_slab.dart
   'b190e3c1d639', // flat_slab.dart
   '49fe91949aef', // flat_slab.dart
   'a426f264fc11', // flat_slab.dart
+  '0896d0eb3c82', // flat_slab.dart
+  '8ffac2068343', // flat_slab.dart
+  '0cf41233c072', // flat_slab.dart
 };
 
 /// The most open debt the harness will accept. It only ever moves down: a new
@@ -310,9 +312,11 @@ const Set<String> kTestedClauseNoteHashes = {
   '0791d8e443c6',
   '193238634ad3',
   '3a152b9df621',
-  '45d9aa1eda03',
   '4245376d4fe4',
   'b190e3c1d639',
   '49fe91949aef',
   'a426f264fc11',
+  '0896d0eb3c82',
+  '8ffac2068343',
+  '0cf41233c072',
 };

@@ -51,6 +51,11 @@ void main() {
     liveLoadKnm2: 6.5,
     deadLoadKnm2: 4,
     adjacentSpanDiff: 0.05,
+    // Condition 2 is three limits, and a project supplies all three: the bays
+    // that are not adjacent, and the edge bay against its interior neighbour.
+    nonAdjacentSpanDiff: 0.05,
+    edgeBayM: 4,
+    interiorBayM: 5,
   );
 
   for (final (name, size, tab) in const [

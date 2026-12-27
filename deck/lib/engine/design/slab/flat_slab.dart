@@ -71,6 +71,23 @@ enum FlatSlabState {
 
 /// One line of the answer: the check, its state, what it measured, what it was
 /// measured against, and the sentence a screen prints.
+/// The conditions that stopped the method, by name.
+///
+/// "One of its six conditions does not hold" is true and useless: the engineer
+/// has to find which one himself. The rows are already on the page, so the
+/// refusal names them.
+String _failedConditions(List<Check> conditions) {
+  final failed = conditions
+      .where((c) =>
+          c.verdict == CheckVerdict.fail || c.verdict == CheckVerdict.notComputed)
+      .map((c) => c.nameEn)
+      .toList();
+  if (failed.isEmpty) return 'no condition is the cause';
+  return failed.length == 1
+      ? 'the condition that does not hold is "${failed.single}"'
+      : 'the conditions that do not hold are ${failed.map((f) => '"$f"').join(', ')}';
+}
+
 /// One row of the flat slab's answer, in the app's one shape.
 ///
 /// The engine's own five states are mapped here, in one place, and the map is
@@ -288,6 +305,9 @@ class FlatSlabInput {
     this.panelsX,
     this.panelsY,
     this.adjacentSpanDiff,
+    this.nonAdjacentSpanDiff,
+    this.edgeBayM,
+    this.interiorBayM,
     this.edgeBeamDepthMm,
     this.edgeOverhangM,
     this.hasDropPanel = false,
@@ -342,6 +362,17 @@ class FlatSlabInput {
   /// as a fraction. The method allows 0.10 between neighbouring panels and 0.20
   /// across the group.
   final double? adjacentSpanDiff;
+
+  /// The largest difference between bays that are not adjacent, as a fraction of
+  /// the larger of the two. The clause allows a fifth; a project with a bay a
+  /// quarter off its neighbour's group is outside the method.
+  final double? nonAdjacentSpanDiff;
+
+  /// An edge bay's span, and its interior neighbour's. The clause lets an edge
+  /// bay be shorter than an interior one and does not let it be longer, so the
+  /// comparison needs both numbers and not a ratio.
+  final double? edgeBayM;
+  final double? interiorBayM;
 
   /// The edge beam's depth, and the slab's overhang past the columns: the
   /// method's condition six is one or the other.
@@ -800,6 +831,36 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         'within a fifth',
     ),
   );
+  conditions.add(
+    _check(
+      name: 'condition 2: bays that are not adjacent',
+      state: input.nonAdjacentSpanDiff == null
+          ? FlatSlabState.notComputed
+          : (input.nonAdjacentSpanDiff! <= 0.20
+                ? FlatSlabState.pass
+                : FlatSlabState.fail),
+      value: input.nonAdjacentSpanDiff,
+      limit: 0.20,
+      note:
+          '6-2-5-6, p.6-24: the bays that are not next to each other within a '
+          'fifth of the larger, on top of the tenth between neighbours',
+    ),
+  );
+  conditions.add(
+    _check(
+      name: 'condition 2: the edge bay is not longer',
+      state: (input.edgeBayM == null || input.interiorBayM == null)
+          ? FlatSlabState.notComputed
+          : (input.edgeBayM! <= input.interiorBayM!
+                ? FlatSlabState.pass
+                : FlatSlabState.fail),
+      value: input.edgeBayM,
+      limit: input.interiorBayM,
+      note:
+          '6-2-5-6, p.6-24: an edge bay may be shorter than an interior one and '
+          'may not be longer, so a longer edge bay is outside the method',
+    ),
+  );
   final live = input.liveLoadKnm2;
   final dead = input.deadLoadKnm2;
   conditions.add(
@@ -861,8 +922,8 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         state: FlatSlabState.notComputed,
         note: 
           'the approximate method of 6-2-5-5 is not allowed on this panel: '
-          'one of its six conditions does not hold, and the equivalent frame '
-          'of 6-2-5-4 is not implemented here, so the moment is not computed',
+          '${_failedConditions(conditions)}, and the equivalent frame of '
+          '6-2-5-4 is not implemented here, so the moment is not computed',
       ),
     );
   } else {
