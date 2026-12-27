@@ -58,7 +58,7 @@ def write(rel_out, rows):
 
 BASELINES = [
     ('test/l10n/arabic_baseline.txt',
-     'lib', ['engine/input/text/l10n.dart', 'lib/wall_guide.dart']),
+     'lib', ['engine/input/text/l10n.dart', 'lib/wall_guide.dart', 'lib/report/doc_l10n.dart']),
     ('test/l10n/engine_arabic_baseline.txt',
      'lib/engine', ['input/text/l10n.dart']),
 ]
@@ -102,7 +102,7 @@ def main():
     if '--check' in sys.argv[1:]:
         return check()
     write('test/l10n/arabic_baseline.txt',
-          collect('lib', ['engine/input/text/l10n.dart', 'lib/wall_guide.dart']))
+          collect('lib', ['engine/input/text/l10n.dart', 'lib/wall_guide.dart', 'lib/report/doc_l10n.dart']))
     write('test/l10n/engine_arabic_baseline.txt',
           collect('lib/engine', ['input/text/l10n.dart']))
     return 0
