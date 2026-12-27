@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/input/project/project.dart';
 import 'drawing_palette.dart';
 import 'report_doc.dart';
 import 'report_fonts.dart';
@@ -19,7 +20,7 @@ import 'report_shell.dart';
 class SlabReport {
   SlabReport({
     required this.lang,
-    required this.projectName,
+    required this.project,
     required this.inputs,
     required this.panel,
     this.member = 'Solid slab panel',
@@ -31,7 +32,13 @@ class SlabReport {
   });
 
   final String lang;
-  final String projectName;
+
+  /// The project the sheet reports on. The writer takes the project and not a
+  /// name: a screen that hands in a name can hand in the wrong one, and a sheet
+  /// that names the wrong building is a sheet that gets filed against it.
+  final Project project;
+
+  String get projectName => project.name;
   final SlabInputs inputs;
   final PanelResult panel;
   final String member;
@@ -231,10 +238,18 @@ class _SlabSection {
   /// with every panel and cannot be measured against with a rule.
   static const double _scaleDenominator = 10;
 
-  /// The length of panel the section shows, in millimetres. A slab has no
-  /// length the way a beam has one, so the drawing shows a strip and says how
-  /// much of it.
+  /// The longest run of panel the detail shows, in millimetres. A slab has no
+  /// length the way a beam has one, so the drawing shows a strip of it; the
+  /// caption says how much of the span that strip is, because "1500 mm" beside
+  /// a 4000 mm panel reads as a 1500 mm panel.
   static const double _stripMm = 1500;
+
+  /// How much of the panel the detail covers: the strip, unless the panel is
+  /// shorter than the strip.
+  double get _shownMm {
+    final span = panel.spanM * 1000;
+    return span > 0 && span < _stripMm ? span : _stripMm;
+  }
 
   pw.Widget build(double height) {
     final h = height < 130 ? 130.0 : height;
@@ -390,7 +405,8 @@ class _SlabSection {
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 4,
         child: pw.Text(
-          '${_stripMm.toStringAsFixed(0)} mm shown of the panel',
+          'detail · ${_shownMm.toStringAsFixed(0)} mm of '
+          '${(panel.spanM * 1000).toStringAsFixed(0)} mm shown',
           style: style,
         ),
       ),

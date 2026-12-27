@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/input/project/project.dart';
 import 'report_fonts.dart';
 import 'slab_report.dart';
 
@@ -18,7 +19,7 @@ class ReportBuild {
   /// The slab sheet, from the engine's own inputs and result.
   static Future<Uint8List> slabSheet({
     required String lang,
-    required String projectName,
+    required Project project,
     required SlabInputs inputs,
     required PanelResult panel,
     String member = 'Solid slab panel',
@@ -30,7 +31,7 @@ class ReportBuild {
     final f = await ReportFonts.load();
     final doc = pw.Document(
       compress: compress,
-      title: '$member — $projectName',
+      title: '$member — ${project.name}',
       author: 'ASTRUCT',
       creator: 'ASTRUCT',
       producer: 'ASTRUCT',
@@ -38,7 +39,7 @@ class ReportBuild {
     doc.addPage(
       SlabReport(
         lang: lang,
-        projectName: projectName,
+        project: project,
         inputs: inputs,
         panel: panel,
         member: member,
