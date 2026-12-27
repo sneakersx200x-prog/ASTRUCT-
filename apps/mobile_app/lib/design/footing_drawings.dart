@@ -298,7 +298,8 @@ class _PlanPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
@@ -617,7 +618,8 @@ class _SectionPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,

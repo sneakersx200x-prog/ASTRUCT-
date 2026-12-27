@@ -366,7 +366,8 @@ class BeamDiagramCard extends StatelessWidget {
                     Text(
                       name,
                       style: TextStyle(
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
                         color: context.palette.ink,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -375,7 +376,8 @@ class BeamDiagramCard extends StatelessWidget {
                     Text(
                       '$spans m',
                       style: TextStyle(
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
                         color: context.palette.muted,
                         fontSize: 11,
                       ),

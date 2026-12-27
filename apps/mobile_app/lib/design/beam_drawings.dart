@@ -17,6 +17,7 @@ import '../design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bar_schedule.dart';
+import '../l10n.dart';
 import '../levels.dart';
 import 'drawing_ink.dart';
 
@@ -340,7 +341,8 @@ class _SectionPainter extends CustomPainter {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
         fontSize: size,
         letterSpacing: track(0.4),
         fontWeight: FontWeight.w600,
@@ -544,22 +546,24 @@ class _CagePainter extends CustomPainter {
     _text(
       canvas,
       shown < span
-          ? 'L = ${(span / 1000).toStringAsFixed(2)} m, '
-                '${(shown / 1000).toStringAsFixed(2)} m shown'
-          : 'L = ${(span / 1000).toStringAsFixed(2)} m',
+          ? trf('L = {0} m, {1} m shown', [
+              (span / 1000).toStringAsFixed(2),
+              (shown / 1000).toStringAsFixed(2),
+            ])
+          : trf('L = {0} m', [(span / 1000).toStringAsFixed(2)]),
       Offset(size.width / 2, size.height - 12),
       DrawingInk.tDim,
     );
     _text(
       canvas,
-      _bars(top, 'top'),
+      _bars(top, tr('top')),
       Offset(size.width - 6, 14),
       DrawingInk.tCallout,
       right: true,
     );
     _text(
       canvas,
-      _bars(bottom, 'bottom'),
+      _bars(bottom, tr('bottom')),
       Offset(size.width - 6, 28),
       DrawingInk.tCallout,
       right: true,
@@ -568,7 +572,10 @@ class _CagePainter extends CustomPainter {
       final count = (span / spacing).floor() + 1;
       _text(
         canvas,
-        '$count stirrups at ${spacing.toStringAsFixed(0)}',
+        trf('{0} stirrups at {1}', [
+          '$count',
+          spacing.toStringAsFixed(0),
+        ]),
         Offset(6, size.height - 12),
         DrawingInk.tDim,
       );
@@ -576,9 +583,13 @@ class _CagePainter extends CustomPainter {
   }
 
   String _bars(BeamBarLayout? l, String where) {
-    if (l == null || !l.counted) return '$where —';
-    return '$where ${l.count}T${l.diameterMm.toStringAsFixed(0)}'
-        '${l.rows > 1 ? ' in ${l.rows} rows' : ''}';
+    if (l == null || !l.counted) return trf('{0} —', [where]);
+    final bar = trf('{0} {1}T{2}', [
+      where,
+      '${l.count}',
+      l.diameterMm.toStringAsFixed(0),
+    ]);
+    return l.rows > 1 ? trf('{0} in {1} rows', [bar, '${l.rows}']) : bar;
   }
 
   Paint _stroke(Color c, double w) => Paint()
@@ -597,7 +608,8 @@ class _CagePainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           fontSize: size,
           letterSpacing: track(0.4),
           fontWeight: FontWeight.w600,
@@ -739,7 +751,8 @@ class _MomentPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           fontSize: DrawingInk.tDim,
           letterSpacing: track(0.4),
           fontWeight: FontWeight.w600,

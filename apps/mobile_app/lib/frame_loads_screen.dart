@@ -687,7 +687,8 @@ class FrameLoadDiagram extends CustomPainter {
       text: TextSpan(
         text: titleText,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           color: soft,
           fontSize: 10.5,
           fontWeight: FontWeight.w600,

@@ -298,7 +298,8 @@ class _PolygonPlanPainter extends CustomPainter {
       text: TextSpan(
         text: value,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           fontSize: 9,
           height: lineHeight(1.0),
           fontWeight: FontWeight.w500,

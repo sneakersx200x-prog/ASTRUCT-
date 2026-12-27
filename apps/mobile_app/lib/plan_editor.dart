@@ -776,7 +776,8 @@ class PlanEditorPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           color: color,
           fontSize: 10,
           fontWeight: FontWeight.w600,

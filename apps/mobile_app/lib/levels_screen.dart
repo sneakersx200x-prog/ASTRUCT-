@@ -499,7 +499,8 @@ class _SectionPainter extends CustomPainter {
       text: TextSpan(
         text: label,
         style: TextStyle(
-          fontFamilyFallback: const ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
           color: bold ? ink : muted,
           fontSize: 9,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
@@ -581,7 +582,8 @@ class _FlatSite extends StatelessWidget {
                             : 'The site is flat: tap to say so',
                       ),
                       style: TextStyle(
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: color,
@@ -597,7 +599,8 @@ class _FlatSite extends StatelessWidget {
                                   'every level away from the reading is unknown',
                       ),
                       style: TextStyle(
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
                         fontSize: 9.5,
                         color: context.palette.muted,
                       ),

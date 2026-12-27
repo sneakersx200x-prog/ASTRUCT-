@@ -37,7 +37,8 @@ TextPainter _text(
     text: TextSpan(
       text: s,
       style: TextStyle(
-        fontFamilyFallback: const ['NotoSansArabic'],
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
         fontSize: size,
         color: c,
         fontWeight: w,
