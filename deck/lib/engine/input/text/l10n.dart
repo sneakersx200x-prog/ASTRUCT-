@@ -18,6 +18,13 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The two inputs an element adds for a check that cannot run without them,
+  // and the words a field uses to say what is wrong with what was typed.
+  'Service axial load on the cap': 'حمل الخدمة الرأسي على الكاب',
+  'Bearing width of the support': 'عرض ركيزة الارتكاز',
+  'No {0}: the check that needs it is not computed.': 'مفيش {0}: الفحص اللي محتاجه مش محسوب.',
+  '{0} is not a number.': '{0} مش رقم.',
+  'The value {0} of {1} is outside the range {2} to {3} {4}.': 'القيمة {0} من {1} خارج المدى من {2} لـ{3} {4}.',
   'The project has not entered what this design needs: {0}':
       'المشروع مامدخلش اللي التصميم ده محتاجه: \u2068{0}\u2069',
   'Not enough capacity at the spacing the clause allows: needed {0}, the spacing gives {1}, short {2}':
@@ -286,7 +293,6 @@ const Map<String, String> _ar = {
   'dead': 'دائم',
   'Largest positive M': 'أقصى M موجب',
   'Largest negative M': 'أقصى M سالب',
-  'Member': 'العضو',
   'Largest tension': 'أقصى شد',
   'Largest compression': 'أقصى ضغط',
   'Closed solution for a simple beam': 'حل مغلق لكمرة بسيطة',
@@ -489,8 +495,8 @@ const Map<String, String> _ar = {
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu is not known: the Loads screen has a box empty, so no panel is designed here': 'غير متحقق — لا يستخدم للتصميم النهائي\nwu غير معروف: في شاشة الأحمال خانة فارغة، فلا تصمم بلاطة هنا',
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², the project\'s own design load': 'غير متحقق — لا يستخدم للتصميم النهائي\n\u2068wu\u2069 = {0} ك.نيوتن/م²، حمل التصميم الخاص بالمشروع',
   'Q max at the service load against Q allowable. The allowable is a geotechnical input and the service load is an input, so nothing here is converted.': 'أقصى Q عند حمل الخدمة مقابل Q المسموح. المسموح مدخل جيوتقني وحمل الخدمة مدخل، فلا شيء هنا محول.',
-  'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
-  'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
+  'No {0} ({1}): the allowable capacity is a service value and the ultimate load is not one. Q max is {2} kN at the ultimate load. Enter it on the cap screen; converting P_u is a guessed service load.': 'مفيش {0} ({1}): القدرة المسموحة قيمة خدمة والحمل النهائي مش قيمة خدمة. أقصى Q هو {2} ك.نيوتن عند الحمل النهائي. أدخله على شاشة الكاب؛ تحويل P_u حمل خدمة مخمن.',
+  'No {0} ({1}), so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'مفيش {0} ({1})، فمش ممكن قراءة الرفع. الحمل النهائي كمان مابيحسمهاش: الرفع ظاهرة خدمة.',
   'A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel for the tension moment, and this engine does not design it: the cap is not checked until that steel is designed or the uplift is removed.': 'خازوق تحت رفع مقداره {0} ك.نيوتن. البند 6-7-5-1-3 يطلب حديدا علويا لعزم الشد، وهذا المحرك لا يصممه: القاعدة لا تفحص حتى يصمم ذلك الحديد أو يزال الرفع.',
   'the member {0} ends at ({1}, {2}) with no column there: nothing carries that end':
       'العضو {0} ينتهي عند ({1}, {2}) ولا عمود هناك: لا شيء يحمل هذه النهاية',
@@ -1209,7 +1215,6 @@ const Map<String, String> _ar = {
   'Moment': 'العزم',
   'Deflection': 'الترخيم',
   'Rebar': 'التسليح',
-  'Section': 'القطاع',
   'Cut at level': 'القطع عند منسوب',
   'Cuts across the plan, from one side.':
       'بيقطع في المسقط الأفقي، من ناحية واحدة.',
@@ -2027,7 +2032,6 @@ const Map<String, String> _ar = {
   // and the word a row carries when its input is missing. These are the labels
   // the schedule table prints; a role is a bar's job, not a word of prose.
   'hollow-block slab': 'بلاطة بلوك مفرغ',
-  'Stair': 'سلم',
   'NO LOADS': 'مفيش أحمال',
   'the project carries no design load, so no steel is printed for that element until the loads are entered': 'المشروع مفيهوش حمل تصميم، فمفيش حديد مطبوع للعنصر ده لحد ما الأحمال تتكتب',
   'an input the element is designed from is not entered in the project, and the row names which one':
@@ -2797,7 +2801,6 @@ const Map<String, String> _ar = {
   '3 phi 6 per metre, the clause floor':
       '3 φ 6 لكل متر، الحد الأدنى اللي في البند',
   'TRANSVERSE RIBS': 'الأعصاب العرضية',
-  'Count': 'العدد',
   'at mid-span': 'في منتصف البحر',
   'Bottom steel': 'الحديد السفلي',
   'never less than the main rib': 'مش أقل من العصب الرئيسي',
@@ -4107,6 +4110,39 @@ const Map<String, String> _ar = {
   'Excavation': 'الحفر',
   'Backfill': 'الردم',
   'Footing plan area': 'مساحة القواعد في المسقط',
+  'Laps': 'التشريك',
+  'Tie beams': 'كمرات الربط',
+  'Panel': 'بلاطة',
+  'Openings': 'فتحات',
+  'taken out of every floor': 'متشالة من كل دور',
+  'Beam line': 'كمرة على محور',
+  'span': 'بحر',
+  'below the slab': 'تحت البلاطة',
+  'Column group': 'مجموعة أعمدة',
+  'Blinding under': 'خرسانة النظافة تحت',
+  'lean concrete': 'خرسانة نظافة',
+  'Concrete, member by member': 'الخرسانة، عضواً عضواً',
+  "Steel, with the sheet's own measure": 'الحديد، ومعه مقياس الشيت',
+  "Concrete, the sheet's method": 'الخرسانة، بطريقة الشيت',
+  'Concrete, by the calculation': 'الخرسانة، بالحساب الصح',
+  'Stair': 'سلم',
+  'Neck columns': 'ميدات',
+  'short': 'ناقص',
+  'not represented in the model': 'غير ممثَّل في الموديل',
+  'Parapet': 'برابيت (حائط السطح)',
+  'Water tank': 'خزان مياه',
+  'Lift shaft': 'بئر أسانسير',
+  'Retaining walls': 'حوائط ساندة',
+  'Item': 'البند',
+  'Member': 'العضو',
+  'Section': 'القطاع',
+  'Length / area': 'الطول / المساحة',
+  'Count': 'العدد',
+  'Volume m3': 'الحجم م3',
+  'Weight kg': 'الوزن كجم',
+  '{0}, execution': '{0}، تنفيذ',
+  "{0}, the sheet's method": '{0}، طريقة الشيت',
+  'Waste': 'الهالك',
   'Red brick 25x12x6': 'طوب أحمر 25×12×6',
   'Solid cement 20x10x6': 'طوب أسمنتي مصمت 20×10×6',
   'Hollow 40x20x20': 'طوب أسمنتي مفرغ 40×20×20',
@@ -4196,6 +4232,18 @@ const Map<String, String> _ar = {
   'Results board': 'لوحة النتائج',
   'the concrete grade': 'رتبة الخرسانة',
   'the steel grade': 'رتبة الحديد',
+
+  'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 4-3-1-3 on p.4-63 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74], 4-3-1-4 on p.4-63), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
+      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
+  'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
+  'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
+  'Tie capacity': 'مقاومة الشداد',
+  'Node capacity': 'مقاومة العقدة',
+  'Strut angle to the member axis': 'زاوية ميل الضاغط على محور العنصر',
+  'the strut is not steeper than 26 degrees to the axis':
+      'يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر',
+  'the bill has no member: nothing in the model is designed yet':
+      'الحصر ملهوش عضو: مفيش حاجة في الموديل متصممة لسه',
 
 };
 
@@ -4436,3 +4484,11 @@ String sizePair(Object w, Object h) =>
 /// gone; an equation is set on its own line where it needs to stand apart. See
 /// [ltrRefs].
 String sym(String s) => s;
+
+/// The Arabic twin of a dictionary key, whatever the page's language is now.
+///
+/// `tr` answers in the reader's language, which is right for a screen and wrong
+/// for a result type that carries both sides: a `Check` built while the page was
+/// English would hold the English string in its Arabic field and print English
+/// on an Arabic screen. A row that stores both sides asks this instead.
+String arOf(String en) => _ar[en] ?? en;

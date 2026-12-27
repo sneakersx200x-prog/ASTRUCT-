@@ -4,6 +4,9 @@ import '../engine/input/text/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../engine/design/quantities/concrete_rows.dart';
+import '../engine/design/quantities/quantity_board.dart';
+import '../widgets/concrete_bill_table.dart';
 import 'dashboard/plan_card.dart';
 import 'results/results_data.dart';
 
@@ -67,6 +70,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _CardGrid(cards: data.cards, cols: cols, gap: gap),
                   SizedBox(height: gap),
                   _FamilyTable(rows: data.families, narrow: inner < 640),
+                  SizedBox(height: gap),
+                  _BillSection(
+                    board: data.board,
+                    rows: data.rows,
+                    reason: data.billReason,
+                    inner: inner,
+                  ),
                   SizedBox(height: gap),
                   // The plan is the other agent's card: the page gives it the
                   // room and does not touch its drawing.
@@ -284,6 +294,69 @@ class _QuantityCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// The concrete, member by member: the bill's own table, from the same board
+/// the six cards above read.
+///
+/// The table is a sheet of paper - white, its own face, a fixed width - so it
+/// scrolls sideways on a phone instead of being squeezed into a column of
+/// ellipses. When the bill has no member the section says that; an empty table
+/// reads as a project with no concrete, which is a different and false claim.
+class _BillSection extends StatelessWidget {
+  const _BillSection({
+    Key? key,
+    required this.board,
+    required this.rows,
+    required this.reason,
+    required this.inner,
+  }) : super(key: key);
+
+  final QuantityBoard? board;
+  final List<ConcreteRow> rows;
+  final String? reason;
+  final double inner;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    if (board == null || rows.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: t.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              tr('Concrete, member by member'),
+              style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              reason ?? tr('the bill has no member: nothing in the model is designed yet'),
+              style: ts(context, size: 11.5, color: t.warn, height: 1.4),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConcreteBillTable(
+          board: board!,
+          rows: rows,
+          width: inner < 520 ? 520 : inner,
+        ),
       ),
     );
   }

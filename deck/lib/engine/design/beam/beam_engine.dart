@@ -1,4 +1,5 @@
 import '../slab/slab_engine.dart';
+import '../../input/project/element_fields.dart';
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/stirrup_detail.dart';
 import '../seismic/seismic_engine.dart';
@@ -167,6 +168,8 @@ class BeamResult {
     this.flangeSteelLine,
     this.unbracedNote,
     this.seismicStirrups,
+    this.supportWidthAssumed = false,
+    this.supportWidthMm = 0,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
@@ -250,6 +253,13 @@ class BeamResult {
   /// held, and [bearingLine] says so.
   final BearingAtSupport? bearing;
 
+  /// True when the width the bearing check ran on was not entered and the
+  /// column's width stood in for it: the row reads REVIEW, never PASS.
+  final bool supportWidthAssumed;
+
+  /// The width the check ran on, mm. 0 when there was none.
+  final double supportWidthMm;
+
   /// A section fails in shear only over q_umax, Eq [4-27]: that is where no
   /// spacing exists to design. Concrete that cannot carry the shear alone is a
   /// beam with stirrups, which is the false failure the verification tab was
@@ -258,7 +268,7 @@ class BeamResult {
   bool get sectionOk => q <= qUmax;
   bool get flexureOk => muLimTop > 0;
   bool get lateralOk => lateral?.ok ?? false;
-  bool get bearingOk => bearing?.ok ?? false;
+  bool get bearingOk => !supportWidthAssumed && (bearing?.ok ?? false);
 
   /// What the lateral slenderness check says, in words, including when it was
   /// not evaluated and why.
@@ -284,20 +294,28 @@ class BeamResult {
   String get bearingLine {
     final b = bearing;
     if (b == null) {
-      return 'not checked: the support width is not held '
+      return 'not checked: ${kBeamSupportWidthMm.labelEn} '
+          '(${kBeamSupportWidthMm.unit}) is not entered '
           '(cl 4-2-4-1, p.4-49)';
     }
-    final head = b.ok ? 'PASS' : 'FAIL';
+    // A row standing on an assumed width is a REVIEW even when the comparison
+    // inside it holds: the number is the app's, not the engineer's.
+    final head = b.ok ? (supportWidthAssumed ? 'REVIEW' : 'PASS') : 'FAIL';
     final area = b.areaFactor > 1.0
         ? 'area factor ${b.areaFactor.toStringAsFixed(2)} from A2/A1'
         : 'no area increase taken: A2 is not held';
     final tail = b.ok
         ? 'the concrete under the support carries it'
         : 'the concrete under the support is over its bearing capacity';
+    final assumed = supportWidthAssumed
+        ? ', on ${supportWidthMm.toStringAsFixed(0)} mm assumed from the '
+              'column: set ${kBeamSupportWidthMm.labelEn} '
+              '(${kBeamSupportWidthMm.unit}) to settle it'
+        : '';
     return '$head | ${b.reactionKN.toStringAsFixed(1)} kN against '
         '${b.capacityKN.toStringAsFixed(1)} kN = 0.67 x '
         '${b.loadedAreaMm2.toStringAsFixed(0)} mm2 x f_cu/gamma_c '
-        '(cl 4-2-4-1, p.4-49), $area: $tail';
+        '(cl 4-2-4-1, p.4-49), $area: $tail$assumed';
   }
 }
 
@@ -754,6 +772,7 @@ BeamResult designBeam({
   // delivers. 0 for either means not held. resistingAreaMm2 is A2 below the
   // loaded area A1; 0 leaves the area factor at 1.00.
   double supportWidthMm = 0,
+  bool supportWidthAssumed = false,
   double bearingReactionKN = 0,
   double resistingAreaMm2 = 0,
 
@@ -983,12 +1002,6 @@ BeamResult designBeam({
   // the beam actually bears on. Without that length the check cannot run, and
   // a check that cannot run is said out loud, not skipped: before this the row
   // simply had no bearing line and nothing said why.
-  final String? bearingReview = supportWidthMm <= 0
-      ? 'REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, and '
-            'it was not given, so the bearing pressure is not checked. The column '
-            'width is not a substitute: a 300 x 600 column carrying a beam on its '
-            '300 face bears on 300'
-      : null;
   final bearing = supportWidthMm > 0
       ? bearingAtSupport(
           reactionKN: bearingReactionKN > 0 ? bearingReactionKN : qSupport,
@@ -997,6 +1010,21 @@ BeamResult designBeam({
           beamWidthMm: width,
           resistingAreaMm2: resistingAreaMm2,
         )
+      : null;
+  // An assumed width that comes out over the limit is a FAIL, not a review: the
+  // assumption is allowed to stand in for a reading, never to soften a verdict.
+  final bool bearingAssumedAndOk = supportWidthAssumed && (bearing?.ok ?? false);
+  final String? bearingReview = supportWidthMm <= 0
+      ? 'REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, and '
+            '${kBeamSupportWidthMm.labelEn} '
+            '(${kBeamSupportWidthMm.unit}) is not entered and the model has no '
+            'column to stand in for it, so the bearing pressure is not checked'
+      : bearingAssumedAndOk
+      ? 'REVIEW | bearing: the check ran on '
+            '${supportWidthMm.toStringAsFixed(0)} mm ASSUMED from the column, '
+            'not entered: set ${kBeamSupportWidthMm.labelEn} '
+            '(${kBeamSupportWidthMm.unit}). A column narrower than the beam '
+            'bears on its narrow face, which is the case cl 4-2-4-1 warns about'
       : null;
   if (q > qUmax) {
     // The section is too small in shear. Everything downstream of this point
@@ -1044,6 +1072,15 @@ BeamResult designBeam({
       null,
       lateral,
       bearing,
+      null,
+      const [],
+      0,
+      0,
+      null,
+      unbracedNote,
+      null,
+      supportWidthAssumed,
+      supportWidthMm,
     );
   }
   final asv = stirrupLegs * 3.141592653589793 * stirrupBar * stirrupBar / 4;
@@ -1194,5 +1231,7 @@ BeamResult designBeam({
       smallestLongitudinalMm: bottomBar < topBar ? bottomBar : topBar,
       stirrupMm: stirrupBar,
     ),
+    supportWidthAssumed,
+    supportWidthMm,
   );
 }

@@ -34,6 +34,7 @@ import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../model/building_model.dart';
+import 'concrete_rows.dart';
 
 /// One element's concrete: the number, or why there is none.
 class ConcretePart {
@@ -113,8 +114,13 @@ class ConcreteQuantities {
             'the ${footings.results.length} footings on the Footings pages, '
             'summed from their own designs',
         missing: footings.results.isEmpty
-            ? 'no footing has been designed: the columns it stands on have no '
-                  'design yet, or the bearing pressure is not entered'
+            ? tpl(
+                'no footing has been designed: the columns it stands on have no '
+                    'design yet, or the bearing pressure is not entered',
+                'لا قاعدة مصمَّمة: الأعمدة التي تقف عليها ليس لها تصميم بعد، أو '
+                    'ضغط التحمّل غير مُدخل',
+                const [],
+              )
             : null,
       ),
     );
@@ -129,7 +135,11 @@ class ConcreteQuantities {
             : footings.results.fold<double>(0.0, (a, r) => a + r.leanM3),
         source: 'the blinding under each footing, from the same pages',
         missing: footings.results.isEmpty
-            ? 'no footing has been designed, so there is no blinding under one'
+            ? tpl(
+                'no footing has been designed, so there is no blinding under one',
+                'لا قاعدة مصمَّمة، فلا نظافة تحتها',
+                const [],
+              )
             : null,
       ),
     );
@@ -144,8 +154,12 @@ class ConcreteQuantities {
             'the ${columns.groups.length} column groups on the Column pages, '
             'each section over its own storeys',
         missing: columns.groups.isEmpty
-            ? 'no column has been designed: the project has no grades, or the '
-                  'frame did not reach a column'
+            ? tpl(
+                'no column has been designed: the project has no grades, or the '
+                    'frame did not reach a column',
+                'لا عمود مصمَّم: المشروع بلا أدوار، أو الإطار لم يصل إلى عمود',
+                const [],
+              )
             : null,
       ),
     );
@@ -169,7 +183,11 @@ class ConcreteQuantities {
                   '${pileCap.i.widthMm.toStringAsFixed(0)} × '
                   '${pileCap.i.thicknessMm.toStringAsFixed(0)} mm',
         missing: pileCap == null
-            ? 'the project has set no cap, so no concrete is counted for one'
+            ? tpl(
+                'the project has set no cap, so no concrete is counted for one',
+                'المشروع لم يضع قاعدة خازوقية، فلا خرسانة محسوبة لها',
+                const [],
+              )
             : null,
       ),
     );
@@ -210,8 +228,12 @@ ConcretePart slabPart(BuildingModel model) {
       volumeM3: null,
       source: 'the floor area at the slab thickness, over every floor',
       missing: t <= 0
-          ? 'the slab thickness is not set'
-          : 'the plan has no area yet',
+          ? tpl(
+              'the slab thickness is not set',
+              'سماكة البلاطة غير مُدخلة',
+              const [],
+            )
+          : tpl('the plan has no area yet', 'المسقط ليس له مساحة بعد', const []),
     );
   }
   // The model keeps an opening as its polygon, without the floor range the
@@ -219,9 +241,22 @@ ConcretePart slabPart(BuildingModel model) {
   // reading the plan area itself uses (`BuildingModel.planAreaM2`), and the
   // conservative one: a hole counted through one floor too many gives a smaller
   // slab than the building has, never a bigger one.
+  //
+  // The volume is the sum of the rows, not a second measure of the same thing:
+  // panel by panel, and the openings taken out as a row of their own.
+  final rows = slabRows(model);
+  if (rows.isEmpty) {
+    return ConcretePart(
+      id: 'slabs',
+      label: tr('Slabs'),
+      unit: 'm3',
+      volumeM3: null,
+      source: 'the floor area at the slab thickness, over every floor',
+      missing: 'the plan has no area yet',
+    );
+  }
   final openingArea = model.openings.fold<double>(0.0, (a, o) => a + polygonArea(o));
-  final perFloor = math.max(0.0, panelArea - openingArea);
-  final volume = perFloor * t * model.floors;
+  final volume = rowsSum(rows);
   return ConcretePart(
     id: 'slabs',
     label: tr('Slabs'),
@@ -247,8 +282,17 @@ ConcretePart beamPart(
   Map<String, double> depthMmPerLine,
 ) {
   final lines = model.beamLines;
-  final unsized =
-      lines.where((l) => !depthMmPerLine.containsKey(l.name)).toList();
+  // A line is sized when its depth came from the design AND its width came with
+  // it. A width taken from one default for every line would be a measure of a
+  // building nobody designed, so a missing width is named like a missing depth
+  // rather than filled in.
+  final unsized = lines
+      .where(
+        (l) =>
+            !depthMmPerLine.containsKey(l.name) ||
+            !model.beamWidthMmPerLine.containsKey(l.name),
+      )
+      .toList();
   if (lines.isEmpty) {
     return ConcretePart(
       id: 'beams',
@@ -256,7 +300,11 @@ ConcretePart beamPart(
       unit: 'm3',
       volumeM3: null,
       source: 'the beam lines at their designed sections',
-      missing: 'the model has no beam line',
+      missing: tpl(
+        'the model has no beam line',
+        'الموديل ليس فيه خط كمرة',
+        const [],
+      ),
     );
   }
   if (unsized.isNotEmpty) {
@@ -266,28 +314,20 @@ ConcretePart beamPart(
       unit: 'm3',
       volumeM3: null,
       source: 'the beam lines at their designed sections',
-      missing:
-          '${unsized.length} of ${lines.length} beam lines have no designed '
-          'depth, so no beam is measured: ${unsized.map((l) => l.name).join(", ")}',
+      missing: tpl(
+        '${unsized.length} of ${lines.length} beam lines have no designed '
+            'section, so no beam is measured: '
+            '${unsized.map((l) => l.name).join(", ")}',
+        '${unsized.length} من ${lines.length} خط كمرة بلا مقطع مصمَّم، فلا كمرة '
+            'تُحسب: ${unsized.map((l) => l.name).join("، ")}',
+        const [],
+      ),
     );
   }
   final t = model.slabThicknessM;
-  var volume = 0.0;
-  for (final line in lines) {
-    final depthM = depthMmPerLine[line.name]! / 1000;
-    final widthM =
-        (model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000) / 1000;
-    final belowSlab = depthM - t;
-    if (belowSlab <= 0 || widthM <= 0) continue;
-    var length = 0.0;
-    for (final b in line.beams) {
-      // Between column faces: the column at each end already counts its own
-      // section over its full height.
-      length += math.max(0.0, b.spanM - model.columnSideM);
-    }
-    volume += widthM * belowSlab * length;
-  }
-  volume *= model.floors;
+  // The sum of the rows: span by span, each between column faces, the column at
+  // each end already counting its own section over its full height.
+  final volume = rowsSum(beamRows(model, depthMmPerLine));
   return ConcretePart(
     id: 'beams',
     label: tr('Beams'),

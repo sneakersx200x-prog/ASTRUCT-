@@ -320,7 +320,12 @@ class BuildingModel {
   /// thickness - and see what the chain does with it. It changes no existing
   /// behaviour: nothing calls it, and the constructor's own checks still run,
   /// including the one that refuses a design load its loads do not produce.
-  BuildingModel copyWith({LoadModel? loads, double? slabThicknessM}) =>
+  BuildingModel copyWith({
+    LoadModel? loads,
+    double? slabThicknessM,
+    Map<String, double>? beamWidthMmPerLine,
+    Map<String, (double, double)>? columnSectionsMm,
+  }) =>
       BuildingModel(
         xSpans: xSpans,
         ySpans: ySpans,
@@ -334,8 +339,8 @@ class BuildingModel {
         stairI: stairI,
         stairJ: stairJ,
         walls: walls,
-        columnSectionsMm: columnSectionsMm,
-        beamWidthMmPerLine: beamWidthMmPerLine,
+        columnSectionsMm: columnSectionsMm ?? this.columnSectionsMm,
+        beamWidthMmPerLine: beamWidthMmPerLine ?? this.beamWidthMmPerLine,
         footings: footings,
         site: site,
         openings: openings,
@@ -475,6 +480,38 @@ class BuildingModel {
     }
     return out;
   }
+
+  /// The width each line was designed to, in mm, by line name.
+  ///
+  /// The other half of the section the depth above is half of: a line that is
+  /// deeper than another is not always wider, and a measure that takes one
+  /// width for every line is measuring a building nobody designed. A line that
+  /// could not be sized is absent, never zero.
+  Map<String, double> get beamWidthPerLine {
+    final out = <String, double>{};
+    for (final line in beamLines) {
+      final line_ = designBeamLineWithLoads(this, line);
+      if (line_ == null) continue;
+      final w = line_.design.widthMm;
+      if (w > 0) out[line.name] = w;
+    }
+    return out;
+  }
+
+  /// This building with its designed sections carried into it: the depth and the
+  /// width of every beam line, and the section of every column group.
+  ///
+  /// The model is built before anything is designed, so it cannot read a design
+  /// from itself. A measure that wants the designed sections asks for this copy
+  /// and gets them; one that reads the model as it was built gets the inputs he
+  /// typed, which is a different building.
+  BuildingModel withDesign({
+    Map<String, double>? beamWidthMmPerLine,
+    Map<String, (double, double)>? columnSectionsMm,
+  }) => copyWith(
+    beamWidthMmPerLine: beamWidthMmPerLine ?? beamWidthPerLine,
+    columnSectionsMm: columnSectionsMm ?? this.columnSectionsMm,
+  );
 
   /// True only when no line could be sized and the provisional 700 mm is what
   /// is being drawn, so a screen can say which it is showing.

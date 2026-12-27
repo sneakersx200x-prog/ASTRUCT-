@@ -35,6 +35,7 @@ class BeamDesignInputs {
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
     this.supportWidthMm = 0,
+    this.supportWidthAssumed = false,
     this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
@@ -91,6 +92,13 @@ class BeamDesignInputs {
   /// face bears on 300, and taking 500 there makes the capacity larger than the
   /// real one.
   final double supportWidthMm;
+
+  /// True when [supportWidthMm] was not entered and the column's own width
+  /// stands in for it. The check still runs, and the row says on its line that
+  /// the width is assumed and which field would settle it, and it is held in
+  /// REVIEW: an assumption may stand in for a reading, but it may never pass as
+  /// one.
+  final bool supportWidthAssumed;
 
   /// cl 6-3-1-7: the distance between the points that restrain the compression
   /// zone. 0 means it was not held, and the longest span stands in for it with
@@ -203,6 +211,8 @@ class BeamDesign {
     this.bearingOk = false,
     this.review,
     this.seismicStirrups,
+    this.stirrupKg = 0,
+    this.linkBarLengthM = 0,
   });
 
   final double depthMm;
@@ -213,6 +223,13 @@ class BeamDesign {
   /// accepted on its span moment alone.
   final double muLimKNm, muLimHogKNm, muKNm;
   final double qMPa, qcuMPa;
+
+  /// The stirrups of ONE span, kg, and the cut length of one link, m: the
+  /// beam's own tie, carried from [BeamResult] so the quantity can print the
+  /// stirrup weight the schedule used to leave outside its total. A second
+  /// count of the same links would be a second number for one bar.
+  final double stirrupKg;
+  final double linkBarLengthM;
 
   /// Eq 4-27's ceiling on the shear stress, shown beside q on the card whether
   /// or not it governs, so the margin (or its absence) is visible.
@@ -477,6 +494,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           unbracedLengthMm: unbracedMm,
           unbracedAssumed: !unbracedHeld,
           supportWidthMm: inp.supportWidthMm,
+          supportWidthAssumed: inp.supportWidthAssumed,
           bearingReactionKN: bearingKN,
           dBottomOverride: dB,
           dTopOverride: dT,
@@ -645,6 +663,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       qUmaxMPa: 0,
       stirrupSpacingMm: 0,
       stirrupMaxSpacingMm: 0,
+      stirrupKg: 0,
+      linkBarLengthM: 0,
       dBottomMm: 0,
       dTopMm: 0,
       fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
@@ -727,6 +747,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     qcuMPa: chosen.qcu,
     stirrupSpacingMm: spacing,
     stirrupMaxSpacingMm: chosen.sMax,
+    stirrupKg: chosen.stirrupKg,
+    linkBarLengthM: chosen.linkBarLength,
     dBottomMm: chosen.dBottom,
     dTopMm: chosen.dTop,
     fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),

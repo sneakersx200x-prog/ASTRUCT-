@@ -163,7 +163,21 @@ void main() {
       store: ProjectStore(files: _MemoryFiles()),
     );
     state.openProject(_project());
-    await shoot(t, 'results_ar_light', state: state);
+    // Tall enough for the whole page: the cards, the ten families, and the
+    // bill's own table under them.
+    await shoot(t, 'results_ar_light', state: state, size: const Size(390, 2040));
+  });
+
+  testWidgets("results, Arabic, light, wide: the bill's whole table", (WidgetTester t) async {
+    currentLanguage = 'ar';
+    final AppState state = AppState(
+      isAr: true,
+      themeMode: ThemeMode.light,
+      webFonts: false,
+      store: ProjectStore(files: _MemoryFiles()),
+    );
+    state.openProject(_project());
+    await shoot(t, 'results_ar_light_wide', state: state, size: const Size(940, 1500));
   });
 
   testWidgets('results, Arabic, light, a grid but no grades', (WidgetTester t) async {

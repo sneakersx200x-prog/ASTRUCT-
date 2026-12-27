@@ -14,8 +14,10 @@ import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
+import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
+import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/input/materials/material_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -98,6 +100,9 @@ class ResultsData {
     this.measuredLines = 0,
     this.missingLines = 0,
     this.emptyReason,
+    this.board,
+    this.rows = const <ConcreteRow>[],
+    this.billReason,
   });
 
   /// Null when no project is open: the page then says so instead of naming one.
@@ -115,6 +120,19 @@ class ResultsData {
 
   /// Why the page has nothing: no project, or a project with no grid yet.
   final String? emptyReason;
+
+  /// The bill itself, built once for this project. The cards and the table are
+  /// two views of this one object: a figure beside a table that was computed
+  /// twice is a figure that will disagree with the table on the next input.
+  final QuantityBoard? board;
+
+  /// The concrete, member by member: the rows the table prints, from the same
+  /// designs the board's concrete section is the sum of.
+  final List<ConcreteRow> rows;
+
+  /// Why the table has no rows, when it has none: a bill with no member is not
+  /// a bill of zero.
+  final String? billReason;
 
   bool get hasProject => projectName != null;
 
@@ -166,6 +184,8 @@ class ResultsData {
     ProjectMaterials? materials;
     ColumnsDesign? columns;
     FootingsDesign? footings;
+    List<ConcreteRow> rows = const <ConcreteRow>[];
+    String? billReason;
     if (noGrades == null) {
       columns = modelColumnDesign(
         model,
@@ -176,12 +196,27 @@ class ResultsData {
         config: FootingsConfig(fcu: grades.fcu, fy: grades.fy),
       );
       final BarSchedule schedule = scheduleForModel(model);
+      // The panels are designed here, once, and given to the board and to the
+      // schedule: the slab steel is the panels' and a board built without them
+      // would count no slab at all.
+      final SlabPanels panels = slabPanelsForModel(model);
       board = QuantityBoard.of(
         model: model,
         columns: columns,
         footings: footings,
         schedule: schedule,
+        panels: panels.panels.map((SlabPanel p) => p.forSchedule).toList(),
       );
+      rows = <ConcreteRow>[
+        ...slabRows(model),
+        ...beamRows(model, model.beamDepthPerLine),
+        ...columnRows(columns),
+        ...footingRows(footings),
+        ...pileCapRows(null),
+      ];
+      if (rows.isEmpty) {
+        billReason = tr('the bill has no member: nothing in the model is designed yet');
+      }
       materials = projectMaterials(
         model: model,
         board: board,
@@ -201,6 +236,9 @@ class ResultsData {
           ? 0
           : board.notMeasured.length,
       emptyReason: noGrades,
+      board: board,
+      rows: rows,
+      billReason: billReason ?? noGrades,
     );
   }
 

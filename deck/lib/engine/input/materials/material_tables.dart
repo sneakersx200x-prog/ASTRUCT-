@@ -175,3 +175,15 @@ const double brickWastePercentFromSheet = 5;
 
 /// The concrete waste the sheet applies inside V_conc_w. `جداول Tables`!C82.
 const double concreteWastePercentFromSheet = 3;
+
+/// The steel waste the sheet applies to its reinforcement total.
+/// `جداول Tables`!C81 = 8 %, as the earlier steel pass read it off the sheet.
+const double steelWastePercentFromSheet = 8;
+
+/// The length a bar is delivered in, m: a bar longer than this has to be
+/// spliced, and the lap is a real length of steel that the bill has to carry.
+///
+/// 12 m is the trade length a reinforcement order is quoted in, and it is the
+/// only reason a beam's bar would carry a lap at all - his own note on the
+/// schedule is that a beam is carried in one length, so a 5 m span needs none.
+const double barStockLengthM = 12;
