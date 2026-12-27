@@ -318,10 +318,20 @@ class PileCapDesign {
     lambdaS = math.min(1, math.pow(1000 / d, 0.25).toDouble());
     final a = math.min(i.columnXMm, i.columnYMm);
     final b = math.max(i.columnXMm, i.columnYMm);
-    // 4-46-a with alpha by column position, 4-46-b as printed, and the 1.70
-    // ceiling of 4-46-c. 4-2-2-3 prints no sentence saying which of the two
-    // equations governs, so both are computed and the smaller is taken; that
-    // choice is the app's, not the code's.
+    // 4-46-a with alpha by column position, 4-46-b as printed, and 4-46-c.
+    //
+    // 4-46-c is printed on its own line on p.4-28 (PDF 108) directly under
+    // 4-46-b: q_cup <= 0.316 lambda_s sqrt(fcu/gamma_c), and under it «وبحد
+    // أقصى 1.70 N/mm2». It is a second limit, not a ceiling on the first: the
+    // bracket [0.5 + a/b] of 4-46-b may not carry the stress above 0.316
+    // lambda_s sqrt(fcu/gamma_c), and nothing carries it above 1.70.
+    //
+    // Reading 1.70 alone as the limit is how this engine came to apply 1.70
+    // where the page gives 1.19 at fcu 30 with d 500: a square column has
+    // a/b = 1, the bracket is 1.5, and the resistance was 43 per cent above
+    // the printed figure. 4-2-2-3 prints no sentence saying which of the three
+    // expressions governs, so all of them are computed and the smallest is
+    // taken; that choice is the app's, not the code's.
     final alpha = switch (i.columnType) {
       1 => 4.0,
       2 => 3.0,
@@ -333,8 +343,13 @@ class PileCapDesign {
         (alpha * d / criticalPerimeter + 0.2) *
         math.sqrt(i.fcu! / i.gammaC);
     qCupB = 0.316 * lambdaS * (0.5 + a / b) * math.sqrt(i.fcu! / i.gammaC);
+    // 4-46-c: the same expression without the bracket, and the 1.70 ceiling.
+    qCupC = 0.316 * lambdaS * math.sqrt(i.fcu! / i.gammaC);
     qCupCap = 1.70;
-    qCup = math.min(qCupA, math.min(qCupB, qCupCap));
+    qCup = math.min(
+      qCupA,
+      math.min(qCupB, math.min(qCupC, qCupCap)),
+    );
     punchingRatio = qCup == 0 ? 0 : qUpColumnStress / qCup;
 
     // Punching at the pile: his C94 to C102.
@@ -346,13 +361,19 @@ class PileCapDesign {
         (4 * d / pilePerimeter + 0.2) *
         math.sqrt(i.fcu! / i.gammaC);
     qCupPileB = 0.316 * lambdaS * (0.5 + 1) * math.sqrt(i.fcu! / i.gammaC);
-    // The ceiling of 4-46-c is 1.70 N/mm2 and nothing else. It was written as
-    // min(0.316 lambda_s sqrt(fcu/gamma_c), 1.7), which is 4-46-b at a/b = 0.5
-    // and sits below both printed equations, so the resistance was under-stated
-    // by 31 per cent at fcu 30. The pile's loaded area keeps the sheet's alpha
-    // of 4: the clause's alpha is the column's position, and a pile is not one.
+    // 4-46-c again, on the pile's perimeter: 0.316 lambda_s sqrt(fcu/gamma_c)
+    // and the 1.70 ceiling. The note this replaced said the unbracketed form
+    // was removed "because it under-stated the resistance by 31 per cent" -
+    // the arithmetic was right and the reason was wrong: that form is 4-46-c,
+    // a limit printed on p.4-28 under 4-46-b, and a limit is not an error
+    // because it is small. The pile's loaded area keeps the sheet's alpha of
+    // 4: the clause's alpha is the column's position, and a pile is not one.
+    qCupPileC = 0.316 * lambdaS * math.sqrt(i.fcu! / i.gammaC);
     qCupPileCap = 1.70;
-    qCupPile = math.min(qCupPileA, math.min(qCupPileB, qCupPileCap));
+    qCupPile = math.min(
+      qCupPileA,
+      math.min(qCupPileB, math.min(qCupPileC, qCupPileCap)),
+    );
     pilePunchingRatio = qCupPile == 0 ? 0 : qUpPileStress / qCupPile;
 
     // One-way shear: his C106 to C125.
@@ -369,7 +390,11 @@ class PileCapDesign {
     shearStressX = shearX * 1000 / (i.widthMm * d);
     shearStressY = shearY * 1000 / (i.lengthMm * d);
     qCu = 0.16 * math.sqrt(i.fcu! / i.gammaC);
-    qUMax = 0.70 * math.sqrt(i.fcu! / i.gammaC);
+    // cl 4-2-4-1: MIN(0.70 sqrt(fcu/gamma_c), 4.4). The beam engine has carried
+    // the 4.4 since it was written (beam_engine.dart, the qUmax line) and this
+    // engine had the same quantity without it - one value, two places, which
+    // differ the moment fcu passes about 89.
+    qUMax = math.min(0.70 * math.sqrt(i.fcu! / i.gammaC), 4.4);
     shearRatioX = qCu == 0 ? 0 : shearStressX / qCu;
     shearRatioY = qCu == 0 ? 0 : shearStressY / qCu;
 
@@ -589,12 +614,13 @@ class PileCapDesign {
 
   late final double criticalPerimeter, pilesDeducted, qUpColumn;
   late final double qUpColumnStress, lambdaS;
-  late final double qCupA, qCupB, qCupCap, qCup, punchingRatio;
+  late final double qCupA, qCupB, qCupC, qCupCap, qCup, punchingRatio;
   late final List<double> pileShare;
 
   late final double pilePerimeter, qUpPileStress;
   late final double qCupPileA,
       qCupPileB,
+      qCupPileC,
       qCupPileCap,
       qCupPile,
       pilePunchingRatio;

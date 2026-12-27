@@ -55,9 +55,15 @@ void main() {
         ('col$t/4 piles/Pu ${pu.toInt()}', cap(columnType: t, pileCount: 4, puKn: pu)),
     ('col1/9 piles/Pu 6000/t1800', cap(columnType: 1, pileCount: 9, puKn: 6000, thicknessMm: 1800)),
     ('col1/9 piles/Pu 6000/phi25', cap(columnType: 1, pileCount: 9, puKn: 6000, bottomBarMm: 25)),
+    // Cases that put the punching check near its limit, so a change to it
+    // shows as a verdict and not only as a ratio.
+    ('col1/9 piles/Pu 9000/t1000', cap(columnType: 1, pileCount: 9, puKn: 9000, thicknessMm: 1000)),
+    ('col1/9 piles/Pu 12000/t1000', cap(columnType: 1, pileCount: 9, puKn: 12000, thicknessMm: 1000)),
+    ('col1/9 piles/Pu 12000/t1500', cap(columnType: 1, pileCount: 9, puKn: 12000)),
+    ('col3/9 piles/Pu 12000/t1000', cap(columnType: 3, pileCount: 9, puKn: 12000, thicknessMm: 1000)),
   ];
 
-  print('cap | fs MPa | wk mm | wMax mm | ratio | AsCrack x/y mm2 | As provided mm2/m | bars');
+  print('cap | fs MPa | wk mm | wMax mm | ratio | AsCrack x/y mm2 | As provided mm2/m | bars | qCup | qUp | pRatio | qCupPile | pPileRatio');
   for (final (label, input) in cases) {
     final d = PileCapDesign.tryFrom(input);
     if (d == null) {
@@ -68,7 +74,11 @@ void main() {
       '$label | ${d.fs.toStringAsFixed(1)} | ${d.wk.toStringAsFixed(3)} | '
       '${input.exposureWmaxMm} | ${d.crackRatio.toStringAsFixed(3)} | '
       '${d.asCrackX.toStringAsFixed(0)}/${d.asCrackY.toStringAsFixed(0)} | '
-      '${d.asPerMetre.toStringAsFixed(0)} | ${d.barsX}',
+      '${d.asPerMetre.toStringAsFixed(0)} | ${d.barsX} | '
+      '${d.qCup.toStringAsFixed(3)} | ${d.qUpColumnStress.toStringAsFixed(3)} | '
+      '${d.punchingRatio.toStringAsFixed(3)} | '
+      '${d.qCupPile.toStringAsFixed(3)} | '
+      '${d.pilePunchingRatio.toStringAsFixed(3)}',
     );
   }
 }

@@ -5,6 +5,8 @@
 // share is the crack width, because the sheet's form drops the
 // (M_cr/M)^2 bracket of [4-85] and this engine now applies it. Both facts are
 // asserted here, so neither can drift silently.
+import 'dart:math' as math;
+
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/input/tools/concrete_modulus.dart';
 import 'package:astruct/engine/input/tools/crack_width.dart';
@@ -114,6 +116,94 @@ void main() {
     final crack = result.checks.firstWhere((c) => c.name.contains('CRACK'));
     expect(crack.verdict, CapVerdict.notComputed);
     expect(crack.note, contains('No exposure section is set'));
+  });
+
+  group('4-46-c on p.4-28 is a limit of its own', () {
+    test('a square column cannot reach 1.70: 0.316 ls sqrt(fcu/gc) governs', () {
+      final input = _cap();
+      final d = PileCapDesign.tryFrom(input)!;
+      final lambdaS = d.lambdaS;
+      final plain = 0.316 * lambdaS * (30 / 1.5).clamp(0, 1e9) == 0
+          ? 0
+          : 0.316 * lambdaS * math.sqrt(30 / 1.5);
+      // a/b = 1, so 4-46-b's bracket is 1.5 and its value is above the plain
+      // expression: 4-46-c is what governs.
+      expect(d.qCupB, greaterThan(plain));
+      expect(d.qCup, closeTo(plain, 1e-9));
+      expect(d.qCup, closeTo(1.298, 0.001));
+      expect(d.qCup, lessThan(1.70));
+    });
+
+    test('a narrow loaded area keeps the bracket, which is the smaller', () {
+      // a/b = 1/6: the bracket is 0.667, below the plain expression.
+      final input = PileCapInput(
+        fcu: 30,
+        fy: 420,
+        maxAggregateMm: 20,
+        puKn: 6000,
+        pileCount: 9,
+        pileFractions: _ninePiles,
+        exposureWmaxMm: 0.2,
+        columnXMm: 100,
+        columnYMm: 600,
+      );
+      final d = PileCapDesign.tryFrom(input)!;
+      expect(d.qCup, closeTo(d.qCupB, 1e-9));
+      expect(d.qCup, lessThan(0.316 * d.lambdaS * math.sqrt(20)));
+    });
+
+    test('the pile perimeter takes the same three limits', () {
+      final d = PileCapDesign.tryFrom(_cap())!;
+      final plain = 0.316 * d.lambdaS * math.sqrt(30 / 1.5);
+      expect(d.qCupPile, closeTo(plain, 1e-9));
+    });
+
+    test('the 1.70 ceiling still holds when the expressions are above it', () {
+      // fcu 60: 0.316 lambda_s sqrt(40) is above 1.70, so the printed ceiling
+      // is what the check uses.
+      final d = PileCapDesign.tryFrom(
+        PileCapInput(
+          fcu: 60,
+          fy: 420,
+          maxAggregateMm: 20,
+          puKn: 6000,
+          pileCount: 9,
+          pileFractions: _ninePiles,
+          exposureWmaxMm: 0.2,
+        ),
+      )!;
+      expect(d.qCupC, greaterThan(1.70));
+      expect(d.qCup, 1.70);
+      expect(d.qCupCap, 1.70);
+    });
+
+    test('a cap that passed at 1.70 no longer passes at the printed limit', () {
+      // Pu 9000 on a 1000 mm cap: 1.619 N/mm2 demand. The old resistance was
+      // 1.70 and the ratio 0.952; 4-46-c gives 1.413 and the ratio 1.145.
+      final d = PileCapDesign.tryFrom(
+        _cap(puKn: 9000, thicknessMm: 1000),
+      )!;
+      expect(d.qCup, closeTo(1.413, 0.001));
+      expect(d.punchingRatio, closeTo(1.145, 0.001));
+      expect(d.punchingOk, isFalse);
+    });
+  });
+
+  test('the shear stress ceiling carries the 4.4 the beam engine has', () {
+    final d = PileCapDesign.tryFrom(_cap())!;
+    expect(d.qUMax, closeTo(math.min(0.70 * math.sqrt(30 / 1.5), 4.4), 1e-9));
+    final hot = PileCapDesign.tryFrom(
+      PileCapInput(
+        fcu: 100,
+        fy: 420,
+        maxAggregateMm: 20,
+        puKn: 6000,
+        pileCount: 9,
+        pileFractions: _ninePiles,
+        exposureWmaxMm: 0.2,
+      ),
+    )!;
+    expect(hot.qUMax, 4.4);
   });
 
   test('the sweep the sheet difference was measured on', () {
