@@ -4303,6 +4303,17 @@ const Map<String, String> _ar = {
   'the founding depth is not entered: it is the overburden the net pressure is taken with, and the excavation the quantities are counted on': 'عمق التأسيس مش مدخل: هو الحمل الترابي اللي الضغط الصافي بيتاخد عليه، والحفر اللي الكميات بتتحسب عليه',
   'Clause 6-8-3-2 is not mandatory: the wall is taken as not part of the seismic-force-resisting system (6-8-3-1(b)), so the only thickness condition is the simplified-method gate 6-5-2-1-2-c: {0} mm.': 'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة 6-5-2-1-2-ج: {0} مم.',
   'Clause 6-8-3-2 is not computed: it needs the storey clear height hu, and the height beside it is the wall total height. They are not the same number - the sheet stores hw = 15000 (total) and hu = 2800 (clear) for the same wall - and taken on the total, a 15 m wall asks for 1.5 m of thickness. So the limit is not printed until hu is available, and the gate {0} mm is the only thickness condition for now.': 'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ hw = 15000 (كلي) وhu = 2800 (صافي) لنفس الحائط — ولو أخدت الحد على الكلي، حائط 15 متر يطلب سمك 1.5 متر. فالحد مش مطبوع لحد ما hu يتوفر، والبوابة {0} مم هي شرط السمك الوحيد دلوقتي.',
+  'load-bearing walls - reinforced concrete shear walls': 'حوائط حاملة — حوائط قص خرسانة مسلحة',
+  'load-bearing walls - reinforced masonry': 'حوائط حاملة — مباني مسلحة',
+  'load-bearing walls - unreinforced masonry': 'حوائط حاملة — مباني غير مسلحة',
+  'simple frames - reinforced concrete shear frames': 'إطارات بسيطة — إطارات قص خرسانة مسلحة',
+  'simple frames - reinforced masonry walls': 'إطارات بسيطة — حوائط مباني مسلحة',
+  'simple frames - braced frames': 'إطارات بسيطة — إطارات بشكالات',
+  'space frames resisting moments': 'إطارات فراغية مقاومة للعزوم',
+  'composite system - case 1 (stiffness shared)': 'نظام مركب — حالة 1 (مشاركة بالجساءة)',
+  'composite system - cases 2 and 3': 'نظام مركب — حالتا 2 و3',
+  'lattice towers': 'أبراج شبكية',
+  'minarets, chimneys and silos': 'مآذن ومداخن وصوامع',
 
 };
 

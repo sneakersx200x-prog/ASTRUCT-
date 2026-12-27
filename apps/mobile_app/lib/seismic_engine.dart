@@ -47,24 +47,51 @@ enum BuildingUse { residential, general, longTerm }
 /// Table (8-8) p.155, one value per row of the table. Only the moment frames
 /// row has two levels, and only that row asks the ductility question.
 enum StructuralSystem {
-  bearingWallsRcShearWalls(4.5, 'حوائط حاملة — حوائط قص خرسانة مسلحة'),
-  bearingWallsReinforcedMasonry(3.5, 'حوائط حاملة — مباني مسلحة'),
-  bearingWallsUnreinforcedMasonry(2.0, 'حوائط حاملة — مباني غير مسلحة'),
-  simpleFramesRcShearFrames(5.0, 'إطارات بسيطة — إطارات قص خرسانة مسلحة'),
-  simpleFramesReinforcedMasonryWalls(4.5, 'إطارات بسيطة — حوائط مباني مسلحة'),
-  simpleFramesBracedFrames(4.5, 'إطارات بسيطة — إطارات بشكالات'),
-  momentFrames(null, 'إطارات فراغية مقاومة للعزوم'),
-  dualSystemRigidityShare(6.0, 'نظام مركب — حالة 1 (مشاركة بالجساءة)'),
-  dualSystemWallsAloneOrFramesQuarter(5.0, 'نظام مركب — حالتا 2 و3'),
-  latticeTowers(3.0, 'أبراج شبكية'),
-  minaretsChimneysSilos(3.5, 'مآذن ومداخن وصوامع');
+  bearingWallsRcShearWalls(4.5),
+  bearingWallsReinforcedMasonry(3.5),
+  bearingWallsUnreinforcedMasonry(2.0),
+  simpleFramesRcShearFrames(5.0),
+  simpleFramesReinforcedMasonryWalls(4.5),
+  simpleFramesBracedFrames(4.5),
+  momentFrames(null),
+  dualSystemRigidityShare(6.0),
+  dualSystemWallsAloneOrFramesQuarter(5.0),
+  latticeTowers(3.0),
+  minaretsChimneysSilos(3.5);
 
-  const StructuralSystem(this.r, this.label);
+  const StructuralSystem(this.r);
+
+  /// The row's name in the page's language.
+  ///
+  /// It is a getter rather than a constructor argument because an enum's
+  /// arguments are const and `tr` is not: the name of the row was the last
+  /// Arabic left in this engine, and it is a dictionary entry now.
+  String get label => switch (this) {
+    StructuralSystem.bearingWallsRcShearWalls =>
+      tr('load-bearing walls - reinforced concrete shear walls'),
+    StructuralSystem.bearingWallsReinforcedMasonry =>
+      tr('load-bearing walls - reinforced masonry'),
+    StructuralSystem.bearingWallsUnreinforcedMasonry =>
+      tr('load-bearing walls - unreinforced masonry'),
+    StructuralSystem.simpleFramesRcShearFrames =>
+      tr('simple frames - reinforced concrete shear frames'),
+    StructuralSystem.simpleFramesReinforcedMasonryWalls =>
+      tr('simple frames - reinforced masonry walls'),
+    StructuralSystem.simpleFramesBracedFrames =>
+      tr('simple frames - braced frames'),
+    StructuralSystem.momentFrames => tr('space frames resisting moments'),
+    StructuralSystem.dualSystemRigidityShare =>
+      tr('composite system - case 1 (stiffness shared)'),
+    StructuralSystem.dualSystemWallsAloneOrFramesQuarter =>
+      tr('composite system - cases 2 and 3'),
+    StructuralSystem.latticeTowers => tr('lattice towers'),
+    StructuralSystem.minaretsChimneysSilos =>
+      tr('minarets, chimneys and silos'),
+  };
 
   /// R from table (8-8) p.155, or null where the row has two levels and the
   /// ductility decides between them.
   final double? r;
-  final String label;
 
   bool get hasDuctilityLevels => this == StructuralSystem.momentFrames;
 }
