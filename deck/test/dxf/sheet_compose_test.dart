@@ -275,4 +275,38 @@ void main() {
     final plateRatio = plate.reduce(math.max) / plate.reduce(math.min);
     expect(plateRatio, closeTo(elRatio, 1e-6));
   });
+
+  test('every dimension on the plate measures what it prints', () {
+    // A plate drawn in paper millimetres measures the paper: a 3000 mm flight
+    // came out 60 units long with "3000" written over it, and the number a man
+    // measured in AutoCAD and the number on the sheet were two different
+    // numbers. The sheet is drawn in its own units instead, so the drawing
+    // inside it is 1:1 and a dimension measures what it says.
+    final f = frame().copyWith(unitsPerMm: 50);
+    final c = SheetComposer(frame: f)
+      ..place(stair, label: 'STAIR ST1', scale: SheetScale.s1to50);
+    final doc = c.build();
+    expect(c.problems, isEmpty, reason: c.problems.join('\n'));
+
+    // Every dimension the element drew is on the plate at its own size.
+    final source = stair.entities.whereType<DxfDimension>().map((d) => d.measuredMm).toList();
+    final placed = doc.entities.whereType<DxfDimension>().map((d) => d.measuredMm).toList();
+    expect(source, isNotEmpty, reason: 'the stair drawing has dimensions');
+    expect(placed, hasLength(source.length));
+    for (var i = 0; i < source.length; i++) {
+      expect(placed[i], closeTo(source[i], 0.01),
+          reason: 'dimension $i measures ${placed[i]} on the plate and '
+              '${source[i]} in the drawing');
+      expect(source[i], greaterThan(100),
+          reason: 'a plate dimension measures millimetres of building, not '
+              'millimetres of paper');
+    }
+
+    // And the plate is plotted at the sheet's scale: the model is the paper
+    // times the scale, so the layout viewport prints an A3.
+    expect(doc.plotScale, 50);
+    final e = doc.extent;
+    expect(e.maxX - e.minX, closeTo(420 * 50, 0.01));
+    expect(e.maxY - e.minY, closeTo(297 * 50, 0.01));
+  });
 }
