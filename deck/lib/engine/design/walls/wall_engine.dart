@@ -26,7 +26,7 @@ import '../../input/tools/outcome.dart';
 // The seismic minimums of cl 6-8-3-3 are computed in one place, and this file
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
-import 'walls_engine.dart'
+import 'seismic_minimums.dart'
     show
         WallSeismicMinimums,
         wallSeismicMinimums,
