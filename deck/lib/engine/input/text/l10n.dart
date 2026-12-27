@@ -4127,6 +4127,7 @@ const Map<String, String> _ar = {
   'Concrete, by the calculation': 'الخرسانة، بالحساب الصح',
   'Stair': 'سلم',
   'Neck columns': 'ميدات',
+  'Cantilevers': 'كوابيل',
   'Steel, family by family': 'الحديد، عائلة عائلة',
   'The weights are verified arithmetically: each is a count, a cut length and a weight per metre, re-added by hand.':
       'الأوزان متحققة حسابياً: كل وزن عدد أسياخ × طول قص × وزن المتر، وأُعيد جمعه باليد.',

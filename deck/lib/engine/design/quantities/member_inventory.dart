@@ -140,6 +140,24 @@ MemberInventory memberInventoryOf(ConcreteQuantities concrete) {
     ),
     // Members the model has no element for. Named, not measured: a bill that
     // computes something the model does not hold is an invented bill.
+    // Not a member every building has, and the model cannot say whether this
+    // one does: a beam with a free end is carried as a span between two
+    // supports, so a balcony is designed as if it were supported and takes no
+    // root moment. It is printed as its own line because a bill that cannot
+    // tell must not read as a bill that checked.
+    MemberEntry(
+      id: 'cantilever',
+      label: tr('Cantilevers'),
+      state: MemberState.notRepresented,
+      reason: tpl(
+        'the model has no field for a free end, so a cantilever is carried as a '
+            'span between two supports and takes no root moment; it cannot say '
+            'whether the drawing has one',
+        'الموديل ليس فيه حقل للنهاية الحرة، فالكابولي يُحمل كبحر بين سندين ولا '
+            'يأخذ عزم جذر؛ ولا يستطيع أن يقول إن كان الرسم فيه كابولي',
+        const [],
+      ),
+    ),
     for (final absent in const <(String, String)>[
       ('tie_beams', 'Tie beams'),
       ('parapet', 'Parapet'),

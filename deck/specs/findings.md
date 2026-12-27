@@ -192,3 +192,27 @@ lengths.
 (`Tables!C81`) and the inner tie's 0.6 of the outer (`innerTieWeightFactor`).
 Both are marked as such here because a coefficient can be bought against as if
 it were measured.
+
+## The stair: what a number would need
+
+The stair is not counted, and the honest state is a line that says so rather
+than a number. What a stair volume would need, none of which the model holds:
+
+- the flight's geometry: going, rise, number of steps, waist thickness, and the
+  landing's size - `lib/engine/design/stair/` designs a flight from these, and
+  nothing in `BuildingModel` carries them. `stairI` and `stairJ` name the panel
+  the stair sits in, and that is all;
+- the width, which the panel gives, and the number of flights per storey, which
+  it does not;
+- and a decision about what the bill counts: the waist, the steps, the landing,
+  and whether the beams round the stair well are already in the beam lines.
+
+So the line stays "not counted" until a stair is built from the model. An
+estimated volume here would be the one number in the bill with nothing behind
+it, in a bill whose whole point is that every number has something behind it.
+
+**Cantilevers are printed as their own line.** Not because every building has
+one, but because the model cannot say whether this one does: a beam with a free
+end is carried as a span between two supports and takes no root moment. A bill
+that cannot tell must not read as a bill that checked, so the inventory names it
+with that sentence and the count of members not represented goes from 5 to 6.
