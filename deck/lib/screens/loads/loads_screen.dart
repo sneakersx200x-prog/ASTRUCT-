@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/loads/loads_engine.dart';
+import '../../engine/input/loads/wall_load.dart';
+import '../../engine/input/materials/material_tables.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/project_store.dart';
@@ -42,6 +44,15 @@ const List<LoadsField> kLoadsFields = <LoadsField>[
   LoadsField('roofLive', 'Live load, roof', 'kN/m²', 'C79', 'Inputs'),
 ];
 
+/// The wall's own three inputs: the brick he is building with, the wall's
+/// thickness, and the plaster's. The weight is computed from them and shown
+/// with the parts it is made of, because a single number for every wall is a
+/// wall nobody described.
+const List<LoadsField> kWallFields = <LoadsField>[
+  LoadsField('thicknessMm', 'Wall thickness', 'mm', '', ''),
+  LoadsField('plasterMm', 'Plaster thickness', 'mm', '', ''),
+];
+
 class LoadsScreen extends StatefulWidget {
   const LoadsScreen({super.key, this.project, this.save, this.slabThicknessMm});
 
@@ -63,7 +74,15 @@ class _LoadsScreenState extends State<LoadsScreen> {
       TextEditingController(text: _text(_read(f.key))),
   ];
 
+  late final List<TextEditingController> _w = <TextEditingController>[
+    for (final LoadsField f in kWallFields)
+      TextEditingController(text: _text(_readWall(f.key))),
+  ];
+
+  late String? _brickId = widget.project?.value<String>('wall', 'brick');
+
   double? _read(String key) => widget.project?.maybeNumber('loads', key);
+  double? _readWall(String key) => widget.project?.maybeNumber('wall', key);
 
   static String _text(double? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v');
@@ -73,7 +92,53 @@ class _LoadsScreenState extends State<LoadsScreen> {
     for (final TextEditingController c in _c) {
       c.dispose();
     }
+    for (final TextEditingController c in _w) {
+      c.dispose();
+    }
     super.dispose();
+  }
+
+  BrickType? get _brick => _brickId == null ? null : BrickType.byId(_brickId!);
+
+  double? _wallValue(int i) =>
+      double.tryParse(_w[i].text.trim().replaceAll(',', '.'));
+
+  /// The wall's weight, or null while one of its three inputs is absent.
+  double? get _wallLoad {
+    final BrickType? b = _brick;
+    final double? t = _wallValue(0);
+    final double? pl = _wallValue(1);
+    if (b == null || t == null || pl == null) return null;
+    return wallLoadKnm2(brick: b, thicknessMm: t, plasterMm: pl);
+  }
+
+  void _writeWall(int i, String raw) {
+    final Project? p = widget.project;
+    setState(() {});
+    if (p == null) return;
+    p.modules['wall'] ??= <String, dynamic>{};
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.modules['wall']!.remove(kWallFields[i].key);
+    } else {
+      p.modules['wall']![kWallFields[i].key] = v;
+    }
+    final writer = widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  void _writeBrick(String? id) {
+    setState(() => _brickId = id);
+    final Project? p = widget.project;
+    if (p == null) return;
+    p.modules['wall'] ??= <String, dynamic>{};
+    if (id == null) {
+      p.modules['wall']!.remove('brick');
+    } else {
+      p.modules['wall']!['brick'] = id;
+    }
+    final writer = widget.save ?? ProjectStore().save;
+    writer(p);
   }
 
   double? _value(int i) =>
@@ -178,6 +243,89 @@ class _LoadsScreenState extends State<LoadsScreen> {
                     ],
                   ),
                 ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Wall weight'),
+          subtitle: tr('from the brick density, the thickness and the plaster on both faces'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(child: Text(tr('Brick'), style: ts(context, size: 13))),
+                    SizedBox(
+                      width: 190,
+                      child: DropdownButton<String>(
+                        key: const ValueKey<String>('brick'),
+                        isExpanded: true,
+                        value: _brickId,
+                        hint: Text(tr('not said'), style: ts(context, size: 12)),
+                        items: <DropdownMenuItem<String>>[
+                          for (final BrickType b in BrickType.all)
+                            DropdownMenuItem<String>(
+                              value: b.id,
+                              child: Text(tr(b.label), style: ts(context, size: 12)),
+                            ),
+                        ],
+                        onChanged: _writeBrick,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              for (var i = 0; i < kWallFields.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(tr(kWallFields[i].labelEn),
+                            style: ts(context, size: 13)),
+                      ),
+                      SizedBox(
+                        width: 110,
+                        child: TextField(
+                          key: ValueKey<String>(kWallFields[i].key),
+                          controller: _w[i],
+                          textAlign: TextAlign.center,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          inputFormatters: <TextInputFormatter>[
+                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                          ],
+                          decoration: InputDecoration(
+                            isDense: true,
+                            suffixText: kWallFields[i].unit,
+                          ),
+                          onChanged: (String v) => _writeWall(i, v),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              // The weight and the parts it is made of: a wall weighed as one
+              // number hides which of the three inputs moved it.
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(tr('Wall weight'), style: ts(context, size: 13)),
+                    ),
+                    Text(
+                      _wallLoad == null
+                          ? tr('Not computed')
+                          : '${_wallLoad!.toStringAsFixed(2)} kN/m²',
+                      style: ts(context, size: 14, weight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

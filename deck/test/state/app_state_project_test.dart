@@ -69,6 +69,9 @@ void main() {
     made.setValue('loads', 'roofFinishes', 2.0);
     made.setValue('loads', 'live', 2.0);
     made.setValue('loads', 'roofLive', 1.5);
+    made.setValue('wall', 'brick', 'red_25x12x6');
+    made.setValue('wall', 'thicknessMm', 250.0);
+    made.setValue('wall', 'plasterMm', 20.0);
     expect((await writer.saveProject()).ok, isTrue);
 
     final reader = AppState(store: ProjectStore(files: files));
@@ -187,6 +190,9 @@ void main() {
     // number the engineer entered.
     p.setValue('loads', 'live', 3.0);
     p.setValue('loads', 'roofLive', 1.5);
+    p.setValue('wall', 'brick', 'red_25x12x6');
+    p.setValue('wall', 'thicknessMm', 250.0);
+    p.setValue('wall', 'plasterMm', 20.0);
     final AppState state = AppState();
     state.openProject(p);
     expect(state.model, isNotNull);

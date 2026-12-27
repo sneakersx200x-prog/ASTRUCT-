@@ -34,8 +34,8 @@ void main() {
   ) async {
     final p = Project(name: 'loads');
     await tester.pumpWidget(_host(LoadsScreen(project: p, slabThicknessMm: 140)));
-    expect(find.textContaining('Not computed'), findsWidgets);
-    expect(find.textContaining('Concrete unit weight'), findsWidgets);
+    expect(find.textContaining('Not computed', skipOffstage: false), findsWidgets);
+    expect(find.textContaining('Concrete unit weight', skipOffstage: false), findsWidgets);
     // Nothing was typed, so nothing was written.
     expect(p.modules['loads'], isNull);
   });
@@ -68,7 +68,9 @@ void main() {
     expect(r.inputs!.live, 2);
     // self weight 25 * 140/1000 = 3.50; dead floor 3.50 + 3.50 = 7.00;
     // ultimate floor 1.4*7.00 + 1.6*2.00 = 13.00.
-    expect(find.textContaining('13.00'), findsOneWidget);
+    // The results sit under the wall card, below the fold on a phone: the row is
+    // in the tree even when the list has not been scrolled to it.
+    expect(find.textContaining('13.00', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a missing slab thickness refuses and names it', (
@@ -76,6 +78,27 @@ void main() {
   ) async {
     final p = Project(name: 'loads');
     await tester.pumpWidget(_host(LoadsScreen(project: p)));
-    expect(find.textContaining('Slab thickness'), findsWidgets);
+    expect(find.textContaining('Slab thickness', skipOffstage: false), findsWidgets);
   });
+  testWidgets('the wall weight is computed from the three inputs it shows', (
+    WidgetTester tester,
+  ) async {
+    final p = Project(name: 'wall');
+    await tester.pumpWidget(_host(LoadsScreen(project: p, slabThicknessMm: 140)));
+    // Solid clay 250 mm with 20 mm of plaster both faces: 18 x 0.25 = 4.50,
+    // plus 2 x 0.020 x 21 = 0.84, is 5.34 kN/m2.
+    await tester.tap(find.byKey(const ValueKey<String>('brick')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Red brick 25x12x6').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey<String>('thicknessMm')), '250');
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey<String>('plasterMm')), '20');
+    await tester.pump();
+    expect(p.value<String>('wall', 'brick'), 'red_25x12x6');
+    expect(p.maybeNumber('wall', 'thicknessMm'), 250);
+    expect(p.maybeNumber('wall', 'plasterMm'), 20);
+    expect(find.textContaining('5.34', skipOffstage: false), findsOneWidget);
+  });
+
 }

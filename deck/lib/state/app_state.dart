@@ -4,6 +4,8 @@ import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
+import '../engine/input/loads/wall_load.dart';
+import '../engine/input/materials/material_tables.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
@@ -156,13 +158,28 @@ class AppState extends ChangeNotifier {
     final double tSlab = p.maybeNumber('model', 'slabThicknessM')!;
     final r = loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000);
     if (r.inputs == null) return null;
-    final ref = LoadModel.reference(slabThicknessM: tSlab);
+    // The wall's weight is computed from the brick, the thickness and the
+    // plaster, not taken from the reference model: a single number for every
+    // wall is a wall nobody described.
+    final wall = _wallFor(p);
+    if (wall == null) return null;
     return LoadModel.of(
       r.inputs!,
       slabThicknessM: tSlab,
-      wallKnm2: ref.wallKnm2,
-      wallHeightM: ref.wallHeightM,
+      wallKnm2: wall,
+      wallHeightM: LoadModel.reference(slabThicknessM: tSlab).wallHeightM,
     );
+  }
+
+  /// The wall's weight per square metre, or null while its three inputs are
+  /// not all held.
+  double? _wallFor(Project p) {
+    final String? id = p.value<String>('wall', 'brick');
+    final BrickType? brick = id == null ? null : BrickType.byId(id);
+    final double? t = p.maybeNumber('wall', 'thicknessMm');
+    final double? plaster = p.maybeNumber('wall', 'plasterMm');
+    if (brick == null || t == null || plaster == null) return null;
+    return wallLoadKnm2(brick: brick, thicknessMm: t, plasterMm: plaster);
   }
 
   BuildingModel? get model {
@@ -219,6 +236,9 @@ class AppState extends ChangeNotifier {
       gaps.addAll(
         loadsInputsFromProject(p, slabThicknessMm: tSlab * 1000).missing,
       );
+      if (p.value<String>('wall', 'brick') == null) gaps.add('wall.brick');
+      if (p.maybeNumber('wall', 'thicknessMm') == null) gaps.add('wall.thicknessMm');
+      if (p.maybeNumber('wall', 'plasterMm') == null) gaps.add('wall.plasterMm');
     }
     return gaps;
   }
