@@ -24,7 +24,10 @@ ProjectInputs _inputsFor(Project p) => ProjectInputs(
     );
 
 Widget _screen(ProjectInputs i) {
-  final AppState state = AppState(webFonts: false);
+  // The label comes from the dictionary now, so the test says which language it
+  // expects to read: the screen used to print an Arabic label whatever the
+  // language was, which is the defect the key table fixed.
+  final AppState state = AppState(isAr: true, webFonts: false);
   return AppScope(
     state: state,
     child: Builder(
@@ -95,10 +98,7 @@ void main() {
 
     // The field for the slab cover, found by the label above it.
     final Finder slabField = find.byType(TextField).first;
-    // The label comes from the dictionary now, so the English run reads English.
-    // The Arabic run is not exercised here: it never settles in a widget test,
-    // which is written down as an open defect rather than hidden.
-    expect(find.text('Slab cover'), findsOneWidget);
+    expect(find.text('غطاء البلاطة'), findsOneWidget);
 
     // ٣٠ - what his keyboard types for thirty.
     await tester.enterText(slabField, '٣٠');
@@ -109,11 +109,17 @@ void main() {
 
     // The debounced write is 400 ms; wait past it, then read the file back.
     await tester.pump(const Duration(milliseconds: 600));
-    await store.flush(project);
-
-    final ProjectStore second = ProjectStore(root: root);
-    final List<Project> read = await second.list();
-    second.dispose();
+    // Real file I/O runs outside the fake clock. Awaiting it inside the widget
+    // test's zone never completes, and the test hangs instead of failing: this
+    // is what looked like the screen not settling in Arabic. It settled; the
+    // file write was waiting for a clock that was not moving.
+    late List<Project> read;
+    await tester.runAsync(() async {
+      await store.flush(project);
+      final ProjectStore second = ProjectStore(root: root);
+      read = await second.list();
+      second.dispose();
+    });
 
     expect(read.first.value<num>('cover', 'slab'), 30,
         reason: 'the number should be in the file, not only in memory');
