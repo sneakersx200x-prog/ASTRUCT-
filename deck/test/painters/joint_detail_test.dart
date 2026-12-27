@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/frame/joint_design.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/painters/joint_detail_painter.dart';
 import 'package:astruct/theme/tokens.dart';
 
@@ -52,6 +53,31 @@ void main() {
     expect(d.tieSpacingMm, greaterThan(0));
     expect(d.tieRequiredMm2, greaterThan(0));
     expect(d.governsBecause, isNotEmpty);
+  });
+
+  test('the governing sentence is built from a key and its numbers', () {
+    final d = joint(ldhAvailableMm: 120);
+    expect(d.governsClauseKey, 'l_dh {0} mm of {1} mm available');
+    expect(d.governsClauseArgs.length, 2);
+    expect(d.governsUtilisation, greaterThan(1));
+
+    // Arabic: the sentence is translated whole, the numbers become Arabic
+    // digits, and the units stay Latin because they are the code's symbols.
+    final ar = docTrf('ar', d.governsClauseKey, [
+      for (final a in d.governsClauseArgs) docNumber('ar', a),
+    ]);
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(ar), isTrue);
+    expect(ar, contains('mm'));
+    expect(RegExp(r'[0-9]').hasMatch(ar), isFalse,
+        reason: 'an Arabic sheet prints Arabic digits: $ar');
+    final util = docTrf(
+      'ar',
+      d.governsUtilisation > 1 ? '{0} of the limit, over it' : '{0} of the limit',
+      [docNumber('ar', d.governsUtilisation.toStringAsFixed(2))],
+    );
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(util), isTrue);
+    // The term is the code's own, not a free translation.
+    expect(docTr('ar', d.governs.label), isNot(d.governs.label));
   });
 
   test('a shallow column that cannot develop the bar is governed by anchorage',

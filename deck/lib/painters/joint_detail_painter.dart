@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../engine/design/frame/joint_design.dart';
+import '../report/arabic_shape.dart';
 import '../theme/tokens.dart';
 
 class JointDetailPainter extends CustomPainter {
@@ -20,11 +21,25 @@ class JointDetailPainter extends CustomPainter {
     required this.t,
     required this.design,
     required this.labelStyle,
+    this.arabicStyle,
+    this.governingText,
+    this.notesText,
   });
 
   final AppTokens t;
   final JointDesign design;
   final TextStyle labelStyle;
+
+  /// The face Arabic is set in, when the sheet is Arabic. A canvas carries no
+  /// theme, and the Latin face has no Arabic glyph: a sentence drawn in it is a
+  /// row of boxes.
+  final TextStyle? arabicStyle;
+
+  /// The two sentences at the foot, prepared by the caller in the sheet's own
+  /// language. Null falls back to English built from the design, which is what
+  /// a test or a quick look uses.
+  final String? governingText;
+  final String? notesText;
 
   Color get ink => t.text;
   Color get dim => t.muted;
@@ -40,20 +55,58 @@ class JointDetailPainter extends CustomPainter {
     Color? color,
     double? size,
   }) {
+    // A sentence in Arabic is shaped and laid out right to left: the pdf
+    // writer's problem is not this one - Flutter lays Arabic out correctly -
+    // but the glyphs still have to come from the Arabic face, and the anchor
+    // has to be the right edge, because the line reads from there.
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+    final style = arabic
+        ? (arabicStyle ?? labelStyle).copyWith(
+            color: color ?? dim,
+            fontSize: size ?? 9.5,
+          )
+        : labelStyle.copyWith(color: color ?? dim, fontSize: size ?? 9.5);
     final tp = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: labelStyle.copyWith(color: color ?? dim, fontSize: size ?? 9.5),
-      ),
-      textDirection: TextDirection.ltr,
-      textAlign: align,
+      text: TextSpan(text: arabic ? shapeArabic(text) : text, style: style),
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: arabic ? TextAlign.right : align,
     )..layout();
-    final dx = switch (align) {
-      TextAlign.right => at.dx - tp.width,
-      TextAlign.left => at.dx,
-      _ => at.dx - tp.width / 2,
-    };
+    final dx = arabic || align == TextAlign.right
+        ? at.dx - tp.width
+        : (align == TextAlign.left ? at.dx : at.dx - tp.width / 2);
     tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  }
+
+  /// A line that fits the sheet: set at its own size when it fits, and scaled
+  /// down to the width when it does not. A governing sentence is as long as the
+  /// numbers in it, and a sentence that runs off the page says nothing.
+  void _fitText(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    required double maxWidth,
+    required Color color,
+    required double size,
+  }) {
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+    final style = arabic
+        ? (arabicStyle ?? labelStyle).copyWith(color: color, fontSize: size)
+        : labelStyle.copyWith(color: color, fontSize: size);
+    var tp = TextPainter(
+      text: TextSpan(text: arabic ? shapeArabic(text) : text, style: style),
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: arabic ? TextAlign.right : TextAlign.left,
+    )..layout();
+    if (tp.width > maxWidth && tp.width > 0) {
+      final k = maxWidth / tp.width;
+      final smaller = style.copyWith(fontSize: size * k);
+      tp = TextPainter(
+        text: TextSpan(text: arabic ? shapeArabic(text) : text, style: smaller),
+        textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+        textAlign: arabic ? TextAlign.right : TextAlign.left,
+      )..layout();
+    }
+    tp.paint(canvas, Offset(at.dx - tp.width, at.dy - tp.height / 2));
   }
 
   static String _n(double v) {
@@ -65,7 +118,10 @@ class JointDetailPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // The drawing is in millimetres, scaled to fit with room for the numbers
     // under it and the notes at the foot.
-    const padTop = 18.0, padBottom = 52.0, padLeft = 54.0, padRight = 26.0;
+    // Room at the foot for two lines of writing under the drawing: the
+    // numbers line and the governing line are the sheet's, not the drawing's,
+    // and printed inside the frame they landed on the bars.
+    const padTop = 18.0, padBottom = 78.0, padLeft = 54.0, padRight = 26.0;
     // The drawing's own extent: the column, plus the beam entering from the
     // right; the depth is the deeper of the two members. The hook is inside the
     // column, so it adds nothing to the height - an earlier fit added it and
@@ -109,25 +165,51 @@ class JointDetailPainter extends CustomPainter {
       );
     }
 
-    // The beam's bars: top and bottom, running into the column and hooking
-    // down its face for the anchorage the code asks for.
+    // The beam's bars: top and bottom, set in from the beam's face by the
+    // cover measured to the bar's own surface, running into the column and
+    // bending down it for the anchorage the code asks for.
     final barPaint = Paint()
       ..color = steel
       ..strokeWidth = math.max(1.4, design.phiBeamMm * scale)
       ..style = PaintingStyle.stroke;
     final ldh = design.ldhMm * scale;
-    for (final y in [beamTop + cover, beamTop + beamH - cover]) {
-      // Into the column, then down.
+    // The bend's radius: four diameters, which is what a bar bender sets.
+    final bend = math.max(4 * barR, 3.0);
+    for (final top in [true, false]) {
+      final y = top
+          ? beamTop + cover + barR
+          : beamTop + beamH - cover - barR;
+      // The bar starts inside the beam's own end, not at its face.
+      final xStart = beamRect.right - cover - barR;
       final xEnd = ox + cover + barR;
-      canvas.drawLine(Offset(beamRect.right - cover, y), Offset(xEnd, y), barPaint);
-      final down = y < beamTop + beamH / 2 ? 1.0 : -1.0;
+      canvas.drawLine(Offset(xStart, y), Offset(xEnd, y), barPaint);
+      // The knee: a quarter turn, then the vertical leg. A straight line down
+      // is a bar cut off, not a hook.
+      final down = top ? 1.0 : -1.0;
       final yHook = (y + down * ldh).clamp(oy + 2, oy + colD - 2);
-      canvas.drawLine(Offset(xEnd, y), Offset(xEnd, yHook), barPaint);
-      // The bar's own mark, on the beam side.
+      final yArc = down > 0 ? y + bend : y - bend;
+      final arc = Rect.fromCircle(
+        center: Offset(xEnd, yArc),
+        radius: bend,
+      );
+      canvas.drawArc(
+        arc,
+        down > 0 ? math.pi : 0,
+        down > 0 ? math.pi / 2 : -math.pi / 2,
+        false,
+        barPaint,
+      );
+      canvas.drawLine(
+        Offset(xEnd - bend, yArc),
+        Offset(xEnd - bend, yHook),
+        barPaint,
+      );
+      // The bar's own mark, on the beam side, clear of the steel.
       _text(
         canvas,
         'Ø${_n(design.phiBeamMm)}',
-        Offset(beamRect.right - cover - 16, y - 9),
+        Offset(xStart - 4, y - 12),
+        align: TextAlign.right,
         color: steel,
         size: 8.5,
       );
@@ -182,11 +264,27 @@ class JointDetailPainter extends CustomPainter {
       Offset(bx + 14, beamTop + beamH / 2),
       align: TextAlign.left,
     );
-    // The hook's length, inside the column.
+    // The hook's length, outside the column on a leader: printed over the bars
+    // it measures it read as a label on the steel, not on the dimension.
+    final hookX = ox + cover + barR - bend;
+    final hookTop = beamTop + cover + barR;
+    final hookBottom = math.min(
+      hookTop + design.ldhMm * scale,
+      oy + colD - 2,
+    );
+    final leadX = ox - 12;
+    final lead = Paint()
+      ..color = accent
+      ..strokeWidth = 0.7;
+    canvas.drawLine(
+      Offset(leadX, (hookTop + hookBottom) / 2),
+      Offset(hookX, (hookTop + hookBottom) / 2),
+      lead,
+    );
     _text(
       canvas,
       'l_dh ${_n(design.ldhMm)}',
-      Offset(ox + colW - 4, oy + colD - 8),
+      Offset(leadX - 2, (hookTop + hookBottom) / 2),
       align: TextAlign.right,
       color: accent,
       size: 8.5,
@@ -201,20 +299,23 @@ class JointDetailPainter extends CustomPainter {
     );
 
     // What governs, at the foot: the sentence an engineer asks for first.
-    _text(
+    _fitText(
       canvas,
-      'governed by: ${design.governs.label} — ${design.governsBecause}',
-      Offset(size.width - 8, size.height - 30),
-      align: TextAlign.right,
+      governingText ??
+          'governed by: ${design.governs.label} — ${design.governsBecause}',
+      Offset(size.width - 8, size.height - 40),
+      maxWidth: size.width - 16,
       color: accent,
       size: 9,
     );
-    _text(
+    _fitText(
       canvas,
-      'q_uj ${_n(design.qjuKN)} kN · capacity ${_n(design.capacityKN)} kN · '
-      'A_j ${_n(design.ajMm2)} mm² · ties A_st ${_n(design.tieRequiredMm2)} mm²',
-      Offset(size.width - 8, size.height - 14),
-      align: TextAlign.right,
+      notesText ??
+          'q_uj ${_n(design.qjuKN)} kN · capacity ${_n(design.capacityKN)} kN · '
+              'A_j ${_n(design.ajMm2)} mm² · ties A_st ${_n(design.tieRequiredMm2)} mm²',
+      Offset(size.width - 8, size.height - 18),
+      maxWidth: size.width - 16,
+      color: dim,
       size: 8.5,
     );
   }

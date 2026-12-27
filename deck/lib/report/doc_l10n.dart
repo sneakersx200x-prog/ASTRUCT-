@@ -40,6 +40,27 @@ String docTr(String lang, String en) {
   return docArabicOf(en) ?? en;
 }
 
+/// A number as the sheet prints it: Latin digits on an English sheet, Arabic
+/// digits on an Arabic one, with the decimal mark the script uses. The unit
+/// beside it stays Latin - mm, kN, MPa are the code's own symbols and are read
+/// the same in both languages.
+String docNumber(String lang, String latin) {
+  if (!DocLang.isArabic(lang)) return latin;
+  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  final out = StringBuffer();
+  for (final ch in latin.split('')) {
+    final i = '0123456789'.indexOf(ch);
+    if (i >= 0) {
+      out.write(digits[i]);
+    } else if (ch == '.') {
+      out.write('٫');
+    } else {
+      out.write(ch);
+    }
+  }
+  return out.toString();
+}
+
 /// A phrase with slots. The numbers keep the order the Arabic sentence wants,
 /// not the order the English one had, because the Arabic is a whole sentence
 /// and not a word-for-word replacement.
@@ -143,6 +164,28 @@ const Map<String, String> docAr = {
   'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.': 'الورقة دي مفيهاش اسم مشروع، فمش ممكن تتحفظ في ملف ولا ترجع لحاجة. سمّي المشروع، والورقة هتطبعه في بلوك العنوان.',
   'REVIEW: a check on this wall has no verdict at all, so the wall is not closed':
       'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',
+
+  // --- the joint detail: what governs it -------------------------------
+  // A joint drawing answers one question before the numbers: what is this
+  // joint governed by. The answer is a sentence, so it is translated as one,
+  // and the numbers inside it keep the Latin units the code uses.
+  'governed by: {0} — {1}': 'الحاكم: {0} — {1}',
+  'confinement': 'الحصر',
+  'joint shear': 'قص الوصلة',
+  'anchorage': 'التماسك',
+  'straightness': 'الاستقامة',
+  'l_dh {0} mm of {1} mm available': 'l_dh {0} mm من {1} mm متاحة',
+  'the beam is {0} % of the joint face, under the 75 % that confines it':
+      'مساحة الكمرة {0}٪ من وجه الوصلة، أقل من ٧٥٪ اللي بتحصرها',
+  'the hook needs {0} mm of depth and the beam has {1} mm':
+      'الخطاف محتاج {0} mm عمق والكمرة فيها {1} mm',
+  'q_uj {0} × the concrete capacity {1} kN':
+      'q_uj {0} × سعة الخرسانة {1} kN',
+  '{0} of the limit': '{0} من الحد',
+  '{0} of the limit, over it': '{0} من الحد، وأكتر',
+  'q_uj {0} kN · capacity {1} kN · A_j {2} mm² · ties A_st {3} mm²':
+      'قوة القص q_uj {0} kN · السعة {1} kN · مساحة الوصلة A_j {2} mm² · '
+          'كانات A_st {3} mm²',
 
   // --- the shell: the words every sheet carries -------------------------
   'Project': 'المشروع',

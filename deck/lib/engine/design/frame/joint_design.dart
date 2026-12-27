@@ -69,6 +69,9 @@ class JointDesign {
     required this.tieBlocked,
     required this.governs,
     required this.governsBecause,
+    required this.governsClauseKey,
+    required this.governsClauseArgs,
+    required this.governsUtilisation,
   });
 
   final double beamWidthMm, beamDepthMm, columnWidthMm, columnDepthMm;
@@ -95,9 +98,19 @@ class JointDesign {
 
   final JointGoverns governs;
 
-  /// The sentence a drawing prints under the numbers: what governs, and the
-  /// figure that decided it.
+  /// The sentence a drawing prints under the numbers, in English: what
+  /// governs, and the figure that decided it.
   final String governsBecause;
+
+  /// The same figure as a sentence key and its values, so a sheet in another
+  /// language is built from a translation of the whole sentence and not from
+  /// English with Arabic wrapped round it. [governsClauseKey] carries `{0}`,
+  /// `{1}`; the values are the numbers, Latin, with the unit the code uses.
+  final String governsClauseKey;
+  final List<String> governsClauseArgs;
+
+  /// How close the governing check is to its limit: over 1 is a failure.
+  final double governsUtilisation;
 
   /// The ties the joint needs at all: a joint that passes on the concrete's own
   /// capacity is still tied, but nothing in it is being carried by the ties.
@@ -203,6 +216,11 @@ JointDesign designJoint({
 
   var governs = JointGoverns.shear;
   var worst = shear.utilisation;
+  var clauseKey = 'q_uj {0} × the concrete capacity {1} kN';
+  var clauseArgs = <String>[
+    shear.utilisation.toStringAsFixed(2),
+    shear.capacityKN.toStringAsFixed(0),
+  ];
   var because = becauseFor(
     'q_uj ${shear.utilisation.toStringAsFixed(2)} × the concrete capacity '
     '${shear.capacityKN.toStringAsFixed(0)} kN',
@@ -211,6 +229,9 @@ JointDesign designJoint({
   if (confUtil > worst) {
     governs = JointGoverns.confinement;
     worst = confUtil;
+    clauseKey = 'the beam is {0} % of the joint face, under the 75 % that '
+        'confines it';
+    clauseArgs = [(conf.ratio * 100).toStringAsFixed(0)];
     because = becauseFor(
       'the beam is ${(conf.ratio * 100).toStringAsFixed(0)} % of the joint '
       'face, under the 75 % that confines it',
@@ -220,6 +241,11 @@ JointDesign designJoint({
   if (ldhUtil > worst) {
     governs = JointGoverns.anchorage;
     worst = ldhUtil;
+    clauseKey = 'l_dh {0} mm of {1} mm available';
+    clauseArgs = [
+      hook.ldhMm.toStringAsFixed(0),
+      ldhAvailableMm.toStringAsFixed(0),
+    ];
     because = becauseFor(
       'l_dh ${hook.ldhMm.toStringAsFixed(0)} mm of '
       '${ldhAvailableMm.toStringAsFixed(0)} mm available',
@@ -229,6 +255,11 @@ JointDesign designJoint({
   if (verticalUtil > worst) {
     governs = JointGoverns.straightness;
     worst = verticalUtil;
+    clauseKey = 'the hook needs {0} mm of depth and the beam has {1} mm';
+    clauseArgs = [
+      hook.verticalMm.toStringAsFixed(0),
+      (beamDepthMm - 80).toStringAsFixed(0),
+    ];
     because = becauseFor(
       'the hook needs ${hook.verticalMm.toStringAsFixed(0)} mm of depth and '
       'the beam has ${(beamDepthMm - 80).toStringAsFixed(0)} mm',
@@ -266,5 +297,8 @@ JointDesign designJoint({
     tieBlocked: proposal.blocked,
     governs: governs,
     governsBecause: because,
+    governsClauseKey: clauseKey,
+    governsClauseArgs: clauseArgs,
+    governsUtilisation: worst,
   );
 }
