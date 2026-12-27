@@ -316,3 +316,18 @@
 - **ليه درجته عالية:** الغلط بيطلع على **الرسمة** اللي بتتنفذ في الموقع، مش على شاشة حد يلاحظها.
 - **الإقفال:** الغطا ييجي من `generalCodeCover` (فئة التعرض) مش من ثابت، وطبقات الحديد تتحسب بيه.
 
+
+## ٣٩) نقل القاموس بيكسر كل فرع قديم قبل ما يندمج
+
+- **اللي حصل:** القاموس اتنقل من `lib/engine/input/text/l10n.dart` لـ `lib/l10n/l10n.dart` في `d216c11e`.
+- **الأثر:** أي فرع قديم لسه بيستورد المسار القديم بيموت عند الدمج بإيرورين لكل ملف: `uri_does_not_exist` على الاستيراد، و`undefined_method` على كل نداء `tr(...)`. `gate/dash` طلع ٦٣ إيرور، كلهم من السبب الواحد ده، و٨ ملفات بس.
+- **الإقفال:** قبل دمج أي فرع قديم، افحص استيرادات القاموس وصلّح المسار النسبي لـ `lib/l10n/l10n.dart` من مكان الملف. ده تعديل مسار استيراد، مش تعديل تست.
+
+## ٤٠) الشوب دروينج: ١٩٠ من ٣١٤ موديول مش موجودين في `deck` — نقل موديول، مش باتش
+
+- **القياس:** `draw/shop-drawings` (٥٠ كوميت) بيستورد ٣١٤ موديول محلي. **١٩٠ منهم مالهمش مقابل في شجرة `deck`.** الشجرة عنده مسطحة (`lib/beam_design.dart`)، و`deck` مقسّمة (`lib/engine/design/beam/beam_engine.dart`)، ومفيش merge-base بين الفرع و`deck-main`.
+- **قفل الاعتماديات:** ملفات الرسم (١١) + اللي بيستوردوه = **٤٢ ملف** لازم يتنقلوا: `sheet_geometry`, `line_weights`, `beam_dxf`, `column_dxf`, `footing_dxf`, `combined_footing_dxf`, `pile_cap_dxf`, `shop_sheet`, `shop_sheets`, `stair_sheet`, `stair_drawings`، ومعاهم `bar_schedules`, `levels`, `app_identity`, `column_drawing`, `set_from_model`, `seismic_note_text`, `column_convergence`, `family_verdict`, `pile_cap_project`, `stairs_project`, `torsion_screen`, و١٣ ملف `report/*_pdf`.
+- **بره القفل (٦):** `walls_store`, `walls_screen`, `shop_set`, `stair_dxf`, `wall_dxf`, `dxf_set` — دول اعتماديات `dxf_set_app.dart`، شاشة تصدير الطقم كله.
+- **طبقة الرسم في `deck` النهارده:** `lib/dxf/{dxf_document, slab_dxf}`، `lib/painters/*` (٩ رسّامين)، `lib/report/{drawing_palette, drawing_scales, slab_report}`، `lib/design/sheet_{field,number,value}`، `lib/widgets/sheet.dart`.
+- **و`dxf_document.dart` في `deck` أحدث من نسخة الفرع** — ١٨٤٧ سطر مقابل ١٧٢٣: ورق الشيت ومقياس الرسم وارتفاعات النص. يعني ملفات الرسم في الفرع متأخرة عنه، والنقل لازم يتعدّل للأمام، مش يتعمله diff على نسخة قديمة.
+- **القرار:** الرسم مؤجل. النسخة محتاجة الداشبورد والأرقام، والرسم بييجي بعدها. الخريطة دي هي نقطة البداية لما نيجي نعمله.

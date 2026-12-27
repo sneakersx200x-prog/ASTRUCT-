@@ -10,7 +10,7 @@
 const String kAppVersion = '1.0.0';
 
 /// The build number the pubspec carries after "+": 42.
-const int kAppBuild = 42;
+const int kAppBuild = 43;
 
 /// "v1.0.0 (build 41)": the one expression the update notice and the fault
 /// report both print, so the two cannot disagree about which build he runs.

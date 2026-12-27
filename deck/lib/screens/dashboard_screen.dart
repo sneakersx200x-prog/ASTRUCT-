@@ -72,24 +72,7 @@ class DashboardScreen extends StatelessWidget {
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _line(context, t, tr('Floors'), '${p.maybeNumber('model', 'floors')?.toInt() ?? '—'}'),
-                    _line(
-                      context,
-                      t,
-                      tr('Bays'),
-                      '${p.numbers('model', 'xSpans', const <double>[]).length} × '
-                          '${p.numbers('model', 'ySpans', const <double>[]).length}',
-                    ),
-                    if (app.modelGaps.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          '${tr('Missing inputs')}: ${app.modelGaps.map(tr).join(' · ')}',
-                          style: ts(context, size: 12, color: t.amber),
-                        ),
-                      ),
-                  ],
+                  children: _facts(context, t, app, p),
                 ),
         ),
         const SizedBox(height: 14),
@@ -121,6 +104,34 @@ class DashboardScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// The project's own facts, and the word for a fact it does not hold.
+  ///
+  /// A number the project has not got is not computed. A zero would read as a
+  /// building with no floors and no bays, and a dash reads as nothing at all:
+  /// both let the reader believe the app looked and found something.
+  List<Widget> _facts(BuildContext context, AppTokens t, AppState app, Project p) {
+    final double? floors = p.maybeNumber('model', 'floors');
+    final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
+    final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
+    return <Widget>[
+      _line(context, t, tr('Floors'), floors == null ? tr('Not computed') : '${floors.toInt()}'),
+      _line(
+        context,
+        t,
+        tr('Bays'),
+        xs.isEmpty || ys.isEmpty ? tr('Not computed') : '${xs.length} × ${ys.length}',
+      ),
+      if (app.modelGaps.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            '${tr('Missing inputs')}: ${app.modelGaps.map(tr).join(' · ')}',
+            style: ts(context, size: 12, color: t.amber),
+          ),
+        ),
+    ];
   }
 
   Widget _line(BuildContext context, AppTokens t, String label, String value) => Padding(
