@@ -500,9 +500,10 @@ class _AggregateScreenState extends State<AggregateScreen> {
               .copyWith(color: p.inkSoft, height: 1.5),
         ),
         const SizedBox(height: MSpace.lg),
-        const SectionLabel(
-          'الحد الأدنى للتماسك — القسم من جدول 4-11 والغطاء من جدول 4-13',
-        ),
+        // The section label is a label, not the sentence: the two tables it
+        // names are in the paragraph under it, and at one line the long label
+        // was cut before it reached them.
+        const SectionLabel('الحد الأدنى للتماسك'),
         Text(
           // The four pairs had no key: 20/20 · 20/25 · 25/30 · 35/40 are two
           // covers per exposure class, one for f_cu above 25 and one at or
