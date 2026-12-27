@@ -78,6 +78,20 @@ BeamLineLoads? computeBeamLineLoads(
 ///
 /// The self weight depends on the section the load sizes, so the design runs
 /// twice: once with the wall only, then again with the depth that produced.
+///
+/// The service axis is NOT built here yet, and three defects that were fixed in
+/// the old app's service path have to arrive with it rather than after it:
+///
+///   - the service beam's own weight was read one pass late, so it was zero;
+///   - the service axis had two paths and the wrong one won;
+///   - the slab guard left the load-path page and the service axis could be
+///     absent entirely.
+///
+/// None of the three can be present in this file today, because there is no
+/// service axis in it: the design load carries the self weight at the dead
+/// factor and nothing here computes a service-load beam. Whoever builds that
+/// axis takes the three fixes with it from the first line, so the number it
+/// starts from is the one the old tree ended up with.
 class BeamLineDesign {
   const BeamLineDesign({
     required this.design,

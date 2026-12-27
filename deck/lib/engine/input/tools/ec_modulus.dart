@@ -1,42 +1,31 @@
-// The concrete modulus, in one place, with the clause behind it.
+// E_c, for the one caller that still asks this file for it.
 //
-// ECP 203-2025, Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (the modulus of
-// elasticity, cl. 2-3-3-1 as the zoomed page reads it),
-// printed p.2-23, Eq [2-1]:  E_c = 4400 sqrt(f_cu) N/mm2, with f_cu the
-// characteristic cube strength in compression from cl. 2-3-2-1. The parent
-// clause is 2-3-2-3 «خواص التشكل والتغير البعدي للخرسانة». Read from the page
-// itself: PDF 50 prints «٢٢-٢», 51 «٢٣-٢», 52 «٢٤-٢», and p.2-23 is PDF 51.
+// This file used to carry a second copy of Eq [2-1] - its own `4400 sqrt(f_cu)`
+// and its own citation string - beside `concrete_modulus.dart`. Two files, one
+// equation, two citations is the same defect as two engines in one repository,
+// one level down: the day one of them is corrected the other keeps printing the
+// old number, and nothing fails.
 //
-// f_cu, not f_c. The clause takes the cube strength the app already carries as
-// fcu; there is no cylinder strength anywhere in this tree, and a modulus
-// computed from one would not be this clause's number.
-//
-// The same clause prints Poisson's ratio, cl. 2-3-2-3-2, Eqs [2-2-a] and
-// [2-2-b]: v = 0.20 for uncracked concrete and v = 0.00 for cracked. A
-// calculation that uses 0.20 on a cracked section is not this clause's value.
-//
-// Three call sites used to compute 4400 sqrt(f_cu) separately - the portal
-// frame, the frame influence line and the slab deflection - and two engines
-// refused their checks for lack of a source. One function, one number, one
-// citation.
-import 'dart:math' as math;
+// The implementation is `concrete_modulus.dart`, which carries the clause as it
+// was read at 900 dpi with its printed page, the Arabic sub-heading «معايير
+// المرونة», and the measured-value override. This file re-exports it and keeps
+// the name its caller already uses, so there is one number and one citation.
+import 'concrete_modulus.dart';
 
-/// E_c in N/mm2, Eq [2-1], p.2-23 (PDF 51).
-double ecMpa(double fcu) => 4400 * math.sqrt(fcu);
+export 'concrete_modulus.dart'
+    show ecMpaFromCode, ecFor, kEcBasis, kEcBasisEn, kEcBasisAr;
 
-/// Where the number came from, for any line that prints it.
-const String kEcSourceLine =
-    'E_c = 4400 sqrt(f_cu), N/mm2: ECP 203-2025 Eq [2-1], '
-    'p.2-23, with f_cu the cube strength of cl. 2-3-2-1';
-
-/// The source line for an E_c, in two states and never both.
+/// E_c in N/mm2, Eq [2-1], p.2-23 (PDF 51), cl. 2-3-3-1.
 ///
-/// A project may override the value - measured strength, lightweight concrete -
-/// and then the number is not this clause's, and a line that printed the clause
-/// beside it would be a citation for a number the clause did not produce. So
-/// the line says which one it is, and it is never "ECP 203-2025" and "the
-/// project's own" in the same sentence.
+/// The same function as [ecMpaFromCode], under the name the slab deflection
+/// was written against. A caller that needs the basis or the measured override
+/// takes them from `concrete_modulus.dart` directly.
+double ecMpa(double fcu) => ecMpaFromCode(fcu: fcu);
+
+/// The citation for E_c, in the screen's language, unless the value was
+/// measured for this project - in which case the clause is not its source and
+/// the line says so.
 String ecSourceLine({required bool overridden}) => overridden
-    ? 'E_c is the project\'s own value: it overrides Eq [2-1] and is not '
-          'that clause\'s number'
-    : kEcSourceLine;
+    ? 'E_c is the project\'s own value: it overrides Eq [2-1] and is not that '
+          'clause\'s number'
+    : kEcBasis;
