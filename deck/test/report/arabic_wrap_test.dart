@@ -43,4 +43,20 @@ void main() {
           reason: 'a line came out unshaped: $l');
     }
   });
+
+  test('the same sentence at two widths, and neither one cuts a word', () {
+    const String sentence =
+        'التسليح السفلي المطلوب As+ في الاتجاه القصير 549 mm²/m لكل متر عرض';
+    for (final double w in <double>[180, 420]) {
+      final List<String> lines =
+          wrapArabic(sentence, maxWidth: w, widthOf: width, shape: false);
+      for (final String l in lines) {
+        expect(sentence.contains(l), isTrue, reason: 'a line is not a slice: $l');
+        expect(l.contains('549') == l.contains('mm²/m'), isTrue,
+            reason: 'the number and its unit split at width $w: $l');
+      }
+      expect(lines.join(' ').replaceAll(' ', ''), sentence.replaceAll(' ', ''),
+          reason: 'a word went missing at width $w');
+    }
+  });
 }
