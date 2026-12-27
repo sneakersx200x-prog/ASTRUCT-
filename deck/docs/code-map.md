@@ -119,3 +119,10 @@ the clause gives one formula and the sheet carries the f_cu it was applied at.
   `page-chapter`, the PDF offset moves at every chapter, and a flat offset sends
   you to a different chapter's page with the right-looking number on it. Open the
   page and check its footer before citing anything on it.
+
+* **Search a code from its contents, not its pages.** The contents of chapter 2
+  lists "معاير المرونة" — and the page it points at (5-2, PDF 33) is the
+  aggregate tables, because the entry is one item in a list of properties a
+  steel must satisfy, not a section about the modulus. The contents gets you to
+  the right neighbourhood in one line; the page still has to be opened to see
+  what the line meant.
