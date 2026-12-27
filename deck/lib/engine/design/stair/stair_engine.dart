@@ -11,6 +11,7 @@ import '../../input/tools/crack_width.dart' show ExposureSection;
 
 import '../../input/covers/cover_inputs.dart';
 import '../../input/tools/bar_spacing.dart';
+import '../../input/tools/k_limits.dart';
 
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
 /// number chooses the span-to-depth ratio: 30, 35, 40.
@@ -61,10 +62,20 @@ enum LandingSupport { notStated, beam, wall, slabOnly }
 /// its own hardcoded 0.0015 and so asked for 0.15% at f_cu = 35, where the page
 /// asks for 0.165%. A second copy of a clause is a second answer to it.
 double slabMinPct(double fcu, double fy) {
-  if (fy <= 240) return 0.0025;
-  if (fcu <= 30) return 0.0015;
-  if (fcu >= 40) return 0.0018;
-  return 0.0015 + (fcu - 30) / 10 * 0.0003;
+  // The same clause, the same function as every other slab in the app: a one
+  // millimetre strip of gross section carries the ratio times 1000, so dividing
+  // the per-metre value back by 1000 is the percentage.
+  //
+  // This copy read `fy <= 240 -> 0.25 %` and then fell through to the deformed
+  // floors, so a 280 grade - the code's other mild grade - was asked for
+  // 0.15 % where the page prints 0.25 %. It also ignored 0.6/f_y entirely.
+  final perMetre = minimumSlabSteelPerMeterMm2(
+    thicknessMm: 1,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  )!;
+  return perMetre / 1000;
 }
 
 class StairInput {

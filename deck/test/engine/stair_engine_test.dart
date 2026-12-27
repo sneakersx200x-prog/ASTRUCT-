@@ -197,6 +197,11 @@ void typesAndLd() {
     // schedule used to carry its own 0.0015 and asked for 0.15% at f_cu = 35,
     // where the page asks for 0.165%: this is the guard on that copy.
     expect(slabMinPct(25, 240), 0.0025);
+    // 280 is the code's other mild grade, and this copy used to fall through to
+    // the deformed floors above 240: it asked for 0.15 % where the page prints
+    // 0.25 %, which is 40 % less steel on a grade the clause sorts as mild.
+    expect(slabMinPct(25, 280), 0.0025);
+    expect(slabMinPct(25, 320), 0.0025);
     expect(slabMinPct(25, 400), 0.0015);
     expect(slabMinPct(30, 400), 0.0015);
     expect(slabMinPct(35, 400), closeTo(0.00165, 1e-9));
