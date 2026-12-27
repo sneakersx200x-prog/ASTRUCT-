@@ -118,9 +118,14 @@ void main() {
     // The scale is the composer's to choose, not the caller's to force: the
     // largest step of the ladder that fits the drawing area is the one a man
     // reads from furthest away.
+    // A1 at 1:50, because that is the biggest this plan prints: A2 at 1:50 fills
+    // more of its sheet but is the same drawing, and A3 - which paperFor picks -
+    // drops it to 1:100 and prints it half the size. The fill is the paper's
+    // business; the size is the workshop's.
+    const paper = SheetPaper.a1;
     final probe = SheetComposer(
       frame: SheetFrame(
-        paper: SheetPaper.a1,
+        paper: paper,
         title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
         number: 'S-03',
         scale: 'as noted',
@@ -131,7 +136,7 @@ void main() {
     expect(chosen, isNotNull, reason: 'the plan fits an A1 at some scale');
     final composer = SheetComposer(
       frame: SheetFrame(
-        paper: SheetPaper.a1,
+        paper: paper,
         title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
         number: 'S-03',
         scale: 'as noted',
