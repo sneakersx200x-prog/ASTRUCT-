@@ -15,8 +15,7 @@ baseline has that the tree does not, and exits 1 when either is non-empty:
     python3 deck/tool/arabic_baseline.py --check
 
 It writes:
-    deck/test/l10n/arabic_baseline.txt         lib/, outside the dictionary
-    deck/test/l10n/engine_arabic_baseline.txt  lib/engine/, outside the dictionary
+    deck/test/l10n/engine_arabic_baseline.txt  lib/engine, which carries no Arabic
 """
 import os
 import re
@@ -57,10 +56,7 @@ def write(rel_out, rows):
 
 
 BASELINES = [
-    ('test/l10n/arabic_baseline.txt',
-     'lib', ['l10n/l10n.dart', 'lib/wall_guide.dart', 'lib/report/doc_l10n.dart']),
-    ('test/l10n/engine_arabic_baseline.txt',
-     'lib/engine', []),
+    ('test/l10n/engine_arabic_baseline.txt', 'lib/engine', []),
 ]
 
 
@@ -101,8 +97,6 @@ def check():
 def main():
     if '--check' in sys.argv[1:]:
         return check()
-    write('test/l10n/arabic_baseline.txt',
-          collect('lib', ['l10n/l10n.dart', 'lib/wall_guide.dart', 'lib/report/doc_l10n.dart']))
     write('test/l10n/engine_arabic_baseline.txt',
           collect('lib/engine', []))
     return 0
