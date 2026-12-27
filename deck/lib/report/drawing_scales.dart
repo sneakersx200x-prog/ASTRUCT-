@@ -83,3 +83,33 @@ const double kWallPad = 30.0;
 /// Above and below the punching plan, each side: keeps its dimension off the
 /// perimeter.
 const double kPunchPad = 22.0;
+
+// ---------------------------------------------------------------------------
+// The page, in points.
+//
+// One place, for the same reason as the floors above: the flow's limit is
+// `page - top - bottom - fixed`, so a page that is 841.89 in one writer and
+// something else in another gives two limits for one sheet, and the sheet that
+// fits on one branch overflows on the other. Measured, not chosen.
+// ---------------------------------------------------------------------------
+
+/// A4, portrait: 210 x 297 mm.
+const double kPageWidthPt = 595.276;
+const double kPageHeightPt = 841.89;
+
+/// The margin above the title block and below the footer, in points.
+const double kTopMarginPt = 32.0;
+const double kBottomMarginPt = 26.0;
+
+/// The side margin: the title block, the tables and the drawing all stop here.
+const double kSideMarginPt = 38.0;
+
+/// The height the pinned footer keeps clear at the foot of every sheet.
+const double kFooterReservePt = 56.0;
+
+/// The height a sheet has for its flow, once the page and the margins are
+/// taken: what is left is the sheet's own title block, meta strip, caption and
+/// drawing floor, which differ from sheet to sheet and are subtracted where
+/// they are known.
+const double kPageFlowPt =
+    kPageHeightPt - kTopMarginPt - kBottomMarginPt;

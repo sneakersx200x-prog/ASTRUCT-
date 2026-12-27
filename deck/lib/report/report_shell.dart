@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'identity.dart';
 import 'arabic_shape.dart';
 import 'doc_l10n.dart';
+import 'drawing_scales.dart';
 import 'report_fonts.dart';
 
 /// The parts every report sheet shares: the page box, the title block, the
@@ -57,18 +58,18 @@ class ReportShell {
   static const band = PdfColor.fromInt(0xFFF2F4F6);
 
   /// The page's bottom margin, in points from the page edge.
-  static const bottomMargin = 26.0;
+  static const bottomMargin = kBottomMarginPt;
 
   /// Height the pinned footer occupies, kept clear at the end of the flow.
-  static const footerReserve = 56.0;
+  static const footerReserve = kFooterReservePt;
 
   /// Where the pinned footer's bottom edge sits, in points from the page bottom.
   static const footerBottomY = bottomMargin;
 
-  static const pageWidth = 595.276;
-  static const pageHeight = 841.89;
-  static const topMargin = 32.0;
-  static const sideMargin = 38.0;
+  static const pageWidth = kPageWidthPt;
+  static const pageHeight = kPageHeightPt;
+  static const topMargin = kTopMarginPt;
+  static const sideMargin = kSideMarginPt;
 
   /// The sheet: flow at the top, the drawing taking what is left, the footer
   /// pinned to the bottom margin whatever the flow does.
