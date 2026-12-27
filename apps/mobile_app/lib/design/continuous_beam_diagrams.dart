@@ -60,7 +60,7 @@ class _ContinuousPainter extends CustomPainter {
     supports.add(acc);
 
     // ---- load panel -------------------------------------------------------
-    _label(canvas, 'LOAD  kN/m', Offset(2, loadTop - 13), ink.dim);
+    _label(canvas, tr('LOAD  kN/m'), Offset(2, loadTop - 13), ink.dim);
     final loadBase = loadTop + panelH - 18;
     final maxW = r.spans.map((s) => s.wKnm).fold(0.0, math.max);
     final arrowH = panelH * 0.55;
@@ -153,7 +153,7 @@ class _ContinuousPainter extends CustomPainter {
     }
 
     // ---- shear panel ------------------------------------------------------
-    _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 13), ink.dim);
+    _label(canvas, tr('SHEAR  kN'), Offset(2, shearTop - 13), ink.dim);
     final vMax = math.max(
       1e-9,
       r.reactions.map((e) => e.abs()).fold(0.0, math.max),
@@ -177,7 +177,7 @@ class _ContinuousPainter extends CustomPainter {
     );
 
     // ---- moment panel -----------------------------------------------------
-    _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 13), ink.dim);
+    _label(canvas, tr('MOMENT  kN.m'), Offset(2, momentTop - 13), ink.dim);
     final mMax = math.max(1e-9, r.designMoment);
     final momentAxis = momentTop + panelH * 0.42;
     final mScale = (panelH * 0.36) / mMax;
@@ -289,7 +289,16 @@ class _ContinuousPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(color: colour, fontSize: size),
+        // Named, not left to the engine's default: a painter with no family
+        // draws in whatever the platform picks, and in a test that is the
+        // fallback face, which paints one solid box per glyph. Every span,
+        // load and moment label on the diagram was a grey block because of it.
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['IBMPlexSansArabic', 'NotoSansArabic'],
+          color: colour,
+          fontSize: size,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -376,7 +385,10 @@ class BeamDiagramCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
+                trf('{0} × {1} mm', [
+                  widthMm.toStringAsFixed(0),
+                  depthMm.toStringAsFixed(0),
+                ]),
                 style: TextStyle(color: context.palette.muted, fontSize: 11),
               ),
             ],
