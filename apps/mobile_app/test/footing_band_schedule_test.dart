@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/dxf/footing_dxf.dart';
 import 'package:astruct/footing_engine.dart';
+import 'footing_fixture.dart' show hisFootings;
 
 // The engine test proves the arithmetic of Eq [6-59]; this one proves the
 // artefact. A band steel that is computed and never printed is a number nobody

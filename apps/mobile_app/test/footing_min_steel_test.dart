@@ -12,6 +12,7 @@
 // the f_cu ramp. The tests below are the clause's own percentages.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_engine.dart';
+import 'footing_fixture.dart' show hisFootings;
 
 void main() {
   /// The minimum percentage the engine asks, over the thickness it adopted.
