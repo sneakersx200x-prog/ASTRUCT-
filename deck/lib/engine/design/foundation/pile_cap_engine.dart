@@ -410,21 +410,56 @@ class PileCapDesign {
     bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
     bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
 
-    // Cracking, his C180 to C189.
-    asPerMetre = asProvidedX / (i.widthMm / 1000);
+    // Cracking, his C180 to C189, in both directions.
+    //
+    // This block computed X and only X. A cap whose Y moment governs passed the
+    // crack row on a direction nobody had looked at, which is the same failure
+    // as a refusal that becomes a missing row: the answer is present and it is
+    // about the wrong thing. Each direction takes its own spread and its own
+    // service moment - the X bars are spread across the width and run the
+    // length, the Y bars the other way round - and the row carries both, so the
+    // one that governs can be named.
     aCef =
         1000 *
         math.min(
           2.5 * (i.coverMm + i.bottomBarMm / 2),
           (i.thicknessMm - i.coverMm) / 3,
         );
+    double crackRatioOf({
+      required double asProvidedMm2,
+      required double spreadMm,
+      required double momentKNm,
+    }) {
+      final perMetre = asProvidedMm2 / (spreadMm / 1000);
+      final rho = perMetre / aCef;
+      final sRmI = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rho;
+      final ms = momentKNm / 1.4;
+      final fsI = ms * 1e6 / (asProvidedMm2 * 0.9 * flexureDepth);
+      final wkI = 1.7 * sRmI * (fsI / 200000);
+      return wkI / i.exposureWmaxMm;
+    }
+
+    asPerMetre = asProvidedX / (i.widthMm / 1000);
     rhoR = asPerMetre / aCef;
     sRm = 50 + 0.25 * 0.8 * 0.5 * i.bottomBarMm / rhoR;
     momentService = momentX / 1.4;
     fs = momentService * 1e6 / (asProvidedX * 0.9 * flexureDepth);
     epsSm = fs / 200000;
     wk = 1.7 * sRm * epsSm;
-    crackRatio = wk / i.exposureWmaxMm;
+    crackRatioX = crackRatioOf(
+      asProvidedMm2: asProvidedX,
+      spreadMm: i.widthMm,
+      momentKNm: momentX,
+    );
+    crackRatioY = crackRatioOf(
+      asProvidedMm2: asProvidedY,
+      spreadMm: i.lengthMm,
+      momentKNm: momentY,
+    );
+    crackRatio = math.max(crackRatioX, crackRatioY);
+    // Which direction the row is about, so a refusal can name it.
+    crackGovernsY = crackRatioY > crackRatioX;
+    crackGoverns = crackGovernsY ? 'Y' : 'X';
 
     // Strut and tie, his C150 to C156: geometry and statics only.
     strutArmX = math.max(
@@ -590,6 +625,13 @@ class PileCapDesign {
   /// can place a bar at; [tryFrom] widens the bar until this holds.
   late final bool bottomMatClearOkX, bottomMatClearOkY;
   bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
+
+  /// The crack ratio in each direction, and which of them governs. Both are
+  /// carried because the row that refuses has to say which direction it refused
+  /// on: a single number is the same answer for two different checks.
+  late final double crackRatioX, crackRatioY;
+  late final bool crackGovernsY;
+  late final String crackGoverns;
 
   late final double asPerMetre,
       aCef,
