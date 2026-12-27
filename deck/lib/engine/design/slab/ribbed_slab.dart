@@ -27,6 +27,7 @@
 import 'dart:math' as math;
 
 import '../../input/tools/development_length.dart';
+import '../../input/tools/k_limits.dart';
 import './slab_engine.dart';
 import '../../input/tools/slab_ribbed_two_way_tables.dart';
 
@@ -841,13 +842,18 @@ RibSteel? ribSteelFor({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final mRib = momentKNmPerM * ribSpacingM;
-  // The four-term floor of 6-2-1-2-3, on the gross rib section b·t.
-  final asMin = [
-    0.6 * ribWidthMm * depthMm / fy,
-    0.0015 * ribWidthMm * depthMm,
-    0.6 * ribWidthMm * depthMm / fy,
-    rhoSFor(fy, fcu) * ribWidthMm * depthMm,
-  ].reduce((a, b) => a > b ? a : b);
+  // The floor of 6-2-1-2-3, on the gross rib section b·t, from the one function
+  // that holds the clause. It returns mm² per metre of width; the rib is b wide,
+  // so the same ratio on b·t is that value over 1000 times b.
+  final asMin =
+      minimumSlabSteelPerMeterMm2(
+        thicknessMm: depthMm,
+        fy: fy,
+        fcu: fcu,
+        steelClass: slabSteelClassForFy(fy),
+      )! /
+      1000 *
+      ribWidthMm;
   final asFlex = flexureAs(mRib, d, fcd, fyd, b: ribWidthMm);
   final over = asFlex.isInfinite || asFlex.isNaN;
   return RibSteel(
