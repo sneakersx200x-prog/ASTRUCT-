@@ -605,7 +605,17 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // checked, on a beam where the support moment governs.
         final saggingOk = r.muLimBottom >= mu;
         final hoggingOk = r.muLimTop >= asNeg;
-        if (saggingOk && hoggingOk && spacing >= minBuildableSpacingMm) {
+        // The maximum steel a section may carry, as a share of its gross
+        // section. The minimum was enforced by construction - the areas are
+        // chosen as max(required, minimum) - and the maximum was enforced
+        // nowhere at all: a section small enough to need more steel than the
+        // code allows was accepted, and the only thing standing between it and
+        // a printed design was the flexure limit.
+        final steelRatio =
+            (r.asPos + (r.asNegLeft > r.asNegRight ? r.asNegLeft : r.asNegRight)) /
+                (w * depth);
+        final steelOk = r.steelFinite && steelRatio <= 0.04;
+        if (saggingOk && hoggingOk && steelOk && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
       }
@@ -843,6 +853,8 @@ final _dummy = BeamResult(
   0, // asNegRight
   0, // muLimTop
   0, // muLimBottom
+  0, // muTop
+  0, // muBottom
   0, // q
   0, // qcu
   '', // qBoundary

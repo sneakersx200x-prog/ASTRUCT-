@@ -369,7 +369,11 @@ BeamLineDesign? designBeamLineWithLoads(
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
     d = designBeamLine(r, usedInputs);
-    if (d.depthMm <= 0) break;
+    // No section is a refusal, not a design with a zero in it. Returning the
+    // object let any caller read an area and a spacing off a beam that has no
+    // depth, and the four other refusals in this function already return null,
+    // so every caller has a null path it already handles.
+    if (d.depthMm <= 0) return null;
     depthMm = d.depthMm;
     // His AB: concrete weight of the web below the slab.
     self =
