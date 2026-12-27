@@ -555,18 +555,42 @@ class _SlabSection {
       // The cover, under the left break beside its own dimension: inside the
       // band there is no room - 180 mm of slab at 1:20 is five points - and a
       // label printed inside it landed on the bars.
-      // Inside the band, over the hatching, on a white patch: below the band
-      // there is the dimension line, and the words sat on it.
+      // The cover, outside the band and joined to the gap it measures: inside
+      // the band the words sat on the hatching and over a bar, which read as a
+      // cover taken to that bar rather than to the face of the concrete.
       pw.Positioned(
-        left: m.x0 + 12,
-        top: _top(m.y0, height) - 10,
+        left: m.x0 + 6,
+        top: height - yBottom,
         child: pw.Container(
-          color: PdfColors.white,
-          padding: const pw.EdgeInsets.symmetric(horizontal: 1),
-          child: _label(
-            '${docTr(lang, 'cover')} ${cover.toStringAsFixed(0)}',
-            small,
-          ),
+          width: 0.5,
+          height: (yBottom - m.y0) + 14,
+          color: DrawingPalette.ink,
+        ),
+      ),
+      pw.Positioned(
+        left: m.x0 + 6,
+        top: height - yBottom - 0.5,
+        child: pw.Container(
+          width: 6,
+          height: 0.5,
+          color: DrawingPalette.ink,
+        ),
+      ),
+      pw.Positioned(
+        left: m.x0 + 6,
+        top: _top(m.y0, height) - 0.5,
+        child: pw.Container(
+          width: 9,
+          height: 0.5,
+          color: DrawingPalette.ink,
+        ),
+      ),
+      pw.Positioned(
+        left: m.x0 + 2,
+        top: _top(m.y0, height) + 14,
+        child: _label(
+          '${docTr(lang, 'cover')} ${cover.toStringAsFixed(0)}',
+          small,
         ),
       ),
       // Each mark sits on the side of the band its steel is on - bottom steel
@@ -619,7 +643,7 @@ class _SlabSection {
       if (DocLang.isArabic(lang))
         pw.Positioned(
           left: m.x0 + 2,
-          top: _top(m.dimY, height) + 36,
+          top: _top(m.dimY, height) + 40,
           child: pw.Text('1:${_scaleDenominator.toStringAsFixed(0)}',
               style: f.t(6, color: ReportShell.muted)),
         ),
