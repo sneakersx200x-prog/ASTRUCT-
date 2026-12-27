@@ -269,7 +269,8 @@ class ReportShell {
     /// The paper this sheet is printed on. A4 unless the sheet asks for
     /// another size: the page box is a parameter, not a fact about the
     /// drawing, and a drawing that has to prove it survives a bigger sheet
-    /// cannot do it through a constant.
+    /// cannot do it through a constant. A sheet of views passes
+    /// [viewSheetPaper]; a sheet of tables keeps the default.
     PdfPageFormat? paper,
   }) => _fixedPage(
     f: f,
@@ -390,23 +391,19 @@ class ReportShell {
                 sheetCount: sheetCount,
               ),
             ) +
-            5 +
-            heightOf(metaStrip(f, lang, meta)) +
-            6 +
             4 +
-            heightOf(
-              paragraph(
-                ctx,
-                lang,
-                _cap(note),
-                _style(f, lang, 6.4, color: muted),
-                maxWidth: paperW - sideMargin * 2,
-              ),
-            ) +
+            heightOf(metaStrip(f, lang, meta)) +
+            4 +
+            // The caption is not a fixed cost any more: it sits in the footer's
+            // reserve at the foot of the sheet, beside the line that already
+            // lives there, instead of taking a band out of the drawing's room.
+            // Twenty-one points is the whole difference between the Arabic slab
+            // sheet printing its drawing at 150 pt and refusing to print it at
+            // all, and the caption was 13.5 of them.
             footerReserve +
             (showDrawing
                 ? heightOf(heading(f, lang, 'DRAWING')) +
-                      2 +
+                      1 +
                       _drawingFloor(
                         showDrawing,
                         minDrawingHeight,
@@ -433,9 +430,9 @@ class ReportShell {
                     sheetNumber: sheetNumber,
                     sheetCount: sheetCount,
                   ),
-                  pw.SizedBox(height: 5),
+                  pw.SizedBox(height: 3),
                   metaStrip(f, lang, meta),
-                  pw.SizedBox(height: 6),
+                  pw.SizedBox(height: 3),
                   // The flow is one item, so it is laid out whole and its own
                   // height is known before the page is painted. A table that
                   // does not fit used to be cut here in silence: the column
@@ -461,7 +458,7 @@ class ReportShell {
                   pw.SizedBox(height: 4),
                   if (showDrawing) ...[
                     heading(f, lang, 'DRAWING'),
-                    pw.SizedBox(height: 2),
+                    pw.SizedBox(height: 1),
                     pw.Expanded(
                       child: pw.LayoutBuilder(
                         builder: (ctx, box) {
@@ -494,10 +491,22 @@ class ReportShell {
                     ),
                   ] else
                     pw.Spacer(),
-                  // The caption is the last thing on the sheet and the smallest:
-                  // every point it takes comes straight out of the drawing above
-                  // it, so it is set at the smallest size that still reads.
-                  (measure == null
+                  pw.SizedBox(height: footerReserve),
+                ],
+              ),
+            ),
+            // The caption and the footer share the reserve at the foot: the
+            // caption is a note about the sheet, and a note at the foot of a
+            // sheet is where a reader looks for it. It is not a band taken out
+            // of the drawing's room.
+            pw.Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  measure == null
                       ? paragraph(
                           ctx,
                           lang,
@@ -517,17 +526,28 @@ class ReportShell {
                             _style(f, lang, 6.4, color: muted),
                             maxWidth: paperW - sideMargin * 2,
                           ),
-                        )),
-                  pw.SizedBox(height: footerReserve),
+                        ),
+                  footer(f, lang),
                 ],
               ),
             ),
-            pw.Positioned(left: 0, right: 0, bottom: 0, child: footer(f, lang)),
           ],
         );
       },
     );
   }
+
+  /// The room a drawing needs on a sheet, in points, as a floor.
+  ///
+  /// One number, in one place, used by the sheet that draws and compared by the
+  /// test that reads it - the pattern the stair sheet's title block follows and
+  /// the pattern the floor itself taught. It was 150 on `deck-main`, came down
+  /// to 112 here the first time a sheet did not fit, and went back to 150 when
+  /// the sheet was made to fit instead: lowering it hides the overflow and
+  /// shrinks the drawing at the same time, and the two faults point the same
+  /// way. A sheet that cannot give its drawing this much needs another scale or
+  /// another page, not a smaller floor.
+  static const double kMinDrawingHeightPt = 150;
 
   /// The height a drawing needs, and a refusal to guess it.
   ///
@@ -593,7 +613,11 @@ class ReportShell {
           ),
         ],
       ),
-      pw.SizedBox(height: 5),
+      // The title block's own air, not its words: three gaps came down by six
+      // points between them, which is the rest of the twenty-one the Arabic
+      // slab sheet was short. Nothing the block says was removed to find it -
+      // a smaller title block is a decision, a shorter one is a fault.
+      pw.SizedBox(height: 3),
       pw.Text(_s(lang, 'Project'), style: _style(f, lang, 6.6, color: muted)),
       pw.SizedBox(height: 1),
       // A project name in Arabic is shaped and set in the Arabic face: the
@@ -623,9 +647,8 @@ class ReportShell {
             style: _style(f, lang, 7.2, color: muted),
           ),
         ),
-      pw.SizedBox(height: 5),
-      pw.Container(height: 0.8, color: ink),
       pw.SizedBox(height: 3),
+      pw.Container(height: 0.8, color: ink),
       pw.Row(
         children: [
           // The label is translated and the value is appended as it is: a
@@ -699,6 +722,18 @@ class ReportShell {
       ),
     ),
   );
+
+  /// The paper a sheet of views prints on.
+  ///
+  /// A sheet of drawings at real scales needs paper that holds them: a 5040 mm
+  /// stair run is 168 mm wide at 1:30 and 252 mm at 1:20, and A4's 183 mm of
+  /// drawing space takes neither at a scale anyone can read. The same sheet
+  /// printed on A4 came out as two pages and then, to fit one, dropped its
+  /// views to 1:75 - a drawing that fits the paper by being wrong about its
+  /// scale. A sheet of tables and text is the opposite: it is read at a desk
+  /// and paginated by rows, so A4 is right for it. The default stays A4; a
+  /// sheet of views asks for this.
+  static PdfPageFormat get viewSheetPaper => PdfPageFormat.a3.landscape;
 
   static pw.Widget heading(ReportFonts f, String lang, String text) => _dir(
     lang,
@@ -834,8 +869,18 @@ class ReportShell {
           align: arabic ? pw.TextAlign.right : null,
         ),
       ),
+      // The tag is its own column, with a width of its own.
+      //
+      // A badge that is only as wide as its text competes with the source
+      // beside it: on a rebar row with a long source the badge printed on top
+      // of it. The row's widths are fixed, and a row whose children add up to
+      // more than the page is not wrapped by the pdf writer - it is painted
+      // over. A fixed column makes the source's `Expanded` shrink and wrap
+      // instead, which is the behaviour the rest of the row already relies on.
       if (tag.isNotEmpty)
-        pw.Container(
+        pw.SizedBox(
+          width: 66,
+          child: pw.Container(
           padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 0.6),
           decoration: pw.BoxDecoration(
             border: pw.Border.all(color: rule, width: 0.5),
@@ -845,7 +890,9 @@ class ReportShell {
             lang,
             _s(lang, tag),
             _style(f, lang, 6.2, weight: pw.FontWeight.bold, color: muted),
+            align: pw.TextAlign.center,
           ),
+        ),
         ),
     ];
     final built = pw.Padding(

@@ -234,7 +234,7 @@ class SlabReport {
       documentTitle: d.title,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
-      minDrawingHeight: 150,
+      minDrawingHeight: ReportShell.kMinDrawingHeightPt,
       paper: paper,
     );
   }

@@ -55,6 +55,7 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('astruct-gate');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/ar.pdf')..writeAsBytesSync(bytes);
+    File('/downloads/slab-ar.pdf').writeAsBytesSync(bytes);
 
     final which = Process.runSync('sh', ['-c', 'command -v pdftotext || true']);
     final tool = (which.stdout as String).trim();

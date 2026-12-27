@@ -743,6 +743,63 @@ class _Bounds {
 }
 
 
+/// The height the title block takes off the sheet, in points of paper.
+///
+/// One number, in one place, used by the layout and read by the test - the same
+/// pattern as `minDrawingHeight`, and for the same reason. The floor was 150
+/// and came down to 112 the first time a sheet did not fit; this will face the
+/// same pressure the first time a sheet does not fit with it. A title block is
+/// not a thing to shrink to make a drawing fit: the fields it carries are what
+/// makes the sheet a shop drawing. Shrinking it is a decision, taken once,
+/// with the fields still on it.
+const double kTitleBlockPt = 80;
+
+/// The fields a shop drawing's title block carries. Not decoration: a sheet
+/// with no project name, sheet number, scale, date or `n of N` is a sheet
+/// nobody can file, and the field that goes missing is always the one nobody
+/// tests. The test holds every one of them, so the block can get smaller but
+/// cannot get emptier.
+const List<String> kTitleBlockFields = <String>[
+  'PROJECT',
+  'SHEET',
+  'SCALE',
+  'DATE',
+  'OF',
+];
+
+/// What the title block says. Passed in, never generated inside the painter:
+/// a date the painter reads from the clock is a date no test can hold.
+class SheetTitle {
+  const SheetTitle({
+    required this.project,
+    required this.sheetNumber,
+    required this.of,
+    required this.date,
+    required this.scales,
+  });
+
+  final String project, sheetNumber, of, date, scales;
+
+  /// The block's five lines, by field. The order is [kTitleBlockFields].
+  Map<String, String> get fields => <String, String>{
+    'PROJECT': project,
+    'SHEET': sheetNumber,
+    'SCALE': scales,
+    'DATE': date,
+    'OF': of,
+  };
+
+  /// A field the block is missing, or null when it carries them all. The test
+  /// asks this, so a smaller block is still a complete one.
+  String? get missingField {
+    for (final String k in kTitleBlockFields) {
+      final String v = fields[k] ?? '';
+      if (v.trim().isEmpty) return k;
+    }
+    return null;
+  }
+}
+
 /// The five views composed on one sheet: the rows of [kStairSheetRows], each
 /// view at its printed scale, placed by the extent its own geometry gives it.
 ///
@@ -753,12 +810,19 @@ class StairSheetPainter extends CustomPainter {
   StairSheetPainter({
     required this.sheets,
     required this.t,
+    required this.title,
     this.labelStyle,
     this.marginMm = 10,
     this.gapMm = 6,
   });
 
   final StairSheets sheets;
+  final SheetTitle title;
+
+  /// The height the title block takes, in paper millimetres, from the one
+  /// constant. The test compares this to `kTitleBlockPt` so the two cannot
+  /// drift apart.
+  double get titleBlockMm => DrawingScale.mmOfPt(kTitleBlockPt);
   final AppTokens t;
   final TextStyle? labelStyle;
   final double marginMm, gapMm;
@@ -768,17 +832,24 @@ class StairSheetPainter extends CustomPainter {
 
   /// Where each view sits and how big it is on the paper, in paper millimetres.
   /// Exposed because the test that checks the packing reads the same numbers.
-  List<StairSheetCell> layout(double paperWidthMm) {
+  List<StairSheetCell> layout(
+    double paperWidthMm, {
+    double paperHeightMm = DrawingScale.a3HeightMm,
+  }) {
     final Map<String, StairView> byTitle = <String, StairView>{
       for (final StairView v in sheets.all) v.title: v,
     };
     final List<StairSheetCell> cells = <StairSheetCell>[];
+    // The block is at the foot of the sheet and the views are packed above it:
+    // the title block comes out of the same paper the drawings are on, so it is
+    // reserved before the rows are placed, not drawn over them afterwards.
+    final double footMm = paperHeightMm - marginMm - titleBlockMm - gapMm;
     double y = marginMm;
     for (final List<String> row in kStairSheetRows) {
       double x = marginMm;
       double rowH = 0;
-      for (final String title in row) {
-        final StairView? found = byTitle[title];
+      for (final String name in row) {
+        final StairView? found = byTitle[name];
         if (found == null) continue;
         final StairView v = found;
         final PaperScale scale = stairSheetScale(v);
@@ -797,6 +868,21 @@ class StairSheetPainter extends CustomPainter {
         rowH = h > rowH ? h : rowH;
       }
       y += rowH + gapMm;
+    }
+    // A sheet whose rows do not clear the title block is not a sheet with a
+    // smaller title block: it is a sheet that needs another scale or another
+    // page, and it says so here instead of printing a drawing over its own
+    // title block.
+    final double lowest = cells.isEmpty
+        ? marginMm
+        : cells.map((StairSheetCell c) => c.bottomMm).reduce(math.max);
+    if (lowest > footMm + 1e-6) {
+      throw StateError(
+        'the stair sheet does not fit: the views reach '
+        '${lowest.toStringAsFixed(1)} mm and the title block starts at '
+        '${footMm.toStringAsFixed(1)} mm - '
+        '${(lowest - footMm).toStringAsFixed(1)} mm short',
+      );
     }
     return cells;
   }
@@ -915,6 +1001,85 @@ class StairSheetPainter extends CustomPainter {
         frameMarginMm: 0,
       ).paint(canvas, Size(pw, ph));
       canvas.restore();
+    }
+    _titleBlock(canvas, sheet, size);
+  }
+
+  /// The title block: a ruled box at the foot of the sheet, its fields on one
+  /// row each, drawn with the same paper scale as everything else so its text
+  /// is a millimetre size and not a screen size.
+  void _titleBlock(Canvas canvas, DrawingScale sheet, Size size) {
+    final double wMm = DrawingScale.a3WidthMm - 2 * marginMm;
+    final double x = sheet.px(marginMm);
+    final double y = sheet.px(DrawingScale.a3HeightMm - marginMm - titleBlockMm);
+    final double w = sheet.px(wMm);
+    final double h = sheet.px(titleBlockMm);
+    final AppTokens ink = this.ink;
+    final Paint rule = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = sheet.strokePx(SheetPen.outline)
+      ..color = ink.text;
+    canvas.drawRect(Rect.fromLTWH(x, y, w, h), rule);
+
+    // The block is a table: a label column and a value column, one row per
+    // field, in the order the fields are declared.
+    final Map<String, String> fields = title.fields;
+    final List<String> keys = kTitleBlockFields;
+    final double rowH = h / keys.length;
+    final double labelW = w * 0.18;
+    final double textPx = sheet.textPx(DrawingScale.minTextMm);
+    for (var i = 0; i < keys.length; i++) {
+      final double rowY = y + i * rowH;
+      if (i > 0) {
+        canvas.drawLine(
+          Offset(x, rowY),
+          Offset(x + w, rowY),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = sheet.strokePx(SheetPen.dim)
+            ..color = ink.muted,
+        );
+      }
+      drawText(
+        canvas,
+        keys[i],
+        Offset(x + sheet.px(2), rowY + rowH - sheet.px(1.2)),
+        TextStyle(
+          fontSize: textPx * 0.8,
+          fontWeight: FontWeight.w700,
+          color: ink.muted,
+          fontFamily: labelStyle?.fontFamily,
+        ),
+        align: Alignment.bottomLeft,
+        maxWidth: labelW,
+      );
+      final String value = fields[keys[i]] ?? '';
+      drawText(
+        canvas,
+        value,
+        Offset(x + labelW + sheet.px(2), rowY + rowH - sheet.px(1.2)),
+        TextStyle(
+          fontSize: textPx,
+          fontWeight: FontWeight.w700,
+          color: ink.text,
+          fontFamily: labelStyle?.fontFamily,
+        ),
+        align: Alignment.bottomLeft,
+        maxWidth: w - labelW - sheet.px(4),
+      );
+    }
+    // The field the block would be missing, if any: written on the sheet as a
+    // gap rather than left looking complete.
+    final String? missing = title.missingField;
+    if (missing != null) {
+      drawText(
+        canvas,
+        'MISSING: $missing',
+        Offset(x + w - sheet.px(2), y - sheet.px(1)),
+        TextStyle(fontSize: textPx, fontWeight: FontWeight.w800, color: ink.text),
+        align: Alignment.bottomRight,
+        maxWidth: w,
+      );
     }
   }
 

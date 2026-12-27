@@ -128,6 +128,13 @@ void main() {
     final StairSheetPainter painter = StairSheetPainter(
       sheets: _sheets(),
       t: AppTokens.dark,
+      title: const SheetTitle(
+        project: 'ASTRUCT - sample',
+        sheetNumber: 'ST-01',
+        of: 'ST-01 of ST-01',
+        date: '2026-12-27',
+        scales: '1:30 / 1:10 / 1:5',
+      ),
     );
     final List<StairSheetCell> cells = painter.layout(DrawingScale.a3WidthMm);
     expect(cells.length, 5);
@@ -152,6 +159,13 @@ void main() {
     final StairSheetPainter painter = StairSheetPainter(
       sheets: _sheets(),
       t: AppTokens.dark,
+      title: const SheetTitle(
+        project: 'ASTRUCT - sample',
+        sheetNumber: 'ST-01',
+        of: 'ST-01 of ST-01',
+        date: '2026-12-27',
+        scales: '1:30 / 1:10 / 1:5',
+      ),
     );
     final double pxPerMm = DrawingScale.pxForMm(1);
     final List<StairSheetCell> cells = painter.layout(DrawingScale.a3WidthMm);
@@ -188,5 +202,62 @@ void main() {
             reason: '${c.view.title}: a label runs past the cell');
       }
     }
+  });
+
+  test('the title block is one number, and it is the one the sheet used', () {
+    // The floor that came down from 150 to 112 taught the pattern: one number,
+    // read by the layout, compared by the test. A title block that shrinks to
+    // make a sheet fit is the same move, so the number it shrinks from is here
+    // and the layout has to be using it.
+    final StairSheetPainter painter = StairSheetPainter(
+      sheets: _sheets(),
+      t: AppTokens.dark,
+      title: const SheetTitle(
+        project: 'ASTRUCT - sample',
+        sheetNumber: 'ST-01',
+        of: 'ST-01 of ST-01',
+        date: '2026-12-27',
+        scales: '1:30 / 1:10 / 1:5',
+      ),
+    );
+    expect(painter.titleBlockMm, DrawingScale.mmOfPt(kTitleBlockPt));
+    // 80 pt of paper, on a sheet whose views have 45.8 mm of room under them.
+    expect(painter.titleBlockMm, lessThanOrEqualTo(45.8));
+
+    // And the views are packed above it, not over it.
+    final List<StairSheetCell> cells = painter.layout(DrawingScale.a3WidthMm);
+    final double foot =
+        DrawingScale.a3HeightMm - 10 - painter.titleBlockMm;
+    for (final StairSheetCell c in cells) {
+      expect(c.bottomMm, lessThanOrEqualTo(foot + 1e-6), reason: c.view.title);
+    }
+  });
+
+  test('the title block carries every field, however small it gets', () {
+    // A smaller title block is a decision; an emptier one is a fault. The five
+    // fields are the ones a sheet is filed by, and each of them is held here -
+    // so dropping one to make room fails this test, whatever the sheet does.
+    const SheetTitle full = SheetTitle(
+      project: 'ASTRUCT - sample',
+      sheetNumber: 'ST-01',
+      of: 'ST-01 of ST-01',
+      date: '2026-12-27',
+      scales: '1:30 / 1:10 / 1:5',
+    );
+    expect(full.missingField, isNull);
+    expect(full.fields.keys.toList(), kTitleBlockFields);
+    for (final String k in kTitleBlockFields) {
+      expect(full.fields[k]!.trim(), isNotEmpty, reason: k);
+    }
+    // A block with a field left empty says which one, rather than looking
+    // complete on the paper.
+    const SheetTitle missing = SheetTitle(
+      project: 'ASTRUCT - sample',
+      sheetNumber: '  ',
+      of: 'ST-01 of ST-01',
+      date: '2026-12-27',
+      scales: '1:30 / 1:10 / 1:5',
+    );
+    expect(missing.missingField, 'SHEET');
   });
 }
