@@ -45,6 +45,33 @@ jobs:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
+      # The Actions tab lists a workflow from any branch, so a second workflow
+      # on deck-main would not show up as a new tab - it would just be there,
+      # reporting green on whatever it happens to run. The three below are the
+      # gates that mean something: analysis and tests, the APK, the goldens.
+      # Anything else on this branch is a check nobody agreed to.
+      - name: no unapproved workflow on deck-main
+        if: github.ref == 'refs/heads/deck-main'
+        working-directory: .
+        run: |
+          set -euo pipefail
+          approved='analyze.yml deck-apk.yml deck-goldens.yml'
+          found=$(ls .github/workflows/*.yml | xargs -n1 basename | sort)
+          extra=""
+          for f in $found; do
+            case " $approved " in
+              *" $f "*) ;;
+              *) extra="$extra $f" ;;
+            esac
+          done
+          if [ -n "$extra" ]; then
+            for f in $extra; do
+              echo "::error::workflow جديد على deck-main: $f — لو ده مقصود، ضيفه للقائمة في نفس الكوميت"
+            done
+            exit 1
+          fi
+          echo "workflows on deck-main: $found"
+
       - name: dependencies
         run: flutter pub get
       # Errors block. Warnings do not: the engine layer was carried over with
