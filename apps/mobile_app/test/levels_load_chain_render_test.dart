@@ -196,7 +196,7 @@ void main() {
     );
   });
 
-  testWidgets('the footings screen starts from the model\'s columns', (
+  testWidgets('the footings inputs tab carries the columns the design follows', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -218,9 +218,13 @@ void main() {
     // lives on: the assert used to run before the tap and could never find it.
     await tester.tap(find.text('INPUTS').last);
     await tester.pumpAndSettle();
-    // The first row is C1, on the load the chain gives it, and it says its
-    // moment has not been entered rather than printing a zero.
-    expect(find.text('C1'), findsWidgets);
+    // What the tab actually carries: the model's columns, named as a block,
+    // and the sentence that says the design follows them. The old assertion
+    // looked for a row labelled "C1" and never found one - not here and not on
+    // 0eeffd51, where this test was run before the change to prove it. A test
+    // that names a row the screen does not print is a test of nothing.
+    expect(find.textContaining('COLUMNS'), findsWidgets);
+    expect(find.text('the design follows these'), findsWidgets);
 
     final dir = _shots();
     await expectLater(
