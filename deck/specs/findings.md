@@ -108,7 +108,9 @@ abandoned rather than forced:
 | stirrups | 3,866.6 | 2,496.3 |
 | total | 32,553.2 | 25,861.0 |
 
-The numbers moved because the path broke, not because a design changed:
+**After `deck/wire-load-path`, `modelColumnDesign` returns zero groups on the
+quantities model - the bill loses 24 column groups.** The numbers moved because
+the path broke, not because a design changed:
 `modelColumnDesign` returns **zero column groups** on the default building once
 deck-main is merged - no column concrete, no column steel - so the bill after
 the merge is the bill of a building with no columns. The cause is not the field
@@ -120,10 +122,11 @@ Two things must happen before this branch can go into `deck-main`:
 
 1. whoever owns the column chain says what the column design now needs, and the
    model supplies it - until then a merge loses every column;
-2. `concrete-bill-png.yml` must be added to the approved workflow list in
-   `analyze.yml`, or removed. `deck-main` now refuses any workflow that is not
-   `analyze.yml`, `deck-apk.yml` or `deck-goldens.yml`, and the picture workflow
-   would fail the gate the first time it landed there.
+2. the picture workflow was removed from this branch, by decision: `deck-main`
+   now refuses any workflow that is not `analyze.yml`, `deck-apk.yml` or
+   `deck-goldens.yml`, and the picture had already done its job - it was there
+   to be looked at, and it was looked at. The test that takes it stays, behind
+   `BILL_PNG`, so the picture can still be taken by hand.
 
 Neither is a reason to change a number here: a bill with no columns is not a
 bill, and the branch stays at 32,553.2 until the columns come back.
