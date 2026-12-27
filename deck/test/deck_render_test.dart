@@ -93,4 +93,5 @@ void main() {
   testWidgets('desktop light ar', (WidgetTester t) async => shoot(t, 'deck_desktop_light_ar', arabic: true, dark: false));
   testWidgets('phone dark ar', (WidgetTester t) async => shoot(t, 'deck_phone_dark_ar', size: const Size(390, 844), arabic: true));
   testWidgets('phone dark en', (WidgetTester t) async => shoot(t, 'deck_phone_dark_en', size: const Size(390, 844)));
+  testWidgets('phone light ar', (WidgetTester t) async => shoot(t, 'deck_phone_light_ar', size: const Size(390, 844), arabic: true, dark: false));
 }
