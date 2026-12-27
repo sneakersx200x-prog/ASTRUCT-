@@ -12,6 +12,11 @@
 #   short clause with no numbered items, read on p.4-1.
 
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.6-26 at 900 dpi: 6-2-5-7 «قوى القص في البلاطات
+#   ذات الأعصاب» - the ribs carry the shear of clause 6-2-3-1, and a slab
+#   designed as a two-way (non-ribbed) slab takes its shear under 6-2-5-7. The
+#   guide quotes the sentence verbatim on the same page.
+6-2-5-7
 # verified - read on printed p.6-73 at 400 dpi: 6-7-3 gives the rigidity
 #   criterion K_r >= 0.50, and the adjacent spacing under the span limit as
 #   the other condition - either one makes the footing rigid. The engine

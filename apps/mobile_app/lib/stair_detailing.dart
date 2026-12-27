@@ -1304,7 +1304,7 @@ class StairDetailer {
     checks.add(_lapStaggerRow(base: base));
 
     // ---- Crack width -------------------------------------------------------
-    // cl. 4-3-3 (printed 4-66 to 4-70): w_k = beta s_rm eps_sm, with s_rm from
+    // cl. 4-3-3: w_k = beta s_rm eps_sm (Eq [4-83]), with s_rm from
     // Eq [4-84] and eps_sm from Eq [4-85]. Two inputs the module refuses to
     // invent: the exposure section of table 4-11 (p.4-68), which sets w_max, and
     // Ec, which is Eq [2-1] on p.2-23 - the code's own number, wired here
@@ -2479,7 +2479,8 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         'treated as a one-way member on its horizontal span at its waist '
         'section, which is this app\'s reading and not a clause.',
     source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
-        'and 4-63, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
+        'and 4-63, Eq [4-73] to Eq [4-76]; Eq [4-70] and Eq [4-71] for I_e '
+        'and M_cr; '
         'Ec from Eq [2-1] on printed 2-23',
   );
 }
@@ -2490,9 +2491,9 @@ StairCheck _crackWidthRow({
 }) {
   const name = 'Crack width';
   const source =
-      '4-3-3 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, '
-      'Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4-69) '
-      'for w_max; Ec from Eq [2-1] on 2-23';
+      'cl. 4-3-3: Eq [4-83] w_k, Eq [4-84] s_rm, Eq [4-85] eps_sm; '
+      'table 4-11 (old table 4-68) for the section, table 4-12 '
+      '(old table 4-69) for w_max; Ec from Eq [2-1] on printed 2-23';
   final section = base.exposureSection;
   if (section == null) {
     return const StairCheck(
