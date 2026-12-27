@@ -30,6 +30,12 @@ void main() {
     AppState.instance.project = AppState.instance.startProjectIfNone(
       'aggregate home',
     );
+    // The fire cover is read at a period, and a project with none gets 0: the
+    // cover card cannot claim a fire minimum it has no period for. These tests
+    // are about the two-hour row - the one where a siliceous slab asks 30 mm -
+    // so the period is set here once, instead of the number being asserted
+    // against a project that never named one.
+    AppState.instance.touch('cover', 'fireHours', 2);
   });
 
   tearDown(() async {
