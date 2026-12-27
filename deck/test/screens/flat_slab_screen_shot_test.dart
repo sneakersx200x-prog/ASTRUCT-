@@ -54,6 +54,7 @@ void main() {
   );
 
   for (final (name, size, tab) in const [
+    ('flat_slab_section', Size(430, 1200), 0),
     ('flat_slab_results', Size(430, 1200), 3),
     ('flat_slab_checks', Size(430, 1400), 4),
     ('flat_slab_desktop_checks', Size(1280, 1400), 4),

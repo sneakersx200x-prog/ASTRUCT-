@@ -5,6 +5,7 @@ import '../design/sheet_value.dart';
 import '../engine/design/slab/flat_slab.dart';
 import '../engine/input/text/l10n.dart';
 import '../engine/results/check.dart';
+import '../painters/flat_slab_section_painter.dart';
 import '../state/app_state.dart';
 import '../widgets/section_card.dart';
 
@@ -217,6 +218,16 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
       );
 
   List<Widget> _section() => [
+    SectionCard(
+      title: tr('SECTION'),
+      subtitle: tr('the two groups of top steel are drawn apart on purpose'),
+      child: FlatSlabSectionDrawing(
+        input: _input,
+        result: _result,
+        arabic: context.app.isAr,
+      ),
+    ),
+    const SizedBox(height: 12),
     SectionCard(
       title: tr('SECTION'),
       subtitle: tr('the panel, its columns and its drop panel'),
