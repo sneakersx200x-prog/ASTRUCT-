@@ -144,6 +144,10 @@ class CrashLog {
     } catch (_) {}
   }
 
+  /// Where the record is, or null when the app has no folder it can write to.
+  /// The screen that shows him the record needs the path as much as the lines.
+  static Future<String?> path() => _path();
+
   static Future<String?> _path() async {
     final override = overridePath;
     if (override != null) return override;

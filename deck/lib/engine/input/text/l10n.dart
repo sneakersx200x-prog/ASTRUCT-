@@ -4487,6 +4487,9 @@ const Map<String, String> _system = {
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The file could not be written.': 'الملف مااتكتبش.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  'Run the diagnostics check': 'شغّل فحص التشخيص',
+  'Running…': 'بيشتغل…',
+  'The check could not run': 'الفحص مشتغلش',
 };
 
 /// A visible string in the language the caller is showing.
