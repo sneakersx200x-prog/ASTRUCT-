@@ -23,6 +23,14 @@ const List<List<Object?>> kBuildCases = <List<Object?>>[
   // A release whose build is below the phone's is not an update, whatever its
   // version says: the build is the versionCode, and it only goes up.
   <Object?>['2.0.0', 5, '1.9.0', 41, false],
+  // The rule, as decided: an update exists when the versionCode is greater, or
+  // when it is equal and the name has moved forward. Android refuses a lower
+  // versionCode and installs an equal one, so a name that moved with the same
+  // code is still a release he has to be told about - otherwise the product
+  // stays called 0.1.1 on his phone while 1.0.0 is what is being sold.
+  <Object?>['1.0.1', 41, '1.0.0', 41, true],
+  // The same code and a name that moved backwards is a downgrade, not an update.
+  <Object?>['0.9.0', 41, '1.0.0', 41, false],
 ];
 
 void main() {

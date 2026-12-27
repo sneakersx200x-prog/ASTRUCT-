@@ -227,16 +227,18 @@ int compareVersions(String a, String b) {
 
 /// True when [latest] is a release the installed build does not have.
 ///
-/// The build number decides first, because it is the counter that only goes up:
-/// it is the same number Android holds as the versionCode, and Android itself
-/// refuses to install a file whose versionCode is not above the one on the
-/// phone. Two builds can be published under one version, and a phone on the
-/// earlier one has to be told.
+/// The rule, in one sentence: an update exists when the build number (the
+/// versionCode) is greater, or when it is equal and the version has moved
+/// forward. Android refuses to install a lower versionCode and installs an equal
+/// one, so a name that moved with the same code is still a release he has to be
+/// told about - without it the product stays called 0.1.1 on his phone while
+/// 1.0.0 is what is being sold.
 ///
-/// The version decides only when a build number is missing on either side. That
-/// is what keeps "1.0" and "1.0.0" from raising a notice about the release the
-/// phone already runs: compared as numbers with a missing part counted as zero,
-/// they are the same release.
+/// The build decides whenever the two differ. The version decides when they are
+/// equal, or when a build number is missing on either side; it compares as
+/// numbers with a missing part counted as zero, so "1.0" and "1.0.0" are one
+/// release and neither is newer - and a name that moved backwards with the same
+/// code is a downgrade, not an update.
 bool isNewerRelease(
   String latest,
   String installed, {
