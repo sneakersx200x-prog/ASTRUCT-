@@ -96,6 +96,51 @@ List<String> replacingStylesWithNoFace(String path, String src) {
   return out;
 }
 
+
+/// The widgets whose `style:` reaches text that inherits nothing.
+///
+/// `Text(style:)` merges with the DefaultTextStyle above it, so a style with no
+/// family still draws in the theme's face. These do not merge: a TextPainter is
+/// handed a style and has no ancestor, a RichText is drawn with the style it is
+/// given, and a DropdownButton hands its `style` to its items as a
+/// DefaultTextStyle, replacing theirs. A style with no family in any of them
+/// draws in the platform default - Roboto on a phone, one filled box per glyph
+/// in a golden. Found one at a time: the tab strip, then DrawingInk's level
+/// painter, then the joint picker on the free-truss screen.
+const _replacing = [
+  ('TextPainter(', 'style:'),
+  ('RichText(', 'style:'),
+  ('DropdownButton<', 'style:'),
+];
+
+/// Every site of a widget in [_replacing] handed a style with no face.
+List<String> sitesThatInheritNothing(String path, String src) {
+  final out = <String>[];
+  for (final (open, styleKey) in _replacing) {
+    for (final m in open.allMatches(src)) {
+      final block = _blockAt(src, m.start);
+      final style = RegExp('$styleKey\\s*([^,]+(?:\\([^)]*\\))?)')
+          .firstMatch(block);
+      if (style == null) continue;
+      var text = style.group(1)!;
+      if (!text.contains('TextStyle(')) {
+        final name = RegExp(r'([A-Za-z_]\w*)\s*\(').firstMatch(text)?.group(1);
+        if (name == null) continue;
+        final def = RegExp('TextStyle\\s+$name\\s*\\(').firstMatch(src);
+        if (def == null) continue;
+        final at = src.indexOf('TextStyle(', def.start);
+        if (at < 0) continue;
+        text = _blockAt(src, at);
+      }
+      if (_faceless(text)) {
+        out.add('$path:${'\n'.allMatches(src.substring(0, m.start)).length + 1}'
+            ' ($open)');
+      }
+    }
+  }
+  return out;
+}
+
 void main() {
   test('no new TextStyle is built from scratch with its own fontFamily', () {
     final baseline = <String, int>{};
@@ -161,5 +206,43 @@ void main() {
           'Theme.of(context).textTheme.labelSmall, or copyWith a style that '
           'has one.\n${found.join('\n')}',
     );
+  });
+
+  test('no new widget that inherits nothing is handed a style with no face', () {
+    final baseline = <String, int>{};
+    for (final line in File('tool/textstyle-inherits-nothing-baseline.txt')
+        .readAsLinesSync()) {
+      if (line.trim().isEmpty || line.trim().startsWith('#')) continue;
+      final parts = line.trim().split(RegExp(r'\s+'));
+      baseline[parts.first] = int.parse(parts.last);
+    }
+    final found = <String, int>{};
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      final n = sitesThatInheritNothing(f.path, f.readAsStringSync()).length;
+      if (n > 0) found[f.path] = n;
+    }
+    final grew = <String>[];
+    for (final e in found.entries) {
+      if (e.value > (baseline[e.key] ?? 0)) {
+        grew.add('${e.key}: ${e.value} now, ${baseline[e.key] ?? 0} in the baseline');
+      }
+    }
+    expect(
+      grew,
+      isEmpty,
+      reason: 'These hand a TextStyle with no fontFamily to something that '
+          'cannot inherit one - a TextPainter, a RichText, a DropdownButton. It '
+          'draws in the platform default: Roboto on a phone, filled boxes in a '
+          'golden.\n${grew.join('\n')}',
+    );
+    final stale = <String>[];
+    for (final e in baseline.entries) {
+      final now = found[e.key] ?? 0;
+      if (now < e.value) stale.add('${e.key}: ${e.value} in the baseline, $now now');
+    }
+    expect(stale, isEmpty,
+        reason: 'The baseline is behind the code. Lower these counts:\n'
+            '${stale.join('\n')}');
   });
 }
