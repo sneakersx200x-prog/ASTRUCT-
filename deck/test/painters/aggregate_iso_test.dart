@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/tools/aggregate_iso_geometry.dart';
@@ -16,6 +18,28 @@ import 'package:astruct/theme/tokens.dart';
 /// picture.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    // The app's own faces, registered the way the deck's golden tests register
+    // them: the Arabic face against its own name and against the default family
+    // too, because a painter's label carries no theme and falls back to the
+    // default. A test that draws boxes proves the words came from the dictionary
+    // and nothing about the picture the user will look at.
+    const faces = {
+      'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+      'Roboto': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    };
+    for (final e in faces.entries) {
+      final f = File(e.value);
+      if (!f.existsSync()) continue;
+      final l = FontLoader(e.key)
+        ..addFont(
+          Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
+        );
+      await l.load();
+    }
+  });
+
 
   Future<ui.Image> paint(double sizeMm, {bool angular = true}) async {
     final recorder = ui.PictureRecorder();

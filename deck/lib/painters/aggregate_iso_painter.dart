@@ -95,13 +95,23 @@ class AggregateIsoPainter extends CustomPainter {
         project(c, scale: scale, origin: origin),
     ];
 
-    final facePaint = Paint()..color = t.surface;
+    // Three tones, one per visible face. A cube drawn in one colour reads as a
+    // flat hexagon, and the whole picture is a comparison of volumes: the reader
+    // has to see a cube before he can see a grain against it.
+    final tones = [
+      t.text.withValues(alpha: 0.06),
+      t.text.withValues(alpha: 0.13),
+      t.text.withValues(alpha: 0.22),
+    ];
     final edge = Paint()
       ..color = t.text.withValues(alpha: 0.65)
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 
+    var face = 0;
     for (final f in cubeVisibleFaces) {
+      final facePaint = Paint()..color = tones[face % tones.length];
+      face++;
       final path = Path()..moveTo(corners[f.first].x, corners[f.first].y);
       for (final i in f.skip(1)) {
         path.lineTo(corners[i].x, corners[i].y);
@@ -109,6 +119,7 @@ class AggregateIsoPainter extends CustomPainter {
       path.close();
       canvas.drawPath(path, facePaint);
       canvas.drawPath(path, edge);
+      facePaint.color = tones[face % tones.length];
     }
     for (final e in cubeEdges) {
       canvas.drawLine(
@@ -191,10 +202,15 @@ class AggregateIsoPainter extends CustomPainter {
   }
 
   void _label(Canvas canvas, String text, Offset at, double maxWidth) {
+    final rtl = directionOf(text) == TextDirection.rtl;
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
+          // The Arabic label names its own face instead of leaving it to the
+          // fallback chain: without it the label lands on the platform default,
+          // and in a test on a face that draws one box per glyph.
+          fontFamily: rtl ? 'NotoSansArabic' : null,
           fontFamilyFallback: const ['NotoSansArabic'],
           color: t.muted,
           fontSize: 10,
