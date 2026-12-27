@@ -25,6 +25,10 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/tie_beam_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../l10n/l10n.dart';
+// context.tokens is AppContext in state/app_state.dart; without it the screen
+// has the type imported and not the getter, which is a compile error and not a
+// missing colour.
+import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
