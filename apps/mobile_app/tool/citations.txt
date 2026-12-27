@@ -12,6 +12,15 @@
 #   short clause with no numbered items, read on p.4-1.
 
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.2-23 at 400 dpi: 2-3-3-1 is «معايير المرونة»,
+#   and Eq.[2-1] prints E_c = 4400 sqrt(f_cu) on the same page. This is the
+#   source the app said it did not have.
+2-3-3-1
+# verified - read on printed p.2-21 at 400 dpi: 2-3-2-1 is «مقاومة الضغط
+#   للخرسانة / المقاومة المميزة (رتبة الخرسانة)», compressive strength. It is
+#   not the modulus of elasticity, and citing it for E_c points at this clause.
+2-3-2-1
+
 # verified - read on printed p.6-73 at 400 dpi: 6-7-3 gives the rigidity
 #   criterion K_r >= 0.50, and the adjacent spacing under the span limit as
 #   the other condition - either one makes the footing rigid. The engine
