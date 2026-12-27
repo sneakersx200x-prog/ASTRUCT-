@@ -347,18 +347,6 @@ PanelResult designOneWayPanel({
   );
 }
 
-/// The steel ratio of 6-2-1-2-3, as this engine reads it. Public so another
-/// element (a rib) takes the same minimum instead of a second copy of the
-/// formula: two copies drift, and the one that drifts is the one nobody reads.
-double rhoSFor(double fy, double fcu) => _rhoS(fy, fcu);
-
-double _rhoS(double fy, double fcu) {
-  final base = 0.6 / fy;
-  if (fy <= 280) return base;
-  final v = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-  return base > v ? base : v;
-}
-
 double maxOf2(double a, double b) => a > b ? a : b;
 double minOf2(double a, double b) => a < b ? a : b;
 double minOf4(double a, double b, double c, double d) {
