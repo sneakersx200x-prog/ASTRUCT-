@@ -182,6 +182,11 @@ class BeamResult {
     this.compressionStirrupLimitMm = 0,
     this.steelLimitMm2 = 0,
     this.steelProvidedMm2 = 0,
+    this.sideBarLine,
+    this.sideBarFromSpacing = 0,
+    this.sideBarFromArea = 0,
+    this.sideBarAreaRequiredMm2 = 0,
+    this.sideBarGoverns = '',
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
@@ -246,6 +251,17 @@ class BeamResult {
   /// the diameter the clause's own expression gives.
   final int sideBarsPerFace;
   final double sideBarDiaMm;
+
+  /// The two counts the clause gives for the same bars, and the sentence that
+  /// prints both: the spacing is a limit on how far apart the bars may sit, the
+  /// 8 per cent is a limit on how little steel they may be, and a row that
+  /// showed only one of them hid the other. [sideBarLine] is null when the beam
+  /// is shallow enough for neither.
+  final String? sideBarLine;
+  final int sideBarFromSpacing;
+  final int sideBarFromArea;
+  final double sideBarAreaRequiredMm2;
+  final String sideBarGoverns;
 
   /// cl 6-3-1-9 (2): the top steel across the flange, as a schedule line. It is
   /// not part of the beam's longitudinal steel and carries its own mark.
@@ -1023,15 +1039,8 @@ BeamResult designBeam({
           ),
         ];
 
-  // cl 6-3-1-9 (5) and (6): side bars on a deep beam, at 300 mm or closer,
-  // with a diameter of at least sqrt(S_b b / f_y).
-  final bool needsSideBars = depth > 600;
-  final double sideBarSpacingMm = 300;
-  final double sideBarDiaMm = sqrtOf(sideBarSpacingMm * width / fy)
-      .ceilToDouble();
-  final int sideBarsPerFace = needsSideBars
-      ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
-      : 0;
+  // cl 6-3-1-9 (5) and (6): the side bars are counted below, where the
+  // tension steel they are 8 per cent of is known.
   final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
   double asPosFlex;
   if (xRect <= depth) {
@@ -1093,6 +1102,62 @@ BeamResult designBeam({
   final double asNegRightMm2 = doublyNegRight != null
       ? doublyNegRight.as
       : flexureAs(muNegRight, dT, fcd, fyd, b: width);
+
+  // cl 6-3-1-9 (5) and (6), printed p.6-39: a beam deeper than 600 mm gets side
+  // shrinkage bars on each face, 300 mm apart or closer, of a diameter not less
+  // than sqrt(S_b b / f_y) - and their area is not less than 8 per cent of the
+  // tension steel. The clause puts two numbers on the same bars, so both are
+  // counted here and the larger one is the count. The spacing says how far
+  // apart they may sit; the 8 per cent says how little steel they may be.
+  // Counting only the spacing, as this did, let a beam pass with side bars
+  // under the clause's own area floor, and never showed the floor at all.
+  final double sideBarSpacingMm = 300;
+  final double sideBarDiaMm = sqrtOf(sideBarSpacingMm * width / fy)
+      .ceilToDouble();
+  final double sideBarOneMm2 =
+      3.141592653589793 * sideBarDiaMm * sideBarDiaMm / 4;
+  final bool needsSideBars = depth > 600;
+  // The tension steel is the steel of the face the beam is designed for. The
+  // clause does not say which face, and the bars sit on both faces of one beam,
+  // so the largest of the two faces is the one they are held against.
+  final double tensionSteelMm2 =
+      maxOf2(asPos, maxOf2(asNegLeftMm2, asNegRightMm2));
+  final bool sideBarsComputable =
+      tensionSteelMm2.isFinite && tensionSteelMm2 > 0;
+  final int sideBarsFromSpacing = needsSideBars
+      ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
+      : 0;
+  final double sideBarAreaRequiredMm2 =
+      sideBarsComputable ? 0.08 * tensionSteelMm2 : 0;
+  final int sideBarsFromArea = needsSideBars && sideBarsComputable
+      ? (sideBarAreaRequiredMm2 / sideBarOneMm2).ceil().clamp(0, 99)
+      : 0;
+  final int sideBarsPerFace = sideBarsFromSpacing > sideBarsFromArea
+      ? sideBarsFromSpacing
+      : sideBarsFromArea;
+  final String sideBarGoverns = !needsSideBars
+      ? 'not required'
+      : !sideBarsComputable
+      ? 'not computed: the tension steel area is not available'
+      : sideBarsFromArea > sideBarsFromSpacing
+      ? 'the 8 per cent of the tension steel'
+      : sideBarsFromSpacing > sideBarsFromArea
+      ? 'the 300 mm spacing'
+      : 'both give the same count';
+  final String? sideBarLine = !needsSideBars
+      ? null
+      : !sideBarsComputable
+      ? 'side bars per face: not computed - the tension steel area this clause '
+            'takes 8 per cent of is not available in this design '
+            '(cl 6-3-1-9 (5) and (6), printed p.6-39)'
+      : 'side bars per face: $sideBarsPerFace of T'
+            '${sideBarDiaMm.toStringAsFixed(0)} at '
+            '${sideBarSpacingMm.toStringAsFixed(0)} mm or closer - '
+            '$sideBarsFromSpacing from the spacing against $sideBarsFromArea '
+            'from 8 per cent of the tension steel '
+            '(${sideBarAreaRequiredMm2.toStringAsFixed(0)} mm2 of '
+            '${tensionSteelMm2.toStringAsFixed(0)} mm2); $sideBarGoverns '
+            'governs (cl 6-3-1-9 (5) and (6), printed p.6-39)';
   final List<String> doublyParts = [
     if (doublyPos != null) 'sagging face: ${doublyPos.note}',
     if (doublyNegLeft != null) 'hogging left face: ${doublyNegLeft.note}',
@@ -1415,5 +1480,10 @@ BeamResult designBeam({
     compressionStirrupLimitMm,
     steelLimitMm2,
     steelProvidedMm2,
+    sideBarLine,
+    sideBarsFromSpacing,
+    sideBarsFromArea,
+    sideBarAreaRequiredMm2,
+    sideBarGoverns,
   );
 }
