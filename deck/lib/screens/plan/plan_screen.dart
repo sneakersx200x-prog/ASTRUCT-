@@ -168,8 +168,10 @@ class _PlanScreenState extends State<PlanScreen> {
               PlanDrawing(model: model, off: off),
               const SizedBox(height: 10),
               Text(
-                '${ltrIsolate('${model.xSpans.length} × ${model.ySpans.length}')} ${tr('bays')} · '
-                '${cols.length} ${tr('columns')} · ${model.floors} ${tr('floors')} · '
+                '${ltrIsolate('${model.xSpans.length} × ${model.ySpans.length}')} '
+                '${arCount(model.ySpans.length, one: tr('bay'), two: tr('two bays'), few: tr('bays'), many: tr('bay many'))} · '
+                '${arCount(cols.length, one: tr('column one'), two: tr('two columns'), few: tr('columns'), many: tr('column many'))} · '
+                '${arCount(model.floors, one: tr('floor one'), two: tr('two floors'), few: tr('floors'), many: tr('floor many'))} · '
                 '${ltrIsolate('${model.widthM.toStringAsFixed(2)} × '
                               '${model.depthM.toStringAsFixed(2)} m')} · '
                 '${ltrIsolate('${model.storeyHeightM.toStringAsFixed(2)} m')} '

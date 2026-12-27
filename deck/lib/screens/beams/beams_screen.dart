@@ -92,7 +92,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
     return DesignScreen(
       titleEn: 'Beams',
-      subtitle: '${lines.length} ${tr('beam lines')} · ${tr('from the grid')}',
+      subtitle: '${arCount(lines.length, one: tr('beam line one'), two: tr('two beam lines'), few: tr('beam lines'), many: tr('beam line many'))} · ${tr('from the grid')}',
       statusWord: design == null ? tr('Not computed') : null,
       statusColor: design == null ? t.amber : null,
       // A refused line shows the engine's reason where the drawing would be,
@@ -164,7 +164,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
                         ),
                         Expanded(
                           child: Text(
-                            '${lines[i].beams.length} ${tr('spans')} · '
+                            '${arCount(lines[i].beams.length, one: tr('bay'), two: tr('two bays'), few: tr('spans'), many: tr('bay many'))} · '
                             '${ltrIsolate('${lines[i].totalSpanM.toStringAsFixed(2)} m')}',
                             style: ts(context, size: 11.5, color: t.muted),
                           ),

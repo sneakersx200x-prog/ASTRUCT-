@@ -923,6 +923,21 @@ const Map<String, String> _ar = {
   'Beam lines': 'خطوط الكمرات',
   'spans': 'بحور',
   'bays': 'بحور',
+  'bay': 'بحر',
+  'two bays': 'بحرين',
+  'bay many': 'بحرًا',
+  'group one': 'مجموعة',
+  'beam line one': 'خط كمرات',
+  'two beam lines': 'خطي كمرات',
+  'beam line many': 'خط كمرات',
+  'two groups': 'مجموعتين',
+  'group many': 'مجموعة',
+  'column one': 'عمود',
+  'two columns': 'عمودين',
+  'column many': 'عمودًا',
+  'floor one': 'دور',
+  'two floors': 'دورين',
+  'floor many': 'دورًا',
   'the side the design starts from': 'المقاس اللي التصميم بيبدأ منه',
   'the width the design starts from': 'العرض اللي التصميم بيبدأ منه',
   'not defined': 'مش محدد',
@@ -4390,6 +4405,27 @@ const Map<String, String> unitMap = _units;
 /// an isolated 'CHOOSE(...)' prints with its bracket on the wrong side. This
 /// asks the dictionary first, so an equation is printed exactly as written.
 String trKey(String text) => _ar.containsKey(text) ? tr(text) : text;
+
+/// A count and its noun, in the shape Arabic counts take.
+///
+/// '1 بحور' is what a number beside a plural noun looks like when nobody
+/// counted: Arabic changes the noun with the number - بحر واحد · بحرين · ٣ بحور
+/// · ١١ بحرًا - and a screen that writes '$n بحور' is a screen writing English
+/// grammar in Arabic words. Every count a screen prints goes through here, so
+/// there is one place to be right in.
+String arCount(
+  int n, {
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+}) {
+  if (n == 1) return '$one واحد';
+  if (n == 2) return two;
+  if (n >= 3 && n <= 10) return '$n $few';
+  if (n >= 11 && n <= 99) return '$n $many';
+  return '$n $one';
+}
 
 /// True for a string that is a formula rather than a word or a sentence: it
 /// carries a bracket and a digit. 'CHOOSE(fire band, 20,25,30,40,50)' is one;

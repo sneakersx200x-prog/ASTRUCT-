@@ -87,7 +87,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
 
     return DesignScreen(
       titleEn: 'Columns',
-      subtitle: '${design.groups.length} ${tr('column groups')}',
+      subtitle: '${arCount(design.groups.length, one: tr('group one'), two: tr('two groups'), few: tr('column groups'), many: tr('group many'))}',
       statusWord: refusal != null ? tr('Not computed') : null,
       statusColor: refusal != null ? t.amber : null,
       drawingHeight: refusal != null ? 54 : 190,
