@@ -99,7 +99,16 @@ List<(int, int, String, String)> _pairs(String src) {
         depth--;
         if (depth == 0) break;
       }
-      if (src[i] == ',' && depth == 1 && comma < 0) comma = i;
+      // The separator is the comma that starts the second half, not the first
+      // comma in the text: a symbol carries one of its own («V_S,30»), and
+      // splitting there read a pair as having no Arabic half at all.
+      if (src[i] == ',' && depth == 1 && comma < 0) {
+        var k = i + 1;
+        while (k < src.length && (src[k] == ' ' || src[k] == '\n')) {
+          k++;
+        }
+        if (k < src.length && (src[k] == "'" || src[k] == '"')) comma = i;
+      }
     }
     if (i >= src.length) continue;
     out.add((
@@ -163,6 +172,19 @@ List<String> _mixedSentences(String line) {
 }
 
 void main() {
+  // The split the guard reads a pair with: the comma that starts the second
+  // half, not the first comma in the text. A symbol like V_S,30 carries one of
+  // its own, and splitting there made a converted engine look unconverted.
+  test('a pair splits at the comma that starts the English half', () {
+    const src =
+        "pickText('V_S,30 = H_s / Σ(h_i/V_i) م/ث', 'V_S,30 = H_s / Σ(h_i/V_i) m/s')";
+    final pairs = _pairs(src);
+    expect(pairs, hasLength(1));
+    final (_, _, ar, en) = pairs.single;
+    expect(ar, contains('م/ث'));
+    expect(en, contains('m/s'));
+  });
+
   test('every engine: no new Arabic sentence, and no broken English half', () {
     final engines = _engines();
     expect(engines, isNotEmpty, reason: 'no engine found under lib/');
@@ -227,3 +249,4 @@ void main() {
     expect(problems, isEmpty, reason: problems.join('\n'));
   });
 }
+

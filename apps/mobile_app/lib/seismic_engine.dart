@@ -2404,17 +2404,14 @@ extension SeismicRun on SeismicActions {
     final profile = i.soilLayers;
     final v30 = profile == null ? null : vs30(profile);
     if (v30 != null) {
-      // The symbol carries a comma of its own, and the guard that reads a pair
-      // splits at the first comma: kept out of the literal, both halves parse.
-      const vs30Label = 'V_S,30';
       steps.add(
         SeismicStep(
           'vs30',
           pickText(
-            '$vs30Label = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} م/ث على '
+            'V_S,30 = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} م/ث على '
                 '${profile!.length} طبقة (8-1 p.116)'
                 '${profile.last.isRock ? " · الطبقة الأخيرة صخرية: خمسة أمتار منها بس محسوبة" : ""}',
-            '$vs30Label = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} m/s over '
+            'V_S,30 = H_s / Σ(h_i/V_i) = ${_n(v30, 1)} m/s over '
                 '${profile!.length} layers (8-1 p.116)'
                 '${profile.last.isRock ? " · the last layer is rock: only five metres of it are counted" : ""}',
           ),
