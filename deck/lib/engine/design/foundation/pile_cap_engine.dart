@@ -412,10 +412,12 @@ class PileCapDesign {
 
     // Cracking, his C180 to C189, in both directions.
     //
-    // This block computed X and only X. A cap whose Y moment governs passed the
-    // crack row on a direction nobody had looked at, which is the same failure
-    // as a refusal that becomes a missing row: the answer is present and it is
-    // about the wrong thing. Each direction takes its own spread and its own
+    // This block computed X and only X, and the row it fed printed PASS on a
+    // direction nobody had looked at. That is not a display defect and not a
+    // missing feature: it is a green verdict on a member that would crack in
+    // service. On the 5200 x 3400 cap in pile_cap_crack_test, X comes out 0.988
+    // and Y 1.319 against a limit of 1.0 - the old check passed a cap whose own
+    // crack limit it fails - and a cap that passes here goes into a building. Each direction takes its own spread and its own
     // service moment - the X bars are spread across the width and run the
     // length, the Y bars the other way round - and the row carries both, so the
     // one that governs can be named.
