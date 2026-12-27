@@ -98,6 +98,8 @@ class CrackWidthInput {
     this.plainBars = false,
     this.sustainedLoad = false,
     this.axialTension = false,
+    this.slab = false,
+    this.slabNeutralAxisMm,
   });
   final ExposureSection section;
   final double fcu, fy;
@@ -120,6 +122,17 @@ class CrackWidthInput {
   final double steelStressMpa;
 
   final bool plainBars, sustainedLoad, axialTension;
+
+  /// Whether this section is a slab, where p.4-70 caps t_ef at (t - c)/3, and
+  /// the neutral axis depth c at the cracking stage when the caller has it.
+  ///
+  /// The cap is not computed here: c belongs to the section, and this unit does
+  /// not analyse one. A caller that has c passes it and gets the cap; a caller
+  /// that does not gets 2.5 d' and a note that says the cap was not applied,
+  /// which is the honest reading - the cap is printed, so a slab checked
+  /// without it is checked against a wider tension zone than the clause allows.
+  final bool slab;
+  final double? slabNeutralAxisMm;
 }
 
 class CrackWidthResult {
@@ -156,15 +169,28 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   final as = i.barCount * 3.141592653589793 * i.barDiaMm * i.barDiaMm / 4;
 
   // t_ef: 2.5 x the distance from the tension face to the centroid of the
-  // tension steel, and in slabs not more than (t - c)/3. The slab cap needs
-  // the neutral axis depth at the cracking stage, which this unit does not
-  // compute, so the cap is not applied here and is reported instead.
+  // tension steel, and in slabs not more than (t - c)/3 (p.4-70).
   final dPrime = i.coverMm + i.barDiaMm / 2;
-  final tef = 2.5 * dPrime;
+  final twoAndAHalf = 2.5 * dPrime;
+  final capHeld = i.slab && (i.slabNeutralAxisMm ?? 0) > 0;
+  final double slabCap = capHeld ? (i.hMm - i.slabNeutralAxisMm!) / 3 : 0;
+  final tef = capHeld && slabCap < twoAndAHalf ? slabCap : twoAndAHalf;
   notes.add(
-    't_ef = 2.5 x ${dPrime.toStringAsFixed(0)} = ${tef.toStringAsFixed(0)} mm; '
-    'the slab cap (t - c)/3 of p.4-70 is not applied here because c at the '
-    'cracking stage is not computed in this unit',
+    capHeld
+        ? 't_ef = MIN(2.5 x ${dPrime.toStringAsFixed(0)}, (t - c)/3 = '
+              '(${i.hMm.toStringAsFixed(0)} - '
+              '${i.slabNeutralAxisMm!.toStringAsFixed(0)})/3 = '
+              '${slabCap.toStringAsFixed(1)}) = ${tef.toStringAsFixed(1)} mm, '
+              'the slab cap of p.4-70'
+        : i.slab
+        ? 't_ef = 2.5 x ${dPrime.toStringAsFixed(0)} = '
+              '${tef.toStringAsFixed(0)} mm; the slab cap (t - c)/3 of p.4-70 '
+              'is NOT applied: the neutral axis depth c at the cracking stage '
+              'was not given, and a slab checked without the cap is checked on '
+              'a tension zone wider than the clause allows'
+        : 't_ef = 2.5 x ${dPrime.toStringAsFixed(0)} = '
+              '${tef.toStringAsFixed(0)} mm (a beam, where p.4-70 prints no '
+              'cap)',
   );
   final acef = i.bMm * tef;
   final rhoR = as / acef;
@@ -197,8 +223,9 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
 
   notes.add(
     'f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
-    'exposure table and not a stress table. No stress cap is applied here; '
-    'the reference is carried as an open question, not as a limit',
+    'exposure table and not a stress table, so the reference itself is broken '
+    'in the print. No stress cap is applied here; the reference is carried as '
+    'an open note, not as a limit',
   );
   notes.add(
     'f_s enters [4-85] as a multiplier of the whole bracket, as printed on '
