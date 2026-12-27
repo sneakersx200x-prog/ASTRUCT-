@@ -46,14 +46,14 @@ String docTr(String lang, String en) {
 /// the same in both languages.
 String docNumber(String lang, String latin) {
   if (!DocLang.isArabic(lang)) return latin;
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   final out = StringBuffer();
   for (final ch in latin.split('')) {
     final i = '0123456789'.indexOf(ch);
     if (i >= 0) {
       out.write(digits[i]);
     } else if (ch == '.') {
-      out.write('٫');
+      out.write('.');
     } else {
       out.write(ch);
     }
@@ -200,7 +200,7 @@ const Map<String, String> docAr = {
   'Concrete fcu': 'مقاومة الخرسانة fcu',
   'Steel fy': 'إجهاد الحديد fy',
   'Required': 'المطلوب',
-  'Table 4-10 waiver at': 'إعفاء جدول ٤-١٠ عند',
+  'Table 4-10 waiver at': 'إعفاء جدول 4-10 عند',
   'Thickness check': 'تحقق السماكة',
   'M+': 'M+',
   'M-': 'M-',
@@ -274,7 +274,7 @@ const Map<String, String> docAr = {
           'الوصلة',
   'l_dh {0} mm of {1} mm available': 'l_dh {0} mm من {1} mm متاحة',
   'the beam is {0} % of the joint face, under the 75 % that confines it':
-      'مساحة الكمرة {0}٪ من وجه الوصلة، أقل من ٧٥٪ اللي بتحصرها',
+      'مساحة الكمرة {0}% من وجه الوصلة، أقل من 75% اللي بتحصرها',
   'the hook needs {0} mm of depth and the beam has {1} mm':
       'الخطاف محتاج {0} mm عمق والكمرة فيها {1} mm',
   'q_uj {0} × the concrete capacity {1} kN':
@@ -742,8 +742,8 @@ const Map<String, String> docAr = {
   'Design moment  M+': 'عزم التصميم  M+',
   "the beam line's own solve": 'حل خط الكمرة نفسه',
   'Redistribution': 'إعادة التوزيع',
-  'redistribution {} % on the interior supports; the end supports and the sum of the moments are unchanged': 'إعادة توزيع {}٪ على السنادات الداخلية؛ سنادات الطرف ومجموع العزوم ما بيتغيروش',
-  'redistribution {} % - the section ratio allows no more, so the requested {} % is reduced to it': 'إعادة توزيع {}٪ — نسبة تسليح المقطع ما تسمحش بأكتر، فالـ{}٪ المطلوبة اتنزلت ليه',
+  'redistribution {} % on the interior supports; the end supports and the sum of the moments are unchanged': 'إعادة توزيع {}% على السنادات الداخلية؛ سنادات الطرف ومجموع العزوم ما بيتغيروش',
+  'redistribution {} % - the section ratio allows no more, so the requested {} % is reduced to it': 'إعادة توزيع {}% — نسبة تسليح المقطع ما تسمحش بأكتر، فالـ{}% المطلوبة اتنزلت ليه',
   // The split sheets, in Arabic: the titles and captions the page split added
   // printed English on an Arabic set until these lines existed, and the
   // coverage test that guards them was the one test nobody ran.
@@ -763,9 +763,9 @@ const Map<String, String> docAr = {
   'Each line\'s arithmetic adds up. Shear uses his Q, a different slab load: it sizes the stirrups.':
       'حساب كل سطر بيجمع. القص بحمله الـQ، حمل بلاطة تاني: بيسيّز الكانات.',
   'after the {} % redistribution on this line':
-      'بعد إعادة التوزيع {}٪ على الخط ده',
+      'بعد إعادة التوزيع {}% على الخط ده',
   'after the {} % redistribution; {} kN·m before it':
-      'بعد إعادة التوزيع {}٪؛ {} ك.ن.م قبلها',
+      'بعد إعادة التوزيع {}%؛ {} ك.ن.م قبلها',
   'Hogging moment  M-': 'عزم عند الركيزة  M-',
   'Design shear  V': 'قص التصميم  V',
   'taken at the face of the {} m column': 'مأخوذ عند وش العمود {} م',

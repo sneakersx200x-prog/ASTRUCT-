@@ -61,15 +61,19 @@ void main() {
     expect(d.governsClauseArgs.length, 2);
     expect(d.governsUtilisation, greaterThan(1));
 
-    // Arabic: the sentence is translated whole, the numbers become Arabic
-    // digits, and the units stay Latin because they are the code's symbols.
+    // Arabic: the sentence is translated whole, the numbers stay Latin, and so
+    // do the units. The Arabic-Indic digit was the sheet's rule for a while and
+    // it is not any more: the engineer reads a number in Latin digits whatever
+    // the sentence around it is, and a workshop reads ٢٤٩ as a different number.
     final ar = docTrf('ar', d.governsClauseKey, [
       for (final a in d.governsClauseArgs) docNumber('ar', a),
     ]);
     expect(RegExp(r'[\u0600-\u06FF]').hasMatch(ar), isTrue);
     expect(ar, contains('mm'));
-    expect(RegExp(r'[0-9]').hasMatch(ar), isFalse,
-        reason: 'an Arabic sheet prints Arabic digits: $ar');
+    expect(RegExp(r'[0-9]').hasMatch(ar), isTrue,
+        reason: 'an Arabic sheet prints Latin digits: $ar');
+    expect(RegExp(r'[\u0660-\u0669]').hasMatch(ar), isFalse,
+        reason: 'no Arabic-Indic digit on any sheet: $ar');
     final util = docTrf(
       'ar',
       d.governsUtilisation > 1 ? '{0} of the limit, over it' : '{0} of the limit',
