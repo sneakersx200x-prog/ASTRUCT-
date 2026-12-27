@@ -21,6 +21,15 @@ on:
 permissions:
   contents: read
 
+# One run per ref: four pushes started four runs on four commits at once on
+# 27 Dec, each burning the same twenty minutes for a verdict the last one
+# overwrote. A newer push on the same branch makes the older run's answer
+# worthless, so it is cancelled rather than paid for. `main` is exempt: a run
+# there is the record of what shipped, not a draft.
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   # The whole suite is thirty minutes, and every push paid for it. This job
   # answers the question a push actually asks - did I break what I touched -
@@ -30,6 +39,9 @@ jobs:
   # minutes instead of half an hour.
   affected:
     runs-on: ubuntu-latest
+    # The affected-tests job runs a handful of files: thirty minutes is ten
+    # times what it needs, and a run stuck past it is a run that lost a runner.
+    timeout-minutes: 30
     if: github.event_name == 'push'
     defaults:
       run:
@@ -78,6 +90,7 @@ jobs:
   # it is not a reason to have no build in hand while it is fixed.
   golden:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       reds: ${{ steps.count.outputs.reds }}
     defaults:
@@ -125,6 +138,8 @@ jobs:
           if-no-files-found: warn
 
   apk:
+    # The whole suite on this machine is 20-30 minutes; 45 covers the build too.
+    timeout-minutes: 45
     # The goldens and the suite are two long jobs that do not depend on each
     # other. They ran one after the other, so every run paid for the pictures
     # before the build started. The gate that needs both is the release.
@@ -566,6 +581,7 @@ jobs:
   # is a version that does not ship. It never stops the build, because a build
   # in hand is what a fix is tested against.
   release:
+    timeout-minutes: 30
     needs: [apk, golden]
     if: startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest

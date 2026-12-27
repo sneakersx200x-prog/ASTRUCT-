@@ -17,9 +17,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ship-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   ship:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: apps/mobile_app
