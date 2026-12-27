@@ -46,6 +46,17 @@ column face that is not there and the design uses a quarter of the root moment.
 It is not a row in the inventory because a building does not always have one;
 it is recorded here because the model cannot say whether it does.
 
+**The question this leaves open.** If the model cannot represent a cantilever,
+how is a project that has one designed? The answer today is: as if it had none.
+`BeamNode` has no field that says an end is free - `id`, `axis`, `spanM`,
+`tributaryWidthM`, the loads, the slab share, and a `fromPanels` flag, and
+nothing else - so a beam with a free end is carried as a span between two
+supports. The beam then takes `wL²/8` in mid-span and no root moment at all,
+where the cantilever has `wL²/2` at the root. So the line is not "the cantilever
+is missing": it is **"the cantilever takes zero moment and nothing says so"**,
+which is the worst of the three states, because a missing member shows as a gap
+and this one shows as a design.
+
 **Not in this list on purpose.** Formwork, earthwork, masonry and plaster are
 carried by their own sections of the bill and are not concrete members; the
 inventory is about the concrete a building has and the model does not.

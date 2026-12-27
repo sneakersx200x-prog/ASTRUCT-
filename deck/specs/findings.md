@@ -35,7 +35,7 @@ gates nothing).
 
 The picture on record was taken at `a1bebf25` from the default building
 (15 × 12 m, 5 floors, 900 m², 140 mm slab). Its hash, over the PNG's own bytes,
-is **59aed26a** (FNV-1a, 32 bits), re-taken at `a1bebf25` when the footings'
+is **eb4b0d1c** (FNV-1a, 32 bits), re-taken at `a1bebf25` when the footings'
 dimensions were corrected, recorded in
 `test/widgets/concrete_bill_table.hash`. A row that moves, a total that changes
 or a line that goes missing changes the picture and fails that test, so a
@@ -62,4 +62,14 @@ to record it.
 **One source, one failure.** The sheet carries a single number for the whole
 building, so an error in it is an error in every element at the same rate. The
 bill inherits that: 8 % is not a check on anything, it is the sheet's own
-assumption applied to the app's own measured items.
+assumption applied to the app's own measured items. **One source, one failure -
+and no second crossing to check it against.**
+
+**What the 8 % is taken on, exactly.** The allowance is a percentage of the
+four measured items' **weight** (`measured * steelWastePercentFromSheet / 100`),
+not of their lengths and not of a bar count. That matters: waste in steel is
+cut-offs and laps, which are born of **lengths** - a bar cut at 11.4 m off a
+12 m stock wastes 0.6 m whatever it weighs. A percentage of the weight is the
+sheet's way of avoiding the cut plan, and it is an **approximation, not a
+calculation**. It is applied that way because the sheet applies it that way, and
+this line is where a reader finds that out.
