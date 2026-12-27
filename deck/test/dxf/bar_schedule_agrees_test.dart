@@ -6,6 +6,8 @@ import 'package:astruct/engine/design/stair/stair_bars.dart';
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
+import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
+import 'package:astruct/dxf/combined_footing_dxf.dart';
 
 import '../engine/stair_project_test_support.dart';
 
@@ -61,6 +63,45 @@ void main() {
       schedule.rows.where((r) => r.mark == mainRow.mark).length,
       1,
       reason: 'a mark that appears twice in one table is a bar counted twice',
+    );
+  });
+
+  test('the combined footing table and its sheet state one transverse call', () {
+    // The sheet prints a transverse bar and a spacing; the table used to say the
+    // engine chose neither, so the drawing carried a call the table denied. One
+    // of the two had to move, and the sheet was right: the shared helper turns
+    // the engine's area into a bar that never provides less than it.
+    final design = CombinedFootingDesign.tryFrom(
+      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+    )!;
+    final sheet = CombinedFootingDxf(
+      design: design,
+      projectName: 'Test project',
+      date: DateTime(2026, 12, 27),
+    ).build().toDxf();
+    final schedule = combinedFootingElementSchedule(design);
+    final row = schedule.rows.firstWhere((r) => r.mark == 'CF1-R');
+
+    expect(row.diameterMm, design.i.bottomBarMm);
+    expect(
+      sheet,
+      contains(
+        'TRANSVERSE: Ø${design.i.bottomBarMm.toStringAsFixed(0)} @ '
+        '${row.spacingMm!.toStringAsFixed(0)} c/c',
+      ),
+      reason: 'the sheet prints the spacing the table states',
+    );
+
+    // And the longitudinal row is the engine's own count and spacing.
+    final b = schedule.rows.firstWhere((r) => r.mark == 'CF1-B');
+    expect(b.diameterMm, design.i.bottomBarMm);
+    expect(b.spacingMm, design.barSpacingMm);
+    expect(b.count, design.barsLongitudinal);
+    expect(
+      sheet,
+      contains('LONGITUDINAL: ${design.barsLongitudinal} Ø'
+          '${design.i.bottomBarMm.toStringAsFixed(0)} @ '
+          '${design.barSpacingMm.toStringAsFixed(0)} c/c'),
     );
   });
 }
