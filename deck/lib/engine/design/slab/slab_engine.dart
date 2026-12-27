@@ -6,6 +6,7 @@ import './slab_thickness_path.dart'
         kOneWaySpanDepthDivisor,
         kSpanDepthDivisor;
 import '../../results/slab_thickness_verdict.dart';
+import '../../results/slab_deflection_state.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
 import '../layout/layout_engine.dart' show deflectionWaiver;
 
@@ -180,6 +181,35 @@ class PanelResult {
 
   bool get flexureOk => mPos <= muLim;
   bool get shearOk => q <= qcu;
+
+  /// The hogging moment against the same limit. It was computed, printed as
+  /// M- and turned into As-, and never compared with anything: a support
+  /// moment past the section's limit went to the sheet as a number.
+  bool get flexureHogOk => mNeg <= muLim;
+
+  /// False when the section cannot carry a moment at all: [flexureAs] solves
+  /// the quadratic and returns infinity when the discriminant runs out, which
+  /// is what a moment past the singly reinforced limit does. The sheet used to
+  /// print that infinity as an area and a bar spacing derived from it.
+  bool get steelFinite => asPos.isFinite && asNeg.isFinite;
+
+  /// What this panel can say about its deflection: nothing, unless its
+  /// thickness earns the table 4-10 waiver. No deflection calculation runs in
+  /// this engine, and a sheet that prints SAFE without one is a certificate
+  /// for a check that was never made.
+  SlabDeflectionState get deflectionState =>
+      waiverApplies ? SlabDeflectionState.exempt : SlabDeflectionState.notComputed;
+
+  /// The line the sheet prints. Both non-computed states say what they are,
+  /// because "waived" and "not done" look identical to a reader otherwise.
+  String get deflectionLine => switch (deflectionState) {
+    SlabDeflectionState.exempt =>
+      'deflection waived by table 4-10: the thickness earns it',
+    SlabDeflectionState.computed => 'deflection within the limit',
+    SlabDeflectionState.notComputed =>
+      'deflection not computed: no calculation runs for this panel, and the '
+          'thickness does not earn the table 4-10 waiver',
+  };
 
   /// False when the entered thickness is under the minimum. The panel used to
   /// pass this without a check: a 60 mm slab came back with its moments, its

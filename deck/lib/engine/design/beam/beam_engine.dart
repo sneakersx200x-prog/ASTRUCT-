@@ -143,6 +143,8 @@ class BeamResult {
     this.asNegRight,
     this.muLimTop,
     this.muLimBottom,
+    this.muTop,
+    this.muBottom,
     this.q,
     this.qcu,
     this.qBoundary,
@@ -180,6 +182,12 @@ class BeamResult {
   /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
   /// bottom face could not carry.
   final double muLimTop, muLimBottom, q, qcu;
+
+  /// The moments the section is asked to carry, on the face that carries them:
+  /// [muBottom] is the sagging moment and [muTop] the larger of the two hogging
+  /// moments. They were not on this result at all, which is why [flexureOk] had
+  /// nothing to compare and degenerated into "the limit exists".
+  final double muTop, muBottom;
   final String qBoundary, asBoundary;
   final double sCalc, sMax, asv, stirrupKg;
 
@@ -264,9 +272,13 @@ class BeamResult {
   /// spacing exists to design. Concrete that cannot carry the shear alone is a
   /// beam with stirrups, which is the false failure the verification tab was
   /// printing, waiting here for the first caller to show it on a screen.
-  bool get shearOk => q <= qUmax;
+  /// Shear is two questions, and they used to be one expression written twice:
+  /// whether the section can carry the stress at all (Eq 4-27, q_umax) and
+  /// whether the concrete and the stirrups together carry it (q_cu). With both
+  /// reading q_umax, nothing asked the second one.
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk => muLimTop > 0;
+  bool get shearOk => q <= qcu;
+  bool get flexureOk => muTop <= muLimTop && muBottom <= muLimBottom;
   bool get lateralOk => lateral?.ok ?? false;
   bool get bearingOk => !supportWidthAssumed && (bearing?.ok ?? false);
 
@@ -1039,6 +1051,8 @@ BeamResult designBeam({
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+      (muNegLeft > muNegRight ? muNegLeft : muNegRight),
+      muPos,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -1188,6 +1202,8 @@ BeamResult designBeam({
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+    (muNegLeft > muNegRight ? muNegLeft : muNegRight),
+    muPos,
     q,
     qcu,
     q <= qcu
