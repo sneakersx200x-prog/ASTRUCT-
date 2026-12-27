@@ -256,10 +256,13 @@ class FootingSheet {
               ),
             if (plan is FootingPlanDrawn && plan.bandNote != null) ...[
               pw.SizedBox(height: 4),
+              // A rule explained to the reader, in the sheet's own language:
+              // shaped and set in the Arabic face. Arabic set in the Latin
+              // face is a row of boxes, which is worse than English.
               pw.Text(
-                docTr(lang, plan.bandNote!),
+                ReportShell.say(lang, plan.bandNote!),
                 style: pw.TextStyle(
-                  font: f.latin,
+                  font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
                   fontSize: 7,
                   color: PdfColors.black,
                 ),
@@ -276,6 +279,22 @@ class FootingSheet {
               style: pw.TextStyle(
                 font: f.latin,
                 fontSize: 8,
+                color: PdfColors.black,
+              ),
+            ),
+            pw.SizedBox(height: 2),
+            // B and L are direction symbols, not words: they stay Latin, and
+            // the sheet says in the reader's own language which direction each
+            // one is. A reader who has to work out that B is the short side is
+            // reading the mat backwards.
+            pw.Text(
+              ReportShell.say(
+                lang,
+                'B is the short direction of the pad, L is the long one',
+              ),
+              style: pw.TextStyle(
+                font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                fontSize: 7,
                 color: PdfColors.black,
               ),
             ),

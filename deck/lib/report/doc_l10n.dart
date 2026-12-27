@@ -1263,6 +1263,8 @@ const Map<String, String> docAr = {
   'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} c/c (سفلي)',
   'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} c/c (علوي)',
   'no top steel required': 'مفيش حديد علوي مطلوب',
+  'B is the short direction of the pad, L is the long one':
+      'B هو اتجاه البحر القصير للقاعدة، وL هو الطويل',
   'Values': 'القيم',
   '{0} · max': '{0} · أقصى',
   '{0} · min': '{0} · أدنى',
