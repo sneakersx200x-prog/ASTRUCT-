@@ -46,6 +46,26 @@ void main() {
         reason: 'the engine refused the design and sized no group');
   });
 
+  test('the tie row carries its call, in brackets, in millimetres', () {
+    // Spelled out as a sentence the call wrapped in the value cell and left
+    // "m, then @200" alone on the next line, which reads as 800 metres. The row
+    // prints the call the plan draws, and the confined length is in mm inside
+    // the brackets, with the unit column saying mm beside it.
+    final (String, String, String, String, String) ties = ColumnSheet.rows(group)
+        .firstWhere((r) => r.$1 == 'Ties');
+    final String call = 'Ø${group.stirrupDiaMm.round()}'
+        '@${group.stirrupEndMm.round()} (${group.confineLengthMm.round()})'
+        '${group.stirrupEndMm == group.stirrupMidMm ? '' : '/@${group.stirrupMidMm.round()}'}';
+    expect(ties.$2, call);
+    expect(ties.$3, 'mm');
+    expect(ties.$2, isNot(contains(' over ')));
+    // And the steel area row is a number, not a call: it can never be read as a
+    // bar with a diameter.
+    final (String, String, String, String, String) area = ColumnSheet.rows(group)
+        .firstWhere((r) => r.$1 == 'Steel provided  As');
+    expect(double.tryParse(area.$2), isNotNull);
+  });
+
   test('only the bar rows draw, one each, and each its own diameter', () {
     // The sheet drew a 16 mm bar beside the steel area, because a position in
     // the row list said "this one". The rows that are a bar are named, and the

@@ -119,14 +119,19 @@ class ColumnSheet {
         ),
         (
           'Ties',
-          group.stirrupEndMm == group.stirrupMidMm
-              ? 'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()}'
-              : 'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()}'
-                  ' over ${group.confineLengthMm.round()} mm, then '
-                  '@${group.stirrupMidMm.round()}',
+          // The call as the plan draws it: the confined length in brackets, the
+          // rest of the column after the slash. Spelled out in a sentence it
+          // wrapped in the value cell and left "m, then @200" alone on a second
+          // line - a reader takes 800 m from that, not 800 mm.
+          'Ø${group.stirrupDiaMm.round()}@${group.stirrupEndMm.round()} '
+              '(${group.confineLengthMm.round()})'
+              '${group.stirrupEndMm == group.stirrupMidMm ? '' : '/@${group.stirrupMidMm.round()}'}',
           'mm',
-          'the tight spacing runs from the joint face; the rest of the column '
-              'is at the wider one',
+          group.stirrupEndMm == group.stirrupMidMm
+              ? 'one spacing over the whole column'
+              : 'the tight spacing runs from the joint face for '
+                  '${group.confineLengthMm.round()} mm; the rest of the column '
+                  'is at the wider one',
           'DESIGN',
         ),
       ];
