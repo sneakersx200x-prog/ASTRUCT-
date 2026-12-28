@@ -45,6 +45,12 @@ import '../../input/tools/slab_two_way_alpha_beta.dart';
 /// showed on it.
 const List<double> _spanDenominator = [8, 10, 12];
 
+/// The plate-coefficient line: what the page says, and the numbers this panel
+/// took from it. One literal, so the clause harness tracks one promise and a
+/// change to the sentence cannot leave half of it behind in the inventory.
+const String kPlateCoefficientNote =
+    'CODE-VERIFIED: the plate coefficients are ECP 203-2025 Table 6-1, clause 6-3-1-2 on printed p.6-8, and the continuity enters through the divisor of Eq [6-7a/b/c] - 8 for a span simply supported, 10 for continuous at one end, 12 for continuous at both - with Eq [6-8] as the closed form of the same two coefficients. The eleven alpha and beta pairs are the printed rows, read by ratio. The clause\'s limit is on the live load, not on the factored load: 5 kN/m2 against this model\'s {4}. The sagging moment is alpha w a^2 / {5} = {0} kN.m/m in the short direction and beta w b^2 / {6} = {1} kN.m/m in the long one, which is {2} and {3} mm2/m of bottom steel. The hogging moment over a support is the same magnitude from the same equation, multiplied by {7} where item 8 permits the reduction, and the top steel comes from it. No second coefficient table enters the design.';
+
 /// The workbook's case number from its two continuity codes (Slabs!P):
 /// CHOOSE(n*3+o+1, 1, 2, 5, 3, 4, 7, 6, 8, 9).
 const List<int> _caseByContinuity = [1, 2, 5, 3, 4, 7, 6, 8, 9];
@@ -63,6 +69,18 @@ class ReviewLine {
 /// One moment against one limit, with the tolerance the sheet prints to.
 bool flexureWithin(double momentKNm, double muLimKNm) =>
     momentKNm <= muLimKNm + 1e-9;
+
+/// The scope of table (6-1), read off the table's own caption on printed p.6-8:
+/// its coefficients are for a solid slab resting on beams under a uniform live
+/// load of 5 kN/m2 or less. Above that the page does not cover the panel and
+/// this build holds no alternative method, so the panel is refused with its
+/// number instead of being designed on coefficients used outside their page.
+String? tableScopeRefusal({required double wLiveKnm2}) {
+  if (wLiveKnm2 <= 5.0 + 1e-9) return null;
+  return 'table 6-1 on printed p.6-8 is limited to a live load of 5 kN/m2 and '
+      'this panel is at ${wLiveKnm2.toStringAsFixed(1)} kN/m2; the alternative '
+      'method is not in this build, so the panel is not designed';
+}
 
 /// The three answers a deflection can have. The third is not a boolean, and
 /// collapsing it into one is how a check that was never run reads as a pass.
@@ -504,6 +522,8 @@ TwoWayDesign? designTwoWaySolid({
   // arithmetic, because a zero span used to come back as a design with a zero
   // moment and minimum steel, which reads as a pass.
   if (shortSpan <= 0 || longSpan <= 0 || fcu <= 0 || fy <= 0) return null;
+  // A live load past the table's caption puts the whole method outside its page.
+  if (tableScopeRefusal(wLiveKnm2: wLiveKnm2) != null) return null;
   final s = shortSpan, l = longSpan;
   final ratio = l / s;
   final n = shortContinuity.clamp(0, 2);
@@ -753,24 +773,16 @@ TwoWayDesign? designTwoWaySolid({
     dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [
-      ReviewLine(
-        'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 '
-        '(pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and '
-        'beta pairs match the table. The clause limits the live load to '
-        '5 kN/m2 and this model is at 2. The code route, Eq 4-82 and '
-        'Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The '
-        'design takes the larger, so the sagging steel is {4} and {5} mm²/m, '
-        'and the hogging steel comes from the table route alone, because the '
-        'code route gives no support moment of its own.',
-        [
-          mPosShortCode.toStringAsFixed(2),
-          mPosLongCode.toStringAsFixed(2),
-          mPosShortTable.toStringAsFixed(2),
-          mPosLongTable.toStringAsFixed(2),
-          asPosShort.toStringAsFixed(0),
-          asPosLong.toStringAsFixed(0),
-        ],
-      ),
+      ReviewLine(kPlateCoefficientNote, <String>[
+        mPosShort.toStringAsFixed(2),
+        mPosLong.toStringAsFixed(2),
+        asPosShort.toStringAsFixed(0),
+        asPosLong.toStringAsFixed(0),
+        wLiveKnm2.toStringAsFixed(1),
+        _spanDenominator[n].toStringAsFixed(0),
+        _spanDenominator[o].toStringAsFixed(0),
+        negFactor.toStringAsFixed(2),
+      ]),
     ],
   );
 }

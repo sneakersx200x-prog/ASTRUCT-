@@ -258,7 +258,7 @@ const Set<String> kClauseNoteHashes = {
   'db75ac9eb69d', // stair_detailing.dart
   'dc340c5773e7', // ribbed_slab.dart
   'dd2d322ff849', // column_seismic_detail.dart
-  'dec7f3afdc33', // slab_two_way.dart
+  '2076b901bd83', // slab_two_way.dart
   'dee544687d27', // wall_engine.dart
   'e099ecf0f7bd', // footing_engine.dart
   'e1f737387aeb', // frame_joint_checks.dart

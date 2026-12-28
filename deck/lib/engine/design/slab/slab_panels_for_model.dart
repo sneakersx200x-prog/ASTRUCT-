@@ -148,9 +148,12 @@ SlabPanels slabPanelsForModel(
       );
       final id = 'S${panels.length + 1}';
       if (design == null) {
+        // The engine refused the panel; the reason it can name is the reason
+        // that is printed. A general sentence here hid the one refusal a man can
+        // act on - the live load past table 6-1's own limit.
         refused.add(
           '$id (${(xs[i]).toStringAsFixed(1)},${(ys[j]).toStringAsFixed(1)}): '
-          'the engine refused the panel',
+          '${tableScopeRefusal(wLiveKnm2: live!) ?? 'the engine refused the panel'}',
         );
         continue;
       }

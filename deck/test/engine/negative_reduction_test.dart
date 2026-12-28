@@ -86,9 +86,9 @@ void main() {
         designTwoWaySolid(
           shortSpan: 4.0,
           longSpan: 5.0,
-          wuKnm2: 12.5,
+          wuKnm2: 1.4 * 1.5 + 1.6 * live,
           wLiveKnm2: live,
-          wDeadKnm2: 6.5,
+          wDeadKnm2: 1.5,
           fcu: 30,
           fy: 400,
           coverMm: 25,
@@ -97,8 +97,11 @@ void main() {
           longContinuity: 1,
           monolithic: monolithic,
         )!;
-    final TwoWayDesign heavyCast = design(monolithic: true, live: 15);
-    final TwoWayDesign heavyNotCast = design(monolithic: false, live: 15);
+    // live 4.0 against dead 1.5 is over twice, and still inside table 6-1's
+    // 5 kN/m2 limit - the reduction is about the ratio, not about a live load
+    // the plate method does not cover.
+    final TwoWayDesign heavyCast = design(monolithic: true, live: 4.0);
+    final TwoWayDesign heavyNotCast = design(monolithic: false, live: 4.0);
     expect(
       heavyCast.mNegShort / heavyNotCast.mNegShort,
       closeTo(0.75, 1e-9),
@@ -109,9 +112,9 @@ void main() {
     final TwoWayDesign d = designTwoWaySolid(
       shortSpan: 4.0,
       longSpan: 5.0,
-      wuKnm2: 25.0,
-      wLiveKnm2: 15.0,
-      wDeadKnm2: 6.0,
+      wuKnm2: 1.4 * 1.5 + 1.6 * 4.0,
+      wLiveKnm2: 4.0,
+      wDeadKnm2: 1.5,
       fcu: 30,
       fy: 400,
       coverMm: 25,
@@ -130,9 +133,9 @@ void main() {
     TwoWayDesign design({bool? monolithic}) => designTwoWaySolid(
           shortSpan: 4.0,
           longSpan: 5.0,
-          wuKnm2: 25.0,
-          wLiveKnm2: 15.0,
-          wDeadKnm2: 6.0,
+          wuKnm2: 1.4 * 1.5 + 1.6 * 4.0,
+          wLiveKnm2: 4.0,
+          wDeadKnm2: 1.5,
           fcu: 30,
           fy: 400,
           coverMm: 25,
@@ -155,6 +158,6 @@ void main() {
     // The clause's own mid-span negative, (g - p/2) s^2 / 24: it is a hogging
     // moment, so the number is negative, and the test compares it with the
     // formula rather than with zero.
-    expect(stated.mMinTop, closeTo((6.0 - 15.0 / 2) * 4.0 * 4.0 / 24, 1e-9));
+    expect(stated.mMinTop, closeTo((1.5 - 4.0 / 2) * 4.0 * 4.0 / 24, 1e-9));
   });
 }

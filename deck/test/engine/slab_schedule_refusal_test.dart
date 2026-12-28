@@ -16,14 +16,17 @@ import 'package:astruct/engine/design/slab/slab_two_way.dart';
 import 'package:astruct/engine/design/slab/slab_schedule.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
 
-TwoWayDesign _panel({required double live}) => designTwoWaySolid(
+// The live load stays inside table 6-1's own 5 kN/m2 limit: the panel that has
+// to refuse for a bar is made un-reinforceable with a dead load, not with a
+// live load the method does not cover.
+TwoWayDesign _panel({required double live, double dead = 6}) => designTwoWaySolid(
   shortSpan: 3,
   longSpan: 6,
   thicknessOverrideMm: 120,
   fcu: 25,
   fy: 400,
-  wuKnm2: 1.4 * 6 + 1.6 * live,
-  wDeadKnm2: 6,
+  wuKnm2: 1.4 * dead + 1.6 * live,
+  wDeadKnm2: dead,
   wLiveKnm2: live,
   coverMm: 20,
   barMm: 12,
@@ -43,7 +46,7 @@ void main() {
   });
 
   test('a refused panel takes one row that says it was not designed', () {
-    final d = _panel(live: 60);
+    final d = _panel(live: 5, dead: 60);
     final refusal = d.barRefusal;
     expect(refusal, isNotNull, reason: 'this panel has to refuse for the test');
     final rows = slabBarSchedule(d);
@@ -60,7 +63,7 @@ void main() {
   });
 
   test('the schedule carries the refused panel through instead of throwing', () {
-    final refused = _panel(live: 60);
+    final refused = _panel(live: 5, dead: 60);
     final built = _panel(live: 2);
     final schedule = scheduleWithPanels(
       const BarSchedule(rows: [], note: ''),
@@ -90,7 +93,7 @@ void main() {
   });
 
   test('a refused panel has no anchorage to state', () {
-    expect(slabAnchorage(_panel(live: 60)), isNull);
+    expect(slabAnchorage(_panel(live: 5, dead: 60)), isNull);
     expect(slabAnchorage(_panel(live: 2)), isNotNull);
   });
 }
