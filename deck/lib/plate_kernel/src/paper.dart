@@ -25,6 +25,16 @@ enum PaperSize {
   String get code => name.toUpperCase();
 }
 
+/// The language a sheet's own words are printed in.
+///
+/// The engineer these plates are drawn for reads Arabic, and Arabic is the
+/// language this is being built towards. It is not the default yet, and the
+/// reason is mechanical: [PdfWriter] prints the standard-14 face and encodes
+/// Latin-1, so an Arabic title block prints as empty boxes. Until the writer
+/// embeds a font, the default is English and a sheet asked for in Arabic is
+/// refused by name rather than printed as squares.
+enum PlateLanguage { arabic, english }
+
 /// What the title block prints. A field left null is not printed at all, rather
 /// than printed empty.
 class TitleBlock {
@@ -41,6 +51,7 @@ class TitleBlock {
     this.drawn,
     this.checked,
     this.notes,
+    this.language = PlateLanguage.english,
   });
 
   final String project;
@@ -59,6 +70,9 @@ class TitleBlock {
   final String? checked;
   final List<String>? notes;
 
+  /// The language of the block's own field names and of the composer's note.
+  final PlateLanguage language;
+
   /// Every field the block carries, in the order it prints. A field the model
   /// did not give is present and empty, and prints as a ruled line to be filled
   /// in: an invented project name prints, is sent, and is read as fact, while
@@ -69,18 +83,37 @@ class TitleBlock {
   double get requiredHeightMm => fields.length * 5.2 + 4;
 
   Map<String, String> get fields => <String, String>{
-    'PROJECT': project,
-    'TITLE': title,
-    'SHEET': sheetNo,
-    'CLIENT': client ?? '',
-    'CONSULTANT': consultant ?? '',
-    'DISCIPLINE': subtitle ?? '',
-    'SCALE': scale ?? '',
-    'REV': revision ?? '',
-    'DATE': date ?? '',
-    'DRAWN': drawn ?? '',
-    'CHECKED': checked ?? '',
+    _label('PROJECT'): project,
+    _label('TITLE'): title,
+    _label('SHEET'): sheetNo,
+    _label('CLIENT'): client ?? '',
+    _label('CONSULTANT'): consultant ?? '',
+    _label('DISCIPLINE'): subtitle ?? '',
+    _label('SCALE'): scale ?? '',
+    _label('REV'): revision ?? '',
+    _label('DATE'): date ?? '',
+    _label('DRAWN'): drawn ?? '',
+    _label('CHECKED'): checked ?? '',
   };
+
+  /// The field's name in the block's language.
+  String _label(String english) {
+    if (language == PlateLanguage.english) return english;
+    return const <String, String>{
+      'PROJECT': 'المشروع',
+      'TITLE': 'العنوان',
+      'SHEET': 'الورقة',
+      'CLIENT': 'العميل',
+      'CONSULTANT': 'الاستشاري',
+      'DISCIPLINE': 'التخصص',
+      'SCALE': 'المقياس',
+      'REV': 'المراجعة',
+      'DATE': 'التاريخ',
+      'DRAWN': 'الرسم',
+      'CHECKED': 'الفحص',
+    }[english] ??
+        english;
+  }
 }
 
 /// One sheet of paper: its size, its margins, its drawing area and the corner

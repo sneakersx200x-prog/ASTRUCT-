@@ -11,13 +11,6 @@ import 'dart:typed_data';
 
 import '../plate_kernel.dart';
 
-/// The language a plate's own words are printed in.
-///
-/// Arabic is the default, not English: the engineer this is drawn for reads
-/// Arabic, and English on a sheet is a choice somebody makes, not the fall
-/// behind it. A screen that wants English passes it.
-enum PlateLanguage { arabic, english }
-
 /// One beam as the app's model states it. Millimetres throughout.
 class BeamRow {
   const BeamRow({
@@ -160,7 +153,7 @@ class PlateBridge {
     required String sheetNo,
     String revision = 'A',
     String? typicalMark,
-    PlateLanguage language = PlateLanguage.arabic,
+    PlateLanguage language = PlateLanguage.english,
   }) {
     final refusals = <String>[
       for (final r in rows)
@@ -226,6 +219,7 @@ class PlateBridge {
             title: 'BEAMS - SCHEDULE AND TYPICAL DETAIL',
             sheetNo: sheetNo,
             revision: revision,
+            language: language,
           ),
           notes: <String>[
             _allDimensions(language),
@@ -245,7 +239,7 @@ class PlateBridge {
     required String sheetNo,
     String revision = 'A',
     List<String> drawMarks = const <String>[],
-    PlateLanguage language = PlateLanguage.arabic,
+    PlateLanguage language = PlateLanguage.english,
   }) {
     final refusals = <String>[
       for (final r in rows)
@@ -317,6 +311,7 @@ class PlateBridge {
             title: 'COLUMNS - SCHEDULE AND TYPICAL SECTIONS',
             sheetNo: sheetNo,
             revision: revision,
+            language: language,
           ),
           notes: <String>[
             _allDimensions(language),
@@ -336,7 +331,7 @@ class PlateBridge {
     required SlabRow row,
     required String sheetNo,
     String revision = 'A',
-    PlateLanguage language = PlateLanguage.arabic,
+    PlateLanguage language = PlateLanguage.english,
   }) {
     if (row.missing.isNotEmpty) {
       return BridgeResult(
@@ -366,6 +361,7 @@ class PlateBridge {
             title: 'SLAB ${row.mark} - SHOP DRAWING',
             sheetNo: sheetNo,
             revision: revision,
+            language: language,
           ),
           notes: <String>[
             _allDimensions(language),
@@ -375,6 +371,40 @@ class PlateBridge {
                   : 'Supports are not in the model: the slab is drawn '
                       'without them.',
           ],
+        ),
+      ],
+    );
+  }
+
+  /// The general arrangement, from the model's own grid and members.
+  BridgeResult generalPlanSheet({
+    required GeneralPlanInput plan,
+    required String sheetNo,
+    required String title,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    if (plan.columns.isEmpty) {
+      return BridgeResult(
+        refusals: <String>[
+          language == PlateLanguage.arabic
+              ? 'المسقط مافيهوش عمود، فمفيش لوحة'
+              : 'The plan carries no column, so there is no plate',
+        ],
+      );
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          block: TitleBlock(
+            project: '',
+            title: title,
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[_allDimensions(language)],
+          viewsAt: (d) => GeneralPlan(input: plan, scaleDenominator: d).views(),
         ),
       ],
     );
@@ -478,8 +508,19 @@ class PlateExporter {
             if (!f.pass) 'Sheet ${sheet.sheetNumber} failed: ${f.check} - ${f.detail}',
         ];
         if (bad.isNotEmpty) break;
-        pdfs.add(const PdfWriter()
-            .write(prims, sheet.paper, title: sheet.block.title));
+        final Uint8List pdf;
+        try {
+          pdf = const PdfWriter()
+              .write(prims, sheet.paper, title: sheet.block.title);
+        } on UnsupportedError catch (e) {
+          // The sheet is drawn but cannot be printed: the writer has no glyph
+          // for one of its words. Say which sheet and why, rather than hand
+          // over a PDF of empty boxes.
+          return ExportResult(
+            refusals: <String>['Sheet ${sheet.sheetNumber}: ${e.message}'],
+          );
+        }
+        pdfs.add(pdf);
         dxfs.add(const DxfWriter().write(prims));
         lines.add('${sheet.block.title}: ${sheet.paper.size.code} '
             '${sheet.scaleLabel}, fill '
