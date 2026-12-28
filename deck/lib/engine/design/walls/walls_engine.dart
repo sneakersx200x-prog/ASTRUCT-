@@ -420,11 +420,10 @@ SixFiveSteel sixFiveSteel({
   } else if (fcu >= 40.0) {
     caseRatio = 0.18;
   } else {
-    // Table 6-14 prints two columns for high-strength steel and nothing
-    // between them: 0.15 at f_cu <= 30 and 0.18 at f_cu >= 40. A ratio that
-    // removes steel may not be invented, so the higher printed one is taken
-    // across the gap instead of interpolating a value nobody printed.
-    caseRatio = 0.18;
+    // The interpolation is printed, not invented: 6-5-2-2-1 (ص.6-61) says
+    // «تؤخذ النسبة من العلاقة الخطية للنسب السابقة في حالة 30 < f_cu < 40»,
+    // between the 0.15 of f_cu <= 30 and the 0.18 of f_cu >= 40.
+    caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
   }
   final caseName = fullTension
       ? 'the whole section in tension'
@@ -440,6 +439,15 @@ SixFiveSteel sixFiveSteel({
   // Rows 1 and 2 of table 6-14 are already «إجمالي الوجهين», so their ratio is
   // the total. Row 3's ratio is the tension face, and the 0.40 per cent on the
   // same row is the total, so both are held and the larger one sets the minimum.
+  //
+  // The 0.40 is printed inside the case cell of that row — «القطاع معرض لعزوم
+  // انحناء (التسليح جهة الشد) بشرط ألا يقل المجموع عن ٠٫٤٠٪» — and the case
+  // cell covers the whole row, all three steel columns. So the condition is
+  // tied to the case, not to the grade: had it belonged to high-strength steel
+  // it would sit in that column, beside the 0.15 and the 0.18, the way
+  // 6-5-2-2-1 writes it. Table 6-14 p.6-62. A reader who finds this row
+  // asking for more steel than the 0.25 he expected should not have to
+  // re-derive it.
   final asMinTotal040Mm2 = bentOnOneFace ? 0.0040 * ac : 0.0;
   final asMinFloor = 0.5 / 100.0 * aCreq;
   final caseTotal = math.max(asMinCase, asMinTotal040Mm2);
@@ -1057,6 +1065,7 @@ class WallsEngine {
     final caseName = s65.caseName;
     final aCreq = s65.aCreq;
     final asMinCase = s65.asMinCase;
+    final asMinTotal040Mm2 = s65.asMinTotal040Mm2;
     final asMinFloor = s65.asMinFloor;
     final asMinTotalMm2 = s65.asMinTotalMm2;
     final floorGoverns = s65.floorGoverns;
@@ -1244,9 +1253,14 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'vertical_steel',
-        'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول 6-14، p.6-62) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
-            ' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى 6-5-2-2 على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
-            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
+        'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر)، والحاكم من التلاتة اللي تحت.'
+            // One line per requirement, each with its own value and the area it
+            // was multiplied by. Merged into one line, a reader cannot tell
+            // which of the three failed.
+            '\n• نسبة الحالة — $caseName (جدول 6-14، ص.6-62): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+            '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.6-62): ٠٫٤٠٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
+            '\n• الأرضية العامة (6-5-2-2-1، ص.6-61): ٠٫٥٠٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+            '\n• الحاكم: ${floorGoverns ? "الأرضية العامة" : asMinTotal040Mm2 > asMinCase ? "شرط المجموع" : "نسبة الحالة"} = ${fmt(asMinTotalMm2, 0)} مم²، والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²',
         StepBasis.code,
       ),
     );

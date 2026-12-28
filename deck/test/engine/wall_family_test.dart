@@ -137,11 +137,10 @@ void main() {
     expect(d.seismicVerticalBarCheck, startsWith('OK'));
   });
 
-  // Table 6-14 p.6-62 prints two columns for high-strength steel and nothing
-  // between them, and its bending row carries a printed total the row's own
-  // number does not cover. Both were wrong on 28 Dec 2026: the gap was
-  // interpolated down to 0.165, and the 0.25 was taken as a total, so a wall in
-  // bending could sit under the printed 0.40.
+  // Table 6-14 p.6-62 carries a printed total on its bending row that the row's
+  // own number does not cover. On 28 Dec 2026 the engine took the 0.25 as a
+  // total, so a wall in bending could sit under the printed 0.40. The
+  // interpolation between 0.15 and 0.18 is printed in 6-5-2-2-1 and stays.
   test('table 6-14: the printed total governs, and the gap takes 0.18', () {
     SixFiveSteel at({
       required double fcu,
@@ -160,10 +159,12 @@ void main() {
           hw: 3000,
         );
 
-    // The unprinted gap takes the higher printed value, not 0.165.
+    // The gap is interpolated, and the interpolation is printed: 6-5-2-2-1
+    // ص.6-61 says «تؤخذ النسبة من العلاقة الخطية» between 0.15 and 0.18, so
+    // f_cu = 35 gives 0.165, not the higher column.
     final gap = at(fcu: 35, fy: 400, n: 0, m: 200);
-    expect(gap.caseRatio, 0.18);
-    expect(gap.asMinCase, closeTo(1080, 1e-9));
+    expect(gap.caseRatio, closeTo(0.165, 1e-9));
+    expect(gap.asMinCase, closeTo(990, 1e-9));
 
     // The bending row: 0.25 on the tension face, 0.40 as the printed total,
     // and the larger of the two is the minimum.
