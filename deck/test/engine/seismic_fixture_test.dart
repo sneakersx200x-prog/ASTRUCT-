@@ -162,7 +162,7 @@ AppState _open(Project p) {
   return s;
 }
 
-FootingsConfig _footings() => FootingsConfig(
+FootingsConfig _footings() => const FootingsConfig(
   qAllow: 250,
   foundingDepth: 1.5,
   coverOverrideMm: 50,
@@ -170,6 +170,10 @@ FootingsConfig _footings() => FootingsConfig(
   fcu: 30,
   fy: 400,
   serviceRatio: 1.44496908375492,
+  // The two densities are project inputs with no default: a pad weighed on the
+  // engine's own 25 is a pad for a building nobody described.
+  soilDensity: 18,
+  concreteDensity: 25,
 );
 
 void main() {
@@ -276,8 +280,7 @@ void main() {
     expect(changed, greaterThan(0));
   });
 
-  test('the equilibrium rows name what they are short of, and this is the gap',
-      () {
+  test('the lateral case reaches the pad, and the checks compute', () {
     final AppState s = _open(_project(seismic: true));
     addTearDown(s.dispose);
     final BuildingModel model = s.model!;
@@ -288,27 +291,67 @@ void main() {
       fcu: 30,
       fy: 400,
     );
-    final FootingsDesign design = footingsForModel(
+    final List<LateralCase> cases = lateralCasesOf(p).cases;
+    final FootingsDesign withCases = footingsForModel(
       model,
       config: _footings(),
       seismic: footingSeismicOf(p),
       columnsConfig: cfg,
-      lateralCases: lateralCasesOf(p).cases,
+      lateralCases: cases,
     );
-    final FootingEquilibrium? e = design.results.first.equilibrium;
-    expect(e, isNotNull);
-    // The axial is the run's combination, so the pad is sized on the earthquake.
-    expect(e!.axialKN, isNotNull,
-        reason: '0.90 D -/+ Ev is the combination the pad is sized on');
-    // The horizontal load and the overturning moment have no writer on this
-    // path: nothing in footingsForModel sets them. A pad with a complete
-    // seismic run therefore prints "not computed" for both, and the fixture
-    // records that instead of a green that would read as a pass.
-    expect(e.horizontalKN, isNull);
-    expect(e.momentKNm, isNull);
-    expect(e.computed, isFalse);
-    expect(e.sliding.verdict, CheckVerdict.notComputed);
-    expect(e.overturning.verdict, CheckVerdict.notComputed);
+    final FootingsDesign noCases = footingsForModel(
+      model,
+      config: _footings(),
+      seismic: footingSeismicOf(p),
+      columnsConfig: cfg,
+      lateralCases: const <LateralCase>[],
+    );
+    expect(withCases.results, isNotEmpty);
+    expect(noCases.results.length, withCases.results.length);
+    var computed = 0;
+    var slidingFailures = 0;
+    var overturningFailures = 0;
+    var padsChanged = 0;
+    for (var i = 0; i < withCases.results.length; i++) {
+      final FootingResult a = noCases.results[i];
+      final FootingResult b = withCases.results[i];
+      final FootingEquilibrium? e = b.equilibrium;
+      if (e == null) continue;
+      // A pad with a lateral case has a horizontal force and a moment, and both
+      // checks run. A pad with none says so and reads neither as zero.
+      expect(e.horizontalKN, isNotNull, reason: b.code);
+      expect(e.momentKNm, isNotNull, reason: b.code);
+      expect(e.lateralCaseName, isNotNull, reason: b.code);
+      expect(e.computed, isTrue, reason: b.code);
+      computed++;
+      if (e.sliding.verdict == CheckVerdict.fail) slidingFailures++;
+      if (e.overturning.verdict == CheckVerdict.fail) overturningFailures++;
+      if (a.sizeBM != b.sizeBM ||
+          a.sizeLM != b.sizeLM ||
+          a.thicknessMm != b.thicknessMm) {
+        padsChanged++;
+      }
+    }
+    expect(computed, withCases.results.length);
+    // The measurement the change is accepted on, recorded here so the next
+    // reader does not have to re-run it: how many pads of how many moved, and
+    // how many of the two equilibrium checks fail on the pad as designed.
+    // ignore: avoid_print
+    print('MEASURE pads=${withCases.results.length} changed=$padsChanged '
+        'computed=$computed slidingFailures=$slidingFailures '
+        'overturningFailures=$overturningFailures');
+    for (final FootingResult r in withCases.results) {
+      final FootingEquilibrium e = r.equilibrium!;
+      // ignore: avoid_print
+      print('PAD ${r.code} ${r.sizeBM}x${r.sizeLM} t=${r.thicknessMm} '
+          'H=${e.horizontalKN!.toStringAsFixed(1)} '
+          'M=${e.momentKNm!.toStringAsFixed(1)} '
+          'slide=${e.sliding.value?.toStringAsFixed(2)}/'
+          '${e.sliding.limit?.toStringAsFixed(2)} ${e.sliding.verdict.name} '
+          'over=${e.overturning.value?.toStringAsFixed(2)}/'
+          '${e.overturning.limit?.toStringAsFixed(2)} '
+          '${e.overturning.verdict.name}');
+    }
   });
 
   test('the frame envelope solves the cases it is given', () {
