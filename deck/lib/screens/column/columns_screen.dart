@@ -70,6 +70,19 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// The project module the four numbers live in.
   static const String _module = 'columns';
 
+  /// The column's ends, from the project. One cell for the building, read by
+  /// both modes; nothing is defaulted, because the case decides the effective
+  /// length and the effective length decides the section.
+  ColumnEndCase? get _projectEndCase {
+    final int? n =
+        context.app.project?.maybeNumber('model', 'columnEndCase')?.round();
+    if (n == null) return null;
+    for (final ColumnEndCase c in ColumnEndCase.values) {
+      if (c.number == n) return c;
+    }
+    return null;
+  }
+
   /// True once the fields have been read back from the project.
   bool _loaded = false;
 
@@ -139,7 +152,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // The building's own config, in both modes: one set of grades, one cover,
     // one floor count, one pair of heights. The two modes differ in where the
     // section comes from, not in which building it is for.
-    ColumnsConfig building({double? fcu, double? fy, bool ends = false}) {
+    ColumnsConfig building({double? fcu, double? fy}) {
       final List<double>? heights = model?.storeyHeights;
       return ColumnsConfig(
         fcu: fcu,
@@ -156,12 +169,14 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             : model.beamDepthPerLine.values
                     .reduce((double a, double b) => a > b ? a : b) *
                 1000,
-        // The ends are the workbook's own case (table 6-1, case 1 at each end)
-        // only for the check: the engine's design leaves them to the project,
-        // and a column whose ends nobody stated is refused rather than designed
-        // on the loosest cell of the wrong table.
-        topEndCase: ends ? ColumnEndCase.one : null,
-        bottomEndCase: ends ? ColumnEndCase.one : null,
+        // The ends are the project's, and only the project's. The check mode
+        // used to hand every column case 1 from itself - the workbook's own
+        // cell - so a section was checked against a column whose base was
+        // assumed designed for moment. One cell for the building today, and
+        // null when the project does not hold it: a column whose ends nobody
+        // stated is refused, not designed on a guessed slenderness.
+        topEndCase: _projectEndCase,
+        bottomEndCase: _projectEndCase,
       );
     }
 
@@ -182,7 +197,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // A config given by a test is the whole config, grades and ends included:
     // it stands in for the project, so the four fields do not also decide it.
     final ColumnsConfig sectionConfig = widget.config ??
-        building(fcu: _v(_fcu), fy: _v(_fy), ends: true);
+        building(fcu: _v(_fcu), fy: _v(_fy));
     // Null is a field nobody wrote, and it is handed on as null: a 0 by 0
     // section is a section somebody entered, and the refusal must not blame
     // the engineer for a number he never typed.
