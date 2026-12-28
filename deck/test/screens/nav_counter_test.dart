@@ -16,7 +16,6 @@ import 'package:astruct/shell/routes.dart';
 /// may only shrink: a page that lands leaves the list in the same commit that
 /// routes it.
 const Set<String> kUnroutedNavIds = <String>{
-  'layout', // the grid and layout editor: not ported
   'mix', // concrete mix: not ported
   'reports', // reports: not ported
   'tables', // code tables: not ported
