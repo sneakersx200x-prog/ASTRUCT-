@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../input/project/element_fields.dart';
 import '../../input/tools/foundation_steel.dart';
+import '../../input/tools/spacing_requirement.dart';
 import '../../input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
@@ -449,14 +450,15 @@ class PileCapDesign {
         : (i.lengthMm - 2 * i.coverMm - i.bottomBarMm) / (barsY - 1);
     asProvidedX = barsX * _barArea(i.bottomBarMm);
     asProvidedY = barsY * _barArea(i.bottomBarMm);
-    // cl 7-3-3-1 item ب: the clear distance is the greater of 25 mm, the bar
-    // diameter and 1.5 times the largest aggregate. The 25 mm is the floor the
-    // clause prints for a bar in a section; without it a cap could clear the
-    // aggregate and still leave a distance no vibrator reaches.
-    final clearFloor = math.max(
-      25.0,
-      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm!),
-    );
+    // cl 7-3-3-1 item ب: the clear distance comes from the bar's diameter and
+    // the aggregate's size, not from a 25 mm floor. That 25 was a number nobody
+    // printed: the clause's own floor is 1.5 D, and at a φ12 bar over 10 mm
+    // aggregate it is 15 mm - a cap refused at 25 was refused for a rule that
+    // does not exist.
+    final clearFloor = spacingRequirement(
+      barDiaMm: i.bottomBarMm,
+      nominalMaxAggMm: i.maxAggregateMm!,
+    ).requiredMm;
     bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
     bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
 
