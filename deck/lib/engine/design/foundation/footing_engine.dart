@@ -1807,6 +1807,22 @@ class _PendingFooting {
   final double? deadKN;
 }
 
+/// The sentence for two counts that disagree about how tall the building is,
+/// or null when they agree or when one of them was never recorded.
+///
+/// One sentence, built once: the engine refuses on it and the footing page
+/// prints it, so the page cannot describe a refusal in other words than the
+/// engine's. Both numbers are in it - "the seismic input is for 3 storeys and
+/// the model has 5" - because "the storey counts disagree" leaves the reader
+/// to go and find which two numbers those are.
+String? footingStoreyMismatch(int? seismicStoreys, int? modelFloors) {
+  if (seismicStoreys == null || modelFloors == null) return null;
+  if (seismicStoreys == modelFloors) return null;
+  return 'the seismic input is for $seismicStoreys '
+      '${seismicStoreys == 1 ? 'storey' : 'storeys'} and the model has '
+      '$modelFloors';
+}
+
 /// The column's dead at the base, kN, positive downwards.
 
 /// The footings of a building, from the model's own columns.
@@ -1837,6 +1853,25 @@ FootingsDesign footingsForModel(
   // equilibrium rows name the input that is missing.
   FootingSeismic? seismic,
 }) {
+  // One building, not two. Ev comes from the storey table on the seismic page
+  // and the footings come from this model's columns; when the table describes
+  // three storeys and the model has five, the share of Ev is a number for a
+  // building nobody is standing in, and every row prints it as if it were. The
+  // two counts are compared here, in the engine that designs, and the whole set
+  // is refused with both of them named.
+  final String? storeyMismatch = footingStoreyMismatch(
+    seismic?.storeyCount,
+    model.floors,
+  );
+  if (storeyMismatch != null) {
+    return FootingsDesign(
+      config,
+      const <FootingInput>[],
+      skipped: <FootingSkipped>[
+        FootingSkipped(column: 'all', reason: storeyMismatch),
+      ],
+    );
+  }
   // The footings stand on the columns, and the columns are designed on the
   // project's grades. This used to call modelColumnDesign with its default
   // config, which now refuses - a column with no grade has no design - and the

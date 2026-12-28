@@ -188,3 +188,31 @@ Check _check({
     unit: unit,
   );
 }
+
+/// The one line the footing page owes the reader about these two checks:
+/// whether they are computed, and when they are not, what they wait for.
+///
+/// Built from the design's own rows and not from a flag, so it cannot say
+/// "computed" over a page that prints NOT COMPUTED. The two clause numbers are
+/// in the sentence because they decide how the horizontal load is distributed,
+/// and that distribution is the whole reason an equal share was refused.
+String footingEquilibriumLine(Iterable<FootingEquilibrium?> rows) {
+  final bool computed = rows.any(
+    (FootingEquilibrium? e) => e != null && e.computed,
+  );
+  if (computed) {
+    return enf(
+      'Sliding and overturning at the footing are computed on the horizontal '
+      'load distributed over the lateral elements by their stiffness, with the '
+      'torsional amplification of 8-7-3-2-4, p.138-139.',
+      const <String>[],
+    );
+  }
+  return enf(
+    'Sliding and overturning at the footing are not computed yet: they need the '
+    'horizontal load, distributed over the lateral elements by their stiffness '
+    '(8-7-3-2-3 item 5, p.138) with the torsional amplification of 8-7-3-2-4, '
+    'p.138-139, and that load is not wired to the footing.',
+    const <String>[],
+  );
+}

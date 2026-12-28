@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/design/foundation/footing_seismic.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
@@ -35,8 +36,13 @@ const SeismicInput _stated = SeismicInput(
   use: BuildingUse.residential,
   system: StructuralSystem.momentFrames,
   ductility: DuctilityLevel.limited,
+  // Five rows for the five floors the model has. The table and the model
+  // describe one building, and a seismic table one storey shorter is the
+  // mismatch [footingStoreyMismatch] refuses.
   storeys: <SeismicStorey>[
     SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
+    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
     SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
     SeismicStorey(heightM: 3.2, deadKN: 3900, liveKN: 900, elasticDriftM: 0.009),
   ],
@@ -50,7 +56,7 @@ const SeismicInput _stated = SeismicInput(
 );
 
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
-BuildingModel _model({Project? project}) {
+BuildingModel _model({Project? project, int floors = 5}) {
   final Project p = project ?? Project(name: 'footing seismic');
   if (project == null) {
     p.setValue('slab', 'fcu', 30);
@@ -59,7 +65,7 @@ BuildingModel _model({Project? project}) {
   return BuildingModel(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
-    floors: 5,
+    floors: floors,
     inputs: ProjectInputs(
       project: p,
       beamWidthMm: 250,
@@ -242,5 +248,68 @@ void main() {
     expect(s.reason, isNotNull);
     expect(s.reason, isNotEmpty);
     expect(s.hasEv, isFalse);
+  });
+
+  test('the seismic table and the model must be one building', () {
+    // A five-storey seismic input on a six-storey model: Ev is the vertical
+    // action of a building the footings do not stand under, so the set refuses
+    // and names both counts. The refusal is not a skip of one column - it is
+    // the whole set, because every row would share the wrong Ev.
+    final p = Project(name: 'stated')
+      ..modules[kSeismicModule] = <String, dynamic>{
+        kSeismicInputKey: encodeSeismicInput(_stated),
+      };
+    final design = _footings(_model(project: p, floors: 6), footingSeismicOf(p));
+    expect(design.inputs, isEmpty);
+    expect(design.results, isEmpty);
+    expect(design.skipped, isNotEmpty);
+    expect(
+      design.skipped.first.reason,
+      'the seismic input is for 5 storeys and the model has 6',
+    );
+    expect(design.skipped.first.column, 'all');
+  });
+
+  test('one storey is said as one storey', () {
+    expect(
+      footingStoreyMismatch(1, 3),
+      'the seismic input is for 1 storey and the model has 3',
+    );
+  });
+
+  test('a count nobody recorded is not a mismatch', () {
+    // A FootingSeismic formed without a storey count carries no claim about the
+    // building's height, and an unrecorded number is not compared: the set is
+    // designed and the missing count is not invented.
+    final design = _footings(
+      _model(floors: 6),
+      const FootingSeismic(evKN: 200, use: BuildingUse.residential),
+    );
+    expect(design.inputs, isNotEmpty);
+    expect(design.skipped, isEmpty);
+  });
+
+  test('the page line says not computed, and names the clauses', () {
+    final String line = footingEquilibriumLine(const <FootingEquilibrium?>[null]);
+    expect(line, contains('not computed yet'));
+    expect(line, contains('8-7-3-2-3'));
+    expect(line, contains('8-7-3-2-4'));
+  });
+
+  test('the page line says computed only over a computed row', () {
+    final FootingEquilibrium eq = footingEquilibrium(
+      axialKN: 900,
+      horizontalKN: 120,
+      overturningMomentKNm: 300,
+      footingBM: 2.4,
+      frictionCoefficient: 0.55,
+      requiredSlidingFactor: 1.5,
+      requiredOverturningFactor: 1.5,
+    );
+    expect(eq.computed, isTrue);
+    expect(
+      footingEquilibriumLine(<FootingEquilibrium?>[eq]),
+      contains('are computed on the horizontal load'),
+    );
   });
 }

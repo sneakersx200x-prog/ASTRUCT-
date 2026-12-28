@@ -22,6 +22,7 @@ class FootingSeismic {
   const FootingSeismic({
     required this.evKN,
     required this.use,
+    this.storeyCount,
     this.designBaseShearKN,
     this.frictionCoefficient,
     this.requiredSlidingFactor,
@@ -36,6 +37,17 @@ class FootingSeismic {
 
   /// The building use the combination's alpha depends on (203 3-5, p.3-3).
   final BuildingUse? use;
+
+  /// How many storeys the seismic input describes, from its own storey table.
+  ///
+  /// Ev is built from that table, and the footing set is built from the model's
+  /// columns. When the two disagree about how tall the building is, Ev is the
+  /// vertical action of a building the footings do not stand under: nothing in
+  /// the set looks wrong, and every row shares the wrong number correctly.
+  /// [footingsForModel] compares this count with the model's own and refuses.
+  /// Null when the project holds no readable input, and a count nobody recorded
+  /// is not compared against anything.
+  final int? storeyCount;
 
   /// The design base shear the run produced, kN, after the P-Delta
   /// amplification. Carried so the footing and the frame are known to stand on
@@ -74,6 +86,7 @@ FootingSeismic? footingSeismicOf(Project project) {
   return FootingSeismic(
     evKN: values?.stability?.verticalForceKN,
     use: input?.use,
+    storeyCount: input?.storeys.length,
     designBaseShearKN: values?.designBaseShearKN,
     frictionCoefficient: input?.frictionCoefficient,
     requiredSlidingFactor: input?.requiredSlidingFactor,

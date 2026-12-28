@@ -16,7 +16,9 @@ import 'package:flutter/services.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
+import '../../engine/design/foundation/footing_seismic.dart';
 import '../../engine/design/model/footings_for_3d.dart';
+import '../../engine/results/footing_seismic.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -151,6 +153,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
     final FootingsDesign? pads = config == null || out.inputs.isEmpty
         ? null
         : FootingsDesign(config, out.inputs);
+    // The seismic page and this page must describe one building. The counts are
+    // compared here with the engine's own sentence, so what the page says and
+    // what the engine refuses on are the same words.
+    final Project? project = context.app.project;
+    final String? storeyMismatch = footingStoreyMismatch(
+      project == null ? null : footingSeismicOf(project)?.storeyCount,
+      design?.config.nFloors,
+    );
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
@@ -162,6 +172,32 @@ class _FootingsScreenState extends State<FootingsScreen> {
             children: <Widget>[
               for (int i = 0; i < kFootingFields.length; i++)
                 _field(context, i, t),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Sliding and overturning'),
+          subtitle: tr('ECP 201-2012 8-8-2-4, p.151'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                tr(
+                  footingEquilibriumLine(
+                    pads?.results.map((FootingResult r) => r.equilibrium) ??
+                        const <FootingEquilibrium?>[],
+                  ),
+                ),
+                style: ts(context, size: 12.5, color: t.amber),
+              ),
+              if (storeyMismatch != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  tr(storeyMismatch),
+                  style: ts(context, size: 12.5, color: t.rose),
+                ),
+              ],
             ],
           ),
         ),
