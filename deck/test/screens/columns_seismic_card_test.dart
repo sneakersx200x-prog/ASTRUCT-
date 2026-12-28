@@ -100,11 +100,14 @@ void main() {
 
     // A known row: f_cu = 30 is not below 25, so the clause's first requirement
     // passes on this project and the page says so.
+    // The row's name goes through CheckRow's isolate marks (U+2068/U+2069), so
+    // an exact-text match cannot see it; the row itself is on the page.
     expect(
-      find.text(columnSeismicText('column_seismic.fcu_min')),
+      find.textContaining(columnSeismicText('column_seismic.fcu_min')),
       findsWidgets,
     );
-    expect(find.text(tr('PASS')), findsWidgets);
+    // The verdict word is isolate-wrapped too (CheckRow line 82).
+    expect(find.textContaining(tr('PASS')), findsWidgets);
   });
 
   testWidgets('a project that states no frame says so, and claims nothing',
