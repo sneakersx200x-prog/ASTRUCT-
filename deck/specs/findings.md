@@ -369,3 +369,31 @@ the Latin value in another, and the plate's layout places them. `F1` /
 inside one phrase matters - a diameter before its spacing - the Arabic template
 puts the Latin block first (`Ø{0} كل {1} سفلي`), so the shaper keeps it together
 instead of moving the symbol to the other side of the number.
+
+## ٣١) نسخة تانية من نفس المعادلة: مسموحة بتست بيقارن، عيب من غيره
+
+مسح الشجرة بالصيغة (مش بالاسم) على `lib/engine/design/**` طلّع ٢٣ تعبير متكرر حرف
+بحرف في أكتر من ملف. الفرق بين نسخة مسموحة ونسخة عيب هو **الحارس**:
+
+- **نسخة سايبة (عيب):** `slab_engine.dart` كان فيه `_rhoS` بترجّع `0.6/f_y` لوحدها
+  لكل `fy ≤ 280`، و`k_limits.minimumSlabSteelPerMeterMm2` فيها نفس النسبة **مع**
+  أرضية الصلب الطري ٠٫٢٥٪. الاتنين بيتفقوا عند `fy = 240` بالظبط (0.6/240 = 0.0025)
+  وبيختلفوا بعدها: عند 280 النسخة السايبة بتدّي ٠٫٢١٤٪ بدل ٠٫٢٥٪. محدش شافها لأن
+  كل تست كان بيجرّب على ٢٤٠. **اتشالت.**
+- **نسخة محروسة (قرار):** `panelledMinSteelPercent` في `panelled_math.dart` نسخة من
+  `beamMinSteelPercent` في `beam_engine.dart`، ومقصودة: `panelled_math` مش قادر
+  يستورد `beam_engine` لأنه بيوصل لـ`l10n` عن طريق `torsion_engine`. ومحروسة بـ
+  `test/engine/min_steel_agreement_test.dart` اللي بيقارنهم على شبكة `fcu` ٢٠..٤٥ ×
+  `fy` ٢٤٠..٥٠٠ × `As` ٠..٣٠٠٠. **بتفضل.**
+
+**القاعدة:** النسخة التانية مسموحة بس لو فيه تست بيقارنها بالأصل **على شبكة**، وأي
+اختلاف بيفشل التست. بلا التست، النسخة التانية عيب.
+
+**وقاعدة على التست نفسه:** تست على قيمة واحدة بيثبت إن الصيغة شغالة عند القيمة دي،
+مش إنها صح. أي معادلة متكررة تتجرّب على قيمتين على الأقل، والاتنين **مش** على النقطة
+اللي النسختين بيتفقوا فيها.
+
+**المتبقي من المسح (الرن الجاي):** `fcd` — `0.67*fcu/1.5` — مكتوب بإيده في ١٤ موضع
+و`>0.67*fcu/1.5` في ٣ تانيين (وفيه أصلاً `circularFcd` في `circular_column.dart`
+بيعمل نفس الحاجة). يتوحّد في دالة واحدة في `k_limits.dart`، والأربعة اللي مش
+بيستوردوه ياخدوا import، ويتسجل هنا كم موضع والسبب.
