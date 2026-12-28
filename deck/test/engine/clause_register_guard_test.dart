@@ -113,6 +113,32 @@ void main() {
     return out.isEmpty ? 'none' : out.join(' · ');
   }
 
+  /// No address appears twice in the register, whatever put it there.
+  ///
+  /// A duplicate is not a cosmetic defect: the two rows can disagree, and then
+  /// whichever one a reader lands on decides what the page says. It happened on
+  /// 2026-12-28 when a rollback of the register restored rows the register
+  /// already had: the rollback cleaned up what was missing and duplicated what
+  /// was present.
+  test('no address appears twice in the register', () {
+    final doc = File('docs/clause-readings.md');
+    if (!doc.existsSync()) return;
+    final row = RegExp(r'^\|\s*([0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A])?)\s*\|');
+    final seen = <String, int>{};
+    final dup = <String>{};
+    for (final line in doc.readAsLinesSync()) {
+      final m = row.firstMatch(line);
+      if (m == null) continue;
+      final a = m.group(1)!;
+      final n = (seen[a] ?? 0) + 1;
+      seen[a] = n;
+      if (n > 1) dup.add(a);
+    }
+    expect(dup, isEmpty,
+        reason: 'these addresses appear more than once in the register, so two '
+            'rows can disagree about the same page:\n${dup.join('\n')}');
+  });
+
   test('the guard prints its own counts', () {
     final c = cited();
     print('clause guard: cited=${c.length} register=${register().length} '
