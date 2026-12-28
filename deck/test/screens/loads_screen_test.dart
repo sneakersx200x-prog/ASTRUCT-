@@ -12,6 +12,8 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/screens/loads/loads_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 Project _project({bool withLoads = true}) => Project(
   name: 'L',
@@ -49,6 +51,12 @@ Widget _host(AppState state) => AppScope(
 );
 
 void main() {
+  // The page prints its words through the dictionary: the language is pinned
+  // before the first pump so the test measures the screen and not the ambient
+  // language.
+  setUp(() => useLanguageForSession('en'));
+  tearDown(clearLanguageOverride);
+
   testWidgets('the chain prints the numbers the engine computed',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 1200));
@@ -93,10 +101,10 @@ void main() {
     await tester.pumpWidget(_host(state));
     await tester.pump();
 
-    expect(find.textContaining('not computed'), findsWidgets);
+    expect(find.textContaining(tr('not computed')), findsWidgets);
     // No row carries a unit while nothing is computed: a unit beside a missing
     // number reads as an answer in kN/m2.
-    expect(find.text('kN/m2'), findsNothing);
+    expect(find.text(unitOf('kN/m2')), findsNothing);
     expect(find.text('Loads!C34'), findsNothing);
   });
 }
