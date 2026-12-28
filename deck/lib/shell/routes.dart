@@ -11,6 +11,7 @@ import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
 import '../screens/project_data/project_data_screen.dart';
+import '../screens/results/quantities_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
@@ -48,6 +49,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // the feature is here, and the id that names it opens it.
   'new_project' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
+  // The results board: the six quantity cards, the families, the concrete
+  // member by member and the plan. The row used to open the placeholder, which
+  // is the defect this map exists to stop: a nav row that opens nothing.
+  'boq' => const QuantitiesScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
   // says 'slabs'. One screen, both ids, because a reader arriving from either
   // is asking the same question.
