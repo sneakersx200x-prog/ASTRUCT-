@@ -678,15 +678,23 @@ class PlateBridge {
       plates: <BridgePlate>[
         for (int i = 0; i < sizes.length; i++)
           BridgePlate(
+            // A pad is drawn at 1:20 and the schedule beside it at the same
+            // scale: one sheet carries one scale, and a 2 m pad at 1:5 fills a
+            // sheet on its own while the twelve-row schedule beside it does
+            // not. The limits are the plate's, so the composer cannot draw the
+            // pad at a scale the schedule was not built for.
             viewsAt: (d) => <PlateView>[
               ScheduleTable(
                 title: 'FOOTING SCHEDULE',
                 columns: footingScheduleColumns,
                 rows: table,
                 scaleDenominator: d,
-              ).view(),
-              ...FootingPlate(input: bySize[sizes[i]]!.first, scaleDenominator: d)
-                  .views(),
+              ).view().withScaleLimits(min: 20, max: 20),
+              for (final PlateView v in FootingPlate(
+                      input: bySize[sizes[i]]!.first,
+                      scaleDenominator: d)
+                  .views())
+                v.withScaleLimits(min: 20, max: 20),
             ],
             block: TitleBlock(
               project: '',

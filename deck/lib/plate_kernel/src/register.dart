@@ -101,11 +101,10 @@ class PlateRegister {
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
-      // The pads design (12 on the reference building, at three sizes) and the
-      // footing sheet draws them, but the sheets do not compose yet: the
-      // schedule beside the detail is refused at every scale, so the plate is
-      // not in the set until that is settled. A register that says built while
-      // the sheet refuses is the lie this entry was already corrected for once.
+      // The pads design (12 on the reference building, at three sizes) and
+      // footingSheet draws them, but the sheet does not compose: the schedule,
+      // the plan and the section do not share a scale, and the composer places
+      // one scale per sheet. Until that is settled the plate is not in the set.
       state: PlateState.todo,
       measuredPaper: 'A3',
       measuredScale: '1:50',
