@@ -51,6 +51,7 @@ class ReportSet {
       );
     }
     for (final MapEntry<String, String> e in read.absent.entries) {
+      if (e.value.isEmpty) continue;
       members.add(
         SetMember(
           title: docTr(lang, _memberTitle(e.key)),

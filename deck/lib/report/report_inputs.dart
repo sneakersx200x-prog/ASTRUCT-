@@ -32,6 +32,11 @@ class ReportInputs {
 
   /// The module the slab screen writes under, and the keys it writes.
   ///
+  /// The keys are the screen's own, character for character: it writes `barDia`
+  /// and not `barDiameter`, and a reader that asks for the name it prefers
+  /// reports the bar as missing on every project the engineer filled in. The
+  /// engine's own reader (`slab_project_inputs.dart`) reads the same nine.
+  ///
   /// The five numbers are the screen's own fields. The span, the other span,
   /// the load and the continuity are what the engine needs to design a panel,
   /// and they are not among them yet: the screen reads them from its own
@@ -42,7 +47,7 @@ class ReportInputs {
     'fcu',
     'fy',
     'cover',
-    'barDiameter',
+    'barDia',
     'thickness',
   ];
   static const List<String> slabPanelKeys = <String>[
@@ -74,27 +79,43 @@ class ReportInputs {
   /// `return _SlabRead.from(slabFromProject(project));` and nothing else here
   /// changes.
   static _SlabRead _slabFromProject(Project project) {
-    final Map<String, String> absent = <String, String>{};
-    final List<String> missing = <String>[
-      for (final String k in <String>[...slabFieldKeys, ...slabPanelKeys])
+    // The five the section is made of, then the four the panel is designed
+    // from. They are two steps and not one: a project with a section and no
+    // span has a slab the sheet can name and a panel nobody can design, and
+    // saying "the slab is missing" over five numbers the engineer entered is
+    // the same mistake as printing a span he never wrote.
+    final List<String> noSection = <String>[
+      for (final String k in slabFieldKeys)
         if (project.maybeNumber(slabModule, k) == null) k,
     ];
-    if (missing.isNotEmpty) {
-      // Only a module the engineer has entered something into is named as
-      // absent. A project with no slab at all is a project with no report, and
-      // an index of modules nobody touched reads as a set that lost them.
-      if (project.modules[slabModule]?.isNotEmpty ?? false) {
-        absent['slab'] = 'the slab screen does not save ${missing.join(', ')}';
-      }
-      return _SlabRead(why: absent['slab']);
+    if (noSection.isNotEmpty) {
+      return _SlabRead(why: _notSaved(project, noSection));
     }
     final SlabInputs inputs = SlabInputs(
       fcu: project.maybeNumber(slabModule, 'fcu')!,
       fy: project.maybeNumber(slabModule, 'fy')!,
       cover: project.maybeNumber(slabModule, 'cover')!,
-      barDiameter: project.maybeNumber(slabModule, 'barDiameter')!,
+      barDiameter: project.maybeNumber(slabModule, 'barDia')!,
       thickness: project.maybeNumber(slabModule, 'thickness')!,
     );
+    final List<String> noPanel = <String>[
+      for (final String k in slabPanelKeys)
+        if (project.maybeNumber(slabModule, k) == null) k,
+    ];
+    if (noPanel.isNotEmpty) {
+      return _SlabRead(inputs: inputs, why: _notSaved(project, noPanel));
+    }
+    final double continuity = project.maybeNumber(slabModule, 'continuity')!;
+    // A continuity that is not 0, 1 or 2 is refused, not rounded into one of
+    // them: the end condition decides the moment, and a guessed one is a
+    // different panel printed under this one's name.
+    if (continuity != continuity.roundToDouble() ||
+        !<double>[0, 1, 2].contains(continuity)) {
+      return _SlabRead(
+        inputs: inputs,
+        why: 'End continuity (0, 1 or 2)',
+      );
+    }
     final PanelResult panel = designOneWayPanel(
       spanM: project.maybeNumber(slabModule, 'spanM')!,
       otherSpanM: project.maybeNumber(slabModule, 'otherSpanM')!,
@@ -104,10 +125,20 @@ class ReportInputs {
       thickness: inputs.thickness,
       cover: inputs.cover,
       barDiameter: inputs.barDiameter,
-      continuity: project.maybeNumber(slabModule, 'continuity')!.round(),
+      continuity: continuity.round(),
     );
     return _SlabRead(inputs: inputs, panel: panel);
   }
+
+  /// Why a module cannot be read, in the words of the keys it is missing.
+  ///
+  /// Nothing is said about a module the engineer has not touched: a project
+  /// with no slab is a project with no report, and an index of modules nobody
+  /// filled in reads as a set that lost them.
+  static String _notSaved(Project project, List<String> keys) =>
+      (project.modules[slabModule]?.isNotEmpty ?? false)
+          ? 'the slab screen does not save ${keys.join(', ')}'
+          : '';
 }
 
 /// What the slab reader found: the inputs and the panel they design, or why it

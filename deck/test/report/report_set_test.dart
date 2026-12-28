@@ -39,7 +39,7 @@ void main() {
         'fcu': 30,
         'fy': 400,
         'cover': 25,
-        'barDiameter': 12,
+        'barDia': 12,
         'thickness': 180,
       },
     });
@@ -60,6 +60,26 @@ void main() {
             '"not computed" over a module the engineer filled in');
   });
 
+  test('the keys the reader asks for are the keys the screen writes', () {
+    // `slab_screen.dart` writes these five under `slab`, and it writes the bar
+    // as `barDia`: a reader asking for `barDiameter` reports the bar missing on
+    // every project, and the slab is absent in every report the app makes.
+    final Project p = projectWith(<String, Map<String, dynamic>>{
+      'slab': <String, dynamic>{
+        'fcu': 30,
+        'fy': 400,
+        'cover': 25,
+        'barDia': 12,
+        'thickness': 180,
+      },
+    });
+    final ReportInputs read = ReportInputs.of(p);
+    expect(read.slab, isNotNull,
+        reason: 'the five keys the screen writes must be the five the reader '
+            'asks for');
+    expect(read.slab!.barDiameter, 12);
+  });
+
   test('a project the reader can supply makes a set with the sheet in it',
       () async {
     final Project p = projectWith(<String, Map<String, dynamic>>{
@@ -67,7 +87,7 @@ void main() {
         'fcu': 30,
         'fy': 400,
         'cover': 25,
-        'barDiameter': 12,
+        'barDia': 12,
         'thickness': 180,
         'spanM': 4.0,
         'otherSpanM': 8.0,
