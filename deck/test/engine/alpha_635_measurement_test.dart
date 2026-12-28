@@ -39,6 +39,14 @@ void main() {
           '${a.top?.toStringAsFixed(3)} / bottom '
           '${a.bottom?.toStringAsFixed(3)}');
     }
+    // The numbers this test exists for: if either moves, the joint stiffness
+    // changed and the sheet's assumption moved with it.
+    final ColumnNode c1 = m.columns.firstWhere((ColumnNode c) => c.id == 'C1');
+    final ColumnNode c5 = m.columns.firstWhere((ColumnNode c) => c.id == 'C5');
+    expect(alphaAtEnds(m, c1).top, closeTo(0.801, 0.001));
+    expect(alphaAtEnds(m, c5).top, closeTo(0.400, 0.001));
+    expect(alphaAtEnds(m, c1).bottom, 10,
+        reason: 'the base end, with no foundation stated as moment-resisting');
     recordMeasurement('alpha-635', 'Eq 6-35 alpha on the five-storey model',
         <String>[
           'Building 3x5 m by 2x6 m, 5 storeys, 250x500 column, fcu 30. The '

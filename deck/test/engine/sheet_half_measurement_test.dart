@@ -98,6 +98,10 @@ void main() {
           '${c1.bMm.toInt()}x${c1.hMm.toInt()}, steel '
           '${c1.steelKg.toStringAsFixed(0)} kg.',
     ]);
+    // The numbers this test exists for.
     expect(rows, 24);
+    expect(changed, 18);
+    expect(steelHalf, closeTo(3215, 1));
+    expect(steelWhole, closeTo(4580, 1));
   });
 }
