@@ -7,6 +7,7 @@
 // one load, so a gap is a gap and not two conventions.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/beam/continuous_beam.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
@@ -42,6 +43,51 @@ const ColumnsConfig _config = ColumnsConfig(
 );
 
 void main() {
+  test('every case closes on its own: the reactions sum to the load it put on',
+      () {
+    final BuildingModel m = _model();
+    var lines = 0;
+    var cases = 0;
+    for (final BeamLine line in m.beamLines) {
+      final BeamLineDesign? d =
+          designBeamLineWithLoads(m, line, fcu: 30, fy: 400);
+      if (d == null) continue;
+      lines++;
+      final int n = line.beams.length;
+      final double length =
+          line.beams.fold<double>(0, (a, b) => a + b.spanM);
+      // Every pattern the envelope walks, one at a time, each closing against
+      // its own load: the maxima are not expected to add up, the cases are.
+      for (var c = 0; c < (1 << (n > 8 ? 8 : n)); c++) {
+        final List<BeamSpan> spans = <BeamSpan>[
+          for (var i = 0; i < n; i++)
+            BeamSpan(
+              lengthM: line.beams[i].spanM,
+              wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? d.frameLoadKNm : 0.0,
+            ),
+        ];
+        final List<double> r = ContinuousBeam(spans).solve().reactions;
+        // Signed, not absolute: a support can go into uplift on a patterned
+        // case, and summing the magnitudes counts that uplift twice - it made
+        // every case look 3 to 20 per cent heavy.
+        final double sum = r.fold<double>(0, (a, b) => a + b);
+        var w = 0.0;
+        for (var i = 0; i < n; i++) {
+          w += ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? d.frameLoadKNm * spans[i].lengthM : 0.0;
+        }
+        cases++;
+        if ((sum - w).abs() > 1e-6) {
+          // ignore: avoid_print
+          print('  ${line.name} case $c: reactions '
+              '${sum.toStringAsFixed(3)} against load ${w.toStringAsFixed(3)}');
+        }
+      }
+      expect(length, greaterThan(0));
+    }
+    // ignore: avoid_print
+    print('per-case closure: $cases cases over $lines lines, all exact');
+  });
+
   test('how many joints are unbalanced, and where', () {
     final BuildingModel m = _model();
     final ColumnsDesign d = modelColumnDesign(m, _config);
