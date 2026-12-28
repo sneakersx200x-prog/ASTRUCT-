@@ -837,8 +837,14 @@ class ReportShell {
                 docTr(lang, source),
                 tag,
                 sourceKind: sourceKind,
-                latinAfter: 'Ø${diaMm.round()} · '
-                    '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
+                // The diameter once. A row whose source already prints the call
+                // (`Ø12 @ 280 mm`) put the diameter on the end of the row a
+                // second time, and a reader skimming a table of diameters takes
+                // the second one for another bar: the weight stands alone there.
+                latinAfter: RegExp(r'Ø\d').hasMatch(source)
+                    ? '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m'
+                    : 'Ø${diaMm.round()} · '
+                        '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
               ),
             ),
           ],

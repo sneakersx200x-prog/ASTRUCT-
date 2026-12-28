@@ -6,7 +6,6 @@ import 'doc_digits.dart';
 import 'doc_l10n.dart';
 import 'identity.dart';
 import 'report_fonts.dart';
-import 'report_shell.dart';
 
 /// One member of a report set: the element it is about and the sheets it takes.
 ///
@@ -21,6 +20,7 @@ class SetMember {
     required this.subtitle,
     required this.pages,
     this.absent = false,
+    this.reason = '',
   });
 
   /// What the member is called in the index: `Slab`, `Beam`, `Column`.
@@ -32,6 +32,11 @@ class SetMember {
   /// The sheets, given the fonts and the page number each one is on.
   final List<pw.Page> Function(ReportFonts fonts, int firstPage, int sheetCount)
       pages;
+
+  /// Why the member is not in the set, when it is not: the keys the project
+  /// does not hold. The index prints it, because a cover that says "not
+  /// computed" over a module the engineer entered is a cover that lost his work.
+  final String reason;
 
   /// A member with no computed result is named in the index and takes no sheet:
   /// a set that silently leaves the column out reads as a set that has no
@@ -207,7 +212,9 @@ class SetReport {
               ),
               pw.Expanded(
                 child: pw.Text(
-                  m.absent ? '${m.title} — not computed' : m.title,
+                  m.absent
+                      ? '${m.title} — ${m.reason.isEmpty ? 'not computed' : m.reason}'
+                      : m.title,
                   style: pw.TextStyle(
                     font: f.latin,
                     fontSize: 10,

@@ -459,7 +459,8 @@ void main() {
     }
   });
 
-  test('a bar row keeps its bar count after the label is translated', () {
+  test('a bar row keeps its bar count after the label is translated '
+      '(future guard: passes on the code before the fix)', () {
     // `barRows` gives a row its bar shape by matching the row's own label, so a
     // label translated where it is written is a row that loses its bars. The
     // translator belongs at the print, and this holds the match: every bar row

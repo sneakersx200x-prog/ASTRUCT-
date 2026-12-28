@@ -1739,7 +1739,9 @@ class _DxfBuilder {
         // Dimensions are written by _dimensionEntity, which needs the index of
         // the block they own. Reaching here is a programming error, and it is
         // loud rather than a silently missing dimension.
-        throw StateError('a dimension must be written by _dimensionEntity');
+        throw StateError(// sheet: deliberately English - an assertion's own words, read by whoever
+        // broke it and never printed.
+        'a dimension must be written by _dimensionEntity');
     }
   }
 
