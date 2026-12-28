@@ -82,3 +82,14 @@ rg -n 'runCombinations|lateralCases:' lib/
 ```
 
 A hit in `test/` only is the finding, not the counter-evidence.
+
+## A limit named by a table names which table
+
+ECP 203 prints two tables in one family under one conceptual name: (6-7) is the
+slenderness table, and (6-9-b) on p.6-44 is the slender circular column table.
+A comment or a refusal that says "the slenderness table" and leaves the number
+out has not said which one it read, and the two do not give the same ratio.
+
+The limits in `ColumnsConfig` (`lambdaBraced`, `lambdaUnbraced`) carry no table
+name today, so nothing in this tree is ambiguous yet. Whoever names one names
+which table, in the same line.
