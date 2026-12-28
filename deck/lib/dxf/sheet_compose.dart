@@ -382,6 +382,18 @@ class SheetComposer {
             'so the drawing\'s own text size is what has to change, or the view '
             'drawn at a finer scale.',
           );
+          // And the floor the whole set is printed at: a word under it is a word
+          // a man on site asks somebody else to read for him. The scale cannot
+          // fix it - the scale is already the finest that fits this sheet - so
+          // the sheet is what has to grow, and the plate says so.
+          if (printed < sheet_fit.kMinTextMm - 1e-9) {
+            _notes.add(
+              '${v.label}: the smallest word prints at ${printed.toStringAsFixed(1)} '
+              'mm at ${scale.label}, under the ${sheet_fit.kMinTextMm.toStringAsFixed(1)} '
+              'mm floor this set is printed at. The scale is already the finest '
+              'this sheet carries, so the sheet has to be larger.',
+            );
+          }
         }
       }
 
