@@ -378,6 +378,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final asNegLeft = asNeg;
   final asNegRight = asNeg;
 
+  /// mf_fy of his Beams sheet, cell Loads!C18, printed there as 0.9714286.
+  /// Named here so the number in the formula has a source beside it: it is a
+  /// value from his workbook, not a factor this file chose, and it is the same
+  /// 34/35 to fifteen places.
+  const double mfFy = 0.971428571428571;
+
   // His depth rule, read out of his Beams sheet cell by cell (Z and AA columns):
   // the depth is the larger of the deflection depth and the moment depth, each
   // rounded up to 50 mm, and the engine may not choose a shallower section.
@@ -406,7 +412,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           : d == spanCount
           ? 16.0
           : 14.0;
-      final u = spanM * 1000 / (ratio * 0.971428571428571);
+      final u = spanM * 1000 / (ratio * mfFy);
       if (u > deflection) deflection = u;
     }
     final v = deflection < 400 ? 400.0 : (deflection / 50).ceil() * 50.0;
