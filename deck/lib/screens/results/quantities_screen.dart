@@ -15,7 +15,8 @@ import '../../widgets/concrete_members_list.dart';
 import '../../widgets/steel_members_list.dart';
 import '../../painters/donut_painter.dart';
 import '../../painters/elevation_painter.dart';
-import '../../widgets/plan_drawing.dart';
+import '../../plan_editor/plan_canvas.dart';
+import '../../plan_editor/plan_source.dart';
 import 'results_data.dart';
 
 /// The results board: the six quantity cards, then the ten families, then the
@@ -582,8 +583,14 @@ class _FamilyTile extends StatelessWidget {
   }
 }
 
-/// The structural plan: the model's own grid, panels and columns, drawn by
-/// `PlanDrawing`.
+/// The structural plan, drawn by the plan page's own canvas.
+///
+/// There is one plan drawing in this app, and this is it: `PlanCanvas`, the
+/// painter the «المسقط» page draws with, in its read-only mode. Same metric
+/// grid, same blue, same dimension chains, and on top of them the columns and
+/// the beams from the model's own geometry. A second painter for this page
+/// would be a second plan, and two plans of one building disagree the first
+/// time one of them is changed.
 ///
 /// It draws nothing of its own. When the project has no grid there is no plan
 /// to draw, and the section says which input it is waiting for instead of an
@@ -636,15 +643,20 @@ class _PlanSection extends StatelessWidget {
             // A sheet of paper, white and its own face: the plan is a drawing,
             // not a dark card with lines on it.
             Container(
+              height: inner < 640 ? 300 : 390,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: t.border),
               ),
               padding: const EdgeInsets.all(6),
-              child: PlanDrawing(
-                model: m,
-                height: inner < 640 ? 240 : 320,
+              // The plan page's own canvas, as a picture: it takes no finger,
+              // so a page of numbers cannot be used to draw on the project.
+              child: PlanCanvas(
+                source: PlanSource.none,
+                readOnly: true,
+                structure: m,
+                label: ts(context, size: 12),
               ),
             ),
         ],
