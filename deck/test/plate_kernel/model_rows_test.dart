@@ -115,7 +115,7 @@ void main() {
       section: (BeamLine l) => section,
     );
     final BridgeResult built =
-        const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-03');
+        const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-03a');
     expect(built.ok, isTrue, reason: built.message);
     final ExportResult out = const PlateExporter().write(built.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));

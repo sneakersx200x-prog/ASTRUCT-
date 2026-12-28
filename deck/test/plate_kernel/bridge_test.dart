@@ -23,7 +23,7 @@ void main() {
   test('a beam with no depth in the model is refused by name', () {
     final r = const PlateBridge().beamSheet(
       rows: <BeamRow>[beam(depth: 0), beam(mark: 'B2')],
-      sheetNo: 'S-03',
+      sheetNo: 'S-03a',
     );
     expect(r.ok, isFalse);
     expect(r.refusals, <String>['Beam B1: no depth in the model']);
@@ -71,7 +71,7 @@ void main() {
   test('a complete beam schedule composes and exports PDF and DXF', () {
     final r = const PlateBridge().beamSheet(
       rows: <BeamRow>[beam(), beam(mark: 'B3')],
-      sheetNo: 'S-03',
+      sheetNo: 'S-03a',
     );
     expect(r.ok, isTrue, reason: r.message);
     final out = const PlateExporter().write(r.plates);

@@ -33,6 +33,7 @@ export 'src/geom.dart';
 export 'src/layer.dart';
 export 'src/layout.dart';
 export 'src/paper.dart';
+export 'src/register.dart';
 export 'src/plate_view.dart';
 export 'src/scale.dart';
 export 'src/verify.dart';
