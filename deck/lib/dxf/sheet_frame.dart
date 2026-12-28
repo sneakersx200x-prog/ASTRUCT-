@@ -510,20 +510,39 @@ class SheetFrame {
 
   void _notes(DxfDocument doc) {
     if (notes.isEmpty) return;
-    final left = _m + u(4);
+    // The notes stand on the right of an Arabic sheet: the eye lands there
+    // first, the title and the project are above them, and a block set against
+    // the left margin of an Arabic plate reads as something that was left
+    // behind. An English sheet keeps them at the left, where its own reading
+    // starts.
+    final left = _bothLanguages ? widthUnits - _m - u(4) : _m + u(4);
     final top = _m + u(_blockMm) + notesHeightMm;
     final notesAr = _bothLanguages ? arabicOf('NOTES') : null;
     if (notesAr != null) {
-      doc.text(notesAr, x: left, y: top - u(5), heightMm: u(4), layer: textLayer);
+      doc.text(notesAr,
+          x: left,
+          y: top - u(5),
+          heightMm: u(4),
+          layer: textLayer,
+          align: DxfAlign.right);
       doc.text('NOTES',
-          x: left, y: top - u(9.4), heightMm: u(2.4), layer: textLayer);
+          x: left,
+          y: top - u(9.4),
+          heightMm: u(2.4),
+          layer: textLayer,
+          align: DxfAlign.right);
     } else {
       doc.text('NOTES',
           x: left, y: top - u(4), heightMm: u(4), layer: textLayer);
     }
     var at = top - u(4) - u(_bothLanguages ? 6 : 0) - u(_noteLineMm) - u(1);
     for (final line in _noteLines()) {
-      doc.text(line, x: left, y: at, heightMm: u(3.2), layer: textLayer);
+      doc.text(line,
+          x: left,
+          y: at,
+          heightMm: u(3.2),
+          layer: textLayer,
+          align: _bothLanguages ? DxfAlign.right : DxfAlign.left);
       at -= u(_noteLineMm);
     }
   }
