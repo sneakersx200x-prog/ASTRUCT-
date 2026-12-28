@@ -476,7 +476,7 @@ class BarMarkE extends Ent {
   }
 
   /// What goes inside the circle.
-  String get call => '$number\u00D8$diameterText';
+  String get call => callOverride ?? '$number\u00D8$diameterText';
 
   @override
   EntityKind get kind => EntityKind.barMark;

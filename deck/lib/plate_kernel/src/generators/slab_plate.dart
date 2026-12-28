@@ -22,6 +22,7 @@ class SlabBarLine {
     required this.spacingMm,
     required this.direction,
     required this.role,
+    this.isMinimum = false,
   });
 
   final String mark;
@@ -31,6 +32,10 @@ class SlabBarLine {
   /// `x` for bars running across the short span, `y` along it.
   final String direction;
   final String role;
+
+  /// True when this line is the code minimum the plate drew because the
+  /// schedule had no row for it, not a number from the schedule.
+  final bool isMinimum;
 }
 
 /// What the plate needs, taken from the engine.
@@ -43,6 +48,7 @@ class SlabPlateInput {
     required this.coverMm,
     required this.bars,
     this.openings = const <SlabOpening>[],
+    this.supports = const <SlabSupport>[],
     this.fcu,
     this.fy,
   });
@@ -92,7 +98,26 @@ class SlabPlateInput {
   final double shortSpanMm, longSpanMm, thicknessMm, coverMm;
   final List<SlabBarLine> bars;
   final List<SlabOpening> openings;
+
+  /// The beams and walls the slab bears on. Empty means the model does not hold
+  /// them, and then the plan says so.
+  final List<SlabSupport> supports;
+
   final double? fcu, fy;
+}
+
+/// A support the slab bears on: where it sits, how wide it is, and what it is.
+class SlabSupport {
+  const SlabSupport({
+    required this.xMm,
+    required this.yMm,
+    required this.wMm,
+    required this.hMm,
+    this.label = '',
+  });
+
+  final double xMm, yMm, wMm, hMm;
+  final String label;
 }
 
 /// An opening in the slab: where it starts and how big it is.
@@ -111,6 +136,8 @@ class SlabOpening {
   /// none, and the plate says so: an opening drawn without its trim steel reads
   /// as an opening that needs none.
   final List<SlabBarLine> trimBars;
+
+  bool get trimIsCodeMinimum => trimBars.isNotEmpty && trimBars.first.isMinimum;
 
   bool get hasTrim => trimBars.isNotEmpty;
 }
@@ -175,6 +202,32 @@ class SlabPlate {
       ));
     }
 
+    // The supports, hidden under the slab, drawn so the reader sees what it
+    // bears on and where the top steel is for.
+    for (final sp in input.supports) {
+      ents.add(Poly(
+        id: Ids.next('slab'),
+        layer: LayerCatalog.hidden,
+        points: <Pt>[
+          Pt(sp.xMm, sp.yMm),
+          Pt(sp.xMm + sp.wMm, sp.yMm),
+          Pt(sp.xMm + sp.wMm, sp.yMm + sp.hMm),
+          Pt(sp.xMm, sp.yMm + sp.hMm),
+        ],
+        closed: true,
+      ));
+      if (sp.label.isNotEmpty) {
+        ents.add(Txt(
+          id: Ids.next('slab'),
+          layer: LayerCatalog.text,
+          text: sp.label,
+          at: Pt(sp.xMm + sp.wMm * 0.5, sp.yMm + sp.hMm * 0.5),
+          heightMm: t,
+          align: HAlign.center,
+        ));
+      }
+    }
+
     // The bars, at the spacing the schedule gives, clear of the cover.
     final from = input.coverMm;
     for (final b in input.bars) {
@@ -197,11 +250,33 @@ class SlabPlate {
       }
     }
 
-    // The opening trim, two bars along each edge, a cover in from the hole.
-    for (final o in input.openings.where((o) => o.hasTrim)) {
-      final b = o.trimBars.first;
+    // The opening trim: the schedule's own bars when it has them, and the code
+    // minimum when it has not, drawn the same way and named for what it is.
+    final mainBar = input.bars
+        .where((b) => !b.role.toLowerCase().contains('top'))
+        .fold<SlabBarLine?>(null, (a, b) => a ?? b);
+    for (final o in input.openings) {
+      final b = o.hasTrim
+          ? o.trimBars.first
+          : (mainBar == null
+              ? null
+              : SlabBarLine(
+                  mark: 'T',
+                  diameterMm: mainBar.diameterMm,
+                  spacingMm: mainBar.spacingMm,
+                  direction: 'x',
+                  role: 'opening trim',
+                  isMinimum: true,
+                ));
+      if (b == null) continue;
       final inset = b.diameterMm;
-      for (final y in <double>[o.yMm - inset, o.yMm + o.hMm + inset]) {
+      // Two bars on every edge, side by side, as the trim needs.
+      for (final y in <double>[
+        o.yMm - inset,
+        o.yMm - inset * 2.6,
+        o.yMm + o.hMm + inset,
+        o.yMm + o.hMm + inset * 2.6,
+      ]) {
         ents.add(Seg(
           id: Ids.next('slab'),
           layer: LayerCatalog.topSteel,
@@ -209,7 +284,12 @@ class SlabPlate {
           b: Pt(o.xMm + o.wMm + inset, y),
         ));
       }
-      for (final x in <double>[o.xMm - inset, o.xMm + o.wMm + inset]) {
+      for (final x in <double>[
+        o.xMm - inset,
+        o.xMm - inset * 2.6,
+        o.xMm + o.wMm + inset,
+        o.xMm + o.wMm + inset * 2.6,
+      ]) {
         ents.add(Seg(
           id: Ids.next('slab'),
           layer: LayerCatalog.topSteel,
@@ -217,7 +297,16 @@ class SlabPlate {
           b: Pt(x, o.yMm + o.hMm + inset),
         ));
       }
-      ents.addAll(_mark(b, Pt(o.xMm + o.wMm * 0.5, o.yMm - inset - t * 3), t));
+      // The trim's name goes in the margin beside the opening: inside the
+      // panel every line is a bar, and a word on a bar is a word nobody reads.
+      ents.add(Txt(
+        id: Ids.next('slab'),
+        layer: LayerCatalog.text,
+        text: '2\u00D8${b.diameterMm.toStringAsFixed(0)}/EDGE'
+            '${b.isMinimum ? " (CODE MIN)" : ""}',
+        at: Pt(o.xMm, -small * 8),
+        heightMm: t,
+      ));
     }
 
     // The cut, along the short span, where the section is taken.
@@ -240,11 +329,12 @@ class SlabPlate {
     for (final b in xBars) {
       final top = b.role.toLowerCase().contains('top');
       final at = Pt(_s * (top ? 0.72 : 0.3), _l + small * 3);
-      ents.addAll(_mark(b, at, t));
+      ents.addAll(_mark(b, at, t, markOnly: true));
       ents.add(Txt(
         id: Ids.next('slab'),
         layer: LayerCatalog.text,
-        text: '${_roleWord(b.role)} @${b.spacingMm.toStringAsFixed(0)}',
+        text: '${_roleWord(b.role)} \u00D8${b.diameterMm.toStringAsFixed(0)}'
+            '@${b.spacingMm.toStringAsFixed(0)}',
         at: Pt(at.x, at.y + _markRadius(b, t) + t * 0.8),
         heightMm: t,
         align: HAlign.center,
@@ -252,11 +342,12 @@ class SlabPlate {
     }
     for (final b in yBars) {
       final at = Pt(_s + small * 3, _l * 0.78);
-      ents.addAll(_mark(b, at, t));
+      ents.addAll(_mark(b, at, t, markOnly: true));
       ents.add(Txt(
         id: Ids.next('slab'),
         layer: LayerCatalog.text,
-        text: '${_roleWord(b.role)} @${b.spacingMm.toStringAsFixed(0)}',
+        text: '${_roleWord(b.role)} \u00D8${b.diameterMm.toStringAsFixed(0)}'
+            '@${b.spacingMm.toStringAsFixed(0)}',
         at: Pt(at.x + _markRadius(b, t) + t * 0.6, at.y - t * 0.5),
         heightMm: t,
       ));
@@ -298,7 +389,8 @@ class SlabPlate {
       elementRef: input.mark,
       notes: <String>[
         if (input.openings.any((o) => !o.hasTrim))
-          'Opening trim bars are not in the slab schedule: none are drawn.',
+          'Opening trim is a code minimum, not a row of the slab schedule: '
+              'two bars of the main diameter on every edge.',
         if (input.bars.any((b) => b.role.toLowerCase().contains('top')))
           'Top bars are shown over the full span: support positions are not '
               'in the model.',
@@ -378,7 +470,7 @@ class SlabPlate {
       ents.add(Txt(
         id: Ids.next('sec'),
         layer: LayerCatalog.text,
-        text: '${top ? "TOP" : "BOT"} ${b.mark}\u00D8'
+        text: '${top ? "TOP" : "BOT"} \u00D8'
             '${b.diameterMm.toStringAsFixed(0)} @ '
             '${b.spacingMm.toStringAsFixed(0)}',
         at: Pt(small * 1.5, callAt),
@@ -515,7 +607,8 @@ class SlabPlate {
     );
   }
 
-  List<Ent> _mark(SlabBarLine bar, Pt at, double textMm) {
+  List<Ent> _mark(SlabBarLine bar, Pt at, double textMm,
+      {bool markOnly = false}) {
     final number = int.tryParse(bar.mark.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
     return <Ent>[
       BarMarkE(
@@ -526,6 +619,7 @@ class SlabPlate {
         number: number,
         diameterMm: bar.diameterMm,
         barTag: bar.mark,
+        callOverride: markOnly ? '$number' : null,
       ),
     ];
   }
