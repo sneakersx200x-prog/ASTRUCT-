@@ -156,6 +156,8 @@ class BeamsScreen extends StatelessWidget {
         const SizedBox(height: 18),
         const SectionPropertiesCard(),
         const SizedBox(height: 18),
+        BeamInteractionCard(line: designed.isEmpty ? null : designed.first.$2),
+        const SizedBox(height: 18),
         // The section, the steel and the span are the first line's design; the
         // nine numbers the project does not hold are the engineer's to type.
         BeamDeflectionCard(

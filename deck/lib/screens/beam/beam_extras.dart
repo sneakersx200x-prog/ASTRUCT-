@@ -14,10 +14,12 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/beam/beam_deflection.dart';
+import '../../engine/design/beam/beam_interaction.dart';
 import '../../engine/design/beam/corbel_engine.dart';
 import '../../engine/design/beam/deep_beam_engine.dart';
 import '../../engine/design/beam/doubly_reinforced.dart';
 import '../../engine/design/beam/section_properties.dart';
+import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/text.dart';
@@ -753,6 +755,121 @@ class _BeamDeflectionCardState extends State<BeamDeflectionCard> {
                   '${r.incrementalCheck.allowedMm.toStringAsFixed(1)} mm',
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The section read back from its own steel: the moment the bars provided
+/// carry against the moment the line is asked for, and the shear the stirrups
+/// carry against the shear on the line.
+///
+/// `beam_interaction` builds both curves from the design the page already has,
+/// so the point on the chart and the row in the table are the same section. A
+/// curve drawn from one model and a point from another is the failure this card
+/// is here to make visible.
+class BeamInteractionCard extends StatelessWidget {
+  const BeamInteractionCard({super.key, this.line});
+
+  /// The first line the page designed. Null when the project designed none.
+  final BeamLineDesign? line;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final BeamLineDesign? l = line;
+    if (l == null) {
+      return SectionCard(
+        title: tr('The section read back from its steel'),
+        subtitle: tr('a calculation of its own, cl 4-2-1-2 and 4-2-3'),
+        child: Text(
+          tr('the design did not run, so there is no section to read back'),
+          style: ts(context, size: 12, color: t.amber),
+        ),
+      );
+    }
+
+    final BeamFlexureCurve flexure = BeamFlexureCurve.of(l.design, l.inputs);
+    final BeamFlexureCurve hogging = BeamFlexureCurve.of(
+      l.design,
+      l.inputs,
+      top: true,
+    );
+    final BeamShearCurve shear = BeamShearCurve.of(l.design, l.inputs);
+    final BeamPoint sagging = flexure.pointFor(l.design);
+    final BeamPoint hog = hogging.pointFor(l.design, top: true);
+    final double shearCapacity = shear.capacityKN(l.design.stirrupSpacingMm);
+    final double? spacingForDemand = shear.spacingFor(l.design.shearKN);
+
+    return SectionCard(
+      title: tr('The section read back from its steel'),
+      subtitle: tr('a calculation of its own, cl 4-2-1-2 and 4-2-3'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          engineLine(
+            context,
+            t,
+            'Sagging: the steel provided carries',
+            '${sagging.momentKNm.toStringAsFixed(1)} kNm',
+          ),
+          engineLine(
+            context,
+            t,
+            'Sagging: the line is asked for',
+            '${sagging.demandKNm.toStringAsFixed(1)} kNm',
+          ),
+          engineLine(
+            context,
+            t,
+            'Sagging: the steel it takes',
+            '${sagging.asMm2.toStringAsFixed(0)} mm2',
+          ),
+          engineLine(
+            context,
+            t,
+            'Sagging: carries the demand',
+            sagging.carries ? tr('yes') : tr('no'),
+          ),
+          engineLine(
+            context,
+            t,
+            'Hogging: the steel provided carries',
+            '${hog.momentKNm.toStringAsFixed(1)} kNm',
+          ),
+          engineLine(
+            context,
+            t,
+            'Hogging: the line is asked for',
+            '${hog.demandKNm.toStringAsFixed(1)} kNm',
+          ),
+          engineLine(
+            context,
+            t,
+            'Shear: the section carries at the design spacing',
+            '${shearCapacity.toStringAsFixed(1)} kN',
+          ),
+          engineLine(
+            context,
+            t,
+            'Shear: the line is asked for',
+            '${l.design.shearKN.toStringAsFixed(1)} kN',
+          ),
+          engineLine(
+            context,
+            t,
+            'Shear: the spacing the demand needs',
+            spacingForDemand == null
+                ? tr('over the ceiling of Eq 4-27')
+                : '${spacingForDemand.toStringAsFixed(0)} mm',
+          ),
+          engineLine(
+            context,
+            t,
+            'The section ceiling of Eq 4-27',
+            '${shear.ceilingKN.toStringAsFixed(1)} kN',
+          ),
         ],
       ),
     );
