@@ -485,23 +485,28 @@ class _SlabSection {
     final yTop = m.y0 + m.h - cover * m.ptPerMm - barR;
     // The bar marks on the drawing, in the sheet's own language: the symbol
     // and the numbers stay Latin, the word that says which face is Arabic.
-    final markBottom = docTrf(lang, 'Ø{0} @ {1} c/c (bottom)', [
-      inputs.barDiameter.toStringAsFixed(0),
-      spacingPos.toStringAsFixed(0),
-    ]);
+    // Shaped and set the way the sheet sets Arabic: the pdf writer does not
+    // shape, and a raw string printed the words in visual gibberish.
+    // The call is Latin and stays Latin; the word that says which face is
+    // Arabic and is shaped on its own. Shaped as one line, the Ø moved to the
+    // end of the run and the brackets mirrored - a bar mark that reads
+    // "280 c/c @ 12Ø".
+    final String call = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
+        '${spacingPos.toStringAsFixed(0)} c/c';
+    final String markBottom =
+        '$call ${ReportShell.say(lang, docTr(lang, '(bottom)'))}';
+    final String callTop = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
+        '${spacingNeg.toStringAsFixed(0)} c/c';
     final markTop = panel.asNeg > 0
-        ? docTrf(lang, 'Ø{0} @ {1} c/c (top)', [
-            inputs.barDiameter.toStringAsFixed(0),
-            spacingNeg.toStringAsFixed(0),
-          ])
-        : docTr(lang, 'no top steel required');
+        ? '$callTop ${ReportShell.say(lang, docTr(lang, '(top)'))}'
+        : ReportShell.say(lang, docTr(lang, 'no top steel required'));
     return [
       // The strip's length, under its dimension line.
       pw.Positioned(
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 4,
         child: pw.Text(
-          docTrf(lang, 'detail · {0} mm of {1} mm shown', [
+          ReportShell.sayf(lang, 'detail · {0} mm of {1} mm shown', [
             _shownMm.toStringAsFixed(0),
             (panel.spanM * 1000).toStringAsFixed(0),
           ]),
@@ -539,7 +544,7 @@ class _SlabSection {
         left: m.x0 + 2,
         top: _top(m.dimY, height) + 19,
         child: pw.Text(
-          docTrf(lang, 'Scale 1:{0} on A4 · dimensions in mm', [
+          ReportShell.sayf(lang, 'Scale 1:{0} on A4 · dimensions in mm', [
             _scaleDenominator.toStringAsFixed(0),
           ]),
           style: small,
