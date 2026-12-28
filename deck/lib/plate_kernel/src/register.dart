@@ -193,7 +193,13 @@ class PlateRegister {
       title: 'Slab plan',
       titleAr: 'بلان البلاطات',
       state: PlateState.built,
-      measuredPaper: 'A3',
+      // Measured on the reference building: six panels, 5 x 6 m, 130 mm at the
+      // edges and 120 inside. The smallest sheet that holds the plan as one
+      // sheet is A3, but at 1:200 - and a slab plan at 1:200 is not a drawing
+      // anybody takes a dimension off on site. A2 at 1:50 is the sheet it is
+      // read from, at a 40 per cent fill: the larger sheet is cheaper than a
+      // plate nobody can use.
+      measuredPaper: 'A2',
       measuredScale: '1:50',
     ),
     PlateEntry(

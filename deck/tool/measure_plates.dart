@@ -215,82 +215,10 @@ void main() {
     }
   }
 
-  // The columns, designed by the app's own column design on the same model.
-  // The section on each row is the one the design reached, and the count is the
-  // steel percentage over the area of one bar - the same count the columns page
-  // prints.
-  final ColumnsConfig columnsConfig = columnsConfigOf(
-    model: building,
-    project: project,
-    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
-    fy: project.value<num>('slab', 'fy')?.toDouble(),
-  );
-  final ColumnsDesign columnDesign = modelColumnDesign(building, columnsConfig);
-  print('S-06 columns from the design: ${columnDesign.groups.length} rows, '
-      '${columnDesign.locations.length} locations, '
-      'refusal: ${columnDesign.refusal ?? 'none'}, '
-      'convergence: ${columnDesign.convergenceRefusal ?? 'settled'}');
-  final List<ColumnRow> columnRows = <ColumnRow>[
-    for (final ColumnGroupResult g in columnDesign.groups)
-      if (g.active && g.bMm > 0 && g.hMm > 0)
-        ColumnRow(
-          mark: g.code,
-          widthMm: g.bMm,
-          depthMm: g.hMm,
-          coverMm: columnsConfig.coverMm,
-          bars: <ColumnBarSet>[
-            ColumnBarSet(
-              mark: '1',
-              diameterMm: g.barDiaMm,
-              count: barCount(
-                  g.steelPct / 100 * g.bMm * g.hMm,
-                  g.barDiaMm),
-              role: 'main',
-            ),
-          ],
-          tieDiameterMm: g.stirrupDiaMm,
-          tieSpacingMm: g.stirrupMidMm,
-          tieLegs: 3,
-        ),
-  ];
-  if (columnRows.isNotEmpty) {
-    final BridgeResult built =
-        bridge.columnSheet(rows: columnRows, sheetNo: 'S-06');
-    if (!built.ok) {
-      print('S-06: the bridge refused the building: ${built.message}');
-    } else {
-      report('S-06 COLUMN DETAILS', built.plates.first.viewsAt,
-          note: '${columnRows.length} columns, the building');
-    }
-  }
-
-  // The sections the plan needs, from the same design. The design's own row
-  // code carries the column it belongs to ('C8-G1'), so the section is matched
-  // to the model's node by that code and never by position: a plan whose
-  // columns took their sizes from the row above them would draw the right
-  // number on the wrong column. A column with no match keeps no size, and the
-  // plan then refuses it by name instead of drawing it at a guessed section.
-  final Map<String, (double, double)> sectionsMm = <String, (double, double)>{};
-  for (final ColumnNode c in building.columns) {
-    for (final ColumnGroupResult g in columnDesign.groups) {
-      if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
-      if (!g.code.startsWith('${c.id}-')) continue;
-      sectionsMm[c.id] = (g.bMm, g.hMm);
-      break;
-    }
-  }
-  print('   sections for the plan: ${sectionsMm.length} of '
-      '${building.columns.length} columns');
-  final BuildingModel planned = referenceBuilding(
-    project,
-    columnSectionsMm: sectionsMm,
-    beamWidthMmPerLine: beamWidths,
-  );
-
   // The general arrangement, from the model's grid and members.
   final List<String> planRefusals = <String>[];
   final GeneralPlanInput? plan = generalPlanFromModel(
-    planned,
+    plannedReferenceBuilding(project),
     title: 'GENERAL ARRANGEMENT',
     refusals: planRefusals,
   );
@@ -336,7 +264,7 @@ void main() {
   }
   final List<String> slabPlanRefusals = <String>[];
   final GeneralPlanInput? slabPlan = generalPlanFromModel(
-    planned,
+    plannedReferenceBuilding(project),
     title: 'SLAB PLAN',
     refusals: slabPlanRefusals,
   );
