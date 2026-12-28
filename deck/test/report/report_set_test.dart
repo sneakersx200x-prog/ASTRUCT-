@@ -15,6 +15,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/report_inputs.dart';
 import 'package:astruct/report/report_set.dart';
 import 'package:astruct/report/set_report.dart';
+import 'package:astruct/engine/design/foundation/tie_beam_engine.dart';
 
 Project projectWith(Map<String, Map<String, dynamic>> modules) {
   final Project p = Project(name: 'Nile building');
@@ -159,5 +160,70 @@ void main() {
     expect(said.contains('Slab'), isTrue);
     expect(said.contains('Clear span'), isTrue,
         reason: 'the set carries the slab sheet, not only its name');
+  });
+  tieBeamMemberTests();
+}
+
+// The tie beam sheet joins the report when the caller hands over the design.
+//
+// The test counts pages and reads the index, not the sheet: a sheet that exists
+// and is not in the document is the failure this file is for.
+void tieBeamMemberTests() {
+  Project slabProject() => projectWith(<String, Map<String, dynamic>>{
+        'slab': <String, dynamic>{
+          'fcu': 30,
+          'fy': 400,
+          'cover': 25,
+          'barDia': 12,
+          'thickness': 180,
+        },
+      });
+
+  TieBeamDesign ties() => designTieBeams(
+        <TieBeamPoint>[
+          for (final (int i, int j) in <(int, int)>[(0, 0), (1, 0)])
+            TieBeamPoint(
+              column: 'C${i + 1}',
+              i: i,
+              j: j,
+              xM: i * 5.0,
+              yM: 0,
+              footingWidthM: 2.2,
+              footingLengthM: 2.2,
+            ),
+        ],
+        config: const TieBeamConfig(
+          fcu: 30,
+          fy: 400,
+          widthMm: 250,
+          depthMm: 500,
+        ),
+      );
+
+  test('the ties join the report, and the page count says so', () async {
+    final Project p = slabProject();
+    final List<int> without = await ReportSet.build(project: p, lang: 'en');
+    final List<int> withTies =
+        await ReportSet.build(project: p, lang: 'en', ties: ties());
+    final File a = File('${Directory.systemTemp.path}/set-no-ties.pdf')
+      ..writeAsBytesSync(without);
+    final File b = File('${Directory.systemTemp.path}/set-ties.pdf')
+      ..writeAsBytesSync(withTies);
+    String? textOf(File f) {
+      final ProcessResult r = Process.runSync('pdftotext', <String>['-layout', f.path, '-']);
+      return r.exitCode == 0 ? r.stdout as String : null;
+    }
+
+    final String? before = textOf(a);
+    final String? after = textOf(b);
+    if (before == null || after == null) return;
+    final int pagesBefore = '\f'.allMatches(before).length;
+    final int pagesAfter = '\f'.allMatches(after).length;
+    // ignore: avoid_print
+    print('pages: $pagesBefore without ties, $pagesAfter with');
+    expect(pagesAfter, greaterThan(pagesBefore),
+        reason: 'the tie sheet did not reach the document');
+    expect(after, contains('T1'),
+        reason: 'the tie sheet is in the document but prints no run');
   });
 }

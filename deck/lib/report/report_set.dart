@@ -8,6 +8,8 @@ import 'report_build.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
 import 'set_report.dart';
+import 'tie_beam_report.dart';
+import '../engine/design/foundation/tie_beam_engine.dart';
 
 /// The one entry point that turns a project into a document.
 ///
@@ -29,6 +31,13 @@ class ReportSet {
     required String lang,
     DateTime? date,
     ReportInputs? inputs,
+    /// The ties, when the caller has designed them.
+    ///
+    /// A parameter and not a design: the set does not compute, it prints. A
+    /// report that designed its own ties would be a second chain to a number the
+    /// screen already shows, and the two would drift.
+    TieBeamDesign? ties,
+
     /// The plates, from the composer. A caller that has laid out a plate set
     /// hands its pages here and they join this document; the seam is a
     /// parameter rather than a second entry point, so there is one place that
@@ -65,6 +74,23 @@ class ReportSet {
           absent: true,
           reason: e.value,
           pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+        ),
+      );
+    }
+    if (ties != null) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Tie beams'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            TieBeamSheet.page(
+              f: fonts,
+              lang: lang,
+              project: project,
+              design: ties,
+              date: date,
+            ),
+          ],
         ),
       );
     }
