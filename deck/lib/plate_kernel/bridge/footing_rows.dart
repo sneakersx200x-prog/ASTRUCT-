@@ -10,6 +10,7 @@ library;
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/input/project/project.dart';
 import '../plate_kernel.dart';
@@ -34,6 +35,7 @@ List<FootingPlateInput> footingInputsForModel(
     config: config,
     topEndCase: endCase,
     bottomEndCase: endCase,
+    lateralCases: lateralCasesOf(project).cases,
   );
   if (design.refusal != null) {
     refusals?.add(design.refusal!);
