@@ -14,6 +14,8 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.security.MessageDigest
+import java.util.Locale
 
 // Two methods, one reason: the app has no install or URL plugin, and the update
 // notice has to hand a downloaded APK to Android's own installer. Everything
@@ -53,6 +55,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "installApk" -> installApk(call.argument<String>("path"), result)
+                    "certificateOf" -> certificateOf(call.argument<String>("path"), result)
                     "openInstallSettings" -> openInstallSettings(result)
                     "openUrl" -> openUrl(call.argument<String>("url"), result)
                     "notificationsEnabled" -> notificationsEnabled(result)
@@ -106,6 +109,59 @@ class MainActivity : FlutterActivity() {
             result.success("noInstaller")
         } catch (e: Exception) {
             result.success("failed")
+        }
+    }
+
+    // Who signed the file that would be installed.
+    //
+    // A matching digest says the file is the one that was published. It says
+    // nothing about whether Android will take it: the system replaces an app
+    // only with a file signed by the same key, and refuses anything else with
+    // "app not installed" on the phone and nothing on the screen. So the file
+    // on disk is asked, before it is handed to the installer, and the answer is
+    // the SHA-256 of the certificate that signs it - the same value the build
+    // workflow checks and the app carries in release_identity.dart.
+    private fun certificateOf(path: String?, result: MethodChannel.Result) {
+        if (path.isNullOrEmpty()) {
+            result.error("unreadable", "no path", null)
+            return
+        }
+        val file = File(path)
+        if (!file.exists() || file.length() == 0L) {
+            result.error("unreadable", "the file is not there", null)
+            return
+        }
+        try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                packageManager.getPackageArchiveInfo(path, PackageManager.GET_SIGNING_CERTIFICATES)
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageArchiveInfo(path, PackageManager.GET_SIGNATURES)
+            }
+            if (info == null) {
+                result.error("unreadable", "the file is not a package", null)
+                return
+            }
+            val certificate: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                // apkContentsSigners is the certificate that signs this file.
+                // signingCertificateHistory would answer for a key that used to
+                // sign it, which is not the question being asked here.
+                info.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
+            } else {
+                @Suppress("DEPRECATION")
+                info.signatures?.firstOrNull()?.toByteArray()
+            }
+            if (certificate == null) {
+                // A file with no signature: not an error, an answer.
+                result.success(null)
+                return
+            }
+            val digest = MessageDigest.getInstance("SHA-256").digest(certificate)
+            result.success(
+                digest.joinToString(":") { String.format(Locale.US, "%02X", it) },
+            )
+        } catch (e: Exception) {
+            result.error("unreadable", e.message ?: "the certificate could not be read", null)
         }
     }
 
