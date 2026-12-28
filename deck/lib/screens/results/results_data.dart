@@ -11,6 +11,7 @@
 // reader had no way to tell a sample from his own building.
 import '../../data/models.dart' show fmtNum;
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/footings_for_3d.dart' show kFootingsModule;
 import '../../engine/design/foundation/footing_engine.dart';
@@ -247,43 +248,32 @@ class ResultsData {
       // is a default the app chose: a config without its cover designs nothing,
       // and a footing designed on a bearing pressure nobody entered is a footing
       // for another site.
-      final List<double> heights = model.storeyHeights ?? const <double>[];
-      final double beamMaxDepthMm = model.beamDepthPerLine.isEmpty
-          ? 0
-          : model.beamDepthPerLine.values.reduce(
-                  (double a, double b) => a > b ? a : b,
-                ) *
-                1000;
-      final ColumnEndCase? endCase = _endCase(project);
-      final ColumnsConfig columnsConfig = ColumnsConfig(
+      // One config for the building, built where the columns screen builds it:
+      // the cover, the heights, the deepest beam and the ends all reach the
+      // column's own size, and a footing designed on a config without them
+      // stands on a column nobody designed.
+      final ColumnsConfig columnsConfig = columnsConfigOf(
+        model: model,
+        project: project,
         fcu: grades.fcu,
         fy: grades.fy,
-        keManual: columnKeManual(inputs),
-        coverMm: coverInputs(inputs).columnMm,
-        nFloors: model.floors,
-        hGroundM: heights.isEmpty ? 3.5 : heights.first,
-        hTypicalM: heights.length > 1 ? heights[1] : 3.0,
-        beamMaxDepthMm: beamMaxDepthMm,
-        topEndCase: endCase,
-        bottomEndCase: endCase,
       );
       columns = modelColumnDesign(model, columnsConfig);
       // The footings take the project's own seismic run: Ev and the use the
       // combination needs, from the same run the seismic page prints. A project
       // that never entered that page has no case, and its footings carry no
       // seismic axial rather than a number nobody stated.
-      // The ends the columns were designed on, passed on: the footing design
-      // runs the column design again inside itself, and a footing set that
-      // asks for the columns' base numbers with no ends stated gets none - it
-      // came back empty here, with every column blamed on a design that "was
-      // refused or never ran". Same ends, same columns, one design.
+      // The same config, handed to the footings: the design inside them is
+      // this design and not a second one built from the grades and the ends
+      // alone, which came back with a section up to 100 mm off the column's.
+      // The project's own seismic run goes with it, from the same run the
+      // seismic page prints.
       footings = footingsForModel(
         model,
         config: _footingsConfig(project, grades) ??
             FootingsConfig(fcu: grades.fcu, fy: grades.fy),
         seismic: footingSeismicOf(project),
-        topEndCase: endCase,
-        bottomEndCase: endCase,
+        columnsConfig: columnsConfig,
       );
       // One schedule for the building, from deck-main's own engine: its slab
       // steel is the panels' (`schedule.slabSteelKg`), so the board is given the

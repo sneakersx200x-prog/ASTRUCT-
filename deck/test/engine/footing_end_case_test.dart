@@ -170,7 +170,7 @@ void main() {
     }
   });
 
-  test('every call site passes the ends it read', () {
+  test('every call site hands the footings the config it designs with', () {
     for (final String path in <String>[
       'lib/screens/results/results_data.dart',
       'lib/engine/design/model/footings_for_3d.dart',
@@ -178,14 +178,13 @@ void main() {
       final String source = File(path).readAsStringSync();
       final String call = footingCallIn(source);
       expect(call, isNotEmpty, reason: '$path has no footingsForModel call');
-      expect(call, contains('topEndCase:'),
-          reason: '$path designs footings with no stated ends');
-      expect(call, contains('bottomEndCase:'),
-          reason: '$path designs footings with no stated ends');
+      expect(call, contains('columnsConfig:'),
+          reason: '$path designs footings on a config of its own, not the '
+              'columns\' own');
     }
   });
 
-  test('the scan fails a call that leaves the ends out', () {
+  test('the scan fails a call that leaves the config out', () {
     // Tried on the call that was there before the fix, so the guard above is a
     // guard and not a string that happens to be in both files.
     const String before = '''
@@ -193,10 +192,11 @@ void main() {
         model,
         config: _footingsConfig(project, grades) ??
             FootingsConfig(fcu: grades.fcu, fy: grades.fy),
+        topEndCase: endCase,
+        bottomEndCase: endCase,
       );''';
     final String call = footingCallIn(before);
     expect(call, isNotEmpty);
-    expect(call, isNot(contains('topEndCase:')));
-    expect(call, isNot(contains('bottomEndCase:')));
+    expect(call, isNot(contains('columnsConfig:')));
   });
 }

@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
@@ -69,19 +70,6 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
 
   /// The project module the four numbers live in.
   static const String _module = 'columns';
-
-  /// The column's ends, from the project. One cell for the building, read by
-  /// both modes; nothing is defaulted, because the case decides the effective
-  /// length and the effective length decides the section.
-  ColumnEndCase? get _projectEndCase {
-    final int? n =
-        context.app.project?.maybeNumber('model', 'columnEndCase')?.round();
-    if (n == null) return null;
-    for (final ColumnEndCase c in ColumnEndCase.values) {
-      if (c.number == n) return c;
-    }
-    return null;
-  }
 
   /// True once the fields have been read back from the project.
   bool _loaded = false;
@@ -147,38 +135,16 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
     );
     final MaterialsReadiness grades = materialsReadiness(inputs);
-    final double? ke = columnKeManual(inputs);
 
     // The building's own config, in both modes: one set of grades, one cover,
     // one floor count, one pair of heights. The two modes differ in where the
     // section comes from, not in which building it is for.
-    ColumnsConfig building({double? fcu, double? fy}) {
-      final List<double>? heights = model?.storeyHeights;
-      return ColumnsConfig(
-        fcu: fcu,
-        fy: fy,
-        keManual: ke,
-        coverMm: coverInputs(inputs).columnMm,
-        nFloors: model?.floors ?? 5,
-        hGroundM: heights != null && heights.isNotEmpty
-            ? heights.first
-            : 3.5,
-        hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,
-        beamMaxDepthMm: model == null || model.beamDepthPerLine.isEmpty
-            ? 0
-            : model.beamDepthPerLine.values
-                    .reduce((double a, double b) => a > b ? a : b) *
-                1000,
-        // The ends are the project's, and only the project's. The check mode
-        // used to hand every column case 1 from itself - the workbook's own
-        // cell - so a section was checked against a column whose base was
-        // assumed designed for moment. One cell for the building today, and
-        // null when the project does not hold it: a column whose ends nobody
-        // stated is refused, not designed on a guessed slenderness.
-        topEndCase: _projectEndCase,
-        bottomEndCase: _projectEndCase,
-      );
-    }
+    ColumnsConfig building({double? fcu, double? fy}) => columnsConfigOf(
+      model: model,
+      project: project,
+      fcu: fcu,
+      fy: fy,
+    );
 
     final ColumnsConfig engineConfig = widget.config ?? building(
       fcu: grades.fcu,

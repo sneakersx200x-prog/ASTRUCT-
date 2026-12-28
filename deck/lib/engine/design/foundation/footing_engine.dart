@@ -2007,6 +2007,11 @@ FootingsDesign footingsForModel(
   // project that has one gets the same sections here as on the column screen,
   // because the two are one design and not two.
   List<LateralCase> lateralCases = const [],
+  // The config the columns are designed with, when the caller has one: the
+  // columns screen's own, so the footing stands on the column that screen
+  // designed. The ends and the grades above are what a caller without a config
+  // gets; a config carries all of it, and passing both is two answers.
+  ColumnsConfig? columnsConfig,
   // The seismic numbers the footings take: Ev and the building use, from the
   // project's own run (see results/footing_seismic.dart). Asked, never
   // defaulted: without it the footing's seismic axial is null and the
@@ -2040,14 +2045,17 @@ FootingsDesign footingsForModel(
   // A column with no stated ends has no base numbers for a footing to take,
   // and the design below comes back with rows for nothing. Said here, once, in
   // the set's own words: the empty set used to blame the column design.
-  final ColumnsConfig columnConfig = ColumnsConfig(
-    fcu: config.fcu,
-    fy: config.fy,
-    seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
-    topEndCase: topEndCase,
-    bottomEndCase: bottomEndCase,
-  );
-  final bool endsMissing = topEndCase == null || bottomEndCase == null;
+  final ColumnsConfig columnConfig =
+      columnsConfig ??
+      ColumnsConfig(
+        fcu: config.fcu,
+        fy: config.fy,
+        seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
+        topEndCase: topEndCase,
+        bottomEndCase: bottomEndCase,
+      );
+  final bool endsMissing = columnConfig.topEndCase == null ||
+      columnConfig.bottomEndCase == null;
   if (model.columns.isNotEmpty &&
       (endsMissing || columnConfig.missing.isNotEmpty)) {
     // Both gaps in one sentence, because a caller can have either or both and

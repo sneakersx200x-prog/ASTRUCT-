@@ -9,7 +9,8 @@
 // it never stands in a default for one that is absent: the design refuses and
 // says which input is missing.
 import '../../input/project/project.dart';
-import '../column/effective_length.dart';
+import '../column/column_engine.dart';
+import '../column/columns_config_of.dart';
 import '../foundation/footing_engine.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
@@ -92,15 +93,25 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
   );
 
-  // The ends the column design reads, so the 3D stands on the same pads the
-  // footings screen prints. Without them the design inside here has no base
+  // The config the columns screen designs with, handed over whole: the ends,
+  // the cover, the storey heights and the deepest beam all reach the column's
+  // size, and a pad drawn on a config without them stands under a column
+  // nobody designed. Without the ends at all the design inside has no base
   // numbers to take and every column comes back with no footing.
-  final ColumnEndCase? endCase = columnEndCaseOf(p);
+  // The building's grades, and the footings module's own when the building
+  // states none: the footings page asks for f_cu and f_y itself, and a pad
+  // designed on a grade the page shows as entered is a pad on that grade.
+  final ({double? fcu, double? fy}) grades = gradesOf(model: model, project: p);
+  final ColumnsConfig columnsConfig = columnsConfigOf(
+    model: model,
+    project: p,
+    fcu: grades.fcu ?? config.fcu,
+    fy: grades.fy ?? config.fy,
+  );
   final FootingsDesign design = footingsForModel(
     model,
     config: config,
-    topEndCase: endCase,
-    bottomEndCase: endCase,
+    columnsConfig: columnsConfig,
   );
   final String? refusal = design.refusal;
   if (refusal != null) {
