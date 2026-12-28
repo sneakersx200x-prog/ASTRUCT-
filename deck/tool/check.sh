@@ -87,6 +87,15 @@ case "${1:-all}" in
   *) run_analyze ;;
 esac
 
+# The dictionary is one shared file, and a duplicate key in a const map is a
+# compile error for the whole app, not a warning about one line. The analyzer
+# catches it only when l10n.dart is in the set it is asked about, and a run that
+# analyzes the files somebody touched never asks - so it is asked here by name.
+# The counter runs beside it because a const map drops the second copy silently:
+# the map still builds, the entry just disappears, and nothing says so.
+"$FLUTTER" analyze lib/l10n/l10n.dart
+python3 tool/l10n_duplicate_keys.py
+
 # The Arabic guards' baselines, both ways: a line the tree gained and a line the
 # tree lost. The test in test/l10n only sees one direction - new Arabic that is
 # not in the baseline - so a baseline carrying lines the tree no longer has
