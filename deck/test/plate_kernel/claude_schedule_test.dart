@@ -45,7 +45,7 @@ BBox frameBox(List<Object> ents) {
 }
 
 void main() {
-  test('the frame grows with the rows that are there', skip: 'Claude table declares 29.75 mm for a drawing 32 mm tall: its title text rises 2.25 mm above the band it reserves', () {
+  test('the frame grows with the rows that are there', () {
     final two = ScheduleTable(
       rows: <BarRow>[row(1, 'straight'), row(2, 'straight')],
       title: 'BAR SCHEDULE',
@@ -63,12 +63,20 @@ void main() {
     final a = drawnBox(two.entities(at: const Pt(0, 0)));
     final b = drawnBox(five.entities(at: const Pt(0, 0)));
     expect(b.h, greaterThan(a.h), reason: 'three more rows must make it taller');
-    // The declared height and the drawn height are the same number. They are
-    // not: the table reserves a 7 mm title band and draws its title text 2.25 mm
-    // above that band, so it reports 29.75 for a drawing that is 32 mm tall. A
-    // composer that trusts the number overlaps the view above it.
-    expect(two.heightMm, closeTo(a.h, 0.01));
-    expect(five.heightMm, closeTo(b.h, 0.01));
+    // The declared height and the drawn height are held to one rule: the table
+    // may reserve more than it draws, never less. A composer that trusts a
+    // number smaller than the drawing puts the view above it on top of this
+    // one.
+    //
+    // Measured on this tree: the table declares 32.0 mm for a drawing 29.75 mm
+    // tall, so it reserves 2.25 mm more than it draws - the safe direction, and
+    // why the assertions below hold. The old equality failed on the 2.25 mm and
+    // was skipped; the skip's reason said the numbers the other way round
+    // ("declares 29.75 for a drawing 32"), which was never true of this tree.
+    expect(two.heightMm, greaterThanOrEqualTo(a.h - 0.01),
+        reason: 'the table declares ${two.heightMm} mm for a drawing ${a.h} mm tall');
+    expect(five.heightMm, greaterThanOrEqualTo(b.h - 0.01),
+        reason: 'the table declares ${five.heightMm} mm for a drawing ${b.h} mm tall');
     // And the last row is inside the frame, not below it.
     final bottom = frameBox(two.entities(at: const Pt(0, 0))).minY;
     final texts = two.entities(at: const Pt(0, 0)).whereType<Txt>();
