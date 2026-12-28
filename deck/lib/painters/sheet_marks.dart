@@ -34,7 +34,13 @@ enum SheetInk {
 }
 
 /// Where a label sits relative to the point it is given.
-enum SheetLabelAlign { bottomCentre, topCentre, centreLeft, centre }
+/// Where a label sits relative to the point it is given.
+///
+/// [centreRight] is the anchor an Arabic label needs: the word starts at its
+/// right edge and runs left, so a box anchored on the left drags every word
+/// right by its own width. The list is the anchors the sheet actually sets,
+/// not a set of alignments for its own sake.
+enum SheetLabelAlign { bottomCentre, topCentre, centreLeft, centreRight, centre }
 
 /// One mark on a drawing.
 sealed class SheetMark {
@@ -99,6 +105,8 @@ class SheetLabel {
     SheetLabelAlign.bottomCentre || SheetLabelAlign.topCentre =>
       l.x - width / 2,
     SheetLabelAlign.centreLeft => l.x,
+    // Right edge on the point: the label ends where it is anchored.
+    SheetLabelAlign.centreRight => l.x - width,
     SheetLabelAlign.centre => l.x - width / 2,
   };
   final double top = switch (l.align) {
@@ -107,7 +115,10 @@ class SheetLabel {
     // Below it.
     SheetLabelAlign.topCentre => l.y,
     // Centred on it.
-    SheetLabelAlign.centreLeft || SheetLabelAlign.centre => l.y - l.sizeMm / 2,
+    SheetLabelAlign.centreLeft ||
+    SheetLabelAlign.centreRight ||
+    SheetLabelAlign.centre =>
+      l.y - l.sizeMm / 2,
   };
   return (left: left, top: top, width: width, height: l.sizeMm);
 }

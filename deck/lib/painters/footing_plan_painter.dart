@@ -179,6 +179,7 @@ class FootingPlanPainter extends CustomPainter {
           SheetLabelAlign.bottomCentre => Alignment.bottomCenter,
           SheetLabelAlign.topCentre => Alignment.topCenter,
           SheetLabelAlign.centreLeft => Alignment.centerLeft,
+          SheetLabelAlign.centreRight => Alignment.centerRight,
           SheetLabelAlign.centre => Alignment.center,
         },
         maxWidth: l.maxWidthMm * ppm,
