@@ -37,7 +37,7 @@ FootingsDesign _design() => FootingsDesign(
   <FootingInput>[
     const FootingInput(
       code: 'C1',
-      type: FootingType.isolated,
+      type: FootingType.interior,
       puKN: 1500,
       columnBMm: 500,
       columnHMm: 500,
@@ -46,7 +46,7 @@ FootingsDesign _design() => FootingsDesign(
     ),
     const FootingInput(
       code: 'C99',
-      type: FootingType.isolated,
+      type: FootingType.interior,
       puKN: 1500,
       columnBMm: 500,
       columnHMm: 500,

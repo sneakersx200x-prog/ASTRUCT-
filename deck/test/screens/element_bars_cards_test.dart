@@ -42,7 +42,7 @@ void main() {
       <FootingInput>[
         const FootingInput(
           code: 'F1',
-          type: FootingType.isolated,
+          type: FootingType.interior,
           puKN: 1500,
           columnBMm: 500,
           columnHMm: 500,
