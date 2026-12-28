@@ -141,10 +141,13 @@ class ColumnPlate {
         if (i < 4) {
           at = corners[i];
         } else {
-          final side = (i - 4) % 2 == 0;
-          final k = (i - 4) ~/ 2 + 1;
-          final steps = ((n - 4) ~/ 2) + 1;
-          final x = inset + (_b - 2 * inset) * k / (steps + 1);
+          // The rest share the two long faces, evenly, so the count drawn is
+          // the count in the call.
+          final perFace = ((n - 4) / 2).ceil();
+          final idx = i - 4;
+          final side = idx % 2 == 0;
+          final k = idx ~/ 2 + 1;
+          final x = inset + (_b - 2 * inset) * k / (perFace + 1);
           at = Pt(x, side ? inset : _d - inset);
         }
         ents.add(CircleE(
