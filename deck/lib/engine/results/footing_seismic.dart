@@ -23,6 +23,9 @@ class FootingSeismic {
     required this.evKN,
     required this.use,
     this.designBaseShearKN,
+    this.frictionCoefficient,
+    this.requiredSlidingFactor,
+    this.requiredOverturningFactor,
     this.reason,
   });
 
@@ -38,6 +41,15 @@ class FootingSeismic {
   /// amplification. Carried so the footing and the frame are known to stand on
   /// one run.
   final double? designBaseShearKN;
+
+  /// The soil-to-concrete friction the engineer stated for this project, and
+  /// the two factors the equilibrium is required to hold. All three are the
+  /// project's own numbers from the seismic page: the engine prints them beside
+  /// the check and does not carry a default of its own, because a friction
+  /// coefficient nobody stated is a verdict on a soil nobody looked at.
+  final double? frictionCoefficient;
+  final double? requiredSlidingFactor;
+  final double? requiredOverturningFactor;
 
   /// Why there is no Ev, in the run's own words. Null when there is one.
   final String? reason;
@@ -63,6 +75,9 @@ FootingSeismic? footingSeismicOf(Project project) {
     evKN: values?.stability?.verticalForceKN,
     use: input?.use,
     designBaseShearKN: values?.designBaseShearKN,
+    frictionCoefficient: input?.frictionCoefficient,
+    requiredSlidingFactor: input?.requiredSlidingFactor,
+    requiredOverturningFactor: input?.requiredOverturningFactor,
     reason: values == null
         ? (report.notes.isEmpty
               ? 'the seismic run produced no values'

@@ -17,6 +17,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
+import 'package:astruct/engine/results/seismic_base_shear.dart';
 
 const _config = FootingsConfig(
   qAllow: 250,
@@ -176,6 +177,43 @@ void main() {
     );
     expect(corner.seismicAxialKN, isNotNull);
     expect(corner.deadKN, isNotNull);
+  });
+
+  test('the factors the project states reach the footing', () {
+    final p = Project(name: 'stated')
+      ..modules[kSeismicModule] = <String, dynamic>{
+        kSeismicInputKey: encodeSeismicInput(_stated),
+      };
+    final design = _footings(_model(project: p), footingSeismicOf(p));
+    for (final i in design.inputs) {
+      expect(i.frictionCoefficient, 0.55, reason: i.code);
+      expect(i.requiredSlidingFactor, 1.5, reason: i.code);
+      expect(i.requiredOverturningFactor, 1.5, reason: i.code);
+    }
+    // And the rows name only what is still missing: the horizontal load and the
+    // overturning moment, not the friction the project stated.
+    final eq = design.results.first.equilibrium!;
+    expect(eq.sliding.noteEn, contains('the horizontal load'));
+    expect(eq.sliding.noteEn, isNot(contains('friction coefficient')));
+    expect(eq.overturning.noteEn, contains('the overturning moment'));
+    expect(
+      eq.overturning.noteEn,
+      isNot(contains('required overturning factor')),
+    );
+  });
+
+  test('the footing and the frame stand on one base shear', () {
+    // Not two calculations of the same building: the footing's case is built
+    // from the same report the frame reads, so the two numbers are one number.
+    final p = Project(name: 'stated')
+      ..modules[kSeismicModule] = <String, dynamic>{
+        kSeismicInputKey: encodeSeismicInput(_stated),
+      };
+    expect(
+      footingSeismicOf(p)!.designBaseShearKN,
+      designBaseShearKNOf(p),
+    );
+    expect(footingSeismicOf(p)!.evKN, isNotNull);
   });
 
   test('a run that stops gives a reason, not a zero', () {
