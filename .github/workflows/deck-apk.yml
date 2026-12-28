@@ -291,7 +291,10 @@ jobs:
       # asset of that release is replaced, so re-running the workflow fixes a
       # bad file instead of leaving two releases that claim the same build.
       - name: publish the release the update check reads
-        if: steps.key.outputs.present == 'true'
+        # The key being present is not permission to publish: a run started on a
+        # branch would overwrite the asset of the build the phones are already
+        # on, and the update check would offer it. Only deck-main publishes.
+        if: steps.key.outputs.present == 'true' && github.ref == 'refs/heads/deck-main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
