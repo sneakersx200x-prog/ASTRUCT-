@@ -46,6 +46,7 @@ void main() {
       bMm: 450,
       hMm: 450,
       config: _config,
+      designWith: (Map<String, double> ov) => workbookReferenceDesign(_config, ov),
     );
     final (int rows, int nc, int pass, int fail) = _counts(s);
     expect(rows, 144, reason: '24 active groups at six rows each');
@@ -55,7 +56,13 @@ void main() {
   });
 
   test('a 300 square the engineer drew is refused, row by row', () {
-    final SectionCheck s = checkSection(bMm: 300, hMm: 300, config: _config);
+    final SectionCheck s = checkSection(
+        bMm: 300,
+        hMm: 300,
+        config: _config,
+        designWith: (Map<String, double> ov) =>
+            workbookReferenceDesign(_config, ov),
+      );
     final (int rows, int nc, int pass, int fail) = _counts(s);
     expect(rows, 144);
     expect(fail, greaterThan(0), reason: 'the point of the path');
@@ -74,7 +81,13 @@ void main() {
   });
 
   test('a section that cannot hold a bar says why, with the three numbers', () {
-    final SectionCheck s = checkSection(bMm: 60, hMm: 60, config: _config);
+    final SectionCheck s = checkSection(
+        bMm: 60,
+        hMm: 60,
+        config: _config,
+        designWith: (Map<String, double> ov) =>
+            workbookReferenceDesign(_config, ov),
+      );
     expect(s.buildable, isFalse);
     expect(s.groups, isEmpty, reason: 'no rows to read when nothing fits');
     // The refusal is a dictionary key and its numbers travel beside it: the

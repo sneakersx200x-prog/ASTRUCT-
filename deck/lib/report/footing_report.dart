@@ -90,14 +90,21 @@ class FootingSheet {
           r.maxPressure.toStringAsFixed(1),
           'kN/m²',
           'against the net allowable',
-          r.utilisation <= 1 ? 'PASS' : 'FAIL',
+          // Outside the kern there is no bearing utilisation to compare: the
+          // base is not wholly in compression and the pressure is refused, not
+          // printed. The row says REVIEW and the next row carries the sentence.
+          r.utilisation == null
+              ? 'REVIEW'
+              : (r.utilisation! <= 1 ? 'PASS' : 'FAIL'),
         ),
         (
           'Bearing utilisation',
-          r.utilisation.toStringAsFixed(3),
+          r.utilisation == null ? '—' : r.utilisation!.toStringAsFixed(3),
           '-',
-          'max pressure / net allowable',
-          r.utilisation <= 1 ? 'PASS' : 'FAIL',
+          r.kernRefusal ?? 'max pressure / net allowable',
+          r.utilisation == null
+              ? 'REVIEW'
+              : (r.utilisation! <= 1 ? 'PASS' : 'FAIL'),
         ),
         (
           'Moment  B direction',

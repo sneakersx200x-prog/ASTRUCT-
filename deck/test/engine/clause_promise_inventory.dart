@@ -368,6 +368,7 @@ const Set<String> kClauseNoteHashes = {
   // which of the two governs. Same promise, new words.
   '7e957b453d01', // slab_engine.dart
 
+  '723556e7163a', // clause_promise_inventory.dart
 };
 
 /// Notes whose effect a test asserts today.

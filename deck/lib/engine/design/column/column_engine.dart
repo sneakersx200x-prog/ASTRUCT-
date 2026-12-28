@@ -1157,6 +1157,16 @@ class ColumnsDesign {
   final List<ColumnGroupResult> groups = [];
   final List<List<ColumnGroupResult>> byLocation = [];
 
+  /// Why this design has no rows, when it has locations and still produced
+  /// none. A design that returns an empty list and says nothing is the screen
+  /// showing nothing for a reason nobody can read: the engineer sees an empty
+  /// page and cannot tell a refusal from a building with no columns.
+  String? get refusal {
+    if (groups.isNotEmpty || locations.isEmpty) return null;
+    if (!config.effectiveLength.ok) return kNoEffectiveLength;
+    return null;
+  }
+
   double get concreteM3 => groups.fold(0.0, (s, g) => s + g.concreteM3);
   double get steelT => groups.fold(0.0, (s, g) => s + g.steelKg) / 1000.0;
   double get maxDimMm => groups.isEmpty
@@ -1903,6 +1913,15 @@ double leastBuildableSectionMm(ColumnsConfig c) {
 /// it is not zero: a 0 by 0 section reads as a section the engineer entered and
 /// the page then blames him for, when the truth is that the field is empty and
 /// the answer is to fill it.
+/// The design has locations and no rows because the column ends are not
+/// stated: without them table 6-1 or 6-2 has no ratio, and every number below
+/// the ratio would be sized on a slenderness nobody computed.
+const String kNoEffectiveLength =
+    'the column ends are not stated, so there is no effective length and no '
+    'column is designed';
+
+const String kSectionNoProject =
+    'the section is checked against the project, and no project is open';
 const String kSectionNoWidth = 'the section width is not written';
 const String kSectionNoDepth = 'the section depth is not written';
 const String kSectionTooSmall =
@@ -1912,6 +1931,11 @@ const String kSectionTooSmall =
 SectionCheck checkSection({
   required double? bMm,
   required double? hMm,
+  // The design the section is checked against: the project's, solved from its
+  // own frame. Null when no project is open, and then this mode refuses by
+  // name - a section checked against the workbook's frozen reactions is a
+  // section checked against another building, which is what it used to do.
+  ColumnsDesign Function(Map<String, double> overrides)? designWith,
   ColumnsConfig config = const ColumnsConfig(),
 }) {
   if (bMm == null) {
@@ -1939,17 +1963,31 @@ SectionCheck checkSection({
       ],
     );
   }
-  final ColumnsDesign plain = workbookDesign(config);
+  if (designWith == null) {
+    return SectionCheck(
+      design: ColumnsDesign(config, const <ColumnLocation>[]),
+      refusal: kSectionNoProject,
+    );
+  }
+  final ColumnsDesign plain = designWith(const <String, double>{});
   final Map<String, double> overrides = <String, double>{};
   for (final ColumnGroupResult g in plain.groups) {
     if (!g.active) continue;
     overrides['${g.code}:b'] = bMm;
     overrides['${g.code}:h'] = hMm;
   }
-  return SectionCheck(design: workbookDesign(config, overrides));
+  return SectionCheck(design: designWith(overrides));
 }
 
-ColumnsDesign workbookDesign([
+/// The columns of his workbook, copied cell by cell - a **reference for
+/// comparison and for tests, not a design from the analysis**.
+///
+/// Every number below is a frozen spreadsheet cell (`sourceCells` names which),
+/// so a column built here carries the forces of the sheet's building, not of the
+/// project open in front of the engineer. It is reachable from the screen's
+/// section mode through [checkSection], which is the one place that has to be
+/// decided: a section entered by hand is checked against these forces today.
+ColumnsDesign workbookReferenceDesign([
   ColumnsConfig config = const ColumnsConfig(),
   Map<String, double> overrides = const {},
 ]) =>
@@ -2210,17 +2248,20 @@ ColumnsDesign modelColumnDesign(
         complete = false;
         break;
       }
-      final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
-      final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
+      // The frame's load, his Q, and no reactionFactor: the factor is the
+      // ratio that turns a design-load reaction into a frame-load one, so
+      // applying it here would convert the load twice. The two expressions are
+      // the same number - pinned on this repo's own building by
+      // test/engine/reaction_basis_test.dart - and this one says which load it
+      // is on.
+      final ex = reactionEnvelope(xDesign.$1, xDesign.$2.frameLoadKNm);
+      final ey = reactionEnvelope(yDesign.$1, yDesign.$2.frameLoadKNm);
       if (xSupport >= ex.length || ySupport >= ey.length) {
         complete = false;
         break;
       }
       final bandFloors = b.$2 - b.$1 + 1;
-      baseReaction +=
-          (ex[xSupport] * xDesign.$2.reactionFactor +
-              ey[ySupport] * yDesign.$2.reactionFactor) *
-          bandFloors;
+      baseReaction += (ex[xSupport] + ey[ySupport]) * bandFloors;
       for (var f = b.$1; f <= b.$2; f++) {
         final level = f - b.$1;
         final xRow = level < xFrame.momentByStoreyKNm.length

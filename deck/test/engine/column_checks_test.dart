@@ -36,7 +36,7 @@ void main() {
   // A column has no design until its ends are stated: cl 1-5-4-6 gives H0 from
   // table 6-1 or 6-2 by the end case at each end, and the engine refuses a
   // column whose ends nobody named rather than assume a ratio.
-  final ColumnsDesign design = workbookDesign(
+  final ColumnsDesign design = workbookReferenceDesign(
     const ColumnsConfig(
       coverMm: testCoverMm,
       fcu: 30,

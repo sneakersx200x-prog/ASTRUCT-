@@ -71,6 +71,19 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// The project module the four numbers live in.
   static const String _module = 'columns';
 
+  /// The column's ends, from the project. One cell for the building, read by
+  /// both modes; nothing is defaulted, because the case decides the effective
+  /// length and the effective length decides the section.
+  ColumnEndCase? get _projectEndCase {
+    final int? n =
+        context.app.project?.maybeNumber('model', 'columnEndCase')?.round();
+    if (n == null) return null;
+    for (final ColumnEndCase c in ColumnEndCase.values) {
+      if (c.number == n) return c;
+    }
+    return null;
+  }
+
   /// True once the fields have been read back from the project.
   bool _loaded = false;
 
@@ -129,43 +142,76 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final BuildingModel? model = app.model;
     final List<String> missing = widget.gaps ?? app.modelGaps;
 
-    // The config is the project's, built by the one reader the footings and tie
-    // beam pages call too: three pages that each built their own copy of this
-    // disagreed about the cover and the floor count.
-    ColumnsConfig building({double? fcu, double? fy, bool ends = false}) =>
-        columnsConfigFromProject(
-          project,
-          model: model,
-          fcu: fcu,
-          fy: fy,
-          ends: ends,
-        );
-
     final ProjectInputs inputs = columnsInputsFrom(project, model);
     final MaterialsReadiness grades = materialsReadiness(inputs);
+    final double? ke = columnKeManual(inputs);
 
-    final ColumnsConfig engineConfig = widget.config ??
-        building(fcu: grades.fcu, fy: grades.fy);
+    // The building's own config, in both modes: one set of grades, one cover,
+    // one floor count, one pair of heights. The two modes differ in where the
+    // section comes from, not in which building it is for.
+    ColumnsConfig building({double? fcu, double? fy}) {
+      final List<double>? heights = model?.storeyHeights;
+      return ColumnsConfig(
+        fcu: fcu,
+        fy: fy,
+        keManual: ke,
+        // The cover the tables produced for this project, or null: the engine
+        // refuses a design on a cover nobody computed, and the card below says
+        // which number the design did not have.
+        coverMm: durabilityCoverFrom(inputs),
+        nFloors: model?.floors ?? 5,
+        hGroundM: heights != null && heights.isNotEmpty
+            ? heights.first
+            : 3.5,
+        hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,
+        beamMaxDepthMm: model == null || model.beamDepthPerLine.isEmpty
+            ? 0
+            : model.beamDepthPerLine.values
+                    .reduce((double a, double b) => a > b ? a : b) *
+                1000,
+        // The ends are the project's, and only the project's. The check mode
+        // used to hand every column case 1 from itself - the workbook's own
+        // cell - so a section was checked against a column whose base was
+        // assumed designed for moment. One cell for the building today, and
+        // null when the project does not hold it: a column whose ends nobody
+        // stated is refused, not designed on a guessed slenderness.
+        topEndCase: _projectEndCase,
+        bottomEndCase: _projectEndCase,
+      );
+    }
+
+    final ColumnsConfig engineConfig = widget.config ?? building(
+      fcu: grades.fcu,
+      fy: grades.fy,
+    );
 
     // The design the engine mode shows: what a test gave, else the project's
     // model, else - with a config but no project - the sheet's own building.
+    // No project, no design. The screen used to fall back to the workbook's
+    // frozen cells here, which is a design of another building shown as this
+    // one's. Null reaches the "No project open" card below, which names it.
     final ColumnsDesign? design = widget.design ??
-        (model != null
-            ? modelColumnDesign(model, engineConfig)
-            : (widget.config == null ? null : workbookDesign(widget.config!)));
+        (model != null ? modelColumnDesign(model, engineConfig) : null);
 
     final bool section = _mode == _Mode.section;
     // A config given by a test is the whole config, grades and ends included:
     // it stands in for the project, so the four fields do not also decide it.
     final ColumnsConfig sectionConfig = widget.config ??
-        building(fcu: _v(_fcu), fy: _v(_fy), ends: true);
+        building(fcu: _v(_fcu), fy: _v(_fy));
     // Null is a field nobody wrote, and it is handed on as null: a 0 by 0
     // section is a section somebody entered, and the refusal must not blame
     // the engineer for a number he never typed.
+    // The section is checked against the project's own design: the reactions
+    // and moments come from its frame, not from the workbook's frozen cells.
+    // No project, no check - the refusal names it.
     final SectionCheck check = checkSection(
       bMm: _v(_b),
       hMm: _v(_h),
       config: sectionConfig,
+      designWith: model == null
+          ? null
+          : (Map<String, double> overrides) =>
+              modelColumnDesign(model, sectionConfig, overrides),
     );
 
     final List<Widget> body = <Widget>[];
@@ -180,6 +226,10 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 tr('Not computed'),
                 '${tr('the project has no grid yet')}: ${missing.map(tr).join(' · ')}',
               ));
+      } else if (design.groups.isEmpty && design.refusal != null) {
+        // An empty page with no reason reads as "the building has no columns".
+        // The design knows why it produced nothing; the card says it.
+        body.add(_card(context, t, tr('Not computed'), tr(design.refusal!)));
       } else {
         body.addAll(_engineBody(context, t, design));
       }

@@ -140,7 +140,7 @@ void main() {
     );
     addTearDown(state.dispose);
     final ColumnsDesign shown = design ??
-        workbookDesign(
+        workbookReferenceDesign(
           const ColumnsConfig(
             coverMm: testCoverMm,
             fcu: 30,
@@ -209,7 +209,7 @@ void main() {
         );
         return ColumnsDesign(
           config,
-          workbookDesign(config).locations,
+          workbookReferenceDesign(config).locations,
           unanalysed: const <String>['C8', 'C15'],
         );
       }(),

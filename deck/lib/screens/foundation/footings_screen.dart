@@ -341,10 +341,10 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   '${r.sizeBM.toStringAsFixed(2)}×${r.sizeLM.toStringAsFixed(2)}',
                   4,
                 ),
-                (n(r.maxGrossPressure), 3),
+                (r.maxGrossPressure == null ? '—' : n(r.maxGrossPressure!), 3),
                 (
-                  r.momentsNotComputed == null
-                      ? r.utilisation.toStringAsFixed(2)
+                  r.momentsNotComputed == null && r.utilisation != null
+                      ? r.utilisation!.toStringAsFixed(2)
                       : '—',
                   2,
                 ),
@@ -357,6 +357,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
           ),
           // A row whose moments were never entered is not a design: the
           // sentence is printed where the utilisation would be.
+          if (r.kernRefusal != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(tr(r.kernRefusal!), style: ts(context, size: 11)),
+            ),
           if (r.momentsNotComputed != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),

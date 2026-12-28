@@ -222,32 +222,34 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
     final AppTokens t = context.tokens;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(tr('Cell in the sheet: {0}').replaceAll('{0}', widget.cell),
-                style: ts(context, size: 12, color: t.muted)),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _c,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
-              ],
-              decoration: InputDecoration(
-                labelText: widget.title,
-                suffixText: widget.unit,
-                errorText: _error,
-                border: const OutlineInputBorder(),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(tr('Cell in the sheet: {0}').replaceAll('{0}', widget.cell),
+                  style: ts(context, size: 12, color: t.muted)),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _c,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                ],
+                decoration: InputDecoration(
+                  labelText: widget.title,
+                  suffixText: widget.unit,
+                  errorText: _error,
+                  border: const OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => _commit(),
               ),
-              onSubmitted: (_) => _commit(),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(onPressed: _commit, child: Text(tr('Save'))),
-          ],
+              const SizedBox(height: 20),
+              FilledButton(onPressed: _commit, child: Text(tr('Save'))),
+            ],
+          ),
         ),
       ),
     );

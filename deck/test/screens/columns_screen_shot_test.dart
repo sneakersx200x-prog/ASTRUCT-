@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/column_checks.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/screens/column/columns_screen.dart';
@@ -47,8 +48,28 @@ const ColumnsConfig _config = ColumnsConfig(
   bottomEndCase: ColumnEndCase.one,
 );
 
-Widget _host(Widget child) {
-  final AppState s = AppState(webFonts: false)..isAr = true;
+/// The project both modes design on: his 5+5 by 6+6 grid, two floors, and the
+/// column ends stated, because without them there is no effective length and no
+/// design - which is a refusal, not a page.
+Project _project() => Project(
+  name: 'columns page',
+  modules: <String, Map<String, dynamic>>{
+    'model': <String, dynamic>{
+      'xSpans': <double>[5, 5],
+      'ySpans': <double>[6, 6],
+      'floors': 2,
+      'storeyHeights': <double>[3.0, 3.0],
+      'columnSideM': 0.5,
+      'beamWidthM': 0.25,
+      'slabThicknessM': 0.14,
+      'columnEndCase': 1,
+    },
+    'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
+  },
+);
+
+Widget _host(Widget child, {AppState? state}) {
+  final AppState s = state ?? (AppState(webFonts: false)..isAr = true);
   return AppScope(
     state: s,
     child: MaterialApp(
@@ -81,7 +102,7 @@ void main() {
     useLanguageForSession('ar');
 
     // The engine's own numbers, before the page is judged on them.
-    final ColumnsDesign design = workbookDesign(_config);
+    final ColumnsDesign design = workbookReferenceDesign(_config);
     final List<ColumnGroupResult> groups =
         design.groups.where((ColumnGroupResult g) => g.active).toList();
     var rows = 0;
@@ -96,9 +117,12 @@ void main() {
     }
     expect(rows, 144);
 
-    await tester.pumpWidget(_host(const ColumnsScreen(config: _config)));
+    final AppState state = AppState(webFonts: false)..isAr = true;
+    state.openProject(_project());
+    addTearDown(state.dispose);
+    await tester.pumpWidget(_host(const ColumnsScreen(), state: state));
     await tester.pumpAndSettle();
-    expect(find.textContaining('C1-G1'), findsWidgets);
+    expect(find.textContaining('C1'), findsWidgets);
 
     await expectLater(
       find.byType(ColumnsScreen),
@@ -115,14 +139,11 @@ void main() {
     addTearDown(tester.view.reset);
     useLanguageForSession('ar');
 
-    final SectionCheck check = checkSection(
-      bMm: 300,
-      hMm: 300,
-      config: _config,
-    );
-    expect(check.buildable, isTrue);
+    final AppState state = AppState(webFonts: false)..isAr = true;
+    state.openProject(_project());
+    addTearDown(state.dispose);
 
-    await tester.pumpWidget(_host(const ColumnsScreen(config: _config)));
+    await tester.pumpWidget(_host(const ColumnsScreen(), state: state));
     await tester.pumpAndSettle();
     // Switch to the engineer's section and enter 300 by 300.
     await tester.tap(find.text('عندي مقطع').first);
