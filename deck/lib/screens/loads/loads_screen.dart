@@ -122,8 +122,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
     // A load typed here is a footing sized again: the pages that cache a design
     // are told, so the number on them is this project's and not the last read.
     context.app.noteValueWritten();
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
+    _save(p);
   }
 
   @override

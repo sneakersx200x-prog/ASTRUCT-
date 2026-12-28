@@ -80,7 +80,12 @@ class FloorsSection extends StatelessWidget {
     return false;
   }
 
-  Future<void> _write(Project p, bool ground, double v) async {
+  Future<void> _write(
+    BuildContext context,
+    Project p,
+    bool ground,
+    double v,
+  ) async {
     final List<double> h = List<double>.of(p.numbers('model', 'storeyHeights', const <double>[]));
     if (ground) {
       // Storey 0 only. Padding the upper storeys from this number would be a
@@ -102,8 +107,7 @@ class FloorsSection extends StatelessWidget {
       }
     }
     p.setValue('model', 'storeyHeights', h);
-    final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
-    final SaveResult r = await writer(p);
+    final SaveResult r = await (save ?? context.app.saveProject)(p);
     if (r.ok) onChanged?.call();
   }
 
@@ -122,7 +126,7 @@ class FloorsSection extends StatelessWidget {
       ),
     );
     if (next == null) return;
-    await _write(p, ground, next);
+    await _write(context, p, ground, next);
   }
 
   @override
