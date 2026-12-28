@@ -25,8 +25,27 @@ cd "$(dirname "$0")/.."
 # naming it here lets a test point at a stub without touching PATH at all.
 FLUTTER="${FLUTTER:-flutter}"
 
+# A tool that is not there is not a version mismatch, and it is certainly not a
+# pass. This script used to fall through to the version comparison, which read
+# the missing binary as "flutter is  here" and exited 2 - a number that says
+# something else. Worse is the shape the APK step had: report that the work was
+# skipped and succeed anyway. A green from a check that ran nothing is worse
+# than a red, because a red is looked for.
+if ! command -v "$FLUTTER" >/dev/null 2>&1; then
+  echo "check: '$FLUTTER' is not on PATH here."
+  echo "Nothing ran: not the analyzer, not the dictionary guard, not the suite."
+  echo "This is not a pass. Install the toolchain, or read the report that says"
+  echo "which commands did not run - do not read the exit code as a green."
+  exit 3
+fi
+
 WANT=3.50.3
 HAVE=$("$FLUTTER" --version 2>/dev/null | head -1 | awk '{print $2}')
+if [ -z "$HAVE" ]; then
+  echo "check: '$FLUTTER' is on PATH but printed no version - it did not run."
+  echo "Nothing below this line ran, and this is not a pass."
+  exit 3
+fi
 if [ "$HAVE" != "$WANT" ]; then
   echo "flutter is $HAVE here and CI runs $WANT."
   echo "A green here would not be a green there. Install $WANT, or say in your report"
