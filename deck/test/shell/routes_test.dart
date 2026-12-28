@@ -18,11 +18,11 @@ import 'package:astruct/shell/routes.dart';
 const Set<String> kBeyondTheNineteen = <String>{'dashboard', 'flat_slab'};
 
 void main() {
-  test('every screen the counter calls connected has a route', () {
+  test('every screen the counter says opens has a route', () {
     final List<String> bad = <String>[
       for (final ScreenEntry e in kScreens)
-        if (e.connected && screenFor(e.id) == null)
-          '${e.id} is marked connected and opens nothing',
+        if (e.routed && screenFor(e.id) == null)
+          '${e.id} is marked routed and opens nothing',
     ];
     expect(bad, isEmpty, reason: bad.join('\n'));
   });
@@ -30,7 +30,7 @@ void main() {
   test('every screen the counter calls missing opens nothing', () {
     final List<String> bad = <String>[
       for (final ScreenEntry e in kScreens)
-        if (!e.connected && screenFor(e.id) != null)
+        if (e.state == ScreenState.notInThisBuild && screenFor(e.id) != null)
           '${e.id} is marked missing and opens a screen',
     ];
     expect(bad, isEmpty, reason: bad.join('\n'));
@@ -44,7 +44,7 @@ void main() {
     final List<String> bad = <String>[
       for (final String id in <String>[
         for (final ScreenEntry e in kScreens)
-          if (e.connected) e.id,
+          if (e.routed) e.id,
         ...kBeyondTheNineteen,
       ])
         if (screenFor(id) == null)
@@ -64,14 +64,14 @@ void main() {
     );
   });
 
-  test('the twenty are twenty, and the cap is one of them', () {
-    // Nineteen from the old tree's workbook, plus the tie beams screen this
-    // branch wrote and routed. The list is the counter's denominator, so a
-    // screen that exists and opens has to be in it.
-    expect(kScreens.length, 20);
+  test('the old tree is all in the list, and the cap is connected', () {
+    // The list is the counter's denominator, so a screen that exists and opens
+    // has to be in it. It is no longer nineteen plus one: the pages written
+    // after the workbook are in it too, and they compute.
+    expect(kScreens.length, greaterThanOrEqualTo(20));
     expect(
-      kScreens.where((ScreenEntry e) => e.id == 'pile_cap').single.connected,
-      isTrue,
+      kScreens.where((ScreenEntry e) => e.id == 'pile_cap').single.state,
+      ScreenState.connected,
     );
   });
 }
