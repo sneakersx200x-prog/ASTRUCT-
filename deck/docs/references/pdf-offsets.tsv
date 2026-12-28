@@ -1,0 +1,12 @@
+# PDF page = printed page + offset. ONE OFFSET PER CHAPTER, taken from the printed
+# footer, never one constant for the whole book. A page whose footer was not seen
+# has no offset and must be reported as '؟', never judged.
+# code	chapter	printed_from	printed_to	offset	evidence
+203	3	3-1	3-999	77	PDF 79 = ص.٣-٢ · PDF 80 = ص.٣-٣ (footer seen)
+203	4	4-1	4-999	80	PDF 83 = ص.٤-٣ · PDF 124 = ص.٤-٤٤ · PDF 141 = ص.٤-٦١ (footer seen)
+203	6	6-01	6-85	191	PDF 236 = ص.٦-٤٥ · PDF 249 = ص.٦-٥٨ · PDF 251 = ص.٦-٦٠ · PDF 252 = ص.٦-٦١ · PDF 253 = ص.٦-٦٢ · PDF 265 = ص.٦-٧٤ (footer seen)
+203	6	6-86	6-999	193	PDF 279 = ص.٦-٨٦ · PDF 280 = ص.٦-٨٧ · PDF 283 = ص.٦-٩٠ · PDF 284 = ص.٦-٩١ (footer seen)
+203	6	—	—	dup	PDF 277 is a duplicate scan of PDF 275 (ص.٦-٨٤) and PDF 278 of PDF 276 (ص.٦-٨٥): the shift from +191 to +193 happens across them
+201	4	4-1	4-999	21	PDF 51 = ص.٣٠ · PDF 52 = ص.٣١ (footer seen)
+201	7	7-1	7-999	24	PDF 105 = ص.٨١ (docs/references/ecp-201-2012.md)
+201	8	8-1	8-999	25	PDF 162 = ص.١٣٧ · PDF 163 = ص.١٣٨ (docs/references/seismic-201-readings.md)
