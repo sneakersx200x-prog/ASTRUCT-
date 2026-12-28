@@ -161,10 +161,10 @@ List<Check> combinedFootingRigidityChecks({
       qualitative: true,
       value: null,
       limit: null,
-      // The comparison is the row above, on beta; this row says which model
-      // the clause then puts the footing in, and a classification is not a
-      // check that passed.
-      verdict: CheckVerdict.review,
+      // No spacing entered means the second condition never ran, so there is no
+      // verdict to give: notComputed says "you have to enter it", and review
+      // would say "there is a number here, look at it" when there is none.
+      verdict: rigid == null ? CheckVerdict.notComputed : CheckVerdict.review,
       source: const SourceRef.code('6-7-3-3', page: '6-74'),
       noteEn: rigid == null
           ? 'not decided: condition (b) needs the average spacing to the '
