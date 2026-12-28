@@ -58,6 +58,78 @@ class SelfCheck {
     return out;
   }
 
+  /// The PDF is the preview: every prim the sheet draws leaves ink in the file.
+  ///
+  /// [silent] is what the writer reported emitting nothing for
+  /// (`PdfWriter.silentPrims`). The finding names the place and the kind,
+  /// because "the PDF and the preview differ" leaves a reader to find which of
+  /// four hundred prims is missing.
+  Finding everyPrimInked(List<Prim> prims, List<int> silent) {
+    final List<int> places = List<int>.of(silent)..sort();
+    final String named = places
+        .take(5)
+        .map((int i) => i < prims.length
+            ? '#$i ${prims[i].kind.name} on ${prims[i].layer}'
+            : '#$i (past the end)')
+        .join('; ');
+    return Finding(
+      check: 'every prim in the preview leaves ink in the PDF',
+      pass: places.isEmpty,
+      detail: places.isEmpty
+          ? '${prims.length} prim(s), each written to the stream'
+          : '${places.length} prim(s) written nothing: $named',
+      value: places.length.toDouble(),
+    );
+  }
+
+  /// Every bar mark a view names is a row in the schedule, and every row in the
+  /// schedule is named on a view.
+  ///
+  /// Two directions and two findings, because they are two faults: a mark on the
+  /// drawing with no row is a bar a man cannot cut, and a row with no mark on
+  /// the drawing is steel nobody can find to fix. One "the marks do not agree"
+  /// would leave the reader to work out which of the two happened.
+  ///
+  /// The marks compared are the plate's own tags: [BarMarkE.barTag] on the views
+  /// and the same tag on the schedule's rows. This check does not join the two
+  /// spaces itself - the schedule's rows today carry an integer mark from the
+  /// bridge, and a check that guessed the mapping would pass on its own guess.
+  /// A caller hands it the tags both sides already hold, so the day the
+  /// schedule carries the plate's tag the check is already the right one.
+  List<Finding> marksAgree({
+    required Iterable<String> onViews,
+    required Iterable<String> inSchedule,
+  }) {
+    Set<String> tags(Iterable<String> raw) => raw
+        .map((String s) => s.trim())
+        .where((String s) => s.isNotEmpty)
+        .toSet();
+
+    final Set<String> views = tags(onViews);
+    final Set<String> rows = tags(inSchedule);
+    final List<String> noRow = views.difference(rows).toList()..sort();
+    final List<String> noView = rows.difference(views).toList()..sort();
+
+    return <Finding>[
+      Finding(
+        check: 'every bar mark on a view is a row in the schedule',
+        pass: noRow.isEmpty,
+        detail: noRow.isEmpty
+            ? '${views.length} mark(s) on the views, each with a row'
+            : 'no row for: ${noRow.join(', ')}',
+        value: noRow.length.toDouble(),
+      ),
+      Finding(
+        check: 'every row in the schedule is a mark on a view',
+        pass: noView.isEmpty,
+        detail: noView.isEmpty
+            ? '${rows.length} row(s) in the schedule, each on a view'
+            : 'no view carries: ${noView.join(', ')}',
+        value: noView.length.toDouble(),
+      ),
+    ];
+  }
+
   Finding _insidePaper(SheetLayout layout, List<Prim> prims) {
     final p = layout.paper;
     final frame = p.frameBox;

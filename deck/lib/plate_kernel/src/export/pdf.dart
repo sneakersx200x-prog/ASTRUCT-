@@ -83,6 +83,22 @@ class PdfWriter {
     return out.toBytes();
   }
 
+  /// The prims that produce no ink in the content stream.
+  ///
+  /// A prim the writer skips - a word with no text, a text with no height - is a
+  /// line the preview shows and the paper does not. The check that the file is
+  /// the preview starts here: the stream is written by the same writers [write]
+  /// uses, one prim at a time, so a prim that leaves no operator behind is
+  /// named by its place in the list rather than argued about.
+  List<int> silentPrims(List<Prim> prims, Paper paper) {
+    final double h = paper.heightMm * _ptPerMm;
+    final List<int> out = <int>[];
+    for (var i = 0; i < prims.length; i++) {
+      if (_content(<Prim>[prims[i]], h).trim().isEmpty) out.add(i);
+    }
+    return out;
+  }
+
   String _content(List<Prim> prims, double pageH) {
     final b = StringBuffer();
     for (final p in prims) {
