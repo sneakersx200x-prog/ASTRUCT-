@@ -382,10 +382,7 @@ ColumnSeismicDetail columnSeismicDetail({
         verdict: ratio + _epsilon >= 0.40
             ? ColumnSeismicVerdict.pass
             : ColumnSeismicVerdict.advisory,
-        note: ratio + _epsilon >= 0.40
-            ? ''
-            : 'the clause says «يفضل» (preferred), so this is reported and '
-                  'does not fail the design',
+        noteKey: ratio + _epsilon >= 0.40 ? '' : 'column_seismic.n_preferred',
       ),
     );
     final throughBar = beamBarDiaMm;
@@ -474,17 +471,12 @@ ColumnSeismicDetail columnSeismicDetail({
 
   return ColumnSeismicDetail(
     grade: grade,
-    heading: limited
-        ? 'Limited ductility - cl 6-8-2-2-3, p.6-84'
-        : 'Adequate ductility - cl 6-8-2-3-2, p.6-87',
-    note: limited
-        ? 'One row per requirement cl 6-8-2-2-3 sets on a column, with the '
-              'number this column carries. A row that says NOT READ is a '
-              'requirement the app does not compute yet: it is not a pass, '
-              'and the block is not green while it stands.'
-        : 'One row per requirement cl 6-8-2-3-2 sets on a column of an '
-              'adequate-ductility frame. The grade is the one the seismic '
-              'screen carries, and R = 7.0 is what this detailing is for.',
+    headingKey: limited
+        ? 'column_seismic.h_limited'
+        : 'column_seismic.h_adequate',
+    noteKey: limited
+        ? 'column_seismic.n_limited'
+        : 'column_seismic.n_adequate',
     rows: rows,
     general: _generalRows(fcuMpa),
   );

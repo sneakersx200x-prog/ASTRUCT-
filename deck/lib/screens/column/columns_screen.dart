@@ -25,12 +25,15 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
+import '../../engine/design/column/column_seismic_detail.dart';
+import '../../engine/input/project/seismic_project.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/check.dart';
+import '../../l10n/column_seismic_text.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -385,13 +388,130 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         title: '${g.code} · ${g.bMm.toStringAsFixed(0)}×'
             '${g.hMm.toStringAsFixed(0)} mm',
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (final ColumnCheck row
                 in columnChecks(g, lambdaLimit: c.lambdaLimit))
               _checkRow(context, row),
+            _seismicBlock(context, _seismicDetail(context, g)),
           ],
         ),
       );
+
+  /// The seismic detailing of this group, from the group the design produced.
+  ///
+  /// Whether these columns are in a moment frame is not this page's opinion: the
+  /// clause's own condition is the structural system, and
+  /// [StructuralSystem.hasDuctilityLevels] is the app's answer to it. With no
+  /// seismic input at all the flag is null and the engine says "not stated" -
+  /// the page does not decide for the engineer.
+  ColumnSeismicDetail? _seismicDetail(
+      BuildContext context, ColumnGroupResult g) {
+    final Project? p = context.app.project;
+    final double? fcu =
+        p?.maybeNumber(_module, 'fcu') ?? p?.value<num>('slab', 'fcu')?.toDouble();
+    final double? fy =
+        p?.maybeNumber(_module, 'fy') ?? p?.value<num>('slab', 'fy')?.toDouble();
+    if (fcu == null || fy == null) return null;
+    final SeismicInput? input = decodeSeismicInput(
+        p?.modules['seismic']?[kSeismicInputKey] as String?);
+    final StructuralSystem? system = input?.system;
+    return columnSeismicDetailFromGroup(
+      group: g,
+      seismic: system == null ? null : system.hasDuctilityLevels,
+      grade: input?.ductility,
+      fcuMpa: fcu,
+      fyMpa: fy,
+    );
+  }
+
+  Widget _seismicBlock(BuildContext context, ColumnSeismicDetail? d) {
+    final AppTokens t = context.tokens;
+    if (d == null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text(
+          tr('the grades are not stated, so the seismic rows are not built'),
+          style: ts(context, size: 12, color: t.amber),
+        ),
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 10),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.border, width: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(columnSeismicText(d.headingKey),
+                    style: ts(context, size: 13, weight: FontWeight.w700)),
+              ),
+              Text(_verdictWord(d.verdictWord),
+                  style: ts(context, size: 12,
+                      weight: FontWeight.w700, color: _verdictColour(t, d))),
+            ],
+          ),
+          for (final ColumnSeismicRow r in d.rows) _seismicRow(context, r),
+          if (d.general.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(tr('every element of a seismic system, cl 6-8-1-3'),
+                style: ts(context, size: 12, weight: FontWeight.w600)),
+            for (final ColumnSeismicRow r in d.general) _seismicRow(context, r),
+          ],
+          if (d.noteKey.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(columnSeismicText(d.noteKey),
+                  style: ts(context, size: 11.5, color: t.muted)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// One requirement: what it asks, the number on this column, the reason when
+  /// the reason is words, and the page it comes from. The page is an address and
+  /// is printed as it is.
+  Widget _seismicRow(BuildContext context, ColumnSeismicRow r) {
+    final AppTokens t = context.tokens;
+    final String state =
+        r.measuredStateKey == null ? '' : columnSeismicText(r.measuredStateKey!);
+    final List<String> parts = <String>[
+      if (r.measuredValue.isNotEmpty) r.measuredValue,
+      if (state.isNotEmpty) state,
+      if (r.source.isNotEmpty) r.source,
+    ];
+    return CheckRow(
+      name: columnSeismicText(r.requirementKey),
+      value: parts.join(' · '),
+      verdict: _verdictWord(_rowWord(r.verdict)),
+      verdictColor: r.verdict == ColumnSeismicVerdict.fail
+          ? t.fail
+          : (r.verdict == ColumnSeismicVerdict.pass ? t.green : t.amber),
+    );
+  }
+
+  String _rowWord(ColumnSeismicVerdict v) => switch (v) {
+        ColumnSeismicVerdict.pass => 'PASS',
+        ColumnSeismicVerdict.fail => 'FAIL',
+        ColumnSeismicVerdict.advisory => 'ADVISORY',
+        ColumnSeismicVerdict.notRead => 'NOT READ',
+        ColumnSeismicVerdict.notApplicable => 'NOT APPLICABLE',
+        ColumnSeismicVerdict.notStated => 'NOT STATED',
+      };
+
+  String _verdictWord(String word) => tr(word);
+
+  Color _verdictColour(AppTokens t, ColumnSeismicDetail d) {
+    if (d.failedCount > 0) return t.fail;
+    if (d.unreadCount > 0) return t.amber;
+    return t.green;
+  }
 
   Widget _modeButton(String key, _Mode mode) {
     final bool on = _mode == mode;
