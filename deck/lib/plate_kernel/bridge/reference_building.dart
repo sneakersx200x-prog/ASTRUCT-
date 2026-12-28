@@ -23,6 +23,7 @@ import '../../engine/input/loads/load_model.dart';
 import '../../engine/input/loads/loads_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../plate_kernel.dart';
 
 /// The project: grid, storeys, loads, grades, the column's ends.
@@ -125,7 +126,6 @@ BuildingModel referenceBuilding(
     slabThicknessM: tSlabM,
     loads: loads,
     columnSectionsMm: columnSectionsMm,
-    beamWidthMmPerLine: beamWidthMmPerLine,
     inputs: ProjectInputs(project: p),
   );
 }
@@ -146,7 +146,8 @@ BuildingModel plannedReferenceBuilding(Project p) {
     fcu: p.value<num>('slab', 'fcu')?.toDouble(),
     fy: p.value<num>('slab', 'fy')?.toDouble(),
   );
-  final ColumnsDesign columns = modelColumnDesign(model, config);
+  final ColumnsDesign columns =
+      modelColumnDesign(model, lateralCasesOf(p).cases, config);
 
   // The section of each column, matched to the model's node by the design's own
   // row code ('C8-G1'), never by position: a plan whose columns took their
@@ -172,7 +173,6 @@ BuildingModel plannedReferenceBuilding(Project p) {
   return referenceBuilding(
     p,
     columnSectionsMm: sections,
-    beamWidthMmPerLine: widths,
   );
 }
 
@@ -203,7 +203,8 @@ List<ColumnRow> columnRowsForModel(
     fcu: p.value<num>('slab', 'fcu')?.toDouble(),
     fy: p.value<num>('slab', 'fy')?.toDouble(),
   );
-  final ColumnsDesign design = modelColumnDesign(model, config);
+  final ColumnsDesign design =
+      modelColumnDesign(model, lateralCasesOf(p).cases, config);
   if (design.refusal != null) {
     refusals?.add(design.refusal!);
     return const <ColumnRow>[];

@@ -27,6 +27,7 @@ import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,7 +81,8 @@ List<ColumnRow> _columnRows(
     fcu: project.value<num>('slab', 'fcu')?.toDouble(),
     fy: project.value<num>('slab', 'fy')?.toDouble(),
   );
-  final ColumnsDesign design = modelColumnDesign(model, config);
+  final ColumnsDesign design =
+      modelColumnDesign(model, lateralCasesOf(project).cases, config);
   if (design.refusal != null) refusals.add(design.refusal!);
   return <ColumnRow>[
     for (final ColumnGroupResult g in design.groups)

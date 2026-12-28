@@ -12,6 +12,7 @@
 library;
 
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
@@ -75,7 +76,7 @@ List<BarRow> barRowsForModel(
     fcu: project.value<num>('slab', 'fcu')?.toDouble(),
     fy: project.value<num>('slab', 'fy')?.toDouble(),
   );
-  final ColumnsDesign columns = modelColumnDesign(model, config);
+  final ColumnsDesign columns = modelColumnDesign(model, lateralCasesOf(project).cases, config);
   if (columns.refusal != null) {
     refusals?.add(columns.refusal!);
   } else {
