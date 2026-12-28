@@ -32,15 +32,21 @@ class WallInteraction {
   /// evenly between the two faces and each face carries half of it. The end
   /// bars are the two corners the model puts its face groups at, which is what
   /// a wall's end reinforcement is.
-  factory WallInteraction.of(
+  /// Null when the wall's section is not defined. A curve drawn on a zero
+  /// thickness, a zero length or a zero ratio is a result for a wall that does
+  /// not exist, and the four numbers used to fall back to 0 one at a time. The
+  /// guard is here, once, at the top.
+  static WallInteraction? of(
     WallInput wall,
     WallConfig config, {
     double barDiaMm = 16,
   }) {
-    final t = wall.t ?? 0;
-    final lw = wall.length ?? 0;
+    final t = wall.t, lw = wall.length, rho = wall.rhoPct;
+    if (t == null || t <= 0 || lw == null || lw <= 0 || rho == null || rho <= 0) {
+      return null;
+    }
     final area = t * lw;
-    final steel = (wall.rhoPct ?? 0) / 100 * area;
+    final steel = rho / 100 * area;
     final barArea = math.pi * barDiaMm * barDiaMm / 4;
 
     // Bars per face, at least two, and never more than the model's 26 side

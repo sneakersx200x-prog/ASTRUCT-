@@ -629,9 +629,14 @@ WallDesign designWall(WallInput w, WallConfig c) {
     capacityCheck = tr('REVIEW: enter Pu, t, L, H and k');
   } else if (utilisation <= 1) {
     capacityCheck = 'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
+  } else if (capacityKn == null) {
+    // A FAIL with no capacity behind it is a verdict with no number: the row
+    // says the capacity is missing instead of printing 0 kN beside the demand.
+    capacityCheck =
+        'REVIEW: capacity not computed - Eq 6-56 needs t, L, H, k and fcu';
   } else {
     capacityCheck =
-        'FAIL ${_n(w.puKn!)} > ${_n(capacityKn ?? 0)} kN (Eq 6-56, p 6-61)';
+        'FAIL ${_n(w.puKn!)} > ${_n(capacityKn)} kN (Eq 6-56, p 6-61)';
   }
 
   // AH, AI: the effective depth and the lever arm.
@@ -991,7 +996,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
       w.length! > 0 &&
       effVBar != null) {
     final interaction = WallInteraction.of(w, c, barDiaMm: effVBar);
-    mnUtilisation = interaction.demandOf(w).utilisation;
+    // Null when the section is not defined; the row above already says what it
+    // needs, so the extra analysis stays not computed rather than plotting a
+    // curve on a wall that is not there.
+    if (interaction != null) {
+      mnUtilisation = interaction.demandOf(w).utilisation;
+    }
   }
 
   final checks = <Check>[
