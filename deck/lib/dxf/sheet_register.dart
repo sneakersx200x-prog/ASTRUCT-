@@ -192,10 +192,18 @@ class SheetRegister {
       titleAr: 'مسقط الأعمدة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/column_plan_dxf.dart',
+      // A1, because 1:50 is what a column plan is read at and it does not fit
+      // A2: the view runs 141 units past the A2 cell's foot, and the next step
+      // on the ladder is 1:100, which is a key plan and not a setting-out plan.
+      // The scale follows the subject; the paper follows the scale.
       paper: 'A1',
       scale: '1:50',
       paperActual: 'A1',
       scaleActual: '1:50',
+      composed: true,
+      decision: 'S-05 stays on A1 at 1:50 although it fills 46% x 61%: at 1:50 '
+          'the plan does not fit A2, and the ladder step above it is 1:100. The '
+          'scale is what a column plan is set out from, so the paper is A1.',
     ),
     PlateEntry(
       number: 'S-06',
@@ -207,6 +215,7 @@ class SheetRegister {
       scale: '1:5',
       paperActual: 'A2 portrait',
       scaleActual: '1:5',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-07',
@@ -281,6 +290,7 @@ class SheetRegister {
       scale: '1:20',
       paperActual: 'A2 landscape',
       scaleActual: '1:20',
+      composed: true,
     ),
   ];
 

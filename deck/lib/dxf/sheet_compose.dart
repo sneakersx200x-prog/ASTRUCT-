@@ -259,7 +259,16 @@ class SheetComposer {
 
   /// The plate, drawn. The frame first, so nothing the views or the schedule
   /// draw is hidden under a rule.
+  /// Whether the sheet that came out of [build] was laid out on an estimated
+  /// letter width because no font measure was installed. A plate composed
+  /// before ReportFonts.load is a plate whose columns and extent are a guess,
+  /// and the plate that prints it cannot tell: the numbers are already in the
+  /// document. The caller reads this.
+  bool get measuredByEstimate => _measuredByEstimate;
+  bool _measuredByEstimate = false;
+
   DxfDocument build() {
+    _measuredByEstimate = DxfDocument.measureText == null;
     _problems.clear();
     _notes.clear();
     _placed.clear();

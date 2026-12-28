@@ -140,6 +140,19 @@ void main() {
     }
   });
 
+  // Every plate's English name has an Arabic twin, and the twin is the one the
+  // register gives it: a title block on an Arabic sheet that prints COLUMN
+  // DETAILS is a heading the reader has to translate before he knows what he is
+  // holding, and the register already knows the Arabic.
+  test('every plate title reaches the sheet in Arabic', () {
+    for (final p in SheetRegister.plates) {
+      final ar = SheetFrame.arabicOf(p.title.toUpperCase());
+      expect(ar, p.titleAr,
+          reason: '${p.number}: the dictionary says $ar and the register '
+              '${p.titleAr}');
+    }
+  });
+
   // The state is a column of its own, and the rule between it and the names
   // must not be drawn through the marks: right-aligned marks ran back across
   // the rule, and a mark with a line through it is a mark nobody reads.
