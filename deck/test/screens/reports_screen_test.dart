@@ -11,6 +11,7 @@ import 'package:astruct/report/report_action.dart';
 import 'package:astruct/screens/reports/reports_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// A project whose slab is whole: the five the section is made of and the four
 /// the panel is designed from.
@@ -55,15 +56,15 @@ void main() {
     await tester.pumpWidget(_host(state));
     await tester.pump();
 
-    expect(find.text('The whole project'), findsOneWidget);
+    expect(find.text(tr('The whole project')), findsOneWidget);
     // Every member the set knows about is listed, and every one of them says it
     // is not ready: a project with nothing computed exports nothing.
-    expect(find.text('not ready'), findsWidgets,
+    expect(find.text(tr('not ready')), findsWidgets,
         reason: 'the members are not listed with their state');
-    expect(find.text('ready'), findsNothing);
+    expect(find.text(tr('ready')), findsNothing);
     // The two exports this build has no path for say so, and are disabled.
-    expect(find.text('Plates (DXF)'), findsOneWidget);
-    expect(find.text('the export path is not built yet'), findsNWidgets(2));
+    expect(find.text(tr('Plates (DXF)')), findsOneWidget);
+    expect(find.text(tr('the export path is not built yet')), findsNWidgets(2));
 
     final Iterable<TextButton> buttons =
         tester.widgetList<TextButton>(find.byType(TextButton));
@@ -89,14 +90,14 @@ void main() {
     }));
     await tester.pump();
 
-    expect(find.text('Slab'), findsWidgets,
+    expect(find.text(tr('Slab')), findsWidgets,
         reason: 'the slab the project holds is not listed as a member');
     // The whole set is the first button on the page.
     await tester.tap(find.byType(TextButton).first);
     await tester.pump();
     await tester.pump();
 
-    expect(find.textContaining('the file was not written'), findsOneWidget,
+    expect(find.textContaining(tr('the file was not written')), findsOneWidget,
         reason: 'the row swallowed the reason the file was not written');
     // The exception's own words and the path inside them are the app's business,
     // not the reader's: neither reaches the screen.
