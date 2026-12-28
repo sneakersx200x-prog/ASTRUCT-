@@ -12,6 +12,7 @@ library;
 
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../plate_kernel.dart';
@@ -273,4 +274,67 @@ List<SlabRow> slabRowsFromModel(
     ));
   }
   return rows;
+}
+
+/// The foundation plan: the grid, the columns, and the pad each column carries.
+///
+/// The pad's size and its mark come from the footing design - the same rows the
+/// footing schedule prints - and its place from the column it carries: a
+/// footing is centred under its column, and a pad drawn anywhere else is a pad
+/// in the wrong place. A building with no designed footing has no foundation
+/// plan, and says so.
+GeneralPlanInput? foundationPlanFromModel(
+  BuildingModel model,
+  Project project, {
+  required String title,
+  List<String>? refusals,
+}) {
+  final GeneralPlanInput? base = generalPlanFromModel(
+    model,
+    title: title,
+    refusals: refusals,
+  );
+  if (base == null) return null;
+  final List<String> footingRefusals = <String>[];
+  final List<FootingPlateInput> pads =
+      footingInputsForModel(model, project, refusals: footingRefusals);
+  for (final String r in footingRefusals) {
+    refusals?.add(r);
+  }
+  if (pads.isEmpty) {
+    refusals?.add('No footing was designed, so there is no foundation plan');
+    return null;
+  }
+  // The pad under each column, matched by the design's own row code: 'C1-G1'
+  // is the pad of column C1, and a pad whose column the plan does not hold is
+  // refused by name rather than drawn at the origin.
+  final Map<String, PlanColumn> columns = <String, PlanColumn>{
+    for (final PlanColumn c in base.columns) c.mark: c,
+  };
+  final List<PlanFooting> footings = <PlanFooting>[];
+  for (final FootingPlateInput pad in pads) {
+    final String columnMark = pad.mark.split('-').first;
+    final PlanColumn? column = columns[columnMark];
+    if (column == null) {
+      refusals?.add('${pad.mark}: the plan holds no column ${columnMark}');
+      continue;
+    }
+    footings.add(PlanFooting(
+      mark: pad.mark,
+      xMm: column.xMm + column.wMm / 2,
+      yMm: column.yMm + column.hMm / 2,
+      wMm: pad.lengthMm,
+      hMm: pad.widthMm,
+      note: '${pad.lengthMm.round()}x${pad.widthMm.round()}x'
+          '${pad.thicknessMm.round()}',
+    ));
+  }
+  if (footings.isEmpty) return null;
+  return GeneralPlanInput(
+    title: base.title,
+    xLines: base.xLines,
+    yLines: base.yLines,
+    columns: base.columns,
+    footings: footings,
+  );
 }

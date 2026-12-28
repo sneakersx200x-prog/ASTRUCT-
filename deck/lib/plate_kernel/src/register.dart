@@ -93,6 +93,12 @@ class PlateRegister {
       number: 'S-02',
       title: 'Foundation plan',
       titleAr: 'بلان الأساسات',
+      // The plan is drawn - the grid, the columns and the pad under each one -
+      // but it does not compose: at every scale the plate's own check finds a
+      // word on a line, because the pads' call-outs land on the grid's centre
+      // lines. Until the call-outs have somewhere to sit, the sheet is not in
+      // the set, and the composer refuses it by name rather than printing a
+      // drawing with numbers lying across lines.
       state: PlateState.todo,
       measuredPaper: 'A1',
       measuredScale: '1:50',

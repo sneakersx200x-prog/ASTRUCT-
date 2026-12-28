@@ -73,6 +73,28 @@ class PlanPanel {
   final String note;
 }
 
+/// A footing as a plan draws it: the pad, centred on the column it carries.
+class PlanFooting {
+  const PlanFooting({
+    required this.mark,
+    required this.xMm,
+    required this.yMm,
+    required this.wMm,
+    required this.hMm,
+    this.note = '',
+  });
+
+  final String mark;
+
+  /// The centre of the pad, in model millimetres: a footing is under its
+  /// column, and the design gives the pad's size, not where it sits.
+  final double xMm, yMm;
+  final double wMm, hMm;
+
+  /// The pad's size as the schedule states it, such as `2000x2000x450`.
+  final String note;
+}
+
 /// What the general plan needs.
 class GeneralPlanInput {
   const GeneralPlanInput({
@@ -82,6 +104,7 @@ class GeneralPlanInput {
     this.columns = const <PlanColumn>[],
     this.beams = const <PlanBeam>[],
     this.panels = const <PlanPanel>[],
+    this.footings = const <PlanFooting>[],
   });
 
   final String title;
@@ -90,6 +113,7 @@ class GeneralPlanInput {
   final List<PlanColumn> columns;
   final List<PlanBeam> beams;
   final List<PlanPanel> panels;
+  final List<PlanFooting> footings;
 
   double get widthMm =>
       xLines.isEmpty ? 0 : xLines.last.atMm - xLines.first.atMm;
@@ -216,6 +240,39 @@ class GeneralPlan {
           heightMm: t,
           align: HAlign.left,
           valign: VAlign.baseline,
+        ));
+      }
+    }
+
+    // The pads first: a footing plan is read for where the concrete is, and a
+    // pad drawn over its column hides the column mark rather than the pad.
+    for (final f in input.footings) {
+      final double x0 = f.xMm - f.wMm / 2 - _x0;
+      final double y0 = f.yMm - f.hMm / 2 - _y0;
+      ents.add(Poly(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.outline,
+        points: <Pt>[
+          Pt(x0, y0),
+          Pt(x0 + f.wMm, y0),
+          Pt(x0 + f.wMm, y0 + f.hMm),
+          Pt(x0, y0 + f.hMm),
+        ],
+        closed: true,
+      ));
+      // The mark sits above the pad, not on it: the column is drawn in the
+      // middle of its own footing and the grid dimensions run along the bottom,
+      // so a word written inside the pad is a word on a line at one scale or
+      // another. The pad's size is on the footing schedule, which is where a
+      // reader looks it up.
+      if (f.mark.isNotEmpty) {
+        ents.add(Txt(
+          id: Ids.next('ga'),
+          layer: LayerCatalog.text,
+          text: f.mark,
+          at: Pt(x0 + f.wMm / 2, y0 + f.hMm + small * 1.2),
+          heightMm: t,
+          align: HAlign.center,
         ));
       }
     }
