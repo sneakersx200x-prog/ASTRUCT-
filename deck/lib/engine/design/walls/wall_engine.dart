@@ -720,7 +720,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
     final governs = seismic.verticalFromSeismic ? '6-8-3-3-1' : '6-5';
     seismicVerticalCheck =
         '${seismic.verticalOk ? 'OK' : 'FAIL'} ${_n(asProvided!)} vs '
-        '${_n(seismic.verticalRequiredMm2)} mm2 - $governs governs; 6-5 asks '
+        '${_n(seismic.verticalSeismicMm2)} mm2 - 6-8-3-3-1 (أ) alone, judged on '
+        'its own floor; the wall needs ${_n(seismic.verticalRequiredMm2)} mm2 in '
+        'total and $governs governs; 6-5 asks '
         '${_n(seismic.vertical65Mm2)} mm2 ('
         '${sixFive!.floorGoverns ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}), '
         '6-8-3-3-1 asks 0.25 % = ${_n(seismic.verticalSeismicMm2)} mm2 (p.6-91)';
@@ -1209,7 +1211,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: _verdictOf(seismicVerticalCheck),
       source: const SourceRef.code('6-8-3-3-1-أ', page: '6-91'),
       value: asProvided,
-      limit: seismic?.verticalRequiredMm2,
+      // The row is 6-8-3-3-1 (أ), so its limit is that clause's floor. The
+      // 6-5 total is the steel_min row's limit; one row, one clause.
+      limit: seismic?.verticalSeismicMm2,
       unit: 'mm2',
       noteEn: seismicVerticalCheck,
       noteAr: tr('the distributed vertical steel against the seismic floor and 6-5'),

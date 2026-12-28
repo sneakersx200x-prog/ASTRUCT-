@@ -280,8 +280,13 @@ WallSeismicMinimums wallSeismicMinimums({
   // The 6-5 minimum (6-5-2-2-1-1, p.6-61) is on the TOTAL vertical steel,
   // distributed plus concentrated, so it belongs to the total row and not to
   // this one: measuring the distributed steel alone against it was a unit
-  // error, not severity. This row carries 6-8-3-3-1 (أ) alone, 0.25 % of Ac.
-  final verticalRequired = verticalSeismic;
+  // error, not severity.
+  //
+  // Both are totals on the same area, so the wall's requirement is the larger
+  // of the two. Taking the seismic 0.25 alone printed 6-5's 2400 in the row and
+  // then judged the wall against 1500: the number showed and did not govern,
+  // which is worse than the number being absent.
+  final verticalRequired = math.max(verticalSeismic, vertical65Mm2);
   final horizontalSeismic = WallsEngine.seismicHorizontalMinPct / 100.0 * acMm2;
   final horizontal65 = horizontal65Pct / 100.0 * acMm2;
   final horizontalRequired = math.max(horizontal65, horizontalSeismic);
@@ -297,7 +302,10 @@ WallSeismicMinimums wallSeismicMinimums({
     verticalRequiredMm2: verticalRequired,
     verticalFromSeismic: verticalSeismic > vertical65Mm2,
     verticalProvidedMm2: verticalProvidedMm2,
-    verticalOk: verticalProvidedMm2 >= verticalRequired,
+    // The row this flag belongs to is 6-8-3-3-1 (أ), so it judges the wall
+    // against that floor and not against the larger total. [verticalRequiredMm2]
+    // is the wall's requirement, and the total row carries it.
+    verticalOk: verticalProvidedMm2 >= verticalSeismic,
     verticalBarMm: verticalBarMm,
     verticalSpacingMm: verticalSpacingMm,
     verticalBarOk: verticalBarMm == null
@@ -486,7 +494,12 @@ List<StepValue> seismicMinimumSteps(
 
   // 6-8-3-3-1 (أ) — vertical distributed steel, and the governing comparison
   // against 6-5 in the same sentence, because the wall has to meet both.
-  final vShort = m.verticalRequiredMm2 - m.verticalProvidedMm2;
+  // This row measures the seismic floor alone; the 6-5 total is the total
+  // row's, and the sentence below says where it sits. Its verdict is against
+  // what it measures, so a wall that meets 0.25 % is not called failing here
+  // for a clause this row does not carry.
+  final vOk = m.verticalProvidedMm2 >= m.verticalSeismicMm2;
+  final vShort = m.verticalSeismicMm2 - m.verticalProvidedMm2;
   out.add(
     StepValue.computed(
       'seismic_vertical',
@@ -496,7 +509,7 @@ List<StepValue> seismicMinimumSteps(
           'على التسليح الرأسي الكلي — موزّع + مركّز — ومكانه صف الإجمالي'
           ' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
           ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
-          '${m.verticalOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
+          '${vOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
           '$scope',
       StepBasis.code,
     ),
@@ -1100,7 +1113,13 @@ class WallsEngine {
     // disagreeing with its own detail. Where the ratio is under the clause
     // minimum the minimum is what the bars carry, which is the point: the
     // minimum is applied to the choice instead of being printed beside it.
-    final verticalRequiredMm2 = math.max(mins.verticalRequiredMm2, asProvided);
+    // The bars are the DISTRIBUTED steel, and the 6-5 minimum is on the total —
+    // distributed plus the concentrated bars at the ends — so the bars are sized
+    // on the seismic floor and the entered ratio, and the 6-5 total is checked on
+    // the sum in the steel_min row. Sizing the distributed bars on the total
+    // would count the concentrated steel twice, which is the unit error the rows
+    // were separated to avoid.
+    final verticalRequiredMm2 = math.max(mins.verticalSeismicMm2, asProvided);
     final bars = wallBarsFor(
       verticalRequiredTotalMm2PerM: wallAreaPerMetre(
         totalMm2: verticalRequiredMm2,
