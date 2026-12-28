@@ -23,6 +23,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import 'footing_placement_card.dart';
 import 'foundation_extras.dart';
 
 /// One field the engineer sets on this screen.
@@ -218,6 +219,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
         const CombinedFootingCard(),
         const SizedBox(height: 18),
         const FencePadCard(),
+        const SizedBox(height: 18),
+        FootingPlacementCard(model: context.app.model, design: pads),
       ],
     );
   }
