@@ -43,12 +43,17 @@
 
 ### Clause numbers still pending a page read
 
-العدد الحالي: **47** — المصدر `deck/lib/engine/results/pending_clauses.dart`
+العدد الحالي: **42** — المصدر `deck/lib/engine/results/pending_clauses.dart`
 (`kPendingClauses`)، واللي بيتحقق منه `deck/test/engine/clause_register_guard_test.dart`.
 كان 31 قبل 2026-12-28، واتضاف 16 بند كانوا في الملف ومش في `tool/citations.txt`
 فالمولّد كان بيشيلهم. العدد ده **مش** عدّاد الدين فوق: الدين بيعدّ الملاحظات اللي
 بتستشهد ببند (332−12=320)، وده بيعدّ أرقام بنود محدش قراها على الصفحة.
 رقمين، كل واحد ليه مصدره، ومحدش بيقتبس التاني.
+العدد نزل ٤٥←٤٢ في 2026-12-28: `2-4-4-3-2-3` و`3-2-1-1-3` بقوا `not-printed`
+بالصفحات اللي اتقرأت، و`3-2-2-6` بقى `printed-other` (رقمه المطبوع 3-2-2-6 وأصله
+6-2-2-3). الحالة الواحدة لكل عنوان بقت في `docs/references/clause-state.tsv`،
+والقوايم في Dart بقت إسقاط ليها: `kPendingClauses` = unread، `kCitedNotPrinted` =
+not-printed، `kPrintedOther` = printed-other، والاختبار بيقارنهم بالملف.
 
 ### Clause addresses whose page nobody read
 

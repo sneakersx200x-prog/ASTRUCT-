@@ -1,3 +1,4 @@
+# حالة كل عنوان بقت في docs/references/clause-state.tsv — أي صف هنا يخالفها قديم.
 # A class of other/page means the number is not in a clause index, NOT that it is not
 # a clause. clause-index-ch4.tsv was read from the contents list and does not split
 # lettered sub-clauses, so a real clause can be missing from it. Do not edit code on
@@ -321,7 +322,7 @@ num	count	class	source	confidence	clause_page	edition	index_strength
 4-2-5-4	4	clause	clause-index-ch4	inferred	4-57	203/2025	contents
 2-5-4-1	4	page	context word in lib/	inferred		unknown	none
 4-2-2-1-2	4	clause	clause-index-ch4	inferred	4-17	203/2025	contents
-3-2-1-2-3	4	page	context word in lib/	inferred		unknown	none
+3-2-1-2	4	clause	heading read on PDF ٧٩ at 1200 dpi; four groups, the fifth was a 600 dpi artefact	read	3-5	203/2025	page
 6-37	4	page	context word in lib/	inferred		unknown	none
 4-3-4	4	other	no index row, no context word	inferred		unknown	none
 4-4-7-6	4	other	no index row, no context word	inferred		unknown	none
