@@ -515,9 +515,12 @@ class LayoutEngine {
             }
           }
         } else {
+          // floor is the largest drawing the plate allows (the smallest
+          // denominator) and ceiling the smallest (the largest denominator):
+          // every standard scale between them is open to it.
           for (final double d in SheetScale.denominators) {
-            if (d > floor) break;
-            if (d < ceiling) continue;
+            if (d < floor - 1e-9) continue;
+            if (d > ceiling + 1e-9) break;
             attempts.add(d);
           }
         }
@@ -586,9 +589,18 @@ class LayoutEngine {
       paper.drawingBox.maxX,
       paper.drawingBox.maxY,
     );
-    for (final v in views) {
+    // The refusal is measured on the views the composer would actually draw.
+    // With a builder those are rebuilt at each scale, and their words are sized
+    // in printed millimetres: measuring the ones handed in - drawn for another
+    // scale - divides a 1:20 word by 200 and refuses a sheet that is fine.
+    final List<PlateView> forReason = viewsAt == null
+        ? views
+        : viewsAt(SheetScale.denominators.last);
+    for (final v in forReason) {
       if (!v.smallestTextMm.isFinite) continue;
-      final printed = v.smallestTextMm / SheetScale.denominators.last;
+      final printed = viewsAt == null
+          ? v.smallestTextMm / SheetScale.denominators.last
+          : v.smallestTextMm;
       if (printed < minTextMm - 1e-9) {
         reasons.add(
           '${v.label}: its smallest word prints '
@@ -606,8 +618,15 @@ class LayoutEngine {
       return LayoutResult(
         sheets: const <SheetLayout>[],
         refusals: <String>[
-          'The set does not fit ${paper.size.code} at any standard scale with '
-          'words at ${minTextMm.toStringAsFixed(1)} mm or more',
+          // A view that allows one scale only is not "no standard scale": the
+          // reason has to say which scales were open to it, or the reader goes
+          // looking for a bigger sheet that does not exist.
+          floor == ceiling
+              ? 'The set is drawn at one scale only, '
+                  '${SheetScale.label(floor)}, and it does not fit '
+                  '${paper.size.code}'
+              : 'The set does not fit ${paper.size.code} at any standard scale '
+                  'with words at ${minTextMm.toStringAsFixed(1)} mm or more',
           ...reasons,
         ],
         minTextMm: minTextMm,

@@ -51,7 +51,7 @@ class PlateView {
     this.detailOf,
     this.layerSet,
     this.minScaleDenominator = 5,
-    this.maxScaleDenominator = 5,
+    this.maxScaleDenominator = 200,
     this.notToScale = false,
     this.groupKey,
   });
@@ -93,8 +93,15 @@ class PlateView {
   /// the plate at a scale smaller than this, whatever room the sheet has.
   final double minScaleDenominator;
 
-  /// The largest drawing this view is worth. A schedule's typical section at
-  /// 1:5 fills a sheet with one column.
+  /// The largest denominator this view may be drawn at: the smallest the
+  /// drawing may print. A schedule's typical section at 1:5 fills a sheet with
+  /// one column, so a schedule stops there.
+  ///
+  /// The default is the whole standard range, not one scale. Both limits used
+  /// to default to 5, which meant a view that never stated its limits could be
+  /// placed at 1:5 and nowhere else - and the composer, asked for a sheet,
+  /// answered that the plate fitted no standard scale at all. A default that
+  /// silently narrows a choice to one value is a decision nobody made.
   final double maxScaleDenominator;
 
   /// The same view with the scales it may be drawn at.

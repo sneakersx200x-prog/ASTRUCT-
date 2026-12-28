@@ -58,12 +58,15 @@ void main() {
     }
     // And the ones nothing draws are not marked built.
     for (final String n in <String>[
-      'S-03b', 'S-11',
+      'S-11',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.todo,
           reason: '$n has no generator');
     }
     expect(PlateRegister.byNumber('S-04')!.state, PlateState.notApplicable);
+    // Its detail goes with it: no pile-classified footing means no pile layout
+    // and no pile cap, and the two must not disagree.
+    expect(PlateRegister.byNumber('S-03b')!.state, PlateState.notApplicable);
   });
 
   test('the register holds the set, in the order a reader reads it', () {
