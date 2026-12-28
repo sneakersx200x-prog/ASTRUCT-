@@ -277,6 +277,7 @@ class SlabPanelDeflectionInput {
     this.sustainedLiveFraction,
     this.zeta1,
     this.zeta2,
+    this.adjoiningElementsTolerateDeflection = true,
   });
 
   /// The short span the limit is measured on, and the depth the section is
@@ -308,6 +309,13 @@ class SlabPanelDeflectionInput {
   final double? sustainedLiveFraction;
   final double? zeta1, zeta2;
 
+  /// Whether the non-structural elements sitting on the panel tolerate
+  /// deflection. Eq 4-78's L/480 is for the ones that do - the page's example
+  /// is a glass facade - and Eq 4-79's L/240 is for the ones that do not. The
+  /// default is the tolerant case, which is the limit this file applied before
+  /// the choice was an argument; a screen that knows the answer passes it.
+  final bool adjoiningElementsTolerateDeflection;
+
   /// The share of w L^4 / (E I) the support condition gives, and where it came
   /// from. Required: it has no default, because it is not a code value.
   final double elasticFactor;
@@ -325,6 +333,7 @@ class SlabPanelDeflection {
     required this.crackingMomentKnm,
     required this.notes,
     required this.deltaIncrementalMm,
+    required this.limitIncrementalMm,
   });
 
   final double deltaTotalMm, limitTotalMm;
@@ -337,11 +346,27 @@ class SlabPanelDeflection {
   /// designer, so there is no value to compute it from.
   final double? deltaIncrementalMm;
 
+  /// Eq 4-78's or 4-79's limit on that part, mm: L/480 where the adjoining
+  /// elements tolerate deflection and L/240 where they do not.
+  final double? limitIncrementalMm;
+
   bool get longTermComputed => deltaIncrementalMm != null;
 
   bool get totalOk => deltaTotalMm <= limitTotalMm;
   bool get liveOk => deltaLiveInstantMm <= limitLiveInstantMm;
-  bool get ok => totalOk && liveOk && longTermComputed;
+
+  /// The comparison on the part added after the finishes.
+  ///
+  /// The quantity was computed and never compared: a panel could be closed by
+  /// this file while the one limit the print puts on that part - Eq 4-78's
+  /// L/480, or Eq 4-79's L/240 where the adjoining elements do not tolerate
+  /// deflection - had not been applied to it.
+  bool get incrementalOk {
+    final d = deltaIncrementalMm, l = limitIncrementalMm;
+    return d != null && l != null && d <= l;
+  }
+
+  bool get ok => totalOk && liveOk && incrementalOk;
 
   String get line =>
       'delta ${deltaTotalMm.toStringAsFixed(1)} mm against '
@@ -440,6 +465,13 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
       alpha2: alpha2,
     );
   }
+  notes.add(
+    i.adjoiningElementsTolerateDeflection
+        ? 'the part added after the finishes is checked against L/480, Eq 4-78: '
+              'the adjoining elements tolerate deflection'
+        : 'the part added after the finishes is checked against L/240, Eq 4-79: '
+              'the adjoining elements do not tolerate deflection',
+  );
   return SlabPanelDeflection(
     deltaTotalMm: deadPlusLive,
     limitTotalMm: kLimitTotal.of(i.shortSpanMm),
@@ -453,5 +485,9 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     crackingMomentKnm: mcrN / 1e6,
     notes: notes,
     deltaIncrementalMm: incremental,
+    limitIncrementalMm: (i.adjoiningElementsTolerateDeflection
+            ? kLimitAfterFinishesAffected
+            : kLimitAfterFinishesFree)
+        .of(i.shortSpanMm),
   );
 }

@@ -47,6 +47,8 @@ class BeamDeflectionInputs {
     required this.supportFactor,
     this.igMm4,
     this.ytMm,
+    this.cantilever = false,
+    this.adjoiningElementsTolerateDeflection = true,
   });
 
   /// The section. [asDashMm2] is the compression steel at the section the page
@@ -90,6 +92,18 @@ class BeamDeflectionInputs {
   /// y_t = h/2. A flanged section passes its own two numbers from the I-Tsec
   /// properties.
   final double? igMm4, ytMm;
+
+  /// Whether the span is a cantilever. Eq 4-75's limit is L/450; the beam and
+  /// slab limit of Eq 4-74 is L/250 and does not apply to it.
+  final bool cantilever;
+
+  /// Whether the non-structural elements sitting on the span tolerate
+  /// deflection. Eq 4-78's L/480 is for the ones that do - the page's own
+  /// example is a glass facade - and Eq 4-79's L/240 is for the ones that do
+  /// not. The default is the tolerant case, which is the limit this file
+  /// checked before the choice was an argument; a screen that knows the answer
+  /// passes it.
+  final bool adjoiningElementsTolerateDeflection;
 }
 
 /// Every number the calculation passed through, in the order it used them.
@@ -111,6 +125,7 @@ class BeamDeflection {
     required this.alpha1,
     required this.alpha2,
     required this.totalCheck,
+    required this.liveCheck,
     required this.incrementalCheck,
   });
 
@@ -121,13 +136,19 @@ class BeamDeflection {
   final double deltaLiveSustainedMm, deltaIncrementalMm;
   final double alpha1, alpha2;
 
-  /// Eq 4-74's limit on the total deflection under dead plus live.
+  /// Eq 4-74's limit on the total deflection under dead plus live, or Eq
+  /// 4-75's on a cantilever.
   final DeflectionCheck totalCheck;
 
-  /// Eq 4-78's limit on the part added after the finishes.
+  /// Eq 4-76's limit on the instantaneous part under live load, L/360. The
+  /// quantity is Eq 4-77's, which is already one of the numbers above; what
+  /// was missing was the comparison.
+  final DeflectionCheck liveCheck;
+
+  /// Eq 4-78's or 4-79's limit on the part added after the finishes.
   final DeflectionCheck incrementalCheck;
 
-  bool get passes => totalCheck.ok && incrementalCheck.ok;
+  bool get passes => totalCheck.ok && liveCheck.ok && incrementalCheck.ok;
 }
 
 /// The deflection of one span, computed from the equations and nothing else.
@@ -216,12 +237,19 @@ BeamDeflection beamDeflection(BeamDeflectionInputs i) {
     alpha2: alpha2,
     totalCheck: DeflectionCheck(
       deltaMm: deltaDeadLive,
-      limit: kLimitTotal,
+      limit: i.cantilever ? kLimitCantilever : kLimitTotal,
+      spanMm: i.spanMm,
+    ),
+    liveCheck: DeflectionCheck(
+      deltaMm: deltaLive,
+      limit: kLimitLiveInstant,
       spanMm: i.spanMm,
     ),
     incrementalCheck: DeflectionCheck(
       deltaMm: deltaIncr,
-      limit: kLimitAfterFinishesAffected,
+      limit: i.adjoiningElementsTolerateDeflection
+          ? kLimitAfterFinishesAffected
+          : kLimitAfterFinishesFree,
       spanMm: i.spanMm,
     ),
   );
