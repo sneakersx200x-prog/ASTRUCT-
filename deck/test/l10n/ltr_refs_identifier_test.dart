@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // A Latin identifier in an Arabic line, held to its own order **in the string
 // the widget is handed** - not in the paint.
 //
@@ -8,9 +7,6 @@
 // rendered picture by eye (frame-labels-zoom.png). A green here does not mean
 // the page looks right; it means the page was given a string it cannot
 // reorder. Do not read it as the other thing.
-=======
-// A Latin identifier in an Arabic line, held to its own order.
->>>>>>> ee78fbfb (seismic: one heading row for the storeys, a zero that is not a measurement, and an identifier that keeps its order)
 //
 // `Q_uCol` printed as `uCol_Q` on the portal frame page, and the cause was not
 // the page: `ltrRefs` isolates each Latin run it finds, and its run stopped at
