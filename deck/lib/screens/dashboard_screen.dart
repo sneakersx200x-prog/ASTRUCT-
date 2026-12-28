@@ -63,12 +63,15 @@ class DashboardScreen extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
     final Project? p = app.project;
-    // The counter counts what the nav offers, not how many rows this list
-    // happens to hold: the list is the old tree's twenty, and the nav is what
-    // the reader can press. A screen the build does not carry is marked as such
-    // on its own row, so the fraction never reads as "seven of twenty broken".
-    final int connected = Nav.all.where((NavItem i) => navIdRouted(i.id)).length;
-    final int absent = Nav.all.length - connected;
+    // One set, counted once. The rows below are kScreens, so the fraction and
+    // the "not in this build" count are both about those rows: a numerator, a
+    // denominator that says what it counts, and a label that agrees with the
+    // list under it. It used to count the nav - sixteen of sixteen, a fraction
+    // that could never be anything but one - and print that beside a count of
+    // the old tree's missing rows, so the two numbers described different sets
+    // and the line read as a contradiction.
+    final int connected = kScreens.where((ScreenEntry e) => e.connected).length;
+    final int absent = kScreens.length - connected;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -92,8 +95,8 @@ class DashboardScreen extends StatelessWidget {
         SectionCard(
           title: tr('Screens'),
           subtitle: absent == 0
-              ? '\u2066$connected / $connected\u2069 ${tr('connected')}'
-              : '\u2066$connected / $connected\u2069 ${tr('connected')} · '
+              ? '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')}'
+              : '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')} · '
                   '$absent ${tr('Not in this build')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
