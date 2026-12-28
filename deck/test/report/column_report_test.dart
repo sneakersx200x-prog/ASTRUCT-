@@ -11,6 +11,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/circular_column.dart';
@@ -60,7 +61,7 @@ void main() {
     // prints the call the plan draws, and the confined length is in mm inside
     // the brackets, with the unit column saying mm beside it.
     final (String, String, String, String, String) ties = ColumnSheet.rows(group)
-        .firstWhere((r) => r.$1 == 'Ties');
+        .firstWhere((r) => r.$1 == 'Links');
     final String call = 'Ø${group.stirrupDiaMm.round()}'
         '@${group.stirrupEndMm.round()} (${group.confineLengthMm.round()})'
         '${group.stirrupEndMm == group.stirrupMidMm ? '' : '/@${group.stirrupMidMm.round()}'}';
@@ -81,7 +82,12 @@ void main() {
     final List<String> labels = ColumnSheet.rows(group).map((r) => r.$1).toList();
     final Map<String, (ScheduleShape, double, int)> bars =
         ColumnSheet.barRows(group);
-    expect(bars.keys.toSet(), <String>{'Bars', 'Ties'});
+    // A link is not a tie beam: the row used to ask the dictionary for 'Ties',
+    // which is كمرات الربط, and a column's links printed as a member the sheet
+    // does not contain. The key is 'Links' and the word is كانات.
+    expect(bars.keys.toSet(), <String>{'Bars', 'Links'});
+    expect(translations['Links'], 'كانات');
+    expect(translations['Ties'], 'كمرات الربط');
     for (final String k in bars.keys) {
       expect(labels.where((l) => l == k).length, 1,
           reason: '$k appears once in the row list, so its shape is drawn once');
@@ -89,7 +95,7 @@ void main() {
     // The two rows are different bars: a straight 16 and a closed 8, so neither
     // can take the other's drawing.
     final (ScheduleShape sBars, double dBars, int nBars) = bars['Bars']!;
-    final (ScheduleShape sTies, double dTies, int nTies) = bars['Ties']!;
+    final (ScheduleShape sTies, double dTies, int nTies) = bars['Links']!;
     expect(sBars, ScheduleShape.straight);
     expect(sTies, ScheduleShape.closedLink);
     expect(dBars, group.barDiaMm);
@@ -175,8 +181,8 @@ void main() {
     final Map<String, String> byLabel = {
       for (final r in ColumnSheet.rows(group)) r.$1: r.$2,
     };
-    expect(byLabel['Ties'], contains('@${group.stirrupEndMm.round()}'));
-    expect(byLabel['Ties'], contains('@${group.stirrupMidMm.round()}'));
+    expect(byLabel['Links'], contains('@${group.stirrupEndMm.round()}'));
+    expect(byLabel['Links'], contains('@${group.stirrupMidMm.round()}'));
   });
 
   test('a circular column is drawn round, not as a square', () {

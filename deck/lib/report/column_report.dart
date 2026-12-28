@@ -180,7 +180,7 @@ class ColumnSheet {
           'DESIGN',
         ),
         (
-          'Ties',
+          'Links',
           // The call as the plan draws it: the confined length in brackets, the
           // rest of the column after the slash. Spelled out in a sentence it
           // wrapped in the value cell and left "m, then @200" alone on a second
@@ -211,7 +211,7 @@ class ColumnSheet {
   ) =>
       <String, (ScheduleShape, double, int)>{
         'Bars': (ScheduleShape.straight, group.barDiaMm, group.barCount),
-        'Ties': (
+        'Links': (
           ScheduleShape.closedLink,
           group.stirrupDiaMm,
           group.stirrupDiaMm > 0 ? 1 : 0,
@@ -492,7 +492,7 @@ class ColumnSheet {
           'DESIGN',
         ),
         (
-          'Ties',
+          'Links',
           'Ø${input.linkDiaMm.round()}@${input.linkSpacingMm.round()}',
           'mm',
           'from the circular engine',

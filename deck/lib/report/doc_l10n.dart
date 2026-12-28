@@ -370,7 +370,6 @@ const Map<String, String> docAr = {
   'Steel ratio  μ': 'نسبة الحديد  μ',
   '{} on the b face, {} on the h face': '{} على وش b، و{} على وش h',
   // The slenderness state is one word, and it is the engine's enum name.
-  'short': 'قصير',
   'slender': 'نحيف',
   'refused': 'مرفوض',
   // What a wall drawing is waiting for, named one by one.
@@ -386,8 +385,6 @@ const Map<String, String> docAr = {
       'التقسيط الضيق من وش الوصلة لمسافة {} مم؛ وباقي العمود على التقسيط الأوسع',
   'Steel provided  As': 'الحديد الموضوع  As',
   'Bending and slenderness': 'العزم والنحافة',
-  'Bars': 'الحديد الطولي',
-  'Ties': 'الكانات',
   // The number is the area the section needs, and the call beside it is the
   // bars that give it: the label says which of the two it is.
   'Steel required  B direction': 'الحديد المطلوب اتجاه B',
@@ -1018,7 +1015,6 @@ const Map<String, String> docAr = {
   'Soil density': 'كثافة التربة',
   'used by the footing sheets for the overburden':
       'بتستخدمها صفحات القواعد للتربة اللي فوق',
-  'Founding depth': 'منسوب التأسيس',
   'used by the footing sheets': 'بتستخدمها صفحات القواعد',
   'Concrete density': 'كثافة الخرسانة',
   'self weight in the footing and cap sheets':
@@ -1281,7 +1277,6 @@ const Map<String, String> docAr = {
   'ECP {}{} · strut and tie {}{}{}, bearing {}{}{}{}, anchorage {}{}{}{}':
       'الكود المصري {}{} · عضادة وشدّة {}{}{}، ارتكاز {}{}{}{}، تثبيت {}{}{}{}',
   'Strut angle': 'زاوية العضادة',
-  'STRUT AND TIE': 'العضادة والشدّة',
   'Strut arm': 'ذراع العضادة',
   'from the column face to the governing pile': 'من وش العمود للخازوق الحاكم',
   'd over the arm; θ = {}°': 'd على الذراع؛ θ = {}°',
@@ -1538,7 +1533,6 @@ const Map<String, String> docAr = {
   'ECP 203-2025 · one-way solid slab · one panel · {0} mm, fcu {1}, fy {2}':
       'الكود المصري 203-2025 · بلاطة مصمتة باتجاه واحد · بحر واحد · {0} mm، fcu {1}، fy {2}',
 
-  'OPEN': 'مفتوح',
 
   // --- the shop sheet: labels that read Arabic on an Arabic sheet ------
   'Total risers': 'عدد القوائم للدور',
@@ -1546,12 +1540,10 @@ const Map<String, String> docAr = {
   'Goings per flight': 'النائمات لكل قلبة',
   'Going (tread)': 'النائمة',
   'Flight run': 'بحر القلبة',
-  'Half landing': 'البسطة الوسطية',
   'Opening (run + landing)': 'الفتحة (بحر + بسطة)',
   'Overall width': 'العرض الكلي',
   'Flight width': 'عرض القلبة',
   'Well gap': 'فاصل البئر',
-  'Waist': 'سماكة القلبة',
   'Clear headroom': 'صافي الارتفاع تحت القلبة',
   '2R + T (practice)': '2R + T (عادة صناعة)',
   'Cover, flight': 'الغطاء في القلبة',
@@ -1587,7 +1579,6 @@ const Map<String, String> docAr = {
   'MAIN': 'رئيسي',
   'DIST': 'توزيع',
   'COVER': 'الغطاء',
-  'BARS': 'عدد الأسياخ',
   'LENGTH m': 'الطول م',
   'WEIGHT kg': 'الوزن كجم',
   'waist on the slope': 'سماكة القلبة على الميل',

@@ -28,7 +28,7 @@ void main() {
     expect(bad, isEmpty, reason: 'entries with Arabic-Indic digits: $bad');
   });
 
-  test('the app dictionary is somebody else\'s debt, and it is counted', () {
+  test('the app dictionary carries no Arabic-Indic digit either', () {
     // The engine sentences in `lib/l10n` carry Arabic-Indic digits in about
     // fifty entries (`(١، ٢، ٣، ٤)` in the walls and aggregate sentences). They
     // are a screen's words, and the branch that owns that dictionary is the one
@@ -40,8 +40,11 @@ void main() {
     translations.forEach((key, value) {
       if (arabicIndic.hasMatch(value)) bad.add(key);
     });
-    expect(bad.length, lessThan(60),
-        reason: 'the app dictionary has grown Arabic-Indic digits: '
-            '${bad.length} entries, and the last read 53');
+    // The sixty entries this file used to count as somebody else's debt were
+    // converted on 2026-12-28, so the ceiling came down to zero instead of
+    // staying at the number it found. A ceiling set on today's count is not a
+    // guard: it lets the debt grow by one and blocks the improvement.
+    expect(bad, isEmpty,
+        reason: 'the app dictionary carries Arabic-Indic digits: $bad');
   });
 }

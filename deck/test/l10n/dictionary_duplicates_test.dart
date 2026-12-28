@@ -89,22 +89,12 @@ void main() {
     expect(copies, isEmpty, reason: copies.join('\n'));
   });
 
-  /// The thirteen that are not a spelling choice: each one is a different word
-  /// for a different thing, or a form that follows a noun neither map carries.
-  /// They are named, so a fourteenth cannot join them quietly, and each waits
-  /// for one answer rather than being decided here.
-  const Set<String> kWaiting = <String>{
-    'Ties', // كمرات الربط (tie beams) against الكانات (links)
-    'Founding depth', // عمق التأسيس (depth) against منسوب التأسيس (level)
-    'Open', 'OPEN', // افتح (verb) against مفتوح (state)
-    'Bars', 'BARS', // الحديد against الحديد الطولي against عدد الأسياخ
-    'short', // ناقص (missing) against قصير (short)
-    'STRUT AND TIE', // الشديلة against العضادة والشدّة
-    'interior', 'edge', 'corner', // a masculine form against a feminine one:
-    // the noun decides, and neither map says which noun it is
-    'Waist', // صدر السلم against سماكة القلبة
-    'Half landing', // بسطة نصف الدور against البسطة الوسطية
-  };
+  /// Empty since 2026-12-28: the thirteen that were left were not a spelling
+  /// choice but two words for two things, and each was answered - the key
+  /// split where the meanings were different, and one word where the report
+  /// had the wrong one. Kept as a name so a new conflict has somewhere to be
+  /// recorded instead of being absorbed.
+  const Set<String> kWaiting = <String>{};
 
   test('the words the report and the screen spell differently are counted', () {
     final Map<String, Map<String, String>> maps = readMaps();
