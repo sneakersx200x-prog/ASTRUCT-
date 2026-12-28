@@ -154,7 +154,7 @@ class _SlabScreenState extends State<SlabScreen> {
   /// table for this member.
   ///
   /// The number is an **override of a cell**, not a second copy of the class.
-  /// Tables 2-1 to 2-3 give a range per exposure class and the cell inside it
+  /// The durability table gives a range per exposure class and the cell inside it
   /// is (class x member x condition); the class alone does not pick the number,
   /// which is what the engine's own comment says and why the page asks for it.
   /// The tables are not transcribed in this tree yet, so the engineer reads the
@@ -296,7 +296,7 @@ class _SlabScreenState extends State<SlabScreen> {
         // The cover's durability leg, on the page that is judged by it.
         //
         // The sheet's cov_s is MAX(durability, fire), and the durability value
-        // is the one read off tables 2-1 to 2-3 for this member's exposure
+        // is the one read off the durability table for this member's exposure
         // class. It lived in the cover module and nowhere on this page, so a
         // project that had never opened that module printed REVIEW with "one
         // leg unknown" on every slab - the verdict was honest and the field it
