@@ -9,6 +9,8 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/slab/slab_deflection.dart';
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/slab/slab_panel_continuity.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_self_weight.dart';
 import '../../engine/design/slab/slab_two_way.dart';
@@ -324,9 +326,15 @@ class _SlabDeflectionCardState extends State<SlabDeflectionCard> {
 /// fallback ratio and one sized on Eq 4-82 are two different designs with the
 /// same number on them.
 class SlabTwoWayCard extends StatefulWidget {
-  const SlabTwoWayCard({super.key, this.fcu, this.fy});
+  const SlabTwoWayCard({super.key, this.fcu, this.fy, this.model});
 
   final double? fcu, fy;
+
+  /// The open project's building, when the page has one: the panel's continuity
+  /// is read from the panels beside it, not typed. A panel in the middle of a
+  /// floor and one on the edge of the building are two designs, and the sheet's
+  /// own 1 and 1 was one project's panel applied to all of them.
+  final BuildingModel? model;
 
   @override
   State<SlabTwoWayCard> createState() => _SlabTwoWayCardState();
@@ -385,6 +393,12 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
     final double? cl = _at('tw_cl');
     final double? h = _at('tw_h');
 
+    final List<PanelNode> panels = widget.model?.panels ?? const <PanelNode>[];
+    final PanelNode? firstPanel = panels.isEmpty ? null : panels.first;
+    final ({int shortSide, int longSide})? continuity = firstPanel == null
+        ? null
+        : panelContinuity(firstPanel, panels);
+
     final bool ready =
         s != null &&
         l != null &&
@@ -411,11 +425,23 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
             fy: fy,
             coverMm: cover,
             barMm: bar,
-            shortContinuity: cs.round(),
-            longContinuity: cl.round(),
+            shortContinuity: continuity?.shortSide ?? cs.round(),
+            longContinuity: continuity?.longSide ?? cl.round(),
             thicknessOverrideMm: h,
           )
         : null;
+
+    // The schedule is worked out once, and the rows and the total come out of
+    // that one answer. Calling it twice in a build is not a performance note:
+    // it lets the total be the sum of a schedule the page is not showing, and a
+    // total that is not the sum of the rows above it is a wrong number, not a
+    // rounding difference.
+    final List<SlabScheduleRow> schedule =
+        d == null ? const <SlabScheduleRow>[] : slabBarSchedule(d, fcu: fcu);
+    final double scheduleKg = schedule.fold<double>(
+      0,
+      (double a, SlabScheduleRow r) => a + r.weightKg,
+    );
 
     return SectionCard(
       title: tr('A solid two-way panel'),
@@ -506,6 +532,20 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
               '${d.asPosLong.toStringAsFixed(0)} / '
                   '${d.asNegLong.toStringAsFixed(0)} mm2/m',
             ),
+            if (continuity != null) ...<Widget>[
+              engineLine(
+                context,
+                t,
+                'Continuous edges read from the panels beside it, short',
+                '${continuity.shortSide}',
+              ),
+              engineLine(
+                context,
+                t,
+                'Continuous edges read from the panels beside it, long',
+                '${continuity.longSide}',
+              ),
+            ],
             engineLine(
               context,
               t,
@@ -515,7 +555,7 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
             // The schedule is the drawing counted mark by mark, from the same
             // design: the bars of this panel, their cut lengths and their
             // weight, and the total is the sum of these rows and nothing else.
-            for (final SlabScheduleRow row in slabBarSchedule(d, fcu: fcu))
+            for (final SlabScheduleRow row in schedule)
               engineLine(
                 context,
                 t,
@@ -530,7 +570,7 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
               context,
               t,
               'The steel of the panel',
-              '${slabBarSchedule(d, fcu: fcu).fold<double>(0, (double a, SlabScheduleRow r) => a + r.weightKg).toStringAsFixed(1)} kg',
+              '${scheduleKg.toStringAsFixed(1)} kg',
             ),
           ],
         ],

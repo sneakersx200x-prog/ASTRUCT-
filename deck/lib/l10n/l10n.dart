@@ -75,6 +75,8 @@ const Map<String, String> _ar = {
   'Biaxial cross-check': 'فحص مزدوج الوجاهة',
   'within': 'داخل الحد',
   'Bearing under the loaded area': 'الارتكاز تحت مساحة التحميل',
+  'Continuous edges read from the panels beside it, short': 'أضلاع مستمرة مقروءة من البلاطات المجاورة، القصير',
+  'Continuous edges read from the panels beside it, long': 'أضلاع مستمرة مقروءة من البلاطات المجاورة، الطويل',
   'not designed': 'غير مصمم',
   'The steel of the panel': 'تسليح البلاطة',
   'A solid two-way panel': 'بلاطة مصمتة في اتجاهين',
