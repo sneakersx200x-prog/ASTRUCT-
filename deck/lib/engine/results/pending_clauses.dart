@@ -8,6 +8,9 @@
 /// print. A screen marks one with an asterisk and says under the block what
 /// the asterisk means, because a citation nobody read is not a source.
 const Set<String> kPendingClauses = {
+  // The tie beam page cites 6-7-5-2-1 (p.6-77) for the seismic tie; the page
+  // has not been opened here, so it is debt like any other unread address.
+  '6-7-5-2-1',
   '4-2-2-1-4',
   '4-2-2-1-5',
   '4-2-2-1-6',
