@@ -565,6 +565,8 @@ class ColumnLocation {
   final double mxKNm;
   final double myKNm;
 
+
+
   /// The floors this column stands on, or null for the building's own count.
   ///
   /// A column under a hole that starts at the third floor stands on two, and
@@ -796,6 +798,8 @@ class ColumnGroupResult {
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
+    this.sheetMxKNm = 0,
+    this.sheetMyKNm = 0,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     required this.mdXKNm,
@@ -900,6 +904,18 @@ class ColumnGroupResult {
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// The design moment this row would have under the sheet's own
+  /// approximation: every group except the top one at half the frame's moment.
+  ///
+  /// It is not a design value and nothing is sized on it. The decision of
+  /// 26 December was that the frame governs - the moment in [mxKNm] is already
+  /// the member's own, from a frame that distributes at the nodes, so halving
+  /// it is a second distribution nobody's clause asks for and it leaves the
+  /// column designed for half its moment. The sheet's number stays on the row
+  /// so the engineer sees the difference instead of losing it.
+  final double sheetMxKNm;
+  final double sheetMyKNm;
 
   /// The joint moment at each storey, bottom first, from the plane frame, so a
   /// group covering several floors shows what each floor gives.
@@ -1324,7 +1340,11 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The frame's own moment, whole. The sheet halves every group but the
+      // top one; that halving is kept below as the comparison row and is not
+      // used to size anything.
+      const double share = 1.0;
+      final double sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
       final lam = ho.ratio! * clear[i] * 1000;
       final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
@@ -1773,6 +1793,12 @@ class ColumnsDesign {
           settlePasses: passes,
           momentFactor: factor,
           mxKNm: loc.mxKNm,
+          // The sheet's approximation, kept for the comparison row and never
+          // used to size anything.
+          sheetMxKNm:
+              (i + 1 == groups.length ? 1.0 : 0.5) * loc.mxKNm,
+          sheetMyKNm:
+              (i + 1 == groups.length ? 1.0 : 0.5) * loc.myKNm,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mdXKNm: mdX,

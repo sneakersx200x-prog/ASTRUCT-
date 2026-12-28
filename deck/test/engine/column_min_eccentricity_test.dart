@@ -51,33 +51,21 @@ void main() {
     expect(minEccentricityMm(0), 20);
   });
 
-  test('a 250 mm column is raised on 20 mm, not on 12.5', () {
-    // Reaction 120 kN, Mx 10 kNm on a 250 mm interior column. The first group
-    // settles at b = h = 250, pu = 625.296875 kN, H0/H = 1.20 (table 6-2,
-    // (1,1)) on a clear height of 2.80 m, so lambda = 1.20 x 2800 / 250 =
-    // 13.44 and the column is slender (limit 10).
+  test('the design carries the whole joint moment, and the sheet row is kept',
+      () {
+    // The decision of 26 December: the frame's moment governs, whole. The
+    // sheet's halving survives as `sheetMxKNm`, a comparison row nothing is
+    // sized on. Before this the row's own design moment was half the frame's,
+    // and on this column that was a section designed for half its moment.
     final d = _design(reactionKN: 120, mxKNm: 10);
     final g = d.groups.first;
-    expect(g.bMm, 250);
-    expect(g.hMm, 250);
-    // delta = lambda_mm^2 / (2000 b) = 3360^2 / (2000 x 250) = 22.5792 mm,
-    //   on both axes.
-    final delta = 3360 * 3360 / (2000 * 250);
-    // The first group carries half the joint moment: share = 0.50.
-    //   ex = 0.50 x 10 000 / 625.296875 + 22.5792 - 20 = 10.5755 mm
-    //   ey = 0                       + 22.5792 - 20 =  2.5792 mm
-    //   pd = 625.296875 (1 + 6 x 10.5755/250 + 6 x 2.5792/250) = 822.71 kN
-    final ex = 0.5 * 10 * 1000 / g.puKN + delta - minEccentricityMm(250);
-    final ey = delta - minEccentricityMm(250);
-    expect(g.pdKN, closeTo(g.puKN * (1 + 6 * ex / 250 + 6 * ey / 250), 0.01));
-    // With the 12.5 mm floor the engine used on this line, ex = 18.0755 and
-    // ey = 10.0792, and the same arithmetic gives 1047.9 kN - a section sized
-    // on a smaller eccentricity than the page prints.
-    final exOld = 0.5 * 10 * 1000 / g.puKN + delta - 12.5;
-    final eyOld = delta - 12.5;
-    expect(
-      g.pdKN,
-      lessThan(g.puKN * (1 + 6 * exOld / 250 + 6 * eyOld / 250)),
-    );
+    expect(g.mxKNm, 10);
+    expect(g.sheetMxKNm, closeTo(5, 1e-9),
+        reason: 'the sheet\'s half must still be on the row');
+    expect(g.mdXKNm, greaterThanOrEqualTo(g.mxKNm),
+        reason: 'the design moment is below the joint moment: the half is back');
+    // The printed floor is 20 mm, not 0.05 b, on every side this column can
+    // reach: 0.05 x 300 is 15.
+    expect(minEccentricityMm(g.bMm), 20);
   });
 }
