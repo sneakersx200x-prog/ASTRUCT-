@@ -206,9 +206,12 @@ void main() {
     final c = cited();
     print('clause guard: cited=${c.length} register=${register().length} '
         'read=${readClauses().length} drift=${kCitedNotRegistered.length} '
+        'citedNotPrinted=${kCitedNotPrinted.length} '
         'page unread=${unreadPages()} kinds=${kindCounts()}');
     expect(kCitedNotRegistered.length, kDriftSize,
         reason: 'the drift list changed size; update kDriftSize with it');
+    expect(kCitedNotPrinted.length, kCitedNotPrintedSize,
+        reason: 'the not-printed list changed size; update kCitedNotPrintedSize with it');
     expect(c.length, greaterThan(0));
   });
 
@@ -217,7 +220,49 @@ void main() {
     expect(never, kRegisteredNeverCited,
         reason: 'the register and the code disagree about which addresses exist');
   });
+
+  /// The other direction from the drift list, and a different sentence.
+  ///
+  /// The drift list says "we have not looked". This one says "we looked and the
+  /// clause is not in the print". An entry that the register now has a row for
+  /// has stopped being true, and stays on the list as a stale defect claim.
+  test('every not-printed address still has no row in the register', () {
+    final printed = readClauses();
+    final nowPrinted = kCitedNotPrinted.where(printed.contains).toList()..sort();
+    expect(nowPrinted, isEmpty,
+        reason: 'the app cites this address and the printed code does not carry '
+            'it - that stops being true for these, which now have a register '
+            'row, so they belong off the not-printed list:\n'
+            '${nowPrinted.join('\n')}');
+  });
 }
+
+/// Addresses the app cites that the printed code does not carry.
+///
+/// Not the drift list. The drift list is "we have not looked yet"; this list is
+/// "we looked, and the clause is not in the print". Mixing the two hides a real
+/// defect inside a number that reads like work remaining, so they are counted
+/// apart and the guard says different things about each.
+///
+/// The citation half of the claim lives in tool/citations.txt, which is where
+/// the app's addresses are inventoried; the register half is this file's page
+/// rows. Ten addresses that the inventory's substring scan had put in this
+/// bucket are deliberately NOT here: they are the same digits inside a longer
+/// address (`2-1-1-1` inside `6-2-1-1-1`) or not there at all, so the app never
+/// cites them as its own. They are named in
+/// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
+/// counting them here would build a defect list that is not real, the same
+/// mistake the shape-based 74 made.
+const int kCitedNotPrintedSize = 5;
+
+const List<String> kCitedNotPrinted = <String>[
+  // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
+  '2-4-4-3-2-1',
+  '2-4-4-3-2-2',
+  '2-4-4-3-2-3',
+  '2-4-4-3-2-4',
+  '2-4-4-3-2-5',
+];
 
 /// Cited in `lib` on 28 Dec 2026, in neither the register nor the page reads.
 /// This is the drift the guard was written to make visible, frozen at the size

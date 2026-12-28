@@ -70,16 +70,24 @@ them as if it did. Chapter by chapter, each settled by the page named:
 
 | chapter | count | addresses | pages read |
 |---|---|---|---|
-| chapter 2 | 15 | 2-1-1-1 · 2-1-2 · 2-1-2-ح · 2-1-3 · 2-3-2-3-1 · 2-3-2-3-2 · 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 · 2-5-3 · 2-5-3-1 · 2-5-4-1 · 2-5-6 | ص.٢-١ (PDF 29) · ص.٢-٢٣ (PDF 51) · ص.٢-٤٦ (PDF 74) |
+| chapter 2 | 5 | 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 | ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤) |
 
-Of the 15, 11 came out of the shape-based «unknown» bucket and 4 (2-3-2-3-2,
-2-4-4-3-2-1, 2-4-4-3-2-2, 2-4-4-3-2-4) had been called clauses by shape and
-are not in the print either. One address of chapter 2's twelve shape-called
-«unknown» does exist: 2-3-2-3, read on ص.٢-٢٣.
+Ten more addresses of chapter 2 were read and are not in the print either, and
+they are deliberately NOT on this list and not in this count: 2-1-1-1, 2-1-2,
+2-1-2-ح, 2-1-3, 2-3-2-3-1, 2-3-2-3-2, 2-5-3, 2-5-3-1, 2-5-4-1, 2-5-6. Every hit
+the inventory has for them is the same digits inside a longer address - 2-1-1-1
+inside 6-2-1-1-1 - or there is no hit at all, so the app never cites them as its
+own. They are named in partial-matches-ch2.tsv with the longer address each was
+found inside, because a defect count that holds addresses nobody cites is the
+same mistake as the shape-based 74.
 
+Of the five, three had been called clauses by shape (2-4-4-3-2-1, -2 and -4) and
+two came out of the «unknown» bucket (-3 and -5).
+
+Of chapter 2's twelve shape-called «unknown», one exists: 2-3-2-3 on ص.٢-٢٣.
 The other five it called clauses do exist and were read, each on its own page:
 2-3-3 and 2-3-3-1 (ص.٢-٢٣), 2-2-2-1 (ص.٢-٣), 2-3-2-1 (ص.٢-٢١), 2-3-4-4
-(ص.٢-٣٧). Reading the page is what separated those five from the four.
+(ص.٢-٣٧).
 
 | address | item | page | printed | text | note | evidence |
 |---|---|---|---|---|---|---|
