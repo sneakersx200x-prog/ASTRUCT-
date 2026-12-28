@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/input/project/project.dart';
 import 'doc_digits.dart';
+import 'doc_l10n.dart';
 import 'identity.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -50,7 +51,7 @@ class SetReport {
     required this.lang,
     required this.project,
     required this.members,
-    this.title = 'Design report',
+    this.title = '',
     this.revision = 'A',
     this.date,
     this.isDemo = false,
@@ -60,7 +61,15 @@ class SetReport {
   final String lang;
   final Project project;
   final List<SetMember> members;
+
+  /// The title the cover prints, or empty for the default.
+  ///
+  /// The default is the dictionary's, not a literal here: a cover printed from
+  /// a default string is a cover that stays English on an Arabic set.
   final String title;
+
+  /// The title in the set's own language.
+  String get titleText => title.isEmpty ? docTr(lang, 'Design report') : title;
   final String revision;
   final DateTime? date;
   final bool isDemo;
@@ -87,7 +96,7 @@ class SetReport {
     Project project, {
     required List<SetMember> Function(Project project) members,
     String lang = 'en',
-    String title = 'Design report',
+    String title = '',
     String revision = 'A',
     DateTime? date,
     bool isDemo = false,
@@ -126,7 +135,7 @@ class SetReport {
     final ReportFonts f = await ReportFonts.load();
     final pw.Document doc = pw.Document(
       compress: compress,
-      title: '$title — ${project.name}',
+      title: '${titleText} — ${project.name}',
       author: author,
       subject: '$creator design report',
       creator: creator,
@@ -219,7 +228,7 @@ class SetReport {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: <pw.Widget>[
             pw.Text(
-              title,
+              titleText,
               style: pw.TextStyle(font: f.bold, fontSize: 22),
             ),
             pw.SizedBox(height: 4),

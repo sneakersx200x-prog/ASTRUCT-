@@ -299,7 +299,7 @@ class BeamDxf {
     // Two lines, not one: the sentence ran off the sheet at the section's own
     // width, and a note that ends where the paper ends is a note with its last
     // words missing.
-    row('ECP 203-2025 · dimensions in mm', size: 60);
+    row(docTr(lang, 'ECP 203-2025 · dimensions in mm'), size: 60);
     row(docTr(lang, 'bar call from the schedule'), size: 60);
   }
 

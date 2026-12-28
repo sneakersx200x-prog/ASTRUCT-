@@ -30,7 +30,10 @@ class InfluenceReport {
     required this.model,
     required this.set,
     this.sectionX,
-    this.member = 'Influence lines',
+    /// Null means the sheet's own name for itself. The dictionary holds
+    /// 'Influence lines', and the literal sits in a docTr call below rather
+    /// than in a default: a default is a string the sheet prints as given.
+    this.member,
     this.revision = 'A',
     this.date,
     this.isDemo = false,
@@ -41,7 +44,7 @@ class InfluenceReport {
   final BeamModel model;
   final InfluenceSet set;
   final double? sectionX;
-  final String member;
+  final String? member;
   final String revision;
   final DateTime? date;
   final bool isDemo;
@@ -202,7 +205,7 @@ class InfluenceReport {
     return ReportShell.page(
       f: f,
       lang: lang,
-      member: say(member),
+      member: say(member ?? 'Influence lines'),
       subtitle: doc.subtitle,
       projectName: doc.projectName,
       revision: revision,
@@ -548,7 +551,7 @@ Future<Uint8List> influenceSheetDocument({
   required BeamModel model,
   required InfluenceSet set,
   double? sectionX,
-  String member = 'Influence lines',
+  String? member,
   String revision = 'A',
   bool isDemo = false,
   DateTime? date,
@@ -558,7 +561,7 @@ Future<Uint8List> influenceSheetDocument({
   final ReportFonts f = await ReportFonts.load();
   final pw.Document doc = pw.Document(
     compress: compress,
-    title: '$member — ${project.name}',
+    title: '${docTr(lang, member ?? 'Influence lines')} — ${project.name}',
     author: kAppName,
     creator: kAppName,
     producer: kAppName,

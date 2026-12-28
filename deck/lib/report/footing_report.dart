@@ -239,7 +239,7 @@ class FootingSheet {
       f: f,
       lang: lang,
       member: docTr(lang, member),
-      subtitle: 'ECP 203-2025 · isolated footing · one pad',
+      subtitle: docTr(lang, 'ECP 203-2025 · isolated footing · one pad'),
       projectName: project.name,
       revision: revision,
       date: date ?? DateTime.now(),

@@ -324,8 +324,8 @@ class FootingDxf {
         'As req ${_whole(asL)}, prov ${_whole(_provided(spacingL, barDia))} mm2/m');
     row('As min ${_whole(asMin)} mm2   d = ${_whole(dActual)} mm');
     row('DOWELS $dowelCount Ø${_whole(dowelDia)} x ${_whole(dowelLength)} mm');
-    row('ECP 203-2025 · dimensions in mm', size: 60);
-    row('bar call from the schedule', size: 60);
+    row(docTr(lang, 'ECP 203-2025 · dimensions in mm'), size: 60);
+    row(docTr(lang, 'bar call from the schedule'), size: 60);
   }
 
   static void _titleStrip(

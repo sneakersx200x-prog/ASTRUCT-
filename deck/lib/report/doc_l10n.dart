@@ -1867,6 +1867,28 @@ const Map<String, String> docAr = {
   'BEAM': 'كمرة',
   'DETAIL': 'تفصيلة',
 
+  // --- the circular column and the notes under a label -------------------
+  // A note is read under the row it explains, so it says what the number is
+  // measured against, not what it is called.
+  'the section as detailed, against Mu lim ': 'القطاع كما هو مرسوم، مقابل Mu lim',
+  'spacing required, against a maximum of ': 'التقسيط المطلوب، مقابل حد أقصى',
+  'circular section': 'قطاع دائري',
+  'round the tie': 'حول الكانة',
+  'from the circular engine': 'من محرك القطاع الدائري',
+  'Demand moment  M': 'عزم الطلب  M',
+  'sqrt(Mx² + My²)': 'جذر (Mx² + My²)',
+  'of the gross area': 'من مساحة المقطع الكلية',
+  'Moment capacity': 'مقاومة العزم',
+  'not computed (no neutral axis at this axial)':
+      'مش محسوب (مفيش محور متعادل عند هذا المحوري)',
+  'no neutral axis was found at this axial': 'مفيش محور متعادل عند هذا المحوري',
+  "at the demand\'s own direction": 'في اتجاه الطلب نفسه',
+  'not computed (the clear height is not entered)':
+      'مش محسوب (الارتفاع الحر مش مُدخل)',
+  'the bracing was never stated, so there is no limit':
+      'التكتيف مش مذكور، فمفيش حد أقصى',
+  'clear height over the diameter': 'الارتفاع الحر على القطر',
+
   // --- deliberately Latin on every sheet -------------------------------
   // A section letter, a bar mark, a unit and the diameter sign are marks
   // a drawing is read by. An Arabic word in their place is a different

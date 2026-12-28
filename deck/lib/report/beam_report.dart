@@ -115,7 +115,7 @@ class BeamSheet {
       f: f,
       lang: lang,
       member: docTr(lang, member),
-      subtitle: 'ECP 203-2025 · reinforced concrete beam · one line',
+      subtitle: docTr(lang, 'ECP 203-2025 · reinforced concrete beam · one line'),
       projectName: project.name,
       revision: revision,
       date: date ?? DateTime.now(),

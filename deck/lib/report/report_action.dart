@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/l10n.dart';
+
 /// Produces a report from inside the app: the bytes a sheet builder makes are
 /// written to the app's documents folder under a reports directory, and the
 /// path comes back to the caller.
@@ -38,8 +40,8 @@ class ReportFailure implements Exception {
 class NoProjectOpen implements Exception {
   @override
   String toString() =>
-      'No project is open, so there is nothing to report. Open a project, or '
-      'make one, and the page is made from its own numbers.';
+      tr('No project is open, so there is nothing to report. Open a project, '
+          'or make one, and the page is made from its own numbers.');
 }
 
 /// What came of making the file.
@@ -80,31 +82,31 @@ class ReportAction {
     bool hasProject = true,
   }) async {
     if (requireProject && !hasProject) {
-      throw ReportFailure('no project open', fileName, NoProjectOpen());
+      throw ReportFailure(tr('no project open'), fileName, NoProjectOpen());
     }
     List<int> bytes;
     try {
       bytes = await build();
     } catch (e) {
-      throw ReportFailure('building the page', fileName, e);
+      throw ReportFailure(tr('building the page'), fileName, e);
     }
     Directory dir;
     try {
       dir = directory ?? await getApplicationDocumentsDirectory();
     } catch (e) {
-      throw ReportFailure('finding the app documents folder', '(platform)', e);
+      throw ReportFailure(tr('finding the app documents folder'), '(platform)', e);
     }
     final Directory folder = Directory('${dir.path}/reports');
     try {
       if (!folder.existsSync()) folder.createSync(recursive: true);
     } catch (e) {
-      throw ReportFailure('making the reports folder', folder.path, e);
+      throw ReportFailure(tr('making the reports folder'), folder.path, e);
     }
     final File file = File('${folder.path}/$fileName');
     try {
       await file.writeAsBytes(bytes, flush: true);
     } catch (e) {
-      throw ReportFailure('writing the PDF', file.path, e);
+      throw ReportFailure(tr('writing the PDF'), file.path, e);
     }
     if (share) {
       try {
