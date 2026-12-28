@@ -22,6 +22,7 @@ export 'src/generators/schedule_table.dart';
 export 'src/generators/formwork_plate.dart';
 export 'src/generators/general_plan.dart';
 export 'src/generators/slab_plate.dart';
+export 'src/generators/wall_plate.dart';
 export 'src/generators/slab_supports.dart';
 export 'src/generators/stair_plate.dart';
 export 'src/geom.dart';

@@ -283,7 +283,8 @@ class ColumnPlate {
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
-      labelAtFraction: 0.62,
+      // Off the middle: the ties run across the middle of the elevation.
+      labelAtFraction: 0.28,
     ));
     final tieAt = Pt(_b * 0.5, h + small * 4);
     ents.add(BarMarkE(
