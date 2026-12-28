@@ -3,22 +3,60 @@
 // The number on a sheet is the register's, not the sheet's position in a list:
 // a plate regenerated in a different order keeps its number, and a plate split
 // over two sheets keeps its number and takes a letter.
+import 'dart:io';
+
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('every plate the register calls built is drawn by some code', () {
+    // A number in the register is a claim that the set contains that plate. The
+    // claim used to be checked against the register itself, so S-05 read as
+    // built while nothing in lib drew a column plan at all - a test that
+    // confirms a record instead of the thing the record describes.
+    //
+    // This reads the source: for every plate marked built, its number must
+    // appear as a literal in some file under lib/ or tool/ other than the
+    // register. A plate nothing asks for by number is a plate nothing draws.
+    final Map<String, List<String>> hits = <String, List<String>>{};
+    for (final String dir in <String>['lib', 'tool']) {
+      for (final FileSystemEntity e in Directory(dir).listSync(recursive: true)) {
+        if (e is! File || !e.path.endsWith('.dart')) continue;
+        if (e.path.endsWith('src/register.dart')) continue;
+        if (e.path.endsWith('dxf/sheet_register.dart')) continue;
+        final String source = e.readAsStringSync();
+        for (final PlateEntry p in PlateRegister.plates) {
+          // A plate in parts is named by its base: S-08b is built by the code
+          // that builds S-08 and numbers the sheets after it, so the base being
+          // named is the code drawing both.
+          final String base = p.number.replaceAll(RegExp(r'[a-z]+$'), '');
+          if (source.contains("'${p.number}") || source.contains("'$base")) {
+            (hits[p.number] ??= <String>[]).add(e.path);
+          }
+        }
+      }
+    }
+    for (final PlateEntry p in PlateRegister.plates) {
+      if (p.state != PlateState.built) continue;
+      expect(hits[p.number], isNotNull,
+          reason: '${p.number} is marked built and no file under lib/ or tool/ '
+              'names it: nothing draws it');
+    }
+  });
+
   test('a plate the kernel draws is marked built, not todo', () {
     // The state has to match the code: a register that says a plate is still
     // to come, while a generator draws it, lies to the reader who opens it.
     for (final String n in <String>[
-      'S-03a', 'S-05', 'S-06', 'S-08', 'S-08b', 'S-08c', 'S-08d', 'S-09',
-      'S-10', 'S-11', 'S-12',
+      'S-05', 'S-06', 'S-08', 'S-08b', 'S-08c', 'S-08d', 'S-09', 'S-10',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.built,
           reason: '$n has a generator in this kernel');
     }
     // And the ones nothing draws are not marked built.
-    for (final String n in <String>['S-00', 'S-01', 'S-02', 'S-03b', 'S-07']) {
+    for (final String n in <String>[
+      'S-00', 'S-01', 'S-02', 'S-03a', 'S-03b', 'S-07', 'S-11', 'S-12',
+    ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.todo,
           reason: '$n has no generator');
     }
@@ -131,7 +169,9 @@ void main() {
     expect(PlateRegister.refusalFor('S-05'), isNull);
     expect(PlateRegister.refusalFor('S-06'), isNull);
     expect(PlateRegister.refusalFor('S-09'), isNull);
-    expect(PlateRegister.refusalFor('S-12'), isNull);
+    // S-12 is a generator with no caller naming it, so the register says todo
+    // and the bridge refuses the number rather than printing an empty sheet.
+    expect(PlateRegister.refusalFor('S-12'), contains('no content yet'));
     // A number nobody registered is named as such.
     expect(PlateRegister.refusalFor('S-99'), contains('not in the register'));
   });
