@@ -177,10 +177,14 @@ class SheetRegister {
       titleAr: 'بلان البلاطات',
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
+      // The 1:50 was the writer's own page: on A3 it prints the strip 30 mm
+      // long, a detail nobody can read a bar spacing from. The plate states the
+      // scale its drawing needs, and the composer holds the plate to it.
       paper: 'A3',
-      scale: '1:50',
+      scale: '1:10',
       paperActual: 'A3',
-      scaleActual: '1:50',
+      scaleActual: '1:10',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-10',

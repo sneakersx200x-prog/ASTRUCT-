@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/dxf/slab_dxf.dart';
+import 'package:astruct/dxf/sheet_compose.dart';
+import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/report/plate_page.dart';
 
 /// The slab's shop drawing, built and then read back as a DXF.
 ///
@@ -11,6 +17,8 @@ import 'package:astruct/dxf/slab_dxf.dart';
 /// The checks hold the layers, the bars at their spacing, the two dimensions
 /// and the notes that carry the numbers the panel was designed to.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const inputs = SlabInputs(
     fcu: 30,
     fy: 400,
@@ -122,5 +130,50 @@ void main() {
     // matched as it is written and not as it would look printed.
     expect(RegExp(r'^\s*0\s*\nSECTION').hasMatch(dxf), isTrue);
     expect(dxf.contains('CIRCLE'), isTrue);
+  });
+
+  // S-09 is a plate of the set: it prints on the sheet the register names, at
+  // the scale it states, inside the set's frame - not on the 420x297 sheet its
+  // own writer used to invent for itself.
+  test('S-09 prints on the register\'s sheet at the register\'s scale', () async {
+    final entry = SheetRegister.byNumber('S-09')!;
+    final paper = SheetRegister.sheetPaperOf('S-09')!;
+    final view = SlabDxf.document(
+      project: project,
+      inputs: inputs,
+      panel: panel,
+      member: 'S1',
+      lang: 'ar',
+    );
+    const title = 'SLAB PLAN';
+    final arTitle = SheetFrame.arabicOf(title) ?? title;
+    SheetFrame frameFor(String scale) => SheetFrame(
+          paper: paper,
+          title: arTitle,
+          number: 'S-09',
+          scale: scale,
+          project: project.name,
+          date: DateTime.now(),
+          level: 'GROUND',
+          language: SheetLanguage.arabic,
+          scheduleColumnMm: 0,
+          notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+        );
+    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
+    expect(chosen, isNotNull);
+    expect(chosen!.label, entry.scale,
+        reason: 'the plate prints at ${chosen.label} and the register says '
+            '${entry.scale}');
+    final composer = SheetComposer(frame: frameFor(chosen.label))
+      ..place(view, label: arTitle, scale: chosen);
+    final doc = composer.build();
+    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    final bytes = await PlatePage.pdf(doc);
+    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
+    File('${out.path}/S-09.pdf').writeAsBytesSync(bytes);
+    // ignore: avoid_print
+    print('S-09 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
+        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
+        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
   });
 }
