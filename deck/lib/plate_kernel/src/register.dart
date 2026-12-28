@@ -101,7 +101,12 @@ class PlateRegister {
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
-      state: PlateState.built,
+      // The generator exists and nothing produces the plate: no file in lib or
+      // tool names S-03a, so no path draws it and the set does not contain it.
+      // It was marked built, which is the register claiming a plate the reader
+      // will not find. It goes back to todo until a footing sheet is wired, and
+      // then it is measured like the others.
+      state: PlateState.todo,
       measuredPaper: 'A3',
       measuredScale: '1:50',
     ),
@@ -223,7 +228,9 @@ class PlateRegister {
       number: 'S-11',
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
-      state: PlateState.built,
+      // The generator exists and nothing names the plate: no caller in lib or
+      // tool draws a wall sheet, so the set does not contain one.
+      state: PlateState.todo,
       measuredPaper: 'A3',
       measuredScale: '1:50',
     ),
@@ -231,7 +238,8 @@ class PlateRegister {
       number: 'S-12',
       title: 'General bar schedule',
       titleAr: 'جدول حديد التسليح العام',
-      state: PlateState.built,
+      // The same: a generator with no caller naming the plate.
+      state: PlateState.todo,
       measuredPaper: 'A2',
       measuredScale: '1:20',
     ),
