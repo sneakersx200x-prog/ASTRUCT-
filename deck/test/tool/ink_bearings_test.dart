@@ -13,7 +13,7 @@
 // them: a test held to 0.06 mm against an instrument that reads to 0.085 mm
 // fails on the raster's own noise and sends someone hunting a defect that was
 // never in the code. Every tolerance below is at or above the instrument.
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/ink_bearings/sheet_ink_bearings.dart';
 

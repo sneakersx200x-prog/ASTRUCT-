@@ -6,7 +6,7 @@
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/painters/sheet_marks.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 BuildingModel model() {
   final BuildingModel bare = BuildingModel(

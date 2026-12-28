@@ -15,6 +15,8 @@
 // face, which is the one that draws.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'dart:ui' show BoxHeightStyle, BoxWidthStyle;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/report/arabic_shape.dart';
