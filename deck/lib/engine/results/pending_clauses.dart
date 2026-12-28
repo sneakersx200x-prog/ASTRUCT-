@@ -45,11 +45,11 @@ const Set<String> kPendingClauses = {
   '6-8-1-3',
   '6-8-1-3-1',
   '8-1-1',
+  '8-1-1-أ',
   '8-3-4',
   '8-4-1-4',
   '8-4-7',
   '8-4-8',
-  '8-6-2-2-2',
 };
 
 /// The print carries these addresses, but under another printed number.
@@ -83,7 +83,7 @@ const Set<String> kPrintedOther = {
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real, the same
 /// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 9;
+const int kCitedNotPrintedSize = 8;
 
 const List<String> kCitedNotPrinted = <String>[
   // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
@@ -92,9 +92,10 @@ const List<String> kCitedNotPrinted = <String>[
   '2-4-4-3-2-3',
   '2-4-4-3-2-4',
   '2-4-4-3-2-5',
-  // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
-  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.٣-٦.
-  '3-2-1-1-3',
+  // Chapter 3, read on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and the
+  // chapter's own index (PDF ٩–١٠) ends at 3-3 ص.٣-٦. 3-2-1-1-3 was in this list
+  // and is NOT: branch (ب) of 3-2-1-1 carries six numbered items and item 3 is
+  // printed on ص.٣-٣ (PDF ٧٧) as Eq.[3-3]. The list was wrong, not the page.
   '3-3-4-3-ب',
   '3-5-3',
   '3-5-3-10',

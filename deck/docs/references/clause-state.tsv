@@ -1,4 +1,5 @@
 # One state per address. Four values, mutually exclusive, nothing else:
+# عمود code_address (مضاف في الآخر): رقم الكود اللي بيقابل الرقم المطبوع. القاعدة: الكود بيستشهد باللي الورق طبعه، والسجل هو طبقة التحويل. صف printed-other بيحمل الرقم المطبوع في عمود printed والرقم اللي الكود بيعرفه في code_address. القراية بترجع باسم العمود مش بموضعه.
 # طريقة العدّ المتّفق عليها في الملف ده: «صف بيانات» = سطر لا يبدأ بـ# وليس سطر أسماء الأعمدة. السطور اللي تبدأ بـ# تعليقات، مش صفوف.
 # العدّ في ٢٨ ديسمبر ٢٠٢٦: ٥٩ صف بيانات + ١٤ سطر تعليق (يبدأ بـ#) = ٧٣ سطر غير فاضي. مفيش سطر أسماء أعمدة — الأعمدة موصوفة في التعليقات. أي عدّ بيحسب سطور التعليقات كصفوف هيطلع ٧٠-٧١، وده مش عدد الصفوف.
 #   confirmed      the print carries it, the page is recorded, the number matches
@@ -12,63 +13,66 @@
 # columns: address\tstate\tpage\tprinted\tpages_read\tnote
 # chapter 3 was read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦.
 # قاعدة: رقم مطبوع غلط بيتصلح بتعيين (mapping) في الكود، وميتصلحش بنسخ الرقم الصح مكانه. الملف ده بيوصف الطبعة، والكود بيوصف الحقيقة. مثال: 3-2-2-6 المطبوع = 6-2-2-3 الحقيقي (ص.٦-١٥).
-3-2-1	confirmed	ص.٣-٢ (PDF ٧٦)	١-٢-٣	ص.٣-٢ (PDF ٧٦)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page
-3-2-1-1	confirmed	ص.٣-٢ (PDF ٧٦)	١-١-٢-٣	ص.٣-٢ (PDF ٧٦)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page
-3-2-1-2	confirmed	ص.٣-٥ (PDF ٧٩)	٢-١-٢-٣	ص.٣-٥ (PDF ٧٩)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page
-3-2-2-6	printed-other	ص.٦-١٥ (PDF ٢٠٦)	3-2-2-6	ص.٦-١٥ (PDF ٢٠٦)	the print sets 6-2-2-3 with its groups reversed, so the page reads 3-2-2-6 (ribbed_slab.dart:203). Not a missing clause and not a sixth level. Page read ٢٨ ديسمبر ٢٠٢٦ at 900 dpi: footer «صفحة رقم: ١٥-٦»، العنوان المطبوع «٣-٢-٢-٦ البلاطات ذات الأعصاب في الاتجاهين». ونفس الصفحة تطبع «٣-٢-٦» لعنوان «البلاطات ذات الأعصاب والفراغات» (Waffle Slabs) — يعني القلب في ترتيب المجموعات مطّرد على الصفحة دي، مش زلّة في سطر واحد.
-2-4-4-3-2-1	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
-2-4-4-3-2-2	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
-2-4-4-3-2-3	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
-2-4-4-3-2-4	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
-2-4-4-3-2-5	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
-3-2-1-1-3	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
-3-3-4-3-ب	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
-3-5-3	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
-3-5-3-10	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too
-4-2-2-1-4	unread	—	—	—	cited in lib; no page opened yet
-4-2-2-1-5	unread	—	—	—	cited in lib; no page opened yet
-4-2-2-1-6	unread	—	—	—	cited in lib; no page opened yet
-4-2-3-1	unread	—	—	—	cited in lib; no page opened yet
-4-2-4-1	unread	—	—	—	cited in lib; no page opened yet
-4-2-5	unread	—	—	—	cited in lib; no page opened yet
-4-2-5-1	unread	—	—	—	cited in lib; no page opened yet
-4-2-5-2	unread	—	—	—	cited in lib; no page opened yet
-4-2-5-3-2	unread	—	—	—	cited in lib; no page opened yet
-4-3-1-2-4	unread	—	—	—	cited in lib; no page opened yet
-4-3-2-3	unread	—	—	—	cited in lib; no page opened yet
-4-3-4	unread	—	—	—	cited in lib; no page opened yet
-6-1-4-5	unread	—	—	—	cited in lib; no page opened yet
-6-1-7	unread	—	—	—	cited in lib; no page opened yet
-6-10-3	unread	—	—	—	cited in lib; no page opened yet
-6-10-6	unread	—	—	—	cited in lib; no page opened yet
-6-2-1-3-6	unread	—	—	—	cited in lib; no page opened yet
-6-2-3	unread	—	—	—	cited in lib; no page opened yet
-6-2-5	unread	—	—	—	cited in lib; no page opened yet
-6-2-8-6	unread	—	—	—	cited in lib; no page opened yet
-6-4-1	unread	—	—	—	cited in lib; no page opened yet
-6-4-6-4	unread	—	—	—	cited in lib; no page opened yet
-6-5-2-6	unread	—	—	—	cited in lib; no page opened yet
-6-5-3-3	unread	—	—	—	cited in lib; no page opened yet
-6-6-2-4	unread	—	—	—	cited in lib; no page opened yet
-6-7-2-2-2	unread	—	—	—	cited in lib; no page opened yet
-6-7-2-3-2	unread	—	—	—	cited in lib; no page opened yet
-6-7-2-3-3	unread	—	—	—	cited in lib; no page opened yet
-6-7-2-3-4	unread	—	—	—	cited in lib; no page opened yet
-6-7-2-4-1	unread	—	—	—	cited in lib; no page opened yet
-6-7-2-4-2	unread	—	—	—	cited in lib; no page opened yet
-6-7-3-1	unread	—	—	—	cited in lib; no page opened yet
-6-7-3-2	unread	—	—	—	cited in lib; no page opened yet
-6-7-5-1-3	unread	—	—	—	cited in lib; no page opened yet
-6-8-1-3	unread	—	—	—	cited in lib; no page opened yet
-6-8-1-3-1	unread	—	—	—	cited in lib; no page opened yet
-8-1-1	unread	—	—	—	cited in lib; no page opened yet
-8-3-4	unread	—	—	—	cited in lib; no page opened yet
-8-4-1-4	unread	—	—	—	cited in lib; no page opened yet
-8-4-7	unread	—	—	—	cited in lib; no page opened yet
-8-4-8	unread	—	—	—	cited in lib; no page opened yet
-8-6-2-2-2	unread	—	—	—	cited in lib; no page opened yet
-4-3-1-2	confirmed	ص.٤-٦٢ (PDF 142)	٢-١-٣-٤	ص.٤-٦٢ (PDF 142)	«زيادة مقدار الترخيم مع الزمن», Eq [4-73]; register row read at 600 dpi. The code cites it from l10n.dart:4570 as «on p.4-63» - the clause runs over 4-62 and 4-63, and the heading is on 4-62
-7-4-6-أ	printed-other	—	٧-٤-٦-أ	—	the print sets 6-4-7 with its groups reversed, so the page reads ٧-٤-٦ with item أ. The code cited this spelling until 2026-12-28 and now cites 6-4-7-أ; the row is here so the next reader who meets the old spelling finds it
-7-4-6-ب	printed-other	—	٧-٤-٦-ب	—	same clause, item ب: printed ٧-٤-٦-ب, read as 6-4-7-ب on ص.6-55
+3-2-1	confirmed	ص.٣-٢ (PDF ٧٦)	١-٢-٣	ص.٣-٢ (PDF ٧٦)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page	—
+3-2-1-1	confirmed	ص.٣-٢ (PDF ٧٦)	١-١-٢-٣	ص.٣-٢ (PDF ٧٦)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page	—
+3-2-1-2	confirmed	ص.٣-٥ (PDF ٧٩)	٢-١-٢-٣	ص.٣-٥ (PDF ٧٩)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page	—
+3-2-2-6	printed-other	ص.٦-١٥ (PDF ٢٠٦)	3-2-2-6	ص.٦-١٥ (PDF ٢٠٦)	the print sets 6-2-2-3 with its groups reversed, so the page reads 3-2-2-6 (ribbed_slab.dart:203). Not a missing clause and not a sixth level. Page read ٢٨ ديسمبر ٢٠٢٦ at 900 dpi: footer «صفحة رقم: ١٥-٦»، العنوان المطبوع «٣-٢-٢-٦ البلاطات ذات الأعصاب في الاتجاهين». ونفس الصفحة تطبع «٣-٢-٦» لعنوان «البلاطات ذات الأعصاب والفراغات» (Waffle Slabs) — يعني القلب في ترتيب المجموعات مطّرد على الصفحة دي، مش زلّة في سطر واحد.	—
+2-4-4-3-2-1	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses	—
+2-4-4-3-2-2	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses	—
+2-4-4-3-2-3	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses	—
+2-4-4-3-2-4	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses	—
+2-4-4-3-2-5	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses	—
+3-2-1-1-3	confirmed	ص.٣-٣ (PDF ٧٧)	٣-١-١-٢-٣	ص.٣-٣ (PDF ٧٧)	branch (ب) of 3-2-1-1 has six numbered items: ١ and ٢ on ص.٣-٢, ٣ to ٦ on ص.٣-٣. Item 3 read at 700 dpi on ٢٨ ديسمبر ٢٠٢٦, footer «صفحة رقم: ٣-٣» seen: «في العناصر المعرضة لأحمال حية بالإضافة إلى الأحمال الناشئة عن الضغوط الجانبية نتيجة للسوائل أو الأتربة يكون الحمل الأقصى U=1.40 D.L. + 1.60 (E+L.L.) Eq.[3-3]». The row was not-printed for a day; the page says otherwise	—
+3-3-4-3-ب	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too	—
+3-5-3	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too	—
+3-5-3-10	not-printed	—	—	ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب PDF ٩–١٠ (صفحة ج و د)	chapter 3 is six pages and ends at 3-3 on ص.٣-٦; the chapter index ends there too	—
+4-2-2-1-4	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-2-1-5	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-2-1-6	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-3-1	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-4-1	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-5	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-5-1	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-5-2	unread	—	—	—	cited in lib; no page opened yet	—
+4-2-5-3-2	unread	—	—	—	cited in lib; no page opened yet	—
+4-3-1-2-4	unread	—	—	—	cited in lib; no page opened yet	—
+4-3-2-3	unread	—	—	—	cited in lib; no page opened yet	—
+4-3-4	unread	—	—	—	cited in lib; no page opened yet	—
+6-1-4-5	unread	—	—	—	cited in lib; no page opened yet	—
+6-1-7	unread	—	—	—	cited in lib; no page opened yet	—
+6-10-3	unread	—	—	—	cited in lib; no page opened yet	—
+6-10-6	unread	—	—	—	cited in lib; no page opened yet	—
+6-2-1-3-6	unread	—	—	—	cited in lib; no page opened yet	—
+6-2-3	unread	—	—	—	cited in lib; no page opened yet	—
+6-2-5	unread	—	—	—	cited in lib; no page opened yet	—
+6-2-8-6	unread	—	—	—	cited in lib; no page opened yet	—
+6-4-1	unread	—	—	—	cited in lib; no page opened yet	—
+6-4-6-4	unread	—	—	—	cited in lib; no page opened yet	—
+6-5-2-6	unread	—	—	—	cited in lib; no page opened yet	—
+6-5-3-3	unread	—	—	—	cited in lib; no page opened yet	—
+6-6-2-4	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-2-2-2	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-2-3-2	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-2-3-3	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-2-3-4	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-2-4-1	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-2-4-2	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-3-1	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-3-2	unread	—	—	—	cited in lib; no page opened yet	—
+6-7-5-1-3	unread	—	—	—	cited in lib; no page opened yet	—
+6-8-1-3	unread	—	—	—	cited in lib; no page opened yet	—
+6-8-1-3-1	unread	—	—	—	cited in lib; no page opened yet	—
+8-1-1	unread	—	—	—	cited in lib; no page opened yet	—
+8-3-4	unread	—	—	—	cited in lib; no page opened yet	—
+8-4-1-4	unread	—	—	—	cited in lib; no page opened yet	—
+8-4-7	unread	—	—	—	cited in lib; no page opened yet	—
+8-4-8	unread	—	—	—	cited in lib; no page opened yet	—
+8-6-2-2-2	unread	—	—	—	cited in lib; no page opened yet	—
+4-3-1-2	confirmed	ص.٤-٦٢ (PDF 142)	٢-١-٣-٤	ص.٤-٦٢ (PDF 142)	«زيادة مقدار الترخيم مع الزمن», Eq [4-73]; register row read at 600 dpi. The code cites it from l10n.dart:4570 as «on p.4-63» - the clause runs over 4-62 and 4-63, and the heading is on 4-62	—
+7-4-6-أ	printed-other	—	٧-٤-٦-أ	—	the print sets ٧-٤-٦ with the groups reversed (code number 6-4-7), item أ. القاعدة من ٢٠٢٦-١٢-٢٨: الكود بيستشهد باللي الورق طبعه — 7-4-6-أ — والسجل هو طبقة التحويل لرقم الكود 6-4-7. الرقم المطبوع هنا من قراية ص.٦-٥٥ (PDF ٢٤٦) على ٩٠٠ dpi.	6-4-7 (عنصر أ)
+7-4-6-ب	printed-other	—	٧-٤-٦-ب	—	same clause, item ب: printed ٧-٤-٦-ب (code number 6-4-7), read on ص.6-55 (PDF ٢٤٦) at ٩٠٠ dpi. الكود بيستشهد بـ7-4-6-ب والسجل بيحوّل لـ6-4-7.	6-4-7 (عنصر ب)
 
-6-4-7	confirmed	ص.6-55	—	ص.6-55	«٦-٤-٧» تفاصيل الكانات والمسافات في الأعمدة، مطبوع على ص.٦-٥٥ (PDF ٢٤٦) ومقروء ٦٠٠ dpi. وبداخله عنصر أ «الحد الأدنى للتسليح الطولي في الأعمدة» وعنصر ب «الحد الأقصى للتسليح الطولي في الأعمدة» على نفس الصفحة. الحرف علامة عنصر مش جزء من الرقم، فالحالة واحدة للبند 6-4-7. الصفحة تطبع الرقم مقلوب «٧-٤-٦»، والصفوف المقلوبة مسجّلة في printed-other.
+6-4-7	confirmed	ص.6-55	—	ص.6-55	«٦-٤-٧» تفاصيل الكانات والمسافات في الأعمدة، مطبوع على ص.٦-٥٥ (PDF ٢٤٦) ومقروء ٦٠٠ dpi. وبداخله عنصر أ «الحد الأدنى للتسليح الطولي في الأعمدة» وعنصر ب «الحد الأقصى للتسليح الطولي في الأعمدة» على نفس الصفحة. الحرف علامة عنصر مش جزء من الرقم، فالحالة واحدة للبند 6-4-7. الصفحة تطبع الرقم مقلوب «٧-٤-٦»، والصفوف المقلوبة مسجّلة في printed-other. الصفحة اتقرأت ٩٠٠ dpi: العنوان مطبوع «٧-٤-٦ تفاصيل وملاحظات»، والعنصر «أ. الحد الأدنى للتسليح الطولي» و«ب. الحد الأقصى…»، والجدول مطبوع «(٧-٦)»، والمعادلات «Eq. [6-48]» و«Eq. [6-49]» **مش مقلوبة**، والإحالة جوه البند «بند (٦-٤-٤-١)» **مش مقلوبة** كمان. يعني الصفحة نفسها مش متسقة: رقم البند والجدول مقلوبين، والمعادلات والإحالة لأ. 	6-4-76-11-3-2-2	printed-other	ص.٦-١٠٧ (PDF ٣٠٠)	6-11-3-4	ص.٦-١٠٤ … ١٠٧ (PDF ٢٩٧–٣٠٠)	the number is real and cited in the text on ص.٦-١٠٤ «طبقاً للبند (٦-١١-٣-٢-٢)», but what the app cites it FOR - β_s and Eq [6-69]/[6-70] F_c = f_cd A_c (+ A_s f_y/γ_s) - is printed on ص.٦-١٠٧ under 6-11-3-4 «المقاومة القصوى للضاغط». Right page, wrong clause	6-11-3-4
+6-11-3-3	printed-other	ص.٦-١٠٤ (PDF ٢٩٧)	6-11-3-2-1	ص.٦-١٠٤ (PDF ٢٩٧)	the chapter index lists «6-11-3-3 أنواع مجالات الإجهادات للضاغط» ص.٦-١٠٤, but the page prints that title as «١-٢-٣-١١-٦» = 6-11-3-2-1, one level deeper, under 6-11-3-2 «تصميم الضاغط». The index dropped a level	6-11-3-2-1
+6-11-3-4-2	printed-other	ص.٦-١١٠ (PDF ٣٠٣)	6-11-4-2	ص.٦-١٠٧ (PDF ٣٠٠) · ص.٦-١١٠ (PDF ٣٠٣)	6-11-3-4 «المقاومة القصوى للضاغط» ص.٦-١٠٧ carries lettered items أ/ب/ج only and no numbered sub-clause. The node design the app wants - β_n 1.0 / 0.8 / 0.6 and Eq [6-73] F_cn = A_cn f_cd, [6-74] f_cd = 0.67 β_n (f_cu/γ_c) - is 6-11-4-2 «تصميم العقد الأحادية» on ص.٦-١١٠, which is the page the code already names	6-11-4-2
+6-11-3-2-2-ج	printed-other	ص.٦-١٠٧ (PDF ٣٠٠)	6-11-3-4 (عنصر ج)	ص.٦-١٠٥ … ١٠٧ (PDF ٢٩٨–٣٠٠)	أ/ب/ج on ص.٦-١٠٥–١٠٦ are the parts of figure (٤٩-٦) - المشوري / الزجاجي / المروحي - not items of a clause. The β_s values the code takes from this address (1.00 / 0.70 / 0.60 / 0.40) are printed on ص.٦-١٠٧ under 6-11-3-4 item ج	6-11-3-4

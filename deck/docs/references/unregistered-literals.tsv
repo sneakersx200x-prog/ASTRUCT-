@@ -1,0 +1,19 @@
+# Literals in deck/lib that look like a clause and are not in tool/citations.txt.
+# The guard (test/engine/clause_literal_guard_test.dart) fails when a NEW one
+# appears, and fails when a row here no longer appears in the tree: the list
+# shrinks by hand, on purpose, when a row is registered or the literal is
+# replaced by kClauses. A row here is debt, not a verdict - it says the number
+# was typed into the code without a register entry, and nobody has read it.
+# address	occurrences	first_location
+2-2-2-1	1	deck/lib/engine/design/aggregate/aggregate_engine.dart:290
+4-2-2-5	5	deck/lib/engine/design/beam/corbel_engine.dart:214
+6-7-3-3	1	deck/lib/engine/design/foundation/combined_footing_rigidity.dart:127
+4-3-2-7-ب	3	deck/lib/engine/design/misc/water_section_engine.dart:110
+4-3-2-7	1	deck/lib/engine/design/misc/water_section_engine.dart:194
+7-5-3	4	deck/lib/engine/design/wind/wind_engine.dart:482
+7-6-6	1	deck/lib/engine/design/wind/wind_special.dart:384
+7-6-8	1	deck/lib/engine/design/wind/wind_special.dart:850
+7-6-10	2	deck/lib/engine/design/wind/wind_special.dart:1151
+7-6-11	1	deck/lib/engine/design/wind/wind_special.dart:1352
+٦-٥-٢-٢-١	1	deck/lib/guide_numbers.dart:41
+6-2-1-2-4	1	deck/lib/report/slab_report.dart:133
