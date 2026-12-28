@@ -39,7 +39,7 @@ void main() {
   test('a project with a slab can be drawn, and the set says so', () {
     final DxfReadiness ready = DxfSet.readiness(read);
     expect(ready.canExport, isTrue);
-    expect(ready.drawable, <String>['slab']);
+    expect(ready.ready, <String>["slab"]);
     // The three the report cannot read are named, not dropped: a set that
     // leaves a module out silently reads as a set that has no such module.
     expect(ready.absent.keys, containsAll(<String>['beams', 'columns', 'footings']));
@@ -50,7 +50,7 @@ void main() {
   test('a project with no slab draws nothing, and says which key is missing', () {
     final DxfReadiness ready = DxfSet.readiness(const ReportInputs());
     expect(ready.canExport, isFalse);
-    expect(ready.drawable, isEmpty);
+    expect(ready.ready, isEmpty);
     expect(ready.absent['slab'], isNotEmpty);
     expect(DxfSet.build(project: project, inputs: const ReportInputs()), isEmpty);
   });

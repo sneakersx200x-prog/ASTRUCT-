@@ -1,6 +1,7 @@
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
 import '../report/doc_l10n.dart';
+import '../report/readiness.dart';
 import '../report/report_action.dart' show ReportAction;
 import '../report/report_inputs.dart';
 import 'dxf_document.dart';
@@ -40,30 +41,12 @@ class DxfSheet {
       ReportAction.fileName(title, projectName, extension: 'dxf');
 }
 
-/// What the DXF set can draw from a project, and why it cannot draw the rest.
+/// What the DXF set can draw, in the one shape the PDF set answers in too.
 ///
-/// The same shape the PDF set's index prints: a module the set cannot read is
-/// named with the reason, and not dropped. A set that silently leaves the column
-/// out reads as a set that has no column, and a disabled button with no sentence
-/// beside it reads as a button that is broken.
-class DxfReadiness {
-  const DxfReadiness({required this.drawable, required this.absent});
-
-  /// The modules this set can draw, in the order the drawings are written.
-  final List<String> drawable;
-
-  /// Module to the reason it is not drawn, in the sheet's words.
-  final Map<String, String> absent;
-
-  /// Whether the export button has anything to do.
-  bool get canExport => drawable.isNotEmpty;
-
-  /// Every reason on one line, for a screen that has one line to print.
-  String get why => absent.entries
-      .where((MapEntry<String, String> e) => e.value.isNotEmpty)
-      .map((MapEntry<String, String> e) => '${e.key}: ${e.value}')
-      .join(' · ');
-}
+/// The name is kept because the drawings' callers ask the drawings' question;
+/// the answer is [DocumentReadiness], read from the same [ReportInputs] the
+/// report reads, so the two documents cannot disagree about the project.
+typedef DxfReadiness = DocumentReadiness;
 
 /// The set of shop drawings a project makes, as DXF.
 ///
@@ -75,42 +58,12 @@ class DxfReadiness {
 class DxfSet {
   const DxfSet._();
 
-  /// The modules a complete set would carry. Named here so readiness can say
-  /// "not drawn" about each one instead of saying nothing.
-  static const List<String> modules = <String>['slab', 'beams', 'columns', 'footings'];
-
   /// What this project can be drawn as, before anything is built.
   ///
-  /// Read on its own, without building a document: a screen asks this to decide
-  /// whether the button is live, and a button that builds a drawing to find out
-  /// whether it can build one is a button that is slow and still wrong.
-  static DxfReadiness readiness(ReportInputs read, {String lang = 'en'}) {
-    final List<String> drawable = <String>[];
-    final Map<String, String> absent = <String, String>{};
-    for (final String m in modules) {
-      if (m == 'slab') {
-        if (read.slab != null && read.panel != null) {
-          drawable.add(m);
-          continue;
-        }
-        // The PDF set's own words for the slab: one reader, one reason. When
-        // the report has no sentence for it the slab is simply not computed,
-        // which is what the index prints too.
-        final String reason = read.absent['slab'] ?? '';
-        absent[m] = reason.isEmpty ? docTr(lang, 'not computed') : reason;
-        continue;
-      }
-      // The other three are not read from the project yet - by the report or by
-      // this set - so there is nothing to draw and the line says which module
-      // and why, not "error".
-      absent[m] = docTrf(
-        lang,
-        'the report does not read the {0} from the project yet',
-        <String>[docTr(lang, _moduleTitle(m))],
-      );
-    }
-    return DxfReadiness(drawable: drawable, absent: absent);
-  }
+  /// The same answer the PDF set gets, from the same reading of the project: a
+  /// module the report cannot read is a module the drawings cannot draw.
+  static DxfReadiness readiness(ReportInputs read, {String lang = 'en'}) =>
+      DocumentReadiness.of(read, lang: lang);
 
   /// The drawings, from the project and from nothing else.
   ///
@@ -145,14 +98,6 @@ class DxfSet {
     return out;
   }
 
-  /// The index line's name for a module, the same words the PDF set uses.
-  static String _moduleTitle(String module) => switch (module) {
-        'slab' => 'Slab',
-        'beams' => 'Beam',
-        'columns' => 'Column',
-        'footings' => 'Footing',
-        _ => module,
-      };
 }
 
 /// A slab the project holds but that no panel can be designed from is not a

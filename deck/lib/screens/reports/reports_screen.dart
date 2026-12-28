@@ -1,0 +1,355 @@
+// The reports page: the one place that makes the project's documents.
+//
+// The tree had every writer and no button: `ReportSet` could build a report and
+// `DxfSet` could build the drawings, and no screen called either, so the app an
+// engineer holds made no file at all. This page is the caller.
+//
+// Every card prints its state before it is pressed. A button that is grey with
+// nothing beside it is a button the reader takes for a fault in the app; a
+// button that says "the project holds no slab, and here is the key that is
+// missing" is a button he can fix. The state comes from the same readiness the
+// documents are built from, so the sentence on the card and the file that comes
+// out cannot disagree.
+import 'package:flutter/material.dart';
+
+import '../../dxf/dxf_set.dart';
+import '../../engine/input/project/project.dart';
+import '../../report/readiness.dart';
+import '../../report/report_action.dart';
+import '../../report/report_inputs.dart';
+import '../../report/report_set.dart';
+import '../../state/app_state.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/section_card.dart';
+
+class ReportsScreen extends StatefulWidget {
+  const ReportsScreen({Key? key}) : super(key: key);
+
+  @override
+  State<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends State<ReportsScreen> {
+  /// Which export is running, or null. One at a time: two share sheets at once
+  /// is one file the engineer never sees.
+  String? _busy;
+
+  /// What came of the last export, in the platform's own words when it failed.
+  String? _said;
+  bool _failed = false;
+
+  String _lang(BuildContext context) => context.app.isAr ? 'ar' : 'en';
+
+  Future<void> _save(
+    String member,
+    String projectName,
+    Future<List<int>> Function() build,
+    bool share,
+  ) async {
+    final ReportSaved saved = await ReportAction.save(
+      fileName: ReportAction.fileName(member, projectName),
+      build: build,
+      share: share,
+    );
+    if (!mounted) return;
+    setState(() {
+      _said = saved.toString();
+      _failed = false;
+    });
+  }
+
+  Future<void> _exportPdf(Project project) async {
+    final String lang = _lang(context);
+    final String name = context.tr('Design report', 'تقرير التصميم');
+    setState(() {
+      _busy = 'pdf';
+      _said = null;
+    });
+    try {
+      await _save(
+        name,
+        project.name,
+        () => ReportSet.build(project: project, lang: lang),
+        true,
+      );
+    } on ReportFailure catch (e) {
+      // The failure's own words: a report that did not come out is a thing he
+      // will try again, and the second attempt is only better if the first said
+      // where it stopped.
+      if (mounted) setState(() => _said = e.toString());
+      if (mounted) setState(() => _failed = true);
+    } catch (e) {
+      if (mounted) setState(() => _said = '$e');
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _exportDxf(Project project) async {
+    final String lang = _lang(context);
+    setState(() {
+      _busy = 'dxf';
+      _said = null;
+    });
+    try {
+      final List<DxfSheet> sheets = DxfSet.build(project: project, lang: lang);
+      if (sheets.isEmpty) {
+        // The readiness said there was something to draw, so an empty set here
+        // is a defect and not a state: say it rather than writing no file.
+        throw ReportFailure(
+          context.tr('building the drawings', 'بناء الرسومات'),
+          '(none)',
+          context.tr(
+            'the readiness said the set had drawings and it built none',
+            'الجاهزية قالت إن فيه رسومات والطقم طلع فاضي',
+          ),
+        );
+      }
+      for (int i = 0; i < sheets.length; i++) {
+        final DxfSheet sheet = sheets[i];
+        await _save(
+          sheet.title,
+          project.name,
+          () async => sheet.dxf.codeUnits,
+          // The first file opens the share sheet; the rest are written beside
+          // it, because a share sheet per drawing is a screen the engineer has
+          // to dismiss once per sheet.
+          i == 0,
+        );
+      }
+    } on ReportFailure catch (e) {
+      if (mounted) setState(() => _said = e.toString());
+      if (mounted) setState(() => _failed = true);
+    } catch (e) {
+      if (mounted) setState(() => _said = '$e');
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final Project? project = app.project;
+    final String lang = app.isAr ? 'ar' : 'en';
+    final ReportInputs read =
+        project == null ? const ReportInputs() : ReportInputs.of(project);
+    // One readiness for both documents: they carry the same members from the
+    // same reading of the project.
+    final DocumentReadiness ready = ReportSet.readiness(read, lang: lang);
+    final bool hasProject = project != null;
+
+    return Material(
+      type: MaterialType.transparency,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        children: <Widget>[
+          Text(
+            context.tr('Reports', 'التقارير'),
+            style: ts(context, size: 22, weight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            hasProject
+                ? project.name
+                : context.tr('No project is open', 'مفيش مشروع مفتوح'),
+            style: ts(context, size: 13, color: t.muted),
+          ),
+          const SizedBox(height: 16),
+          if (_said != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                _said!,
+                key: const Key('reports-said'),
+                style: ts(
+                  context,
+                  size: 12,
+                  color: _failed ? t.rose : t.muted,
+                ),
+              ),
+            ),
+          SectionCard(
+            title: context.tr('Project report', 'تقرير المشروع'),
+            subtitle: context.tr(
+              'One PDF: the cover, the index, and a sheet for every element the '
+              'project can supply',
+              'PDF واحد: الغلاف والفهرس وورقة لكل عنصر المشروع بيديه',
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _State(
+                  ready: ready,
+                  enabled: hasProject && ready.canExport,
+                  nothing: context.tr(
+                    'Open a project and compute an element, and the report is '
+                    'made from its own numbers',
+                    'افتح مشروع واحسب عنصر، والتقرير يتعمل من أرقامه هو',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  key: const Key('export-pdf'),
+                  onPressed: hasProject && ready.canExport && _busy == null
+                      ? () => _exportPdf(project)
+                      : null,
+                  icon: _busy == 'pdf'
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: Text(context.tr('Export the report', 'تصدير التقرير')),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            title: context.tr('Shop drawings', 'الرسومات التنفيذية'),
+            subtitle: context.tr(
+              'One DXF per element, drawn from the same numbers the report '
+              'prints',
+              'DXF لكل عنصر، مرسوم من نفس الأرقام اللي التقرير بيطبعها',
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _State(
+                  ready: ready,
+                  enabled: hasProject && ready.canExport,
+                  nothing: context.tr(
+                    'Open a project and compute an element, and its drawing is '
+                    'made from its own numbers',
+                    'افتح مشروع واحسب عنصر، ورسمته تتعمل من أرقامه هو',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  key: const Key('export-dxf'),
+                  onPressed: hasProject && ready.canExport && _busy == null
+                      ? () => _exportDxf(project)
+                      : null,
+                  icon: _busy == 'dxf'
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.architecture_outlined, size: 18),
+                  label: Text(context.tr('Export the drawings', 'تصدير الرسومات')),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            title: context.tr('3D view', 'الرسم ثلاثي الأبعاد'),
+            subtitle: context.tr(
+              'The building as the model holds it, on the model screen',
+              'المبنى زي ما الموديل شايله، في شاشة الموديل',
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // The reason is on the card and not only in the disabled button:
+                // a grey button with nothing beside it reads as a fault.
+                Text(
+                  context.tr(
+                    'A file export for the 3D view is not built yet. The screen '
+                    'draws it; nothing writes it out, and no file is made until '
+                    'that path exists.',
+                    'تصدير ملف للرسم ثلاثي الأبعاد لسه مش مبني. الشاشة بترسمه، '
+                    'ومفيش حاجة بتكتبه في ملف، ومفيش ملف بيتعمل قبل ما المسار ده '
+                    'يتعمل.',
+                  ),
+                  key: const Key('export-3d-why'),
+                  style: ts(context, size: 12, color: t.muted),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  key: const Key('export-3d'),
+                  onPressed: null,
+                  icon: const Icon(Icons.view_in_ar_outlined, size: 18),
+                  label: Text(context.tr('Export the 3D view', 'تصدير الرسم 3D')),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a card says before it is pressed: what the document will carry, and the
+/// keys it is waiting for.
+class _State extends StatelessWidget {
+  const _State({
+    required this.ready,
+    required this.enabled,
+    required this.nothing,
+  });
+
+  final DocumentReadiness ready;
+  final bool enabled;
+  final String nothing;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final List<String> lines = <String>[];
+    if (enabled) {
+      for (final String module in ready.ready) {
+        lines.add(
+          context.app.isAr
+              ? 'بيشيل: ${_moduleArabic(module)}'
+              : 'Carries: ${DocumentReadiness.moduleTitle(module)}',
+        );
+      }
+      for (final MapEntry<String, String> e in ready.absent.entries) {
+        if (e.value.isEmpty) continue;
+        lines.add(e.value);
+      }
+    } else {
+      lines.add(nothing);
+      for (final MapEntry<String, String> e in ready.absent.entries) {
+        if (e.value.isEmpty) continue;
+        lines.add(e.value);
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final String line in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(
+              line,
+              style: ts(
+                context,
+                size: 12,
+                color: enabled ? t.muted : t.faint,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The module's name in Arabic, for the line that says what the document
+  /// carries. The dictionary's own words, not a second spelling.
+  static String _moduleArabic(String module) => switch (module) {
+        'slab' => 'بلاطة',
+        'beams' => 'كمرة',
+        'columns' => 'عمود',
+        'footings' => 'قاعدة',
+        _ => module,
+      };
+}

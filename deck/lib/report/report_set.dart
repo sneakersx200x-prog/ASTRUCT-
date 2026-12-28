@@ -6,6 +6,7 @@ import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
+import 'readiness.dart';
 import 'report_inputs.dart';
 import 'scope_page.dart';
 import 'set_report.dart';
@@ -23,6 +24,14 @@ import 'set_report.dart';
 /// second button with its own idea of what the project contains.
 class ReportSet {
   const ReportSet._();
+
+  /// What the set can carry for a project, before any page is built.
+  ///
+  /// The same answer the drawings get, from the same [ReportInputs]: a module
+  /// the report cannot read is a module neither document carries, and a screen
+  /// asks this before it offers the button instead of pressing it to find out.
+  static DocumentReadiness readiness(ReportInputs read, {String lang = 'en'}) =>
+      DocumentReadiness.of(read, lang: lang);
 
   /// The set a project makes, as a PDF.
   static Future<Uint8List> build({
