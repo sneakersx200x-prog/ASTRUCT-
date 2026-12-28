@@ -42,6 +42,11 @@ Widget? screenFor(String navId) => switch (navId) {
   // instead of the placeholder it used to open.
   'beams' => const BeamsScreen(),
   'projects' => const ProjectsScreen(),
+  // Creating a project is the Projects page's own action, and the dashboard's
+  // old-tree row for it said "not in this build" while the page two rows above
+  // it was connected. A row that contradicts its neighbour is worse than no row:
+  // the feature is here, and the id that names it opens it.
+  'new_project' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
   // says 'slabs'. One screen, both ids, because a reader arriving from either
