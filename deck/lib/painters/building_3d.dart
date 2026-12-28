@@ -868,7 +868,10 @@ class Building3DPainter extends CustomPainter {
           }
         : switch (kind) {
             'column' => 0.46,
-            'beam' => 0.34,
+            // At 0.34 the beam's own faces came out the page's black, so the
+            // two lit edges read as two thin members and the member between
+            // them read as a gap. A beam face has to be concrete, not ground.
+            'beam' => 0.44,
             // The plate is the one face a dark page swallows: at 0 it was the
             // body tone itself, a third of the way off the background, and a
             // floor read as a hole. It keeps the lowest pull of the kinds - a

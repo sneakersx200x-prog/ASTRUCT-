@@ -16,6 +16,8 @@ import 'package:flutter/services.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
+import '../../engine/design/model/footings_for_3d.dart';
+import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -73,6 +75,28 @@ class _FootingsScreenState extends State<FootingsScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// True once the fields have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The numbers are the project's, not this screen's: the 3D and the sheets
+    // size the pads on the same six values, and a screen that held them in a
+    // controller alone handed nothing on. A field the project has not got is
+    // left on the field's own start, which is either null (his to enter) or the
+    // table value the app states.
+    if (_loaded) return;
+    _loaded = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    for (int i = 0; i < kFootingFields.length; i++) {
+      final FootingField f = kFootingFields[i];
+      final double? v = p.maybeNumber(kFootingsModule, f.key);
+      if (v != null) _c[i].text = _text(v);
+    }
   }
 
   double? _value(int i) =>
@@ -221,7 +245,15 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ],
               style: ts(context, size: 14, weight: FontWeight.w600),
               decoration: const InputDecoration(isDense: true),
-              onChanged: (String _) => setState(() {}),
+              onChanged: (String text) {
+                // Written into the project as it is typed, so the pad the 3D
+                // draws is the pad this screen designed. An emptied field is
+                // cleared, not set to zero.
+                final double? v =
+                    double.tryParse(text.trim().replaceAll(',', '.'));
+                context.app.writeValue(kFootingsModule, f.key, v);
+                setState(() {});
+              },
             ),
           ),
           const SizedBox(width: 6),

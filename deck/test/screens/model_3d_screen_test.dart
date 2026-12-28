@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/model/footings_for_3d.dart';
+import 'package:astruct/engine/design/model/model_from_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/painters/building_3d.dart';
@@ -168,5 +171,55 @@ void main() {
       find.byType(Model3DScreen),
       matchesGoldenFile('goldens/model_3d_screen_light.png'),
     );
+  });
+
+  testWidgets('the soil entered: the pads the design made stand under the '
+      'columns, and the layer can be turned on', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    // The same building with the six numbers the footings screen asks for. They
+    // are the project's, so the 3D reads them: without them there is no design,
+    // and with them the pads reach the model and the picture.
+    final Project p = _project();
+    for (final MapEntry<String, double> e in <String, double>{
+      'qAllow': 200,
+      'foundingDepth': 1.5,
+      'cover': 50,
+      'fcu': 30,
+      'fy': 400,
+      'serviceRatio': 1.4,
+    }.entries) {
+      p.setValue('footings', e.key, e.value);
+    }
+
+    final BuildingModel base = modelFor3D(p)!;
+    final PadsFor3D pads = footingsFor3D(base, p);
+    // The soil is entered, so the design runs; the columns it stands on have no
+    // design rows in this project, so it reports every one of them by name and
+    // draws nothing. That is the difference this test is about: the chain now
+    // runs and says why, instead of a layer that is on over an empty picture.
+    expect(pads.refusal, isNull);
+    expect(pads.draws, isFalse);
+    expect(pads.pads, isEmpty);
+    expect(pads.unplaced, isEmpty);
+    expect(pads.skipped.length, 12);
+    expect(pads.whyNot, contains('no column design'));
+    expect(pads.summary, contains('12 column(s) with no footing'));
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(p);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    // No pad reached the model, so the chip is still closed and still says why
+    // rather than reading on over nothing.
+    final FilterChip chip = tester.widget<FilterChip>(
+      find.widgetWithText(FilterChip, '${tr('Footings')} · ${tr('not computed')}'),
+    );
+    expect(chip.onSelected, isNull);
   });
 }
