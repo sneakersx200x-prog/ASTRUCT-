@@ -567,14 +567,28 @@ class PileCapDxf {
     // a plate whose title block says 1:20. A plate states one scale, in the
     // title block and under each view; a note that states another is a note
     // that contradicts the sheet it is printed on.
-    row(language.say(
-        'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)', [
-      '${design.barsX}',
-      _whole(design.i.bottomBarMm),
-      _whole(along.pitchMm),
-      '${_drawn(along.positions, along.drawnEvery).length}',
-      '${design.barsX}',
-    ]));
+    // The count of drawn bars is a parenthesis only when fewer are drawn than
+    // designed: '(47 of 47 bars drawn for clarity)' says both that every bar is
+    // there and that some were left out, and a fixer counts the ones he sees.
+    final drawnBars = _drawn(along.positions, along.drawnEvery).length;
+    // The line says what is drawn, not what was designed: "47 of 47 drawn for
+    // clarity" reads as a drawing that shows all of them when it shows seven.
+    // The clause is printed only when the count is short, and it is the
+    // dictionary's clause, not one this file writes.
+    row(drawnBars < design.barsX
+        ? language.say('BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)',
+            [
+              '${design.barsX}',
+              _whole(design.i.bottomBarMm),
+              _whole(along.pitchMm),
+              '$drawnBars',
+              '${design.barsX}',
+            ])
+        : language.say('BARS: {0} Ø{1} @ {2}', [
+            '${design.barsX}',
+            _whole(design.i.bottomBarMm),
+            _whole(along.pitchMm),
+          ]));
     row(language.say('As provided = {0} mm2/m', [_whole(design.asPerMetre)]));
     // The cover is on the sheet because it is what the mat is set from, and a
     // cap drawn without it is a cap whose steel has no stated depth.

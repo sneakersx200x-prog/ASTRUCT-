@@ -1884,6 +1884,7 @@ const Map<String, String> _ar = {
   'Ø{0} PILES': 'خوازيق Ø{0}',
   'PILE Ø{0} - length per the pile schedule':
       'خازوق Ø{0} — الطول من جدول الخوازيق',
+  'BARS: {0} Ø{1} @ {2}': 'الأسياخ: {0} Ø{1} كل {2}',
   'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)':
       'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} سيخ مرسوم للوضوح)',
   'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',

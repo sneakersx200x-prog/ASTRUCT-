@@ -216,7 +216,10 @@ List<String> sheetProblems(
       bool inside(double x, double y) =>
           x > box.l && x < box.r && y > box.b && y < box.t;
       if (inside(ln.x1, ln.y1) || inside(ln.x2, ln.y2)) continue;
-      if (ln.layer == 'DIMS') continue;
+      // A dimension's own lines are the block the number belongs to: the
+      // guard is here to catch a figure crossed by the drawing, and the
+      // writers name this layer in lower case.
+      if (ln.layer.toUpperCase() == 'DIMS') continue;
       if (crossesLine(ln, box)) {
         problems.add(
           '$name: "${t.text}" at (${t.x.round()},${t.y.round()}) '
