@@ -20,6 +20,7 @@ import 'package:astruct/painters/column_section_geometry.dart';
 import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/column_report.dart';
+import 'package:astruct/report/report_shell.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
 import '../support/pdf_streams.dart';
@@ -385,5 +386,48 @@ void main() {
     expect(lineOperators(bytes), greaterThan(50),
         reason: 'the concrete, the tie, the bars and the dimensions are paths');
     outputFile('column-sheet-sample.pdf').writeAsBytesSync(bytes);
+  });
+
+  test('the sheet is set in one language, and a label carries one half', () async {
+    // The engine's labels are bilingual for the card ('داخلي | interior'). On
+    // paper the Latin half sat inside an Arabic run, the strip gave the run an
+    // Arabic direction, and the writer embedded it right to left: the sheet
+    // printed `roiretni`, which reads as a number and a word that is not a
+    // word. The sheet takes its half of the label; the card keeps both.
+    final RegExp arabic = RegExp(r'[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]');
+
+    ReportShell.paper.clear();
+    await ColumnSheet.pdf(
+      lang: 'ar',
+      project: Project(name: 'Nile building'),
+      group: group,
+      coverMm: config.coverMm,
+    );
+    final List<String> ar = List<String>.of(ReportShell.paper);
+    expect(ar, isNotEmpty);
+    // A bilingual label never reaches the paper whole, and neither half of it
+    // is printed in the other language.
+    expect(ar.where((s) => s.contains('|')), isEmpty,
+        reason: 'a two-language label was printed as one run');
+    for (final String half in <String>['interior', 'edge', 'corner']) {
+      expect(ar.where((s) => s.contains(half)), isEmpty,
+          reason: 'the Arabic sheet takes the Arabic half of $half');
+    }
+    expect(ar.where((s) => arabic.hasMatch(s)), isNotEmpty,
+        reason: 'the Arabic sheet is set in Arabic');
+
+    ReportShell.paper.clear();
+    await ColumnSheet.pdf(
+      lang: 'en',
+      project: Project(name: 'Nile building'),
+      group: group,
+      coverMm: config.coverMm,
+    );
+    final List<String> en = List<String>.of(ReportShell.paper);
+    expect(en.where((s) => s.contains('interior')), isNotEmpty,
+        reason: 'the English sheet takes the Latin half');
+    expect(en.where((s) => arabic.hasMatch(s)), isEmpty,
+        reason: 'the English sheet carries no Arabic');
+    ReportShell.paper.clear();
   });
 }

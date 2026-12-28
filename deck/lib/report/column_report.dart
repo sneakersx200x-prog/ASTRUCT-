@@ -242,6 +242,22 @@ class ColumnSheet {
               'section to draw. Enter the section on the card and print again.'
           : null;
 
+  /// One language out of an engine label that carries two.
+  ///
+  /// The card shows both halves ('داخلي | interior'), and a sheet is set in
+  /// one language. Printed whole, the Latin half sits inside an Arabic run and
+  /// the writer embeds it right to left: the sheet said `roiretni` for
+  /// `interior`, which reads as a number followed by a word that is not a word.
+  /// The sheet takes its own half and the card keeps both.
+  static String _inSheetLanguage(String lang, String label) {
+    final List<String> halves = label.split('|');
+    if (halves.length != 2) return label;
+    final String first = halves[0].trim();
+    final String second = halves[1].trim();
+    final bool firstIsArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(first);
+    return firstIsArabic == DocLang.isArabic(lang) ? first : second;
+  }
+
   /// The page, from the shell every sheet shares.
   static pw.Page page({
     required ReportFonts f,
@@ -272,7 +288,7 @@ class ColumnSheet {
         ),
         ('Group', '${group.code} · ${group.groupHeightM.toStringAsFixed(2)} m'),
         ('Cover', '${docNumber(lang, coverMm.toStringAsFixed(0))} mm'),
-        ('Position', group.type.label),
+        ('Position', _inSheetLanguage(lang, group.type.label)),
         ('Bars', '${group.barCount} Ø${group.barDiaMm.round()}'),
       ],
       drawing: (double height) => pw.Center(

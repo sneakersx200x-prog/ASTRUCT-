@@ -292,6 +292,17 @@ const Map<String, String> docAr = {
   'Concrete stress  q': 'إجهاد الخرسانة  q',
   'Stirrups': 'الكانات',
   'Section': 'القطاع',
+  'Position': 'الوضع',
+  'AXIAL': 'محوري',
+  'BENDING AND SLENDERNESS': 'الانحناء والنحافة',
+  'ECP 203-2025 · reinforced concrete column · one group':
+      'ECP 203-2025 · عمود خرسانة مسلحة · مجموعة واحدة',
+  'ECP 203-2025 · circular reinforced concrete column':
+      'ECP 203-2025 · عمود خرسانة مسلحة دائري',
+  'ECP 203-2025 · reinforced concrete beam · one line':
+      'ECP 203-2025 · كمرة خرسانة مسلحة · خط واحد',
+  'ECP 203-2025 · isolated footing · one pad':
+      'ECP 203-2025 · قاعدة منفصلة · لباد واحدة',
   'FLEXURE': 'الانحناء',
   'SHEAR': 'القص',
   "the span's own moment": 'عزم البحر نفسه',
