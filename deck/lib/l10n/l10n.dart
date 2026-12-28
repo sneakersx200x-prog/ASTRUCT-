@@ -5250,6 +5250,38 @@ const Map<String, String> _ar = {
   'the footings need {0} m between their centres': 'القواعد محتاجة {0} م بين محاورها',
   'The ground slope is not entered, so no level is stated: the columns carry no base offset and the plot has no fall. This is not flat ground - it is ground nobody described. Enter 0 if the ground is level.': 'ميل الأرض مش متكتب، فمفيش منسوب بيتقال: الأعمدة مش شايلة أي فرق في القاعدة والأرض مفيهاش هبوط. دي مش أرض مستوية — دي أرض محدش وصفها. اكتب 0 لو الأرض مستوية.',
   'The column spacing you set is not a length.': 'المسافة اللي كتبتها بين الأعمدة مش طول.',
+  // The concrete mix page: the block's own labels are in MixInputs.keyLabels
+  // and are keys already; these are the page's headings, the design's rows and
+  // the engine's five notes.
+  'CONCRETE MIX': 'الخلطة الخرسانية',
+  'the block a cubic metre is made from': 'البلوكة اللي المتر المكعب بيتعمل منها',
+  'THE MIX': 'الخلطة',
+  'the mix these numbers make, per cubic metre': 'الخلطة اللي الأرقام دي بتطلعها، لكل متر مكعب',
+  'the mix is not computed until these are entered': 'الخلطة مش محسوبة قبل ما دول يتكتبوا',
+  'the engine refused these inputs': 'المحرك رفض المدخلات دي',
+  'the mean strength': 'متوسط المقاومة',
+  'w/c from the strength': 'مياه/أسمنت من المقاومة',
+  'w/c used': 'مياه/أسمنت المستخدمة',
+  'held to the durability ceiling': 'متمسكة بسقف الدوام',
+  'water': 'المياه',
+  'cement': 'الأسمنت',
+  'admixture': 'الإضافات',
+  'aggregate by volume': 'الركام بالحجم',
+  'sand': 'الرمل',
+  'gravel': 'الزلط',
+  'the density': 'الكثافة',
+  'bags per cubic metre': 'شكاير في المتر المكعب',
+  'sand, loose volume': 'الرمل، حجم مفكك',
+  'gravel, loose volume': 'الزلط، حجم مفكك',
+  'nothing to note': 'مفيش ملاحظة',
+  'w/c held to the durability ceiling': 'نسبة المياه للأسمنت متمسكة بسقف الدوام',
+  'cement held to the minimum': 'الأسمنت متمسك بالحد الأدنى',
+  'cement above 450 kg/m3': 'الأسمنت فوق 450 كجم/م‎³',
+  'aggregate volume small': 'حجم الركام صغير',
+  'aggregate volume large': 'حجم الركام كبير',
+  'sand percentage must be between 0 and 100': 'نسبة الرمل لازم تكون بين 0 و100',
+  'max w/c must be positive': 'أقصى نسبة مياه/أسمنت لازم تكون موجبة',
+  'fcu must be positive': 'fcu لازم يكون موجب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -5347,6 +5379,7 @@ const Map<String, String> _units = {
   'cm': 'سم',
   'm': 'م',
   'kg': 'كجم',
+  'kg/m3': 'كجم/م‎³',
   'ton': 'طن',
   // A squared unit is a letter and a sign: the sign is a European Number and
   // is pulled onto the letter beside it without the mark, so «م²» prints as a

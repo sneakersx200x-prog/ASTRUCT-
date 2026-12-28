@@ -9,6 +9,7 @@ import '../screens/frame/portal_frame_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/loads/loads_screen.dart';
 import '../screens/layout/layout_screen.dart';
+import '../screens/mix/mix_screen.dart';
 import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
@@ -61,6 +62,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // suggests out. The engine has placed grids since it was written and no page
   // asked it; the row that names it opened the placeholder until now.
   'layout' => const LayoutScreen(),
+  // The concrete mix: the fifteen numbers the project holds and the cubic metre
+  // they make. Nothing in this build wrote that block, so the row opened a page
+  // with no mix and no way to enter one.
+  'mix' => const MixScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
   // says 'slabs'. One screen, both ids, because a reader arriving from either
   // is asking the same question.
