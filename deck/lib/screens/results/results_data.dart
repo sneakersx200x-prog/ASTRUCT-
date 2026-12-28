@@ -144,6 +144,7 @@ class ResultsData {
     this.board,
     this.rows = const <ConcreteRow>[],
     this.billReason,
+    this.materials,
   });
 
   /// Null when no project is open: the page then says so instead of naming one.
@@ -185,6 +186,11 @@ class ResultsData {
   /// Why the table has no rows, when it has none: a bill with no member is not
   /// a bill of zero.
   final String? billReason;
+
+  /// The material takeoff the four material cards read, kept on the object so a
+  /// second section of the page (the snapshot the drawings read) is the same
+  /// takeoff and not a second one.
+  final ProjectMaterials? materials;
 
   bool get hasProject => projectName != null;
 
@@ -314,6 +320,7 @@ class ResultsData {
       board: board,
       rows: rows,
       billReason: billReason ?? noGrades,
+      materials: materials,
     );
   }
 

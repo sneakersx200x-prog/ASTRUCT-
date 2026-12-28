@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
+import '../../data/results_snapshot.dart';
 import '../../data/models.dart';
 import '../../painters/range_bar_painter.dart';
 import '../../state/app_state.dart';
@@ -19,7 +19,17 @@ class IndicatorsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Widget> rows = <Widget>[
-      for (final Indicator ind in Sample.indicators) _IndicatorRow(ind: ind),
+      if (ResultsSnapshot.current.indicators.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            context.tr(
+              'the engine does not produce these indicators, so none is printed',
+              'المحرك مابيطلّعش المؤشرات دي، فمفيش حاجة بتتطبع',
+            ),
+          ),
+        ),
+      for (final Indicator ind in ResultsSnapshot.current.indicators) _IndicatorRow(ind: ind),
     ];
 
     final Widget body;

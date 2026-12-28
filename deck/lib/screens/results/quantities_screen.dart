@@ -1,33 +1,32 @@
 import 'package:flutter/material.dart';
 
-import 'package:astruct/l10n/l10n.dart';
+import '../../data/results_snapshot.dart';
+import '../../data/models.dart';
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/quantities/concrete_quantities.dart';
+import '../../engine/design/quantities/project_materials.dart';
+import '../../data/models.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
-import '../../engine/design/model/building_model.dart';
-import '../../engine/design/quantities/concrete_quantities.dart';
+import '../../widgets/kpi_card.dart';
+import '../dashboard/checks_card.dart';
+import '../dashboard/donut_card.dart';
+import '../dashboard/elevation_card.dart';
+import '../dashboard/indicators_card.dart';
+import '../dashboard/plan_card.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
 import '../../widgets/concrete_bill_table.dart';
-import '../../painters/donut_painter.dart';
-import '../../painters/elevation_painter.dart';
-import '../../widgets/plan_drawing.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'bill_lines.dart';
 import 'results_data.dart';
 
-/// The results board: the six quantity cards, then the ten families, then the
-/// concrete member by member, then the structural plan.
-///
-/// It is a page of its own (`'boq'` in `screenFor`), not the dashboard: the
-/// dashboard is the app's screen list, and a page that opens from a nav row
-/// has to be the row's own page.
-///
-/// Every figure on this page comes from the open project's own engines - the
-/// bill of quantities and the material takeoff - and a figure that did not
-/// answer prints «مش محسوب» with the input it is waiting for. The page used to
-/// print `Sample` numbers under a project name nobody had opened; a reader
-/// could not tell his building from the demo's, which is why the page reads
-/// nothing that is not his.
+enum _Mode { wide, medium, narrow }
+
+/// Project dashboard. Layout adapts to the width of the content area:
+/// wide (>= 1100) fixed-height rows, medium (>= 860) two rows + stacked tables,
+/// narrow everything stacked.
 class QuantitiesScreen extends StatefulWidget {
   const QuantitiesScreen({Key? key}) : super(key: key);
 
@@ -39,16 +38,14 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
   ResultsData? _data;
   int? _key;
 
-  /// The page's numbers, read once per set of values.
-  ///
-  /// The column design solves every beam line and the footings design runs the
-  /// whole chain, so a rebuild - a theme, a language, a scroll - must not pay
-  /// them again. A value written into the project bumps `valueRevision`, and
-  /// that is the key: the page follows an input the moment it changes.
+  /// The board's numbers, read once per set of values: the column design solves
+  /// every beam line and the footings design runs the whole chain, so a rebuild
+  /// - a theme, a language, a scroll - must not pay them again.
   ResultsData _dataFor(AppState app) {
     final int key = Object.hash(app.revision.value, app.valueRevision.value);
     if (_data == null || _key != key) {
       _data = ResultsData.read(app);
+      _fillSnapshot(app, _data!);
       _key = key;
     }
     return _data!;
@@ -57,100 +54,299 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
   @override
   Widget build(BuildContext context) {
     final AppState app = context.app;
-    return ValueListenableBuilder<int>(
-      valueListenable: app.valueRevision,
-      builder: (BuildContext context, int _, Widget? __) {
-        final ResultsData data = _dataFor(app);
-        return LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints box) {
-            final double w = box.maxWidth;
-            final double padH = w >= 1100 ? 28 : (w >= 640 ? 20 : 16);
-            final double inner = w - padH * 2;
-            final int cols = inner >= 1100 ? 6 : (inner >= 860 ? 3 : (inner >= 600 ? 3 : 2));
-            final double gap = inner < 640 ? 12 : 18;
+    final ResultsData data = _dataFor(app);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final double w = box.maxWidth;
+        final double padH = w >= 1100 ? 28 : (w >= 640 ? 20 : 16);
+        final double inner = w - padH * 2;
+        final _Mode mode = inner >= 1100 ? _Mode.wide : (inner >= 860 ? _Mode.medium : _Mode.narrow);
+        final double gap = mode == _Mode.narrow && inner < 640 ? 12 : 18;
 
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(padH, inner < 640 ? 16 : 22, padH, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _Head(data: data, narrow: inner < 640),
-                  SizedBox(height: gap),
-                  _CardGrid(cards: data.cards, cols: cols, gap: gap),
-                  SizedBox(height: gap),
-                  _FamilyTable(
-                    rows: data.quantityFamilies,
-                    title: tr('Quantities'),
-                    narrow: inner < 640,
-                  ),
-                  SizedBox(height: gap),
-                  _FamilyTable(
-                    rows: data.checkFamilies,
-                    title: tr('Checks'),
-                    narrow: inner < 640,
-                  ),
-                  SizedBox(height: gap),
-                  _BillSection(
-                    board: data.board,
-                    rows: data.rows,
-                    reason: data.billReason,
-                    inner: inner,
-                  ),
-                  SizedBox(height: gap),
-                  // The structural plan, drawn by the app's own plan widget from
-                  // the model's geometry: the same lines, panels and column
-                  // dots the numbers above are computed from.
-                  _PlanSection(model: app.model, inner: inner),
-                  SizedBox(height: gap),
-                  // The elevation and the chart the old board carried, drawn by
-                  // this tree's own painters and fed by the project's model and
-                  // the bill it produced.
-                  _ElevationSection(model: app.model, inner: inner),
-                  SizedBox(height: gap),
-                  _ChartSection(board: data.board, inner: inner),
-                  const SizedBox(height: 18),
-                  const _Footer(),
-                ],
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(padH, inner < 640 ? 16 : 22, padH, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _TitleRow(narrow: mode == _Mode.narrow, wide: mode == _Mode.wide),
+              SizedBox(height: gap),
+              _kpiSection(context, mode, inner, gap),
+              SizedBox(height: gap),
+              _midSection(mode, inner, gap),
+              SizedBox(height: gap),
+              _bottomSection(mode, gap),
+              SizedBox(height: gap),
+              // The board itself: the families, then the concrete member by
+              // member. The five cards above are the drawings; these are the
+              // numbers they are drawn from.
+              _FamilyTable(
+                rows: data.quantityFamilies,
+                title: tr('Quantities'),
+                narrow: inner < 640,
               ),
-            );
-          },
+              SizedBox(height: gap),
+              _FamilyTable(
+                rows: data.checkFamilies,
+                title: tr('Checks'),
+                narrow: inner < 640,
+              ),
+              SizedBox(height: gap),
+              _BillSection(
+                board: data.board,
+                rows: data.rows,
+                reason: data.billReason,
+                inner: inner,
+              ),
+              const SizedBox(height: 18),
+              const _Footer(),
+            ],
+          ),
         );
       },
     );
   }
 }
 
-/// The page's head: the open project's name, its numbers, and what the bill
-/// could and could not measure.
-class _Head extends StatelessWidget {
-  const _Head({Key? key, required this.data, required this.narrow}) : super(key: key);
+// ---------------------------------------------------------------- sections
 
-  final ResultsData data;
+Widget _grid(List<Widget> items, int cols, double gap, double height) {
+  final List<Widget> rows = <Widget>[];
+  for (int i = 0; i < items.length; i += cols) {
+    final List<Widget> cells = <Widget>[];
+    for (int j = 0; j < cols; j++) {
+      if (j > 0) cells.add(SizedBox(width: gap));
+      final int idx = i + j;
+      cells.add(Expanded(child: idx < items.length ? items[idx] : const SizedBox.shrink()));
+    }
+    if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
+    rows.add(
+      SizedBox(
+        height: height,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
+      ),
+    );
+  }
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+}
+
+Widget _kpiSection(BuildContext context, _Mode mode, double inner, double gap) {
+  final List<Widget> k = _kpis(context);
+  if (mode == _Mode.wide) return _grid(k, 6, gap, 128);
+  if (mode == _Mode.medium) return _grid(k, 3, gap, 128);
+  if (inner >= 600) return _grid(k, 3, gap, 128);
+  return _grid(k, 2, gap, 124);
+}
+
+Widget _midSection(_Mode mode, double inner, double gap) {
+  if (mode == _Mode.wide) {
+    return SizedBox(
+      height: 344,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const Expanded(flex: 10, child: PlanCard()),
+          SizedBox(width: gap),
+          const Expanded(flex: 6, child: DonutCard()),
+          SizedBox(width: gap),
+          const Expanded(flex: 6, child: ElevationCard()),
+        ],
+      ),
+    );
+  }
+  if (mode == _Mode.medium) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: 344, child: PlanCard()),
+        SizedBox(height: gap),
+        SizedBox(
+          height: 344,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              const Expanded(child: DonutCard()),
+              SizedBox(width: gap),
+              const Expanded(child: ElevationCard()),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      PlanCard(fill: false, drawingHeight: inner < 640 ? 250 : 300),
+      SizedBox(height: gap),
+      const DonutCard(fill: false),
+      SizedBox(height: gap),
+      const ElevationCard(fill: false, drawingHeight: 290),
+    ],
+  );
+}
+
+Widget _bottomSection(_Mode mode, double gap) {
+  if (mode == _Mode.wide) {
+    return SizedBox(
+      height: 344,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const Expanded(flex: 14, child: ChecksCard()),
+          SizedBox(width: gap),
+          const Expanded(flex: 8, child: IndicatorsCard()),
+        ],
+      ),
+    );
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      const ChecksCard(fill: false),
+      SizedBox(height: gap),
+      const IndicatorsCard(fill: false),
+    ],
+  );
+}
+
+// -------------------------------------------------------------------- KPIs
+
+List<Widget> _kpis(BuildContext context) {
+  final AppTokens t = context.tokens;
+  final bool ar = context.isAr;
+  final ResultsSnapshot s = ResultsSnapshot.current;
+
+  List<double> vals(List<Slice> v) => v.map((Slice e) => e.value).toList();
+
+  // A figure the engine did not produce is the word, not a zero and not the
+  // sample the card used to print.
+  String figure(double? v, int d) =>
+      v == null ? context.tr('not computed', 'مش محسوب') : fmtNum(v, d);
+  String rate(double? v, int d, String en, String arText) => v == null
+      ? context.tr('the rate needs a figure the engine did not produce',
+          'النسبة محتاجة رقم المحرك مطلعوش')
+      : (ar ? arText : en).replaceAll('{0}', v.toStringAsFixed(d));
+
+  final double? gravelRatio = s.gravelM3 == null ||
+          s.sandByUse.isEmpty ||
+          s.sandByUse.first.value <= 0
+      ? null
+      : s.gravelM3! / s.sandByUse.first.value;
+  final int? extPct = s.bricksSplit.isEmpty || s.bricks == null || s.bricks == 0
+      ? null
+      : (s.bricksSplit.first.value / s.bricks! * 100).round();
+  final int? intPct = s.bricksSplit.isEmpty || s.bricks == null || s.bricks == 0
+      ? null
+      : (s.bricksSplit.last.value / s.bricks! * 100).round();
+
+  return <Widget>[
+    KpiCard(
+      color: t.concrete,
+      icon: Icons.view_in_ar_outlined,
+      label: ar ? 'الخرسانة المسلحة' : 'RC concrete',
+      value: figure(s.concreteM3, 1),
+      unit: ar ? 'م³' : 'm³',
+      sub: rate(s.concretePerM2, 3, '{0} m³ per built m²',
+          '{0} م³ لكل م² مبني'),
+      parts: vals(s.concreteByElement),
+    ),
+    KpiCard(
+      color: t.steel,
+      icon: Icons.grid_4x4,
+      label: ar ? 'حديد التسليح' : 'Reinforcing steel',
+      value: figure(s.steelT, 2),
+      unit: ar ? 'طن' : 't',
+      sub: s.steelPerM3 == null || s.steelPerM2 == null
+          ? context.tr('the rate needs a figure the engine did not produce',
+              'النسبة محتاجة رقم المحرك مطلعوش')
+          : (ar
+              ? '${s.steelPerM3!.toStringAsFixed(1)} كجم/م³ · ${s.steelPerM2!.toStringAsFixed(1)} كجم/م²'
+              : '${s.steelPerM3!.toStringAsFixed(1)} kg/m³ · ${s.steelPerM2!.toStringAsFixed(1)} kg/m²'),
+      parts: vals(s.steelByDiameter),
+    ),
+    KpiCard(
+      color: t.cement,
+      icon: Icons.inventory_2_outlined,
+      label: ar ? 'الأسمنت' : 'Cement',
+      value: figure(s.cementBags, 0),
+      unit: ar ? 'شيكارة' : 'bags',
+      sub: s.cementT == null
+          ? context.tr('not computed', 'مش محسوب')
+          : (ar
+              ? '${s.cementT!.toStringAsFixed(1)} طن · شيكارة 50 كجم'
+              : '${s.cementT!.toStringAsFixed(1)} t · 50 kg bags'),
+      parts: vals(s.cementByUse),
+    ),
+    KpiCard(
+      color: t.sand,
+      icon: Icons.terrain,
+      label: ar ? 'الرمل' : 'Sand',
+      value: figure(s.sandM3, 1),
+      unit: ar ? 'م³' : 'm³',
+      sub: s.sandByUse.isEmpty
+          ? context.tr('the engine does not split the sand by use',
+              'المحرك مابيقسّمش الرمل حسب الاستخدام')
+          : (ar
+              ? '${s.sandByUse.first.value.toStringAsFixed(1)} م³ للخرسانة'
+              : '${s.sandByUse.first.value.toStringAsFixed(1)} m³ in concrete'),
+      parts: vals(s.sandByUse),
+    ),
+    KpiCard(
+      color: t.gravel,
+      icon: Icons.scatter_plot,
+      label: ar ? 'الزلط / الدولوميت' : 'Gravel / dolomite',
+      value: figure(s.gravelM3, 1),
+      unit: ar ? 'م³' : 'm³',
+      sub: gravelRatio == null
+          ? context.tr('the ratio needs the sand split, which the engine does not produce',
+              'النسبة محتاجة تقسيم الرمل، والمحرك مابيطلّعهوش')
+          : (ar
+              ? 'رمل : زلط = 1 : ${gravelRatio.toStringAsFixed(2)}'
+              : 'Sand : gravel = 1 : ${gravelRatio.toStringAsFixed(2)}'),
+      parts: vals(s.aggregates),
+    ),
+    KpiCard(
+      color: t.bricks,
+      icon: Icons.view_module_outlined,
+      label: ar ? 'الطوب' : 'Bricks',
+      value: figure(s.bricks, 0),
+      unit: ar ? 'طوبة' : 'pcs',
+      sub: extPct == null || intPct == null
+          ? context.tr('the engine does not split the bricks by wall',
+              'المحرك مابيقسّمش الطوب حسب الحيطان')
+          : (ar ? '$extPct% خارجي · $intPct% قواطيع' : '$extPct% ext. · $intPct% int.'),
+      parts: vals(s.bricksSplit),
+    ),
+  ];
+}
+
+// -------------------------------------------------------------- title row
+
+class _TitleRow extends StatelessWidget {
+  const _TitleRow({Key? key, required this.narrow, required this.wide}) : super(key: key);
+
   final bool narrow;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    final bool ar = context.isAr;
+    final String size = '${ResultsSnapshot.current.planW.toStringAsFixed(0)} × ${ResultsSnapshot.current.planD.toStringAsFixed(0)}';
 
-    final Widget title = Column(
+    final Widget titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          tr('Results board'),
-          style: ts(
-            context,
-            size: narrow ? 22 : 26,
-            weight: FontWeight.w700,
-            spacing: context.isAr ? 0 : -0.5,
-            height: 1.15,
-          ),
+          context.tr('Dashboard', 'لوحة النتائج'),
+          style: ts(context, size: narrow ? 22 : 26, weight: FontWeight.w700, spacing: ar ? 0 : -0.5, height: 1.15),
         ),
         const SizedBox(height: 4),
         Text(
-          data.hasProject
-              ? '${data.projectName}${data.subtitle == null ? '' : ' · ${data.subtitle}'}'
-              : data.emptyReason ?? tr('no project is open'),
+          ar
+              ? '${ResultsSnapshot.current.projectAr}${narrow ? '\n' : ' · '}${ResultsSnapshot.current.floors} أدوار · $size م · ${fmtDate(ResultsSnapshot.current.dateValue ?? DateTime(0), isAr: ar)}'
+              : '${ResultsSnapshot.current.projectEn}${narrow ? '\n' : ' · '}${ResultsSnapshot.current.floors} floors · $size m · ${fmtDate(ResultsSnapshot.current.dateValue ?? DateTime(0), isAr: ar)}',
           maxLines: narrow ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           style: ts(context, size: 13, color: t.muted, height: 1.3),
@@ -158,250 +354,122 @@ class _Head extends StatelessWidget {
       ],
     );
 
-    final List<Widget> pills = <Widget>[
-      if (data.measuredLines > 0)
-        _Pill(
-          icon: Icons.check_circle_outline_rounded,
-          color: t.ok,
-          text: _lineCount(data.measuredLines, measured: true),
-        ),
-      if (data.missingLines > 0)
+    final Widget pills = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
         _Pill(
           icon: Icons.warning_amber_rounded,
           color: t.warn,
-          text: _lineCount(data.missingLines, measured: false),
+          // The register is the engine's, and the engine does not hand one out:
+          // the pill says so rather than printing a count nobody computed.
+          text: ResultsSnapshot.current.reviewCount == null
+              ? context.tr('Review register not computed', 'سجل المراجعة مش محسوب')
+              : context.tr('Review required · ${ResultsSnapshot.current.reviewCount}',
+                  'مراجعة مطلوبة · ${ResultsSnapshot.current.reviewCount}'),
         ),
-    ];
+        _Pill(
+          icon: Icons.check_circle_outline_rounded,
+          color: t.ok,
+          text: ResultsSnapshot.current.numericFailures == null
+              ? context.tr('Numeric failures not computed', 'الفشل العددي مش محسوب')
+              : context.tr('${ResultsSnapshot.current.numericFailures} numeric failures',
+                  'لا فشل عددي'),
+        ),
+        if (wide)
+          _Pill(
+            icon: Icons.fact_check_outlined,
+            color: t.muted,
+            neutral: true,
+            text: ResultsSnapshot.current.qa == null
+                ? context.tr('Live QA not computed', 'الفحص الحي مش محسوب')
+                : context.tr('Live QA ${ResultsSnapshot.current.qa}',
+                    'فحص حي ${ResultsSnapshot.current.qa}'),
+          ),
+      ],
+    );
 
-    if (narrow || pills.isEmpty) {
+    if (narrow) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          title,
-          if (pills.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: pills),
-          ],
+          titleBlock,
+          const SizedBox(height: 12),
+          pills,
         ],
       );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Expanded(child: title),
+        Expanded(child: titleBlock),
         const SizedBox(width: 16),
-        Wrap(spacing: 8, runSpacing: 8, children: pills),
+        pills,
       ],
     );
   }
 }
 
-/// The six cards, in rows of [cols].
-class _CardGrid extends StatelessWidget {
-  const _CardGrid({Key? key, required this.cards, required this.cols, required this.gap})
-      : super(key: key);
+class _Pill extends StatelessWidget {
+  const _Pill({
+    Key? key,
+    required this.icon,
+    required this.color,
+    required this.text,
+    this.neutral = false,
+  }) : super(key: key);
 
-  final List<ResultCard> cards;
-  final int cols;
-  final double gap;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Widget> rows = <Widget>[];
-    for (int i = 0; i < cards.length; i += cols) {
-      final List<Widget> cells = <Widget>[];
-      for (int j = 0; j < cols; j++) {
-        if (j > 0) cells.add(SizedBox(width: gap));
-        final int idx = i + j;
-        cells.add(
-          Expanded(
-            child: idx < cards.length
-                ? _QuantityCard(card: cards[idx])
-                : const SizedBox.shrink(),
-          ),
-        );
-      }
-      if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
-      rows.add(
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
-        ),
-      );
-    }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
-  }
-}
-
-/// One card: its name, its figure, and either a rate or the input it waits for.
-class _QuantityCard extends StatelessWidget {
-  const _QuantityCard({Key? key, required this.card}) : super(key: key);
-
-  final ResultCard card;
+  final IconData icon;
+  final Color color;
+  final String text;
+  final bool neutral;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final Color color = _colorOf(card.id, t);
-
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      height: 30,
+      padding: const EdgeInsetsDirectional.only(start: 9, end: 12),
       decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: t.border),
+        color: neutral ? t.surface : color.op(0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: neutral ? t.border : color.op(0.30)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: color.op(0.14),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: color.op(0.32)),
-                ),
-                child: Icon(_iconOf(card.id), size: 15, color: color),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  card.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(context, size: 12, weight: FontWeight.w600, color: t.muted),
-                ),
-              ),
-            ],
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            maxLines: 1,
+            style: ts(context, size: 12.5, weight: FontWeight.w600, color: neutral ? t.muted : color),
           ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: <Widget>[
-              Flexible(
-                child: Text(
-                  card.valueText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(
-                    context,
-                    size: card.computed ? 24 : 15,
-                    weight: FontWeight.w700,
-                    height: 1.1,
-                    color: card.computed ? t.text : t.warn,
-                  ),
-                ),
-              ),
-              if (card.computed && card.unit.isNotEmpty) ...<Widget>[
-                const SizedBox(width: 4),
-                Text(card.unit, style: ts(context, size: 12, color: t.muted)),
-              ],
-            ],
-          ),
-          if (card.computed && card.incomplete) ...<Widget>[
-            const SizedBox(height: 2),
-            Text(
-              card.markText,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ts(context, size: 11, weight: FontWeight.w600, color: t.warn),
-            ),
-          ],
-          if (card.computed && card.note != null) ...<Widget>[
-            const SizedBox(height: 4),
-            Text(
-              card.note!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: ts(context, size: 11, color: t.muted, height: 1.3),
-            ),
-          ],
-          if (!card.computed) ...<Widget>[
-            const SizedBox(height: 4),
-            Text(
-              card.missing ?? '',
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: ts(context, size: 10.5, color: t.faint, height: 1.3),
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-/// The concrete, member by member: the bill's own table, from the same board
-/// the six cards above read.
-///
-/// The table is a sheet of paper - white, its own face, a fixed width - so it
-/// scrolls sideways on a phone instead of being squeezed into a column of
-/// ellipses. When the bill has no member the section says that; an empty table
-/// reads as a project with no concrete, which is a different and false claim.
-class _BillSection extends StatelessWidget {
-  const _BillSection({
-    Key? key,
-    required this.board,
-    required this.rows,
-    required this.reason,
-    required this.inner,
-  }) : super(key: key);
-
-  final QuantityBoard? board;
-  final List<ConcreteRow> rows;
-  final String? reason;
-  final double inner;
+class _Footer extends StatelessWidget {
+  const _Footer({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    if (board == null || rows.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: t.border),
+    return Center(
+      child: Text(
+        context.tr(
+          'Preliminary-design tool. Not an execution approval.  ©  ${ResultsSnapshot.current.designerEn}',
+          'أداة تصميم أولي، وليست موافقة تنفيذ.  ©  ${ResultsSnapshot.current.designerAr}',
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              tr('Concrete, member by member'),
-              style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              reason ?? tr('the bill has no member: nothing in the model is designed yet'),
-              style: ts(context, size: 11.5, color: t.warn, height: 1.4),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // A phone gets the same rows in four columns that fit. The sheet is 880
-    // wide and belongs on a tablet: on a 390 screen it was cut at the first
-    // column, and a table dragged sideways is a table read one column at a time.
-    if (inner < 620) {
-      return BillLines(board: board!, rows: rows);
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConcreteBillTable(board: board!, rows: rows, width: inner),
+        textAlign: TextAlign.center,
+        style: ts(context, size: 11.5, color: t.faint, height: 1.5),
       ),
     );
   }
 }
 
-/// The ten families, one row each: what it is, its figure, or the input the
-/// figure is waiting for.
 class _FamilyTable extends StatelessWidget {
   const _FamilyTable({
     Key? key,
@@ -534,390 +602,138 @@ class _FamilyTile extends StatelessWidget {
 /// It draws nothing of its own. When the project has no grid there is no plan
 /// to draw, and the section says which input it is waiting for instead of an
 /// empty frame that reads as a building with no columns.
-class _PlanSection extends StatelessWidget {
-  const _PlanSection({Key? key, required this.model, required this.inner})
-      : super(key: key);
+class _BillSection extends StatelessWidget {
+  const _BillSection({
+    Key? key,
+    required this.board,
+    required this.rows,
+    required this.reason,
+    required this.inner,
+  }) : super(key: key);
 
-  final BuildingModel? model;
+  final QuantityBoard? board;
+  final List<ConcreteRow> rows;
+  final String? reason;
   final double inner;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final BuildingModel? m = model;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: t.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  tr('Structural plan'),
-                  style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
-                ),
-              ),
-              if (m != null)
-                Text(
-                  '${m.widthM.toStringAsFixed(1)} × ${m.depthM.toStringAsFixed(1)} m · '
-                  '${trf('{0} floors', <String>['${m.floors}'])}',
-                  style: ts(context, size: 11, color: t.muted),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (m == null)
+    if (board == null || rows.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: t.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
             Text(
-              tr('the project has no grid yet: no spans are entered'),
-              style: ts(context, size: 11.5, color: t.warn, height: 1.4),
-            )
-          else
-            // A sheet of paper, white and its own face: the plan is a drawing,
-            // not a dark card with lines on it.
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: t.border),
-              ),
-              padding: const EdgeInsets.all(6),
-              child: PlanDrawing(
-                model: m,
-                height: inner < 640 ? 240 : 320,
-              ),
+              tr('Concrete, member by member'),
+              style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
             ),
-        ],
+            const SizedBox(height: 6),
+            Text(
+              reason ?? tr('the bill has no member: nothing in the model is designed yet'),
+              style: ts(context, size: 11.5, color: t.warn, height: 1.4),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // A phone gets the same rows in four columns that fit. The sheet is 880
+    // wide and belongs on a tablet: on a 390 screen it was cut at the first
+    // column, and a table dragged sideways is a table read one column at a time.
+    if (inner < 620) {
+      return BillLines(board: board!, rows: rows);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConcreteBillTable(board: board!, rows: rows, width: inner),
       ),
     );
   }
 }
 
-/// The building's elevation, drawn by `ElevationPainter` from the project's own
-/// levels and column lines.
+/// The ten families, one row each: what it is, its figure, or the input the
+/// figure is waiting for.
+
+/// The open project, in the shape the five cards read.
 ///
-/// The painter draws a generic member set at fixed proportions - a slab, a beam
-/// depth, a column width, a pad - and says so on the drawing's own tag: it is
-/// not to scale. What comes from the project is the shape a reader checks: the
-/// number of storeys, their heights and the column lines.
-class _ElevationSection extends StatelessWidget {
-  const _ElevationSection({Key? key, required this.model, required this.inner})
-      : super(key: key);
+/// Every value here is the engine's own. The splits the engine does not produce
+/// - steel by diameter, cement by use, sand by use, the bricks by wall, the
+/// checks register and the indicators - are left empty, and the card that reads
+/// one prints «مش محسوب» with the reason instead of a sample number.
+void _fillSnapshot(AppState app, ResultsData data) {
+  final ResultsSnapshot s = ResultsSnapshot.current;
+  final QuantityBoard? board = data.board;
 
-  final BuildingModel? model;
-  final double inner;
+  s.projectAr = data.projectName;
+  s.projectEn = data.projectName;
+  s.dateValue = app.project?.modified;
 
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final BuildingModel? m = model;
-    final List<double> heights = m?.storeyHeights ?? const <double>[];
+  final BuildingModel? m = app.model;
+  if (m != null) {
+    s.floors = m.floors;
+    s.maxFloors = m.floors;
+    s.planW = m.widthM;
+    s.planD = m.depthM;
+    s.planArea = m.planAreaM2;
+    s.baysX = m.xSpans;
+    s.baysY = m.ySpans;
+    s.builtArea = m.planAreaM2 * m.floors;
+    s.slabMm = (m.slabThicknessM * 1000).round();
+    s.columnMm = (m.columnSideM * 1000).round();
+    s.beamMm = (m.beamDepthM * 1000).round();
+    final List<double> heights = m.storeyHeights ?? const <double>[];
     final List<double> levels = <double>[0];
     if (heights.isEmpty) {
-      if (m != null) {
-        for (int i = 0; i < m.floors; i++) {
-          levels.add(levels.last + m.storeyHeightM);
-        }
+      for (int i = 0; i < m.floors; i++) {
+        levels.add(levels.last + m.storeyHeightM);
       }
     } else {
       for (final double h in heights) {
         levels.add(levels.last + h);
       }
     }
-    final List<String> storeys = <String>[
-      tr('Ground floor'),
-      for (int i = 1; i < levels.length - 1; i++) trf('Floor {0}', <String>['$i']),
+    s.levels = levels;
+  }
+
+  if (board != null) {
+    s.concreteM3 = board.concreteM3;
+    s.steelT = board.steelKg / 1000;
+    s.concreteByElement = <Slice>[
+      for (final ConcretePart p in board.concrete.parts)
+        if (p.volumeM3 != null) Slice(p.label, p.label, p.volumeM3!),
     ];
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: t.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  tr('Elevation'),
-                  style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
-                ),
-              ),
-              Text(
-                tr('Not to scale'),
-                style: ts(context, size: 11, color: t.muted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (m == null || levels.length < 2)
-            Text(
-              tr('the project has no grid yet: no spans are entered'),
-              style: ts(context, size: 11.5, color: t.warn, height: 1.4),
-            )
-          else
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: t.border),
-              ),
-              padding: const EdgeInsets.all(6),
-              child: SizedBox(
-                height: inner < 640 ? 260 : 340,
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: ElevationPainter(
-                    t: t,
-                    label: ts(context, size: 10.5, color: t.muted),
-                    levels: levels,
-                    xs: m.xLines,
-                    storeyLabels: storeys,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
+  } else {
+    s.concreteM3 = null;
+    s.steelT = null;
+    s.concreteByElement = const <Slice>[];
   }
+
+  final takeoff = data.materials?.takeoff;
+  s.cementBags = takeoff?.cementBags;
+  s.cementT = takeoff?.cementTotalT;
+  s.sandM3 = takeoff?.sandTotalM3;
+  s.gravelM3 = takeoff?.gravelM3;
+  s.bricks = takeoff?.bricksTotal;
+
+  // The engine does not produce these splits, and a split invented here would
+  // be a number about another building.
+  s.steelByDiameter = const <Slice>[];
+  s.cementByUse = const <Slice>[];
+  s.sandByUse = const <Slice>[];
+  s.bricksSplit = const <Slice>[];
+  s.aggregates = const <Slice>[];
+  s.checks = const <CheckRow>[];
+  s.indicators = const <Indicator>[];
+  s.reviewCount = null;
+  s.numericFailures = null;
+  s.qa = null;
 }
-
-/// The quantities as a ring: the concrete split by member, from the bill's own
-/// parts.
-///
-/// A ring and not a bar over the six cards: the six are m3, tonnes, pieces and
-/// bags, and one axis over four units is a picture of nothing. The concrete's
-/// parts are one unit and add up to the figure the concrete card prints, so the
-/// ring is the card broken into what made it.
-class _ChartSection extends StatelessWidget {
-  const _ChartSection({Key? key, required this.board, required this.inner})
-      : super(key: key);
-
-  final QuantityBoard? board;
-  final double inner;
-
-  static const List<Color> _palette = <Color>[
-    Color(0xFF2F6FED),
-    Color(0xFF12A594),
-    Color(0xFFE8A33D),
-    Color(0xFF8E5BE8),
-    Color(0xFFD9544D),
-    Color(0xFF6B7A8F),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final List<ConcretePart> parts = board?.concrete.parts ?? const <ConcretePart>[];
-    final List<ConcretePart> measured =
-        parts.where((ConcretePart p) => p.volumeM3 != null).toList();
-    final double total = measured.fold<double>(
-      0.0,
-      (double a, ConcretePart p) => a + (p.volumeM3 ?? 0),
-    );
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: t.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            tr('Concrete by member'),
-            style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
-          ),
-          const SizedBox(height: 8),
-          if (measured.isEmpty)
-            Text(
-              tr('no quantity'),
-              style: ts(context, size: 11.5, color: t.warn, height: 1.4),
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                SizedBox(
-                  width: inner < 640 ? 140 : 180,
-                  height: inner < 640 ? 140 : 180,
-                  child: CustomPaint(
-                    painter: DonutPainter(
-                      values: <double>[
-                        for (int i = 0; i < measured.length; i++)
-                          measured[i].volumeM3 ?? 0,
-                      ],
-                      colors: <Color>[
-                        for (int i = 0; i < measured.length; i++)
-                          _palette[i % _palette.length],
-                      ],
-                      track: t.border,
-                    ),
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            total.toStringAsFixed(1),
-                            style: ts(context, size: 16, weight: FontWeight.w700, color: t.text),
-                          ),
-                          Text(
-                            unitOf('m3'),
-                            style: ts(context, size: 11, color: t.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      for (int i = 0; i < measured.length; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Row(
-                            children: <Widget>[
-                              Container(
-                                width: 9,
-                                height: 9,
-                                decoration: BoxDecoration(
-                                  color: _palette[i % _palette.length],
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                              const SizedBox(width: 7),
-                              Expanded(
-                                child: Text(
-                                  measured[i].label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: ts(context, size: 11.5, color: t.text),
-                                ),
-                              ),
-                              Text(
-                                (measured[i].volumeM3 ?? 0).toStringAsFixed(1),
-                                style: ts(context, size: 11.5, weight: FontWeight.w600, color: t.muted),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                total <= 0
-                                    ? ''
-                                    : '${((measured[i].volumeM3 ?? 0) / total * 100).round()}%',
-                                style: ts(context, size: 10.5, color: t.faint),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({
-    Key? key,
-    required this.icon,
-    required this.color,
-    required this.text,
-  }) : super(key: key);
-
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 30,
-      padding: const EdgeInsetsDirectional.only(start: 9, end: 12),
-      decoration: BoxDecoration(
-        color: color.op(0.10),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.op(0.30)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 15, color: color),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            maxLines: 1,
-            style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Footer extends StatelessWidget {
-  const _Footer({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    return Center(
-      child: Text(
-        tr('Preliminary-design tool. Not an execution approval.'),
-        textAlign: TextAlign.center,
-        style: ts(context, size: 11.5, color: t.faint, height: 1.5),
-      ),
-    );
-  }
-}
-
-/// A count of the bill's lines, in the number the Arabic counts with.
-///
-/// Three to ten take the plural ("7 بنود محسوبة"); eleven and up take the
-/// singular ("13 بند محسوب"), which is the form an Egyptian engineer writes and
-/// the one the first draft got wrong on every run that had thirteen.
-String _lineCount(int n, {required bool measured}) {
-  final bool few = n >= 3 && n <= 10;
-  final String key = measured
-      ? (few ? '{0} lines measured' : '{0} line counted')
-      : (few ? '{0} lines not measured' : '{0} line not counted');
-  return trf(key, <String>['$n']);
-}
-
-Color _colorOf(String id, AppTokens t) => switch (id) {
-  'concrete' => t.concrete,
-  'steel' => t.steel,
-  'cement' => t.cement,
-  'sand' => t.sand,
-  'gravel' => t.gravel,
-  'bricks' => t.bricks,
-  _ => t.muted,
-};
-
-IconData _iconOf(String id) => switch (id) {
-  'concrete' => Icons.view_in_ar_outlined,
-  'steel' => Icons.grid_4x4,
-  'cement' => Icons.inventory_2_outlined,
-  'sand' => Icons.terrain,
-  'gravel' => Icons.scatter_plot,
-  'bricks' => Icons.view_module_outlined,
-  _ => Icons.insights_outlined,
-};

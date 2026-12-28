@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
+import '../../data/results_snapshot.dart';
 import '../../data/models.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -32,13 +32,20 @@ class ChecksCard extends StatelessWidget {
         children: <Widget>[
           StatusChip(
             status: CheckStatus.review,
-            label: context.tr('Review ${Sample.reviewCount}', 'مراجعة ${Sample.reviewCount}'),
+            // The register the engine does not hand out: the chip says so
+            // rather than counting a number nobody computed.
+            label: ResultsSnapshot.current.reviewCount == null
+                ? context.tr('the register is not computed', 'السجل مش محسوب')
+                : context.tr('Review ${ResultsSnapshot.current.reviewCount}',
+                    'مراجعة ${ResultsSnapshot.current.reviewCount}'),
           ),
           if (!narrow) ...<Widget>[
             const SizedBox(width: 6),
             StatusChip(
               status: CheckStatus.ok,
-              label: context.tr('${Sample.numericFailures} failures', 'لا فشل عددي'),
+              label: ResultsSnapshot.current.numericFailures == null
+                  ? context.tr('not computed', 'مش محسوب')
+                  : context.tr('${ResultsSnapshot.current.numericFailures} failures', 'لا فشل عددي'),
             ),
           ],
         ],
@@ -46,11 +53,24 @@ class ChecksCard extends StatelessWidget {
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints box) {
           final bool compact = box.maxWidth < 600;
-          final int n = Sample.checks.length;
+          final int n = ResultsSnapshot.current.checks.length;
+          if (n == 0) {
+            // No register: the card keeps its shape and says why, rather than
+            // drawing an empty table that reads as "nothing to review".
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Text(
+                context.tr(
+                  'the checks register is not computed: the engine does not hand one out',
+                  'سجل الفحوص مش محسوب: المحرك مابيسلّمش سجل',
+                ),
+              ),
+            );
+          }
           final List<Widget> rows = <Widget>[
             for (int i = 0; i < n; i++)
               _CheckRowView(
-                data: Sample.checks[i],
+                data: ResultsSnapshot.current.checks[i],
                 compact: compact,
                 last: i == n - 1,
                 height: fill ? null : (compact ? 52.0 : 38.0),

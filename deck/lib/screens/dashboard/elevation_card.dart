@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
+import '../../data/results_snapshot.dart';
 import '../../painters/elevation_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -20,7 +20,7 @@ class ElevationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final bool ar = context.isAr;
-    final String height = Sample.levels.last.toStringAsFixed(2);
+    final String height = ResultsSnapshot.current.levels.last.toStringAsFixed(2);
 
     final List<String> storeys = ar
         ? const <String>['أرضي', 'أول', 'ثاني', 'ثالث', 'رابع']
@@ -32,8 +32,8 @@ class ElevationCard extends StatelessWidget {
         painter: ElevationPainter(
           t: t,
           label: ts(context, size: 10.5, color: t.muted),
-          levels: Sample.levels,
-          xs: Sample.gridX,
+          levels: ResultsSnapshot.current.levels,
+          xs: ResultsSnapshot.current.gridX,
           storeyLabels: storeys,
         ),
       ),
@@ -43,11 +43,11 @@ class ElevationCard extends StatelessWidget {
       fill: fill,
       title: context.tr('Building elevation', 'الواجهة الرأسية'),
       subtitle: context.tr(
-        '${Sample.floors} floors · $height m · levels in m',
-        '${Sample.floors} أدوار · $height م · المناسيب بالمتر',
+        '${ResultsSnapshot.current.floors} floors · $height m · levels in m',
+        '${ResultsSnapshot.current.floors} أدوار · $height م · المناسيب بالمتر',
       ),
       trailing: Tag(
-        context.tr('Max ${Sample.maxFloors} floors', 'الحد ${Sample.maxFloors} أدوار'),
+        context.tr('Max ${ResultsSnapshot.current.maxFloors} floors', 'الحد ${ResultsSnapshot.current.maxFloors} أدوار'),
         tooltip: context.tr('Maximum floors allowed for this project', 'أقصى عدد أدوار مسموح للمشروع'),
       ),
       child: fill ? sheet : SizedBox(height: drawingHeight, child: sheet),

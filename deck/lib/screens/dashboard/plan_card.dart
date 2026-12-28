@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
+import '../../data/results_snapshot.dart';
 import '../../data/models.dart';
 import '../../painters/plan_painter.dart';
 import '../../state/app_state.dart';
@@ -25,7 +25,7 @@ class PlanCard extends StatelessWidget {
     final AppState app = context.app;
     final bool ar = context.isAr;
 
-    final String size = '${Sample.planW.toStringAsFixed(1)} × ${Sample.planD.toStringAsFixed(1)}';
+    final String size = '${ResultsSnapshot.current.planW.toStringAsFixed(1)} × ${ResultsSnapshot.current.planD.toStringAsFixed(1)}';
 
     return SectionCard(
       fill: fill,
@@ -44,8 +44,8 @@ class PlanCard extends StatelessWidget {
                 t: t,
                 layers: Set<PlanLayer>.of(app.planLayers),
                 label: ts(context, size: 10.5, color: t.muted),
-                xs: Sample.gridX,
-                ys: Sample.gridY,
+                xs: ResultsSnapshot.current.gridX,
+                ys: ResultsSnapshot.current.gridY,
               ),
             ),
           );
@@ -108,11 +108,11 @@ class _SidePanel extends StatelessWidget {
         const SizedBox(height: 14),
         Container(height: 1, color: t.border),
         const SizedBox(height: 8),
-        _Stat(context.tr('Bays X', 'بحور X'), '${Sample.baysX.length} × ${Sample.baysX.first.toStringAsFixed(2)} $m'),
-        _Stat(context.tr('Bays Y', 'بحور Y'), '${Sample.baysY.length} × ${Sample.baysY.first.toStringAsFixed(2)} $m'),
-        _Stat(context.tr('Columns / floor', 'أعمدة الدور'), '${Sample.columnsPerFloor}'),
-        _Stat(context.tr('Slab', 'البلاطة'), '${Sample.slabMm} $mm'),
-        _Stat(context.tr('Largest column', 'أكبر عمود'), '${Sample.columnMm} $mm'),
+        _Stat(context.tr('Bays X', 'بحور X'), '${ResultsSnapshot.current.baysX.length} × ${ResultsSnapshot.current.baysX.first.toStringAsFixed(2)} $m'),
+        _Stat(context.tr('Bays Y', 'بحور Y'), '${ResultsSnapshot.current.baysY.length} × ${ResultsSnapshot.current.baysY.first.toStringAsFixed(2)} $m'),
+        _Stat(context.tr('Columns / floor', 'أعمدة الدور'), '${ResultsSnapshot.current.columnsPerFloor}'),
+        _Stat(context.tr('Slab', 'البلاطة'), '${ResultsSnapshot.current.slabMm} $mm'),
+        _Stat(context.tr('Largest column', 'أكبر عمود'), '${ResultsSnapshot.current.columnMm} $mm'),
       ],
     );
   }

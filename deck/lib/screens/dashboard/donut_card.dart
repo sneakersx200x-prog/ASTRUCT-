@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
+import '../../data/results_snapshot.dart';
 import '../../data/models.dart';
 import '../../painters/donut_painter.dart';
 import '../../state/app_state.dart';
@@ -34,7 +34,7 @@ _DonutData _dataFor(BuildContext context, DonutMode mode, AppTokens t) {
   final bool ar = context.isAr;
   if (mode == DonutMode.steel) {
     return _DonutData(
-      slices: Sample.steelByDiameter,
+      slices: ResultsSnapshot.current.steelByDiameter,
       colors: <Color>[t.cyan, t.blue, t.violet, t.pink, t.orange],
       unit: 't',
       decimals: 2,
@@ -44,7 +44,7 @@ _DonutData _dataFor(BuildContext context, DonutMode mode, AppTokens t) {
   }
   if (mode == DonutMode.cement) {
     return _DonutData(
-      slices: Sample.cementByUse,
+      slices: ResultsSnapshot.current.cementByUse,
       colors: <Color>[t.violet, t.orange, t.cyan, t.lime],
       unit: 't',
       decimals: 1,
@@ -53,7 +53,7 @@ _DonutData _dataFor(BuildContext context, DonutMode mode, AppTokens t) {
     );
   }
   return _DonutData(
-    slices: Sample.concreteByElement,
+    slices: ResultsSnapshot.current.concreteByElement,
     colors: <Color>[t.blue, t.violet, t.amber, t.teal, t.rose],
     unit: 'm³',
     decimals: 1,
