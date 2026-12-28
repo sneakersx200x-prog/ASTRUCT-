@@ -12,10 +12,14 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/column_seismic_detail.dart';
+import 'column_extras.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
+import '../../engine/input/project/seismic_inputs.dart';
+import '../../engine/input/project/seismic_project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -154,7 +158,100 @@ class ColumnsScreen extends StatelessWidget {
             ),
           ),
         ],
+        if (result.groups.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 14),
+          _seismic(context, t, project, grades, result.groups.first),
+        ],
+        if (result.groups.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 14),
+          BiaxialCard(
+            groups: result.groups,
+            fcu: grades.fcu,
+            fy: grades.fy,
+            coverMm: config.coverMm,
+          ),
+          const SizedBox(height: 14),
+          CircularColumnCard(
+            fcu: grades.fcu,
+            fy: grades.fy,
+            coverMm: config.coverMm,
+            clearHeightMm: result.groups.first.clearHeightM * 1000,
+            puKn: result.groups.first.puKN,
+            mxKnm: result.groups.first.mdXKNm,
+            myKnm: result.groups.first.mdYKNm,
+          ),
+        ],
       ],
+    );
+  }
+
+  /// The seismic detailing of the first group, from the project's own seismic
+  /// input. A project that has not stated a frame gets the engine's own
+  /// sentence saying so, not a silent block of ordinary stirrups.
+  Widget _seismic(
+    BuildContext context,
+    AppTokens t,
+    Project project,
+    MaterialsReadiness grades,
+    ColumnGroupResult g,
+  ) {
+    final SeismicInput? seis = decodeSeismicInput(
+      project.value<String>(kSeismicModule, kSeismicInputKey),
+    );
+    final ColumnSeismicDetail detail = columnSeismicDetail(
+      seismic: seis == null
+          ? null
+          : seis.system == StructuralSystem.momentFrames,
+      grade: seis?.ductility,
+      bMm: g.bMm,
+      hMm: g.hMm,
+      clearHeightMm: g.clearHeightM * 1000,
+      barDiaMm: g.barDiaMm,
+      stirrupDiaMm: g.stirrupDiaMm,
+      fyMpa: grades.fy ?? 0,
+      fcuMpa: grades.fcu ?? 0,
+      puKN: g.puKN,
+      barsOnFaceB: g.barsPerFaceB,
+      barsOnFaceH: g.barsPerFaceH,
+      tieEndMm: g.stirrupEndMm,
+      tieMidMm: g.stirrupMidMm,
+      confineLengthMm: g.confineLengthMm,
+    );
+    return SectionCard(
+      title: tr('Seismic detailing'),
+      subtitle: detail.standsAs ?? detail.heading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(detail.heading, style: ts(context, size: 12.5, weight: FontWeight.w600)),
+          if (detail.note.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(detail.note, style: ts(context, size: 11.5, color: t.muted)),
+            ),
+          for (final ColumnSeismicRow r in detail.rows)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    flex: 4,
+                    child: Text(r.requirement, style: ts(context, size: 12)),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Text(r.measured, style: ts(context, size: 12, weight: FontWeight.w600)),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Text(r.source, style: ts(context, size: 10, color: t.faint)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 

@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/circular_column.dart';
+import 'package:astruct/engine/design/column/column_biaxial_check.dart';
+import 'package:astruct/engine/design/column/column_seismic_detail.dart';
+import 'package:astruct/screens/column/column_extras.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -106,5 +110,119 @@ void main() {
     expect(find.textContaining('1.00'), findsWidgets);
     expect(find.textContaining('1.20'), findsWidgets,
         reason: 'the mark names the lowest cell it is compared with');
+  });
+
+  testWidgets('the seismic block prints the engine sentence when no frame is stated',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState s = AppState(webFonts: false)..openProject(_project());
+    addTearDown(s.dispose);
+
+    await tester.pumpWidget(_host(s));
+    await tester.pump();
+
+    final BuildingModel model = s.model!;
+    final ColumnsDesign expected = modelColumnDesign(model, _config(model));
+    final ColumnSeismicDetail detail = columnSeismicDetail(
+      seismic: null,
+      grade: null,
+      bMm: expected.groups.first.bMm,
+      hMm: expected.groups.first.hMm,
+      clearHeightMm: expected.groups.first.clearHeightM * 1000,
+      barDiaMm: expected.groups.first.barDiaMm,
+      stirrupDiaMm: expected.groups.first.stirrupDiaMm,
+      fyMpa: 400,
+      fcuMpa: 30,
+      puKN: expected.groups.first.puKN,
+      barsOnFaceB: expected.groups.first.barsPerFaceB,
+      barsOnFaceH: expected.groups.first.barsPerFaceH,
+      tieEndMm: expected.groups.first.stirrupEndMm,
+      tieMidMm: expected.groups.first.stirrupMidMm,
+      confineLengthMm: expected.groups.first.confineLengthMm,
+    );
+    expect(find.textContaining(detail.heading), findsWidgets,
+        reason: 'the page must print the engine\'s own heading for the block');
+  });
+
+  testWidgets('the circular card prints the engine demand for its own defaults',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState s = AppState(webFonts: false)..openProject(_project());
+    addTearDown(s.dispose);
+
+    await tester.pumpWidget(_host(const CircularColumnCard(
+      fcu: 30,
+      fy: 400,
+      coverMm: 40,
+      clearHeightMm: 3100,
+      puKn: 1500,
+      mxKnm: 100,
+      myKnm: 80,
+    )));
+    await tester.pump();
+
+    final CircularColumnResult expected = circularColumnDesign(
+      const CircularColumnInput(
+        diameterMm: 600,
+        clearHeightMm: 3100,
+        coverMm: 40,
+        barDiaMm: 16,
+        linkDiaMm: 8,
+        bars: 8,
+        linkSpacingMm: 200,
+        puKn: 1500,
+        mxKnm: 100,
+        myKnm: 80,
+        fcu: 30,
+        fy: 400,
+      ),
+    );
+    expect(
+      find.textContaining(expected.demandKnm.toStringAsFixed(1)),
+      findsWidgets,
+      reason: 'the card must print the engine own demand',
+    );
+    expect(find.textContaining('calculation of its own'), findsWidgets,
+        reason: 'the card says what it is: a calculation, not a column of the building');
+  });
+
+  testWidgets('the biaxial card prints the engine capacity for each group',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState s = AppState(webFonts: false)..openProject(_project());
+    addTearDown(s.dispose);
+
+    await tester.pumpWidget(_host(s));
+    await tester.pump();
+
+    final BuildingModel model = s.model!;
+    final ColumnsDesign expected = modelColumnDesign(model, _config(model));
+    final ColumnGroupResult g = expected.groups.first;
+    final StrainCompatResult r = strainCompatCheck(
+      bMm: g.bMm,
+      hMm: g.hMm,
+      dPrimeMm: 25 + g.stirrupDiaMm + g.barDiaMm / 2,
+      barsFaceB: g.barsPerFaceB,
+      barsFaceH: g.barsPerFaceH,
+      barDiaMm: g.barDiaMm,
+      fcu: 30,
+      fy: 400,
+      puKN: g.puKN,
+      mEqXKNm: g.mEqXKNm,
+      mEqYKNm: g.mEqYKNm,
+    );
+    if (r.valid) {
+      expect(
+        find.textContaining(r.mCapXKNm.toStringAsFixed(0)),
+        findsWidgets,
+        reason: 'the cross-check capacity is on the page',
+      );
+    } else {
+      expect(find.textContaining(r.note), findsWidgets,
+          reason: 'an invalid walk prints its own sentence');
+    }
   });
 }

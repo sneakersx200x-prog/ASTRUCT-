@@ -531,7 +531,14 @@ TorsionDesign designTorsion(TorsionInputs i) {
     ),
   );
 
-  final qcuTorsion = math.min(i.shearConcreteMpa / 2, 0.12 * sqFc);
+  // Table (4-5), its row «q_u <= q_cu»: the concrete's shear stress enters the
+  // torsion check exactly as the beam's shear design computed it, with nothing
+  // on it. The halving that stood here cited Eq.[4-30]; six pages of 4-2-3 were
+  // read and the table prints q_cu undivided, which its own row could not do if
+  // the clause halved it. The MIN with 0.12 sqrt(f_cu/gamma_c) was dead besides:
+  // q_cu is at most 0.16 sqrt, so the MIN never picked the 0.12 branch and the
+  // line was a halving wearing a clause it did not belong to.
+  final qcuTorsion = i.shearConcreteMpa;
   q.add(
     TorsionQuantity(
       'q_cu (torsion)',
@@ -541,20 +548,32 @@ TorsionDesign designTorsion(TorsionInputs i) {
           ? const TorsionSource.clause(
               'Eq. 4-29',
               page: '4-19',
-              note: 'hollow sections use the uncracked 0.16 sqrt; the workbook marks this reading REVIEW',
+              note: 'hollow sections read the uncracked 0.16 sqrt; the workbook marks this reading REVIEW',
             )
-          : const TorsionSource.clause('Eq. 4-30', page: '4-21'),
+          : const TorsionSource.clause(
+              'table (4-5)',
+              page: '4-45',
+              note: 'the row «q_u <= q_cu» prints q_cu undivided',
+            ),
       note: i.isHollow
-          ? '0.16 sqrt(fcu/gamma_c)'
-          : 'MIN(q_cu/2, 0.12 sqrt(fcu/gamma_c))',
+          ? 'q_cu from the shear design (Eq. 4-29 reads the uncracked 0.16 sqrt — REVIEW)'
+          : 'q_cu from the shear design, no factor on it',
     ),
   );
 
-  final threshold = 0.06 * sqFc;
+  // The neglect threshold of table (4-5), and not a ceiling on anything. It is
+  // the same number table (4-4) prints in its q_umax column - 0.22 to 0.38 over
+  // f_cu 20 to 60, which is 0.06 sqrt(f_cu/gamma_c) and not a crushing limit at
+  // all: 0.22 against the 2.56 that 0.70 sqrt gives the same concrete is eleven
+  // times short. Reading that column as q_umax refuses sound sections, so the
+  // two names are kept apart here by name: q_umax is 0.70 sqrt capped at 4.4
+  // (table (4-3), Eq. 4-27) and lives in its own quantity; this is the switch
+  // between ignoring the torsion and designing for it.
+  final torsionNeglectThreshold = 0.06 * sqFc;
   q.add(
     TorsionQuantity(
       'q_t,ignore',
-      threshold,
+      torsionNeglectThreshold,
       'N/mm2',
       const TorsionSource.clause(
         'cl 4-2-3-3, table (4-5)',
@@ -582,7 +601,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
 
   // Torsion at which the section cracks: the same stress limit, expressed as a
   // moment. This is the value compatibility torsion may be reduced to.
-  final crackingKNm = threshold * 2 * 0.85 * aoh * te / 1e6;
+  final crackingKNm = torsionNeglectThreshold * 2 * 0.85 * aoh * te / 1e6;
   q.add(
     TorsionQuantity(
       'T_cr',
@@ -638,15 +657,15 @@ TorsionDesign designTorsion(TorsionInputs i) {
   // Strictly below the limit: at the limit itself the section is designed, and
   // that is exactly where compatibility torsion lands when it is reduced to
   // T_cr.
-  if (applied <= 0 || qtu < threshold - 1e-9) {
+  if (applied <= 0 || qtu < torsionNeglectThreshold - 1e-9) {
     final qtuApplied = applied * 1e6 / (2 * 0.85 * aoh * te);
     return TorsionDesign(
       verdict: type == TorsionType.compatibility ? 'PASS' : 'PASS',
       reason: type == TorsionType.compatibility
           ? 'compatibility torsion reduced to ${applied.toStringAsFixed(2)} kN.m '
                 '(q_tu = ${qtuApplied.toStringAsFixed(3)} N/mm2) is below the '
-                '${threshold.toStringAsFixed(3)} N/mm2 limit, so no torsion steel is required'
-          : 'q_tu = ${qtu.toStringAsFixed(3)} N/mm2 is below the ${threshold.toStringAsFixed(3)} N/mm2 limit, '
+                '${torsionNeglectThreshold.toStringAsFixed(3)} N/mm2 limit, so no torsion steel is required'
+          : 'q_tu = ${qtu.toStringAsFixed(3)} N/mm2 is below the ${torsionNeglectThreshold.toStringAsFixed(3)} N/mm2 limit, '
                 'so no torsion steel is required',
       quantities: q,
       refused: false,
@@ -726,6 +745,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
     ),
   );
 
+  // The floor of 4-2-2-1-6 - printed «٦-١-٢-٢-٤» on p.4-23, the clause table
+  // (4-5) sends the shear-steel minimum to. The clause is still in
+  // kPendingClauses: nobody has read it against the 2025 print, and a citation
+  // marked unread is better than a number with no source at all.
   final asvSMin = 0.4 * i.widthMm / fysd;
   // The floor on the closed stirrup is its own requirement, not a note: the
   // torsion term used below is the greater of the computed value and the floor.
@@ -741,6 +764,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
       ),
     );
   }
+  // Table (4-5) states the same requirement as (q_u - q_cu) + q_tu, one stress
+  // added to another. This is the clause's own form, Eq. 4-62, and the two are
+  // the same thing written two ways: the torsion steel is the area that q_tu
+  // needs, and it is added to the area the shear excess needs. The sheet's
+  // shape is named here so a reader comparing with the table finds the answer
+  // instead of a difference.
   final asvTotal = math.max(2 * astrSRequired + shearExcess, asvSMin);
   q.add(
     TorsionQuantity(
