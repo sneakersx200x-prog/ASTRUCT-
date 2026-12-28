@@ -195,4 +195,32 @@ void main() {
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-00.pdf').writeAsBytesSync(bytes);
   });
+
+  // The state is written by hand and the drawing is not, so the two are held
+  // together here: a plate that says it is drawn names a file that draws it, and
+  // a plate that names a file is not 'not started'. Without this a mark outlives
+  // the drawing or runs ahead of it, and the cover - the sheet a man reads to
+  // find out where he is - says a plate is missing that is on the desk.
+  test('a plate that says it is drawn names the file that draws it', () {
+    final root = Directory.current;
+    for (final p in SheetRegister.plates) {
+      final file = p.drawnBy;
+      if (p.state == PlateState.todo) {
+        expect(file, isNull,
+            reason: '${p.number} is not started and names $file as its drawing');
+        continue;
+      }
+      expect(file, isNotNull,
+          reason: '${p.number} is ${p.state} and names no file: the mark has '
+              'nothing behind it');
+      expect(File('${root.path}/$file').existsSync(), isTrue,
+          reason: '${p.number} is ${p.state} and $file does not exist');
+    }
+    // The number the register claims: how many of the set are drawn at all.
+    final drawn = SheetRegister.plates.where((p) => p.drawnBy != null).length;
+    final todo = SheetRegister.plates.where((p) => p.state == PlateState.todo).length;
+    expect(drawn + todo, SheetRegister.plates.length,
+        reason: 'every plate is either drawn or not started; $drawn drawn and '
+            '$todo not started out of ${SheetRegister.plates.length}');
+  });
 }
