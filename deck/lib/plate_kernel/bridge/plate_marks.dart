@@ -95,24 +95,23 @@ import '../plate_kernel.dart';
         final text = p.text;
         if (at == null || text == null || text.isEmpty) continue;
         // The kernel placed the word; the report layer draws it where it was
-        // placed. Its box is the word's own measured width, in the widest face
-        // the app prints in, so a word the kernel cleared is not re-wrapped
-        // onto a line by the renderer.
+        // placed. A right-anchored word is handed over as a right-anchored
+        // label: the renderer holds its right edge on the anchor itself, so
+        // the engine does not also shift the box - two shifts would move the
+        // word by twice its own width.
         final double width = labelTextWidthMm(text, p.heightMm);
-        final double x = switch (p.align) {
-          // Right-aligned text ends at the anchor: the box starts before it.
-          HAlign.right => at.x - width,
-          HAlign.center => at.x,
-          HAlign.left => at.x,
-        };
         labels.add(SheetLabel(
           text,
-          x: x,
+          x: at.x,
           y: at.y,
           sizeMm: p.heightMm,
-          align: p.align == HAlign.center
-              ? SheetLabelAlign.centre
-              : SheetLabelAlign.centreLeft,
+          align: switch (p.align) {
+            HAlign.center => SheetLabelAlign.centre,
+            HAlign.right => SheetLabelAlign.centreRight,
+            HAlign.left => SheetLabelAlign.centreLeft,
+          },
+          // The box is the word's measured width: the renderer needs it to
+          // know how much room the word takes.
           maxWidthMm: width,
         ));
     }

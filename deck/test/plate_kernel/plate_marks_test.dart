@@ -62,11 +62,9 @@ void main() {
       final SheetLabel l = handover.labels[i];
       expect(l.text, texts[i].text);
       expect(l.sizeMm, closeTo(texts[i].heightMm, 1e-9));
-      final double anchor = texts[i].align == HAlign.right
-          ? l.x + l.maxWidthMm
-          : texts[i].align == HAlign.center
-              ? l.x
-              : l.x;
+      // A right-anchored word keeps its anchor on the right edge, which the
+      // renderer holds: the label's x is the anchor, not the box's left.
+      final double anchor = l.x;
       expect(anchor, closeTo(texts[i].at!.x, 1e-6),
           reason: '"${l.text}" moved from where the kernel placed it');
       expect(l.y, closeTo(texts[i].at!.y, 1e-9));
