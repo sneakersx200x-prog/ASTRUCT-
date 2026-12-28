@@ -1,4 +1,8 @@
-# cl 7-4-6 on p.6-55, item by item: where we stand
+# cl 6-4-7 on p.6-55, item by item: where we stand
+
+(The page prints the section «٧-٤-٦» - the scan reverses the groups, deepest
+first and chapter last - so the printed form un-reverses to 6-4-7. The file
+keeps its old name so links to it keep working.)
 
 Read off the printed page: «٧-٤-٦ تفاصيل وملاحظات», printed p.6-55, items أ to ك.
 This is an audit, not a fix list: each item says what the deck has today, where
