@@ -11,6 +11,7 @@ import 'package:astruct/report/report_action.dart';
 import 'package:astruct/screens/reports/reports_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 /// A project whose slab is whole: the five the section is made of and the four
@@ -46,6 +47,12 @@ Widget _host(AppState state, {Future<ReportSaved> Function({
     );
 
 void main() {
+  // The page prints its words through the dictionary: the language is pinned
+  // before the first pump so the test measures the screen and not the ambient
+  // language.
+  setUp(() => useLanguageForSession('en'));
+  tearDown(clearLanguageOverride);
+
   testWidgets('a project with nothing computed offers no export, and says why',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 1800));
