@@ -12,6 +12,7 @@ import '../../input/project/project.dart';
 import '../column/column_engine.dart';
 import '../column/columns_config_of.dart';
 import '../foundation/footing_engine.dart';
+import '../../results/footing_seismic.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
 
@@ -108,10 +109,16 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     fcu: grades.fcu ?? config.fcu,
     fy: grades.fy ?? config.fy,
   );
+  // The project's own seismic run goes with it, the same one the footings
+  // screen and the concrete board pass. Without it a pad drawn in the 3D was
+  // sized on gravity while the pad on the sheet beside it took 0.90 D -/+ E,
+  // and the engineer saw two pads for one column with nothing to say which was
+  // designed.
   final FootingsDesign design = footingsForModel(
     model,
     config: config,
     columnsConfig: columnsConfig,
+    seismic: footingSeismicOf(p),
   );
   final String? refusal = design.refusal;
   if (refusal != null) {
