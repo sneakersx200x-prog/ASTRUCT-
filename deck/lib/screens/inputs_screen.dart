@@ -315,9 +315,7 @@ class _InputsScreenState extends State<InputsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    c.missingInput || c.limitMm == null
-                        ? '—'
-                        : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                    c.missingInput || c.limitMm == null ? '—' : _pair(c),
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
@@ -383,6 +381,27 @@ String _governingSource(GoverningCover g) {
 
 String _num(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+/// The pair on a check row, in the reader's order: what is asked for, then what
+/// is available.
+///
+/// The order is one rule, but it does not put the same field first on the two
+/// kinds of row. A ceiling asks the value to stay under its limit, so the value
+/// is what is asked for and it comes first. A floor asks for a minimum, so the
+/// minimum comes first and the value he has is what is available. Printing the
+/// same fields in the same order on both prints a failing floor as a passing
+/// row: «25 / 30» on a row whose sentence says 25 is less than the 30 required.
+///
+/// The isolate is the other half. The page is Arabic, and a plain "20 / 38" in a
+/// right-to-left paragraph is laid out right to left - the slash between two
+/// numbers takes the paragraph's direction - so the pair prints backwards. One
+/// first-strong isolate pins it to a single left-to-right run, the same way
+/// CheckRow pins its value.
+String _pair(AggregateCheck c) {
+  final String asked = _num(c.atMost ? c.actualMm : c.limitMm!);
+  final String available = _num(c.atMost ? c.limitMm! : c.actualMm);
+  return '\u2066$asked / $available\u2069';
+}
 
 AggregateType _aggregateTypeOf(String name) => AggregateType.values.firstWhere(
   (AggregateType a) => a.name == name,

@@ -110,10 +110,21 @@ class AggregateCheck {
     required this.page,
     required this.state,
     required this.reason,
+    required this.atMost,
     this.missingInput = false,
   });
 
   final String id;
+
+  /// Which way the limit points, and so which of the two numbers is the one
+  /// being asked for. A ceiling asks the value to stay under its limit (the
+  /// aggregate size under 38 mm); a floor asks for a minimum (the clear spacing
+  /// at least 30 mm). The screen prints the pair as asked-for / available, and
+  /// that order is not the same one on the two kinds of row: a ceiling prints
+  /// the value first, a floor prints the minimum first. Without this field the
+  /// screen has to guess from the numbers, and guessing prints a failing row as
+  /// a passing one.
+  final bool atMost;
   final String title;
   final double actualMm;
 
@@ -292,6 +303,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
   checks.add(
     AggregateCheck(
       id: 'cap',
+      atMost: true,
       title: i.prestressed
           ? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
           : 'الحد الأقصى في الخرسانة المسلحة',
@@ -314,6 +326,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       AggregateCheck(
         id: 'formwork',
+        atMost: true,
         title: 'خُمس أصغر بُعد في الشدة',
         actualMm: i.nominalMaxMm,
         limitMm: limit,
@@ -330,6 +343,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       const AggregateCheck(
         id: 'formwork',
+        atMost: true,
         title: 'خُمس أصغر بُعد في الشدة',
         actualMm: 0,
         limitMm: null,
@@ -349,6 +363,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
       checks.add(
         AggregateCheck(
           id: 'slab',
+          atMost: true,
           title: 'ثُلث سمك البلاطة',
           actualMm: i.nominalMaxMm,
           limitMm: limit,
@@ -365,6 +380,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
       checks.add(
         const AggregateCheck(
           id: 'slab',
+          atMost: true,
           title: 'ثُلث سمك البلاطة',
           actualMm: 0,
           limitMm: null,
@@ -389,6 +405,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       AggregateCheck(
         id: 'clear',
+        atMost: true,
         title: 'تلتين المسافة الصافية',
         actualMm: i.nominalMaxMm,
         limitMm: limit,
@@ -407,6 +424,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       const AggregateCheck(
         id: 'clear',
+        atMost: true,
         title: 'تلتين المسافة الصافية',
         actualMm: 0,
         limitMm: null,
@@ -433,6 +451,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       const AggregateCheck(
         id: 'spacing',
+        atMost: false,
         title: 'أقل مسافة صافية بين الأسياخ',
         actualMm: 0,
         limitMm: null,
@@ -453,6 +472,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
     checks.add(
       AggregateCheck(
         id: 'spacing',
+        atMost: false,
         missingInput: actual <= 0,
         title: i.bundle
             ? 'أقل مسافة صافية بين الحزم (a)'
