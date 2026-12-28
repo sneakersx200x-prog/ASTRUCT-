@@ -378,7 +378,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _slabTableName => '\u2068جدول 2-25\u2069';
+  String get _slabTableName => '\u2068جدول 2-25\u2069 · \u2066p. 2-39\u2069';
 
   String get _beamTableText => beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
@@ -386,14 +386,14 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-2, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _beamTableName => '\u2068جدول 2-26\u2069';
+  String get _beamTableName => '\u2068جدول 2-26\u2069 · \u2066p. 2-39\u2069';
 
   String get _columnTableText => switch (fireHours) {
     2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
 
-  String get _columnTableName => '\u2068جدول 2-28\u2069';
+  String get _columnTableName => '\u2068جدول 2-28\u2069 · \u2066p. 2-41\u2069';
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
@@ -650,8 +650,9 @@ class CoverInputs {
     final governing = f.durabilityGoverns ? 'durability' : 'fire';
     return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
         '(${exposure.label}, ${exposure.printedRange}) '
-        'against fire ${fire.toStringAsFixed(0)} mm, so $governing governs at '
-        '${f.governingCoverMm.toStringAsFixed(0)} mm';
+        'against fire ${fire.toStringAsFixed(0)} mm '
+        '(${f.fireApplies ? f.tableName : 'no fire table applies to this member'}), '
+        'so $governing governs at ${f.governingCoverMm.toStringAsFixed(0)} mm';
   }
 
   /// The measurement point, from the code's own sentence rather than the table,
