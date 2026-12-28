@@ -167,9 +167,10 @@ GeneralPlanInput? generalPlanFromModel(
 
   final beams = <PlanBeam>[];
   for (final BeamLine line in model.beamLines) {
-    final double widthMm = model.beamWidthMmPerLine[line.name] ??
-        model.beamWidthMmPerLine[line.lineName ?? ''] ??
-        0;
+    // One width for the building, from the model's own field. The per-line map
+    // this read had no writer anywhere in the app, so every line fell through
+    // to the refusal below and no plan was ever drawn.
+    final double widthMm = model.beamWidthM * 1000;
     if (widthMm <= 0) {
       refusals?.add('${line.name}: the model states no width for this line');
       continue;

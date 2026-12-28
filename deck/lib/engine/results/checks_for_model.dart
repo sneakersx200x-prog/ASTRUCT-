@@ -1,0 +1,108 @@
+// Every check the building's designs produced, in one list.
+//
+// The engines that return a Check - the bearing, sliding and overturning of a
+// footing, and the element engines that were converted - each keep their own
+// list, and the screens that wanted to show "the checks" had nothing to read:
+// ColumnsDesign, FootingsDesign and BarSchedule return results, not checks, so
+// a page that asked for the checks got an empty table and looked like a
+// building nothing had been checked on.
+//
+// This collects what exists and names what does not. It never decides a verdict
+// of its own: a check that an engine made is passed through exactly as it was
+// made, and an element whose engine does not produce checks yet gets a row that
+// says so. A card that showed forty green rows and said nothing about the twenty
+// elements nobody checked would be a card reassuring the reader about work that
+// has not been done.
+
+import '../design/foundation/footing_engine.dart';
+import '../design/foundation/footing_seismic.dart';
+import 'check.dart';
+import 'source_ref.dart';
+import 'project_reading.dart';
+
+/// One check, and the element it belongs to.
+class ElementCheck {
+  const ElementCheck({
+    required this.elementId,
+    required this.elementName,
+    required this.check,
+  });
+
+  /// The engine's own name for the element: `C1-G1` for a column group,
+  /// `C1-G1` for the footing under it.
+  final String elementId;
+
+  /// The element as a reader knows it: `Footing C1-G1`.
+  final String elementName;
+
+  final Check check;
+
+  bool get notComputed => check.verdict == CheckVerdict.notComputed;
+}
+
+/// The sentence a row carries when its engine has no check to give yet.
+const String kChecksNotCollected =
+    'this element\'s design does not produce its checks in the shared model yet';
+
+/// Every check the reading's designs produced, and a named row for every
+/// element that produced none.
+List<ElementCheck> checksForModel(ProjectReading reading) {
+  final List<ElementCheck> out = <ElementCheck>[];
+
+  // The footings: three checks each, made by the footing engine itself.
+  final FootingsDesign? footings = reading.footings;
+  if (footings != null) {
+    for (final FootingResult f in footings.results) {
+      out.add(ElementCheck(
+        elementId: f.code,
+        elementName: 'Footing ${f.code}',
+        check: f.bearing,
+      ));
+      final FootingEquilibrium? eq = f.equilibrium;
+      if (eq == null) {
+        out.add(ElementCheck(
+          elementId: f.code,
+          elementName: 'Footing ${f.code}',
+          check: const Check(
+            nameKey: 'sliding and overturning',
+            verdict: CheckVerdict.notComputed,
+            source: SourceRef.method('the footing has no equilibrium: no lateral '
+                'case reached it'),
+            noteEn: 'the footing has no equilibrium: no lateral case reached it',
+          ),
+        ));
+        continue;
+      }
+      out.add(ElementCheck(
+        elementId: f.code,
+        elementName: 'Footing ${f.code}',
+        check: eq.sliding,
+      ));
+      out.add(ElementCheck(
+        elementId: f.code,
+        elementName: 'Footing ${f.code}',
+        check: eq.overturning,
+      ));
+    }
+  }
+
+  // The columns: their groups carry the numbers and the verdicts, but not as
+  // Check objects. The row says that instead of being absent or green.
+  final columns = reading.columns;
+  if (columns != null) {
+    for (final group in columns.groups) {
+      if (!group.active) continue;
+      out.add(ElementCheck(
+        elementId: group.code,
+        elementName: 'Column ${group.code}',
+        check: const Check(
+          nameKey: kChecksNotCollected,
+          verdict: CheckVerdict.notComputed,
+          source: SourceRef.method('the column design returns numbers, not checks'),
+        ),
+      ));
+    }
+  }
+
+  return out;
+}

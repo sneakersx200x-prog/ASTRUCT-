@@ -174,12 +174,15 @@ class SheetRegister {
       number: 'S-09',
       title: 'Slab plan',
       titleAr: 'بلان البلاطات',
-      state: PlateState.partial,
+      state: PlateState.done,
       drawnBy: 'lib/dxf/slab_dxf.dart',
       paper: 'A3',
-      scale: '1:50',
+      // Composed through the sheet composer since DxfSet.plates landed, at the
+      // scale the slab strip actually fills the A3 field at.
+      scale: '1:20',
+      composed: true,
       paperActual: 'A3',
-      scaleActual: '1:50',
+      scaleActual: '1:20',
     ),
     PlateEntry(
       number: 'S-10',

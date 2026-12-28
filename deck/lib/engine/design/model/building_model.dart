@@ -355,7 +355,6 @@ class BuildingModel {
     this.stairJ,
     this.walls,
     this.columnSectionsMm = const {},
-    this.beamWidthMmPerLine = const {},
     this.beamOverhangsM = const {},
     this.footings,
     this.site,
@@ -403,7 +402,6 @@ class BuildingModel {
         stairJ: stairJ,
         walls: walls,
         columnSectionsMm: columnSectionsMm,
-        beamWidthMmPerLine: beamWidthMmPerLine,
         beamOverhangsM: beamOverhangsM,
         footings: footings,
         site: site,
@@ -467,9 +465,16 @@ class BuildingModel {
   /// building that was never designed.
   final Map<String, (double, double)> columnSectionsMm;
 
-  /// The width each beam line is designed to, by line name. [beamDepthPerLine]
-  /// already carries the depths; this is the other half of the section.
-  final Map<String, double> beamWidthMmPerLine;
+  /// The width a beam line is measured at, in millimetres: the project's own
+  /// beam width, [beamWidthM].
+  ///
+  /// There used to be a `beamWidthMmPerLine` map here for the designed width of
+  /// each line. Nothing in the app ever wrote it: three readers each carried
+  /// their own fallback to this number, and the one reader that required the
+  /// map instead of falling back dropped every beam from the bill while the
+  /// part above it went on measuring them. One width, one place to read it; the
+  /// map comes back the day a design produces a width per line.
+  double get beamWidthMm => beamWidthM * 1000;
 
   /// The overhang each line carries past its last column, in metres, by plain
   /// line name ('X2', 'Y1'). Empty when every line stops at a column, which is

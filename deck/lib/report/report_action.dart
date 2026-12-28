@@ -80,6 +80,7 @@ class ReportAction {
     Directory? directory,
     bool requireProject = false,
     bool hasProject = true,
+    String mimeType = 'application/pdf',
   }) async {
     if (requireProject && !hasProject) {
       throw ReportFailure(tr('no project open'), fileName, NoProjectOpen());
@@ -113,7 +114,7 @@ class ReportAction {
         // share_plus 10: the files are the payload, and the subject is what a
         // mail client puts in the subject line.
         await Share.shareXFiles(
-          <XFile>[XFile(file.path, mimeType: 'application/pdf')],
+          <XFile>[XFile(file.path, mimeType: mimeType)],
           subject: fileName,
         );
       } catch (e) {
@@ -128,14 +129,15 @@ class ReportAction {
 
   /// A file name a man can find later: the member, then the project, cleaned of
   /// the characters a file system refuses.
-  static String fileName(String member, String project) {
+  static String fileName(String member, String project,
+      {String extension = 'pdf'}) {
     String clean(String s) => s
         .replaceAll(RegExp(r'[\\/:*?"<>|]'), '-')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     final String m = clean(member);
     final String p = clean(project);
-    if (p.isEmpty) return '$m.pdf';
-    return '$m - $p.pdf';
+    if (p.isEmpty) return '$m.$extension';
+    return '$m - $p.$extension';
   }
 }

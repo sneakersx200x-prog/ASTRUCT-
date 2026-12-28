@@ -294,7 +294,7 @@ void main() {
   group('the quantity layer carries it as the fifth element', () {
     test('the model gives ties from its own footings, every one positive', () {
       final model = _model();
-      final footings = footingsForModel(
+      final footings = footingsForModel(lateralCases: const [], 
         model,
         config: const FootingsConfig(
 qAllow: 250,
@@ -325,7 +325,7 @@ qAllow: 250,
       final model = _model();
       final columns = modelColumnDesign(
         model,
-        const ColumnsConfig(
+        const [], const ColumnsConfig(
           fcu: 30,
           fy: 400,
           nFloors: 5,
@@ -333,7 +333,7 @@ qAllow: 250,
           bottomEndCase: ColumnEndCase.one,
         ),
       );
-      final footings = footingsForModel(
+      final footings = footingsForModel(lateralCases: const [], 
         model,
         config: const FootingsConfig(
 qAllow: 250,

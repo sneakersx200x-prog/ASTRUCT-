@@ -52,7 +52,7 @@ void main() {
 
   test('the envelope keeps its moments when the reduction is shared', () {
     final model = BuildingModel();
-    Frame3Envelope envelope() => frame3Envelope(
+    Frame3Envelope envelope() => frame3Envelope(lateralCases: const [], 
       model,
       fcuMpa: 30,
       fcuForBeams: 30,

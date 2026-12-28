@@ -135,7 +135,7 @@ void main() {
         columnLeastDimensionMm: 500,
       ),
     );
-    final footings = footingsForModel(
+    final footings = footingsForModel(lateralCases: const [], 
       model,
       config: const FootingsConfig(
 qAllow: 250,
@@ -151,7 +151,7 @@ qAllow: 250,
     );
     final columns = modelColumnDesign(
       model,
-      ColumnsConfig(
+      const [], ColumnsConfig(
         fcu: 30,
         fy: 400,
         nFloors: model.floors,

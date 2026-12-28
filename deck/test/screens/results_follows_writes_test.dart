@@ -118,5 +118,5 @@ void main() {
 /// made on the old load counts differently, and this is what the page shows.
 String _bill(ResultsData d) => <String>[
   for (final ConcreteRow r in d.rows)
-    '${r.id} ${r.section} ${r.volumeM3.toStringAsFixed(3)}',
+    '${r.id} ${r.section} ${r.volumeM3?.toStringAsFixed(3) ?? 'not computed'}',
 ].join(' | ');

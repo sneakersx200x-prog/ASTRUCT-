@@ -15,6 +15,7 @@ import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
 import '../screens/plates/plate_sheets_screen.dart';
 import '../screens/project_data/project_data_screen.dart';
+import '../screens/reports/reports_screen.dart';
 import '../screens/results/quantities_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
@@ -58,6 +59,9 @@ Widget? screenFor(String navId) => switch (navId) {
   // member by member and the plan. The row used to open the placeholder, which
   // is the defect this map exists to stop: a nav row that opens nothing.
   'boq' => const QuantitiesScreen(),
+  // The reports page: the writers had no caller, so the app made no file. The
+  // row is in the nav already ('reports'); this is the page behind it.
+  'reports' => const ReportsScreen(),
   // The plate sheets: the open project's beams drawn as a plate set, with
   // its own row beside the results board. It was written and left in the
   // tree with nothing importing it; the guard on this branch is what said

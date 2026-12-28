@@ -16,6 +16,8 @@ import 'package:flutter/services.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/results/lateral_cases.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/foundation/footing_seismic.dart';
 import '../../engine/results/check.dart';
@@ -214,6 +216,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
         topEndCase: endCase,
         bottomEndCase: endCase,
         seismic: project == null ? null : footingSeismicOf(project),
+        // No project is no lateral case, not a case nobody passed: the report
+        // branch made this argument required so a set cannot be designed on a
+        // column that was never checked for a sway.
+        lateralCases:
+            project == null ? const <LateralCase>[] : lateralCasesOf(project).cases,
       );
       _padsKey = key;
     }

@@ -98,7 +98,7 @@ void main() {
 
   test('without the ends the footing set is empty, and says which ends', () {
     final BuildingModel m = _model(endCase: 1);
-    final FootingsDesign none = footingsForModel(m, config: _footings);
+    final FootingsDesign none = footingsForModel(lateralCases: const [], m, config: _footings);
     expect(none.inputs, isEmpty);
     // One sentence for the set, not twelve per column: the reason is the
     // columns' ends and it is the same for every column.
@@ -116,8 +116,8 @@ void main() {
     // Same soil config both times: the only difference is the ends, so a
     // refusal that changed with the soil would be a different sentence.
     final BuildingModel m = _model(endCase: 1);
-    final FootingsDesign none = footingsForModel(m, config: _footings);
-    final FootingsDesign some = footingsForModel(
+    final FootingsDesign none = footingsForModel(lateralCases: const [], m, config: _footings);
+    final FootingsDesign some = footingsForModel(lateralCases: const [], 
       m,
       config: _footings,
       topEndCase: ColumnEndCase.one,
@@ -133,7 +133,7 @@ void main() {
     final ColumnEndCase? endCase = columnEndCaseOf(_project(endCase: 1));
     final ColumnsDesign columns = modelColumnDesign(
       m,
-      ColumnsConfig(
+      const [], ColumnsConfig(
         fcu: 30,
         fy: 400,
         nFloors: 5,
@@ -145,7 +145,7 @@ void main() {
         bottomEndCase: endCase,
       ),
     );
-    final FootingsDesign pads = footingsForModel(
+    final FootingsDesign pads = footingsForModel(lateralCases: const [], 
       m,
       config: _footings,
       topEndCase: endCase,

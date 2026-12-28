@@ -313,6 +313,9 @@ const Map<String, String> docAr = {
   'Steel required  As-': 'التسليح العلوي المطلوب  As-',
   'Minimum steel  As min': 'الحد الأدنى للتسليح  As min',
   'Moment capacity  Mu': 'مقاومة العزم  Mu',
+  'Design moment after redistribution  Mu':
+      'عزم التصميم بعد إعادة التوزيع  Mu',
+  'Concrete alone carries  q cu': 'اللي الخرسانة لوحدها شايلاه  q cu',
   'Design shear  Q': 'قوة القص  Q',
   'Concrete stress  q': 'إجهاد الخرسانة  q',
   'Stirrups': 'الكانات',
@@ -1516,6 +1519,52 @@ const Map<String, String> docAr = {
   'Backfill': 'ردم',
   'Beam': 'كمرة',
   'Bracing': 'تدعيم',
+  'Footing': 'قاعدة',
+  'Slab': 'بلاطة',
+  'the report does not read the {0} from the project yet':
+      'التقرير مش بيقرا {0} من المشروع لسه',
+  "Outside the app's scope": 'عناصر برّه نطاق التطبيق',
+  'Structural plan': 'المسقط الإنشائي',
+  'Quantities and checks': 'الكميات والفحوص',
+  'The quantities': 'الكميات',
+  'Reinforcement': 'حديد التسليح',
+  'Plaster': 'محارة',
+  'Masonry': 'مباني',
+  'The cement, by use': 'الأسمنت حسب الاستخدام',
+  'The bill, part by part': 'الحصر، بند بند',
+  'The design checks': 'فحوص التصميم',
+  'CODE SILENT': 'الكود ساكت',
+  'NOT CHECKED BY THE ENGINE': 'المحرك مابيفحصه',
+  'NOT APPLICABLE': 'مش منطبق',
+  'ECP 203-2025 · the bill and the checks, from one reading of the project':
+      'الكود المصري 203-2025 · الحصر والفحوص، من قراءة واحدة للمشروع',
+  'Every figure on this page comes from one run of the design chain, the same run the results screen reads. A check whose engine does not make it yet is counted as not made, not as a pass.':
+      'كل رقم على الصفحة دي من تشغيل واحد لسلسلة التصميم، نفس اللي شاشة النتايج بتقراه. والفحص اللي محركه لسه مابيعملهوش بيتحسب «مش معمول»، مش «عدّى».',
+  'The building the numbers are for': 'المبنى اللي الأرقام بتاعته',
+  'Bays': 'البحور',
+  'Overall': 'الأبعاد الكلية',
+  'Panels': 'البانلات',
+  'Floors': 'الطبقات',
+  'Columns per floor': 'أعمدة الدور',
+  'Largest column': 'أكبر عمود',
+  'Slab thickness': 'سماكة البلاطة',
+  'ECP 203-2025 · the plan the design is read against, from the model the project holds':
+      'الكود المصري 203-2025 · المسقط اللي التصميم بيتقرأ عليه، من الموديل اللي المشروع شايله',
+  'Every figure on this page is read from the model the plan is drawn from: the picture and the numbers cannot be about two buildings. The picture is fitted to the sheet and carries no scale - the DXF set is the drawing to measure off.':
+      'كل رقم على الصفحة دي مقروء من الموديل اللي الرسمة متصممة منه: الصورة والأرقام مش ممكن يكونوا عن مبنيين. والصورة متظبطة على مقاس الورقة ومفيها مقياس — الرسومات الـDXF هي اللي تتقاس.',
+  'Not designed by this app': 'مش متصممة في التطبيق ده',
+  'What this app does not design': 'اللي التطبيق مش بيصممه',
+  'Coupling beams between walls': 'كمرات الربط بين الحوائط',
+  'The model designs one wall at a time and holds no beam between two walls, so the coupling beam is designed by hand to this clause: two crossing sets of diagonal bars, or the section designed to 6-8-3-1 where the clear span over the thickness is between 2 and 4.':
+      'الموديل بيصمم حيطة واحدة في المرة ومابيشوفش كمرة بين حيطتين، فكمرة الربط بتتصمم باليد على البند ده: مجموعتين متقاطعتين من الأسياخ القطرية، أو القطاع يتصمم على 6-8-3-1 لو البحر الصافي على السمك بين 2 و4.',
+  'The app designs one wall at a time and holds no beam between two walls, so it does not design the coupling beam. It checks the clause as far as the beam\'s own numbers go, on the wall page: the route the clear span over the thickness sends it down, the four bars in each diagonal set, and q_u of Eq 6-66. It chooses no section and no steel.':
+      'التطبيق بيصمم حيطة واحدة في المرة ومابيشوفش كمرة بين حيطتين، فمش بيصمم كمرة الربط. لكنه بيتشيك على البند على قدر أرقام الكمرة نفسها، في صفحة الحيطة: المسار اللي نسبة البحر الصافي على السمك بتبعته، والأربع أسياخ في كل مجموعة قطرية، وq_u معادلة 6-66. ومش بيختار قطاع ولا تسليح.',
+  'Nothing on this page is designed by this build, and each row says what the app does check: a number it could not compute is not printed anywhere in this set, and the element itself is the engineer\'s, to the clause named beside it.':
+      'مفيش عنصر على الصفحة دي متصمم في البيلد ده، وكل سطر بيقول التطبيق بيتشيك على إيه: والرقم اللي مقدرش يحسبه مش مطبوع في أي مكان في المجموعة دي، والعنصر نفسه للمهندس، على البند المكتوب جنبه.',
+  'ECP 203-2025 · the elements this app leaves to the engineer, with the clause that governs each one':
+      'الكود المصري 203-2025 · العناصر اللي التطبيق بيسيبها للمهندس، بالبند اللي بيحكم كل واحد فيها',
+  'An element on this page is outside the scope of the app, not missing from this build: the model does not hold what it would take to design it, and no number for it is printed anywhere in this set. The engineer designs it to the clause named beside it.':
+      'العنصر اللي على الصفحة دي برّه نطاق التطبيق، مش ناقص من البيلد ده: الموديل مابيشوفش اللي يتصمم بيه، ومفيش رقم ليه مطبوع في أي مكان في المجموعة دي. والمهندس بيصممه على البند المكتوب جنبه.',
   'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',
   'Case': 'حالة',

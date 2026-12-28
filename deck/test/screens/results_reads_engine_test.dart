@@ -147,12 +147,14 @@ void main() {
       expect((c.missing ?? '').isNotEmpty, isTrue, reason: c.id);
     }
     expect(data.emptyReason, isNotEmpty);
-    // The ten families are all there, and none of them carries a number. They
-    // are printed as two tables - the quantities and the checks - and both are
-    // populated with reasons, not with zeroes.
-    expect(data.families.length, 10);
+    // The eleven families are all there, and none of them carries a number.
+    // They are printed as two tables - the quantities and the checks - and both
+    // are populated with reasons, not with zeroes. The eleventh is the element
+    // checks, which names the elements that have no check rather than leaving
+    // them out of the count.
+    expect(data.families.length, 11);
     expect(data.quantityFamilies.length, 4);
-    expect(data.checkFamilies.length, 6);
+    expect(data.checkFamilies.length, 7);
     for (final FamilyRow r in data.families) {
       expect(r.computed, isFalse, reason: r.id);
       expect((r.missing ?? '').isNotEmpty, isTrue, reason: r.id);

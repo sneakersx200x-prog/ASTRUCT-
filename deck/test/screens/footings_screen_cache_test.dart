@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart';
+import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
@@ -100,7 +102,7 @@ void main() {
       serviceRatio: 1.4,
     );
     final Stopwatch one = Stopwatch()..start();
-    footingsForModel(model, config: config);
+    footingsForModel(model, config: config, lateralCases: const <LateralCase>[]);
     one.stop();
     // ignore: avoid_print
     print('ONE DESIGN RUN ${one.elapsedMicroseconds / 1000} ms '

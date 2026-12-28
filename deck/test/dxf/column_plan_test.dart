@@ -37,7 +37,7 @@ void main() {
   );
 
   final m = model();
-  final design = modelColumnDesign(m, config);
+  final design = modelColumnDesign(m, const [], config);
 
   test('the engine designs a group for every column', () {
     expect(m.columns, hasLength(12));

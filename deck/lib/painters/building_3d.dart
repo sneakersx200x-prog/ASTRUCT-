@@ -346,11 +346,9 @@ List<B3Box> buildBuildingBoxes(
   double depthOf(String line) =>
       (depths[line] ?? model.beamDepthM * 1000) / 1000;
 
-  // The width of a line's beams, when a design has run. The model's single
-  // width is what the screen opens on; a picture drawn on it shows a section
-  // nobody designed, and the schedule beside it shows the designed one.
-  double widthOf(String line) =>
-      (model.beamWidthMmPerLine[line] ?? model.beamWidthM * 1000) / 1000;
+  // The width of a line's beams: the model's own width, the same number the
+  // bill measures and the schedule prints beside this picture.
+  double widthOf(String line) => model.beamWidthMm / 1000;
 
   // The column at a grid point, so its designed section can be read by name.
   final columnAt = <String, String>{

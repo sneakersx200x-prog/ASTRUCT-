@@ -36,7 +36,7 @@ const ColumnsConfig _config = ColumnsConfig(
 
 void main() {
   test('every column carries a dead load, under its reaction', () {
-    final ColumnsDesign d = modelColumnDesign(_model(), _config);
+    final ColumnsDesign d = modelColumnDesign(_model(), const [], _config);
     expect(d.locations, isNotEmpty);
     for (final ColumnLocation l in d.locations) {
       expect(l.deadKN, isNotNull,
@@ -55,7 +55,7 @@ void main() {
 
   test('the base dead load is the per-storey one times the storeys', () {
     final BuildingModel m = _model();
-    final ColumnsDesign d = modelColumnDesign(m, _config);
+    final ColumnsDesign d = modelColumnDesign(m, const [], _config);
     expect(d.locations, isNotEmpty);
     var checked = 0;
     for (var i = 0; i < d.locations.length && i < m.columns.length; i++) {

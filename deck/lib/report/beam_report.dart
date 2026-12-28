@@ -195,7 +195,7 @@ class BeamSheet {
             'Design moment  M',
             docNumber(lang, moment.toStringAsFixed(1)),
             'kN·m',
-            'the span\'s own moment',
+            'from the continuous-beam solve, before redistribution',
             'ARITHMETIC ONLY',
           ),
           ReportShell.steelRow(
@@ -229,14 +229,25 @@ class BeamSheet {
             'ECP 203-2025, the smaller of the two rules',
             'CODE',
           ),
+          // This row printed "Moment capacity" over `design.muKNm`, which is
+          // not a capacity: it is the moment the section is designed for, after
+          // redistribution. On a beam where the two differ the sheet showed a
+          // capacity below its own demand, tagged PASS, because the check
+          // behind the tag is against Mu lim and not against the demand. The
+          // label now says what the number is.
           ReportShell.row(
             f,
             lang,
-            'Moment capacity  Mu',
+            'Design moment after redistribution  Mu',
             docNumber(lang, design.muKNm.toStringAsFixed(1)),
             'kN·m',
-            'the section as detailed, against Mu lim '
-                '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}',
+            (design.muKNm - moment).abs() < 0.05
+                ? 'no redistribution: the moment the section is designed for, '
+                    'against Mu lim '
+                    '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}'
+                : 'the moment the section is designed for after '
+                    'redistribution, against Mu lim '
+                    '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}',
             design.flexureOk ? 'PASS' : 'FAIL',
           ),
         ]),
@@ -251,15 +262,32 @@ class BeamSheet {
             'at the face of the support',
             'ARITHMETIC ONLY',
           ),
+          // The stress and the two numbers it was read against used to share
+          // one row, and the row read `0.89` beside `q cu 0.54 and q u,max
+          // 3.13` tagged PASS. q cu is not a limit: it is what the concrete
+          // carries alone, and 0.89 over it is why the beam has stirrups. The
+          // limit is q u,max, and it is now the only number beside the tag.
           ReportShell.row(
             f,
             lang,
-            'Concrete stress  q',
+            'Shear stress  q',
             docNumber(lang, design.qMPa.toStringAsFixed(2)),
             'N/mm²',
-            'against q cu ${docNumber(lang, design.qcuMPa.toStringAsFixed(2))} '
-                'and q u,max ${docNumber(lang, design.qUmaxMPa.toStringAsFixed(2))}',
+            'against q u,max '
+                '${docNumber(lang, design.qUmaxMPa.toStringAsFixed(2))} '
+                '(Eq 4-27), the section\'s own limit',
             design.qMPa <= design.qUmaxMPa ? 'PASS' : 'FAIL',
+          ),
+          ReportShell.row(
+            f,
+            lang,
+            'Concrete alone carries  q cu',
+            docNumber(lang, design.qcuMPa.toStringAsFixed(2)),
+            'N/mm²',
+            design.qMPa <= design.qcuMPa
+                ? 'the stress is inside it: the concrete carries the shear alone'
+                : 'the stress is over it: the stirrups below carry the excess',
+            'CODE',
           ),
           ReportShell.row(
             f,
