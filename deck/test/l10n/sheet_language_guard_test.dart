@@ -462,8 +462,8 @@ void main() {
     }
     expect(
       debt,
-      45,
-      reason: 'the English on the sheets is no longer 45 lines. If it grew, a '
+      11,
+      reason: 'the English on the sheets is no longer 11 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '
           'number to the new count - the receipt for the translation.\n'
