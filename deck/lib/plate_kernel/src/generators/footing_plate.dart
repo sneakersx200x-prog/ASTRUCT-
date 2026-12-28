@@ -292,6 +292,7 @@ class FootingPlate {
         entities: ents,
       ),
       elementRef: input.mark,
+      minScaleDenominator: 20,
       layerSet: LayerCatalog.standard,
     );
   }

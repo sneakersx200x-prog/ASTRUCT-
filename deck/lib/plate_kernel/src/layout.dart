@@ -268,6 +268,9 @@ class LayoutEngine {
     // half its field white reads as a plate that is missing its details.
     SheetLayout? best;
     var bestFill = 0.0;
+    final floor = views.isEmpty
+        ? 5.0
+        : views.map((v) => v.minScaleDenominator).fold<double>(5, math.max);
     for (final size in PaperSize.values.reversed) {
       if (size.index < paper.size.index) break;
       SheetLayout? sheetHere;
@@ -280,6 +283,7 @@ class LayoutEngine {
               math.max(paper.titleBlockHeightMm, block.requiredHeightMm),
         );
         for (final d in SheetScale.denominators) {
+          if (d > floor) break;
           final sheet = _tryPlace(
             viewsAt == null ? views : viewsAt(d),
             p.drawingBox,
@@ -427,7 +431,9 @@ class LayoutEngine {
         notes,
       )!;
       sheets.add(sheet);
-      pending.removeWhere(bestGroup.contains);
+      pending.removeWhere(
+        (p) => bestGroup.any((b) => b.label == p.label),
+      );
     }
 
     return LayoutResult(

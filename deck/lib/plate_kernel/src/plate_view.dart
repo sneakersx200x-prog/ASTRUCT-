@@ -50,6 +50,7 @@ class PlateView {
     this.notes = const <String>[],
     this.detailOf,
     this.layerSet,
+    this.minScaleDenominator = 5,
   });
 
   /// What the plate prints under the view, e.g. `STAIR ST1 - PLAN`.
@@ -68,6 +69,11 @@ class PlateView {
   final String? detailOf;
 
   final LayerSet? layerSet;
+
+  /// The smallest drawing this view is worth: a beam section at 1:50 is a
+  /// rectangle with marks that cannot fit round it. The layout will not draw
+  /// the plate at a scale smaller than this, whatever room the sheet has.
+  final double minScaleDenominator;
 
   String get name => view.name;
   double get scaleDenominator => view.scaleDenominator;
