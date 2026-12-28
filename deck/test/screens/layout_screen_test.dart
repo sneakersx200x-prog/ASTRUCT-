@@ -90,6 +90,13 @@ void main() {
     // The governing panel's requirement, which is the thickest of the panels.
     expect(find.text(s.worstThicknessRequiredMm.toStringAsFixed(0)), findsWidgets,
         reason: 'the thickness the engine asked for is not on the page');
+    // The reasons are below the grid and the panels, so the list has to be
+    // scrolled to them: a row that was never built is not a row that is absent.
+    await tester.scrollUntilVisible(
+      find.text('WHY'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('WHY'), findsOneWidget,
         reason: 'the reasons are not printed: the grid is shown without its rule');
   });
