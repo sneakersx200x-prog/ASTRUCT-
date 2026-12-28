@@ -87,7 +87,7 @@ class TwoWayDesign {
     required this.mNegShort,
     required this.mPosLong,
     required this.mNegLong,
-    required this.mMinTop,
+    required this.mHogMidSpan,
     required this.asPosShort,
     required this.asNegShort,
     required this.asPosLong,
@@ -130,7 +130,7 @@ class TwoWayDesign {
   final double alpha, beta;
   final double mPosShortCode, mPosLongCode;
   final double mPosShortTable, mPosLongTable;
-  final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
+  final double mPosShort, mNegShort, mPosLong, mNegLong, mHogMidSpan;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
 
   /// بند ٩ ص.٦-٧: the top mesh each direction needs above 160 mm thickness.
@@ -523,9 +523,18 @@ TwoWayDesign? designTwoWaySolid({
   final mPosShort = math.max(mPosShortTable, mPosShortCode);
   final mPosLong = math.max(mPosLongTable, mPosLongCode);
 
-  // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
-  // dead, which also asks for top steel over the middle of the span.
-  final mMinTop = wLiveKnm2 > 2 * wDeadKnm2
+  // Eq 6-5, p. 6-6 item 8: a hogging moment at mid-span when the live load is
+  // heavy against the dead, which asks for top steel over the middle of the
+  // span.
+  //
+  // REVIEW: the equation is printed with one L, and this code uses the short
+  // span for both directions. The clause group reads direction by direction,
+  // which suggests each direction takes its own span - but a suggestion is not
+  // evidence, so the number is stored for the short span only and is **not**
+  // carried into the steel. The name says what it is: a hogging moment at
+  // mid-span, not a "minimum top moment", which read as a floor on the top
+  // steel and was the reason nobody noticed it went nowhere.
+  final mHogMidSpan = wLiveKnm2 > 2 * wDeadKnm2
       ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24
       : 0.0;
 
@@ -606,7 +615,7 @@ TwoWayDesign? designTwoWaySolid({
     mNegShort: mNegShort,
     mPosLong: mPosLong,
     mNegLong: mNegLong,
-    mMinTop: mMinTop,
+    mHogMidSpan: mHogMidSpan,
     asPosShort: asPosShort,
     asNegShort: asNegShort,
     asPosLong: asPosLong,

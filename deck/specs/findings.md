@@ -196,6 +196,7 @@
 - **العيب:** `grep -rn "mMinTop" --include=*.dart deck` بيرجّع **٤ سطور بس** (param · field · حساب · تخزين)، **ومفيش ولا قارئ**. الحديد بيتحسب من `mNegShort`/`mNegLong` بس. **يعني الحد الأدنى المطبوع بيتحسب ومش بيوصل للحديد العلوي في منتصف البحر.**
 - **والاسم مضلّل:** الاسم `mMinTop` بيقول «أدنى عزم»، والمعنى المطبوع **عزم سالب (hogging) في منتصف البحر** ومطلقه **الحديد العلوي**. الاسم المقترح `mHogMidSpan`.
 - **الحكم:** **الصيغة مقفولة بدليل، والتوصيل مفتوح.** البند يفضل مفتوح لحد ما الحديد العلوي يتأثر بالرقم ويبقى ليه تست بيفشل لو اتشال.
+- **تحديث ٢٨ ديسمبر ٢٠٢٦:** الاسم اتغير لـ`mHogMidSpan` (الاسم القديم `mMinTop` كان بيقول «أدنى عزم» والمعنى المطبوع عزم سالب في منتصف البحر)، وفي تعليق `REVIEW` عند الحساب نفسه. **الرقم لسه مش موصول بالحديد العلوي** بقرار من صاحب المشروع لحد ما البحر يتحدد من النص: متخزّن للبحر القصير بس ومعلّم.
 - **سؤال لسه مفتوح:** المعادلة مكتوبة بـ`L` واحد، والكود بيستخدم `s` (البحر القصير) للاتنين. مجموعة البنود ماشية بالاتجاه، فالأرجح إنها لكل اتجاه ببحره — **و«الأرجح» مش دليل، فالرقم ما يتغيّرش قبل نص يحسمه.**
 
 ## ٢٤) الحد الأدنى لتسليح البلاطة: `0.6/f_y` مع النسب المطبوعة — الأكبر يحكم، وفرع الصلب الطري مش موجود
@@ -216,6 +217,8 @@
 - **الإقفال (محرك):** `effective_length.dart` — `ColumnEndCase`، والجدولين بالنص، و`effectiveLengthRatio` بترجّع **النسبة + الجدول اللي جت منه + الحالتين**، أو **رفض مسمّى** (`kEffectiveLengthUnstated` · `kEffectiveLengthDash` بأرجومنتين · `kEffectiveLengthTopNotInTable` · `kEffectiveLengthBottomNotInTable`). **`effectiveLengthFactor` اتشال من `ColumnsConfig` بلا بديل**، والثلاث مواقع بقت `ho.ratio!` بعد بوابة `if (!ho.ok) return const []`. **و`test/engine/column_effective_length_test.dart` — ٩ تستات: ٩ خانات من كل جدول، والتلات شرطات كرفض بأرقامها، وحالة ٤ عند الطرفين، والحالتين غير معلنتين، و`1.2 = (1,1)` في ٦-٢ بـ`1.2/0.75 = 1.60` و`2.20/1.2 = 1.833`.**
 - **المتبقي (البند يفضل مفتوح):** **الشاشة لسه مش بتطبع `H₀/H` ولا الجدول ولا الحالة** — البند ٤ من قائمة صاحب المشروع. **وبيتقفل لما الكارت يعرض التلاتة وتست يقراها من الكارت.**
 - **وما اتغيرش:** كل تست قديم كان بيتصمم على ١٫٢، واتعمله ترحيل صريح لـ`brace: unbraced + (1,1)` اللي هي **نفس الخانة ١٫٢٠ بالحرف** — فمفيش رقم في أي تست قديم اتحرك.
+
+**تحديث ٢٨ ديسمبر ٢٠٢٦ — البند ده اتقفل، والوصف اللي فوق كان قديم:** فرع الصلب الطري **موجود** في `minimumSlabSteelPerMeterMm2` في `k_limits.dart` (٠٫٢٥٪ من `Ac` لما `slabSteelClassForFy` ترجّع `mild`)، و`slabSteelClassForFy` بترجّع `mild` لكل `fy ≤ 280`. العيب الحقيقي كان حاجة تانية: `slab_engine.dart` كان فيه **نسخة تانية** من نفس النسبة بترجّع `0.6/f_y` لوحدها لكل `fy ≤ 280` — يعني عند `fy = 280` البلاطة كانت بتاخد ٠٫٢١٤٪ بدل ٠٫٢٥٪، والاتنين بيتساووا عند ٢٤٠ بس فالعيب كان مستخبي. النسخة اتشالت من مكانين: `SlabInputs.asMinPerMetreMm2` بقى بينده على الدالة المشتركة، و`_rhoS` بقى بياخد أرضية الصلب الطري. تست جديد في `slab_min_steel_test.dart` بيمسك `fy = 280` تحديدًا.
 
 ## ٢٦) `α` في [6-31] مقلوبة في الكود — اتجاه غير آمن
 
@@ -347,3 +350,22 @@ a sentence exists proves the sentence was typed, not that a clause was read.
 - `5134b99d4327` — *"stairs on tab 29 \"Stairs\", a real design sheet that cites
   6-2-1-1-1, …"*. **Procedural, not a number.** It names the sheet the figures
   were transcribed from, which is provenance, not a clause the app applies.
+
+## Direction isolates in a generated PDF
+
+A run that holds an Arabic word and a Latin value is reordered by the bidi pass
+and prints in the wrong order: `الخوازيق: 9 Ø600` came out `600Ø 9 :الخوازيق`,
+and `سفلي Ø12 كل 280` came out `12Ø كل 280`.
+
+The fix is never to reorder by hand and never to wrap the run in the direction
+isolates `U+2066`/`U+2069`. Those isolates are honoured by a text shaper, and the
+plate's PDF is written by a path that draws each string as it stands: the
+isolates printed as empty boxes with the numbers stacked over the words. They
+are correct in a shaped text field and wrong here.
+
+What works is one segment per direction: the Arabic word in its own `DxfText`,
+the Latin value in another, and the plate's layout places them. `F1` /
+`الخوازيق` / `9 Ø600` are three runs on S-04 for this reason. Where the order
+inside one phrase matters - a diameter before its spacing - the Arabic template
+puts the Latin block first (`Ø{0} كل {1} سفلي`), so the shaper keeps it together
+instead of moving the symbol to the other side of the number.

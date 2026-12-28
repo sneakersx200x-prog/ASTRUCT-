@@ -23,6 +23,13 @@ import 'dart:math' as math;
 
 import '../engine/input/tools/drawing_units.dart';
 
+/// The layer a dimension is drawn on.
+///
+/// One name, in one place: the writers each carried their own copy of it, and
+/// the guard that skips a dimension's own lines looked for a different spelling
+/// of the same word, so it exempted nothing and reported nothing.
+const String kDimsLayer = 'dims';
+
 /// The drawing's units, in the DXF $INSUNITS code. 4 is millimetres, and it is
 /// the only value this module is allowed to write: a drawing in any other unit
 /// would print a 400 mm column as 400 inches on a site copy.
@@ -1484,14 +1491,35 @@ class _DxfBuilder {
     // so it can be read from the left or the bottom of the sheet.
     if (rot > 90.0001) rot -= 180;
     if (rot < -90.0001) rot += 180;
-    final side = dim.textOutside ? DxfPoint(-off.x, -off.y) : off;
+    // The number sits on its dimension line, on the side that faces the
+    // object: a chain drawn under a cap printed its figures on the far side of
+    // its own line and inside the bar mesh, where a man reads a number through
+    // forty red lines. The gap is a share of the text's own height so it holds
+    // at any scale - a fixed 20 was a model-unit constant, and on a plate that
+    // draws in paper millimetres it pushed the number 20 mm off its line and
+    // over the edge of the member.
+    final double side;
+    final gap = textH * 1.35;
+    if (dim.axis == DxfDimAxis.aligned) {
+      // lineAtMm is the perpendicular push from the measured points, so the
+      // object lies on the far side of the line from that push.
+      final toward = dim.lineAtMm < 0 ? 1.0 : -1.0;
+      side = dim.textOutside ? -toward : toward;
+    } else {
+      final anchor = dim.axis == DxfDimAxis.y ? a.x : a.y;
+      final toward = anchor - dim.lineAtMm >= 0 ? 1.0 : -1.0;
+      side = dim.textOutside ? -toward : toward;
+    }
+    final at = switch (dim.axis) {
+      DxfDimAxis.x => DxfPoint(mid.x, dim.lineAtMm + side * gap),
+      DxfDimAxis.y => DxfPoint(dim.lineAtMm + side * gap, mid.y),
+      DxfDimAxis.aligned =>
+        DxfPoint(mid.x + off.x * side * gap, mid.y + off.y * side * gap),
+    };
     out.add(
       DxfText(
         label,
-        at: DxfPoint(
-          mid.x + side.x * (textH * 1.05 + 20),
-          mid.y + side.y * (textH * 1.05 + 20),
-        ),
+        at: at,
         heightMm: textH,
         layer: dim.layer,
         rotationDeg: rot,

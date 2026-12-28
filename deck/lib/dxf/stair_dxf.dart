@@ -24,7 +24,7 @@ import 'sheet_frame.dart' show SheetLanguage;
 const String _layerOutline = 'outline';
 const String _layerMainSteel = 'mainSteel';
 const String _layerMesh = 'mesh';
-const String _layerDims = 'dims';
+const String _layerDims = kDimsLayer;
 const String _layerText = 'text';
 const String _layerTitle = 'title';
 
@@ -465,7 +465,8 @@ class StairDxf {
     row(language.say('DIST: {0}', [dist.withArea]));
     row(
       top == null
-          ? language.say('TOP MESH: none (waist {0} <= 160)', [_whole(_t)])
+          ? language.say('TOP MESH: none (waist {0} <= {1})',
+              [_whole(_t), _whole(kTopMeshWaistMm)])
           : language.say('TOP MESH: {0}', [top.withArea]),
     );
     if (over != null) {

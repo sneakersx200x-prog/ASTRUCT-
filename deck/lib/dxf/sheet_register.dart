@@ -24,6 +24,7 @@ class PlateEntry {
     this.paperActual = '',
     this.scaleActual = '',
     this.composed = false,
+    this.decision = '',
   });
 
   /// S-00, S-03a, S-11: the number on the sheet.
@@ -66,6 +67,14 @@ class PlateEntry {
   final String paperActual;
   final String scaleActual;
 
+  /// The decision behind a number in this register, when the number was changed
+  /// and a reader would otherwise see only the result.
+  ///
+  /// A register edited to match what happened records the outcome, not the
+  /// intention, and then nobody knows the plate was meant to be something else.
+  /// The line is read on review, so it names what was wrong with the old value.
+  final String decision;
+
   /// Whether the plate is composed through the sheet composer - frame, title
   /// block, notes, one stated scale - rather than printed by a writer that lays
   /// out its own page. Only a composed plate can be held to the register's sheet
@@ -94,7 +103,17 @@ class SheetRegister {
       number: 'S-01',
       title: 'General notes',
       titleAr: 'ملاحظات عامة',
-      state: PlateState.todo,
+      // A notes sheet carries no drawing and no scale: a note sheet with a
+      // scale is a note sheet a reader looks for a drawing on. Every note is a
+      // dictionary key, and none of them cites a clause - a clause number here
+      // is a promise that this set applied it, and no test holds that promise.
+      state: PlateState.partial,
+      drawnBy: 'lib/dxf/general_notes_dxf.dart',
+      paper: 'A1',
+      scale: 'N/A',
+      paperActual: 'A1',
+      scaleActual: 'N/A',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-02',
@@ -113,10 +132,11 @@ class SheetRegister {
       titleAr: 'تفاصيل القاعدة المشتركة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/combined_footing_dxf.dart',
-      paper: 'A3',
-      scale: '1:50',
-      paperActual: 'A3',
-      scaleActual: '1:50',
+      paper: 'A1 portrait',
+      scale: '1:20',
+      paperActual: 'A1 portrait',
+      scaleActual: '1:20',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-03b',
@@ -134,7 +154,20 @@ class SheetRegister {
       number: 'S-04',
       title: 'Pile layout',
       titleAr: 'توزيع الخوازيق',
-      state: PlateState.todo,
+      // Partial, and it says so on its face: a pad whose cap design is not in
+      // the project prints "not stated" and is named in the writer's
+      // `unverified`. The plate draws the decision; it does not make one.
+      state: PlateState.partial,
+      drawnBy: 'lib/dxf/pile_layout_dxf.dart',
+      paper: 'A1',
+      scale: '1:25',
+      paperActual: 'A1',
+      scaleActual: '1:25',
+      composed: true,
+      decision: 'Drawn at 1:50 first, which is a sheet scale and not a drawing '
+          'one: a 2400 mm pad prints 48 mm and a 600 mm pile 12 mm, and no man '
+          'sets a pile out from that. Changed to 1:25 on 28 December 2026 (the smallest scale at which a 600 mm pile is 24 mm on paper and the plan still fits the A1 drawing area with its grid bubbles) - the '
+          'scale follows the subject, not the paper.',
     ),
     PlateEntry(
       number: 'S-05',
@@ -177,9 +210,15 @@ class SheetRegister {
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
       paper: 'A3',
-      scale: '1:50',
+      scale: '1:10',
       paperActual: 'A3',
-      scaleActual: '1:50',
+      scaleActual: '1:10',
+      composed: true,
+      decision: 'The scale was 1:50, which is what the writer printed on its own '
+          '420x297 page: on A3 that prints the 1500 mm strip 30 mm long, and no '
+          'bar spacing can be read from it. Changed to 1:10 on 28 December 2026 '
+          'when the plate was composed - the drawing needed it, the sheet did '
+          'not change.',
     ),
     PlateEntry(
       number: 'S-10',
@@ -187,10 +226,11 @@ class SheetRegister {
       titleAr: 'بلان وقطاع السلم',
       state: PlateState.done,
       drawnBy: 'lib/dxf/stair_dxf.dart',
-      paper: 'A3',
-      scale: '1:50',
-      paperActual: 'A3',
-      scaleActual: '1:50',
+      paper: 'A2',
+      scale: '1:20',
+      paperActual: 'A2',
+      scaleActual: '1:20',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-11',
@@ -198,10 +238,11 @@ class SheetRegister {
       titleAr: 'تفاصيل الحوائط',
       state: PlateState.done,
       drawnBy: 'lib/dxf/wall_dxf.dart',
-      paper: 'A3',
-      scale: '1:50',
-      paperActual: 'A3',
-      scaleActual: '1:50',
+      paper: 'A1 portrait',
+      scale: '1:10',
+      paperActual: 'A1 portrait',
+      scaleActual: '1:10',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-12',
