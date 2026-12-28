@@ -86,3 +86,16 @@ Sections bigger in 20 of 24 groups.
 - C12-G2: pinned 450x450 159 kg (H_e/H_o 2.24) · resisting 450x450 137 kg (H_e/H_o 1.24)
 
 <!-- /base-alpha-steel -->
+
+<!-- column-lateral-cases -->
+### Column steel on gravity alone against the lateral cases
+
+Measured 2026-12-28 by `test/engine/*_test.dart`.
+
+The building of lateral_column_wiring_test: 3 storeys, 3x5 m by 2x6 m, ends case 1, Cairo seismic.
+Cases: seismic x, seismic x (e negative), seismic y, seismic y (e negative).
+Gravity only: 4399 kg.
+With the cases: 6242 kg (+41.9%).
+Sections bigger in 12 of 12 groups.
+
+<!-- /column-lateral-cases -->

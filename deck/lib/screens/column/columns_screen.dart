@@ -26,6 +26,8 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/results/lateral_cases.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
@@ -190,8 +192,27 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // No project, no design. The screen used to fall back to the workbook's
     // frozen cells here, which is a design of another building shown as this
     // one's. Null reaches the "No project open" card below, which names it.
+    // The lateral cases, on the design path. This screen designed every column
+    // on gravity alone: a column in a seismic building was sized without the
+    // moment the seismic case puts on it, and its rows still read PASS. The
+    // cases are the project's own - wind in each direction, seismic where the
+    // project is seismic - and a project that has none says so through the
+    // envelope rather than designing as if the moment were zero.
+    final List<LateralCase> lateralCases =
+        project == null ? const <LateralCase>[] : lateralCasesOf(project).cases;
     final ColumnsDesign? design = widget.design ??
-        (model != null ? modelColumnDesign(model, engineConfig) : null);
+        (model != null
+            ? modelColumnDesign(
+                model,
+                engineConfig,
+                const <String, double>{},
+                null,
+                null,
+                const <String, int>{},
+                null,
+                lateralCases,
+              )
+            : null);
 
     final bool section = _mode == _Mode.section;
     // A config given by a test is the whole config, grades and ends included:
