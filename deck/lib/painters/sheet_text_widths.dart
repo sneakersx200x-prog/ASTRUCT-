@@ -16,6 +16,7 @@
 import 'dart:math' as math;
 
 import '../plate_kernel/src/geom.dart' show TextMetrics;
+import '../report/arabic_shape.dart' show shapeArabic;
 
 /// Advance widths of a shipped face, thousandths of an em.
 ///
@@ -111,23 +112,37 @@ const Map<int, double> kNotoArabicWidths = <int, double>{
 
 /// The printed width of [text] at [sizeMm], in millimetres: the widest of the
 /// faces the app prints in, so the placement holds whichever backend draws it.
+///
+/// Arabic is measured on its shaped forms, which is what the report prints: the
+/// isolated letters are 1.2 to 1.7 times as wide (سفلي is 5.79 mm shaped
+/// against 9.12 isolated at 2.5 mm), and a box reserved for the isolated word
+/// would be a box the drawing did not need.
 double labelTextWidthMm(String text, double sizeMm) {
   var manrope = 0.0;
-  var arabic = 0.0;
   var hasArabic = false;
   for (final int rune in text.runes) {
-    // 620 is the widest Latin advance in the table: an unknown glyph is taken
-    // as wide as the widest known one rather than as a guess at its shape.
-    manrope += kManropeWidths[rune] ?? 620;
-    if (kNotoArabicWidths.containsKey(rune)) {
+    if (kManropeWidths.containsKey(rune)) {
+      manrope += kManropeWidths[rune]!;
+    } else if (kNotoArabicWidths.containsKey(rune)) {
       hasArabic = true;
-      arabic += kNotoArabicWidths[rune]!;
+    } else {
+      // An unknown glyph is taken as wide as the widest known Latin one rather
+      // than as a guess at its shape.
+      manrope += 620;
     }
   }
-  final double widest = math.max(
+  var arabic = 0.0;
+  if (hasArabic) {
+    for (final int rune in shapeArabic(text).runes) {
+      arabic += kNotoArabicWidths[rune] ?? 620;
+    }
+  }
+  final double latin = math.max(
     TextMetrics.widthMm(text, sizeMm),
-    math.max(manrope / 1000 * sizeMm,
-        hasArabic ? arabic / 1000 * sizeMm : 0),
+    manrope / 1000 * sizeMm,
   );
-  return widest;
+  // A word with Arabic in it is printed in Noto, never in Helvetica: measuring
+  // it in both and taking the larger would reserve a box for a face that never
+  // draws it (الخرسانة came out 11.12 mm that way against 8.40 mm shaped).
+  return hasArabic ? math.max(latin, arabic / 1000 * sizeMm) : latin;
 }
