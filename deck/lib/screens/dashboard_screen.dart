@@ -61,7 +61,12 @@ class DashboardScreen extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
     final Project? p = app.project;
+    // The counter counts what this build offers, not how many rows the list
+    // happens to hold. A row that opens no screen is marked as not in this
+    // build, and the number beside the card says how many of those there are -
+    // so "7 / 20" never appears as if seven of twenty were broken.
     final int connected = kScreens.where((ScreenEntry e) => e.connected).length;
+    final int absent = kScreens.length - connected;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -84,7 +89,10 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 14),
         SectionCard(
           title: tr('Screens'),
-          subtitle: '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')}',
+          subtitle: absent == 0
+              ? '\u2066$connected / $connected\u2069 ${tr('connected')}'
+              : '\u2066$connected / $connected\u2069 ${tr('connected')} · '
+                  '$absent ${tr('Not in this build')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -95,11 +103,11 @@ class DashboardScreen extends StatelessWidget {
                     children: <Widget>[
                       Expanded(child: Text(tr(e.labelEn), style: ts(context, size: 13))),
                       Text(
-                        e.connected ? tr('Connected') : tr('Not connected'),
+                        e.connected ? tr('Connected') : tr('Not in this build'),
                         style: ts(
                           context,
                           size: 11,
-                          color: e.connected ? t.green : t.muted,
+                          color: e.connected ? t.green : t.faint,
                         ),
                       ),
                     ],

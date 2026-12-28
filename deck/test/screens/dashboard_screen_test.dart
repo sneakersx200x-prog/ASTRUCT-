@@ -84,12 +84,21 @@ void main() {
     expect(find.text('Not computed'), findsNothing);
   });
 
-  testWidgets('a screen with no engine says it is not connected', (WidgetTester tester) async {
+  // The list used to print two states: connected, and "Not connected" beside a
+  // row that opened nothing. That row is the third state the nav no longer has:
+  // a screen this build does not carry says so, and it does not open. The test
+  // follows the words the card prints, and the counter is what the reader reads
+  // first: the number of screens this build offers, not the number of rows.
+  testWidgets('a screen this build does not carry says so, and the counter '
+      'counts what it offers', (WidgetTester tester) async {
     final AppState app = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
-    expect(find.text('Not connected'), findsWidgets);
+    expect(find.text('Not in this build'), findsWidgets);
     expect(find.text('Connected'), findsWidgets);
+    expect(find.text('Not connected'), findsNothing,
+        reason: 'a row that opens nothing is not "not connected" - it is a '
+            'screen this build does not carry, and the nav does not offer it');
   });
 }

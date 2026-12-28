@@ -99,6 +99,10 @@ const Map<String, String> _ar = {
   'Connected': 'موصولة',
   'connected': 'موصولة',
   'Not connected': 'مش موصولة',
+  'Not in this build': 'مش في النسخة دي',
+  'Model 3D': 'المجسم ثلاثي الأبعاد',
+  'the building needs its geometry before it can be drawn':
+      'المبنى محتاج هندسته قبل ما يترسم',
   'The old application': 'التطبيق القديم',
   'ported': 'منقولة',
   'Ported, not connected': 'منقولة، مش موصولة',

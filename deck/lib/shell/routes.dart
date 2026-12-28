@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../screens/columns_screen.dart';
+import '../screens/column/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
+import '../screens/foundation/footings_screen.dart';
 import '../screens/inputs_screen.dart';
+import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
+import '../screens/plan_editor_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
@@ -18,11 +21,24 @@ import '../splash/splash_screen.dart';
 /// and a list that says "connected" beside it is a number about a file, not
 /// about the app. [screenFor] is the only answer to "what does this id open",
 /// and the counter and the shell both ask it.
+///
+/// Whether this id opens a screen. The one question the nav asks before it
+/// offers a row, and the one the counter counts: a row that opens nothing is a
+/// row the reader taps and finds an empty page behind, which reads as a broken
+/// app and not as a build that is missing that screen.
+bool navIdRouted(String navId) => screenFor(navId) != null;
+
 Widget? screenFor(String navId) => switch (navId) {
   'dashboard' => const DashboardScreen(),
   'projects' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
-  'slab' => const SlabScreen(),
+  // Two ids for the panel table: the sidebar says 'slab' and the routed map
+  // says 'slabs'. One screen, both ids, because a reader arriving from either
+  // is asking the same question.
+  'slab' || 'slabs' => const SlabScreen(),
+  'footings' => const FootingsScreen(),
+  'plan' => const PlanEditorScreen(),
+  'model3d' => const Model3DScreen(),
   'flat_slab' => const FlatSlabScreen(),
   'pile_cap' => const PileCapScreen(),
   'tie_beams' => const TieBeamsScreen(),
