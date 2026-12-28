@@ -337,17 +337,21 @@ class SheetRegister {
     // The table is as wide as its widest row and a column's air after it: a rule
     // run to 12000 left half the sheet white between a name and its mark, and a
     // column a man has to travel to is not a column he reads across.
-    const ruleRight = 7000.0;
-    const markX = 6800.0;
+    const ruleRight = 11000.0;
+    const markX = 10600.0;
 
     var y = 7000.0;
     doc.text(project, x: 0, y: y, heightMm: textHeightMm * 1.6, layer: 'title');
     y -= textHeightMm * 2.4;
-    doc.text('INDEX', x: 0, y: y, heightMm: textHeightMm, layer: 'title');
+    // The heading is in the sheet's language, like everything else on it: an
+    // English heading alone on an Arabic cover is a word the reader has to
+    // translate before he can use the page.
+    doc.text(SheetFrame.arabicOf('INDEX') ?? 'INDEX',
+        x: 0, y: y, heightMm: textHeightMm, layer: 'title');
     // What the marks mean, under the heading: a mark nobody can look up is a
     // word the reader has to guess at.
     y -= textHeightMm * 1.9;
-    doc.text('لسه: مش متعملة   ·   ناقصة: بدأت وما كملتش',
+    doc.text('لسه: مش متعملة   ·   مرسومة مش متكوّمة: الرسمة موجودة واللوحة لأ   ·   ناقصة: بدأت وما كملتش',
         x: 0, y: y, heightMm: textHeightMm * 0.9, layer: 'text');
     y -= textHeightMm * 1.1;
     // A rule above the index and one under it: the block is a table, and the
