@@ -120,6 +120,23 @@ jobs:
       # 285 of them (unused imports, direction code points in the dictionary)
       # and none of them is a reason to hold a build. The count is printed so
       # the debt stays visible instead of becoming a silent allowance.
+      # The report tests read the printed PDF with pdftotext: the verdict comes
+      # from the file that comes out, not from what the code claims it drew. That
+      # makes poppler-utils part of the check, not a convenience.
+      #
+      # Installed and then verified in its own step, because a runner image that
+      # stops carrying it would otherwise turn seven report tests red with
+      # "ProcessException: No such file or directory" - which reads as seven
+      # defects in the code rather than one missing binary.
+      - name: the PDF text reader the report tests shell out to
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          pdftotext -v 2>&1 | head -1
+
       - name: analyze
         run: |
           set -euo pipefail
