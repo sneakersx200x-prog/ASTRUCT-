@@ -7,6 +7,21 @@ import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('a plate the kernel draws is marked built, not todo', () {
+    // The state has to match the code: a register that says a plate is still
+    // to come, while a generator draws it, lies to the reader who opens it.
+    for (final String n in <String>['S-03a', 'S-05', 'S-06', 'S-08', 'S-09']) {
+      expect(PlateRegister.byNumber(n)!.state, PlateState.built,
+          reason: '$n has a generator in this kernel');
+    }
+    // And the ones nothing draws are not marked built.
+    for (final String n in <String>['S-00', 'S-01', 'S-02', 'S-03b', 'S-07', 'S-10', 'S-11']) {
+      expect(PlateRegister.byNumber(n)!.state, PlateState.todo,
+          reason: '$n has no generator');
+    }
+    expect(PlateRegister.byNumber('S-04')!.state, PlateState.notApplicable);
+  });
+
   test('the register holds the set, in the order a reader reads it', () {
     final List<String> numbers =
         PlateRegister.plates.map((p) => p.number).toList();
@@ -97,10 +112,18 @@ void main() {
     expect(s04, isNotNull);
     expect(s04, contains('S-04'));
     expect(s04, contains('توزيع الخوازيق'));
-    // S-07 and S-08 wait on a beam design that the model does not carry.
+    // S-07 waits on a beam plan; nothing draws it yet, so a reader should
+    // expect it later.
     expect(PlateRegister.refusalFor('S-07'), contains('S-07'));
-    expect(PlateRegister.refusalFor('S-08'), contains('S-08'));
-    // A partial plate is drawn: it says on its face what it is short of.
+    expect(PlateRegister.refusalFor('S-07'), contains('no content yet'));
+    // S-04 will not come at all on this building, and says so in other words:
+    // a plate nobody is going to draw is not a plate someone is waiting for.
+    expect(PlateRegister.refusalFor('S-04'), contains('does not apply'));
+    // A plate the kernel draws is not refused: S-08 is the beam details, and
+    // the beam generator draws it.
+    expect(PlateRegister.refusalFor('S-08'), isNull);
+    expect(PlateRegister.refusalFor('S-05'), isNull);
+    expect(PlateRegister.refusalFor('S-06'), isNull);
     expect(PlateRegister.refusalFor('S-09'), isNull);
     expect(PlateRegister.refusalFor('S-12'), isNull);
     // A number nobody registered is named as such.

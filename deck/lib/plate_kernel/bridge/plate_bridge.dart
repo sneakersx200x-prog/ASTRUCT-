@@ -160,8 +160,8 @@ class PlateBridge {
       // or a plate with nothing on it, is refused by name here rather than
       // printed as an empty sheet carrying a number: the reader who receives
       // the set cannot tell an empty plate is missing.
-      if (PlateRegister.unknownNumber(sheetNo) != null)
-        PlateRegister.unknownNumber(sheetNo)!,
+      if (PlateRegister.refusalFor(sheetNo) != null)
+        PlateRegister.refusalFor(sheetNo)!,
       for (final r in rows)
         if (r.missing.isNotEmpty)
           'Beam ${r.mark}: no ${r.missing.join(', no ')} in the model',
@@ -248,8 +248,8 @@ class PlateBridge {
     PlateLanguage language = PlateLanguage.english,
   }) {
     final refusals = <String>[
-      if (PlateRegister.unknownNumber(sheetNo) != null)
-        PlateRegister.unknownNumber(sheetNo)!,
+      if (PlateRegister.refusalFor(sheetNo) != null)
+        PlateRegister.refusalFor(sheetNo)!,
       for (final r in rows)
         if (r.missing.isNotEmpty)
           'Column ${r.mark}: no ${r.missing.join(', no ')} in the model',
@@ -341,7 +341,7 @@ class PlateBridge {
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
-    final String? number = PlateRegister.unknownNumber(sheetNo);
+    final String? number = PlateRegister.refusalFor(sheetNo);
     if (number != null) {
       return BridgeResult(refusals: <String>[number]);
     }
@@ -396,7 +396,7 @@ class PlateBridge {
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
-    final String? number = PlateRegister.unknownNumber(sheetNo);
+    final String? number = PlateRegister.refusalFor(sheetNo);
     if (number != null) {
       return BridgeResult(refusals: <String>[number]);
     }
