@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_version.dart';
 import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/report/identity.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -73,7 +74,7 @@ class VersionSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'ASTRUCT',
+                  kAppName,
                   style: ts(context, size: 15, weight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
