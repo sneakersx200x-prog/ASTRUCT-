@@ -37,6 +37,13 @@ enum SheetPaper {
   a2(594, 420),
   a1(841, 594),
 
+  /// A0, the size a set of a whole building is plotted at. It is the last of
+  /// the landscape papers and not the first, because the pages are read
+  /// smallest first and a tie goes to the smaller sheet: a drawing that fills
+  /// an A1 keeps its A1, and A0 is taken only by a drawing no smaller sheet
+  /// carries.
+  a0(841, 1189),
+
   /// The same papers stood on end. A tall drawing - a wall elevation with its
   /// notes under it, a stair with two sections - fills a portrait sheet and
   /// wastes half of a landscape one: measured on this set, the wall filled 33%

@@ -48,6 +48,25 @@ void main() {
     expect(SheetPaper.a2.heightMm, 420);
   });
 
+  test('A0 is a sheet the set can print on', () {
+    // The set's papers run A4 to A0: the drawing that no smaller sheet carries
+    // is plotted at A0 rather than squeezed onto the sheet below it, and the
+    // frame on it is the same frame with the same margin.
+    final a0 = SheetFrame(
+      paper: SheetPaper.a0,
+      title: 'X',
+      number: 'S-00',
+      scale: '1:100',
+    );
+    expect(SheetPaper.a0.widthMm, 841);
+    expect(SheetPaper.a0.heightMm, 1189);
+    expect(a0.widthMm, 841);
+    expect(a0.heightMm, 1189);
+    final a = a0.drawingArea;
+    expect(a.right, greaterThan(a.left));
+    expect(a.top, greaterThan(a.bottom));
+  });
+
   test('the drawing area and the schedule column are inside the frame', () {
     final f = SheetFrame(
       paper: SheetPaper.a3,
