@@ -15,11 +15,12 @@ void main() {
   /// Strings that contain the name but do not print it: a repository path, a
   /// user agent, a file schema. They are named here, one by one, so that a new
   /// one has to be argued for instead of slipping in.
+  /// One exception, and it has to stay one: a path in somebody else's system.
+  /// The user agents and the feedback schema were the other three, and they are
+  /// built from the constant now - an identifier that contains the name is still
+  /// the name, and a second spelling of it drifts like any other.
   const Map<String, String> notTheName = <String, String>{
-    'lib/update/release_source.dart': 'the repository URL',
-    'lib/update/apk_download_io.dart': 'the update check user agent',
-    'lib/update/release_source_io.dart': 'the update check user agent',
-    'lib/diagnostics/feedback_entry.dart': 'the feedback file schema',
+    'lib/update/release_source.dart': 'the repository URL, a path in GitHub',
   };
 
   test('nothing in the app spells the name out', () {
