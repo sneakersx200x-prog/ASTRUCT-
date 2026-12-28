@@ -278,21 +278,18 @@ jobs:
           # then refuse at launch.
           sh tool/release.sh --verify-only build/app/outputs/flutter-apk/app-release.apk
 
-      # A file that cannot be installed is not a build that "passed with a
-      # warning". On deck-main this fails: the artifact of that branch is the
-      # one the phones install, and an unsigned one is a night of work that
-      # reaches nobody. On any other branch it stays a warning, so a branch
-      # still gets its tests and its artifact while the key question is open.
-      - name: unsigned, and that is a failure on deck-main
+      # A file that cannot be installed is not a release. It is also not a
+      # failure: the release is signed where the key lives and published from
+      # there (deck/docs/release.md, the local path), so an unsigned artifact
+      # from this workflow is the input to that step, not a broken run. A red
+      # here would put a cross on every push to deck-main and say nothing about
+      # the tree. The one thing this must not be is silent: publish is gated on
+      # the key, so an unsigned file can never reach a phone through it.
+      - name: unsigned, and that is expected
         if: steps.key.outputs.present != 'true'
         run: |
           set -euo pipefail
-          MSG="this APK is unsigned: RELEASE_KEYSTORE is not in this repository, so this artifact cannot be installed on a phone."
-          if [ "${GITHUB_REF}" = "refs/heads/deck-main" ]; then
-            echo "::error::${MSG} deck-main builds the file the phones install, so this run is red rather than green with a note."
-            exit 1
-          fi
-          echo "::warning::${MSG} Sign it where the key lives, then publish by hand: deck/docs/release.md has the four secrets and the --sign-only path."
+          echo "::warning::this APK is unsigned: there is no release key in this repository. It is the artifact the local release signs - deck/docs/release.md, --sign-only - and it is never published from here."
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.
