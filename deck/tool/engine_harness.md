@@ -11,12 +11,38 @@ This was measured on `deck-main` at `30c6355`, on a machine with no Flutter:
     dart test test/engine
     1305 passed, 1 skipped, 2 failed
 
-The two failures are the harness, not the code:
+Two failures were the harness, not the code, on that day:
 
 | file | why it cannot run here |
 | --- | --- |
 | `test/engine/project_store_test.dart` | imports `project_files_io.dart`, which imports `package:path_provider` |
 | `test/engine/_probe_locations_test.dart` | imports `lib/state/app_state.dart`, which imports `package:flutter/material.dart` |
+
+### Read a run as three numbers, not one
+
+That table is a snapshot, not a list. Any engine test that imports `flutter/*` or a
+plugin fails to load here, and the number of them grows with every branch that adds a
+test touching a screen. On `results-v22` there were three such files -
+`checks_for_model_test`, `project_reading_test`, `seismic_fixture_test` - and folding
+them into the failure count made six reds look like six defects when one was one.
+
+So a branch's result is three numbers:
+
+    passed  +  failed to load (flutter/plugin)  +  real reds
+
+Only the third is a defect. The first two are the state of the tree, not its health.
+Count them, subtract them, and report them apart. A file that fails to load for a
+missing package is not evidence about the code, and calling it a red makes every later
+number untrustworthy.
+
+Those files still get run - with the real SDK:
+
+    flutter test test/engine/<file>
+    flutter test test/plate_kernel test/report
+
+`test/plate_kernel` in particular is outside this harness and inside the product: 67
+tests, about 21 seconds under `flutter test`, and it holds the guard that the PDF carries
+every prim the plate drew.
 
 Everything else - beams, columns, slabs, footings, stairs, walls, seismic,
 wind, section, quantities, the clause registers - runs. Screen and widget
