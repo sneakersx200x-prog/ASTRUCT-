@@ -205,12 +205,22 @@ class ColumnsConfig {
     // argument rather than a constant so the stop can be tested from outside:
     // a cap nobody can reach is a guard nobody has seen work.
     this.settlePassCap = 6,
+    this.alphaTop,
+    this.alphaBottom,
   });
 
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
   final double? fcu;
   final double? fy;
+
+  /// The joint stiffness ratio at each end, Eq [6-35] p.6-44, for a column whose
+  /// end condition has no cell in either table - a case-4 end. Null is nobody
+  /// having stated it: a default of 1.0 is a column designed on a joint nobody
+  /// measured, and a case-1 end takes omega = 10 by the clause's own statement
+  /// rather than from here.
+  final double? alphaTop;
+  final double? alphaBottom;
 
   /// The most passes the sizing loop may take. See [settlePassCap] above.
   final int settlePassCap;
@@ -425,6 +435,8 @@ class ColumnsConfig {
       braced: isBraced,
       top: topEndCase,
       bottom: bottomEndCase,
+      alphaTop: alphaTop,
+      alphaBottom: alphaBottom,
     );
   }
 

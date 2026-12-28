@@ -74,8 +74,13 @@ void main() {
     expect(_ratio(braced: false, top: ColumnEndCase.four, bottom: ColumnEndCase.one).ratio, 2.20);
   });
 
-  test('the three dashes of table 6-2 are a refusal, not a number', () {
+  test('a dash is not a number: the pair goes to the general route', () {
     // top 3 with bottom 3, top 4 with bottom 2, top 4 with bottom 3.
+    //
+    // The dash is the page saying this pair is not in the table - and the same
+    // page prints Eq [6-33a] for it. With no alpha stated the column still has
+    // no H0, but the sentence now names the alpha it is waiting for instead of
+    // claiming the building is outside the tables' range.
     for (final pair in [
       (ColumnEndCase.three, ColumnEndCase.three),
       (ColumnEndCase.four, ColumnEndCase.two),
@@ -83,19 +88,31 @@ void main() {
     ]) {
       final e = _ratio(braced: false, top: pair.$1, bottom: pair.$2);
       expect(e.ok, isFalse, reason: 'top ${pair.$1.number} bottom ${pair.$2.number}');
-      expect(e.refusalKey, kEffectiveLengthDash);
-      expect(e.refusalArgs, ['${pair.$1.number}', '${pair.$2.number}']);
+      expect(e.refusalKey, kEffectiveLengthGeneralNoAlpha);
+      final withAlpha = effectiveLengthRatio(
+        braced: false,
+        top: pair.$1,
+        bottom: pair.$2,
+        alphaTop: 2,
+        alphaBottom: 3,
+      );
+      expect(withAlpha.ratio, closeTo(0.95, 1e-12),
+          reason: 'top ${pair.$1.number} bottom ${pair.$2.number}: 6-33a');
     }
   });
 
-  test('a case-4 end is not in table 6-1, and not in either table at the base', () {
+  test('a case-4 end is not in table 6-1, and the general route is used', () {
+    // Table 6-1 stops at case 3, so a case-4 top has no cell there; the page
+    // prints Eq [6-33a] for it, and the ratio comes from that. With no alpha
+    // the refusal names alpha, which is the question the engineer can answer.
     final top = _ratio(braced: true, top: ColumnEndCase.four, bottom: ColumnEndCase.one);
     expect(top.ok, isFalse);
-    expect(top.refusalKey, kEffectiveLengthTopNotInTable);
+    expect(top.refusalKey, kEffectiveLengthGeneralNoAlpha);
     for (final braced in [true, false]) {
-      final bottom = _ratio(braced: braced, top: ColumnEndCase.one, bottom: ColumnEndCase.four);
+      final bottom =
+          _ratio(braced: braced, top: ColumnEndCase.one, bottom: ColumnEndCase.four);
       expect(bottom.ok, isFalse);
-      expect(bottom.refusalKey, kEffectiveLengthBottomNotInTable);
+      expect(bottom.refusalKey, kEffectiveLengthGeneralNoAlpha);
     }
   });
 

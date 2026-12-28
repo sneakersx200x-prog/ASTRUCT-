@@ -189,6 +189,68 @@ const String kEffectiveLengthBottomNotInTable =
     'and this column states case 4 at its bottom end: the ratio is not in '
     'either table, so no H0 is taken from it.';
 
+/// Eq [6-33a] p.6-44, the general route beside the tables:
+///
+///   H_e = H_o [0.7 + 0.05 (alpha_1 + alpha_2)]  <=  H_o
+///
+/// alpha is the stiffness ratio at each end, Eq [6-35] p.6-44: the sum of the
+/// columns' stiffness over the sum of the beams' at that joint. The page also
+/// prints the value for an end that rests on a base not designed for moment:
+/// **omega = 10**, and it is a statement about that end's condition, not a
+/// coefficient of either table - a column refused for being "outside the two
+/// tables' range" was refused for the wrong reason.
+///
+/// The page has not been read against the 2025 print by this build: the ratio
+/// it gives is marked [SourceKind.codeUnverified] until it is.
+const double kOmegaBaseNotForMoment = 10;
+
+const String kEffectiveLengthGeneral =
+    'Eq 6-33a p.6-44 (alpha from Eq 6-35) - unverified against the print';
+
+/// alpha for an end whose base is not designed for moment, or the value the
+/// engineer stated, or null when nobody said.
+double? alphaForEnd({
+  required bool baseNotDesignedForMoment,
+  double? stated,
+}) =>
+    baseNotDesignedForMoment ? kOmegaBaseNotForMoment : stated;
+
+/// The general route of Eq [6-33a], or the reason there is no ratio.
+///
+/// A case-4 end has no cell in either table; this is the route the page prints
+/// for it. An end whose alpha nobody stated is a refusal: alpha is the joint's
+/// own stiffness, and a default of 1.0 is a column designed on a joint nobody
+/// measured.
+EffectiveLength effectiveLengthGeneral({
+  required bool braced,
+  required ColumnEndCase? top,
+  required ColumnEndCase? bottom,
+  double? alphaTop,
+  double? alphaBottom,
+}) {
+  if (alphaTop == null || alphaBottom == null) {
+    return EffectiveLength(
+      refusalKey: kEffectiveLengthGeneralNoAlpha,
+      topCase: top,
+      bottomCase: bottom,
+    );
+  }
+  final double raw = 0.7 + 0.05 * (alphaTop + alphaBottom);
+  final double ratio = raw > 1.0 ? 1.0 : raw;
+  return EffectiveLength(
+    ratio: ratio,
+    source: kEffectiveLengthGeneral,
+    topCase: top,
+    bottomCase: bottom,
+  );
+}
+
+const String kEffectiveLengthGeneralNoAlpha =
+    'Eq 6-33a p.6-44 needs alpha at both ends - the joint stiffness of Eq '
+    '6-35 - and nobody stated it. The tables print no cell for a case-4 end, '
+    'so the column has no H0 until alpha is entered: a default alpha is a '
+    'column designed on a joint nobody measured.';
+
 const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
 const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';
 
@@ -223,6 +285,12 @@ EffectiveLength effectiveLengthRatio({
   required bool braced,
   required ColumnEndCase? top,
   required ColumnEndCase? bottom,
+
+  /// The joint stiffness ratio at each end, Eq [6-35], for the general route of
+  /// Eq [6-33a] when a table prints no cell for the pair. Null is nobody having
+  /// stated it, and then a case-4 end is refused by name instead of guessed.
+  double? alphaTop,
+  double? alphaBottom,
 }) {
   if (top == null || bottom == null) {
     return EffectiveLength(
@@ -232,28 +300,55 @@ EffectiveLength effectiveLengthRatio({
     );
   }
   if (bottom == ColumnEndCase.four) {
-    return EffectiveLength(
-      refusalKey: kEffectiveLengthBottomNotInTable,
-      topCase: top,
-      bottomCase: bottom,
+    // No cell in either table. The page prints the general route for it, and
+    // a case-1 bottom end is exactly the end its omega = 10 is written for.
+    return effectiveLengthGeneral(
+      braced: braced,
+      top: top,
+      bottom: bottom,
+      alphaTop: alphaForEnd(
+        baseNotDesignedForMoment: top == ColumnEndCase.one,
+        stated: alphaTop,
+      ),
+      alphaBottom: alphaForEnd(
+        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+        stated: alphaBottom,
+      ),
     );
   }
   if (braced) {
     final row = _braced[top];
     if (row == null) {
-      return EffectiveLength(
-        refusalKey: kEffectiveLengthTopNotInTable,
-        topCase: top,
-        bottomCase: bottom,
+      // Case 4 at the top of a braced building: table 6-1 stops at case 3, so
+      // the ratio comes from the general route of the same page.
+      return effectiveLengthGeneral(
+        braced: braced,
+        top: top,
+        bottom: bottom,
+        alphaTop: alphaForEnd(
+          baseNotDesignedForMoment: top == ColumnEndCase.one,
+          stated: alphaTop,
+        ),
+        alphaBottom: alphaForEnd(
+          baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+          stated: alphaBottom,
+        ),
       );
     }
     final r = row[bottom];
     if (r == null) {
-      return EffectiveLength(
-        refusalKey: kEffectiveLengthDash,
-        refusalArgs: ['${top.number}', '${bottom.number}'],
-        topCase: top,
-        bottomCase: bottom,
+      return effectiveLengthGeneral(
+        braced: braced,
+        top: top,
+        bottom: bottom,
+        alphaTop: alphaForEnd(
+          baseNotDesignedForMoment: top == ColumnEndCase.one,
+          stated: alphaTop,
+        ),
+        alphaBottom: alphaForEnd(
+          baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+          stated: alphaBottom,
+        ),
       );
     }
     return EffectiveLength(
@@ -265,11 +360,20 @@ EffectiveLength effectiveLengthRatio({
   }
   final r = _unbraced[top]?[bottom];
   if (r == null) {
-    return EffectiveLength(
-      refusalKey: kEffectiveLengthDash,
-      refusalArgs: ['${top.number}', '${bottom.number}'],
-      topCase: top,
-      bottomCase: bottom,
+    // A dash on the page is not a missing number: it is the page saying this
+    // pair is not in the table, and the same page prints the general route.
+    return effectiveLengthGeneral(
+      braced: braced,
+      top: top,
+      bottom: bottom,
+      alphaTop: alphaForEnd(
+        baseNotDesignedForMoment: top == ColumnEndCase.one,
+        stated: alphaTop,
+      ),
+      alphaBottom: alphaForEnd(
+        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+        stated: alphaBottom,
+      ),
     );
   }
   return EffectiveLength(
