@@ -18,8 +18,10 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/foundation/combined_footing_engine.dart';
 import '../../engine/design/foundation/fence_pad_engine.dart';
+import '../../engine/input/project/project.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/engine_card.dart';
@@ -34,6 +36,45 @@ class CombinedFootingCard extends StatefulWidget {
 }
 
 class _CombinedFootingCardState extends State<CombinedFootingCard> {
+  /// The two soil numbers are the site's, so they are the project's and not the
+  /// card's: seeded from it on the way in, written back on every keystroke
+  /// through the app's own save. A project that holds neither leaves them
+  /// empty, and a footing without them is not a design.
+  static const String _soilModule = 'soil';
+  bool _seeded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seeded) return;
+    _seeded = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    for (final (String field, String key) in <(String, String)>[
+      ('cf_esoil', 'eSoilKnm2'),
+      ('cf_k', 'kSoilKnm3'),
+    ]) {
+      final double? v = p.maybeNumber(_soilModule, key);
+      if (v == null) continue;
+      final EngineField f = _fields.firstWhere((EngineField e) => e.key == field);
+      if (f.c.text.isEmpty) {
+        f.c.text = v.toStringAsFixed(v.abs() >= 100 ? 0 : 3);
+      }
+    }
+  }
+
+  /// Writes one of the two soil numbers into the open project, or clears it
+  /// when the field is emptied. A cleared field is an input he withdrew.
+  void _writeSoil(EngineField f) {
+    final String? key = switch (f.key) {
+      'cf_esoil' => 'eSoilKnm2',
+      'cf_k' => 'kSoilKnm3',
+      _ => null,
+    };
+    if (key == null) return;
+    context.app.writeValue(_soilModule, key, f.value);
+  }
+
   final List<EngineField> _fields = <EngineField>[
     EngineField('cf_p1', 'Load on column 1', 'kN', '1500'),
     EngineField('cf_p2', 'Load on column 2', 'kN', '1500'),
@@ -83,7 +124,15 @@ class _CombinedFootingCardState extends State<CombinedFootingCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (final EngineField f in _fields)
-            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+            engineFieldRow(
+              context,
+              t,
+              f,
+              onChanged: () {
+                _writeSoil(f);
+                setState(() {});
+              },
+            ),
           const SizedBox(height: 8),
           if (d == null)
             Text(
