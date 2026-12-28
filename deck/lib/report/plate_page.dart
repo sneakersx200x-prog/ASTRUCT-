@@ -84,9 +84,11 @@ class PlatePage {
     ];
     for (final e in words) {
       final arabic = _isArabic(e.text);
-      final size = ink.pt(e.heightMm) * 1.32;
+      final size = ink.pt(e.heightMm);
       final text = arabic ? shapeArabic(e.text) : e.text;
-      final width = _width(text, size);
+      // The raw string: the measure shapes it itself, and a shaped string
+      // shaped again is not the width the page sets.
+      final width = _width(e.text, size);
       var left = ink.x(e.at.x);
       switch (e.align) {
         case DxfAlign.right:
@@ -111,7 +113,7 @@ class PlatePage {
                 // page set in one face draws boxes where the other's letters
                 // are. The fallback is the other face, not a box.
                 fontFallback: [arabic ? fonts.latin : fonts.arabic],
-                fontSize: size,
+                fontSize: size * DxfDocument.kTextScale,
                 color: DrawingPalette.ink,
               ),
             ),

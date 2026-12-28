@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
@@ -114,10 +115,16 @@ void main() {
     final read = readDxf(
         SheetRegister.coverSheet(project: 'Building A', date: DateTime.now())
             .toDxf());
-    final key = read.texts.where((t) => t.text.contains('مش متعملة'));
-    expect(key, hasLength(1), reason: 'the marks have no key under the heading');
-    expect(key.first.text.contains('بدأت وما كملتش'), isTrue,
-        reason: 'the key explains one mark and not the other');
+    // One line per mark, and each line says what the mark means: a key written
+    // as one long sentence ran wider than the table and took the block off the
+    // middle of the sheet.
+    final texts = read.texts.map((t) => t.text).join(' | ');
+    expect(texts.contains('لسه'), isTrue,
+        reason: 'the marks have no key under the heading');
+    expect(texts.contains('بدأت وما كملتش'), isTrue,
+        reason: 'the key does not say what ناقصة means');
+    expect(texts.contains('الرسمة موجودة واللوحة لأ'), isTrue,
+        reason: 'the key does not say what مرسومة مش متكوّمة means');
   });
 
   // A title is what a man reads before anything else in the set, and a wrong

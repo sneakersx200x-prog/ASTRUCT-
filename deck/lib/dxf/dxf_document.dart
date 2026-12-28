@@ -741,16 +741,22 @@ class DxfDocument {
   /// at 162. A caller that has the font installs [measureText] and the estimate
   /// is never used; a caller that does not gets a line in the log, because a
   /// silent estimate is a layout built on a width that is not there.
+  /// The face is set a third larger than the nominal text height on a plate:
+  /// the page's font size is 1.32 of the height the DXF states, which is what
+  /// gives the line its air. The width that matters is the width that prints,
+  /// so the measure is taken at the size the page sets.
+  static const double kTextScale = 1.32;
+
   static double widthOfText(String text, double heightMm) {
     final measure = measureText;
-    if (measure != null) return measure(text, heightMm);
+    if (measure != null) return measure(text, heightMm * kTextScale);
     if (!_warnedEstimate) {
       _warnedEstimate = true;
       // ignore: avoid_print
       print('extent measured by estimate, not by a font: '
           'install DxfDocument.measureText');
     }
-    return text.length * heightMm * 0.7;
+    return text.length * heightMm * kTextScale * 0.7;
   }
 
   /// The font-backed measure, installed by whoever has the font. See

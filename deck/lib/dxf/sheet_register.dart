@@ -236,9 +236,12 @@ class SheetRegister {
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
       paper: 'A3 portrait',
-      scale: '1:10',
+      // 1:20, not 1:10: with the words measured instead of estimated the view
+      // no longer fits A3 portrait at 1:10, and the ladder step that does is
+      // 1:20. The register follows what the plate prints.
+      scale: '1:20',
       paperActual: 'A3 portrait',
-      scaleActual: '1:10',
+      scaleActual: '1:20',
       composed: true,
       decision: 'The scale was 1:50, which is what the writer printed on its own '
           '420x297 page: on A3 that prints the 1500 mm strip 30 mm long, and no '
@@ -398,9 +401,20 @@ class SheetRegister {
     // What the marks mean, under the heading: a mark nobody can look up is a
     // word the reader has to guess at.
     y -= textHeightMm * 1.9;
-    doc.text('لسه: مش متعملة   ·   مرسومة مش متكوّمة: الرسمة موجودة واللوحة لأ   ·   ناقصة: بدأت وما كملتش',
-        x: 0, y: y, heightMm: textHeightMm * 0.9, layer: 'text');
-    y -= textHeightMm * 1.1;
+    // The key is three lines, one per mark, and not one long sentence: written
+    // as one line it ran wider than the table under it, and the block - centred
+    // on its own widest ink - stood 40 mm left of the middle of the sheet with
+    // the key reaching past the table's rule.
+    for (final line in const [
+      'لسه: مش متعملة',
+      'مرسومة مش متكوّمة: الرسمة موجودة واللوحة لأ',
+      'ناقصة: بدأت وما كملتش',
+    ]) {
+      doc.text(line,
+          x: 0, y: y, heightMm: textHeightMm * 0.9, layer: 'text');
+      y -= textHeightMm * 1.05;
+    }
+    y -= textHeightMm * 0.05;
     // A rule above the index and one under it: the block is a table, and the
     // rule under it is also the room the view's label needs - a label set on the
     // last row reads as a row.

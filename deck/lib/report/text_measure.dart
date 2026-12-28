@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
 import '../dxf/dxf_document.dart';
+import 'arabic_shape.dart';
 
 /// The width of a word, measured in the face it is printed in.
 ///
@@ -43,10 +44,24 @@ class TextMeasure {
   /// joins, and a sum of isolated letters is wider than the word it prints.
   static double widthOf(String text, double height) {
     if (text.isEmpty || height <= 0) return 0;
-    final arabic = _isArabic(text);
+    // The whole string in one face, chosen the way the page chooses it: the
+    // Arabic face for a line that carries Arabic, with the Latin face behind it
+    // for the glyphs it lacks. Measuring a mixed line run by run looked more
+    // careful and was 26% wide - the index's widest row measured 185 mm and
+    // printed 146 - and a layout that believes it leaves a 60 mm band between a
+    // name and the state that follows it.
+    return _widthOfRun(text, height, _isArabic(text));
+  }
+
+  static double _widthOfRun(String text, double height, bool arabic) {
+    // Shaped before it is measured, because shaped is what prints: a word in
+    // its isolated letters is a fifth wider than the joined word the page sets,
+    // and a layout that measures the letters centres its block on a width the
+    // page never takes.
+    final set = arabic ? shapeArabic(text) : text;
     final painter = TextPainter(
       text: TextSpan(
-        text: text,
+        text: set,
         style: TextStyle(
           fontFamily: arabic ? arabicFamily : latinFamily,
           fontFamilyFallback: [arabic ? latinFamily : arabicFamily],
