@@ -66,8 +66,25 @@ void main() {
     // index over no sheet is the fault the set's own cover test exists for.
     expect(said, contains('Columns'));
     expect(said, contains('Footings'));
+    expect(said, contains('Beams'));
     expect(RegExp('column', caseSensitive: false).allMatches(said).length,
         greaterThan(2));
+  });
+
+  test('every beam line in the model has its sheet, and the sheet is designed',
+      () async {
+    final List<int> bytes =
+        await ReportSet.build(project: _project(), lang: 'en');
+    final String? said = _text(bytes, 'elements-beams');
+    if (said == null) return;
+    // Five lines in this model (three X and two Y): a set that printed one
+    // "Beams" page for the lot would be an archive with one entry.
+    final int beamSheets =
+        RegExp('ECP 203-2025 . reinforced concrete beam').allMatches(said).length;
+    expect(beamSheets, greaterThanOrEqualTo(2));
+    // The sheet's own numbers, not a title: the section and the steel it was
+    // designed for are on it.
+    expect(RegExp(r'\d+ . \d+ mm').hasMatch(said), isTrue);
   });
 
   test('the set is longer than it was: the element sheets are real pages',

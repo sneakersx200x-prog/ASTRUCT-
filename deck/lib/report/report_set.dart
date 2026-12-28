@@ -10,7 +10,9 @@ import 'report_build.dart';
 import 'report_fonts.dart';
 import '../engine/design/column/column_engine.dart';
 import '../engine/design/foundation/footing_engine.dart';
+import '../engine/design/loads/beam_loads.dart';
 import '../engine/results/project_reading.dart';
+import 'beam_report.dart';
 import 'column_report.dart';
 import 'footing_report.dart';
 import 'plan_page.dart';
@@ -120,6 +122,48 @@ class ReportSet {
                 result: r,
                 coverMm: footings.config.coverOverrideMm ?? footings.config.coverMm,
                 barDiaMm: 16,
+                revision: revision,
+                date: date ?? DateTime.now(),
+                sheetNumber: firstPage,
+                sheetCount: sheetCount,
+              ),
+          ],
+        ),
+      );
+    }
+    // The beams, one sheet per line. The design comes from
+    // `designBeamLineWithLoads` - the function the column design itself calls
+    // for every line it frames - over the same grades, so a beam sheet cannot
+    // disagree with the column it meets. A line the engine refuses produces no
+    // design and gets no sheet; the bill names it, and the set does not print a
+    // blank section in its place.
+    final List<(String, BeamLineDesign)> beams = <(String, BeamLineDesign)>[];
+    if (model != null && columns != null) {
+      for (final BeamLine line in model.beamLines) {
+        final BeamLineDesign? d = designBeamLineWithLoads(
+          model,
+          line,
+          fcu: columns.config.fcu,
+          fy: columns.config.fy,
+        );
+        if (d != null) beams.add((line.name, d));
+      }
+    }
+    if (beams.isNotEmpty) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Beams'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            for (final (String name, BeamLineDesign d) in beams)
+              BeamSheet.page(
+                f: fonts,
+                lang: lang,
+                project: project,
+                design: d.design,
+                result: d.result,
+                inputs: d.inputs,
+                member: 'Beam $name',
                 revision: revision,
                 date: date ?? DateTime.now(),
                 sheetNumber: firstPage,
