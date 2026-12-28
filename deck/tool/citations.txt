@@ -1552,6 +1552,9 @@
 #   in the code that the register does not know is a number nobody is waiting to
 #   read. Six of these carry what the guide already knows; the rest are named with
 #   no reading at all, which is the honest state and not an absence.
+#   8-1-1-أ     cited in combination_engine.dart as «8-1-1-أ ص.108», which is
+#               201's clause, not 203's 8-1-1 «ضبط الجودة الداخلي» on ص.٨-١. Two
+#               books, one number: no page has been read for the 201 one.
 #   3-2-2-6     chapter 3 of the 2025 print has no index in this repository.
 #   4-3-1-2-4   the chapter-4 index is complete and lists no children under
 #               4-3-1-2 (p.4-63) - an index reading, not a page reading.
@@ -1585,6 +1588,7 @@
 #               footing stiff, and the relative-stiffness expression. The 0.50
 #               the row compares against is the app's threshold, not the
 #               clause's, and the row says that too.
+8-1-1-أ
 3-2-2-6
 4-3-1-2-4
 4-3-2-3
