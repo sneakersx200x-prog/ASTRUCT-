@@ -6,6 +6,8 @@
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
+import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../shell/routes.dart';
@@ -61,12 +63,12 @@ class DashboardScreen extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
     final Project? p = app.project;
-    // The counter counts what this build offers, not how many rows the list
-    // happens to hold. A row that opens no screen is marked as not in this
-    // build, and the number beside the card says how many of those there are -
-    // so "7 / 20" never appears as if seven of twenty were broken.
-    final int connected = kScreens.where((ScreenEntry e) => e.connected).length;
-    final int absent = kScreens.length - connected;
+    // The counter counts what the nav offers, not how many rows this list
+    // happens to hold: the list is the old tree's twenty, and the nav is what
+    // the reader can press. A screen the build does not carry is marked as such
+    // on its own row, so the fraction never reads as "seven of twenty broken".
+    final int connected = Nav.all.where((NavItem i) => navIdRouted(i.id)).length;
+    final int absent = Nav.all.length - connected;
 
     return ListView(
       padding: const EdgeInsets.all(16),

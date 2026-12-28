@@ -100,6 +100,7 @@ const Map<String, String> _ar = {
   'connected': 'موصولة',
   'Not connected': 'مش موصولة',
   'Not in this build': 'مش في النسخة دي',
+  'Open or create one': 'افتح مشروع أو اعمل واحد',
   'Model 3D': 'المجسم ثلاثي الأبعاد',
   'the building needs its geometry before it can be drawn':
       'المبنى محتاج هندسته قبل ما يترسم',

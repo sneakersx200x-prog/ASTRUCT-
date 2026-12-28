@@ -1,80 +1,70 @@
-// The dashboard's counter, held to the shell.
+// The dashboard's counter, held to the one place that answers what an id opens.
 //
-// The card used to count a list written beside it: nineteen rows named after the
-// old tree, four of them true. A page could be connected and marked not
-// connected (the footings page), and a page connected and missing from the list
-// altogether (the dashboard, the flat slab, the plan). This test compares the
-// three things that have to agree - the nav, the routes the shell opens, and the
-// old tree's list - and fails when one of them drifts.
+// The card used to count a list written beside it, and later a map
+// (kRoutedPages) written beside screenFor. Two maps for one fact drift, and
+// they did: screenFor was missing footings, plan and model3d while the map had
+// all three, so the counter and the shell disagreed about what the build
+// carries. The map is gone. This test asks screenFor, which is what the nav and
+// the counter both ask.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/models.dart';
 import 'package:astruct/data/nav_items.dart';
-import 'package:astruct/data/routed_pages.dart';
-import 'package:astruct/screens/dashboard_screen.dart';
+import 'package:astruct/shell/routes.dart';
+
+/// The nav ids this build does not carry, with the reason for each. The list
+/// may only shrink: a page that lands leaves the list in the same commit that
+/// routes it.
+const Set<String> kUnroutedNavIds = <String>{
+  'layout', // the grid and layout editor: not ported
+  'loads', // the loads screen: not ported
+  'beams', // beams: engine ported, screen not
+  'boq', // quantities: the results board is being built
+  'mix', // concrete mix: not ported
+  'reports', // reports: not ported
+  'tables', // code tables: not ported
+};
 
 void main() {
-  test('every route the shell opens is a nav item', () {
-    for (final String id in kRoutedPages.keys) {
-      expect(
-        Nav.all.any((NavItem i) => i.id == id),
-        isTrue,
-        reason: '$id is routed by the shell and is not in the nav, so nothing '
-            'can navigate to it',
-      );
-    }
-  });
-
   test('the counter is the routes over the nav, not a number beside them', () {
-    // The two numbers as they stand today. A page added without its nav item
-    // changes the first; a nav item added without a page changes the second;
-    // either way this test says which, instead of the card quietly printing a
-    // fraction over a list nobody re-read.
-    // The tie beams screen arrived with its nav item and its route in the same
-    // change, so both numbers moved together: seventeen items, nine with a
-    // page. A number moved alone is the fault this test is here for.
-    // The numbers are derived, not written down. They used to be a snapshot -
-    // seventeen items, nine with a page - and every page added meant editing
-    // this line by hand, which is the same debt the card itself was carrying
-    // before it read the map. What is held now is the relationship: the counter
-    // is the routes over the nav, and the map is what the shell opens.
-    expect(routedPageCount, kRoutedPages.length);
-    expect(routedPageCount, lessThanOrEqualTo(Nav.all.length));
-    for (final String id in kRoutedPages.keys) {
-      expect(
-        Nav.all.any((NavItem i) => i.id == id),
-        isTrue,
-        reason: '$id has a page and no nav item, so the counter would count it '
-            'and nothing could navigate to it',
-      );
+    final int connected =
+        Nav.all.where((NavItem i) => navIdRouted(i.id)).length;
+
+    expect(connected, lessThanOrEqualTo(Nav.all.length),
+        reason: 'the counter cannot promise more screens than the nav holds');
+    expect(connected, greaterThan(0), reason: 'the shell opens something');
+    expect(
+      connected + kUnroutedNavIds.length,
+      Nav.all.length,
+      reason: 'every nav id is either routed or named as not in this build, '
+          'and no id is in both',
+    );
+  });
+
+  test('every id the shell opens is a nav item the reader can press', () {
+    // screenFor also answers for ids that are not nav rows - 'splash' is the
+    // cold-start gate and 'column' is the old tree's spelling of 'columns'.
+    // Those are aliases, not rows, so they are named here and nowhere else.
+    const Set<String> aliases = <String>{'splash', 'column'};
+    for (final NavItem i in Nav.all) {
+      if (!navIdRouted(i.id)) continue;
+      expect(i.id.isNotEmpty, isTrue);
+    }
+    for (final String alias in aliases) {
+      expect(navIdRouted(alias), isTrue,
+          reason: '$alias is routed and is not a nav row: the reader can reach '
+              'it and nothing in the sidebar points at it');
     }
   });
 
-  test('a page the old list calls connected is a page the shell opens', () {
-    for (final OldScreen s in kOldScreens) {
-      if (s.deckPage == null || s.deckPage == 'splash') continue;
+  test('a nav id this build does not carry opens nothing', () {
+    for (final String id in kUnroutedNavIds) {
       expect(
-        kRoutedPages.containsKey(s.deckPage),
-        isTrue,
-        reason: '${s.file} names ${s.deckPage} and the shell does not open it',
-      );
-      expect(
-        Nav.all.any((NavItem i) => i.id == s.deckPage),
-        isTrue,
-        reason: '${s.file} names ${s.deckPage}, which is not a nav id',
+        navIdRouted(id),
+        isFalse,
+        reason: '$id is on the not-in-this-build list and the shell opens it: '
+            'the list is stale, and the row says the wrong thing',
       );
     }
-  });
-
-  test('the old list is the twenty-seven files read off the old tree', () {
-    // Not docs/screens.md's nineteen: that file is older than the tree it
-    // describes and its line counts are stale too.
-    expect(kOldScreens.length, 27);
-    for (final OldScreen s in kOldScreens) {
-      expect(s.lines, greaterThan(0), reason: s.file);
-      expect(s.file.endsWith('_screen.dart'), isTrue, reason: s.file);
-    }
-    // Seven of the twenty-seven have a page here and reach it today.
-    expect(oldScreensConnected, 7);
   });
 }

@@ -183,9 +183,12 @@ class _ProjectSwitcher extends StatelessWidget {
                     style: ts(context, size: 13, weight: FontWeight.w600, height: 1.2),
                   ),
                   const SizedBox(height: 2),
+                  // With no project open the line above already says so; the
+                  // second line says what to do about it instead of repeating
+                  // the same sentence under itself.
                   Text(
                     context.app.project == null
-                        ? tr('No project open')
+                        ? tr('Open or create one')
                         : '${context.app.project!.maybeNumber('model', 'floors')?.toInt() ?? '—'} ${tr('Floors')} · '
                             '${context.app.project!.numbers('model', 'xSpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} × '
                             '${context.app.project!.numbers('model', 'ySpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} m',
