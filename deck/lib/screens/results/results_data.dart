@@ -18,6 +18,7 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/results/lateral_cases.dart';
+import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
@@ -236,122 +237,24 @@ class ResultsData {
       );
     }
 
-    final ProjectInputs inputs = ProjectInputs(
+    final ProjectReading reading = ProjectReading.read(
       project: project,
-      beamWidthMm: model.beamWidthM * 1000,
-      columnLeastDimensionMm: model.columnSideM * 1000,
+      model: model,
     );
-    final MaterialsReadiness grades = materialsReadiness(inputs);
-
-    // No grade, no design: a column designed on a default 30 is a column of a
-    // building nobody described. The engine refuses on its own, and the card
-    // says which two values it is waiting for.
+    final MaterialsReadiness grades = reading.grades;
     final String? noGrades = grades.complete
         ? null
         : trf('the grades are not entered: {0}', <String>[
             grades.unset.map(_gradeName).join(' · '),
           ]);
-
-    QuantityBoard? board;
-    ProjectMaterials? materials;
-    ColumnsDesign? columns;
-    FootingsDesign? footings;
-    BarSchedule? schedule;
-    List<ConcreteRow> rows = const <ConcreteRow>[];
-    String? billReason;
-    if (noGrades == null) {
-      // The building's own config, assembled the way the Columns page and the
-      // Footings page assemble theirs: the cover, the floor count, the two
-      // heights and the deepest beam come from the model, the ends from the
-      // project's own cell, and the soil from the footing fields. Nothing here
-      // is a default the app chose: a config without its cover designs nothing,
-      // and a footing designed on a bearing pressure nobody entered is a footing
-      // for another site.
-      // One config for the building, built where the columns screen builds it:
-      // the cover, the heights, the deepest beam and the ends all reach the
-      // column's own size, and a footing designed on a config without them
-      // stands on a column nobody designed.
-      final ColumnsConfig columnsConfig = columnsConfigOf(
-        model: model,
-        project: project,
-        fcu: grades.fcu,
-        fy: grades.fy,
-      );
-      // The lateral cases the project's own run produces, built once and
-      // handed to both designs: a column designed on gravity and a footing
-      // beside it designed on the earthquake are two buildings.
-      final List<LateralCase> lateralCases = lateralCasesOf(project).cases;
-      columns = modelColumnDesign(model, lateralCases, columnsConfig);
-      // The footings take the project's own seismic run: Ev and the use the
-      // combination needs, from the same run the seismic page prints. A project
-      // that never entered that page has no case, and its footings carry no
-      // seismic axial rather than a number nobody stated.
-      // The same config, handed to the footings: the design inside them is
-      // this design and not a second one built from the grades and the ends
-      // alone, which came back with a section up to 100 mm off the column's.
-      // The project's own seismic run goes with it, from the same run the
-      // seismic page prints.
-      footings = footingsForModel(
-        model,
-        config: _footingsConfig(project, grades) ??
-            FootingsConfig(fcu: grades.fcu, fy: grades.fy),
-        seismic: footingSeismicOf(project),
-        columnsConfig: columnsConfig,
-        lateralCases: lateralCases,
-      );
-      // One schedule for the building, from deck-main's own engine: its slab
-      // steel is the panels' (`schedule.slabSteelKg`), so the board is given the
-      // schedule and designs nothing a second time.
-      // The panels, designed from the model the way the slab screen designs
-      // them, then handed to the schedule: the slab steel is the largest line of
-      // the reinforcement, and a board that never received the panels printed a
-      // dash and a sentence about a building whose slabs are on the same page.
-      final SlabPanels slabPanels = slabPanelsForModel(model);
-      schedule = scheduleForModel(
-        model,
-        panels: <({String id, TwoWayDesign design})>[
-          for (final SlabPanel p in slabPanels.panels) p.forSchedule,
-        ],
-      );
-      board = QuantityBoard.of(
-        model: model,
-        columns: columns,
-        footings: footings,
-        schedule: schedule,
-      );
-      rows = <ConcreteRow>[
-        ...slabRows(model),
-        ...beamRows(model, model.beamDepthPerLine),
-        ...columnRows(columns),
-        ...footingRows(footings),
-        ...pileCapRows(null),
-        // The two parts this path does not count are rows that say so, not
-        // rows that are absent: a page that does not name a part reads as a
-        // building without one.
-        ConcreteRow(
-          id: 'stair',
-          partId: 'stair',
-          member: tr('Stair'),
-          section: '',
-          missing: tr('no stair cell is marked, so no stair is counted'),
-        ),
-        ConcreteRow(
-          id: 'tie_beams',
-          partId: 'tie_beams',
-          member: tr('Tie beams'),
-          section: '',
-          missing: tr('no tie-beam design has run for this project'),
-        ),
-      ];
-      if (rows.isEmpty) {
-        billReason = tr('the bill has no member: nothing in the model is designed yet');
-      }
-      materials = projectMaterials(
-        model: model,
-        board: board,
-        inputs: MaterialInputs.read(project),
-      );
-    }
+    final QuantityBoard? board = reading.board;
+    final ProjectMaterials? materials = reading.materials;
+    final ColumnsDesign? columns = reading.columns;
+    final FootingsDesign? footings = reading.footings;
+    final BarSchedule? schedule = reading.schedule;
+    final List<ConcreteRow> rows = reading.rows;
+    final String? billReason =
+        reading.billEmpty ? tr('the bill has no member: nothing in the model is designed yet') : null;
 
     return ResultsData(
       projectName: name,
@@ -360,8 +263,8 @@ class ResultsData {
       families: _families(
         columns,
         why: noGrades,
-        lateral: lateralCasesOf(project),
-        footingSeismic: footingSeismicOf(project),
+        lateral: reading.lateralCases,
+        footingSeismic: reading.footingSeismic,
       ),
       measuredLines: board == null
           ? 0
