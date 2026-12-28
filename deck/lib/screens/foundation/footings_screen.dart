@@ -19,7 +19,9 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/foundation/footing_seismic.dart';
+import '../../engine/results/bill_blockers.dart';
 import '../../engine/results/check.dart';
+import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/results/footing_seismic.dart';
@@ -91,6 +93,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// True once the fields have been read back from the project.
   bool _loaded = false;
 
+  /// How many lines of the bill wait on the footings design, for the sentence
+  /// under the bearing pressure. Read once, when the page opens: it is a
+  /// property of the bill, not of the keystroke.
+  int _blockedLines = 0;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -104,6 +111,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
+    if (p.maybeNumber(kFootingsModule, 'qAllow') == null) {
+      // The page says what the missing number costs, in lines of the bill, so
+      // the engineer knows what he is unblocking before he finds the number.
+      final BuildingModel? model = app.model;
+      if (model != null) {
+        _blockedLines = footingBlockedLines(
+          ProjectReading.read(project: p, model: model).board,
+        );
+      }
+    }
     for (int i = 0; i < kFootingFields.length; i++) {
       final FootingField f = kFootingFields[i];
       final double? v = p.maybeNumber(kFootingsModule, f.key);
@@ -380,7 +397,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
 
   Widget _field(BuildContext context, int i, AppTokens t) {
     final FootingField f = kFootingFields[i];
-    return Padding(
+    final Widget row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: <Widget>[
@@ -420,6 +437,27 @@ class _FootingsScreenState extends State<FootingsScreen> {
           ),
         ],
       ),
+    );
+    // The bearing pressure is the one number here the app will never stand in
+    // for: it is a geotechnical reading, and a pad designed on a guess is a pad
+    // for another site. What the page can do is say what the gap costs, in the
+    // bill's own lines.
+    if (f.key != 'qAllow' || _value(i) != null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        row,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            trf(
+              'without it the footings are not designed, and {0} lines of the bill stay without a number',
+              <String>['$_blockedLines'],
+            ),
+            style: ts(context, size: 10.5, color: t.warn, height: 1.4),
+          ),
+        ),
+      ],
     );
   }
 

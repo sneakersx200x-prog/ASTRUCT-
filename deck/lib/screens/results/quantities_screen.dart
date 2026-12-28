@@ -201,11 +201,21 @@ class _Head extends StatelessWidget {
         _Pill(
           icon: Icons.warning_amber_rounded,
           color: t.warn,
-          text: _lineCount(data.missingLines, measured: false),
+          // The biggest cause and what it holds back, not the size of the hole:
+          // a reader who is told "13 lines have no number" learns nothing he
+          // can do, and a reader told the cause knows what to enter.
+          text: data.blocker == null
+              ? _lineCount(data.missingLines, measured: false)
+              : trf('the biggest reason: {0} — it holds back {1} lines', <String>[
+                  tr(data.blocker!.cause),
+                  '${data.blocker!.lines}',
+                ]),
         ),
     ];
 
-    if (narrow || pills.isEmpty) {
+    // A pill that carries a sentence needs the page's whole width: side by
+    // side with the title it would wrap into a column two words wide.
+    if (narrow || pills.isEmpty || data.blocker != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -932,9 +942,11 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A pill that carries a sentence and not a count has to be able to wrap:
+    // a line of text clipped at the screen's edge is a sentence nobody reads.
     return Container(
-      height: 30,
-      padding: const EdgeInsetsDirectional.only(start: 9, end: 12),
+      constraints: const BoxConstraints(minHeight: 30),
+      padding: const EdgeInsetsDirectional.only(start: 9, end: 12, top: 6, bottom: 6),
       decoration: BoxDecoration(
         color: color.op(0.10),
         borderRadius: BorderRadius.circular(999),
@@ -945,10 +957,12 @@ class _Pill extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 15, color: color),
           const SizedBox(width: 6),
-          Text(
-            text,
-            maxLines: 1,
-            style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
+            ),
           ),
         ],
       ),
