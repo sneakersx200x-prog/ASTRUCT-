@@ -49,17 +49,46 @@ class TextMeasure {
   /// size the page uses.
   static double widthOf(String text, double height) {
     if (text.isEmpty || height <= 0) return 0;
-    final face = _isArabic(text) ? _arabic : _latin;
+    // A row of the index is Arabic and English in one string, and the page sets
+    // each run in its own face - the Arabic face for the Arabic, the Latin face
+    // for the English. Measured as one string in one face the row came out
+    // about a quarter narrow, which is what put the state column 40 mm from the
+    // names and made the block print off the middle of its sheet. So the string
+    // is cut into runs of one script, and each run is measured in the face that
+    // will set it.
+    var width = 0.0;
+    final run = StringBuffer();
+    bool? runArabic;
+    void flush() {
+      if (run.isEmpty) return;
+      width += _widthOfRun(run.toString(), height, runArabic!);
+      run.clear();
+    }
+
+    for (final r in text.runes) {
+      final arabic = r >= 0x0600 && r <= 0x06FF;
+      if (runArabic != null && arabic != runArabic) flush();
+      runArabic = arabic;
+      run.writeCharCode(r);
+    }
+    flush();
+    return width;
+  }
+
+  static double _widthOfRun(String text, double height, bool arabic) {
+    final face = arabic ? _arabic : _latin;
     if (face == null) return 0;
-    // Shaped before it is measured, because shaped is what the page sets: a
-    // word in its isolated letters is a fifth wider than the joined word, and
-    // measured unshaped the index's widest name came out 13 mm narrow and the
-    // state column printed through it.
-    final set = _isArabic(text) ? shapeArabic(text) : text;
-    // The height that arrives here is already the size the page sets:
-    // DxfDocument.widthOfText multiplies the nominal height by kTextScale once,
-    // and a second multiplication here made every word a third wider than it
-    // prints - the block was centred on a table wider than its own ink.
+    // A run of spaces and marks between two scripts takes whichever face the
+    // page's bidi hands it, and the two faces space differently: the separator
+    // in an index row printed 4 mm wider than the Latin face measures it. The
+    // wider of the two is the safe reading, and it is the one the page takes.
+    if (!arabic && _latin != null && _arabic != null && text.trim().isEmpty) {
+      final a = _latin!.stringMetrics(text).advanceWidth;
+      final b = _arabic!.stringMetrics(text).advanceWidth;
+      return (a > b ? a : b) * height;
+    }
+    // Shaped before it is measured, because shaped is what the page sets.
+    final set = arabic ? shapeArabic(text) : text;
     return face.stringMetrics(set).advanceWidth * height;
   }
 

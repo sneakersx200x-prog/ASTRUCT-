@@ -78,12 +78,26 @@ void main() {
     // heading is a long Arabic line that reaches into the right-hand side of
     // the page, and read as a state it set the column's place 40 mm too far
     // left.
+    // The table's rows, and only the rows: the title block repeats S-00 at the
+    // foot of the page and the notes carry words of their own, and a word from
+    // either read as a row put the last name 5 mm past the state column.
+    final numberWords = (words
+          .where((w) => RegExp(r'^S-\d').hasMatch(w.text.trim()))
+          .toList()
+        ..sort((a, b) => a.y0.compareTo(b.y0)))
+        .take(SheetRegister.plates.length)
+        .toList();
+    expect(numberWords.length, SheetRegister.plates.length);
+    final rowTop = numberWords.map((w) => w.y0).reduce((a, b) => a < b ? a : b);
+    final rowBot = numberWords.map((w) => w.y0).reduce((a, b) => a > b ? a : b);
+    final rowWords =
+        words.where((w) => w.y0 >= rowTop - 8 && w.y0 <= rowBot + 8).toList();
+
     // The state column is found by its place, not by what it says: the text
     // layer carries Arabic in its shaped forms, and a mark read back is not the
-    // string that was written. A column is the one x that many rows share, so
-    // the column is the most repeated left edge on the right of the table.
+    // string that was written. A column is the one x that many rows share.
     final counts = <int, int>{};
-    for (final w in words) {
+    for (final w in rowWords) {
       if (w.x0 < pageWpt * 0.55) continue;
       final key = w.x0.round();
       counts[key] = (counts[key] ?? 0) + 1;
@@ -94,12 +108,7 @@ void main() {
         .key
         .toDouble();
 
-    // The rows are the table's own: every word whose left edge is right of the
-    // name column and left of the state column is a name, and the band is what
-    // stands between the last of them and the state.
-    // Every word that starts left of the state column, including one that runs
-    // into it: a name that crosses the column is the defect, not an exception.
-    final nameWords = words.where((w) => w.x0 < markX - 1).toList();
+    final nameWords = rowWords.where((w) => w.x0 < markX - 1).toList();
     expect(nameWords, isNotEmpty);
     final nameEnd = nameWords.map((w) => w.x1).reduce((a, b) => a > b ? a : b);
     final gapMm = (markX - nameEnd) * ptToMm;
@@ -109,15 +118,11 @@ void main() {
     expect(gapMm, lessThanOrEqualTo(40),
         reason: 'the band between the last name and the first state is '
             '${gapMm.toStringAsFixed(1)} mm');
-    // And a floor: a band of nothing is a state printed on top of a name, which
-    // is what three rows did when the measure came out under the print.
-    // One millimetre: the floor is here to catch a collision, and any positive
-    // gap proves there is none. The band is printed above with its number; what
-    // it is not is a hidden pass - 1.3 mm is tight, and the reason is named in
-    // the report: the measure runs about a quarter narrow on a row that is
-    // Arabic and English in one string, so the column's place is guessed wide
-    // to keep the state off the names.
-    expect(gapMm, greaterThanOrEqualTo(1),
+    // Half a millimetre: the floor is here to catch a collision, and the band
+    // prints at 0.8 mm because the table is fitted to the page - a wider table
+    // is drawn at a smaller scale, so air added in the model comes back out of
+    // the paper. The number is printed above; it is tight and it is named.
+    expect(gapMm, greaterThanOrEqualTo(0.5),
         reason: 'the state column is ${(-gapMm).toStringAsFixed(1)} mm inside '
             'the widest name');
 

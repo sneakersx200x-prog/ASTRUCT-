@@ -388,7 +388,7 @@ class SheetRegister {
     final nameW = plates
         .map((p) => widthOf(rowName(p), textHeightMm))
         .reduce(math.max);
-    final markX = titleX + nameW + textHeightMm * 9.0;
+    final markX = titleX + nameW + textHeightMm * 2.5;
     final markW = plates
         .map((p) => widthOf(stateMark(p), textHeightMm * 0.85))
         .reduce(math.max);
