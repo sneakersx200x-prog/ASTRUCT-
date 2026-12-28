@@ -144,6 +144,25 @@ String beamSectionCaption({
       scaleDenominator: scaleDenominator,
     ).join('\n');
 
+/// The words the section drawing paints, for the guard that reads screens.
+///
+/// A CustomPainter draws text with a TextPainter, not a Text, so a test that
+/// walks the widget tree cannot see it - and the worst defect of the night was
+/// a painter drawing black boxes where the Arabic should be. Every painter that
+/// writes words exposes them here, and the guard reads this list.
+List<String> beamSectionLabelsForTest() => beamSectionCaptionLines(
+  widthMm: 250,
+  depthMm: 700,
+  coverMm: 25,
+  barDiaMm: 16,
+  barCount: 3,
+  topBarCount: 2,
+  stirrupDiaMm: 8,
+  stirrupLegs: 2,
+  stirrupSpacingMm: 150,
+  scaleDenominator: 20,
+);
+
 class _SectionPainter extends CustomPainter {
   _SectionPainter({
     required this.widthMm,
@@ -185,7 +204,7 @@ class _SectionPainter extends CustomPainter {
       Paint()
         ..color = outline
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
+        ..strokeWidth = 2.0,
     );
 
     // The stirrup: inside the cover, rounded at the corners, and its legs are
@@ -197,7 +216,7 @@ class _SectionPainter extends CustomPainter {
       Paint()
         ..color = steel.withValues(alpha: 0.75)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
+        ..strokeWidth = 1.6,
     );
     // Legs drawn as vertical strokes through the stirrup, so the count is visible.
     for (int i = 0; i < stirrupLegs; i++) {
@@ -235,7 +254,7 @@ class _SectionPainter extends CustomPainter {
     final double leaderX = r.left - 16;
     final Paint leader = Paint()
       ..color = faint
-      ..strokeWidth = 0.7;
+      ..strokeWidth = 0.9;
     canvas.drawLine(Offset(r.left, r.top), Offset(leaderX, r.top), leader);
     canvas.drawLine(Offset(r.left, r.top + c), Offset(leaderX, r.top + c), leader);
     _dimension(canvas, Offset(leaderX, r.top), Offset(leaderX, r.top + c), _n(coverMm), vertical: true);
@@ -243,14 +262,14 @@ class _SectionPainter extends CustomPainter {
     // The bar and stirrup labels sit on their own lines under the drawing, not
     // over it: a label on top of a dimension is two numbers the reader cannot
     // tell apart.
-    _text(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 8.5);
-    _text(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
+    _text(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 9.5);
+    _text(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 9.5);
   }
 
   void _dimension(Canvas canvas, Offset a, Offset b, String label, {bool vertical = false}) {
     final Paint p = Paint()
       ..color = faint
-      ..strokeWidth = 0.8;
+      ..strokeWidth = 1.1;
     canvas.drawLine(a, b, p);
     if (vertical) {
       canvas.drawLine(a.translate(-3, 0), a.translate(3, 0), p);
@@ -260,7 +279,7 @@ class _SectionPainter extends CustomPainter {
       canvas.drawLine(b.translate(0, -3), b.translate(0, 3), p);
     }
     final TextPainter tp = TextPainter(
-      text: TextSpan(text: label, style: labelStyle.copyWith(color: ink, fontSize: 9)),
+      text: TextSpan(text: label, style: labelStyle.copyWith(color: ink, fontSize: 10)),
       textDirection: TextDirection.ltr,
     )..layout();
     final Offset at = vertical
