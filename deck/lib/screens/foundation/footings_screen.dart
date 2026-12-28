@@ -90,12 +90,23 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // table value the app states.
     if (_loaded) return;
     _loaded = true;
-    final Project? p = context.app.project;
+    final AppState app = context.app;
+    final Project? p = app.project;
     if (p == null) return;
     for (int i = 0; i < kFootingFields.length; i++) {
       final FootingField f = kFootingFields[i];
       final double? v = p.maybeNumber(kFootingsModule, f.key);
-      if (v != null) _c[i].text = _text(v);
+      if (v != null) {
+        _c[i].text = _text(v);
+      } else if (f.start != null) {
+        // A field that opens on a number the app chose has to put that number
+        // in the project, or the page shows 30 MPa while the design that reads
+        // the project is told the grade was never entered. What the screen
+        // shows is what the project holds.
+        Future<void>.microtask(
+          () => app.writeValue(kFootingsModule, f.key, f.start),
+        );
+      }
     }
   }
 
