@@ -192,6 +192,37 @@ void generalPlanTests() {
     }
   });
 
+  test('the grid dimensions are axis to axis, not face to face', () {
+    // Two different column sizes on the same axis: the face gap and the axis
+    // gap stop agreeing here, which is the case that tells the two apart.
+    final BuildingModel bare = model();
+    final List<ColumnNode> cols = bare.columns;
+    final BuildingModel m = BuildingModel(
+      xSpans: <double>[6.0, 4.0],
+      ySpans: <double>[5.0],
+      floors: 1,
+      columnSectionsMm: <String, (double, double)>{
+        for (int i = 0; i < cols.length; i++)
+          cols[i].id: i.isEven ? (400, 600) : (600, 600),
+      },
+      beamWidthMmPerLine: <String, double>{
+        for (final BeamLine l in bare.beamLines) l.name: 300,
+      },
+    );
+    final GeneralPlanInput plan =
+        generalPlanFromModel(m, title: 'GA', refusals: <String>[])!!;
+    // The grid the plan dimensions is the model's own axis positions.
+    expect(<double>[for (final GridLine l in plan.xLines) l.atMm],
+        <double>[0, 6000, 10000]);
+    // The columns are centred on those axes, so the face gap differs from the
+    // axis gap wherever the sizes differ - and the dimension is still 6000.
+    final PlanColumn c1 = plan.columns.firstWhere((PlanColumn c) => c.mark == 'C1');
+    final PlanColumn c2 = plan.columns.firstWhere((PlanColumn c) => c.mark == 'C2');
+    final double faceGap = (c2.xMm - (c1.xMm + c1.wMm));
+    expect(faceGap, isNot(6000));
+    expect(plan.xLines[1].atMm - plan.xLines[0].atMm, 6000);
+  });
+
   test('a column with no size in the model is named, not drawn at a guess', () {
     final BuildingModel m = model();
     final List<String> refusals = <String>[];

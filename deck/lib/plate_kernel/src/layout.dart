@@ -373,9 +373,13 @@ class LayoutEngine {
       // 1:20. The scale comes first, the paper second.
     }
     if (best != null) {
-      final String why = '${best.paper.size.code} at ${best.scaleLabel}: '
-          'smallest word ${best.smallestPrintedTextMm.toStringAsFixed(2)} mm, '
-          '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.';
+      final String why = best.block.language == PlateLanguage.arabic
+          ? '${best.paper.size.code} على ${best.scaleLabel}: أصغر كلمة '
+              '${best.smallestPrintedTextMm.toStringAsFixed(2)} مم، '
+              'و${(best.fillRatio * 100).toStringAsFixed(0)}٪ من الورقة مستخدم.'
+          : '${best.paper.size.code} at ${best.scaleLabel}: smallest word '
+              '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm, '
+              '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.';
       final chosen = SheetLayout(
         paper: best.paper,
         block: best.block,

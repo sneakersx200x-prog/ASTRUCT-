@@ -30,6 +30,22 @@ class PdfWriter {
   }) {
     final w = paper.widthMm * _ptPerMm;
     final h = paper.heightMm * _ptPerMm;
+    // The writer prints the standard-14 face and encodes Latin-1: a character
+    // outside it would go out as a blank box, which is a word the reader does
+    // not have. It refuses by name instead, and the caller says why.
+    for (final p in prims) {
+      final String? text = p.text;
+      if (text == null) continue;
+      for (final int rune in text.runes) {
+        if (rune > 0xFF) {
+          throw UnsupportedError(
+            'The PDF writer prints Helvetica and encodes Latin-1: "$text" '
+            'carries a character outside it. Embed a font before printing '
+            'this sheet.',
+          );
+        }
+      }
+    }
     final content = _content(prims, h);
     final bytes = content.codeUnits.isEmpty
         ? <int>[]
