@@ -160,6 +160,12 @@ void main() {
     expect(tableScopeRefusal(wLiveKnm2: 6.0),
         contains('limited to a live load of 5 kN/m2'));
     expect(tableScopeRefusal(wLiveKnm2: 6.0), contains('6.0 kN/m2'));
+    // A refusal that says why and not what to do leaves the engineer holding
+    // it: both ways out are in the sentence.
+    expect(tableScopeRefusal(wLiveKnm2: 6.0),
+        contains('reduce the live load if this one is not the real one'));
+    expect(tableScopeRefusal(wLiveKnm2: 6.0),
+        contains('another method - this build does not have one'));
     expect(tableScopeRefusal(wLiveKnm2: 5.0), isNull);
   });
 }

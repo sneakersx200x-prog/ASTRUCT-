@@ -108,5 +108,6 @@ void main() {
     expect(d.panels.refused.first,
         contains('limited to a live load of 5 kN/m2'));
     expect(d.panels.refused.first, contains('6.0 kN/m2'));
+    expect(d.panels.refused.first, contains('reduce the live load'));
   });
 }

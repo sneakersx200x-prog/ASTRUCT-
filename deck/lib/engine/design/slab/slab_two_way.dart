@@ -77,9 +77,13 @@ bool flexureWithin(double momentKNm, double muLimKNm) =>
 /// number instead of being designed on coefficients used outside their page.
 String? tableScopeRefusal({required double wLiveKnm2}) {
   if (wLiveKnm2 <= 5.0 + 1e-9) return null;
+  // A refusal that names the reason and not the way out leaves the engineer
+  // holding it. The two things he can do are here, in his order: the load may
+  // be wrong, and the method this build does not have is the other way.
   return 'table 6-1 on printed p.6-8 is limited to a live load of 5 kN/m2 and '
-      'this panel is at ${wLiveKnm2.toStringAsFixed(1)} kN/m2; the alternative '
-      'method is not in this build, so the panel is not designed';
+      'this panel is at ${wLiveKnm2.toStringAsFixed(1)} kN/m2, so the panel is '
+      'not designed: reduce the live load if this one is not the real one, or '
+      'analyse the panel by another method - this build does not have one';
 }
 
 /// The three answers a deflection can have. The third is not a boolean, and
