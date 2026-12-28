@@ -4021,6 +4021,13 @@ const Map<String, String> _ar = {
   'failures': 'راسب',
   'CHECK': 'البند',
   'CHECK A SECTION': 'افحص مقطعًا',
+  'The engine picks the section': 'المحرك يختار المقطع',
+  'I have a section': 'عندي مقطع',
+  'The section met its own demand': 'المقطع غطّى الحمل المطلوب منه',
+  'the section width is not written': 'العرض مش مكتوب — اكتب العرض',
+  'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
+  'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
+      'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
   'Depth H (mm)': 'العمق H (مم)',
   'The engine sizes the section, or you do and the rows judge it':
       'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',

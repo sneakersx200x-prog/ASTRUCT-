@@ -134,9 +134,11 @@ List<ColumnCheck> columnChecks(
         mu.toStringAsFixed(2),
         g.pdKN.toStringAsFixed(0),
         g.asMinStrengthMm2.toStringAsFixed(0),
+        // Translated, not built: the sentence is Arabic on an Arabic page, and
+        // an English limb inside it comes out mangled by the direction.
         g.asMinFloorMm2 >= g.asMinStrengthMm2
-            ? 'the 0.60 % floor on the actual section'
-            : 'the strength limb',
+            ? tr('the 0.60 % floor on the actual section')
+            : tr('the strength limb'),
       ],
     ),
     ColumnCheck(
