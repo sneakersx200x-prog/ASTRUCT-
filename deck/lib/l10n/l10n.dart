@@ -38,7 +38,7 @@ const Map<String, String> _ar = {
   'Sheet rate, estimate': 'معدل الشيت — تقديري',
   'the total vertical steel against 0.50 per cent of A_creq':
       'الحديد الرأسي الكلي مقابل 0.50٪ من A_creq',
-  'the horizontal area over both faces against the larger of 6-5-2-2-2 and 6-8-3-3-2 (أ), on Ac':
+  'the horizontal area over both faces against the larger of 6-5-2-2-2 and 6-8-3-3-2 (a), on Ac':
       'مساحة الحديد الأفقي على الوشين مقابل الأكبر من 6-5-2-2-2 و6-8-3-3-2 (أ)، على Ac',
   'enter the horizontal bars': 'أدخل أقطار الحديد الأفقي',
   'the concentrated steel at each end against 0.2 per cent inside the critical region and 0.1 per cent outside it, bar 12 mm':
@@ -99,11 +99,7 @@ const Map<String, String> _ar = {
   'Connected': 'موصولة',
   'connected': 'موصولة',
   'Not connected': 'مش موصولة',
-  'The group lifts on one side: the eccentric moment leaves {0} pile(s) in '
-          'tension and the least reaction is {1} kN. A pile in uplift is not '
-          'carrying less shear, so the shear on this section has no answer here. '
-          'The cap is not designed for a lifting group: change the layout, or '
-          'design the piles for tension in their own module.':
+  'The group lifts on one side: the eccentric moment leaves {0} pile(s) in tension and the least reaction is {1} kN. A pile in uplift is not carrying less shear, so the shear on this section has no answer here. The cap is not designed for a lifting group: change the layout, or design the piles for tension in their own module.':
       'المجموعة بتقلع من ناحية: العزم الغريب بيسيب {0} خازوق في شد وأقل رد فعل '
           '{1} كن. الخازوق اللي في شد مش بيشيل قص أقل، فالقص على المقطع ده '
           'مالوش جواب هنا. الكاب مش متصمم لمجموعة بتقلع: غيّر التخطيط، أو صمّم '

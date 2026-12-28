@@ -1416,7 +1416,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
           'on Ac: the larger of 0.30 % (fy 240) or 0.25 % (fy 350 and up) from '
           '6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)',
       noteAr: tr('the horizontal area over both faces against the larger of '
-          '6-5-2-2-2 and 6-8-3-3-2 (أ), on Ac'),
+          '6-5-2-2-2 and 6-8-3-3-2 (a), on Ac'),
       fillInEn: horizontalProvidedPerFace == null ? 'enter the horizontal bars' : '',
       fillInAr: horizontalProvidedPerFace == null
           ? tr('enter the horizontal bars')
