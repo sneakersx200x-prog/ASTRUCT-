@@ -326,6 +326,7 @@ class DimE extends Ent {
     this.decimals = 0,
     this.arrowMm = 2.5,
     this.dimLinePoint,
+    this.labelOutside = false,
   });
 
   @override
@@ -346,6 +347,10 @@ class DimE extends Ent {
 
   /// The vertex, for an angular dimension.
   final Pt? dimLinePoint;
+
+  /// Whether the number is set on the far side of the dimension line, away
+  /// from the drawing.
+  final bool labelOutside;
 
   /// The number the drawing is of.
   double get measuredMm => switch (dimKind) {
@@ -608,6 +613,7 @@ class View {
         decimals: dm.decimals,
         arrowMm: dm.arrowMm,
         dimLinePoint: dm.dimLinePoint == null ? null : t(dm.dimLinePoint!),
+        labelOutside: dm.labelOutside,
       ),
       LeaderE l => LeaderE(
         id: l.id,

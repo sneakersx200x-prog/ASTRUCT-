@@ -313,20 +313,31 @@ class Emitter {
       ));
     } else {
       // The measured line, its two ticks, and the dimension line beyond them.
+      // Extension lines run from the geometry to just past the dimension line,
+      // so a number set outside the drawing still belongs to the edge it
+      // measures.
       final dir = p1.unitTo(p2);
+      final n = dir.perpCcw;
       final tick = math.min(3.0, p1.dist(p2) / 4);
-      out.add(Prim.line(
-        layer: layer,
-        weightMm: weight,
-        lineType: LineType.continuous,
-        pts: <Pt>[p1 + dir.perpCcw * tick, p1 + dir.perpCw * tick],
-      ));
-      out.add(Prim.line(
-        layer: layer,
-        weightMm: weight,
-        lineType: LineType.continuous,
-        pts: <Pt>[p2 + dir.perpCcw * tick, p2 + dir.perpCw * tick],
-      ));
+      for (final pair in <(Pt, Pt)>[(p1, dl[0]), (p2, dl[1])]) {
+        final outward = pair.$1.unitTo(pair.$2);
+        final beyond = pair.$1.dist(pair.$2) + 1.5;
+        out.add(Prim.line(
+          layer: layer,
+          weightMm: weight,
+          lineType: LineType.continuous,
+          pts: <Pt>[pair.$1 + outward * 1.0, pair.$1 + outward * beyond],
+        ));
+        out.add(Prim.line(
+          layer: layer,
+          weightMm: weight,
+          lineType: LineType.continuous,
+          pts: <Pt>[
+            pair.$1 + n * tick - outward * tick,
+            pair.$1 - n * tick + outward * tick,
+          ],
+        ));
+      }
       out.add(Prim.line(layer: layer, weightMm: weight, lineType: LineType.continuous, pts: dl));
       out.addAll(_arrow(dl[0], p1.angleDegTo(p2) + 180, arrow, layer));
       out.addAll(_arrow(dl[1], p2.angleDegTo(p1) + 180, arrow, layer));
@@ -342,14 +353,15 @@ class Emitter {
     // A vertical dimension's number is set beside the line, not across it, and
     // the gap has to clear the text's own half height.
     final gap = isAngular ? 1.6 : (angle.abs() > 45 ? 2.4 : 2.0);
-    final off = isAngular ? Pt(mid.x, mid.y + gap) : Pt.polar(mid, angle + 90, gap);
+    final side = d.labelOutside ? -90.0 : 90.0;
+    final off = isAngular ? Pt(mid.x, mid.y + gap) : Pt.polar(mid, angle + side, gap);
     out.add(Prim.text(
       layer: layer,
       text: isAngular ? '${d.label} SLOPE' : d.label,
       at: off,
       heightMm: 2.5,
       align: HAlign.center,
-      valign: VAlign.bottom,
+      valign: d.labelOutside ? VAlign.top : VAlign.bottom,
       rotationDeg: isAngular ? 0 : angle,
     ));
     return out;

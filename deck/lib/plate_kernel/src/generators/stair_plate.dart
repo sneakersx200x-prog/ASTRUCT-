@@ -303,25 +303,18 @@ class StairPlate {
       decimals: 0,
       arrowMm: _model(2.5),
     ));
+    // The overall width, taken round the outside above the plan: a number
+    // between two edges inside a drawing is a number with a line through it.
     ents.add(DimE(
       id: Ids.next('plan'),
       layer: LayerCatalog.dims,
       dimKind: DimKind.aligned,
-      p1: Pt(-landing, 0),
-      p2: Pt(-landing, totalW),
-      offsetMm: -small * 2.5,
-      decimals: 0,
-      arrowMm: _model(2.5),
-    ));
-    ents.add(DimE(
-      id: Ids.next('plan'),
-      layer: LayerCatalog.dims,
-      dimKind: DimKind.aligned,
-      p1: Pt(run1 + landing, 0),
+      p1: Pt(-landing, totalW),
       p2: Pt(run1 + landing, totalW),
-      offsetMm: -small * 2.5,
+      offsetMm: small * 3,
       decimals: 0,
       arrowMm: _model(2.5),
+      labelOutside: true,
     ));
 
     return PlateView(
@@ -586,16 +579,9 @@ class StairPlate {
       decimals: 0,
       arrowMm: _model(2.5),
     ));
-    ents.add(DimE(
-      id: Ids.next('secB'),
-      layer: LayerCatalog.dims,
-      dimKind: DimKind.aligned,
-      p1: Pt(w, 0),
-      p2: Pt(w, th),
-      offsetMm: small * 2.5,
-      decimals: 0,
-      arrowMm: _model(2.5),
-    ));
+    // The thickness is named on the longitudinal section, where the waist is
+    // read; here the width is the dimension the cross section owns, and a second
+    // number crowded against the bars is a number with a line through it.
     ents.addAll(_barMark('S3', Pt(w * 0.5, th + small * 2.5), t));
 
     return PlateView(
