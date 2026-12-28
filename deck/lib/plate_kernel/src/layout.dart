@@ -120,7 +120,7 @@ class LayoutEngine {
     this.titleHeightMm = 10,
     this.titleGapMm = 2,
     this.allowSplit = true,
-    this.minFill = 0.40,
+    this.readableTextMm = 2.5,
   });
 
   /// The smallest printed word a plate may carry, in millimetres.
@@ -137,9 +137,9 @@ class LayoutEngine {
   /// Whether a set that does not fit one sheet may run to several.
   final bool allowSplit;
 
-  /// The share of the drawing area a sheet must carry before it is accepted as
-  /// the sheet for the set. Below it, a smaller sheet is tried.
-  final double minFill;
+  /// The smallest printed word a plate is allowed to end up with. A sheet that
+  /// cannot reach it is not the sheet for this set, however full it looks.
+  final double readableTextMm;
 
   LayoutResult compose({
     required List<PlateView> views,
@@ -181,11 +181,15 @@ class LayoutEngine {
           break;
         }
       }
-      if (sheetHere != null && sheetHere.fillRatio > bestFill) {
+      if (sheetHere != null &&
+          sheetHere.fillRatio > bestFill &&
+          sheetHere.smallestPrintedTextMm >= readableTextMm - 1e-9) {
         best = sheetHere;
         bestFill = sheetHere.fillRatio;
       }
-      if (best != null && bestFill >= minFill) break;
+      // The smallest sheet that still prints its words at the readable size
+      // wins: white paper is not a defect, a two millimetre word is.
+      if (best != null) break;
     }
     if (best != null) {
       return LayoutResult(
