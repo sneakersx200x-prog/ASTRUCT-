@@ -9,7 +9,7 @@ Ported from the old app at `30a64b72` (repo `Rc-design-suite`), where the
 rows were read out of the engines and rendered by `verification_tab.dart`.
 The tab is not ported: the rows are.
 
-**Counts.** 120 rows over 13 elements: 95 PASS · 2 FAIL · 3 REVIEW · 12 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
+**Counts.** 121 rows over 13 elements: 96 PASS · 2 FAIL · 3 REVIEW · 12 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
 
 **The rule.** No row is written by hand. A row exists because an engine
 computes it or because the engine says it does not; a row that could not be
@@ -101,6 +101,7 @@ development length promoted to a thickness floor.
 | 9 | Bars run past their tension zone by the bond length of 4-2-5 | PASS | 6-2-1-2-3 item 2 | 6-7 | CODE | — |
 | 10 | Smallest main bar diameter | PASS | 6-2-1-2-3 item 8 | 6-7 | CODE | — |
 | 11 | Welded mesh at the support is judged by the same third | PASS | 6-2-1-2-3 item 6 | 6-7 | CODE | — |
+| 12 | Support moments take the 0.75 only where the clause allows a reduction | PASS | 6-2-1-2-3 item 8 | 6-6 | CODE | — |
 
 ### stairs (19 rows)
 

@@ -1144,6 +1144,19 @@
     "fillInEn": null
   },
   {
+    "element": "slabs",
+    "id": "negative_reduction",
+    "nameEn": "Support moments take the 0.75 only where the clause allows a reduction",
+    "nameAr": "عزوم الركائز تأخذ ٠٫٧٥ فقط حيث يسمح البند بالتخفيض",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 8",
+    "page": "6-6",
+    "evidence": "CODE",
+    "noteEn": "The workbook's 0.75 on the support moments is a reduction, and it is taken only where the live load is over twice the dead and the slab is cast monolithically with its beams. Where either condition fails the moment keeps its full value, which is more top steel than the panel was designed with before.",
+    "fillInEn": null
+  },
+  {
     "element": "columns",
     "id": "axial",
     "nameEn": "Axial capacity",

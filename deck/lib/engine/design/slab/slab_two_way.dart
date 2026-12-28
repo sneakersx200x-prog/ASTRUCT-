@@ -26,6 +26,7 @@ import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
 import './slab_bar_size.dart';
 import './slab_curtailment.dart';
+import './slab_negative_reduction.dart';
 import './slab_support_bottom_steel.dart';
 import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
@@ -112,6 +113,7 @@ class TwoWayDesign {
     this.supportBottomShort,
     this.supportBottomLong,
     this.curtailment,
+    this.negativeReduction,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -156,6 +158,11 @@ class TwoWayDesign {
   /// the rule is carried so the report can say that, rather than leaving the
   /// clause unmentioned.
   final SlabCurtailmentRule? curtailment;
+
+  /// بند ٨ of the same clause: whether the support moments may take the sheet's
+  /// 0.75 at all. It is carried so the report says which condition decided, and
+  /// so a design that keeps the full moment says why.
+  final SlabNegativeReduction? negativeReduction;
   final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -483,6 +490,7 @@ TwoWayDesign? designTwoWaySolid({
   bool ordinaryUse = true,
   bool finishesTolerate = true,
   bool stiffnessChecked = false,
+  bool monolithic = true,
 }) {
   // A panel with no span is not a panel. The guard is here, before any of the
   // arithmetic, because a zero span used to come back as a design with a zero
@@ -546,9 +554,20 @@ TwoWayDesign? designTwoWaySolid({
   final bMinusLong = _coefficient(caseNumber, ratio, 4);
   final bPlusLong = _coefficient(caseNumber, ratio, 5);
   final mPosShortTable = 1.25 * bPlusShort * wuKnm2 * s * s;
-  final mNegShort = 0.75 * bMinusShort * wuKnm2 * s * s;
+  // بند ٨ ص.٦-٦: the workbook's 0.75 on the support moments is a reduction, and
+  // a reduction needs the clause's two conditions - a live load over twice the
+  // dead, and a slab cast monolithically with its beams. Before this the 0.75
+  // was applied to every panel, which is less top steel than the section is
+  // asked for wherever the conditions do not hold.
+  final negativeReduction = slabNegativeReduction(
+    liveKnm2: wLiveKnm2,
+    deadKnm2: wDeadKnm2,
+    monolithic: monolithic,
+  );
+  final negFactor = negativeReduction.factor;
+  final mNegShort = negFactor * bMinusShort * wuKnm2 * s * s;
   final mPosLongTable = 1.25 * bPlusLong * wuKnm2 * s * s;
-  final mNegLong = 0.75 * bMinusLong * wuKnm2 * s * s;
+  final mNegLong = negFactor * bMinusLong * wuKnm2 * s * s;
   // The design takes the larger of the two routes. The table is not trusted
   // (its source is unidentified) and the code route is not known to be the
   // whole of it, so the element that carries the floors is not given less steel
@@ -675,6 +694,7 @@ TwoWayDesign? designTwoWaySolid({
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
     curtailment: curtailment,
+    negativeReduction: negativeReduction,
     supportBottomShort: supportBottomShort,
     supportBottomLong: supportBottomLong,
     topMeshShort: topMeshShort,
