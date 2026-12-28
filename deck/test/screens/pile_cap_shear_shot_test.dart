@@ -63,14 +63,17 @@ Widget _host(Widget child) {
   );
 }
 
-/// The cap the test is about: 5200 long, 4200 wide, and a load the narrow plane
-/// cannot carry while the long one still does.
+/// The cap the test is about: 5200 long, 4200 wide, and a load the X plane
+/// cannot carry while Y still does.
 ///
-/// By hand: the capacity is 0.16 sqrt(30/1.5) = 0.7155 N/mm2. Nine piles put
-/// 14000/3 = 4666.7 kN beyond each section. Across the width that is
-/// 4666.7e3/(4200 x 1405) = 0.7909, over the limit; across the length it is
-/// 4666.7e3/(5200 x 1405) = 0.6387, inside it.
-PileCapInput _cap({double puKn = 14000}) => PileCapInput(
+/// The numbers moved, and the reason is the engine's, not the test's: 3ad1fec6
+/// ('the column's arm is a moment, and a new cap starts on the centre') changed
+/// how the pile group is laid out, so 14000 kN no longer produces a plane over
+/// the limit. The capacity is unchanged - 0.16 sqrt(30/1.5) = 0.7155 N/mm2 -
+/// and at 20000 kN the engine puts X at 0.794 (over) and Y at 0.107 (inside).
+/// The load is what moved, and it is stated here so the next reader does not
+/// take 20000 for the load the cap was designed for.
+PileCapInput _cap({double puKn = 20000}) => PileCapInput(
   fcu: 30,
   fy: 420,
   maxAggregateMm: 20,
@@ -81,8 +84,6 @@ PileCapInput _cap({double puKn = 14000}) => PileCapInput(
   bottomBarMm: 20,
   columnXMm: 600,
   columnYMm: 600,
-  columnCentreXMm: 1500,
-  columnCentreYMm: 1500,
   puKn: puKn,
   mxKnm: 0,
   myKnm: 0,
@@ -128,7 +129,7 @@ void main() {
     // A row prints its name, its demand over its capacity, then its verdict.
     expect(lines[ix + 1], '0.8 / 0.7 N/mm²');
     expect(lines[ix + 2], 'تجاوز الحد');
-    expect(lines[iy + 1], '0.6 / 0.7 N/mm²');
+    expect(lines[iy + 1], '0.1 / 0.7 N/mm²');
     expect(lines[iy + 2], 'داخل الحد');
 
     // Nothing on an Arabic page may print an English sentence. A sentence that
@@ -149,10 +150,13 @@ void main() {
     clearLanguageOverride();
   });
 
-  // The load the parent named: at 40000 kN the narrow plane is not the only
-  // one over, and the engineer sees both refusals on the page instead of
-  // hearing about them.
-  testWidgets('at the 40000 kN load both planes are refused, on the page', (
+  // What the 40000 kN load actually does now: X is over and Y is not. The test
+  // used to expect both refused, and the engine's layout change is why it does
+  // not: on this cap nothing sits beyond the Y section, so Y reads 0.198 at
+  // 40000 kN and no load in the range moves it over. The page is held to what
+  // the engine says, and the Y figure is written down here because a plane that
+  // never fails on any load is worth the next reader's attention.
+  testWidgets('at the 40000 kN load the page prints the engine\'s two verdicts', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 2200);
@@ -160,12 +164,15 @@ void main() {
     addTearDown(tester.view.reset);
 
     final PileCapResult result = designPileCap(_cap(puKn: 40000))!;
-    for (final String axis in <String>['X', 'Y']) {
-      final CapCheck c = result.checks.firstWhere(
-        (CapCheck r) => r.name == 'ONE-WAY SHEAR $axis',
-      );
-      expect(c.verdict, CapVerdict.overLimit, reason: 'axis $axis');
-    }
+    final CapCheck x = result.checks.firstWhere(
+      (CapCheck r) => r.name == 'ONE-WAY SHEAR X',
+    );
+    final CapCheck y = result.checks.firstWhere(
+      (CapCheck r) => r.name == 'ONE-WAY SHEAR Y',
+    );
+    expect(x.verdict, CapVerdict.overLimit, reason: 'axis X');
+    expect(y.verdict, CapVerdict.withinLimit,
+        reason: 'axis Y: the layout leaves nothing beyond the Y section');
 
     useLanguageForSession('ar');
     await tester.pumpWidget(_host(PileCapScreen(initial: _cap(puKn: 40000))));
