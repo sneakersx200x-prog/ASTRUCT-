@@ -207,6 +207,8 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
         const SizedBox(height: 18),
         const SlabWeightAndMeshCard(),
+        const SizedBox(height: 18),
+        const SlabDeflectionCard(),
       ],
     );
   }
