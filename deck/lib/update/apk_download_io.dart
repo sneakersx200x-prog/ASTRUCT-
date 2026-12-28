@@ -1,3 +1,4 @@
+import '../report/identity.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
@@ -101,7 +102,7 @@ Future<DownloadResult> downloadApk(
     final request = await client
         .getUrl(Uri.parse(url))
         .timeout(const Duration(seconds: 20));
-    request.headers.set(HttpHeaders.userAgentHeader, 'ASTRUCT-update-check');
+    request.headers.set(HttpHeaders.userAgentHeader, '$kAppName-update-check');
     final response = await request.close().timeout(const Duration(seconds: 20));
     if (response.statusCode == HttpStatus.notFound) {
       await response.drain<void>();

@@ -19,6 +19,7 @@ class Nav {
     NavGroup('Workspace', _ar('Workspace'), <NavItem>[
       NavItem('projects', Icons.folder_outlined, 'Projects', _ar('Projects')),
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
+      NavItem('project', Icons.assignment_outlined, 'Project data', _ar('Project data')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
       NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
@@ -29,6 +30,10 @@ class Nav {
       NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
       NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
       NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
+      // The clause guide behind the wall design: every step the engine runs,
+      // the clause it was built on, the printed text and the number it took.
+      // Written and never routed until now - see the import guard's history.
+      NavItem('walls_guide', Icons.menu_book_outlined, 'Wall guide', _ar('Wall guide')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
       NavItem('tie_beams', Icons.link, 'Tie beams', _ar('Tie beams')),
       // A written screen with no way in is a screen nobody opens: the cap

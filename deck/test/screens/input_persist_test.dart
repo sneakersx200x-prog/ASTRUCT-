@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
-import 'package:astruct/screens/columns_screen.dart';
+import 'package:astruct/screens/column/columns_screen.dart';
 import 'package:astruct/screens/flat_slab_screen.dart';
 import 'package:astruct/screens/foundation/tie_beams_screen.dart';
 import 'package:astruct/screens/pile_cap_screen.dart';
@@ -51,9 +51,14 @@ Future<void> _roundTrip(
   required String key,
   required String typed,
   int index = 0,
+  Future<void> Function(WidgetTester tester)? before,
 }) async {
   await tester.pumpWidget(_page(state, page()));
   await tester.pumpAndSettle();
+  if (before != null) {
+    await before(tester);
+    await tester.pumpAndSettle();
+  }
 
   await tester.enterText(find.byType(TextField).at(index), typed);
   await tester.pumpAndSettle();
@@ -67,6 +72,12 @@ Future<void> _roundTrip(
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(_page(state, page()));
   await tester.pumpAndSettle();
+  // The page opens on its own first mode, so a field that lives behind a mode
+  // is reached again the same way it was reached the first time.
+  if (before != null) {
+    await before(tester);
+    await tester.pumpAndSettle();
+  }
 
   final TextField f = tester.widget<TextField>(find.byType(TextField).at(index));
   expect(f.controller!.text, typed, reason: '$module.$key did not come back');
@@ -91,6 +102,11 @@ void main() {
       module: 'columns',
       key: 'fcu',
       typed: '35',
+      // The four numbers live on the engineer's-section side of the page now:
+      // the engine side reads the building's grades and has no fields.
+      before: (WidgetTester tester) async {
+        await tester.tap(find.text('I have a section').first);
+      },
     );
   });
 

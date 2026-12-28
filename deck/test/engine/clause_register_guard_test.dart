@@ -151,8 +151,19 @@ void main() {
 
   test('the register holds no address that no code cites', () {
     final never = register().difference(cited()).toList()..sort();
-    expect(never, kRegisteredNeverCited,
-        reason: 'the register and the code disagree about which addresses exist');
+    // Empty, not a list of exceptions. The register says what it is in its own
+    // first line: the clause numbers this app cites that nobody has read. An
+    // address nothing cites does not fit that sentence, whatever it turns out
+    // to be, so the answer is to take it out of the register - not to write it
+    // down here as an excuse and let the list grow with every widening.
+    //
+    // The three it held until 2026-12-28 - 2-4-4-3-2-3, 6-16, 6-62 - were
+    // removed from tool/citations.txt for that reason. citation-classes.tsv
+    // classes them other, page and page; the class is `inferred`, so this does
+    // not claim to know what they are, only that nothing cites them.
+    expect(never, isEmpty,
+        reason: 'the register and the code disagree about which addresses exist: '
+            'these are in the register and no code cites them');
   });
 }
 
@@ -327,6 +338,3 @@ const List<String> kCitedNotRegistered = <String>[
 ];
 
 /// In the register, cited by nothing.
-const List<String> kRegisteredNeverCited = <String>[
-  '2-4-4-3-2-3',
-];

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
+import 'identity.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
 import 'report_fonts.dart';
@@ -32,9 +33,9 @@ class ReportBuild {
     final doc = pw.Document(
       compress: compress,
       title: '$member — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     doc.addPage(
       SlabReport(

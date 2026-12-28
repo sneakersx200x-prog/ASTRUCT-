@@ -29,11 +29,17 @@ class SeismicGate {
     required this.printed,
     required this.message,
     this.codeRefusal = true,
+    this.key = '',
   });
 
   /// The clause as the print numbers it.
   final String clause;
   final String page;
+
+  /// The dictionary key for [message] when the text is translatable, and ''
+  /// when it is not. An engine carries keys, not sentences: a sentence written
+  /// here is a sentence in one language, and the screen cannot make it another.
+  final String key;
 
   /// The clause and the page as one line, and nothing at all when there is no
   /// clause to point at. A gate may refuse without a number - an unread citation
@@ -941,7 +947,8 @@ extension SeismicRun on SeismicActions {
 
     // Every required input, named with the clause that asks it. A missing one
     // is not filled with a default: the run says which question is open.
-    void need(bool present, String what, String clause, String page) {
+    void need(bool present, String what, String clause, String page,
+        {String key = ''}) {
       if (present) return;
       gates.add(
         SeismicGate(
@@ -950,6 +957,7 @@ extension SeismicRun on SeismicActions {
           printed: what,
           message: 'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
           codeRefusal: false,
+          key: key,
         ),
       );
     }

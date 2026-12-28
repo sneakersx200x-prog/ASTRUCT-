@@ -4021,6 +4021,13 @@ const Map<String, String> _ar = {
   'failures': 'راسب',
   'CHECK': 'البند',
   'CHECK A SECTION': 'افحص مقطعًا',
+  'The engine picks the section': 'المحرك يختار المقطع',
+  'I have a section': 'عندي مقطع',
+  'The section met its own demand': 'المقطع غطّى الحمل المطلوب منه',
+  'the section width is not written': 'العرض مش مكتوب — اكتب العرض',
+  'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
+  'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
+      'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
   'Depth H (mm)': 'العمق H (مم)',
   'The engine sizes the section, or you do and the rows judge it':
       'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',
@@ -4718,7 +4725,20 @@ const Map<String, String> _ar = {
       'الرأسي الكلي = الموزع + التركيز عند النهايات، مقابل ٠٫٤٠٪ من المقطع',
   'Plan drawing': 'الرسمة',
   'Openings': 'الفتحات',
-  'rows ({0})': 'البنود ({0})',
+  'rows ({0})': 'الصفوف ({0})',
+  'one wall': 'حيطة واحدة',
+  'two walls': 'حيطتان',
+  'walls (3-10)': 'حيطان',
+  'walls (11+)': 'حيطة',
+  'one opening': 'فتحة واحدة',
+  'two openings': 'فتحتان',
+  'openings (3-10)': 'فتحات',
+  'openings (11+)': 'فتحة',
+  'one piece of furniture': 'قطعة أثاث واحدة',
+  'two pieces of furniture': 'قطعتا أثاث',
+  'pieces of furniture (3-10)': 'قطع أثاث',
+  'pieces of furniture (11+)': 'قطعة أثاث',
+
   'walls and openings': 'الحيطان والفتحات',
   'X0 (m)': 'x0 (م)',
   'Y0 (m)': 'y0 (م)',
@@ -4740,6 +4760,10 @@ const Map<String, String> _ar = {
   // desk is designed by this app. What is true of it is that it carries no load
   // and is counted in no quantity.
   'no load, no quantity': 'مفيش عليها أحمال ومش محسوبة في الكميات',
+  'not in the quantities': 'مش في الكميات',
+  'not in the takeoff yet': 'لسه مش واصلة للحصر',
+  'Angle between two walls': 'الزاوية بين حيطتين',
+  'Readings': 'قراءات',
   'the shape closes here': 'الشكل هيقفل هنا',
   'its wall was deleted ({0})': 'حيطتها اتحذفت ({0})',
   'outside the wall ({0} m)': 'برة طول الحيطة ({0} م)',
@@ -4835,7 +4859,113 @@ const Map<String, String> _ar = {
   'not permitted':
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
-      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',};
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
+  'column groups': 'مجموعة أعمدة',
+  'Column groups': 'مجموعات الأعمدة',
+  'groups': 'مجموعات',
+  'settled': 'استقرت',
+  'not settled': 'ماستقرتش',
+  'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
+  'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
+  'CODE-VERIFIED': 'متحقق من الكود',
+  'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0} (مم)',
+  '{0} FLIGHT {1} x {2} WAIST {3} WIDTH {4}': '{0} شاحط {1} × {2} سماكة الشاحط {3} العرض {4}',
+  'THETA {0} deg RISE {1} RUN {2} GOING {3} RISER {4}': 'θ = {0} درجة القائمة {1} النائمة {2} النائمة {3} القائمة {4}',
+  'BOTTOM {0} COVER {1}': 'السفلي {0} الغطا {1}',
+  'The 2025 print has no design clause for stairs: the flight is a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.': 'طبعة 2025 مفيهاش بند تصميم للسلالم: الشاحط بلاطة مصمتة باتجاه واحد تحت \u20666-2-1-1-1\u2069 و\u20666-2-1-2\u2069 و\u20666-6-2-1-3\u2069.',
+  'from the grid': 'من الشبكة',
+  'Beam lines': 'خطوط الكمرات',
+  'spans': 'بحور',
+  'bays': 'بحور',
+  'Slab panels': 'بلاطات',
+  'X direction': 'اتجاه X',
+  'Y direction': 'اتجاه Y',
+  'panel one': 'بلاطة',
+  'two panels': 'بلاطتين',
+  'panels': 'بلاطات',
+  'panel many': 'بلاطة',
+  'project': 'مشروع',
+  'Client': 'العميل',
+  'Materials': 'المواد',
+  'the numbers every element shares': 'الأرقام اللي كل العناصر بتشترك فيها',
+  'every value is entered': 'كل القيم مدخلة',
+  'Concrete grade': 'رتبة الخرسانة',
+  'Steel grade': 'رتبة الحديد',
+  'Bar diameter': 'قطر حديد التسليح',
+  'bay': 'بحر',
+  'bay one': 'بحر',
+  'two bays': 'بحرين',
+  'bay many': 'بحرًا',
+  'group one': 'مجموعة',
+  'beam line one': 'خط كمرات',
+  'two beam lines': 'خطي كمرات',
+  'beam line few': 'خطوط كمرات',
+  'beam line many': 'خط كمرات',
+  'two groups': 'مجموعتين',
+  'group many': 'مجموعة',
+  'column one': 'عمود',
+  'two columns': 'عمودين',
+  'column many': 'عمودًا',
+  'floor one': 'دور',
+  'two floors': 'دورين',
+  'floor many': 'دورًا',
+  'the side the design starts from': 'المقاس اللي التصميم بيبدأ منه',
+  'the width the design starts from': 'العرض اللي التصميم بيبدأ منه',
+  'not defined': 'مش محدد',
+  'take off': 'شيله',
+  'put back': 'رجّعه',
+  'taken off the model': 'مشيل من الموديل',
+  'per storey': 'للدور',
+  'Stirrup spacing': 'تباعد الكانة',
+  'The sheet holds these eight': 'الشيت فيه تمن مدخلات',
+  'not said': 'مش مذكورة في الشيت',
+  'the building and its loads': 'المبنى وأحماله',
+  'model.loadsMissing': 'المشروع ناقصه {0}',
+  'model.loadConflict': 'حمل التصميم والأحمال مش متفقين: {0}',
+  'seismic.need.soil': 'فئة التربة — بتحدد معاملات التربة وSd',
+  'seismic.need.spectrum': 'نوع الطيف (1) أو (2) — بيحدد عوامل التربة وSd',
+  'seismic.need.importance': 'مجموعة الأهمية — بتحدد gamma_I',
+  'seismic.need.safaga': 'الموقع جنوب سفاجة داخل ٤٠ كم — بيرفع ag لأرضية ٠٫١٥',
+  'seismic.need.coast': 'القرب من ساحل البحر المتوسط — بيضيف طيف النوع التاني للمقارنة',
+  'seismic.need.flatSlab': 'وجود بلاطة مسطحة في النظام — بتفعّل رفض 6-8-2-3 مع المطاولية الكافية',
+  'seismic.need.driftFixed': 'العناصر المثبتة اللي مش بتتفاعل — بتغيّر حد الترخيم بين ٠٫٠٠٧٥ و٠٫٠١٠',
+  'f_y': 'رتبة الحديد',
+  'bar_db': 'قطر حديد التسليح',
+  'columns.missing.fcu': 'رتبة الخرسانة f_cu',
+  'columns.missing.fy': 'رتبة الحديد f_y',
+  'columns.missing.cover': 'الغطاء الخرساني للأعمدة',
+  'columns.missing.barDia': 'قطر حديد التسليح',
+  'The grid': 'الشبكة',
+  '5 · 5 · 6': '5 · 5 · 6',
+  'What each column carries': 'كل عمود شايل إيه',
+  'no load on this column': 'مفيش حمل على العمود ده',
+  'Tributary areas sum to': 'مساحات التحميل مجموعها',
+  'against a plan of': 'مقابل مسطح',
+  'slab.cover.durabilityNotSet': 'مش محدد في المشروع ده',
+  'slab.cover.chainNotResolved': 'سلسلة الغطا مش محلولة',
+  'slab.cover.fireRequirement': 'الغطاء ≥ المطلوب لفترة الحريق',
+  'slab.cover.durabilityRequirement': 'الغطاء ≥ المطلوب للدوام',
+  'slab.cover.bothLegs': 'الغطاء ≥ الأكبر بين الدوام والحريق',
+  'slab.cover.oneLegUnknown': 'الغطاء ≥ الأكبر بين الدوام والحريق، ورجل واحدة مش محددة',
+  'columns.missing.floors': 'عدد الأدوار',
+  'columns.missing.hGround': 'ارتفاع الدور الأرضي',
+  'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
+  'columns.missing.beamDepth': 'أعمق كمرة',
+  'footings.skipped.noColumns': 'تصميم الأعمدة لم ينتج أعمدة لهذا المبنى',
+
+  "A number that decides every element is entered here. A number that belongs to one element is entered on that element's screen.": 'أي رقم بيأثر على كل العناصر بيتكتب هنا. وأي رقم بيخص عنصر واحد بيتكتب في شاشة العنصر ده.',
+  // --- the report action's steps ------------------------------------------
+  // What the report was doing when it stopped. The engineer reads this line in
+  // the app, so it is the app's language and not the sheet's.
+  // The aggregate's scale bar: a reference cube and a grain, each with its
+  // size, on the drawing that shows what the mix is made of.
+  'reference cube {0} mm': 'مكعب مرجعي {0} مم',
+  'grain {0} mm': 'حبيبة {0} مم',
+  'building the page': 'بناء الصفحة',
+  'finding the app documents folder': 'البحث عن مجلد مستندات التطبيق',
+  'making the reports folder': 'إنشاء مجلد التقارير',
+  'writing the PDF': 'كتابة ملف PDF',
+};
 
 /// A verdict sentence whose first word is the app's own status and whose rest
 /// is the sheet's sentence verbatim: the status word is translated, the sheet's
@@ -5054,7 +5184,24 @@ String ltrRefs(String s) {
 /// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
 /// U+2069) carry the direction without drawing: the marks that used to appear
 /// on the page were the left-to-right mark, not this pair.
-final RegExp _ltrRun = RegExp(r'[A-Za-z0-9][A-Za-z0-9.,:/·×%+\u2013-]*');
+final RegExp _ltrRun =
+    RegExp(r'[A-Za-z0-9_][A-Za-z0-9_.,:/·×%+=()\u2013-]*');
+
+/// A line that is entirely Latin, held in one isolate.
+///
+/// [ltrRefs] isolates each run it finds and leaves the spaces between them to
+/// the paragraph, which is right for a sentence - "14.1 mm" keeps its number
+/// with its unit and the next word is the next word. It is wrong for a whole
+/// expression: `A_j = b_j·c2` becomes three runs, the two sides of the equals
+/// sign sit either side of a neutral, and a right-to-left paragraph prints the
+/// sides the other way round. A line with no Arabic in it has one direction, so
+/// it gets one isolate.
+String ltrLine(String s) {
+  if (!isArabic || s.isEmpty) return s;
+  if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
+  if (s.startsWith('\u2066')) return s;
+  return '\u2066$s\u2069';
+}
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
