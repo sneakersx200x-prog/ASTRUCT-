@@ -7,6 +7,7 @@ import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
 import '../screens/frame/portal_frame_screen.dart';
 import '../screens/inputs_screen.dart';
+import '../screens/layout/layout_screen.dart';
 import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
@@ -48,6 +49,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // the feature is here, and the id that names it opens it.
   'new_project' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
+  // The site layout: the plot the project holds in, the column grid the engine
+  // suggests out. The engine has placed grids since it was written and no page
+  // asked it; the row that names it opened the placeholder until now.
+  'layout' => const LayoutScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
   // says 'slabs'. One screen, both ids, because a reader arriving from either
   // is asking the same question.
