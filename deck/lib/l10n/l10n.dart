@@ -4955,6 +4955,15 @@ const Map<String, String> _ar = {
   'the storey level': 'المنسوب',
   'dead load': 'الحمل الميت',
   'live load': 'الحمل الحي',
+  'not computed: {0} not stated': 'مش محسوب: {0} مش مدخل',
+  'the horizontal load': 'الحمل الأفقي',
+  'the friction coefficient': 'معامل الاحتكاك',
+  'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
+  'the overturning moment': 'عزم الإقلاب',
+  'the footing dimension': 'بُعد القاعدة',
+  'the required overturning factor': 'معامل الأمان المطلوب للإقلاب',
+  'Sliding at the footing, 8-8-2-4': 'الانزلاق عند القاعدة، \u20668-8-2-4\u2069',
+  'Overturning at the footing, 8-8-2-4': 'الإقلاب عند القاعدة، \u20668-8-2-4\u2069',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

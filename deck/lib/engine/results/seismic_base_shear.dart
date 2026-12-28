@@ -89,3 +89,68 @@ String? lateralShareStep(Project project) {
   return 'V_b $total kN over $n frame(s) resisting in this direction, '
       'equal shares: $share kN per frame';
 }
+
+/// The lateral load one footing carries, in kN: the building's design base
+/// shear, divided by the frames that resist in that direction, divided by the
+/// columns one frame stands on.
+///
+/// Null when any link in the chain is not stated. A fraction of the base shear
+/// that goes missing between the analysis and the footing leaves a footing
+/// designed on a load nobody declared, and no single check on that footing can
+/// see it: the numbers all agree with each other, they just agree on the wrong
+/// total.
+double? footingHorizontalKN(
+  Project project, {
+  required int? columnsInFrame,
+}) {
+  final double? perFrame = frameLateralLoadKN(project);
+  if (perFrame == null || columnsInFrame == null || columnsInFrame < 1) {
+    return null;
+  }
+  return perFrame / columnsInFrame;
+}
+
+/// The whole division, kept so it can be checked instead of trusted.
+///
+/// [conservationKN] is the arithmetic check the parent asked for: the share
+/// times the frames must be the base shear, and the footing's share times the
+/// frames times the columns must be the same number. It is zero by
+/// construction, which is the point - it is here so that a later change that
+/// makes it stop being zero fails a test instead of shipping a footing that
+/// carries 70 % of the earthquake.
+class LateralPath {
+  const LateralPath({
+    required this.baseShearKN,
+    required this.framesInDirection,
+    required this.columnsInFrame,
+  });
+
+  final double baseShearKN;
+  final int framesInDirection;
+  final int columnsInFrame;
+
+  double get perFrameKN => baseShearKN / framesInDirection;
+  double get perFootingKN => perFrameKN / columnsInFrame;
+
+  /// What the shares add up to against what the analysis produced, in kN.
+  double get conservationKN =>
+      perFrameKN * framesInDirection - baseShearKN;
+
+  /// The same check taken the other way: every footing's share, all of them,
+  /// against the base shear.
+  double get footingConservationKN =>
+      perFootingKN * framesInDirection * columnsInFrame - baseShearKN;
+}
+
+/// The path for this project, or null when a link is not stated.
+LateralPath? lateralPathOf(Project project, {required int? columnsInFrame}) {
+  final double? vb = designBaseShearKNOf(project);
+  final int? frames = framesInDirectionOf(project);
+  if (vb == null || frames == null || columnsInFrame == null) return null;
+  if (columnsInFrame < 1) return null;
+  return LateralPath(
+    baseShearKN: vb,
+    framesInDirection: frames,
+    columnsInFrame: columnsInFrame,
+  );
+}
