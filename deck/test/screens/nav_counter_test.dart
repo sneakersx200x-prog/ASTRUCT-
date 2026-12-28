@@ -18,7 +18,6 @@ import 'package:astruct/shell/routes.dart';
 const Set<String> kUnroutedNavIds = <String>{
   'layout', // the grid and layout editor: not ported
   'loads', // the loads screen: not ported
-  'boq', // quantities: the results board is being built
   'mix', // concrete mix: not ported
   'reports', // reports: not ported
   'tables', // code tables: not ported
