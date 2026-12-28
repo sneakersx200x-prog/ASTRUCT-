@@ -38,9 +38,18 @@ class SaveResult {
 
 /// The projects folder, and which project is open.
 class ProjectStore {
-  ProjectStore({ProjectFiles? files, this.folderPath}) : _files = files;
+  ProjectStore({
+    ProjectFiles? files,
+    this.folderPath,
+    Future<ProjectFiles> Function()? opener,
+  }) : _files = files,
+       _open = opener;
 
   final ProjectFiles? _files;
+
+  /// How the folder is opened when no [ProjectFiles] was handed in. A test
+  /// hands one in to fail the open once and see the retry.
+  final Future<ProjectFiles> Function()? _open;
 
   /// The folder the app was told to use, when a test or a screen set one.
   final String? folderPath;
@@ -59,10 +68,32 @@ class ProjectStore {
 
   Future<ProjectFiles>? _opening;
 
+  /// The folder, opened once.
+  ///
+  /// A failed open is not kept. The future used to be stored whether it
+  /// succeeded or not, so one transient failure - the folder not there on the
+  /// first call, the platform not answering yet - made every later read and
+  /// write in the session fail with that first error, and nothing could bring
+  /// it back. The next call tries again.
   Future<ProjectFiles> files() {
     final ProjectFiles? held = _files;
     if (held != null) return Future<ProjectFiles>.value(held);
-    return _opening ??= openProjectFiles(rootPath: folderPath);
+    final Future<ProjectFiles>? pending = _opening;
+    if (pending != null) return pending;
+    final Future<ProjectFiles> Function() open =
+        _open ?? () => openProjectFiles(rootPath: folderPath);
+    final Future<ProjectFiles> attempt = open().then(
+      (ProjectFiles opened) {
+        _files = opened;
+        return opened;
+      },
+      onError: (Object e, StackTrace s) {
+        _opening = null;
+        return Future<ProjectFiles>.error(e, s);
+      },
+    );
+    _opening = attempt;
+    return attempt;
   }
 
   /// Every project on the phone, newest edit first.
@@ -128,8 +159,26 @@ class ProjectStore {
     return (p, saved);
   }
 
+  /// The write in flight, and the ones queued behind it.
+  Future<void>? _writes;
+
   /// Writes the project. Never throws: the answer is the result.
-  Future<SaveResult> save(Project p) async {
+  ///
+  /// Writes go one at a time, in the order the app asked for them. Two writes
+  /// to one file that overlap are a race on the file layer's temp file: the
+  /// first rename takes it and the second fails with PathNotFound, which is a
+  /// save that failed and said nothing. The old store chained its writes for
+  /// this reason; this one had lost the chain.
+  Future<SaveResult> save(Project p) {
+    final Future<SaveResult> next =
+        (_writes ?? Future<void>.value()).then((_) => _write(p));
+    // The chain's own copy never fails: a failed save is the caller's answer,
+    // and it must not stop the write queued behind it.
+    _writes = next.then((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  Future<SaveResult> _write(Project p) async {
     final ProjectFiles files;
     try {
       files = await this.files();
@@ -137,11 +186,19 @@ class ProjectStore {
       lastFailure = e;
       return SaveResult.failed(e);
     }
+    // The timestamp moves when the file is on the phone, not before. A save
+    // that failed used to stamp the project first, and the list sorts by that
+    // stamp: a file that was never written went to the top of the list as the
+    // newest edit, which reads as "saved".
+    final DateTime before = p.modified;
+    final DateTime at = DateTime.now();
+    p.modified = at;
     try {
-      p.modified = DateTime.now();
       await files.write('${p.id}.json', jsonEncode(p.toJson()));
-      return SaveResult.saved(p.modified);
+      lastFailure = null;
+      return SaveResult.saved(at);
     } catch (e) {
+      p.modified = before;
       final StorageFailure failure =
           StorageFailure('save ${p.name}', files.path, '$e');
       lastFailure = failure;
