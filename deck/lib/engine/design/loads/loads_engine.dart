@@ -6,6 +6,7 @@
 // formulas, it does the arithmetic itself and then the test compares the two.
 
 import '../../input/loads/loads_inputs.dart';
+import '../../input/project/project.dart';
 import '../../input/tools/eval_graph.dart';
 import '../../input/tools/eval_value.dart';
 
@@ -233,3 +234,24 @@ const Map<String, double> referenceLoads = {
 
 /// The inputs a new project starts from: his file's values.
 
+/// The loads the chain is given, read from the open project.
+///
+/// The loads screen builds this from its own fields; a screen that shows a
+/// number derived from the loads needs the same seven facts and must not read
+/// them a second way. Null while one of the two the chain cannot run without -
+/// the concrete's unit weight and the slab's thickness - is not there.
+LoadsInputs? loadsInputsOf(Project project, {required double slabThicknessM}) {
+  final double? g = project.maybeNumber('loads', 'gConc');
+  if (g == null || slabThicknessM <= 0) return null;
+  return LoadsInputs(
+    gConc: g,
+    tSlab: slabThicknessM * 1000,
+    finishes: project.maybeNumber('loads', 'finishes'),
+    plaster: project.maybeNumber('loads', 'plaster'),
+    partitions: project.maybeNumber('loads', 'partitions'),
+    extra: project.maybeNumber('loads', 'extra'),
+    roofFinishes: project.maybeNumber('loads', 'roofFinishes'),
+    live: project.maybeNumber('loads', 'live'),
+    roofLive: project.maybeNumber('loads', 'roofLive'),
+  );
+}

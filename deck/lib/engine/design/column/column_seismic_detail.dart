@@ -58,7 +58,7 @@ class ColumnSeismicRow {
     this.measuredStateKey,
     required this.source,
     required this.verdict,
-    this.note = '',
+    this.noteKey = '',
   });
 
   /// The clause's requirement, as a key the page translates.
@@ -84,8 +84,8 @@ class ColumnSeismicRow {
 
   final ColumnSeismicVerdict verdict;
 
-  /// A qualification the number needs. Empty when it needs none.
-  final String note;
+  /// A qualification the number needs, as a key. Empty when it needs none.
+  final String noteKey;
 }
 
 /// The whole detailing of one column group, one row per requirement.

@@ -887,7 +887,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final double? live = context.app.project?.maybeNumber('loads', 'live');
     final ({String method, double liveKnm2, double thresholdKnm2, String reason})?
         method = live == null ? null : panelledMethodFor(liveKnm2: live);
-    final LoadsResult? loads = computeLoads(model.inputs);
+    final Project? project = context.app.project;
+    final LoadsInputs? loadsInputs = project == null
+        ? null
+        : loadsInputsOf(project, slabThicknessM: model.slabThicknessM);
+    final LoadsResult? loads =
+        loadsInputs == null ? null : computeLoads(loadsInputs);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

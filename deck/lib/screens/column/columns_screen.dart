@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_seismic_detail.dart';
+import '../../engine/input/project/seismic_inputs.dart';
 import '../../engine/input/project/seismic_project.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
