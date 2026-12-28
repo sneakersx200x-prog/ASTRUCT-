@@ -203,6 +203,10 @@ String? beamLineRefusal(
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';
   }
+  if (durabilityCoverFrom(inputs) == null) {
+    return 'the concrete cover is not computed: the exposure class and the fire '
+        'period are entered, and the cover tables are not connected to them yet.';
+  }
   return null;
 }
 
@@ -220,6 +224,7 @@ String? beamLineRefusalKey(
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
   if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  if (durabilityCoverFrom(model.inputs) == null) return 'beam.refusal.cover';
   return null;
 }
 
@@ -271,6 +276,13 @@ BeamLineDesign? designBeamLineWithLoads(
   final gradeFcu = fcu ?? projectMaterials.fcu;
   final gradeFy = fy ?? projectMaterials.fy;
   if (gradeFcu == null || gradeFy == null) return null;
+  // The cover is a number the tables produce, not a field on a screen. A beam
+  // designed on the engine's own 25 mm is a beam for another building that
+  // prints a plausible section, so a line with no cover gets no design - the
+  // same answer as a line with no grade.
+  final double? coverOrNull = durabilityCoverFrom(inputs);
+  if (coverOrNull == null) return null;
+  final double coverMm = coverOrNull;
   // The line's own name, not the band's: `X2@1-2` is the second X line, and
   // reading its index off the band key made it index 1 - the exterior line -
   // and put a wall on an interior beam.
@@ -294,7 +306,7 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
+  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy, coverMm: coverMm);
   late BeamDesign d;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(
@@ -377,7 +389,7 @@ BeamLineDesign? designBeamLineWithLoads(
       // closed link were built at the engine's own 25 mm, so a project on a
       // 30 mm cover was designed 5 mm shallow and drawn to a cover the card
       // does not hold.
-      coverMm: coverInputs(inputs).beamMm,
+      coverMm: coverMm,
       widthMm: model.beamWidthM * 1000,
       flangeWidthMm: flangeWidthMmFor(model, line),
       // The clause's own b_e, so the design can bound the AQ8 width with it.

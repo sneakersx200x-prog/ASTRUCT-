@@ -27,6 +27,7 @@ import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import '../../support/cover_fixture.dart';
 
 const MixInputs hisBlock = MixInputs(
   fcuMpa: 30,
@@ -235,7 +236,7 @@ void main() {
       final empty = QuantityBoard.of(
         model: smallModel(),
         columns: ColumnsDesign(
-          const ColumnsConfig(),
+          const ColumnsConfig(coverMm: testCoverMm),
           const <ColumnLocation>[],
         ),
         footings: FootingsDesign(const FootingsConfig(), const <FootingInput>[]),

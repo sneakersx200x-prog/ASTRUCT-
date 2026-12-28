@@ -135,10 +135,12 @@ class _InputsScreenState extends State<InputsScreen> {
               const SizedBox(height: 18),
               SectionCard(
                 title: 'الغطاء',
-                subtitle: covers.complete
-                    ? 'كل قيم الغطاء موجودة في المشروع'
-                    : 'ناقص: ${covers.unset.join(' · ')}',
-                child: _coverTable(context, t, covers.covers, governing),
+                subtitle: covers.unset.isNotEmpty
+                    ? 'ناقص: ${covers.unset.join(' · ')}'
+                    : covers.coversComputed
+                        ? 'كل قيم الغطاء موجودة في المشروع'
+                        : 'المدخلات موجودة — الغطا مش محسوب',
+                child: _coverTable(context, t, covers, governing),
               ),
               const SizedBox(height: 18),
               SoilSection(
@@ -338,9 +340,14 @@ class _InputsScreenState extends State<InputsScreen> {
   Widget _coverTable(
     BuildContext context,
     AppTokens t,
-    CoverInputs c,
+    CoverReadiness r,
     GoverningCover g,
   ) {
+    final CoverInputs c = r.covers;
+    // A cover the tables have not produced is printed as that, not as the
+    // placeholder the engine was handed: a number in the shape of a cover is
+    // read as one.
+    final String none = 'الغطا مش محسوب';
     Widget row(String what, String value, {bool governs = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -354,10 +361,11 @@ class _InputsScreenState extends State<InputsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        row('بلاطة', '${_num(c.slabMm)} مم'),
-        row('كمرة', '${_num(c.beamMm)} مم', governs: g.governing == 'الحريق'),
-        row('عمود', '${_num(c.columnMm)} مم'),
-        row('قاعدة', '${_num(c.footingMm)} مم'),
+        row('بلاطة', r.coversComputed ? '${_num(c.slabMm)} مم' : none),
+        row('كمرة', r.coversComputed ? '${_num(c.beamMm)} مم' : none,
+            governs: r.coversComputed && g.governing == 'الحريق'),
+        row('عمود', r.coversComputed ? '${_num(c.columnMm)} مم' : none),
+        row('قاعدة', r.coversComputed ? '${_num(c.footingMm)} مم' : none),
         row('مدة الحريق', '${_num(c.fireHours)} ساعة'),
       ],
     );

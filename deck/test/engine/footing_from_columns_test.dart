@@ -11,11 +11,13 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/foundation/footing_from_columns.dart';
+import '../support/cover_fixture.dart';
 
 void main() {
   test('a designed column gives a footing on its own base load', () {
     // A config the design runs on: two grades and the column's two end cases.
     const config = ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -89,7 +91,8 @@ void main() {
     expect(out.missing, contains('f_cu'));
     // One of the two missing, and it names that one.
     final noEnd = footingsFromColumns(
-      workbookReferenceDesign(const ColumnsConfig(fcu: 30, fy: 400)),
+      workbookReferenceDesign(
+          const ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400)),
     );
     expect(noEnd.missing, contains('end cases'));
     expect(noEnd.missing, isNot(contains('f_cu')));
@@ -99,6 +102,7 @@ void main() {
     // Zero is a moment. A row that says its moments were not entered carries
     // the sentence, and it does not govern the family's utilisation.
     const config = ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -129,6 +133,7 @@ void main() {
 
   test('a column the frame never reached gets no footing, and is named', () {
     const ColumnsConfig config = ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

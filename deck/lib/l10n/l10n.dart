@@ -126,6 +126,8 @@ const Map<String, String> _ar = {
   'No design for these columns': 'مفيش تصميم للأعمدة دي',
   'the frame analysis did not reach them': 'تحليل الإطار ماوصلهمش',
   'the project has no grid yet': 'المشروع لسه ملهوش شبكة',
+  'the design did not run': 'التصميم مجريش',
+  'the concrete cover is not computed: the exposure class and the fire period are entered, and the cover tables are not connected to them yet': 'الغطا مش محسوب: فئة التعرض ومدة الحريق مدخلين، وجداول الغطا لسه مش موصولة بيهم',
   'Open a project to see its columns': 'افتح مشروع عشان تشوف أعمدته',
   'Column group': 'مجموعة أعمدة',
   'Panel': 'بلاطة',
@@ -4970,6 +4972,13 @@ const Map<String, String> _ar = {
   'settled': 'استقرت',
   'not settled': 'ماستقرتش',
   'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
+  'beam.refusal.cover': 'الغطا مش محسوب: فئة التعرض ومدة الحريق مدخلين، وجداول الغطا لسه مش موصولة بيهم. الكمرة مش هتتصمم على غطا افتراضي.',
+  'Column end case': 'حالة أطراف العمود',
+  'column end case': 'حالة أطراف العمود',
+  'case 1: base not designed for moment': 'حالة 1: القاعدة غير مصممة للعزم',
+  'case 2: monolithic with beams or slabs of the column side': 'حالة 2: متصلة مونوليثياً بكمر أو بلاطات بعرض العمود',
+  'case 3: members not designed to prevent rotation': 'حالة 3: العناصر غير مصممة لمنع الدوران',
+  'case 4: not restrained against sway or rotation': 'حالة 4: غير مقيدة ضد الإزاحة الجانبية أو الدوران',
   'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
   'CODE-VERIFIED': 'متحقق من الكود',
   'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0} (مم)',
@@ -5099,9 +5108,13 @@ const Map<String, String> _ar = {
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
   'Cover to durability': 'الغطاء للدوام',
+  'Opens without a project': 'بتفتح من غير مشروع',
+  'No engine': 'بلا محرك',
+  'connected = the page reads the open project and prints a number an engine computed': 'موصولة = الصفحة بتقرا المشروع المفتوح وبتطبع رقم حسبه محرك',
   // The footing kern: the engine returns the English key, the dictionary holds
   // the Arabic. 6-7-2-1, p.6-69.
   'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'القاعدة فصلت عن التربة: اللامركزية خارج النواة (6 ex/B + 6 ey/L > 1)، فجزء من القاعدة بيشيل من غير تربة. البند 6-7-2-1 ص.6-69 بيفترض توزيع ضغط خطي على القاعدة كلها، والطبعة 2025 مفيهاش حكم للحالة دي، فمفيش ضغط بيتطبع هنا بدل رقم التربة مش قادرة تستحمله.',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -17,9 +17,13 @@ void main() {
   // effective length H0/H is read from the pair of ends off table 6-1 or 6-2,
   // and with neither stated the engine refuses the column and sizes no group.
   // A fixture that leaves them out is a fixture the engine is right to refuse.
+  // Stated here: it is the fixture's own input, and the engine refuses a
+  // config without a cover instead of designing on a default.
+  const double coverMm = 25;
   final config = ColumnsConfig(
     fcu: 30,
     fy: 400,
+    coverMm: coverMm,
     topEndCase: ColumnEndCase.two,
     bottomEndCase: ColumnEndCase.one,
   );
@@ -78,7 +82,7 @@ void main() {
     expect('DIMENSION'.allMatches(dxf).length, greaterThanOrEqualTo(4));
     expect(dxf.contains('${group.bMm.toStringAsFixed(0)} x '
         '${group.hMm.toStringAsFixed(0)} mm'), isTrue);
-    expect(dxf.contains('COVER ${config.coverMm.toStringAsFixed(0)} mm'), isTrue);
+    expect(dxf.contains('COVER ${coverMm.toStringAsFixed(0)} mm'), isTrue);
     expect(dxf.contains('TIES Ø${group.stirrupDiaMm.toStringAsFixed(0)} @ '
         '${group.stirrupEndMm.toStringAsFixed(0)} c/c over '
         '${group.confineLengthMm.toStringAsFixed(0)} mm'), isTrue);

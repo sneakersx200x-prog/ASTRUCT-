@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import '../support/cover_fixture.dart';
 
 void main() {
   test('a stated factor is the ratio, and 1.00 unbraced is below the table', () {
@@ -35,7 +36,7 @@ void main() {
   });
 
   test('the config takes the stated factor over the end-case pair', () {
-    const ColumnsConfig c = ColumnsConfig(fcu: 30, fy: 400, keManual: 1.0);
+    const ColumnsConfig c = ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400, keManual: 1.0);
     expect(c.effectiveLength.ok, isTrue);
     expect(c.effectiveLength.ratio, 1.0);
     // No end cases stated at all: the stated factor is what makes it design.
@@ -47,6 +48,7 @@ void main() {
 
   test('without a stated factor the end cases still decide, and no mark', () {
     const ColumnsConfig c = ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -58,6 +60,7 @@ void main() {
 
   test('a column on a stated factor produces a row, and the row carries the mark', () {
     const ColumnsConfig c = ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 400,
       keManual: 1.0,

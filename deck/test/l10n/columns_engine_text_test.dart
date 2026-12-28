@@ -12,8 +12,10 @@ import 'package:astruct/engine/design/column/column_checks.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../support/cover_fixture.dart';
 
 const ColumnsConfig _config = ColumnsConfig(
+  coverMm: testCoverMm,
   fcu: 30,
   fy: 420,
   topEndCase: ColumnEndCase.one,
