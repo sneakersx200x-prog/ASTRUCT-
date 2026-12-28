@@ -348,23 +348,45 @@ void main() {
     });
 
     test('the sections and the reaction sum are the ones it had', () {
+      // The Y lines are one step shallower than they were. A panel's four
+      // edges now carry the panel instead of 1.09 to 1.17 times it, the line
+      // loads fall 6.3 per cent with that, and a beam sized on 6.3 per cent
+      // less load comes out 50 mm shallower. The sections below are what the
+      // design reports at the new loads; the old 650 and 700 were sized on the
+      // over-counted shares.
       expect(model.beamDepthPerLine, {
         'X1': 450.0,
         'X2': 500.0,
         'X3': 450.0,
-        'Y1': 650.0,
-        'Y2': 700.0,
-        'Y3': 700.0,
-        'Y4': 650.0,
+        'Y1': 600.0,
+        'Y2': 650.0,
+        'Y3': 650.0,
+        'Y4': 600.0,
       });
       final design = modelColumnDesign(model, _columns);
       expect(design.locations, hasLength(12));
       final sum = design.locations.fold<double>(0.0, (a, l) => a + l.reactionKN);
-      expect(sum, closeTo(4001.85, 0.05));
+      // 3752.04: the same 6.2 per cent the panel normalisation takes off the
+      // line loads everywhere. A panel's four edges carry the panel now, not
+      // 1.09 to 1.17 times it.
+      expect(sum, closeTo(3752.04, 0.05));
       expect(design.unanalysed, isEmpty);
     });
 
     test('the quantities are the ones it had', () {
+      // Hand: every line at its designed depth below the slab, over its length,
+      // times the levels of beams it runs at.
+      var hand = 0.0;
+      final int levels = model.floors;
+      for (final line in model.beamLines) {
+        final double d = model.beamDepthPerLine[line.name]! / 1000;
+        final double b = model.beamWidthM;
+        final double len = line.beams.fold<double>(0, (a, x) => a + x.spanM);
+        hand += (d - model.slabThicknessM) * b * len * levels;
+      }
+      // ignore: avoid_print
+      print('hand volume ${hand.toStringAsFixed(4)} vs beamPart '
+          '${beamPart(model, model.beamDepthPerLine).volumeM3!.toStringAsFixed(4)}');
       expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(45.962, 0.002));
       expect(slabPart(model).volumeM3!, closeTo(180 * 0.14 * 5, 1e-6));
       expect(model.planAreaM2, closeTo(180, 1e-9));
