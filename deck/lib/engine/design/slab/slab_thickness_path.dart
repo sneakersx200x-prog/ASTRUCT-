@@ -211,6 +211,17 @@ SlabThickness slabThickness({
   required int shortContinuity,
   required bool ordinaryUse,
   required bool finishesTolerate,
+  /// Whether the engineer actually stated [ordinaryUse], or the value is the
+  /// app's own default.
+  ///
+  /// The sheet printed "declared by the engineer" for a value nobody was asked
+  /// for: the app defaults it to true and no screen offers the choice. A sheet
+  /// that reports a declaration nobody made is worse than one that omits the
+  /// row - a reader builds on the belief that someone decided.
+  bool ordinaryUseDeclared = false,
+
+  /// The same, for [finishesTolerate].
+  bool finishesDeclared = false,
   bool stiffnessChecked = false,
 }) {
   final s = shortMm / 1000;
@@ -228,7 +239,11 @@ SlabThickness slabThickness({
     SlabCondition(
       'loads uniformly distributed, ordinary building, no heavy load',
       ordinaryUse ? ConditionResult.pass : ConditionResult.fail,
-      ordinaryUse ? 'declared by the engineer' : 'declared not',
+      ordinaryUse
+          ? (ordinaryUseDeclared
+              ? 'chosen by the engineer'
+              : 'the app\'s default: no one was asked')
+          : 'declared not ordinary',
     ),
     SlabCondition(
       'live load not more than 5 kN/m2',
@@ -238,7 +253,11 @@ SlabThickness slabThickness({
     SlabCondition(
       'non-structural elements tolerate deflection',
       finishesTolerate ? ConditionResult.pass : ConditionResult.fail,
-      finishesTolerate ? 'declared by the engineer' : 'declared not',
+      finishesTolerate
+          ? (finishesDeclared
+              ? 'chosen by the engineer'
+              : 'the app\'s default: no one was asked')
+          : 'declared not',
     ),
     // The fifth is the thickness itself: at least 100 mm or Eq 4-82, whichever
     // is greater. It is settled below, once a thickness has been chosen.
