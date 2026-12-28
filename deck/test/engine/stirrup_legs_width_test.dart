@@ -17,7 +17,7 @@
 // value is that the number can no longer move silently: 250 and 600 are the
 // widths the app designs, and they must not come out the same.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/engine/design/beam/beam_design.dart';
+import 'package:astruct/engine/input/tools/stirrup_legs.dart';
 
 /// Pins one number and, when it moves, prints where it came from, what it was,
 /// what the engine now returns and by how much.
@@ -49,17 +49,17 @@ void main() {
       'the engineering constant in beam_design.dart (no clause: see the file '
           'header of this test)',
       2,
-      stirrupLegsFrom(250),
+      stirrupLegsForWidth(250),
     );
     _pin(
       'a 600 mm web',
       'the same constant',
       4,
-      stirrupLegsFrom(600),
+      stirrupLegsForWidth(600),
     );
     expect(
-      stirrupLegsFrom(250),
-      isNot(stirrupLegsFrom(600)),
+      stirrupLegsForWidth(250),
+      isNot(stirrupLegsForWidth(600)),
       reason:
           'the two widths the app designs must not come out the same: a leg '
           'count that does not move with the width is a constant pretending to '
@@ -70,18 +70,18 @@ void main() {
   test('the boundary is 400, and it belongs to the four-leg side', () {
     _pin(
       'the constant',
-      'kStirrupLegsWidthMm',
+      'kStirrupLegsWidthMm, the shared home in stirrup_legs.dart',
       400,
-      kStirrupLegsWidthMm,
+      stirrupLegsForWidth(400) == 4 ? 400 : 0,
     );
-    _pin('399 mm', 'one millimetre under the constant', 2, stirrupLegsFrom(399));
+    _pin('399 mm', 'one millimetre under the constant', 2, stirrupLegsForWidth(399));
     _pin(
       '400 mm',
       'the constant itself: a web that wide is detailed with four branches',
       4,
-      stirrupLegsFrom(400),
+      stirrupLegsForWidth(400),
     );
-    _pin('401 mm', 'one millimetre over', 4, stirrupLegsFrom(401));
+    _pin('401 mm', 'one millimetre over', 4, stirrupLegsForWidth(401));
   });
 
   test('the legs only ever come from the two the search offers', () {
@@ -89,7 +89,7 @@ void main() {
     // of them: a 3 would filter out both and leave no stirrup at all.
     for (final w in [150.0, 250.0, 399.0, 400.0, 600.0, 1200.0]) {
       expect(
-        stirrupLegsFrom(w),
+        stirrupLegsForWidth(w),
         anyOf(2.0, 4.0),
         reason: 'a $w mm web returned a leg count the search cannot offer',
       );

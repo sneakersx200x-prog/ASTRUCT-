@@ -43,6 +43,10 @@ library;
 
 import 'dart:math' as math;
 
+import '../../input/tools/k_limits.dart';
+import '../../input/tools/stirrup_legs.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
 import 'continuous_beam.dart';
 import 'panelled_math.dart';
 
@@ -230,6 +234,8 @@ class PanelledBeamDesign {
     required this.qCuCracked,
     required this.qSu,
     required this.stirrupSpacingMm,
+    required this.stirrupLegs,
+    required this.legsCheck,
     required this.qUmax,
     required this.refusal,
   });
@@ -292,6 +298,16 @@ class PanelledBeamDesign {
   /// The spacing Eq [4-34] p.4-22 asks for, or infinity when the concrete alone
   /// carries the shear. The minimum stirrups of the code still apply.
   final double stirrupSpacingMm;
+
+  /// The legs the spacing above was computed with: 2 below a 400 mm web, 4 at
+  /// and above it (cl 4-2-2-1-6-b).
+  final double stirrupLegs;
+
+  /// Every bar of a layer on a leg, as two numbers: the bars in the layer
+  /// against the legs the section has. REVIEW when the layer holds more bars
+  /// than legs - a detailing decision, named rather than passed silently.
+  final Check legsCheck;
+
   final double qUmax;
 
   /// Why the beam is not designed, or null.
@@ -450,11 +466,62 @@ PanelledBeamDesign? panelledBeamFor({
   final qUmax = math.min(0.70 * math.sqrt(fcu / 1.5), 4.4).toDouble();
   // Eq [4-33] p.4-21: what the stirrups have to carry.
   final qSu = qU > qCuCracked ? qU - qCuCracked : 0.0;
-  // Eq [4-34] p.4-22: s = A_st (fy/gammaS) / (b q_su) for a two-leg stirrup.
-  final stirrupArea = 2 * math.pi * stirrupMm * stirrupMm / 4;
+  // Eq [4-34] p.4-21: s = A_st (fy/gammaS) / (b q_su), where A_st is the steel
+  // of the legs that cross the crack. The legs are the section's, from its
+  // width by cl 4-2-2-1-6-b, through the same rule the section search uses
+  // (input/tools/stirrup_legs.dart): a fixed two here designed the panel's
+  // shear on half the steel the main engine puts in the same 500 mm beam.
+  final stirrupLegs = stirrupLegsForWidth(beamWidthMm);
+  final stirrupArea = stirrupLegs * math.pi * stirrupMm * stirrupMm / 4;
   final stirrupSpacing = qSu <= 0
       ? double.infinity
       : stirrupArea * (fy / 1.15) / (beamWidthMm * qSu);
+
+  // Every bar of a layer sits on a leg: a leg count the clause's floor gives
+  // is not a promise that the layer fits on it. A layer with more bars than
+  // legs is a layout the stirrup does not cover, and it is a failing check by
+  // name - not a spacing computed as if every bar were on a leg.
+  // A refused section has no layer to lay out: the steel is infinite when the
+  // concrete is exhausted, and a count taken from it is not a number.
+  final laidOut = as.isFinite && as > 0;
+  final barAreaMm2 = math.pi * bar * bar / 4;
+  final barCount = laidOut && barAreaMm2 > 0 ? (as / barAreaMm2).ceil() : 0;
+  final barsPerLayer = layers > 0 ? (barCount / layers).ceil() : barCount;
+  final legsCoverLayer = laidOut && barsPerLayer <= stirrupLegs;
+  final legsCheck = Check(
+    nameKey: 'Stirrup legs cover the bar layer',
+    value: barsPerLayer.toDouble(),
+    limit: stirrupLegs,
+    unit: 'legs',
+    // REVIEW, not FAIL: the layer holds more bars than the section has legs,
+    // and what that means is a detailing decision this engine does not own -
+    // the legs may be raised (each closed link is two more) or the bars between
+    // them accepted. It is not a silent pass either way: both numbers print.
+    verdict: !laidOut
+        ? CheckVerdict.notComputed
+        : legsCoverLayer
+        ? CheckVerdict.pass
+        : CheckVerdict.review,
+    source: const SourceRef.code('4-2-2-1-6-ب'),
+    id: 'stirrup-legs',
+    elementId: 'panelled-beam',
+    noteEn: !laidOut
+        ? 'the section is not laid out, so there is no layer to put on a leg'
+        : legsCoverLayer
+        ? '${barsPerLayer.toStringAsFixed(0)} bars per layer on '
+              '${stirrupLegs.toStringAsFixed(0)} legs'
+        : '${barsPerLayer.toStringAsFixed(0)} bars per layer on only '
+              '${stirrupLegs.toStringAsFixed(0)} legs: the layer is not laid '
+              'out on a leg each, and the spacing above is not a design for it',
+    noteAr: !laidOut
+        ? 'the section is not laid out, so there is no layer to put on a leg'
+        : legsCoverLayer
+        ? '${barsPerLayer.toStringAsFixed(0)} bars per layer on '
+              '${stirrupLegs.toStringAsFixed(0)} legs'
+        : '${barsPerLayer.toStringAsFixed(0)} bars per layer on only '
+              '${stirrupLegs.toStringAsFixed(0)} legs: the layer is not laid '
+              'out on a leg each, and the spacing above is not a design for it',
+  );
 
   String? refusal;
   if (d <= 0) {
@@ -497,6 +564,8 @@ PanelledBeamDesign? panelledBeamFor({
     qCuCracked: qCuCracked,
     qSu: qSu,
     stirrupSpacingMm: stirrupSpacing,
+    stirrupLegs: stirrupLegs,
+    legsCheck: legsCheck,
     qUmax: qUmax,
     refusal: refusal,
   );

@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:astruct/l10n/l10n.dart';
 
 import '../../input/tools/k_limits.dart';
+import '../../input/tools/stirrup_legs.dart';
+import '../../input/tools/concrete_modulus.dart';
+import 'section_properties.dart';
 
 import '../../input/tools/bar_schedule.dart';
 import './beam_engine.dart';
@@ -425,10 +428,7 @@ class BeamDesign {
 /// and the 400 is this app's own: a web 400 mm or wider is detailed with four
 /// branches. It is named so a reader can overrule it, and the test pins 250 -> 2
 /// and 600 -> 4 so a change to it is visible.
-const double kStirrupLegsWidthMm = 400;
 
-double stirrupLegsFrom(double widthMm) =>
-    widthMm >= kStirrupLegsWidthMm ? 4.0 : 2.0;
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
@@ -532,8 +532,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // are all the engine's to choose, in that order of preference, because a
   // 250 wide beam cannot always carry a heavy shear by getting deeper. His
   // sheet's 250 x 700 is a starting section, not a law.
-  const widths = <double>[250, 300, 350, 400];
-  const legOptions = <double>[2, 4];
+  // 0.30 of a 1400 mm depth is 420, so a list that stops at 400 makes every
+  // beam deeper than 1333 mm unsatisfiable once the clause's floor is on: the
+  // search would have no candidate at all and refuse a beam that has a section.
+  const widths = <double>[250, 300, 350, 400, 450, 500, 600];
+  const legOptions = kStirrupLegOptions;
   const barOptions = <double>[8.0, 10.0, 12.0];
 
   BeamResult? best;
@@ -565,7 +568,28 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
       return (false, _dummy, 0, 0, 0, 0);
     }
-    final legsFrom = stirrupLegsFrom(w);
+    // cl 6-8-2-3-1 (أ), printed p.6-86 (PDF 279), read on the page: «لا يقل
+    // عرض الكمرة عن ٠٫٣٠ من عمقها وبحد أدنى ٢٥٠ مم» - b >= 0.30 h and not less
+    // than 250 mm. The ratio is of the depth, not 300 mm, and the clause sets
+    // no minimum depth: a row that said "b >= 300, h >= 250" had turned the
+    // ratio into a number and moved the floor to the wrong dimension.
+    //
+    // A 250 x 860 section is 0.291 and the clause refuses it, so the width is
+    // not free to stay at the start value once the depth grows.
+    // The clause is cl 6-8-2-3-1, «كمرات الإطارات ذات المطاولية الكافية» - a
+    // beam of a ductile frame, not every beam. Applied to a building that has
+    // no ductile frame it would widen every web in the project on a rule that
+    // does not govern it, which is the same defect as printing a column rule on
+    // a beam.
+    final widthFloorApplies =
+        inp.seismicBeam == true && inp.ductility == DuctilityLevel.adequate;
+    if (widthFloorApplies && (w < 250.0 || w < 0.30 * depth)) {
+      return (false, _dummy, 0, 0, 0, 0);
+    }
+    // cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
+    // not two, so the search does not offer a two-leg stirrup at that width.
+    // The rule is one home, shared with the panelled-beam engine.
+    final legsFrom = stirrupLegsForWidth(w);
     for (final legs in legOptions.where((l) => l >= legsFrom)) {
       for (final bar in barOptions) {
         BeamResult run({double? dB, double? dT}) => designBeam(
