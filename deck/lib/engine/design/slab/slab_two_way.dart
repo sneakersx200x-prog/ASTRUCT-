@@ -490,7 +490,9 @@ TwoWayDesign? designTwoWaySolid({
   bool ordinaryUse = true,
   bool finishesTolerate = true,
   bool stiffnessChecked = false,
-  bool monolithic = true,
+  // Not stated is NOT monolithic: the reduction is a permission, and a
+  // permission nobody granted is not taken. The project states it.
+  bool monolithic = false,
 }) {
   // A panel with no span is not a panel. The guard is here, before any of the
   // arithmetic, because a zero span used to come back as a design with a zero
@@ -578,7 +580,11 @@ TwoWayDesign? designTwoWaySolid({
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
-  final mMinTop = wLiveKnm2 > 2 * wDeadKnm2
+  // The mid-span negative of item 8, off the same decision as the support
+  // moments: one clause, one set of conditions, one place they are read. Before
+  // this the mid-span case carried its own copy of the live-over-dead test and
+  // the support case carried none.
+  final mMinTop = negativeReduction.allowed
       ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24
       : 0.0;
 

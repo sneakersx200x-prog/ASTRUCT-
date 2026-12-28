@@ -118,8 +118,43 @@ void main() {
       barMm: 12,
       shortContinuity: 1,
       longContinuity: 1,
+      // Stated, because not stated is not monolithic: the default used to be
+      // true, which took a permission nobody granted.
+      monolithic: true,
     )!;
     expect(d.negativeReduction!.allowed, isTrue);
     expect(d.negativeReduction!.factor, 0.75);
+  });
+
+  test('a cast nobody stated is not monolithic, so the moment stays full', () {
+    TwoWayDesign design({bool? monolithic}) => designTwoWaySolid(
+          shortSpan: 4.0,
+          longSpan: 5.0,
+          wuKnm2: 25.0,
+          wLiveKnm2: 15.0,
+          wDeadKnm2: 6.0,
+          fcu: 30,
+          fy: 400,
+          coverMm: 25,
+          barMm: 12,
+          shortContinuity: 1,
+          longContinuity: 1,
+          monolithic: monolithic ?? false,
+        )!;
+
+    // The heavy live load alone does not earn the reduction.
+    final TwoWayDesign stated = design(monolithic: true);
+    final TwoWayDesign notStated = design();
+    expect(stated.negativeReduction!.allowed, isTrue);
+    expect(notStated.negativeReduction!.allowed, isFalse);
+    expect(notStated.negativeReduction!.factor, 1.0);
+    expect(notStated.mNegShort, greaterThan(stated.mNegShort));
+    // And the mid-span negative of the same clause follows the same decision:
+    // no reduction means no mid-span negative either.
+    expect(notStated.mMinTop, 0);
+    // The clause's own mid-span negative, (g - p/2) s^2 / 24: it is a hogging
+    // moment, so the number is negative, and the test compares it with the
+    // formula rather than with zero.
+    expect(stated.mMinTop, closeTo((6.0 - 15.0 / 2) * 4.0 * 4.0 / 24, 1e-9));
   });
 }

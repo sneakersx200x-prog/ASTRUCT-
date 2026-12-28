@@ -51,6 +51,7 @@ extension SlabProjectDesign on SlabFromProject {
       shortContinuity: shortContinuity ?? this.shortContinuity,
       longContinuity: longContinuity ?? this.longContinuity,
       thicknessOverrideMm: thicknessMm,
+      monolithic: monolithic,
     );
   }
 }

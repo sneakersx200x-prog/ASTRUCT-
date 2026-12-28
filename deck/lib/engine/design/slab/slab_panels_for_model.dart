@@ -135,6 +135,7 @@ SlabPanels slabPanelsForModel(
         shortContinuity: xIsShort ? xContinuous : yContinuous,
         longContinuity: xIsShort ? yContinuous : xContinuous,
         thicknessOverrideMm: thickness,
+        monolithic: model.inputs.project?.value<String>('slab', 'monolithic') == 'true',
       );
       final id = 'S${panels.length + 1}';
       if (design == null) {

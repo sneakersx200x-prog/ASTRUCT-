@@ -30,6 +30,11 @@ class SlabKeys {
 
   /// بند ٩'s top mesh, as the engineer calls it. Optional: a slab with no mesh
   /// called is a real slab, and a blank field is not a zero-diameter bar.
+  /// بند ٨'s second condition: whether the slab is cast monolithically with its
+  /// beams. Not stated is false - the reduction is a permission, and a
+  /// permission nobody granted is not taken.
+  static const String monolithic = 'monolithic';
+
   static const String topMeshDia = 'topMeshDia';
   static const String topMeshSpacing = 'topMeshSpacing';
 }
@@ -49,6 +54,7 @@ class SlabFromProject {
     required this.wDeadKnm2,
     required this.wLiveKnm2,
     this.thicknessMm,
+    this.monolithic = false,
     this.topMeshDiaMm,
     this.topMeshSpacingMm,
   });
@@ -74,6 +80,10 @@ class SlabFromProject {
   /// The top mesh the engineer called: a diameter and a spacing, either of
   /// which may be absent. Absent is absent - the plate prints a dash and the
   /// verdict answers cannotBeChecked, never a zero.
+  /// Cast monolithically with its beams, as the project states it. False when
+  /// the project does not say: the full negative moment is the safe direction.
+  final bool monolithic;
+
   final double? topMeshDiaMm;
   final double? topMeshSpacingMm;
 
@@ -116,6 +126,7 @@ SlabFromProject slabFromProject(Project? project) {
     wDeadKnm2: num(SlabKeys.deadLoad),
     wLiveKnm2: num(SlabKeys.liveLoad),
     thicknessMm: num(SlabKeys.thickness),
+    monolithic: project?.value<String>(kSlabModule, SlabKeys.monolithic) == 'true',
     topMeshDiaMm: num(SlabKeys.topMeshDia),
     topMeshSpacingMm: num(SlabKeys.topMeshSpacing),
   );
