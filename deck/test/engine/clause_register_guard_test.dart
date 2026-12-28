@@ -284,10 +284,16 @@ Set<String> register() {
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 147;
+const int kDriftSize = 148;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
+  // 4-2-2-4 is in the print, on ص.٤-٣١ and ٤-٣٢, and the code cited ص.٤-٣٣ and ٤-٣٤ for it - a wrong
+  // page, not a missing clause. The pages are corrected to ٤-٣٢ on 2026-12-29 (corbel_engine.dart and
+  // the sentence the beams screen prints), and the address stays on this list because no page row in
+  // docs/clause-readings.md carries it: the page is fixed, the reading is still owed. This is the one
+  // entry that made the list grow rather than shrink, and it grew by a ruling, not by drift.
+  '4-2-2-4',
   // Restored: these are cited in the code and the guard reads them now that
   // its digit class takes Arabic-Indic digits. They were removed from this
   // list as stale, and the first test then reported them as cited and

@@ -17,7 +17,7 @@
 // The three citations this file leans on, verbatim, because a number without
 // its sentence is a number a reader has to take on trust:
 //   the f_y cap, friction shear: «هـ. يجب ألا تؤخذ قيمة f_y أكبر من 420 ن/مم².»
-//     - 4-2-2-4-هـ, ص.4-34; and again for the corbel's steel as 4-2-2-5-هـ,
+//     - 4-2-2-4-هـ, ص.4-32; and again for the corbel's steel as 4-2-2-5-هـ,
 //     ص.4-35; and for the strut's longitudinal steel as 6-11-3-2-2-ب, ص.6-107.
 //   the two routes, 4-2-2-5 item 2, ص.4-34: strut and tie «طبقاً للبند (11-6)»
 //     for a corbel, and the same route permitted where a <= 2d «مع مراعاة ما جاء
@@ -47,7 +47,7 @@ import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../foundation/bearing_engine.dart';
 
-/// The friction coefficients of 4-2-2-4, ص.4-33, by how the joint was cast.
+/// The friction coefficients of 4-2-2-4, ص.4-32, by how the joint was cast.
 enum FrictionSurface {
   castInPlace(1.20, 'cast in place'),
   roughenedJoint(0.80, 'construction joint, roughened about 6 mm'),
@@ -173,9 +173,9 @@ CorbelDesign designCorbel(CorbelInput i) {
   final nuForSteel = i.nuN > nuFloor ? i.nuN : nuFloor;
   final an = nuForSteel / fyd;
 
-  // 4-2-2-4-ب-1 on ص.4-33, vertical steel, Eq [4-48-أ]:
+  // 4-2-2-4-ب-1 on ص.4-32, vertical steel, Eq [4-48-أ]:
   //   A_sf = Q_u/[mu_f (f_y/gamma_s)] + N_u/(f_y/gamma_s)
-  // and 4-2-2-4-ب-2 on ص.4-34, inclined steel, Eq [4-48-ب]:
+  // and 4-2-2-4-ب-2 on ص.4-32, inclined steel, Eq [4-48-ب]:
   //   A_sf = Q_u/[(f_y/gamma_s)(mu_f sin a_f + cos a_f)] + N_u/[(f_y/gamma_s) sin a_f]
   final angle = i.frictionAngleDeg * 3.141592653589793 / 180;
   final sin = _sin(angle);

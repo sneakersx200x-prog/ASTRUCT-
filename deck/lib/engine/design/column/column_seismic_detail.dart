@@ -201,7 +201,7 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
     measuredValue: '',
     // One row, one clause. This row is 6-1-7 and nothing else: p.6-80 names it in a
     // sentence, and a page that names a clause is not a page that prints it.
-    source: 'cl 6-1-7 (unverified: no page read carries its heading)',
+    source: 'cl 6-1 (ي), p.6-1',
     verdict: ColumnSeismicVerdict.notApplicable,
   ),
 ];

@@ -14,7 +14,7 @@ String columnSeismicText(String key) =>
 const Map<String, String> _en = <String, String>{
   'column_seismic.fcu_min': 'the concrete grade is not below 25 N/mm2',
   'column_seismic.no_plain_bars': 'plain round bars are not allowed in the longitudinal steel: ribbed bars are required, mild or high grade',
-  'column_seismic.effective_stiffness': 'the effective stiffness (effective moment of inertia) of the seismic system is taken as cl 6-1-7 states',
+  'column_seismic.effective_stiffness': 'the effective stiffness (effective moment of inertia) of the seismic system is taken as cl 6-1 (ي), p.6-1, states',
   'column_seismic.h_not_stated': 'Seismic detailing: not stated',
   'column_seismic.n_not_stated': 'Nobody has said whether these columns are in a seismic frame, so neither cl 6-8-2-2-3 nor cl 6-8-2-3-2 is claimed. The rows carry the ordinary stirrup rule, and the tie spacing on them is not the seismic one. Stating the frame is what brings the checks in.',
   'column_seismic.h_not_seismic': 'Seismic detailing: the system is not a moment frame',
@@ -59,7 +59,7 @@ const Map<String, String> _en = <String, String>{
 const Map<String, String> _ar = <String, String>{
   'column_seismic.fcu_min': 'رتبة الخرسانة مش أقل من ٢٥ نيوتن/مم²',
   'column_seismic.no_plain_bars': 'الحديد الملس مش مسموح في التسليح الطولي: مطلوب حديد ملحّم، عادي أو عالي',
-  'column_seismic.effective_stiffness': 'الجساءة الفعالة (عزم القصور الذاتي الفعال) للنظام الزلزالي بتتاخد زي ما البند ٦-١-٧ بيقول',
+  'column_seismic.effective_stiffness': 'الجساءة الفعالة (عزم القصور الذاتي الفعال) للنظام الزلزالي بتتاخد زي ما البند 6-1 (ي)، ص.6-1 بيقول',
   'column_seismic.tie_spacing_s0': 'تباعد الكانات في المنطقة الحرجة s0: الأقل من ٨ d_b عند f_y 420، و٦ d_b عند f_y 500، و٢٤ d_s، ونص أصغر بُعد للقطاع، و١٥٠ مم',
   'column_seismic.first_tie': 'أول كانة على مسافة s0/2 من وش وصلة الكمرة بالعمود',
   'column_seismic.tie_spacing_outside': 'التباعد بره المنطقة الحرجة: ٢ s0، وبحد أقصى ٢٠٠ مم',

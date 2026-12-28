@@ -5192,7 +5192,7 @@ const Map<String, String> _ar = {
   'no compression steel at mid-span: the sagging face is singly reinforced, so A_s-prime is zero': 'مفيش حديد ضغط عند منتصف البحر: وش البحر مصمم singly reinforced، فـA_s\' بصفر',
   // The corbel card and the six checks the corbel engine returns.
   'Corbel': 'الكابولي',
-  'clause 4-2-2-4, printed p.4-33': 'البند 4-2-2-4، ص.4-33',
+  'clause 4-2-2-4, printed p.4-32': 'البند 4-2-2-4، ص.4-32',
   'Vertical load Q_u': 'الحمل الرأسي Q_u',
   'Horizontal load N_u': 'الحمل الأفقي N_u',
   'Load distance from the face a': 'بُعد الحمل عن الوش a',

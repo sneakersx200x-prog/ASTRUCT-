@@ -373,7 +373,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
         const SizedBox(height: 18),
         SectionCard(
           title: tr('Corbel'),
-          subtitle: tr('clause 4-2-2-4, printed p.4-33'),
+          subtitle: tr('clause 4-2-2-4, printed p.4-32'),
           child: _corbelCard(context, t, design),
         ),
       ],
