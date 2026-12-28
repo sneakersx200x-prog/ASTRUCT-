@@ -135,6 +135,16 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   double? _v(TextEditingController c) =>
       double.tryParse(c.text.trim().replaceAll(',', '.'));
 
+  /// The difference from the sheet's value, as the row prints it.
+  ///
+  /// It is the frame's number against the sheet's, not a verdict: the sheet
+  /// takes half the joint moment and the frame takes all of it, and a reader
+  /// who is told only that the frame governs cannot see what the difference
+  /// cost him.
+  static String _pct(double frameKNm, double sheetKNm) => sheetKNm == 0
+      ? '-'
+      : '${((frameKNm - sheetKNm) / sheetKNm * 100).toStringAsFixed(0)}%';
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -437,23 +447,37 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         // halves every group's joint moment except the top one, and a reader
         // who is told only "the frame governs" cannot see what that cost him.
         if (d.groups.any((ColumnGroupResult g) =>
-            (g.sheetMxKNm - g.mxKNm).abs() > 1e-6)) ...<Widget>[
+            (g.sheetMxKNm - g.mxKNm).abs() > 1e-6 ||
+            (g.sheetMyKNm - g.myKNm).abs() > 1e-6)) ...<Widget>[
           SectionCard(
             title: tr('Sheet against the frame'),
             subtitle: tr('the sheet halves the joint moment; the frame does not'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                for (final ColumnGroupResult g in d.groups)
+                for (final ColumnGroupResult g in d.groups) ...<Widget>[
+                  // Both planes. A group whose only difference is about the
+                  // other axis was a difference the reader could not see, and
+                  // the column still grew for it.
                   if ((g.sheetMxKNm - g.mxKNm).abs() > 1e-6)
                     _line(
                       context,
                       t,
-                      '${g.code} · ${tr('Moment')}',
+                      '${g.code} · ${tr('Moment')} x',
                       '${g.sheetMxKNm.toStringAsFixed(1)} → '
                           '${g.mxKNm.toStringAsFixed(1)} kN·m '
-                          '(${((g.mxKNm - g.sheetMxKNm) / g.sheetMxKNm * 100).toStringAsFixed(0)}%)',
+                          '(${_pct(g.mxKNm, g.sheetMxKNm)})',
                     ),
+                  if ((g.sheetMyKNm - g.myKNm).abs() > 1e-6)
+                    _line(
+                      context,
+                      t,
+                      '${g.code} · ${tr('Moment')} y',
+                      '${g.sheetMyKNm.toStringAsFixed(1)} → '
+                          '${g.myKNm.toStringAsFixed(1)} kN·m '
+                          '(${_pct(g.myKNm, g.sheetMyKNm)})',
+                    ),
+                ],
               ],
             ),
           ),
