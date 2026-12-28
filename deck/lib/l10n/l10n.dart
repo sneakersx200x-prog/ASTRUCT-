@@ -5198,6 +5198,10 @@ const Map<String, String> _ar = {
   'the moment it is asked to carry': 'العزم المطلوب منها',
   'the steel carries the moment': 'الحديد شايل العزم',
   'the steel does not carry the moment': 'الحديد مش شايل العزم',
+  'As, mm2': 'As، مم²',
+  'Mu, kN.m': 'Mu، ك.ن.م',
+  'stirrup spacing, mm': 'تباعد الكانات، مم',
+  'V, kN': 'V، ك.ن',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
