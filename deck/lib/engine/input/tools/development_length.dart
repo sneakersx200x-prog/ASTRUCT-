@@ -154,7 +154,13 @@ ldBreakdownMm({
       ? table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
       : null;
   final minimum = ldMinimumMm(phiMm: phiMm, surface: surface);
-  final adopted = math.max(math.max(equation, table ?? 0.0), minimum);
+  // The three candidates with the table only when the page printed it: a null
+  // is not a zero entering a max, it is a candidate that does not exist.
+  final adopted = <double>[
+    equation,
+    if (table != null) table,
+    minimum,
+  ].reduce(math.max);
   final governs = adopted == minimum
       ? 'the floor of item c on 4-51'
       : (table != null && adopted == table ? 'table 4-9' : 'Eq 4-66');
@@ -310,15 +316,18 @@ double? table49LengthFor({
 ///
 /// [fy] is still taken, because it picks the column: up to 420 the '400 or 420'
 /// column, at 500 the 'f_y >= 500' column, nothing above 500 where the page's
-/// note sends the bar to Eq [4-66]. [table49MultipleFor] decides, and 0.0 here
-/// only stands in for 'the page has no table value', never for a tabulated zero.
-double table49LengthMm({
+/// note sends the bar to Eq [4-66]. [table49MultipleFor] decides.
+///
+/// Null when the page prints no value for this bar, and never 0.0: a length of
+/// zero is a bar with no anchorage, which is a design, while "the table has no
+/// row here" is the absence of one. This used to return `?? 0.0` and the two
+/// were the same number.
+double? table49LengthMm({
   required double phiMm,
   required double fy,
   required double fcu,
   BarEnd end = BarEnd.straight,
-}) =>
-    table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end) ?? 0.0;
+}) => table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end);
 
 /// The development length a bar is actually given: the equation's answer, never
 /// below the surface's floor and never below the code's own table.
@@ -362,12 +371,13 @@ double developmentLengthMm({
   // deformed 0.75, so the equation is already the larger of the two and the
   // table adds nothing.
   final fromTable = surface == BarSurface.deformed && tension
-      ? (table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end) ?? 0.0)
-      : 0.0;
-  return math.max(
-    math.max(fromEq, fromTable),
+      ? table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
+      : null;
+  return <double>[
+    fromEq,
+    if (fromTable != null) fromTable,
     ldMinimumMm(phiMm: phiMm, surface: surface),
-  );
+  ].reduce(math.max);
 }
 
 /// Item ج of 4-2-5-4-1 on 4-58: a tension lap is 1.3 L_d when the steel at the
