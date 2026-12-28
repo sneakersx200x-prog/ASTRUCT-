@@ -1,5 +1,7 @@
 // The clear height is the storey height less the deepest beam framing into the
 // column - not less one number for the whole building.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
@@ -54,6 +56,25 @@ void main() {
     };
     // ignore: avoid_print
     print('clear heights: ${clear.map((e) => e.toStringAsFixed(3)).join(" · ")}');
+    // Two columns of one building, two clear heights. The whole point of the
+    // per-joint depth is that a column beside a deep beam is designed on a
+    // shorter clear height than its neighbour: if every column came out the
+    // same, one number for the building had found its way back in and every
+    // assertion below would still pass.
+    expect(clear.length, greaterThan(1),
+        reason: 'every column got the same clear height (${clear.first}), so '
+            'the depth is not reaching the design per column');
+    final ColumnGroupResult shallow = d.groups.firstWhere(
+      (ColumnGroupResult g) => (g.clearHeightM - clear.reduce(math.max)).abs() < 1e-9,
+    );
+    final ColumnGroupResult deep = d.groups.firstWhere(
+      (ColumnGroupResult g) => (g.clearHeightM - clear.reduce(math.min)).abs() < 1e-9,
+    );
+    // ignore: avoid_print
+    print('${shallow.code} clear ${shallow.clearHeightM.toStringAsFixed(3)} m '
+        'against ${deep.code} ${deep.clearHeightM.toStringAsFixed(3)} m on the '
+        'same building');
+    expect(shallow.clearHeightM, greaterThan(deep.clearHeightM));
     for (final ColumnGroupResult g in d.groups) {
       final double? depth = depths[g.code.split('-').first];
       if (depth == null) continue;
