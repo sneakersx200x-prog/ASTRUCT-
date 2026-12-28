@@ -14,6 +14,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 
 import 'dxf_guard.dart';
+import '../support/cover_fixture.dart';
 
 // The column plan is where the column schedule is used from: a column with no
 // row is poured from memory, and a row with no column is steel for a place
@@ -29,6 +30,7 @@ void main() {
       );
 
   const config = ColumnsConfig(
+    coverMm: testCoverMm,
     fcu: 30,
     fy: 400,
     nFloors: 5,

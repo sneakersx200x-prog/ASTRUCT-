@@ -30,9 +30,11 @@ import '../support/pdf_streams.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  const double coverMm = 25;
   final ColumnsConfig config = ColumnsConfig(
     fcu: 30,
     fy: 400,
+    coverMm: coverMm,
     topEndCase: ColumnEndCase.two,
     bottomEndCase: ColumnEndCase.one,
   );
@@ -129,7 +131,7 @@ void main() {
       bMm: group.bMm,
       hMm: group.hMm,
       barCount: group.barCount,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
       barDiaMm: group.barDiaMm,
       tieDiaMm: group.stirrupDiaMm,
       t: AppTokens.light,
@@ -137,7 +139,7 @@ void main() {
     final List<Offset> bars = p.barPositions();
     expect(bars.length, group.barCount);
     // Every bar inside the section, and inside the tie.
-    final double inset = config.coverMm + group.stirrupDiaMm;
+    final double inset = coverMm + group.stirrupDiaMm;
     for (final Offset b in bars) {
       expect(b.dx, greaterThanOrEqualTo(inset - 1e-6));
       expect(b.dx, lessThanOrEqualTo(group.bMm - inset + 1e-6));
@@ -257,7 +259,7 @@ void main() {
       bMm: group.bMm,
       hMm: group.hMm,
       barCount: group.barCount,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
       barDiaMm: group.barDiaMm,
       tieDiaMm: group.stirrupDiaMm,
     );
@@ -365,7 +367,7 @@ void main() {
       lang: 'ar',
       project: Project(name: 'Nile building'),
       group: design.groups.first,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
     );
     final File tmp = outputFile('ar-column-position.pdf')
       ..writeAsBytesSync(bytes);
@@ -415,7 +417,7 @@ void main() {
       lang: 'ar',
       project: Project(name: 'Nile building'),
       group: forced.groups.first,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
     );
     final File tmp = outputFile('ar-column-refusal.pdf')
       ..writeAsBytesSync(bytes);
@@ -513,7 +515,7 @@ void main() {
       lang: 'en',
       project: Project(name: 'Nile building'),
       group: bad,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
@@ -523,7 +525,7 @@ void main() {
       lang: 'ar',
       project: Project(name: 'Nile building'),
       group: group,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(imageCount(bytes), 0, reason: 'the section is drawn, not pasted');
@@ -545,7 +547,7 @@ void main() {
       lang: 'ar',
       project: Project(name: 'Nile building'),
       group: group,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
     );
     final List<String> ar = List<String>.of(ReportShell.paper);
     expect(ar, isNotEmpty);
@@ -565,7 +567,7 @@ void main() {
       lang: 'en',
       project: Project(name: 'Nile building'),
       group: group,
-      coverMm: config.coverMm,
+      coverMm: coverMm,
     );
     final List<String> en = List<String>.of(ReportShell.paper);
     expect(en.where((s) => s.contains('interior')), isNotEmpty,

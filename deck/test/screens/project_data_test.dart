@@ -54,6 +54,34 @@ void main() {
     expect(m.fy, 420);
   });
 
+  testWidgets('the column end case is chosen here, and a project without one '
+      'says so', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 2600));
+    final Project p = Project(name: 'p');
+    await tester.pumpWidget(_host(ProjectDataScreen(
+      project: p,
+      save: (Project q) async => SaveResult.saved(DateTime.now()),
+    )));
+    await tester.pump();
+
+    // No default: nothing is written until he chooses, and the strip names the
+    // value the design will be missing.
+    expect(p.modules['model']?['columnEndCase'], isNull);
+    expect(find.textContaining('حالة أطراف العمود'), findsWidgets,
+        reason: 'the strip does not name the end case a project has not chosen');
+
+    final Finder chip =
+        find.text('حالة ٢: متصلة مونوليثياً بكمر أو بلاطات بعرض العمود');
+    expect(chip, findsOneWidget, reason: 'the four cases are not on the page');
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    await tester.tap(chip);
+    await tester.pump();
+
+    expect(p.modules['model']?['columnEndCase'], 'two',
+        reason: 'the case he chose never reached the project');
+  });
+
   testWidgets('the name and the client are written and read back', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1400));
     final Project p = Project(name: 'p');

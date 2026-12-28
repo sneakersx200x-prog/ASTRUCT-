@@ -24,12 +24,19 @@ void main() {
     }
   });
 
-  test('bar diameters and covers are millimetres a bar and a cover can be', () {
+  test('bar diameters are millimetres a bar can be', () {
     for (final double v in kBarDiametersMm) {
       expect(v, inInclusiveRange(6, 40));
     }
-    for (final double v in kColumnCoversMm) {
-      expect(v, inInclusiveRange(15, 75));
+  });
+
+  // The cover is not chosen on this page any more: the code produces it from
+  // the exposure class and the fire period. What is chosen here is the period,
+  // and it has to be a period the fire table is written for.
+  test('the fire periods are hours the table has a row for', () {
+    expect(kFirePeriodsHours, isNotEmpty);
+    for (final double v in kFirePeriodsHours) {
+      expect(v, inInclusiveRange(0.5, 4));
     }
   });
 }

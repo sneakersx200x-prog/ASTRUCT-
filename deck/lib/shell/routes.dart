@@ -75,3 +75,32 @@ Widget? screenFor(String navId) => switch (navId) {
   'splash' => SplashScreen(onDone: () {}),
   _ => null,
 };
+
+/// Every id [screenFor] answers, in one list beside the switch.
+///
+/// The switch cannot be enumerated, and a counter that guesses at its ids is a
+/// counter that drifts the first time an id is renamed. The list lives in the
+/// same file as the switch so a page that is added or renamed changes both in
+/// one diff, and a test holds every id here to a non-null answer.
+const List<String> kRoutedIds = <String>[
+  'dashboard',
+  'project',
+  'beams',
+  'projects',
+  'new_project',
+  'inputs',
+  'slab',
+  'slabs',
+  'footings',
+  'plan',
+  'model3d',
+  'flat_slab',
+  'pile_cap',
+  'tie_beams',
+  'column',
+  'columns',
+  'walls_guide',
+  'seismic',
+  'portal_frame',
+  'splash',
+];

@@ -17,6 +17,7 @@ import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'support/cover_fixture.dart';
 
 /// The deck asks Google Fonts for Inter and IBM Plex Sans Arabic. A test has no
 /// network, so both names are registered against real faces on disk: Manrope
@@ -141,6 +142,7 @@ void main() {
     final ColumnsDesign shown = design ??
         workbookReferenceDesign(
           const ColumnsConfig(
+            coverMm: testCoverMm,
             fcu: 30,
             fy: 400,
             topEndCase: ColumnEndCase.two,
@@ -199,6 +201,7 @@ void main() {
         // rows are there, and those two are named instead of appearing on a
         // moment of zero.
         const ColumnsConfig config = ColumnsConfig(
+          coverMm: testCoverMm,
           fcu: 30,
           fy: 400,
           topEndCase: ColumnEndCase.two,

@@ -17,7 +17,9 @@ import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/model/footings_for_3d.dart';
+import '../../engine/input/project/columns_from_project.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -129,6 +131,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // The cover he types is the cover: it is taken over the table, and the
       // screen is where he sees it.
       coverOverrideMm: _value(2),
+      // The columns above the pads, on the cover the tables produced for them.
+      columnCoverMm: durabilityCoverFrom(ProjectInputs(project: context.app.project)),
       correctedCover: true,
       fcu: _value(3),
       fy: _value(4),
@@ -139,7 +143,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final ColumnsDesign? design = widget.design;
+    // The design the pads stand under: what a test gave, else the open
+    // project's own columns. It used to be the parameter only, so the routed
+    // page opened on "the column design did not run" on a project whose columns
+    // page was designing them two taps away.
+    final ColumnsDesign? design = widget.design ??
+        columnsDesignFromProject(context.app.project, model: context.app.model);
     final FootingsFromColumns out = design == null
         ? const FootingsFromColumns(
             inputs: <FootingInput>[],

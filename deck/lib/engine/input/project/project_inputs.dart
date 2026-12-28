@@ -65,22 +65,51 @@ class CoverReadiness {
   const CoverReadiness({
     required this.covers,
     required this.unset,
+    required this.notComputed,
     required this.demo,
   });
 
   final CoverInputs covers;
 
-  /// The values the project has not set, in words, for a strip that names them.
+  /// The inputs the project has not set, in words, for a strip that names them.
+  /// These are inputs only: the exposure class, the aggregate, the fire period.
   final List<String> unset;
+
+  /// The members whose cover the tables have not produced, by the name the
+  /// project's keys use. A page turns each one into its own words; nothing here
+  /// is printed.
+  ///
+  /// The four covers are not inputs. The code produces them from the exposure
+  /// class, the member and the condition (جداول ٢١-٢ to ٢٣-٢) and from the fire
+  /// period and the beam's width (جدول ٢-٢٦), and the reader that does it is
+  /// being written. Until it lands this list holds every member, and a page
+  /// prints these words where a cover would go: a placeholder printed as a
+  /// cover is an invented number in the shape of a real one.
+  final List<String> notComputed;
 
   /// True when no project is open, so the values are the app's own.
   final bool demo;
+
+  /// True when every member's cover came from the tables.
+  bool get coversComputed => notComputed.isEmpty;
 
   bool get complete => unset.isEmpty;
 }
 
 /// The beam's cover, from the cover module the cover card writes.
 CoverInputs coverInputs(ProjectInputs i) => coverReadiness(i).covers;
+
+/// The cover the tables produced for this project, or null when they have
+/// produced none.
+///
+/// The number is the durability reader's, not a field on a screen: the cover is
+/// produced from the exposure class, the member and the condition, and a manual
+/// 25 mm is a cover for another building. Zero in the project means the tables
+/// have not been read yet, and null is what the engine refuses on.
+double? durabilityCoverFrom(ProjectInputs inputs) {
+  final double read = coverInputs(inputs).durabilityCoverMm;
+  return read > 0 ? read : null;
+}
 
 CoverReadiness coverReadiness(ProjectInputs i) {
   final a = i;
@@ -120,16 +149,27 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     return v;
   }
 
+  /// A number the project holds, or the placeholder when it holds none. Used
+  /// for the values that are neither inputs nor computed covers - the slab's
+  /// thickness, which is the building's - so they are not named as missing.
+  double plain(String key, double placeholder) =>
+      p?.value<num>('cover', key)?.toDouble() ?? placeholder;
+
   final exposureName = choice('exposure', 'carbonation', 'exposure class');
   final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
 
   final covers = CoverInputs(
-    slabMm: read('slab', 20, 'slab cover'),
-    beamMm: read('beam', 25, 'beam cover'),
-    columnMm: read('column', 25, 'column cover'),
-    footingMm: read('footing', 50, 'footing cover'),
+    // Placeholders. The four covers are what the tables produce, and no table
+    // has produced one yet: a page prints [notComputed] instead of these, and
+    // the numbers are here only so an engine call stays callable. The manual
+    // keys they used to be read from (`cover.slab`, `cover.beam`, ...) were
+    // inputs the code should compute, and a value typed there is not a cover.
+    slabMm: 20,
+    beamMm: 25,
+    columnMm: 25,
+    footingMm: 50,
     fireHours: read('fireHours', 2, 'fire period'),
-    slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
+    slabThicknessMm: plain('slabThickness', 140),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
     columnPlasterMm: a.number('cover', 'columnPlaster', 0),
@@ -159,7 +199,15 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     ),
     beamContinuous: true,
   );
-  return CoverReadiness(covers: covers, unset: unset, demo: p == null && i.supplied);
+  return CoverReadiness(
+    covers: covers,
+    unset: unset,
+    // Emptied by the durability reader: `durabilityCoverFor(exposure, member,
+    // condition)` is what produces the four numbers, and nothing produces them
+    // yet.
+    notComputed: const <String>['slab', 'beam', 'column', 'footing'],
+    demo: p == null && i.supplied,
+  );
 }
 
 class MaterialsReadiness {

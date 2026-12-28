@@ -124,6 +124,17 @@ const String kSeismicCaseRefusal =
     'frame, so the column is not designed on gravity alone: the seismic moment '
     'is what a column in a swaying building is designed for.';
 
+/// The sentence a design is refused with when the cover has not been computed.
+///
+/// The cover is not an input. The code produces it from the exposure class, the
+/// member and the condition (جداول ٢١-٢ to ٢٣-٢) and from the fire period and the
+/// beam's width (جدول ٢-٢٦). Until the durability reader hands one over, the
+/// column is not designed on the engine's own 25 mm: a section for another
+/// building, in the shape of a section for this one.
+const String kCoverNotComputed =
+    'the concrete cover is not computed: the exposure class and the fire period '
+    'are entered, and the cover tables are not connected to them yet';
+
 class ColumnsConfig {
   const ColumnsConfig({
     // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
@@ -132,7 +143,7 @@ class ColumnsConfig {
     // project had no grade.
     this.fcu,
     this.fy,
-    this.coverMm = 25,
+    this.coverMm,
     this.barDiaMm = 16,
     this.stirrupDiaMm = 8,
     this.nFloors = 5,
@@ -215,6 +226,7 @@ class ColumnsConfig {
   List<String> get missing => [
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
+    if (coverMm == null) kCoverNotComputed,
   ];
 
   /// The sentence a seismic project with no seismic case is refused with, or
@@ -233,7 +245,7 @@ class ColumnsConfig {
     return kSeismicCaseRefusal;
   }
 
-  final double coverMm;
+  final double? coverMm;
   final double barDiaMm;
   final double stirrupDiaMm;
   final int nFloors;
@@ -1163,7 +1175,13 @@ class ColumnsDesign {
   double get minDimUsedMm =>
       groups.isEmpty ? 0 : groups.map((g) => g.minDimMm).reduce(math.min);
   int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
-  bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
+  bool get fireCoverPass {
+    final double? cover = config.coverMm;
+    // No cover is not a pass: a fire check that cannot be made is not a row
+    // that passed.
+    if (cover == null) return false;
+    return cover >= config.fireCoverRequired;
+  }
 
   void _run() {
     for (final loc in locations) {
@@ -1174,6 +1192,16 @@ class ColumnsDesign {
   }
 
   List<ColumnGroupResult> _designLocation(ColumnLocation loc) {
+    final double? coverOrNull = config.coverMm;
+    if (coverOrNull == null) {
+      // No cover, no design. [ColumnsConfig.missing] names it and the screen
+      // prints that sentence; a section sized on a cover nobody computed is a
+      // section for another building.
+      return const <ColumnGroupResult>[];
+    }
+    // A plain double from here down: the design's own arithmetic reads this,
+    // not a nullable it has to re-check at every line.
+    final double cover = coverOrNull;
     if (!loc.active) return const [];
     final c = config;
     // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
@@ -1505,7 +1533,7 @@ class ColumnsDesign {
       final asMinFloorMm2 = minSteel.floorMm2;
       final asMinTotalMm2 = minSteel.governingMm2;
 
-      final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
+      final dPrime = cover + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
       final depthY = h - 2 * dPrime;
       final pBalX = c.fcd * h * cb * (b - dPrime) / 1000;
@@ -1693,7 +1721,7 @@ class ColumnsDesign {
       final tie = StirrupDetail.forColumn(
         bMm: b,
         hMm: h,
-        coverMm: c.coverMm,
+        coverMm: cover,
         diaMm: c.stirrupDiaMm,
         barDiaMm: c.barDiaMm,
         spacingMidMm: sMid,
@@ -1867,8 +1895,13 @@ class SectionCheck {
 }
 
 /// The least a section can be and still hold one bar behind its cover, mm.
-double leastBuildableSectionMm(ColumnsConfig c) =>
-    2 * (c.coverMm + c.stirrupDiaMm) + c.barDiaMm;
+double leastBuildableSectionMm(ColumnsConfig c) {
+  final double? coverOrNull = c.coverMm;
+  // No cover, nothing is buildable: infinity refuses every section rather than
+  // passing them all against a cover of zero.
+  if (coverOrNull == null) return double.infinity;
+  return 2 * (coverOrNull + c.stirrupDiaMm) + c.barDiaMm;
+}
 
 /// Judges [bMm] by [hMm] against the workbook's loads.
 ///
@@ -1923,7 +1956,7 @@ SectionCheck checkSection({
       design: ColumnsDesign(config, const <ColumnLocation>[]),
       refusal: kSectionTooSmall,
       refusalArgs: <String>[
-        config.coverMm.toStringAsFixed(0),
+        config.coverMm?.toStringAsFixed(0) ?? '',
         least.toStringAsFixed(0),
         bMm.toStringAsFixed(0),
         hMm.toStringAsFixed(0),

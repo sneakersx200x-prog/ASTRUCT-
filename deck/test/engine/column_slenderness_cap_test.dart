@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import '../support/cover_fixture.dart';
 
 SlendernessVerdict _v({
   required double lambda,
@@ -86,6 +87,7 @@ void main() {
     // settles at, lambda = 6160/250 = 24.64 against the unbraced cap of 23.
     final d = ColumnsDesign(
       ColumnsConfig(
+        coverMm: testCoverMm,
         fcu: 30,
         fy: 400,
         nFloors: 5,

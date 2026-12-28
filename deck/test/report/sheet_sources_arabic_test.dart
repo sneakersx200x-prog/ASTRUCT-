@@ -17,6 +17,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/report/column_report.dart';
 import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/footing_report.dart';
+import '../support/cover_fixture.dart';
 
 void main() {
   /// Every label and every source in [rows] that the dictionary cannot print in
@@ -50,6 +51,7 @@ void main() {
 
   final ColumnsDesign columns = ColumnsDesign(
     ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

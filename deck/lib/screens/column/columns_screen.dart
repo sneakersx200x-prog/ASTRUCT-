@@ -28,6 +28,7 @@ import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/columns_from_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/check.dart';
@@ -141,11 +142,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final BuildingModel? model = app.model;
     final List<String> missing = widget.gaps ?? app.modelGaps;
 
-    final ProjectInputs inputs = ProjectInputs(
-      project: project,
-      beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
-      columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
-    );
+    final ProjectInputs inputs = columnsInputsFrom(project, model);
     final MaterialsReadiness grades = materialsReadiness(inputs);
     final double? ke = columnKeManual(inputs);
 
@@ -158,7 +155,10 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         fcu: fcu,
         fy: fy,
         keManual: ke,
-        coverMm: coverInputs(inputs).columnMm,
+        // The cover the tables produced for this project, or null: the engine
+        // refuses a design on a cover nobody computed, and the card below says
+        // which number the design did not have.
+        coverMm: durabilityCoverFrom(inputs),
         nFloors: model?.floors ?? 5,
         hGroundM: heights != null && heights.isNotEmpty
             ? heights.first
@@ -328,6 +328,14 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     return <Widget>[
       if (c.keMark != null) ...<Widget>[
         _card(context, t, tr('Review'), tr(c.keMark!)),
+        const SizedBox(height: 14),
+      ],
+      // What the config is missing, in the engine's own sentences: a grade, or
+      // a cover the tables have not produced. A page that shows a section
+      // without saying which number it did not have designs on a guess.
+      if (c.missing.isNotEmpty) ...<Widget>[
+        _card(context, t, tr('Not computed'),
+            '${tr('the design did not run')}: ${c.missing.map(tr).join(' · ')}'),
         const SizedBox(height: 14),
       ],
       if (d.effectiveLengthRefused) ...<Widget>[

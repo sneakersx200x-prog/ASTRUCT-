@@ -22,9 +22,13 @@ import 'dxf_guard.dart' hide DxfText;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // The cover is stated here: it is the test's own input, and the engine
+  // refuses a config without one rather than designing on a default.
+  const double coverMm = 25;
   const config = ColumnsConfig(
     fcu: 30,
     fy: 400,
+    coverMm: coverMm,
     nFloors: 5,
     topEndCase: ColumnEndCase.one,
     bottomEndCase: ColumnEndCase.one,
@@ -34,7 +38,7 @@ void main() {
 
   test('one section per shape, and every group is named on the section it uses',
       () {
-    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: config.coverMm);
+    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: coverMm);
     final drawn = plan.sections;
     // The engine designs twenty-four groups; most of them are the same section.
     expect(design.groups.length, greaterThan(drawn.length),
@@ -68,7 +72,7 @@ void main() {
   });
 
   test('the bars drawn are the bars the engine counts', () {
-    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: config.coverMm);
+    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: coverMm);
     for (final g in design.groups) {
       expect(plan.arrangedCount(g), g.barCount,
           reason: '${g.code} is drawn with ${plan.arrangedCount(g)} bars and the '
@@ -84,7 +88,7 @@ void main() {
   });
 
   test('the steel is never drawn heavier than the concrete', () {
-    final doc = ColumnDetailsDxf(groups: design.groups, coverMm: config.coverMm)
+    final doc = ColumnDetailsDxf(groups: design.groups, coverMm: coverMm)
         .build();
     final steel = doc.layers.firstWhere((l) => l.name == 'steel');
     final concrete = doc.layers.firstWhere((l) => l.name == 'outline');
@@ -95,7 +99,7 @@ void main() {
 
   test('the details print their own page', () async {
     final view = ColumnDetailsDxf(
-            groups: design.groups, coverMm: config.coverMm, perRow: 2)
+            groups: design.groups, coverMm: coverMm, perRow: 2)
         .build();
     // The sheet is the one the fill rule takes, not a size picked by hand: four
     // sections at 1:5 on an A1 filled 57% x 76% - under the rule's floor on the
@@ -148,7 +152,7 @@ void main() {
   // the drawing the writer produced - the circles inside the section's own
   // rectangle - not from the function that placed them.
   test('the bars drawn, the bars designed and the bars written agree', () {
-    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: config.coverMm);
+    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: coverMm);
     final doc = plan.build();
     final circles = doc.entities.whereType<DxfCircle>().toList();
     final drawn = plan.sections;

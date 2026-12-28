@@ -10,6 +10,8 @@
 // program's word for it, not his.
 import 'package:flutter/material.dart';
 
+import '../../engine/design/column/effective_length.dart';
+import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
@@ -29,7 +31,23 @@ import '../../widgets/section_card.dart';
 const List<double> kConcreteGradesMpa = <double>[20, 25, 30, 35, 40, 45, 50];
 const List<double> kSteelGradesMpa = <double>[240, 400, 420, 500];
 const List<double> kBarDiametersMm = <double>[10, 12, 16, 20, 25];
-const List<double> kColumnCoversMm = <double>[25, 30, 35, 40, 50];
+
+/// How a stored end-case name is printed: the case's own label, in the reader's
+/// language, and "not defined" for a name the enum does not carry.
+String _endCaseLabel(String name) {
+  for (final ColumnEndCase c in ColumnEndCase.values) {
+    if (c.name == name) return tr(c.label);
+  }
+  return tr('not defined');
+}
+
+/// Where the building's column end case is stored: one per building, and read by
+/// the effective length before anything is designed.
+const String kEndCaseModule = 'model';
+const String kEndCaseKey = 'columnEndCase';
+
+/// The fire periods the cover table is written for, in hours.
+const List<double> kFirePeriodsHours = <double>[0.5, 1, 1.5, 2, 3, 4];
 
 /// One project value: the common values as choices, and the field for a grade
 /// that comes from the design rather than from the list.
@@ -98,9 +116,6 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final double? current = double.tryParse(_c.text.trim().replaceAll(',', '.'));
-    // Four to a row, and three when four would leave one alone on the last row:
-    // a line with one chip in it reads as a field missing its other values.
-    final int _perRow = widget.choices.length % 4 == 1 ? 3 : 4;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
@@ -143,26 +158,21 @@ class _ProjectChoiceState extends State<ProjectChoice> {
             ],
           ),
           const SizedBox(height: 6),
-          // Four to a row, whatever the width: a Wrap leaves one chip alone on
-          // the last line, and a line with one chip in it reads as a field that
-          // is missing its other values.
-          for (int row = 0; row < widget.choices.length; row += _perRow)
-            Padding(
-              padding: EdgeInsets.only(top: row == 0 ? 0 : 6),
-              child: Row(
-                children: <Widget>[
-                  for (final double v in widget.choices.skip(row).take(_perRow))
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: _Chip(
-                        label: _plain(v),
-                        selected: current != null && (current - v).abs() < 1e-9,
-                        onTap: () => _set(v),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          // The chips wrap. A fixed count per row put the fifth chip alone on a
+          // line of its own, and a line with one chip in it reads as a field
+          // that is missing its other values.
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final double v in widget.choices)
+                _Chip(
+                  label: _plain(v),
+                  selected: current != null && (current - v).abs() < 1e-9,
+                  onTap: () => _set(v),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -197,6 +207,87 @@ class _Chip extends StatelessWidget {
             color: selected ? t.blue : t.text,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// One project value chosen from words rather than from numbers: the exposure
+/// class is a name the tables are indexed by, not a number to type.
+class ProjectTextChoice extends StatelessWidget {
+  const ProjectTextChoice({
+    super.key,
+    required this.label,
+    required this.module,
+    required this.keyName,
+    required this.choices,
+    required this.spell,
+    required this.project,
+    this.onSaved,
+    this.save,
+  });
+
+  final String label;
+  final String module;
+  final String keyName;
+  final List<String> choices;
+
+  /// How the stored name is printed: the value is the table's key, the label is
+  /// the engineer's word for it.
+  final String Function(String) spell;
+  final Project? project;
+  final VoidCallback? onSaved;
+  final Future<SaveResult> Function(Project)? save;
+
+  void _set(Project? p, String? v) {
+    if (p == null) return;
+    if (v == null) {
+      p.modules[module]?.remove(keyName);
+    } else {
+      p.setValue(module, keyName, v);
+    }
+    final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
+    writer(p);
+    onSaved?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final String? current = project?.modules[module]?[keyName] as String?;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(child: Text(label, style: ts(context, size: 12.5))),
+              Text(
+                current == null ? tr('not defined') : spell(current),
+                style: ts(
+                  context,
+                  size: 13.5,
+                  weight: FontWeight.w600,
+                  color: current == null ? t.amber : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final String v in choices)
+                _Chip(
+                  label: spell(v),
+                  selected: current == v,
+                  onTap: () => _set(project, v),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -282,6 +373,10 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));
     final List<String> gaps = <String>[
       for (final String k in m.unset) k,
+      // The end case the effective length is read from. One per building, no
+      // default: a column whose ends nobody stated has no effective length, and
+      // the length is what the slenderness - and the section - come off.
+      if (p.modules[kEndCaseModule]?[kEndCaseKey] == null) 'column end case',
     ];
 
     return ListView(
@@ -344,12 +439,43 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 save: widget.save,
                 onSaved: () => setState(() {}),
               ),
-              ProjectChoice(
-                label: tr('Column cover'),
+              // The cover is not entered: the code produces it from the
+              // exposure class, the member and the condition, and from the fire
+              // period for fire. These two are the inputs that rule reads.
+              ProjectTextChoice(
+                label: tr('Exposure class'),
                 module: 'cover',
-                keyName: 'column',
-                choices: kColumnCoversMm,
-                unit: 'mm',
+                keyName: 'exposure',
+                choices: <String>[
+                  for (final ExposureClass e in ExposureClass.values) e.name,
+                ],
+                spell: (String name) => tr(name),
+                project: p,
+                save: widget.save,
+                onSaved: () => setState(() {}),
+              ),
+              // The end case is what the effective length is read from, and the
+              // effective length is what the slenderness - and the section -
+              // come off. It is on this page because it decides every column in
+              // the building, not one of them.
+              ProjectTextChoice(
+                label: tr('Column end case'),
+                module: kEndCaseModule,
+                keyName: kEndCaseKey,
+                choices: <String>[
+                  for (final ColumnEndCase c in ColumnEndCase.values) c.name,
+                ],
+                spell: _endCaseLabel,
+                project: p,
+                save: widget.save,
+                onSaved: () => setState(() {}),
+              ),
+              ProjectChoice(
+                label: tr('Fire period'),
+                module: 'cover',
+                keyName: 'fireHours',
+                choices: kFirePeriodsHours,
+                unit: 'h',
                 project: p,
                 save: widget.save,
                 onSaved: () => setState(() {}),

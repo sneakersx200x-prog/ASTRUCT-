@@ -15,6 +15,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import '../support/cover_fixture.dart';
 
 // The ends are stated, not assumed: table 6-2 (unbraced) reads H0/H from the
 // pair, and (1,1) is the cell whose 1.20 is the constant this file used to be
@@ -84,7 +85,7 @@ void main() {
   });
 
   test('the cap is the loop\'s own count, and the default is six', () {
-    const defaults = ColumnsConfig(fcu: 30, fy: 400);
+    const defaults = ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400);
     expect(defaults.settlePassCap, 6);
     final d = _design(cap: 6);
     for (final g in d.groups) {
