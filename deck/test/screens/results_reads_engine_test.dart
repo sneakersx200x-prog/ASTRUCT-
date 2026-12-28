@@ -271,6 +271,26 @@ void main() {
     }
   });
 
+
+  test('a bill with a part not measured is marked, and names the part', () {
+    // The footings refuse without the allowable bearing pressure, so the bill
+    // has a part that is not measured. The card must say which part instead of
+    // printing a figure that reads as the whole building.
+    final Project project = _project();
+    project.setValue('footings', 'qAllow', null);
+    final ResultsData data = ResultsData.read(_state(project));
+    final ResultCard concrete = data.cards.firstWhere(
+      (ResultCard c) => c.id == 'concrete',
+    );
+    expect(concrete.computed, isTrue,
+        reason: 'the columns, beams and slabs are still measured');
+    expect(concrete.incomplete, isTrue,
+        reason: 'a part of the bill is not measured, and the card says so');
+    expect((concrete.missing ?? '').isNotEmpty, isTrue);
+    expect(concrete.valueText, isNot('0.000'),
+        reason: 'a part that is missing is not a building of zero concrete');
+  });
+
   test('the page prints nothing the demo printed', () {
     // The old page's six figures, as they were written into the code.
     const List<String> samples = <String>['275.0', '25.60', '4186', '4186.0'];
