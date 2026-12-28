@@ -23,7 +23,7 @@ void main() {
   test('a beam with no depth in the model is refused by name', () {
     final r = const PlateBridge().beamSheet(
       rows: <BeamRow>[beam(depth: 0), beam(mark: 'B2')],
-      sheetNo: 'S-03a',
+      sheetNo: 'S-08',
     );
     expect(r.ok, isFalse);
     expect(r.refusals, <String>['Beam B1: no depth in the model']);
@@ -44,7 +44,7 @@ void main() {
           tieLegs: 3,
         ),
       ],
-      sheetNo: 'S-04',
+      sheetNo: 'S-06',
     );
     expect(r.ok, isFalse);
     expect(r.refusals.single, 'Column C1: no main bars in the model');
@@ -62,7 +62,7 @@ void main() {
           SlabBarLine(mark: '1', diameterMm: 12, spacingMm: 150, direction: 'x', role: 'bottom main'),
         ],
       ),
-      sheetNo: 'S-02',
+      sheetNo: 'S-09',
     );
     expect(r.ok, isFalse);
     expect(r.refusals.single, 'Slab S1: no thickness in the model');
@@ -71,7 +71,7 @@ void main() {
   test('a complete beam schedule composes and exports PDF and DXF', () {
     final r = const PlateBridge().beamSheet(
       rows: <BeamRow>[beam(), beam(mark: 'B3')],
-      sheetNo: 'S-03a',
+      sheetNo: 'S-08',
     );
     expect(r.ok, isTrue, reason: r.message);
     final out = const PlateExporter().write(r.plates);
