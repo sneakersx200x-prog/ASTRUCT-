@@ -24,6 +24,7 @@ import 'column_details_dxf.dart';
 import 'column_plan_dxf.dart';
 import 'combined_footing_dxf.dart';
 import 'pile_cap_dxf.dart';
+import 'pile_layout_dxf.dart';
 import 'foundation_plan_dxf.dart';
 import 'dxf_document.dart';
 import 'sheet_compose.dart';
@@ -305,6 +306,16 @@ class DxfSet {
     ProjectReading? reading,
     String lang = 'en',
   }) {
+    if (entry.number == 'S-04') {
+      final PileCapInput cap = pileCapFromProject(project);
+      return cap.missing.isEmpty
+          ? docTr(lang, 'the cap inputs cannot make a design: the engine refused them')
+          : docTr(
+              lang,
+              'no pile layout is drawn in this set: the project holds no cap to '
+              'set piles out for (${cap.missing.join(', ')})',
+            );
+    }
     if (entry.number == 'S-03a') {
       return docTr(
         lang,
@@ -493,6 +504,29 @@ class DxfSet {
               ? SheetLanguage.arabic
               : SheetLanguage.english,
           projectName: project.name,
+        ).build(),
+      );
+    }
+    if (entry.number == 'S-04') {
+      // The layout of the cap the project holds: the same reader S-03b uses,
+      // so the plan and the cap's own sheet are of one cap.
+      final PileCapInput input = pileCapFromProject(project);
+      if (input.missing.isNotEmpty) return null;
+      final PileCapDesign? design = PileCapDesign.tryFrom(input);
+      if (design == null) return null;
+      final double? founding = reading?.footings?.config.foundingDepth;
+      return DxfSheet(
+        member: 'footings',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: PileLayoutDxf(
+          design: design,
+          name: 'PC1',
+          projectName: project.name,
+          foundingLevelMm: founding == null ? null : -founding,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
         ).build(),
       );
     }

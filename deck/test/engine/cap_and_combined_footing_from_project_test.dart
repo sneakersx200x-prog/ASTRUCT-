@@ -74,6 +74,15 @@ void main() {
     // The cap's plate is in the set now, and the plate before it in the
     // register is not: the export walked past a closed plate to write this one.
     expect(built, contains('Pile cap details'));
+    // And the pile layout, from the same reader: one cap, two sheets.
+    expect(built, contains('Pile layout'));
+    final DxfSheet plan =
+        set.sheets.firstWhere((DxfSheet s) => s.title == 'Pile layout');
+    // Nine piles at the diameter the project entered, each at its own place.
+    expect('CIRCLE'.allMatches(plan.dxf).length, 9);
+    expect(plan.dxf.contains('9 piles'), isTrue);
+    expect(plan.dxf.contains('600'), isTrue);
+    expect(plan.problems, isEmpty);
     for (final DxfSheet s in set.sheets) {
       expect(s.problems, isEmpty, reason: '${s.title}: ${s.problems}');
     }
