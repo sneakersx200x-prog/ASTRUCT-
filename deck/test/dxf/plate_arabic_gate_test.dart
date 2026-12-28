@@ -107,7 +107,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'WALL DETAILS',
-        number: 'S-12-wall',
+        number: 'S-11',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -120,7 +120,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'WALL DETAILS',
-        number: 'S-12-wall',
+        number: 'S-11',
         scale: scale.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -133,7 +133,7 @@ void main() {
     composer.schedule(wallElementSchedule(wall));
     composer.panel(wallIn(SheetLanguage.arabic).numbersBlock());
     expect(composer.problems, isEmpty,
-        reason: 'S-12-wall: ${composer.problems.join('; ')}');
+        reason: 'S-11: ${composer.problems.join('; ')}');
     return readDxf(composer.build().toDxf()).texts;
   }
 
@@ -159,8 +159,8 @@ void main() {
   final allowed = <RegExp>[
     RegExp(r'^W1\b'), // the mark and its dimensions
     RegExp(r'^WALL W1$'), // the view's label: the mark a schedule is keyed by
-    RegExp(r'^S-12-wall$'),
-    RegExp(r'^Sheet S-12-wall$'),
+    RegExp(r'^S-11$'),
+    RegExp(r'^Sheet S-11$'),
     RegExp(r'^Project: Building A$'),
     RegExp(r'^Level: TYPICAL FLOOR$'),
     RegExp(r'^SCALE 1:50$'),
@@ -171,8 +171,8 @@ void main() {
     RegExp(r'^NOTES$'), // the English twin of ملاحظات
     RegExp(r'^BAR SCHEDULE$'), // the English twin of جدول التسليح
     RegExp(r'^ST1'), // the stair's mark, and the rows keyed by it
-    RegExp(r'^S-09-stair$'),
-    RegExp(r'^Sheet S-09-stair$'),
+    RegExp(r'^S-10$'),
+    RegExp(r'^Sheet S-10$'),
     RegExp(r'^SCALE 1:25$'),
     RegExp(r'^Scale 1:25$'),
     RegExp(r'^STAIR DETAILS$'), // the plate's title, handed in as data
@@ -187,15 +187,15 @@ void main() {
     RegExp(r'^Solid slab panel — '), // the member's own name, handed in
     RegExp(r'^PILE CAP DETAILS$'), // the plate's title, handed in
     RegExp(r'^PILE CAP PC1$'), // the view's label: the mark
-    RegExp(r'^S-05-pilecap$'),
-    RegExp(r'^Sheet S-05-pilecap$'),
+    RegExp(r'^S-03b$'),
+    RegExp(r'^Sheet S-03b$'),
     RegExp(r'^SCALE 1:20$'),
     RegExp(r'^Scale 1:20$'),
     RegExp(r'^ECP 203-2025   ASTRUCT$'), // the code and the app's name
     RegExp(r'^COMBINED FOOTING CF1$'), // the view's label: the mark
     RegExp(r'^COMBINED FOOTING DETAILS$'), // the plate's title, data
-    RegExp(r'^S-06-combined-footing$'),
-    RegExp(r'^Sheet S-06-combined-footing$'),
+    RegExp(r'^S-03a$'),
+    RegExp(r'^Sheet S-03a$'),
     RegExp(r'^Level: FOUNDATION'),
   ];
 
@@ -229,7 +229,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'STAIR DETAILS',
-        number: 'S-09-stair',
+        number: 'S-10',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -242,7 +242,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'STAIR DETAILS',
-        number: 'S-09-stair',
+        number: 'S-10',
         scale: scale.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -254,7 +254,7 @@ void main() {
     )..place(view, label: 'STAIR ST1', scale: scale);
     composer.schedule(stairElementSchedule(detail, space: space, base: base));
     expect(composer.problems, isEmpty,
-        reason: 'S-09-stair: ${composer.problems.join('; ')}');
+        reason: 'S-10: ${composer.problems.join('; ')}');
     return readDxf(composer.build().toDxf()).texts;
   }
 
@@ -280,7 +280,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'COMBINED FOOTING DETAILS',
-        number: 'S-06-combined-footing',
+        number: 'S-03a',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -293,7 +293,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'COMBINED FOOTING DETAILS',
-        number: 'S-06-combined-footing',
+        number: 'S-03a',
         scale: scale.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -382,7 +382,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'PILE CAP DETAILS',
-        number: 'S-05-pilecap',
+        number: 'S-03b',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -395,7 +395,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'PILE CAP DETAILS',
-        number: 'S-05-pilecap',
+        number: 'S-03b',
         scale: scale.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),

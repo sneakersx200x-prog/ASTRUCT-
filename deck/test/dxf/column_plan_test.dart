@@ -132,7 +132,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: SheetFrame.arabicOf('COLUMN PLAN') ?? 'COLUMN PLAN',
-        number: 'S-05-columns',
+        number: 'S-05',
         scale: 'as noted',
         language: SheetLanguage.arabic,
       ),
@@ -143,7 +143,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: SheetFrame.arabicOf('COLUMN PLAN') ?? 'COLUMN PLAN',
-        number: 'S-05-columns',
+        number: 'S-05',
         scale: chosen!.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -164,6 +164,6 @@ void main() {
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
-    File('${out.path}/S-05-columns.pdf').writeAsBytesSync(bytes);
+    File('${out.path}/S-05.pdf').writeAsBytesSync(bytes);
   });
 }

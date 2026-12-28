@@ -127,7 +127,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
-        number: 'S-03',
+        number: 'S-02',
         scale: 'as noted',
         language: SheetLanguage.arabic,
       ),
@@ -138,7 +138,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
-        number: 'S-03',
+        number: 'S-02',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),

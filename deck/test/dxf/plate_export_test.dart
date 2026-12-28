@@ -188,7 +188,7 @@ void main() {
     final flight = detail.flights.firstWhere((f) => f.isWorst);
 
     plate(
-      number: 'S-09-stair',
+      number: 'S-10',
       title: 'STAIR DETAILS',
       level: 'FLOOR +0.000',
       view: StairDxf(
@@ -221,7 +221,7 @@ void main() {
     final capResult = designPileCap(capInput);
     expect(capResult, isNotNull);
     plate(
-      number: 'S-05-pilecap',
+      number: 'S-03b',
       title: 'PILE CAP DETAILS',
       level: 'FOUNDATION -1.500',
       view: PileCapDxf(
@@ -263,7 +263,7 @@ void main() {
     );
     expect(cf, isNotNull);
     plate(
-      number: 'S-06-combined-footing',
+      number: 'S-03a',
       title: 'COMBINED FOOTING DETAILS',
       level: 'FOUNDATION -1.500',
       view: CombinedFootingDxf(
@@ -313,7 +313,7 @@ void main() {
     );
     final wall = designWall(wallInput, wallConfig);
     plate(
-      number: 'S-12-wall',
+      number: 'S-11',
       title: 'WALL DETAILS',
       level: 'TYPICAL FLOOR',
       // The drawing without its numbers: the numbers are their own block, set

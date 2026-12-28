@@ -24,6 +24,18 @@ void main() {
     expect(numbers, ['1', '2', '3', '4']);
     expect(letters, ['A', 'B', 'C']);
 
+    // Past twenty-six lines the letters carry: AA, AB, .. AZ, BA, .. ZZ, AAA.
+    // The rule that appended the round to the letter printed 'A1' for the
+    // twenty-seventh axis, which reads as a grid tag or a plate number.
+    expect([for (var i = 0; i < 3; i++) SheetGrid.letterAt(i)], ['A', 'B', 'C']);
+    expect(SheetGrid.letterAt(25), 'Z');
+    expect(SheetGrid.letterAt(26), 'AA');
+    expect(SheetGrid.letterAt(27), 'AB');
+    expect(SheetGrid.letterAt(51), 'AZ');
+    expect(SheetGrid.letterAt(52), 'BA');
+    expect(SheetGrid.letterAt(701), 'ZZ');
+    expect(SheetGrid.letterAt(702), 'AAA');
+
     for (final n in numbers) {
       expect(read.texts.where((t) => t.text.trim() == n), isNotEmpty,
           reason: 'axis $n is not on the drawing');
@@ -107,5 +119,22 @@ void main() {
           : bubbles.where((b) => (b.centre.x - edge.$1).abs() < 0.5);
       expect(onEdge.length, 2, reason: 'the ${edge.$3} edge carries two');
     }
+  });
+
+  // The grid is the file every plan in the set turns on: a name that repeats, or
+  // a name with a digit in it, is a mistake that lands on every plate at once.
+  test('no two axes share a name, and no axis name carries a digit', () {
+    final names = [for (var i = 0; i < 1000; i++) SheetGrid.letterAt(i)];
+    expect(names.toSet().length, names.length,
+        reason: 'two axes answer to one name');
+    for (final n in names) {
+      expect(RegExp(r'[0-9]').hasMatch(n), isFalse,
+          reason: 'axis $n carries a digit: it reads as a grid tag or a plate '
+              'number, and a man cannot tell which');
+    }
+    // And the numbers run without a gap, from one.
+    final numbers = [for (var i = 0; i < 300; i++) SheetGrid.numberAt(i)];
+    expect(numbers.first, '1');
+    expect(numbers.toSet().length, numbers.length);
   });
 }

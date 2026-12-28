@@ -64,7 +64,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'WALL DETAILS',
-        number: 'S-12-wall',
+        number: 'S-11',
         scale: 'as noted',
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -77,7 +77,7 @@ void main() {
       frame: SheetFrame(
         paper: paper,
         title: 'WALL DETAILS',
-        number: 'S-12-wall',
+        number: 'S-11',
         scale: scale.label,
         project: 'Building A',
         date: DateTime(2026, 12, 27),
@@ -99,7 +99,7 @@ void main() {
       ).numbersBlock(),
     );
     expect(composer.problems, isEmpty,
-        reason: 'S-12-wall: ${composer.problems.join('; ')}');
+        reason: 'S-11: ${composer.problems.join('; ')}');
     return composer.build().toDxf();
   }
 

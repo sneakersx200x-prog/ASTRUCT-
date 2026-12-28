@@ -45,12 +45,22 @@ class SheetGrid {
   /// The number an axis carries: 1, 2, 3 along x; A, B, C along y.
   static String numberAt(int i) => '${i + 1}';
 
+  /// The letter an axis carries: A..Z, then AA, AB, .. AZ, BA, .. ZZ, AAA.
+  ///
+  /// Counted in base twenty-six without a zero digit, the way a column is
+  /// lettered: the twenty-seventh axis is AA and not A1. The old rule appended
+  /// the round to the letter, so axis 27 printed 'A1' - a name that reads as a
+  /// grid tag or a plate number, and a name that is not the one the tag on the
+  /// column beside it says.
   static String letterAt(int i) {
-    // A..Z, then AA, AB: a grid longer than twenty-six lines is a building, and
-    // a building is numbered rather than stopped.
-    final base = String.fromCharCode(65 + (i % 26));
-    final round = i ~/ 26;
-    return round == 0 ? base : '$base$round';
+    if (i < 0) return '';
+    var n = i;
+    var out = '';
+    do {
+      out = String.fromCharCode(65 + n % 26) + out;
+      n = n ~/ 26 - 1;
+    } while (n >= 0);
+    return out;
   }
 
   /// How far the axes run past the plan's own edge, in units: a fixed distance,
