@@ -1,0 +1,33 @@
+# ECP 203/2025 chapter 4 - the addresses the app cites that have NO page evidence anywhere.
+# A row here is not a defect: it is work not done yet, and it says what would settle it.
+# It moves to ch4-page-reads.tsv the day the page is read. Nothing here may be quoted as read.
+# NOT A CLAUSE (removed from the clause count, 28 Dec): 4-16-أ is a FIGURE (شكل 4-16-أ), and
+#   4-48-أ · 4-48-ب · 4-71-ب are EQUATIONS (المعادلتان (4-48-أ) و(4-48-ب) · المعادلة (4-71-ب)).
+#   Four of the thirty-four were never clauses; the scan that produced 34 counted them.
+# address	sites	first site	what is already read	what would settle it
+4-2-1-2-4-ج	17	lib/wall_guide.dart:561	العنوان الأعمق؛ العنصر «ج» نفسه مطلوب على صفحته (السجل بيربط 4-2-1-2 عنصر ب/ج بص.٤-٥، والتطبيق بيستشهد بالعنوان الأعمق)
+4-2-1-2-4-د	7	lib/engine/design/beam/beam_engine.dart:297	العنوان الأعمق للعنصر «د»؛ الصفحة المقروءة مسجّلة على 4-2-1-2-د (ص.٤-٨)، ومحتاج تأكيد إن الاتنين نفس الصفحة
+4-2-5-1-ج	6	lib/engine/design/foundation/footing_engine.dart:85	البند 4-2-5-1 (طول التماسك) مسجّل على ص.٤-٥٠ بعنوانه؛ العنصر «ج» نفسه مش مقروء
+4-2-1-2-1	4	lib/engine/design/beam/doubly_reinforced.dart:10	مش واضح: «١» بعد 4-2-1-2 ممكن تكون عنصر مرقّم جوه حرف، أو مستوى سادس. يتقرا قبل أي تصنيف
+4-2-1-3	4	lib/engine/design/misc/column_interaction.dart:85	مفيش صف خالص في السجل
+4-3-2-7-ب	3	lib/engine/design/misc/water_section_engine.dart:110	4-3-2-7 مسجّل على ص.٤-٧٣ بعنوانه؛ العنصر «ب» مش مقروء
+4-3-2-7-ه	3	lib/engine/design/misc/water_section_engine.dart:28	نفس الصفحة؛ العنصر «ه» مش مقروء
+4-3-4	3	lib/engine/design/layout/layout_engine.dart:328	مفيش صف خالص
+4-2-1-2-ح	2	lib/wall_guide.dart:561	العائلة 4-2-1-2 بتمشي أ…ح على ص.٤-٤ إلى ٤-١٠؛ «ح» نفسه مش مقروء
+4-2-2-7-1-أ	2	lib/engine/design/beam/deep_beam_engine.dart:23	4-2-2-7-1 مسجّل على ص.٤-٤٠ (التسليح الجذعي بالكمرات العميقة)؛ العناصر أ…و مش مقروءة فردياً
+4-2-2-7-1-ك	2	lib/engine/design/beam/deep_beam_engine.dart:28	نفس الصفحة؛ العنصر «ك» مش مقروء
+4-2-5-4	2	lib/engine/design/frame/portal_frame_engine.dart:416	الأب: مفيش صف ليه، بس العناصر أ…ط مقروءة على ص.٤-٥٧→٤-٥٩ تحت 4-2-5-4-1
+4-2-5-4-ج	2	lib/engine/design/frame/portal_frame_engine.dart:418	العنصر «ج» من 4-2-5-4؛ محتاج يتأكد إنه من العيلة اللي اتقرت على ص.٤-٥٧→٤-٥٩ ولا لأ
+4-3-1-5-2	2	lib/engine/design/layout/layout_engine.dart:282	رقم من فضاء الأسماء البديل: السجل بيحط 4-3-1-5 = 4-3-1-3 الورق. يتفك قبل أي قراءة
+4-3-2-2	2	lib/engine/input/tools/crack_width.dart:6	مفيش صف؛ 4-3-2-1 و4-3-2-4…-7 مسجّلين، والفراغ في النص ده
+4-3-2-3	2	lib/wall_guide.dart:576	نفس الفراغ
+4-2-2-7-1-ب	1	lib/engine/design/beam/deep_beam_engine.dart:131	نفس الصفحة؛ العنصر «ب» مش مقروء
+4-2-2-7-1-ج	1	lib/engine/design/beam/deep_beam_engine.dart:195	نفس الصفحة؛ العنصر «ج» مش مقروء
+4-2-2-7-1-ه	1	lib/engine/design/beam/deep_beam_engine.dart:214	نفس الصفحة؛ العنصر «ه» مش مقروء
+4-2-2-7-1-و	1	lib/engine/design/beam/deep_beam_engine.dart:231	نفس الصفحة؛ العنصر «و» مش مقروء
+4-2-1-2	1	lib/engine/design/torsion/torsion_engine.dart:568	الأب مسجّل بصفوف عناصره (د، ب/ج)؛ العنوان نفسه محتاج صف
+4-2-1-2-أ	1	lib/engine/design/beam/beam_interaction.dart:19	العنصر «أ» من 4-2-1-2 مش مقروء
+4-2-2-4-ه	1	lib/engine/design/beam/corbel_engine.dart:20	4-2-2-4 مسجّل على ص.٤-٣٢ بعنوانه؛ العنصر «ه» مش مقروء
+4-2-2-5-ه	1	lib/engine/design/beam/corbel_engine.dart:20	4-2-2-5 مسجّل على ص.٤-٣٣ بعنوانه؛ العنصر «ه» مش مقروء
+4-3-1-2-4	1	lib/engine/results/pending_clauses.dart:20	مستوى سادس على بند مقروء (4-3-1-2 على ص.٤-٦٣)؛ يتأكد قبل الاستشهاد
+4-3-3	1	lib/engine/input/tools/concrete_modulus.dart:17	مفيش صف خالص؛ التطبيق بيستشهد بيه في concrete_modulus
