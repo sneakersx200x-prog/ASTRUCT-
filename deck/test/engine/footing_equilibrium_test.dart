@@ -213,6 +213,7 @@ void main() {
       code: 'T1',
       type: FootingType.interior,
       puKN: 1000,
+      deadKN: null,
       columnBMm: 400,
       columnHMm: 400,
       mxKNm: 0,

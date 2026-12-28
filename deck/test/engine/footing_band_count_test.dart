@@ -25,6 +25,7 @@ void main() {
           code: 'X',
           type: FootingType.interior,
           puKN: puKN,
+          deadKN: null,
           columnBMm: 500,
           columnHMm: 500,
           mxKNm: 0,

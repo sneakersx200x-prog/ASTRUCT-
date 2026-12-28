@@ -23,6 +23,7 @@ FootingInput _withMoments(double mx, double my) => FootingInput(
   code: 'ECP',
   type: FootingType.interior,
   puKN: 1000,
+  deadKN: null,
   columnBMm: 400,
   columnHMm: 400,
   mxKNm: mx,

@@ -27,6 +27,7 @@ FootingInput _input(String code) => FootingInput(
   code: code,
   type: FootingType.interior,
   puKN: 1000,
+  deadKN: null,
   columnBMm: 400,
   columnHMm: 400,
   mxKNm: 0,

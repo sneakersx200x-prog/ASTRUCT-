@@ -17,6 +17,7 @@ import 'dart:math' as math;
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/bar_spacing.dart';
 import 'footing_seismic.dart';
+import '../seismic/seismic_engine.dart';
 
 enum FootingType {
   interior(1),
@@ -310,6 +311,7 @@ class FootingInput {
     required this.code,
     required this.type,
     required this.puKN,
+    required this.deadKN,
     required this.columnBMm,
     required this.columnHMm,
     required this.mxKNm,
@@ -346,6 +348,18 @@ class FootingInput {
   final String code;
   final FootingType type;
   final double puKN;
+
+  /// The column's service dead axial at the base, kN, positive downwards.
+  ///
+  /// Null means not recorded, never zero: a footing whose column carries no
+  /// dead has no 0.90 D to stand on, and the equilibrium checks name the
+  /// missing input instead of passing on a number nobody recorded.
+  ///
+  /// Required, so every place that makes a footing says which it is. The
+  /// workbook's own rows and the sample sets hold one reaction and no split,
+  /// and they pass an explicit null: "not held" is a statement, and a default
+  /// is a silence a new call site can inherit by forgetting.
+  final double? deadKN;
   final double columnBMm;
   final double columnHMm;
 
@@ -1444,6 +1458,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F1',
         type: FootingType.of(3),
         puKN: 1041.055854985,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 31.254114583,
@@ -1454,6 +1469,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F2',
         type: FootingType.of(2),
         puKN: 1879.864863386,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 42.296959426,
@@ -1464,6 +1480,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F3',
         type: FootingType.of(3),
         puKN: 1041.055854985,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 31.254114583,
@@ -1474,6 +1491,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F4',
         type: FootingType.of(2),
         puKN: 1648.087902612,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 37.081977809,
@@ -1484,6 +1502,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F5',
         type: FootingType.of(1),
         puKN: 2633.752911597,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 65.843822790,
@@ -1494,6 +1513,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F6',
         type: FootingType.of(2),
         puKN: 1648.087902612,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 37.081977809,
@@ -1504,6 +1524,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F7',
         type: FootingType.of(2),
         puKN: 1648.087902612,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 37.081977809,
@@ -1514,6 +1535,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F8',
         type: FootingType.of(1),
         puKN: 2633.752911597,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 65.843822790,
@@ -1524,6 +1546,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F9',
         type: FootingType.of(2),
         puKN: 1648.087902612,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 37.081977809,
@@ -1534,6 +1557,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F10',
         type: FootingType.of(3),
         puKN: 1041.055854985,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 31.254114583,
@@ -1544,6 +1568,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F11',
         type: FootingType.of(2),
         puKN: 1879.864863386,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 42.296959426,
@@ -1554,6 +1579,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F12',
         type: FootingType.of(3),
         puKN: 1041.055854985,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 31.254114583,
@@ -1605,6 +1631,7 @@ FootingsDesign bandFootings([
     code: 'FB1',
     type: FootingType.interior,
     puKN: 2500,
+    deadKN: null,
     columnBMm: 300,
     columnHMm: 600,
     mxKNm: 125,
@@ -1619,6 +1646,7 @@ FootingsDesign bandFootings([
     code: 'FB2',
     type: FootingType.interior,
     puKN: 2000,
+    deadKN: null,
     columnBMm: 900,
     columnHMm: 1800,
     mxKNm: 60,
@@ -1641,6 +1669,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F1',
         type: FootingType.of(3),
         puKN: 949.7414,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 54.2347,
@@ -1651,6 +1680,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F2',
         type: FootingType.of(2),
         puKN: 1997.8182,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 63.1329,
@@ -1661,6 +1691,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F3',
         type: FootingType.of(3),
         puKN: 949.7414,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 53.8278,
@@ -1671,6 +1702,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F4',
         type: FootingType.of(2),
         puKN: 1632.8653,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 40.8216,
@@ -1681,6 +1713,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F5',
         type: FootingType.of(1),
         puKN: 2872.9026,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 71.8226,
@@ -1691,6 +1724,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F6',
         type: FootingType.of(2),
         puKN: 1632.8653,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 40.8216,
@@ -1701,6 +1735,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F7',
         type: FootingType.of(2),
         puKN: 1632.8653,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 40.8216,
@@ -1711,6 +1746,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F8',
         type: FootingType.of(1),
         puKN: 2865.0276,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 71.6257,
@@ -1721,6 +1757,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F9',
         type: FootingType.of(2),
         puKN: 1632.8653,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 40.8216,
@@ -1731,6 +1768,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F10',
         type: FootingType.of(3),
         puKN: 949.7414,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 54.2347,
@@ -1741,6 +1779,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F11',
         type: FootingType.of(2),
         puKN: 1988.8932,
+        deadKN: null,
         columnBMm: 450.0,
         columnHMm: 450.0,
         mxKNm: 64.0633,
@@ -1751,6 +1790,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         code: 'F12',
         type: FootingType.of(3),
         puKN: 949.7414,
+        deadKN: null,
         columnBMm: 500.0,
         columnHMm: 500.0,
         mxKNm: 53.8278,
@@ -1758,6 +1798,15 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
         dowelCount: 8,
       ),
     ]);
+
+class _PendingFooting {
+  const _PendingFooting(this.loc, this.group, this.deadKN);
+  final ColumnLocation loc;
+  final ColumnGroupResult group;
+  final double? deadKN;
+}
+
+/// The column's dead at the base, kN, positive downwards.
 
 /// The footings of a building, from the model's own columns.
 ///
@@ -1781,6 +1830,12 @@ FootingsDesign footingsForModel(
   // project that has one gets the same sections here as on the column screen,
   // because the two are one design and not two.
   List<LateralCase> lateralCases = const [],
+  // The vertical seismic action on the whole building, kN, positive upward, and
+  // the use the combination's alpha depends on (203 3-5, p.3-3). Both are
+  // asked, never defaulted: without them the footing's seismic axial is null and
+  // the equilibrium rows name the input that is missing.
+  double? seismicEvKN,
+  BuildingUse? use,
 }) {
   // The footings stand on the columns, and the columns are designed on the
   // project's grades. This used to call modelColumnDesign with its default
@@ -1804,6 +1859,7 @@ FootingsDesign footingsForModel(
     lateralCases,
   );
   final inputs = <FootingInput>[];
+  final pending = <_PendingFooting>[];
   final skipped = <FootingSkipped>[];
   // The column design refused as a whole - no grades, or no analysis behind the
   // columns - leaves no location to walk, and a set that is empty for that
@@ -1870,16 +1926,46 @@ FootingsDesign footingsForModel(
       );
       continue;
     }
+    pending.add(
+      _PendingFooting(loc, ground, loc.baseDeadKN),
+    );
+  }
+
+  // D_total is the dead this set actually carries, so the vertical action's
+  // shares add back to Ev by construction and not by hope.
+  final deadTotal = pending.fold<double>(
+    0.0,
+    (a, r) => a + (r.deadKN ?? 0.0),
+  );
+
+  for (final r in pending) {
+    final double? dead = r.deadKN;
+    double? axial;
+    if (dead != null && seismicEvKN != null) {
+      final share = deadTotal > 0 ? seismicEvKN * dead / deadTotal : 0.0;
+      // 0.90 D + S, eq (3-9) p.3-4, through the one combination the app
+      // already carries. The vertical action is carried down the columns in
+      // proportion to the dead each one brings, so S here is -Ev x dead/D_total
+      // and a corner column does not get the same number as an interior one.
+      axial = SeismicElements.combination(
+        deadKN: dead,
+        liveKN: 0,
+        seismicKN: -share,
+        use: use,
+      )?.stabilisingCombination;
+    }
     inputs.add(
       FootingInput(
-        code: 'C${loc.id}-G1',
-        type: FootingType.of(loc.type.code),
-        puKN: ground.puKN,
-        columnBMm: ground.bMm,
-        columnHMm: ground.hMm,
-        mxKNm: ground.mxKNm,
-        myKNm: ground.myKNm,
-        dowelCount: ground.barCount,
+        code: 'C${r.loc.id}-G1',
+        type: FootingType.of(r.loc.type.code),
+        puKN: r.group.puKN,
+        deadKN: dead,
+        seismicAxialKN: axial,
+        columnBMm: r.group.bMm,
+        columnHMm: r.group.hMm,
+        mxKNm: r.group.mxKNm,
+        myKNm: r.group.myKNm,
+        dowelCount: r.group.barCount,
       ),
     );
   }

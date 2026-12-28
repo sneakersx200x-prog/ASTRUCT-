@@ -40,6 +40,7 @@ void main() {
         code: 'F1',
         type: FootingType.interior,
         puKN: 1500,
+        deadKN: null,
         columnBMm: 400,
         columnHMm: 400,
         mxKNm: 40,
