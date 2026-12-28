@@ -21,6 +21,7 @@ import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 import '../beam/beam_extras.dart';
 import '../beam/building_beams_card.dart';
+import '../beam/bar_schedule_card.dart';
 
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
@@ -226,6 +227,8 @@ class _BeamsScreenState extends State<BeamsScreen> {
         const TorsionCard(),
         const SizedBox(height: 18),
         const BuildingBeamsCard(),
+        const SizedBox(height: 18),
+        const BarScheduleCard(),
       ],
     );
   }
