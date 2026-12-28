@@ -2118,6 +2118,15 @@ ColumnsDesign workbookReferenceDesign([
 /// Both are the app's own arithmetic on its own grid, and the screen says so
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
+/// The design, with each column's combination chosen by the caller.
+///
+/// A column is not designed on the combination with the largest moment: it is
+/// designed on the combination that demands most of it, and which one that is
+/// depends on the section, because a column strong in axial and weak in bending
+/// is governed by a different equation than the other way round. So the design
+/// runs twice - once on the largest resultant, which gives every column a
+/// section and that section's capacities, and once on the combination whose
+/// demand over those capacities is largest.
 ColumnsDesign modelColumnDesign(
   BuildingModel model, [
   ColumnsConfig config = const ColumnsConfig(),
@@ -2132,6 +2141,11 @@ ColumnsDesign modelColumnDesign(
   // live patterns and these cases, storey by storey, instead of the plane
   // frame's gravity moment. Empty leaves the design exactly as it was.
   List<LateralCase> lateralCases = const [],
+
+  /// Which combination each `columnId|storey` is designed on. Null on the first
+  /// pass, which chooses by resultant moment and hands the second pass its
+  /// sections; the second pass passes the map it chose.
+  Map<String, String>? forcedCombination,
 ]) {
   // A seismic project with no seismic case has no column design at all. Not a
   // warning beside a design, and not a design on gravity: the numbers a caller
@@ -2401,16 +2415,38 @@ ColumnsDesign modelColumnDesign(
     if (combos.isNotEmpty) {
       final list = <double>[];
       var complete = true;
+      ColumnCombinationDemand? worstDemand;
+      var worstR = -1.0;
       for (var st = 1; st <= columnFloors; st++) {
-        final g = combos['${c.id}|${c.fromFloor - 1 + st}']?.governing;
+        final String key = '${c.id}|${c.fromFloor - 1 + st}';
+        final ColumnCombinations? cc = combos[key];
+        if (cc == null) {
+          complete = false;
+          break;
+        }
+        final ColumnCombinationDemand? g =
+            _demandFor(cc, forcedCombination?[key]);
         if (g == null) {
           complete = false;
           break;
         }
         list.add(g.axialKN);
         comboLabel ??= '${g.combinationId} · ${g.label} · ${g.page}';
+        if (g.resultantKNm > worstR) {
+          worstR = g.resultantKNm;
+          worstDemand = g;
+        }
       }
-      if (complete) comboAxials = list;
+      if (complete) {
+        comboAxials = list;
+        // The moments come from the same combination as the axial. An axial
+        // from (3-5) and a moment from an uncombined frame solve are two
+        // numbers from two arithmetic chains that the clause never added.
+        if (worstDemand != null) {
+          mx = worstDemand.mxKNm.abs();
+          my = worstDemand.myKNm.abs();
+        }
+      }
     }
     locations.add(
       ColumnLocation(
@@ -2439,13 +2475,74 @@ ColumnsDesign modelColumnDesign(
       ),
     );
   }
-  return ColumnsDesign(
+  final ColumnsDesign first = ColumnsDesign(
     config,
     locations,
     overrides: overrides,
     heldMm: heldMm,
     unanalysed: unanalysed,
   );
+  if (combos.isEmpty || forcedCombination != null) return first;
+
+  // The second pass: the combination each column is actually designed on.
+  final Map<String, String> chosen = <String, String>{};
+  final Map<String, ColumnGroupResult> byCode = <String, ColumnGroupResult>{
+    for (final ColumnGroupResult g in first.groups) g.code.split('-').first: g,
+  };
+  for (final String key in combos.keys) {
+    final String columnId = key.split('|').first;
+    final int storey = int.parse(key.split('|')[1]);
+    final ColumnGroupResult? g = byCode[columnId];
+    if (g == null || g.pCapKN <= 0 || g.mCapXKNm <= 0 || g.mCapYKNm <= 0) {
+      continue;
+    }
+    for (final ColumnCombinationDemand d in combos[key]!.demands) {
+      // The demand over what the section can carry, on the same three terms the
+      // design checks: axial, and the two bending planes.
+      final double u = d.axialKN.abs() / g.pCapKN +
+          d.mxKNm.abs() / g.mCapXKNm +
+          d.myKNm.abs() / g.mCapYKNm;
+      final String? prev = chosen['$columnId|$storey'];
+      final double prevU = prev == null
+          ? -1
+          : _utilizationOf(combos['$columnId|$storey']!, prev, g);
+      if (u > prevU) chosen['$columnId|$storey'] = d.combinationId;
+    }
+  }
+  if (chosen.isEmpty) return first;
+  return modelColumnDesign(
+    model,
+    config,
+    overrides,
+    columnSideMmByCode,
+    frameCache,
+    heldMm,
+    analysis,
+    lateralCases,
+    chosen,
+  );
+}
+
+ColumnCombinationDemand? _demandFor(ColumnCombinations c, String? combinationId) {
+  if (combinationId == null) return c.governing;
+  for (final ColumnCombinationDemand d in c.demands) {
+    if (d.combinationId == combinationId) return d;
+  }
+  return c.governing;
+}
+
+double _utilizationOf(
+  ColumnCombinations c,
+  String combinationId,
+  ColumnGroupResult g,
+) {
+  for (final ColumnCombinationDemand d in c.demands) {
+    if (d.combinationId != combinationId) continue;
+    return d.axialKN.abs() / g.pCapKN +
+        d.mxKNm.abs() / g.mCapXKNm +
+        d.myKNm.abs() / g.mCapYKNm;
+  }
+  return -1;
 }
 
 /// The largest support reaction any load pattern can put on each support of one
