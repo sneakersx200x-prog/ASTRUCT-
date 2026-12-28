@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/slab/slab_two_way.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/design/slab/slab_project_design.dart';
 import 'package:astruct/engine/input/project/slab_from_project.dart';
 import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/state/app_state.dart';

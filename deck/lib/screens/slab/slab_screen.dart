@@ -103,6 +103,7 @@ class _SlabScreenState extends State<SlabScreen> {
       for (final SlabField f in kSlabFields)
         TextEditingController(text: _text(_read(f.key))),
     ];
+    _loadCover();
   }
 
   static String _text(double? v) =>
@@ -113,6 +114,7 @@ class _SlabScreenState extends State<SlabScreen> {
     for (final TextEditingController c in _c) {
       c.dispose();
     }
+    _durability.dispose();
     super.dispose();
   }
 
@@ -148,6 +150,105 @@ class _SlabScreenState extends State<SlabScreen> {
     );
   }
 
+  /// The cover's durability leg: the exposure class the tables are read for,
+  /// and the value the engineer reads off the table for this member.
+  ExposureClass _exposure = ExposureClass.carbonation;
+  final TextEditingController _durability = TextEditingController();
+
+  static const String _coverModule = 'cover';
+
+  void _loadCover() {
+    final Project? p = _project;
+    if (p == null) return;
+    final String? name = p.value<String>(_coverModule, 'exposure');
+    if (name != null && name.isNotEmpty) {
+      _exposure = ExposureClass.values.firstWhere(
+        (ExposureClass e) => e.name == name,
+        orElse: () => ExposureClass.carbonation,
+      );
+    }
+    final double? mm = p.maybeNumber(_coverModule, 'durability');
+    if (mm != null) _durability.text = _text(mm);
+  }
+
+  void _setExposure(ExposureClass e) {
+    setState(() => _exposure = e);
+    final Project? p = _project;
+    if (p == null) return;
+    p.setValue(_coverModule, 'exposure', e.name);
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  void _writeDurability() {
+    final Project? p = _project;
+    setState(() {});
+    if (p == null) return;
+    final double? v = double.tryParse(_durability.text.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.modules[_coverModule]?.remove('durability');
+    } else {
+      p.setValue(_coverModule, 'durability', v);
+    }
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  /// One input, as wide as the phone allows.
+  ///
+  /// The label and the field sat side by side in one row, and at 360 points the
+  /// twelve rows did not fit: the label kept its half and the field its 110,
+  /// and the row ran twenty pixels past the edge. On a narrow page the label
+  /// takes its own line and the field sits under it, which cannot overflow
+  /// whatever the label says.
+  Widget _fieldCell(BuildContext context, AppTokens t, int i) => LayoutBuilder(
+    builder: (BuildContext c, BoxConstraints box) {
+      // 320 is the width a 360-point phone leaves inside the card; a 390-point
+      // phone keeps the row it has always had.
+      final bool narrow = box.maxWidth < 320;
+      final Widget label =
+          Text(tr(kSlabFields[i].labelEn), style: ts(context, size: 13));
+      final Widget input = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          SizedBox(
+            width: 110,
+            child: TextField(
+              key: ValueKey<String>(kSlabFields[i].key),
+              controller: _c[i],
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+              ],
+              style: ts(context, size: 14, weight: FontWeight.w600),
+              decoration: const InputDecoration(isDense: true),
+              onChanged: (String v) => _write(i, v),
+            ),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 42,
+            child: Text(kSlabFields[i].unit, style: ts(context, size: 11, color: t.muted)),
+          ),
+        ],
+      );
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: narrow
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[label, const SizedBox(height: 4), input],
+              )
+            : Row(
+                children: <Widget>[Expanded(child: label), input],
+              ),
+      );
+    },
+  );
+
   void _write(int i, String raw) {
     final Project? p = _project;
     setState(() {});
@@ -178,36 +279,67 @@ class _SlabScreenState extends State<SlabScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (int i = 0; i < kSlabFields.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(tr(kSlabFields[i].labelEn), style: ts(context, size: 13)),
-                      ),
-                      SizedBox(
-                        width: 110,
-                        child: TextField(
-                          key: ValueKey<String>(kSlabFields[i].key),
-                          controller: _c[i],
-                          textAlign: TextAlign.center,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
-                          ],
-                          style: ts(context, size: 14, weight: FontWeight.w600),
-                          decoration: const InputDecoration(isDense: true),
-                          onChanged: (String v) => _write(i, v),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        width: 42,
-                        child: Text(kSlabFields[i].unit, style: ts(context, size: 11, color: t.muted)),
-                      ),
-                    ],
+                _fieldCell(context, t, i),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        // The cover's durability leg, on the page that is judged by it.
+        //
+        // The sheet's cov_s is MAX(durability, fire), and the durability value
+        // is the one read off tables 2-1 to 2-3 for this member's exposure
+        // class. It lived in the cover module and nowhere on this page, so a
+        // project that had never opened that module printed REVIEW with "one
+        // leg unknown" on every slab - the verdict was honest and the field it
+        // was waiting for was invisible.
+        SectionCard(
+          title: tr('Durability cover'),
+          subtitle: tr('The exposure class, and the cover the table prints for it'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(tr('Exposure class'), style: ts(context, size: 13)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  for (final ExposureClass e in ExposureClass.values)
+                    ChoiceChip(
+                      label: Text('${tr(e.label)} · ${e.printedRange}'),
+                      selected: _exposure == e,
+                      onSelected: (_) => _setExposure(e),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(tr('Cover to durability'), style: ts(context, size: 13)),
                   ),
-                ),
+                  SizedBox(
+                    width: 110,
+                    child: TextField(
+                      key: const ValueKey<String>('durabilityCover'),
+                      controller: _durability,
+                      textAlign: TextAlign.center,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                      ],
+                      style: ts(context, size: 14, weight: FontWeight.w600),
+                      decoration: const InputDecoration(isDense: true),
+                      onChanged: (_) => _writeDurability(),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  SizedBox(
+                    width: 42,
+                    child: Text('mm', style: ts(context, size: 11, color: t.muted)),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
