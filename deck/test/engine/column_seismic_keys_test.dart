@@ -46,6 +46,18 @@ void main() {
     }
   });
 
+  test('a state word is a key, not a sentence', () {
+    // The split the parent asked for: a number and a unit are a value and stay
+    // as they are; a state - not computed, not stated, not applicable, not
+    // triggered - is words, and words on an Arabic page are a key.
+    final String src = File(_engine).readAsStringSync();
+    expect(RegExp(r"measured:\s*'").hasMatch(src), isFalse,
+        reason: 'a row went back to carrying one string for value and state');
+    expect(RegExp(r"measuredStateKey:\s*'column_seismic\.m_").hasMatch(src),
+        isTrue,
+        reason: 'no state key at all: the split was undone');
+  });
+
   test('the engine holds no sentence of its own', () {
     final String src = File(_engine).readAsStringSync();
     // A row's requirement is an id now: a literal after the field is the
