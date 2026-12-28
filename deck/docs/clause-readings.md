@@ -106,6 +106,8 @@ The other five it called clauses do exist and were read, each on its own page:
 | 6-2-5 | — | ص.6-16 | — | البلاطات المسطحة (البلاطات اللاكمرية) | مقروء | contents-ch6.tsv |
 | 6-2-5-1 | — | ص.6-16 | — | عام | مقروء | contents-ch6.tsv |
 | 6-2-5-2 | — | ص.6-17 | — | حدود الأبعاد الخرسانية | مقروء | contents-ch6.tsv |
+| 6-2-5-2 | ب | ص.6-18 | — | أدنى بعد للأعمدة | مقروء | contents-ch6.tsv |
+| 6-2-5-2 | ه | ص.6-19 | — | تقسيم بواكي البلاطات إلى شرائح | مقروء | contents-ch6.tsv |
 | 6-2-5-3 | — | ص.6-19 | — | التحليل الإنشائي | مقروء | contents-ch6.tsv |
 | 6-2-5-4 | — | ص.6-21 | — | تحليل البلاطات المسطحة كإطارات مستمرة | مقروء | contents-ch6.tsv |
 | 6-2-5-5 | — | ص.6-24 | — | التحليل الفرضي للبلاطات المسطحة المعرضة لأحمال منتظمة التوزيع | مقروء | contents-ch6.tsv |
@@ -276,6 +278,7 @@ The other five it called clauses do exist and were read, each on its own page:
 
 <!-- hand-written -->
 
+| 4-2-5-3 | أ | ص.٤-٥٤ (PDF ١٣٤) | ٣-٥-٢-٤ «توقف أسياخ التسليح بالعناصر المعرضة لعزوم انحناء» | «عند توقف أسياخ التسليح الطولي المعرضة للشد أو الضغط يجب أن تمتد الأسياخ لمسافة لا تقل عن (l_d+0.30d) مقاسة من القطاع الحرِج الذي يحدث عنده أقصى إجهادات في هذه الأسياخ. ويُشترط ألا يقل طول الرباط — وهو المسافة بين نهاية الأسياخ والقطاع الذي تكون عنده هذه الأسياخ غير مطلوبة لمقاومة عزوم الانحناء — عن d أو (10φ+0.3d) أيهما أكبر (شكل ٤-٢٥)» | مقروء ٩٠٠ dpi على ص.٤-٥٤ (PDF ١٣٤): العنوان مطبوع مقلوب المجموعات «٣-٥-٢-٤» = 4-2-5-3، والعنصر «أ.» مطبوع تحته مباشرة، ويليه «ب.» بشرط القص عند توقف الأسياخ مع Eq [4-68] | hand |
 | 4-2-1-1-4 | — | ص.٤-٢ | — | the fourth item of 4-2-1-1: the design steel stresses must satisfy the cracking limit state, pointing at cl. 2-4-3. It says nothing about minimum steel | 4-2-1-1 runs items ١ to ١١ across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4 | register, read at 600 dpi |
 | 4-2-1-2 | — | ص.٤-٤ | ٢-١-٢-٤ | «القطاعات المعرضة لعزوم انحناء / Sections Subjected to Flexure». Lettered sub-clauses أ to ح, pp.4-4 to 4-10, with numbered items only under a letter | the heading is the page's, read with the clause under it | page read at 600 dpi |
 | 4-2-1-2 | د | ص.٤-٨ (PDF ٨٨) | ٤-٢-١-٢-٤-د | «القطاعات المستطيلة المعرضة لعزوم انحناء ذات تسليح في الشد وفي الضغط»: Eq [4-6] Mu = Rmax (f_cu/γ_c) b d² + (f_y/γ_s) A's (d − d') ≥ Mu(applied), Eq [4-7] As (f_y/γ_s) = 0.67 a_max b f_cu/γ_c + A's f_y/γ_s, with a_max the depth at the limit of 4-2-1-2-4-ج. The five conditions are printed on p.4-9 (PDF ٨٩): (١) ε_s' E_s ≥ f_y/γ_s, waived under d'/d 0.20 (mild 240), 0.15 (350), 0.10 (400, 420), and strain compatibility otherwise; (٢) bars not further apart than 15 diameters of the compressed bar; (٣) forming and deflection conditions; (٤) «يفضل» A's not above 4 % of As; (٥) «في جميع الأحوال» compression steel of at least 10 % of the tension steel in beams, against long-term deflection | the family 4-2-1-2 runs أ to ح over pp.4-4 to 4-10; the p.4-5 row above records ب and ج, whose Eq [4-4] gives a_max | read on the page images of PDF ٨٨ and ٨٩, 2026-12-27 |
