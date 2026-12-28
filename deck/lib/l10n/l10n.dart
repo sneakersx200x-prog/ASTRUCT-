@@ -5073,6 +5073,10 @@ const Map<String, String> _ar = {
       'جدول الأحمال الزلزالية فيه صف مش مكتمل ({0}). الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.',
   'storey {0}: incomplete': 'صف {0}: ناقص',
   'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
+  // The stability note's fallback: the check ran on 0.90D alone because the
+  // vertical component could not be formed. seismic_engine.dart prints it.
+  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than that one.':
+      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكوّنة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.151 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
   'the storey level': 'المنسوب',
   'dead load': 'الحمل الميت',
   'live load': 'الحمل الحي',

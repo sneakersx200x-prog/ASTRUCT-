@@ -352,17 +352,25 @@ const Set<String> kClauseNoteHashes = {
   'efa3b5342888', // seismic_engine.dart
   'f589f2f6f9fa', // seismic_engine.dart
 
-  // The footing equilibrium checks: 8-8-2-4 p.151.
+  // The footing equilibrium checks: 8-8-2-4 p.151. Both are also in the
+  // tested set below: footing_equilibrium_test.dart asserts them with numbers.
   '29225ee32d8e', // footing_seismic.dart
   '0d7b37ee32e8', // footing_seismic.dart
 
-  // The 0.90D fallback note: 8-8-2-4 p.151.
-  '6d514248b46f', // seismic_engine.dart
-  'd43599f51fd2', // seismic_engine.dart
+  // The 0.90D fallback note: 8-8-2-4 p.151. Its Arabic is a dictionary key
+  // now, so the sentence the scanner sees is the English half, which is the
+  // one tracked here: the note is still a promise and still counted.
+  'd22b10b22910', // seismic_engine.dart
 };
 
 /// Notes whose effect a test asserts today.
 const Set<String> kTestedClauseNoteHashes = {
+  // The footing's two equilibrium checks, 8-8-2-4 p.151: not notes but claims
+  // with numbers behind them. footing_equilibrium_test.dart asserts both, with
+  // the division printed - sliding 550 against 150, overturning against its
+  // required factor - so they belong here and not in the note set.
+  '29225ee32d8e', // footing_seismic.dart
+  '0d7b37ee32e8', // footing_seismic.dart
   '0e1f57131025',
   '4b58dda3f83b',
   '4c639a937797',

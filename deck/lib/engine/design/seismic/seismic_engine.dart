@@ -21,7 +21,18 @@ import '../../input/tools/seismic_zones.dart';
 import './seismic_detailing.dart';
 import './seismic_gates.dart';
 import '../../input/project/seismic_inputs.dart';
+import '../../../l10n/l10n.dart';
 export '../../input/project/seismic_inputs.dart';
+
+/// The note printed when the vertical component cannot be formed, in English.
+/// The Arabic is the dictionary's, under this same sentence as its key: an
+/// engine that prints one language is an engine no other language can use.
+const String _stabilityFallbackEn =
+    'Overturning and sliding are computed on 0.90D alone: the vertical '
+    'component was not formed (no spectrum type or no ground acceleration). '
+    '8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than '
+    'that one.';
+
 
 class SeismicGate {
   const SeismicGate({
@@ -1610,14 +1621,9 @@ extension SeismicRun on SeismicActions {
       final nMin = eV == null ? nStab : nStab - eV;
       if (eV == null) {
         note(
-          'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش '
-          'مكوّنة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند '
-          '8-8-2-4 p.151 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
-            en:
-                'Overturning and sliding are computed on 0.90D alone: the vertical '
-            'component was not formed (no spectrum type or no ground '
-            'acceleration). 8-8-2-4 p.151 asks for 0.90D - E_v, and the number '
-            'here is higher than that one.');
+          arf(_stabilityFallbackEn, const <String>[]),
+          en: _stabilityFallbackEn,
+        );
       }
       final otm = designForces.fold<double>(0, (s, f) => s + f.overturningKNm);
       final rm = nMin * b / 2.0;
