@@ -107,7 +107,10 @@ void main() {
         reason: 'the thickness must be on the sheet');
     expect(dxf.contains('DETAIL: 1500 mm of 4000 mm shown'), isTrue,
         reason: 'a detail that does not say how much it shows is a shape');
-    expect(dxf.contains('COVER 25 mm'), isTrue);
+    // The word and the values are two runs: a single run with an Arabic word
+    // and Latin values is reordered by the bidi pass.
+    expect(dxf.contains('COVER'), isTrue);
+    expect(dxf.contains('25 mm · As+'), isTrue);
     expect(dxf.contains('As+ ${panel.asPos.toStringAsFixed(0)} mm2/m'), isTrue);
   });
 

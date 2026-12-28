@@ -1873,6 +1873,7 @@ const Map<String, String> _ar = {
   'BOTTOM Ø{0} @ {1} c/c': 'سفلي Ø{0} كل {1}',
   'TOP Ø{0} @ {1} c/c': 'علوي Ø{0} كل {1}',
   'TOP: none required': 'علوي: مفيش مطلوب',
+  'COVER': 'الغطاء',
   'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m':
       'الغطاء {0} mm · As+ {1} mm2/m · As- {2} mm2/m',
   'DETAIL: {0} mm of {1} mm shown · scale 1:{2} · dimensions in mm':
