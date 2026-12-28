@@ -325,7 +325,13 @@ List<ElementSchedule> beamElementSchedules(
     );
 
     final spacing = d.stirrupSpacingMm;
-    if (spacing > 0 && d.stirrupBarMm > 0) {
+    // A link is cut on the section the design holds. Where the design holds no
+    // section - no depth, no width - there is nothing to cut a link around, and
+    // the model's provisional depth is not that section: it is the number a
+    // drawing falls back to, and a link measured on it is a length and a weight
+    // for a beam nobody designed. The row goes uncounted and says which.
+    final sectionKnown = d.widthMm > 0 && d.depthMm > 0;
+    if (spacing > 0 && d.stirrupBarMm > 0 && sectionKnown) {
       final positions = (spanMm / spacing).ceil() + 1;
       // A four-branch web is detailed as two closed links at each position, so
       // the schedule counts link units, not positions: the design gives the
@@ -338,8 +344,8 @@ List<ElementSchedule> beamElementSchedules(
           role: 'links',
           diameterMm: d.stirrupBarMm,
           cutMm: closedLinkCutMm(
-            widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
-            depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
+            widthMm: d.widthMm,
+            depthMm: d.depthMm,
             coverMm: coverMm,
             linkDiaMm: d.stirrupBarMm,
           ),
@@ -358,7 +364,9 @@ List<ElementSchedule> beamElementSchedules(
         BarScheduleRow.uncounted(
           mark: '$code-S1',
           role: 'links',
-          cannotCount: 'the shear design produced no link spacing, so there is no link count',
+          cannotCount: sectionKnown
+              ? 'the shear design produced no link spacing, so there is no link count'
+              : 'the beam has no designed section, so there is no link to cut',
         ),
       );
     }
@@ -370,7 +378,7 @@ List<ElementSchedule> beamElementSchedules(
     // it - and because a schedule that leaves them out draws a beam that cannot
     // carry the torque it was designed for.
     final ts = torsion?.steel;
-    if (ts != null) {
+    if (ts != null && sectionKnown) {
       rows.add(
         BarScheduleRow(
           mark: '$code-S2',
@@ -379,8 +387,8 @@ List<ElementSchedule> beamElementSchedules(
           spacingMm: ts.spacingMm,
           shape: ScheduleShape.closedLink,
           cutMm: closedLinkCutMm(
-            widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
-            depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
+            widthMm: d.widthMm,
+            depthMm: d.depthMm,
             coverMm: coverMm,
             linkDiaMm: ts.stirrupBarMm,
           ),
