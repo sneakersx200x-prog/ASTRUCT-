@@ -73,9 +73,17 @@ void main() {
     expect(said, contains('Coupling beams'));
     expect(said, contains('6-8-3-7'));
     expect(said, contains('6-94'));
-    // The difference the page exists for: it is a limit of the model, and the
-    // sheet says so instead of leaving a reader to read it as work still to come.
-    expect(said, contains('outside the scope'));
+    // The difference the page exists for: the app does not design the beam and
+    // does check the clause's own numbers, and the sheet says both. "Outside
+    // the scope" alone sent the reader elsewhere for something the app answers.
+    //
+    // The note column wraps, so a phrase is looked for on the page with its
+    // line breaks taken out: a sentence that is on the sheet is not always on
+    // one line of the text layer.
+    final String flat = said.replaceAll(RegExp(r'\s+'), ' ');
+    expect(flat, contains('does not design the coupling beam'));
+    expect(flat, contains('It checks the clause'));
+    expect(flat, contains('chooses no section and no steel'));
   });
 
   test('the Arabic set prints the same page in Arabic', () async {

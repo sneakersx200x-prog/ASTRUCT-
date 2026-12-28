@@ -51,10 +51,11 @@ class ScopePage {
       element: 'Coupling beams between walls',
       clause: '6-8-3-7',
       page: '6-93, 6-94',
-      why: 'The model designs one wall at a time and holds no beam between two '
-          'walls, so the coupling beam is designed by hand to this clause: two '
-          'crossing sets of diagonal bars, or the section designed to 6-8-3-1 '
-          'where the clear span over the thickness is between 2 and 4.',
+      why: 'The app designs one wall at a time and holds no beam between two '
+          'walls, so it does not design the coupling beam. It checks the clause '
+          'as far as the beam\'s own numbers go, on the wall page: the route the '
+          'clear span over the thickness sends it down, the four bars in each '
+          'diagonal set, and q_u of Eq 6-66. It chooses no section and no steel.',
     ),
   ];
 
@@ -70,7 +71,7 @@ class ScopePage {
     int sheetCount = 1,
   }) {
     final List<pw.Widget> flow = <pw.Widget>[
-      ReportShell.heading(f, lang, docTr(lang, 'Not designed by this app')),
+      ReportShell.heading(f, lang, docTr(lang, 'What this app does not design')),
       pw.SizedBox(height: 2),
       for (final OutOfScopeItem item in items) ...<pw.Widget>[
         // The clause sits in the value column and the pages open the note:
@@ -107,10 +108,10 @@ class ScopePage {
       drawing: (double height) => pw.SizedBox.shrink(),
       note: docTr(
         lang,
-        'An element on this page is outside the scope of the app, not missing '
-        'from this build: the model does not hold what it would take to design '
-        'it, and no number for it is printed anywhere in this set. The engineer '
-        'designs it to the clause named beside it.',
+        'Nothing on this page is designed by this build, and each row says what '
+        'the app does check: a number it could not compute is not printed '
+        'anywhere in this set, and the element itself is the engineer\'s, to the '
+        'clause named beside it.',
       ),
       documentTitle: member,
       sheetNumber: sheetNumber,
