@@ -65,3 +65,12 @@ Look at the image before you commit it.
 
 A truncated test list said 47 of 168; the guard said 123. Count from the run, or
 say it is unverified.
+
+## A test that measures a burned-in English string measures the dictionary
+
+A screen translates its labels, so `find.text('Brick types')` goes red the moment
+the page is read in Arabic - and it was never measuring the screen, it was
+measuring the translation. Ask the dictionary for the word the page prints:
+`find.text(tr('Brick types'))`, or `pickText(ar, en)` for a row that carries both
+languages itself. Written the other way, the test is red on the first run in the
+user's own language and green only in a language he does not read.

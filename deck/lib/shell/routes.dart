@@ -17,6 +17,7 @@ import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
+import '../screens/tables/code_tables_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
 import '../splash/splash_screen.dart';
 
@@ -72,6 +73,9 @@ Widget? screenFor(String navId) => switch (navId) {
   'column' || 'columns' => const ColumnsScreen(),
   // The guide the wall design stands on: the page nobody could open.
   'walls_guide' => const WallsClauseGuideScreen(),
+  // The code tables the calculations read, with the printed page beside each
+  // row. The row that names them opened the placeholder.
+  'tables' => const CodeTablesScreen(),
   // The seismic module and the portal frame: an engine nobody could open was
   // the defect this map exists to prevent, and a screen written without a row
   // here is the same defect one step later.

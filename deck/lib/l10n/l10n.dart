@@ -5204,6 +5204,24 @@ const Map<String, String> _ar = {
   'not wired': 'مش موصول',
   'no quantity': 'مفيش كمية',
   "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
+  // The code tables page: the rows themselves carry both languages in their own
+  // tables, so these are only the page's headings and the table's own notes.
+  'CODE TABLES': 'جداول الكود',
+  'the tables the calculations read, and the page each was read on': 'الجداول اللي الحسابات بتقراها، والصفحة اللي كل واحد اتقرا منها',
+  'Roofs': 'الأسطح',
+  'Administrative': 'إداري',
+  'Hospitals': 'مستشفيات',
+  'Schools': 'مدارس',
+  'Mortar mixes': 'خلطات المونة',
+  'Brick types': 'أنواع الطوب',
+  'sand per cubic metre': 'رمل في المتر المكعب',
+  'the mortar joint': 'اللحام',
+  'bricks per cubic metre': 'طوبة في المتر المكعب',
+  'the page': 'الصفحة',
+  'a range, and the engineer picks inside it': 'مدى، والمهندس يختار جواه',
+  'per metre of height': 'لكل متر ارتفاع',
+  'a floor: the value may be raised, not lowered': 'حد أدنى: القيمة تزيد، مش تقل',
+  'These are the tables the app reads. A table it does not read is not printed here, because a row nobody computes with is a row a reader would take for a design decision the app makes.': 'دي الجداول اللي التطبيق بيقراها. أي جدول مش بيقراه مش مطبوع هنا، لأن صف محدش بيحسب بيه القارئ هياخده قرار تصميم التطبيق بياخده.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

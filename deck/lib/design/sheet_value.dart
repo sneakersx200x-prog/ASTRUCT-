@@ -113,7 +113,10 @@ class SheetValue extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  tr(label),
+                  // A label can be a formula ("Roof, slope up to tan a = 0.60"):
+                  // tr() asserts on one and takes the whole page down with it.
+                  // trKey reads the dictionary and passes an unknown string on.
+                  trKey(label),
                   style: ts(context, size: 12.5, color: t.muted),
                 ),
               ),
