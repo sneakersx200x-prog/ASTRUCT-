@@ -31,7 +31,7 @@ class SlabSectionGeometry {
   /// in a column outside the strip, never inside it. A section 18 mm deep has
   /// no room for four lines of text between its faces, and text laid over the
   /// bars is text a reader cannot use.
-  static const double gutterLeftMm = 36;
+  static const double gutterLeftMm = 38;
 
   /// The room the thickness dimension and its number need on the right.
   static const double gutterRightMm = 24;
@@ -41,7 +41,7 @@ class SlabSectionGeometry {
   static const double underMm = 14;
 
   /// Where a leader starts on the left, past the end of the text.
-  static const double leaderStartMm = 29;
+  static const double leaderStartMm = 31;
 
   static SlabSectionGeometry build({
     required double paperW,
@@ -134,7 +134,7 @@ class SlabSectionGeometry {
           filled: true));
       labels.add(SheetLabel(
         call,
-        x: 2,
+        x: 4.5,
         y: y,
         sizeMm: 2.5,
         align: SheetLabelAlign.centreLeft,
@@ -142,7 +142,7 @@ class SlabSectionGeometry {
       ));
       labels.add(SheetLabel(
         face,
-        x: 2,
+        x: 4.5,
         y: y + 4.6,
         sizeMm: 2.5,
         align: SheetLabelAlign.centreLeft,
@@ -165,7 +165,7 @@ class SlabSectionGeometry {
         filled: true));
     labels.add(SheetLabel(
       'c = ${coverMm.round()}',
-      x: 2,
+      x: 4.5,
       y: coverY,
       sizeMm: 2.5,
       align: SheetLabelAlign.centreLeft,

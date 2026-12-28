@@ -17,6 +17,8 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/painters/column_section_geometry.dart';
+import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/painters/slab_section_geometry.dart';
 import 'package:astruct/report/report_build.dart';
 import 'package:astruct/report/report_fonts.dart';
@@ -52,7 +54,7 @@ void main() {
 
   test('every word is inside the paper, and no two share a box', () async {
     final ReportFonts f = await ReportFonts.load();
-    const double paperW = 208;
+    const double paperW = 212;
     const double paperH = 41;
     final SlabSectionGeometry g = SlabSectionGeometry.build(
       paperW: paperW,
@@ -92,15 +94,19 @@ void main() {
     expect(w, isNotEmpty);
     final double wPt = paperW * ptPerMm;
     final double hPt = paperH * ptPerMm;
+    // Inside the paper is not enough: a word on the edge reads as a cut word,
+    // and the reader sees the page, not the coordinates. A drawing keeps a
+    // margin, and the margin is part of the drawing.
+    const double marginPt = 3 * ptPerMm;
     for (final (String text, double x0, double y0, double x1, double y1) in w) {
-      expect(x0, greaterThanOrEqualTo(-0.5),
-          reason: '"$text" starts off the left edge of the paper');
-      expect(x1, lessThanOrEqualTo(wPt + 0.5),
-          reason: '"$text" runs off the right edge of the paper');
-      expect(y0, greaterThanOrEqualTo(-0.5),
-          reason: '"$text" starts above the top edge of the paper');
-      expect(y1, lessThanOrEqualTo(hPt + 0.5),
-          reason: '"$text" runs off the bottom edge of the paper');
+      expect(x0, greaterThanOrEqualTo(marginPt),
+          reason: '"$text" is inside the paper but on its edge');
+      expect(x1, lessThanOrEqualTo(wPt - marginPt),
+          reason: '"$text" is inside the paper but on its edge');
+      expect(y0, greaterThanOrEqualTo(marginPt),
+          reason: '"$text" is inside the paper but on its edge');
+      expect(y1, lessThanOrEqualTo(hPt - marginPt),
+          reason: '"$text" is inside the paper but on its edge');
     }
     for (var i = 0; i < w.length; i++) {
       for (var j = i + 1; j < w.length; j++) {
@@ -155,15 +161,83 @@ void main() {
     // A3, from the sheet's own kind.
     const double pageW = 841.89;
     const double pageH = 1190.55;
+    // The sheet's own margin, not just the paper: a word on the edge reads as
+    // a cut word however exact its coordinates are.
+    const double marginPt = 3 * ptPerMm;
     for (final (String text, double x0, double y0, double x1, double y1) in w) {
-      expect(x0, greaterThanOrEqualTo(0),
-          reason: '"$text" starts off the left edge of the sheet');
-      expect(x1, lessThanOrEqualTo(pageW),
-          reason: '"$text" runs off the right edge of the sheet');
-      expect(y0, greaterThanOrEqualTo(0),
-          reason: '"$text" starts above the top edge of the sheet');
-      expect(y1, lessThanOrEqualTo(pageH),
-          reason: '"$text" runs off the bottom edge of the sheet');
+      expect(x0, greaterThanOrEqualTo(marginPt),
+          reason: '"$text" is inside the sheet but on its edge');
+      expect(x1, lessThanOrEqualTo(pageW - marginPt),
+          reason: '"$text" is inside the sheet but on its edge');
+      expect(y0, greaterThanOrEqualTo(marginPt),
+          reason: '"$text" is inside the sheet but on its edge');
+      expect(y1, lessThanOrEqualTo(pageH - marginPt),
+          reason: '"$text" is inside the sheet but on its edge');
+    }
+  });
+
+  test('the column section keeps a margin and does not overprint itself',
+      () async {
+    // The same check on another drawing: the rule is the drawing's, not the
+    // slab's. A section whose dimension sits on the paper's edge is a section
+    // whose number is half printed.
+    final ReportFonts f = await ReportFonts.load();
+    const double paperH = 150;
+    final double paperW = ColumnSectionGeometry.widthMmFor(
+      paperH: paperH,
+      bMm: 800,
+      hMm: 800,
+      shape: ColumnShape.rectangular,
+    );
+    final ColumnSectionGeometry g = ColumnSectionGeometry.build(
+      paperW: paperW,
+      paperH: paperH,
+      bMm: 800,
+      hMm: 800,
+      barCount: 34,
+      coverMm: 25,
+      barDiaMm: 16,
+      tieDiaMm: 8,
+    );
+    final pw.Document doc = pw.Document();
+    doc.addPage(pw.Page(
+      pageFormat:
+          PdfPageFormat(paperW * ptPerMm, paperH * ptPerMm, marginAll: 0),
+      build: (pw.Context ctx) => sheetDrawing(
+        marks: g.marks,
+        labels: g.labels,
+        fonts: f,
+        widthMm: paperW,
+        heightMm: paperH,
+      ),
+    ));
+    final List<(String, double, double, double, double)>? w =
+        words(await doc.save());
+    if (w == null) {
+      markTestSkipped('pdftotext is not installed');
+      return;
+    }
+    expect(w, isNotEmpty);
+    const double marginPt = 3 * ptPerMm;
+    for (final (String text, double x0, double y0, double x1, double y1) in w) {
+      expect(x0, greaterThanOrEqualTo(marginPt), reason: '"$text" on the edge');
+      expect(x1, lessThanOrEqualTo(paperW * ptPerMm - marginPt),
+          reason: '"$text" on the edge');
+      expect(y0, greaterThanOrEqualTo(marginPt), reason: '"$text" on the edge');
+      expect(y1, lessThanOrEqualTo(paperH * ptPerMm - marginPt),
+          reason: '"$text" on the edge');
+    }
+    for (var i = 0; i < w.length; i++) {
+      for (var j = i + 1; j < w.length; j++) {
+        final (String ta, double ax0, double ay0, double ax1, double ay1) = w[i];
+        final (String tb, double bx0, double by0, double bx1, double by1) = w[j];
+        final double overlapX =
+            (ax1 < bx1 ? ax1 : bx1) - (ax0 > bx0 ? ax0 : bx0);
+        final double overlapY =
+            (ay1 < by1 ? ay1 : by1) - (ay0 > by0 ? ay0 : by0);
+        expect(overlapX > 0.4 && overlapY > 0.4, isFalse,
+            reason: '"$ta" and "$tb" are printed over each other');
+      }
     }
   });
 }
