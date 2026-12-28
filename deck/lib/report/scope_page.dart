@@ -27,6 +27,11 @@ class OutOfScopeItem {
   final String element;
 
   /// The clause that governs it, and the page of the code print.
+  ///
+  /// Both pages the clause is printed on, because it is printed on two: the
+  /// clause and figure 6-44 on p.6-93, its items ج and د on p.6-94. The
+  /// engines cite it the same way - `SourceRef.code('6-8-3-7', page: '6-93 و
+  /// 6-94')` - so a reader who follows the page lands where the text is.
   final String clause;
   final String page;
 
@@ -45,7 +50,7 @@ class ScopePage {
     OutOfScopeItem(
       element: 'Coupling beams between walls',
       clause: '6-8-3-7',
-      page: 'p.6-94',
+      page: 'p.6-93 / p.6-94',
       why: 'The model designs one wall at a time and holds no beam between two '
           'walls, so the coupling beam is designed by hand to this clause: two '
           'crossing sets of diagonal bars, or the section designed to 6-8-3-1 '

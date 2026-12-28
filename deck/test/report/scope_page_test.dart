@@ -56,7 +56,10 @@ void main() {
     final OutOfScopeItem item = ScopePage.items
         .firstWhere((OutOfScopeItem i) => i.element == 'Coupling beams between walls');
     expect(item.clause, '6-8-3-7');
-    expect(item.page, 'p.6-94');
+    // The clause is printed on two pages: 6-93 with figure 6-44, its items
+    // on 6-94. A sheet that names one page sends the reader to half of it.
+    expect(item.page, contains('6-93'));
+    expect(item.page, contains('6-94'));
     expect(item.why, isNotEmpty);
   });
 
