@@ -205,6 +205,15 @@ class _FootingsScreenState extends State<FootingsScreen> {
       project == null ? null : footingSeismicOf(project)?.storeyCount,
       model?.floors ?? design?.config.nFloors,
     );
+    // One sentence for the whole table when every row is short of the same
+    // number, and one per row when they differ.
+    final bool allShareTheReason =
+        pads != null &&
+        pads.results.isNotEmpty &&
+        pads.results.every(
+          (FootingResult r) =>
+              r.equilibrium != null && !r.equilibrium!.computed,
+        );
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
@@ -297,8 +306,45 @@ class _FootingsScreenState extends State<FootingsScreen> {
               children: <Widget>[
                 _header(context, t),
                 for (int i = 0; i < pads.results.length; i++)
-                  _row(context, t, pads.results[i], pads.inputs[i]),
+                  _row(
+                    context,
+                    t,
+                    pads.results[i],
+                    pads.inputs[i],
+                    shareTheReason: allShareTheReason,
+                  ),
+                if (allShareTheReason)
+                  for (final Check c in <Check>[
+                    pads.results.first.equilibrium!.sliding,
+                    pads.results.first.equilibrium!.overturning,
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        trf(
+                          'every footing: {0}: {1}',
+                          <String>[tr(c.nameKey), c.note()],
+                        ),
+                        style: ts(context, size: 10.5, color: t.rose),
+                      ),
+                    ),
+                if (allShareTheReason)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      tr(
+                        'both checks run as soon as the horizontal load and the '
+                        'overturning moment reach the model',
+                      ),
+                      style: ts(context, size: 10.5, color: t.faint),
+                    ),
+                  ),
                 const SizedBox(height: 8),
+                Text(
+                  tr('Ns is the seismic axial in kN; Uti is q max over q allow'),
+                  style: ts(context, size: 10.5, color: t.faint),
+                ),
+                const SizedBox(height: 4),
                 Text(
                   tr(
                     'no pile is in the model, so the bearing at the pile head '
@@ -379,7 +425,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ('My', 3),
               ('Size', 5),
               ('q max', 3),
-              ('Uti', 2),
+              ('Uti', 3),
               ('Ns', 2),
               ('Eq', 1),
               ('B', 1),
@@ -404,8 +450,9 @@ class _FootingsScreenState extends State<FootingsScreen> {
     BuildContext context,
     AppTokens t,
     FootingResult r,
-    FootingInput f,
-  ) {
+    FootingInput f, {
+    bool shareTheReason = false,
+  }) {
     String n(double v) => v.toStringAsFixed(v.abs() >= 100 ? 0 : 2);
     // A row that says "not computed" may not print a number beside it. The
     // moments were never entered, so the two moments are not zeros and the
@@ -447,7 +494,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   r.momentsNotComputed == null && r.utilisation != null
                       ? r.utilisation!.toStringAsFixed(2)
                       : '—',
-                  2,
+                  3,
                 ),
                 (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 2),
                 (eqCell, 2),
@@ -474,7 +521,10 @@ class _FootingsScreenState extends State<FootingsScreen> {
           // The equilibrium the row is judged by, in the engine's own words: a
           // dash in the Eq column with nothing under it leaves the reader to
           // guess whether the footing passed.
-          if (eq != null && !eq.computed)
+          // The reason is printed once under the table when every row shares
+          // it: the same sentence seven times is one sentence the reader stops
+          // reading, and the one row that differs is the one he then misses.
+          if (eq != null && !eq.computed && !shareTheReason)
             for (final Check c in <Check>[eq.sliding, eq.overturning])
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -486,20 +536,6 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   style: ts(context, size: 10.5, color: t.rose),
                 ),
               ),
-          // Both rows name what they are short of, and the page says the state
-          // is "waiting for data" and not "cannot": the two numbers come from
-          // the frame's lateral analysis, and they enter the model as inputs.
-          if (eq != null && !eq.computed)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                tr(
-                  'both checks run as soon as the horizontal load and the '
-                  'overturning moment reach the model',
-                ),
-                style: ts(context, size: 10.5, color: t.faint),
-              ),
-            ),
           if (eqComputed)
             for (final Check c in <Check>[eq.sliding, eq.overturning])
               if (c.verdict == CheckVerdict.fail)

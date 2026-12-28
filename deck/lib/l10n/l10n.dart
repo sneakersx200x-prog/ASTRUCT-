@@ -81,6 +81,8 @@ const Map<String, String> _ar = {
   'The building model is not entered': 'بيانات المبنى مش مدخلة',
   'the governing combination': 'التركيبة الحاكمة',
   'Bearing under the loaded area': 'الارتكاز تحت مساحة التحميل',
+  'every footing: {0}: {1}': 'كل قاعدة: {0}: {1}',
+  'Ns is the seismic axial in kN; Uti is q max over q allow': 'Ns هو المحوري الزلزالي بالـkN؛ وUti هو q max على q المسموحة',
   'both checks run as soon as the horizontal load and the overturning moment reach the model': 'الفحصين بيتحسبوا أول ما الحمل الأفقي وعزم الانقلاب يدخلوا الموديل',
   'R is the grade\'s own value only when every item here is applied.': 'قيمة R دي قيمة الرتبة نفسها، بس لما كل بند هنا يتطبق.',
   'The vertical component was not formed, so the two equilibrium checks run on 0.90D alone and their factor is higher than the clause asks for.': 'المركبة الرأسية ما اتكوّنتش، ففحصي الاتزان شغالين على 0.90D لوحدها ومعاملهم أعلى من اللي البند بيطلبه.',
