@@ -529,12 +529,12 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       fillInEn: fy <= 0 ? 'the web steel yield strength f_y' : '',
       fillInAr: fy <= 0 ? 'the web steel yield strength f_y' : '',
       noteEn:
-          '$gradeNote. The two numbers are the grades of ص.2-15, not a '
-          'threshold the clause prints, and the app splits at the same two in '
-          'development_length.dart',
+          '$gradeNote. The two numbers are the grades of page 2-15, the ones '
+          '4-2-2-7-1-ك is written for and not a threshold the clause prints, and '
+          'the app splits at the same two in development_length.dart',
       noteAr:
-          '$gradeNote. The two numbers are the grades of ص.2-15, not a '
-          'threshold the clause prints',
+          '$gradeNote. The two numbers are the grades of page 2-15, the ones '
+          '4-2-2-7-1-ك is written for',
     ),
     Check(
       nameKey: 'Vertical web steel A_v/s_v',
