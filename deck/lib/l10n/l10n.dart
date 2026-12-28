@@ -99,6 +99,17 @@ const Map<String, String> _ar = {
   'Connected': 'موصولة',
   'connected': 'موصولة',
   'Not connected': 'مش موصولة',
+  'The group lifts on one side: the eccentric moment leaves {0} pile(s) in '
+          'tension and the least reaction is {1} kN. A pile in uplift is not '
+          'carrying less shear, so the shear on this section has no answer here. '
+          'The cap is not designed for a lifting group: change the layout, or '
+          'design the piles for tension in their own module.':
+      'المجموعة بتقلع من ناحية: العزم الغريب بيسيب {0} خازوق في شد وأقل رد فعل '
+          '{1} كن. الخازوق اللي في شد مش بيشيل قص أقل، فالقص على المقطع ده '
+          'مالوش جواب هنا. الكاب مش متصمم لمجموعة بتقلع: غيّر التخطيط، أو صمّم '
+          'الخوازيق للشد في موديول لوحده.',
+  'Refused with the X row: the same lifting group.':
+      'مرفوض مع صف X: نفس المجموعة اللي بتقلع.',
   'Not in this build': 'مش في النسخة دي',
   'Open or create one': 'افتح مشروع أو اعمل واحد',
   'Model 3D': 'المجسم ثلاثي الأبعاد',
