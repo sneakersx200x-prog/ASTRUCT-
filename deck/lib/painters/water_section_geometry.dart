@@ -18,6 +18,7 @@ class WaterSectionGeometry {
     required this.bendingStress,
     required this.limitStress,
     required this.rhoMinPercent,
+    required this.coverMm,
   });
 
   /// The strip's width, mm.
@@ -37,6 +38,11 @@ class WaterSectionGeometry {
 
   /// The minimum steel of 4-3-2-7 item هـ, per cent, per face and direction.
   final double rhoMinPercent;
+
+  /// The cover of table (4-13) p.4-72, in mm, from the walls and solid slabs
+  /// column. It is drawn to scale and dimensioned: a cover that is drawn and
+  /// not written is a cover the reader measures off the page.
+  final double coverMm;
 
   /// The stress at the tension face: the two added, Eq [4-88].
   double get tensionFiber => axialStress + bendingStress;

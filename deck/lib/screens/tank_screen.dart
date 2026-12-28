@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../engine/design/aggregate/aggregate_engine.dart'
+    show CoverRequirement, wallsCodeCover;
 import '../engine/design/misc/water_section_engine.dart';
 import '../engine/input/tools/concrete_strength.dart';
 import '../engine/results/check.dart';
@@ -79,6 +81,17 @@ class _TankScreenState extends State<TankScreen> {
         ? null
         : waterSectionStresses(bMm: b, tMm: t, axialKn: n, momentKnm: m);
 
+    // Table (4-13) p.4-72, the walls column, at the section's own exposure and
+    // f_cu. The footnote makes the cover no less than the largest bar, and no
+    // bar is designed for this wall yet, so the table's number stands alone.
+    final CoverRequirement? cover = fcu == null
+        ? null
+        : wallsCodeCover(
+            exposure: kWaterTankExposureSection,
+            fcu: fcu,
+            largestBarMm: 0,
+          );
+
     final List<Check>? checks = (fctr == null || s == null)
         ? null
         : waterSectionChecks(
@@ -148,12 +161,12 @@ class _TankScreenState extends State<TankScreen> {
                   ),
           ),
           const SizedBox(height: 16),
-          if (checks != null && fctr != null && s != null)
+          if (checks != null && fctr != null && s != null && cover != null)
             SectionCard(
               title: _ar('DRAWING'),
               subtitle: _ar('A section, not an elevation: the strip b x t'),
               child: SizedBox(
-                height: 240,
+                height: 300,
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: WaterSectionPainter(
@@ -164,6 +177,7 @@ class _TankScreenState extends State<TankScreen> {
                       bendingStress: s.bending,
                       limitStress: checks[0].limit ?? 0,
                       rhoMinPercent: checks[1].limit ?? 0,
+                      coverMm: cover.requiredMm,
                     ),
                     t: context.tokens,
                     ar: context.isAr,

@@ -1,3 +1,4 @@
+import 'package:astruct/engine/design/aggregate/aggregate_engine.dart';
 import 'package:astruct/painters/water_section_geometry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,7 @@ void main() {
     bendingStress: 2.3253,
     limitStress: 2.5354,
     rhoMinPercent: 0.30,
+    coverMm: 25,
   );
 
   test('the tension fibre is the two stresses added, Eq [4-88]', () {
@@ -45,6 +47,19 @@ void main() {
     expect(g.scaleMax, closeTo(2.5354, 0.0001));
   });
 
+  test('the cover is table (4-13) p.4-72: walls column, class 3, fcu above 25', () {
+    // The walls column prints 30 mm at f_cu <= 25 and 25 mm above it, and the
+    // tank is section 3 by table (4-11). No bar is designed, so the footnote
+    // has nothing to raise the cover to.
+    final CoverRequirement c =
+        wallsCodeCover(exposure: 3, fcu: 35, largestBarMm: 0);
+    expect(c.tableMm, 25);
+    expect(c.requiredMm, 25);
+    expect(c.requiredMm, g.coverMm);
+    // And the general column is not the one a wall reads.
+    expect(generalCodeCover(exposure: 3, fcu: 35, largestBarMm: 0).tableMm, 30);
+  });
+
   test('a 1000 x 850 strip is drawn nearly square, not as a slab', () {
     expect(g.isNearlySquare, isTrue);
     expect(
@@ -55,6 +70,7 @@ void main() {
         bendingStress: 0,
         limitStress: 0,
         rhoMinPercent: 0.15,
+        coverMm: 25,
       ).isNearlySquare,
       isFalse,
     );

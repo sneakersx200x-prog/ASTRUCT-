@@ -26,10 +26,11 @@ void main() {
       bendingStress: 2.3253,
       limitStress: 2.5354,
       rhoMinPercent: 0.30,
+      coverMm: 25,
     );
 
-    const int w = 1000;
-    const int h = 360;
+    const int w = 760;
+    const int h = 300;
     // Inside runAsync: toImage is a real async engine call, and a test that
     // awaits it on the fake clock never comes back.
     await tester.runAsync(() async {
@@ -43,14 +44,14 @@ void main() {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(recorder);
     canvas.drawRect(
-      const Rect.fromLTWH(0, 0, 1000, 360),
+      const Rect.fromLTWH(0, 0, 760, 300),
       Paint()..color = const Color(0xFFFFFFFF),
     );
     WaterSectionPainter(
       g: g,
       t: AppTokens.light,
       ar: false,
-    ).paint(canvas, const Size(1000, 360));
+    ).paint(canvas, const Size(760, 300));
     final ui.Image image = await recorder.endRecording().toImage(w, h);
     final ByteData? png =
         await image.toByteData(format: ui.ImageByteFormat.png);

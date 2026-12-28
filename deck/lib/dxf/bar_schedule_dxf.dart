@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../engine/input/tools/bar_schedule.dart';
+import '../l10n/l10n.dart' show translations;
 import 'dxf_document.dart';
 import 'sheet_frame.dart' show SheetLanguage;
 
@@ -79,18 +80,23 @@ class BarScheduleDxf {
 
   /// What a bar's role is called on the plate. The engine's word is the row's
   /// data, and a role is a description of a bar - a label - so it prints in the
-  /// plate's language. A role this table has no word for is printed as the
-  /// engine wrote it rather than guessed at.
+  /// plate's language.
+  ///
+  /// A word this table does not carry is read from the app's dictionary before
+  /// the English is used: 'links' was typed here and in lib/l10n, and two
+  /// copies of one word are two answers. The table keeps only the words the
+  /// dictionary does not have.
   static const Map<String, String> roleAr = {
     'main': 'رئيسي',
-    'links': 'كانات',
     'column splice': 'وصلة',
     'link bend': 'كانة ربط',
     'crossties': 'رباطات',
   };
 
   String _role(String role) =>
-      language == SheetLanguage.arabic ? (roleAr[role] ?? role) : role;
+      language == SheetLanguage.arabic
+          ? (roleAr[role] ?? translations[role] ?? role)
+          : role;
 
   /// A row's cells, in the order of [headers].
   List<String> cellsOf(BarScheduleRow r) => [

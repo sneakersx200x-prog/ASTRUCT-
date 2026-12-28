@@ -5,16 +5,21 @@ import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
 import 'water_section_geometry.dart';
 
-/// The water section, drawn: the concrete rectangle with its two dimensions and
-/// its cover, the steel the clause asks for as a band on the tension face, and
-/// the stress across the thickness against the limit of Eq [4-88].
+/// The water section, drawn: the concrete rectangle with its dimensions, the
+/// cover the table asks for, the steel of 4-3-2-7 as the area its ratio means
+/// on this section, and the stress of Eq [4-88] across the thickness against
+/// the limit.
 ///
-/// The section is the thing a bar-bender reads, so it is drawn to scale and
-/// dimensioned rather than sketched: b and t are printed on dimension lines and
-/// the tension face is named. The band on the tension face is not a bar call -
-/// the engine has no bar design for a tank wall, and a bar count invented here
-/// would be a design the app never made. It is the area the code's ratio means
-/// on this section, and the caption says so.
+/// The section is what a bar-bender reads, so it is dimensioned and not
+/// sketched: b, t and the cover are printed on dimension lines. The band on the
+/// tension face is not a bar call - the engine has no bar design for a tank
+/// wall, and a count invented here would be a design the app never made. It is
+/// the area the clause's ratio means, and the caption says so.
+///
+/// The diagram is read from a zero line: the axis is stress, the vertical is
+/// the thickness, the two ends of the line carry their own numbers with their
+/// signs, and the limit is a distance from zero rather than a stray dashed line
+/// at the edge of the page.
 class WaterSectionPainter extends CustomPainter {
   WaterSectionPainter({
     required this.g,
@@ -33,6 +38,9 @@ class WaterSectionPainter extends CustomPainter {
 
   String _t(String en, String arabic) => ar ? arabic : en;
 
+  String _signed(double v) =>
+      '${v >= 0 ? '+' : '\u2212'}${v.abs().toStringAsFixed(2)}';
+
   @override
   void paint(Canvas canvas, Size size) {
     if (g.bMm <= 0 || g.tMm <= 0) return;
@@ -45,131 +53,125 @@ class WaterSectionPainter extends CustomPainter {
       ..color = t.muted
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
-    final Paint fill = Paint()..color = t.surface;
+    final Paint dash = Paint()
+      ..color = t.muted
+      ..strokeWidth = 0.9;
 
-    // The page is two columns: the section on the reading side, the stress
-    // diagram beside it. Both share the vertical centre line, so the tension
-    // face of the section is the same height as the tension end of the diagram.
     final double w = size.width;
     final double h = size.height;
-    final double pad = 26;
+    const double pad = 18;
+    // The page is laid out before anything is drawn: the b dimension and its
+    // number above, the captions and the limit dimension below, and the section
+    // takes what is left. A drawing that scales to the whole page and then
+    // writes its numbers off the edge is a drawing with numbers missing.
+    const double topSpace = 30;
+    const double bottomSpace = 64;
     final double column = (w - pad * 3) / 2;
     final double sectionCx = pad + column / 2;
     final double diagramCx = pad * 2 + column + column / 2;
+    final double drawH = math.max(40, h - topSpace - bottomSpace);
 
-    // The section, to scale, inside its column.
-    final double s = math.min(
-      (column - 44) / g.bMm,
-      (h - pad * 2 - 26) / g.tMm,
-    );
+    final double s = math.min((column - 52) / g.bMm, drawH / g.tMm);
     final double bw = g.bMm * s;
     final double th = g.tMm * s;
     final Rect rect = Rect.fromCenter(
-      center: Offset(sectionCx, h / 2),
+      center: Offset(sectionCx, topSpace + drawH / 2),
       width: bw,
       height: th,
     );
-    canvas.drawRect(rect, fill);
+    canvas.drawRect(rect, Paint()..color = t.surface);
     canvas.drawRect(rect, line);
 
-    // The steel the clause asks for: a band inside the tension face, at the
-    // cover the drawing prints. The band is the ratio's area, not bars.
-    final double cover = math.min(40, th * 0.08);
+    // The cover, drawn to scale and dimensioned inside the section: a cover
+    // that is drawn and not written is a cover the reader measures.
+    final double coverPx = math.min(g.coverMm * s, th * 0.2);
     final Rect band = Rect.fromLTRB(
       rect.left + 6,
-      rect.bottom - cover,
+      rect.bottom - coverPx,
       rect.right - 6,
-      rect.bottom - cover + math.max(4, th * 0.03),
+      rect.bottom - coverPx + math.max(3, th * 0.02),
     );
-    canvas.drawRect(
-      band,
-      Paint()..color = t.teal.withValues(alpha: 0.35),
-    );
+    canvas.drawRect(band, Paint()..color = t.teal.withValues(alpha: 0.35));
     canvas.drawRect(band, thin);
+    // The number sits above the band, not on it: a dimension written through
+    // the steel it measures is a number nobody reads.
+    _dimensionV(canvas, rect.left + 14, rect.bottom - coverPx, rect.bottom,
+        'c = ${g.coverMm.toStringAsFixed(0)}', thin,
+        labelDy: rect.bottom - coverPx - 13);
 
-    // b along the top, t down the right: dimension lines, so the numbers on the
-    // drawing are the numbers of the section and not a caption somewhere else.
-    _dimensionH(canvas, rect.left, rect.right, rect.top - 14,
+    // b along the top, t down the right.
+    _dimensionH(canvas, rect.left, rect.right, rect.top - 10,
         'b = ${g.bMm.toStringAsFixed(0)}', thin);
     _dimensionV(canvas, rect.right + 14, rect.top, rect.bottom,
         't = ${g.tMm.toStringAsFixed(0)}', thin);
 
-    // The tension face, named, because which face the steel goes on is the
-    // whole point of the section.
-    _text(
-      canvas,
-      _t('tension face', 'وش الشد'),
-      Offset(rect.left, rect.bottom + 4),
-      t.muted,
-      9,
-      align: TextAlign.left,
-    );
+    _text(canvas, _t('tension face', 'وش الشد'),
+        Offset(rect.left, rect.bottom + 8), t.muted, 9);
     _text(
       canvas,
       'As,min = ${g.minSteelAreaMm2.toStringAsFixed(0)} mm2 '
       '(${g.rhoMinPercent.toStringAsFixed(2)}%)',
-      Offset(rect.left, rect.bottom + 17),
+      Offset(rect.left, rect.bottom + 20),
       t.text,
       9,
-      align: TextAlign.left,
     );
 
-    // The stress diagram: a vertical axis of thickness, and the stress across
-    // it. The tension face is at the bottom on both columns.
-    final double dx0 = diagramCx - 6;
-    final double scaleX = (column / 2 - 26) / (g.scaleMax <= 0 ? 1 : g.scaleMax);
-    canvas.drawLine(Offset(dx0, rect.top), Offset(dx0, rect.bottom), thin);
+    // ---- The stress diagram, read from zero -------------------------------
+    //
+    // Horizontal is stress, vertical is the thickness with the tension face at
+    // the bottom, on the same band as the section so the two line up.
+    final double axisX = diagramCx - column / 4;
+    final double scale = (column / 2 - 40) / (g.scaleMax <= 0 ? 1 : g.scaleMax);
+    final double limitX = axisX + g.limitStress * scale;
 
-    // The limit: a vertical line the demand must not cross.
-    final double limitX = dx0 + g.limitStress * scaleX;
-    final Paint dash = Paint()
-      ..color = t.muted
-      ..strokeWidth = 0.9;
-    for (double y = rect.top; y < rect.bottom; y += 6) {
-      canvas.drawLine(Offset(limitX, y), Offset(limitX, math.min(y + 3, rect.bottom)), dash);
+    // The zero line, named at both ends: a stress diagram without its zero is a
+    // slope with no origin.
+    canvas.drawLine(
+        Offset(axisX, rect.top - 8), Offset(axisX, rect.bottom + 8), line);
+    _text(canvas, '0', Offset(axisX - 15, rect.top - 10), t.muted, 9);
+    _text(canvas, '0', Offset(axisX - 15, rect.bottom - 2), t.muted, 9);
+
+    // The limit: a line and a distance from zero, not a stray dash.
+    for (double y = rect.top - 8; y < rect.bottom + 8; y += 6) {
+      canvas.drawLine(Offset(limitX, y),
+          Offset(limitX, math.min(y + 3, rect.bottom + 8)), dash);
     }
+    _dimensionH(canvas, axisX, limitX, rect.bottom + 48,
+        'limit ${g.limitStress.toStringAsFixed(2)}', thin);
 
-    // The limit line, named: a line without its number is a line the reader
-    // has to guess at, and the guess is what the drawing exists to remove.
-    _text(
-      canvas,
-      'limit ${g.limitStress.toStringAsFixed(2)}',
-      Offset(limitX - 18, rect.top - 14),
-      t.muted,
-      8,
-      align: TextAlign.center,
-      width: 40,
-    );
-
-    // The demand across the thickness: axial plus the linear bending part, so
-    // the diagram is a straight line from one face to the other.
-    final Path demand = Path()
-      ..moveTo(dx0 + g.otherFiber * scaleX, rect.top)
-      ..lineTo(dx0 + g.tensionFiber * scaleX, rect.bottom);
-    canvas.drawPath(
-      demand,
+    // The demand across the thickness: the axial part plus the linear bending
+    // part, so it is a straight line from one face to the other.
+    final Offset topPoint = Offset(axisX + g.otherFiber * scale, rect.top);
+    final Offset bottomPoint =
+        Offset(axisX + g.tensionFiber * scale, rect.bottom);
+    canvas.drawLine(
+      topPoint,
+      bottomPoint,
       Paint()
         ..color = t.text
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
+        ..strokeWidth = 1.8,
     );
+    canvas.drawCircle(topPoint, 2.4, Paint()..color = t.text);
+    canvas.drawCircle(bottomPoint, 2.4, Paint()..color = t.text);
+
+    // Each end carries its own number, with its sign: the top of the line is
+    // compression and the bottom is tension, and a reader should not have to
+    // know which end of a section is which to read a stress.
+    _text(canvas, _signed(g.otherFiber),
+        Offset(topPoint.dx + 6, topPoint.dy - 4), t.text, 9);
+    _text(canvas, _signed(g.tensionFiber),
+        Offset(bottomPoint.dx + 6, bottomPoint.dy - 12), t.text, 9);
 
     _text(
       canvas,
-      '${g.tensionFiber.toStringAsFixed(2)} / ${g.limitStress.toStringAsFixed(2)} N/mm2',
-      Offset(dx0 + 4, rect.bottom + 4),
-      t.text,
-      9,
-      align: TextAlign.left,
-    );
-    _text(
-      canvas,
-      _t('f_ct of Eq [4-88]', 'f_ct من [4-88]'),
-      Offset(dx0 + 4, rect.bottom + 17),
+      _t('${(g.limitRatio * 100).toStringAsFixed(0)} % of the limit',
+          '${(g.limitRatio * 100).toStringAsFixed(0)}٪ من الحد'),
+      Offset(axisX - 15, rect.bottom + 8),
       t.muted,
       9,
-      align: TextAlign.left,
     );
+    _text(canvas, 'f_ct of Eq [4-88]', Offset(axisX - 15, rect.bottom + 20),
+        t.muted, 9);
   }
 
   void _dimensionH(
@@ -177,17 +179,24 @@ class WaterSectionPainter extends CustomPainter {
     canvas.drawLine(Offset(x1, y), Offset(x2, y), p);
     canvas.drawLine(Offset(x1, y - 4), Offset(x1, y + 4), p);
     canvas.drawLine(Offset(x2, y - 4), Offset(x2, y + 4), p);
-    _text(canvas, label, Offset((x1 + x2) / 2 - 22, y - 13), t.muted, 9,
-        align: TextAlign.center, width: 44);
+    final double mid = (x1 + x2) / 2;
+    _text(canvas, label, Offset(mid - 30, y - 13), t.muted, 9,
+        align: TextAlign.center, width: 60);
   }
 
   void _dimensionV(
-      Canvas canvas, double x, double y1, double y2, String label, Paint p) {
+    Canvas canvas,
+    double x,
+    double y1,
+    double y2,
+    String label,
+    Paint p, {
+    double? labelDy,
+  }) {
     canvas.drawLine(Offset(x, y1), Offset(x, y2), p);
     canvas.drawLine(Offset(x - 4, y1), Offset(x + 4, y1), p);
     canvas.drawLine(Offset(x - 4, y2), Offset(x + 4, y2), p);
-    _text(canvas, label, Offset(x + 4, (y1 + y2) / 2 - 6), t.muted, 9,
-        align: TextAlign.left);
+    _text(canvas, label, Offset(x + 5, labelDy ?? (y1 + y2) / 2 - 5), t.muted, 9);
   }
 
   void _text(
@@ -211,7 +220,7 @@ class WaterSectionPainter extends CustomPainter {
       ),
       textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       textAlign: align,
-    )..layout(maxWidth: width ?? 200);
+    )..layout(maxWidth: width ?? 220);
     tp.paint(canvas, at);
   }
 
@@ -219,6 +228,7 @@ class WaterSectionPainter extends CustomPainter {
   bool shouldRepaint(WaterSectionPainter old) =>
       old.g.bMm != g.bMm ||
       old.g.tMm != g.tMm ||
+      old.g.coverMm != g.coverMm ||
       old.g.axialStress != g.axialStress ||
       old.g.bendingStress != g.bendingStress ||
       old.g.limitStress != g.limitStress ||
