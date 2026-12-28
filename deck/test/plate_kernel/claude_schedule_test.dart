@@ -47,11 +47,11 @@ BBox frameBox(List<Object> ents) {
 
 void main() {
   test('the frame grows with the rows that are there', () {
-    final two = ScheduleTable(
+    final two = BarScheduleTable(
       rows: <BarRow>[row(1, 'straight'), row(2, 'straight')],
       title: 'BAR SCHEDULE',
     );
-    final five = ScheduleTable(
+    final five = BarScheduleTable(
       rows: <BarRow>[
         row(1, 'straight'),
         row(2, 'straight'),
@@ -88,11 +88,11 @@ void main() {
   });
 
   test('a column widens when its longest word widens', () {
-    final short = ScheduleTable(
+    final short = BarScheduleTable(
       rows: <BarRow>[row(1, 'straight')],
       title: 'BAR SCHEDULE',
     );
-    final long = ScheduleTable(
+    final long = BarScheduleTable(
       rows: <BarRow>[row(1, 'two cranks with hooks and a bend')],
       title: 'BAR SCHEDULE',
     );
@@ -102,7 +102,7 @@ void main() {
   });
 
   test('the mass is the steel the rows describe', () {
-    final table = ScheduleTable(
+    final table = BarScheduleTable(
       rows: <BarRow>[row(1, 'straight', cut: 4261, count: 14)],
       title: 'BAR SCHEDULE',
     );
@@ -111,7 +111,7 @@ void main() {
   });
 
   test('no word sits on another word, and none leaves the frame', () {
-    final table = ScheduleTable(
+    final table = BarScheduleTable(
       rows: <BarRow>[
         row(1, 'two cranks'),
         row(2, 'straight', cut: 1225),
