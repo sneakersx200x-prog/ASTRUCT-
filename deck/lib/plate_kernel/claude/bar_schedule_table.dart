@@ -39,12 +39,17 @@ class BarRow {
 
 /// A framed bar schedule in real millimetres.
 ///
+/// Named for what it is. The kernel has a general table too - a grid of
+/// words, and cells that can hold a drawing - and two classes called
+/// ScheduleTable in one library is a collision every file that wants both has
+/// to work around, and forgets to.
+///
 /// The optional title band sits above the frame; both lie inside
 /// [widthMm] by [heightMm]. The y axis points up, so the table grows towards
 
 /// negative y from its top-left corner.
-class ScheduleTable {
-  const ScheduleTable({
+class BarScheduleTable {
+  const BarScheduleTable({
     required this.rows,
     required this.title,
     this.rowHeightMm = 6,
