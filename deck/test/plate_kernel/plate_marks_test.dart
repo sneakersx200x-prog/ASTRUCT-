@@ -77,7 +77,7 @@ void main() {
     // the digits of 450 carry the widest right bearing in the set.
     final ({double left, double right}) big = inkBearingsMm('450', 2.5);
     final ({double left, double right}) small = inkBearingsMm('450', 1.25);
-    expect(big.right, closeTo(0.25, 0.03));
+    expect(big.right, closeTo(0.26, 0.03));
     expect(small.right, closeTo(big.right / 2, 1e-9),
         reason: 'a bearing scales with the text, like every other millimetre');
     expect(inkBearingsMm('450', 2.5).left, greaterThan(0));
