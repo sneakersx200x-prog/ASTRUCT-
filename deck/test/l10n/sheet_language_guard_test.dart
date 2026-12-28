@@ -174,10 +174,41 @@ bool _marked(String path, int line) {
   return false;
 }
 
+/// The labels that carry their Arabic beside them: `title: 'Cover and index'`
+/// with `titleAr: 'الغلاف والفهرس'` in the same record.
+///
+/// A pair is a translation, not a debt. The frame reads the Arabic one and
+/// prints it when the app is Arabic (`sheet_frame.dart` looks the title up with
+/// `arabicOf`), so marking these as "deliberately English" would write a false
+/// statement into the code: the label is translated, and the guard simply did
+/// not know the shape. A guard that reads one shape calls the others a defect;
+/// it has to learn the shapes the tree uses.
+Set<String> _pairedLabels(String path) {
+  final lines = File(path).readAsLinesSync();
+  final out = <String>{};
+  final label = RegExp(r"\b(title|name):\s*'([^'\\\n]+)'");
+  final twin = RegExp(r'[\u0600-\u06FF]');
+  for (var i = 0; i < lines.length; i++) {
+    final m = label.firstMatch(lines[i]);
+    if (m == null) continue;
+    // The twin sits in the same record: a few lines down, before the record
+    // closes. Twelve lines covers every PlateEntry in the tree.
+    for (var j = i + 1; j < lines.length && j <= i + 12; j++) {
+      if (lines[j].trimRight().endsWith('),')) break;
+      if (lines[j].contains('${m.group(1)}Ar:') && twin.hasMatch(lines[j])) {
+        out.add(m.group(2)!);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 void main() {
   test('no sheet label is English the dictionary cannot translate', () {
     final problems = <String>[];
     var marked = 0;
+    var pairedCount = 0;
     final perFile = <String, int>{};
     for (final dir in <String>['lib/dxf', 'lib/report']) {
       for (final e in Directory(dir).listSync(recursive: true)) {
@@ -186,7 +217,12 @@ void main() {
         // The report's own dictionary: its literals are the English keys the
         // Arabic is looked up by, which is the one file where English is right.
         if (path.endsWith('doc_l10n.dart')) continue;
+        final paired = _pairedLabels(path);
         for (final lit in _untranslated(path)) {
+          if (paired.contains(lit.text)) {
+            pairedCount++;
+            continue;
+          }
           if (_marked(path, lit.line)) {
             marked++;
             continue;
@@ -202,7 +238,8 @@ void main() {
     // Printed, not asserted: how many labels were chosen to stay English, and
     // how much debt is left, is what a reader needs to decide whether to pay it.
     // ignore: avoid_print
-    print('sheet language: $marked marked deliberately English; '
+    print('sheet language: $pairedCount carried their Arabic beside them; '
+        '$marked marked deliberately English; '
         '${perFile.values.fold<int>(0, (a, b) => a + b)} in debt against '
         '${_debt.values.fold<int>(0, (a, b) => a + b)} allowed');
     expect(
