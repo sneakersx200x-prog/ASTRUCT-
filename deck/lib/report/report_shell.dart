@@ -828,10 +828,11 @@ class ReportShell {
                 // The sentence is translated before the bar's own numbers are
                 // appended: the dictionary holds "sagging, from M", not that
                 // sentence with a diameter and a weight stuck on its end.
-                '${docTr(lang, source)} · Ø${diaMm.round()} · '
-                    '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
+                docTr(lang, source),
                 tag,
                 sourceKind: sourceKind,
+                latinAfter: 'Ø${diaMm.round()} · '
+                    '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
               ),
             ),
           ],
@@ -880,6 +881,11 @@ class ReportShell {
     /// reader has to take on trust, so the default is the honest one: not
     /// established, printed as a dash.
     SourceKind sourceKind = SourceKind.engine,
+    /// A Latin run that follows the citation, set in its own direction. A
+    /// string that mixes Arabic and Latin is not one line: the writer reorders
+    /// the Latin run inside it, and the bar's Ø printed at the end of the row
+    /// ("16 · 1.578 kg/mØ").
+    String latinAfter = '',
   }) {
     final arabic = DocLang.isArabic(lang);
     final String sourceCell = Citation(
@@ -926,11 +932,28 @@ class ReportShell {
       ),
       pw.Expanded(
         flex: 5,
-        child: _t(
-          lang,
-          _s(lang, _cap(sourceCell)),
-          _style(f, lang, 7.2, color: muted),
-          align: arabic ? pw.TextAlign.right : null,
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: <pw.Widget>[
+            pw.Flexible(
+              child: _t(
+                lang,
+                _s(lang, _cap(sourceCell)),
+                _style(f, lang, 7.2, color: muted),
+                align: arabic ? pw.TextAlign.right : null,
+              ),
+            ),
+            if (latinAfter.isNotEmpty) ...<pw.Widget>[
+              pw.SizedBox(width: 4),
+              // Its own box and its own direction: the bar's call is Latin, and
+              // a Latin run inside an Arabic line is reordered to the end.
+              pw.Text(
+                latinAfter,
+                style: f.t(7.2, color: muted),
+                textDirection: pw.TextDirection.ltr,
+              ),
+            ],
+          ],
         ),
       ),
       if (tag.isNotEmpty)
