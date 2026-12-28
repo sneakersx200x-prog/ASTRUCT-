@@ -53,12 +53,33 @@ void main() {
         '(${(first.deadKN! / first.reactionKN * 100).toStringAsFixed(1)}%)');
   });
 
+  test('the base dead load is the per-storey one times the storeys', () {
+    final BuildingModel m = _model();
+    final ColumnsDesign d = modelColumnDesign(m, _config);
+    expect(d.locations, isNotEmpty);
+    var checked = 0;
+    for (var i = 0; i < d.locations.length && i < m.columns.length; i++) {
+      final ColumnLocation l = d.locations[i];
+      final int storeys = l.floors ?? _config.nFloors!;
+      expect(l.baseDeadKN, isNotNull, reason: 'C${l.id}: no base dead load');
+      expect(l.baseDeadKN!, closeTo(l.deadKN! * storeys, 1e-9),
+          reason: 'C${l.id}: base ${l.baseDeadKN} against ${l.deadKN} x $storeys');
+      checked++;
+    }
+    // ignore: avoid_print
+    print('base dead checked on $checked columns, C1 base '
+        '${d.locations.first.baseDeadKN!.toStringAsFixed(1)} kN over '
+        '${d.locations.first.floors ?? _config.nFloors} storeys');
+    expect(checked, greaterThan(0));
+  });
+
   test('the workbook reference holds no split, and says so', () {
     final ColumnsDesign w = workbookReferenceDesign(const ColumnsConfig());
     expect(w.locations, isNotEmpty);
     for (final ColumnLocation l in w.locations) {
       expect(l.deadKN, isNull,
           reason: 'the sheet holds one reaction, not a dead part of it');
+      expect(l.baseDeadKN, isNull);
     }
   });
 }
