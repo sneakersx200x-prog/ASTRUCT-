@@ -236,6 +236,30 @@ void main() {
     }
   }
 
+  // The beam plan: the grid, the columns and every beam line with its mark.
+  final List<String> beamPlanRefusals = <String>[];
+  final GeneralPlanInput? beamPlan = generalPlanFromModel(
+    plannedReferenceBuilding(project),
+    title: 'BEAM PLAN',
+    refusals: beamPlanRefusals,
+  );
+  for (final String r in beamPlanRefusals) {
+    print('   refused: $r');
+  }
+  if (beamPlan != null) {
+    final BridgeResult built = bridge.generalPlanSheet(
+      plan: beamPlan,
+      sheetNo: 'S-07',
+      title: 'BEAM PLAN',
+    );
+    if (!built.ok) {
+      print('S-07: the bridge refused the building: ${built.message}');
+    } else {
+      report('S-07 BEAM PLAN', built.plates.first.viewsAt,
+          note: '${beamPlan.beams.length} beams, the building');
+    }
+  }
+
   // The columns the design reached, on the building's own model.
   final List<String> columnRefusals = <String>[];
   final List<ColumnRow> columnRows =

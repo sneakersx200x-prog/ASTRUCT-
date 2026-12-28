@@ -163,7 +163,9 @@ class PlateRegister {
       number: 'S-07',
       title: 'Beam plan',
       titleAr: 'بلان الكمرات',
-      state: PlateState.todo,
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-08',

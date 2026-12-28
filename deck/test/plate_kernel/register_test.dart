@@ -51,14 +51,14 @@ void main() {
     // to come, while a generator draws it, lies to the reader who opens it.
     for (final String n in <String>[
       'S-05', 'S-06', 'S-08', 'S-08b', 'S-08c', 'S-08d', 'S-09', 'S-10',
-      'S-12', 'S-03a', 'S-03a-c',
+      'S-12', 'S-03a', 'S-03a-c', 'S-07',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.built,
           reason: '$n has a generator in this kernel');
     }
     // And the ones nothing draws are not marked built.
     for (final String n in <String>[
-      'S-00', 'S-01', 'S-02', 'S-03b', 'S-07', 'S-11',
+      'S-00', 'S-01', 'S-02', 'S-03b', 'S-11',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.todo,
           reason: '$n has no generator');
@@ -159,10 +159,10 @@ void main() {
     // S-10 is the stair plate: the kernel draws it, and the register said todo
     // until a rendered sheet proved otherwise.
     expect(PlateRegister.byNumber('S-10')!.state, PlateState.built);
-    // S-07 waits on a beam plan; nothing draws it yet, so a reader should
-    // expect it later.
-    expect(PlateRegister.refusalFor('S-07'), contains('S-07'));
-    expect(PlateRegister.refusalFor('S-07'), contains('no content yet'));
+    // S-07 is the beam plan: the general plan draws it from the model's own
+    // grid and beam lines, so the register no longer refuses it.
+    expect(PlateRegister.refusalFor('S-07'), isNull);
+    expect(PlateRegister.byNumber('S-07')!.state, PlateState.built);
     // S-04 will not come at all on this building, and says so in other words:
     // a plate nobody is going to draw is not a plate someone is waiting for.
     expect(PlateRegister.refusalFor('S-04'), contains('does not apply'));
