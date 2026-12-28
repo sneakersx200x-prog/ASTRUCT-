@@ -586,6 +586,19 @@ BeamLineDesign? designBeamLineWithLoads(
         (model.beamWidthM) *
         ((depthMm - model.slabThicknessM * 1000) / 1000);
   }
+  // One load is reported for the line and one is handed to the column engine,
+  // so it has to be the span that governs it. `.first` gave the first span's
+  // share: a line whose first span carries 18.58 and whose third carries 40.005
+  // was printed, and carried into the columns, at 18.58. The shear is read at
+  // the same span, because the reaction factor is a ratio of one span's two
+  // loads and mixing two spans would make it a ratio of nothing.
+  var governing = 0;
+  for (var i = 1; i < slab.momentKNm.length; i++) {
+    if (slab.momentKNm[i] > slab.momentKNm[governing]) governing = i;
+  }
+  final governingMoment = slab.momentKNm[governing];
+  final governingShear = slab.shearKNm[governing];
+
   return BeamLineDesign(
     design: d,
     result: r,
@@ -602,12 +615,12 @@ BeamLineDesign? designBeamLineWithLoads(
     cantileverWidthM:
         slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
     cantileverApproximate: slab.cantileverApproximate,
-    designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
-    frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
-    slabLoadKNm: slab.momentKNm.first,
+    designLoadKNm: governingMoment + model.deadFactor * (wall + self),
+    frameLoadKNm: governingShear + model.deadFactor * (wall + self),
+    slabLoadKNm: governingMoment,
     wallKNm: wall,
     selfWeightKNm: self,
-    shearLoadKNm: slab.shearKNm.first,
+    shearLoadKNm: governingShear,
     combinationId: combinationId,
   );
 }
