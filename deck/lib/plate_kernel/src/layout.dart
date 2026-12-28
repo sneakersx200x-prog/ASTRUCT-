@@ -247,8 +247,13 @@ class LayoutEngine {
     required Paper paper,
     required TitleBlock block,
     List<String> notes = const <String>[],
+
+    /// Builds the views at a scale the engine is trying, so a generator can
+    /// size its text in printed millimetres instead of guessing the scale it
+    /// will be drawn at. Without it the views are taken as they came.
+    List<PlateView> Function(double scaleDenominator)? viewsAt,
   }) {
-    if (views.isEmpty) {
+    if (views.isEmpty && viewsAt == null) {
       return const LayoutResult(
         sheets: <SheetLayout>[],
         refusals: <String>['The plate has no views'],
@@ -275,7 +280,14 @@ class LayoutEngine {
               math.max(paper.titleBlockHeightMm, block.requiredHeightMm),
         );
         for (final d in SheetScale.denominators) {
-          final sheet = _tryPlace(views, p.drawingBox, d, p, block, notes);
+          final sheet = _tryPlace(
+            viewsAt == null ? views : viewsAt(d),
+            p.drawingBox,
+            d,
+            p,
+            block,
+            notes,
+          );
           if (sheet == null) continue;
           // Every scale that holds the set is measured: the first one that
           // fits can leave most of the sheet white, and the sheet the reader
