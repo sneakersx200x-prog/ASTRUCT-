@@ -796,23 +796,27 @@ class PlateBridge {
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
-    final List<PlateEntry> drawn = PlateRegister.plates
-        .where((PlateEntry p) => p.state == PlateState.built)
-        .toList();
-    if (drawn.isEmpty) {
-      return BridgeResult(refusals: <String>[
-        language == PlateLanguage.arabic
-            ? 'مفيش لوحة مرسومة، فمفيش فهرس'
-            : 'No plate is drawn, so there is no index',
-      ]);
-    }
+    // The index is the set's list, not the list of what is finished: a reader
+    // who counts fourteen sheets on the cover and finds twelve in the pack
+    // cannot tell which two are missing. Every plate of the register is on it,
+    // and the state says whether it is in this issue, still to come, or not
+    // applicable to this building.
+    final List<PlateEntry> all = PlateRegister.plates;
+    final String toCome =
+        language == PlateLanguage.arabic ? 'لسه' : 'TO COME';
+    final String notApplicable = language == PlateLanguage.arabic ? 'لا ينطبق' : 'N/A';
     final List<List<String>> rows = <List<String>>[
-      for (final PlateEntry p in drawn)
+      for (final PlateEntry p in all)
         <String>[
           p.number,
           language == PlateLanguage.arabic ? p.titleAr : p.title,
-          p.measuredPaper,
-          p.measuredScale,
+          p.state == PlateState.built ? p.measuredPaper : '',
+          p.state == PlateState.built ? p.measuredScale : '',
+          switch (p.state) {
+            PlateState.built || PlateState.partial => '',
+            PlateState.todo => toCome,
+            PlateState.notApplicable => notApplicable,
+          },
         ],
     ];
     // The table is rebuilt at every scale the composer offers, so its words
@@ -831,9 +835,15 @@ class PlateBridge {
                 language == PlateLanguage.arabic ? 'المقاس' : 'SIZE', 18),
             ScheduleColumn(
                 language == PlateLanguage.arabic ? 'المقياس' : 'SCALE', 26),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'الحالة' : 'STATE', 24),
           ],
           rows: rows,
           scaleDenominator: d,
+          // Eighteen plates and their states on one cover: the rows are set
+          // tighter than a schedule's so the index holds its sheet, and the
+          // words are still 2.5 mm.
+          rowHeightMm: 6,
         ).view();
     return BridgeResult(
       plates: <BridgePlate>[
