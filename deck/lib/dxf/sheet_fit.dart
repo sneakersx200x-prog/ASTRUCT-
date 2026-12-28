@@ -115,6 +115,15 @@ PaperScale? largestScaleThatFits(
   return null;
 }
 
+/// The floor a text prints at, in paper millimetres.
+///
+/// It is the one constraint the page and the scale are chosen by together: the
+/// smallest word on the sheet has to be legible on the paper it is printed on,
+/// and everything else - how much white is left, which standard size is nearest
+/// - follows it. Two millimetres is a note read at arm's length on a site; a
+/// word under it is a word a man asks somebody else to read for him.
+const double kMinTextMm = 2.0;
+
 /// A page, the scale the drawing prints at on it, and the length of the drawing
 /// that scale gives.
 class SheetFit {
@@ -123,6 +132,8 @@ class SheetFit {
     required this.frame,
     required this.scale,
     required this.cell,
+    this.inkMm = 0,
+    this.enlargedForInk = false,
   });
 
   final SheetSize page;
@@ -131,6 +142,12 @@ class SheetFit {
 
   /// The drawing's own size on the paper at [scale].
   final SheetSize cell;
+
+  /// How tall the smallest text on the plate prints at [scale], in paper
+  /// millimetres, and whether the page had to grow past the standard sizes to
+  /// keep that above the floor.
+  final double inkMm;
+  final bool enlargedForInk;
 
   double get drawnMm => cell.longSide;
   bool get isLandscape => page.widthMm > page.heightMm;
@@ -249,3 +266,98 @@ SheetFit choosePaper(
 /// hundredths of a point of paper is not a drawing, and a writer that lowers
 /// this floor to make a page fit has moved the fault into the paper.
 const double kMinDrawingHeightPt = 150;
+
+/// The page and the scale chosen by one constraint: the smallest text on the
+/// plate prints at least [minTextMm] tall.
+///
+/// The ladder is walked from the finest step to the coarsest, because a finer
+/// scale prints the ink larger, and the first step whose drawing a standard page
+/// carries is the answer - the page being the smallest standard size that
+/// carries it. The walk stops as soon as a step's ink falls under the floor,
+/// since every coarser step prints it smaller still.
+///
+/// When no standard page carries any step that clears the floor, the page grows
+/// to what the drawing needs at the coarsest step that does clear it. If a
+/// coarser step would have fitted a standard page, the growth is the ink's doing
+/// and [SheetFit.enlargedForInk] says so: the plate is bigger than a standard
+/// sheet because its words had to stay legible, and the plate's report says it
+/// in those words rather than leaving a reader to wonder why the sheet is odd.
+///
+/// [smallestTextUnits] is the smallest text on the plate in model units, which
+/// is what prints as ink: a text authored at 200 units on a plate at 1:50 prints
+/// at 4 mm, and the same text at 1:100 prints at 2 mm.
+SheetFit choosePageForInk(
+  SheetSize Function(PaperScale scale) contentAt, {
+  required double smallestTextUnits,
+  double minTextMm = kMinTextMm,
+  double marginMm = 10,
+  double titleBlockMm = 0,
+  double gapMm = 5,
+  List<SheetSize> pages = kSheetPages,
+  List<PaperScale> ladder = kSheetScaleLadder,
+}) {
+  double inkAt(PaperScale s) => smallestTextUnits * s.paperPerModel;
+
+  // The coarsest step that still clears the floor: past it the ink is too small,
+  // and every step beyond it is too.
+  var lastClearing = -1;
+  for (var i = 0; i < ladder.length; i++) {
+    if (inkAt(ladder[i]) < minTextMm - 1e-9) break;
+    lastClearing = i;
+  }
+  if (lastClearing < 0) lastClearing = 0;
+
+  // A step whose drawing a standard page carries, finest first.
+  for (var i = 0; i <= lastClearing; i++) {
+    final PaperScale scale = ladder[i];
+    final SheetSize cell = contentAt(scale);
+    for (final SheetSize page in pages) {
+      final SheetSize frame = sheetFrame(page,
+          marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
+      if (cell.widthMm <= frame.widthMm + 1e-6 &&
+          cell.heightMm <= frame.heightMm + 1e-6) {
+        return SheetFit(
+          page: page,
+          frame: frame,
+          scale: scale,
+          cell: cell,
+          inkMm: inkAt(scale),
+        );
+      }
+    }
+  }
+
+  // Nothing standard carries a step that clears the floor. Would a coarser step
+  // - one whose ink is under it - have fitted a page? Then the page grows
+  // because of the ink, and the plate has to say so.
+  var coarserFits = false;
+  for (var i = lastClearing + 1; i < ladder.length; i++) {
+    final SheetSize cell = contentAt(ladder[i]);
+    for (final SheetSize page in pages) {
+      final SheetSize frame = sheetFrame(page,
+          marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm);
+      if (cell.widthMm <= frame.widthMm + 1e-6 &&
+          cell.heightMm <= frame.heightMm + 1e-6) {
+        coarserFits = true;
+        break;
+      }
+    }
+    if (coarserFits) break;
+  }
+
+  final PaperScale scale = ladder[lastClearing];
+  final SheetSize cell = contentAt(scale);
+  final SheetSize grown = SheetSize(
+    (cell.widthMm + 2 * marginMm).ceilToDouble(),
+    (cell.heightMm + 2 * marginMm + titleBlockMm + gapMm).ceilToDouble(),
+  );
+  return SheetFit(
+    page: grown,
+    frame: sheetFrame(grown,
+        marginMm: marginMm, titleBlockMm: titleBlockMm, gapMm: gapMm),
+    scale: scale,
+    cell: cell,
+    inkMm: inkAt(scale),
+    enlargedForInk: coarserFits,
+  );
+}
