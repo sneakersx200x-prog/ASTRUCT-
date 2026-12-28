@@ -55,3 +55,29 @@
 ## ١٥) سطر الحالة بيسمّي العنصر واللي ناقص فيه
 «التصميم عدّى · التفصيل ناقص: طول حديد منتصف البحر» سطر المهندس بيتصرف عليه. `FAIL` مش سطر.
 **الحالة:** تقرير الفلات سلاب.
+
+## A right-anchored label sits 0.3 mm short of its ink
+
+`SheetLabelAlign.centreRight` holds the label's **box** on the anchor point, not
+its ink: the box's right edge is the point, and the glyph's right side bearing
+inside it means the ink ends 0.30 mm before the point for digits, 0.11 mm for
+`قطاع`, 0.14 mm for `mm`, 0.22 mm for a long Arabic word.
+
+That is a label offset, not a dimension error. On an A2 sheet at 1:25 it is
+7.5 mm on the ground, on a rebar schedule rather than a span. The fault it
+replaced was the word shifting by its **whole width** (about 20 mm) for want of
+a right anchor; 0.3 mm is the remainder, and it is written down here rather than
+chased.
+
+Why not the ink: `getBoxesForSelection` with `boxHeightStyle` and
+`boxWidthStyle` both `tight` returns the **layout box** - for `450` in Manrope
+at 2.5 mm its right edge is the advance to the last bit (4.4426 mm against an
+advance of 4.4426 mm), so the bearing it reports is 0.00 for every word. The
+only ink measurement we have is a raster table (`lib/painters/sheet_ink_bearings.dart`,
+per mille of the em, 300 dpi), and its Arabic right bearing reads 0.195 mm for
+`قطاع` where the 600 dpi raster measured 0.11: the table takes the last rune of
+the shaped word as the right-hand glyph, which is the correct end for Latin and
+the wrong end for a word that runs right to left.
+
+So: two approximations, 0.3 mm apart, and neither is exact. The box anchor is
+the one in the tree.
