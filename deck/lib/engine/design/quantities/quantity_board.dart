@@ -19,6 +19,7 @@ import '../foundation/tie_beam_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
 import 'concrete_quantities.dart';
+import 'member_inventory.dart';
 
 /// One line of the bill.
 class QuantityLine {
@@ -30,6 +31,7 @@ class QuantityLine {
     required this.source,
     this.missing,
     this.isTotal = false,
+    this.isComparison = false,
   });
 
   /// A stable key for the line, so a test or a screen can name it.
@@ -54,6 +56,16 @@ class QuantityLine {
   /// True on the one line a section adds up to.
   final bool isTotal;
 
+  /// True on a line printed beside a quantity and not part of it: the same
+  /// design weighed the way the workbook weighs it. A comparison that joined
+  /// the total would double the bill, so it is marked and never counted.
+  ///
+  /// deck-main's own sections set no such line today - the workbook's second
+  /// measure of a member is engine work that has not landed here - so this
+  /// reads false on every line the current engine produces, and a section's
+  /// comparison list is empty rather than wrong.
+  final bool isComparison;
+
   bool get measured => amount != null;
 
   /// What joins the total. A member that was not designed adds nothing.
@@ -74,9 +86,17 @@ class QuantitySection {
   final String unit;
   final List<QuantityLine> lines;
 
-  /// The parts, in the order the page prints them.
+  /// The parts, in the order the page prints them: the quantities, not the
+  /// total and not the comparison lines beside them.
   List<QuantityLine> get parts =>
-      lines.where((l) => !l.isTotal).toList(growable: false);
+      lines.where((l) => !l.isTotal && !l.isComparison).toList(growable: false);
+
+  /// The comparison lines: the same design by the workbook's own formula.
+  ///
+  /// Empty on every section deck-main's engine builds today, and printed as an
+  /// empty block rather than as a second number for the member.
+  List<QuantityLine> get comparisons =>
+      lines.where((l) => l.isComparison).toList(growable: false);
 
   /// The total line.
   QuantityLine? get totalLine {
@@ -107,6 +127,13 @@ class QuantityBoard {
 
   /// How many storeys the one-storey figures were multiplied by.
   final int storeys;
+
+  /// What the building has, and what the model has of it: the members that are
+  /// counted, the ones that are short, and the ones the model cannot represent.
+  ///
+  /// Read from the concrete measure this board already holds, so it is the same
+  /// list the concrete section is the sum of.
+  MemberInventory get inventory => memberInventoryOf(concrete);
 
   /// The concrete total, m3: the sum of the parts of the concrete section.
   ///

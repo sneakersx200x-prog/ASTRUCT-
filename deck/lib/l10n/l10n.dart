@@ -5102,6 +5102,66 @@ const Map<String, String> _ar = {
   // The footing kern: the engine returns the English key, the dictionary holds
   // the Arabic. 6-7-2-1, p.6-69.
   'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'القاعدة فصلت عن التربة: اللامركزية خارج النواة (6 ex/B + 6 ey/L > 1)، فجزء من القاعدة بيشيل من غير تربة. البند 6-7-2-1 ص.6-69 بيفترض توزيع ضغط خطي على القاعدة كلها، والطبعة 2025 مفيهاش حكم للحالة دي، فمفيش ضغط بيتطبع هنا بدل رقم التربة مش قادرة تستحمله.',
+  // The results board (the 'boq' page): the six cards, the ten families,
+  // the bill's own table and its steel lines, ported onto this engine.
+  'Neck columns': 'ميدات',
+  'Concrete, member by member': 'الخرسانة، عضواً عضوًا',
+  'Volume m³': 'الحجم م³',
+  'Checks': 'الفحوصات',
+  'Results board': 'لوحة النتائج',
+  'no project is open': 'مفيش مشروع مفتوح',
+  'the bill has no member: nothing in the model is designed yet':
+      'الحصر ملهوش عضو: مفيش حاجة في الموديل متصممة لسه',
+  '{0} floors': '{0} أدوار',
+  'the project has no grid yet: no spans are entered':
+      'المشروع لسه من غير شبكة: مفيش بحور مدخلة',
+  'Preliminary-design tool. Not an execution approval.':
+      'أداة تصميم أولي، وليست موافقة تنفيذ.',
+  '+ members not measured': '+ عناصر مش محسوبة',
+  'not verified': 'مش متحقق',
+  'the grades are not entered: {0}': 'الرتب مش مدخلة: {0}',
+  'saved {0}': 'آخر حفظ {0}',
+  'the concrete grade': 'رتبة الخرسانة',
+  'the steel grade': 'رتبة الحديد',
+  'no member has been designed yet': 'مفيش عنصر متصمم لسه',
+  'the project has not entered {0}': 'المشروع مدخلش {0}',
+  'the takeoff has not run': 'الحصر لسه مجراش',
+  '{0} m³ per built m²': '{0} م³ لكل م² مبني',
+  '{0} kg per m³': '{0} كجم/م³',
+  'concrete {0} · mortars {1} · fill {2}': 'خرسانة {0} · مونة {1} · ردم {2}',
+  'pcs': 'طوبة',
+  'external {0} · partitions {1}': 'حوائط خارجية {0} · قواطيع {1}',
+  'no column has been designed': 'مفيش عمود متصمم',
+  'sections {0}': 'المقاطع {0}',
+  'the aggregate calculation is in the engine and its inputs are in the project; its result does not reach the bill yet':
+      'حساب الركام موجود في المحرك ومدخلاته في المشروع، ومخرجاته مش واصلة للحصر لسه',
+  'the seismic page: no zone, soil or ductility level is entered':
+      'صفحة الزلازل: مفيش منطقة ولا نوع تربة ولا مستوى مطاولة — التلاتة مش مدخلين',
+  'Frame joints': 'وصلات الإطار',
+  'the ductility level and the joint capacities the column design does not hand out':
+      'مستوى المطاولة وقدرات الوصلة: تصميم الأعمدة مش بيطلّعهم',
+  'no stair is on the plan': 'مفيش سلم على المسقط',
+  'the pile cap inputs: no cap is entered': 'مدخلات القاعدة الخازوقية: مفيش قاعدة مدخلة',
+  'Clear spacing': 'التباعد الصافي بين الأسياخ',
+  'the bars per row in each section: the schedule prints the bars as text, not a row-by-row arrangement':
+      'ترتيب الأسياخ في الصفوف: جدول الحديد بيطبع الأسياخ كنص، مش صفوف بأعداد',
+  'Column dimensions': 'أبعاد الأعمدة',
+  'Deflections': 'الانحرافات',
+  'the after-finishes deflection row is stated (Eqs 4-78, 4-79) and left open in the sheet, so no number is claimed':
+      'صف الانحراف بعد التشطيبات مذكور في الشيت (المعادلتين ٤-٧٨ و٤-٧٩) ومتساب مفتوح، فمفيش رقم بيتقال',
+  'Ribbed spans': 'البلاطات المضلعة',
+  'the ribbed-span check is in the engine; its result does not reach the bill yet':
+      'فحص البلاطات المضلعة موجود في المحرك، ونتيجته مش واصلة للحصر لسه',
+  'the seismic page: the overturning and sliding factors are not entered':
+      'صفحة الزلازل: معاملات الانقلاب والزحف مش مدخلة',
+  'not represented in the model': 'غير ممثَّل في الموديل',
+  'Item': 'البند',
+  'Length / area': 'الطول / المساحة',
+  'Volume m3': 'الحجم م3',
+  'Weight kg': 'الوزن كجم',
+  'not wired': 'مش موصول',
+  'no quantity': 'مفيش كمية',
+  "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
