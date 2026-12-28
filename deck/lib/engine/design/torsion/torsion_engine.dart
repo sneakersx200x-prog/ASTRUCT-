@@ -561,11 +561,19 @@ TorsionDesign designTorsion(TorsionInputs i) {
     ),
   );
 
-  final threshold = 0.06 * sqFc;
+  // The neglect threshold of table (4-5), and not a ceiling on anything. It is
+  // the same number table (4-4) prints in its q_umax column - 0.22 to 0.38 over
+  // f_cu 20 to 60, which is 0.06 sqrt(f_cu/gamma_c) and not a crushing limit at
+  // all: 0.22 against the 2.56 that 0.70 sqrt gives the same concrete is eleven
+  // times short. Reading that column as q_umax refuses sound sections, so the
+  // two names are kept apart here by name: q_umax is 0.70 sqrt capped at 4.4
+  // (table (4-3), Eq. 4-27) and lives in its own quantity; this is the switch
+  // between ignoring the torsion and designing for it.
+  final torsionNeglectThreshold = 0.06 * sqFc;
   q.add(
     TorsionQuantity(
       'q_t,ignore',
-      threshold,
+      torsionNeglectThreshold,
       'N/mm2',
       const TorsionSource.clause(
         'cl 4-2-3-3, table (4-5)',
@@ -593,7 +601,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
 
   // Torsion at which the section cracks: the same stress limit, expressed as a
   // moment. This is the value compatibility torsion may be reduced to.
-  final crackingKNm = threshold * 2 * 0.85 * aoh * te / 1e6;
+  final crackingKNm = torsionNeglectThreshold * 2 * 0.85 * aoh * te / 1e6;
   q.add(
     TorsionQuantity(
       'T_cr',
@@ -649,15 +657,15 @@ TorsionDesign designTorsion(TorsionInputs i) {
   // Strictly below the limit: at the limit itself the section is designed, and
   // that is exactly where compatibility torsion lands when it is reduced to
   // T_cr.
-  if (applied <= 0 || qtu < threshold - 1e-9) {
+  if (applied <= 0 || qtu < torsionNeglectThreshold - 1e-9) {
     final qtuApplied = applied * 1e6 / (2 * 0.85 * aoh * te);
     return TorsionDesign(
       verdict: type == TorsionType.compatibility ? 'PASS' : 'PASS',
       reason: type == TorsionType.compatibility
           ? 'compatibility torsion reduced to ${applied.toStringAsFixed(2)} kN.m '
                 '(q_tu = ${qtuApplied.toStringAsFixed(3)} N/mm2) is below the '
-                '${threshold.toStringAsFixed(3)} N/mm2 limit, so no torsion steel is required'
-          : 'q_tu = ${qtu.toStringAsFixed(3)} N/mm2 is below the ${threshold.toStringAsFixed(3)} N/mm2 limit, '
+                '${torsionNeglectThreshold.toStringAsFixed(3)} N/mm2 limit, so no torsion steel is required'
+          : 'q_tu = ${qtu.toStringAsFixed(3)} N/mm2 is below the ${torsionNeglectThreshold.toStringAsFixed(3)} N/mm2 limit, '
                 'so no torsion steel is required',
       quantities: q,
       refused: false,
