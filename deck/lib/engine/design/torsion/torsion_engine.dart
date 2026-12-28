@@ -531,7 +531,14 @@ TorsionDesign designTorsion(TorsionInputs i) {
     ),
   );
 
-  final qcuTorsion = math.min(i.shearConcreteMpa / 2, 0.12 * sqFc);
+  // Table (4-5), its row «q_u <= q_cu»: the concrete's shear stress enters the
+  // torsion check exactly as the beam's shear design computed it, with nothing
+  // on it. The halving that stood here cited Eq.[4-30]; six pages of 4-2-3 were
+  // read and the table prints q_cu undivided, which its own row could not do if
+  // the clause halved it. The MIN with 0.12 sqrt(f_cu/gamma_c) was dead besides:
+  // q_cu is at most 0.16 sqrt, so the MIN never picked the 0.12 branch and the
+  // line was a halving wearing a clause it did not belong to.
+  final qcuTorsion = i.shearConcreteMpa;
   q.add(
     TorsionQuantity(
       'q_cu (torsion)',
@@ -541,12 +548,16 @@ TorsionDesign designTorsion(TorsionInputs i) {
           ? const TorsionSource.clause(
               'Eq. 4-29',
               page: '4-19',
-              note: 'hollow sections use the uncracked 0.16 sqrt; the workbook marks this reading REVIEW',
+              note: 'hollow sections read the uncracked 0.16 sqrt; the workbook marks this reading REVIEW',
             )
-          : const TorsionSource.clause('Eq. 4-30', page: '4-21'),
+          : const TorsionSource.clause(
+              'table (4-5)',
+              page: '4-45',
+              note: 'the row «q_u <= q_cu» prints q_cu undivided',
+            ),
       note: i.isHollow
-          ? '0.16 sqrt(fcu/gamma_c)'
-          : 'MIN(q_cu/2, 0.12 sqrt(fcu/gamma_c))',
+          ? 'q_cu from the shear design (Eq. 4-29 reads the uncracked 0.16 sqrt — REVIEW)'
+          : 'q_cu from the shear design, no factor on it',
     ),
   );
 
