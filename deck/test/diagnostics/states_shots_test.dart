@@ -102,6 +102,14 @@ void main() {
   }
 
   Future<void> shoot(WidgetTester tester, String path) async {
+    // The pictures are written to the folder the phone screenshots live in. CI
+    // has no such folder and is not the place these are looked at, so the test
+    // says it did not run there instead of failing a build for a missing path.
+    final Directory out = Directory(File(path).parent.path);
+    if (!out.existsSync()) {
+      markTestSkipped('no ${out.path} on this machine');
+      return;
+    }
     await tester.runAsync(() async {
       final RenderRepaintBoundary boundary =
           tester.renderObject<RenderRepaintBoundary>(find.byKey(shot));
