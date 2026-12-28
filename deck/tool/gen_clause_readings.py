@@ -52,6 +52,9 @@ def tsv_rows(path):
             note = c[6].strip() if len(c) > 6 else ''
             m = re.search(r'بيطبع\s*[«"]?([0-9\u0660-\u0669]+(?:-[0-9\u0660-\u0669]+)*(?:-[أ-ي])?)', note)
             printed = m.group(1) if m else '—'
+            ar = c[9].strip() if len(c) > 9 else ''
+            if ar and ar != '؟':
+                printed = (printed + ' / ' + ar) if printed != '—' else ar
             out.append('| %s | ص.%s | %s | %s | %s | contents-ch6.tsv |'
                        % (clause, page, printed, title or '—', src))
     return out
