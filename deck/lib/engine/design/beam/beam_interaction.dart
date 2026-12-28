@@ -27,6 +27,7 @@
 import 'dart:math' as math;
 
 import './beam_design.dart';
+import '../../input/tools/k_limits.dart';
 
 /// The moment a rectangular section carries against the steel in it.
 class BeamFlexureCurve {
@@ -80,7 +81,7 @@ class BeamFlexureCurve {
   /// the section has a flange, the web width otherwise. The engine's `bf`.
   final double flangeWidthMm;
 
-  double get fcd => 0.67 * fcu / 1.5;
+  double get fcd => fcdOf(fcu);
   double get fyd => fy / 1.15;
 
   /// The neutral axis at a steel area, from As fyd = fcd b x.

@@ -29,6 +29,7 @@ import 'dart:math' as math;
 import '../../input/tools/development_length.dart';
 import './slab_engine.dart';
 import '../../input/tools/slab_ribbed_two_way_tables.dart';
+import '../../input/tools/k_limits.dart';
 
 /// Which ribbed slab the limits are being checked against.
 enum RibbedKind {
@@ -838,7 +839,7 @@ RibSteel? ribSteelFor({
   }
   final d = depthMm - coverMm - barMm / 2;
   if (d <= 0) return null;
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final fyd = fy / 1.15;
   final mRib = momentKNmPerM * ribSpacingM;
   // The four-term floor of 6-2-1-2-3, on the gross rib section b·t.
@@ -1040,7 +1041,7 @@ ToppingSteel? toppingSteelFor({
   }
   final d = toppingMm - coverMm - barMm / 2;
   if (d <= 0) return null;
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final fyd = fy / 1.15;
   final f = slabMomentFactorFor(momentCase);
   final m = f.factor * wuKnm2 * clearBetweenRibsM * clearBetweenRibsM;

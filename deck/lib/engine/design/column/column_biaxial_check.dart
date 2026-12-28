@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../input/tools/k_limits.dart';
 
 // The strain-compatibility cross-check of the column section, transcribed from
 // his Columns sheet's DG to DL block of build357.
@@ -141,7 +142,7 @@ StrainCompatResult strainCompatCheck({
   required double mEqXKNm,
   required double mEqYKNm,
 }) {
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final fyd = fy / 1.15;
   final area = math.pi * barDiaMm * barDiaMm / 4;
 

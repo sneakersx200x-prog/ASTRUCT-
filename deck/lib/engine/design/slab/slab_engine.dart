@@ -252,7 +252,7 @@ PanelResult designOneWayPanel({
   required int continuity,
   bool dynamicLoads = false,
 }) {
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final fyd = fy / 1.15;
   final d = thickness - cover - barDiameter / 2;
   // The minimum-steel floor is a ratio of the gross concrete section, 1000 t

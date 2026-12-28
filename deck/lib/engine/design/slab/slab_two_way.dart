@@ -459,7 +459,7 @@ TwoWayDesign? designTwoWaySolid({
   final ratio = l / s;
   final n = shortContinuity.clamp(0, 2);
   final o = longContinuity.clamp(0, 2);
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final fyd = fy / 1.15;
 
   // beta_p is the length of the panel's continuous edges over its perimeter,
