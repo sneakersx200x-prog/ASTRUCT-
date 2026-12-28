@@ -2,11 +2,14 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../engine/design/seismic/seismic_engine.dart';
 import '../engine/input/project/project.dart';
+import '../engine/results/seismic_base_shear.dart';
 import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
+import 'seismic_report.dart';
 import 'set_report.dart';
 
 /// The one entry point that turns a project into a document.
@@ -77,6 +80,45 @@ class ReportSet {
         ),
       );
     }
+    // The seismic action, read from the project's own input blob. The sheet
+    // existed and nothing in lib asked for it: `seismicReportOf` had no caller,
+    // so a project whose seismic page was filled printed a report with no
+    // seismic sheet, and a reader took the silence for a building with no
+    // seismic action.
+    final ({SeismicReport? report, String reason}) seismic =
+        seismicFor(project);
+    final SeismicReport? seismicReport = seismic.report;
+    if (seismicReport != null) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Seismic'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            ...SeismicSheet(
+              lang: lang,
+              project: project,
+              report: seismicReport,
+              member: docTr(lang, 'Seismic'),
+              date: date,
+              sheetNumber: firstPage,
+              sheetCount: sheetCount,
+            ).pages(fonts),
+          ],
+        ),
+      );
+    } else if (members.isNotEmpty) {
+      // Named, not dropped: a set that leaves the seismic action out reads as a
+      // set that checked and found none.
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Seismic'),
+          subtitle: '',
+          absent: true,
+          reason: seismic.reason,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+        ),
+      );
+    }
     // A cover over no sheets is not a report: the same refusal the set makes,
     // said here because the set is built from a member list this file decided.
     if (members.isEmpty) {
@@ -96,6 +138,22 @@ class ReportSet {
       date: date,
     );
     return Uint8List.fromList(await set.build());
+  }
+
+  /// The seismic run this project's report carries, or why it carries none.
+  ///
+  /// One place decides it, so the sheet and the index cannot disagree about
+  /// whether the project has a seismic action: the index row and the sheet are
+  /// built from the same answer.
+  static ({SeismicReport? report, String reason}) seismicFor(Project project) {
+    final SeismicReport? report = seismicReportOf(project);
+    if (report == null) {
+      return (
+        report: null,
+        reason: 'the seismic page has not been filled for this project',
+      );
+    }
+    return (report: report, reason: '');
   }
 
   /// The member's name on the index, from the module key.

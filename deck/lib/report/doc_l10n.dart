@@ -1950,4 +1950,6 @@ const Map<String, String> docAr = {
   // mark, and a bar mark that does not match the schedule is a bar set in
   // the wrong place.
 
+  'Seismic': 'الزلازل',
+  'the seismic page has not been filled for this project': 'صفحة الزلازل ماتملتش للمشروع ده',
 };
