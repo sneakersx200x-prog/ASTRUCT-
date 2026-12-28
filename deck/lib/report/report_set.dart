@@ -8,7 +8,11 @@ import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
+import '../engine/design/column/column_engine.dart';
+import '../engine/design/foundation/footing_engine.dart';
 import '../engine/results/project_reading.dart';
+import 'column_report.dart';
+import 'footing_report.dart';
 import 'plan_page.dart';
 import 'quantities_page.dart';
 import 'readiness.dart';
@@ -72,6 +76,58 @@ class ReportSet {
       } catch (e) {
         readingWhy = '$e';
       }
+    }
+    // The columns and the footings, from the same reading: a set that printed
+    // the bill and the checks over a building whose columns have no sheet was a
+    // report of a design the engineer could not read. A group the engine refused
+    // still gets its page - the page names the refusal - because a missing sheet
+    // reads as a column nobody designed.
+    final ColumnsDesign? columns = reading?.columns;
+    if (columns != null && columns.groups.isNotEmpty) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Columns'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            for (final ColumnGroupResult g in columns.groups)
+              ColumnSheet.page(
+                f: fonts,
+                lang: lang,
+                project: project,
+                group: g,
+                coverMm: columns.config.coverMm,
+                revision: revision,
+                date: date ?? DateTime.now(),
+                sheetNumber: firstPage,
+                sheetCount: sheetCount,
+              ),
+          ],
+        ),
+      );
+    }
+    final FootingsDesign? footings = reading?.footings;
+    if (footings != null && footings.results.isNotEmpty) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Footings'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            for (final FootingResult r in footings.results)
+              FootingSheet.page(
+                f: fonts,
+                lang: lang,
+                project: project,
+                result: r,
+                coverMm: footings.config.coverOverrideMm ?? footings.config.coverMm,
+                barDiaMm: 16,
+                revision: revision,
+                date: date ?? DateTime.now(),
+                sheetNumber: firstPage,
+                sheetCount: sheetCount,
+              ),
+          ],
+        ),
+      );
     }
     if (read.slab != null && read.panel != null) {
       members.add(
