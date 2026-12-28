@@ -10,7 +10,7 @@
 // backend maps the meaning to its own colours.
 import 'dart:math' as math;
 
-import '../plate_kernel/src/geom.dart' show TextMetrics;
+import 'sheet_text_widths.dart';
 
 /// What a mark is made of.
 enum SheetInk {
@@ -220,7 +220,7 @@ void addDimH(
   // Measured like the vertical one, and kept inside the paper on both axes: a
   // number that hangs off the right edge is the same defect as one that hangs
   // off the bottom.
-  final double width = TextMetrics.widthMm(text, textSizeMm);
+  final double width = labelTextWidthMm(text, textSizeMm);
   final double mid = (x1 + x2) / 2;
   final double labelX = width / 2 + edge <= paperW
       ? mid.clamp(width / 2 + edge, paperW - edge - width / 2)
@@ -261,7 +261,7 @@ void addDimV(
   // number prints past the paper edge prints no number at all. Right of the
   // line when it fits, left of it when that is the side with room, and on the
   // line when the drawing fills the sheet.
-  final double width = TextMetrics.widthMm(text, textSizeMm);
+  final double width = labelTextWidthMm(text, textSizeMm);
   final double right = x + 0.8 + width;
   final double left = atX - gap - width;
   final SheetLabelAlign align;
