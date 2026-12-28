@@ -187,6 +187,7 @@ ModelFrame3 frame3ForModel(
           inertiaY: inertia,
           inertiaZ: inertia,
           torsionJ: 0.141 * side * side * side * side,
+          label: 'C${columns[k].id}@$l',
         ),
       );
     }
@@ -267,6 +268,7 @@ ModelFrame3 frame3ForModel(
             inertiaZ: inertia,
             torsionJ: 0.141 * beamB * depth * depth * depth,
             wDownKNm: w,
+            label: '${line.name}@${l}s$s',
           ),
         );
       }
