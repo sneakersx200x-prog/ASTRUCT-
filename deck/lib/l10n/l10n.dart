@@ -279,7 +279,7 @@ const Map<String, String> _ar = {
   'Height at mid length': 'الارتفاع عند منتصف الطول',
   'Width of the corbel': 'عرض الكوربل',
   'Corbel': 'كوربل',
-  'a calculation of its own, cl 4-2-4-3': 'حساب لوحده، بند 4-2-4-3',
+  'a calculation of its own, cl 4-2-2-5': 'حساب لوحده، بند 4-2-2-5',
   'The geometry is a corbel': 'الأبعاد تحقق تعريف الكوربل',
   'Within two effective depths': 'داخل عمقين فعالين',
   'Tie steel for the horizontal force': 'تسليح الشد للقوة الأفقية',

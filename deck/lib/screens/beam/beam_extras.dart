@@ -246,7 +246,7 @@ class _CorbelCardState extends State<CorbelCard> {
 
     return SectionCard(
       title: tr('Corbel'),
-      subtitle: tr('a calculation of its own, cl 4-2-4-3'),
+      subtitle: tr('a calculation of its own, cl 4-2-2-5'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
