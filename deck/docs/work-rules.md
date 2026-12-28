@@ -65,3 +65,20 @@ Look at the image before you commit it.
 
 A truncated test list said 47 of 168; the guard said 123. Count from the run, or
 say it is unverified.
+
+## An engine nothing calls is not wired
+
+The calculation existing in `lib/` proves nothing about what the design walks
+on. Four engines in this tree were computed, tested, and reached by nobody:
+`computeLoads`, the seismic combinations, `combination_engine`, and the
+`lateralCases` parameter of `modelColumnDesign` (called only by two tests). Each
+looks finished from the inside, and each one's numbers were absent from every
+design the app printed.
+
+The check is a grep for the caller in `lib/`, not a reading of the engine:
+
+```
+rg -n 'runCombinations|lateralCases:' lib/
+```
+
+A hit in `test/` only is the finding, not the counter-evidence.
