@@ -318,6 +318,10 @@ const Set<String> kClauseNoteHashes = {
   'ff8f097322c4', // deep_beam_engine.dart
   '39a76464a577', // pile_cap_engine.dart, cl 6-7-1 item 2
   'f8a2c4eea8d1', // pile_cap_engine.dart, cl 6-7-1 item 5
+  'aac69cf3de21', // slab_bond_extension.dart
+  '5e838fc8670b', // stair_detailing.dart
+  '61f23b117c48', // stair_detailing.dart
+  '5226d2b5d42f', // stair_detailing.dart
 };
 
 /// Notes whose effect a test asserts today.
