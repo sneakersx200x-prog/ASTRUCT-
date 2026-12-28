@@ -5325,6 +5325,14 @@ const Map<String, String> _ar = {
   'sand percentage must be between 0 and 100': 'نسبة الرمل لازم تكون بين 0 و100',
   'max w/c must be positive': 'أقصى نسبة مياه/أسمنت لازم تكون موجبة',
   'fcu must be positive': 'fcu لازم يكون موجب',
+  // The plate sheets page: the words a reader sees on it, in both languages.
+  'Plate sheets': 'لوحات الرسم',
+  'Draw the sheets': 'ارسم اللوحات',
+  'Drawing...': 'بيترسم...',
+  'Not drawn': 'مش مرسوم',
+  'Drawn': 'اترسم',
+  'No project is open': 'مفيش مشروع مفتوح',
+  'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
