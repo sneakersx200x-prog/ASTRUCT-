@@ -144,6 +144,25 @@ String beamSectionCaption({
       scaleDenominator: scaleDenominator,
     ).join('\n');
 
+/// The words the section drawing paints, for the guard that reads screens.
+///
+/// A CustomPainter draws text with a TextPainter, not a Text, so a test that
+/// walks the widget tree cannot see it - and the worst defect of the night was
+/// a painter drawing black boxes where the Arabic should be. Every painter that
+/// writes words exposes them here, and the guard reads this list.
+List<String> beamSectionLabelsForTest() => beamSectionCaptionLines(
+  widthMm: 250,
+  depthMm: 700,
+  coverMm: 25,
+  barDiaMm: 16,
+  barCount: 3,
+  topBarCount: 2,
+  stirrupDiaMm: 8,
+  stirrupLegs: 2,
+  stirrupSpacingMm: 150,
+  scaleDenominator: 20,
+);
+
 class _SectionPainter extends CustomPainter {
   _SectionPainter({
     required this.widthMm,

@@ -21,6 +21,10 @@ import 'package:astruct/screens/columns/columns_screen.dart';
 import 'package:astruct/screens/plan/plan_screen.dart';
 import 'package:astruct/screens/project_data/project_data_screen.dart';
 import 'package:astruct/screens/slab/slab_screen.dart';
+import 'package:astruct/data/models.dart';
+import 'package:astruct/data/nav_items.dart';
+import 'package:astruct/shell/app_shell.dart';
+import 'package:astruct/widgets/beam_section_drawing.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -112,6 +116,50 @@ void main() {
 
   testWidgets('the project data screen carries no English sentence', (WidgetTester tester) async {
     await _check(tester, ProjectDataScreen(project: _project()), 'project data');
+  });
+
+  testWidgets('every screen in the navigation carries no English sentence',
+      (WidgetTester tester) async {
+    // All nineteen, in one loop: a screen added to the navigation is covered
+    // without a new test, and a sentence that reaches one of them fails here.
+    final Set<String> ids = <String>{};
+    for (final NavGroup g in Nav.groups) {
+      for (final NavItem i in g.items) {
+        ids.add(i.id);
+      }
+    }
+    final List<String> found = <String>[];
+    for (final String id in ids.toList()..sort()) {
+      final AppState state = AppState(webFonts: false, isAr: true)..navId = id;
+      // The same surface the 360 test uses, and a layout exception is taken and
+      // dropped: this test is about words, and the overflow it would otherwise
+      // report belongs to another test.
+      await tester.binding.setSurfaceSize(const Size(360, 780));
+      await tester.pumpWidget(AppScope(
+        state: state,
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+          debugShowCheckedModeBanner: false,
+          home: const AppShell(),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 200));
+      tester.takeException();
+      for (final String t in _sentences(tester)) {
+        found.add('$id: $t');
+      }
+      state.dispose();
+    }
+    expect(found, isEmpty, reason: 'these screens show an English sentence');
+  });
+
+  test('the words a painter draws are Arabic too', () {
+    // A painter's text is not a Text, so the tree walk above cannot see it.
+    final List<String> drawn = beamSectionLabelsForTest();
+    expect(drawn, isNotEmpty);
+    for (final String line in drawn) {
+      expect(_latinSentence.hasMatch(line), isFalse, reason: 'painter drew: $line');
+    }
   });
 
   test('the allow list is units and symbols, not words', () {
