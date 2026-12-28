@@ -5,6 +5,7 @@ import '../engine/input/project/element_fields.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
+import '../engine/input/project/pile_cap_from_project.dart';
 import '../state/app_state.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
@@ -234,7 +235,18 @@ class _PileCapScreenState extends State<PileCapScreen> {
                             ),
                           ),
                       ],
-                      onChanged: (v) => setState(() => _exposure = v),
+                      onChanged: (double? v) {
+                        // The exposure section is the cap's too: in the widget
+                        // alone it was lost on the next screen, and the crack
+                        // row then read a limit the engineer had chosen and the
+                        // project no longer held.
+                        context.app.writeValue(
+                          _module,
+                          kPileCapExposureKey,
+                          v,
+                        );
+                        setState(() => _exposure = v);
+                      },
                     ),
                   ),
                 ],

@@ -1,11 +1,15 @@
 import '../engine/design/column/column_engine.dart';
+import '../engine/design/foundation/combined_footing_engine.dart';
 import '../engine/design/foundation/footing_engine.dart';
+import '../engine/design/foundation/pile_cap_engine.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/design/model/model_footings.dart';
 import '../engine/design/model/model_from_project.dart';
 import '../engine/design/schedule/bar_schedules.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/results/project_reading.dart';
+import '../engine/input/project/combined_footing_from_project.dart';
+import '../engine/input/project/pile_cap_from_project.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
 import '../report/doc_l10n.dart';
@@ -15,6 +19,8 @@ import '../report/report_inputs.dart';
 import 'bar_schedule_dxf.dart';
 import 'column_details_dxf.dart';
 import 'column_plan_dxf.dart';
+import 'combined_footing_dxf.dart';
+import 'pile_cap_dxf.dart';
 import 'foundation_plan_dxf.dart';
 import 'dxf_document.dart';
 import 'sheet_compose.dart';
@@ -202,7 +208,13 @@ class DxfSet {
           ClosedPlate(
             number: entry.number,
             title: docTr(lang, entry.title),
-            why: plateWhyClosed(entry, read, reading: reading, lang: lang),
+            why: plateWhyClosed(
+              entry,
+              read,
+              project: project,
+              reading: reading,
+              lang: lang,
+            ),
           ),
         );
       }
@@ -219,6 +231,7 @@ class DxfSet {
   static String plateWhyClosed(
     PlateEntry entry,
     ReportInputs read, {
+    Project? project,
     ProjectReading? reading,
     String lang = 'en',
   }) {
@@ -226,15 +239,22 @@ class DxfSet {
       return docTr(
         lang,
         'no combined footing is designed in this set: the project holds no '
-        'combined-footing inputs, and the set reads no such design',
+        'combined-footing inputs (the two dead loads, the allowable pressure '
+        'and the soil modulus)',
       );
     }
     if (entry.number == 'S-03b') {
-      return docTr(
-        lang,
-        'no pile cap is designed in this set: the cap is entered on its own '
-        'screen and the set reads no such design from the project',
-      );
+      final PileCapInput cap = pileCapFromProject(project);
+      return cap.missing.isEmpty
+          ? docTr(
+              lang,
+              'the cap inputs cannot make a design: the engine refused them',
+            )
+          : docTr(
+              lang,
+              'no pile cap is designed in this set: the project does not hold '
+              '${cap.missing.join(', ')}',
+            );
     }
     if (entry.number == 'S-10') {
       return docTr(
@@ -329,6 +349,45 @@ class DxfSet {
           // sheet: the level the pads are poured at is the level they were
           // designed at.
           foundationLevelMm: -(footings.config.foundingDepth ?? 0) * 1000,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+        ).build(),
+      );
+    }
+    if (entry.number == 'S-03a') {
+      final CombinedFootingInput? input = combinedFootingFromProject(project);
+      if (input == null) return null;
+      final CombinedFootingDesign? design = CombinedFootingDesign.tryFrom(input);
+      if (design == null) return null;
+      return DxfSheet(
+        member: 'footings',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: CombinedFootingDxf(
+          design: design,
+          projectName: project.name,
+          revision: revision,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+        ).build(),
+      );
+    }
+    if (entry.number == 'S-03b') {
+      final PileCapInput input = pileCapFromProject(project);
+      if (input.missing.isNotEmpty) return null;
+      final PileCapDesign? design = PileCapDesign.tryFrom(input);
+      if (design == null) return null;
+      return DxfSheet(
+        member: 'footings',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: PileCapDxf(
+          design: design,
+          name: 'PC1',
+          projectName: project.name,
+          revision: revision,
           language: DocLang.isArabic(lang)
               ? SheetLanguage.arabic
               : SheetLanguage.english,
