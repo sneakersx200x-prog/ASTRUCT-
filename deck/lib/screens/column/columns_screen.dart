@@ -521,18 +521,34 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// One group's clauses: the same card, the same rows, the same order in both
   /// modes. A row's section came from the engine in one and from the engineer
   /// in the other, and the clauses are held to the section on the row.
-  Widget _groupCard(BuildContext context, ColumnsConfig c, ColumnGroupResult g) =>
-      SectionCard(
-        title: '${g.code} · ${g.bMm.toStringAsFixed(0)}×'
-            '${g.hMm.toStringAsFixed(0)} mm',
-        child: Column(
-          children: <Widget>[
-            for (final ColumnCheck row
-                in columnChecks(g, lambdaLimit: c.lambdaLimit))
-              _checkRow(context, row),
-          ],
-        ),
-      );
+  Widget _groupCard(BuildContext context, ColumnsConfig c, ColumnGroupResult g) {
+    final AppTokens t = context.tokens;
+    return SectionCard(
+      title: '${g.code} · ${g.bMm.toStringAsFixed(0)}×'
+          '${g.hMm.toStringAsFixed(0)} mm',
+      child: Column(
+        children: <Widget>[
+          // Which storey decided this row, and the pair it decided it on. The
+          // envelope keeps one storey's two moments whole, so a column governed
+          // about its other axis reads Mx = 0 here and is bigger than the column
+          // beside it: without the storey named, that reads as a column sized on
+          // nothing.
+          if (g.governingStorey != null)
+            _line(
+              context,
+              t,
+              tr('Governing storey'),
+              '${g.governingStorey} · '
+                  'Mx ${g.mxKNm.toStringAsFixed(1)} · '
+                  'My ${g.myKNm.toStringAsFixed(1)} kN·m',
+            ),
+          for (final ColumnCheck row
+              in columnChecks(g, lambdaLimit: c.lambdaLimit))
+            _checkRow(context, row),
+        ],
+      ),
+    );
+  }
 
   Widget _modeButton(String key, _Mode mode) {
     final bool on = _mode == mode;

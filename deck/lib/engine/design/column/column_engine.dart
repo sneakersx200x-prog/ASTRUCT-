@@ -578,6 +578,7 @@ class ColumnLocation {
     required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.governingStorey,
     this.sourceCells = '',
     this.floors,
     this.fromFloor = 1,
@@ -626,6 +627,16 @@ class ColumnLocation {
   /// each floor gives instead of one number repeated.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// Which of this column's storeys the design moment came from, 1 being the
+  /// lowest it stands on.
+  ///
+  /// A column can be designed on a moment of zero about one axis and grow: the
+  /// envelope keeps the pair of the storey whose resultant is largest, so a
+  /// column governed about its other axis reads Mx = 0 and looks like a column
+  /// sized on nothing. Naming the storey is what turns that number into an
+  /// answer.
+  final int? governingStorey;
   final String sourceCells;
 
   /// The factored axial the governing combination puts on this column at each
@@ -868,6 +879,7 @@ class ColumnGroupResult {
     this.lengthSource,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.governingStorey,
     required this.mdXKNm,
     required this.mdYKNm,
     required this.mEqXKNm,
@@ -1005,6 +1017,15 @@ class ColumnGroupResult {
   /// group covering several floors shows what each floor gives.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The storey whose moment pair this group is designed on, 1 being the lowest
+  /// the column stands on; null when no envelope reached it.
+  ///
+  /// It is on the row because Mx can be zero here while the column grows: the
+  /// governing pair is kept whole, so a column governed about its other axis
+  /// prints Mx = 0 and a bigger section, which reads as a column sized on
+  /// nothing until the storey is named.
+  final int? governingStorey;
 
   /// The design moments the steel and the capacity checks are made against.
   final double mdXKNm;
@@ -1898,6 +1919,7 @@ class ColumnsDesign {
           lengthSource: ho.source,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
+          governingStorey: loc.governingStorey,
           mdXKNm: mdX,
           mdYKNm: mdY,
           mEqXKNm: mEqX,
@@ -2503,6 +2525,8 @@ ColumnsDesign modelColumnDesign(
     var yMoments = yByStorey;
     double? mx;
     double? my;
+    // Which of this column's storeys the pair came from, 1-based.
+    int? governingStorey;
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey the column stands on, or the column is refused: a storey
@@ -2544,6 +2568,7 @@ ColumnsDesign modelColumnDesign(
       }
       mx = xs[worstStorey];
       my = ys[worstStorey];
+      governingStorey = worstStorey + 1;
     }
     mx ??= xMoments.reduce((a, b) => a > b ? a : b);
     my ??= yMoments.reduce((a, b) => a > b ? a : b);
@@ -2557,6 +2582,7 @@ ColumnsDesign modelColumnDesign(
       final list = <double>[];
       var complete = true;
       ColumnCombinationDemand? worstDemand;
+      var worstDemandStorey = 1;
       var worstR = -1.0;
       for (var st = 1; st <= columnFloors; st++) {
         final String key = '${c.id}|${c.fromFloor - 1 + st}';
@@ -2576,6 +2602,7 @@ ColumnsDesign modelColumnDesign(
         if (g.resultantKNm > worstR) {
           worstR = g.resultantKNm;
           worstDemand = g;
+          worstDemandStorey = st;
         }
       }
       if (complete) {
@@ -2586,6 +2613,9 @@ ColumnsDesign modelColumnDesign(
         if (worstDemand != null) {
           mx = worstDemand.mxKNm.abs();
           my = worstDemand.myKNm.abs();
+          // The combination carries the storey it was read at, so the row can
+          // say which one governed instead of leaving a zero unexplained.
+          governingStorey = worstDemandStorey;
         }
       }
     }
@@ -2607,6 +2637,7 @@ ColumnsDesign modelColumnDesign(
         myKNm: my,
         mxByStoreyKNm: xMoments,
         myByStoreyKNm: yMoments,
+        governingStorey: governingStorey,
         floors: columnFloors,
         fromFloor: c.fromFloor,
         combinationAxialKN: comboAxials,
