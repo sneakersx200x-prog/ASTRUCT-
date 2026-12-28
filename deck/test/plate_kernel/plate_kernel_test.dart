@@ -247,4 +247,37 @@ void main() {
       expect(Uint8List.fromList(bytes.sublist(0, 5)).toString(), contains('80'));
     });
   });
+
+  test('the levels on the section are added up from the risers', () {
+    // Flight 1 stands on the floor and ends at its own risers; flight 2 starts
+    // there. Neither number is typed: both are the flight record's.
+    final FlightGeometry f1 = plate.flights.first;
+    final FlightGeometry f2 = plate.flights.last;
+    expect(f1.baseLevelMm, 0);
+    expect(f1.headLevelMm, closeTo(f1.risers * f1.riserMm, 1e-9));
+    expect(f2.baseLevelMm, closeTo(f1.headLevelMm, 1e-9),
+        reason: 'the second flight starts where the first one ends');
+    expect(f2.headLevelMm,
+        closeTo(f1.headLevelMm + f2.risers * f2.riserMm, 1e-9));
+
+    // And the numbers are on the paper, in metres to three places.
+    List<String> wordsOf(PlateView v) => <String>[
+          for (final Ent e in v.view.entities)
+            if (e is Txt) e.text,
+        ];
+    final List<String> sectionA = wordsOf(
+      plate.views().firstWhere((v) => v.label.contains('A-A')),
+    );
+    expect(sectionA, contains('+0.000'),
+        reason: 'the foot of the first flight is the floor');
+    expect(sectionA, contains('+${(f1.headLevelMm / 1000).toStringAsFixed(3)}'),
+        reason: 'the head of the first flight is its own rise');
+    // The head of the first flight is the foot of the second: one level, two
+    // sections, and they agree because both are added up from the same risers.
+    final List<String> sectionB = wordsOf(
+      plate.views().firstWhere((v) => v.label.contains('B-B')),
+    );
+    expect(sectionB,
+        contains('+${(f2.baseLevelMm / 1000).toStringAsFixed(3)}'));
+  });
 }
