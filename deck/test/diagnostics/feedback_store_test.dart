@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:astruct/app_version.dart';
 import 'package:astruct/diagnostics/feedback_capture.dart';
 import 'package:astruct/diagnostics/feedback_entry.dart';
 import 'package:astruct/diagnostics/feedback_store.dart';
@@ -146,8 +147,11 @@ void main() {
       theme: 'dark',
       note: 'the thickness went back to 140',
     );
-    expect(entry.version, '1.0.0');
-    expect(entry.build, 41);
+    // The build comes from the one constant the pubspec owns, so a release
+    // bump does not break this test - and test/version_guard_test.dart is what
+    // keeps that constant equal to the pubspec.
+    expect(entry.version, kAppVersion);
+    expect(entry.build, kAppBuild);
     expect(entry.language, 'ar');
     expect(entry.note, 'the thickness went back to 140');
   });
