@@ -280,7 +280,10 @@ class LayoutEngine {
         for (var i = 0; i < sheets.length; i++)
           SheetLayout(
             paper: sheets[i].paper,
-            block: sheets[i].block,
+            block: sheets[i].block.withSheetNo(
+              sheets[i].block.sheetNo,
+              scaleLabel: sheets[i].scaleLabel,
+            ),
             views: sheets[i].views,
             sheetNumber: i + 1,
             sheetCount: sheets.length,
@@ -300,7 +303,7 @@ class LayoutEngine {
   ) =>
       SheetLayout(
         paper: sheet.paper,
-        block: sheet.block.withSheetNo(label),
+        block: sheet.block.withSheetNo(label, scaleLabel: sheet.scaleLabel),
         views: sheet.views,
         sheetNumber: number,
         sheetCount: count,

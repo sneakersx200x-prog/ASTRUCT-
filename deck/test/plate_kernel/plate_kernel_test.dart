@@ -290,4 +290,42 @@ void main() {
     expect(sectionB,
         contains('+${(f2.baseLevelMm / 1000).toStringAsFixed(3)}'));
   });
+
+  group('the paper', () {
+    test('the same content gives the same paper every time', () {
+      // A paper that changes between two renders is worse than a wrong one:
+      // it makes every comparison between two sheets meaningless.
+      const TitleBlock b = TitleBlock(project: 'P', title: 'STAIR', sheetNo: 'S-10');
+      final picks = <String>{};
+      for (var i = 0; i < 3; i++) {
+        final r = const LayoutEngine().compose(
+          views: plate.views(),
+          paper: const Paper(size: PaperSize.a2),
+          block: b,
+        );
+        picks.add('${r.sheets.first.paper.size.code} ${r.sheets.first.scaleLabel}');
+      }
+      expect(picks.length, 1, reason: 'the composer changed its mind: $picks');
+    });
+
+    test('the title block prints the scale that was drawn, not the one it was '
+        'given', () {
+      // A block that says 1:500 over a drawing at 1:20 is worse than a block
+      // with no scale on it: the reader trusts it and measures off it.
+      const TitleBlock wrong = TitleBlock(
+        project: 'P',
+        title: 'STAIR',
+        sheetNo: 'S-10',
+        scale: '1:500',
+      );
+      final r = const LayoutEngine().compose(
+        views: plate.views(),
+        paper: const Paper(size: PaperSize.a2),
+        block: wrong,
+      );
+      final sheet = r.sheets.first;
+      expect(sheet.block.fields['SCALE'], sheet.scaleLabel);
+      expect(sheet.block.fields['SCALE'], isNot('1:500'));
+    });
+  });
 }
