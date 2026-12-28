@@ -55,6 +55,7 @@ class SheetLayout {
     required this.sheetCount,
     this.notes = const <String>[],
     this.refusals = const <String>[],
+    this.reason = '',
   });
 
   final Paper paper;
@@ -69,6 +70,10 @@ class SheetLayout {
 
   /// Why this layout is not publishable. Empty means it is.
   final List<String> refusals;
+
+  /// Why this paper and this scale: printed on the sheet, so the reader can
+  /// see the plate was chosen and not merely produced.
+  final String reason;
 
   bool get ok => refusals.isEmpty;
 
@@ -178,10 +183,12 @@ class LayoutEngine {
         for (final d in SheetScale.denominators) {
           final sheet = _tryPlace(views, p.drawingBox, d, p, block, notes);
           if (sheet == null) continue;
+          // Every scale that holds the set is measured: the first one that
+          // fits can leave most of the sheet white, and the sheet the reader
+          // wants is the one the drawing fills while its words stay readable.
           if (sheetHere == null || sheet.fillRatio > sheetHere.fillRatio) {
             sheetHere = sheet;
           }
-          break;
         }
       }
       if (sheetHere != null &&

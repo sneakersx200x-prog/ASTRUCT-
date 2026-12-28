@@ -9,6 +9,8 @@ library;
 class SheetScale {
   const SheetScale._();
 
+  /// The chain a shop drawing is drawn at: a detail takes 1:5, an element
+  /// 1:10 to 1:25, a general arrangement 1:50 or 1:100.
   static const List<double> denominators = <double>[
     5,
     10,
