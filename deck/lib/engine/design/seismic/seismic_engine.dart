@@ -1378,7 +1378,7 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'weight',
-        'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} ك.ن — ψ_EI = ${_n(psi, 2)} '
+        'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} kN — ψ_EI = ${_n(psi, 2)} '
             '(جدول 8-7 p.134)',
         clause: '8-7-1',
         page: 'p.134',
@@ -1659,8 +1659,8 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'overturning',
             text:
-                'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
-                '${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
+                'الانقلاب: عزم القلب ${_n(otm, 1)} kN.m مقابل مقاومة '
+                '${_n(rm, 1)} kN.m (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
                 'والحد ${_n(ro, 2)} (8-8-2-4 p.151)',
             textEn:
                 'Overturning: the moment ${_n(otm, 1)} kN·m against a resistance '
@@ -1681,8 +1681,8 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'sliding',
             text:
-                'الانزلاق: قوة أفقية ${_n(sliding, 1)} ك.ن مقابل احتكاك '
-                '${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
+                'الانزلاق: قوة أفقية ${_n(sliding, 1)} kN مقابل احتكاك '
+                '${_n(friction, 1)} kN (μ = ${_n(i.frictionCoefficient!, 2)}) '
                 '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
                 '(8-8-2-4 p.151)',
             textEn:
@@ -1734,7 +1734,7 @@ extension SeismicRun on SeismicActions {
       SeismicStep(
         'fb',
         'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
-            '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
+            '${_n(baseShear, 2)} kN — من غير قسمة تانية على g (S_d بg) '
             '(8-16 p.136)',
         clause: '8-7-3',
         page: 'p.136',
@@ -1744,7 +1744,7 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'distribution',
-        'ΣF_i = ${_n(sumForces, 2)} ك.ن وF_b = ${_n(baseShear, 2)} ك.ن — '
+        'ΣF_i = ${_n(sumForces, 2)} kN وF_b = ${_n(baseShear, 2)} kN — '
             '${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
             '(8-18 p.138)',
         // Eq (8-18) belongs to the distribution clause 8-7-3-2-3, not the
