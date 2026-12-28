@@ -2006,7 +2006,7 @@ const Map<String, String> _ar = {
       'تفصيلة: {0} mm من {1} mm مرسومة · مقياس 1:{2} · الأبعاد بالمليمتر',
   'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa':
       'ECP 203-2025 · سمك {0} مم · fcu {1} MPa · fy {2} MPa',
-  'SLAB PLAN': 'بلان البلاطات',
+  'SLAB PLAN': 'مسقط البلاطات',
   // The pile cap's rows.
   'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
   'Ø{0} PILES': 'خوازيق Ø{0}',
@@ -2016,8 +2016,8 @@ const Map<String, String> _ar = {
   'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)':
       'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} سيخ مرسوم للوضوح)',
   'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',
-  'FOUNDATION PLAN': 'بلان الأساسات',
-  'COLUMN PLAN': 'بلان الأعمدة',
+  'FOUNDATION PLAN': 'مسقط الأساسات',
+  'COLUMN PLAN': 'مسقط الأعمدة',
   'All columns are square to the axes: the model states no rotation':
       'كل الأعمدة موازية للمحاور: الموديل مبيقولش أي دوران',
   'NOT FOR CONSTRUCTION - the seismic case is not in this design':

@@ -119,13 +119,14 @@ class SheetRegister {
     PlateEntry(
       number: 'S-02',
       title: 'Foundation plan',
-      titleAr: 'بلان الأساسات',
+      titleAr: 'مسقط الأساسات',
       state: PlateState.done,
       drawnBy: 'lib/dxf/foundation_plan_dxf.dart',
       paper: 'A1',
       scale: '1:50',
       paperActual: 'A1',
       scaleActual: '1:50',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-03a',
@@ -173,7 +174,7 @@ class SheetRegister {
     PlateEntry(
       number: 'S-05',
       title: 'Column plan',
-      titleAr: 'بلان الأعمدة',
+      titleAr: 'مسقط الأعمدة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/column_plan_dxf.dart',
       paper: 'A1',
@@ -195,7 +196,7 @@ class SheetRegister {
     PlateEntry(
       number: 'S-07',
       title: 'Beam plan',
-      titleAr: 'بلان الكمرات',
+      titleAr: 'مسقط الكمرات',
       state: PlateState.todo,
     ),
     PlateEntry(
@@ -207,7 +208,7 @@ class SheetRegister {
     PlateEntry(
       number: 'S-09',
       title: 'Slab plan',
-      titleAr: 'بلان البلاطات',
+      titleAr: 'مسقط البلاطات',
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
       paper: 'A3',
@@ -224,7 +225,7 @@ class SheetRegister {
     PlateEntry(
       number: 'S-10',
       title: 'Stair plan and section',
-      titleAr: 'بلان وقطاع السلم',
+      titleAr: 'مسقط وقطاع السلم',
       state: PlateState.done,
       drawnBy: 'lib/dxf/stair_dxf.dart',
       paper: 'A2',
