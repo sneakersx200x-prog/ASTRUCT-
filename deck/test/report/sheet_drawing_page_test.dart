@@ -17,7 +17,12 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/design/beam/beam_design.dart';
+import 'package:astruct/engine/design/beam/continuous_beam.dart';
+import 'package:astruct/painters/beam_section_geometry.dart';
+import 'package:astruct/painters/beam_section_painter.dart';
 import 'package:astruct/painters/column_section_geometry.dart';
+import 'package:astruct/painters/footing_plan_geometry.dart';
 import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/painters/slab_section_geometry.dart';
 import 'package:astruct/report/report_build.dart';
@@ -237,6 +242,167 @@ void main() {
             (ay1 < by1 ? ay1 : by1) - (ay0 > by0 ? ay0 : by0);
         expect(overlapX > 0.4 && overlapY > 0.4, isFalse,
             reason: '"$ta" and "$tb" are printed over each other');
+      }
+    }
+  });
+
+  test('the beam section and the footing plan keep the same margin', () async {
+    // Every drawing on the deck, not the two that were handy: the guard is a
+    // property of a drawing, and a property tested on two of four is a
+    // property nobody can rely on.
+    final ReportFonts f = await ReportFonts.load();
+    final BeamDesignInputs inputs = BeamDesignInputs(fcu: 30, fy: 400);
+    final ContinuousBeamResult result =
+        ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)])
+            .solve();
+    final BeamDesign design = designBeamLine(result, inputs);
+    const double beamH = 150;
+    final double beamW = (beamH - 18) * inputs.widthMm / design.depthMm + 18;
+    final BeamSectionGeometry beam = BeamSectionGeometry.build(
+      paperW: beamW,
+      paperH: beamH,
+      design: design,
+      inputs: inputs,
+      barCall: BeamSectionPainter.barCallFor(design, inputs),
+      withBarCall: false,
+    );
+    final FootingPlanGeometry plan = FootingPlanGeometry.build(
+      paperW: 120,
+      paperH: 150,
+      sizeBM: 2650,
+      sizeLM: 2700,
+      columnBMm: 400,
+      columnHMm: 400,
+      barsB: 16,
+      barsL: 16,
+      coverMm: 60,
+      barDiaMm: 16,
+      bandWidthMm: 800,
+      labelB: '2650',
+      labelL: '2700',
+      labelColumn: '400 × 400',
+      meshB: const <(double, double, double, double)>[
+        (-3000, 600, 3000, 600),
+        (-3000, -600, 3000, -600),
+      ],
+      meshL: const <(double, double, double, double)>[
+        (600, -3000, 600, 3000),
+        (-600, -3000, -600, 3000),
+      ],
+    );
+    final double columnW = ColumnSectionGeometry.widthMmFor(
+      paperH: 150,
+      bMm: 800,
+      hMm: 800,
+      shape: ColumnShape.rectangular,
+    );
+    final ColumnSectionGeometry column = ColumnSectionGeometry.build(
+      paperW: columnW,
+      paperH: 150,
+      bMm: 800,
+      hMm: 800,
+      barCount: 34,
+      coverMm: 25,
+      barDiaMm: 16,
+      tieDiaMm: 8,
+    );
+    final (double, double, List<SheetMark>, List<SheetLabel>) columnHere =
+        (columnW, 150, column.marks, column.labels);
+    final SlabSectionGeometry slab = SlabSectionGeometry.build(
+      paperW: 212,
+      paperH: 41,
+      thicknessMm: 180,
+      coverMm: 25,
+      barDiaMm: 12,
+      spacingPosMm: 280,
+      spacingNegMm: 280,
+      hasTopSteel: true,
+      shownMm: 1500,
+      scaleDenominator: 10,
+      barCallBottom: 'Ø12 @ 280 c/c',
+      barCallTop: 'Ø12 @ 280 c/c',
+      barFaceBottom: 'سفلي',
+      barFaceTop: 'علوي',
+    );
+    final (double, double, List<SheetMark>, List<SheetLabel>) slabHere =
+        (212, 41, slab.marks, slab.labels);
+    // The list of drawings is collected from the code, not written here: every
+    // `*_geometry.dart` under lib/painters is a drawing, and a drawing the
+    // guard does not know about fails the test instead of passing unexamined.
+    final List<String> geometryFiles = Directory('lib/painters')
+        .listSync()
+        .whereType<File>()
+        .map((File f) => f.uri.pathSegments.last)
+        .where((String n) => n.endsWith('_geometry.dart'))
+        .toList()
+      ..sort();
+    final Map<String, (double, double, List<SheetMark>, List<SheetLabel>)>
+        drawn = <String, (double, double, List<SheetMark>, List<SheetLabel>)>{
+      'beam_section_geometry.dart': (beamW, beamH, beam.marks, beam.labels),
+      'footing_plan_geometry.dart': (120, 150, plan.marks, plan.labels),
+      'column_section_geometry.dart': columnHere,
+      'slab_section_geometry.dart': slabHere,
+    };
+    for (final String file in geometryFiles) {
+      expect(drawn.containsKey(file), isTrue,
+          reason: '$file draws on the sheet and this guard does not check it');
+    }
+    // ignore: avoid_print
+    print('drawings checked: ${drawn.length} of ${geometryFiles.length} '
+        'geometry files');
+    expect(drawn.length, geometryFiles.length,
+        reason: 'every geometry file is checked');
+    for (final (String name, double wMm, double hMm, List<SheetMark> marks,
+            List<SheetLabel> labels)
+        in <(String, double, double, List<SheetMark>, List<SheetLabel>)>[
+      for (final MapEntry<String, (double, double, List<SheetMark>, List<SheetLabel>)> e
+          in drawn.entries)
+        (e.key, e.value.$1, e.value.$2, e.value.$3, e.value.$4),
+    ]) {
+      final pw.Document doc = pw.Document();
+      doc.addPage(pw.Page(
+        pageFormat:
+            PdfPageFormat(wMm * ptPerMm, hMm * ptPerMm, marginAll: 0),
+        build: (pw.Context ctx) => sheetDrawing(
+          marks: marks,
+          labels: labels,
+          fonts: f,
+          widthMm: wMm,
+          heightMm: hMm,
+        ),
+      ));
+      final List<(String, double, double, double, double)>? found =
+          words(await doc.save());
+      if (found == null) {
+        markTestSkipped('pdftotext is not installed');
+        return;
+      }
+      expect(found, isNotEmpty, reason: 'the $name carries numbers');
+      const double marginPt = 3 * ptPerMm;
+      for (final (String text, double x0, double y0, double x1, double y1)
+          in found) {
+        expect(x0, greaterThanOrEqualTo(marginPt),
+            reason: '$name: "$text" on the edge');
+        expect(x1, lessThanOrEqualTo(wMm * ptPerMm - marginPt),
+            reason: '$name: "$text" on the edge');
+        expect(y0, greaterThanOrEqualTo(marginPt),
+            reason: '$name: "$text" on the edge');
+        expect(y1, lessThanOrEqualTo(hMm * ptPerMm - marginPt),
+            reason: '$name: "$text" on the edge');
+      }
+      for (var i = 0; i < found.length; i++) {
+        for (var j = i + 1; j < found.length; j++) {
+          final (String ta, double ax0, double ay0, double ax1, double ay1) =
+              found[i];
+          final (String tb, double bx0, double by0, double bx1, double by1) =
+              found[j];
+          final double overlapX =
+              (ax1 < bx1 ? ax1 : bx1) - (ax0 > bx0 ? ax0 : bx0);
+          final double overlapY =
+              (ay1 < by1 ? ay1 : by1) - (ay0 > by0 ? ay0 : by0);
+          expect(overlapX > 0.4 && overlapY > 0.4, isFalse,
+              reason: '$name: "$ta" and "$tb" are printed over each other');
+        }
       }
     }
   });
