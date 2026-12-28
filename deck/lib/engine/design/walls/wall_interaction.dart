@@ -74,6 +74,16 @@ class WallInteraction {
 
   /// The wall's own demand, on the same pair the column diagram plots: the
   /// axial it carries and the in-plane moment it is asked for.
-  DemandReadout demandOf(WallInput wall) =>
-      curve.demandAt(wall.m2Knm ?? 0, wall.puKn ?? 0);
+  ///
+  /// Null when either number is missing. The two used to fall back to 0 one at
+  /// a time, and a wall with no moment and no axial entered plotted the origin:
+  /// zero utilisation, the most reassuring number on the page, about a wall
+  /// nobody had stated a load for. Neither has a default - they are the
+  /// engineer's two numbers.
+  DemandReadout? demandOf(WallInput wall) {
+    final m = wall.m2Knm;
+    final n = wall.puKn;
+    if (m == null || n == null) return null;
+    return curve.demandAt(m, n);
+  }
 }
