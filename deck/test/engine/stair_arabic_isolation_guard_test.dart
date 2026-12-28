@@ -12,14 +12,18 @@
 // editing this test, and it must not be deleted: it is the only thing here that
 // records that the Arabic rows are not finished.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 void main() {
+  // ltrRefs is the Arabic page's helper and answers only on an Arabic page, so
+  // the language is set here rather than left to whatever the last test left
+  // behind. Without it the helper returns the sentence untouched and this guard
+  // would fail for the wrong reason.
+  setUp(() => useLanguageForSession('ar'));
+
   test(
     'ltrRefs isolates a Latin run, so a unit stays with its number',
-    skip:
-        'WAITING ON ltrRefs — بيفشل للسبب الصح لحد ما الـhelper يدخل '
-        '(todo-01MAJGE61K7XBDHSH4V3E63WQ4)',
     () {
     final isolated = ltrRefs('الترخيم 14.1 mm مقابل 10.0 mm');
     expect(

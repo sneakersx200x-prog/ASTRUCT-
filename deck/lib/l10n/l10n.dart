@@ -5054,7 +5054,24 @@ String ltrRefs(String s) {
 /// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
 /// U+2069) carry the direction without drawing: the marks that used to appear
 /// on the page were the left-to-right mark, not this pair.
-final RegExp _ltrRun = RegExp(r'[A-Za-z0-9][A-Za-z0-9.,:/·×%+\u2013-]*');
+final RegExp _ltrRun =
+    RegExp(r'[A-Za-z0-9_][A-Za-z0-9_.,:/·×%+=()\u2013-]*');
+
+/// A line that is entirely Latin, held in one isolate.
+///
+/// [ltrRefs] isolates each run it finds and leaves the spaces between them to
+/// the paragraph, which is right for a sentence - "14.1 mm" keeps its number
+/// with its unit and the next word is the next word. It is wrong for a whole
+/// expression: `A_j = b_j·c2` becomes three runs, the two sides of the equals
+/// sign sit either side of a neutral, and a right-to-left paragraph prints the
+/// sides the other way round. A line with no Arabic in it has one direction, so
+/// it gets one isolate.
+String ltrLine(String s) {
+  if (!isArabic || s.isEmpty) return s;
+  if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
+  if (s.startsWith('\u2066')) return s;
+  return '\u2066$s\u2069';
+}
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
