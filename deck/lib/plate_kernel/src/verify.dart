@@ -145,13 +145,17 @@ class SelfCheck {
         if (e is! DimE) continue;
         checked++;
         final measured = e.measuredMm;
-        final printed = e.textOverride == null
+        final override = e.textOverride;
+        final printed = override == null
             ? measured
-            : double.tryParse(
-                e.textOverride!.replaceAll(RegExp(r'[^0-9.]'), ''),
-              );
+            : double.tryParse(override.replaceAll(RegExp(r'[^0-9.]'), ''));
         if (printed == null) continue;
-        if ((printed - measured).abs() > toleranceMm) {
+        // A number printed to whole millimetres is allowed the half millimetre
+        // its own rounding takes, and no more.
+        final allowed = override == null
+            ? toleranceMm + 0.5 * math.pow(10, -e.decimals)
+            : toleranceMm;
+        if ((printed - measured).abs() > allowed) {
           wrong++;
           if (worst.isEmpty) {
             worst = '${e.label} over ${measured.toStringAsFixed(2)} mm';

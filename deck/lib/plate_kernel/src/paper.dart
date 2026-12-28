@@ -59,18 +59,22 @@ class TitleBlock {
   final String? checked;
   final List<String>? notes;
 
+  /// Every field the block carries, in the order it prints. A field the model
+  /// did not give is present and empty, and prints as a ruled line to be filled
+  /// in: an invented project name prints, is sent, and is read as fact, while
+  /// an empty one is visibly missing.
   Map<String, String> get fields => <String, String>{
     'PROJECT': project,
     'TITLE': title,
     'SHEET': sheetNo,
-    if (client != null) 'CLIENT': client!,
-    if (consultant != null) 'CONSULTANT': consultant!,
-    if (subtitle != null) 'DISCIPLINE': subtitle!,
-    if (scale != null) 'SCALE': scale!,
-    if (revision != null) 'REV': revision!,
-    if (date != null) 'DATE': date!,
-    if (drawn != null) 'DRAWN': drawn!,
-    if (checked != null) 'CHECKED': checked!,
+    'CLIENT': client ?? '',
+    'CONSULTANT': consultant ?? '',
+    'DISCIPLINE': subtitle ?? '',
+    'SCALE': scale ?? '',
+    'REV': revision ?? '',
+    'DATE': date ?? '',
+    'DRAWN': drawn ?? '',
+    'CHECKED': checked ?? '',
   };
 }
 

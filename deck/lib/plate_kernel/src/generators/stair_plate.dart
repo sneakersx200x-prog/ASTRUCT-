@@ -165,12 +165,17 @@ class StairPlate {
         a: Pt(0, y0 + f.widthMm),
         b: Pt(f.runMm, y0 + f.widthMm),
       ));
+      // A half-turn stair turns: the second flight is climbed the other way, so
+      // its treads are measured from the far end. Treads at the same x on both
+      // flights read as one line crossing the well.
+      final mirrored = f.index.isEven;
       for (var i = 1; i < f.goings; i++) {
+        final x = mirrored ? f.runMm - i * f.goingMm : i * f.goingMm;
         ents.add(Seg(
           id: Ids.next('plan'),
           layer: LayerCatalog.outline,
-          a: Pt(i * f.goingMm, y0),
-          b: Pt(i * f.goingMm, y0 + f.widthMm),
+          a: Pt(x, y0),
+          b: Pt(x, y0 + f.widthMm),
         ));
       }
     }

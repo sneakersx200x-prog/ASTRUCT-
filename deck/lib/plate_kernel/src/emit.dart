@@ -451,13 +451,26 @@ class Emitter {
         heightMm: 2.2,
         valign: VAlign.middle,
       ));
-      out.add(Prim.text(
-        layer: LayerCatalog.title,
-        text: rows[i].value,
-        at: Pt(tb.minX + 32, y),
-        heightMm: 3.0,
-        valign: VAlign.middle,
-      ));
+      if (rows[i].value.isEmpty) {
+        // No value in the model: a ruled line, not a guess.
+        out.add(Prim.line(
+          layer: LayerCatalog.title,
+          weightMm: LineWeight.w013,
+          lineType: LineType.continuous,
+          pts: <Pt>[
+            Pt(tb.minX + 32, y - 1.6),
+            Pt(tb.maxX - 3, y - 1.6),
+          ],
+        ));
+      } else {
+        out.add(Prim.text(
+          layer: LayerCatalog.title,
+          text: rows[i].value,
+          at: Pt(tb.minX + 32, y),
+          heightMm: 3.0,
+          valign: VAlign.middle,
+        ));
+      }
     }
     if (layout.sheetCount > 1) {
       out.add(Prim.text(
