@@ -29,7 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 const int kArabicParensCeiling = 104;
 
 /// The document dictionary's own count, pinned the same way. May only go down.
-const int kDocParensCeiling = 33;
+const int kDocParensCeiling = 28;
 
 final RegExp _arabic = RegExp(r'[\u0621-\u064A]');
 
