@@ -8,6 +8,7 @@
 // the base shear instead of to something smaller.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/foundation/footing_seismic.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
@@ -38,35 +39,89 @@ const SeismicInput _stated = SeismicInput(
 );
 
 void main() {
-  test('the horizontal load reaches the footing and adds back up to V_b', () {
+  GridLines grid({int xLines = 4, int yLines = 3}) => GridLines(
+    framesAlongX: yLines,
+    columnsPerFrameAlongX: xLines,
+    framesAlongY: xLines,
+    columnsPerFrameAlongY: yLines,
+  );
+
+  Project projectWith({int? frames}) {
     final Project p = Project(name: 'Path')
       ..modules[kSeismicModule] = <String, dynamic>{
         kSeismicInputKey: encodeSeismicInput(_stated),
       };
-    setFramesInDirection(p, 4);
-    final double vb = designBaseShearKNOf(p)!;
+    if (frames != null) setFramesInDirection(p, frames);
+    return p;
+  }
 
-    final LateralPath? path = lateralPathOf(p, columnsInFrame: 2);
+  test('the shares over every line add up to the base shear', () {
+    final Project p = projectWith(frames: 3);
+    final double vb = designBaseShearKNOf(p)!;
+    final LateralPath? path =
+        lateralPathOf(p, footingsInFrame: 4, grid: grid(), alongX: true);
     expect(path, isNotNull);
-    expect(path!.perFrameKN, closeTo(vb / 4, 1e-9));
-    expect(path.perFootingKN, closeTo(vb / 8, 1e-9));
-    // The conservation the whole check rests on: what arrives at the footings
-    // is the base shear, exactly, and the residual is zero.
-    expect(path.conservationKN, closeTo(0, 1e-9));
-    expect(path.footingConservationKN, closeTo(0, 1e-9));
-    expect(footingHorizontalKN(p, columnsInFrame: 2), closeTo(vb / 8, 1e-9));
+    expect(path!.gridFrames, 3, reason: 'three lines along Y');
+    expect(path.perFrameKN, closeTo(vb / 3, 1e-9));
+    expect(path.footingsInFrame, 4);
+    expect(path.perFootingKN, closeTo(vb / 12, 1e-9));
+    // Every line, the resisting ones with their share and the rest with zero.
+    expect(path.shares.length, 3);
+    expect(path.shares.reduce((a, b) => a + b), closeTo(vb, 1e-9));
+    expect(path.sharesSumToBaseShear, isTrue);
+    expect(path.framesNotResisting, 0);
+  });
+
+  test('a divisor that is not the count loses part of the base shear', () {
+    // The defect this check exists for: V_b divided by the grid's lines while
+    // the engineer counted fewer. Built by hand, because that is the only way
+    // to make the wrong divisor reach the check.
+    const double vb = 1200;
+    final LateralPath wrong = LateralPath(
+      baseShearKN: vb,
+      perFrameKN: vb / 5,
+      framesInDirection: 3,
+      footingsInFrame: 2,
+      gridFrames: 5,
+      gridFootings: 4,
+    );
+    expect(wrong.sharesSumToBaseShear, isFalse);
+    expect(wrong.usable, isFalse);
+    // Two fifths of the earthquake is the gap, and it is named as a number.
+    expect(vb - wrong.sumOfSharesKN, closeTo(480, 1e-9));
+  });
+
+  test('a count larger than the building has is refused, not divided', () {
+    final Project p = projectWith(frames: 5);
+    // The grid has three lines along Y, so five resisting frames is a
+    // contradiction and the path is null rather than a share.
+    expect(lateralPathOf(p, footingsInFrame: 2, grid: grid(), alongX: true),
+        isNull);
+    // And the lines that are not counted as resisting are a printed count.
+    final Project fewer = projectWith(frames: 2);
+    final LateralPath? path =
+        lateralPathOf(fewer, footingsInFrame: 2, grid: grid(), alongX: true);
+    expect(path, isNotNull);
+    expect(path!.framesNotResisting, 1);
+    expect(path.shares.last, 0,
+        reason: 'a line outside the lateral system carries no lateral load');
   });
 
   test('a link that is not stated is null and not a share of one', () {
-    final Project p = Project(name: 'Path, no frames')
-      ..modules[kSeismicModule] = <String, dynamic>{
-        kSeismicInputKey: encodeSeismicInput(_stated),
-      };
-    expect(footingHorizontalKN(p, columnsInFrame: 2), isNull);
-    expect(lateralPathOf(p, columnsInFrame: 2), isNull);
-    setFramesInDirection(p, 3);
-    expect(footingHorizontalKN(p, columnsInFrame: null), isNull);
-    expect(lateralPathOf(p, columnsInFrame: 0), isNull);
+    expect(
+      lateralPathOf(projectWith(), footingsInFrame: 2, grid: grid(), alongX: true),
+      isNull,
+      reason: 'no frame count stated',
+    );
+    expect(
+      lateralPathOf(projectWith(frames: 2), footingsInFrame: null, grid: grid(), alongX: true),
+      isNull,
+    );
+    expect(
+      lateralPathOf(projectWith(frames: 2), footingsInFrame: 2, grid: null, alongX: true),
+      isNull,
+      reason: 'no grid: nothing to check the count against',
+    );
   });
 
   test('sliding passes, fails, and refuses to answer without its numbers', () {
@@ -142,5 +197,51 @@ void main() {
     );
     expect(zero.overturning.verdict, CheckVerdict.notApplicable);
     expect(zero.sliding.verdict, CheckVerdict.notApplicable);
+  });
+
+  test('the footing carries the two checks, and no lateral case means none', () {
+    FootingsConfig config() => FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 25,
+      fy: 400,
+      serviceRatio: 1.4,
+      columnBarMm: 16,
+    );
+    FootingInput input({double? hKN}) => FootingInput(
+      code: 'T1',
+      type: FootingType.interior,
+      puKN: 1000,
+      columnBMm: 400,
+      columnHMm: 400,
+      mxKNm: 0,
+      myKNm: 0,
+      seismicAxialKN: 900,
+      horizontalKN: hKN,
+      overturningMomentKNm: 60,
+      frictionCoefficient: 0.55,
+      requiredSlidingFactor: 1.5,
+      requiredOverturningFactor: 1.5,
+    );
+
+    // A small horizontal load: the footing holds it.
+    final FootingResult held =
+        FootingsDesign(config(), [input(hKN: 100)]).results.first;
+    expect(held.equilibrium, isNotNull);
+    expect(held.equilibrium!.sliding.verdict, CheckVerdict.pass);
+    expect(held.equilibrium!.overturning.verdict, CheckVerdict.pass);
+
+    // The same footing under a load it cannot hold: reported, not resized.
+    final FootingResult over =
+        FootingsDesign(config(), [input(hKN: 900)]).results.first;
+    expect(over.equilibrium!.sliding.verdict, CheckVerdict.fail);
+    expect(over.sizeBM, held.sizeBM,
+        reason: 'the footing must not grow until the check passes');
+
+    // No horizontal load stated: NOT COMPUTED, and the size is the same size.
+    final FootingResult none =
+        FootingsDesign(config(), [input()]).results.first;
+    expect(none.equilibrium!.sliding.verdict, CheckVerdict.notComputed);
+    expect(none.sizeBM, held.sizeBM);
   });
 }
