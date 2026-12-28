@@ -27,7 +27,8 @@ BeamResult _beam({double supportWidthMm = 0, bool assumed = false}) =>
     designBeam(
   width: 250,
   depth: 600,
-  fcu: 30,
+  fys: 240,
+          fcu: 30,
   fy: 420,
   cover: 50,
   bottomBar: 16,

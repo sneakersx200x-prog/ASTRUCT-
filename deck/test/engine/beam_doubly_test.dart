@@ -166,7 +166,8 @@ void main() {
     final r = designBeam(
       width: 250,
       depth: 600,
-      fcu: 30,
+      fys: 240,
+          fcu: 30,
       fy: 420,
       cover: 25,
       bottomBar: 16,
@@ -190,7 +191,8 @@ void main() {
     final r = designBeam(
       width: 250,
       depth: 600,
-      fcu: 30,
+      fys: 240,
+          fcu: 30,
       fy: 420,
       cover: 25,
       bottomBar: 16,
@@ -215,7 +217,8 @@ void main() {
     final r = designBeam(
       width: 250,
       depth: 300,
-      fcu: 30,
+      fys: 240,
+          fcu: 30,
       fy: 400,
       cover: 25,
       bottomBar: 16,
@@ -242,7 +245,8 @@ void main() {
     final r = designBeam(
       width: 250,
       depth: 400,
-      fcu: 30,
+      fys: 240,
+          fcu: 30,
       fy: 400,
       cover: 25,
       bottomBar: 16,
@@ -269,7 +273,8 @@ void main() {
     final sag = designBeam(
       width: 300,
       depth: 600,
-      fcu: 25,
+      fys: 240,
+          fcu: 25,
       fy: 420,
       cover: 35,
       bottomBar: 20,
@@ -286,7 +291,8 @@ void main() {
     final singly = designBeam(
       width: 300,
       depth: 600,
-      fcu: 25,
+      fys: 240,
+          fcu: 25,
       fy: 420,
       cover: 35,
       bottomBar: 20,

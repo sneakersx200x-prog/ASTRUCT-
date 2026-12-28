@@ -166,6 +166,16 @@ class BeamLineDesign {
   }
 }
 
+/// The larger of two moments, by magnitude, keeping the sign of the one that
+/// wins. Hogging is stored negative, so a plain `b < a` picks the sagging
+/// number and sizes the top steel on less than the gravity envelope asked for:
+/// measured on his Y3 line, a 218.1 kN.m hogging became 159.4 and the top steel
+/// fell from 1077 to 754 mm2.
+double _larger(double a, double? b) {
+  if (b == null) return a;
+  return b.abs() > a.abs() ? (a.isNegative ? -b.abs() : b.abs()) : a;
+}
+
 /// Why this line has no design, in the order the gates run: the two grades the
 /// project holds, then the design load. Null when there is a design.
 ///
@@ -220,6 +230,13 @@ BeamLineDesign? designBeamLineWithLoads(
   BuildingModel model,
   BeamLine line, {
   double? firePeriodHours = CoverInputs.firePeriodHours,
+
+  /// The largest end moment the frame puts on this line's beams, kN.m, from
+  /// frame3Envelope's beamMoments. Null when no frame was solved, and then the
+  /// design is the gravity envelope it always was - named here rather than
+  /// silently, because a beam designed without its frame is a beam standing in
+  /// a building nobody solved.
+  double? frameBeamMomentKNm,
   double columnWidthM = 0.5,
   double? fcu,
   double? fy,
@@ -395,8 +412,20 @@ BeamLineDesign? designBeamLineWithLoads(
       // The design moment is the redistributed one: the envelope carries both
       // sets, and the reinforcement is sized on the redistributed set, with the
       // elastic value kept on the envelope for the card to print beside it.
-      momentOverrideKNm: envelope.designAbsMomentKNm,
-      hoggingOverrideKNm: envelope.designHoggingKNm,
+      // The frame's own beam moment, when the caller solved one, sits beside
+      // the gravity envelope and the larger governs. Gravity alone is a beam
+      // standing in a building that does not exist: 24 of 51 beams on his
+      // building carry a different moment once a wind case is in the solve.
+      // The two are not added - a beam sized on gravity plus the frame would
+      // be sized on the same load twice - the larger of the two is the demand.
+      momentOverrideKNm: _larger(
+        envelope.designAbsMomentKNm,
+        frameBeamMomentKNm,
+      ),
+      hoggingOverrideKNm: _larger(
+        envelope.designHoggingKNm,
+        frameBeamMomentKNm,
+      ),
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
     d = designBeamLine(r, usedInputs);

@@ -60,7 +60,14 @@ class Frame3Member {
     this.wDownKNm = 0,
     this.wLocalY = 0,
     this.wLocalZ = 0,
+    this.label,
   });
+
+  /// What this member is, in the model's own words: a line and a span for a
+  /// beam, a grid point and a storey for a column. Null when the caller did not
+  /// name it, which is not a guessed name - a member nobody labelled cannot be
+  /// read back by name, and saying so is better than reading the wrong one.
+  final String? label;
 
   final int i, j;
   final double eModulusKNm2, gModulusKNm2;
@@ -459,6 +466,18 @@ class Frame3 {
   /// member forces have to pass to be a consistent set rather than a plausible
   /// one: a frame can balance in force at every node and still deliver the
   /// wrong moment to a joint, which is the defect a joint moment is designed
+  /// The end forces of the member called [label], in its own axes, or null when
+  /// no member carries that name.
+  ///
+  /// The joint moments below are the columns' view: what arrives at a node.
+  /// A beam's design needs the member's own end moment, which is this.
+  Frame3MemberForces? memberForcesOf(String label, Frame3Result result) {
+    for (var m = 0; m < members.length; m++) {
+      if (members[m].label == label) return result.memberForces[m];
+    }
+    return null;
+  }
+
   /// on. The member forces are reported in the member's own axes, so each one
   /// is resolved onto the global axes here before it is summed.
   Map<int, List<double>> jointMoments(Frame3Result result) {

@@ -884,6 +884,7 @@ class StairDetailer {
           width: beamWidth,
           depth: depth,
           fcu: base.fcu!,
+          fys: base.fy!,
           fy: base.fy!,
           cover: base.coverMm,
           bottomBar: 16,
