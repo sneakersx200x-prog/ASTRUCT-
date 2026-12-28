@@ -6,8 +6,6 @@
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
-import '../data/models.dart';
-import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../shell/routes.dart';
