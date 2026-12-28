@@ -91,7 +91,7 @@ class GeneralNotesDxf {
         '${k + 1}.',
         x: arabic ? _width + 500 : 0,
         y: y,
-        heightMm: 200,
+        heightMm: 260,
         layer: _layerText,
         align: arabic ? DxfAlign.right : DxfAlign.left,
       );
@@ -103,7 +103,7 @@ class GeneralNotesDxf {
         layer: _layerText,
         align: arabic ? DxfAlign.right : DxfAlign.left,
       );
-      y -= 900;
+      y -= 1000;
     }
 
     y -= 300;
