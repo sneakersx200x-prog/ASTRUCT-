@@ -2,9 +2,11 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../engine/design/seismic/seismic_engine.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
 import 'report_fonts.dart';
+import 'seismic_report.dart';
 import 'slab_report.dart';
 
 /// Turning a writer's page into a file.
@@ -48,6 +50,40 @@ class ReportBuild {
         date: date,
       ).page(f),
     );
+    return doc.save();
+  }
+
+  /// The seismic sheet, from the engine's own report.
+  static Future<Uint8List> seismicSheet({
+    required String lang,
+    required Project project,
+    required SeismicReport report,
+    String member = 'Seismic design sheet',
+    String revision = 'A',
+    bool isDemo = false,
+    DateTime? date,
+    bool compress = true,
+  }) async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(
+      compress: compress,
+      title: '$member — ${project.name}',
+      author: 'ASTRUCT',
+      creator: 'ASTRUCT',
+      producer: 'ASTRUCT',
+    );
+    final sheet = SeismicSheet(
+      lang: lang,
+      project: project,
+      report: report,
+      member: member,
+      revision: revision,
+      isDemo: isDemo,
+      date: date,
+    );
+    for (final pw.Page p in sheet.pages(f)) {
+      doc.addPage(p);
+    }
     return doc.save();
   }
 }

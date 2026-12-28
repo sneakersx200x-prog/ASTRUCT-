@@ -210,6 +210,11 @@ class ReportShell {
   }) {
     final arabic = DocLang.isArabic(lang);
     final latinRun = arabic && !RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+    // Shaped text is already in the order it prints: [shapeArabic] reversed it
+    // and joined its letters, so an RTL base reverses it a second time and the
+    // line came out as its own words backwards. Only text that has not been
+    // shaped yet takes the sheet's direction.
+    final shaped = RegExp(r'[\uFE70-\uFEFF]').hasMatch(text);
     // The direction is set on the text itself and not by wrapping it: a
     // Directionality widget inside a fixed-width box hands the Text an unbounded
     // width, so it stopped wrapping and printed over the box beside it.
@@ -217,7 +222,7 @@ class ReportShell {
       text,
       style: style,
       textAlign: align,
-      textDirection: latinRun ? pw.TextDirection.ltr : null,
+      textDirection: (latinRun || shaped) ? pw.TextDirection.ltr : null,
     );
   }
 
