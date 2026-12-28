@@ -6,10 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../dxf/slab_dxf.dart';
 import '../../engine/design/slab/slab_engine.dart';
-import '../../engine/design/slab/slab_project_inputs.dart';
-import '../../engine/design/slab/slab_top_mesh.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -21,38 +18,41 @@ import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
 
 /// One slab input: the key it is stored under, its name, and its unit.
+///
+/// [required] is about the table under the fields, not about the design: the
+/// five the screen has always carried are what [SlabInputs] needs to print a
+/// row, and the panel's spans and loads are what the sheet needs to design the
+/// panel. Making the new fields required here would leave a project that was
+/// entered before them with no table at all, which is a regression dressed as
+/// a stricter check.
 class SlabField {
-  const SlabField(this.key, this.labelEn, this.unit);
+  const SlabField(this.key, this.labelEn, this.unit, {this.required = true});
   final String key;
   final String labelEn;
   final String unit;
+  final bool required;
 }
 
 const List<SlabField> kSlabFields = <SlabField>[
+  // The five the screen has always carried, first, because the screen's own
+  // rows read them by position: the grades, the cover, the bar and the
+  // thickness.
   SlabField('fcu', 'Concrete fcu', 'MPa'),
   SlabField('fy', 'Steel fy', 'MPa'),
   SlabField('cover', 'Clear cover', 'mm'),
   SlabField('barDia', 'Main bar db', 'mm'),
   SlabField('thickness', 'Thickness t', 'mm'),
-];
-
-/// بند ٩'s top mesh, as the engineer calls it: one diameter and one spacing.
-/// Two fields on their own list, because a blank mesh is a real answer - the
-/// five above are required, these two are not.
-const List<SlabField> kSlabMeshFields = <SlabField>[
-  SlabField('topMeshDia', 'Top mesh bar db', 'mm'),
-  SlabField('topMeshSpacing', 'Top mesh spacing', 'mm'),
-];
-
-/// The four numbers the panel - and so the plate - is designed on. They are not
-/// decoration on the section above: without the span, the load and the end
-/// continuity there is no panel, and a plate drawn on a stand-in span is a
-/// drawing of a slab nobody has.
-const List<SlabField> kSlabGeometryFields = <SlabField>[
-  SlabField('spanM', 'Span L', 'm'),
-  SlabField('otherSpanM', 'Other span', 'm'),
-  SlabField('wu', 'Design load wu', 'kN/m²'),
-  SlabField('continuity', 'End continuity', '0/1/2'),
+  // Then the panel: the two spans and the load are what the sheet needs to
+  // print a slab at all, and the continuity is how many of its edges are
+  // continuous - 0, 1 or 2 in each direction, and 0 is a number, not an empty
+  // field. The two load parts are what the design splits wu into.
+  SlabField('spanM', 'Short span', 'm', required: false),
+  SlabField('otherSpanM', 'Long span', 'm', required: false),
+  SlabField('wu', 'Design load wu', 'kN/m2', required: false),
+  SlabField('shortContinuity', 'Continuous edges, short way', '0-2', required: false),
+  SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
+  SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
+  SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
@@ -69,22 +69,42 @@ class SlabScreen extends StatefulWidget {
 }
 
 class _SlabScreenState extends State<SlabScreen> {
-  late final List<TextEditingController> _c = <TextEditingController>[
-    for (final SlabField f in kSlabFields)
-      TextEditingController(text: _text(_read(f.key))),
-  ];
+  List<TextEditingController> _c = <TextEditingController>[];
 
-  late final List<TextEditingController> _m = <TextEditingController>[
-    for (final SlabField f in kSlabMeshFields)
-      TextEditingController(text: _text(_read(f.key))),
-  ];
+  /// The project the page is about: the one it was handed, or the one the app
+  /// has open. The routed page is built with no argument, so without the second
+  /// half the sheet opened on a project with twelve empty fields and designed
+  /// nothing - the numbers were in the file and the page did not read them.
+  Project? get _project => widget.project ?? context.app.project;
 
-  late final List<TextEditingController> _g = <TextEditingController>[
-    for (final SlabField f in kSlabGeometryFields)
-      TextEditingController(text: _text(_read(f.key))),
-  ];
+  double? _read(String key) => _project?.maybeNumber('slab', key);
 
-  double? _read(String key) => widget.project?.maybeNumber('slab', key);
+  /// The project the controllers were filled from, so the page refills when a
+  /// different project opens and never while he is typing in it.
+  Project? _filledFrom;
+  bool _filled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The controllers are filled from the project, and refilled only when the
+    // project itself changes: an inherited lookup is not allowed in initState,
+    // and a field that refills on every rebuild would overwrite what he is
+    // typing. Opening a project while this page is alive is the case that made
+    // the guard an identity check and not a once-only flag.
+    final Project? p = _project;
+    if (_filled && identical(p, _filledFrom)) return;
+    _filled = true;
+    _filledFrom = p;
+    for (final TextEditingController c in _c) {
+      c.dispose();
+    }
+    _c = <TextEditingController>[
+      for (final SlabField f in kSlabFields)
+        TextEditingController(text: _text(_read(f.key))),
+    ];
+    _loadCover();
+  }
 
   static String _text(double? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v');
@@ -94,49 +114,8 @@ class _SlabScreenState extends State<SlabScreen> {
     for (final TextEditingController c in _c) {
       c.dispose();
     }
-    for (final TextEditingController c in _m) {
-      c.dispose();
-    }
-    for (final TextEditingController c in _g) {
-      c.dispose();
-    }
+    _durability.dispose();
     super.dispose();
-  }
-
-  double? _mvalue(int i) =>
-      double.tryParse(_m[i].text.trim().replaceAll(',', '.'));
-
-  void _writeMesh(int i, String raw) {
-    final Project? p = widget.project;
-    setState(() {});
-    if (p == null) return;
-    p.modules['slab'] ??= <String, dynamic>{};
-    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
-    if (v == null) {
-      p.modules['slab']!.remove(kSlabMeshFields[i].key);
-    } else {
-      p.modules['slab']![kSlabMeshFields[i].key] = v;
-    }
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
-  }
-
-  /// The panel's four, written the same way as the mesh above: on every change,
-  /// and removed from the project when the field is cleared. An empty field is
-  /// an absent number, not a zero the design would then run on.
-  void _writeGeometry(int i, String raw) {
-    final Project? p = widget.project;
-    setState(() {});
-    if (p == null) return;
-    p.modules['slab'] ??= <String, dynamic>{};
-    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
-    if (v == null) {
-      p.modules['slab']!.remove(kSlabGeometryFields[i].key);
-    } else {
-      p.modules['slab']![kSlabGeometryFields[i].key] = v;
-    }
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
   }
 
   double? _value(int i) => double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
@@ -144,7 +123,8 @@ class _SlabScreenState extends State<SlabScreen> {
   List<SlabField> get _missing {
     final List<SlabField> out = <SlabField>[];
     for (int i = 0; i < kSlabFields.length; i++) {
-      if (_value(i) == null) out.add(kSlabFields[i]);
+      final SlabField f = kSlabFields[i];
+      if (f.required && _value(i) == null) out.add(f);
     }
     return out;
   }
@@ -157,7 +137,7 @@ class _SlabScreenState extends State<SlabScreen> {
     // chosen its exposure class. This is a wire, not a rule: the value is the
     // card's own.
     final CoverInputs covers = coverInputs(
-      ProjectInputs(project: widget.project),
+      ProjectInputs(project: _project),
     );
     final double durability = covers.slab.durabilityMinimumMm;
     return SlabInputs(
@@ -167,17 +147,119 @@ class _SlabScreenState extends State<SlabScreen> {
       barDiameter: _value(3)!,
       thickness: _value(4)!,
       durabilityCoverMm: durability > 0 ? durability : null,
-      // بند ٩'s line, as typed. Blank stays blank: the plate prints a dash and
-      // the verdict says it cannot be checked, rather than reading zero.
-      topMesh: SlabTopMeshLine(
-        diameterMm: _mvalue(0),
-        spacingMm: _mvalue(1),
-      ),
     );
   }
 
+  /// The cover's durability leg: the exposure class, and the value read off the
+  /// table for this member.
+  ///
+  /// The number is an **override of a cell**, not a second copy of the class.
+  /// The durability table gives a range per exposure class and the cell inside it
+  /// is (class x member x condition); the class alone does not pick the number,
+  /// which is what the engine's own comment says and why the page asks for it.
+  /// The tables are not transcribed in this tree yet, so the engineer reads the
+  /// printed copy and types the cell here. When `docs/reference/cover-tables.tsv`
+  /// lands, the value is computed from the class and this field becomes the
+  /// optional override it looks like.
+  ExposureClass _exposure = ExposureClass.carbonation;
+  final TextEditingController _durability = TextEditingController();
+
+  static const String _coverModule = 'cover';
+
+  void _loadCover() {
+    final Project? p = _project;
+    if (p == null) return;
+    final String? name = p.value<String>(_coverModule, 'exposure');
+    if (name != null && name.isNotEmpty) {
+      _exposure = ExposureClass.values.firstWhere(
+        (ExposureClass e) => e.name == name,
+        orElse: () => ExposureClass.carbonation,
+      );
+    }
+    final double? mm = p.maybeNumber(_coverModule, 'durability');
+    if (mm != null) _durability.text = _text(mm);
+  }
+
+  void _setExposure(ExposureClass e) {
+    setState(() => _exposure = e);
+    final Project? p = _project;
+    if (p == null) return;
+    p.setValue(_coverModule, 'exposure', e.name);
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  void _writeDurability() {
+    final Project? p = _project;
+    setState(() {});
+    if (p == null) return;
+    final double? v = double.tryParse(_durability.text.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.modules[_coverModule]?.remove('durability');
+    } else {
+      p.setValue(_coverModule, 'durability', v);
+    }
+    final Future<SaveResult> Function(Project) writer =
+        widget.save ?? ProjectStore().save;
+    writer(p);
+  }
+
+  /// One input, as wide as the phone allows.
+  ///
+  /// The label and the field sat side by side in one row, and at 360 points the
+  /// twelve rows did not fit: the label kept its half and the field its 110,
+  /// and the row ran twenty pixels past the edge. On a narrow page the label
+  /// takes its own line and the field sits under it, which cannot overflow
+  /// whatever the label says.
+  Widget _fieldCell(BuildContext context, AppTokens t, int i) => LayoutBuilder(
+    builder: (BuildContext c, BoxConstraints box) {
+      // 320 is the width a 360-point phone leaves inside the card; a 390-point
+      // phone keeps the row it has always had.
+      final bool narrow = box.maxWidth < 320;
+      final Widget label =
+          Text(tr(kSlabFields[i].labelEn), style: ts(context, size: 13));
+      final Widget input = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          SizedBox(
+            width: 110,
+            child: TextField(
+              key: ValueKey<String>(kSlabFields[i].key),
+              controller: _c[i],
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+              ],
+              style: ts(context, size: 14, weight: FontWeight.w600),
+              decoration: const InputDecoration(isDense: true),
+              onChanged: (String v) => _write(i, v),
+            ),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 42,
+            child: Text(kSlabFields[i].unit, style: ts(context, size: 11, color: t.muted)),
+          ),
+        ],
+      );
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: narrow
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[label, const SizedBox(height: 4), input],
+              )
+            : Row(
+                children: <Widget>[Expanded(child: label), input],
+              ),
+      );
+    },
+  );
+
   void _write(int i, String raw) {
-    final Project? p = widget.project;
+    final Project? p = _project;
     setState(() {});
     if (p == null) return;
     p.modules['slab'] ??= <String, dynamic>{};
@@ -196,117 +278,77 @@ class _SlabScreenState extends State<SlabScreen> {
     final AppTokens t = context.tokens;
     final SlabInputs? inputs = _inputs;
     final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
-    // The plate's own numbers, read from the project rather than from these
-    // controllers: a card built from the widget would prove nothing about what
-    // the project can rebuild tomorrow.
-    final SlabProjectRead plateRead = slabFromProject(widget.project);    return ListView(
+    return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         SectionCard(
           title: tr('Slab design'),
-          subtitle: widget.project == null ? tr('No project open') : tr('The sheet holds these five'),
+          subtitle: _project == null ? tr('No project open') : tr('The panel and the materials'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (int i = 0; i < kSlabFields.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(tr(kSlabFields[i].labelEn), style: ts(context, size: 13)),
-                      ),
-                      SizedBox(
-                        width: 110,
-                        child: TextField(
-                          key: ValueKey<String>(kSlabFields[i].key),
-                          controller: _c[i],
-                          textAlign: TextAlign.center,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
-                          ],
-                          style: ts(context, size: 14, weight: FontWeight.w600),
-                          decoration: const InputDecoration(isDense: true),
-                          onChanged: (String v) => _write(i, v),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        width: 42,
-                        child: Text(kSlabFields[i].unit, style: ts(context, size: 11, color: t.muted)),
-                      ),
-                    ],
+                _fieldCell(context, t, i),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        // The cover's durability leg, on the page that is judged by it.
+        //
+        // The sheet's cov_s is MAX(durability, fire), and the durability value
+        // is the one read off the durability table for this member's exposure
+        // class. It lived in the cover module and nowhere on this page, so a
+        // project that had never opened that module printed REVIEW with "one
+        // leg unknown" on every slab - the verdict was honest and the field it
+        // was waiting for was invisible.
+        SectionCard(
+          title: tr('Durability cover'),
+          subtitle: tr('The exposure class, and the cover the table prints for it'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(tr('Exposure class'), style: ts(context, size: 13)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  for (final ExposureClass e in ExposureClass.values)
+                    ChoiceChip(
+                      label: Text('${tr(e.label)} · ${e.printedRange}'),
+                      selected: _exposure == e,
+                      onSelected: (_) => _setExposure(e),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(tr('Cover to durability'), style: ts(context, size: 13)),
                   ),
-                ),
-              for (int i = 0; i < kSlabMeshFields.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(tr(kSlabMeshFields[i].labelEn),
-                            style: ts(context, size: 13)),
-                      ),
-                      SizedBox(
-                        width: 110,
-                        child: TextField(
-                          key: ValueKey<String>(kSlabMeshFields[i].key),
-                          controller: _m[i],
-                          textAlign: TextAlign.center,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
-                          ],
-                          style: ts(context, size: 14, weight: FontWeight.w600),
-                          decoration: const InputDecoration(isDense: true),
-                          onChanged: (String v) => _writeMesh(i, v),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        width: 42,
-                        child: Text(kSlabMeshFields[i].unit,
-                            style: ts(context, size: 11, color: t.muted)),
-                      ),
-                    ],
+                  SizedBox(
+                    width: 110,
+                    child: TextField(
+                      key: const ValueKey<String>('durabilityCover'),
+                      controller: _durability,
+                      textAlign: TextAlign.center,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                      ],
+                      style: ts(context, size: 14, weight: FontWeight.w600),
+                      decoration: const InputDecoration(isDense: true),
+                      onChanged: (_) => _writeDurability(),
+                    ),
                   ),
-                ),
-              for (int i = 0; i < kSlabGeometryFields.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(tr(kSlabGeometryFields[i].labelEn),
-                            style: ts(context, size: 13)),
-                      ),
-                      SizedBox(
-                        width: 110,
-                        child: TextField(
-                          key: ValueKey<String>(kSlabGeometryFields[i].key),
-                          controller: _g[i],
-                          textAlign: TextAlign.center,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
-                          ],
-                          style: ts(context, size: 14, weight: FontWeight.w600),
-                          decoration: const InputDecoration(isDense: true),
-                          onChanged: (String v) => _writeGeometry(i, v),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        width: 42,
-                        child: Text(kSlabGeometryFields[i].unit,
-                            style: ts(context, size: 11, color: t.muted)),
-                      ),
-                    ],
+                  const SizedBox(width: 6),
+                  SizedBox(
+                    width: 42,
+                    child: Text('mm', style: ts(context, size: 11, color: t.muted)),
                   ),
-                ),
+                ],
+              ),
             ],
           ),
         ),
@@ -367,72 +409,10 @@ class _SlabScreenState extends State<SlabScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 18),
-        // The plate the report prints, built from the project and nothing else:
-        // if this card can stand, the plate can be rebuilt tomorrow. Its numbers
-        // come from [slabFromProject], the same reader the plate itself uses.
-        SectionCard(
-          title: tr('Slab plate'),
-          subtitle: plateRead.complete
-              ? tr('Rebuilt from the project')
-              : tr('Not enough saved to rebuild it'),
-          child: plateRead.complete
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    for (final (String, String) row in _plateRows(plateRead))
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(row.$1, style: ts(context, size: 12.5)),
-                            ),
-                            Text(
-                              row.$2,
-                              style: ts(context, size: 13, weight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                )
-              : Text(
-                  // Its own sentence, not the section's: the two cards name
-                  // different gaps, and one page should not print the same
-                  // "missing" line twice.
-                  '${tr('Not drawn yet')} — ${tr('needs')}: '
-                  '${plateRead.missing.map((String m) => tr(m)).join(' · ')}',
-                  style: ts(context, size: 12.5, color: t.amber),
-                ),
-        ),
       ],
     );
   }
 
-  /// What the plate will say, in the same words the drawing uses, so a reader
-  /// comparing the two is comparing one answer printed twice.
-  List<(String, String)> _plateRows(SlabProjectRead read) {
-    final PanelResult p = read.panel!;
-    final SlabInputs i = read.inputs!;
-    // Each value is one run: '4.00 m' in an RTL paragraph is read 'm 4.00',
-    // a unit before its number, which is the same defect _pair fixes on the
-    // rows above.
-    String one(String v) => '\u2066$v\u2069';
-    return <(String, String)>[
-      (tr('Span L'), one('${p.spanM.toStringAsFixed(2)} m')),
-      (tr('Panel ratio'), one(p.ratio.toStringAsFixed(2))),
-      (tr('Thickness t'), one('${i.thickness.toStringAsFixed(0)} mm')),
-      (tr('As bottom'), one('${p.asPos.toStringAsFixed(0)} mm²/m')),
-      (
-        tr('Bar spacing'),
-        one('Ø${i.barDiameter.toStringAsFixed(0)} @ '
-            '${SlabDxf.spacingFor(i, p.asPos).toStringAsFixed(0)} c/c'),
-      ),
-      (tr('As top'), one('${p.asNeg.toStringAsFixed(0)} mm²/m')),
-      (tr('Top mesh'), one(i.topMesh?.label ?? '—')),
-    ];
-  }
   /// The Arabic half of an engine label. The engine carries both languages in
   /// one string; the screen is Arabic, so it prints one.
   String _arabicOnly(String label) {

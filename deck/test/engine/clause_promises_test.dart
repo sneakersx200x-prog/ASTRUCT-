@@ -21,7 +21,7 @@ void main() {
     ..sort((a, b) => a.path.compareTo(b.path));
 
   String hashOf(String path, String note) =>
-      _sha1('$path|$note');
+      _noteKey('$path|$note');
 
   test('every clause-citing note is tracked', () {
     final untracked = <String>[];
@@ -58,17 +58,22 @@ void main() {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
-    // deck-main counts 12 tested notes and 300 open. This branch brings five
-    // notes of its own - the top mesh's two, item 2's bond line, and the two
-    // halves of the stair distribution note that changed when the floor moved
-    // from five bars a metre to four.
-    expect(kTestedClauseNoteHashes.length, 12);
-    expect(open.length, 305);
+    // The footing's two equilibrium checks moved from the note set to the
+    // tested one: 8-8-2-4 is asserted with numbers in
+    // footing_equilibrium_test.dart, so it is a claim and not a note. That is a
+    // reclassification, not a raised ceiling: the total grew by the four the
+    // footing branch added, and two of those four are now counted as asserted.
+    expect(kTestedClauseNoteHashes.length, 14);
+    expect(open.length, 331);
   });
 }
 
 /// A small, stable digest: the inventory only needs equality, not security.
-String _sha1(String s) {
+/// The key a note is tracked by: 12 hex characters, not a SHA1. It is an FNV-1a
+/// pass mixed with a second multiply, short because the inventory is read by
+/// eye. A real SHA1 here would produce a different key for every note and the
+/// whole inventory would read as stale.
+String _noteKey(String s) {
   var h1 = 0x811c9dc5, h2 = 0x1000193;
   for (final c in s.codeUnits) {
     h1 = (h1 ^ c) * 0x01000193 & 0xffffffff;

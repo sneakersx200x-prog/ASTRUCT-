@@ -121,8 +121,8 @@ void main() {
     });
 
     test('a panel is held to both limits, and the larger one governs', () {
-      // 5 x 5 m, interior: Eq 4-82 gives 137.5 mm, a/45 gives 111.1 mm, so the
-      // equation governs. The two are reported apart, never merged.
+      // 5 x 5 m, interior: Eq 4-82 gives 5500/50 = 110.0 mm, a/45 gives
+      // 111.1 mm, so the ratio governs. The two are reported apart, never merged.
       final p = panelThickness(
         shortSpanM: 5,
         longSpanM: 5,
@@ -139,9 +139,34 @@ void main() {
     test(
       'the a/divisor minimum governs when the equation comes out under it',
       () {
-        // A simply supported 3 x 3 m panel, no continuous edge: beta_p = 0, so
-        // Eq 4-82 gives 3000 x 1.1 / 40 = 82.5 mm, and a/35 gives 85.71 mm. The
-        // ratio governs, and the 80 mm floor of cl. 6-2-1-2-2 sits under both.
+        // A simply supported 4.50 x 4.50 m panel, no continuous edge: beta_p =
+        // 0, so Eq 4-82 gives 4500 x 1.1 / 40 = 123.75 mm, and a/35 gives
+        // 128.57 mm. The ratio governs, and the 100 mm floor of Eq 4-82's own
+        // page sits under both. (A 3 x 3 m panel used to be the case here, but
+        // at 85.71 mm it now sits under that floor: see the test below.)
+        final p = panelThickness(
+          shortSpanM: 4.5,
+          longSpanM: 4.5,
+          fyMpa: 400,
+          shortContinuity: 0,
+          longContinuity: 0,
+        );
+        expect(p.eqMm, closeTo(4500 * 1.1 / 40, 1e-6));
+        expect(p.ratioMm, closeTo(4500 / 35, 1e-6));
+        expect(p.floorMm, 100);
+        expect(p.requiredMm, closeTo(4500 / 35, 1e-6));
+        expect(p.governedBy, 'a/35');
+      },
+    );
+
+    test(
+      'a panel on Eq 4-82 is held to the 100 mm printed on p.4-66',
+      () {
+        // cl. 4-3-1-5-2 on printed p.4-66 (PDF 146) carries the equation and
+        // prints "t not less than 100 mm" under it. A 3 x 3 m simply supported
+        // panel: Eq 4-82 gives 82.5 mm and a/35 gives 85.71 mm, both under the
+        // printed floor, so the floor is the number. At 80 mm this panel came
+        // out at 85.71 and was under the code by 14 mm.
         final p = panelThickness(
           shortSpanM: 3,
           longSpanM: 3,
@@ -151,16 +176,38 @@ void main() {
         );
         expect(p.eqMm, closeTo(3000 * 1.1 / 40, 1e-6));
         expect(p.ratioMm, closeTo(3000 / 35, 1e-6));
-        expect(p.floorMm, 80);
-        expect(p.requiredMm, closeTo(3000 / 35, 1e-6));
-        expect(p.governedBy, 'a/35');
+        expect(p.floorMm, 100);
+        expect(p.requiredMm, 100);
+        expect(p.governedBy, 'floor');
       },
     );
 
     test(
-      'the floor is 80 mm, and 120 where the slab carries live or dynamic load',
+      'a panel off the equation keeps the 80 mm of cl. 6-2-1-2-1 item 3',
       () {
-        // A 1.40 m panel: every clause gives under 80, so the floor is the number.
+        // A one-way panel (long span over twice the short one) is not the case
+        // cl. 4-3-1-5-2 is written for, so its floor is still the 80 mm printed
+        // in cl. 6-2-1-2-1 item 3: 1.40 x 3.00 m gives 40 mm by a/35.
+        final oneWay = panelThickness(
+          shortSpanM: 1.4,
+          longSpanM: 3.0,
+          fyMpa: 400,
+          shortContinuity: 2,
+          longContinuity: 2,
+        );
+        expect(oneWay.floorMm, 80);
+        expect(oneWay.requiredMm, 80);
+        expect(oneWay.governedBy, 'floor');
+      },
+    );
+
+    test(
+      'the floor is 100 mm on the equation route, and 120 where the slab '
+      'carries live or dynamic load',
+      () {
+        // A 1.40 m panel inside the clause: every limit gives under 100, so the
+        // floor is the number, and it is Eq 4-82's 100 and not the 80 of the
+        // one-way clause.
         final small = panelThickness(
           shortSpanM: 1.4,
           longSpanM: 1.4,
@@ -168,7 +215,8 @@ void main() {
           shortContinuity: 2,
           longContinuity: 2,
         );
-        expect(small.requiredMm, 80);
+        expect(small.floorMm, 100);
+        expect(small.requiredMm, 100);
         expect(small.governedBy, 'floor');
         final live = panelThickness(
           shortSpanM: 1.4,

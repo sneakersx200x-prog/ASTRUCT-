@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
-import '../engine/input/project/project_store.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -34,16 +34,18 @@ class InputsScreen extends StatefulWidget {
 
 class _InputsScreenState extends State<InputsScreen> {
   ProjectInputs? _inputs;
-  String? _error;
+
+  /// The project the page was filled from, and whether it has been filled at
+  /// all. The page used to load the first project in the store, which is a
+  /// different building as soon as there are two: every number on it then came
+  /// from a project the reader was not looking at, and looked right.
+  Project? _openProject;
+  bool _filled = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.inputs != null) {
-      _inputs = widget.inputs;
-    } else {
-      _load();
-    }
+    if (widget.inputs != null) _inputs = widget.inputs;
   }
 
   @override
@@ -54,25 +56,24 @@ class _InputsScreenState extends State<InputsScreen> {
     }
   }
 
-  Future<void> _load() async {
-    try {
-      final store = ProjectStore();
-      final projects = await store.list();
-      if (projects.isEmpty) {
-        setState(() => _inputs = const ProjectInputs.empty());
-        return;
-      }
-      final p = projects.first;
-      setState(() {
-        _inputs = ProjectInputs(
-          project: p,
-          beamWidthMm: p.number('beam', 'width', 250),
-          columnLeastDimensionMm: p.number('column', 'least', 300),
-        );
-      });
-    } catch (e) {
-      setState(() => _error = '$e');
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.inputs != null) return;
+    final Project? p = context.app.project;
+    if (_filled && identical(p, _openProject)) return;
+    _filled = true;
+    _openProject = p;
+    // No project open is the page's own answer, not a reason to read someone
+    // else's: the empty inputs say so, and every card under them says which
+    // value it is missing.
+    _inputs = p == null
+        ? const ProjectInputs.empty()
+        : ProjectInputs(
+            project: p,
+            beamWidthMm: p.number('beam', 'width', 250),
+            columnLeastDimensionMm: p.number('column', 'least', 300),
+          );
   }
 
   @override
@@ -89,8 +90,8 @@ class _InputsScreenState extends State<InputsScreen> {
         if (inputs == null) {
           return Center(
             child: Text(
-              _error == null ? '...' : 'المشروع مقروءش: $_error',
-              style: ts(context, size: 13, color: _error == null ? t.muted : t.fail),
+              '...',
+              style: ts(context, size: 13, color: t.muted),
             ),
           );
         }
@@ -172,7 +173,16 @@ class _InputsScreenState extends State<InputsScreen> {
         const SizedBox(height: 4),
         Row(
           children: <Widget>[
-            Text(name, style: ts(context, size: 13, color: t.muted)),
+            // The project's name comes from the project now, so it is as long
+            // as the reader made it: it takes the room it needs and gives the
+            // rest back, instead of pushing the tag off the row at 360.
+            Flexible(
+              child: Text(
+                name,
+                overflow: TextOverflow.ellipsis,
+                style: ts(context, size: 13, color: t.muted),
+              ),
+            ),
             const SizedBox(width: 8),
             Tag(inputs.supplied ? 'من المشروع' : 'مفيش مدخلات'),
           ],
@@ -309,9 +319,7 @@ class _InputsScreenState extends State<InputsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    c.missingInput || c.limitMm == null
-                        ? '—'
-                        : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                    c.missingInput || c.limitMm == null ? '—' : _pair(c),
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
@@ -377,6 +385,27 @@ String _governingSource(GoverningCover g) {
 
 String _num(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+/// The pair on a check row, in the reader's order: what is asked for, then what
+/// is available.
+///
+/// The order is one rule, but it does not put the same field first on the two
+/// kinds of row. A ceiling asks the value to stay under its limit, so the value
+/// is what is asked for and it comes first. A floor asks for a minimum, so the
+/// minimum comes first and the value he has is what is available. Printing the
+/// same fields in the same order on both prints a failing floor as a passing
+/// row: «25 / 30» on a row whose sentence says 25 is less than the 30 required.
+///
+/// The isolate is the other half. The page is Arabic, and a plain "20 / 38" in a
+/// right-to-left paragraph is laid out right to left - the slash between two
+/// numbers takes the paragraph's direction - so the pair prints backwards. One
+/// first-strong isolate pins it to a single left-to-right run, the same way
+/// CheckRow pins its value.
+String _pair(AggregateCheck c) {
+  final String asked = _num(c.atMost ? c.actualMm : c.limitMm!);
+  final String available = _num(c.atMost ? c.limitMm! : c.actualMm);
+  return '\u2066$asked / $available\u2069';
+}
 
 AggregateType _aggregateTypeOf(String name) => AggregateType.values.firstWhere(
   (AggregateType a) => a.name == name,

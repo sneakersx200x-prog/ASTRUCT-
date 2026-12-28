@@ -50,24 +50,93 @@ void main() {
     return out;
   }
 
-  Set<String> register() {
+  /// The addresses the state file carries, whatever their state.
+///
+/// One row per address, six tab-separated columns:
+/// address, state, page, printed, pages_read, note. Lines starting with # are
+/// comments and a blank line is a separator, not a row.
+Set<String> stateAddresses() {
+  final f = File('docs/references/clause-state.tsv');
+  if (!f.existsSync()) return <String>{};
+  final out = <String>{};
+  for (final line in f.readAsLinesSync()) {
+    if (line.startsWith('#') || line.trim().isEmpty) continue;
+    final c = line.split('\t');
+    if (c.isEmpty || c.first.trim().isEmpty) continue;
+    out.add(c.first.trim());
+  }
+  return out;
+}
+
+Set<String> register() {
     return kPendingClauses.map((e) => e.split('|').first.trim()).toSet();
   }
 
-  Set<String> readClauses() {
-    final row = RegExp(r'^\|\s*([0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A])?)\s*\|');
-    final out = <String>{};
+  /// The register's two address columns, as the guard reads them.
+  ///
+  /// `address` is digits and dashes; `item` is the Arabic letter the print sets
+  /// before an item of that clause, or `—` for the clause itself. The letter is
+  /// NOT part of the number: two rounds on 2026-12-28 were spent arguing whether
+  /// it belongs at the front or the back, and the page says neither - it is an
+  /// item marker inside the clause. Reading the two fields separately is what
+  /// stops the next reader having to re-derive that.
+  final row = RegExp(
+    r'^\|\s*([0-9]+(?:-[0-9]+)*)\s*\|\s*([^|]*?)\s*\|',
+  );
+
+  /// `6-4-7` + `أ` -> `6-4-7-أ`, which is how the code writes the same pair.
+  String key(String address, String item) {
+    final i = item.trim();
+    if (i.isEmpty || i == '—') return address;
+    return '$address-$i';
+  }
+
+  /// A register row is SEVEN cells wide: address | item | page | printed |
+  /// text | note | evidence.
+  ///
+  /// The width is what makes a line a register row. On 2026-12-28 the count
+  /// table under the header carried `| 2 | 15 | … |`, and a row test that only
+  /// asked "starts with a pipe and some digits" read it as a clause: address
+  /// `2`, item «15». The item test then failed on a line that was never a
+  /// clause, and bundle 16 went red for that reason and no other. Same defect
+  /// family as classifying addresses by shape: the row has to be the register's
+  /// full width before any of its cells are read.
+  bool isRegisterRow(String line) =>
+      line.startsWith('|') &&
+      '|'.allMatches(line).length == 8 &&
+      row.hasMatch(line);
+
+  List<RegExpMatch> registerRows() {
     final doc = File('docs/clause-readings.md');
-    if (!doc.existsSync()) return out;
+    if (!doc.existsSync()) return const [];
+    final out = <RegExpMatch>[];
     for (final line in doc.readAsLinesSync()) {
-      final m = row.firstMatch(line);
-      if (m != null) out.add(m.group(1)!);
+      if (!isRegisterRow(line)) continue;
+      out.add(row.firstMatch(line)!);
     }
     return out;
   }
 
+  Set<String> readClauses() {
+    return registerRows()
+        .map((m) => key(m.group(1)!, m.group(2)!))
+        .toSet();
+  }
+
   test('every clause the code cites is registered, read, or on the drift list', () {
-    final known = {...register(), ...readClauses(), ...kCitedNotRegistered};
+    // A recorded verdict is as good as a register row for this test: an address
+    // the print does not carry, or carries under another number, has an answer
+    // and is not drift. The drift list is what is left: cited, no row, no
+    // verdict. Adding these three sets is what let the state file replace the
+    // three overlapping lists without the guard going red on its own history.
+    final known = <String>{
+      ...register(),
+      ...readClauses(),
+      ...kCitedNotRegistered,
+      ...kCitedNotPrinted,
+      ...kPrintedOther,
+      ...stateAddresses(),
+    };
     final unknown = cited().difference(known).toList()..sort();
     expect(unknown, isEmpty,
         reason: 'a clause address is cited in lib and is neither in the register '
@@ -82,27 +151,140 @@ void main() {
             'remove them so the list keeps meaning what it says:\n${stale.join('\n')}');
   });
 
+  /// Rows whose page column is «؟»: a clause in the register that nobody has
+  /// read on the page. It is allowed to exist - the address is cited and has to
+  /// be somewhere - but the count is printed on every run, so an unread page
+  /// cannot become an ordinary state by being invisible.
+  int unreadPages() {
+    final cell = RegExp(r'^\|\s*[0-9]+(?:-[0-9]+)*\s*\|\s*[^|]*\|\s*([^|]*)\|');
+    final doc = File('docs/clause-readings.md');
+    if (!doc.existsSync()) return 0;
+    var n = 0;
+    for (final line in doc.readAsLinesSync()) {
+      final m = cell.firstMatch(line);
+      if (m != null && m.group(1)!.trim() == '؟') n++;
+    }
+    return n;
+  }
+
+  /// How many register rows carry a read kind, by kind. A row whose kind is
+  /// still «؟» is a number nobody has classified on the page; counting them by
+  /// kind is what shows the column working rather than merely present.
+  String kindCounts() {
+    final doc = File('docs/clause-readings.md');
+    if (!doc.existsSync()) return 'none';
+    final text = doc.readAsStringSync();
+    final out = <String>[];
+    for (final k in ['clause', 'table', 'figure', 'equation']) {
+      final n = RegExp('\\[kind=' + k + '\\]').allMatches(text).length;
+      if (n > 0) out.add('$k: $n');
+    }
+    return out.isEmpty ? 'none' : out.join(' · ');
+  }
+
+  /// No address appears twice in the register, whatever put it there.
+  ///
+  /// A duplicate is not a cosmetic defect: the two rows can disagree, and then
+  /// whichever one a reader lands on decides what the page says. It happened on
+  /// 2026-12-28 when a rollback of the register restored rows the register
+  /// already had: the rollback cleaned up what was missing and duplicated what
+  /// was present.
+  test('no address appears twice in the register', () {
+    final seen = <String, int>{};
+    final dup = <String>{};
+    for (final m in registerRows()) {
+      final a = key(m.group(1)!, m.group(2)!);
+      final n = (seen[a] ?? 0) + 1;
+      seen[a] = n;
+      if (n > 1) dup.add(a);
+    }
+    expect(dup, isEmpty,
+        reason: 'these addresses appear more than once in the register, so two '
+            'rows can disagree about the same page:\n${dup.join('\n')}');
+  });
+
+  /// The address column holds digits and dashes. The letter is the item column.
+  ///
+  /// This is the schema, not a style rule: with the letter glued onto the
+  /// address, `6-4-7` and `6-4-7-أ` are two different keys for one clause and
+  /// the duplicate check above cannot see that they are the same address.
+  test('no address carries a letter; the letter is the item field', () {
+    final bad = <String>[];
+    for (final m in registerRows()) {
+      if (RegExp(r'[\u0621-\u064A]').hasMatch(m.group(1)!)) bad.add(m.group(0)!.trim());
+    }
+    expect(bad, isEmpty,
+        reason: 'the address column carries an Arabic letter; the letter is an '
+            'item marker and belongs in the item column:\n${bad.take(20).join('\n')}');
+  });
+
+  /// An item is one character or the em dash: a letter, or an Arabic-Indic item
+  /// number where the print numbers the items of a clause instead of lettering
+  /// them. Anything else is a row that was assembled rather than read.
+  test('every item field is a single marker or —', () {
+    final bad = <String>[];
+    for (final m in registerRows()) {
+      final i = m.group(2)!.trim();
+      final ok = i == '—' || RegExp(r'^[\u0621-\u064A]$').hasMatch(i) || RegExp(r'^[\u0660-\u0669]$').hasMatch(i);
+      if (!ok) bad.add('${m.group(1)} -> «$i»');
+    }
+    expect(bad, isEmpty,
+        reason: 'an item field holds more than one marker:\n${bad.take(20).join('\n')}');
+  });
+
   test('the guard prints its own counts', () {
     final c = cited();
     print('clause guard: cited=${c.length} register=${register().length} '
-        'read=${readClauses().length} drift=${kCitedNotRegistered.length}');
+        'read=${readClauses().length} drift=${kCitedNotRegistered.length} '
+        'citedNotPrinted=${kCitedNotPrinted.length} '
+        'page unread=${unreadPages()} kinds=${kindCounts()}');
     expect(kCitedNotRegistered.length, kDriftSize,
         reason: 'the drift list changed size; update kDriftSize with it');
+    expect(kCitedNotPrinted.length, kCitedNotPrintedSize,
+        reason: 'the not-printed list changed size; update kCitedNotPrintedSize with it');
     expect(c.length, greaterThan(0));
   });
 
   test('the register holds no address that no code cites', () {
     final never = register().difference(cited()).toList()..sort();
-    expect(never, kRegisteredNeverCited,
-        reason: 'the register and the code disagree about which addresses exist');
+    // Empty, not a list of exceptions. The register says what it is in its own
+    // first line: the clause numbers this app cites that nobody has read. An
+    // address nothing cites does not fit that sentence, whatever it turns out
+    // to be, so the answer is to take it out of the register - not to write it
+    // down here as an excuse and let the list grow with every widening.
+    //
+    // The three it held until 2026-12-28 - 2-4-4-3-2-3, 6-16, 6-62 - were
+    // removed from tool/citations.txt for that reason. citation-classes.tsv
+    // classes them other, page and page; the class is `inferred`, so this does
+    // not claim to know what they are, only that nothing cites them.
+    expect(never, isEmpty,
+        reason: 'the register and the code disagree about which addresses exist: '
+            'these are in the register and no code cites them');
+  });
+
+  /// The other direction from the drift list, and a different sentence.
+  ///
+  /// The drift list says "we have not looked". This one says "we looked and the
+  /// clause is not in the print". An entry that the register now has a row for
+  /// has stopped being true, and stays on the list as a stale defect claim.
+  test('every not-printed address still has no row in the register', () {
+    final printed = readClauses();
+    final nowPrinted = kCitedNotPrinted.where(printed.contains).toList()..sort();
+    expect(nowPrinted, isEmpty,
+        reason: 'the app cites this address and the printed code does not carry '
+            'it - that stops being true for these, which now have a register '
+            'row, so they belong off the not-printed list:\n'
+            '${nowPrinted.join('\n')}');
   });
 }
+
+
 
 /// Cited in `lib` on 28 Dec 2026, in neither the register nor the page reads.
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 154;
+const int kDriftSize = 146;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -110,9 +292,12 @@ const List<String> kCitedNotRegistered = <String>[
   // its digit class takes Arabic-Indic digits. They were removed from this
   // list as stale, and the first test then reported them as cited and
   // unregistered - the deletion was the defect, not the entries.
-  '٣-٤-١',
   '٤-٢-١-٢-٤-ج',
   '٤-٢-٤-١',
+  // The same address as the register's 4-2-5-3-a, written with its clause
+  // letter in Arabic in the engine's sentence. It is on this list because the
+  // register spells the letter in Latin, and the list is where an address that
+  // is cited and not registered belongs until one of the two changes.
   '٤-٢-٥-٣-أ',
   '٤-٣-٢-٢',
   '٦-٢-٥-٢-ب',
@@ -123,18 +308,13 @@ const List<String> kCitedNotRegistered = <String>[
   '٦-٧-٢-٤',
   '٦-٨-٢-٢-٣',
   '٦-٨-٢-٣-٢',
-  // The same address as the register's 4-2-5-3-a, written with its clause
-  // letter in Arabic in the engine's sentence. It is on this list because the
-  // register spells the letter in Latin, and the list is where an address that
-  // is cited and not registered belongs until one of the two changes.
-  '2-2-2-1',
-  '2-3-2-1',
-  '2-3-3-1',
-  '2-3-4-4',
-  '3-2-1',
-  '3-2-1-1',
   '3-2-4',
-  '3-4-1',
+  // The same address as 4-3-1-3-1, written with Arabic-Indic digits in the
+  // Arabic string of l10n.dart. The register spells it in Latin, so this is a
+  // key the register does not have - the same reason ٤-٢-٥-٣-أ is here. It
+  // arrived on 2026-12-28 when the deflection citations were repointed from
+  // the 202 edition's 3-4-1 to this edition's 4-3-1-3-1.
+  '٤-٣-١-٣-١',
   '4-2-1-2-1',
   '4-2-1-2-4-ج',
   '4-2-1-2-4-د',
@@ -158,7 +338,6 @@ const List<String> kCitedNotRegistered = <String>[
   '4-2-5-3-1',
   '4-2-5-4-1',
   '4-3-1-3-1',
-  '4-3-1-4',
   '4-3-2',
   '4-3-2-2',
   '4-3-2-7',
@@ -270,6 +449,3 @@ const List<String> kCitedNotRegistered = <String>[
 ];
 
 /// In the register, cited by nothing.
-const List<String> kRegisteredNeverCited = <String>[
-  '2-4-4-3-2-3',
-];

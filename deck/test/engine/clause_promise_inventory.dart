@@ -41,7 +41,6 @@ const Set<String> kClauseNoteHashes = {
   '0ec2f6683283', // stair_detailing.dart
   '10736737cc5e', // seismic_engine.dart
   '1227153cf733', // stair_detailing.dart
-  '1284db7c3fde', // seismic_frame_geometry.dart
   '12d4cd7b9706', // combined_footing_rigidity.dart
   '1461d9f0ca50', // walls_engine.dart
   '164e0198bdd1', // walls_engine.dart
@@ -60,7 +59,6 @@ const Set<String> kClauseNoteHashes = {
   '1d7d6a4753ee', // slab_thickness_path.dart
   '1db20fdd8993', // layout_engine.dart
   '1f3b77b4aa49', // pile_cap_engine.dart
-  '2060180dc8d5', // stair_detailing.dart
   '20f40a72e8f5', // seismic_detailing.dart
   '24668d539aa6', // beam_engine.dart
   '259023dcb0aa', // seismic_engine.dart
@@ -77,7 +75,6 @@ const Set<String> kClauseNoteHashes = {
   '29c96e503e66', // walls_engine.dart
   '2a041b6beac3', // torsion_engine.dart
   '2af0bb957af0', // stair_detailing.dart
-  '2b5a4bef641b', // seismic_frame_geometry.dart
   '2d5f01db5c61', // torsion_engine.dart
   '2dd75433070f', // stair_engine.dart
   '301079086e38', // aggregate_engine.dart
@@ -93,11 +90,9 @@ const Set<String> kClauseNoteHashes = {
   '377e8faed1de', // stair_detailing.dart
   '3a152b9df621', // flat_slab.dart
   '3aa137323a91', // wall_engine.dart
-  '3bb5fa87ac25', // stair_detailing.dart
   '3c21a16049d9', // combination_engine.dart
   '3d96abeb4207', // slab_thickness_path.dart
   '3d9ba1064646', // wall_engine.dart
-  '3e4a1af509ea', // seismic_frame_geometry.dart
   '3ea6120def16', // panelled_beams.dart
   '3f1172f064b0', // walls_engine.dart
   '3faa0f76e0be', // slab_thickness_path.dart
@@ -118,7 +113,6 @@ const Set<String> kClauseNoteHashes = {
   '4c43c7bcb47d', // seismic_detailing.dart
   '4c639a937797', // corbel_engine.dart
   '4d451aa5a5e6', // beam_engine.dart
-  '4d78f35b8127', // seismic_engine.dart
   '4e3a735c5199', // combined_footing_rigidity.dart
   '4e7aecd411b5', // frame_joint_checks.dart
   '4ed20e918773', // column_seismic_detail.dart
@@ -135,7 +129,6 @@ const Set<String> kClauseNoteHashes = {
   '595944acc488', // deep_beam_engine.dart
   '5bd6dfb52eb3', // joint_shear.dart
   '5be470007056', // beam_engine.dart
-  '5be9072c0cf3', // stair_detailing.dart
   '5c7869dfd8ad', // seismic_engine.dart
   '5dc381842b82', // walls_engine.dart
   '63a8125994d6', // seismic_engine.dart
@@ -155,7 +148,6 @@ const Set<String> kClauseNoteHashes = {
   '6de8433cd8bf', // walls_engine.dart
   '6f1eb3751369', // stair_detailing.dart
   '6f57bcaaed8b', // strut_and_tie_engine.dart
-  '6fa96261ae07', // stair_detailing.dart
   '6fc7b6fd1b56', // torsion_engine.dart
   '6ffed3bb83fb', // wind_engine.dart
   '71f10924cd53', // panelled_beams.dart
@@ -165,14 +157,11 @@ const Set<String> kClauseNoteHashes = {
   '75ac15659306', // stair_deflection.dart
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
-  '780aa66ca94b', // stair_detailing.dart
   '782d8395a1bc', // panelled_beams.dart
-  '785382a7348d', // slab_engine.dart
   '78e10061b8f1', // ribbed_slab.dart
   '78fc585e9112', // beam_engine.dart
   '79a83fad315d', // deep_beam_engine.dart
   '7a6286e1e77f', // stair_detailing.dart
-  '7b2e4df50b5a', // seismic_frame_geometry.dart
   '7db4dd4ad120', // circular_column.dart
   '7f8ed32bdde7', // seismic_engine.dart
   '81357647ffb4', // layout_engine.dart
@@ -206,7 +195,6 @@ const Set<String> kClauseNoteHashes = {
   'a132e27e2896', // flat_slab.dart
   'a13a5200b759', // walls_engine.dart
   'a1cea1814ad6', // slab_engine.dart
-  'a2a61d4fda3c', // frame_joint_checks.dart
   'a42521eabd3a', // seismic_detailing.dart
   'a426f264fc11', // flat_slab.dart
   'a53a6147dfc7', // panelled_beams.dart
@@ -232,7 +220,6 @@ const Set<String> kClauseNoteHashes = {
   'b523e85c2c43', // stair_detailing.dart
   'b68fbfe11139', // portal_frame_engine.dart
   'b6b9ed2f6d32', // column_seismic_detail.dart
-  'b6dfa47cb774', // stair_detailing.dart
   'b8481b5d8772', // footing_engine.dart
   'b85b5a049005', // panelled_beams.dart
   'b87b58e93115', // stair_shear.dart
@@ -252,13 +239,11 @@ const Set<String> kClauseNoteHashes = {
   'c7ad7ff8dfd3', // slab_thickness_path.dart
   'c81d8780fa0b', // seismic_engine.dart
   'c8a051551bc5', // wall_engine.dart
-  'caa0f88e4ac5', // seismic_frame_geometry.dart
   'cb38cee16403', // walls_engine.dart
   'cb800dc503a4', // wall_engine.dart
   'cdaeb0dce359', // panelled_beams.dart
   'cecedaf60eaf', // beam_design.dart
   'd0136224720e', // panelled_beams.dart
-  'd198169de0a9', // frame_joint_checks.dart
   'd288ad1284e7', // strut_and_tie_engine.dart
   'd29e4b36cef5', // walls_engine.dart
   'd462f377e19f', // beam_design.dart
@@ -300,7 +285,6 @@ const Set<String> kClauseNoteHashes = {
   'f12ccad40c32', // panelled_beams.dart
   'f297427fde01', // flat_slab.dart
   'f2ce0ca49a06', // stair_shear.dart
-  'f3eebda8cb2d', // wall_engine.dart
   'f490547a17d1', // panelled_beams.dart
   'f4c471c46a77', // deep_beam_engine.dart
   'f4f60b0fa18f', // ribbed_slab.dart
@@ -322,10 +306,83 @@ const Set<String> kClauseNoteHashes = {
   '5e838fc8670b', // stair_detailing.dart
   '61f23b117c48', // stair_detailing.dart
   '5226d2b5d42f', // stair_detailing.dart
+  'fc9e36d0549c', // wall_clauses.dart
+  '00c8a7e62b89', // wall_engine.dart
+  'ce0944f6627f', // wall_engine.dart
+  '8efb96f04173', // wall_engine.dart
+  'c206de61ad93', // wall_engine.dart
+  'cb79d4de84d2', // wall_engine.dart
+  '4101d0b999c4', // wall_engine.dart
+  '2a13bdbc08f1', // wall_engine.dart
+  'f7c159a2b859', // wall_engine.dart
+  '2b91ed4206e6', // wall_engine.dart
+  '6f5170aa64a8', // wall_engine.dart
+  'be930587bb3c', // wall_engine.dart
+  'bba885a41230', // wall_engine.dart
+  'f864e4d78933', // wall_engine.dart
+  'fb811bf7071d', // wall_engine.dart
+  'f369c9b52d4f', // wall_engine.dart
+  'be2698b1e2cf', // wall_engine.dart
+  'a4eb1337f217', // wall_engine.dart
+  '09bc717605e4', // wall_engine.dart
+  '5b60faab4d69', // wall_engine.dart
+  'eb2a91861b70', // wall_engine.dart
+
+  // The seismic engine and the frame geometry: every note that cites 8-x or
+  // 6-8-2. Added by hand with the notes themselves, because the tool that
+  // generates this list is not in this repository.
+  '0d50c77feee4', // seismic_engine.dart
+  '17a2fcd7bb40', // seismic_engine.dart
+  '24b5d3e8cc59', // seismic_frame_geometry.dart
+  '2ac8b8c2cbfa', // seismic_frame_geometry.dart
+  '3eaddb41d3d3', // seismic_engine.dart
+  '4eee651fb97b', // seismic_engine.dart
+  '64a2928f516f', // seismic_engine.dart
+  '82e4fe37c3e4', // seismic_frame_geometry.dart
+  '8b590788f9b6', // seismic_frame_geometry.dart
+  '8ef7274c836d', // seismic_engine.dart
+  '983bdf3b03f5', // seismic_engine.dart
+  'a0aa9af38a5e', // seismic_engine.dart
+  'af5e8e98debf', // seismic_frame_geometry.dart
+  'b94917526e6d', // seismic_engine.dart
+  'ca64758697f5', // seismic_engine.dart
+  'd5ded4ae0a74', // seismic_frame_geometry.dart
+  'efa3b5342888', // seismic_engine.dart
+  'f589f2f6f9fa', // seismic_engine.dart
+
+  // The footing equilibrium checks: 8-8-2-4 p.151. Both are also in the
+  // tested set below: footing_equilibrium_test.dart asserts them with numbers.
+  '29225ee32d8e', // footing_seismic.dart
+  '0d7b37ee32e8', // footing_seismic.dart
+
+  // The 0.90D fallback note: 8-8-2-4 p.151. Its Arabic is a dictionary key
+  // now, so the sentence the scanner sees is the English half, which is the
+  // one tracked here: the note is still a promise and still counted.
+  'd22b10b22910', // seismic_engine.dart
+  // The stair's 3-4-1 became 4-3-1-3-1 in the 2025 print: six notes were
+  // renumbered, nothing else changed. Each replaces its own predecessor.
+  '1c8735a19bad', // stair_detailing.dart
+  '5c0222f1f6c6', // stair_detailing.dart
+  '86ecc8862b97', // stair_detailing.dart
+  '8cc988b9c09a', // stair_detailing.dart
+  '9018b93ffab7', // stair_detailing.dart
+  '9a6935e7c6ac', // stair_detailing.dart
+
+  // The cover verdict's note was rewritten once more: the comparison is cover
+  // against the greater of the durability table and Table 2-x, and the row says
+  // which of the two governs. Same promise, new words.
+  '7e957b453d01', // slab_engine.dart
+
 };
 
 /// Notes whose effect a test asserts today.
 const Set<String> kTestedClauseNoteHashes = {
+  // The footing's two equilibrium checks, 8-8-2-4 p.151: not notes but claims
+  // with numbers behind them. footing_equilibrium_test.dart asserts both, with
+  // the division printed - sliding 550 against 150, overturning against its
+  // required factor - so they belong here and not in the note set.
+  '29225ee32d8e', // footing_seismic.dart
+  '0d7b37ee32e8', // footing_seismic.dart
   '0e1f57131025',
   '4b58dda3f83b',
   '4c639a937797',

@@ -55,7 +55,7 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          approved='analyze.yml deck-apk.yml deck-goldens.yml'
+          approved='analyze.yml deck-apk.yml deck-apk-any.yml deck-goldens.yml'
           found=$(ls .github/workflows/*.yml | xargs -n1 basename | sort)
           extra=""
           for f in $found; do
@@ -90,7 +90,7 @@ jobs:
           # case as the first: a tool that never ran prints no error line, so
           # the count came out 0 and the job went green on the crash.
           set +e
-          flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib test > analyze.txt 2>&1
           CODE=$?
           set -e
           E=$(grep -c 'error •' analyze.txt || true)
@@ -147,6 +147,23 @@ jobs:
           name: stair-sheets
           path: build/sheets/*.png
           if-no-files-found: warn
+
+      # The report tests read the printed PDF with pdftotext: the verdict comes
+      # from the file that comes out, not from what the code claims it drew. That
+      # makes poppler-utils part of the check, not a convenience.
+      #
+      # Installed and then verified in its own step, because a runner image that
+      # stops carrying it would otherwise turn seven report tests red with
+      # "ProcessException: No such file or directory" - which reads as seven
+      # defects in the code rather than one missing binary.
+      - name: the PDF text reader the report tests shell out to
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          pdftotext -v 2>&1 | head -1
 
       - name: the deck's own tests
         run: flutter test

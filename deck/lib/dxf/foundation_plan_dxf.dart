@@ -118,7 +118,7 @@ class FoundationPlanDxf {
       final note = language.say(
         '{0} footing(s) are designed and not on this plan: their code names no '
         'column in the model. They are in the schedule with the reason.',
-        ['${unplaced.length}'],
+        <String>['${unplaced.length}'],
       );
       doc.text(note,
           x: xs.first,

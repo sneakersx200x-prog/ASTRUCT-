@@ -114,6 +114,8 @@ class ColumnPlanDxf {
     // What the plan assumes and cannot show: the model holds no rotation, so
     // every column is drawn square to the axes.
     doc.text(
+      // One literal: cut at the line break it is two half-sentences, and the
+      // dictionary holds the sentence.
       language.say('All columns are square to the axes: the model states no '
           'rotation'),
       x: xs.first,

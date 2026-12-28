@@ -138,8 +138,15 @@
 #   p.4-11. The equation number and the page were both read; the clause number
 #   is written here in the form the register uses (ح for 8, not 4).
 4-2-1-2
-# verified - read on printed p.3-5 (PDF 79) in the 2025 copy: 3-2-1-2-3 is the
+# verified - read on printed p.3-5 (PDF 79) in the 2025 copy: 3-2-1-2 is the
 #   resistance-reduction-factor clause, and it prints gamma_c = 1.50 as Eq
+#   The number has FOUR groups. This entry carried 3-2-1-2-3 for a month on the
+#   strength of a 600 dpi band that showed a fifth group; read at 1200 dpi on
+#   ٢٨ ديسمبر ٢٠٢٦ the heading is «٢-١-٢-٣ معامل خفض المقاومة γ» - four groups,
+#   reversed by the print's own setting - and the chapter's index (PDF 10,
+#   صفحة د) lists «3-2-1-2 معامل خفض المقاومة γ — ٥-٣» with four as well. The
+#   code's three comments in beam_interaction.dart and development_length.dart
+#   were corrected to 3-2-1-2 the same day.
 #   [3-15-a] and gamma_s = 1.15 as Eq [3-15-b], with the e/t increase for members
 #   under axial compression and bending as [3-16-a] and [3-16-b].
 #   Read again on the same page at 220 dpi, ٢٦ ديسمبر ٢٠٢٦: the clause is
@@ -152,7 +159,7 @@
 #   gamma_c = 1.50 comes to 55.9 phi at f_cu 25 and f_y 420, which is the
 #   neighbourhood of the 55 that جدول (4-9) prints on p.4-53. A gamma_c of 1.6
 #   would give 57.75 phi, and it is not this code.
-3-2-1-2-3
+3-2-1-2
 # verified - read on printed p.6-54 (PDF 245) in the 2025 copy: 6-4-7-5 is the
 #   load-contour method, Eq [6-47] (Mx/M'x)^alpha_c + (My/M'y)^alpha_c <= 1, with
 #   Table (6-12-ج) giving alpha_c 1.20 / 1.25 / 1.30 / 1.40 by Pu(applied)/Pu.
@@ -310,6 +317,11 @@
 #   التشخير / Limit States of Cracking» = 4-3-2, with 4-3-2-1 «العوامل التي
 #   تؤثر على عرض الشروخ» under it.
 4-3-1-3-2
+# CORRECTION 2026-12-28: the LEVEL NOTE above reads the heading as «٢-٣-١-٣-٤»
+#   = 4-3-1-5-2 and calls the app's number a skipped level. It is the note that
+#   is wrong: the heading prints five groups and the third is ٣, not ٥, so the
+#   address is 4-3-1-3-2. The code keeps 4-3-1-3-2 in every place it cites this
+#   clause, and the entry below is the misreading, kept as a record.
 # verified - 4-3-1-5-2, read at 900 dpi on printed p.4-66 (PDF 146, footer
 #   «صفحة رقم: ٦٦-٤») on 2026-12-27: the heading prints «٢-٣-١-٣-٤ حالة
 #   البلاطات ذات الاتجاهين المرتكزة على كمرات جاسئة» = 4-3-1-5-2, and Eq
@@ -318,6 +330,8 @@
 #   group until 2026-12-27 on the strength of the note «4-3-1 has three
 #   sub-clauses» - a level was skipped, and a printed clause was recorded as
 #   missing. Same family as the 4-3-1-3 note corrected the same day.
+#   CORRECTED 2026-12-28: this entry is the misreading recorded above - the
+#   heading's third group is ٣, so the clause is 4-3-1-3-2 and not 4-3-1-5-2.
 4-3-1-5-2
 # verified - read on printed p.4-4 (PDF 84) at 600 dpi, 2026-12-24: 4-2-1-2 is
 #   «القطاعات المعرضة لعزوم انحناء / Sections Subjected to Flexure». It carries
@@ -455,14 +469,17 @@
 #   file that cites them is registered 201, and the code is written here so
 #   the register cannot move one into the concrete book.
 #   read ٢٤ ديسمبر: p.3-5 of the 2025 print (PDF 79) prints 3-2-1-2, the
-#   strength-reduction factor gamma. The chapter-3 index does NOT end at 3-3:
-#   read again at 300 dpi on PDF 11-12, it runs through 3-4 (serviceability -
-#   3-4-1 deflection, 3-4-2 cracking) and 3-5-2 (bond and anchorage - 3-5-2-1
-#   development length, 3-5-2-2 shear reinforcement anchorage, 3-5-2-3 bar
-#   curtailment, 3-5-2-4 splices). The deepest entry under 3-5 is 3-5-2-4-2, so
-#   there is no 3-5-3 and no table (3-16) under it: the citation is wrong, not
-#   just its number. The earlier note in this file said chapter 3 ends at 3-3,
-#   which the index contradicts.
+#   strength-reduction factor gamma - four groups, see the entry above.
+#   CORRECTED ٢٨ ديسمبر ٢٠٢٦: this note used to say the chapter-3 index does NOT
+#   end at 3-3, that it ran through 3-4 (deflection, cracking) and 3-5-2 (bond
+#   and anchorage) to 3-5-2-4-2, and it rested on a 300 dpi read of PDF 11-12.
+#   That read was of CHAPTER 4's contents pages. The chapter-3 entries are on
+#   PDF ٩-١٠ (صفحة ج و د) and they end at «3-3 الأفعال الداخلية — ٦-٣». The
+#   chapter itself is PDF ٧٥-٨٠, footers ٣-١ to ٣-٦, read whole on ٢٨ ديسمبر:
+#   no 3-4, no 3-5, and 3-3 carries lettered items أ shrinkage, ب temperature
+#   and ج creep with no numbered children. So 3-5-3, 3-5-3-10 and 3-3-4-3-ب are
+#   not printed, measured on six named pages, and the earlier «the index
+#   contradicts it» was wrong. A number read below 600 dpi is a «؟».
 #   ---
 #   MOVED 2026-12-24: 7-1-3, 7-5-3, 7-5-4, 7-5-5, 7-5-6, 7-6-5 and 7-6-6 are
 # pending - read only as a comment, and the chapter 3 index has not said
@@ -797,7 +814,7 @@
 
 # printed order - a number cited only to say what the print calls another
 #   clause. 203 prints this one with its groups reversed.
-2-1-1-2-3 | the printed number of clause 3-2-1-1 (203 pp.3-2 to 3-4)
+1-1-2-3 | the printed number of clause 3-2-1-1 (203 pp.3-2 to 3-4), read at 1200 dpi on ٢٨ ديسمبر ٢٠٢٦ with the chapter index beside it: four groups, not the five this entry carried
 
 # workbook - copied from a cell in his workbook, not read from the code
 #   MOVED 2026-12-24: 4-2-5-1 left this group for verified above, on the page
@@ -986,7 +1003,7 @@
 6-2-5
 6-4-1
 6-10-6
-2-4-4-3-2-3
+# REMOVED 2026-12-28: 2-4-4-3-2-3 - no code cites it (neither the Latin nor the Arabic spelling), and citation-classes.tsv classes it other/page, not clause. A list of "clauses the app cites and nobody read" does not hold a number nothing cites.
 
 # not a clause - a number the text prints in clause shape that names a page, a
 #   table, an equation or a figure. The checker reports every site that cites
@@ -1072,7 +1089,7 @@
 
 # printed order - a number cited only to say what the print calls another
 #   clause. 203 prints this one with its groups reversed.
-2-1-1-2-3 | the printed number of clause 3-2-1-1 (203 pp.3-2 to 3-4)
+1-1-2-3 | the printed number of clause 3-2-1-1 (203 pp.3-2 to 3-4), read at 1200 dpi on ٢٨ ديسمبر ٢٠٢٦ with the chapter index beside it: four groups, not the five this entry carried
 
 # workbook - copied from a cell in his workbook, not read from the code
 #   number | cell. A number here is the workbook's claim, not this
@@ -1540,6 +1557,8 @@
 #               the quarter-of-the-thickness floor on the rib width. Cited as a
 #               page in the waffle row, read by the citation owner with the rest
 #               of the ribbed-slab group.
+#               REMOVED from the pending list 2026-12-28: it is a page, so it
+#               does not belong in a list of clauses. Nothing cites it as one.
 #   4-3-2-4      the chapter-4 index's number for the page the pile cap's crack
 #               width row cites, named on that row as one of the two candidates
 #               while the number is in doubt. No page read under it.
@@ -1547,6 +1566,8 @@
 #               row will use once the column above the joint is in the model.
 #               The equation is printed with 6-8-2-3-2 on p.6-87, which is the
 #               clause the row cites; this is the equation number, not a clause.
+#               REMOVED from the pending list 2026-12-28: it is an equation
+#               number, so it does not belong in a list of clauses.
 #   6-7-3-1      the HEADING was read on p.6-73 (PDF 264) and the body was not,
 #   6-7-3-2      nor was the body of 6-7-3-2 on p.6-74. The verification tab
 #               cites both for the combined footing's rigidity and says on the
@@ -1565,8 +1586,8 @@
 6-6-2-4
 6-7-3-1
 6-7-3-2
-6-16
-6-62
+# REMOVED 2026-12-28: 6-16 - no code cites it (neither the Latin nor the Arabic spelling), and citation-classes.tsv classes it other/page, not clause. A list of "clauses the app cites and nobody read" does not hold a number nothing cites.
+# REMOVED 2026-12-28: 6-62 - no code cites it (neither the Latin nor the Arabic spelling), and citation-classes.tsv classes it other/page, not clause. A list of "clauses the app cites and nobody read" does not hold a number nothing cites.
 
 # verified - read on printed p.4-5 (PDF 85) in the 2025 copy, 2026-12-25: the
 #   page prints «4-2-1-2-4-ب- القطاعات ذات التسليح التوازني Balanced Section»
@@ -1670,3 +1691,25 @@
 8-3-4
 8-4-7
 8-4-8
+
+# pending - cited in lib/ and carried by lib/engine/results/pending_clauses.dart,
+# but missing from this list: the generated file had drifted ahead of its own
+# input. Added 2026-12-28 so that running the generator no longer deletes them.
+# Each of these is still a number nobody has read on the page, which is what the
+# pending group means.
+4-2-2-1-4
+4-2-2-1-5
+4-2-2-1-6
+4-2-3-1
+4-2-4-1
+4-2-5
+4-2-5-2
+4-2-5-3-2
+6-7-2-2-2
+6-7-2-3-2
+6-7-2-3-3
+6-7-2-3-4
+6-7-2-4-1
+6-7-2-4-2
+6-7-5-1-3
+8-6-2-2-2

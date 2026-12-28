@@ -3,9 +3,12 @@
 // The six rows are ar6's own, in its order: axial capacity, the two biaxial
 // moments, the minimum steel, the ceiling on the ratio, and slenderness. Each
 // keeps the clause and page it was read from. Two citations are corrected
-// against the printed page: the minimum and the ceiling are cl 7-4-6-أ and
-// (ب) on p.6-55, not the 6-4-7 the old app printed - the print is Arabic and
-// its clause numbers render right to left, so the digits came out reversed.
+// against the printed page: the minimum and the ceiling are cl 6-4-7-أ and
+// 6-4-7-ب on p.6-55. The page prints the section «٧-٤-٦» with the items «أ.»
+// and «ب.» under it, and the print reverses the groups - it writes the deepest
+// level first and the chapter last - so the printed form un-reverses to 6-4-7.
+// An earlier version of this comment had it the other way round and kept the
+// printed form as the address; that reads the rule backwards.
 //
 // A row's name is the spec's English name, which is the same string the old app
 // used, so the spec, this file and the coverage file all name one row one way.
@@ -122,7 +125,7 @@ List<ColumnCheck> columnChecks(
           : (g.asProvidedMm2 >= g.asMinMm2 - 1e-9
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
-      source: const SourceRef.code('7-4-6-أ', page: '6-55'),
+      source: const SourceRef.code('6-4-7-أ', page: '6-55'),
       noteKey:
           'Provided {0} mm2 against a minimum of {1} mm2, which is the greater '
           'of the floor on the actual section, {2} mm2, and the strength limb '
@@ -134,9 +137,11 @@ List<ColumnCheck> columnChecks(
         mu.toStringAsFixed(2),
         g.pdKN.toStringAsFixed(0),
         g.asMinStrengthMm2.toStringAsFixed(0),
+        // Translated, not built: the sentence is Arabic on an Arabic page, and
+        // an English limb inside it comes out mangled by the direction.
         g.asMinFloorMm2 >= g.asMinStrengthMm2
-            ? 'the 0.60 % floor on the actual section'
-            : 'the strength limb',
+            ? tr('the 0.60 % floor on the actual section')
+            : tr('the strength limb'),
       ],
     ),
     ColumnCheck(
@@ -148,7 +153,7 @@ List<ColumnCheck> columnChecks(
       verdict: g.steelPct > g.steelMaxPct + 1e-9
           ? CheckVerdict.fail
           : CheckVerdict.pass,
-      source: const SourceRef.code('7-4-6-ب', page: '6-55'),
+      source: const SourceRef.code('6-4-7-ب', page: '6-55'),
       noteKey: "The ceiling by the column's position, with the ratio taken on "
           'the actual section. This is the ceiling; the row above is the floor, '
           'and they are not the same check.',

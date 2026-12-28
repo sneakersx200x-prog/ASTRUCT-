@@ -166,11 +166,17 @@ class MaterialsReadiness {
   const MaterialsReadiness({
     required this.fcu,
     required this.fy,
+    this.barDiaMm,
     required this.unset,
     required this.demo,
   });
 
   final double? fcu, fy;
+
+  /// The main bar diameter the project states, from the field beside the two
+  /// grades. Null when it is not entered. Additive: [complete] still answers
+  /// for the two grades, so nothing that refused before refuses now.
+  final double? barDiaMm;
   final List<String> unset;
 
   /// True when no project is open and the values are the app's own.
@@ -227,9 +233,11 @@ MaterialsReadiness materialsReadiness(ProjectInputs i) {
   }
   final fcu = p.value<num>('slab', 'fcu')?.toDouble();
   final fy = p.value<num>('slab', 'fy')?.toDouble();
+  final barDia = p.value<num>('slab', 'barDia')?.toDouble();
   return MaterialsReadiness(
     fcu: fcu,
     fy: fy,
+    barDiaMm: barDia != null && barDia > 0 ? barDia : null,
     unset: [
       if (fcu == null || fcu <= 0) 'f_cu',
       if (fy == null || fy <= 0) 'f_y',

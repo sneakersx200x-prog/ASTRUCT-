@@ -5,6 +5,7 @@ import '../engine/design/model/building_model.dart';
 import '../engine/design/model/design_the_model.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/project/project_inputs.dart';
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
 import 'project_files.dart';
@@ -138,6 +139,19 @@ class AppState extends ChangeNotifier {
     lastSave = null;
     revision.value++;
     valueRevision.value++;
+    // A project opened for the first time with no materials opens on the screen
+    // that holds them, once. After that the user navigates himself: a screen
+    // that takes over every opening is a screen that holds the app hostage, and
+    // one opening teaches where the values live.
+    if (p.modules['meta']?['materialsSeen'] != true) {
+      final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));
+      if (m.unset.isNotEmpty) navId = 'project';
+      // Marked in memory and written with the project's next save: this method
+      // is synchronous and a save fired from here would race the one the screen
+      // is already making. If nothing is saved, the screen opens once more, which
+      // is the safe side of the mistake.
+      p.setValue('meta', 'materialsSeen', true);
+    }
     notifyListeners();
   }
 

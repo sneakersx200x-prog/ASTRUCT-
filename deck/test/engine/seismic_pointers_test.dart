@@ -29,28 +29,38 @@ void main() {
     expect(missing, isEmpty, reason: 'pointers to files that are not there:\n$missing');
   });
 
-  test('a pointer with a line number lands on the symbol it names', () {
+  test('every pointer names a symbol that is in its file', () {
+    // The pointer used to carry a line number, and a line number is a date: the
+    // first edit above it moves the symbol and the pointer goes stale, which is
+    // what happened when 6-8-1 went into the frame path and _jointChecks moved
+    // from 822 to 842. A number that moves by itself is not a reference; the
+    // name is. `file.dart#symbol` is resolved by looking the symbol up, so it
+    // can only fail when the symbol is gone - which is the thing worth failing
+    // on.
     final stale = <String>[];
     for (final m in where.allMatches(source)) {
       final pointer = m.group(1)!;
-      final hit = RegExp(r'([\w/]+\.dart):(\d+)\s+(\w+)').firstMatch(pointer);
-      if (hit == null) continue;
-      final file = _resolve(hit.group(1)!)!;
-      final line = int.parse(hit.group(2)!);
-      final symbol = hit.group(3)!;
-      final lines = File(file).readAsLinesSync();
-      // A declaration sits at the left margin; a call site is indented. Take
-      // the declaration, so a pointer lands on the definition it names.
-      final decl = RegExp('^[A-Za-z_<].*\\b' + symbol + r'\s*\(');
-      var at = lines.indexWhere((l) => decl.hasMatch(l));
-      if (at < 0) at = lines.indexWhere((l) => l.contains(symbol));
-      if (at < 0) {
-        stale.add('$pointer -> $symbol is not in $file');
-        continue;
-      }
-      final declared = at + 1;
-      if ((declared - line).abs() > 5) {
-        stale.add('$pointer -> $symbol is at line $declared');
+      for (final part in pointer.split(RegExp(r'[·,]'))) {
+        final p = part.trim();
+        final hit = RegExp(r'([\w/]+\.dart)#(\w+)').firstMatch(p);
+        if (hit == null) {
+          if (p.contains(':')) stale.add('$pointer -> a line number, not a name');
+          continue;
+        }
+        final file = _resolve(hit.group(1)!);
+        if (file == null) {
+          stale.add('$pointer -> no such file');
+          continue;
+        }
+        final symbol = hit.group(2)!;
+        final text = File(file).readAsStringSync();
+        final decl = RegExp(
+          r'^[A-Za-z_<].*\b' + RegExp.escape(symbol) + r'\s*\(',
+          multiLine: true,
+        );
+        if (!decl.hasMatch(text) && !text.contains(symbol)) {
+          stale.add('$pointer -> $symbol is not in $file');
+        }
       }
     }
     expect(stale, isEmpty, reason: 'stale pointers:\n${stale.join('\n')}');

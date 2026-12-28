@@ -110,6 +110,7 @@ class PlanCanvas extends StatefulWidget {
     this.selectedItemId,
     this.overlappingItems = const <String>{},
     this.measuring = false,
+    this.angleMode = false,
     this.showDimensions = true,
     this.settings = const SnapSettings(),
     this.refitToken = 0,
@@ -159,6 +160,12 @@ class PlanCanvas extends StatefulWidget {
   /// measures between them, and a third starts again. A measurement is a
   /// reading, not an element, and it never becomes a row.
   final bool measuring;
+
+  /// True while the angle tool is out: a tap names a wall, a second tap names
+  /// another, and the angle between their two directions is read out. It is the
+  /// reading he wants on a room that is not square, after it is drawn - while he
+  /// draws, the square snap already keeps the corners where he wants them.
+  final bool angleMode;
 
   final TextStyle label;
   final SnapSettings settings;
@@ -210,6 +217,42 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// The two ends of the measurement being taken, if the tool is out.
   Offset? _mA;
   Offset? _mB;
+
+  /// The two walls the angle is read between, if the tool is out.
+  String? _angA;
+  String? _angB;
+
+  /// The angle as the drawing has it: the two walls, and the angle between their
+  /// directions in degrees, 0 to 90. Null until both walls are named, and null
+  /// when a wall it names has gone from the drawing.
+  ({String? a, String? b, double? deg}) get angleBetween {
+    final String? a = _angA, b = _angB;
+    if (a == null || b == null) return (a: a, b: b, deg: null);
+    PlanWall? wa, wb;
+    for (final PlanWall w in widget.source.walls) {
+      if (w.id == a) wa = w;
+      if (w.id == b) wb = w;
+    }
+    if (wa == null || wb == null) return (a: a, b: b, deg: null);
+    final Offset da = wa.b - wa.a, db = wb.b - wb.a;
+    if (da.distance < 1e-9 || db.distance < 1e-9) {
+      return (a: a, b: b, deg: null);
+    }
+    // The angle between two lines, not two rays: a right corner reads 90
+    // whichever way each wall was drawn, and two walls in line read 0.
+    final double cos = (da.dx * db.dx + da.dy * db.dy) / (da.distance * db.distance);
+    final double deg = math.acos(cos.clamp(-1.0, 1.0)) * 180 / math.pi;
+    return (a: a, b: b, deg: deg > 90 ? 180 - deg : deg);
+  }
+
+  /// Clears the angle reading: the tool leaves nothing behind.
+  void clearAngle() {
+    if (_angA == null && _angB == null) return;
+    setState(() {
+      _angA = null;
+      _angB = null;
+    });
+  }
 
   /// Where a model point sits on the glass. The drawing's own transform, so a
   /// test (or a screen that wants to point at something) uses the same mapping
@@ -490,6 +533,27 @@ class PlanCanvasState extends State<PlanCanvas> {
       if (id != null) widget.onCutTap?.call(id, at);
       return;
     }
+    if (wasSingle && widget.angleMode && _hit != null) {
+      final String? id = _wallAt(_hit!.point);
+      if (id == null) return;
+      setState(() {
+        // The tool takes the tap, like the measure: nothing else may act on it.
+        _moving = null;
+        _moveTo = null;
+        _movingItem = null;
+        _itemTo = null;
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        if (_angA == null || _angB != null) {
+          _angA = id;
+          _angB = null;
+        } else if (id != _angA) {
+          _angB = id;
+        }
+      });
+      return;
+    }
     if (wasSingle && widget.measuring && _hit != null) {
       setState(() {
         // The tool takes the tap: nothing else may also act on it. A tap on a
@@ -652,6 +716,8 @@ class PlanCanvasState extends State<PlanCanvas> {
                 overlappingItems: widget.overlappingItems,
                 measureA: _mA,
                 measureB: _mB,
+                angleA: _angA,
+                angleB: _angB,
                 showDimensions: widget.showDimensions,
                 labelSink: _labels,
                 balloonSink: _balloons,
@@ -684,6 +750,8 @@ class PlanCanvasPainter extends CustomPainter {
     this.overlappingItems = const <String>{},
     this.measureA,
     this.measureB,
+    this.angleA,
+    this.angleB,
     this.showDimensions = true,
     this.labelSink,
     this.balloonSink,
@@ -712,6 +780,8 @@ class PlanCanvasPainter extends CustomPainter {
   final Set<String> overlappingItems;
   final Offset? measureA;
   final Offset? measureB;
+  final String? angleA;
+  final String? angleB;
   final bool showDimensions;
 
   /// Where the labels it wrote went, when someone is watching. The page keeps
@@ -792,7 +862,7 @@ class PlanCanvasPainter extends CustomPainter {
       }
     }
     for (final PlanWall w in source.walls) {
-      _wallLabels(canvas, w, size);
+      _wallLabels(canvas, w, size, withLength: !showDimensions);
     }
     for (final PlanOpening o in source.openings) {
       _opening(canvas, o);
@@ -806,6 +876,7 @@ class PlanCanvasPainter extends CustomPainter {
       _balloonList(canvas, size);
     }
     _measure(canvas, size);
+    _angleRead(canvas);
     _pending(canvas);
     _movingEnd(canvas);
     _scaleBar(canvas, size);
@@ -896,10 +967,18 @@ class PlanCanvasPainter extends CustomPainter {
     return (foot - p).distance <= 0.05;
   }
 
+  /// The name and, when the dimension chains are off, the length.
+  ///
+  /// With the chains on, the length is already on the chain outside the wall,
+  /// and printing it a second time on the wall body put the same 8.00 on the
+  /// drawing twice: two numbers that say the same thing about the same wall read
+  /// as two measurements, and the man reading has to work out which one he
+  /// trusts. The chain owns the length; the wall owns its name.
+  ///
   /// The name and the length, a third of the way along and two thirds of the
   /// way along: one point would put them on top of each other, and a label on
   /// top of a label is a drawing nobody can read.
-  void _wallLabels(Canvas canvas, PlanWall w, Size size) {
+  void _wallLabels(Canvas canvas, PlanWall w, Size size, {bool withLength = true}) {
     final Offset a = view.toScreen(w.a), b = view.toScreen(w.b);
     final double half = math.max(w.thicknessM * view.pxPerM / 2, 1.6);
     final Offset d = b - a;
@@ -915,6 +994,7 @@ class PlanCanvasPainter extends CustomPainter {
     // horizontal number beside a vertical wall reads as a horizontal distance,
     // and the man reading it has to work out which it is. The id stays level -
     // a name is not a measurement.
+    if (!withLength) return;
     final TextPainter tp = TextPainter(
       text: TextSpan(text: lengthText(w.lengthM), style: dim),
       textDirection: TextDirection.ltr,
@@ -1377,6 +1457,63 @@ class PlanCanvasPainter extends CustomPainter {
   /// The measurement: the two points, the line between them, and the reading.
   /// It is drawn away from the line and never on top of another line, because a
   /// measurement nobody can read is a measurement nobody took.
+  /// The angle between the two walls the tool named: both walls traced in the
+  /// reading's colour, and the degrees written at the corner they meet at. A
+  /// reading, not an element: it is drawn on top and it never becomes a row.
+  void _angleRead(Canvas canvas) {
+    final String? a = angleA, b = angleB;
+    if (a == null) return;
+    PlanWall? wa, wb;
+    for (final PlanWall w in source.walls) {
+      if (w.id == a) wa = w;
+      if (w.id == b) wb = w;
+    }
+    if (wa == null) return;
+    final Paint mark = Paint()
+      ..color = t.amber.op(0.95)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(view.toScreen(wa.a), view.toScreen(wa.b), mark);
+    if (wb == null) return;
+    canvas.drawLine(view.toScreen(wb.a), view.toScreen(wb.b), mark);
+    final Offset da = wa.b - wa.a, db = wb.b - wb.a;
+    if (da.distance < 1e-9 || db.distance < 1e-9) return;
+    final double cos =
+        (da.dx * db.dx + da.dy * db.dy) / (da.distance * db.distance);
+    final double raw = math.acos(cos.clamp(-1.0, 1.0)) * 180 / math.pi;
+    final double deg = raw > 90 ? 180 - raw : raw;
+
+    // Where the two lines meet: the corner he is reading. Two walls in line have
+    // no corner, and the reading is written between their midpoints instead of
+    // at a point that does not exist.
+    final double den = da.dx * db.dy - da.dy * db.dx;
+    final Offset at = den.abs() < 1e-9
+        ? (wa.mid + wb.mid) / 2
+        : wa.a + da * (((wb.a - wa.a).dx * db.dy - (wb.a - wa.a).dy * db.dx) / den);
+    final Offset p = view.toScreen(at);
+    final TextPainter tp = TextPainter(
+      text: TextSpan(
+        text: '${deg.toStringAsFixed(deg == deg.roundToDouble() ? 0 : 1)}\u00b0',
+        style: label.copyWith(
+          fontSize: 12,
+          color: t.amber,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final Offset box = p + const Offset(10, -10);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(box.dx - 3, box.dy - 1, tp.width + 6, tp.height + 2),
+        const Radius.circular(3),
+      ),
+      Paint()..color = t.surface.op(0.85),
+    );
+    tp.paint(canvas, box);
+  }
+
   void _measure(Canvas canvas, Size size) {
     final Offset? a = measureA;
     final Offset? b = measureB;
@@ -1628,6 +1765,8 @@ class PlanCanvasPainter extends CustomPainter {
       old.showDimensions != showDimensions ||
       old.measureA != measureA ||
       old.measureB != measureB ||
+      old.angleA != angleA ||
+      old.angleB != angleB ||
       !setEquals(old.overlappingItems, overlappingItems) ||
       old.movingId != movingId ||
       old.moveTo != moveTo ||

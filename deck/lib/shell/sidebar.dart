@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../report/identity.dart';
 import '../data/models.dart';
 import '../data/nav_items.dart';
 import '../l10n/l10n.dart';
@@ -104,7 +105,7 @@ class _Brand extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  'ASTRUCT',
+                  kAppName,
                   style: ts(context, size: 16, weight: FontWeight.w800, spacing: 1.6, height: 1.1),
                 ),
                 const SizedBox(height: 3),

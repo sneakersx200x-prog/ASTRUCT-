@@ -214,8 +214,8 @@ const Map<String, String> _ar = {
   // he names it.
   'Saved': 'اتحفظ',
   'Could not {0}. Path: {1}. Reason: {2}': 'مقدرتش أكمل: {0}. المسار: {1}. السبب: {2}',
-  'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 3-4-1 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74]), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
-      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
+  'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 4-3-1-3-1 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74]), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
+      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٤-٣-١-٣-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'Common practice, not a clause: residential stairs usually 25 to 30 per cent, commercial 30 to 40. The number is yours to set.': 'ممارسة شائعة مش بند: السلم السكني عادةً ٢٥ لـ٣٠ في المية، والإداري ٣٠ لـ٤٠. والرقم اختيارك.',
   'Crack width: exposure section of table 4-11 (p.4-68). Section 1 allows 0.30 mm, 2 allows 0.20, 3 allows 0.15 and 4 allows 0.10 mm. This is a different classification from the cover class of tables 2-1 to 2-3: the cover class sets the cover, this one sets the crack limit. Until one is chosen the crack check says so instead of assuming a section.': 'عرض الشرخ: قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨). القطاع ١ يسمح \u20680.30 mm\u2069، و٢ يسمح \u20680.20\u2069، و٣ يسمح \u20680.15\u2069، و٤ يسمح \u20680.10 mm\u2069. وده تصنيف مختلف عن فئة الغطاء في جدول ٢-١ لـ٢-٣: فئة الغطاء بتحدد الغطاء، وده بيحدد حد الشرخ. ولحد ما يتختار قطاع، فحص الشرخ بيقول كده بدل ما يفترض قطاع.',
   'The tag on each check says what stands behind the number: CODE-VERIFIED means the rule was read at its printed page, and ARITHMETIC ONLY means the arithmetic is right while the basis is measured on the slab clauses, because this edition has no stair clause to measure it on.': 'علامة كل فحص بتقول السند اللي ورا الرقم: CODE-VERIFIED يعني القاعدة اتقرت من صفحتها المطبوعة، وARITHMETIC ONLY يعني الحساب صح والسند متقاس على بنود البلاطة، لأن الطبعة اللي عندنا مفيهاش بند سلم يتقاس عليه.',
@@ -903,11 +903,11 @@ const Map<String, String> _ar = {
   'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going': 'للسلم الواحد، \u2068{0}\u2069 قلبة، \u2068{1}\u2069 م من بلاطة لبلاطة، قائمة \u2068{2}\u2069 mm ونائمة \u2068{3}\u2069 mm',
   'REVIEW: {0} - {1}': 'مراجعة: \u2068{0}\u2069 - \u2068{1}\u2069',
   "The stair is the app's own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module's own numbers and not a stair typed from this building.": 'السلم على مدخلات التطبيق نفسه: \u2068{0}\u2069 م من بلاطة لبلاطة، فتحة \u2068{1}\u2069 م، قائمة \u2068{2}\u2069 مم ونائمة \u2068{3}\u2069 مم، \u2068fcu {4}\u2069 و\u2068fy {5}\u2069، φ\u2068{6}\u2069 بغطاء \u2068{7}\u2069 مم. وهو لا يُقرأ من ملف المشروع بعد، فهذه أرقام الموديول نفسه وليست سلماً مكتوباً من هذا المبنى.',
-  'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم، وهو الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الديمومة \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والغطاء يُقاس إلى خارج الكانات.',
+  'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم، وهو الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الدوام \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والغطاء يُقاس إلى خارج الكانات.',
   "fcu {0} and fy {1} are the app's own values for every element in this set: no fcu is read from the project file yet, and the stair was carrying the engine's own 25 until it was given the same concrete as the rest.": '\u2068fcu {0}\u2069 و\u2068fy {1}\u2069 هما قيم التطبيق لكل عنصر في هذه المجموعة: لا يُقرأ \u2068fcu\u2069 من ملف المشروع بعد، والسلم كان على \u206825\u2069 الخاصة بالمحرك حتى أُعطي نفس خرسانة الباقي.',
-  'The cover is {0} mm: the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Durability governs here. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم: الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الديمومة \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والديمومة هي الحاكمة هنا. والغطاء يُقاس إلى خارج الكانات.',
-  "The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module's, the same module the columns and footings read, and it is measured to the outside of the links.": 'الغطاء \u2068{0}\u2069 مم، والحريق هو الحاكم: الحريق يطلب \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069). وقيمة الديمومة غير مسجلة، فلا يدعى طلب ديمومة ولا ينافس طلب الحريق. والغطاء من موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد، ويقاس إلى خارج الكانات.',
-  "The cover this stair would be built to is {0} mm, set by fire at {1} hours ({2}); the durability value is not set, so fire governs. It is the cover module's slab field, the same module the columns and footings read.": 'الغطاء الذي سيُبنى عليه هذا السلم \u2068{0}\u2069 مم، حُدّد بالحريق عند \u2068{1}\u2069 ساعة (\u2068{2}\u2069)؛ وقيمة الديمومة غير مسجلة، فالحريق هو الحاكم. وهو حقل البلاطة في موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد.',
+  'The cover is {0} mm: the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Durability governs here. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم: الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الدوام \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والدوام هي الحاكمة هنا. والغطاء يُقاس إلى خارج الكانات.',
+  "The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module's, the same module the columns and footings read, and it is measured to the outside of the links.": 'الغطاء \u2068{0}\u2069 مم، والحريق هو الحاكم: الحريق يطلب \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069). وقيمة الدوام غير مسجلة، فلا يدعى طلب ديمومة ولا ينافس طلب الحريق. والغطاء من موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد، ويقاس إلى خارج الكانات.',
+  "The cover this stair would be built to is {0} mm, set by fire at {1} hours ({2}); the durability value is not set, so fire governs. It is the cover module's slab field, the same module the columns and footings read.": 'الغطاء الذي سيُبنى عليه هذا السلم \u2068{0}\u2069 مم، حُدّد بالحريق عند \u2068{1}\u2069 ساعة (\u2068{2}\u2069)؛ وقيمة الدوام غير مسجلة، فالحريق هو الحاكم. وهو حقل البلاطة في موديول الغطاء، نفس الموديول الذي تقرأ منه الأعمدة والقواعد.',
   "the stair has no design to count because its space refuses it: {0}. The floor to floor is this building's own {1} m; the opening is the stair module's own {2} m, and no stair opening is read from the project yet, so the missing input is the opening, not the steel": 'السلم ليس له تصميم يُحسب لأن فضاؤه يرفضه: \u2068{0}\u2069. ومنسوب الدور هو منسوب هذا المبنى \u2068{1}\u2069 م؛ والفتحة هي فتحة موديول السلم \u2068{2}\u2069 م، ولا تُقرأ فتحة سلم من المشروع بعد، فالمدخل الناقص هو الفتحة لا الحديد.',
   "fcu {0} and fy {1} are the app's own values for every element in this set: no fcu is read from the project file yet.": '\u2068fcu {0}\u2069 و\u2068fy {1}\u2069 هما قيم التطبيق لكل عنصر في هذه المجموعة: ولا يقرأ \u2068fcu\u2069 من ملف المشروع بعد.',
   'the waste allowance, as a row of its own': 'سماح الهدر، كسطر مستقل',
@@ -1159,8 +1159,8 @@ const Map<String, String> _ar = {
   'FIRE PERIOD': 'مدة مقاومة الحريق',
   'hours': 'ساعة',
   'Prestressed member': 'عنصر سابق الإجهاد',
-  'DURABILITY': 'الديمومة',
-  'Durability cover': 'غطاء الديمومة',
+  'DURABILITY': 'الدوام',
+  'Durability cover': 'غطاء الدوام',
   'Slab cover': 'غطاء البلاطة',
   'Beam cover': 'غطاء الكمرة',
   'Column cover': 'غطاء العمود',
@@ -1177,7 +1177,7 @@ const Map<String, String> _ar = {
   'FIRE VERDICT': 'نتيجة فحص الحريق',
   'Fire verdict': 'نتيجة فحص الحريق',
   'Fire period': 'مدة مقاومة الحريق',
-  'Durability': 'الديمومة',
+  'Durability': 'الدوام',
   'per element': 'لكل عنصر',
   'simply supported': 'بسيطة',
   'carbonation': 'كربنة',
@@ -1400,7 +1400,7 @@ const Map<String, String> _ar = {
       'المحارة تضيف {0} مم مكافئة، فيصبح {1} مم مقابل {2} مم المطلوبة',
   'Below the required {0} mm, and plaster does not close it. {0} mm is what the code asks for; {1} mm is what you entered.': 'أقل من {0} مم المطلوبة، والمحارة لا تسد الفرق. الكود يطلب {0} مم؛ وأنت أدخلت {1} مم.',
   'Below the {0} mm floor for bond and durability.':
-      'أقل من الحد الأدنى {0} مم للتماسك والديمومة.',
+      'أقل من الحد الأدنى {0} مم للتماسك والدوام.',
   '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed': 'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تقرأ القيمة من الجدول لا يطالب بحكم ديمومة',
   'computed for this row · the sheet\'s own numbers cover {0} of {1} rows':
       'محسوب للصف ده · أرقام الشيت نفسها بتغطي {0} من {1} صف',
@@ -1437,7 +1437,6 @@ const Map<String, String> _ar = {
   'Table 6-9-a lifts the cap to {0}: e/t is {1} against 0.05 and Pu,applied/Pu is {2} against 0.50, so the column is designed as slender.': 'جدول ٦-٩-أ يرفع السقف إلى {0}: نسبة e/t هي {1} مقابل 0.05 ونسبة Pu,applied/Pu هي {2} مقابل 0.50، فالعمود بيتصمم كعمود نحيف.',
   'The slenderness ratio {0} is over the cap of {1} in table 6-8 (p.6-43) and the column is refused: e/t is {2} against 0.05 and Pu,applied/Pu is {3} against 0.50, so the exception of table 6-9-a does not reach it.': 'نسبة النحافة {0} أعلى من السقف {1} في جدول ٦-٨ (ص.٦-٤٣) والعمود مرفوض: نسبة e/t هي {2} مقابل 0.05 ونسبة Pu,applied/Pu هي {3} مقابل 0.50، فاستثناء جدول ٦-٩-أ لا يشمله.',
   'table 6-9-a prints a third row (30 at 0.30) with its column-case cell empty; it is not applied, and the tighter cap stands': 'جدول ٦-٩-أ فيه صف تالت (٣٠ عند ٠٫٣٠) وخانة حالة العمود فيه فاضية؛ الصف ده مش مطبّق والسقف الأضيق هو اللي شغال',
-  '{0} durability {1} mm ({2}, {3} to {4}: {5}) against fire {6} mm, so {7} governs at {8} mm': 'ديمومة {0} {1} مم ({2}، {3} إلى {4}: {5}) مقابل الحريق {6} مم، فيحكم {7} عند {8} مم',
   'fire period {0} h': 'مدة مقاومة الحريق {0} ساعة',
   'width at least {0} mm': 'عرض لا يقل عن {0} مم',
 
@@ -1457,7 +1456,7 @@ const Map<String, String> _ar = {
   'Your number stays your number. Under each field is the cover the code asks for at {0} hours, from the table named beside it, measured to the outside of the links. A plaster layer counts as additional equivalent cover at 0.6 of its thickness for cement mortar, capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. The app never raises a cover for you: a check that would only pass at a higher cover is reported, not repaired.': 'رقمك يبقى رقمك. تحت كل حقل الغطاء الذي يطلبه الكود عند {0} ساعة، من الجدول المسمى بجانبه، مقيسا إلى الخارج من الكانات. وتحسب طبقة المحارة غطاء مكافئا إضافيا بمقدار 0.6 من سمكها لمونة الأسمنت، بحد أقصى 25 مم لطبقة العزل الخفيفة، وهي الملاحظة في ص 2-41 إلى 2-42. والتطبيق لا يرفع غطاء عنك أبدا: الفحص الذي لا ينجح إلا بغطاء أعلى يبلغ عنه ولا يصلح.',
 
   'What the tables also require': 'ما تشترطه الجداول أيضا',
-  'durability': 'الديمومة',
+  'durability': 'الدوام',
   'fire': 'الحريق',
   '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed': '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يطالب بحكم حريق',
   '{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})': '{0} {1} مم: لا يوجد صف حريق منقول عند {2} ساعة، فلا يطالب بحكم حريق ({3})',
@@ -2662,7 +2661,7 @@ const Map<String, String> _ar = {
   'Beam b': 'عرض الكمرة b',
   'Beam h': 'عمق الكمرة h',
   'Column b': 'عرض العمود b',
-  'Column c2': 'عمق العمود c2',
+  'Column c2': 'عمق العمود \u2066(c2)\u2069',
   'THE JOINT, 6-6': 'الوصلة، بند 6-6',
   'Confined faces': 'الأوجه المحيطة',
   'Four': 'أربعة',
@@ -4045,6 +4044,13 @@ const Map<String, String> _ar = {
   'failures': 'راسب',
   'CHECK': 'البند',
   'CHECK A SECTION': 'افحص مقطعًا',
+  'The engine picks the section': 'المحرك يختار المقطع',
+  'I have a section': 'عندي مقطع',
+  'The section met its own demand': 'المقطع غطّى الحمل المطلوب منه',
+  'the section width is not written': 'العرض مش مكتوب — اكتب العرض',
+  'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
+  'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
+      'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
   'Depth H (mm)': 'العمق H (مم)',
   'The engine sizes the section, or you do and the rows judge it':
       'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',
@@ -4592,7 +4598,7 @@ const Map<String, String> _ar = {
   'the admixture percentage': 'نسبة الإضافات',
 
   'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 4-3-1-3(d) on p.4-65 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74], cl. 4-3-1-2 on p.4-63), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
-      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
+      'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٤-٣-١-٣-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is {0} kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.': 'لا حمل خدمة: القدرة المسموحة قيمة خدمية والحمل النهائي ليس كذلك. أقصى Q هو {0} ك.نيوتن عند الحمل النهائي. أدخل P_s (و M_s عند وجود عزم)؛ تحويل P_u حمل خدمة مخمن.',
   'No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.': 'لا حمل خدمة على الخازوق، فلا يمكن قراءة الرفع. الحمل النهائي لا يحسمه أيضا: الرفع ظاهرة خدمية.',
   'Tie capacity': 'مقاومة الشداد',
@@ -4742,7 +4748,20 @@ const Map<String, String> _ar = {
       'الرأسي الكلي = الموزع + التركيز عند النهايات، مقابل ٠٫٤٠٪ من المقطع',
   'Plan drawing': 'الرسمة',
   'Openings': 'الفتحات',
-  'rows ({0})': 'البنود ({0})',
+  'rows ({0})': 'الصفوف ({0})',
+  'one wall': 'حيطة واحدة',
+  'two walls': 'حيطتان',
+  'walls (3-10)': 'حيطان',
+  'walls (11+)': 'حيطة',
+  'one opening': 'فتحة واحدة',
+  'two openings': 'فتحتان',
+  'openings (3-10)': 'فتحات',
+  'openings (11+)': 'فتحة',
+  'one piece of furniture': 'قطعة أثاث واحدة',
+  'two pieces of furniture': 'قطعتا أثاث',
+  'pieces of furniture (3-10)': 'قطع أثاث',
+  'pieces of furniture (11+)': 'قطعة أثاث',
+
   'walls and openings': 'الحيطان والفتحات',
   'X0 (m)': 'x0 (م)',
   'Y0 (m)': 'y0 (م)',
@@ -4764,6 +4783,10 @@ const Map<String, String> _ar = {
   // desk is designed by this app. What is true of it is that it carries no load
   // and is counted in no quantity.
   'no load, no quantity': 'مفيش عليها أحمال ومش محسوبة في الكميات',
+  'not in the quantities': 'مش في الكميات',
+  'not in the takeoff yet': 'لسه مش واصلة للحصر',
+  'Angle between two walls': 'الزاوية بين حيطتين',
+  'Readings': 'قراءات',
   'the shape closes here': 'الشكل هيقفل هنا',
   'its wall was deleted ({0})': 'حيطتها اتحذفت ({0})',
   'outside the wall ({0} m)': 'برة طول الحيطة ({0} م)',
@@ -4859,7 +4882,248 @@ const Map<String, String> _ar = {
   'not permitted':
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
-      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',};
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
+  'Plan length': 'طول المسقط',
+  'Plan width': 'عرض المسقط',
+  'THE GATES': 'البوابات',
+  'asked, and it did not stop the run': 'عدّت',
+  'the run stopped above it, so it was not asked': 'مش متسألة',
+  'height': 'ارتفاع',
+  'drift': 'إزاحة',
+  'The frame is solved under gravity alone: no lateral load is applied, so the sway and the widening of the bay are not measured. A zero here would be the absence of a measurement printed as one.':
+      'الإطار بيتحل بالجاذبية بس: مفيش حمل جانبي بيتطبق، فالإزاحة الأفقية '
+      'واتساع الباكية مش مقاسين. الصفر هنا يبقى غياب قياس مطبوع كإنه قياس.',
+  'Beam axis to the column centre': 'محور الكمرة لمركز العمود',
+  'CODE, p.4-50': 'الكود، ص. \u20664-50\u2069',
+  'Column width': 'عرض العمود',
+  'Dead load': 'الحمل الدائم',
+  'Frame height': 'ارتفاع الإطار',
+  'f_y': 'رتبة الحديد f_y',
+  'A flat slab is not permitted inside a frame of adequate ductility':
+      'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
+  'Equation (B-1) for structures up to 60 m high':
+      'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
+  'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis':
+      'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
+  'R for moment-resisting frames: 7.0 adequate · 5.0 limited':
+      'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
+  'Roof joint: one column below the joint, so ΣM_c = the column capacity = {0} kN·m. The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
+      'وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = {0} كN.م. الضغط المحوري {1} من A_g f_cu فوق 0٫04، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل 1٫2 × ΣM_g = {3} كN.م.',
+  'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118':
+      'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
+  'The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
+      'الضغط المحوري {1} من A_g f_cu فوق 0٫04، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل 1٫2 × ΣM_g = {3} كN.م.',
+  'The beam axis to the centre of the column section ≤ a quarter of the column dimension, measured perpendicular to the beam axis':
+      'المسافة بين محور الكمرة ومنتصف قطاع العمود ≤ ربع بُعد العمود',
+  'The beam axis to the column centre ≤ a quarter of the column dimension':
+      'المسافة بين محور الكمرة ومنتصف العمود ≤ ربع بُعد العمود',
+  'The beam capacities, the axial load, the gross area or f_cu is missing, and equation [6-62] needs all four.':
+      'مقاومة الكمرات أو الحمل المحوري أو مساحة المقطع الإجمالية أو f_cu ناقصة، والمعادلة [6-62] محتاجة الأربعة.',
+  'The beam width ≤ the smaller of (column width + beam depth) and twice the column width':
+      'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
+  'The beam width ≤ the smaller of column width + beam depth, or twice the column width':
+      'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
+  'The column depth along the beam is not less than twenty times the largest bar':
+      'بعد العمود في اتجاه الكمرة لا يقل عن 20 مثل قطر أكبر سيخ',
+  'The design spectrum is not sufficient for a base-isolated or damped structure':
+      'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
+  'The frame is not declared seismic-resisting, so clause 6-8-2-1 does not apply to it: without a ductility grade there is no verdict on its geometry, and no passing by silence.':
+      'الإطار مش معلن إنه مقاوم للزلازل، فالبند \u20666-8-2-1\u2069 مش موجّه له. من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.',
+  'The least side of the column section is not less than 300 mm':
+      'أصغر بعد في قطاع العمود لا يقل عن 300 مم',
+  'The period from an analysis may not exceed 1.2 × the (B-1) value':
+      'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
+  'The period must come with a participating mass above 90 %':
+      'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+  'The ratio of the least side to the greatest is preferably not less than 0.40':
+      'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن 0٫40',
+  'The simplified method is permitted only for a building regular in both plans':
+      'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+  "The spectrum's last equation ends at T ≤ 4 s":
+      'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
+  'T₁ ≤ 4T_C, or T₁ ≤ 2.0 s':
+      'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
+  'a storey row with a number missing':
+      'صف دور فيه رقم ناقص',
+  'cl 6-8-2-1(a) p.6-81: needs the column dimension perpendicular to the beam axis. It was not held, so no limit is printed.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: محتاج بُعد العمود العمودي على محور الكمرة. مش متاح، فمفيش حد مطبوع.',
+  'cl 6-8-2-1(a) p.6-81: the distance between the beam axis and the centre of the column section may not exceed a quarter of the column dimension perpendicular to the beam axis. **The model cannot hold a column offset from the beam axis** — beams sit on grid lines and columns on their intersections, so the distance is zero by construction and not by check. The condition is not met, and it is not checkable until the offset has an input.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: الشرط إن المسافة بين محور الكمرة ومنتصف قطاع العمود ما تزيدش على ربع بُعد العمود في الاتجاه العمودي على المحور. **الموديل مابيمثّلش إزاحة عمود عن محور الكمرة** — الكمرات على خطوط الشبكة والأعمدة على تقاطعاتها، فالمسافة صفر بالبناء ومش بالفحص. الشرط مش متحقق، هو مش قابل للفحص لحد ما يبقى فيه مدخل للإزاحة.',
+  'cl 6-8-2-1(a) p.6-81: the distance {0} against {1} = a quarter of the column dimension {2} measured perpendicular to the beam axis — figure {3} p.6-82.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: المسافة {0} مقابل {1} = ربع بُعد العمود {2} في الاتجاه العمودي على محور الكمرة — شكل {3} ص.⁦6-82⁩.',
+  'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the column dimension perpendicular to the beam axis. One of them was not held, so no limit is printed rather than a limit with a guessed term in it.':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: محتاج عرض الكمرة وعمقها وبُعد العمود العمودي على محور الكمرة. واحد منهم مش متاح، فمفيش حد مطبوع بدل حد فيه رقم متخمّن.',
+  'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of {2} and {3} — governing: {5} · the column dimension used is the one perpendicular to the beam axis «the beam on axis {6}»':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: عرض الكمرة {0} مقابل {1} = الأقل من {2} و{3} — الحاكم: {4} · بُعد العمود المستخدم هو العمودي على محور الكمرة «الكمرة على محور {6}»',
+  'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of {2} and {3} — governing: {5} · the column dimension used is the one perpendicular to the beam axis «the beam on axis {6}» · this frame is outside 6-8-2, so its ductility level and its R are not established, and the app must not design it silently':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: عرض الكمرة {0} مقابل {1} = الأقل من {2} و{3} — الحاكم: {4} · بُعد العمود المستخدم هو العمودي على محور الكمرة «الكمرة على محور {6}» · الإطار ده بره ⁦6-8-2⁩، فمستوى المطاولة وقيمة R مش مثبتين له، والتطبيق مش المفروض يصممه في صمت',
+  'column end zone: 15 phi capped at 200 mm, 100 mm at the end':
+      'منطقة نهاية العمود: 15 قطر سيخ بحد أقصى 200 مم، و100 مم عند الطرف',
+  'regularity in elevation':
+      'انتظام المسقط الرأسي',
+  'regularity in plan':
+      'انتظام المسقط الأفقي',
+  "the building's use (residential / general / long-term loads) — it sets ψ_EI, α and γ_I":
+      'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+  'the ductility level (adequate / limited / less than limited)':
+      'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+  'the importance group':
+      'مجموعة الأهمية',
+  'the participating mass ratio':
+      'نسبة الكتلة المشاركة',
+  'the period from the analysis':
+      'الزمن الدوري من التحليل',
+  'the soil class':
+      'فئة التربة',
+  'the spectrum type, (1) or (2)':
+      'نوع الطيف (1) أو (2)',
+  'the storeys with their loads':
+      'أدوار المبنى بأحمالها',
+  'the structural system':
+      'النظام الإنشائي',
+  'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds 0.04 A_g f_cu':
+      'ΣM_c لا تقل عن 1٫2 ΣM_g حيث الضغط المحوري > 0٫04 A_g f_cu',
+  'θ = P_tot d_r / (V_tot h) at every storey':
+      'θ = P_tot d_r / (V_tot h) لكل الأدوار',
+  'θ is not permitted to exceed 0.30':
+      'غير مسموح أن يزيد المعامل θ عن 0.30',
+  'Frames resisting in this direction': 'عدد الإطارات المقاومة في الاتجاه ده',
+  'column groups': 'مجموعة أعمدة',
+  'Column groups': 'مجموعات الأعمدة',
+  'groups': 'مجموعات',
+  'settled': 'استقرت',
+  'not settled': 'ماستقرتش',
+  'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
+  'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
+  'CODE-VERIFIED': 'متحقق من الكود',
+  'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0} (مم)',
+  '{0} FLIGHT {1} x {2} WAIST {3} WIDTH {4}': '{0} شاحط {1} × {2} سماكة الشاحط {3} العرض {4}',
+  'THETA {0} deg RISE {1} RUN {2} GOING {3} RISER {4}': 'θ = {0} درجة القائمة {1} النائمة {2} النائمة {3} القائمة {4}',
+  'BOTTOM {0} COVER {1}': 'السفلي {0} الغطا {1}',
+  'The 2025 print has no design clause for stairs: the flight is a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.': 'طبعة 2025 مفيهاش بند تصميم للسلالم: الشاحط بلاطة مصمتة باتجاه واحد تحت \u20666-2-1-1-1\u2069 و\u20666-2-1-2\u2069 و\u20666-6-2-1-3\u2069.',
+  'from the grid': 'من الشبكة',
+  'Beam lines': 'خطوط الكمرات',
+  'spans': 'بحور',
+  'bays': 'بحور',
+  'Slab panels': 'بلاطات',
+  'X direction': 'اتجاه X',
+  'Y direction': 'اتجاه Y',
+  'panel one': 'بلاطة',
+  'two panels': 'بلاطتين',
+  'panels': 'بلاطات',
+  'panel many': 'بلاطة',
+  'project': 'مشروع',
+  'Client': 'العميل',
+  'Materials': 'المواد',
+  'the numbers every element shares': 'الأرقام اللي كل العناصر بتشترك فيها',
+  'every value is entered': 'كل القيم مدخلة',
+  'Concrete grade': 'رتبة الخرسانة',
+  'Steel grade': 'رتبة الحديد',
+  'Bar diameter': 'قطر حديد التسليح',
+  'bay': 'بحر',
+  'bay one': 'بحر',
+  'two bays': 'بحرين',
+  'bay many': 'بحرًا',
+  'group one': 'مجموعة',
+  'beam line one': 'خط كمرات',
+  'two beam lines': 'خطي كمرات',
+  'beam line few': 'خطوط كمرات',
+  'beam line many': 'خط كمرات',
+  'two groups': 'مجموعتين',
+  'group many': 'مجموعة',
+  'column one': 'عمود',
+  'two columns': 'عمودين',
+  'column many': 'عمودًا',
+  'floor one': 'دور',
+  'two floors': 'دورين',
+  'floor many': 'دورًا',
+  'the side the design starts from': 'المقاس اللي التصميم بيبدأ منه',
+  'the width the design starts from': 'العرض اللي التصميم بيبدأ منه',
+  'not defined': 'مش محدد',
+  'take off': 'شيله',
+  'put back': 'رجّعه',
+  'taken off the model': 'مشيل من الموديل',
+  'per storey': 'للدور',
+  'Stirrup spacing': 'تباعد الكانة',
+  'The sheet holds these eight': 'الشيت فيه تمن مدخلات',
+  'not said': 'مش مذكورة في الشيت',
+  'the building and its loads': 'المبنى وأحماله',
+  'model.loadsMissing': 'المشروع ناقصه {0}',
+  'model.loadConflict': 'حمل التصميم والأحمال مش متفقين: {0}',
+  'seismic.need.soil': 'فئة التربة — بتحدد معاملات التربة وSd',
+  'seismic.need.spectrum': 'نوع الطيف (1) أو (2) — بيحدد عوامل التربة وSd',
+  'seismic.need.importance': 'مجموعة الأهمية — بتحدد gamma_I',
+  'seismic.need.safaga': 'الموقع جنوب سفاجة داخل ٤٠ كم — بيرفع ag لأرضية ٠٫١٥',
+  'seismic.need.coast': 'القرب من ساحل البحر المتوسط — بيضيف طيف النوع التاني للمقارنة',
+  'seismic.need.flatSlab': 'وجود بلاطة مسطحة في النظام — بتفعّل رفض 6-8-2-3 مع المطاولية الكافية',
+  'seismic.need.driftFixed': 'العناصر المثبتة اللي مش بتتفاعل — بتغيّر حد الترخيم بين ٠٫٠٠٧٥ و٠٫٠١٠',
+  'bar_db': 'قطر حديد التسليح',
+  'columns.missing.fcu': 'رتبة الخرسانة f_cu',
+  'columns.missing.fy': 'رتبة الحديد f_y',
+  'columns.missing.cover': 'الغطاء الخرساني للأعمدة',
+  'columns.missing.barDia': 'قطر حديد التسليح',
+  'The grid': 'الشبكة',
+  '5 · 5 · 6': '5 · 5 · 6',
+  'What each column carries': 'كل عمود شايل إيه',
+  'no load on this column': 'مفيش حمل على العمود ده',
+  'Tributary areas sum to': 'مساحات التحميل مجموعها',
+  'against a plan of': 'مقابل مسطح',
+  'slab.cover.durabilityNotSet': 'مش محدد في المشروع ده',
+  'slab.cover.chainNotResolved': 'سلسلة الغطا مش محلولة',
+  'slab.cover.fireRequirement': 'الغطاء ≥ المطلوب لفترة الحريق',
+  'slab.cover.durabilityRequirement': 'الغطاء ≥ المطلوب للدوام',
+  'slab.cover.bothLegs': 'الغطاء ≥ الأكبر بين الدوام والحريق',
+  'slab.cover.oneLegUnknown': 'الغطاء ≥ الأكبر بين الدوام والحريق، ورجل واحدة مش محددة',
+  'columns.missing.floors': 'عدد الأدوار',
+  'columns.missing.hGround': 'ارتفاع الدور الأرضي',
+  'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
+  'columns.missing.beamDepth': 'أعمق كمرة',
+  'footings.skipped.noColumns': 'تصميم الأعمدة لم ينتج أعمدة لهذا المبنى',
+
+  "A number that decides every element is entered here. A number that belongs to one element is entered on that element's screen.": 'أي رقم بيأثر على كل العناصر بيتكتب هنا. وأي رقم بيخص عنصر واحد بيتكتب في شاشة العنصر ده.',
+  // --- the report action's steps ------------------------------------------
+  // What the report was doing when it stopped. The engineer reads this line in
+  // the app, so it is the app's language and not the sheet's.
+  // The aggregate's scale bar: a reference cube and a grain, each with its
+  // size, on the drawing that shows what the mix is made of.
+  'reference cube {0} mm': 'مكعب مرجعي {0} مم',
+  'grain {0} mm': 'حبيبة {0} مم',
+  'building the page': 'بناء الصفحة',
+  'finding the app documents folder': 'البحث عن مجلد مستندات التطبيق',
+  'making the reports folder': 'إنشاء مجلد التقارير',
+  'writing the PDF': 'كتابة ملف PDF',
+  'The seismic storey table has an incomplete row ({0}). A missing number is not zero: zero reduces the weight and the base shear without showing it, so the run stops until it is written — and if zero is meant, write it.':
+      'جدول الأحمال الزلزالية فيه صف مش مكتمل ({0}). الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.',
+  'storey {0}: incomplete': 'صف {0}: ناقص',
+  'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
+  // The stability note's fallback: the check ran on 0.90D alone because the
+  // vertical component could not be formed. seismic_engine.dart prints it.
+  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than that one.':
+      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكوّنة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.151 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
+  'the storey level': 'المنسوب',
+  'dead load': 'الحمل الميت',
+  'live load': 'الحمل الحي',
+  'not computed: {0} not stated': 'مش محسوب: {0} مش مدخل',
+  'the horizontal load': 'الحمل الأفقي',
+  'the friction coefficient': 'معامل الاحتكاك',
+  'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
+  'the overturning moment': 'عزم الإقلاب',
+  'the footing dimension': 'بُعد القاعدة',
+  'the required overturning factor': 'معامل الأمان المطلوب للإقلاب',
+  'Sliding at the footing, 8-8-2-4': 'الانزلاق عند القاعدة، \u20668-8-2-4\u2069',
+  'Overturning at the footing, 8-8-2-4': 'الإقلاب عند القاعدة، \u20668-8-2-4\u2069',
+  'uplift: the axial under the seismic combination is {0} kN, so there is no friction to resist sliding and no weight to resist overturning': 'القاعدة بتقلع: القوة المحورية تحت تركيبة الزلازل {0} kN، فمفيش احتكاك يقاوم الانزلاق ومفيش وزن يقاوم الإقلاب',
+  'Short span': 'البحر القصير',
+  'Long span': 'البحر الطويل',
+  'Design load wu': 'حمل التصميم wu',
+  'Continuous edges, short way': 'الأطراف المستمرة في اتجاه البحر القصير',
+  'Continuous edges, long way': 'الأطراف المستمرة في اتجاه البحر الطويل',
+  'Dead part of the load': 'الجزء الميت من الحمل',
+  'Live part of the load': 'الجزء الحي من الحمل',
+  'The panel and the materials': 'البلاطة والمواد',
+  'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
+  'Cover to durability': 'الغطاء للدوام',
+};
 
 /// A verdict sentence whose first word is the app's own status and whose rest
 /// is the sheet's sentence verbatim: the status word is translated, the sheet's
@@ -4883,6 +5147,14 @@ String statusText(String s) {
 
 /// The status words on their own. 'OPEN' is a button word in the projects list
 /// and a status word on a row, and one key cannot carry both meanings.
+///
+/// Three of these are dead: `'Group'`, `'this project carries no {0}, so no bar
+/// of this element can be designed from it and none is printed…'`, and `'This
+/// number is what 6-8-2-2-3 (a) compares, and what the schedule counts the
+/// column stirrups from: leave it empty and that row has no number.'`. They are
+/// in this map and not in `_ar`, so [tr] never reaches them. They are not this
+/// branch's debt and they are left where they are, recorded here so the next
+/// reader does not think they were moved by accident.
 const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
@@ -4922,6 +5194,13 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 
+/// The units, keyed by the Latin symbol the engine prints.
+///
+/// Eighteen of these keys are not in `_ar`, and the absence is deliberate, not
+/// a miss: a unit is read by [unitOf] and never by [tr], so the map that holds
+/// the dictionary has no business holding `kN·m` as if it were a sentence. A
+/// key here that also sat in `_ar` would be a word the translator could change
+/// without the sheet changing, which is the drift this file exists to stop.
 const Map<String, String> _units = {
   'm2': 'م\u200E\u200E²',
   'kN': 'ك.ن',
@@ -5078,7 +5357,45 @@ String ltrRefs(String s) {
 /// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
 /// U+2069) carry the direction without drawing: the marks that used to appear
 /// on the page were the left-to-right mark, not this pair.
-final RegExp _ltrRun = RegExp(r'[A-Za-z0-9][A-Za-z0-9.,:/·×%+\u2013-]*');
+final RegExp _ltrRun =
+    RegExp(r'[A-Za-z0-9_][A-Za-z0-9_.,:/·×%+=()\u2013-]*');
+
+/// A line that is entirely Latin, held in one isolate.
+///
+/// [ltrRefs] isolates each run it finds and leaves the spaces between them to
+/// the paragraph, which is right for a sentence - "14.1 mm" keeps its number
+/// with its unit and the next word is the next word. It is wrong for a whole
+/// expression: `A_j = b_j·c2` becomes three runs, the two sides of the equals
+/// sign sit either side of a neutral, and a right-to-left paragraph prints the
+/// sides the other way round. A line with no Arabic in it has one direction, so
+/// it gets one isolate.
+/// A whole sentence the engine wrote in Arabic, marked as a right-to-left
+/// paragraph, so a page whose own direction is left to right cannot reorder it.
+String rtlSentence(String s) {
+  if (s.isEmpty) return s;
+  if (!RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return s;
+  if (s.startsWith('\u2067')) return s;
+  return '\u2067${ltrRefs(s)}\u2069';
+}
+
+/// A clause's item letter, in the Latin alphabet: the printed page numbers its
+/// items أ، ب، ج, and an English line that carried those letters was an Arabic
+/// letter inside an English sentence.
+String latinItem(String item) => switch (item) {
+  'أ' => 'a',
+  'ب' => 'b',
+  'ج' => 'c',
+  'د' => 'd',
+  'هـ' || 'ه' => 'e',
+  _ => item,
+};
+
+String ltrLine(String s) {
+  if (!isArabic || s.isEmpty) return s;
+  if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
+  if (s.startsWith('\u2066')) return s;
+  return '\u2066$s\u2069';
+}
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
@@ -5181,6 +5498,20 @@ String tpl(String en, String ar, List<String> args) {
   return s;
 }
 
+/// The template with its slots filled, and nothing translated.
+///
+/// [trf] is this plus the lookup. A row that carries both languages needs the
+/// English side filled without being translated: trf answers in the page's
+/// language whatever it is handed, so an English field built with it came back
+/// Arabic and the row printed one sentence twice.
+String fillSlots(String template, List<String> args) {
+  var s = template;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
 String trf(String en, List<String> args) {
   var s = tr(en);
   for (var i = 0; i < args.length; i++) {
@@ -5191,6 +5522,17 @@ String trf(String en, List<String> args) {
   return isArabic ? ltrRefs(s) : s;
 }
 
+/// The rule this function exists for: **a sentence composed once, stored, and
+/// printed later must not be built in the page's language.**
+///
+/// A gate that stops a run builds its line when the run stops, and the plate
+/// prints it minutes or days later, in a language chosen when the sheet is
+/// made. A line built with [trf] is frozen in whatever language the page was in
+/// at that moment, so an English plate prints an Arabic refusal - and the
+/// reader sees a sentence he cannot read beside a number he must trust. Every
+/// engine that stores text for a plate to print afterwards builds both sides
+/// here: [arf] for the Arabic, [enf] for the English, and the plate picks.
+///
 /// The Arabic twin of a key, with its slots filled, whatever the page's
 /// language is now.
 ///

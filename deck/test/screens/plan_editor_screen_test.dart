@@ -695,8 +695,11 @@ void main() {
     await tester.pump();
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    // The measure is one entry in the readings menu, beside the angle.
     await tester.tap(find.byIcon(Icons.straighten));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Measure between two points')).last);
+    await tester.pumpAndSettle();
     await tester.tapAt(canvas.center);
     await tester.pump();
     await tester.tapAt(canvas.center + const Offset(120, 60));
@@ -708,8 +711,11 @@ void main() {
     expect(state.project!.modules['plan']?['items'], isNull);
 
     // Turning the tool off takes the reading with it.
+    // The measure is one entry in the readings menu, beside the angle.
     await tester.tap(find.byIcon(Icons.straighten));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Measure between two points')).last);
+    await tester.pumpAndSettle();
     expect(state.project!.modules['walls']?['rows'], isNull);
   });
 
@@ -745,8 +751,11 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    // The measure is one entry in the readings menu, beside the angle.
     await tester.tap(find.byIcon(Icons.straighten));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Measure between two points')).last);
+    await tester.pumpAndSettle();
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     // screenOf is the canvas's own space; a tap is in the window's.
@@ -1027,5 +1036,159 @@ void main() {
     final PlanSource src = planSourceOf(state.project!);
     expect(<String>[for (final PlanItem i in src.items) i.id], contains(id));
     expect(find.byType(PlanCanvas), findsOneWidget);
+  });
+
+  testWidgets('two walls, one angle: the reading is between them and it writes '
+      'nothing', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    final Project p = _project();
+    // A right corner and a 45 degree wall: the two readings a plan actually
+    // asks for.
+    p.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100},
+      <String, dynamic>{'id': 'W2', 'x0': 8, 'y0': 0, 'x1': 8, 'y1': 6, 't': 250, 'h': 3100},
+      <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 6, 'x1': 6, 'y1': 12, 't': 250, 'h': 3100},
+    ]);
+    state.openProject(p);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip(tr('Readings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Angle between two walls')).last);
+    await tester.pumpAndSettle();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+
+    // A right corner.
+    await tester.tapAt(origin + canvas.screenOf(const Offset(4, 0)));
+    await tester.pump();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(8, 3)));
+    await tester.pump();
+    expect(canvas.angleBetween.a, 'W1');
+    expect(canvas.angleBetween.b, 'W2');
+    expect(canvas.angleBetween.deg, closeTo(90, 0.01));
+
+    // And a 45 degree one: a third tap starts a new reading, on W1 again.
+    await tester.tapAt(origin + canvas.screenOf(const Offset(4, 0)));
+    await tester.pump();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(3, 9)));
+    await tester.pump();
+    expect(canvas.angleBetween.a, 'W1');
+    expect(canvas.angleBetween.b, 'W3');
+    expect(canvas.angleBetween.deg, closeTo(45, 0.01));
+
+    // A reading, not an element: no row was written.
+    final List<dynamic> rows = p.modules['walls']!['rows'] as List<dynamic>;
+    expect(rows, hasLength(3));
+    expect(p.modules['plan']?['items'], isNull);
+  });
+
+  testWidgets('a door is not called decoration: its card says the takeoff does '
+      'not have it yet, and a desk says it is counted in nothing',
+      (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    final Project p = _project();
+    p.setValue('walls', 'rows', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100},
+    ]);
+    p.setValue('walls', 'openings', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'O1', 'wallId': 'W1', 'from': 2, 'width': 0.9, 'height': 2.1, 'sill': 0, 'kind': 'door'},
+    ]);
+    p.setValue('plan', 'items', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 4, 'y': 3, 'angle': 0, 'w': 1.4, 'd': 0.7},
+    ]);
+    state.openProject(p);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+    // The sheet opens on the rows: the cards are what the sentence is about.
+    await tester.tap(find.byIcon(Icons.expand_less));
+    await tester.pumpAndSettle();
+
+    // A door is a hole in a wall and belongs in the takeoff; it is missing
+    // because nothing wires it, and the card says so.
+    expect(
+      find.textContaining(tr('not in the takeoff yet'), skipOffstage: false),
+      findsOneWidget,
+    );
+    // A desk is not counted in anything, and that is the end of it.
+    expect(
+      find.textContaining(tr('not in the quantities'), skipOffstage: false),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('the count in the bar is in the form Arabic gives that number, '
+      'not one form for every count', (WidgetTester tester) async {
+    // 1, 2, 3, 8, 11, 100: the counts that between them use every form of the
+    // counted noun. The bar used to print one form for all of them.
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    Future<void> check(int walls, String expected) async {
+      final AppState state = AppState(isAr: true, webFonts: false);
+      addTearDown(state.dispose);
+      final Project p = _project();
+      p.setValue('walls', 'rows', <Map<String, dynamic>>[
+        for (int i = 0; i < walls; i++)
+          <String, dynamic>{
+            'id': 'W${i + 1}',
+            'x0': 0,
+            'y0': i.toDouble(),
+            'x1': 4,
+            'y1': i.toDouble(),
+            't': 250,
+            'h': 3100,
+          },
+      ]);
+      state.openProject(p);
+      await tester.pumpWidget(_app(state));
+      await tester.pump();
+
+      expect(
+        find.text(expected),
+        findsOneWidget,
+        reason: 'the bar for $walls walls',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+
+    // Every count on an Arabic screen is in Arabic-Indic digits: a row that
+    // prints ٣ beside 100 is the same defect as a mixed-direction reference.
+    for (final String text in <String>[
+      'حيطة واحدة',
+      'حيطتان',
+      '${arDigits(3)} حيطان',
+      '${arDigits(8)} حيطان',
+      '${arDigits(11)} حيطة',
+      '${arDigits(100)} حيطة',
+    ]) {
+      expect(
+        RegExp(r'[0-9]').hasMatch(text),
+        isFalse,
+        reason: 'Latin digits in "$text"',
+      );
+    }
+
+    await check(1, 'حيطة واحدة');
+    await check(2, 'حيطتان');
+    await check(3, '${arDigits(3)} حيطان');
+    await check(8, '${arDigits(8)} حيطان');
+    await check(11, '${arDigits(11)} حيطة');
+    await check(100, '${arDigits(100)} حيطة');
   });
 }

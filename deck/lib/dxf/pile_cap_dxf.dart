@@ -217,6 +217,8 @@ class PileCapDxf {
     required double w,
     required ({List<double> positions, double pitchMm, int drawnEvery}) along,
   }) {
+    // sheet: deliberately English - a scratch document the section is laid out
+    // in to find where its labels end. Its title is never printed on a plate.
     final probe = DxfDocument(title: 'column probe');
     _addLayers(probe);
     _section(probe, x: 0, y: 0, l: l);

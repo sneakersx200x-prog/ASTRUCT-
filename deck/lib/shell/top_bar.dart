@@ -17,7 +17,9 @@ import '../widgets/segmented.dart';
 String _pageTitle(BuildContext context, String navId, bool ar) {
   switch (navId) {
     case 'dashboard':
-      return context.tr('Dashboard', 'لوحة النتائج');
+      // The dictionary, not a literal: the bar and the page it names read the
+      // same key, and 'لوحة النتائج' (a results board) is not a dashboard.
+      return tr('Project dashboard');
     default:
       return Nav.byId(navId).label(ar);
   }

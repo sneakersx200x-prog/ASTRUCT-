@@ -36,7 +36,7 @@ import 'concrete_strength.dart' show fctrNmm2;
 /// p.4-69.
 ///
 /// This is not the app's ExposureClass, and the two cannot be one type. The
-/// cover class of Tables 2-1 to 2-3 (lib/cover_inputs.dart) sorts a member by
+/// cover class (lib/cover_inputs.dart) sorts a member by
 /// what attacks it -- carbonation, chlorides, sea water, sulphates -- because
 /// that is how those tables print their cover ranges. Table 4-11 sorts a member
 /// by how exposed its tension face is, in four sections of increasing severity,

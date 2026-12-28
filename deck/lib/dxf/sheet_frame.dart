@@ -479,7 +479,7 @@ class SheetFrame {
 
   String _dateLine() {
     final d = date;
-    if (d == null) return 'Date not stated';
+    if (d == null) return language.say('Date not stated');
     final y = d.year.toString().padLeft(4, '0');
     final mo = d.month.toString().padLeft(2, '0');
     final day = d.day.toString().padLeft(2, '0');

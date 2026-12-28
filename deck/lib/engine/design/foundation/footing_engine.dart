@@ -16,6 +16,7 @@ import 'dart:math' as math;
 
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/bar_spacing.dart';
+import 'footing_seismic.dart';
 
 enum FootingType {
   interior(1),
@@ -303,7 +304,32 @@ class FootingInput {
     required this.myKNm,
     this.dowelCount = 8,
     this.momentsEntered = true,
+    this.seismicAxialKN,
+    this.horizontalKN,
+    this.overturningMomentKNm,
+    this.frictionCoefficient,
+    this.requiredSlidingFactor,
+    this.requiredOverturningFactor,
   });
+
+  /// The axial under the seismic combination of 8-5, not the gravity one: a
+  /// sliding check done on the gravity axial is a check of a load case the
+  /// earthquake is not in.
+  final double? seismicAxialKN;
+
+  /// The horizontal load that arrives at this footing, from the base shear by
+  /// way of the frames and the columns. Null when a link is not stated, and
+  /// then the equilibrium checks are NOT COMPUTED rather than passed.
+  final double? horizontalKN;
+
+  /// The overturning moment at the footing, from the same lateral analysis.
+  final double? overturningMomentKNm;
+
+  /// mu, and the two factors of 8-8-2-4. The clause prints no factor, so these
+  /// are the engineer's numbers and they are printed beside the result.
+  final double? frictionCoefficient;
+  final double? requiredSlidingFactor;
+  final double? requiredOverturningFactor;
 
   final String code;
   final FootingType type;
@@ -453,7 +479,12 @@ class FootingResult {
 
     required this.kernMm,
     required this.eccentricityRatio,
+    this.equilibrium,
   });
+
+  /// The two equilibrium checks of 8-8-2-4 at this footing, or null when the
+  /// footing was designed without a lateral case.
+  final FootingEquilibrium? equilibrium;
 
   final String code;
   final FootingType type;
@@ -1203,6 +1234,15 @@ class FootingsDesign {
         service / (sizeB * sizeL) * (1 + pressureFactor) + selfWeight;
 
     return FootingResult(
+      equilibrium: footingEquilibrium(
+        axialKN: f.seismicAxialKN,
+        horizontalKN: f.horizontalKN,
+        overturningMomentKNm: f.overturningMomentKNm,
+        footingBM: sizeB,
+        frictionCoefficient: f.frictionCoefficient,
+        requiredSlidingFactor: f.requiredSlidingFactor,
+        requiredOverturningFactor: f.requiredOverturningFactor,
+      ),
       code: f.code,
       type: f.type,
       puKN: f.puKN,
