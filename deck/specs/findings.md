@@ -347,3 +347,16 @@ a sentence exists proves the sentence was typed, not that a clause was read.
 - `5134b99d4327` — *"stairs on tab 29 \"Stairs\", a real design sheet that cites
   6-2-1-1-1, …"*. **Procedural, not a number.** It names the sheet the figures
   were transcribed from, which is provenance, not a clause the app applies.
+
+## Top mesh card: pending, not ported
+
+The pending branch's screen commit was written against a `SlabScreen` that took
+a `model` and had `slab_extras.dart` beside it. `deck-main` deleted
+`slab_extras.dart` and changed the constructor, so that commit's two screen
+tests and its golden do not compile against tonight's screen. The engine half
+is in and tested: the requirement on the one-way panel, `slabTopMeshVerdict`,
+and the requirement line split into its two languages.
+
+The card is pending. Until it lands the verdict can only answer
+`cannotBeChecked`, with the reason named, and the verification row says the
+field is not on the screen yet rather than promising one that is not there.
