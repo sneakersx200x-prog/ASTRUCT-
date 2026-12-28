@@ -30,6 +30,14 @@ class CheckFailure {
   /// An answer arrived and it was not the release the app can read.
   static const String malformed = 'malformed';
 
+  /// The release is there and readable, and it has no APK attached.
+  ///
+  /// Its own reason, not [malformed]: "the release exists and the file is
+  /// missing" is a publishing mistake someone fixes, and "the answer made no
+  /// sense" is a code path. Merged into one, the engineer reads the first as
+  /// the second and looks in the wrong place.
+  static const String noApk = 'noapk';
+
   /// This build has no network stack to ask with.
   static const String unsupported = 'unsupported';
 

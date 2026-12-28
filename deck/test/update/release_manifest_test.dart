@@ -1,3 +1,4 @@
+import 'package:astruct/update/release_check.dart';
 import 'package:astruct/update/release_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,9 +97,21 @@ void main() {
     expect(compareVersions('train', '1.0.0'), 0);
   });
 
-  test('a release with no APK attached is not an update', () {
-    const String body = '{"tag_name":"v1.20.0+50","assets":[]}';
-    expect(ReleaseInfo.fromLatestReleaseJson(body), isNull);
+  test('a release with no APK attached is not an update, and says which fault', () {
+    // Two different faults, two different reasons: a release published without
+    // its file is a publishing mistake someone fixes; a body that is not a
+    // release at all is a code path. One reason for both sends the engineer to
+    // the wrong place.
+    const String noFiles = '{"tag_name":"v1.20.0+50","assets":[]}';
+    expect(ReleaseInfo.read(noFiles).release, isNull);
+    expect(ReleaseInfo.read(noFiles).failure, CheckFailure.noApk);
+
+    const String onlyNotes =
+        '{"tag_name":"v1.20.0+50","assets":[{"name":"notes.txt",'
+        '"browser_download_url":"https://example.test/notes.txt"}]}';
+    expect(ReleaseInfo.read(onlyNotes).failure, CheckFailure.noApk);
+
+    expect(ReleaseInfo.read('<html>404</html>').failure, CheckFailure.malformed);
   });
 
   test('the digest decides whether a file can be verified at all', () {
