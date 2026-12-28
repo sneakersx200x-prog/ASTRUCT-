@@ -316,7 +316,6 @@ void main() {
         project: 'P',
         title: 'STAIR',
         sheetNo: 'S-10',
-        scale: '1:500',
       );
       final r = const LayoutEngine().compose(
         views: plate.views(),
@@ -325,7 +324,8 @@ void main() {
       );
       final sheet = r.sheets.first;
       expect(sheet.block.fields['SCALE'], sheet.scaleLabel);
-      expect(sheet.block.fields['SCALE'], isNot('1:500'));
+      // And there is no way to pass one: TitleBlock has no scale parameter to
+      // give it, so the second source is gone rather than corrected.
     });
   });
 }
