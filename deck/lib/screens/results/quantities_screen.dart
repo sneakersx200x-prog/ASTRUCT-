@@ -79,21 +79,58 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
                 children: <Widget>[
                   _Head(data: data, narrow: inner < 640),
                   SizedBox(height: gap),
-                  _CardGrid(cards: data.cards, cols: cols, gap: gap),
+                  // The order of the page, block by block: the six cards, the
+                  // chart, the two family tables, the drawings, and the bill
+                  // last. The chart sits under the cards because it is the
+                  // cards' own split drawn; the bill waits under the drawings
+                  // because it is the longest table on the page. Only the
+                  // order moves here - every block reads the same board.
+                  _CardGrid(
+                    key: const ValueKey<String>('results-cards'),
+                    cards: data.cards,
+                    cols: cols,
+                    gap: gap,
+                  ),
+                  SizedBox(height: gap),
+                  _ChartSection(
+                    key: const ValueKey<String>('results-chart'),
+                    board: data.board,
+                    inner: inner,
+                  ),
                   SizedBox(height: gap),
                   _FamilyTable(
+                    key: const ValueKey<String>('results-quantities'),
                     rows: data.quantityFamilies,
                     title: tr('Quantities'),
                     narrow: inner < 640,
                   ),
                   SizedBox(height: gap),
                   _FamilyTable(
+                    key: const ValueKey<String>('results-checks'),
                     rows: data.checkFamilies,
                     title: tr('Checks'),
                     narrow: inner < 640,
                   ),
                   SizedBox(height: gap),
+                  // The structural plan, drawn by the app's own plan widget from
+                  // the model's geometry: the same lines, panels and column
+                  // dots the numbers above are computed from.
+                  _PlanSection(
+                    key: const ValueKey<String>('results-plan'),
+                    model: app.model,
+                    inner: inner,
+                  ),
+                  SizedBox(height: gap),
+                  // The elevation the old board carried, drawn by this tree's
+                  // own painter from the project's model.
+                  _ElevationSection(
+                    key: const ValueKey<String>('results-elevation'),
+                    model: app.model,
+                    inner: inner,
+                  ),
+                  SizedBox(height: gap),
                   _BillSection(
+                    key: const ValueKey<String>('results-bill'),
                     board: data.board,
                     rows: data.rows,
                     columns: data.columns,
@@ -102,18 +139,6 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
                     reason: data.billReason,
                     inner: inner,
                   ),
-                  SizedBox(height: gap),
-                  // The structural plan, drawn by the app's own plan widget from
-                  // the model's geometry: the same lines, panels and column
-                  // dots the numbers above are computed from.
-                  _PlanSection(model: app.model, inner: inner),
-                  SizedBox(height: gap),
-                  // The elevation and the chart the old board carried, drawn by
-                  // this tree's own painters and fed by the project's model and
-                  // the bill it produced.
-                  _ElevationSection(model: app.model, inner: inner),
-                  SizedBox(height: gap),
-                  _ChartSection(board: data.board, inner: inner),
                   const SizedBox(height: 18),
                   const _Footer(),
                 ],
