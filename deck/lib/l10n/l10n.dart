@@ -5450,6 +5450,9 @@ const Map<String, String> _ar = {
   'the spacing the design details': 'التباعد اللي التصميم فصّله',
   'the concrete alone': 'الخرسانة لوحدها',
   'the ceiling of Eq 4-27': 'حد المعادلة ٤-٢٧',
+  'the grades are not stated, so the seismic rows are not built': 'الرتب مش متكتبة، فصفوف الزلازل مش مبنية',
+  'every element of a seismic system, cl 6-8-1-3': 'كل عنصر في نظام زلزالي، البند ٦-٨-١-٣',
+  'ADVISORY': 'إرشادي',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
