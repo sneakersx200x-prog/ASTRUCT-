@@ -82,10 +82,27 @@ void main() {
             'remove them so the list keeps meaning what it says:\n${stale.join('\n')}');
   });
 
+  /// Rows whose page column is «؟»: a clause in the register that nobody has
+  /// read on the page. It is allowed to exist - the address is cited and has to
+  /// be somewhere - but the count is printed on every run, so an unread page
+  /// cannot become an ordinary state by being invisible.
+  int unreadPages() {
+    final row = RegExp(r'^\|\s*[0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A])?\s*\|\s*([^|]*)\|');
+    final doc = File('docs/clause-readings.md');
+    if (!doc.existsSync()) return 0;
+    var n = 0;
+    for (final line in doc.readAsLinesSync()) {
+      final m = row.firstMatch(line);
+      if (m != null && m.group(1)!.trim() == '؟') n++;
+    }
+    return n;
+  }
+
   test('the guard prints its own counts', () {
     final c = cited();
     print('clause guard: cited=${c.length} register=${register().length} '
-        'read=${readClauses().length} drift=${kCitedNotRegistered.length}');
+        'read=${readClauses().length} drift=${kCitedNotRegistered.length} '
+        'page unread=${unreadPages()}');
     expect(kCitedNotRegistered.length, kDriftSize,
         reason: 'the drift list changed size; update kDriftSize with it');
     expect(c.length, greaterThan(0));
