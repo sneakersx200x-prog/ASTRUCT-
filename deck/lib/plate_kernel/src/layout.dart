@@ -62,6 +62,16 @@ class PlacedView {
       if (e.layer != LayerCatalog.outline) continue;
       ink = ink == null ? e.bounds : ink.union(e.bounds);
     }
+    // A view drawn without an outline layer - a section whose concrete edge is
+    // on the dimension layer, a sketch of lines - has a drawing on it and no
+    // outline to measure. Reporting zero says the sheet is empty while a reader
+    // is looking at a drawing, so the lines it does have are measured instead.
+    if (ink == null) {
+      for (final e in view.view.entities) {
+        if (e.layer == LayerCatalog.text) continue;
+        ink = ink == null ? e.bounds : ink.union(e.bounds);
+      }
+    }
     if (ink == null) return 0;
     return (ink.w / scaleDenominator) * (ink.h / scaleDenominator);
   }
