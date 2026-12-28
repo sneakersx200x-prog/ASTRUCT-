@@ -903,9 +903,9 @@ class FootingsDesign {
   FootingsDesign(
     this.config,
     this.inputs, {
-    this.skipped = const [],
+    List<FootingSkipped> skipped = const [],
     this.columnRefusal,
-  }) {
+  }) : _skipped = skipped {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
     // so without it there is nothing to size.
@@ -977,7 +977,21 @@ class FootingsDesign {
   /// The columns this set has no footing for, each with its reason. A set with a
   /// column here is not a complete set, and it says so rather than leaving the
   /// column out of the table.
-  final List<FootingSkipped> skipped;
+  ///
+  /// A set that is empty because the project has not entered an input the design
+  /// is sized on has no columns to list - and it used to read as an empty table:
+  /// twelve pads missing and nothing on the page saying why. [refusal] carries
+  /// that sentence for the set, and it is repeated here as the set's own row, so
+  /// a reader that reads the skipped list and not the refusal is told the same
+  /// thing. This is the case the footings screen's empty table was in.
+  List<FootingSkipped> get skipped {
+    if (_skipped.isNotEmpty) return _skipped;
+    final String? why = refusal;
+    if (why == null) return _skipped;
+    return <FootingSkipped>[FootingSkipped(column: 'all', reason: why)];
+  }
+
+  final List<FootingSkipped> _skipped;
   final List<FootingInput> inputs;
   final List<FootingResult> results = [];
 

@@ -153,9 +153,18 @@ class SheetRegister {
       titleAr: 'تفاصيل الأعمدة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/column_details_dxf.dart',
-      paper: 'A2 portrait',
+      // A1 portrait, not A2 portrait. The plate is five sections, two to a
+      // row, and the writer's cell for the largest section (500 mm) is
+      // 770 x 842 mm, so the drawing is 1270 x 2548 mm at 1:1: 254 x 521 mm of
+      // paper at 1:5 with the label under it. A2 portrait gives 400 x 459 mm of
+      // drawing area, so the composer could not take the register's own scale
+      // and fell to 1:10 - the register said the plate prints at 1:5 and the
+      // plate printed at half of it. A1 portrait gives 574 x 706 mm and takes
+      // 1:5. Three sections to a row does not help either: 3 x 770 mm is
+      // 462 mm at 1:5, wider than A2's 400.
+      paper: 'A1 portrait',
       scale: '1:5',
-      paperActual: 'A2 portrait',
+      paperActual: 'A1 portrait',
       scaleActual: '1:5',
     ),
     PlateEntry(

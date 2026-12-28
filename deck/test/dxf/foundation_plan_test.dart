@@ -30,6 +30,15 @@ void main() {
     fcu: 30,
     fy: 400,
     serviceRatio: 1.4,
+    // The two densities are the engine's own inputs since 2385dcc48 (Dec 28):
+    // the soil density is the weight standing on the pad and the overburden the
+    // net pressure is taken with, and the concrete density is the pad's own
+    // weight the two equilibrium checks resist with. The engine fills in no
+    // typical value for either, so a fixture without them asks for a footing
+    // set and gets an empty one, named. These are the numbers the rest of the
+    // suite designs on (footing_dxf_test, footing_bearing_test).
+    soilDensity: 18,
+    concreteDensity: 25,
   );
 
   BuildingModel model() => BuildingModel(
@@ -169,7 +178,10 @@ void main() {
     final doc = plan.build(sheet: false);
     final polys = doc.entities.whereType<DxfPolyline>().toList();
 
-    for (final p in placed.pads) {
+    // The rectangle the plan drew for [p], found by its centre: the pad's own
+    // place on the model grid, in millimetres. Every measurement below is read
+    // off this rectangle, not off the pad object that placed it.
+    DxfPolyline rectOf(FootingNode p) {
       final cx = p.xM * 1000;
       final cy = p.yM * 1000;
       final rect = polys.where((q) {
@@ -184,15 +196,25 @@ void main() {
         return (rx - cx).abs() < 1 && (ry - cy).abs() < 1;
       }).toList();
       expect(rect, hasLength(1), reason: '${p.id} is not drawn once');
-      final xs = rect.first.points.map((e) => e.x).toList();
-      final ys = rect.first.points.map((e) => e.y).toList();
-      final w = xs.reduce((a, b) => a > b ? a : b) -
+      return rect.first;
+    }
+
+    double drawnWidth(FootingNode p) {
+      final xs = rectOf(p).points.map((e) => e.x).toList();
+      return xs.reduce((a, b) => a > b ? a : b) -
           xs.reduce((a, b) => a < b ? a : b);
-      final l = ys.reduce((a, b) => a > b ? a : b) -
+    }
+
+    double drawnLength(FootingNode p) {
+      final ys = rectOf(p).points.map((e) => e.y).toList();
+      return ys.reduce((a, b) => a > b ? a : b) -
           ys.reduce((a, b) => a < b ? a : b);
-      expect(w, closeTo(p.widthM * 1000, 0.5),
+    }
+
+    for (final p in placed.pads) {
+      expect(drawnWidth(p), closeTo(p.widthM * 1000, 0.5),
           reason: '${p.id} is drawn at another width than it was designed');
-      expect(l, closeTo(p.lengthM * 1000, 0.5),
+      expect(drawnLength(p), closeTo(p.lengthM * 1000, 0.5),
           reason: '${p.id} is drawn at another length than it was designed');
     }
 
@@ -201,10 +223,16 @@ void main() {
     final widths = {for (final p in placed.pads) p.widthM};
     expect(widths.length, greaterThan(1),
         reason: 'the design gives more than one pad size here');
-    // The ratio between two pads' drawn widths is the ratio between their sizes.
+    // The two pads' drawn widths are in the proportion the engine gave their
+    // sizes. The literal that stood here (3150/2250) was one build's sample and
+    // it compared two designed widths with each other, never the drawing: on
+    // this model the engine sizes the twelve pads at 2.00, 2.40, 2.55 and
+    // 3.00 m, so the big/small ratio is 1.5 and the old 1.4 pinned a build
+    // rather than a rule. Read the drawing, and hold it to the design.
     final big = placed.pads.reduce((a, b) => a.widthM > b.widthM ? a : b);
     final small = placed.pads.reduce((a, b) => a.widthM < b.widthM ? a : b);
-    expect(big.widthM / small.widthM, closeTo(3150 / 2250, 0.02),
+    expect(drawnWidth(big) / drawnWidth(small),
+        closeTo(big.widthM / small.widthM, 0.002),
         reason: 'the plan draws the sizes in proportion');
   });
 

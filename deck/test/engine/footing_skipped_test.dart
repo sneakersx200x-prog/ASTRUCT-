@@ -69,4 +69,33 @@ void main() {
     expect(designed.intersection(named), isEmpty);
     expect(designed, isNotEmpty);
   });
+
+  test('a set with no densities names them in its own row, not in the refusal only',
+      () {
+    // The densities became the engine's own inputs on Dec 28 (2385dcc48). A
+    // fixture that predates them asks for a footing set and gets an empty one:
+    // the refusal says why, and the skipped list is what an empty table draws.
+    // Both have to name the two keys, or the reader sees twelve pads missing
+    // with nothing on the page saying which entry is missing.
+    const noDensities = FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 25,
+      fy: 400,
+      serviceRatio: 1.4,
+    );
+    final d = footingsForModel(
+      BuildingModel(),
+      config: noDensities,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
+    expect(d.results, isEmpty);
+    expect(d.missing, contains('the soil density'));
+    expect(d.missing, contains('the concrete density'));
+    expect(d.skipped, hasLength(1));
+    expect(d.skipped.single.column, 'all');
+    expect(d.skipped.single.reason, contains('the soil density'));
+    expect(d.skipped.single.reason, contains('the concrete density'));
+  });
 }
