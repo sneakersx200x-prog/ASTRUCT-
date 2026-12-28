@@ -356,7 +356,32 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        // The sheet's own number beside the frame's, on the same row: the sheet
+        // halves every group's joint moment except the top one, and a reader
+        // who is told only "the frame governs" cannot see what that cost him.
+        if (d.groups.any((ColumnGroupResult g) =>
+            (g.sheetMxKNm - g.mxKNm).abs() > 1e-6)) ...<Widget>[
+          SectionCard(
+            title: tr('Sheet against the frame'),
+            subtitle: tr('the sheet halves the joint moment; the frame does not'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (final ColumnGroupResult g in d.groups)
+                  if ((g.sheetMxKNm - g.mxKNm).abs() > 1e-6)
+                    _line(
+                      context,
+                      t,
+                      '${g.code} · ${tr('Moment')}',
+                      '${g.sheetMxKNm.toStringAsFixed(1)} → '
+                          '${g.mxKNm.toStringAsFixed(1)} kN·m '
+                          '(${((g.mxKNm - g.sheetMxKNm) / g.sheetMxKNm * 100).toStringAsFixed(0)}%)',
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
         SectionCard(
           title: tr('Totals'),
           child: Column(

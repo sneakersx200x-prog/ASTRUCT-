@@ -3864,6 +3864,10 @@ const Map<String, String> _ar = {
   'The whole chain': 'السلسلة كلها',
   'Through which beam': 'عن طريق أنهي كمرة',
   'Totals': 'الإجماليات',
+  'Sheet against the frame': 'الشيت مقابل الإطار',
+  'the sheet halves the joint moment; the frame does not':
+      'الشيت بياخد نص عزم الوصلة؛ الإطار بياخد العزم كامل',
+
   'Tree': 'الشجرة',
   'What a column carries': 'العمود شايل إيه',
   'Where a panel goes': 'البلاطة بتروح فين',
