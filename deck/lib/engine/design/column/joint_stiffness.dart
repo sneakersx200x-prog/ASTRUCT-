@@ -92,8 +92,18 @@ JointAlpha alphaAtEnds(
 
   final bool hasBelow = firstFloor > 1;
   final bool hasAbove = lastFloor < model.floors;
+  // A base end is not a joint between a column and a beam: p.6-45, ب gives it
+  // 10 unless the foundation is designed to resist moment, and an ordinary
+  // footing is designed for the axial load. Where that is not known the answer
+  // is 10 - the longer H_o, the safe direction - never the top end's alpha.
+  final bool baseIsMomentResisting =
+      model.momentResistingFoundations.contains(column.id);
   return JointAlpha(
     top: beamsSeen == 0 ? 10 : alphaFor(atBase: false, atTop: !hasAbove),
-    bottom: beamsSeen == 0 ? 10 : alphaFor(atBase: !hasBelow, atTop: false),
+    bottom: !hasBelow
+        ? (baseIsMomentResisting
+              ? (beamsSeen == 0 ? 10 : alphaFor(atBase: true, atTop: false))
+              : 10)
+        : (beamsSeen == 0 ? 10 : alphaFor(atBase: false, atTop: false)),
   );
 }
