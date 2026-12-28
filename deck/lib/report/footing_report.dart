@@ -17,7 +17,10 @@ import 'report_fonts.dart';
 import 'report_shell.dart';
 
 /// The height the plan is drawn for, in points: 56 mm of paper.
-const double _footingPlanPaperHeight = 56 / 25.4 * 72;
+/// The tallest the plan is drawn. It was 56 mm - the size the picture was
+/// authored at - and on an A3 sheet that left most of the drawing area empty.
+/// The plan is page elements now, so a bigger plan keeps its 2.6 mm numbers.
+const double _footingPlanPaperHeight = 150 / 25.4 * 72;
 
 /// One footing as a sheet: the size it came out at, the pressure it carries,
 /// the two moments, the two depths, the bottom mesh in both directions, and the

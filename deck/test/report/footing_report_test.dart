@@ -176,9 +176,39 @@ void main() {
     expect(text.contains('/Subtype/Image'), isFalse,
         reason: 'the sheet carries no raster at all');
     // And the plan is drawn: the pad's own rectangle and its mesh are path
-    // operators in the page, not a picture of them.
-    expect(RegExp(r'(?<![A-Za-z])l(?![A-Za-z])').allMatches(text).length,
-        greaterThan(50));
+    // operators in the page, not a picture of them. The page's content stream
+    // is deflated, so the operators are counted after inflating it: counting
+    // them in the compressed bytes counts whatever the compressor emitted.
+    final String content = inflateStreams(bytes);
+    expect(RegExp(r'(?<![A-Za-z])l(?![A-Za-z])').allMatches(content).length,
+        greaterThan(50),
+        reason: 'the pad, the mesh and the cover are path operators');
     outputFile('footing-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
+}
+
+/// Every Flate stream in the PDF, inflated and joined. The pdf package deflates
+/// page content, so a path operator only exists in the inflated bytes.
+String inflateStreams(List<int> bytes) {
+  final String raw = String.fromCharCodes(bytes);
+  final StringBuffer out = StringBuffer();
+  int i = 0;
+  while (true) {
+    final int s = raw.indexOf('stream', i);
+    if (s < 0) break;
+    int start = s + 6;
+    if (raw[start] == '\r') start++;
+    if (raw[start] == '\n') start++;
+    final int e = raw.indexOf('endstream', start);
+    if (e < 0) break;
+    try {
+      out.write(String.fromCharCodes(
+          ZLibDecoder().convert(bytes.sublist(start, e))));
+      out.write('\n');
+    } on FormatException {
+      // Not a deflated stream (fonts, metadata): skipped.
+    }
+    i = e + 9;
+  }
+  return out.toString();
 }
