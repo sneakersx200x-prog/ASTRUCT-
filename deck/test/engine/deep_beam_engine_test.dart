@@ -319,6 +319,43 @@ void main() {
       expect(r.horizontal.spacingMm!, lessThanOrEqualTo(200));
     });
 
+    test('the 200 mm ceiling holds each direction on its own', () {
+      // The clause caps s_v and s_h separately, so the two rows must bind
+      // separately: 2 x 10 mm at 157.08 mm2 a set gives 174.5 mm in the
+      // vertical, which the steel sets; 2 x 16 mm at 402.12 gives 446.8 mm in
+      // the horizontal, which the ceiling cuts to 200.
+      final r = designDeepBeam(_input(fy: 240, vBar: 10, hBar: 16));
+      expect(r.vertical.governor, DeepBeamSpacingGovernor.steel);
+      expect(r.vertical.spacingMm, 150);
+      expect(r.horizontal.governor, DeepBeamSpacingGovernor.maxSpacing);
+      expect(r.horizontal.spacingMm, 200);
+
+      final vRow = r.checks.firstWhere(
+        (c) => c.nameKey == 'Vertical web bar spacing s_v',
+      );
+      final hRow = r.checks.firstWhere(
+        (c) => c.nameKey == 'Horizontal web bar spacing s_h',
+      );
+      expect(vRow.limit, 200);
+      expect(hRow.limit, 200);
+      expect(vRow.value, lessThanOrEqualTo(200));
+      expect(hRow.value, lessThanOrEqualTo(200));
+      expect(hRow.verdict, CheckVerdict.pass);
+    });
+
+    test('the row says the ratio is on A/(b s) and not on A/(b d)', () {
+      final r = designDeepBeam(_input(fy: 240));
+      final vRow = r.checks.firstWhere(
+        (c) => c.nameKey == 'Vertical web steel A_v/s_v',
+      );
+      final hRow = r.checks.firstWhere(
+        (c) => c.nameKey == 'Horizontal web steel A_h/s_h',
+      );
+      expect(vRow.noteEn, contains('A_v/(b s_v)'));
+      expect(hRow.noteEn, contains('A_h/(b s_h)'));
+      expect(vRow.noteEn, contains('is the ratio and not A/(b d)'));
+    });
+
     test('f_y between the two grades is a REVIEW with its reason written, not '
         'a silent pick', () {
       final r = designDeepBeam(_input(fy: 280));

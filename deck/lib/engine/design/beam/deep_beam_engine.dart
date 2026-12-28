@@ -348,22 +348,33 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       ? CheckVerdict.notComputed
       : (isHighGrade || isMildGrade ? CheckVerdict.pass : CheckVerdict.review);
 
-  String steelNote(DeepBeamWebSteel w, String symbol, String split) {
+  String steelNote(
+    DeepBeamWebSteel w,
+    String symbol,
+    String split,
+    String ratioName,
+  ) {
     final fromRatio = w.fromRatioPerMm;
     final fromShear = w.fromShearPerMm;
     final which = w.shearGoverns ? 'the shear governs' : 'the ratio governs';
+    // The floor is written on the ratio and not on b d: 4-2-2-7-1-ك holds
+    // A/(b s), which is steel per millimetre of beam over the width, so the
+    // number it gives here is an area per length and never an area per depth.
     final ratioTerm =
-        '${minRatio.toStringAsFixed(4)} x ${i.widthMm.toStringAsFixed(0)} = '
-        '${fromRatio.toStringAsFixed(3)} from the ratio of 4-2-2-7-1-ك';
+        'the floor of 4-2-2-7-1-ك holds $ratioName at ${minRatio.toStringAsFixed(4)}, '
+        'so the steel alone needs ${minRatio.toStringAsFixed(4)} x '
+        '${i.widthMm.toStringAsFixed(0)} = ${fromRatio.toStringAsFixed(3)} '
+        'mm2/mm';
     final shearTerm = shearNeedsSteel
-        ? 'q_su $split b gamma_s/f_y = ${qsu.toStringAsFixed(4)} x '
-              '$split x ${i.widthMm.toStringAsFixed(0)} x '
+        ? 'the shear needs q_su $split b gamma_s/f_y = '
+              '${qsu.toStringAsFixed(4)} x $split x '
+              '${i.widthMm.toStringAsFixed(0)} x '
               '${i.gammaS.toStringAsFixed(2)}/${fy.toStringAsFixed(0)} = '
-              '${fromShear.toStringAsFixed(3)} from [$symbol]'
-        : 'nothing from [$symbol]: the concrete alone carries the shear, so '
-              'q_su is not over zero';
-    return 'A/s = max($ratioTerm, $shearTerm) = '
-        '${w.requiredPerMm.toStringAsFixed(3)} mm2/mm, and $which';
+              '${fromShear.toStringAsFixed(3)} mm2/mm from [$symbol]'
+        : 'the concrete alone carries the shear, so q_su is not over zero and '
+              '[$symbol] adds nothing';
+    return 'A/(b s) is the ratio and not A/(b d): $ratioTerm; $shearTerm; the '
+        'larger is ${w.requiredPerMm.toStringAsFixed(3)} mm2/mm, and $which';
   }
 
   String spacingNote(DeepBeamWebSteel w, String direction) {
@@ -541,8 +552,8 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       source: const SourceRef.code('4-2-2-7-1-ك', page: '4-42'),
       fillInEn: vertical.requiredPerMm > 0 ? '' : 'f_y and gamma_s',
       fillInAr: vertical.requiredPerMm > 0 ? '' : 'f_y and gamma_s',
-      noteEn: steelNote(vertical, '4-56-ح', 'delta_v'),
-      noteAr: steelNote(vertical, '4-56-ح', 'delta_v'),
+      noteEn: steelNote(vertical, '4-56-ح', 'delta_v', 'A_v/(b s_v)'),
+      noteAr: steelNote(vertical, '4-56-ح', 'delta_v', 'A_v/(b s_v)'),
     ),
     Check(
       nameKey: 'Horizontal web steel A_h/s_h',
@@ -556,8 +567,8 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       source: const SourceRef.code('4-2-2-7-1-ك', page: '4-42'),
       fillInEn: horizontal.requiredPerMm > 0 ? '' : 'f_y and gamma_s',
       fillInAr: horizontal.requiredPerMm > 0 ? '' : 'f_y and gamma_s',
-      noteEn: steelNote(horizontal, '4-56-ز', 'delta_h'),
-      noteAr: steelNote(horizontal, '4-56-ز', 'delta_h'),
+      noteEn: steelNote(horizontal, '4-56-ز', 'delta_h', 'A_h/(b s_h)'),
+      noteAr: steelNote(horizontal, '4-56-ز', 'delta_h', 'A_h/(b s_h)'),
     ),
     spacingCheck(vertical, 'Vertical web bar spacing s_v', 'vertical', '4-56-ح'),
     spacingCheck(
