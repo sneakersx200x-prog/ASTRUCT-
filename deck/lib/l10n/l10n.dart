@@ -5241,6 +5241,7 @@ String arOf(String en) => _ar[en] ?? en;
 // engine's own language would print English on an Arabic phone.
 // ---------------------------------------------------------------------------
 const Map<String, String> _system = {
+  'Could not {0}. Reason: {1}': 'ماقدرتش {0}. السبب: {1}',
   'Export all projects': 'صدّر كل المشاريع',
   'Import projects': 'استورد مشاريع',
   'There is no project to export.': 'مفيش مشروع يتصدّر.',

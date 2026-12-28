@@ -69,12 +69,20 @@ class StorageFailure implements Exception {
         StorageCause.unknown => 'The save did not complete.',
       });
 
-  /// The technical line, for the reader who asks: the step, the path and the
-  /// platform's own words, unchanged.
+  /// The technical line, for the reader who asks: the step and the platform's
+  /// own words, unchanged.
+  ///
+  /// The path is deliberately not here. A phone's own folder path is not
+  /// something he can act on, and printing it on screen turns a sentence about
+  /// a full disk into a line of machine text. It is kept in [forLog], which the
+  /// fault report carries and the screen never shows.
   String details() => trf(
-        'Could not {0}. Path: {1}. Reason: {2}',
-        <String>[step, path, cause],
+        'Could not {0}. Reason: {1}',
+        <String>[step, cause],
       );
+
+  /// The whole line, path included, for the fault record.
+  String forLog() => 'StorageFailure($step): $path: $cause';
 
   /// One sentence a person can act on, in the reader's language. The words are
   /// the dictionary's, so the guard that keeps Arabic out of the source sees

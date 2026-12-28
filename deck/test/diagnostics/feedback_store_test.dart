@@ -137,6 +137,15 @@ void main() {
       contains('<redacted>'),
     );
     expect(redact('token ghp_${'a' * 40}'), isNot(contains('a' * 40)));
+    // Short secrets: under the length rule, and still secrets.
+    expect(redact('password=hunter2'), isNot(contains('hunter2')));
+    expect(redact('https://x.test/a?api_key=abc123def&y=1'),
+        isNot(contains('abc123def')));
+    expect(redact('Authorization: Basic dXNlcjpwYXNzd29yZA=='),
+        isNot(contains('dXNlcjpwYXNzd29yZA')));
+    expect(redact('signingKey: 1234567890abcdef'), isNot(contains('1234567890abcdef')));
+    // And the report keeps what it is for: a digest is not a secret.
+    expect(redact('sha256 mismatch: 3f2a'), contains('3f2a'));
   });
 
   test('a capture carries the screen, the build and the log', () async {
