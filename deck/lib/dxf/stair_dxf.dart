@@ -495,9 +495,10 @@ class StairDxf {
       size: 80,
     );
     row(
-      language.say(
-          'The 2025 print has no design clause for stairs: the flight is a '
-          'one-way solid slab'),
+      // One literal: the dictionary holds the sentence, and a sentence cut in
+      // two at the line break is two half-sentences no dictionary answers.
+      language.say('The 2025 print has no design clause for stairs: the flight '
+          'is a one-way solid slab'),
       size: 65,
     );
     row(language.say('under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.'), size: 65);
