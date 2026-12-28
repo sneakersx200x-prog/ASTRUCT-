@@ -12,7 +12,7 @@
 // The third is the one that was impossible to say before the list existed, and
 // it is the dangerous one: a member that is short shows as a gap in a total, a
 // member that is absent shows as nothing.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'concrete_quantities.dart';
 
 /// Where one member stands.

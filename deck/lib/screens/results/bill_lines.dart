@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import '../../engine/design/quantities/concrete_quantities.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
-import '../../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';

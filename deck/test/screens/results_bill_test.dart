@@ -14,7 +14,7 @@ import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
-import 'package:astruct/engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/dashboard_screen.dart';
 import 'package:astruct/state/app_state.dart';

@@ -30,7 +30,7 @@
 // or computed from that design's own bar. Nothing is estimated, and where a
 // number is absent the element is named rather than counted as zero.
 import '../../input/materials/material_tables.dart';
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/bar_schedule.dart'
     show barKgPerM, lapLengthM, stoppedBarExtensionM;
 import '../column/column_engine.dart';

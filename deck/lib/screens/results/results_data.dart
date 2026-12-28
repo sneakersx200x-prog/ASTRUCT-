@@ -21,7 +21,7 @@ import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/input/materials/material_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
-import '../../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../state/app_state.dart';
 
 /// One of the six cards at the top of the page.
