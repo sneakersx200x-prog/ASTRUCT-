@@ -173,6 +173,10 @@ class kClauses {
   static const String c8_8_3_2 = '8-8-3-2';
   static const String c3_2_1_1 = '3-2-1-1';
   static const String c3_2_1_1_3 = '3-2-1-1-3';
+  static const String c6_11_3_2_2 = '6-11-3-2-2';
+  static const String c6_11_3_3 = '6-11-3-3';
+  static const String c6_11_3_4_2 = '6-11-3-4-2';
+  static const String c6_11_3_2_2_g = '6-11-3-2-2-ج';
   static const String c1_1_2_3 = '1-1-2-3';
   static const String c8_6_2_2_2 = '8-6-2-2-2';
   static const String c2_4_4_3_2_1 = '2-4-4-3-2-1';
@@ -578,6 +582,10 @@ const Map<String, String> kClauseDocument = <String, String>{
   '8-8-3-2': '201',
   '3-2-1-1': '203',
   '3-2-1-1-3': '203',
+  '6-11-3-2-2': '203-printed-other',
+  '6-11-3-3': '203-printed-other',
+  '6-11-3-4-2': '203-printed-other',
+  '6-11-3-2-2-ج': '203-printed-other',
   '1-1-2-3': '203-printed-other',
   '8-6-2-2-2': '203-printed-other',
   '2-4-4-3-2-1': '203',
@@ -980,6 +988,10 @@ const List<String> kClauseAddresses = <String>[
   '8-8-3-2',
   '3-2-1-1',
   '3-2-1-1-3',
+  '6-11-3-2-2',
+  '6-11-3-3',
+  '6-11-3-4-2',
+  '6-11-3-2-2-ج',
   '1-1-2-3',
   '8-6-2-2-2',
   '2-4-4-3-2-1',

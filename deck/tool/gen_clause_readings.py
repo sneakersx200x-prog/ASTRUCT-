@@ -186,7 +186,8 @@ DOC_201 = {
 # The print's own spelling of a clause that the code cites by its logical
 # number. Kept as its own document state because the two numbers are different
 # facts: 8-6-2-2-2 is what p.6-83 prints, and 6-8-2-2-2 is the clause.
-DOC_PRINTED_OTHER = {'1-1-2-3', '3-2-2-6', '7-4-6-أ', '7-4-6-ب', '8-6-2-2-2'}
+DOC_PRINTED_OTHER = {'1-1-2-3', '3-2-2-6', '7-4-6-أ', '7-4-6-ب', '8-6-2-2-2',
+                     '6-11-3-2-2', '6-11-3-3', '6-11-3-4-2', '6-11-3-2-2-ج'}
 
 LETTER = {'أ': 'a', 'ب': 'b', 'ج': 'g', 'د': 'd', 'ه': 'h', 'و': 'w',
           'ز': 'z', 'ي': 'y', 'ط': 't', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n'}
