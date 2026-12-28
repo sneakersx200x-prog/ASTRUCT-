@@ -21,7 +21,6 @@ const Set<String> kUnroutedNavIds = <String>{
   'boq', // quantities: the results board is being built
   'mix', // concrete mix: not ported
   'reports', // reports: not ported
-  'tables', // code tables: not ported
 };
 
 void main() {

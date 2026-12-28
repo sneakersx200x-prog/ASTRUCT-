@@ -5102,6 +5102,24 @@ const Map<String, String> _ar = {
   // The footing kern: the engine returns the English key, the dictionary holds
   // the Arabic. 6-7-2-1, p.6-69.
   'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'القاعدة فصلت عن التربة: اللامركزية خارج النواة (6 ex/B + 6 ey/L > 1)، فجزء من القاعدة بيشيل من غير تربة. البند 6-7-2-1 ص.6-69 بيفترض توزيع ضغط خطي على القاعدة كلها، والطبعة 2025 مفيهاش حكم للحالة دي، فمفيش ضغط بيتطبع هنا بدل رقم التربة مش قادرة تستحمله.',
+  // The code tables page: the rows themselves carry both languages in their own
+  // tables, so these are only the page's headings and the table's own notes.
+  'CODE TABLES': 'جداول الكود',
+  'the tables the calculations read, and the page each was read on': 'الجداول اللي الحسابات بتقراها، والصفحة اللي كل واحد اتقرا منها',
+  'Roofs': 'الأسطح',
+  'Administrative': 'إداري',
+  'Hospitals': 'مستشفيات',
+  'Schools': 'مدارس',
+  'Mortar mixes': 'خلطات المونة',
+  'Brick types': 'أنواع الطوب',
+  'sand per cubic metre': 'رمل في المتر المكعب',
+  'the mortar joint': 'اللحام',
+  'bricks per cubic metre': 'طوبة في المتر المكعب',
+  'the page': 'الصفحة',
+  'a range, and the engineer picks inside it': 'مدى، والمهندس يختار جواه',
+  'per metre of height': 'لكل متر ارتفاع',
+  'a floor: the value may be raised, not lowered': 'حد أدنى: القيمة تزيد، مش تقل',
+  'These are the tables the app reads. A table it does not read is not printed here, because a row nobody computes with is a row a reader would take for a design decision the app makes.': 'دي الجداول اللي التطبيق بيقراها. أي جدول مش بيقراه مش مطبوع هنا، لأن صف محدش بيحسب بيه القارئ هياخده قرار تصميم التطبيق بياخده.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
