@@ -953,10 +953,12 @@ void main() {
         ),
       );
       expect(sloped.columns.length, flat.columns.length);
-      expect(sloped.levelDropM, closeTo(20 * 0.02, 1e-9));
+      // A slope was entered, so the levels exist and the type says so.
+      expect(sloped.levelDropM!, closeTo(20 * 0.02, 1e-9));
       for (final c in sloped.columns) {
-        expect(c.levelOffsetM, lessThanOrEqualTo(1e-9));
-        expect(c.levelOffsetM, greaterThanOrEqualTo(-20 * 0.02 - 1e-9));
+        expect(c.levelOffsetM, isNotNull);
+        expect(c.levelOffsetM!, lessThanOrEqualTo(1e-9));
+        expect(c.levelOffsetM!, greaterThanOrEqualTo(-20 * 0.02 - 1e-9));
       }
       expect(sloped.reasons.any((r) => r.text.contains('falls')), isTrue);
     });
@@ -1078,4 +1080,51 @@ void main() {
     });
   });
 
+
+  group('the ground slope that was never entered', () {
+    test('is not flat ground: no level is stated, and the drawing says why', () {
+      // rectangle() enters no slope at all. It used to come back as 0.0 - the
+      // same answer as an engineer who wrote "0" - and every level in the model
+      // was graded on a slope nobody described.
+      final s = suggestColumnLayout(rectangle());
+      expect(s.input.slopePercent, isNull);
+      expect(s.levelDropM, isNull);
+      for (final c in s.columns) {
+        expect(
+          c.levelOffsetM,
+          isNull,
+          reason: 'a level built on a slope nobody entered is a level about another site',
+        );
+      }
+      expect(
+        s.levelsIncompleteReason,
+        contains('slope is not entered'),
+        reason: 'the screen has to be able to say it, not leave it looking flat',
+      );
+    });
+
+    test('a slope of zero is a statement, and it is kept', () {
+      final s = suggestColumnLayout(
+        SiteInput(
+          boundary: rectangleBoundary(20, 15),
+          floors: 5,
+          liveLoadKnm2: 2.0,
+          slabThicknessMm: 140,
+          fyMpa: 400,
+          fcuMpa: 30,
+          slopePercent: 0,
+          slopeDirectionDeg: 0,
+        ),
+      );
+      expect(s.levelDropM, 0.0);
+      for (final c in s.columns) {
+        expect(c.levelOffsetM, 0.0);
+      }
+      expect(
+        s.levelsIncompleteReason,
+        isNull,
+        reason: 'zero is an answer, and it is not the same as silence',
+      );
+    });
+  });
 }
