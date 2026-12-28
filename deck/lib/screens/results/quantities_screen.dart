@@ -419,6 +419,10 @@ class _BillSection extends StatelessWidget {
           board: board!,
           columns: columns,
           footings: footings,
+          reasonShownAbove: <String>{
+            for (final ConcretePart p in board!.concrete.parts)
+              if (p.volumeM3 == null) p.id,
+          },
         ),
       ],
     );

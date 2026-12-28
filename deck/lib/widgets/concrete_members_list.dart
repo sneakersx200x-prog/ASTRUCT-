@@ -116,6 +116,38 @@ class _ConcreteMembersListState extends State<ConcreteMembersList> {
           ),
           for (int i = 0; i < parts.length; i++)
             _group(context, parts[i], last: i == parts.length - 1),
+          if (_totalLine != null) _total(context, _totalLine!),
+        ],
+      ),
+    );
+  }
+
+  /// The section's own total line: the parts above it, added. The steel had one
+  /// and the concrete did not, so the reader added five figures himself.
+  QuantityLine? get _totalLine => widget.board.sectionById('concrete')?.totalLine;
+
+  Widget _total(BuildContext context, QuantityLine total) {
+    final AppTokens t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.border)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              total.label,
+              style: ts(context, size: 12.5, weight: FontWeight.w700),
+            ),
+          ),
+          Text(
+            total.amount == null
+                ? '—'
+                : '${total.amount!.toStringAsFixed(3)} m³',
+            textDirection: TextDirection.ltr,
+            style: ts(context, size: 12.5, weight: FontWeight.w700, tnum: true),
+          ),
         ],
       ),
     );

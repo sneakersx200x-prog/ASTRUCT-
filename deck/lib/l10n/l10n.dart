@@ -5356,6 +5356,8 @@ const Map<String, String> _ar = {
   'Steel, member by member': 'الحديد، عضواً عضوًا',
   'Concrete sections': 'القطاعات الخرسانية',
   'Steel sections': 'الحديد',
+  'the same reason as under the concrete sections: {0}':
+      'نفس السبب المكتوب تحت القطاعات الخرسانية: {0}',
   'Measured section': 'القطاع المقاس',
   'the slab thickness is counted with the slab, not with the beam':
       'سمك البلاطة محسوب مع البلاطة، مش مع الكمرة',

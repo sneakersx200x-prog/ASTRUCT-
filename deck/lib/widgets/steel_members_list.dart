@@ -43,12 +43,18 @@ class SteelMembersList extends StatefulWidget {
     required this.board,
     this.columns,
     this.footings,
+    this.reasonShownAbove = const <String>{},
     this.title,
   });
 
   final QuantityBoard board;
   final ColumnsDesign? columns;
   final FootingsDesign? footings;
+
+  /// The kinds whose reason the concrete section above this one already prints,
+  /// by their concrete part id. A reader who has just been told why there is no
+  /// tie beam does not need the same sentence again six lines lower.
+  final Set<String> reasonShownAbove;
   final String? title;
 
   @override
@@ -81,11 +87,29 @@ class _SteelMembersListState extends State<SteelMembersList> {
 
   QuantitySection get _section => widget.board.sectionById('steel')!;
 
+  /// The concrete part a steel line belongs to: the same member, weighed once
+  /// in cubic metres and once in kilograms.
+  static String _concreteId(String steelId) => switch (steelId) {
+        'steel_footings' => 'footings_rc',
+        'steel_columns' => 'columns',
+        'steel_beams' => 'beams',
+        'steel_slabs' => 'slabs',
+        'steel_tie_beams' => 'tie_beams',
+        'steel_pile_cap' => 'pile_cap',
+        _ => steelId,
+      };
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final List<QuantityLine> parts = _ordered(_section.parts);
     final QuantityLine? total = _section.totalLine;
+    final List<String> shared = <String>[
+      for (final QuantityLine l in parts)
+        if (l.amount == null &&
+            widget.reasonShownAbove.contains(_concreteId(l.id)))
+          l.label,
+    ];
 
     return Container(
       decoration: BoxDecoration(
@@ -105,6 +129,15 @@ class _SteelMembersListState extends State<SteelMembersList> {
           ),
           for (int i = 0; i < parts.length; i++)
             _group(context, parts[i], last: i == parts.length - 1),
+          if (shared.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 12, 10),
+              child: Text(
+                trf('the same reason as under the concrete sections: {0}',
+                    <String>[shared.join(' · ')]),
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
+            ),
           if (total != null) _total(context, total),
         ],
       ),
@@ -238,8 +271,11 @@ class _SteelMembersListState extends State<SteelMembersList> {
                         '${line.label}$count',
                         style: ts(context, size: 12.5, weight: FontWeight.w600),
                       ),
-                      // A kind with no figure says why on its own row.
-                      if (line.amount == null && (line.missing ?? '').isNotEmpty)
+                      // A kind with no figure says why on its own row - unless
+                      // the section above already said it for this member.
+                      if (line.amount == null &&
+                          (line.missing ?? '').isNotEmpty &&
+                          !widget.reasonShownAbove.contains(_concreteId(line.id)))
                         Text(
                           tr(line.missing!),
                           style: ts(context, size: 10.5, color: t.faint),
