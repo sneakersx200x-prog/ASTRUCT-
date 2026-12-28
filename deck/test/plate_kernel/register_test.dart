@@ -29,7 +29,9 @@ void main() {
           // A plate in parts is named by its base: S-08b is built by the code
           // that builds S-08 and numbers the sheets after it, so the base being
           // named is the code drawing both.
-          final String base = p.number.replaceAll(RegExp(r'[a-z]+$'), '');
+          final String base = p.number
+              .replaceAll(RegExp(r'(-[a-z])+$'), '')
+              .replaceAll(RegExp(r'[a-z]+$'), '');
           if (source.contains("'${p.number}") || source.contains("'$base")) {
             (hits[p.number] ??= <String>[]).add(e.path);
           }
@@ -67,7 +69,7 @@ void main() {
   test('the register holds the set, in the order a reader reads it', () {
     final List<String> numbers =
         PlateRegister.plates.map((p) => p.number).toList();
-    expect(numbers.length, 17);
+    expect(numbers.length, 19);
     expect(numbers.first, 'S-00');
     expect(numbers.last, 'S-12');
     expect(numbers, contains('S-03a'));
