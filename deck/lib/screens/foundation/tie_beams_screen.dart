@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/tie_beam_engine.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 // context.tokens is AppContext in state/app_state.dart; theme/tokens.dart holds
 // the AppTokens class and not the getter.
@@ -77,6 +78,34 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     for (final TieBeamField f in kTieBeamFields)
       TextEditingController(text: f.start == null ? '' : _text(f.start!)),
   ];
+
+  /// The project module the tie-beam numbers live in.
+  static const String _module = 'tieBeams';
+
+  /// True once the fields have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The numbers are the project's. In the controllers alone they were gone
+    // when the page closed, and the ties the sheet prints were designed on the
+    // app's starting values instead.
+    if (_loaded) return;
+    _loaded = true;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    for (int i = 0; i < kTieBeamFields.length; i++) {
+      final TieBeamField f = kTieBeamFields[i];
+      final double? v = p.maybeNumber(_module, f.key);
+      if (v != null) {
+        _c[i].text = _text(v);
+      } else if (f.start != null) {
+        Future<void>.microtask(() => app.writeValue(_module, f.key, f.start));
+      }
+    }
+  }
 
   static String _text(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
@@ -361,7 +390,14 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
               ],
               style: ts(context, size: 14, weight: FontWeight.w600),
               decoration: const InputDecoration(isDense: true),
-              onChanged: (String _) => setState(() {}),
+              onChanged: (String raw) {
+                // Written as it is typed. An emptied field is cleared, not read
+                // as zero: a tie with no depth is not a tie of depth 0.
+                final double? v =
+                    double.tryParse(raw.trim().replaceAll(',', '.'));
+                context.app.writeValue(_module, f.key, v);
+                setState(() {});
+              },
             ),
           ),
           const SizedBox(width: 6),
@@ -471,7 +507,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
           (r.id, 2),
           ('${r.fromColumn}-${r.toColumn} ${r.axis}', 3),
           ('${r.clearLengthM.toStringAsFixed(2)} m', 2),
-          ('${r.momentKNm.toStringAsFixed(1)}', 2),
+          (r.momentKNm.toStringAsFixed(1), 2),
           ('${r.barCount}T${r.barMm.toStringAsFixed(0)}', 3),
           (r.steelKg.toStringAsFixed(1), 2),
         ])

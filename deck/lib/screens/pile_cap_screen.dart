@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/foundation/pile_cap_engine.dart';
 import '../engine/input/project/element_fields.dart';
+import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
+import '../state/app_state.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
 
@@ -31,6 +33,30 @@ class PileCapScreen extends StatefulWidget {
 }
 
 class _PileCapScreenState extends State<PileCapScreen> {
+  /// The project module the cap's numbers live in.
+  static const String _module = 'pileCap';
+
+  /// True once the fields have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The numbers are the project's. In the controllers alone the cap the sheet
+    // printed was the app's starting values, not the cap he entered.
+    if (_loaded) return;
+    _loaded = true;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    for (final String key in _c.keys) {
+      final double? v = p.maybeNumber(_module, key);
+      if (v != null) {
+        _c[key]!.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+      }
+    }
+  }
+
   String _ar(String en) => translations[en] ?? en;
 
   late final Map<String, TextEditingController> _c = {
@@ -137,7 +163,16 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 labelText: _ar(_label(k)),
                                 isDense: true,
                               ),
-                              onChanged: (_) => setState(() {}),
+                              onChanged: (String raw) {
+                                // Written as it is typed, so the cap the sheet
+                                // prints is the cap on the page. An emptied
+                                // field is cleared, not read as zero.
+                                final double? v = double.tryParse(
+                                  raw.trim().replaceAll(',', '.'),
+                                );
+                                context.app.writeValue(_module, k, v);
+                                setState(() {});
+                              },
                             ),
                           ),
                         ),

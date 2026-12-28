@@ -181,11 +181,11 @@ const Map<String, String> _ar = {
   'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and cl. 3-4-1 requires the calculation: total deflection under all loads not more than L/250 (Eq [4-74]), L/450 for a cantilever (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) (Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: enter it in "Sustained share of the live load" on the stair and the row calculates.':
       'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن \u2066L/250\u2069 (المعادلة \u2066[4-74]\u2069)، و\u2066L/450\u2069 للكابولي (المعادلة \u2066[4-75]\u2069)، والجزء المستمر مضروب في \u2066alpha = xi/(1 + 50 mu-prime)\u2069 (المعادلة \u2066[4-73]\u2069، \u2066xi = 2.00\u2069 عند خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» على السلم والسطر يحسب.',
   'Common practice, not a clause: residential stairs usually 25 to 30 per cent, commercial 30 to 40. The number is yours to set.': 'ممارسة شائعة مش بند: السلم السكني عادةً ٢٥ لـ٣٠ في المية، والإداري ٣٠ لـ٤٠. والرقم اختيارك.',
-  'Crack width: exposure section of table 4-11 (p.4-68). Section 1 allows 0.30 mm, 2 allows 0.20, 3 allows 0.15 and 4 allows 0.10 mm. This is a different classification from the cover class of tables 2-1 to 2-3: the cover class sets the cover, this one sets the crack limit. Until one is chosen the crack check says so instead of assuming a section.': 'عرض الشرخ: قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨). القطاع ١ يسمح \\u20680.30 mm\\u2069، و٢ يسمح \\u20680.20\\u2069، و٣ يسمح \\u20680.15\\u2069، و٤ يسمح \\u20680.10 mm\\u2069. وده تصنيف مختلف عن فئة الغطاء في جدول ٢-١ لـ٢-٣: فئة الغطاء بتحدد الغطاء، وده بيحدد حد الشرخ. ولحد ما يتختار قطاع، فحص الشرخ بيقول كده بدل ما يفترض قطاع.',
+  'Crack width: exposure section of table 4-11 (p.4-68). Section 1 allows 0.30 mm, 2 allows 0.20, 3 allows 0.15 and 4 allows 0.10 mm. This is a different classification from the cover class of tables 2-1 to 2-3: the cover class sets the cover, this one sets the crack limit. Until one is chosen the crack check says so instead of assuming a section.': 'عرض الشرخ: قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨). القطاع ١ يسمح \u20680.30 mm\u2069، و٢ يسمح \u20680.20\u2069، و٣ يسمح \u20680.15\u2069، و٤ يسمح \u20680.10 mm\u2069. وده تصنيف مختلف عن فئة الغطاء في جدول ٢-١ لـ٢-٣: فئة الغطاء بتحدد الغطاء، وده بيحدد حد الشرخ. ولحد ما يتختار قطاع، فحص الشرخ بيقول كده بدل ما يفترض قطاع.',
   'The tag on each check says what stands behind the number: CODE-VERIFIED means the rule was read at its printed page, and ARITHMETIC ONLY means the arithmetic is right while the basis is measured on the slab clauses, because this edition has no stair clause to measure it on.': 'علامة كل فحص بتقول السند اللي ورا الرقم: CODE-VERIFIED يعني القاعدة اتقرت من صفحتها المطبوعة، وARITHMETIC ONLY يعني الحساب صح والسند متقاس على بنود البلاطة، لأن الطبعة اللي عندنا مفيهاش بند سلم يتقاس عليه.',
-  'span/h = {0} against {1} ({2} from table 4-10{3})': 'span/h = \\u2068{0}\\u2069 مقابل \\u2068{1}\\u2069 (\\u2068{2}\\u2069 من جدول ٤-١٠{3})',
+  'span/h = {0} against {1} ({2} from table 4-10{3})': 'span/h = \u2068{0}\u2069 مقابل \u2068{1}\u2069 (\u2068{2}\u2069 من جدول ٤-١٠{3})',
   'The section or the concrete grade is not there to calculate on': 'القطاع أو رتبة الخرسانة مش موجودين للحساب',
-  'The sustained share entered is {0}%, which is not a share between 0% and 100%': 'النسبة المكتوبة \\u2068{0}\\u2069٪ مش نسبة بين ٠٪ و١٠٠٪',
+  'The sustained share entered is {0}%, which is not a share between 0% and 100%': 'النسبة المكتوبة \u2068{0}\u2069٪ مش نسبة بين ٠٪ و١٠٠٪',
   'The sustained share of the live load is not stated for this stair': 'نسبة الحمل الحي المستمر مش مذكورة للسلم ده',
   'Sustained share of the live load': 'نسبة الحمل الحي المستمر',
   'CHECKS FAIL': 'فيه فحص فاشل',
@@ -4921,7 +4921,39 @@ const Map<String, String> translations = _ar;
 /// mark that keeps its sign on its letter.
 const Map<String, String> unitMap = _units;
 
+/// A formula, which is not a sentence.
+///
+/// `CHOOSE(fire band, 0.5, 1)` is the case this was written for: it reached
+/// [tr] as if it were a sentence, the lookup missed, and the isolate wrapped
+/// round the whole of it printed the band reversed. A formula is read as one
+/// thing or not at all, so it never goes through the dictionary: [trKey]
+/// returns it untouched, and [tr] refuses it in a test.
+///
+/// The test is the shape and not the words: a function call at the start, or an
+/// equals sign between two tokens, and no sentence punctuation anywhere. A
+/// sentence that carries an equation inside it - "2R + T = {3} mm, the going
+/// and the riser" - is a sentence with an equation in it, and the dictionary
+/// holds it as one.
+final RegExp _equation = RegExp(
+  r'^\s*[A-Za-z_][A-Za-z0-9_.]*\s*\('
+  r'|\b[A-Za-z0-9_.\)\]]+\s*=\s*[A-Za-z0-9_(\[{+\-]',
+);
+/// A full stop that ends a sentence or a clause, not the point inside a
+/// decimal: `0.5` and `p.6-41` are numbers, and `offered.` is a sentence.
+final RegExp _sentenceMark = RegExp(r'[;:!?]|\.(?=\s|$)');
+
+/// True when this string is a formula and not a sentence. See [_equation].
+bool isFormula(String s) =>
+    !_sentenceMark.hasMatch(s) && _equation.hasMatch(s);
+
 String tr(String en) {
+  // A key is a sentence by the dictionary's own decision, so it passes: the
+  // guard is for the string that was never meant to be read as words.
+  assert(
+    _ar.containsKey(en) || !isFormula(en),
+    'tr() was handed a formula, which it cannot translate: "$en". '
+    'A formula is not a sentence; read it through trKey().',
+  );
   final s = _ar[en] ?? en;
   // The English side is the key itself. This branch used to return `s` - the
   // Arabic - so a screen set to English printed Arabic for every word in the
@@ -4932,6 +4964,21 @@ String tr(String en) {
   // A sentence with slots is isolated after the slots are filled: the isolate
   // would sit between the braces and the number and the fill would miss.
   return s.contains('{') ? s : ltrRefs(s);
+}
+
+/// A string that may be a sentence or may be a formula.
+///
+/// The dictionary first: a sentence it holds is translated the way [tr]
+/// translates it. A string it does not hold comes back exactly as it was
+/// written - no isolate, no lookup - because the caller cannot know which of
+/// the two it has, and a formula that takes the sentence path comes back in
+/// pieces: the isolate wraps each Latin run on its own.
+///
+/// `CHOOSE(fire band, 0.5, 1)` and a sheet formula are read through this.
+String trKey(String en) {
+  final String? s = _ar[en];
+  if (s == null) return en;
+  return isArabic ? ltrRefs(s) : en;
 }
 
 /// The one place a two-language pair is chosen for a sentence the dictionary
@@ -5002,6 +5049,71 @@ String ltrIsolate(String text) => '\u2066$text\u2069';
 String pageRef(String page) {
   final digits = page.replaceFirst(RegExp(r'^p\.'), '');
   return isArabic ? ltrIsolate('ص.$digits') : page;
+}
+
+const List<String> _arabicDigit =
+    <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+/// The same number in the digits the Arabic side of the app prints: the
+/// dictionary writes ٢٠٠, and a count that came out 200 beside it reads as a
+/// different kind of number.
+String arDigits(int n) => '$n'.split('').map((String d) {
+      final int v = d.codeUnitAt(0) - 0x30;
+      return v >= 0 && v <= 9 ? _arabicDigit[v] : d;
+    }).join();
+
+/// The plural of an English noun, for a count that is not one: an s, or an es
+/// after a sibilant. A noun whose plural is its own word passes it instead.
+String _enPlural(String en) {
+  const List<String> sibilant = <String>['s', 'x', 'z', 'ch', 'sh'];
+  for (final String end in sibilant) {
+    if (en.toLowerCase().endsWith(end)) return '${en}es';
+  }
+  return '${en}s';
+}
+
+/// A count and its noun, in the form Arabic wants for that number.
+///
+/// Arabic changes the noun with the count, and `'$n بحر'` is wrong for every
+/// count but one - it is the first thing an Arabic reader notices, and it was
+/// the reason this exists: بحر واحد · بحرين · ٣ بحور · ١١ بحرًا.
+///
+/// * 1 - [one], the singular with its واحد: `بحر واحد`
+/// * 2 - [two], the dual, which carries the count itself: `بحرين`
+/// * 0, and 3 to 10, and every count whose last two digits are 3 to 10 - [few],
+///   the plural after its number: `٣ بحور`
+/// * 11 and over - [many], the singular accusative after its number: `١١ بحرًا`
+/// * 100 and over with a last-two-digit count of 0, 1 or 2 - [overHundred], the
+///   bare singular: `١٠٠ بحر`. It defaults to [many], which is right for a noun
+///   whose accusative and singular are the same word and one alef wrong for the
+///   rest, so a caller with a noun ending in ة passes it.
+///
+/// The English side is the plain `1 bay` / `4 bays`. [en] is the singular and
+/// the plural is built from it - an s, or an es after a sibilant - so a noun
+/// with a plural of its own (one footing, two feet) passes [enPlural].
+String arCount(
+  int n, {
+  required String en,
+  String? enPlural,
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+  String? overHundred,
+}) {
+  if (!isArabic) {
+    if (n == 1) return '1 $en';
+    return '$n ${enPlural ?? _enPlural(en)}';
+  }
+  if (n == 1) return one;
+  if (n == 2) return two;
+  final int lastTwo = n.abs() % 100;
+  if (n == 0) return '${arDigits(n)} $few';
+  if (lastTwo >= 3 && lastTwo <= 10) return '${arDigits(n)} $few';
+  if (lastTwo == 0 || lastTwo == 1 || lastTwo == 2) {
+    return '${arDigits(n)} ${overHundred ?? many}';
+  }
+  return '${arDigits(n)} $many';
 }
 
 

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../engine/design/column/column_checks.dart';
 import '../engine/design/column/column_engine.dart';
 import '../engine/design/column/effective_length.dart';
+import '../engine/input/project/project.dart';
 import '../engine/results/check.dart';
+import '../state/app_state.dart';
 import '../l10n/l10n.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
@@ -39,6 +41,45 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     _b.dispose();
     _h.dispose();
     super.dispose();
+  }
+
+  /// The project module the four numbers live in.
+  static const String _module = 'columns';
+
+  /// True once the fields have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The four numbers are the project's. They used to live in these
+    // controllers and nowhere else: the engineer typed a grade, left the page,
+    // and the design the rest of the app reads was still on 30/420.
+    if (_loaded) return;
+    _loaded = true;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final Map<TextEditingController, String> keys =
+        <TextEditingController, String>{
+      _fcu: 'fcu',
+      _fy: 'fy',
+      _b: 'b',
+      _h: 'h',
+    };
+    for (final MapEntry<TextEditingController, String> e in keys.entries) {
+      final double? v = p.maybeNumber(_module, e.value);
+      if (v != null) {
+        e.key.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+      } else {
+        // A field that opens on a number the app chose puts that number in the
+        // project, or the page shows 30 while the design is told nothing.
+        final double? start = double.tryParse(e.key.text.trim());
+        if (start != null) {
+          Future<void>.microtask(() => app.writeValue(_module, e.value, start));
+        }
+      }
+    }
   }
 
   double? _v(TextEditingController c) => double.tryParse(c.text.trim());
@@ -89,18 +130,18 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: <Widget>[
-                    _field(_fcu, 'fcu (MPa)'),
+                    _field(_fcu, 'fcu (MPa)', 'fcu'),
                     const SizedBox(width: 12),
-                    _field(_fy, 'fy (MPa)'),
+                    _field(_fy, 'fy (MPa)', 'fy'),
                   ],
                 ),
                 if (!_design) ...<Widget>[
                   const SizedBox(height: 12),
                   Row(
                     children: <Widget>[
-                      _field(_b, 'Width B (mm)'),
+                      _field(_b, 'Width B (mm)', 'b'),
                       const SizedBox(width: 12),
-                      _field(_h, 'Depth H (mm)'),
+                      _field(_h, 'Depth H (mm)', 'h'),
                     ],
                   ),
                 ],
@@ -156,12 +197,18 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     );
   }
 
-  Widget _field(TextEditingController c, String label) => Expanded(
+  Widget _field(TextEditingController c, String label, String key) => Expanded(
     child: TextField(
       controller: c,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(labelText: tr(label), isDense: true),
-      onChanged: (_) => setState(() {}),
+      onChanged: (String raw) {
+        // Written as it is typed, so the number the design reads is the number
+        // on the page. An emptied field is cleared, not read as zero.
+        final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+        context.app.writeValue(_module, key, v);
+        setState(() {});
+      },
     ),
   );
 

@@ -16,16 +16,21 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Root widget. [webFonts] = false disables Google Fonts (tests / offline).
 class AstructApp extends StatefulWidget {
-  const AstructApp({Key? key, this.webFonts = true}) : super(key: key);
+  const AstructApp({Key? key, this.webFonts = true, this.state}) : super(key: key);
 
   final bool webFonts;
+
+  /// The state the app runs on, when the caller has already built it from the
+  /// phone's own settings ([AppState.fromDisk]). Null in a test that wants a
+  /// plain in-memory app.
+  final AppState? state;
 
   @override
   State<AstructApp> createState() => _AstructAppState();
 }
 
 class _AstructAppState extends State<AstructApp> {
-  late final AppState _state = AppState(webFonts: widget.webFonts);
+  late final AppState _state = widget.state ?? AppState(webFonts: widget.webFonts);
 
   @override
   void dispose() {
