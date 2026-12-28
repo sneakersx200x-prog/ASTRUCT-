@@ -165,6 +165,11 @@ class AppState extends ChangeNotifier {
       columnSideM: p.maybeNumber('model', 'columnSideM')!,
       beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
       slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
+      // Wired here and not in the patch that added the field: that patch edited
+      // a projectLoadModel call this tree does not have, so the slope was
+      // stored, read by nobody, and the wind refused every project. Null when
+      // the project holds no slope - a roof nobody stated is not a flat roof.
+      roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
     );
   }
 

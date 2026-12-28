@@ -839,7 +839,7 @@ class Building3DPainter extends CustomPainter {
   /// from the page and the ink it is a dark concrete on a dark page and a light
   /// concrete on a light one, and it always separates from its ground by the
   /// same step in both themes.
-  Color get _bodyTone => Color.lerp(ground, ink, _lightPage ? 0.24 : 0.30)!;
+  Color get _bodyTone => Color.lerp(ground, ink, _lightPage ? 0.24 : 0.34)!;
 
   /// Edge and hairline alphas, stronger on a light page for the same reason.
   /// On a dark page the body is the lightest thing in the frame, and a beam seen
@@ -867,10 +867,15 @@ class Building3DPainter extends CustomPainter {
             _ => 0.02,
           }
         : switch (kind) {
-            'column' => 0.42,
-            'beam' => 0.30,
-            'slab' => 0.0,
-            'wall' => 0.24,
+            'column' => 0.46,
+            'beam' => 0.34,
+            // The plate is the one face a dark page swallows: at 0 it was the
+            // body tone itself, a third of the way off the background, and a
+            // floor read as a hole. It keeps the lowest pull of the kinds - a
+            // beam still reads against the plate it sits under - but far enough
+            // that a floor is a surface.
+            'slab' => 0.14,
+            'wall' => 0.26,
             'footing' => 0.22,
             _ => 0.10,
           };

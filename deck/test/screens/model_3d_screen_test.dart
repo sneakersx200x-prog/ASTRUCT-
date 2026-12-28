@@ -1,0 +1,172 @@
+// The 3D page: the project's own building, and the layers that read it.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/painters/building_3d.dart';
+import 'package:astruct/screens/model_3d_screen.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Future<void> _loadFonts() async {
+  const Map<String, String> faces = <String, String>{
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'Roboto': 'assets/fonts/Inter.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final MapEntry<String, String> e in faces.entries) {
+    final File f = File(e.value);
+    if (!f.existsSync()) continue;
+    final FontLoader l = FontLoader(e.key);
+    l.addFont(Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
+
+Widget _app(AppState state) => AppScope(
+  state: state,
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+    home: const Scaffold(body: Model3DScreen()),
+  ),
+);
+
+/// A project with the geometry the model needs, and four walls on its plan: the
+/// same rows the drawing page writes.
+Project _project() => Project(
+  name: '3D',
+  modules: <String, Map<String, dynamic>>{
+    'model': <String, dynamic>{
+      'xSpans': <double>[5, 5, 5],
+      'ySpans': <double>[6, 6],
+      'floors': 3,
+      'storeyHeights': <double>[3.1, 3.1, 3.1],
+      'columnSideM': 0.5,
+      'beamWidthM': 0.25,
+      'slabThicknessM': 0.14,
+    },
+    'walls': <String, dynamic>{
+      'rows': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 15, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
+        <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 12, 'x1': 15, 'y1': 12, 't': 250, 'h': 3100, 'level': 0},
+      ],
+    },
+  },
+);
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('the page draws the project, and the walls are a layer he opens', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    Building3DPainter painter() {
+      final CustomPaint paint = tester.widget<CustomPaint>(
+        find.byWidgetPredicate((Widget w) => w is CustomPaint && w.painter is Building3DPainter),
+      );
+      return paint.painter! as Building3DPainter;
+    }
+
+    // The walls he drew are in the model - which is the whole point of the
+    // page: AppState.model passes none, so a screen on that model draws a frame
+    // standing in nothing.
+    final int withWalls = painter().boxes.length;
+    expect(withWalls, greaterThan(0));
+
+    // Walls closed is the default: the frame is what a structural view reads.
+    expect(painter().boxes.any((B3Box b) => b.kind == 'wall'), isFalse);
+
+    await tester.tap(find.text(tr('Walls')));
+    await tester.pumpAndSettle();
+    expect(
+      painter().boxes.where((B3Box b) => b.kind == 'wall').length,
+      2,
+      reason: 'opening the layer shows the two walls the plan holds',
+    );
+    expect(painter().boxes.length, withWalls + 2);
+  });
+
+  testWidgets('a project with no geometry says so instead of drawing a default', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(Project(name: 'empty'));
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(tr('the building needs its geometry before it can be drawn')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the page as he opens it, at phone size', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(Model3DScreen),
+      matchesGoldenFile('goldens/model_3d_screen.png'),
+    );
+  });
+
+  testWidgets('the page in the light theme: the plates separate from the page too', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+          home: const Scaffold(body: Model3DScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(Model3DScreen),
+      matchesGoldenFile('goldens/model_3d_screen_light.png'),
+    );
+  });
+}

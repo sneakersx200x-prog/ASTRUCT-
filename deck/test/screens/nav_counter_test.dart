@@ -33,9 +33,21 @@ void main() {
     // The tie beams screen arrived with its nav item and its route in the same
     // change, so both numbers moved together: seventeen items, nine with a
     // page. A number moved alone is the fault this test is here for.
-    expect(Nav.all.length, 17, reason: 'the nav holds seventeen items');
-    expect(routedPageCount, 9, reason: 'nine of them have a page');
+    // The numbers are derived, not written down. They used to be a snapshot -
+    // seventeen items, nine with a page - and every page added meant editing
+    // this line by hand, which is the same debt the card itself was carrying
+    // before it read the map. What is held now is the relationship: the counter
+    // is the routes over the nav, and the map is what the shell opens.
+    expect(routedPageCount, kRoutedPages.length);
     expect(routedPageCount, lessThanOrEqualTo(Nav.all.length));
+    for (final String id in kRoutedPages.keys) {
+      expect(
+        Nav.all.any((NavItem i) => i.id == id),
+        isTrue,
+        reason: '$id has a page and no nav item, so the counter would count it '
+            'and nothing could navigate to it',
+      );
+    }
   });
 
   test('a page the old list calls connected is a page the shell opens', () {

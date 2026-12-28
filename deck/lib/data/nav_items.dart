@@ -22,6 +22,7 @@ class Nav {
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
       NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
+      NavItem('model3d', Icons.view_in_ar_outlined, 'Model 3D', _ar('Model 3D')),
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[

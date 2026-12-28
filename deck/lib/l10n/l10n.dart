@@ -4730,6 +4730,7 @@ const Map<String, String> _ar = {
   'Door': 'باب',
   'Window': 'شباك',
   'A whole room': 'أوضة كاملة',
+  '3D model': 'المجسم',
   'Square walls: tap to draw any angle': 'حيطان قايمة: دوس ترسم بأي زاوية',
   'Any angle: tap to hold walls square': 'أي زاوية: دوس تخلّي الحيطان قايمة',
   'Desk': 'مكتب',

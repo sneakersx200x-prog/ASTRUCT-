@@ -1,0 +1,86 @@
+// The building the 3D reads, from the project the man has open.
+//
+// AppState.model builds the spans, the floors, the storey heights and the three
+// sizes - and stops there. It passes no walls and no footings, because the
+// screens that design slabs and beams never needed them. A 3D opened on that
+// model draws a frame standing in nothing: the columns and the beams are there,
+// the walls he drew are not, and the picture looks finished anyway. This is the
+// same model with the walls he drew on the plan, and the pads when the project
+// carries them.
+//
+// Nothing here invents a member: a wall row that does not say where it stands is
+// not drawn (plan_source already refuses it), and a footing with no column is
+// left to the footings module to name.
+
+import 'dart:ui' show Offset;
+
+import '../../input/project/project.dart';
+import '../../../plan_editor/plan_source.dart';
+import 'building_model.dart';
+
+/// The open project as the 3D needs it, or null when it holds no geometry.
+///
+/// The same refusal as [AppState.model]: a building made of the app's own
+/// defaults is a building nobody entered, and every number drawn from it would
+/// be a number about someone else's building.
+BuildingModel? modelFor3D(
+  Project? p, {
+  List<FootingNode> footings = const <FootingNode>[],
+}) {
+  if (p == null) return null;
+  final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
+  final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
+  final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
+  final double? floors = p.maybeNumber('model', 'floors');
+  final double? columnSide = p.maybeNumber('model', 'columnSideM');
+  final double? beamWidth = p.maybeNumber('model', 'beamWidthM');
+  final double? slabThickness = p.maybeNumber('model', 'slabThicknessM');
+  if (xSpans.isEmpty ||
+      ySpans.isEmpty ||
+      heights.isEmpty ||
+      floors == null ||
+      columnSide == null ||
+      beamWidth == null ||
+      slabThickness == null) {
+    return null;
+  }
+
+  final int storeys = floors.round();
+  return BuildingModel(
+    xSpans: xSpans,
+    ySpans: ySpans,
+    floors: storeys < 1 ? 1 : storeys,
+    storeyHeightM: heights.first,
+    storeyHeights: heights,
+    columnSideM: columnSide,
+    beamWidthM: beamWidth,
+    slabThicknessM: slabThickness,
+    walls: wallsOf(planSourceOf(p)),
+    footings: footings.isEmpty ? null : footings,
+  );
+}
+
+/// The walls the plan holds, as the model carries them.
+///
+/// A wall row that is on the drawing is a wall in the building: the same row the
+/// walls screen prints and the 3D builds. A row with no length is not a wall,
+/// and it is dropped here for the same reason the drawing drops it.
+List<WallNode>? wallsOf(PlanSource src) {
+  final List<WallNode> out = <WallNode>[];
+  for (final PlanWall w in src.walls) {
+    final Offset d = w.b - w.a;
+    if (d.distance < 1e-9) continue;
+    out.add(
+      WallNode(
+        id: w.id,
+        x0: w.a.dx,
+        y0: w.a.dy,
+        x1: w.b.dx,
+        y1: w.b.dy,
+        thicknessM: w.thicknessM,
+        heightM: w.heightM,
+      ),
+    );
+  }
+  return out.isEmpty ? null : out;
+}
