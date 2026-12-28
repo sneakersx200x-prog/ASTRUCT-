@@ -43,10 +43,10 @@ Building 3x5 m by 2x6 m, 5 storeys, 250x500 column, fcu 30. The hand-entered alp
 Measured 2026-12-28 by `test/engine/*_test.dart`.
 
 Rows: 24, section changed in 18, grew in 18.
-Steel: 3215 -> 3941 kg (22.6%).
+Steel: 3215 -> 4580 kg (42.4%).
 Concrete: 28.80 -> 36.71 m3 (27.5%).
 Largest step: C1-G2: 350x350 -> 450x450.
-C1-G1: sheet 31.25 -> frame 62.51 kNm, mdX 31.25, 450x450, steel 204 kg.
+C1-G1: sheet 31.25 -> frame 62.51 kNm, mdX 62.51, 450x450, steel 237 kg.
 
 <!-- /columns-halving -->
 

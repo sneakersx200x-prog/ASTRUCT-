@@ -1044,3 +1044,22 @@ Frame3Envelope frame3Envelope(
     },
   );
 }
+
+/// The largest end moment the frame puts on each beam line, by line name.
+///
+/// One map, computed once from one envelope, for every consumer that designs a
+/// beam: the screen, the schedule, the quantities. Two consumers that each
+/// solve their own frame are two numbers for one beam, and the engineer sees
+/// the difference without being told which is his.
+Map<String, double> beamMomentByLine(Frame3Envelope envelope) {
+  final Map<String, double> out = <String, double>{};
+  for (final BeamEnvelopeMoment b in envelope.beamMoments) {
+    final String body = b.label.substring(2);
+    final int at = body.lastIndexOf('@');
+    if (at <= 0) continue;
+    final String line = body.substring(0, at);
+    final double? prev = out[line];
+    if (prev == null || b.maxMomentKNm > prev) out[line] = b.maxMomentKNm;
+  }
+  return out;
+}

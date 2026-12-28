@@ -347,6 +347,7 @@ class BuildingModel {
     this.columnSectionsMm = const {},
     this.beamWidthMmPerLine = const {},
     this.foundationsDesignedForMoment = false,
+    this.beamFrameMomentKNm,
     this.footings,
     this.site,
     this.openings = const [],
@@ -475,6 +476,15 @@ class BuildingModel {
   /// own stiffness at the base like any other end.
   final bool foundationsDesignedForMoment;
 
+  /// The largest end moment the frame puts on each beam line, by line name, from
+  /// one solve. Null when no frame was solved - and then a consumer that designs
+  /// a beam says so instead of designing on gravity and calling it the design.
+  ///
+  /// One map for every consumer: the screen, the schedule and the quantities
+  /// read the same numbers, so a beam cannot be one thing on a page and another
+  /// in the bill.
+  final Map<String, double>? beamFrameMomentKNm;
+
   /// The walls and the footings the project holds, when it holds any. Null, not
   /// empty, when the project has none: a screen draws what is here and says so
   /// when it is not.
@@ -564,7 +574,11 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
-      final line_ = designBeamLineWithLoads(this, line );
+      final line_ = designBeamLineWithLoads(
+        this,
+        line,
+        frameBeamMomentKNm: beamFrameMomentKNm?[line.name],
+      );
       if (line_ == null) continue;
       final d = line_.design;
       if (d.depthMm > 0) out[line.name] = d.depthMm;

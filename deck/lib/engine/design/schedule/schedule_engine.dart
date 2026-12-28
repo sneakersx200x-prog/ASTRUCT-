@@ -191,7 +191,12 @@ BarSchedule scheduleForModel(
     final d = designBeamLineWithLoads(
       model,
       line,
-      columnWidthM: model.columnSideM
+      columnWidthM: model.columnSideM,
+      // The frame's own moment on this line, from the one map the model
+      // carries. Without it the schedule sized a beam the screen had already
+      // sized differently - two numbers for one beam, and the bill was the
+      // one that was wrong.
+      frameBeamMomentKNm: model.beamFrameMomentKNm?[line.name],
     );
     if (d == null) continue;
     final r = d.design;
