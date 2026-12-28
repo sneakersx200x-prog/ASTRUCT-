@@ -15,6 +15,36 @@ what the index says, and where the row's evidence came from.
 before an item of that clause - «أ», «ب», «ج» - or `—` when the row is the
 clause itself. The app writes the pair as `address-item` when it cites one item.
 
+
+## What the counts outside this table can and cannot support
+
+The addresses the code cites and this register lacks were first sorted by the
+SHAPE of the address - how many groups, how many digits - and that sort said 74
+of them were clauses. Nobody had opened a page for any of them.
+
+On 2026-12-28 chapter 2 was read page by page. Of its 9 shape-called "clauses",
+4 are not in the print at all: 2-3-2-3-2, 2-4-4-3-2-1, 2-4-4-3-2-2 and
+2-4-4-3-2-4 hang under sections that carry no sub-clauses. So 74 is a
+shape-based number, not a verified one. It must not be quoted as a count of
+clauses, and no chapter inherits it.
+
+The only classification this file stands behind is the one a page was read for.
+
+## Addresses the code cites that the print does not carry
+
+Not a register gap. A register gap is an address the print has and this file
+lacks. These are addresses the print does not have at all, and the app cites
+them as if it did. Chapter by chapter, each settled by the page named:
+
+| chapter | count | addresses | pages read |
+|---|---|---|---|
+| 2 | 15 | 2-1-1-1 · 2-1-2 · 2-1-2-ح · 2-1-3 · 2-3-2-3-1 · 2-3-2-3-2 · 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 · 2-5-3 · 2-5-3-1 · 2-5-4-1 · 2-5-6 | ص.٢-١ (PDF 29) · ص.٢-٢٣ (PDF 51) · ص.٢-٤٦ (PDF 74) |
+
+Of the 15, 11 came out of the shape-based «unknown» bucket and 4 (2-3-2-3-2,
+2-4-4-3-2-1, 2-4-4-3-2-2, 2-4-4-3-2-4) had been called clauses by shape and
+are not in the print either. One address of chapter 2's twelve shape-called
+«unknown» does exist: 2-3-2-3, read on ص.٢-٢٣.
+
 | address | item | page | printed | text | note | evidence |
 |---|---|---|---|---|---|---|
 | 6-1 | — | ص.6-1 | — | اعتبارات عامة | مقروء | contents-ch6.tsv |
