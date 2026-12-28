@@ -12,7 +12,6 @@
 //
 // This is the fact, not the drawing: the screen renders it, and the engine
 // never imports a widget to say where a number came from.
-import 'package:astruct/l10n/l10n.dart';
 import '../input/text/language.dart';
 
 bool get _arabic => currentLanguage == 'ar';
@@ -160,7 +159,7 @@ class SourceRef {
   final String noteKey;
 
   /// The note in the reader's language, whichever of the two carried it.
-  String get noteText => noteKey.isNotEmpty ? tr(noteKey) : note;
+  String get noteText => noteKey.isNotEmpty ? translateKey(noteKey) : note;
 
   /// The reference as the reader sees it.
   ///
@@ -181,7 +180,7 @@ class SourceRef {
       case SourceKind.method:
       case SourceKind.office:
       case SourceKind.unaccounted:
-        return tr(reference);
+        return translateKey(reference);
     }
   }
 
@@ -293,7 +292,7 @@ class SourceRef {
         // not an address: translating only the wrapper printed
         // "قيمة من التطبيق: the code is silent on a plain-concrete layer...".
         // The reference is resolved through the dictionary first, then wrapped.
-        final String officeRef = _arabic ? arOf(referenceText) : referenceText;
+        final String officeRef = _arabic ? arabicOf(referenceText) : referenceText;
         return _t('office value: $officeRef', 'قيمة من التطبيق: $officeRef');
       case SourceKind.unaccounted:
         return _t('NO SOURCE: $referenceText', 'بلا مصدر: $referenceText');
