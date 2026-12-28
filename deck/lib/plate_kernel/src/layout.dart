@@ -117,7 +117,7 @@ class LayoutEngine {
   const LayoutEngine({
     this.minTextMm = 2.0,
     this.gutterMm = 8,
-    this.titleHeightMm = 7,
+    this.titleHeightMm = 10,
     this.titleGapMm = 2,
     this.allowSplit = true,
   });
@@ -171,8 +171,21 @@ class LayoutEngine {
     }
     if (candidates.isNotEmpty) {
       candidates.sort((a, b) => b.fillRatio.compareTo(a.fillRatio));
+      final best = candidates.first;
+      // The drawing is at its scale now; the paper it sits on is not settled.
+      // A sheet that holds a 1:20 drawing with two thirds of its field empty is
+      // a big sheet for a small drawing, so the smallest standard sheet that
+      // still holds every view at this scale is the one to use. It never grows
+      // past what the caller asked for.
+      final trimmed = _smallestSheetFor(
+        views: views,
+        scale: best.views.first.scaleDenominator,
+        largest: paper.size,
+        block: block,
+        notes: notes,
+      );
       return LayoutResult(
-        sheets: <SheetLayout>[candidates.first],
+        sheets: <SheetLayout>[trimmed ?? best],
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
@@ -267,6 +280,26 @@ class LayoutEngine {
       refusals: const <String>[],
       minTextMm: minTextMm,
     );
+  }
+
+  /// The smallest standard sheet, no larger than [largest], that holds every
+  /// view at [scale].
+  SheetLayout? _smallestSheetFor({
+    required List<PlateView> views,
+    required double scale,
+    required PaperSize largest,
+    required TitleBlock block,
+    required List<String> notes,
+  }) {
+    for (final size in PaperSize.values.reversed.toList()) {
+      if (size.index < largest.index) break;
+      for (final landscape in <bool>[true, false]) {
+        final p = Paper(size: size, landscape: landscape);
+        final sheet = _tryPlace(views, p.drawingBox, scale, p, block, notes);
+        if (sheet != null) return sheet;
+      }
+    }
+    return null;
   }
 
   /// One attempt: every view at scale [d], shelved left to right and top to

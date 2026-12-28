@@ -118,8 +118,9 @@ class StairPlate {
 
   List<PlateView> views() => <PlateView>[
     _plan(),
-    _sectionA(),
-    _sectionB(),
+    _longitudinal(flights.first, 'A'),
+    if (flights.length > 1) _longitudinal(flights[1], 'B'),
+    _cross('C'),
     schedule(),
   ];
 
@@ -237,24 +238,38 @@ class StairPlate {
       heightMm: t,
     ));
 
-    // The cut lines: where each section is taken, and which way it looks.
+    // The cut lines. A flight runs along x, so a section that shows its risers
+    // is cut along x: the line lies in the flight's own strip, and the arrows
+    // look across it. A cross section is the one cut across the run.
     ents.add(SectionCutE(
       id: Ids.next('plan'),
       layer: LayerCatalog.section,
-      a: Pt(run1 * 0.5, -small * 5),
-      b: Pt(run1 * 0.5, totalW + small * 5),
+      a: Pt(-small * 6, f1.y0 + f1.widthMm * 0.5),
+      b: Pt(run1 + small * 6, f1.y0 + f1.widthMm * 0.5),
       letter: 'A',
       arrowMm: _model(6),
-      lookRight: true,
+      lookRight: false,
     ));
+    if (flights.length > 1) {
+      ents.add(SectionCutE(
+        id: Ids.next('plan'),
+        layer: LayerCatalog.section,
+        a: Pt(-small * 6, f2.y0 + f2.widthMm * 0.5),
+        b: Pt(run2 + small * 6, f2.y0 + f2.widthMm * 0.5),
+        letter: 'B',
+        arrowMm: _model(6),
+        lookRight: false,
+      ));
+    }
+    // C-C is cut across flight 1, between its start and its first tread.
     ents.add(SectionCutE(
       id: Ids.next('plan'),
       layer: LayerCatalog.section,
-      a: Pt(run2 * 0.5, -small * 5),
-      b: Pt(run2 * 0.5, totalW + small * 5),
-      letter: 'B',
+      a: Pt(run1 * 0.12, f1.y0 - small * 5),
+      b: Pt(run1 * 0.12, f1.y0 + f1.widthMm + small * 5),
+      letter: 'C',
       arrowMm: _model(6),
-      lookRight: false,
+      lookRight: true,
     ));
 
     // Marks on the plan: the distribution bars and the landing bars.
@@ -321,8 +336,9 @@ class StairPlate {
 
   // ------------------------------------------------- section along the flight
 
-  PlateView _sectionA() {
-    final f = flights.first;
+  /// A section along a flight: the cut line in the plan runs with the flight,
+  /// because a section that shows ten risers was not cut across them.
+  PlateView _longitudinal(FlightGeometry f, String letter) {
     final ents = <Ent>[];
     final t = _model(textMm);
     final small = _model(smallMm);
@@ -447,16 +463,16 @@ class StairPlate {
     ents.addAll(_barMark('N1', Pt(f.goingMm * 1.0, f.riserMm * 2.2), t));
 
     return PlateView(
-      label: 'STAIR $mark - SECTION A-A  (FLIGHT ${f.index}: '
+      label: 'STAIR $mark - SECTION $letter-$letter  (FLIGHT ${f.index}: '
           '${f.risers}R / ${f.goings}G)',
       view: View(
-        name: 'SECTION A-A',
-        title: 'SECTION A-A',
+        name: 'SECTION $letter-$letter',
+        title: 'SECTION $letter-$letter',
         scaleDenominator: scaleDenominator,
         entities: ents,
       ),
       elementRef: mark,
-      detailOf: 'A-A',
+      detailOf: '$letter-$letter',
       layerSet: LayerCatalog.standard,
     );
   }
@@ -501,8 +517,10 @@ class StairPlate {
 
   // --------------------------------------------------- section across a flight
 
-  PlateView _sectionB() {
-    final f = flights.length > 1 ? flights[1] : flights.first;
+  /// A section across a flight: the slab's width and thickness, its bars in
+  /// section. It cannot show risers, so it carries no flight counts.
+  PlateView _cross(String letter) {
+    final f = flights.first;
     final ents = <Ent>[];
     final t = _model(textMm);
     final small = _model(smallMm);
@@ -568,16 +586,15 @@ class StairPlate {
     ents.addAll(_barMark('S3', Pt(w * 0.5, th + small * 2.5), t));
 
     return PlateView(
-      label: 'STAIR $mark - SECTION B-B  (FLIGHT ${f.index}: '
-          '${f.risers}R / ${f.goings}G)',
+      label: 'STAIR $mark - SECTION $letter-$letter  (CROSS)',
       view: View(
-        name: 'SECTION B-B',
-        title: 'SECTION B-B',
+        name: 'SECTION $letter-$letter',
+        title: 'SECTION $letter-$letter',
         scaleDenominator: scaleDenominator,
         entities: ents,
       ),
       elementRef: mark,
-      detailOf: 'B-B',
+      detailOf: '$letter-$letter',
       layerSet: LayerCatalog.standard,
     );
   }

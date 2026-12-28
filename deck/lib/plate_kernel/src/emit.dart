@@ -411,14 +411,14 @@ class Emitter {
       Prim.text(
         layer: LayerCatalog.title,
         text: placed.view.label,
-        at: Pt(b.minX, b.minY + b.h * 0.62),
-        heightMm: 3.2,
+        at: Pt(b.minX, b.minY + b.h * 0.58),
+        heightMm: 2.8,
       ),
       Prim.text(
         layer: LayerCatalog.text,
         text: 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
-        at: Pt(b.minX, b.minY + b.h * 0.1),
-        heightMm: 2.5,
+        at: Pt(b.minX, b.minY + b.h * 0.08),
+        heightMm: 2.2,
       ),
       Prim.line(
         layer: LayerCatalog.title,

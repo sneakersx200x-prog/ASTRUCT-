@@ -90,9 +90,12 @@ void main() {
 
     test('each section is built from its own flight', () {
       final sections = views.where((v) => v.detailOf != null).toList();
-      expect(sections.length, 2);
+      expect(sections.length, 3, reason: 'A-A, B-B along the flights, C-C across');
       expect(sections[0].label, contains('10R / 9G'));
       expect(sections[1].label, contains('9R / 8G'));
+      // A cross section cannot show risers, so it carries no flight counts.
+      expect(sections[2].label, contains('(CROSS)'));
+      expect(sections[2].label, isNot(contains('R /')));
       // The two flights are different elements with different counts, and the
       // plate says which is which instead of drawing one and labelling the other.
       expect(plate.flights[0].risers, isNot(plate.flights[1].risers));
