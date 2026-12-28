@@ -202,8 +202,22 @@ class LayoutEngine {
       if (best != null) break;
     }
     if (best != null) {
+      final chosen = SheetLayout(
+        paper: best.paper,
+        block: best.block,
+        views: best.views,
+        sheetNumber: best.sheetNumber,
+        sheetCount: best.sheetCount,
+        notes: best.notes,
+        refusals: best.refusals,
+        reason: '${best.paper.size.code} at ${best.scaleLabel}: the smallest '
+            'sheet whose smallest word is '
+            '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm; '
+            '${(best.fillRatio * 100).toStringAsFixed(0)} per cent of the '
+            'sheet used.',
+      );
       return LayoutResult(
-        sheets: <SheetLayout>[best],
+        sheets: <SheetLayout>[chosen],
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
