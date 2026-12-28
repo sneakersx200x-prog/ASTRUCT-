@@ -58,9 +58,11 @@ void main() {
     // its plates ends up in one list or the other. The one "Beam details" plate
     // the register holds is replaced by one plate per line, so the count is the
     // register less that plate plus the lines.
-    final int beams = set.sheets.where((DxfSheet s) => s.member == 'beams').length;
-    expect(beams, greaterThan(0));
-    expect(set.accounted, SheetRegister.plates.length - 1 + beams);
+    final int beamDetails = set.sheets
+        .where((DxfSheet s) => s.title.startsWith('Beam details'))
+        .length;
+    expect(beamDetails, greaterThan(0));
+    expect(set.accounted, SheetRegister.plates.length - 1 + beamDetails);
     expect(set.sheets.length + set.closed.length, set.accounted);
     // And no plate is in both.
     final Set<String> built = <String>{
@@ -77,19 +79,47 @@ void main() {
       for (final DxfSheet s in set.sheets)
         if (s.member == 'beams') s,
     ];
-    // The model's three X lines and four Y lines: seven plates, not one.
-    expect(beamSheets.length, 7);
-    final List<String> names = <String>[
+    // The plan (S-07) and one details plate per line: the model's three X
+    // lines and four Y lines.
+    final List<DxfSheet> details = <DxfSheet>[
       for (final DxfSheet s in beamSheets)
-        s.title.replaceFirst('Beam details — ', ''),
+        if (s.title.startsWith('Beam details')) s,
+    ];
+    expect(beamSheets.length, 8);
+    expect(details.length, 7);
+    final List<String> names = <String>[
+      for (final DxfSheet s in details) s.title.replaceFirst('Beam details — ', ''),
     ];
     expect(names, <String>['X1', 'X2', 'X3', 'Y1', 'Y2', 'Y3', 'Y4']);
     // The line's name is on the sheet itself, not only in the file name.
     for (final DxfSheet s in beamSheets) {
+      if (!s.title.startsWith('Beam details')) continue;
       final String line = s.title.replaceFirst('Beam details — ', '');
       expect(s.dxf.contains(line), isTrue, reason: 'no $line on the sheet');
       expect(s.problems, isEmpty, reason: '${s.title}: ${s.problems}');
     }
+  });
+
+  test('the beam plan carries every line, at its own designed depth', () {
+    final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
+    final DxfSheet plan =
+        set.sheets.firstWhere((DxfSheet s) => s.title == 'Beam plan');
+    // One label per line, and the depth on it is the depth that line was
+    // designed to: a plan that draws every beam at one section is a plan a
+    // fixer pours wrong.
+    final List<String> labels = RegExp(r'^(X[0-9]+|Y[0-9]+)  250 x [0-9]+',
+            multiLine: true)
+        .allMatches(plan.dxf)
+        .map((RegExpMatch m) => m.group(0)!)
+        .toList();
+    expect(labels.length, 7);
+    expect(labels.map((String l) => l.split('  ').first).toList(),
+        <String>['X1', 'X2', 'X3', 'Y1', 'Y2', 'Y3', 'Y4']);
+    // The depths are not one number copied seven times.
+    final Set<String> depths =
+        labels.map((String l) => l.split(' x ').last).toSet();
+    expect(depths.length, greaterThan(1));
+    expect(plan.problems, isEmpty);
   });
 
   test('a closed plate does not stop the plates after it', () {
@@ -124,15 +154,16 @@ void main() {
     // this list changing is a plate nobody decided to add.
     expect(
       <String>[for (final DxfSheet s in set.sheets) s.member],
-      <String>['cover', 'footings', 'columns', 'columns', 'slab', 'schedule',
-        'beams', 'beams', 'beams', 'beams', 'beams', 'beams', 'beams'],
+      <String>['cover', 'footings', 'columns', 'columns', 'beams', 'slab',
+        'schedule', 'beams', 'beams', 'beams', 'beams', 'beams', 'beams',
+        'beams'],
     );
     final List<String> closedNumbers = <String>[
       for (final ClosedPlate c in set.closed) c.number,
     ];
     expect(
       closedNumbers,
-      <String>['S-01', 'S-03a', 'S-03b', 'S-04', 'S-07', 'S-10', 'S-11'],
+      <String>['S-01', 'S-03a', 'S-03b', 'S-04', 'S-10', 'S-11'],
     );
     // The four that close because the project holds no such design say so: a
     // stair, a wall, a combined footing and a pile cap are not "not built yet",

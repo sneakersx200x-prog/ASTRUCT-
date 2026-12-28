@@ -19,6 +19,7 @@ import '../report/report_action.dart' show ReportAction;
 import '../report/report_inputs.dart';
 import 'bar_schedule_dxf.dart';
 import 'beam_dxf.dart';
+import 'beam_plan_dxf.dart';
 import 'column_details_dxf.dart';
 import 'column_plan_dxf.dart';
 import 'combined_footing_dxf.dart';
@@ -459,6 +460,39 @@ class DxfSet {
           language: DocLang.isArabic(lang)
               ? SheetLanguage.arabic
               : SheetLanguage.english,
+        ).build(),
+      );
+    }
+    if (entry.number == 'S-07') {
+      if (model == null || model.beamLines.isEmpty) return null;
+      // The depth of every line, from the design: a line the engine has not
+      // designed is not in the map, and the plan prints "no depth designed"
+      // where its section would be.
+      final Map<String, double> depths = <String, double>{};
+      if (reading?.columns != null) {
+        final ColumnsDesign columns = reading!.columns!;
+        for (final BeamLine line in model.beamLines) {
+          final BeamLineDesign? d = designBeamLineWithLoads(
+            model,
+            line,
+            fcu: columns.config.fcu,
+            fy: columns.config.fy,
+          );
+          if (d != null) depths[line.name] = d.design.depthMm;
+        }
+      }
+      return DxfSheet(
+        member: 'beams',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: BeamPlanDxf(
+          model: model,
+          depthsMm: depths,
+          widthMm: model.beamWidthM * 1000,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+          projectName: project.name,
         ).build(),
       );
     }
