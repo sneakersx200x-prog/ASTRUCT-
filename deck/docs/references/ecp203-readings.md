@@ -1618,3 +1618,41 @@ Two more numbers that move between the editions, both met on these pages: the
 2025 prints it as Eq[4-86]). A guard that matches "figure 34-6" or "Eq 4-86"
 against a book has to say which edition it is matching, or it compares two
 different objects that share a number.
+
+---
+
+# Third batch: 6-4-6-1, the effective length
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 6-4-6-1 (Eq 6-33a, 6-33b, 6-34a, 6-34b, 6-35) | 6-44 | 235 | +191 |
+| 6-4-6-1 item ب (alpha = 10) and the two tables (6-10-1-أ), (6-10-1-ب) | 6-45 | 236 | +191 |
+
+## 6-4-6-1, printed 6-44 and 6-45, PDF 235 and 236, offset +191
+
+Heading on p.6-44: «٦-٤-٦-١ طول الانبعاج». The body, p.6-44:
+
+> ١. في حالة الأعمدة في المباني المقيدة جانبيًا يؤخذ طول الانبعاج H_e مساويًا للأصغر من:
+> H_e = H_o [0.7 + 0.05 (α₁ + α₂)] ≤ H_o — Eq [6-33a]
+> أو H_e = H_o [0.85 + 0.05 (α_min)] ≤ H_o — Eq [6-33b]
+>
+> ٢. وفي حالة الأعمدة في المباني غير المقيدة جانبيًا يؤخذ طول الانبعاج H_e مساويًا للأصغر من:
+> H_e = H_o [1.0 + 0.15 (α₁ + α₂)] ≥ H_o — Eq [6-34a]
+> أو H_e = H_o [2.0 + 0.3 (α_min)] ≥ H_o — Eq [6-34b]
+
+> وتُحسب قيمة α من العلاقة: α = Σ (E_c I_c / H_o) / Σ (E_c I_b / L_b) — Eq [6-35]
+> حيث H_o هو ارتفاع العمود الخالص، α_min هي القيمة الأصغر من α₁ و α₂ … و α = 10 للعناصر المثبتة مفصليًا والحد الأدنى هو (1) للعناصر المثبتة تثبيتًا كليًا.
+
+p.6-45, item ب:
+
+> تؤخذ قيمة α تساوي ١٠ عند طرف العمود المتصل بقاعدة غير مصممة لمقاومة العزوم.
+
+Table (6-10-1-أ) «نسبة (H_o/H) للأعمدة في المباني المقيدة», rows top 1-3 against bottom 1-3:
+0.75 / 0.80 / 0.90 · 0.80 / 0.85 / 0.95 · 0.90 / 0.95 / 1.00.
+
+Table (6-10-1-ب) «نسبة (H_o/H) للأعمدة في المباني غير المقيدة», rows top 1-4 against bottom 1-3:
+1.20 / 1.30 / 1.60 · 1.30 / 1.50 / 1.80 · 1.60 / 1.80 / -- · **2.20** / -- / --.
+
+**Three things this read settles.** The symbol is **α**, not Ω: the page's factor is alpha, and a code that renames it sends the next reader looking for a factor the clause does not print. A case-4 **top** end is not absent from the tables: table (6-10-1-ب) prints **2.20** for top 4 with bottom 1, and the dashes are only for top 4 with bottom 2 or 3 - so "case 4 has no ratio" is true of one table's column set, not of the clause. And the braced and unbraced families are not interchangeable: 6-33 caps at H_o and 6-34 floors at H_o, so applying 6-33 to an unbraced column is the unsafe direction.
+
+The code now reads 6-33a/b for a braced building and 6-34a/b for an unbraced one, takes the smaller of each pair, and uses α_min in the second. `codeUnverified` is lifted.

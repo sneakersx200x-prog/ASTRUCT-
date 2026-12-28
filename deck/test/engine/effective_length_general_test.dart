@@ -25,15 +25,17 @@ void main() {
     expect(e.refusalKey, kEffectiveLengthGeneralNoAlpha);
   });
 
-  test('omega = 10 is the clause\'s value for a base not designed for moment',
+  test('alpha = 10 is the clause\'s value for a base not designed for moment',
       () {
-    expect(kOmegaBaseNotForMoment, 10);
+    // The symbol on p.6-45 is alpha, not omega.
+    expect(kAlphaBaseNotDesignedForMoment, 10);
+    expect(kAlphaFullyFixed, 1);
     expect(alphaForEnd(baseNotDesignedForMoment: true), 10);
     expect(alphaForEnd(baseNotDesignedForMoment: false, stated: 2.5), 2.5);
     expect(alphaForEnd(baseNotDesignedForMoment: false), isNull);
   });
 
-  test('the ratio follows the printed equation, capped at 1', () {
+  test('the braced route is the smaller of 6-33a and 6-33b', () {
     final EffectiveLength e = effectiveLengthGeneral(
       braced: true,
       top: ColumnEndCase.one,
@@ -41,9 +43,19 @@ void main() {
       alphaTop: 2,
       alphaBottom: 3,
     );
-    // 0.7 + 0.05 (2 + 3) = 0.95
+    // 6-33a: 0.7 + 0.05 (2 + 3) = 0.95;  6-33b: 0.85 + 0.05 x 2 = 0.95.
     expect(e.ratio, closeTo(0.95, 1e-12));
-    expect(e.source, contains('6-33a'));
+    expect(e.source, contains('6-33'));
+    // With ends far apart the two equations differ and the smaller wins.
+    final EffectiveLength spread = effectiveLengthGeneral(
+      braced: true,
+      top: ColumnEndCase.one,
+      bottom: ColumnEndCase.one,
+      alphaTop: 1,
+      alphaBottom: 9,
+    );
+    // 6-33a: 0.7 + 0.5 = 1.20 -> capped at 1;  6-33b: 0.85 + 0.05 = 0.90.
+    expect(spread.ratio, closeTo(0.90, 1e-12));
     final EffectiveLength cap = effectiveLengthGeneral(
       braced: true,
       top: ColumnEndCase.one,
@@ -68,16 +80,29 @@ void main() {
     expect(e.source, kEffectiveLengthTableUnbraced);
   });
 
-  test('a case-1 end takes omega = 10 where the pair has no cell', () {
+  test('an unbraced pair reads 6-34, which floors the ratio at 1', () {
+    final EffectiveLength e = effectiveLengthGeneral(
+      braced: false,
+      top: ColumnEndCase.two,
+      bottom: ColumnEndCase.four,
+      alphaTop: 2,
+      alphaBottom: 3,
+    );
+    // 6-34a: 1.0 + 0.15 (5) = 1.75;  6-34b: 2.0 + 0.3 (2) = 2.60; smaller 1.75.
+    expect(e.ratio, closeTo(1.75, 1e-12));
+    expect(e.source, contains('6-34'));
+  });
+
+  test('a case-1 end takes alpha = 10 where the pair has no cell', () {
     final EffectiveLength e = effectiveLengthRatio(
       braced: false,
       top: ColumnEndCase.one,
       bottom: ColumnEndCase.four,
       alphaBottom: 3,
     );
-    // 0.7 + 0.05 (10 + 3) = 1.35, capped at 1: the top end is case 1, so the
-    // clause's omega is its alpha and the stated 2 is not used there.
-    expect(e.ratio, 1.0);
+    // 6-34a: 1.0 + 0.15 (10 + 3) = 2.95; 6-34b: 2.0 + 0.3 x 3 = 2.90;
+    // smaller 2.90: the top end is case 1, so the clause's alpha is 10 there.
+    expect(e.ratio, closeTo(2.90, 1e-12));
   });
 
   test('a dash with no alpha is refused by name, not guessed', () {

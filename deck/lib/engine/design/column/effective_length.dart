@@ -189,38 +189,56 @@ const String kEffectiveLengthBottomNotInTable =
     'and this column states case 4 at its bottom end: the ratio is not in '
     'either table, so no H0 is taken from it.';
 
-/// Eq [6-33a] p.6-44, the general route beside the tables:
+/// The general route, printed beside the tables on p.6-44 - read on the page,
+/// 400 dpi, ECP 203/2025:
 ///
-///   H_e = H_o [0.7 + 0.05 (alpha_1 + alpha_2)]  <=  H_o
+/// **Braced buildings**, H_e is the smaller of:
 ///
-/// alpha is the stiffness ratio at each end, Eq [6-35] p.6-44: the sum of the
-/// columns' stiffness over the sum of the beams' at that joint. The page also
-/// prints the value for an end that rests on a base not designed for moment:
-/// **omega = 10**, and it is a statement about that end's condition, not a
-/// coefficient of either table - a column refused for being "outside the two
-/// tables' range" was refused for the wrong reason.
+///   H_e = H_o [0.7  + 0.05 (alpha_1 + alpha_2)]  <= H_o   Eq [6-33a]
+///   H_e = H_o [0.85 + 0.05 (alpha_min)]          <= H_o   Eq [6-33b]
 ///
-/// The page has not been read against the 2025 print by this build: the ratio
-/// it gives is marked [SourceKind.codeUnverified] until it is.
-const double kOmegaBaseNotForMoment = 10;
+/// **Unbraced buildings**, H_e is the smaller of:
+///
+///   H_e = H_o [1.0 + 0.15 (alpha_1 + alpha_2)]   >= H_o   Eq [6-34a]
+///   H_e = H_o [2.0 + 0.3  (alpha_min)]           >= H_o   Eq [6-34b]
+///
+/// with **alpha from Eq [6-35]**: the sum of E_c I_c / H_o over the columns
+/// meeting the joint, over the sum of E_c I_b / L_b over the beams. alpha_min is
+/// the smaller of the two ends.
+///
+/// **alpha = 10 at a column end connected to a base not designed for moment**
+/// (p.6-45, ب), and p.6-44 states the range: 10 for a pinned element and a
+/// minimum of 1 for a fully fixed one. It is alpha, not omega: the symbol on the
+/// page is alpha, and a code that renames it costs the next reader a search for
+/// a factor the clause does not have.
+///
+/// The two families are not interchangeable: 6-33 caps the ratio at 1 and 6-34
+/// floors it at 1, and a braced equation applied to an unbraced column hands it
+/// a shorter effective length than the page allows - the unsafe direction.
+const double kAlphaBaseNotDesignedForMoment = 10;
 
-const String kEffectiveLengthGeneral =
-    'Eq 6-33a p.6-44 (alpha from Eq 6-35) - unverified against the print';
+/// alpha for a fully fixed end, the bottom of the page's range.
+const double kAlphaFullyFixed = 1;
 
-/// alpha for an end whose base is not designed for moment, or the value the
-/// engineer stated, or null when nobody said.
+const String kEffectiveLengthGeneralBraced =
+    'Eq 6-33a / 6-33b p.6-44, braced, the smaller of the two';
+const String kEffectiveLengthGeneralUnbraced =
+    'Eq 6-34a / 6-34b p.6-44, unbraced, the smaller of the two';
+
+/// alpha at one end: the clause's 10 when the end rests on a base not designed
+/// for moment, otherwise the value the engineer stated, otherwise null.
 double? alphaForEnd({
   required bool baseNotDesignedForMoment,
   double? stated,
 }) =>
-    baseNotDesignedForMoment ? kOmegaBaseNotForMoment : stated;
+    baseNotDesignedForMoment ? kAlphaBaseNotDesignedForMoment : stated;
 
-/// The general route of Eq [6-33a], or the reason there is no ratio.
+/// The general route of p.6-44, or the reason there is no ratio.
 ///
-/// A case-4 end has no cell in either table; this is the route the page prints
-/// for it. An end whose alpha nobody stated is a refusal: alpha is the joint's
-/// own stiffness, and a default of 1.0 is a column designed on a joint nobody
-/// measured.
+/// A pair of ends the tables print no cell for - a case-4 end at the top with
+/// a bottom end other than 1, or any case-4 bottom - is read from here. An end
+/// whose alpha nobody stated is a refusal: alpha is the joint's own stiffness,
+/// and a default of 1.0 is a column designed on a joint nobody measured.
 EffectiveLength effectiveLengthGeneral({
   required bool braced,
   required ColumnEndCase? top,
@@ -235,21 +253,33 @@ EffectiveLength effectiveLengthGeneral({
       bottomCase: bottom,
     );
   }
-  final double raw = 0.7 + 0.05 * (alphaTop + alphaBottom);
-  final double ratio = raw > 1.0 ? 1.0 : raw;
+  final double amin = alphaTop < alphaBottom ? alphaTop : alphaBottom;
+  final double a = braced
+      ? 0.7 + 0.05 * (alphaTop + alphaBottom)
+      : 1.0 + 0.15 * (alphaTop + alphaBottom);
+  final double b = braced
+      ? 0.85 + 0.05 * amin
+      : 2.0 + 0.3 * amin;
+  var ratio = a < b ? a : b;
+  // Each equation carries its own bound: 6-33 is <= H_o, 6-34 is >= H_o.
+  if (braced) {
+    if (ratio > 1.0) ratio = 1.0;
+  } else {
+    if (ratio < 1.0) ratio = 1.0;
+  }
   return EffectiveLength(
     ratio: ratio,
-    source: kEffectiveLengthGeneral,
+    source: braced ? kEffectiveLengthGeneralBraced : kEffectiveLengthGeneralUnbraced,
     topCase: top,
     bottomCase: bottom,
   );
 }
 
 const String kEffectiveLengthGeneralNoAlpha =
-    'Eq 6-33a p.6-44 needs alpha at both ends - the joint stiffness of Eq '
-    '6-35 - and nobody stated it. The tables print no cell for a case-4 end, '
-    'so the column has no H0 until alpha is entered: a default alpha is a '
-    'column designed on a joint nobody measured.';
+    'Eq 6-33a to 6-34b on p.6-44 need alpha at both ends - Eq 6-35, the joint '
+    'stiffness - and nobody stated it. The tables print no cell for this pair '
+    'of ends, so the column has no H0 until alpha is entered: a default alpha '
+    'is a column designed on a joint nobody measured.';
 
 const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
 const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';

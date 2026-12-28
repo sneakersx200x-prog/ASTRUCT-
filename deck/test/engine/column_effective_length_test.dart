@@ -96,8 +96,10 @@ void main() {
         alphaTop: 2,
         alphaBottom: 3,
       );
-      expect(withAlpha.ratio, closeTo(0.95, 1e-12),
-          reason: 'top ${pair.$1.number} bottom ${pair.$2.number}: 6-33a');
+      // Unbraced, so the route is 6-34: 1.0 + 0.15 (2 + 3) = 1.75, and
+      // 2.0 + 0.3 (2) = 2.60. The smaller is 1.75.
+      expect(withAlpha.ratio, closeTo(1.75, 1e-12),
+          reason: 'top ${pair.$1.number} bottom ${pair.$2.number}: 6-34a');
     }
   });
 

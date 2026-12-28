@@ -55,8 +55,9 @@ void main() {
     print('case-4 bottom, alpha 2/3: H0/H '
         '${general.config.effectiveLength.ratio}, '
         '${g2.bMm.toInt()}x${g2.hMm.toInt()}, steel ${g2.steelKg.toStringAsFixed(0)} kg');
-    // 0.7 + 0.05 (alpha_1 + alpha_2) with omega = 10 at the case-1 top end and
-    // the stated 3 at the case-4 bottom: 1.35, and the equation caps it at 1.
-    expect(general.config.effectiveLength.ratio, 1.0);
+    // Unbraced, so the route is 6-34: 1.0 + 0.15 (alpha_1 + alpha_2) with
+    // alpha = 10 at the case-1 top end and the stated 3 at the case-4 bottom
+    // gives 2.95, and 2.0 + 0.3 (alpha_min = 3) gives 2.90. The smaller wins.
+    expect(general.config.effectiveLength.ratio, closeTo(2.90, 1e-12));
   });
 }
