@@ -64,8 +64,11 @@ void main() {
     // reclassification, not a raised ceiling: the total grew by the four the
     // footing branch added, and two of those four are now counted as asserted.
     expect(kTestedClauseNoteHashes.length, 14);
-    // 331 on deck-main; the footing kern refusal adds one clause-citing note.
-    expect(open.length, 332);
+    // 331 on deck-main; the kern refusal adds one clause-citing note and the
+    // punching reinforcement adds seven clause-citing refusal and notice keys.
+    // The number is what the inventory holds after the union, measured by the
+    // guard, not a sum written down here.
+    expect(open.length, 339);
   });
 }
 

@@ -369,6 +369,13 @@ const Set<String> kClauseNoteHashes = {
   '7e957b453d01', // slab_engine.dart
 
   '723556e7163a', // clause_promise_inventory.dart
+  'ebb3f5d9aa03', // clause_promise_inventory.dart
+  'f7f779e4126f', // clause_promise_inventory.dart
+  '24414d34ddc0', // clause_promise_inventory.dart
+  '6cee12fc81ff', // clause_promise_inventory.dart
+  '3af163fa3839', // clause_promise_inventory.dart
+  '191b70420b6c', // clause_promise_inventory.dart
+  'f8e7d2789ce6', // clause_promise_inventory.dart
 };
 
 /// Notes whose effect a test asserts today.
