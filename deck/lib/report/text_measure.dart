@@ -1,7 +1,6 @@
-import 'dart:ui' show FontLoader;
-
-import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:pdf/pdf.dart' show PdfFont;
+import 'package:pdf/widgets.dart' as pw;
 
 import '../dxf/dxf_document.dart';
 import 'arabic_shape.dart';
@@ -22,14 +21,19 @@ class TextMeasure {
 
   static bool _installed = false;
 
-  /// Registers the two faces with the engine and points [DxfDocument] at the
-  /// measure that uses them. Called by [ReportFonts.load], which every path
-  /// that prints a plate goes through, so the estimate cannot be what a plate
-  /// is laid out on.
+  static PdfFont? _latin;
+  static PdfFont? _arabic;
+
+  /// Points the measure at the writer's own font objects. The page sets its
+  /// words with the pdf package, and the pdf package sums glyph advances with
+  /// no kerning and no hinting: a measure taken anywhere else is a different
+  /// answer to the same question. Measured through TextPainter, the index's
+  /// widest row came out 185 mm and printed 146.
   static Future<void> install(ByteData latin, ByteData arabic) async {
     if (_installed) return;
-    await (FontLoader(latinFamily)..addFont(Future.value(latin))).load();
-    await (FontLoader(arabicFamily)..addFont(Future.value(arabic))).load();
+    final document = pw.Document().document;
+    _latin = pw.Font.ttf(latin).buildFont(document);
+    _arabic = pw.Font.ttf(arabic).buildFont(document);
     DxfDocument.measureText = widthOf;
     _installed = true;
   }
@@ -40,39 +44,15 @@ class TextMeasure {
 
   /// The width of [text] set at [height], in the same unit as [height].
   ///
-  /// The whole string is measured in one pass, not a letter at a time: Arabic
-  /// joins, and a sum of isolated letters is wider than the word it prints.
+  /// Shaped first, because shaped is what the page sets, and then measured with
+  /// the writer's own metrics: the sum of the glyphs' advance widths at the
+  /// size the page uses.
   static double widthOf(String text, double height) {
     if (text.isEmpty || height <= 0) return 0;
-    // The whole string in one face, chosen the way the page chooses it: the
-    // Arabic face for a line that carries Arabic, with the Latin face behind it
-    // for the glyphs it lacks. Measuring a mixed line run by run looked more
-    // careful and was 26% wide - the index's widest row measured 185 mm and
-    // printed 146 - and a layout that believes it leaves a 60 mm band between a
-    // name and the state that follows it.
-    return _widthOfRun(text, height, _isArabic(text));
-  }
-
-  static double _widthOfRun(String text, double height, bool arabic) {
-    // Shaped before it is measured, because shaped is what prints: a word in
-    // its isolated letters is a fifth wider than the joined word the page sets,
-    // and a layout that measures the letters centres its block on a width the
-    // page never takes.
-    final set = arabic ? shapeArabic(text) : text;
-    final painter = TextPainter(
-      text: TextSpan(
-        text: set,
-        style: TextStyle(
-          fontFamily: arabic ? arabicFamily : latinFamily,
-          fontFamilyFallback: [arabic ? latinFamily : arabicFamily],
-          fontSize: height,
-          height: 1,
-        ),
-      ),
-      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-      maxLines: 1,
-    )..layout();
-    return painter.width;
+    final face = _isArabic(text) ? _arabic : _latin;
+    if (face == null) return 0;
+    final set = _isArabic(text) ? shapeArabic(text) : text;
+    return face.stringMetrics(set).advanceWidth * height * DxfDocument.kTextScale;
   }
 
   static bool _isArabic(String s) {

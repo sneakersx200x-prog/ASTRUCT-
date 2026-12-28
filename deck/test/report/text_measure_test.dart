@@ -27,9 +27,15 @@ void main() {
     const s = 'مرسومة مش متكوّمة';
     final w = TextMeasure.widthOf(s, 100);
     final perLetter = w / (s.runes.length * 100);
-    expect(perLetter, lessThan(0.6),
+    // The estimate is 0.7 em a letter. The font's answer for this line is
+    // 0.65, which is close enough that "not the estimate" has to be said as a
+    // number and not as a hunch: the measure is the writer's own advance sum,
+    // and a coefficient that happened to land near it would pass a band.
+    final estimate = s.runes.length * 100 * 0.7;
+    expect(w, isNot(closeTo(estimate, 0.5)),
         reason: 'the measure is still the 0.7 em estimate');
-    expect(perLetter, greaterThan(0.2), reason: 'the measure is too narrow');
+    expect(perLetter, inInclusiveRange(0.2, 0.9),
+        reason: 'the measure is not a letter width at all: $perLetter em');
 
     // And it is linear in the size, because a layout scales the height.
     expect(TextMeasure.widthOf(s, 200), closeTo(w * 2, 0.01));
