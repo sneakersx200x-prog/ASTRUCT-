@@ -6,7 +6,7 @@ import 'package:astruct/dxf/column_details_dxf.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
-import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -102,8 +102,8 @@ void main() {
     // long side - and a plate two thirds white is a plate a man reads as
     // unfinished whatever is drawn on it.
     // The sheet is the register's, not the one this test would pick.
-    final entry = SheetRegister.byNumber('S-06')!;
-    final paper = SheetRegister.sheetPaperOf('S-06')!;
+    final entry = PlateRegister.byNumber('S-06')!;
+    final paper = _paperOf(entry.paper);
     const title = 'COLUMN DETAILS';
     final arTitle = SheetFrame.arabicOf(title) ?? title;
     SheetFrame frameFor(String scale) => SheetFrame(
@@ -190,3 +190,15 @@ void main() {
     print('S-06 bars: ${report.join(' | ')}');
   });
 }
+
+/// The register's paper as the DXF frame wants it. The register holds the
+/// paper as the words printed on the sheet - A1, A2, A3 - and this is the one
+/// place the drawing stack turns them into its own enum.
+SheetPaper _paperOf(String code) => switch (code.trim().toUpperCase()) {
+      'A1' => SheetPaper.a1,
+      'A2' => SheetPaper.a2,
+      'A3' => SheetPaper.a3,
+      'A4' => SheetPaper.a4,
+      _ => throw StateError('the register names a paper this stack cannot plot: '
+          '$code'),
+    };
