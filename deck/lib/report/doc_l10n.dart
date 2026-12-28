@@ -1554,6 +1554,7 @@ const Map<String, String> docAr = {
       'كل رقم على الصفحة دي مقروء من الموديل اللي الرسمة متصممة منه: الصورة والأرقام مش ممكن يكونوا عن مبنيين. والصورة متظبطة على مقاس الورقة ومفيها مقياس — الرسومات الـDXF هي اللي تتقاس.',
   'Not designed by this app': 'مش متصممة في التطبيق ده',
   'What this app does not design': 'اللي التطبيق مش بيصممه',
+  'pp.': 'ص.',
   'Coupling beams between walls': 'كمرات الربط بين الحوائط',
   'The model designs one wall at a time and holds no beam between two walls, so the coupling beam is designed by hand to this clause: two crossing sets of diagonal bars, or the section designed to 6-8-3-1 where the clear span over the thickness is between 2 and 4.':
       'الموديل بيصمم حيطة واحدة في المرة ومابيشوفش كمرة بين حيطتين، فكمرة الربط بتتصمم باليد على البند ده: مجموعتين متقاطعتين من الأسياخ القطرية، أو القطاع يتصمم على 6-8-3-1 لو البحر الصافي على السمك بين 2 و4.',
@@ -1561,6 +1562,8 @@ const Map<String, String> docAr = {
       'التطبيق بيصمم حيطة واحدة في المرة ومابيشوفش كمرة بين حيطتين، فمش بيصمم كمرة الربط. لكنه بيتشيك على البند على قدر أرقام الكمرة نفسها، في صفحة الحيطة: المسار اللي نسبة البحر الصافي على السمك بتبعته، والأربع أسياخ في كل مجموعة قطرية، وq_u معادلة 6-66. ومش بيختار قطاع ولا تسليح.',
   'Nothing on this page is designed by this build, and each row says what the app does check: a number it could not compute is not printed anywhere in this set, and the element itself is the engineer\'s, to the clause named beside it.':
       'مفيش عنصر على الصفحة دي متصمم في البيلد ده، وكل سطر بيقول التطبيق بيتشيك على إيه: والرقم اللي مقدرش يحسبه مش مطبوع في أي مكان في المجموعة دي، والعنصر نفسه للمهندس، على البند المكتوب جنبه.',
+  'Nothing on this page is designed by this build, and each row says what the app does check: a number it could not compute is not printed anywhere in this set, and the element itself is the engineer\'s, to the clause named beside it. The drawings leave the app as the whole set the register holds, one file per plate, and a plate the set cannot draw is named in the export rather than left out of it.':
+      'مفيش عنصر على الصفحة دي متصمم في البيلد ده، وكل سطر بيقول التطبيق بيتشيك على إيه: والرقم اللي مقدرش يحسبه مش مطبوع في أي مكان في المجموعة دي، والعنصر نفسه للمهندس، على البند المكتوب جنبه. والرسومات بتخرج من التطبيق كطقم كامل زي ما السجل شايله، ملف لكل لوحة، واللوحة اللي الطقم مش قادر يرسمها بتتسمّى في التصدير مش بتتشال منه.',
   'ECP 203-2025 · the elements this app leaves to the engineer, with the clause that governs each one':
       'الكود المصري 203-2025 · العناصر اللي التطبيق بيسيبها للمهندس، بالبند اللي بيحكم كل واحد فيها',
   'An element on this page is outside the scope of the app, not missing from this build: the model does not hold what it would take to design it, and no number for it is printed anywhere in this set. The engineer designs it to the clause named beside it.':

@@ -83,7 +83,7 @@ class ScopePage {
           docTr(lang, item.element),
           item.clause,
           '',
-          '${lang == 'ar' ? 'ص' : 'pp'}.${item.page} · ${docTr(lang, item.why)}',
+          '${docTr(lang, 'pp.')}${item.page} · ${docTr(lang, item.why)}',
           '',
         ),
         pw.SizedBox(height: 4),
@@ -111,7 +111,9 @@ class ScopePage {
         'Nothing on this page is designed by this build, and each row says what '
         'the app does check: a number it could not compute is not printed '
         'anywhere in this set, and the element itself is the engineer\'s, to the '
-        'clause named beside it.',
+        'clause named beside it. The drawings leave the app as the whole set the '
+        'register holds, one file per plate, and a plate the set cannot draw is '
+        'named in the export rather than left out of it.',
       ),
       documentTitle: member,
       sheetNumber: sheetNumber,

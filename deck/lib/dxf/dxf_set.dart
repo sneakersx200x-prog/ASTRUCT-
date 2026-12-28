@@ -131,10 +131,99 @@ class DxfSet {
     String member = 'Solid slab panel',
   }) {
     final ReportInputs read = inputs ?? ReportInputs.of(project);
-    final List<DxfSheet> out = <DxfSheet>[];
-    if (read.slab == null || read.panel == null) return out;
-    final PlateEntry entry =
-        SheetRegister.plates.firstWhere((PlateEntry p) => p.number == 'S-09');
+    final DxfSheet? sheet = composePlate(
+      SheetRegister.plates.firstWhere((PlateEntry p) => p.number == 'S-09'),
+      project: project,
+      read: read,
+      lang: lang,
+      revision: revision,
+      member: member,
+    );
+    return sheet == null ? <DxfSheet>[] : <DxfSheet>[sheet];
+  }
+
+  /// The whole set the register holds: one plate per entry, in the register's
+  /// own order, and every plate it could not build named with the reason.
+  ///
+  /// A set that stops at the first plate it cannot draw hands over a folder with
+  /// three sheets in it and no word about the fourth. The register is the list
+  /// of what a set contains, so the export walks it: a plate with a drawing is
+  /// written, a plate without one is named, and the export carries on.
+  static PlateSetResult plateSet({
+    required Project project,
+    ReportInputs? inputs,
+    String lang = 'en',
+    String revision = 'A',
+    String member = 'Solid slab panel',
+  }) {
+    final ReportInputs read = inputs ?? ReportInputs.of(project);
+    final List<DxfSheet> sheets = <DxfSheet>[];
+    final List<ClosedPlate> closed = <ClosedPlate>[];
+    for (final PlateEntry entry in SheetRegister.plates) {
+      final DxfSheet? sheet = composePlate(
+        entry,
+        project: project,
+        read: read,
+        lang: lang,
+        revision: revision,
+        member: member,
+      );
+      if (sheet != null) {
+        sheets.add(sheet);
+      } else {
+        closed.add(
+          ClosedPlate(
+            number: entry.number,
+            title: docTr(lang, entry.title),
+            why: plateWhyClosed(entry, read, lang: lang),
+          ),
+        );
+      }
+    }
+    return PlateSetResult(sheets: sheets, closed: closed);
+  }
+
+  /// Why a plate has no drawing, in the sheet's words.
+  ///
+  /// Three different answers, and the reader acts differently on each: the
+  /// register says nothing draws it yet, the project does not hold what the
+  /// drawing needs, or a file draws the bare drawing and the set composes it
+  /// onto no plate yet.
+  static String plateWhyClosed(
+    PlateEntry entry,
+    ReportInputs read, {
+    String lang = 'en',
+  }) {
+    if (entry.state == PlateState.todo) {
+      return docTr(
+        lang,
+        'the register marks this plate todo: nothing draws it yet',
+      );
+    }
+    if (entry.number == 'S-09' && (read.slab == null || read.panel == null)) {
+      return docTr(
+        lang,
+        'the project holds no slab design, so this plate has nothing to draw',
+      );
+    }
+    return docTr(
+      lang,
+      'the set composes no sheet for this plate yet: '
+      '${entry.drawnBy ?? 'no file'} draws the bare drawing',
+    );
+  }
+
+  /// One plate, or null when the set has no drawing for it.
+  static DxfSheet? composePlate(
+    PlateEntry entry, {
+    required Project project,
+    required ReportInputs read,
+    required String lang,
+    required String revision,
+    required String member,
+  }) {
+    if (entry.number != 'S-09') return null;
+    if (read.slab == null || read.panel == null) return null;
     // The paper and the scale are read from the register, not chosen here: a
     // register that states one number while the code produces another is a
     // register that lies, and the test beside it cannot see the difference.
@@ -168,18 +257,41 @@ class DxfSet {
       scale: scale,
     );
     final DxfDocument doc = composer.build();
-    out.add(
-      DxfSheet(
-        member: 'slab',
-        title: docTr(lang, entry.title),
-        projectName: project.name,
-        document: doc,
-        problems: composer.problems,
-      ),
+    return DxfSheet(
+      member: 'slab',
+      title: docTr(lang, entry.title),
+      projectName: project.name,
+      document: doc,
+      problems: composer.problems,
     );
-    return out;
   }
+}
 
+/// A plate the register holds that the export could not write, and why.
+class ClosedPlate {
+  const ClosedPlate({
+    required this.number,
+    required this.title,
+    required this.why,
+  });
+
+  final String number;
+  final String title;
+  final String why;
+
+  @override
+  String toString() => '$number $title: $why';
+}
+
+/// The whole set: the plates that were built, and the ones that were not.
+class PlateSetResult {
+  const PlateSetResult({required this.sheets, required this.closed});
+
+  final List<DxfSheet> sheets;
+  final List<ClosedPlate> closed;
+
+  /// Every plate the register holds is in one list or the other.
+  int get accounted => sheets.length + closed.length;
 }
 
 /// A slab the project holds but that no panel can be designed from is not a

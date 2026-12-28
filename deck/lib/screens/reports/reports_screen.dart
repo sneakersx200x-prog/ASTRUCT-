@@ -97,35 +97,36 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _said = null;
     });
     try {
-      // The plate, not the loose drawing: the frame, the title block and the
-      // scale are what make it a shop drawing a draughtsman can open.
-      final List<DxfSheet> sheets = DxfSet.plates(project: project, lang: lang);
-      if (sheets.isEmpty) {
-        // The readiness said there was something to draw, so an empty set here
-        // is a defect and not a state: say it rather than writing no file.
-        throw ReportFailure(
-          context.tr('building the drawings', 'بناء الرسومات'),
-          '(none)',
-          context.tr(
-            'the readiness said the set had drawings and it built none',
-            'الجاهزية قالت إن فيه رسومات والطقم طلع فاضي',
-          ),
-        );
-      }
-      // A plate the composer refused is not written: it opens, it looks right,
-      // and the drawing under the title block is at a ratio the block denies.
-      final List<String> refused = <String>[
-        for (final DxfSheet s in sheets) ...s.problems,
+      // The whole set the register holds, not one plate: the register is the
+      // list of what a shop drawing set contains, and an export that walks it
+      // cannot hand over a folder that is quietly short. A plate that cannot be
+      // drawn is named and the export carries on - the sheet after it is not
+      // the missing plate's fault.
+      final PlateSetResult set = DxfSet.plateSet(project: project, lang: lang);
+      // The words are taken before the first await: the loop writes files, and
+      // a context read after an await is a context that may be gone.
+      final String wroteWord = context.tr('wrote', 'اتكتبت');
+      final String ofWord = context.tr('of', 'من');
+      final String platesWord = context.tr('plates', 'لوحة');
+      final String closedWord = context.tr('closed', 'مقفولة');
+      final String drawingsWord =
+          context.tr('building the drawings', 'بناء الرسومات');
+      final String noPlate = context.tr(
+        'the register holds no plate for this project',
+        'السجل مفيهوش لوحة للمشروع ده',
+      );
+      final List<String> closed = <String>[
+        for (final ClosedPlate c in set.closed) '$c',
       ];
-      if (refused.isNotEmpty) {
-        throw ReportFailure(
-          context.tr('composing the plate', 'تركيب اللوحة'),
-          '(none)',
-          refused.join(' · '),
-        );
-      }
-      for (int i = 0; i < sheets.length; i++) {
-        final DxfSheet sheet = sheets[i];
+      int written = 0;
+      for (final DxfSheet sheet in set.sheets) {
+        // A plate the composer refused is not written: it opens, it looks
+        // right, and the drawing under the title block is at a ratio the block
+        // denies. It is named, and the loop moves to the next plate.
+        if (sheet.problems.isNotEmpty) {
+          closed.add('${sheet.title}: ${sheet.problems.join(' · ')}');
+          continue;
+        }
         await _save(
           sheet.title,
           project.name,
@@ -133,8 +134,25 @@ class _ReportsScreenState extends State<ReportsScreen> {
           // The first file opens the share sheet; the rest are written beside
           // it, because a share sheet per drawing is a screen the engineer has
           // to dismiss once per sheet.
-          i == 0,
+          written == 0,
         );
+        written++;
+      }
+      if (written == 0) {
+        // Nothing was written at all: that is a failure of the export, not a
+        // set with some plates closed, and it is said as one.
+        throw ReportFailure(
+          drawingsWord,
+          '(none)',
+          closed.isEmpty ? noPlate : closed.join(' · '),
+        );
+      }
+      if (mounted) {
+        setState(() {
+          _said = '$wroteWord $written $ofWord ${set.accounted} $platesWord'
+              '${closed.isEmpty ? '' : ' · $closedWord: ${closed.join(' · ')}'}';
+          _failed = closed.isNotEmpty;
+        });
       }
     } on ReportFailure catch (e) {
       if (mounted) setState(() => _said = e.toString());

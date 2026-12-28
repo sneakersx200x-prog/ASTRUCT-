@@ -1,0 +1,100 @@
+// The export walks the register, and a plate it cannot draw does not stop the
+// ones after it.
+//
+// The set used to be one plate: the slab, composed on S-09, handed over as the
+// whole shop drawing set. The register in `sheet_register.dart` is the list of
+// what a set contains - fourteen plates - so the export reads that list. A plate
+// with a drawing is written; a plate without one is named with the reason; the
+// export carries on to the next.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/dxf/dxf_set.dart';
+import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/engine/input/project/project.dart';
+
+Project _project() {
+  final Project p = Project(name: 'Nile building');
+  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
+  p.setValue('model', 'ySpans', <double>[6, 6]);
+  p.setValue('model', 'floors', 3);
+  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1]);
+  p.setValue('model', 'columnSideM', 0.5);
+  p.setValue('model', 'beamWidthM', 0.25);
+  p.setValue('model', 'slabThicknessM', 0.14);
+  p.setValue('model', 'columnEndCase', 1);
+  p.setValue('loads', 'gConc', 25.0);
+  p.setValue('loads', 'finishes', 1.995);
+  p.setValue('loads', 'plaster', 0.4);
+  p.setValue('loads', 'partitions', 1.0);
+  p.setValue('loads', 'extra', 0.0);
+  p.setValue('loads', 'roofFinishes', 2.0);
+  p.setValue('loads', 'live', 2.0);
+  p.setValue('loads', 'roofLive', 2.0);
+  p.setValue('footings', 'qAllow', 250);
+  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('footings', 'cover', 50);
+  p.setValue('footings', 'fcu', 30);
+  p.setValue('footings', 'fy', 400);
+  p.setValue('footings', 'serviceRatio', 1.44496908375492);
+  p.setValue('cover', 'slab', 20);
+  p.setValue('slab', 'fcu', 30);
+  p.setValue('slab', 'fy', 400);
+  p.setValue('slab', 'cover', 20);
+  p.setValue('slab', 'barDia', 12);
+  p.setValue('slab', 'thickness', 140);
+  p.setValue('slab', 'spanM', 5.0);
+  p.setValue('slab', 'otherSpanM', 6.0);
+  p.setValue('slab', 'wu', 12.0);
+  p.setValue('slab', 'continuity', 1);
+  return p;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('every plate in the register is a file or a named reason', () {
+    final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
+    // The set cannot be quietly short: the register is the count, and each of
+    // its plates ends up in one list or the other.
+    expect(set.accounted, SheetRegister.plates.length);
+    expect(set.sheets.length + set.closed.length, SheetRegister.plates.length);
+    // And no plate is in both.
+    final Set<String> built = <String>{
+      for (final DxfSheet s in set.sheets) s.title,
+    };
+    for (final ClosedPlate c in set.closed) {
+      expect(built, isNot(contains(c.title)));
+    }
+  });
+
+  test('a closed plate does not stop the plates after it', () {
+    final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
+    // S-04, S-07 and S-08 come before S-09 in the register and none of them has
+    // a drawing. An export that stopped at the first gap would write nothing.
+    final List<String> closedNumbers = <String>[
+      for (final ClosedPlate c in set.closed) c.number,
+    ];
+    expect(closedNumbers, contains('S-04'));
+    expect(closedNumbers, isNot(contains('S-09')));
+    expect(
+      <String>[for (final DxfSheet s in set.sheets) s.member],
+      contains('slab'),
+      reason: 'the slab plate is after three closed plates and is still built',
+    );
+    // A plate that closes says why, and the reason is not a shrug.
+    for (final ClosedPlate c in set.closed) {
+      expect(c.why.trim(), isNotEmpty, reason: '${c.number} closed with no reason');
+    }
+  });
+
+  test('a built plate is a plate the export writes: nothing on it is refused',
+      () {
+    final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
+    for (final DxfSheet s in set.sheets) {
+      // The writer refuses a plate whose composer found a problem, so the count
+      // of files is the count of plates with an empty list here.
+      expect(s.problems, isEmpty, reason: '${s.title}: ${s.problems}');
+      expect(s.dxf.codeUnits, isNotEmpty);
+    }
+  });
+}
