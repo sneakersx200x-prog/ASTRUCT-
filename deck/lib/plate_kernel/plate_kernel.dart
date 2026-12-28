@@ -10,6 +10,7 @@
 ///  * the self-check ([verify]) which measures the drawing that came out.
 library;
 
+export 'bridge/bar_rows.dart';
 export 'bridge/model_rows.dart';
 export 'bridge/plate_marks.dart';
 export 'bridge/plate_bridge.dart';
@@ -28,6 +29,7 @@ export 'src/generators/schedule_table.dart';
 export 'src/generators/formwork_plate.dart';
 export 'src/generators/formwork_quantities.dart';
 export 'src/generators/general_plan.dart';
+export 'src/generators/general_schedule_plate.dart';
 export 'src/generators/slab_plan_plate.dart';
 export 'src/generators/slab_plate.dart';
 export 'src/generators/wall_plate.dart';

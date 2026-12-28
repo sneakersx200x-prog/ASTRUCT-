@@ -81,7 +81,7 @@ void main() {
 
   test('a bar with no role says so instead of printing nothing', () {
     const BarRow known = BarRow(
-      mark: 1,
+      mark: '1',
       diameterMm: 16,
       count: 4,
       cutLengthMm: 5200,
@@ -91,7 +91,7 @@ void main() {
       role: 'رئيسي',
     );
     const BarRow unknown = BarRow(
-      mark: 2,
+      mark: '2',
       diameterMm: 12,
       count: 6,
       cutLengthMm: 2400,
