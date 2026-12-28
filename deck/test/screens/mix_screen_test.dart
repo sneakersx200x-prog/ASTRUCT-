@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/screens/mix/mix_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// The block his workbook holds, the one mix_design_test computes.
 const MixInputs _hisBlock = MixInputs(
@@ -73,7 +74,7 @@ void main() {
     // His block needs no correction, so the page says there is nothing to note
     // rather than leaving the row out.
     expect(m.notes, isEmpty, reason: 'the fixture was expected to need no note');
-    expect(find.text('nothing to note'), findsOneWidget);
+    expect(find.text(tr('nothing to note')), findsOneWidget);
   });
 
   testWidgets('a block nobody entered prints no mix at all',
@@ -86,13 +87,13 @@ void main() {
     await tester.pumpWidget(_host(state));
     await tester.pump();
 
-    expect(find.textContaining('not computed'), findsWidgets);
+    expect(find.textContaining(tr('not computed')), findsWidgets);
     // The engine names every key the block does not hold, and the page prints
     // the list with the same words the fields above carry.
-    expect(find.text('· the concrete grade f_cu'), findsOneWidget);
-    expect(find.text('· the slump class'), findsOneWidget);
+    expect(find.text('· ${tr('the concrete grade f_cu')}'), findsOneWidget);
+    expect(find.text('· ${tr('the slump class')}'), findsOneWidget);
     // No mix, so no design rows.
-    expect(find.text('cement'), findsNothing);
-    expect(find.text('bags per cubic metre'), findsNothing);
+    expect(find.text(tr('cement')), findsNothing);
+    expect(find.text(tr('bags per cubic metre')), findsNothing);
   });
 }
