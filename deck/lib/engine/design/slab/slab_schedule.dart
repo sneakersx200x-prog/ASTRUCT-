@@ -22,6 +22,7 @@
 // counted mark by mark, and the total it prints is the sum of its own rows.
 import 'dart:math' as math;
 
+import './slab_bond_extension.dart';
 import './slab_two_way.dart';
 
 /// The steel's density, 7850 kg/m3, and his own 0.00785 on an area in mm2.
@@ -69,6 +70,7 @@ class SlabBarRow extends SlabScheduleRow {
     required this.cutMm,
     required this.rule,
     required this.ruleSource,
+    this.coverage,
   });
 
   /// B1 to B4, the same marks the drawing and the panel use.
@@ -91,6 +93,12 @@ class SlabBarRow extends SlabScheduleRow {
   /// The rule in words, and the cell it comes from.
   final String rule;
   final String ruleSource;
+
+  /// بند ٢ of 6-2-1-2-3 for this bar's ends, where the row can state it: the
+  /// bar has to run past the end of its tension zone by the bond length of
+  /// 4-2-5. Null on a row whose tension zone is not the span - a top strip's
+  /// zone is the moment curve's, which this engine does not plot.
+  final SlabTensionZoneCoverage? coverage;
 
   double get totalM => number * cutMm / 1000;
 
@@ -192,6 +200,12 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
       cutMm: bottomCut(shortMm),
       rule: 'span + 2 x 0.75 Ld',
       ruleSource: 'Bars!I46, L39',
+      coverage: slabTensionZoneCoverage(
+        zoneEndMm: shortMm,
+        barEndMm: shortMm + embedBottom,
+        bondMm: ldBottom,
+        hooked: true,
+      ),
     ),
     SlabBarRow(
       mark: 'B2',
@@ -216,6 +230,12 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
       cutMm: bottomCut(longMm),
       rule: 'span + 2 x 0.75 Ld',
       ruleSource: 'Bars!I46, L39',
+      coverage: slabTensionZoneCoverage(
+        zoneEndMm: longMm,
+        barEndMm: longMm + embedBottom,
+        bondMm: ldBottom,
+        hooked: true,
+      ),
     ),
     SlabBarRow(
       mark: 'B4',

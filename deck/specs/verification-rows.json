@@ -1105,6 +1105,19 @@
     "fillInEn": null
   },
   {
+    "element": "slabs",
+    "id": "bond_extension",
+    "nameEn": "Bars run past their tension zone by the bond length of 4-2-5",
+    "nameAr": "امتداد الأسياخ بعد منطقة الشد بطول الرباط ٤-٢-٥",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 2",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "Each bar runs on past the end of the tension zone it serves by the bond length of 4-2-5: the whole length for a straight bar, three quarters of it for a hooked one, the hook carrying the rest. The schedule's two bottom rows carry the check; a top strip's zone is the moment curve's, which this engine does not plot.",
+    "fillInEn": null
+  },
+  {
     "element": "columns",
     "id": "axial",
     "nameEn": "Axial capacity",
