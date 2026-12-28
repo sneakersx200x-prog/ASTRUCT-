@@ -29,6 +29,7 @@ class FlightGeometry {
     required this.widthMm,
     required this.thicknessMm,
     required this.y0,
+    required this.baseLevelMm,
   });
 
   final int index;
@@ -40,6 +41,15 @@ class FlightGeometry {
 
   /// Where the flight starts across the stairwell.
   final double y0;
+
+  /// The level this flight's foot stands on, in millimetres above the floor the
+  /// stair serves: the risers of every flight below it, added up. A level on a
+  /// section that is typed rather than added up is a number that stays put when
+  /// the riser changes.
+  final double baseLevelMm;
+
+  /// The level at the head of the flight: its own risers above its foot.
+  double get headLevelMm => baseLevelMm + risers * riserMm;
 
   double get runMm => goings * goingMm;
   double get riseMm => risers * riserMm;
@@ -93,6 +103,7 @@ class StairPlate {
 
   List<FlightGeometry> get flights {
     var y = 0.0;
+    var level = 0.0;
     final out = <FlightGeometry>[];
     for (final f in detail.flights) {
       out.add(
@@ -105,9 +116,11 @@ class StairPlate {
           widthMm: _w,
           thicknessMm: f.thicknessMm,
           y0: y,
+          baseLevelMm: level,
         ),
       );
       y += _w + space.flightGapMm;
+      level += f.risers * input.riserMm;
     }
     return out;
   }
@@ -337,6 +350,52 @@ class StairPlate {
 
   /// A section along a flight: the cut line in the plan runs with the flight,
   /// because a section that shows ten risers was not cut across them.
+  /// A level at [at], read off the risers: a line, the triangle that says the
+  /// line is a level and not an edge, and the value in metres to three places.
+  ///
+  /// The mark is drawn on the landing side, [reach] millimetres along x, so it
+  /// sits clear of the flight rather than across it.
+  List<Ent> _level(
+    double levelMm,
+    Pt at,
+    double reach,
+    double small,
+    double t,
+  ) {
+    final double side = reach.isNegative ? -1 : 1;
+    final double lineEnd = at.x + side * small * 10;
+    final String text = levelMm < -0.5
+        ? '-${(levelMm.abs() / 1000).toStringAsFixed(3)}'
+        : '+${(levelMm / 1000).toStringAsFixed(3)}';
+    return <Ent>[
+      Seg(
+        id: Ids.next('lvl'),
+        layer: LayerCatalog.dims,
+        a: Pt(at.x, at.y),
+        b: Pt(lineEnd, at.y),
+      ),
+      // The triangle points down onto the line, the way a level is marked.
+      Poly(
+        id: Ids.next('lvl'),
+        layer: LayerCatalog.dims,
+        points: <Pt>[
+          Pt(lineEnd - small * 1.6, at.y + small * 2.2),
+          Pt(lineEnd + small * 1.6, at.y + small * 2.2),
+          Pt(lineEnd, at.y),
+        ],
+        closed: true,
+      ),
+      Txt(
+        id: Ids.next('lvl'),
+        layer: LayerCatalog.text,
+        text: text,
+        at: Pt(lineEnd + side * small * 0.6, at.y + small * 2.8),
+        heightMm: t,
+        align: side.isNegative ? HAlign.right : HAlign.left,
+      ),
+    ];
+  }
+
   PlateView _longitudinal(FlightGeometry f, String letter) {
     final ents = <Ent>[];
     final t = _model(textMm);
@@ -416,6 +475,12 @@ class StairPlate {
     // The bars the detailer lists, drawn where it says they run.
     ents.addAll(_bottomBars(axis0, axis1, n, thickness, small, t));
     ents.addAll(_topBars(axis1, n, small, t));
+
+    // The levels, at the foot and at the head. Both are added up from the
+    // risers of the flights below, so a level cannot say one thing while the
+    // section draws another.
+    ents.addAll(_level(f.baseLevelMm, const Pt(0, 0), -landing, small, t));
+    ents.addAll(_level(f.headLevelMm, Pt(f.runMm, f.riseMm), landing, small, t));
 
     // The slope line and the angle it makes, from the same two points the
     // drawing is built on.
