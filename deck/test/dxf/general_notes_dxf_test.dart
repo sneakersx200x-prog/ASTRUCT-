@@ -99,4 +99,80 @@ void main() {
           reason: '"${t.text}" prints at ${t.heightMm} mm, under $kMinTextMm');
     }
   });
+
+  test('the notes stand on the right of an Arabic sheet', () {
+    // A notes box against the left margin of an Arabic plate reads as something
+    // left behind: the eye lands on the right, and the title and the project are
+    // above them there. The floor test above holds the size; this holds the
+    // place, because a box in the wrong corner passes every size check.
+    final paper = SheetRegister.sheetPaperOf('S-01')!;
+    final notes =
+        const GeneralNotesDxf(language: SheetLanguage.arabic).strings();
+    final frame = SheetFrame(
+      paper: paper,
+      title: 'ملاحظات عامة',
+      number: 'S-01',
+      scale: SheetFrame.noScale,
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+      level: 'GROUND',
+      language: SheetLanguage.arabic,
+      scheduleColumnMm: 0,
+      notes: notes,
+    );
+    final doc = SheetComposer(frame: frame).build();
+    final printed = doc.entities.whereType<DxfText>().toList();
+    final noteLines = [
+      for (final t in printed)
+        if (notes.any((n) => t.text.contains(n.substring(0, 12)))) t,
+    ];
+    expect(noteLines, isNotEmpty,
+        reason: 'no note line was found on the sheet');
+    for (final t in noteLines) {
+      expect(t.align, DxfAlign.right,
+          reason: 'a note is not anchored on its right: ${t.text}');
+      expect(t.at.x, greaterThan(frame.widthUnits / 2),
+          reason: 'a note stands on the left half of an Arabic sheet: '
+              '${t.text} at ${t.at.x}');
+    }
+  });
+
+  test('no note line runs into another, or into the title block', () {
+    // A box in the right corner is still wrong if its lines sit on each other
+    // or run down into the block. The size and the place are held above; this
+    // holds the lines apart and off the block.
+    final paper = SheetRegister.sheetPaperOf('S-01')!;
+    final notes =
+        const GeneralNotesDxf(language: SheetLanguage.arabic).strings();
+    final frame = SheetFrame(
+      paper: paper,
+      title: 'ملاحظات عامة',
+      number: 'S-01',
+      scale: SheetFrame.noScale,
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+      level: 'GROUND',
+      language: SheetLanguage.arabic,
+      scheduleColumnMm: 0,
+      notes: notes,
+    );
+    final doc = SheetComposer(frame: frame).build();
+    final lines = [
+      for (final t in doc.entities.whereType<DxfText>())
+        if (notes.any((n) => t.text.contains(n.substring(0, 12)))) t,
+    ]..sort((a, b) => a.at.y.compareTo(b.at.y));
+    expect(lines, isNotEmpty);
+    for (final t in lines) {
+      expect(t.at.y, greaterThan(SheetFrame.blockHeightMm),
+          reason: 'a note line sits in the title block: ${t.text} at '
+              '${t.at.y.toStringAsFixed(1)}, block is ${SheetFrame.blockHeightMm}');
+    }
+    for (var k = 1; k < lines.length; k++) {
+      final gap = lines[k].at.y - lines[k - 1].at.y;
+      expect(gap, greaterThanOrEqualTo(lines[k].heightMm),
+          reason: 'two note lines are ${gap.toStringAsFixed(1)} apart and the '
+              'text is ${lines[k].heightMm} tall: "${lines[k - 1].text}" and '
+              '"${lines[k].text}"');
+    }
+  });
 }
