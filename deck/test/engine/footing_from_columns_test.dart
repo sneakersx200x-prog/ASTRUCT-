@@ -21,7 +21,7 @@ void main() {
       topEndCase: ColumnEndCase.two,
       bottomEndCase: ColumnEndCase.two,
     );
-    final design = workbookDesign(config);
+    final design = workbookReferenceDesign(config);
     final out = footingsFromColumns(design);
 
     expect(design.groups, isNotEmpty);
@@ -82,14 +82,14 @@ void main() {
     // No grades and no end cases: the design produces no group, and an empty
     // list on its own is the "nothing here, nobody knows why" this round is
     // about. The caller is told which input stopped it.
-    final out = footingsFromColumns(workbookDesign());
+    final out = footingsFromColumns(workbookReferenceDesign());
     expect(out.inputs, isEmpty);
     expect(out.notComputed, isNotNull);
     expect(out.notComputed, contains('did not run'));
     expect(out.missing, contains('f_cu'));
     // One of the two missing, and it names that one.
     final noEnd = footingsFromColumns(
-      workbookDesign(const ColumnsConfig(fcu: 30, fy: 400)),
+      workbookReferenceDesign(const ColumnsConfig(fcu: 30, fy: 400)),
     );
     expect(noEnd.missing, contains('end cases'));
     expect(noEnd.missing, isNot(contains('f_cu')));
@@ -104,7 +104,7 @@ void main() {
       topEndCase: ColumnEndCase.two,
       bottomEndCase: ColumnEndCase.two,
     );
-    final out = footingsFromColumns(workbookDesign(config));
+    final out = footingsFromColumns(workbookReferenceDesign(config));
     final zeroed = FootingsDesign(sampleFootingsConfig, [
       for (final f in out.inputs)
         FootingInput(
@@ -134,12 +134,12 @@ void main() {
       topEndCase: ColumnEndCase.two,
       bottomEndCase: ColumnEndCase.two,
     );
-    final full = footingsFromColumns(workbookDesign(config));
+    final full = footingsFromColumns(workbookReferenceDesign(config));
     // The design ran, and one column of it has no frame: every other column
     // still gets its row, and that one is named with the reason.
     final design = ColumnsDesign(
       config,
-      workbookDesign(config).locations,
+      workbookReferenceDesign(config).locations,
       unanalysed: const ['C8'],
     );
     final out = footingsFromColumns(design);
