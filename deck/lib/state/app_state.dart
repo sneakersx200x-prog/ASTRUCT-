@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/quantities/quantity_board.dart';
+import '../engine/design/quantities/wall_quantities.dart';
+import '../engine/design/walls/wall_engine.dart' show WallInput;
 import '../engine/input/project/project.dart';
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
@@ -54,6 +57,24 @@ class AppState extends ChangeNotifier {
   /// The phone's projects. A screen lists, creates, renames and deletes through
   /// this, never through the file layer.
   final ProjectStore store;
+
+  /// The walls screen's own rows, when it has written some.
+  ///
+  /// Null until it does: a wall is that screen's design input, and a card here
+  /// draws what it is given rather than inventing a wall so it has something to
+  /// draw. Filled by the walls screen; read by the quantities cards.
+  List<WallInput>? walls;
+
+  /// The wall quantities inputs the walls screen holds - the perimeter, the
+  /// heights, the thicknesses. Null until that screen fills it.
+  WallInputs? wallInputs;
+
+  /// The bill of quantities the results screen computed.
+  ///
+  /// Null until it does: the board is built from the columns design and the bar
+  /// schedule, and neither is a screen here's to build. The materials and the
+  /// cost cards read this and never re-derive a total from it.
+  QuantityBoard? quantities;
 
   Project? _project;
 

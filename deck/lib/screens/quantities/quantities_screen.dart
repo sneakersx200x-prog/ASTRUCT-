@@ -21,6 +21,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/engine_card.dart';
 import '../../widgets/section_card.dart';
+import 'project_bill_cards.dart';
 
 class QuantitiesScreen extends StatelessWidget {
   const QuantitiesScreen({super.key});
@@ -129,6 +130,21 @@ class QuantitiesScreen extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         const MixDesignCard(),
+        const SizedBox(height: 18),
+        WallsOnModelCard(walls: context.app.walls),
+        const SizedBox(height: 18),
+        WallQuantitiesCard(inputs: context.app.wallInputs),
+        const SizedBox(height: 18),
+        MaterialsOnBoardCard(
+          model: context.app.model,
+          board: context.app.quantities,
+          project: context.app.project,
+        ),
+        const SizedBox(height: 18),
+        CostOnBoardCard(
+          board: context.app.quantities,
+          project: context.app.project,
+        ),
       ],
     );
   }
