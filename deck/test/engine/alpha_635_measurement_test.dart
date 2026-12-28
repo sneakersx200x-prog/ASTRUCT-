@@ -1,0 +1,37 @@
+// What does Eq [6-35] give on C1 and C5, against the 2 and 3 entered by hand?
+//
+// Measurement only: the numbers are printed, nothing is asserted about them.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/column/joint_stiffness.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
+
+BuildingModel _model() {
+  final project = Project(name: 'alpha 6-35');
+  project.setValue('slab', 'fcu', 30);
+  project.setValue('slab', 'fy', 400);
+  return BuildingModel(
+    xSpans: const <double>[5, 5, 5],
+    ySpans: const <double>[6, 6],
+    floors: 5,
+    inputs: ProjectInputs(
+      project: project,
+      beamWidthMm: 250,
+      columnLeastDimensionMm: 500,
+    ),
+  );
+}
+
+void main() {
+  test('alpha from 6-35 on a corner column and an interior one', () {
+    final m = _model();
+    for (final c in m.columns) {
+      final JointAlpha a = alphaAtEnds(m, c);
+      // ignore: avoid_print
+      print('${c.id} at (${c.xM}, ${c.yM}) '
+          'top=${a.top?.toStringAsFixed(3)} bottom=${a.bottom?.toStringAsFixed(3)}');
+    }
+  });
+}

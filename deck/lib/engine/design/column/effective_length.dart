@@ -329,6 +329,25 @@ EffectiveLength effectiveLengthRatio({
       bottomCase: bottom,
     );
   }
+  // The general route first, when alpha is known: p.6-45 permits the tables for
+  // an ordinary building, and this one carries seismic cases and the additional
+  // torsion of 8-7-3-2-4 - the equation is the route that is always available,
+  // and the table is kept beside it as a comparison.
+  if (alphaTop != null && alphaBottom != null) {
+    return effectiveLengthGeneral(
+      braced: braced,
+      top: top,
+      bottom: bottom,
+      alphaTop: alphaForEnd(
+        baseNotDesignedForMoment: top == ColumnEndCase.one,
+        stated: alphaTop,
+      ),
+      alphaBottom: alphaForEnd(
+        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+        stated: alphaBottom,
+      ),
+    );
+  }
   if (bottom == ColumnEndCase.four) {
     // No cell in either table. The page prints the general route for it, and
     // a case-1 bottom end is exactly the end its omega = 10 is written for.

@@ -27,6 +27,7 @@ import 'joint_beam_depth.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import 'effective_length.dart';
+import 'joint_stiffness.dart';
 import '../../input/project/seismic_inputs.dart';
 import '../../input/project/seismic_project.dart';
 
@@ -440,6 +441,20 @@ class ColumnsConfig {
     );
   }
 
+  /// The same effective length with the joint stiffness stated: the general
+  /// route of p.6-44 instead of the tables.
+  EffectiveLength effectiveLengthWith({
+    required double? alphaTop,
+    required double? alphaBottom,
+  }) =>
+      effectiveLengthRatio(
+        braced: isBraced,
+        top: topEndCase,
+        bottom: bottomEndCase,
+        alphaTop: alphaTop,
+        alphaBottom: alphaBottom,
+      );
+
   /// The sentence a row carries when the stated factor sits below the table
   /// this building's bracing state reads, or null when it does not.
   ///
@@ -558,6 +573,8 @@ class ColumnLocation {
     this.combinationAxialKN,
     this.combinationLabel,
     this.beamDepthMm,
+    this.alphaTop,
+    this.alphaBottom,
   });
 
   final int id;
@@ -621,6 +638,12 @@ class ColumnLocation {
   /// here falls back to the config's single number, which is what the sheet
   /// does and what a design with no beam analysis has.
   final double? beamDepthMm;
+
+  /// Eq [6-35] alpha at the two ends, computed from the members meeting the
+  /// joint. Given, the effective length is the general route of p.6-44; null,
+  /// the design falls back to the tables and says so.
+  final double? alphaTop;
+  final double? alphaBottom;
 
   bool get active => type != ColumnType.none;
 }
@@ -1250,7 +1273,12 @@ class ColumnsDesign {
     // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
     // computed, and every number below - the section, the steel, the verdict -
     // is sized on it.
-    final ho = c.effectiveLength;
+    final ho = (loc.alphaTop != null && loc.alphaBottom != null)
+        ? c.effectiveLengthWith(
+            alphaTop: loc.alphaTop,
+            alphaBottom: loc.alphaBottom,
+          )
+        : c.effectiveLength;
     if (!ho.ok) return const [];
     // The column's own storeys, not the building's: a column that stops above
     // the second floor is two storeys of load and two storeys of ties.
@@ -2514,6 +2542,8 @@ ColumnsDesign modelColumnDesign(
         }
       }
     }
+    // Eq [6-35]: alpha at each end from the members meeting the joint.
+    final JointAlpha jointAlpha = alphaAtEnds(model, c);
     locations.add(
       ColumnLocation(
         id: k + 1,
@@ -2535,6 +2565,8 @@ ColumnsDesign modelColumnDesign(
         combinationAxialKN: comboAxials,
         combinationLabel: comboLabel,
         beamDepthMm: beamDepth,
+        alphaTop: jointAlpha.top,
+        alphaBottom: jointAlpha.bottom,
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
             'joint moment shared by the plane frame, '

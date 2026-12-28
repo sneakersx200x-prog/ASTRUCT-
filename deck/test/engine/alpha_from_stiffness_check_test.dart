@@ -1,10 +1,10 @@
 // Does anything compute alpha from Eq [6-35]?
 //
 // The equation is alpha = sum(E_c I_c / H_o) / sum(E_c I_b / L_b) over the
-// members meeting a joint. The engine takes the tables, and where a table has
-// no cell it takes a stated alpha. This test is the check that nothing else
-// quietly computes one - and the measurement of what the two routes give on a
-// corner column and an interior one.
+// members meeting a joint. The engine now computes it from the members
+// (joint_stiffness.dart) and takes the general route whenever both ends have an
+// alpha; the tables stay as the comparison. This test measures what the three
+// routes give on a corner column and an interior one.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
