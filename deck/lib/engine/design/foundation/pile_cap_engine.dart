@@ -1324,10 +1324,14 @@ PileCapResult? designPileCap(PileCapInput input) {
       // the clause's percentage and its five-bar floor, and which of the two
       // governs is on the row: a reader comparing a number has to know what he
       // is comparing against.
+      // The two numbers here are a requirement and a provision, not a demand
+      // and a capacity: `demand` is what the clause asks of the section and
+      // `capacity` is what the cap actually carries. They were named the other
+      // way round and a test read the row backwards because of it.
       check(
         tr('MINIMUM TENSILE STEEL'),
-        d.asMinPerMetre,
-        flexPerM,
+        d.asMinPerMetre, // required by cl 6-7-1 item 2
+        flexPerM, // provided by the bottom steel this cap carries
         'mm2/m',
         note: trf(
           'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against '

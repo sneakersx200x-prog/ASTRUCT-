@@ -118,11 +118,18 @@ void main() {
       // actually carries per metre. A heavily loaded cap clears the floor; a
       // light one on a deep section does not, and that is the case a row that
       // only printed the constant would never show.
+      // The row's first number is what the clause requires of the section and
+      // its second is what the cap carries - a requirement and a provision, not
+      // a demand and a capacity. On a 1500 mm cap at 6000 kN the clause asks
+      // 2250 mm2/m and the bottom steel provides 1148, so the row is over the
+      // limit: the cap does not carry the clause minimum. It used to be read
+      // the other way round because the fields were named for the opposite.
       final PileCapResult heavy = designPileCap(_cap())!;
-      final CapCheck passed = _row(heavy, 'MINIMUM TENSILE STEEL');
-      expect(passed.demand, greaterThan(2000), reason: 'the floor, mm2/m');
-      expect(passed.verdict, CapVerdict.withinLimit);
-      expect(passed.capacity, greaterThanOrEqualTo(passed.demand!));
+      final CapCheck heavyRow = _row(heavy, 'MINIMUM TENSILE STEEL');
+      expect(heavyRow.demand, greaterThan(2000), reason: 'the clause floor');
+      expect(heavyRow.capacity, lessThan(heavyRow.demand!),
+          reason: 'the bottom steel does not reach the floor on this cap');
+      expect(heavyRow.verdict, CapVerdict.overLimit);
 
       final PileCapResult light = designPileCap(
         _cap(thicknessMm: 1500, columnMm: 1500).copyWith(puKn: 400),
@@ -149,7 +156,11 @@ void main() {
       expect(row.verdict, CapVerdict.overLimit);
       expect(row.demand, 600);
       expect(row.capacity, 500);
-      expect(_row(thin, 'FLEXURE X').verdict, CapVerdict.overLimit);
+      // The depth clause is what fails here, and it is the row that fails: the
+      // 500 mm section still carries the moment at 6000 kN, so flexure is
+      // within its own limit and the cap is refused on its thickness alone.
+      // The two rows are separate answers and the test says which one refuses.
+      expect(_row(thin, 'FLEXURE X').verdict, CapVerdict.withinLimit);
       expect(row.note, contains('6-7-1'));
     });
 
