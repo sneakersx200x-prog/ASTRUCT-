@@ -337,6 +337,13 @@ WallSeismicMinimums wallSeismicMinimums({
 /// one face. Reading only the moment's sign put every wall on the third row,
 /// and the first row asks for 0.80 per cent against its 0.25.
 ///
+/// The bending row carries a second requirement its own number does not: the
+/// printed condition «بشرط ألا يقل المجموع عن ٠٫٤٠٪» (table 6-14, p.6-62). The
+/// row's 0.25 per cent is the tension face, the condition is the total of both
+/// faces, so they are two quantities on one row and both are held. Taking the
+/// 0.25 as a total let a wall sit under the printed total, which is steel the
+/// code asks for and the engine did not.
+///
 /// Two requirements on two different areas are kept apart, so a screen can say
 /// which one governs: the table row is a percentage of the gross wall section
 /// (Ac), and the 0.5 per cent floor of 6-5-2-2 is a percentage of A_creq, the
@@ -351,9 +358,11 @@ class SixFiveSteel {
     required this.caseName,
     required this.aCreq,
     required this.asMinCase,
+    required this.asMinTotal040Mm2,
     required this.asMinFloor,
     required this.asMinTotalMm2,
     required this.floorGoverns,
+    required this.totalFloorGoverns,
     required this.axialFactor,
   });
 
@@ -362,9 +371,19 @@ class SixFiveSteel {
   final String caseName;
   final double aCreq;
   final double asMinCase;
+
+  /// The total floor printed on the bending row of table 6-14, 0.40 per cent of
+  /// Ac, and zero on the other two rows because their own ratio is already a
+  /// total of both faces.
+  final double asMinTotal040Mm2;
+
   final double asMinFloor;
   final double asMinTotalMm2;
   final bool floorGoverns;
+
+  /// Whether the row's printed total floor, not the row's own ratio, is what
+  /// sets the minimum. A screen can say which of the three asks for the steel.
+  final bool totalFloorGoverns;
   final double axialFactor;
 }
 
@@ -387,6 +406,7 @@ SixFiveSteel sixFiveSteel({
   final sigmaTwo = sigmaAxial + sigmaBend;
   final fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
   final fullCompression = sigmaOne > 0 && sigmaTwo > 0;
+  final bentOnOneFace = !fullTension && !fullCompression;
   final double caseRatio;
   if (fullTension) {
     // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
@@ -400,7 +420,11 @@ SixFiveSteel sixFiveSteel({
   } else if (fcu >= 40.0) {
     caseRatio = 0.18;
   } else {
-    caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
+    // Table 6-14 prints two columns for high-strength steel and nothing
+    // between them: 0.15 at f_cu <= 30 and 0.18 at f_cu >= 40. A ratio that
+    // removes steel may not be invented, so the higher printed one is taken
+    // across the gap instead of interpolating a value nobody printed.
+    caseRatio = 0.18;
   }
   final caseName = fullTension
       ? 'the whole section in tension'
@@ -413,16 +437,23 @@ SixFiveSteel sixFiveSteel({
       ? n * 1000.0 / (0.8 * 0.35 * fcu * axialFactor)
       : 0.0; // mm2, eq 6-56 inverted for the area
   final asMinCase = caseRatio / 100.0 * ac;
+  // Rows 1 and 2 of table 6-14 are already «إجمالي الوجهين», so their ratio is
+  // the total. Row 3's ratio is the tension face, and the 0.40 per cent on the
+  // same row is the total, so both are held and the larger one sets the minimum.
+  final asMinTotal040Mm2 = bentOnOneFace ? 0.0040 * ac : 0.0;
   final asMinFloor = 0.5 / 100.0 * aCreq;
+  final caseTotal = math.max(asMinCase, asMinTotal040Mm2);
   return SixFiveSteel(
     ac: ac,
     caseRatio: caseRatio,
     caseName: caseName,
     aCreq: aCreq,
     asMinCase: asMinCase,
+    asMinTotal040Mm2: asMinTotal040Mm2,
     asMinFloor: asMinFloor,
-    asMinTotalMm2: math.max(asMinCase, asMinFloor),
-    floorGoverns: asMinFloor >= asMinCase,
+    asMinTotalMm2: math.max(caseTotal, asMinFloor),
+    floorGoverns: asMinFloor >= caseTotal,
+    totalFloorGoverns: asMinTotal040Mm2 > asMinCase,
     axialFactor: axialFactor,
   );
 }
