@@ -60,6 +60,11 @@ const Set<String> kPendingClauses = {
 /// print's own reversed setting.
 const Set<String> kPrintedOther = {
   '3-2-2-6',
+  // The print's reversed setting of 6-4-7 items أ and ب on ص.6-55. The code
+  // cited these spellings until 2026-12-28; they are kept here so the reader
+  // who meets the old spelling on an old screen finds the clause it means.
+  '7-4-6-أ',
+  '7-4-6-ب',
 };
 
 /// Addresses the app cites that the printed code does not carry.
