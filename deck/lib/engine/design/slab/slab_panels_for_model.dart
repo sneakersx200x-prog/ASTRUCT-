@@ -102,6 +102,13 @@ SlabPanels slabPanelsForModel(
   }
 
   final bar = barMm ?? kSlabBars.first;
+  // The thickness the building holds, not the engine's minimum. The override
+  // existed and nobody passed it, so a project that entered 180 mm was designed
+  // at the 120 mm the span asks for - and بند ٩'s top mesh, which starts above
+  // 160 mm, never applied to a slab the engineer had made thick enough for it.
+  final double? thickness =
+      thicknessOverrideMm ??
+      (model.slabThicknessM > 0 ? model.slabThicknessM * 1000 : null);
   final panels = <SlabPanel>[];
   final xs = model.xLines, ys = model.yLines;
   final nx = model.xSpans.length, ny = model.ySpans.length;
@@ -127,7 +134,7 @@ SlabPanels slabPanelsForModel(
         barMm: bar,
         shortContinuity: xIsShort ? xContinuous : yContinuous,
         longContinuity: xIsShort ? yContinuous : xContinuous,
-        thicknessOverrideMm: thicknessOverrideMm,
+        thicknessOverrideMm: thickness,
       );
       final id = 'S${panels.length + 1}';
       if (design == null) {
