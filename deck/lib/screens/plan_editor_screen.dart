@@ -75,6 +75,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// True while the measuring tool is out.
   bool _measuring = false;
 
+  /// True while the angle tool is out: two taps, two walls, and the angle
+  /// between them. The two tools are exclusive - both take the tap, and a tap
+  /// that means two things means nothing.
+  bool _angleMode = false;
+
   /// True while the trim tool is out: the held wall is the boundary, and the
   /// next tap names the wall to cut back to it.
   bool _trimming = false;
@@ -710,6 +715,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 }),
                 onItemMoved: _moveItem,
                 measuring: _measuring,
+                angleMode: _angleMode,
                 cutMode: _trimming || _extending,
                 onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
                 overlappingItems: _clashing(src),
@@ -764,12 +770,39 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _count(t, '${src.walls.length}', tr('walls')),
+              _count(
+                t,
+                src.walls.length,
+                en: 'wall',
+                enPlural: 'walls',
+                one: tr('one wall'),
+                two: tr('two walls'),
+                few: tr('walls (3-10)'),
+                many: tr('walls (11+)'),
+              ),
               const SizedBox(width: 8),
-              _count(t, '${src.openings.length}', tr('Openings')),
+              _count(
+                t,
+                src.openings.length,
+                en: 'opening',
+                enPlural: 'openings',
+                one: tr('one opening'),
+                two: tr('two openings'),
+                few: tr('openings (3-10)'),
+                many: tr('openings (11+)'),
+              ),
               if (src.items.isNotEmpty) ...<Widget>[
                 const SizedBox(width: 8),
-                _count(t, '${src.items.length}', tr('furniture')),
+                _count(
+                  t,
+                  src.items.length,
+                  en: 'piece of furniture',
+                  enPlural: 'pieces of furniture',
+                  one: tr('one piece of furniture'),
+                  two: tr('two pieces of furniture'),
+                  few: tr('pieces of furniture (3-10)'),
+                  many: tr('pieces of furniture (11+)'),
+                ),
               ],
             ],
           );
@@ -912,14 +945,39 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               onPressed: _deleteSelected,
               icon: Icon(Icons.delete_outline, size: 18, color: t.rose),
             ),
-          IconButton(
-            tooltip: tr('Measure between two points'),
-            visualDensity: VisualDensity.compact,
-            onPressed: () {
-              setState(() => _measuring = !_measuring);
+          // One control for both readings. Two buttons did not fit beside the
+          // seven already here on a 360 px phone, and a control that is off the
+          // edge is a tool he cannot reach.
+          PopupMenuButton<String>(
+            tooltip: tr('Readings'),
+            icon: Icon(
+              Icons.straighten,
+              size: 18,
+              color: (_measuring || _angleMode) ? t.green : null,
+            ),
+            onSelected: (String v) {
+              setState(() {
+                if (v == 'measure') {
+                  _measuring = !_measuring;
+                  _angleMode = false;
+                } else {
+                  _angleMode = !_angleMode;
+                  _measuring = false;
+                }
+              });
               if (!_measuring) _canvas.currentState?.clearMeasure();
+              if (!_angleMode) _canvas.currentState?.clearAngle();
             },
-            icon: Icon(Icons.straighten, size: 18, color: _measuring ? t.green : null),
+            itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(
+                value: 'measure',
+                child: Text(tr('Measure between two points')),
+              ),
+              PopupMenuItem<String>(
+                value: 'angle',
+                child: Text(tr('Angle between two walls')),
+              ),
+            ],
           ),
           IconButton(
             tooltip: tr('Undo'),
@@ -938,14 +996,34 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     );
   }
 
-  Widget _count(AppTokens t, String n, String word) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      Text(n, style: ts(context, size: 11, weight: FontWeight.w700, color: t.muted)),
-      const SizedBox(width: 3),
-      Text(word, style: ts(context, size: 11, color: t.muted)),
-    ],
-  );
+  /// One count in the bar, in the form the language gives that number.
+  ///
+  /// Arabic changes the noun with the count: 3 walls is «3 حيطان» and 11 is
+  /// «11 حيطة», and 2 is «حيطتان» with no digit at all. A count printed as
+  /// '$n walls' was right for one count and wrong for every other, so it goes
+  /// through [arCount], which is the app's one answer to that.
+  Widget _count(
+    AppTokens t,
+    int n, {
+    required String en,
+    required String enPlural,
+    required String one,
+    required String two,
+    required String few,
+    required String many,
+  }) =>
+      Text(
+        arCount(
+          n,
+          en: en,
+          enPlural: enPlural,
+          one: one,
+          two: two,
+          few: few,
+          many: many,
+        ),
+        style: ts(context, size: 11, color: t.muted),
+      );
 
   Widget _sheet(AppTokens t, PlanSource src) {
     final int rows = src.walls.length + src.openings.length + src.hanging.length;
@@ -1006,6 +1084,17 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   if (src.openings.isNotEmpty) _section(t, tr('Openings')),
                   for (final PlanOpening o in src.openings) _openingRow(t, o),
                   if (src.items.isNotEmpty) _section(t, tr('Items')),
+                  // The sentence once, above the section: on every row it is the
+                  // same words twenty times, and a row that repeats itself is a
+                  // row nobody reads. The rows carry the short form.
+                  if (src.items.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        tr('no load, no quantity'),
+                        style: ts(context, size: 10.5, color: t.muted),
+                      ),
+                    ),
                   for (final PlanItem it in src.items)
                     _itemCard(
                       t,
@@ -1083,7 +1172,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     return _rowCard(
       t,
       title: o.id,
-      subtitle: '${o.wallId} · ${tr('in the wall')}',
+      // A door is a hole in a wall: less brick, less plaster, and a door to
+      // supply. It is not in the takeoff because nothing wires the drawn
+      // openings into it yet - not because it does not belong there. The card
+      // says which of the two it is.
+      subtitle:
+          '${o.wallId} · ${tr('in the wall')} · ${tr('not in the takeoff yet')}',
       fields: <(String, String)>[
         ('from', tr('from (m)')),
         ('width', tr('width (m)')),
@@ -1121,7 +1215,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       ? '${tr('in a wall or a door swing')} · '
                       : touching
                       ? '${tr('against a wall')} · '
-                      : ''}${tr(kindKey(it.kind))} · ${tr('no load, no quantity')}',
+                      : ''}${tr(kindKey(it.kind))} · ${tr('not in the quantities')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 10, color: t.muted),
