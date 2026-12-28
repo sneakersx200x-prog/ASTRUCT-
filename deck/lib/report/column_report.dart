@@ -97,8 +97,14 @@ pw.Widget _sectionWidget({
 String effectiveLengthLine(String lang, ColumnGroupResult group) {
   final double? top = group.alphaTop;
   final double? bottom = group.alphaBottom;
+  // What actually entered the design, whichever route produced it.
+  final String used = group.designedLengthRatio == null
+      ? ''
+      : ' · H_e/H_o = ${group.designedLengthRatio!.toStringAsFixed(2)}, '
+            'H_e = ${(group.designedLengthRatio! * group.clearHeightM)
+                .toStringAsFixed(2)} m';
   if (top == null || bottom == null) {
-    return docTr(lang, 'from the tables (no alpha stated)');
+    return docTr(lang, 'from the tables (no alpha stated)') + used;
   }
   final double pinned = kAlphaBaseNotDesignedForMoment;
   if (top == pinned && bottom == pinned) {
@@ -106,27 +112,27 @@ String effectiveLengthLine(String lang, ColumnGroupResult group) {
       lang,
       'alpha = 10 at both ends: neither end is designed for moment, so the '
       'buckling length takes the pinned limit of p.6-45, ب',
-    );
+    ) + used;
   }
   if (bottom == pinned) {
     return docTr(
       lang,
       'alpha ${top.toStringAsFixed(2)} at the top, 10 at the base: the '
       'foundation is not designed for moment (p.6-45, ب)',
-    );
+    ) + used;
   }
   if (top == pinned) {
     return docTr(
       lang,
       'alpha 10 at the top, ${bottom.toStringAsFixed(2)} at the base',
-    );
+    ) + used;
   }
   return docTr(
     lang,
     'alpha ${top.toStringAsFixed(2)} at the top and '
     '${bottom.toStringAsFixed(2)} at the base, from the members meeting each '
     'joint (Eq 6-35)',
-  );
+  ) + used;
 }
 
 class ColumnSheet {

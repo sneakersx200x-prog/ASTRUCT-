@@ -848,6 +848,7 @@ class ColumnGroupResult {
     this.sheetMyKNm = 0,
     this.alphaTop,
     this.alphaBottom,
+    this.designedLengthRatio,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     required this.mdXKNm,
@@ -959,6 +960,11 @@ class ColumnGroupResult {
   /// in the engine's head.
   final double? alphaTop;
   final double? alphaBottom;
+
+  /// H_e/H_o this column was actually designed on: the one number the two
+  /// alphas produce, through 6-33a or 6-34a. The sheet prints it beside them,
+  /// because the alphas are the input and this is what entered the design.
+  final double? designedLengthRatio;
 
   /// The design moment this row would have under the sheet's own
   /// approximation: every group except the top one at half the frame's moment.
@@ -1865,6 +1871,7 @@ class ColumnsDesign {
               (i + 1 == groups.length ? 1.0 : 0.5) * loc.myKNm,
           alphaTop: loc.alphaTop,
           alphaBottom: loc.alphaBottom,
+          designedLengthRatio: ho.ratio,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mdXKNm: mdX,
