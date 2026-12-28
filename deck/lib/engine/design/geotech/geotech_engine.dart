@@ -1822,7 +1822,15 @@ double _sigmaV(List<SoilLayer> layers, double depthM, double gwtDepthM) {
     // vertical stress, the skin friction and the toe all came out looking like
     // a result. A layer with no gamma now contributes no stress, and
     // [pileCapacity] says so and marks the capacity short.
+    //
+    // The `continue` is load-bearing. Below the water table the term is
+    // (gamma - 9.81), so a gamma of zero used to contribute -9.81 kN/m3 per
+    // metre: a missing unit weight made the vertical stress negative, the skin
+    // friction negative with it, and the pile's capacity smaller than the toe
+    // alone - a number with the wrong sign, printed as a result. A layer that
+    // was never weighed contributes nothing, above the table or below it.
     final gamma = l.gammaKnm3;
+    if (gamma <= 0) continue;
     final above = math.max(0.0, math.min(to, gwtDepthM) - from);
     final below = math.max(0.0, to - math.max(from, gwtDepthM));
     sigma += gamma * above + (gamma - 9.81) * below;

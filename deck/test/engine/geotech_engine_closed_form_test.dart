@@ -135,14 +135,14 @@ void main() {
       expect(r.notes.any((n) => n.contains('γ')), isTrue);
     });
 
-    test('a weightless layer contributes no stress, which it does not',
-        skip: 'DEFECT in geotech_engine.dart:1814-1831: _sigmaV subtracts '
-            '9.81 per metre below the water table even where gamma is zero, so a '
-            'weightless submerged layer gives sigma-v = -9.81 kPa, a negative '
-            'skin of -2.844 kPa and -32.169 kN of capacity instead of zero. The '
-            'file says at :1820-1824 that such a layer contributes no stress. '
-            'Not fixed here: the engine is not to be edited in this round.',
-        () {
+    // Fixed on 29 December: _sigmaV used to subtract 9.81 per metre below the
+    // water table even where gamma was zero, so a weightless submerged layer
+    // gave sigma-v = -9.81 kPa, a negative skin of -2.844 kPa and -32.169 kN of
+    // capacity instead of zero - a number with the wrong sign, printed as a
+    // result, under a comment saying such a layer contributes no stress. The
+    // layer now contributes nothing, above the table or below it, and this test
+    // guards that instead of documenting the defect.
+    test('a weightless layer contributes no stress, which it does not', () {
       final r = pileCapacity(const PileInputs(
         type: PileType.boredCastInSitu,
         diameterMm: 600,
@@ -153,11 +153,12 @@ void main() {
         ],
         gwtDepthM: 2,
       ));
-      // What it should be: no weight, no stress, no skin.
+      // No weight, no stress, no skin - and not a negative one.
       expect(r.layers.first.unitSkinKpa, closeTo(0, 1e-9));
-      // What it is today: -2.8444045328 kPa, and -32.169457 kN of skin.
-      expect(r.layers.first.unitSkinKpa, closeTo(-2.8444045328, 1e-9));
-      expect(r.layers.first.capacityKN, closeTo(-32.1694573829, 1e-9));
+      expect(r.layers.first.capacityKN, closeTo(0, 1e-9));
+      // The second layer is weighed, so the pile still carries something: the
+      // fix removes the weightless layer, it does not empty the pile.
+      expect(r.skinKN, greaterThan(0));
     });
   });
 
