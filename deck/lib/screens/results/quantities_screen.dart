@@ -724,13 +724,41 @@ void _fillSnapshot(AppState app, ResultsData data) {
   s.gravelM3 = takeoff?.gravelM3;
   s.bricks = takeoff?.bricksTotal;
 
-  // The engine does not produce these splits, and a split invented here would
-  // be a number about another building.
+  // The splits the takeoff itself keeps apart. Each slice is a number the
+  // engine produced, not a share this screen divided.
+  s.cementByUse = takeoff == null
+      ? const <Slice>[]
+      : <Slice>[
+          Slice('In the concrete', 'في الخرسانة', takeoff.cementConcreteT),
+          Slice('In the masonry mortar', 'في مونة المباني', takeoff.cementMasonryT),
+          Slice('In the plaster', 'في المحارة', takeoff.cementPlasterT),
+          Slice('In the floor mortar', 'في مونة الأرضيات', takeoff.cementFloorT),
+        ];
+  s.sandByUse = takeoff == null
+      ? const <Slice>[]
+      : <Slice>[
+          Slice('In the concrete', 'في الخرسانة', takeoff.sandConcreteM3),
+          Slice('In the mortars', 'في المون', takeoff.sandMortarsM3),
+          Slice('Fill', 'الردم', takeoff.sandFillM3),
+        ];
+  s.bricksSplit = takeoff == null
+      ? const <Slice>[]
+      : <Slice>[
+          Slice('External walls', 'الحيطان الخارجية', takeoff.bricksExternal),
+          Slice('Partitions', 'القواطيع', takeoff.bricksInternal),
+        ];
+  s.aggregates = takeoff == null
+      ? const <Slice>[]
+      : <Slice>[
+          Slice('Coarse aggregate', 'الركام الخشن', takeoff.gravelM3),
+        ];
+
+  // Steel by diameter is the one split the engine does not keep: the bar
+  // schedule prints each row's bars as text (`bottomBars`, `topBars`,
+  // `stirrups`) and weighs the row, so there is no diameter to add up. Only a
+  // slab panel carries its bars as a diameter, and a split over slabs alone
+  // would be a share of the steel presented as the whole of it.
   s.steelByDiameter = const <Slice>[];
-  s.cementByUse = const <Slice>[];
-  s.sandByUse = const <Slice>[];
-  s.bricksSplit = const <Slice>[];
-  s.aggregates = const <Slice>[];
   s.checks = const <CheckRow>[];
   s.indicators = const <Indicator>[];
   s.reviewCount = null;
