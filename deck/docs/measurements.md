@@ -2,6 +2,19 @@
 
 Numbers this repository measured, with the date they were measured and the test that measures them.
 
+A measurement test writes its block here under its own marker, so re-running it
+updates its entry instead of appending a second copy. This file is a record: it
+is read by a person. The numbers that must not move have a guard test beside
+them - `alpha_at_pinned_base_test` and `report_line_matches_alpha_test` are the
+two, and both were proved to fail when the number they hold was changed.
+
+## Running the engine suite
+
+Run whole, it dies in flutter_tools at about two minutes ("Bad state: Cannot
+close sink while adding stream"). That is a crash in the tool, and it hides
+whatever ran after it - a red test past the crash is never reported. So the
+suite runs in halves: `deck/tool/test_engine.sh`, which prints both counts.
+
 <!-- alpha-635 -->
 ### Eq 6-35 alpha on the five-storey model
 

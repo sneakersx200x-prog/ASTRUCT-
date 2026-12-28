@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'identity.dart';
 import '../engine/design/column/circular_column.dart';
 import '../engine/design/column/column_engine.dart';
+import '../engine/design/column/effective_length.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
 import '../painters/column_section_geometry.dart';
@@ -85,6 +86,49 @@ pw.Widget _sectionWidget({
 /// engine sizes a group and nothing put it on paper. The rows are built by
 /// [rows] rather than inside the page, so a test can hold every printed number
 /// against the group it came from without reading a PDF.
+/// The line the sheet carries about the buckling length, and the assumption
+/// under it.
+///
+/// A base end at alpha 10 is p.6-45, ب read the safe way - the foundation is
+/// not designed for moment - and an engineer comparing this sheet with a hand
+/// calculation has to see it. The line is built from the group's own alphas, so
+/// a sheet that says "pinned limit" over a computed 0.80 is a test failure, not
+/// a footnote.
+String effectiveLengthLine(String lang, ColumnGroupResult group) {
+  final double? top = group.alphaTop;
+  final double? bottom = group.alphaBottom;
+  if (top == null || bottom == null) {
+    return docTr(lang, 'from the tables (no alpha stated)');
+  }
+  final double pinned = kAlphaBaseNotDesignedForMoment;
+  if (top == pinned && bottom == pinned) {
+    return docTr(
+      lang,
+      'alpha = 10 at both ends: neither end is designed for moment, so the '
+      'buckling length takes the pinned limit of p.6-45, ب',
+    );
+  }
+  if (bottom == pinned) {
+    return docTr(
+      lang,
+      'alpha ${top.toStringAsFixed(2)} at the top, 10 at the base: the '
+      'foundation is not designed for moment (p.6-45, ب)',
+    );
+  }
+  if (top == pinned) {
+    return docTr(
+      lang,
+      'alpha 10 at the top, ${bottom.toStringAsFixed(2)} at the base',
+    );
+  }
+  return docTr(
+    lang,
+    'alpha ${top.toStringAsFixed(2)} at the top and '
+    '${bottom.toStringAsFixed(2)} at the base, from the members meeting each '
+    'joint (Eq 6-35)',
+  );
+}
+
 class ColumnSheet {
   const ColumnSheet._();
 
@@ -318,26 +362,7 @@ class ColumnSheet {
         // The assumption on the buckling length, on the sheet. A base end at
         // alpha 10 is p.6-45, ب read the safe way, and the engineer comparing
         // this sheet with a hand calculation has to see it.
-        (
-          'Effective length',
-          group.alphaTop == null || group.alphaBottom == null
-              ? docTr(lang, 'from the tables (no alpha stated)')
-              : group.alphaBottom == 10 && group.alphaTop == 10
-              ? docTr(lang, 'alpha = 10 at both ends: neither end is designed '
-                    'for moment, so the buckling length takes the pinned limit '
-                    'of p.6-45, ب')
-              : group.alphaBottom == 10
-              ? docTr(lang, 'alpha ${group.alphaTop!.toStringAsFixed(2)} at the '
-                    'top, 10 at the base: the foundation is not designed for '
-                    'moment (p.6-45, ب)')
-              : group.alphaTop == 10
-              ? docTr(lang, 'alpha 10 at the top, '
-                    '${group.alphaBottom!.toStringAsFixed(2)} at the base')
-              : docTr(lang, 'alpha '
-                    '${group.alphaTop!.toStringAsFixed(2)} at the top and '
-                    '${group.alphaBottom!.toStringAsFixed(2)} at the base, from '
-                    'the members meeting each joint (Eq 6-35)'),
-        ),
+        ('Effective length', effectiveLengthLine(lang, group)),
       ],
       drawing: (double height) => pw.Center(
         child: pw.Column(

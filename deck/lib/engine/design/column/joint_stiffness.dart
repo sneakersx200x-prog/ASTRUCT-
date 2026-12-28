@@ -13,6 +13,7 @@
 // A joint whose beams have no design has no depth and therefore no alpha - null,
 // not a guess.
 import '../model/building_model.dart';
+import 'effective_length.dart';
 
 /// The two ratios at the ends of one column, top and bottom.
 class JointAlpha {
@@ -82,7 +83,8 @@ JointAlpha alphaAtEnds(
   double columnSum(double hM, int count) => columnI(column.id, hM) * count;
 
   double alphaFor({required bool atBase, required bool atTop}) {
-    if (beamSum <= 0) return 10; // no beam: the pinned limit of the page
+    // No beam at the joint: the pinned limit of the page.
+    if (beamSum <= 0) return kAlphaBaseNotDesignedForMoment;
     final double h = atBase ? hGround : hTypical;
     final int above = atTop ? 0 : 1;
     final int below = atBase ? 0 : 1;
@@ -97,12 +99,15 @@ JointAlpha alphaAtEnds(
   // footing is designed for the axial load. Where that is not known the answer
   // is 10 - the longer H_o, the safe direction - never the top end's alpha.
   final bool baseIsMomentResisting = model.foundationsDesignedForMoment;
+  const double pinned = kAlphaBaseNotDesignedForMoment;
   return JointAlpha(
-    top: beamsSeen == 0 ? 10 : alphaFor(atBase: false, atTop: !hasAbove),
+    top: beamsSeen == 0 ? pinned : alphaFor(atBase: false, atTop: !hasAbove),
     bottom: !hasBelow
         ? (baseIsMomentResisting
-              ? (beamsSeen == 0 ? 10 : alphaFor(atBase: true, atTop: false))
-              : 10)
-        : (beamsSeen == 0 ? 10 : alphaFor(atBase: false, atTop: false)),
+              ? (beamsSeen == 0
+                    ? pinned
+                    : alphaFor(atBase: true, atTop: false))
+              : pinned)
+        : (beamsSeen == 0 ? pinned : alphaFor(atBase: false, atTop: false)),
   );
 }
