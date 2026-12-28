@@ -122,6 +122,29 @@ void main() {
     );
   });
 
+  testWidgets('the flat slab page judges nothing before the numbers are his',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState s = AppState(webFonts: false);
+    addTearDown(s.dispose);
+    await tester.pumpWidget(_page(s, const FlatSlabScreen()));
+    await tester.pumpAndSettle();
+
+    // The results tab, opened on a page nobody has filled in: every field still
+    // holds the app's suggestion, so there is nothing here that is his to fail.
+    await tester.tap(find.byKey(const ValueKey('tab-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Still needs inputs'), findsOneWidget,
+        reason: 'the results are judged on numbers the app wrote itself');
+    expect(find.textContaining('FAIL'), findsNothing,
+        reason: 'a red verdict on the app\'s own defaults reads as his slab');
+
+    await tester.tap(find.byKey(const ValueKey('tab-4')));
+    await tester.pumpAndSettle();
+    expect(find.text('Still needs inputs'), findsOneWidget);
+  });
+
   testWidgets('the tie beam page: the width he types is the project width',
       (WidgetTester tester) async {
     await _roundTrip(

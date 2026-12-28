@@ -115,6 +115,7 @@ Check _check({
   required String name,
   required FlatSlabState state,
   required String note,
+  List<String> args = const <String>[],
   double? value,
   double? limit,
   bool isCheck = true,
@@ -142,6 +143,7 @@ Check _check({
         ? const SourceRef.method('the app\'s own arithmetic on the engine\'s inputs')
         : SourceRef.code(clause.group(1)!, page: page?.group(1) ?? ''),
     noteEn: note,
+    noteArgs: args,
     // The notes carry numbers and clause ids, so they are not dictionary keys:
     // the Arabic side carries the same Latin line rather than a sentence nobody
     // translated.
@@ -1317,21 +1319,20 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
                     'the capacity of the perimeter: a reaction of zero would '
                     'read as a shear of zero and pass'
               : derived
-              ? _fmt(
-                  'the app\'s own demand, not the engineer\'s: the factored '
-                  'load W = {0} kN/m2 over {1} of the panel L1 x L2 - the '
-                  'tributary of this column - against the punching capacity of '
-                  'the perimeter at d = {2} mm',
-                  [
-                    w.toStringAsFixed(2),
-                    input.columnTributaryFraction == 1.0
-                        ? 'the whole'
-                        : input.columnTributaryFraction == 0.5
-                        ? 'half'
-                        : 'a quarter',
-                    d.toStringAsFixed(0),
-                  ],
-                )
+              ? (input.columnTributaryFraction == 1.0
+                    ? 'the app\'s own demand, not the engineer\'s: the factored '
+                          'load W = {0} kN/m2 over the whole of the panel '
+                          'L1 x L2 - the tributary of this column - against the '
+                          'punching capacity of the perimeter at d = {1} mm'
+                    : input.columnTributaryFraction == 0.5
+                    ? 'the app\'s own demand, not the engineer\'s: the factored '
+                          'load W = {0} kN/m2 over half of the panel L1 x L2 - '
+                          'the tributary of this column - against the punching '
+                          'capacity of the perimeter at d = {1} mm'
+                    : 'the app\'s own demand, not the engineer\'s: the factored '
+                          'load W = {0} kN/m2 over a quarter of the panel '
+                          'L1 x L2 - the tributary of this column - against the '
+                          'punching capacity of the perimeter at d = {1} mm')
               : _fmt(
                   input.circularColumn
                       ? 'the column reaction against the punching capacity of '
@@ -1347,6 +1348,19 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
                         ]
                       : [(dPanel > 0 ? dPanel : d).toStringAsFixed(0)],
                 ),
+          args: !reactionEntered
+              ? const <String>[]
+              : derived
+              ? <String>[
+                  w.toStringAsFixed(2),
+                  d.toStringAsFixed(0),
+                ]
+              : input.circularColumn
+              ? <String>[
+                  punching.boMm.toStringAsFixed(0),
+                  (dPanel > 0 ? dPanel : d).toStringAsFixed(0),
+                ]
+              : <String>[(dPanel > 0 ? dPanel : d).toStringAsFixed(0)],
         ),
       );
     }

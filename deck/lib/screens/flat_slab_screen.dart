@@ -228,11 +228,65 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                 0 => _section(),
                 1 => _materials(),
                 2 => _loads(),
-                3 => _results(r),
-                _ => _checks(r),
+                3 => _waiting.isEmpty ? _results(r) : _waitingCard(),
+                _ => _waiting.isEmpty ? _checks(r) : _waitingCard(),
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// The numbers the design reads. A page that judges them before they are the
+  /// engineer's is judging the app's own suggestions, and a red row then reads as
+  /// his slab rather than as a page nobody has filled in yet.
+  static const List<String> _designFields = <String>[
+    'spanX', 'spanY', 'columnX', 'columnY', 'thickness', 'cover', 'barDia',
+    'panelsX', 'panelsY', 'fcu', 'fy', 'dead', 'live',
+  ];
+
+  /// How each one is named on the page, so the waiting card and the field agree.
+  static const Map<String, String> _designFieldLabels = <String, String>{
+    'spanX': 'Span  L1',
+    'spanY': 'Span  L2',
+    'columnX': 'Column across L1',
+    'columnY': 'Column across L2',
+    'thickness': 'Thickness  t',
+    'cover': 'Clear cover',
+    'barDia': 'Main bar  db',
+    'panelsX': 'Rows of panels each way, L1',
+    'panelsY': 'Rows of panels each way, L2',
+    'fcu': 'Concrete  fcu',
+    'fy': 'Steel  fy',
+    'dead': 'Dead load',
+    'live': 'Live load',
+  };
+
+  /// The design fields still holding the app's own number.
+  List<String> get _waiting => widget.initial != null
+      ? const <String>[]
+      : <String>[
+          for (final String k in _designFields)
+            if (!_touched.contains(k) && _c[k]!.text.trim().isNotEmpty) k,
+        ];
+
+  /// What the results and the checks say before the numbers are his: the page
+  /// has not designed anything yet, and a verdict here would be about the app.
+  Widget _waitingCard() {
+    final List<String> waiting = _waiting;
+    return SectionCard(
+      title: tr('Still needs inputs'),
+      subtitle: tr('nothing is judged on the app\'s own numbers'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final String k in waiting)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Text('· ${tr(_designFieldLabels[k] ?? k)}',
+                  style: const TextStyle(fontSize: 12)),
+            ),
         ],
       ),
     );
@@ -308,8 +362,11 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   Widget _field(String label, String key, {String unit = '', String? hint}) {
     final prefilled = _c[key]!.text.trim().isNotEmpty;
     return SheetField(
+      // The label goes through the dictionary first: composed with the raw
+      // English label it was a string no key matched, so every prefilled field
+      // printed its label in English on an Arabic page.
       label: prefilled && !_touched.contains(key)
-          ? '$label  ·  ${tr('default')}'
+          ? '${tr(label)}  ·  ${tr('default')}'
           : tr(label),
       unit: unit,
       hint: hint ?? tr('not stated'),
@@ -464,7 +521,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                     ? SheetValue.missingValue
                     : _num(c.value!),
                 unit: c.value == null ? '' : c.unit,
-                source: c.note(),
+                source: trf(c.noteKey(), c.noteArgs),
                 // The one row whose number is not the app's: the length of the
                 // span-middle top bars is the engineer's, and a reader who takes
                 // it for a computed value will not check it.
@@ -518,8 +575,8 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                   'steel-${s.moment.direction}-${s.moment.strip}-'
                   '${s.moment.kind}',
                 ),
-                label: '${s.moment.direction} · ${s.moment.strip} · '
-                    '${s.moment.kind}',
+                label: '${s.moment.direction} · ${tr(s.moment.strip)} · '
+                    '${tr(s.moment.kind)}',
                 value: s.ok ? _num(s.asProvidedMm2) : _num(s.asProvidedMm2),
                 unit: 'mm2',
                 source: '${_num(s.barDiaMm)} mm at ${_num(s.spacingMm)} mm, '

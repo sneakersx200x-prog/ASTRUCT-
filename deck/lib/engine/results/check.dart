@@ -104,6 +104,7 @@ class Check {
     this.limit,
     this.noteEn = '',
     this.noteAr = '',
+    this.noteArgs = const <String>[],
     this.evidence = CheckEvidence.calculation,
     this.atMost = false,
     this.qualitative = false,
@@ -217,6 +218,14 @@ class Check {
           : (fillInEn.isNotEmpty ? fillInEn : fillInAr);
 
   String note() => currentLanguage == 'ar' ? noteAr : noteEn;
+
+  /// The note as a dictionary key, and the numbers that go in its slots.
+  ///
+  /// A screen translates the key and fills the slots with [noteArgs], so the
+  /// sentence is Arabic when the page is - and a key nobody has translated yet
+  /// still prints its English, which is the honest gap.
+  String noteKey() => noteEn;
+  final List<String> noteArgs;
 
   /// How much of the allowance the value uses, in one direction of reading:
   /// 1.0 is exactly at the limit and anything above 1.0 is over it, for a floor
