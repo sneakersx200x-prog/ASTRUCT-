@@ -17,6 +17,7 @@ class PlateEntry {
     required this.title,
     required this.titleAr,
     required this.state,
+    this.drawnBy,
     this.paper = '',
     this.scale = '',
   });
@@ -26,6 +27,17 @@ class PlateEntry {
   final String title;
   final String titleAr;
   final PlateState state;
+
+  /// The file that draws this plate, relative to the package root, or null
+  /// while nothing draws it.
+  ///
+  /// The state above is written by hand and the drawing is not: a state that
+  /// says 'done' over a plate no file draws is a sheet that reads as finished
+  /// and is not, which is the fault this whole register exists to stop. The test
+  /// holds the two together - a plate that is not todo names a file that exists,
+  /// and a plate that names a file is not todo - so the mark cannot outlive the
+  /// drawing or run ahead of it.
+  final String? drawnBy;
 
   /// What it prints on, and at what scale, once it has been drawn: blank while
   /// the plate is a plan rather than a sheet.
@@ -41,7 +53,8 @@ class SheetRegister {
       number: 'S-00',
       title: 'Cover and index',
       titleAr: 'الغلاف والفهرس',
-      state: PlateState.todo,
+      state: PlateState.done,
+      drawnBy: 'lib/dxf/sheet_register.dart',
     ),
     PlateEntry(
       number: 'S-01',
@@ -54,6 +67,7 @@ class SheetRegister {
       title: 'Foundation plan',
       titleAr: 'بلان الأساسات',
       state: PlateState.done,
+      drawnBy: 'lib/dxf/foundation_plan_dxf.dart',
       paper: 'A1',
       scale: '1:50',
     ),
@@ -62,12 +76,14 @@ class SheetRegister {
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
       state: PlateState.done,
+      drawnBy: 'lib/dxf/combined_footing_dxf.dart',
     ),
     PlateEntry(
       number: 'S-03b',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
       state: PlateState.done,
+      drawnBy: 'lib/dxf/pile_cap_dxf.dart',
       paper: 'A1',
       scale: '1:20',
     ),
@@ -82,6 +98,7 @@ class SheetRegister {
       title: 'Column plan',
       titleAr: 'بلان الأعمدة',
       state: PlateState.done,
+      drawnBy: 'lib/dxf/column_plan_dxf.dart',
       paper: 'A1',
       scale: '1:50',
     ),
@@ -108,18 +125,21 @@ class SheetRegister {
       title: 'Slab plan',
       titleAr: 'بلان البلاطات',
       state: PlateState.partial,
+      drawnBy: 'lib/dxf/slab_dxf.dart',
     ),
     PlateEntry(
       number: 'S-10',
       title: 'Stair plan and section',
       titleAr: 'بلان وقطاع السلم',
       state: PlateState.done,
+      drawnBy: 'lib/dxf/stair_dxf.dart',
     ),
     PlateEntry(
       number: 'S-11',
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
       state: PlateState.done,
+      drawnBy: 'lib/dxf/wall_dxf.dart',
     ),
     PlateEntry(
       number: 'S-12',
@@ -210,6 +230,7 @@ class SheetRegister {
     // rule under it is also the room the view's label needs - a label set on the
     // last row reads as a row.
     doc.line(0, y, ruleRight, y, layer: 'title');
+    final tableTop = y;
     y -= rowMm;
     for (final p in plates) {
       doc.text(p.number, x: 0, y: y, heightMm: textHeightMm, layer: 'text');
@@ -227,6 +248,10 @@ class SheetRegister {
       y -= rowMm;
     }
     doc.line(0, y, ruleRight, y, layer: 'title');
+    // The state column is ruled off from the names. A mark standing at the end
+    // of a row with nothing between it and the names reads as belonging to the
+    // row above it, and a man counting rows matches it to the wrong plate.
+    doc.line(markX - 500, tableTop, markX - 500, y, layer: 'title');
     return doc;
   }
 }
