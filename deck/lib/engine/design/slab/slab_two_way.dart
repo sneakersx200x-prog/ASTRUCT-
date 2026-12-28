@@ -24,6 +24,7 @@ import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
+import './slab_curtailment.dart';
 import './slab_support_bottom_steel.dart';
 import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
@@ -109,6 +110,7 @@ class TwoWayDesign {
     this.topMeshLong,
     this.supportBottomShort,
     this.supportBottomLong,
+    this.curtailment,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -146,6 +148,13 @@ class TwoWayDesign {
   /// and the floor is met - the check is what stops a later cut from passing in
   /// silence.
   final SlabSupportBottomSteel? supportBottomShort, supportBottomLong;
+
+  /// بند ٣ of the same clause: whether half the main steel may stop at a fifth
+  /// of the clear span, and where that is. The bars this app draws are arranged
+  /// on the moment curve, so the permission does not arise and none is taken -
+  /// the rule is carried so the report can say that, rather than leaving the
+  /// clause unmentioned.
+  final SlabCurtailmentRule? curtailment;
   final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -574,6 +583,15 @@ TwoWayDesign? designTwoWaySolid({
   // reaches it by reference, not by its own section: 6-2-1-3-4 (ص.٦-٩) has
   // only items أ and ب, and أ ends «وبالنسبة للاشتراطات الأخرى للتسليح يرجع
   // للبند (6-2-1-2-3)».
+  final curtailment = slabCurtailmentRule(
+    clearSpanMm: s * 1000,
+    largerSpanMm: (s > l ? s : l) * 1000,
+    // One panel is designed here, not the line of panels a support carries, so
+    // the neighbouring spans are not this engine's to compare.
+    spansWithinTolerance: null,
+    ordinaryLoading: ordinaryUse,
+    barsFollowMomentCurve: true,
+  );
   final supportBottomShort = slabSupportBottomSteel(
     midSpanPositiveMm2PerM: asPosShort,
     providedAtSupportMm2PerM: asPosShort,
@@ -642,6 +660,7 @@ TwoWayDesign? designTwoWaySolid({
     shearShare: share.toDouble(),
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
+    curtailment: curtailment,
     supportBottomShort: supportBottomShort,
     supportBottomLong: supportBottomLong,
     topMeshShort: topMeshShort,

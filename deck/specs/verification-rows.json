@@ -1092,6 +1092,19 @@
     "fillInEn": null
   },
   {
+    "element": "slabs",
+    "id": "curtailment",
+    "nameEn": "Half the main steel curtailed at a fifth of the clear span",
+    "nameAr": "قطع نصف التسليح الرئيسي عند خُمس البحر الصافي",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 3",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "The clause permits half the main steel to stop at a fifth of the clear span and to run a quarter of the larger span into the next one, and only where the bars were not arranged on the moment curve. This app arranges its bars on the curve, so the permission does not arise and every bar runs its full length; nothing is cut short.",
+    "fillInEn": null
+  },
+  {
     "element": "columns",
     "id": "axial",
     "nameEn": "Axial capacity",
