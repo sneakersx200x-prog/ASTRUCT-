@@ -80,7 +80,7 @@ void main() {
           number: 'S-12',
           scale: scale,
           project: 'Building A',
-          date: DateTime(2026, 12, 27),
+          date: DateTime.now(),
           level: 'GROUND',
           language: SheetLanguage.arabic,
           scheduleColumnMm: 0,

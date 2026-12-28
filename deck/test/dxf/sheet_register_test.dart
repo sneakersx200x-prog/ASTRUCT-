@@ -51,7 +51,7 @@ void main() {
   test('the cover is built from the register, not typed', () {
     final doc = SheetRegister.coverSheet(
       project: 'Building A',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     );
     final read = readDxf(doc.toDxf());
     for (final p in SheetRegister.plates) {
@@ -70,7 +70,7 @@ void main() {
   test('a plate that is not done says so on the index', () {
     final doc = SheetRegister.coverSheet(
       project: 'Building A',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     );
     final read = readDxf(doc.toDxf());
     for (final p in SheetRegister.plates.where((p) => p.state != PlateState.done)) {
@@ -98,7 +98,7 @@ void main() {
   // reader looking for a difference that is not there.
   test('the index says what its two marks mean', () {
     final read = readDxf(
-        SheetRegister.coverSheet(project: 'Building A', date: DateTime(2026, 12, 27))
+        SheetRegister.coverSheet(project: 'Building A', date: DateTime.now())
             .toDxf());
     final key = read.texts.where((t) => t.text.contains('مش متعملة'));
     expect(key, hasLength(1), reason: 'the marks have no key under the heading');
@@ -134,7 +134,7 @@ void main() {
       () async {
     final view = SheetRegister.coverSheet(
       project: 'Building A',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     );
     const paper = SheetPaper.a1;
     const title = 'COVER AND INDEX';
@@ -145,7 +145,7 @@ void main() {
           number: 'S-00',
           scale: scale,
           project: 'Building A',
-          date: DateTime(2026, 12, 27),
+          date: DateTime.now(),
           language: SheetLanguage.arabic,
           scheduleColumnMm: 0,
         );
@@ -274,6 +274,26 @@ void main() {
           reason: '${p.number} is registered as ${p.paper}');
       expect(paper.heightMm, closeTo(want.$2, 0.5),
           reason: '${p.number} is registered as ${p.paper}');
+    }
+  });
+
+  // The register states what a plate should print on and what it does print on.
+  // One number with a flag beside it that knows better is a register that lies:
+  // S-03b stood at A1/1:20 while its writer printed A3/1:50, and nothing on the
+  // sheet said so. When the two part, this fails.
+  test('what a plate should print on is what it prints on', () {
+    for (final p in SheetRegister.plates.where((p) => p.drawnBy != null)) {
+      expect(p.paperActual.trim(), isNotEmpty,
+          reason: '${p.number} is drawn and does not say what it prints on today');
+      expect(p.scaleActual.trim(), isNotEmpty,
+          reason: '${p.number} is drawn and does not say what scale it prints at '
+              'today');
+      expect(p.paperActual.trim(), p.paper.trim(),
+          reason: '${p.number} should print on ${p.paper} and prints on '
+              '${p.paperActual}');
+      expect(p.scaleActual.trim(), p.scale.trim(),
+          reason: '${p.number} should print at ${p.scale} and prints at '
+              '${p.scaleActual}');
     }
   });
 }

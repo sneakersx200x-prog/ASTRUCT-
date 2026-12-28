@@ -2,6 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
+import 'package:astruct/dxf/sheet_compose.dart';
+import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/report/plate_page.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
 import 'dxf_guard.dart';
@@ -115,7 +119,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build().toDxf();
 
     final half = design.i.bottomBarMm / 2;
@@ -153,7 +157,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build(sheet: false).toDxf();
 
     final d = readDxf(dxf);
@@ -209,7 +213,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build(sheet: false).toDxf();
 
     final r = design.i.pileDiameterMm / 2;
@@ -305,7 +309,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build(sheet: false).toDxf();
 
     final l = design.i.lengthMm.toDouble();
@@ -361,7 +365,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build(sheet: false).toDxf();
 
     final circles = entitiesOf(dxf, 'CIRCLE');
@@ -387,7 +391,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build(sheet: false).toDxf();
 
     final sectionX = design.i.lengthMm + 1400;
@@ -432,7 +436,7 @@ void main() {
       design: design,
       name: 'PC1',
       projectName: 'Test project',
-      date: DateTime(2026, 12, 27),
+      date: DateTime.now(),
     ).build(sheet: false).toDxf();
 
     final sectionX = design.i.lengthMm + 1400;
@@ -449,5 +453,57 @@ void main() {
     // And the arrows are in the file, as filled triangles.
     expect(entitiesOf(dxf, 'SOLID').length, dims.length * 2,
         reason: 'two arrowheads on every dimension');
+  });
+
+  // S-03b is a plate of the set, so it prints on the sheet the register names and
+  // at the scale it states: the writer that laid out its own page printed A3 at
+  // 1:50 while the register said A1 at 1:20, and two places for one number is
+  // how they drifted.
+  test('S-03b prints on the register\'s sheet at the register\'s scale', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final design = PileCapDesign.tryFrom(
+      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+    )!;
+    final entry = SheetRegister.byNumber('S-03b')!;
+    final paper = SheetRegister.sheetPaperOf('S-03b')!;
+    final view = PileCapDxf(
+      design: design,
+      name: 'PC1',
+      projectName: 'Building A',
+      date: DateTime.now(),
+      language: SheetLanguage.arabic,
+      plotDenominator: 20,
+    ).build(sheet: false);
+
+    const title = 'PILE CAP DETAILS';
+    final arTitle = SheetFrame.arabicOf(title) ?? title;
+    SheetFrame frameFor(String scale) => SheetFrame(
+          paper: paper,
+          title: arTitle,
+          number: 'S-03b',
+          scale: scale,
+          project: 'Building A',
+          date: DateTime.now(),
+          level: 'GROUND',
+          language: SheetLanguage.arabic,
+          scheduleColumnMm: 0,
+          notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+        );
+    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
+    expect(chosen, isNotNull);
+    expect(chosen!.label, entry.scale,
+        reason: 'the plate prints at ${chosen.label} and the register says '
+            '${entry.scale}');
+    final composer = SheetComposer(frame: frameFor(chosen.label))
+      ..place(view, label: arTitle, scale: chosen);
+    final doc = composer.build();
+    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    final bytes = await PlatePage.pdf(doc);
+    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
+    File('${out.path}/S-03b.pdf').writeAsBytesSync(bytes);
+    // ignore: avoid_print
+    print('S-03b plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
+        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
+        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
   });
 }
