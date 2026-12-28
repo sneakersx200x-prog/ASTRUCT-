@@ -12,7 +12,8 @@
       "bearing",
       "fire_cover",
       "steel_min",
-      "flange_transverse_steel"
+      "flange_transverse_steel",
+      "bar_layers_cover"
     ],
     "extra": [
       "TORSION",
@@ -157,7 +158,14 @@
       "fire_cover",
       "durability_cover",
       "cover_verdict",
-      "spacing_ceiling"
+      "spacing_ceiling",
+      "top_mesh",
+      "support_bottom_steel",
+      "curtailment",
+      "bond_extension",
+      "bar_diameter",
+      "mesh_not_exempt",
+      "negative_reduction"
     ]
   },
   "columns": {

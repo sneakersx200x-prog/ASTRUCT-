@@ -1,21 +1,21 @@
 # The verification tab, row by row
 
-The tab's inventory is `specs/verification-rows.json`: 115 rows, each with the
+The tab's inventory is `specs/verification-rows.json`: 122 rows, each with the
 verdict the old app gave it. The counts are the spec's, not a reading of a
 screen:
 
 | verdict | rows |
 | --- | --- |
-| PASS | 90 |
-| NOT COMPUTED | 11 |
+| PASS | 97 |
+| NOT COMPUTED | 12 |
 | NOT CHECKED BY THE ENGINE | 5 |
 | NOT APPLICABLE | 3 |
 | REVIEW | 3 |
 | FAIL | 2 |
 
-## The sixteen that are not a number
+## The seventeen that are not a number
 
-Eleven `NOT COMPUTED` and five `NOT CHECKED BY THE ENGINE`.
+Twelve `NOT COMPUTED` and five `NOT CHECKED BY THE ENGINE`.
 
 **«مش محسوب» مش سبب - دي حالة. السبب في عمود تاني.**
 
@@ -41,6 +41,7 @@ gaps.
 | `slabs/durability_cover` | NOT COMPUTED | Concrete cover against the durability cover required | **WIRED TODAY** - the project's cover card already holds it; the slab screen now passes it |
 | `slabs/cover_verdict` | NOT COMPUTED | Cover in place against the greater of durability and fire | **WIRED TODAY** - the comparison is made once the card's durability leg reaches the engine |
 | `slabs/spacing_ceiling` | NOT CHECKED BY THE ENGINE | Slab bar spacing ceiling | **ENGINE GAP** - the app holds a 250 mm cap where the clause prints 200 |
+| `slabs/top_mesh` | NOT COMPUTED | Top mesh above 160 mm | **ENGINE DONE, NO FIELD** - the requirement and the verdict are computed and tested; the card that would take the mesh's bar line is pending, so nothing is compared yet |
 | `portal_frame/joint_c` | NOT COMPUTED | (ج) Sum of the column capacities against 1.2 times the beams | **NEEDS THE MODEL** - the column above the joint is not in the model |
 | `panelled/b1_steel_min` | NOT CHECKED BY THE ENGINE | B1, short direction - minimum tensile steel | **ENGINE GAP** - flexure alone, nothing compared against mu_min |
 | `panelled/b2_steel_min` | NOT CHECKED BY THE ENGINE | B2, long direction - minimum tensile steel | **ENGINE GAP** - same, long direction |

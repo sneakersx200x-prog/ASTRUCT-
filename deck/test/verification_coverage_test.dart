@@ -232,6 +232,6 @@ void main() {
             0)
         .fold<int>(0, (int a, int b) => a + b);
     expect(pairedRows, 32);
-    expect(rows.length, 114);
+    expect(rows.length, 122);
   });
 }

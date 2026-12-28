@@ -18,17 +18,17 @@ void main() {
   final String census =
       File('specs/verification-census.md').readAsStringSync();
 
-  test('the inventory is 114 rows and the counts are the file\'s', () {
-    expect(rows.length, 114);
+  test('the inventory is 122 rows and the counts are the file\'s', () {
+    expect(rows.length, 122);
     int of(String v) => rows.where((Map<String, dynamic> r) => r['verdict'] == v).length;
-    expect(of('PASS'), 90);
-    expect(of('NOT COMPUTED'), 11);
+    expect(of('PASS'), 97);
+    expect(of('NOT COMPUTED'), 12);
     expect(of('NOT CHECKED BY THE ENGINE'), 5);
     expect(of('NOT APPLICABLE'), 3);
     expect(of('REVIEW'), 3);
     expect(of('FAIL'), 2);
     expect(of('PASS') + of('NOT COMPUTED') + of('NOT CHECKED BY THE ENGINE') +
-        of('NOT APPLICABLE') + of('REVIEW') + of('FAIL'), 114);
+        of('NOT APPLICABLE') + of('REVIEW') + of('FAIL'), 122);
   });
 
   test('every row that is not a number is named in the census, and no other',
@@ -39,7 +39,7 @@ void main() {
             r['verdict'] == 'NOT CHECKED BY THE ENGINE')
           '${r['element']}/${r['id']}',
     };
-    expect(expected.length, 16);
+    expect(expected.length, 17);
     final Set<String> written = <String>{
       for (final RegExpMatch m
           in RegExp(
