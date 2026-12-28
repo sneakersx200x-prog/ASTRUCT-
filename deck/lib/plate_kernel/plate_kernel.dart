@@ -20,6 +20,7 @@ export 'src/generators/column_plate.dart';
 export 'src/generators/footing_plate.dart';
 export 'src/generators/schedule_table.dart';
 export 'src/generators/formwork_plate.dart';
+export 'src/generators/formwork_quantities.dart';
 export 'src/generators/general_plan.dart';
 export 'src/generators/slab_plate.dart';
 export 'src/generators/wall_plate.dart';
