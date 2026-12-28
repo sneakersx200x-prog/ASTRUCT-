@@ -24,6 +24,7 @@
 // fixtures set on a Project (`xSpans [5, 5, 5]`, `ySpans [6, 6]`), read here as
 // the same model those screens get.
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -279,6 +280,24 @@ void main() {
     }
   }
   print('');
+
+  // The slabs, designed panel by panel from the model.
+  final SlabPanels panels = slabPanelsForModel(building);
+  print('S-09 slabs from the design: ${panels.panels.length} panels, '
+      'missing: ${panels.missing.isEmpty ? 'none' : panels.missing.join(', ')}, '
+      'refused: ${panels.refused.length}');
+  for (final SlabPanel p in panels.panels) {
+    print('   ${p.id}: ${p.shortSpanM} x ${p.longSpanM} m, '
+        'thickness ${p.design.thickness.toStringAsFixed(0)} mm, '
+        'bottom ${p.design.asPosShort.toStringAsFixed(0)} mm2/m');
+  }
+  if (panels.panels.length > 1) {
+    // The plate draws one panel. A building's slab plan is six panels on one
+    // plan, so measuring one of them here would put a sample's paper in the
+    // register under the building's number.
+    print('   S-09 not measured: the slab plate draws one panel, and this '
+        'building has ${panels.panels.length}');
+  }
 
   // Samples: one element each. These are what the register holds today, printed
   // beside the building so the difference is in one output rather than in a

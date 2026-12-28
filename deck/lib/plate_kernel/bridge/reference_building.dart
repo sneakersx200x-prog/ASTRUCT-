@@ -41,6 +41,7 @@ Project referenceProject() {
   p.setValue('loads', 'roofFinishes', 2.0);
   p.setValue('loads', 'live', 2.0);
   p.setValue('loads', 'roofLive', 2.0);
+  p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   p.setValue('footings', 'qAllow', 250);
