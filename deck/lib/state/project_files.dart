@@ -78,7 +78,7 @@ class StorageFailure implements Exception {
   /// fault report carries and the screen never shows.
   String details() => trf(
         'Could not {0}. Reason: {1}',
-        <String>[step, cause],
+        <String>[step, withoutPaths(cause)],
       );
 
   /// The whole line, path included, for the fault record.
@@ -88,6 +88,23 @@ class StorageFailure implements Exception {
   /// the dictionary's, so the guard that keeps Arabic out of the source sees
   /// them there and not here.
   String sentence() => headline();
+}
+
+/// The platform's own words with the machine's paths taken out.
+///
+/// The OS writes its exception as "FileSystemException: ..., path = '/data/
+/// user/0/.../projects'". Dropping the path from our own template is not enough:
+/// the sentence a person reads must not carry a folder he cannot act on, and a
+/// diagnostic line is still a line on his screen.
+String withoutPaths(String cause) {
+  var out = cause.replaceAll(
+    RegExp(r"path\s*=\s*'[^']*'"),
+    'path = <hidden>',
+  );
+  out = out.replaceAll(RegExp(r'path\s*=\s*"[^"]*"'), 'path = <hidden>');
+  // A bare absolute path, with or without a file after it.
+  out = out.replaceAll(RegExp(r'(?<![\w:])/[\w.\-]+(?:/[\w.\-]+)*'), '<path>');
+  return out;
 }
 
 /// The operations the store needs from whatever is holding the files. The app

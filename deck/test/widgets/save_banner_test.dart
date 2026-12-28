@@ -81,4 +81,26 @@ void main() {
     expect(find.textContaining('Saved'), findsOneWidget);
     expect(find.text('Details'), findsNothing);
   });
+
+  testWidgets('a path inside the platform\'s own exception is taken out too',
+      (WidgetTester tester) async {
+    // The OS writes its exception with the path in it. Dropping the path from
+    // our own sentence is not enough: the line on his screen is the exception's
+    // own words, and a folder he cannot act on does not belong there either.
+    await pumpWith(
+      tester,
+      const SaveResult.failed(
+        StorageFailure(
+          'save Villa 04',
+          internalPath,
+          "FileSystemException: no space left on device, path = '$internalPath'",
+        ),
+      ),
+    );
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('/data/user/0'), findsNothing);
+    expect(find.textContaining('path = <hidden>'), findsOneWidget);
+    expect(find.textContaining('no space left'), findsOneWidget);
+  });
 }

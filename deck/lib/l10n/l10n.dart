@@ -18,6 +18,7 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Could not {0}. Reason: {1}': 'ماقدرتش {0}. السبب: {1}',
   // The tie beams: the sheet's own section inputs and the member this build
   // adds. The estimate and the design are printed side by side, and the two
   // sentences say which is which.
@@ -5241,7 +5242,6 @@ String arOf(String en) => _ar[en] ?? en;
 // engine's own language would print English on an Arabic phone.
 // ---------------------------------------------------------------------------
 const Map<String, String> _system = {
-  'Could not {0}. Reason: {1}': 'ماقدرتش {0}. السبب: {1}',
   'Export all projects': 'صدّر كل المشاريع',
   'Import projects': 'استورد مشاريع',
   'There is no project to export.': 'مفيش مشروع يتصدّر.',
