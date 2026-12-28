@@ -36,6 +36,14 @@ double _kg(BeamLine line, BeamLineDesign d) {
   return area * length * 0.00785;
 }
 
+/// The concrete the line carries, kg. A beam that deepens to carry a bigger
+/// moment uses less steel and more concrete, and a steel-only comparison calls
+/// that "lighter" when it is a bigger beam.
+double _concreteKg(BeamLine line, BeamLineDesign d) {
+  final double length = line.beams.fold<double>(0, (a, b) => a + b.spanM);
+  return d.design.widthMm / 1000 * d.design.depthMm / 1000 * length * 2500;
+}
+
 void main() {
   test('the frame moment moves the steel, and by how much', () {
     final BuildingModel m = _model();
@@ -55,6 +63,8 @@ void main() {
     };
     var before = 0.0;
     var after = 0.0;
+    var concreteBefore = 0.0;
+    var concreteAfter = 0.0;
     var moved = 0;
     String mostLine = '';
     var mostPct = 0.0;
@@ -75,6 +85,16 @@ void main() {
         frameBeamMomentKNm: frameMoment,
       );
       if (a == null || b == null) continue;
+      if (line.name == 'X1') {
+        // ignore: avoid_print
+        print('X1: hog ${a.redistributedHoggingKNm.toStringAsFixed(1)} '
+            'sag ${a.redistributedSaggingKNm.toStringAsFixed(1)} '
+            'frame ${frameMoment?.toStringAsFixed(1)} | '
+            'depth ${a.design.depthMm.toStringAsFixed(0)}->${b.design.depthMm.toStringAsFixed(0)} '
+            'asPos ${a.design.asPosMm2.toStringAsFixed(0)}->${b.design.asPosMm2.toStringAsFixed(0)} '
+            'asNeg ${a.design.asNegMm2.toStringAsFixed(0)}->${b.design.asNegMm2.toStringAsFixed(0)} '
+            'asMin ${a.design.asMinMm2.toStringAsFixed(0)}->${b.design.asMinMm2.toStringAsFixed(0)}');
+      }
       if (line.name == 'Y3') {
         // ignore: avoid_print
         print('Y3: envelope abs ${a.redistributedMomentKNm.toStringAsFixed(1)} '
@@ -88,6 +108,8 @@ void main() {
       final double kb = _kg(line, b);
       before += ka;
       after += kb;
+      concreteBefore += _concreteKg(line, a);
+      concreteAfter += _concreteKg(line, b);
       final double pct = ka <= 0 ? 0 : (kb - ka) / ka * 100;
       if (pct.abs() > 0.01) moved++;
       if (pct > mostPct) {
@@ -104,7 +126,9 @@ void main() {
         '${before.toStringAsFixed(0)} kg -> ${after.toStringAsFixed(0)} kg '
         '(${before <= 0 ? "-" : ((after - before) / before * 100).toStringAsFixed(1)}%) | '
         'most $mostLine ${mostPct.toStringAsFixed(1)}% | '
-        'least $leastLine ${leastPct.toStringAsFixed(1)}%');
+        'least $leastLine ${leastPct.toStringAsFixed(1)}% | '
+        'concrete ${concreteBefore.toStringAsFixed(0)} -> '
+        '${concreteAfter.toStringAsFixed(0)} kg');
     // Not asserted as "it must grow": on this building the gravity envelope
     // governs at 20 kN a storey and the frame starts to bite at 100, and one
     // line (X1) comes out 2.6 per cent lighter, which is not explained yet.
