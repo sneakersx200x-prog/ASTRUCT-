@@ -124,13 +124,13 @@ void main() {
 
   test('a closed plate does not stop the plates after it', () {
     final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
-    // S-01 comes first and has no drawing; S-03a, S-03b, S-04, S-07 and S-08
-    // follow before S-09. An export that stopped at the first gap would write
+    // S-03a, S-03b and S-04 come before S-05 and none of them has a drawing on
+    // this project. An export that stopped at the first gap would write
     // nothing at all.
     final List<String> closedNumbers = <String>[
       for (final ClosedPlate c in set.closed) c.number,
     ];
-    expect(closedNumbers, contains('S-01'));
+    expect(closedNumbers, contains('S-03a'));
     expect(closedNumbers, contains('S-04'));
     expect(closedNumbers, isNot(contains('S-09')));
     expect(
@@ -154,16 +154,16 @@ void main() {
     // this list changing is a plate nobody decided to add.
     expect(
       <String>[for (final DxfSheet s in set.sheets) s.member],
-      <String>['cover', 'footings', 'columns', 'columns', 'beams', 'slab',
-        'schedule', 'beams', 'beams', 'beams', 'beams', 'beams', 'beams',
-        'beams'],
+      <String>['cover', 'notes', 'footings', 'columns', 'columns', 'beams',
+        'slab', 'schedule', 'beams', 'beams', 'beams', 'beams', 'beams',
+        'beams', 'beams'],
     );
     final List<String> closedNumbers = <String>[
       for (final ClosedPlate c in set.closed) c.number,
     ];
     expect(
       closedNumbers,
-      <String>['S-01', 'S-03a', 'S-03b', 'S-04', 'S-10', 'S-11'],
+      <String>['S-03a', 'S-03b', 'S-04', 'S-10', 'S-11'],
     );
     // The four that close because the project holds no such design say so: a
     // stair, a wall, a combined footing and a pile cap are not "not built yet",

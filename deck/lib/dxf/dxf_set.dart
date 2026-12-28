@@ -6,6 +6,7 @@ import '../engine/design/model/building_model.dart';
 import '../engine/design/model/model_footings.dart';
 import '../engine/design/model/model_from_project.dart';
 import '../engine/design/loads/beam_loads.dart';
+import '../engine/design/quantities/material_takeoff.dart';
 import '../engine/design/schedule/bar_schedules.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/results/project_reading.dart';
@@ -24,6 +25,7 @@ import 'column_details_dxf.dart';
 import 'column_plan_dxf.dart';
 import 'combined_footing_dxf.dart';
 import 'pile_cap_dxf.dart';
+import 'notes_dxf.dart';
 import 'pile_layout_dxf.dart';
 import 'foundation_plan_dxf.dart';
 import 'dxf_document.dart';
@@ -293,6 +295,65 @@ class DxfSet {
     return PlateSetResult(sheets: sheets, closed: closed);
   }
 
+  /// The general notes, each with the project field it was read from.
+  ///
+  /// Only notes the project holds a source for are here: a note with no source
+  /// is a sentence this drawing made up, and a sheet a man signs does not carry
+  /// those.
+  static List<({String text, String source})> generalNotes({
+    required Project project,
+    ProjectReading? reading,
+    String lang = 'en',
+  }) {
+    final List<({String text, String source})> out =
+        <({String text, String source})>[];
+    final double? fcu = reading?.grades.fcu;
+    final double? fy = reading?.grades.fy;
+    if (fcu != null) {
+      out.add((
+        text: 'Concrete grade f_cu = ${fcu.toStringAsFixed(0)} N/mm2',
+        source: 'the grades the project holds',
+      ));
+    }
+    if (fy != null) {
+      out.add((
+        text: 'Steel grade f_y = ${fy.toStringAsFixed(0)} N/mm2',
+        source: 'the grades the project holds',
+      ));
+    }
+    final double? columnCover = reading?.columns?.config.coverMm;
+    if (columnCover != null) {
+      out.add((
+        text: 'Cover to the links, columns = ${columnCover.toStringAsFixed(0)} mm',
+        source: 'the column design (ColumnsConfig.coverMm)',
+      ));
+    }
+    final double? footingCover = reading?.footings?.config.coverMm;
+    if (footingCover != null) {
+      out.add((
+        text: 'Cover to the reinforcement, footings = '
+            '${footingCover.toStringAsFixed(0)} mm',
+        source: 'the footing design (FootingsConfig.coverMm)',
+      ));
+    }
+    final double? founding = reading?.footings?.config.foundingDepth;
+    if (founding != null) {
+      out.add((
+        text: 'Founding level = ${(-founding).toStringAsFixed(2)} m',
+        source: 'the footing design (FootingsConfig.foundingDepth)',
+      ));
+    }
+    final MaterialTakeoff? mix = reading?.materials?.takeoff;
+    if (mix != null) {
+      out.add((
+        text: 'Cement content = ${mix.cementBags.toStringAsFixed(1)} bags/m3 '
+            'of concrete',
+        source: 'the mix design the project holds',
+      ));
+    }
+    return out;
+  }
+
   /// Why a plate has no drawing, in the sheet's words.
   ///
   /// Three different answers, and the reader acts differently on each: the
@@ -408,6 +469,26 @@ class DxfSet {
           project: project.name,
           date: DateTime.now(),
         ),
+      );
+    }
+    if (entry.number == 'S-01') {
+      final List<({String text, String source})> notes =
+          generalNotes(project: project, reading: reading, lang: lang);
+      // A notes plate with no notes is a blank sheet with a title on it: it is
+      // not drawn, and the index says why.
+      if (notes.isEmpty) return null;
+      return DxfSheet(
+        member: 'notes',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: NotesDxf(
+          notes: notes,
+          title: docTr(lang, entry.title),
+          projectName: project.name,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+        ).build(),
       );
     }
     if (entry.number == 'S-02') {
