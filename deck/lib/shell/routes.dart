@@ -19,6 +19,7 @@ import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
+import '../screens/tank_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
 import '../splash/splash_screen.dart';
 
@@ -75,6 +76,8 @@ Widget? screenFor(String navId) => switch (navId) {
   'model3d' => const Model3DScreen(),
   'flat_slab' => const FlatSlabScreen(),
   'pile_cap' => const PileCapScreen(),
+  // The water section's card: the engine worked it and nothing showed it.
+  'tank' => const TankScreen(),
   'tie_beams' => const TieBeamsScreen(),
   // Two ids for one screen: the old tree's list calls it 'column' and the
   // sidebar calls it 'columns'. Both open it, because a reader arriving from

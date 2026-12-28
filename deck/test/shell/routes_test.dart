@@ -64,11 +64,13 @@ void main() {
     );
   });
 
-  test('the twenty are twenty, and the cap is one of them', () {
+  test('the twenty-one are twenty-one, and the cap is one of them', () {
     // Nineteen from the old tree's workbook, plus the tie beams screen this
     // branch wrote and routed. The list is the counter's denominator, so a
     // screen that exists and opens has to be in it.
-    expect(kScreens.length, 20);
+    // Twenty from the old tree's workbook plus the tie beams page, and the
+    // workbook's Water tab, which now has a page that opens.
+    expect(kScreens.length, 21);
     expect(
       kScreens.where((ScreenEntry e) => e.id == 'pile_cap').single.connected,
       isTrue,
