@@ -11,6 +11,7 @@ import '../../input/tools/flange_width.dart';
 import '../beam/continuous_beam.dart';
 import '../slab/slab_load_distribution.dart';
 import '../torsion/torsion_engine.dart';
+import 'combination_engine.dart';
 
 // The slab load a beam carries: his Beams sheet's P and Q, which live in one
 // place, slab_load_distribution.dart, because the beams and the columns both
@@ -105,7 +106,17 @@ class BeamLineDesign {
     this.redistributionNote,
     this.redistributionFraction = 0,
     this.redistributionCappedBySection = false,
+    this.combinationId,
   });
+
+  /// The clause equation this line's design was governed by - 3-1, 3-2, 3-4 -
+  /// or null when the design was made on the one factored load and no
+  /// combination was asked.
+  ///
+  /// A design that does not say which equation governed it is a number with no
+  /// paper behind it: the reader cannot tell 1.40 D + 1.60 L from 1.50 (D + L),
+  /// and the two are not the same steel.
+  final String? combinationId;
 
   /// The moment the section is designed for, after redistribution.
   final double redistributedMomentKNm;
@@ -272,6 +283,14 @@ BeamLineDesign? designBeamLineWithLoads(
   /// an unnamed type comes back as a refusal, never as compatibility.
   double torsionKnm = 0,
   TorsionType? torsionType,
+
+  /// The factored load to design against, kN/m2, when the caller is running the
+  /// clause's combinations one at a time. Null means the model's own
+  /// (1.40 D + 1.60 L), which is what every caller before the combinations did.
+  double? designLoadOverride,
+
+  /// The equation the design is being made for, carried into the result.
+  String? combinationId,
 }) {
   final inputs = model.inputs;
   // A caller that does not name the grades means the project's. There is no
@@ -296,7 +315,7 @@ BeamLineDesign? designBeamLineWithLoads(
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
   final wall = exterior ? model.wallLoadKNm : 0.0;
-  final designLoad = model.designLoadKnm2;
+  final designLoad = designLoadOverride ?? model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;
 
@@ -475,6 +494,7 @@ BeamLineDesign? designBeamLineWithLoads(
     wallKNm: wall,
     selfWeightKNm: self,
     shearLoadKNm: slab.shearKNm.first,
+    combinationId: combinationId,
   );
 }
 
@@ -606,4 +626,127 @@ flangeWidthsFor(BuildingModel model, BeamLine line) {
     // that governs it: 6-27-a for a T, 6-27-b for an L or a sloped flange.
     section: exterior ? FlangeSection.l : FlangeSection.t,
   );
+}
+
+/// The line designed on the clause's combinations, and which one governed.
+///
+/// The design used to be made on one number, 1.40 D + 1.60 L - equation (3-1) -
+/// whatever else the building carried. This runs the equations whose cases the
+/// building actually has, designs the line at each, and keeps the worst: the
+/// largest sagging moment, the largest hogging moment and the largest shear,
+/// each with the equation that produced it. They need not be the same equation,
+/// and a report that names one for all three is a report that guessed.
+///
+/// The dead and the live are the only cases a line carries today: wind and
+/// earthquake reach the frame as storey forces, not as a line load, so a
+/// combination naming them is not run here rather than run on a zero.
+///
+/// Returns null when the building holds no dead or no live load: a combination
+/// of two cases with one of them missing is a design on half a building.
+BeamLineCombinations? designBeamLineOnCombinations(
+  BuildingModel model,
+  BeamLine line, {
+  double? firePeriodHours = CoverInputs.firePeriodHours,
+  double? frameBeamMomentKNm,
+  double columnWidthM = 0.5,
+  double? fcu,
+  double? fy,
+  bool? seismicBeam,
+  DuctilityLevel? ductility,
+  double torsionKnm = 0,
+  TorsionType? torsionType,
+}) {
+  final lm = model.loads;
+  final double? dead = lm.totalDeadKnm2;
+  final double? live = lm.liveKnm2;
+  if (dead == null || live == null) return null;
+
+  BeamLineDesign? designFor(String id, double wu) => designBeamLineWithLoads(
+    model,
+    line,
+    firePeriodHours: firePeriodHours,
+    frameBeamMomentKNm: frameBeamMomentKNm,
+    columnWidthM: columnWidthM,
+    fcu: fcu,
+    fy: fy,
+    seismicBeam: seismicBeam,
+    ductility: ductility,
+    torsionKnm: torsionKnm,
+    torsionType: torsionType,
+    designLoadOverride: wu,
+    combinationId: id,
+  );
+
+  // (3-2) applies only where the live is at most three quarters of the dead,
+  // and the gate is on the two totals, which are these two numbers.
+  final double liveToDead = dead <= 0 ? double.infinity : live / dead;
+  final List<(String, double)> runs = <(String, double)>[];
+  for (final DesignCombination c in LoadCombinations.ultimate(alpha: null)) {
+    final Set<LoadCaseType> types = c.types;
+    if (!types.contains(LoadCaseType.dead)) continue;
+    if (types.any((t) => t != LoadCaseType.dead && t != LoadCaseType.live)) {
+      continue;
+    }
+    if (c.needsLiveBelowThreeQuartersOfDead && liveToDead > 0.75 + 1e-12) {
+      continue;
+    }
+    final double? fd = c.factors[LoadCaseType.dead];
+    final double fl = c.factors[LoadCaseType.live] ?? 0;
+    if (fd == null) continue;
+    runs.add((c.id, fd * dead + fl * live));
+  }
+  if (runs.isEmpty) return null;
+
+  BeamLineDesign? sagging;
+  BeamLineDesign? hogging;
+  BeamLineDesign? shear;
+  final List<String> run = <String>[];
+  for (final (String id, double wu) in runs) {
+    final BeamLineDesign? d = designFor(id, wu);
+    if (d == null) continue;
+    run.add('$id ${wu.toStringAsFixed(3)} kN/m2');
+    if (sagging == null ||
+        d.redistributedSaggingKNm > sagging.redistributedSaggingKNm) {
+      sagging = d;
+    }
+    if (hogging == null ||
+        d.redistributedHoggingKNm > hogging.redistributedHoggingKNm) {
+      hogging = d;
+    }
+    if (shear == null ||
+        d.design.shearKN > shear.design.shearKN) {
+      shear = d;
+    }
+  }
+  if (sagging == null || hogging == null || shear == null) return null;
+  return BeamLineCombinations(
+    sagging: sagging,
+    hogging: hogging,
+    shear: shear,
+    run: run,
+  );
+}
+
+/// The line under the clause: one design per equation, and the three that
+/// govern the sagging moment, the hogging moment and the shear.
+class BeamLineCombinations {
+  const BeamLineCombinations({
+    required this.sagging,
+    required this.hogging,
+    required this.shear,
+    required this.run,
+  });
+
+  final BeamLineDesign sagging;
+  final BeamLineDesign hogging;
+  final BeamLineDesign shear;
+
+  /// Every equation that was run, with the load it was run at, so the report
+  /// can print what was tried and not only what won.
+  final List<String> run;
+
+  /// The design the section comes from: the sagging one, because the bottom
+  /// steel is the one a reader looks for first. The hogging and the shear are
+  /// printed beside it with their own equations.
+  BeamLineDesign get governing => sagging;
 }
