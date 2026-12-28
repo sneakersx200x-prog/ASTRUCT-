@@ -23,6 +23,12 @@ const ColumnsConfig _config = ColumnsConfig(
   bottomEndCase: ColumnEndCase.one,
 );
 
+/// ySpans are 6 and 8: the 8 m line sizes deeper than the 6 m one, so the two
+/// columns either side of it are designed on different clear heights. With
+/// two equal spans every Y line comes out the same depth and the fixture stops
+/// testing what this file is about - it did exactly that when the design load
+/// moved to the governing gravity combination and all four Y lines reached
+/// 650.
 BuildingModel _model() {
   final Project p = Project(name: 'joint depth');
   p.setValue('slab', 'fcu', 30);
@@ -30,7 +36,7 @@ BuildingModel _model() {
   return BuildingModel(
         loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
-    ySpans: const <double>[6, 6],
+    ySpans: const <double>[6, 8],
     floors: 3,
     inputs: ProjectInputs(
       project: p,

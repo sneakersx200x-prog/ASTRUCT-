@@ -16,6 +16,47 @@
 import 'loads_inputs.dart';
 import '../project/project.dart';
 
+/// One gravity equation of Table 3-1, evaluated on the loads of a project.
+///
+/// [knm2] is what the equation gives for the areal load, and [id] is the
+/// equation's own number, so a sheet can print which one it used instead of
+/// the value alone.
+class GravityCombination {
+  const GravityCombination({
+    required this.id,
+    required this.label,
+    required this.deadFactor,
+    required this.liveFactor,
+    required this.knm2,
+  });
+
+  final String id;
+  final String label;
+  final double deadFactor;
+  final double liveFactor;
+  final double knm2;
+
+  /// "3-2 1.50 (D + L) = 13.342 kN/m2", the one line a sheet prints.
+  String get line =>
+      '$id $label = ${knm2.toStringAsFixed(3)} kN/m2';
+}
+
+/// The gravity equations an element with no lateral case can be asked for,
+/// and the one of them that governs.
+///
+/// [all] is kept beside [governing] so a sheet can print every equation it
+/// weighed and the number each gave, not only the winner: a governing
+/// combination the engineer cannot check against its rival is a number with
+/// no derivation.
+class GravityCombinations {
+  const GravityCombinations({required this.all, required this.governing});
+
+  final List<GravityCombination> all;
+  final GravityCombination governing;
+
+  String get why => governing.line;
+}
+
 class LoadModel {
   const LoadModel({
     required this.slabThicknessM,
@@ -182,6 +223,12 @@ class LoadModel {
   /// His Loads C32: the factored areal design load, kN/m2. 1.4 x 6.895 +
   /// 1.6 x 2.000 = 12.853, the number his sheet prints.
   ///
+  /// This is equation (3-1) by name and nothing else. It is the number the
+  /// sheet shows, and it is **not** the design load: (3-2) governs whenever the
+  /// live load is 75 % of the dead or less, and on this building it does. A
+  /// design that stops here is a design on the smaller equation - see
+  /// [gravityCombinations] and [governingKnm2].
+  ///
   /// Null while one of the two it needs is missing. A design load built on an
   /// unknown would be inherited by every element in the building, which is the
   /// defect this whole round is about.
@@ -191,6 +238,61 @@ class LoadModel {
     if (dead == null || live == null) return null;
     return deadFactor * dead + liveFactor * live;
   }
+
+  /// Table 3-1's gravity equations on these loads: (3-1) always, and (3-2)
+  /// 1.50 (D + L) while the live load is 75 % of the dead or less, which is
+  /// the condition the equation itself carries.
+  ///
+  /// These two are the whole set an element with no lateral case can be asked
+  /// for. (3-4) to (3-12) each carry wind, seismic, earth, thermal or dynamic
+  /// terms, and a slab or a beam under gravity holds none of those; the frame
+  /// carries them and answers them in `runCombinations`.
+  ///
+  /// Null while a load it needs is missing - not one equation, because a
+  /// governing combination picked from an incomplete set is worse than none.
+  GravityCombinations? get gravityCombinations {
+    final dead = totalDeadKnm2;
+    final live = liveKnm2;
+    if (dead == null || live == null) return null;
+    final List<GravityCombination> all = <GravityCombination>[
+      GravityCombination(
+        id: '3-1',
+        label: '1.40 D + 1.60 L',
+        deadFactor: deadFactor,
+        liveFactor: liveFactor,
+        knm2: deadFactor * dead + liveFactor * live,
+      ),
+      if (live <= 0.75 * dead)
+        GravityCombination(
+          id: '3-2',
+          label: '1.50 (D + L)',
+          deadFactor: 1.50,
+          liveFactor: 1.50,
+          knm2: 1.50 * (dead + live),
+        ),
+    ];
+    GravityCombination governing = all.first;
+    for (final GravityCombination c in all) {
+      if (c.knm2 > governing.knm2) governing = c;
+    }
+    return GravityCombinations(all: all, governing: governing);
+  }
+
+  /// The design areal load, kN/m2: the largest of the gravity equations the
+  /// code produces for this project, and the only figure an element with no
+  /// lateral case may be designed on.
+  ///
+  /// On the reference building this is 13.342 from (3-2), not the 12.853 of
+  /// (3-1): the live load is 2.000 against 6.895 dead, 29 % of it, so (3-2)
+  /// applies and gives the larger value.
+  double? get governingKnm2 => gravityCombinations?.governing.knm2;
+
+  /// The dead-load factor of the governing gravity equation: 1.40 under (3-1),
+  /// 1.50 under (3-2). Read by the elements that add their own dead weight to
+  /// the slab's load - a beam's self weight and the wall on its line are dead,
+  /// and they are factored by the equation the member is designed under.
+  double? get governingDeadFactor =>
+      gravityCombinations?.governing.deadFactor;
 
   /// The inputs this model is still missing, in the screen's own words.
   List<String> get missing => [

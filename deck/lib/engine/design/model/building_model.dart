@@ -371,13 +371,14 @@ class BuildingModel {
        // designed from it inherits whichever one its author happened to read.
        designLoadConflict =
            designLoadKnm2 != null &&
-               loads.factoredKnm2 != null &&
-               (designLoadKnm2 - loads.factoredKnm2!)
+               loads.governingKnm2 != null &&
+               (designLoadKnm2 - loads.governingKnm2!)
                        .abs() >
                    1e-6
            ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
                  'loads give '
-                 '${loads.factoredKnm2!.toStringAsFixed(3)}'
+                 '${loads.governingKnm2!.toStringAsFixed(3)} '
+                 '(${loads.gravityCombinations!.governing.line})'
            : null;
 
   /// A copy of this building with the named fields replaced.
@@ -446,11 +447,18 @@ class BuildingModel {
   final List<double> xSpans;
   final List<double> ySpans;
 
-  /// The design areal load the columns carry: the loads' own factored result,
-  /// never a stored number. Null while a load is missing, or while the model
-  /// was given a design load its loads do not produce.
+  /// The design areal load the columns carry: the governing gravity
+  /// combination of the loads, never a stored number and never the smaller
+  /// equation. Null while a load is missing, or while the model was given a
+  /// design load its loads do not produce.
+  ///
+  /// It used to be `loads.factoredKnm2`, which is (3-1) alone. (3-2) governs on
+  /// this building - 1.50 (D + L) = 13.342 against 12.853 - so every member
+  /// designed from this getter was designed on the smaller of the two equations
+  /// the code produces, while the quantity take-off in `panelled_beams` applied
+  /// (3-2) and priced a load the design never saw.
   double? get designLoadKnm2 =>
-      designLoadConflict != null ? null : loads.factoredKnm2;
+      designLoadConflict != null ? null : loads.governingKnm2;
 
   /// Why there is no design load, in one sentence, or null when there is one.
   String? get designLoadMissing {
@@ -571,8 +579,17 @@ class BuildingModel {
   /// trust.
   double get wallLoadKNm => loads.wallKnm;
 
-  /// His dead-load factor, Tables C9, from the load model and nowhere else.
-  double get deadFactor => loads.deadFactor;
+  /// The dead-load factor of the gravity equation the building is designed
+  /// under - 1.40 under (3-1), 1.50 under (3-2) - from the load model and
+  /// nowhere else.
+  ///
+  /// It is read where an element adds dead weight of its own to the slab's
+  /// load: the beam's self weight and the wall on its line in `beam_loads`.
+  /// Those are dead, so they are factored by the same equation that factors the
+  /// slab, and a beam carrying 1.50 D on its slab and 1.40 D on itself is two
+  /// equations in one member.
+  double get deadFactor =>
+      loads.governingDeadFactor ?? loads.deadFactor;
 
   /// The sections the drawing uses, and his to set. They open on the numbers
   /// from his own workbook - his column schedule gives 500 x 500 for the lower
