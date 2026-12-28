@@ -174,7 +174,12 @@ class SheetRegister {
     doc.text(project, x: 0, y: y, heightMm: textHeightMm * 1.6, layer: 'title');
     y -= textHeightMm * 2.4;
     doc.text('INDEX', x: 0, y: y, heightMm: textHeightMm, layer: 'title');
-    y -= textHeightMm * 2.0;
+    y -= textHeightMm * 1.6;
+    // A rule above the index and one under it: the block is a table, and the
+    // rule under it is also the room the view's label needs - a label set on the
+    // last row reads as a row.
+    doc.line(0, y, 12000, y, layer: 'title');
+    y -= rowMm;
     for (final p in plates) {
       doc.text(
         '${p.number}   ${p.titleAr}   ·   ${p.title}   '
@@ -190,6 +195,7 @@ class SheetRegister {
       );
       y -= rowMm;
     }
+    doc.line(0, y, 12000, y, layer: 'title');
     return doc;
   }
 }
