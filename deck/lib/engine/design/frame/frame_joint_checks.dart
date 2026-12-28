@@ -16,6 +16,7 @@
 
 import '../seismic/seismic_engine.dart';
 import 'seismic_frame_geometry.dart';
+import '../../../l10n/l10n.dart';
 
 /// What became of one comparison.
 enum FrameJointCheckState {
@@ -64,9 +65,18 @@ class FrameJointCheck {
   final String? textEn;
   final String? noteEn;
 
-  String textIn({required bool arabic}) => arabic ? text : (textEn ?? text);
+  /// The sentence in the page's language.
+  ///
+  /// [text] is the dictionary's English key, not an Arabic sentence: the
+  /// Arabic lives in lib/l10n.dart with every other word the page shows, so the
+  /// engine carries none and the page reads the language it is drawn in. The
+  /// class kept its two fields - [textEn] is still here for a caller that has
+  /// its own English - but the Arabic is no longer stored in this file.
+  String textIn({required bool arabic}) =>
+      arabic ? tr(text) : (textEn ?? text);
 
-  String noteIn({required bool arabic}) => arabic ? note : (noteEn ?? note);
+  String noteIn({required bool arabic}) =>
+      arabic ? tr(note) : (noteEn ?? note);
 
   /// Stable key, so a test and a screen can name the same row.
   final String key;
@@ -176,11 +186,9 @@ List<FrameJointCheck> frameJointChecks({
           key: row.$1,
           item: row.$2,
           text: row.$3,
-          textEn: row.$4,
-          atMost: row.$5,
+          atMost: row.$4,
           state: FrameJointCheckState.notAsked,
           note: why,
-          noteEn: whyEn,
         ),
     ];
   }
@@ -223,7 +231,7 @@ List<FrameJointCheck> frameJointChecks({
   out.add(
     FrameJointCheck(
       key: 'a2',
-      item: 'أ · يفضل',
+      item: 'أ',
       text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن ٠٫٤٠',
       textEn:
           'The ratio of the least side to the greatest is preferably not '
@@ -403,25 +411,22 @@ List<FrameJointCheck> frameJointChecks({
 
 /// The rows in order, before any number: the keys, the letters, and the
 /// sentence in both languages.
-const List<(String, String, String, String, bool)> _rows = [
+const List<(String, String, String, bool)> _rows = [
   (
     'a1',
     'أ',
-    'أصغر بعد في قطاع العمود لا يقل عن ٣٠٠ مم',
     'The least side of the column section is not less than 300 mm',
     false,
   ),
   (
     'a2',
-    'أ · يفضل',
-    'نسبة أصغر بعد إلى أكبر بعد لا تقل عن ٠٫٤٠',
-    'The ratio of the least side to the greatest is not less than 0.40',
+    'أ',
+    'The ratio of the least side to the greatest is preferably not less than 0.40',
     false,
   ),
   (
     'b',
     'ب',
-    'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ',
     'The column depth along the beam is not less than twenty times the '
         'largest bar',
     false,
@@ -429,7 +434,6 @@ const List<(String, String, String, String, bool)> _rows = [
   (
     'c',
     'ج',
-    'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
     'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds '
         '0.04 A_g f_cu',
     false,
@@ -471,9 +475,6 @@ List<FrameJointCheck> frameElementChecks({
 
   if (grade == null) {
     const why =
-        'الإطار مش معلن إنه مقاوم للزلازل، فالبند ٦-٨-٢-١ مش موجّه له. '
-        'من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.';
-    const whyEn =
         'The frame is not declared seismic-resisting, so clause 6-8-2-1 does not '
         'apply to it: without a ductility grade there is no verdict on its '
         'geometry, and no passing by silence.';
@@ -482,14 +483,12 @@ List<FrameJointCheck> frameElementChecks({
         (
           'g1',
           'أ',
-          'المسافة بين محور الكمرة ومنتصف العمود ≤ ربع بُعد العمود',
           'The beam axis to the column centre ≤ a quarter of the column dimension',
           true,
         ),
         (
           'g2',
           'ب',
-          'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
           'The beam width ≤ the smaller of column width + beam depth, or twice the column width',
           true,
         ),
@@ -498,11 +497,9 @@ List<FrameJointCheck> frameElementChecks({
           key: row.$1,
           item: row.$2,
           text: row.$3,
-          textEn: row.$4,
-          atMost: row.$5,
+          atMost: row.$4,
           state: FrameJointCheckState.notAsked,
           note: why,
-          noteEn: whyEn,
           clause: clause,
           page: page,
         ),
@@ -526,8 +523,7 @@ List<FrameJointCheck> frameElementChecks({
     FrameJointCheck(
       key: 'g1',
       item: 'أ',
-      text: 'المسافة بين محور الكمرة ومنتصف قطاع العمود ≤ ربع بُعد العمود',
-      textEn: 'The beam axis to the centre of the column section ≤ a quarter '
+      text: 'The beam axis to the centre of the column section ≤ a quarter '
           'of the column dimension, measured perpendicular to the beam axis',
       value: beamAxisOffsetMm,
       limit: offset.limitMm,
@@ -546,8 +542,7 @@ List<FrameJointCheck> frameElementChecks({
     FrameJointCheck(
       key: 'g2',
       item: 'ب',
-      text: 'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
-      textEn: 'The beam width ≤ the smaller of (column width + beam depth) and '
+      text: 'The beam width ≤ the smaller of (column width + beam depth) and '
           'twice the column width',
       value: beamWidthMm,
       limit: width.limitMm,
@@ -616,7 +611,6 @@ List<FrameJointCheck> limitedColumnChecks({
         atMost: true,
         state: FrameJointCheckState.notAsked,
         note: why,
-        noteEn: whyEn,
         clause: clause,
         page: page,
       ),

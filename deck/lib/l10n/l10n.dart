@@ -577,6 +577,27 @@ const Map<String, String> _ar = {
       'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
+  // The frame joint's rows: the sentence each row asks, keyed by its English.
+  // FrameJointCheck holds the key and the page reads tr() of it, so the engine
+  // carries no Arabic and the class keeps its shape.
+  'The least side of the column section is not less than 300 mm':
+      'أصغر بعد في قطاع العمود لا يقل عن ٣٠٠ مم',
+  'The ratio of the least side to the greatest is preferably not less than 0.40':
+      'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن ٠٫٤٠',
+  'The column depth along the beam is not less than twenty times the largest bar':
+      'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ',
+  'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds 0.04 A_g f_cu':
+      'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
+  'The beam axis to the column centre ≤ a quarter of the column dimension':
+      'المسافة بين محور الكمرة ومنتصف العمود ≤ ربع بُعد العمود',
+  'The beam width ≤ the smaller of column width + beam depth, or twice the column width':
+      'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
+  'The beam axis to the centre of the column section ≤ a quarter of the column dimension, measured perpendicular to the beam axis':
+      'المسافة بين محور الكمرة ومنتصف قطاع العمود ≤ ربع بُعد العمود',
+  'The beam width ≤ the smaller of (column width + beam depth) and twice the column width':
+      'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
+  'The frame is not declared seismic-resisting, so clause 6-8-2-1 does not apply to it: without a ductility grade there is no verdict on its geometry, and no passing by silence.':
+      'الإطار مش معلن إنه مقاوم للزلازل، فالبند ٦-٨-٢-١ مش موجّه له. من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.',
   // The seismic gates' own lines, keyed by the English the register holds. A
   // gate is a sentence the code prints, so it is a dictionary entry like any
   // other: the register names it, and the page reads it in the reader's
