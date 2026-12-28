@@ -1,4 +1,5 @@
 import 'dxf_document.dart';
+import 'sheet_frame.dart' show SheetFrame, SheetPaper;
 
 /// The set's plates, in the order a reader reads them: the cover, the notes, the
 /// foundations and their details, then the members - plan and details together -
@@ -20,6 +21,7 @@ class PlateEntry {
     this.drawnBy,
     this.paper = '',
     this.scale = '',
+    this.composed = false,
   });
 
   /// S-00, S-03a, S-11: the number on the sheet.
@@ -41,8 +43,21 @@ class PlateEntry {
 
   /// What it prints on, and at what scale, once it has been drawn: blank while
   /// the plate is a plan rather than a sheet.
+  ///
+  /// The register is the one place these are decided. A writer that prints its
+  /// own sheet is a second place, and two places drift: S-03b stood at 1:20 here
+  /// and at 1:50 in its writer. The five writers that still print their own
+  /// sheet - S-03a, S-03b, S-09, S-10, S-11 - are marked [composed] false, and
+  /// the values below are what their own sheet says until each is composed on
+  /// the sheet this register names.
   final String paper;
   final String scale;
+
+  /// Whether the plate is composed through the sheet composer - frame, title
+  /// block, notes, one stated scale - rather than printed by a writer that lays
+  /// out its own page. Only a composed plate can be held to the register's sheet
+  /// by a test; the others are the work left.
+  final bool composed;
 }
 
 class SheetRegister {
@@ -55,6 +70,10 @@ class SheetRegister {
       titleAr: 'الغلاف والفهرس',
       state: PlateState.done,
       drawnBy: 'lib/dxf/sheet_register.dart',
+      paper: 'A1',
+      // An index is not a drawing at a ratio: the block says so and the label
+      // carries no scale.
+      scale: SheetFrame.noScale,
     ),
     PlateEntry(
       number: 'S-01',
@@ -77,6 +96,8 @@ class SheetRegister {
       titleAr: 'تفاصيل القاعدة المشتركة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/combined_footing_dxf.dart',
+      paper: 'A3',
+      scale: '1:50',
     ),
     PlateEntry(
       number: 'S-03b',
@@ -108,6 +129,8 @@ class SheetRegister {
       titleAr: 'تفاصيل الأعمدة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/column_details_dxf.dart',
+      paper: 'A2 portrait',
+      scale: '1:5',
     ),
     PlateEntry(
       number: 'S-07',
@@ -127,6 +150,8 @@ class SheetRegister {
       titleAr: 'بلان البلاطات',
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
+      paper: 'A3',
+      scale: '1:50',
     ),
     PlateEntry(
       number: 'S-10',
@@ -134,6 +159,8 @@ class SheetRegister {
       titleAr: 'بلان وقطاع السلم',
       state: PlateState.done,
       drawnBy: 'lib/dxf/stair_dxf.dart',
+      paper: 'A3',
+      scale: '1:50',
     ),
     PlateEntry(
       number: 'S-11',
@@ -141,6 +168,8 @@ class SheetRegister {
       titleAr: 'تفاصيل الحوائط',
       state: PlateState.done,
       drawnBy: 'lib/dxf/wall_dxf.dart',
+      paper: 'A3',
+      scale: '1:50',
     ),
     PlateEntry(
       number: 'S-12',
@@ -151,6 +180,8 @@ class SheetRegister {
       // partial schedule, not a done one.
       state: PlateState.partial,
       drawnBy: 'lib/dxf/bar_schedule_dxf.dart',
+      paper: 'A2 landscape',
+      scale: '1:20',
     ),
   ];
 
@@ -258,5 +289,29 @@ class SheetRegister {
     // row above it, and a man counting rows matches it to the wrong plate.
     doc.line(markX - 500, tableTop, markX - 500, y, layer: 'title');
     return doc;
+  }
+
+  /// The sheet a plate prints on, read from the register's own word for it.
+  ///
+  /// The register is the one place a plate's paper and scale are decided: a
+  /// writer that prints its own sheet is a second place, and two places drift -
+  /// S-03b stood at 1:20 in the register and 1:50 in its writer. A caller that
+  /// composes a plate asks here.
+  static SheetPaper? sheetPaperOf(String number) {
+    final p = byNumber(number);
+    if (p == null) return null;
+    return switch (p.paper.trim().toLowerCase()) {
+      'a1' => SheetPaper.a1,
+      'a1 landscape' => SheetPaper.a1,
+      'a1 portrait' => SheetPaper.a1Portrait,
+      'a2' => SheetPaper.a2,
+      'a2 landscape' => SheetPaper.a2,
+      'a2 portrait' => SheetPaper.a2Portrait,
+      'a3' => SheetPaper.a3,
+      'a3 landscape' => SheetPaper.a3,
+      'a3 portrait' => SheetPaper.a3Portrait,
+      'a4' => SheetPaper.a4,
+      _ => null,
+    };
   }
 }

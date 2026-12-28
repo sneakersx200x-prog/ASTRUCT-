@@ -4784,6 +4784,7 @@ const Map<String, String> _ar = {
   'Date': 'التاريخ',
   'NOTES': 'ملاحظات',
   'BAR SCHEDULE': 'جدول حديد التسليح',
+  'GENERAL BAR SCHEDULE': 'جدول تسليح عام',
   'WALL DETAILS': 'تفاصيل الحوائط',
   'STAIR DETAILS': 'تفاصيل السلم',
   'COMBINED FOOTING': 'قاعدة مشتركة',

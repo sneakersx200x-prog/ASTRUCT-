@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/dxf/bar_schedule_dxf.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -69,7 +70,10 @@ void main() {
       'كل الأطوال بالمليمترات. الأقطار بالمليمتر.',
       'صفوف الكمرات لسه مش متولّدة: نتايج تصميم الكمرات مش في الحساب.',
     ];
-    final paper = SheetComposer.paperFor(view, notes: notes);
+    // The sheet is the register's, not the one this test would pick: the
+    // register is the one place a plate's paper and scale are decided.
+    final entry = SheetRegister.byNumber('S-12')!;
+    final paper = SheetRegister.sheetPaperOf('S-12')!;
     SheetFrame frameFor(String scale) => SheetFrame(
           paper: paper,
           title: arTitle,
@@ -84,6 +88,9 @@ void main() {
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
     expect(chosen, isNotNull);
+    expect(chosen!.label, entry.scale,
+        reason: 'the plate prints at ${chosen.label} and the register says '
+            '${entry.scale}');
     final composer = SheetComposer(frame: frameFor(chosen!.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
