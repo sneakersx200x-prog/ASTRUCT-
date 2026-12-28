@@ -374,4 +374,60 @@ void main() {
       expect(empty.missing, isNotNull);
     });
   });
+  tieAxialTests();
+}
+
+void tieAxialTests() {
+  test('no lateral analysis, no axial: null and said so', () {
+    final d = designTieBeams(_sheetFootings(), config: _sheetConfig);
+    expect(d.runs, isNotEmpty);
+    for (final r in d.runs) {
+      expect(r.axialKN, isNull,
+          reason: '${r.id} carries an axial with nothing solved');
+      expect(r.axialCase, isNull);
+      expect(
+        r.notes.any((n) => n.contains('the seismic axial force is not computed')),
+        isTrue,
+        reason: '${r.id} is silent about the force it does not have',
+      );
+    }
+  });
+
+  test('the axial is the larger base reaction at the ends, with its case', () {
+    final points = _sheetFootings();
+    final reactions = <String, TieBaseReaction>{
+      // F1 and F2 are one run along y; F1 is the smaller end, F2 the larger.
+      'F1': const TieBaseReaction(horizontalKN: 41.5, caseName: 'seismic x'),
+      'F2': const TieBaseReaction(horizontalKN: 118.25, caseName: 'seismic y'),
+    };
+    final d = designTieBeams(
+      points,
+      config: _sheetConfig,
+      baseReactions: reactions,
+    );
+    final TieBeamRun run = d.runs.firstWhere(
+      (r) => r.fromColumn == 'F1' && r.toColumn == 'F2',
+    );
+    expect(run.axialKN, closeTo(118.25, 1e-9));
+    expect(run.axialCase, 'seismic y',
+        reason: 'the case did not travel with the number');
+    expect(
+      run.notes.any((n) => n.contains('118.3 kN') && n.contains('seismic y')),
+      isTrue,
+      reason: 'the note does not print the axial with its case: ${run.notes}',
+    );
+    expect(
+      run.notes.any((n) => n.contains('not a member force')),
+      isTrue,
+      reason: 'the note does not say where the number came from',
+    );
+    // The design is not on it yet, so the steel is what it was: the axial is a
+    // printed assumption until 6-11-3-3 is read.
+    final plain = designTieBeams(points, config: _sheetConfig);
+    final TieBeamRun plainRun = plain.runs.firstWhere(
+      (r) => r.fromColumn == 'F1' && r.toColumn == 'F2',
+    );
+    expect(run.steelKg, plainRun.steelKg);
+    expect(run.barCount, plainRun.barCount);
+  });
 }

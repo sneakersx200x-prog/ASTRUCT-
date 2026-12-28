@@ -172,6 +172,27 @@ class TieBeamPoint {
   final double footingLengthM;
 }
 
+/// The horizontal force one footing hands the ties that meet it, and the case
+/// it came from.
+///
+/// It is the base reaction of the lateral analysis, read off `FootingLateralKN`,
+/// and it is NOT a member force: no tie beam stands in the frame, so the frame
+/// never solved one. The tie's axial is taken from this reaction as a
+/// conservative assumption, and every surface that prints it says so with the
+/// case's own name.
+class TieBaseReaction {
+  const TieBaseReaction({required this.horizontalKN, required this.caseName});
+
+  /// The resultant of the two horizontal reaction components, kN. The resultant
+  /// and not one component: the direction a tie resists is the run's own, and
+  /// picking a component here would be a claim about the frame's axes that this
+  /// engine has not established.
+  final double horizontalKN;
+
+  /// The lateral case this reaction belongs to, so a reader can find it.
+  final String caseName;
+}
+
 /// One tie: two footings, and what the design made of the run between them.
 class TieBeamRun {
   const TieBeamRun({
@@ -185,6 +206,8 @@ class TieBeamRun {
     required this.depthMm,
     required this.momentKNm,
     required this.shearKN,
+    this.axialKN,
+    this.axialCase,
     required this.asFlexureMm2,
     required this.asMinMm2,
     required this.asPerFaceMm2,
@@ -217,6 +240,19 @@ class TieBeamRun {
 
   final double momentKNm;
   final double shearKN;
+
+  /// The axial tension this tie is assumed to carry, kN, and the lateral case
+  /// it was read from.
+  ///
+  /// Null when no lateral analysis reached this run. It is not the frame's
+  /// member force - the tie is not in the frame - it is the horizontal base
+  /// reaction at the run's two ends, the larger of them, and the design does
+  /// not use it yet: T_ult needs cl. 6-11-3-3, printed p.6-108, which has not
+  /// been read. Until then the steel stays on the minimum and on flexure, and
+  /// this number is printed with its source so nobody reads it as a solved
+  /// member.
+  final double? axialKN;
+  final String? axialCase;
 
   final double asFlexureMm2;
   final double asMinMm2;
@@ -282,6 +318,7 @@ class TieBeamDesign {
 TieBeamDesign designTieBeams(
   List<TieBeamPoint> points, {
   TieBeamConfig config = const TieBeamConfig(),
+  Map<String, TieBaseReaction> baseReactions = const <String, TieBaseReaction>{},
 }) {
   if (!config.enabled) {
     return TieBeamDesign(
@@ -321,7 +358,19 @@ TieBeamDesign designTieBeams(
       return;
     }
     n++;
-    runs.add(_designRun('T$n', a.column, b.column, axis, clear, centre, config));
+    runs.add(
+      _designRun(
+        'T$n',
+        a.column,
+        b.column,
+        axis,
+        clear,
+        centre,
+        config,
+        fromReaction: baseReactions[a.column],
+        toReaction: baseReactions[b.column],
+      ),
+    );
   }
 
   final byKey = <String, TieBeamPoint>{
@@ -349,8 +398,10 @@ TieBeamRun _designRun(
   String axis,
   double clearM,
   double centreM,
-  TieBeamConfig c,
-) {
+  TieBeamConfig c, {
+  TieBaseReaction? fromReaction,
+  TieBaseReaction? toReaction,
+}) {
   final b = c.widthMm;
   final h = c.depthMm;
   final d = c.dMm;
@@ -361,6 +412,20 @@ TieBeamRun _designRun(
   final w = c.concreteUnitWeightKNM3 * (b / 1000) * (h / 1000);
   final m = w * clearM * clearM / 8;
   final v = w * clearM / 2;
+
+  // The tie's axial: the larger horizontal base reaction at its two ends, with
+  // that reaction's case. A conservative assumption, named as one - no tie
+  // member stands in the frame, so nothing solved this force.
+  TieBaseReaction? worstReaction = fromReaction;
+  String? worstColumn = from;
+  if (toReaction != null &&
+      (worstReaction == null ||
+          toReaction.horizontalKN.abs() > worstReaction.horizontalKN.abs())) {
+    worstReaction = toReaction;
+    worstColumn = to;
+  }
+  final double? axial = worstReaction?.horizontalKN.abs();
+  final String? axialCase = worstReaction?.caseName;
 
   final disc = d * d - 2 * m * 1000000 / (c.fcd * b);
   final asFlex = m <= 0
@@ -407,8 +472,15 @@ TieBeamRun _designRun(
       'the section governs: the moment needs '
           '${asFlex.toStringAsFixed(0)} mm2 a face, the minimum of '
           'cl 6-7-1 item 2 (p.6-69) needs ${asMin.toStringAsFixed(0)}',
-    'its own weight only: the soil above the tie and the seismic axial force '
-        'are not in this number',
+    'its own weight only: the soil above the tie is not in this number',
+    if (axial == null)
+      'the seismic axial force is not computed: no lateral analysis reached '
+          'this run, and the steel stays on the minimum and on flexure'
+    else
+      'axial ${axial.toStringAsFixed(1)} kN, from the horizontal base reaction '
+          'at $worstColumn in case "$axialCase" - not a member force: no tie '
+          'stands in the frame analysis. Not designed on it yet: T_ult needs '
+          'cl 6-11-3-3 (p.6-108), which is not read',
   ];
 
   return TieBeamRun(
@@ -422,6 +494,8 @@ TieBeamRun _designRun(
     depthMm: h,
     momentKNm: m,
     shearKN: v,
+    axialKN: axial,
+    axialCase: axialCase,
     asFlexureMm2: asFlex,
     asMinMm2: asMin,
     asPerFaceMm2: asPerFace,
@@ -500,9 +574,14 @@ TieBeamDesign tieBeamsForModel(
   BuildingModel model,
   FootingsDesign footings, {
   TieBeamConfig config = const TieBeamConfig(),
+  Map<String, TieBaseReaction> baseReactions = const <String, TieBaseReaction>{},
 }) {
   final p = tieBeamPoints(model, footings);
-  final design = designTieBeams(p.points, config: config);
+  final design = designTieBeams(
+    p.points,
+    config: config,
+    baseReactions: baseReactions,
+  );
   if (p.refused.isEmpty) return design;
   return TieBeamDesign(
     config: design.config,
