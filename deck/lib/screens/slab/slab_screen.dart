@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/slab/slab_engine.dart';
+import '../../engine/design/slab/slab_self_weight.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -353,6 +354,18 @@ class _SlabScreenState extends State<SlabScreen> {
           ),
         ),
         const SizedBox(height: 18),
+        // The floor's own weight, from the engine that knows the two floors it
+        // can weigh. The page supplies the thickness the project holds and the
+        // concrete's unit weight from the loads module - one home each - and
+        // prints the engine's own arithmetic beside the number, so the figure
+        // can be checked rather than believed.
+        SectionCard(
+          title: tr('The slab\'s own weight'),
+          subtitle: tr('what a square metre of this floor weighs before anything '
+              'is put on it'),
+          child: _selfWeight(context, t),
+        ),
+        const SizedBox(height: 18),
         SectionCard(
           title: tr('Results'),
           subtitle: inputs == null
@@ -451,4 +464,72 @@ class _SlabScreenState extends State<SlabScreen> {
         return t.rose;
     }
   }
+  /// One square metre of this floor, weighed by the engine. Nothing is computed
+  /// here: the thickness is the project's, the concrete's unit weight is the
+  /// loads module's, and the engine returns the figure or the names of what it
+  /// is missing.
+  Widget _selfWeight(BuildContext context, AppTokens t) {
+    final double? thicknessMm = _read('thickness');
+    final double? gConc = _project?.maybeNumber('loads', 'gConc');
+    if (thicknessMm == null || gConc == null) {
+      final List<String> waiting = <String>[
+        if (thicknessMm == null) tr('Slab thickness'),
+        if (gConc == null) tr('Concrete unit weight'),
+      ];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(tr('the weight is not computed until these are entered'),
+              style: ts(context, size: 12, color: t.muted)),
+          const SizedBox(height: 6),
+          for (final String w in waiting)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text('· $w', style: ts(context, size: 12, color: t.amber)),
+            ),
+        ],
+      );
+    }
+    final SlabSelfWeight w = slabSelfWeight(
+      SlabSelfInputs(
+        kind: SlabKind.solid,
+        thicknessM: thicknessMm / 1000,
+        concreteKnm3: gConc,
+      ),
+    );
+    final double? knm2 = w.knm2;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(tr('The slab\'s own weight'),
+                  style: ts(context, size: 12.5)),
+            ),
+            Text(
+              knm2 == null
+                  ? tr('not computed')
+                  : '${knm2.toStringAsFixed(2)} kN/m2',
+              style: ts(
+                context,
+                size: 14,
+                weight: FontWeight.w600,
+                color: knm2 == null ? t.muted : t.text,
+                tnum: true,
+              ),
+            ),
+          ],
+        ),
+        if (w.working.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 4),
+          Text(w.working, style: ts(context, size: 11, color: t.faint)),
+        ],
+        const SizedBox(height: 4),
+        Text(tr('the floor is weighed as a solid slab'),
+            style: ts(context, size: 11, color: t.faint)),
+      ],
+    );
+  }
+
 }
