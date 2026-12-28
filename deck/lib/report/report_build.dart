@@ -87,29 +87,29 @@ class ReportBuild {
         date: date,
       ).page(f);
 
-  /// The seismic sheet, from the engine's own report.
-  static Future<Uint8List> seismicSheet({
+  /// The seismic sheet's pages, for the set that composes the document.
+  ///
+  /// There was a second builder here that returned a whole PDF of this one
+  /// sheet, and nothing in lib called it: the set is the only entry point that
+  /// turns a project into a document, so a standalone builder was a copy of the
+  /// same sheet waiting to disagree with it. The sheet is constructed here and
+  /// nowhere else; the set asks for its pages.
+  static List<pw.Page> seismicSheetPages({
     required String lang,
     required Project project,
     required SeismicReport report,
+    required ReportFonts f,
     String? member,
     String revision = 'A',
     bool isDemo = false,
     DateTime? date,
-    bool compress = true,
-  }) async {
-    final f = await ReportFonts.load();
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
     // The sheet's own name is a key in the dictionary, not a literal that
     // happens to be English: the guard on sheet labels counts a bare string.
     final String name = member ?? docTr(lang, 'Seismic design sheet');
-    final doc = pw.Document(
-      compress: compress,
-      title: '$name — ${project.name}',
-      author: kAppName,
-      creator: kAppName,
-      producer: kAppName,
-    );
-    final sheet = SeismicSheet(
+    return SeismicSheet(
       lang: lang,
       project: project,
       report: report,
@@ -117,10 +117,8 @@ class ReportBuild {
       revision: revision,
       isDemo: isDemo,
       date: date,
-    );
-    for (final pw.Page p in sheet.pages(f)) {
-      doc.addPage(p);
-    }
-    return doc.save();
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+    ).pages(f);
   }
 }

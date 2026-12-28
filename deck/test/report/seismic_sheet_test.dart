@@ -17,6 +17,8 @@ import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/seismic_rows.dart';
 import 'package:astruct/report/arabic_shape.dart';
 import 'package:astruct/report/report_build.dart';
+import 'package:astruct/report/report_fonts.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../support/out.dart';
 
@@ -42,6 +44,35 @@ const SeismicInput _stated = SeismicInput(
   requiredSlidingFactor: 1.5,
 );
 
+/// The sheet as a file, from the one builder that makes it.
+///
+/// `ReportBuild` builds the pages and the set composes them; a test that wants
+/// bytes composes them here, the same way `ReportSet` does, so the sheet is
+/// constructed in exactly one place in lib.
+Future<Uint8List> _sheetBytes({
+  required String lang,
+  required Project project,
+  required SeismicReport report,
+  DateTime? date,
+  bool compress = true,
+}) async {
+  final ReportFonts f = await ReportFonts.load();
+  final pw.Document doc = pw.Document(
+    compress: compress,
+    title: '${docTr(lang, 'Seismic design sheet')} — ${project.name}',
+  );
+  for (final pw.Page page in ReportBuild.seismicSheetPages(
+    lang: lang,
+    project: project,
+    report: report,
+    f: f,
+    date: date,
+  )) {
+    doc.addPage(page);
+  }
+  return doc.save();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -49,7 +80,7 @@ void main() {
   final SeismicReport report = SeismicActions.run(_stated);
 
   test('the sheet is a one-page A4 PDF with its faces inside it', () async {
-    final bytes = await ReportBuild.seismicSheet(
+    final bytes = await _sheetBytes(
       lang: 'en',
       project: project,
       report: report,
@@ -104,7 +135,7 @@ void main() {
       reason: 'an unstated run must print what it could not compute',
     );
 
-    final bytes = await ReportBuild.seismicSheet(
+    final bytes = await _sheetBytes(
       lang: 'en',
       project: project,
       report: report,
@@ -127,8 +158,40 @@ void main() {
     expect(words, contains('p.'));
   });
 
+  // The numbers the sheet prints, pinned.
+  //
+  // The two tests above hold the sheet to the engine: whatever the engine says
+  // today is what has to come out of the file. That is a wire, not a golden - a
+  // changed engine number moves both sides together and the test stays green,
+  // which is exactly how a factor changes without anyone noticing. This one
+  // pins the numbers themselves: the first run writes the baseline and fails,
+  // the file is reviewed and committed, and from then on a moved number is a
+  // red with the old and the new side by side.
+  test('the sheet\'s numbers are pinned against a baseline', () {
+    final StringBuffer now = StringBuffer();
+    for (final SeismicRow r in seismicRows(report)) {
+      if (!r.isNumber) continue;
+      now.writeln('${r.label} = ${r.value}');
+    }
+    final File baseline = File('test/report/seismic_sheet_baseline.txt');
+    if (!baseline.existsSync()) {
+      baseline.writeAsStringSync(now.toString());
+      fail(
+        'The seismic baseline was written to ${baseline.path}.\n'
+        'Review the numbers in it - the two factors among them - and commit the '
+        'file. This test is what fails when the engine changes a number the '
+        'sheet prints.',
+      );
+    }
+    expect(
+      now.toString(),
+      baseline.readAsStringSync(),
+      reason: 'a number the sheet prints has moved',
+    );
+  });
+
   test('the Arabic sheet is Arabic, not the English page relabelled', () async {
-    final bytes = await ReportBuild.seismicSheet(
+    final bytes = await _sheetBytes(
       lang: 'ar',
       project: project,
       report: report,
@@ -182,7 +245,7 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
 
     Future<String> words(String lang) async {
-      final bytes = await ReportBuild.seismicSheet(
+      final bytes = await _sheetBytes(
         lang: lang,
         project: project,
         report: gapReport,
