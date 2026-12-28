@@ -993,7 +993,7 @@
 6-2-5
 6-4-1
 6-10-6
-2-4-4-3-2-3
+# REMOVED 2026-12-28: 2-4-4-3-2-3 - no code cites it (neither the Latin nor the Arabic spelling), and citation-classes.tsv classes it other/page, not clause. A list of "clauses the app cites and nobody read" does not hold a number nothing cites.
 
 # not a clause - a number the text prints in clause shape that names a page, a
 #   table, an equation or a figure. The checker reports every site that cites
@@ -1572,8 +1572,8 @@
 6-6-2-4
 6-7-3-1
 6-7-3-2
-6-16
-6-62
+# REMOVED 2026-12-28: 6-16 - no code cites it (neither the Latin nor the Arabic spelling), and citation-classes.tsv classes it other/page, not clause. A list of "clauses the app cites and nobody read" does not hold a number nothing cites.
+# REMOVED 2026-12-28: 6-62 - no code cites it (neither the Latin nor the Arabic spelling), and citation-classes.tsv classes it other/page, not clause. A list of "clauses the app cites and nobody read" does not hold a number nothing cites.
 
 # verified - read on printed p.4-5 (PDF 85) in the 2025 copy, 2026-12-25: the
 #   page prints «4-2-1-2-4-ب- القطاعات ذات التسليح التوازني Balanced Section»
