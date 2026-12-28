@@ -19,6 +19,7 @@ import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/pile_cap_screen.dart';
+import '../screens/quantities/quantities_screen.dart';
 import '../screens/plan_editor_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/slab/slab_screen.dart';
@@ -34,4 +35,5 @@ const Map<String, Widget> kRoutedPages = <String, Widget>{
   'columns': ColumnsScreen(),
   'pile_cap': PileCapScreen(),
   'plan': PlanEditorScreen(),
+  'takeoff': QuantitiesScreen(),
 };
