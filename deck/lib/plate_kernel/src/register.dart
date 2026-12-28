@@ -101,30 +101,23 @@ class PlateRegister {
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
-      // The pads design (12 on the reference building) and the schedule is
-      // drawn (S-03a-c), but the detail sheet does not compose yet: its two
-      // views are refused on every size and the composer places nothing. Until
-      // that is settled the detail is not in the set, and the schedule says on
-      // its own sheet which plate it belongs to.
-      state: PlateState.todo,
+      // The pads design (12 on the reference building). The detail refused on
+      // every paper until the bridge was fixed: the design states a pad in
+      // metres and the plate draws millimetres, so a 2 m pad was drawn 2 mm and
+      // its smallest word printed at 0.25 mm. Read in millimetres it composes.
+      state: PlateState.built,
       measuredPaper: 'A3',
-      measuredScale: '1:50',
-    ),
-    PlateEntry(
-      number: 'S-03a-b',
-      title: 'Footing details - second size',
-      titleAr: 'تفاصيل القواعد - مقاس تانٍ',
-      state: PlateState.todo,
+      measuredScale: '1:20',
     ),
     PlateEntry(
       number: 'S-03a-c',
       title: 'Footing schedule - follows S-03a',
       titleAr: 'جدول القواعد - تابع لـS-03a',
-      // The schedule composes (A4, not to scale, 28 per cent), but it belongs
-      // to a detail sheet that does not: a schedule pointing at a sheet the set
-      // does not contain is worse than a schedule the set does not contain.
-      // Both come in together, or neither.
-      state: PlateState.todo,
+      // The schedule composes (A4, not to scale, 28 per cent) and the detail it
+      // belongs to composes too, so the pair come in together.
+      state: PlateState.built,
+      measuredPaper: 'MEASURE',
+      measuredScale: 'NOT TO SCALE',
     ),
     PlateEntry(
       number: 'S-03b',

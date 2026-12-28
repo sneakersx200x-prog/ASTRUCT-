@@ -646,11 +646,7 @@ class PlateBridge {
             'per size with a letter, and there are 26 of them',
       ]);
     }
-    final List<String> numbers = <String>[
-      for (int i = 0; i < sizes.length; i++)
-        i == 0 ? sheetNo : '$sheetNo-${String.fromCharCode(0x61 + i)}',
-    ];
-    for (final String number in numbers) {
+    for (final String number in <String>[sheetNo]) {
       final String? refusal = PlateRegister.refusalFor(number);
       if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
     }
@@ -682,8 +678,7 @@ class PlateBridge {
     //
     // The schedule takes the letter after the sizes, and its title says which
     // plate it belongs to, so a reader opening the set finds the two together.
-    final String scheduleNumber =
-        '$sheetNo-${String.fromCharCode(0x61 + sizes.length)}';
+    final String scheduleNumber = '$sheetNo-c';
     final String? scheduleRefusal = PlateRegister.refusalFor(scheduleNumber);
     if (scheduleRefusal != null) {
       return BridgeResult(refusals: <String>[scheduleRefusal]);
@@ -691,29 +686,28 @@ class PlateBridge {
 
     return BridgeResult(
       plates: <BridgePlate>[
-        for (int i = 0; i < sizes.length; i++)
-          BridgePlate(
-            viewsAt: (d) => <PlateView>[
-              for (final PlateView v in FootingPlate(
-                      input: bySize[sizes[i]]!.first,
-                      scaleDenominator: d)
-                  .views())
+        BridgePlate(
+          viewsAt: (d) => <PlateView>[
+            for (final String size in sizes)
+              for (final PlateView v
+                  in FootingPlate(input: bySize[size]!.first, scaleDenominator: d)
+                      .views())
                 v.withScaleLimits(min: 20, max: 20),
-            ],
-            block: TitleBlock(
-              project: '',
-              title: 'FOOTING ${sizes[i]} - PLAN AND SECTION',
-              sheetNo: numbers[i],
-              revision: revision,
-              language: language,
-            ),
-            notes: <String>[
-              _allDimensions(language),
-              language == PlateLanguage.arabic
-                  ? 'الجدول على $scheduleNumber.'
-                  : 'The schedule is on $scheduleNumber.',
-            ],
+          ],
+          block: TitleBlock(
+            project: '',
+            title: 'FOOTING DETAILS - ${sizes.join(", ")}',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
           ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'الجدول على $scheduleNumber.'
+                : 'The schedule is on $scheduleNumber.',
+          ],
+        ),
         BridgePlate(
           viewsAt: (d) {
             final PlateView t = ScheduleTable(
