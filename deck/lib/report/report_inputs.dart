@@ -53,6 +53,27 @@ class ReportInputs {
   ];
 
   static ReportInputs of(Project project) {
+    final _SlabRead slab = _slabFromProject(project);
+    return ReportInputs(
+      slab: slab.inputs,
+      panel: slab.panel,
+      absent: <String, String>{if (slab.why != null) 'slab': slab.why!},
+    );
+  }
+
+  /// The slab, read in one place.
+  ///
+  /// This is the only code in the report that knows the slab's keys, and it is
+  /// where `slabFromProject(project)` from
+  /// `lib/engine/design/slab/slab_project_inputs.dart` goes the day it lands:
+  /// the engine owns the reading of its own inputs and the refusals that go
+  /// with it - a cleared field is absent and not zero, a continuity that is not
+  /// 0/1/2 is refused, a span the project does not hold is named and not
+  /// invented - and the report must not be a second reader of the same keys
+  /// with a second set of refusals. When that function exists this body becomes
+  /// `return _SlabRead.from(slabFromProject(project));` and nothing else here
+  /// changes.
+  static _SlabRead _slabFromProject(Project project) {
     final Map<String, String> absent = <String, String>{};
     final List<String> missing = <String>[
       for (final String k in <String>[...slabFieldKeys, ...slabPanelKeys])
@@ -65,7 +86,7 @@ class ReportInputs {
       if (project.modules[slabModule]?.isNotEmpty ?? false) {
         absent['slab'] = 'the slab screen does not save ${missing.join(', ')}';
       }
-      return ReportInputs(absent: absent);
+      return _SlabRead(why: absent['slab']);
     }
     final SlabInputs inputs = SlabInputs(
       fcu: project.maybeNumber(slabModule, 'fcu')!,
@@ -85,6 +106,15 @@ class ReportInputs {
       barDiameter: inputs.barDiameter,
       continuity: project.maybeNumber(slabModule, 'continuity')!.round(),
     );
-    return ReportInputs(slab: inputs, panel: panel, absent: absent);
+    return _SlabRead(inputs: inputs, panel: panel);
   }
+}
+
+/// What the slab reader found: the inputs and the panel they design, or why it
+/// could not read them.
+class _SlabRead {
+  const _SlabRead({this.inputs, this.panel, this.why});
+  final SlabInputs? inputs;
+  final PanelResult? panel;
+  final String? why;
 }
