@@ -37,6 +37,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../foundation/element_bars_cards.dart';
 
 /// Which question the page is answering.
 enum _Mode { engine, section }
@@ -290,6 +291,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
         const SizedBox(height: 14),
         ...body,
+        const SizedBox(height: 14),
+        ColumnBarsCard(design: design),
       ],
     );
   }

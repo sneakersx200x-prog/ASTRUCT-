@@ -27,6 +27,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
 import 'footing_placement_card.dart';
 import 'foundation_extras.dart';
+import 'element_bars_cards.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
@@ -256,6 +257,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
         const FencePadCard(),
         const SizedBox(height: 18),
         FootingPlacementCard(model: context.app.model, design: pads),
+        const SizedBox(height: 18),
+        FootingBarsCard(config: config, design: pads),
       ],
     );
   }
