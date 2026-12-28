@@ -17,6 +17,8 @@
 import '../design/misc/frame3_for_model.dart';
 import '../design/seismic/seismic_engine.dart';
 import '../input/project/project.dart';
+import '../input/project/seismic_inputs.dart';
+import '../input/project/seismic_project.dart';
 import 'seismic_base_shear.dart';
 
 /// The cases, and one line per module that could not supply one.
@@ -47,6 +49,11 @@ class LateralCases {
 LateralCases lateralCasesOf(Project project) {
   final List<LateralCase> cases = <LateralCase>[];
   final List<String> notes = <String>[];
+  // The clause's own switch, read from the project's seismic input.
+  final bool separateModels = decodeSeismicInput(
+        project.value<String>(kSeismicModule, kSeismicInputKey),
+      )?.separateModels ??
+      false;
 
   final SeismicReport? report = seismicReportOf(project);
   if (report == null) {
@@ -76,15 +83,30 @@ LateralCases lateralCasesOf(Project project) {
         notes.add('الزلازل: اللامركزية e_ai مش مدخلة في كل دور، فالقص الالتوائي '
             'مش محمول في الحالة.');
       }
+      // 8-7-3-2-4 p.138-139: the additional torsion's coefficient is 0.60, and
+      // 1.20 when the analysis is two separate plane models - the clause's own
+      // item, and it is read from the project rather than chosen here.
+      final double k = separateModels ? 1.20 : 0.60;
+      // Both signs of the eccentricity, as the clause writes it: the design
+      // takes the worse of the two on each element, which is what makes the
+      // amplification land on every side of the plan and not only on one.
       for (final String axis in const <String>['x', 'y']) {
-        cases.add(LateralCase(
-          name: 'seismic $axis',
-          axis: axis,
-          storeyForcesKN: <double>[
-            for (final SeismicStoreyForce f in forces) f.forceKN,
-          ],
-          storeyTorsionKNm: torsion,
-        ));
+        for (final int sign in const <int>[1, -1]) {
+          cases.add(LateralCase(
+            name: 'seismic $axis${sign < 0 ? " (e negative)" : ""}',
+            axis: axis,
+            storeyForcesKN: <double>[
+              for (final SeismicStoreyForce f in forces) f.forceKN,
+            ],
+            storeyTorsionKNm: torsion,
+            torsionAmplification: k,
+            torsionSign: sign,
+          ));
+        }
+      }
+      if (separateModels) {
+        notes.add('الزلازل: التحليل بموديلين مستويين، فمعامل الالتواء الإضافي '
+            '1.20 مش 0.60 (8-7-3-2-4 ص.138-139).');
       }
       notes.add('الزلازل: ${forces.length} دور، قاعدة قص '
           '${v!.designBaseShearKN.toStringAsFixed(1)} kN من تشغيل الزلازل نفسه '

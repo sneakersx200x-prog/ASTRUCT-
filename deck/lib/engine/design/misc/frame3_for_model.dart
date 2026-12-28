@@ -513,7 +513,30 @@ class LateralCase {
     required this.axis,
     required this.storeyForcesKN,
     this.storeyTorsionKNm = const [],
+    this.torsionAmplification = 0.6,
+    this.torsionSign = 1,
   }) : assert(axis == 'x' || axis == 'y', "axis is 'x' or 'y'");
+
+  /// The coefficient of the additional torsion of clause 8-7-3-2-4, p.138-139:
+  /// an element at a distance x from the building's centre, with L_e the
+  /// distance between the outermost resisting elements, takes
+  ///
+  ///   delta = 1.0 + k [x / L_e]
+  ///
+  /// with k = 0.60, and **k = 1.20 when the analysis is two separate plane
+  /// models** - the clause's own item, and the reason the same building can
+  /// read 1.6 at its edge in one build and 2.2 in another. The amplification is
+  /// applied with both signs, so the pair's moment grows and its net force
+  /// stays the storey's force.
+  final double torsionAmplification;
+
+  /// Which side of the plan the additional torsion's eccentricity is on: +1 or
+  /// -1. The clause writes the amplification with both signs because the
+  /// eccentricity can be on either side, and the design takes the worse of the
+  /// two - so both cases are solved and the envelope keeps the larger force on
+  /// each element. One case alone would hand the near side 1 - k x/L_e, which
+  /// is a column designed for less than the earthquake puts on it.
+  final int torsionSign;
 
   /// The name the envelope prints beside the moment it governs.
   final String name;
@@ -645,6 +668,19 @@ Frame3Envelope frame3Envelope(
       ];
       if (present.isEmpty) continue;
       final share = c.storeyForcesKN[s] / present.length;
+      // The additional torsion of 8-7-3-2-4: every element's share is scaled by
+      // its distance from the building's centre across the push, and the pair
+      // of signs keeps the storey's total. The outermost elements are the ones
+      // the coefficient is measured between, so L_e is the extent of the
+      // columns in the cross direction.
+      final List<double> across = <double>[
+        for (final int k in present)
+          c.axis == 'x' ? model.columns[k].yM : model.columns[k].xM,
+      ];
+      final double acrossMin = across.reduce((a, b) => a < b ? a : b);
+      final double acrossMax = across.reduce((a, b) => a > b ? a : b);
+      final double acrossCentre = (acrossMin + acrossMax) / 2;
+      final double acrossSpan = acrossMax - acrossMin;
       // The torsion turns the floor about its own centre of stiffness, which
       // for a plan of equal columns is the centroid of the columns. The force
       // on each column is the rotation's share: M times its lever arm over the
@@ -742,8 +778,17 @@ Frame3Envelope frame3Envelope(
       final sumSq = arms.fold(0.0, (a, r) => a + r * r);
       for (var pos = 0; pos < present.length; pos++) {
         final n = probe.nodeOf[level][present[pos]];
-        var fx = c.axis == 'x' ? share : 0.0;
-        var fz = c.axis == 'y' ? share : 0.0;
+        // delta = 1 + k x / L_e, on the element's own side of the centre.
+        final double amplified = acrossSpan > 0
+            ? share *
+                (1 +
+                    c.torsionSign *
+                        c.torsionAmplification *
+                        (across[pos] - acrossCentre) /
+                        acrossSpan)
+            : share;
+        var fx = c.axis == 'x' ? amplified : 0.0;
+        var fz = c.axis == 'y' ? amplified : 0.0;
         if (torsion != null && torsion != 0 && sumSq > 0 && pos < arms.length) {
           // A push along x turned about the vertical gives a force along z, and
           // the other way round. The sign is the arm's own.
