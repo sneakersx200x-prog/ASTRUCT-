@@ -23,6 +23,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import 'foundation_extras.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
@@ -211,6 +212,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
               style: ts(context, size: 12.5, color: t.amber),
             ),
           ),
+        // Two foundations that are not a pad under one column of this building,
+        // each a calculation of its own with its own inputs.
+        const SizedBox(height: 18),
+        const CombinedFootingCard(),
+        const SizedBox(height: 18),
+        const FencePadCard(),
       ],
     );
   }
