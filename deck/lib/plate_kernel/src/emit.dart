@@ -1,0 +1,518 @@
+/// Flattening a composed sheet into drawing primitives in paper millimetres.
+///
+/// Everything above this file works in real millimetres and knows nothing about
+/// paper. This is the one place the scale is applied, and the one place the
+/// sheet's frame, title block and notes are drawn. The three exporters below
+/// take [Prim] lists and nothing else, so a PDF, a DXF and an SVG of one sheet
+/// are the same drawing three times rather than three drawings.
+library;
+
+import 'dart:math' as math;
+
+import 'entity.dart';
+import 'geom.dart';
+import 'layer.dart';
+import 'layout.dart';
+import 'plate_view.dart';
+import 'scale.dart';
+
+enum PrimKind { line, fill, circle, arc, text }
+
+/// One primitive on the paper.
+class Prim {
+  const Prim._({
+    required this.kind,
+    required this.layer,
+    required this.weightMm,
+    required this.lineType,
+    this.pts = const <Pt>[],
+    this.center,
+    this.radiusMm = 0,
+    this.text,
+    this.at,
+    this.heightMm = 0,
+    this.align = HAlign.left,
+    this.valign = VAlign.baseline,
+    this.rotationDeg = 0,
+    this.startDeg = 0,
+    this.sweepDeg = 0,
+  });
+
+  const Prim.line({
+    required String layer,
+    required double weightMm,
+    required LineType lineType,
+    required List<Pt> pts,
+  }) : this._(
+         kind: PrimKind.line,
+         layer: layer,
+         weightMm: weightMm,
+         lineType: lineType,
+         pts: pts,
+       );
+
+  const Prim.fill({
+    required String layer,
+    required double weightMm,
+    required List<Pt> pts,
+  }) : this._(
+         kind: PrimKind.fill,
+         layer: layer,
+         weightMm: weightMm,
+         lineType: LineType.continuous,
+         pts: pts,
+       );
+
+  const Prim.circle({
+    required String layer,
+    required double weightMm,
+    required Pt center,
+    required double radiusMm,
+    LineType lineType = LineType.continuous,
+  }) : this._(
+         kind: PrimKind.circle,
+         layer: layer,
+         weightMm: weightMm,
+         lineType: lineType,
+         center: center,
+         radiusMm: radiusMm,
+       );
+
+  const Prim.arc({
+    required String layer,
+    required double weightMm,
+    required Pt center,
+    required double radiusMm,
+    required double startDeg,
+    required double sweepDeg,
+  }) : this._(
+         kind: PrimKind.arc,
+         layer: layer,
+         weightMm: weightMm,
+         lineType: LineType.continuous,
+         center: center,
+         radiusMm: radiusMm,
+         startDeg: startDeg,
+         sweepDeg: sweepDeg,
+       );
+
+  const Prim.text({
+    required String layer,
+    required String text,
+    required Pt at,
+    required double heightMm,
+    HAlign align = HAlign.left,
+    VAlign valign = VAlign.baseline,
+    double rotationDeg = 0,
+  }) : this._(
+         kind: PrimKind.text,
+         layer: layer,
+         weightMm: LineWeight.w018,
+         lineType: LineType.continuous,
+         text: text,
+         at: at,
+         heightMm: heightMm,
+         align: align,
+         valign: valign,
+         rotationDeg: rotationDeg,
+       );
+
+  final PrimKind kind;
+  final String layer;
+  final double weightMm;
+  final LineType lineType;
+  final List<Pt> pts;
+  final Pt? center;
+  final double radiusMm;
+  final String? text;
+  final Pt? at;
+  final double heightMm;
+  final HAlign align;
+  final VAlign valign;
+  final double rotationDeg;
+  final double startDeg;
+  final double sweepDeg;
+
+  BBox get bounds {
+    switch (kind) {
+      case PrimKind.line:
+      case PrimKind.fill:
+        return BBox.fromPoints(pts);
+      case PrimKind.circle:
+      case PrimKind.arc:
+        return BBox.around(center!, radiusMm, radiusMm);
+      case PrimKind.text:
+        final t = Txt(
+          id: 'p',
+          layer: layer,
+          text: text ?? '',
+          at: at!,
+          heightMm: heightMm,
+          align: align,
+          valign: valign,
+          rotationDeg: rotationDeg,
+        );
+        return t.bounds;
+    }
+  }
+}
+
+/// Turns a [SheetLayout] into primitives.
+class Emitter {
+  const Emitter();
+
+  List<Prim> sheet(
+    SheetLayout layout, {
+    bool frame = true,
+    Map<String, int>? tally,
+  }) {
+    final out = <Prim>[];
+    if (frame) out.addAll(_frame(layout));
+    for (final placed in layout.views) {
+      out.addAll(view(placed, tally: tally));
+      out.addAll(_viewTitle(placed));
+    }
+    return out;
+  }
+
+  /// One placed view, its entities mapped to paper millimetres.
+  List<Prim> view(PlacedView placed, {Map<String, int>? tally}) {
+    final out = <Prim>[];
+    final map = placed.map;
+    final layerSet = placed.view.layerSet ?? LayerCatalog.standard;
+    double w(String layer) =>
+        layerSet.has(layer) ? layerSet[layer].weightMm : LineWeight.w025;
+    LineType lt(String layer) =>
+        layerSet.has(layer) ? layerSet[layer].lineType : LineType.continuous;
+
+    for (final e in placed.view.view.entities) {
+      final before = out.length;
+      switch (e) {
+        case Seg s:
+          out.add(Prim.line(
+            layer: s.layer,
+            weightMm: w(s.layer),
+            lineType: lt(s.layer),
+            pts: <Pt>[map.toPaper(s.a), map.toPaper(s.b)],
+          ));
+        case Poly p:
+          final pts = <Pt>[for (final q in p.points) map.toPaper(q)];
+          out.add(Prim.line(
+            layer: p.layer,
+            weightMm: w(p.layer),
+            lineType: lt(p.layer),
+            pts: p.closed ? <Pt>[...pts, pts.first] : pts,
+          ));
+        case CircleE c:
+          out.add(Prim.circle(
+            layer: c.layer,
+            weightMm: w(c.layer),
+            center: map.toPaper(c.center),
+            radiusMm: map.len(c.radiusMm),
+            lineType: lt(c.layer),
+          ));
+        case ArcE a:
+          out.add(Prim.arc(
+            layer: a.layer,
+            weightMm: w(a.layer),
+            center: map.toPaper(a.center),
+            radiusMm: map.len(a.radiusMm),
+            startDeg: a.startDeg,
+            sweepDeg: a.ccw ? a.sweepDeg : -a.sweepDeg,
+          ));
+        case SolidE s:
+          out.add(Prim.fill(
+            layer: s.layer,
+            weightMm: w(s.layer),
+            pts: <Pt>[for (final q in s.points) map.toPaper(q)],
+          ));
+        case HatchE h:
+          out.addAll(_hatch(h, map, w(h.layer)));
+        case Txt t:
+          out.add(Prim.text(
+            layer: t.layer,
+            text: t.text,
+            at: map.toPaper(t.at),
+            heightMm: map.len(t.heightMm),
+            align: t.align,
+            valign: t.valign,
+            rotationDeg: t.rotationDeg,
+          ));
+        case DimE d:
+          out.addAll(_dim(d, map, w(d.layer)));
+        case LeaderE l:
+          final pts = <Pt>[for (final q in l.points) map.toPaper(q)];
+          out.add(Prim.line(
+            layer: l.layer,
+            weightMm: w(l.layer),
+            lineType: lt(l.layer),
+            pts: pts,
+          ));
+          if (l.arrowAtFirst && pts.length >= 2) {
+            out.addAll(_arrow(pts[0], pts[0].angleDegTo(pts[1]) + 180,
+                map.len(l.points[0].dist(l.points[1])) * 0 + 2.5, l.layer));
+          }
+        case BarMarkE b:
+          final c = map.toPaper(b.center);
+          final r = map.len(b.radiusMm);
+          out.add(Prim.circle(
+            layer: b.layer,
+            weightMm: w(b.layer),
+            center: c,
+            radiusMm: r,
+          ));
+          out.add(Prim.text(
+            layer: b.layer,
+            text: b.call,
+            at: c,
+            heightMm: r * 0.95,
+            align: HAlign.center,
+            valign: VAlign.middle,
+          ));
+        case SectionCutE s:
+          out.addAll(_sectionCut(s, map, w(s.layer)));
+      }
+      if (tally != null) {
+        tally[e.id] = (tally[e.id] ?? 0) + (out.length - before);
+      }
+    }
+    return out;
+  }
+
+  List<Prim> _arrow(Pt tip, double dirDeg, double lenMm, String layer) {
+    const spread = 12.0;
+    final left = Pt.polar(tip, dirDeg + 180 - spread, lenMm);
+    final right = Pt.polar(tip, dirDeg + 180 + spread, lenMm);
+    return <Prim>[
+      Prim.fill(layer: layer, weightMm: LineWeight.w013, pts: <Pt>[tip, left, right]),
+    ];
+  }
+
+  List<Prim> _dim(DimE d, PaperMap map, double weight) {
+    final out = <Prim>[];
+    final p1 = map.toPaper(d.p1);
+    final p2 = map.toPaper(d.p2);
+    final dl = <Pt>[for (final q in d.dimensionLine) map.toPaper(q)];
+    final arrow = math.max(1.5, map.len(d.arrowMm));
+    final layer = d.layer;
+
+    if (d.dimKind == DimKind.level) {
+      out.add(Prim.line(layer: layer, weightMm: weight, lineType: LineType.continuous, pts: dl));
+      out.addAll(_arrow(dl[0], 180, arrow, layer));
+      out.addAll(_arrow(dl[1], 0, arrow, layer));
+    } else if (d.dimKind == DimKind.angular) {
+      final c = map.toPaper(d.dimLinePoint ?? d.p1);
+      final r = c.dist(dl[0]);
+      out.add(Prim.arc(
+        layer: layer,
+        weightMm: weight,
+        center: c,
+        radiusMm: r,
+        startDeg: c.angleDegTo(dl[0]),
+        sweepDeg: _shortSweep(c, dl[0], dl[1]),
+      ));
+    } else {
+      // The measured line, its two ticks, and the dimension line beyond them.
+      final dir = p1.unitTo(p2);
+      final tick = math.min(3.0, p1.dist(p2) / 4);
+      out.add(Prim.line(
+        layer: layer,
+        weightMm: weight,
+        lineType: LineType.continuous,
+        pts: <Pt>[p1 + dir.perpCcw * tick, p1 + dir.perpCw * tick],
+      ));
+      out.add(Prim.line(
+        layer: layer,
+        weightMm: weight,
+        lineType: LineType.continuous,
+        pts: <Pt>[p2 + dir.perpCcw * tick, p2 + dir.perpCw * tick],
+      ));
+      out.add(Prim.line(layer: layer, weightMm: weight, lineType: LineType.continuous, pts: dl));
+      out.addAll(_arrow(dl[0], p1.angleDegTo(p2) + 180, arrow, layer));
+      out.addAll(_arrow(dl[1], p2.angleDegTo(p1) + 180, arrow, layer));
+    }
+
+    final mid = dl[0].mid(dl[1]);
+    var angle = dl[0].angleDegTo(dl[1]);
+    if (angle > 90 && angle <= 270) angle -= 180;
+    if (angle < -90 || angle > 90) angle += 180;
+    // An angle is read across the arc, not along the chord: the number on a
+    // 30 degree corner turned 30 degrees is a number nobody can read.
+    final isAngular = d.dimKind == DimKind.angular;
+    final off = isAngular ? Pt(mid.x, mid.y + 1.2) : Pt.polar(mid, angle + 90, 1.2);
+    out.add(Prim.text(
+      layer: layer,
+      text: isAngular ? '${d.label} SLOPE' : d.label,
+      at: off,
+      heightMm: 2.5,
+      align: HAlign.center,
+      valign: VAlign.bottom,
+      rotationDeg: isAngular ? 0 : angle,
+    ));
+    return out;
+  }
+
+  double _shortSweep(Pt c, Pt a, Pt b) {
+    var d = normDeg(c.angleDegTo(b) - c.angleDegTo(a));
+    if (d > 180) d -= 360;
+    return d;
+  }
+
+  List<Prim> _sectionCut(SectionCutE s, PaperMap map, double weight) {
+    final out = <Prim>[];
+    final a = map.toPaper(s.a);
+    final b = map.toPaper(s.b);
+    final arrow = map.len(s.arrowMm);
+    final dir = a.unitTo(b);
+    out.add(Prim.line(layer: s.layer, weightMm: weight, lineType: LineType.center, pts: <Pt>[a, b]));
+    final look = s.lookRight ? dir.perpCw : dir.perpCcw;
+    for (final end in <(Pt, double)>[(a, a.angleDegTo(b) + 180), (b, b.angleDegTo(a) + 180)]) {
+      final p = end.$1;
+      out.add(Prim.line(
+        layer: s.layer,
+        weightMm: weight,
+        lineType: LineType.continuous,
+        pts: <Pt>[p, p + look * arrow * 1.4],
+      ));
+      out.addAll(_arrow(p + look * arrow * 1.4, look.angleDegTo(p), arrow * 0.7, s.layer));
+      final labelAt = p + look * arrow * 1.4 + (look * (arrow * 0.5));
+      out.add(Prim.text(
+        layer: s.layer,
+        text: s.letter,
+        at: labelAt,
+        heightMm: 3.5,
+        align: HAlign.center,
+        valign: VAlign.middle,
+      ));
+    }
+    return out;
+  }
+
+  List<Prim> _hatch(HatchE h, PaperMap map, double weight) {
+    final boundary = <Pt>[for (final q in h.boundary) map.toPaper(q)];
+    final out = <Prim>[];
+    for (final angle in <double>[h.angle, if (h.pattern.crossAngleDeg != null) h.pattern.crossAngleDeg!]) {
+      for (final seg in hatchLines(boundary, angle, h.spacing)) {
+        out.add(Prim.line(
+          layer: h.layer,
+          weightMm: weight,
+          lineType: LineType.continuous,
+          pts: <Pt>[seg.$1, seg.$2],
+        ));
+      }
+    }
+    return out;
+  }
+
+  /// The label under a view: what it is, and the scale it is drawn at.
+  List<Prim> _viewTitle(PlacedView placed) {
+    final b = placed.titleBox;
+    return <Prim>[
+      Prim.text(
+        layer: LayerCatalog.title,
+        text: placed.view.label,
+        at: Pt(b.minX, b.minY + b.h * 0.62),
+        heightMm: 3.2,
+      ),
+      Prim.text(
+        layer: LayerCatalog.text,
+        text: 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
+        at: Pt(b.minX, b.minY + b.h * 0.1),
+        heightMm: 2.5,
+      ),
+      Prim.line(
+        layer: LayerCatalog.title,
+        weightMm: LineWeight.w018,
+        lineType: LineType.continuous,
+        pts: <Pt>[Pt(b.minX, b.maxY), Pt(b.maxX, b.maxY)],
+      ),
+    ];
+  }
+
+  List<Prim> _frame(SheetLayout layout) {
+    final p = layout.paper;
+    final out = <Prim>[];
+    final f = p.frameBox;
+    final lw = LineWeight.w035;
+    out.add(Prim.line(layer: LayerCatalog.title, weightMm: lw, lineType: LineType.continuous, pts: <Pt>[f.lowerLeft, Pt(f.maxX, f.minY), f.upperRight, Pt(f.minX, f.maxY), f.lowerLeft]));
+
+    final tb = p.titleBlockBox;
+    out.add(Prim.line(layer: LayerCatalog.title, weightMm: lw, lineType: LineType.continuous, pts: <Pt>[Pt(tb.minX, tb.minY), Pt(tb.maxX, tb.minY), tb.upperRight, Pt(tb.minX, tb.maxY), Pt(tb.minX, tb.minY)]));
+
+    // Two columns of fields inside the block, and the sheet's place in the set.
+    final rows = layout.block.fields.entries.toList();
+    final rowH = tb.h / math.max(rows.length, 1);
+    for (var i = 0; i < rows.length; i++) {
+      final y = tb.maxY - rowH * (i + 0.5);
+      out.add(Prim.text(
+        layer: LayerCatalog.title,
+        text: rows[i].key,
+        at: Pt(tb.minX + 3, y),
+        heightMm: 2.2,
+        valign: VAlign.middle,
+      ));
+      out.add(Prim.text(
+        layer: LayerCatalog.title,
+        text: rows[i].value,
+        at: Pt(tb.minX + 32, y),
+        heightMm: 3.0,
+        valign: VAlign.middle,
+      ));
+    }
+    if (layout.sheetCount > 1) {
+      out.add(Prim.text(
+        layer: LayerCatalog.title,
+        text: 'SHEET ${layout.sheetNumber} OF ${layout.sheetCount}',
+        at: Pt(tb.maxX - 3, tb.minY + 3),
+        heightMm: 2.5,
+        align: HAlign.right,
+        valign: VAlign.bottom,
+      ));
+    }
+    if (layout.notes.isNotEmpty) {
+      var y = p.drawingBox.minY + 3;
+      for (final n in layout.notes.reversed) {
+        out.add(Prim.text(
+          layer: LayerCatalog.text,
+          text: n,
+          at: Pt(f.minX + 2, y),
+          heightMm: 2.5,
+          valign: VAlign.bottom,
+        ));
+        y += 4;
+      }
+    }
+    return out;
+  }
+}
+
+/// The lines of a hatch: a boundary, an angle and a spacing on the paper.
+List<(Pt, Pt)> hatchLines(List<Pt> boundary, double angleDeg, double spacingMm) {
+  if (boundary.length < 3 || spacingMm <= 0) return const <(Pt, Pt)>[];
+  final a = degToRad(-angleDeg);
+  final cos = math.cos(a), sin = math.sin(a);
+  Pt rot(Pt p) => Pt(p.x * cos - p.y * sin, p.x * sin + p.y * cos);
+
+  final poly = <Pt>[for (final p in boundary) rot(p)];
+  final box = BBox.fromPoints(poly);
+  final out = <(Pt, Pt)>[];
+  final start = (box.minY / spacingMm).floor() * spacingMm;
+  for (var y = start; y <= box.maxY; y += spacingMm) {
+    final xs = <double>[];
+    for (var i = 0; i < poly.length; i++) {
+      final p = poly[i];
+      final q = poly[(i + 1) % poly.length];
+      if ((p.y <= y && q.y > y) || (q.y <= y && p.y > y)) {
+        final t = (y - p.y) / (q.y - p.y);
+        xs.add(p.x + t * (q.x - p.x));
+      }
+    }
+    xs.sort();
+    for (var i = 0; i + 1 < xs.length; i += 2) {
+      final p0 = Pt(xs[i], y).rotated(Pt.zero, angleDeg);
+      final p1 = Pt(xs[i + 1], y).rotated(Pt.zero, angleDeg);
+      out.add((p0, p1));
+    }
+  }
+  return out;
+}
