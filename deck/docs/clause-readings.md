@@ -38,12 +38,16 @@ them as if it did. Chapter by chapter, each settled by the page named:
 
 | chapter | count | addresses | pages read |
 |---|---|---|---|
-| 2 | 15 | 2-1-1-1 · 2-1-2 · 2-1-2-ح · 2-1-3 · 2-3-2-3-1 · 2-3-2-3-2 · 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 · 2-5-3 · 2-5-3-1 · 2-5-4-1 · 2-5-6 | ص.٢-١ (PDF 29) · ص.٢-٢٣ (PDF 51) · ص.٢-٤٦ (PDF 74) |
+| chapter 2 | 15 | 2-1-1-1 · 2-1-2 · 2-1-2-ح · 2-1-3 · 2-3-2-3-1 · 2-3-2-3-2 · 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 · 2-5-3 · 2-5-3-1 · 2-5-4-1 · 2-5-6 | ص.٢-١ (PDF 29) · ص.٢-٢٣ (PDF 51) · ص.٢-٤٦ (PDF 74) |
 
 Of the 15, 11 came out of the shape-based «unknown» bucket and 4 (2-3-2-3-2,
 2-4-4-3-2-1, 2-4-4-3-2-2, 2-4-4-3-2-4) had been called clauses by shape and
 are not in the print either. One address of chapter 2's twelve shape-called
 «unknown» does exist: 2-3-2-3, read on ص.٢-٢٣.
+
+The other five it called clauses do exist and were read, each on its own page:
+2-3-3 and 2-3-3-1 (ص.٢-٢٣), 2-2-2-1 (ص.٢-٣), 2-3-2-1 (ص.٢-٢١), 2-3-4-4
+(ص.٢-٣٧). Reading the page is what separated those five from the four.
 
 | address | item | page | printed | text | note | evidence |
 |---|---|---|---|---|---|---|
@@ -266,3 +270,7 @@ are not in the print either. One address of chapter 2's twelve shape-called
 | 6-7 | ٨ | ؟ | — | «أصغر قطر للأسياخ الرئيسية هو 6 مم للأسياخ المستقيمة و 8 مم للأسياخ المكسحة» — 6 mm straight, 8 mm bent | legacy item row: العمود الأول كان رقم العنصر والعمود الأخير هو البند | hand (migrated 2026-12-28) |
 | 6-7 | ٩ | ؟ | — | «يجب وضع شبكة علوية في البلاطات ذات سمك أكبر من 160 مم لا تقل عن 20% من التسليح الرئيسي في كل اتجاه وبحد أدنى 5 Ø8 /م» — 20 %, floor 5 Ø8 a metre | legacy item row: العمود الأول كان رقم العنصر والعمود الأخير هو البند | hand (migrated 2026-12-28) |
 | 6-6-3 | — | ؟ | ؟ | «6-6-3» — بيستشهد بيه موديول الزلازل ومش في قائمة المحتويات ومش في السجل قبل كده | **الصفحة مش معروفة:** الرقم ده مش في قائمة المحتويات في الـtsv، ومحدش قرا صفحته. مسجّل هنا عشان الحارس يشوف العنوان اللي الكود بيستخدمه — **والقراءة لسه مطلوبة** | code citation, page unread |
+| 2-2-2-1 | — | ص.٢-٣ (PDF 31) | ١-٢-٢-٢ | «اشتراطات استخدام الركام» — items أ to ز on one page: أ. الركام يطابق م.ق.م ١١٠٩ والحدود في الجداول (٢-٢) إلى (٢-٤-أ،ب) · ب. البند للركام عادي الكثافة ولا يشمل الركام خفيف أو ثقيل الوزن · ج. منع ركام نشط سيليسياً أو كربوناتياً (زيادة حجمية من تفاعله مع القلويات) باستيفاء البند (٢-٢-٢-٢) · د. يجوز ركام مصنّع أو معاد تدويره بموافقة الاستشاري، ومعاير نعومة الركام الصغير لا يقل عن ٢٫٦ في الخرسانة سابقة الإجهاد · هـ. منحنيات تدرج بديلة بدراسات معملية وحقلية وموافقة الاستشاري · و. المقاس الأكبر D لا يزيد على خُمس أصغر بعد للقطاع أو ثلث سمك البلاطة أو ثلثي المسافة الخالصة بين الأسياخ · ز. لا يزيد على ٣٨ مم في الخرسانة المسلحة ولا على ٢٥ مم في سابقة الإجهاد | ج refers forward to (٢-٢-٢-٢); the section 2-2-2 الركام and this clause start on the same page | page read at 600 dpi |
+| 2-3-2-1 | — | ص.٢-٢١ (PDF 49) | ١-٢-٣-٢ | «مقاومة الضغط للخرسانة/المقاومة المميزة (رتبة الخرسانة) (f_cu) Characteristic Strength» — a 150 mm cube at 28 days, the value the test falls below at most 5 % of the time; minimum characteristic strength 15 N/mm² plain, 20 reinforced, 30 prestressed, design strength not above 60 N/mm²; table (٢-١٣); 150×300 mm cylinders with the correction factors of table (٢-١٤); early ages 3 and 7 days against 28 days, 0.80 to 0.85 for CEM I | 2-3-3-1's Eq [2-1] points back at this clause for the definition of f_cu | page read at 600 dpi |
+| 2-3-3-1 | — | ص.٢-٢٣ (PDF 51) | ١-٣-٣-٢ | «معايير المرونة» — Eq [2-1] E_c = 4400√f_cu, E_c in N/mm², f_cu the characteristic cube strength defined in 2-3-2-1. Same page: 2-3-2-3 «مقاومة التماسك مع صلب التسليح» (epoxy-coated bars at 90 % of uncoated), section 2-3-3 خواص التشكل والتشوه البعدي, 2-3-3-2 Poisson's ratio υ = 0.20 uncracked / 0.00 cracked (Eq [2-2-a], [2-2-b]), 2-3-3-3 thermal expansion 1.20 to 1.30 × 10⁻⁵ for siliceous aggregate | Eq [2-1] is an equation, not a clause; it is printed under this clause | page read at 600 dpi |
+| 2-3-4-4 | — | ص.٢-٣٧ (PDF 65) | ٤-٤-٣-٢ | «تحمل الخرسانة للحريق» — «تُعبر عن تحمل العناصر الخرسانية للحريق بالفترة الزمنية التي يقاوم فيها العنصر الخرساني الحريق —قبل حدوث التفكك أو الانهيار— طبقاً للاختبارات القياسية. وعند تصميم العناصر الخرسانية لتحمل الحريق يجب أن يكون هذا الكود أساساً للتصميم» | heading and first paragraph sit at the foot of ص.٢-٣٧; the clause runs overleaf; 2-3-4-3 مقاومة البري والتآكل is above it on the same page | page read at 600 dpi |

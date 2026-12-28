@@ -208,7 +208,7 @@ void main() {
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 153;
+const int kDriftSize = 149;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -219,6 +219,10 @@ const List<String> kCitedNotRegistered = <String>[
   '٣-٤-١',
   '٤-٢-١-٢-٤-ج',
   '٤-٢-٤-١',
+  // The same address as the register's 4-2-5-3-a, written with its clause
+  // letter in Arabic in the engine's sentence. It is on this list because the
+  // register spells the letter in Latin, and the list is where an address that
+  // is cited and not registered belongs until one of the two changes.
   '٤-٢-٥-٣-أ',
   '٤-٣-٢-٢',
   '٦-٢-٥-٢-ب',
@@ -229,14 +233,6 @@ const List<String> kCitedNotRegistered = <String>[
   '٦-٧-٢-٤',
   '٦-٨-٢-٢-٣',
   '٦-٨-٢-٣-٢',
-  // The same address as the register's 4-2-5-3-a, written with its clause
-  // letter in Arabic in the engine's sentence. It is on this list because the
-  // register spells the letter in Latin, and the list is where an address that
-  // is cited and not registered belongs until one of the two changes.
-  '2-2-2-1',
-  '2-3-2-1',
-  '2-3-3-1',
-  '2-3-4-4',
   '3-2-1',
   '3-2-1-1',
   '3-2-4',

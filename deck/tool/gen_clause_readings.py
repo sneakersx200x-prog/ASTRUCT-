@@ -70,12 +70,16 @@ them as if it did. Chapter by chapter, each settled by the page named:
 
 | chapter | count | addresses | pages read |
 |---|---|---|---|
-| 2 | 15 | 2-1-1-1 · 2-1-2 · 2-1-2-ح · 2-1-3 · 2-3-2-3-1 · 2-3-2-3-2 · 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 · 2-5-3 · 2-5-3-1 · 2-5-4-1 · 2-5-6 | ص.٢-١ (PDF 29) · ص.٢-٢٣ (PDF 51) · ص.٢-٤٦ (PDF 74) |
+| chapter 2 | 15 | 2-1-1-1 · 2-1-2 · 2-1-2-ح · 2-1-3 · 2-3-2-3-1 · 2-3-2-3-2 · 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 · 2-5-3 · 2-5-3-1 · 2-5-4-1 · 2-5-6 | ص.٢-١ (PDF 29) · ص.٢-٢٣ (PDF 51) · ص.٢-٤٦ (PDF 74) |
 
 Of the 15, 11 came out of the shape-based «unknown» bucket and 4 (2-3-2-3-2,
 2-4-4-3-2-1, 2-4-4-3-2-2, 2-4-4-3-2-4) had been called clauses by shape and
 are not in the print either. One address of chapter 2's twelve shape-called
 «unknown» does exist: 2-3-2-3, read on ص.٢-٢٣.
+
+The other five it called clauses do exist and were read, each on its own page:
+2-3-3 and 2-3-3-1 (ص.٢-٢٣), 2-2-2-1 (ص.٢-٣), 2-3-2-1 (ص.٢-٢١), 2-3-4-4
+(ص.٢-٣٧). Reading the page is what separated those five from the four.
 
 | address | item | page | printed | text | note | evidence |
 |---|---|---|---|---|---|---|
