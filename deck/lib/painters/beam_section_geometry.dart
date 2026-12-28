@@ -78,8 +78,10 @@ class BeamSectionGeometry {
     row(BeamSectionPainter.barCount(design.asNegMm2, inputs.topBarMm),
         inputs.topBarMm, topY);
 
-    addDimH(marks, labels, ox, ox + w, oy + h, '${widthMm.round()}');
-    addDimV(marks, labels, oy, oy + h, ox + w, '${depthMm.round()}');
+    addDimH(marks, labels, ox, ox + w, oy + h, '${widthMm.round()}',
+        paperW: paperW, paperH: paperH);
+    addDimV(marks, labels, oy, oy + h, ox + w, '${depthMm.round()}',
+        paperW: paperW);
 
     if (withBarCall) {
       labels.add(SheetLabel(

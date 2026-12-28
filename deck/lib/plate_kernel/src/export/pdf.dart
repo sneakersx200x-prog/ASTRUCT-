@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../../../report/identity.dart' show kAppName;
 import '../emit.dart';
 import '../entity.dart';
 import '../geom.dart';
@@ -25,7 +26,7 @@ class PdfWriter {
     List<Prim> prims,
     Paper paper, {
     String title = 'Plate',
-    String author = 'ASTRUCT',
+    String author = kAppName,
   }) {
     final w = paper.widthMm * _ptPerMm;
     final h = paper.heightMm * _ptPerMm;
