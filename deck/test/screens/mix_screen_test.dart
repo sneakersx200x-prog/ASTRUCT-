@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/screens/mix/mix_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 /// The block his workbook holds, the one mix_design_test computes.
@@ -52,15 +53,27 @@ Widget _host(AppState state) => AppScope(
 );
 
 void main() {
+  // The page prints its words through the dictionary: the language is pinned
+  // before the first pump so the test measures the screen and not the ambient
+  // language.
+  setUp(() => useLanguageForSession('en'));
+  tearDown(clearLanguageOverride);
+
   testWidgets('the mix prints the numbers the engine computed',
       (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    await tester.binding.setSurfaceSize(const Size(420, 4000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
     await tester.pumpWidget(_host(state));
     await tester.pump();
+
+    // The design card is under the fifteen fields: scroll to it before asking
+    // for its rows, because a row that was never built is not a row that is
+    // absent.
+    await tester.scrollUntilVisible(find.text(tr('the mean strength')), 400,
+        scrollable: find.byType(Scrollable).first);
 
     final MixDesign m = MixDesign.compute(_hisBlock);
 
@@ -79,7 +92,7 @@ void main() {
 
   testWidgets('a block nobody entered prints no mix at all',
       (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    await tester.binding.setSurfaceSize(const Size(420, 4000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(webFonts: false);
     addTearDown(state.dispose);
