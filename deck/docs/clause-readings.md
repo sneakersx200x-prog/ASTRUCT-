@@ -39,6 +39,7 @@ them as if it did. Chapter by chapter, each settled by the page named:
 | chapter | count | addresses | pages read |
 |---|---|---|---|
 | chapter 2 | 5 | 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 | ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤) |
+| chapter 3 | 4 | 3-2-1-1-3 · 3-3-4-3-ب · 3-5-3 · 3-5-3-10 | ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب (PDF ٩–١٠، صفحة ج و د) |
 
 Ten more addresses of chapter 2 were read and are not in the print either, and
 they are deliberately NOT on this list and not in this count: 2-1-1-1, 2-1-2,
@@ -48,6 +49,21 @@ inside 6-2-1-1-1 - or there is no hit at all, so the app never cites them as its
 own. They are named in partial-matches-ch2.tsv with the longer address each was
 found inside, because a defect count that holds addresses nobody cites is the
 same mistake as the shape-based 74.
+
+Chapter 3 is six pages. Its footers read ٣-١ to ٣-٦ (PDF ٧٥ to ٨٠), PDF ٧٤ is
+chapter 2's last page and PDF ٨١ is chapter 4's title page, so the chapter was
+read whole and the four addresses above were looked for in all of it. The
+chapter's own index ends at 3-3 «الأفعال الداخلية» ص.٣-٦: there is no 3-4 and no
+3-5, and 3-3 carries the lettered items أ shrinkage, ب temperature and ج creep
+with no numbered children, so 3-3-4-3-ب has no parent to hang from. One address
+is NOT in this table and not in the count: 3-2-2-6 is printed, as the print's
+reversed form of clause 6-2-2-3 (see ribbed_slab.dart:203). It is a
+printed-other state, not a missing clause.
+
+An earlier note in tool/citations.txt said the chapter-3 index runs to 3-4 and
+3-5-2. It does not. That note rested on a 300 dpi read of PDF ١١–١٢, which are
+chapter 4's contents pages; the chapter-3 entries are on PDF ٩–١٠ and end at
+3-3. A number read below 600 dpi is a «؟», not a page number.
 
 Of the five, three had been called clauses by shape (2-4-4-3-2-1, -2 and -4) and
 two came out of the «unknown» bucket (-3 and -5).
@@ -282,3 +298,6 @@ The other five it called clauses do exist and were read, each on its own page:
 | 2-3-2-1 | — | ص.٢-٢١ (PDF 49) | ١-٢-٣-٢ | «مقاومة الضغط للخرسانة/المقاومة المميزة (رتبة الخرسانة) (f_cu) Characteristic Strength» — a 150 mm cube at 28 days, the value the test falls below at most 5 % of the time; minimum characteristic strength 15 N/mm² plain, 20 reinforced, 30 prestressed, design strength not above 60 N/mm²; table (٢-١٣); 150×300 mm cylinders with the correction factors of table (٢-١٤); early ages 3 and 7 days against 28 days, 0.80 to 0.85 for CEM I | 2-3-3-1's Eq [2-1] points back at this clause for the definition of f_cu | page read at 600 dpi |
 | 2-3-3-1 | — | ص.٢-٢٣ (PDF 51) | ١-٣-٣-٢ | «معايير المرونة» — Eq [2-1] E_c = 4400√f_cu, E_c in N/mm², f_cu the characteristic cube strength defined in 2-3-2-1. Same page: 2-3-2-3 «مقاومة التماسك مع صلب التسليح» (epoxy-coated bars at 90 % of uncoated), section 2-3-3 خواص التشكل والتشوه البعدي, 2-3-3-2 Poisson's ratio υ = 0.20 uncracked / 0.00 cracked (Eq [2-2-a], [2-2-b]), 2-3-3-3 thermal expansion 1.20 to 1.30 × 10⁻⁵ for siliceous aggregate | Eq [2-1] is an equation, not a clause; it is printed under this clause | page read at 600 dpi |
 | 2-3-4-4 | — | ص.٢-٣٧ (PDF 65) | ٤-٤-٣-٢ | «تحمل الخرسانة للحريق» — «تُعبر عن تحمل العناصر الخرسانية للحريق بالفترة الزمنية التي يقاوم فيها العنصر الخرساني الحريق —قبل حدوث التفكك أو الانهيار— طبقاً للاختبارات القياسية. وعند تصميم العناصر الخرسانية لتحمل الحريق يجب أن يكون هذا الكود أساساً للتصميم» | heading and first paragraph sit at the foot of ص.٢-٣٧; the clause runs overleaf; 2-3-4-3 مقاومة البري والتآكل is above it on the same page | page read at 600 dpi |
+| 3-2-1 | — | ص.٣-٢ (PDF ٧٦) | ١-٢-٣ | «تحديد الأمان عند استعمال طريقة حالات الحدود» — the safety-setting clause: the limit states of 3-1 are applied through the action values of 3-2-1-1 and the resistance factors of 3-2-1-2 | heading read on the page at 1200 dpi; the chapter's own index (PDF ١٠, صفحة د) prints it on ص.٣-٢ | page read at 1200 dpi, 2026-12-28 |
+| 3-2-1-1 | — | ص.٣-٢ (PDF ٧٦) | ١-١-٢-٣ | «تحديد الأحمال والأفعال» — item أ «أحمال وأفعال التشغيل» and item ب «قيم الأحمال والأفعال القصوى لحالات حد المقاومة القصوى», whose numbered items ١ to ٨ and Eq [3-1] to [3-14] run over ص.٣-٢ to ٣-٤: Eq [3-1] U = 1.40 D.L. + 1.60 L.L. and Eq [3-2] U = 1.40 D.L. + 1.60 L.L. + 1.60 W.L., the 0.90 D.L. reductions of Eq [3-7] to [3-9] and [3-14-a], the temperature and creep term T of Eq [3-10] and [3-11], the dynamic K of Eq [3-12], and the serviceability values W of Eq [3-13-a] to [3-13-c] | four groups, not five: the printed-order entry at tool/citations.txt:806 writes five (2-1-1-2-3); the page heading and the chapter index both carry four | page read at 1200 dpi, 2026-12-28 |
+| 3-2-1-2 | — | ص.٣-٥ (PDF ٧٩) | ٢-١-٢-٣ | «معامل خفض المقاومة γ» — Eq [3-15-a] γ_c = 1.50 and Eq [3-15-b] γ_s = 1.15, taken for axial and eccentric tension, bending moments, shear and torsion, bearing and bond; Eq [3-16-a] and [3-16-b] give the e/t ≥ 0.05 increase for members under axial compression and bending, and ص.٣-٦ prints the serviceability pair Eq [3-17-a] γ_c = 1.00 and [3-17-b] γ_s = 1.00 | the code cites this clause as 3-2-1-2-3 in three comments (beam_interaction.dart:18, development_length.dart:15 and :82); the page prints FOUR groups, read at 1200 dpi after a 600 dpi band had shown a fifth | page read at 1200 dpi, 2026-12-28 |

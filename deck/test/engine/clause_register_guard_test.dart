@@ -50,7 +50,25 @@ void main() {
     return out;
   }
 
-  Set<String> register() {
+  /// The addresses the state file carries, whatever their state.
+///
+/// One row per address, six tab-separated columns:
+/// address, state, page, printed, pages_read, note. Lines starting with # are
+/// comments and a blank line is a separator, not a row.
+Set<String> stateAddresses() {
+  final f = File('docs/references/clause-state.tsv');
+  if (!f.existsSync()) return <String>{};
+  final out = <String>{};
+  for (final line in f.readAsLinesSync()) {
+    if (line.startsWith('#') || line.trim().isEmpty) continue;
+    final c = line.split('\t');
+    if (c.isEmpty || c.first.trim().isEmpty) continue;
+    out.add(c.first.trim());
+  }
+  return out;
+}
+
+Set<String> register() {
     return kPendingClauses.map((e) => e.split('|').first.trim()).toSet();
   }
 
@@ -106,7 +124,19 @@ void main() {
   }
 
   test('every clause the code cites is registered, read, or on the drift list', () {
-    final known = {...register(), ...readClauses(), ...kCitedNotRegistered};
+    // A recorded verdict is as good as a register row for this test: an address
+    // the print does not carry, or carries under another number, has an answer
+    // and is not drift. The drift list is what is left: cited, no row, no
+    // verdict. Adding these three sets is what let the state file replace the
+    // three overlapping lists without the guard going red on its own history.
+    final known = <String>{
+      ...register(),
+      ...readClauses(),
+      ...kCitedNotRegistered,
+      ...kCitedNotPrinted,
+      ...kPrintedOther,
+      ...stateAddresses(),
+    };
     final unknown = cited().difference(known).toList()..sort();
     expect(unknown, isEmpty,
         reason: 'a clause address is cited in lib and is neither in the register '
@@ -248,38 +278,13 @@ void main() {
   });
 }
 
-/// Addresses the app cites that the printed code does not carry.
-///
-/// Not the drift list. The drift list is "we have not looked yet"; this list is
-/// "we looked, and the clause is not in the print". Mixing the two hides a real
-/// defect inside a number that reads like work remaining, so they are counted
-/// apart and the guard says different things about each.
-///
-/// The citation half of the claim lives in tool/citations.txt, which is where
-/// the app's addresses are inventoried; the register half is this file's page
-/// rows. Ten addresses that the inventory's substring scan had put in this
-/// bucket are deliberately NOT here: they are the same digits inside a longer
-/// address (`2-1-1-1` inside `6-2-1-1-1`) or not there at all, so the app never
-/// cites them as its own. They are named in
-/// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
-/// counting them here would build a defect list that is not real, the same
-/// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 5;
 
-const List<String> kCitedNotPrinted = <String>[
-  // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
-  '2-4-4-3-2-1',
-  '2-4-4-3-2-2',
-  '2-4-4-3-2-3',
-  '2-4-4-3-2-4',
-  '2-4-4-3-2-5',
-];
 
 /// Cited in `lib` on 28 Dec 2026, in neither the register nor the page reads.
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 149;
+const int kDriftSize = 146;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -287,7 +292,6 @@ const List<String> kCitedNotRegistered = <String>[
   // its digit class takes Arabic-Indic digits. They were removed from this
   // list as stale, and the first test then reported them as cited and
   // unregistered - the deletion was the defect, not the entries.
-  '٣-٤-١',
   '٤-٢-١-٢-٤-ج',
   '٤-٢-٤-١',
   // The same address as the register's 4-2-5-3-a, written with its clause
@@ -304,10 +308,13 @@ const List<String> kCitedNotRegistered = <String>[
   '٦-٧-٢-٤',
   '٦-٨-٢-٢-٣',
   '٦-٨-٢-٣-٢',
-  '3-2-1',
-  '3-2-1-1',
   '3-2-4',
-  '3-4-1',
+  // The same address as 4-3-1-3-1, written with Arabic-Indic digits in the
+  // Arabic string of l10n.dart. The register spells it in Latin, so this is a
+  // key the register does not have - the same reason ٤-٢-٥-٣-أ is here. It
+  // arrived on 2026-12-28 when the deflection citations were repointed from
+  // the 202 edition's 3-4-1 to this edition's 4-3-1-3-1.
+  '٤-٣-١-٣-١',
   '4-2-1-2-1',
   '4-2-1-2-4-ج',
   '4-2-1-2-4-د',
