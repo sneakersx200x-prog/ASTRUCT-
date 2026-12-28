@@ -64,6 +64,7 @@ const Map<String, String> _ar = {
   'stated by hand (Inputs!C106)': 'مدخل يدوي (Inputs!C106)',
   'Beam line': 'خط كمرة',
   'The columns': 'الأعمدة',
+  'Seismic detailing': 'تفصيل الزلازل',
   'floors': 'أدوار',
   'The design': 'التصميم',
   'Effective length factor ke': 'معامل الطول الفعال ke',

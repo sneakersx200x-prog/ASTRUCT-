@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/column_seismic_detail.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -106,5 +107,38 @@ void main() {
     expect(find.textContaining('1.00'), findsWidgets);
     expect(find.textContaining('1.20'), findsWidgets,
         reason: 'the mark names the lowest cell it is compared with');
+  });
+
+  testWidgets('the seismic block prints the engine sentence when no frame is stated',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState s = AppState(webFonts: false)..openProject(_project());
+    addTearDown(s.dispose);
+
+    await tester.pumpWidget(_host(s));
+    await tester.pump();
+
+    final BuildingModel model = s.model!;
+    final ColumnsDesign expected = modelColumnDesign(model, _config(model));
+    final ColumnSeismicDetail detail = columnSeismicDetail(
+      seismic: null,
+      grade: null,
+      bMm: expected.groups.first.bMm,
+      hMm: expected.groups.first.hMm,
+      clearHeightMm: expected.groups.first.clearHeightM * 1000,
+      barDiaMm: expected.groups.first.barDiaMm,
+      stirrupDiaMm: expected.groups.first.stirrupDiaMm,
+      fyMpa: 400,
+      fcuMpa: 30,
+      puKN: expected.groups.first.puKN,
+      barsOnFaceB: expected.groups.first.barsPerFaceB,
+      barsOnFaceH: expected.groups.first.barsPerFaceH,
+      tieEndMm: expected.groups.first.stirrupEndMm,
+      tieMidMm: expected.groups.first.stirrupMidMm,
+      confineLengthMm: expected.groups.first.confineLengthMm,
+    );
+    expect(find.textContaining(detail.heading), findsWidgets,
+        reason: 'the page must print the engine\'s own heading for the block');
   });
 }
