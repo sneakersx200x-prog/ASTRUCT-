@@ -99,11 +99,19 @@ void main() {
     await tester.pumpWidget(_page(state, const PortalFrameScreen()));
     await tester.pumpAndSettle();
 
-    // The span is the first field on the page.
-    await tester.enterText(find.byType(TextField).first, '6');
-    await tester.pumpAndSettle();
+    // The span is the first field on the page, and the field's own label says
+    // so: a test that types into "whatever is first" and then reads a different
+    // key passes on the wrong field for a year.
+    final Finder span = find.byWidgetPredicate((Widget w) =>
+        w is TextField && w.decoration?.labelText == 'Span length');
+    expect(span, findsOneWidget, reason: 'the frame page has no span field');
+    await tester.enterText(span, '6');
+    await tester.pump();
+    debugPrint('portalFrame after typing 6 into the span: '
+        '${project.modules['portalFrame']}');
     expect(project.maybeNumber('portalFrame', 'span'), 6,
-        reason: 'the number he typed never reached the project');
+        reason: 'the number he typed never reached the project: the module holds '
+            '${project.modules['portalFrame']}');
 
     // Close the page and open it again: the field reads the project.
     await tester.pumpWidget(const SizedBox.shrink());

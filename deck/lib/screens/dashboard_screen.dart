@@ -95,7 +95,8 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('slabs', 'Panel table', readsOpenProject: true, computes: true),
   ScreenEntry('beams', 'Beams', readsOpenProject: true, computes: true),
   ScreenEntry('beam_line', 'Beam line'),
-  ScreenEntry('column', 'Columns', readsOpenProject: true, computes: true),
+  ScreenEntry('column', 'Columns (the old id)', readsOpenProject: true, computes: true),
+  ScreenEntry('columns', 'Columns', readsOpenProject: true, computes: true),
   ScreenEntry('footings', 'Footings', readsOpenProject: true, computes: true),
   ScreenEntry('combined_footing', 'Combined footing'),
   ScreenEntry('pile_cap', 'Pile cap', readsOpenProject: true, computes: true),
@@ -123,6 +124,16 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
     readsOpenProject: true,
     computes: true,
   ),
+  // The sidebar's rows that open nothing yet. They are counted, because the
+  // fraction's denominator has to be the rows the reader can see: a row left
+  // out of the list is a row the card cannot report as missing. None of them is
+  // routed, so each one reads "not in this build", and the day a route lands the
+  // state moves on its own.
+  ScreenEntry('layout', 'Grid & layout'),
+  ScreenEntry('boq', 'Quantities (BOQ)'),
+  ScreenEntry('mix', 'Concrete mix'),
+  ScreenEntry('reports', 'Reports'),
+  ScreenEntry('tables', 'Code tables'),
 ];
 
 class DashboardScreen extends StatelessWidget {
