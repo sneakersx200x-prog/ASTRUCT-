@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../painters/sheet_marks.dart';
+import 'arabic_shape.dart';
 import 'report_fonts.dart';
 
 /// Points per millimetre, the page's own unit.
@@ -93,6 +94,14 @@ PdfColor defaultInk(SheetInk ink) => switch (ink) {
 /// One number, in the box the geometry gave it.
 pw.Widget _label(SheetLabel l, ReportFonts fonts, double hPt, double widthMm) {
   final double size = l.sizeMm * ptPerMm;
+  // A drawing's words are in the sheet's language, so a label can be Arabic.
+  // A label that is Arabic only is shaped here, because the writer neither
+  // joins letters nor orders them; a label that mixes the two arrives already
+  // composed by its writer (a Latin bar call with the face word shaped into
+  // it), and shaping it again would reorder the Latin run.
+  final bool arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(l.text);
+  final bool mixed = RegExp(r'[A-Za-z]').hasMatch(l.text);
+  final String text = arabic && !mixed ? shapeArabic(l.text) : l.text;
   final ({double left, double top, double width, double height}) box =
       labelBoxMm(l, paperW: widthMm);
   return pw.Positioned(
@@ -101,7 +110,7 @@ pw.Widget _label(SheetLabel l, ReportFonts fonts, double hPt, double widthMm) {
     child: pw.SizedBox(
       width: box.width * ptPerMm,
       child: pw.Text(
-        l.text,
+        text,
         textAlign: switch (l.align) {
           SheetLabelAlign.bottomCentre => pw.TextAlign.center,
           SheetLabelAlign.topCentre => pw.TextAlign.center,
@@ -109,7 +118,7 @@ pw.Widget _label(SheetLabel l, ReportFonts fonts, double hPt, double widthMm) {
           SheetLabelAlign.centre => pw.TextAlign.center,
         },
         style: pw.TextStyle(
-          font: fonts.latin,
+          font: arabic ? fonts.arabic : fonts.latin,
           fontSize: size,
           color: PdfColors.black,
           background:
