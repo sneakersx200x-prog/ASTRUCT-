@@ -2638,7 +2638,7 @@ const Map<String, String> _ar = {
   'Beam b': 'عرض الكمرة b',
   'Beam h': 'عمق الكمرة h',
   'Column b': 'عرض العمود b',
-  'Column c2': 'عمق العمود c2',
+  'Column c2': 'عمق العمود \u2066(c2)\u2069',
   'THE JOINT, 6-6': 'الوصلة، بند 6-6',
   'Confined faces': 'الأوجه المحيطة',
   'Four': 'أربعة',
