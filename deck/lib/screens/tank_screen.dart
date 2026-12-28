@@ -170,7 +170,7 @@ class _TankScreenState extends State<TankScreen> {
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: WaterSectionPainter(
-                    g: WaterSectionGeometry(
+                    g: WaterSectionGeometry.build(
                       bMm: b,
                       tMm: t,
                       axialStress: s.axial,
@@ -178,6 +178,7 @@ class _TankScreenState extends State<TankScreen> {
                       limitStress: checks[0].limit ?? 0,
                       rhoMinPercent: checks[1].limit ?? 0,
                       coverMm: cover.requiredMm,
+                      ar: context.isAr,
                     ),
                     t: context.tokens,
                     ar: context.isAr,

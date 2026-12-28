@@ -19,7 +19,7 @@ void main() {
   testWidgets('the water section draws its rectangle and its stress line', (
     WidgetTester tester,
   ) async {
-    const WaterSectionGeometry g = WaterSectionGeometry(
+    final WaterSectionGeometry g = WaterSectionGeometry.build(
       bMm: 1000,
       tMm: 850,
       axialStress: 0.1882,

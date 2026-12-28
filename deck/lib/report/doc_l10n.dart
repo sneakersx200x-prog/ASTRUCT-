@@ -209,7 +209,6 @@ String docTrSentence(String lang, String en) {
 const Map<String, String> docAr = {
   'SECTION {0}': 'قطاع {0}',
   'ELEVATION  {0}': 'مسقط  {0}',
-  'SECTION': 'قطاع',
   '{0} x {1} mm   COVER {2} mm': '{0} x {1} مم   الغطاء {2} مم',
   '{0} Ø{1} main bars': '{0} Ø{1} حديد رئيسي',
   'TIES Ø{0} @ {1} c/c over {2} mm': 'الكانات Ø{0} @ {1} c/c على {2} مم',
@@ -244,7 +243,6 @@ const Map<String, String> docAr = {
   'Anchorage into the landing': 'التثبيت في البسطة',
   'arithmetic': 'حسابي',
   'STRUCTURAL NOTES AND SCHEDULES': 'ملاحظات وجداول إنشائية',
-  'nosing': 'أنف الدرجة',
   'noising': 'أنف الدرجة',
   'Flight 1': 'القلبة 1',
   'Flight 2': 'القلبة 2',
@@ -259,23 +257,17 @@ const Map<String, String> docAr = {
   'Comfort relation 2R + T': 'علاقة الراحة 2R + T',
   'Risers in one flight': 'القوائم في القلبة الواحدة',
   'Riser, minimum': 'القائمة — الحد الأدنى',
-  'Riser, maximum': 'القائمة — الحد الأقصى',
-  'Going, minimum': 'النائمة — الحد الأدنى',
-  'Going, maximum': 'النائمة — الحد الأقصى',
   'Clear height between stacked flights': 'الخلوص بين القلبتين',
   'Landing top steel over the flight edge': 'حديد أعلى البسطة عند حد القلبة',
   'Anchor into the landing': 'التثبيت في البسطة',
   'Main bar diameter against the minimum': 'قطر السيخ الرئيسي مقابل الحد الأدنى',
   'Section design': 'تصميم القطاع',
   'Bends and hooks': 'الانحناءات والخطافات',
-  'Deflection': 'الترهل',
   'REF': 'المرجع',
   'Crank fits inside the waist': 'الكرنك داخل السماكة',
   'the project': 'المشروع',
   'the cover module': 'وحدة الغطاء',
-  'not stated': 'غير معلن',
   'not verified yet': 'لم يُتحقق منه بعد',
-  'none': 'لا يوجد',
   'CHECKS ON THIS STAIR': 'التحققات على هذا السلم',
   'This sheet has no project name, so it cannot be filed or traced back to a job. Give the project a name and the sheet will print it in the title block.': 'الورقة دي مفيهاش اسم مشروع، فمش ممكن تتحفظ في ملف ولا ترجع لحاجة. سمّي المشروع، والورقة هتطبعه في بلوك العنوان.',
   'REVIEW: a check on this wall has no verdict at all, so the wall is not closed':
@@ -331,11 +323,9 @@ const Map<String, String> docAr = {
   'against q cu {} and q u,max {}': 'مقابل q cu {} و q u,max {}',
   'spacing required, against a maximum of {} mm':
       'التقسيط المطلوب، مقابل حد أقصى {} مم',
-  'ARITHMETIC ONLY': 'حساب فقط',
   'no section to draw. Enter the section and print again.':
       'مفيش قطاع يترسم. أدخل القطاع واطبع تاني.',
   'Pad': 'القاعدة',
-  'Code': 'كود',
   'QUANTITY': 'كميات',
   'Footing  B × L': 'القاعدة  B × L',
   'from the allowable bearing pressure': 'من جهد التربة المسموح',
@@ -343,7 +333,6 @@ const Map<String, String> docAr = {
   'the deepest of punching, one-way shear and flexure':
       'الأعمق من الثقب والقص باتجاه واحد والانحناء',
   'Net allowable pressure': 'جهد التربة الصافي المسموح',
-  'from the soil report': 'من تقرير التربة',
   'Max pressure under the pad': 'أقصى جهد تحت القاعدة',
   'against the net allowable': 'مقابل الصافي المسموح',
   'Bearing utilisation': 'نسبة استغلال التحمل',
@@ -397,7 +386,6 @@ const Map<String, String> docAr = {
       'التقسيط الضيق من وش الوصلة لمسافة {} مم؛ وباقي العمود على التقسيط الأوسع',
   'Steel provided  As': 'الحديد الموضوع  As',
   'Bending and slenderness': 'العزم والنحافة',
-  'Axial': 'المحوري',
   'Bars': 'الحديد الطولي',
   'Ties': 'الكانات',
   // The number is the area the section needs, and the call beside it is the
@@ -440,8 +428,6 @@ const Map<String, String> docAr = {
   // The cover's contents table: the member names, the page range and the sheet
   // count. A reader of an Arabic set decides what to open from this table.
   'Inputs and loads': 'المدخلات والأحمال',
-  'Slab panels': 'البلاطات',
-  'Stair': 'السلم',
   'p {}': 'ص {}',
   'p {} to {}': 'ص {} إلى {}',
   '{} sheet': '{} ورقة',
@@ -504,7 +490,6 @@ const Map<String, String> docAr = {
   'A schedule is only as good as its worst row. The footing bar diameter is the family diameter the design used, and the count and spacing on each row are that footing own; a row that could not be designed would say so rather than print a section.': 'الجدول بقدر أضعف صف فيه. وقطر حديد القاعدة هو قطر العائلة اللي التصميم استخدمه، والعدد والتباعد في كل صف بتاع القاعدة نفسها؛ وأي صف مش قادر يتصمم هيقول كده بدل ما يطبع قطاع.',
   'NOT COMPUTED, {} open': 'لم يُحسب، {} مفتوح',
   'A CHECK FAILS': 'في فحص راسب',
-  'The place': 'المكان',
   'read from the map': 'مقروء من الخريطة',
   'The soil class': 'رتبة التربة',
   'The importance group': 'مجموعة الأهمية',
@@ -529,7 +514,6 @@ const Map<String, String> docAr = {
   'ECP {}{} · chapter {} · the storey forces, the checks, and what is not carried':
       'الكود المصري {}{} · الباب {} · قوى الأدوار والفحوص واللي مش متحمَّل',
   'Storey forces top down, one line per storey; each check carries the limit the chapter states, and every gap is named.': 'قوى الأدوار من فوق لتحت، سطر لكل دور؛ وكل فحص معاه الحد اللي الباب بيقوله، وكل نقص مسمّى.',
-  'ASSUMPTIONS ON THE RECORD': 'الافتراضات المسجّلة',
   'WHAT THIS SHEET DOES NOT DO': 'اللي الورقة دي مش بتعمله',
   "The sheet's language": 'لغة الورقة',
   'A sheet is set in one language from top to bottom, the one the document was given, so no line is half of each. The screen follows the interface language and the sheet does not: they are two choices and either can be the other.': 'الورقة بتتحط بلغة واحدة من فوق لتحت، هي اللي المستند اداها، فمفيش سطر نصه من هنا ونصه من هنا. والشاشة بتتبع لغة الواجهة والورقة لأ: دي اختيارين وكل واحد يقدر يبقى التاني.',
@@ -581,7 +565,6 @@ const Map<String, String> docAr = {
   'ECP {}{} has no design clause for stairs: the flight is designed as a one-way solid slab under {}{}{}{}{}, {}{}{}{} and {}{}{}{}.': 'الكود المصري {}{} مفيهوش بند تصميم للسلالم: القلبة متصممة كبلاطة مصمتة باتجاه واحد تحت {}{}{}{}{} و{}{}{}{} و{}{}{}{}.',
   'Geometry limits: {} (the building code, not ECP {}). Top steel over a support: the moment there is negative. L_d = {} mm.': 'حدود الهندسة: {} (كود المباني، مش الكود المصري {}). والحديد العلوي على الركيزة: العزم هناك سالب. L_d = {} مم.',
   'TOTAL LENGTH': 'الطول الكلي',
-  'BAR SCHEDULE': 'جدول الحديد',
   'Stair: plan, elevation, sections, schedule':
       'السلم: مسقط، واجهة، قطاعات، جدول',
   'SHEET NO.': 'رقم الورقة',
@@ -593,7 +576,6 @@ const Map<String, String> docAr = {
   'ECP {}{} · punching shear · Eqs {}{}, {}{} to {}{}, {}{}':
       'الكود المصري {}{} · قص الثقب · معادلات {}{} و{}{} إلى {}{} و{}{}',
   'Punching check': 'فحص الثقب',
-  'not computed': 'لم يحسب',
   "Nothing on this sheet is a capacity: the block divides by sqrt(fcu / gamma_c), so without the project's grade there is no capacity to print.": 'مفيش حاجة على الورقة دي مقاومة: البلوك بيقسم على جذر (fcu / gamma_c)، فمن غير رتبة المشروع مفيش مقاومة تتطبع.',
   'This sheet': 'الورقة دي',
   'the concrete grade f_cu is not entered': 'رتبة الخرسانة f_cu مش مُدخلة',
@@ -718,7 +700,6 @@ const Map<String, String> docAr = {
   'SOIL PROFILE': 'قطاع التربة',
   'level {} to {}': 'منسوب {} إلى {}',
   'level not entered': 'المنسوب مش مدخل',
-  'PILE CAPACITY': 'مقاومة الخازوق',
   'Base area': 'مساحة القاعدة',
   'from diameter': 'من القطر',
   'Shaft perimeter': 'محيط الساق',
@@ -751,19 +732,16 @@ const Map<String, String> docAr = {
       'مراجعة: {} تحذير عن مكان نهاية الخازوق',
   'PRACTICE: the capacity is an engineering calculation; this print of the code has no pile clause': 'ممارسة: المقاومة حساب هندسي؛ والنسخة المطبوعة من الكود مفيهاش بند خوازيق',
 
-  'Footings, reinforced': 'قواعد مسلحة',
   'the {} footings on the Footings pages': 'ال{} قاعدة اللي في صفحات القواعد',
   'Footings, plain (lean)': 'قواعد عادية، نظافة',
   'the same pages, the blinding under each footing':
       'نفس الصفحات، النظافة تحت كل قاعدة',
   'the {} column groups on the Column pages':
       'ال{} مجموعة أعمدة في صفحات الأعمدة',
-  'Pile cap': 'قاعدة الخازوق',
   'the cap on the Pile cap pages: {} × {} × {} mm':
       'القاعدة اللي في صفحات قاعدة الخازوق: {} × {} × {} مم',
   'from its self weight {} kN over {} kN/m³, on the Combined footing pages':
       'من وزنها الذاتي {} kN على {} kN/m³، في صفحات القاعدة المشتركة',
-  'Concrete, total': 'الخرسانة، الإجمالي',
   'the five lines above, added': 'الخمس سطور اللي فوق، مجموعة',
   'REINFORCEMENT, kg': 'التسليح، كجم',
   'bars, dowels and mesh, summed from the Footings pages':
@@ -776,17 +754,12 @@ const Map<String, String> docAr = {
       'جدول الحديد لدور واحد: {} × \$storeys دور؛ والكانات بره الجدول ده',
   'the slab marks are one floor: {} x \$storeys floors':
       'علامات البلاطات لدور واحد: {} × \$storeys دور',
-  'Steel, total': 'الحديد، الإجمالي',
   'the five lines above, added; laps and beam stirrups are in no page of this set': 'الخمس سطور اللي فوق، مجموعة؛ والتراكب وكانات الكمرات مش في أي صفحة في المجموعة دي',
   'from the Footings pages': 'من صفحات القواعد',
-  'Formwork, footings': 'الشدات، القواعد',
   'the sides of the {} footings': 'جوانب ال{} قاعدة',
-  'Formwork, pile cap': 'الشدات، قاعدة الخازوق',
   'the four sides of the cap': 'الأربع جوانب للقاعدة',
-  'Formwork, total': 'الشدات، الإجمالي',
   'the two lines above, added': 'السطرين اللي فوق، مجموعين',
   'SETTING OUT, m²': 'التوقيع، م²',
-  'Footing plan area': 'مساحة مسقط القواعد',
   'the sum of the {} plan areas, for the setting out':
       'مجموع {} مساحة مسقط، للتوقيع',
   'Bill of quantities': 'حصر الكميات',
@@ -875,7 +848,6 @@ const Map<String, String> docAr = {
   'Concrete shear  q_cu': 'قص الخرسانة  q_cu',
   '{} × √(f_cu / {}) = {} × √({} / {}), {} when q exceeds it':
       '{} × √(f_cu / {}) = {} × √({} / {})، و{} لما q يعديه',
-  'Stirrup spacing': 'تباعد الكانات',
   'not a design: this is the minimum-spacing fallback, and the review at the top of this sheet says why': 'مش تصميم: ده الحد الأدنى للتباعد كحل احتياطي، والمراجعة اللي فوق الورقة بتقول ليه',
   'from the shear the concrete does not carry':
       'من القص اللي الخرسانة مش شايلاه',
@@ -904,7 +876,6 @@ const Map<String, String> docAr = {
   'ECP {}{} · tied column · group {}':
       'الكود المصري {}{} · عمود مربوط · مجموعة {}',
   'LOADS AND MOMENTS': 'الأحمال والعزوم',
-  'Axial  Pu': 'المحوري  Pu',
   "the beam line's reaction at this column": 'رد فعل خط الكمرة عند العمود ده',
   'Design moment  Md x / y': 'عزم التصميم  Md x / y',
   'checked against these; each already carries his {} factor {}':
@@ -921,7 +892,6 @@ const Map<String, String> docAr = {
   '{}, ratio {} %; {} bars on b, {} on h':
       '{}، بنسبة {} %؛ و{} سيخ على b و{} على h',
   'CAPACITIES AND UTILISATIONS': 'المقاومات والاستغلال',
-  'Axial capacity  P cap': 'مقاومة المحوري  P cap',
   'Design axial  Pd': 'المحوري المصمم  Pd',
   'Pu raised for slenderness and the joint moments':
       'Pu مرفوع للنحافة وعزوم الوصلة',
@@ -961,7 +931,6 @@ const Map<String, String> docAr = {
   'the loads screen': 'شاشة الأحمال',
   'Shear share  ratio⁴ / ({} + ratio⁴)': 'نصيب القص  ratio⁴ / ({} + ratio⁴)',
   '× {} for a continuous panel': '× {} للبلاطة المستمرة',
-  'Effective depth d': 'العمق الفعّال d',
   'Shear stress at the support q_u': 'إجهاد القص عند الركيزة q_u',
   'w_u × s / {} × share × {}, over d': 'w_u × s / {} × النصيب × {}، على d',
   'Concrete shear q_cu': 'قص الخرسانة q_cu',
@@ -1008,7 +977,6 @@ const Map<String, String> docAr = {
   'his Inputs C{}; used by every slab sheet':
       'Inputs بتاعته C{}؛ وكل ورقة بلاطة بتستخدمه',
   'Slab design fcu': 'fcu تصميم البلاطة',
-  'not set': 'مش متحدد',
   'the project has not set it, so no slab sheet is designed':
       'المشروع مكتبهاش، فمفيش ورقة بلاطة متصممة',
   'the Slab screen; every slab sheet reads it':
@@ -1030,9 +998,7 @@ const Map<String, String> docAr = {
   'read off Tables {}{} to {}{} and typed by the user':
       'مقروء من جدول {}{} إلى {}{} ومكتوب بيد المستخدم',
   'not read off the table yet, so no durability verdict is claimed anywhere in this set': 'لسه مش مقروء من الجدول، فمفيش حكم دوام متدَّعى في أي مكان في المجموعة دي',
-  'Exposure class': 'قسم التعرض',
   'Tables {}{} to {}{} print {}; the class does not pick the number, the user does': 'جدول {}{} إلى {}{} بيطبع {}؛ والقسم مش هو اللي بيختار الرقم، المستخدم هو اللي بيختاره',
-  'Fire period': 'زمن مقاومة الحريق',
   'his own setting; the fire covers above are read at this period':
       'إعداده هو؛ وأغطية الحريق اللي فوق بتتقرا عند الزمن ده',
   'BAR SIZES, AS EACH FAMILY USES THEM':
@@ -1047,7 +1013,6 @@ const Map<String, String> docAr = {
   'footing bar / column bar, which the dowel lengths are multiples of':
       'سيخ القاعدة / سيخ العمود، وأطوال الـdowels مضاعفاتهم',
   'GEOTECHNICAL AND SOIL INPUTS': 'المدخلات الجيوتقنية والتربة',
-  'Allowable bearing': 'ضغط التحمّل المسموح',
   'an input from the geotechnical report, never derived here':
       'مُدخل من تقرير الجيوتقنية، ومش مستنتج هنا أبدًا',
   'Soil density': 'كثافة التربة',
@@ -1065,10 +1030,8 @@ const Map<String, String> docAr = {
   'Factored areal': 'الحمل المصمم للمساحة',
   'from the designs': 'من التصاميم',
   'AREAL LOADS, HIS LOADS SHEET': 'أحمال المساحة، ورقة أحماله',
-  'Slab self weight': 'الوزن الذاتي للبلاطة',
   'his Loads C{}: {} mm of concrete at {}':
       'Loads بتاعته C{}: {} مم خرسانة عند {}',
-  'Superimposed dead': 'الدائم المضاف',
   'his Loads C{}: flooring, soffit plaster, partitions':
       'Loads بتاعته C{}: أرضيات ومحارة باطن وقواطيع',
   'Dead factor / live factor': 'معامل الدائم / معامل الحيّ',
@@ -1106,7 +1069,6 @@ const Map<String, String> docAr = {
   'Footing self weight': 'الوزن الذاتي للقاعدة',
   'the footings own weight, from its size and depth':
       'وزن القاعدة نفسها، من مقاسها وعمقها',
-  'Total service load': 'إجمالي حمل الخدمة',
   'the service loads plus the footing self weight':
       'أحمال الخدمة زائد الوزن الذاتي للقاعدة',
   'the adopted length less the columns, halved':
@@ -1117,7 +1079,6 @@ const Map<String, String> docAr = {
   'q average / max / min': 'q المتوسط / الأقصى / الأدنى',
   'the load over the area, with the eccentricity both ways':
       'الحمل على المساحة، باللامركزية في الاتجاهين',
-  'q max / q allowable': 'q الأقصى / q المسموح',
   'q max against the allowable pressure': 'أقصى q مقابل الضغط المسموح',
   'RIGIDITY GATE, CL {}{}{}{}{}, EQ {}{}':
       'بوابة الجساءة، بند {}{}{}{}{}، معادلة {}{}',
@@ -1167,7 +1128,6 @@ const Map<String, String> docAr = {
   'q_cup used': 'q_cup المستخدم',
   'the lesser of the three {}{} expressions': 'الأقل من تعبيرات {}{} التلاتة',
   'q_up / q_cup': 'q_up / q_cup',
-  'demand against capacity': 'الطلب مقابل المقاومة',
   'Combined footing, steel': 'القاعدة المشتركة، الحديد',
   'ECP {}{} · flexure cl {}{}{}, minimum steel {}{}{}, strap beam block {}': 'الكود المصري {}{} · انحناء بند {}{}{}، حد أدنى للحديد {}{}{}، بلوك كمرة الربط {}',
   'FLEXURE, CL {}{}{} AND {}{}{}': 'الانحناء، بند {}{}{} و{}{}{}',
@@ -1295,7 +1255,6 @@ const Map<String, String> docAr = {
   '{} percent of Ac at fcu {}': '{} في المية من Ac عند fcu {}',
   'Strip minimum': 'الحد الأدنى للشريط',
   '{} φ{} per metre': '{} φ{} لكل متر',
-  'Clear spacing': 'المسافة الصافية',
   'the floor is the greater of the bar and {} x the {} mm aggregate, {} mm; no maximum applies':
       'الحد هو الأكبر من السيخ و{} × الركام {} مم، {} مم؛ ومفيش حد أقصى',
   'Crack steel, x / y': 'حديد التشقق، x / y',
@@ -1450,7 +1409,6 @@ const Map<String, String> docAr = {
   'from the column bars, cl {}{}{}{}-ج, p {}{}':
       'من أسياخ العمود، بند {}{}{}{}-ج، ص {}{}',
 
-  'Not checked against seismic actions: no seismic case reaches this calculation. This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'مش متحقق من أحمال الزلازل: مفيش تركيبة زلزالية وصلت للحساب ده لسه، مفيش حالة زلزالية وصلت للحساب ده.',
   'This design carries gravity and the other loads alone; carry the seismic case in yourself until the two are joined.': 'التصميم ده شايل الجاذبية وباقي الأحمال لوحدها؛ وحمل حالة الزلازل بنفسك لحد ما الاتنين يتوصلوا.',
 
   'Sheet {} of {}': 'ورقة {} من {}',
@@ -1470,24 +1428,18 @@ const Map<String, String> docAr = {
   'this edition prints no strut or node stress limit, and {}{}{}{} (item {}, printed p.{}{}) permits the model without one. Closing it needs a limit from another print': 'النسخة دي مش بتطبع حد إجهاد للعضادة أو العقدة، والبند {}{}{}{} (البند {}، ص.{}{}) بيسمح بالموديل من غيره. وقفلها محتاج حد من نسخة تانية',
 
   'ARITHMETIC': 'حساب',
-  'Backfill': 'ردم',
   'Bracing': 'تدعيم',
-  'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',
   'Case': 'حالة',
   'Check': 'فحص',
   'Covers': 'الأغطية',
-  'EARTHWORK': 'أعمال ترابية',
   'Eq': 'معادلة',
-  'Excavation': 'حفر',
-  'FORMWORK': 'شدات',
   'Factors': 'المعاملات',
   'Families': 'العائلات',
   'Formwork': 'شدات',
   'Group': 'مجموعة',
   'Laps': 'التراكبات',
   'MEASURE': 'القياس',
-  'SLABS': 'البلاطات',
   'STEEL': 'الحديد',
   'State': 'الحالة',
   'Status': 'الحالة',
@@ -1497,11 +1449,9 @@ const Map<String, String> docAr = {
   'cap': 'سقف',
   'clears': 'بيعدي',
   'exact': 'دقيق',
-  'legs': 'أرجل',
   'lines': 'سطور',
   'lim': 'حد',
 
-  'Sheet': 'ورقة',
 
   // --- tags ------------------------------------------------------------
   'HIS SHEET': 'ورقته',
@@ -1510,8 +1460,6 @@ const Map<String, String> docAr = {
   'OVER': 'فوق المسموح',
   'PENDING': 'معلق',
   'UNVERIFIED': 'غير متحقق',
-  'AS HIS FILE': 'زي ملفه',
-  'EMPTY': 'فاضي',
   'corner': 'ركنية',
   'edge': 'طرفية',
   'interior': 'داخلية',
@@ -1532,7 +1480,6 @@ const Map<String, String> docAr = {
   'passes': 'ناجح',
   'fails': 'فاشل',
   'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld (بند 4-2-5-1) {0} مم · محتاج ld + 0.30d = {1} مم · عنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلمه {4} / {5} مم',
-  'met': 'مستوفي',
   'His M294 sentence, English half: {0}':
       'جملة M294 بتاعته، الجزء الإنجليزي: {0}',
   'Every law on this sheet is a printed clause of ECP 203/2025, cited to its page. Nothing here is an office rule.': 'كل قانون على الورقة دي بند مطبوع من الكود المصري 203/2025، ومكتوب معاه صفحته. مفيش هنا قاعدة مكتب.',
@@ -1553,9 +1500,6 @@ const Map<String, String> docAr = {
   'Clear span, short direction': 'البحر الصافي في الاتجاه القصير',
   'Panel ratio': 'نسبة البحرين',
   'Thickness entered': 'السمك المُدخل',
-  'Bar diameter': 'قطر السيخ',
-  'Concrete fcu': 'مقاومة الخرسانة fcu',
-  'Steel fy': 'إجهاد الصلب fy',
   'Required': 'المطلوب',
   'Table 4-10 waiver at': 'حد الإعفاء، جدول 4-10',
   'Thickness check': 'تحقق السمك',
@@ -1594,8 +1538,6 @@ const Map<String, String> docAr = {
   'ECP 203-2025 · one-way solid slab · one panel · {0} mm, fcu {1}, fy {2}':
       'الكود المصري 203-2025 · بلاطة مصمتة باتجاه واحد · بحر واحد · {0} mm، fcu {1}، fy {2}',
 
-  'INVALID INPUT': 'مدخل غير صحيح',
-  'NOT COMPUTED': 'لم يُحسب',
   'OPEN': 'مفتوح',
 
   // --- the shop sheet: labels that read Arabic on an Arabic sheet ------
@@ -1621,7 +1563,6 @@ const Map<String, String> docAr = {
   'ITEM': 'البند',
   'PAGE': 'الصفحة',
   'CLAUSE': 'الرقم',
-  'ANCHORAGE': 'طول التثبيت',
   'HELD AT': 'التثبيت عند',
   'POSITION': 'الموضع',
   'SHAPE': 'الشكل',
@@ -1655,7 +1596,6 @@ const Map<String, String> docAr = {
   'two flights': 'القلبتين',
   'half landing': 'البسطة الوسطية',
   'TOTAL m3': 'الإجمالي م3',
-  'CUT': 'القص',
   'CUT LENGTH': 'طول القص',
   'UNIT WT': 'وزن المتر',
   'TOTAL WT': 'الوزن الكلي',
@@ -1804,7 +1744,6 @@ const Map<String, String> docAr = {
 
   'FLIGHT INTO THE LANDING': 'القلبة تدخل البسطة',
   'FLIGHT ON THE LANDING BEAM': 'القلبة على كمرة الارتكاز',
-  'DETAIL': 'تفصيلة',
 
   // --- the seismic sheet ----------------------------------------------
   'Seismic design sheet': 'ورقة تصميم الزلازل',

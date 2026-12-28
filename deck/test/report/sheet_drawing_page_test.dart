@@ -25,6 +25,7 @@ import 'package:astruct/painters/column_section_geometry.dart';
 import 'package:astruct/painters/footing_plan_geometry.dart';
 import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/painters/slab_section_geometry.dart';
+import 'package:astruct/painters/water_section_geometry.dart';
 import 'package:astruct/report/report_build.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/sheet_drawing_page.dart';
@@ -326,6 +327,19 @@ void main() {
     );
     final (double, double, List<SheetMark>, List<SheetLabel>) slabHere =
         (212, 41, slab.marks, slab.labels);
+    // The water section on the page the card gives it: b x t 1000 x 850, the
+    // sheet's own section, with the cover of table (4-13).
+    final WaterSectionGeometry water = WaterSectionGeometry.build(
+      bMm: 1000,
+      tMm: 850,
+      axialStress: 0.1882,
+      bendingStress: 2.3253,
+      limitStress: 2.5354,
+      rhoMinPercent: 0.30,
+      coverMm: 25,
+    );
+    final (double, double, List<SheetMark>, List<SheetLabel>) waterHere =
+        (water.paperW, water.paperH, water.marks, water.labels);
     // The list of drawings is collected from the code, not written here: every
     // `*_geometry.dart` under lib/painters is a drawing, and a drawing the
     // guard does not know about fails the test instead of passing unexamined.
@@ -342,6 +356,7 @@ void main() {
       'footing_plan_geometry.dart': (120, 150, plan.marks, plan.labels),
       'column_section_geometry.dart': columnHere,
       'slab_section_geometry.dart': slabHere,
+      'water_section_geometry.dart': waterHere,
     };
     for (final String file in geometryFiles) {
       expect(drawn.containsKey(file), isTrue,

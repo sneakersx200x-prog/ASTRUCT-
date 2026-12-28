@@ -89,6 +89,23 @@ void main() {
     expect(copies, isEmpty, reason: copies.join('\n'));
   });
 
+  /// The thirteen that are not a spelling choice: each one is a different word
+  /// for a different thing, or a form that follows a noun neither map carries.
+  /// They are named, so a fourteenth cannot join them quietly, and each waits
+  /// for one answer rather than being decided here.
+  const Set<String> kWaiting = <String>{
+    'Ties', // كمرات الربط (tie beams) against الكانات (links)
+    'Founding depth', // عمق التأسيس (depth) against منسوب التأسيس (level)
+    'Open', 'OPEN', // افتح (verb) against مفتوح (state)
+    'Bars', 'BARS', // الحديد against الحديد الطولي against عدد الأسياخ
+    'short', // ناقص (missing) against قصير (short)
+    'STRUT AND TIE', // الشديلة against العضادة والشدّة
+    'interior', 'edge', 'corner', // a masculine form against a feminine one:
+    // the noun decides, and neither map says which noun it is
+    'Waist', // صدر السلم against سماكة القلبة
+    'Half landing', // بسطة نصف الدور against البسطة الوسطية
+  };
+
   test('the words the report and the screen spell differently are counted', () {
     final Map<String, Map<String, String>> maps = readMaps();
     final Map<String, String> screen = maps['lib/l10n/l10n.dart:_ar']!;
@@ -102,15 +119,15 @@ void main() {
       }
     }
 
-    // 75 on 2026-12-28. The sheet and the screen are read in different places,
-    // but a bar diameter is a bar diameter on both, and the two spellings are
-    // two answers. Which one wins is the engineer's word to give, not this
-    // file's: what this holds is that the number does not grow unnoticed, and
-    // that it prints its list when it does.
+    // 75 keys were spelled two ways on 2026-12-28. Sixty-two were settled on
+    // one word and the report's copies deleted, so the sheet reads the screen's
+    // dictionary. The thirteen left are [kWaiting]: not a choice of spelling,
+    // but a different word for a different thing. A new conflict fails here,
+    // and so does a fixed one until this list is changed on purpose.
     expect(
-      found.length,
-      lessThanOrEqualTo(75),
-      reason: 'words spelled two ways, and the last count read 75:\n'
+      found.keys.toSet(),
+      kWaiting,
+      reason: 'words spelled two ways:\n'
           '${found.entries.map((MapEntry<String, String> e) => '"${e.key}": ${e.value}').join('\n')}',
     );
   });
