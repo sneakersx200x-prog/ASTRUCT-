@@ -470,11 +470,26 @@ class _FootingsScreenState extends State<FootingsScreen> {
           // dash in the Eq column with nothing under it leaves the reader to
           // guess whether the footing passed.
           if (eq != null && !eq.computed)
+            for (final Check c in <Check>[eq.sliding, eq.overturning])
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${tr(c.nameKey)}: ${tr(c.noteEn)}',
+                  style: ts(context, size: 10.5, color: t.rose),
+                ),
+              ),
+          // Both rows name what they are short of, and the page says the state
+          // is "waiting for data" and not "cannot": the two numbers come from
+          // the frame's lateral analysis, and they enter the model as inputs.
+          if (eq != null && !eq.computed)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                tr(eq.sliding.noteEn),
-                style: ts(context, size: 10.5, color: t.rose),
+                tr(
+                  'both checks run as soon as the horizontal load and the '
+                  'overturning moment reach the model',
+                ),
+                style: ts(context, size: 10.5, color: t.faint),
               ),
             ),
           if (eqComputed)

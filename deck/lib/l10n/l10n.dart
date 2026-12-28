@@ -81,6 +81,7 @@ const Map<String, String> _ar = {
   'The building model is not entered': 'بيانات المبنى مش مدخلة',
   'the governing combination': 'التركيبة الحاكمة',
   'Bearing under the loaded area': 'الارتكاز تحت مساحة التحميل',
+  'both checks run as soon as the horizontal load and the overturning moment reach the model': 'الفحصين بيتحسبوا أول ما الحمل الأفقي وعزم الانقلاب يدخلوا الموديل',
   'R is the grade\'s own value only when every item here is applied.': 'قيمة R دي قيمة الرتبة نفسها، بس لما كل بند هنا يتطبق.',
   'The vertical component was not formed, so the two equilibrium checks run on 0.90D alone and their factor is higher than the clause asks for.': 'المركبة الرأسية ما اتكوّنتش، ففحصي الاتزان شغالين على 0.90D لوحدها ومعاملهم أعلى من اللي البند بيطلبه.',
   'E_v = S_ve(T1) x W with no R - a judgement, table 8-5 p.124: the page prints the ratio and the spectrum and stops before the force. On 0.90D alone the axial was {0} kN; the vertical component makes it {1} kN.': 'E_v = S_ve(T1) × W من غير R — حكم هندسي، جدول 8-5 ص124: الصفحة بتطبع النسبة والطيف وبتقف قبل القوة. على 0.90D لوحدها كان المحوري {0} kN، والمركبة الرأسية بتخليه {1} kN.',
