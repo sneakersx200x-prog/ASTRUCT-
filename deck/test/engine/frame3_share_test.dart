@@ -11,10 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart';
 import 'package:astruct/engine/design/frame/frame3d.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 void main() {
   test('a shared reduction answers exactly as its own does', () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+        loads: LoadModel.reference(),);
     final mf = frame3ForModel(
       model,
       fcuMpa: 30,
@@ -51,7 +53,8 @@ void main() {
   });
 
   test('the envelope keeps its moments when the reduction is shared', () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+        loads: LoadModel.reference(),);
     Frame3Envelope envelope() => frame3Envelope(
       model,
       fcuMpa: 30,

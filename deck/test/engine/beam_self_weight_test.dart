@@ -41,6 +41,7 @@ import 'package:astruct/engine/design/misc/frame_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const _hole = <(double, double)>[(4, 5), (6, 5), (6, 7), (4, 7)];
 
@@ -54,6 +55,7 @@ BuildingModel _model({
     project.setValue('slab', 'fy', 400);
   }
   return BuildingModel(
+        loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

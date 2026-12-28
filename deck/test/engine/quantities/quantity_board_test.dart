@@ -27,6 +27,7 @@ import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const MixInputs hisBlock = MixInputs(
   fcuMpa: 30,
@@ -64,6 +65,7 @@ const MaterialInputs hisMaterials = MaterialInputs(
 );
 
 BuildingModel smallModel() => BuildingModel(
+        loads: LoadModel.reference(),
   xSpans: const <double>[4],
   ySpans: const <double>[5],
   floors: 2,
@@ -116,6 +118,7 @@ void main() {
 
     test('a slab with no thickness is missing, not zero', () {
       final none = BuildingModel(
+        loads: LoadModel.reference(),
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         slabThicknessM: 0,
@@ -129,6 +132,7 @@ void main() {
   group('the bill of quantities', () {
     final project = projectWithHisValues();
     final model = BuildingModel(
+        loads: LoadModel.reference(),
       inputs: ProjectInputs(
         project: project,
         beamWidthMm: 250,

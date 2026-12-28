@@ -12,6 +12,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/beams/beams_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 Widget _host(Widget child) {
   final AppState s = AppState(webFonts: false)..isAr = true;
@@ -28,6 +29,7 @@ Widget _host(Widget child) {
 }
 
 BuildingModel _model() => BuildingModel(
+        loads: LoadModel.reference(),
       xSpans: <double>[5, 5],
       ySpans: <double>[6],
       floors: 2,

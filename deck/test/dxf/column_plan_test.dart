@@ -12,6 +12,7 @@ import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 import 'dxf_guard.dart';
 
@@ -23,6 +24,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   BuildingModel model() => BuildingModel(
+        loads: LoadModel.reference(),
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
         floors: 5,

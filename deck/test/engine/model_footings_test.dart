@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const _config = FootingsConfig(
   qAllow: 250,
@@ -36,7 +37,8 @@ FootingInput _input(String code) => FootingInput(
 
 void main() {
   test('a footing with a column is placed at that column', () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+        loads: LoadModel.reference(),);
     final design = FootingsDesign(_config, [_input('C1')]);
     final r = footingsOnModel(model, design);
     expect(r.pads, hasLength(1));
@@ -50,7 +52,8 @@ void main() {
 
   test('a footing whose column the model does not have is unplaced, not at zero',
       () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+        loads: LoadModel.reference(),);
     final design = FootingsDesign(_config, [_input('C1'), _input('C99')]);
     final r = footingsOnModel(model, design);
     expect(r.pads, hasLength(1));
@@ -73,14 +76,16 @@ void main() {
 
   test('a code that names no column at all is unplaced with that reason', () {
     final design = FootingsDesign(_config, [_input('F7')]);
-    final r = footingsOnModel(BuildingModel(), design);
+    final r = footingsOnModel(BuildingModel(
+        loads: LoadModel.reference(),), design);
     expect(r.pads, isEmpty);
     expect(r.unplaced.single.reason, contains('names no column'));
   });
 
   test('two footings on one column are both placed and both reported', () {
     final design = FootingsDesign(_config, [_input('C1'), _input('C1-G1')]);
-    final r = footingsOnModel(BuildingModel(), design);
+    final r = footingsOnModel(BuildingModel(
+        loads: LoadModel.reference(),), design);
     expect(r.pads, hasLength(2));
     expect(r.shared['C1'], hasLength(2));
     expect(r.clean, isFalse);

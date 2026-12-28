@@ -15,6 +15,7 @@ import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -140,6 +141,7 @@ void main() {
       height: 1160,
       child: BeamsScreen(
         model: BuildingModel(
+        loads: LoadModel.reference(),
           xSpans: <double>[5, 5],
           ySpans: <double>[6],
           floors: 2,

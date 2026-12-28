@@ -14,6 +14,7 @@ import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 
 // The four writers on one building, not on four isolated elements: one project,
@@ -27,6 +28,7 @@ void main() {
     // is the model the drawing set would be made from, not a set of numbers
     // chosen to make one sheet work.
     final model = BuildingModel(
+        loads: LoadModel.reference(),
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
       floors: 5,

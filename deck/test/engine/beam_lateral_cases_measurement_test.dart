@@ -14,6 +14,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 import 'measurement_log.dart';
 
@@ -50,6 +51,7 @@ Project _project() {
 }
 
 BuildingModel _model(Project p) => BuildingModel(
+        loads: LoadModel.reference(),
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 3,

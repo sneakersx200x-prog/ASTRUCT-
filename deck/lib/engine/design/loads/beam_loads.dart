@@ -63,8 +63,16 @@ BeamLineLoads? computeBeamLineLoads(
   for (var k = 0; k < line.beams.length; k++) {
     final share = shares[k];
     if (share.fromPanels) usedPanels = true;
-    moment.add(share.momentKnm ?? 0.0);
-    shear.add(share.shearKnm ?? 0.0);
+    // A span whose moment was never computed is not a span with a zero moment.
+    // Adding 0.0 designed the beam on a share smaller than its own load, and
+    // the zero hid behind the spans beside it that did have one. The line is
+    // refused by name instead: its caller returns null and the design says
+    // which line and why.
+    final double? m = share.momentKnm;
+    final double? v = share.shearKnm;
+    if (m == null || v == null) return null;
+    moment.add(m);
+    shear.add(v);
   }
   return BeamLineLoads(
     momentKNm: moment,

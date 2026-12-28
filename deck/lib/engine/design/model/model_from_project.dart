@@ -15,6 +15,7 @@
 
 import '../../input/project/project.dart';
 import '../../../plan_editor/plan_source.dart';
+import '../../input/loads/load_model.dart';
 import 'building_model.dart';
 import 'footings_for_3d.dart';
 
@@ -47,6 +48,8 @@ BuildingModel? modelFor3D(
 
   final int storeys = floors.round();
   return BuildingModel(
+    // The project's own loads, read by the one function that reads them.
+    loads: LoadModel.ofProject(p, slabThicknessM: slabThickness),
     xSpans: xSpans,
     ySpans: ySpans,
     floors: storeys < 1 ? 1 : storeys,

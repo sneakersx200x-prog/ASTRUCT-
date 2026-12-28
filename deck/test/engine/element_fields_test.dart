@@ -15,6 +15,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 Project _project() => Project(name: 'a building');
 
@@ -175,6 +176,7 @@ void main() {
         'build, and the column only ever stands in as a stated assumption', () {
       BeamLineDesign design({Project? project, double columnWidthM = 0.5}) {
         final BuildingModel model = BuildingModel(
+        loads: LoadModel.reference(),
           inputs: project == null
               ? const ProjectInputs.empty()
               : ProjectInputs(project: project),

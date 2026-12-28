@@ -40,6 +40,7 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/site_geometry.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const _columns = ColumnsConfig(
   fcu: 30,
@@ -63,6 +64,7 @@ BuildingModel _model({List<BuildingOpening> openings = const []}) {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   return BuildingModel(
+        loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

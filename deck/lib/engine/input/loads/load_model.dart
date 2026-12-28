@@ -14,6 +14,7 @@
 // Pure Dart: no Flutter, no file.
 
 import 'loads_inputs.dart';
+import '../project/project.dart';
 
 class LoadModel {
   const LoadModel({
@@ -26,6 +27,61 @@ class LoadModel {
     required this.wallKnm2,
     required this.wallHeightM,
   });
+
+  /// The loads the open project holds, read from the keys the Loads screen
+  /// writes.
+  ///
+  /// One reader for the two places that build a building from a project - the
+  /// screen's model and the 3D's. Two copies of these eight reads are two
+  /// answers to one question, and the day one of them gains a key the other
+  /// keeps designing on the old set.
+  ///
+  /// A load the project has not entered is a gap and not a default: the model
+  /// then carries [LoadModel.none] and every engine refuses by name, instead of
+  /// designing another building's floor on the reference 12.853 kN/m2.
+  factory LoadModel.ofProject(
+    Project p, {
+    required double slabThicknessM,
+  }) {
+    final double? gConc = p.maybeNumber('loads', 'gConc');
+    final double? finishes = p.maybeNumber('loads', 'finishes');
+    final double? plaster = p.maybeNumber('loads', 'plaster');
+    final double? partitions = p.maybeNumber('loads', 'partitions');
+    final double? extra = p.maybeNumber('loads', 'extra');
+    final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
+    final double? live = p.maybeNumber('loads', 'live');
+    final double? roofLive = p.maybeNumber('loads', 'roofLive');
+    if (gConc == null ||
+        finishes == null ||
+        plaster == null ||
+        partitions == null ||
+        extra == null ||
+        roofFinishes == null ||
+        live == null ||
+        roofLive == null) {
+      return LoadModel.none(slabThicknessM: slabThicknessM);
+    }
+    return LoadModel.of(
+      LoadsInputs(
+        gConc: gConc,
+        tSlab: slabThicknessM * 1000,
+        finishes: finishes,
+        plaster: plaster,
+        partitions: partitions,
+        extra: extra,
+        roofFinishes: roofFinishes,
+        live: live,
+        roofLive: roofLive,
+      ),
+      slabThicknessM: slabThicknessM,
+      // The wall's line load and its clear height, from the project when it
+      // holds them and the sheet's C43 numbers when it does not: the wall
+      // module has no input of its own yet, and a wall nobody entered must not
+      // silently weigh nothing.
+      wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
+      wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
+    );
+  }
 
   /// The project's loads: the seven inputs of the Loads screen, the slab's
   /// thickness from the model, and the code's two factors.

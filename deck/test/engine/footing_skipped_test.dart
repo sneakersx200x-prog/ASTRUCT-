@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const _config = FootingsConfig(
   qAllow: 250,
@@ -26,7 +27,8 @@ const _config = FootingsConfig(
 
 void main() {
   test('a refused column design is recorded, not returned as an empty set', () {
-    final d = footingsForModel(BuildingModel());
+    final d = footingsForModel(BuildingModel(
+        loads: LoadModel.reference(),));
     expect(d.inputs, isEmpty);
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
@@ -38,7 +40,8 @@ void main() {
 
   test('a project with grades gets a footing under every column', () {
     final d = footingsForModel(
-      BuildingModel(),
+      BuildingModel(
+        loads: LoadModel.reference(),),
       config: _config,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
@@ -54,7 +57,8 @@ void main() {
   });
 
   test('every column in the model is either designed or named', () {
-    final model = BuildingModel();
+    final model = BuildingModel(
+        loads: LoadModel.reference(),);
     final d = footingsForModel(
       model,
       config: _config,

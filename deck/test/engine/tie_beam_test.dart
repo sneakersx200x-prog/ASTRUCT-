@@ -33,6 +33,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const TieBeamConfig _sheetConfig = TieBeamConfig(fcu: 30, fy: 400);
 
@@ -77,6 +78,7 @@ BuildingModel _model() {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   return BuildingModel(
+        loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

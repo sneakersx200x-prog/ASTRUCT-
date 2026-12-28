@@ -11,6 +11,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 import 'dxf_guard.dart';
 
@@ -27,7 +28,8 @@ void main() {
     topEndCase: ColumnEndCase.one,
     bottomEndCase: ColumnEndCase.one,
   );
-  final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
+  final m = BuildingModel(
+        loads: LoadModel.reference(),xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
   final design = modelColumnDesign(m, config);
   final schedules = [for (final g in design.groups) columnElementSchedule(g)];
 

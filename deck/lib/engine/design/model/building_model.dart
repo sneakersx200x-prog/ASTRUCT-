@@ -336,7 +336,7 @@ class BuildingModel {
     /// value; [roofSlopeDegrees] is the one place it is turned into degrees, so
     /// no engine converts it again.
     this.roofTanSlope,
-    LoadModel? loads,
+    required LoadModel loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
     this.storeyHeights,
@@ -360,20 +360,24 @@ class BuildingModel {
   }) : _beamFrameMomentKNm = beamFrameMomentKNm,
        xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
-       loads = loads ?? LoadModel.reference(),
+       // Required, not defaulted: a model built without loads used to fall
+       loads = loads,
+       // back to the reference building's 12.853 kN/m2, so every caller that
+       // forgot the argument designed a different building and nothing said so.
+       // The compiler asks now.
        // A design load handed in beside the loads is checked against them, not
        // stored beside them. A model that holds a number and a set of loads
        // that disagree is two answers to one question, and the element
        // designed from it inherits whichever one its author happened to read.
        designLoadConflict =
            designLoadKnm2 != null &&
-               (loads ?? LoadModel.reference()).factoredKnm2 != null &&
-               (designLoadKnm2 - (loads ?? LoadModel.reference()).factoredKnm2!)
+               loads.factoredKnm2 != null &&
+               (designLoadKnm2 - loads.factoredKnm2!)
                        .abs() >
                    1e-6
            ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
                  'loads give '
-                 '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
+                 '${loads.factoredKnm2!.toStringAsFixed(3)}'
            : null;
 
   /// A copy of this building with the named fields replaced.

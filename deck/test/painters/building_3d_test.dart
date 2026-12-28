@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/painters/building_3d.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
@@ -36,6 +37,7 @@ Future<void> _loadFonts() async {
 /// separate list on the model and it is drawn by resolving each pad to its
 /// column, so it is tested on its own rather than assumed.
 BuildingModel _withFootings(BuildingModel m) => BuildingModel(
+        loads: LoadModel.reference(),
   xSpans: m.xSpans,
   ySpans: m.ySpans,
   floors: m.floors,
@@ -60,6 +62,7 @@ BuildingModel _withFootings(BuildingModel m) => BuildingModel(
 );
 
 BuildingModel _model() => BuildingModel(
+        loads: LoadModel.reference(),
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 3,
@@ -233,6 +236,7 @@ void main() {
     // A pad naming a column the model does not have: it stays in the model and
     // the drawing leaves it out rather than putting it somewhere plausible.
     final BuildingModel withOrphan = BuildingModel(
+        loads: LoadModel.reference(),
       xSpans: m.xSpans,
       ySpans: m.ySpans,
       floors: m.floors,

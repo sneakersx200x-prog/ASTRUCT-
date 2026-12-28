@@ -11,6 +11,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 import 'measurement_log.dart';
 
@@ -19,6 +20,7 @@ BuildingModel _model({required bool momentResisting}) {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   return BuildingModel(
+        loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

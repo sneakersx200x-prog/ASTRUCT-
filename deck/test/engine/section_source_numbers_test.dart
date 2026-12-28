@@ -15,6 +15,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const ColumnsConfig _config = ColumnsConfig(
   fcu: 30,
@@ -30,6 +31,7 @@ BuildingModel _model() {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   return BuildingModel(
+        loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

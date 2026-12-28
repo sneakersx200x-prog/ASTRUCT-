@@ -15,6 +15,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',
@@ -48,6 +49,7 @@ void main() {
       kSeismicInputKey: encodeSeismicInput(_stated),
     };
     final BuildingModel m = BuildingModel(
+        loads: LoadModel.reference(),
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 3,
@@ -108,6 +110,7 @@ void main() {
     p.setValue('slab', 'fcu', 30);
     p.setValue('slab', 'fy', 400);
     final BuildingModel m = BuildingModel(
+        loads: LoadModel.reference(),
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 3,

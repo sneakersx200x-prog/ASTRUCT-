@@ -11,12 +11,14 @@ import 'package:astruct/engine/design/misc/frame3_for_model.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 
 BuildingModel _model() {
   final Project project = Project(name: 'beam steel');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   return BuildingModel(
+        loads: LoadModel.reference(),
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 3,
