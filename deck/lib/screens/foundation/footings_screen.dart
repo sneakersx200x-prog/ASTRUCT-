@@ -55,8 +55,16 @@ const List<FootingField> kFootingFields = <FootingField>[
   // The two densities are the project's, and they open empty: the net
   // pressure and the two weights the equilibrium checks resist with both
   // come from them, and 18 / 25 were standing in for a soil report.
-  FootingField('soilDensity', 'Soil density', 'kN/m3', null),
-  FootingField('concreteDensity', 'Concrete density', 'kN/m3', null),
+  // The two densities open on the engine's declared defaults, so the page
+  // shows the number it is designing on and marks it as the app's rather than
+  // a soil report's.
+  FootingField('soilDensity', 'Soil density', 'kN/m3', kSoilDensityDefault),
+  FootingField(
+    'concreteDensity',
+    'Concrete density',
+    'kN/m3',
+    kConcreteDensityDefault,
+  ),
 ];
 
 class FootingsScreen extends StatefulWidget {

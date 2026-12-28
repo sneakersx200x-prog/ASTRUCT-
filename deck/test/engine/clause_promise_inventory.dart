@@ -6,6 +6,9 @@
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
   '48e8a8f1a2f6', // footing_engine.dart - the columns have no stated ends
+  // A pass on the factor with the resultant outside the kern: the sentence
+  // that says the factor does not check the pressure at the toe.
+  '64372cb080d3', // footing_seismic.dart
   // The overturning limit is the project's input, not a number the clause
   // prints: the check cites the clause for the check, and the factor is
   // entered. Registered with the sentence that says so.

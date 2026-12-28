@@ -71,11 +71,15 @@ class FootingsConfig {
     // such a table. Null until the project enters the value; the screen
     // refuses without it.
     this.qAllow,
-    // No default. The soil density is the weight of the material standing on
-    // the pad and, with the founding depth, the overburden the net pressure is
-    // taken with; 18 kN/m3 stood in for it and made both look like this
-    // project's numbers. Null until the project enters it from its soil report.
-    this.soilDensity,
+    // A declared default, not a silent one: 18 kN/m3 is the typical unit
+    // weight of the soil the pad sits in, it is what the screen opens on, and
+    // the screen marks it as the app's number rather than the soil report's.
+    // It is a default and not a requirement because a project that never
+    // enters it still has footings - it had none for a while, and the results
+    // page read that empty list as "no footings", which is the worse fault.
+    // A caller that knows the density is unknown passes null and the design
+    // refuses with the name, which is what [missing] is for.
+    this.soilDensity = kSoilDensityDefault,
     // No default. The founding depth sets the overburden the net pressure is
     // taken with and the excavation the quantities are counted on; 1.5 m stood
     // in for it and made both look like this project's numbers.
@@ -84,10 +88,10 @@ class FootingsConfig {
     this.minThicknessMm = 400,
     this.leanThicknessMm = 100,
     this.workingSpaceM = 0.3,
-    // No default, for the same reason: 25 kN/m3 is a typical reinforced
-    // concrete, not this project's, and it decides both the net pressure and
-    // the pad weight the two equilibrium checks resist with.
-    this.concreteDensity,
+    // The same shape as the soil density: 25 kN/m3 is the declared default
+    // for reinforced concrete, marked as the app's number on the screen, and
+    // null means the caller is saying it is unknown.
+    this.concreteDensity = kConcreteDensityDefault,
     this.exposureClass = 2,
     this.coverOverrideMm,
     this.correctedCover = false,
@@ -308,6 +312,12 @@ class FootingsConfig {
     muMinDeformed: muMinDeformed,
   );
 }
+
+/// The two densities' declared defaults, kN/m3: typical soil, typical
+/// reinforced concrete. Named here so a sheet or a screen can say which number
+/// it is printing rather than leaving the reader to guess whose it is.
+const double kSoilDensityDefault = 18;
+const double kConcreteDensityDefault = 25;
 
 /// One footing: the column it carries, from the columns module.
 /// The refusal when the resultant leaves the kern.
