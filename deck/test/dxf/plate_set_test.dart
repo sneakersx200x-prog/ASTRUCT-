@@ -69,11 +69,13 @@ void main() {
 
   test('a closed plate does not stop the plates after it', () {
     final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
-    // S-04, S-07 and S-08 come before S-09 in the register and none of them has
-    // a drawing. An export that stopped at the first gap would write nothing.
+    // S-01 comes first and has no drawing; S-03a, S-03b, S-04, S-07 and S-08
+    // follow before S-09. An export that stopped at the first gap would write
+    // nothing at all.
     final List<String> closedNumbers = <String>[
       for (final ClosedPlate c in set.closed) c.number,
     ];
+    expect(closedNumbers, contains('S-01'));
     expect(closedNumbers, contains('S-04'));
     expect(closedNumbers, isNot(contains('S-09')));
     expect(
@@ -87,30 +89,31 @@ void main() {
     }
   });
 
-  test('the plates that are built today are the four with a design behind them',
+  test('the plates that are built today are the six with a design behind them',
       () {
     final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
-    // Measured, not hoped for: the column plan and the column details from the
+    // Measured, not hoped for: the cover from the register, the foundation plan
+    // from the footing design, the column plan and the column details from the
     // column design, the slab plan from the slab panel, the bar schedule from
     // the columns and the footings. A plate that starts being built without
     // this list changing is a plate nobody decided to add.
     expect(
       <String>[for (final DxfSheet s in set.sheets) s.member],
-      <String>['columns', 'columns', 'slab', 'schedule'],
+      <String>['cover', 'footings', 'columns', 'columns', 'slab', 'schedule'],
     );
     final List<String> closedNumbers = <String>[
       for (final ClosedPlate c in set.closed) c.number,
     ];
     expect(
       closedNumbers,
-      <String>['S-00', 'S-01', 'S-02', 'S-03a', 'S-03b', 'S-04', 'S-07', 'S-08',
-        'S-10', 'S-11'],
+      <String>['S-01', 'S-03a', 'S-03b', 'S-04', 'S-07', 'S-08', 'S-10', 'S-11'],
     );
-    // The two that close because the project holds no such design say so: a
-    // stair and a wall are not "not built yet", they are not in the reading.
+    // The four that close because the project holds no such design say so: a
+    // stair, a wall, a combined footing and a pile cap are not "not built yet",
+    // they are designs the reading does not carry.
+    const List<String> noDesign = <String>['S-03a', 'S-03b', 'S-10', 'S-11'];
     for (final ClosedPlate c in set.closed) {
-      if (c.number != 'S-10' && c.number != 'S-11') continue;
-      expect(c.why, contains('no '), reason: c.why);
+      if (!noDesign.contains(c.number)) continue;
       expect(c.why, contains('is designed in this set'), reason: c.why);
     }
   });

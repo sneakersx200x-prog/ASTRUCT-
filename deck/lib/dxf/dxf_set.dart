@@ -1,6 +1,7 @@
 import '../engine/design/column/column_engine.dart';
 import '../engine/design/foundation/footing_engine.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/model/model_footings.dart';
 import '../engine/design/model/model_from_project.dart';
 import '../engine/design/schedule/bar_schedules.dart';
 import '../engine/design/slab/slab_engine.dart';
@@ -14,6 +15,7 @@ import '../report/report_inputs.dart';
 import 'bar_schedule_dxf.dart';
 import 'column_details_dxf.dart';
 import 'column_plan_dxf.dart';
+import 'foundation_plan_dxf.dart';
 import 'dxf_document.dart';
 import 'sheet_compose.dart';
 import 'sheet_frame.dart';
@@ -220,6 +222,20 @@ class DxfSet {
     ProjectReading? reading,
     String lang = 'en',
   }) {
+    if (entry.number == 'S-03a') {
+      return docTr(
+        lang,
+        'no combined footing is designed in this set: the project holds no '
+        'combined-footing inputs, and the set reads no such design',
+      );
+    }
+    if (entry.number == 'S-03b') {
+      return docTr(
+        lang,
+        'no pile cap is designed in this set: the cap is entered on its own '
+        'screen and the set reads no such design from the project',
+      );
+    }
     if (entry.number == 'S-10') {
       return docTr(
         lang,
@@ -281,6 +297,44 @@ class DxfSet {
     required String revision,
     required String member,
   }) {
+    if (entry.number == 'S-00') {
+      // The index is drawn from the register itself - one row per plate, its
+      // state beside it - so the cover cannot disagree with the set it opens.
+      return DxfSheet(
+        member: 'cover',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: SheetRegister.coverSheet(
+          project: project.name,
+          date: DateTime.now(),
+        ),
+      );
+    }
+    if (entry.number == 'S-02') {
+      final FootingsDesign? footings = reading?.footings;
+      if (model == null || footings == null || footings.results.isEmpty) {
+        return null;
+      }
+      final FootingsOnModel placed = footingsOnModel(model, footings);
+      return DxfSheet(
+        member: 'footings',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: FoundationPlanDxf(
+          model: model,
+          pads: placed.pads,
+          unplaced: placed.unplaced,
+          projectName: project.name,
+          // The founding depth the engine was given, not a number from the
+          // sheet: the level the pads are poured at is the level they were
+          // designed at.
+          foundationLevelMm: -(footings.config.foundingDepth ?? 0) * 1000,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+        ).build(),
+      );
+    }
     if (entry.number == 'S-05') {
       final ColumnsDesign? columns = reading?.columns;
       if (model == null || columns == null || columns.groups.isEmpty) {
