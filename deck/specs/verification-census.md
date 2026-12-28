@@ -1,6 +1,6 @@
 # The verification tab, row by row
 
-The tab's inventory is `specs/verification-rows.json`: 114 rows, each with the
+The tab's inventory is `specs/verification-rows.json`: 115 rows, each with the
 verdict the old app gave it. The counts are the spec's, not a reading of a
 screen:
 
