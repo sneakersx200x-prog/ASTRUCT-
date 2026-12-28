@@ -344,6 +344,7 @@ void main() {
       final FootingEquilibrium e = r.equilibrium!;
       // ignore: avoid_print
       print('PAD ${r.code} ${r.sizeBM}x${r.sizeLM} t=${r.thicknessMm} '
+          'N=${e.axialKN?.toStringAsFixed(1)} '
           'H=${e.horizontalKN!.toStringAsFixed(1)} '
           'M=${e.momentKNm!.toStringAsFixed(1)} '
           'slide=${e.sliding.value?.toStringAsFixed(2)}/'

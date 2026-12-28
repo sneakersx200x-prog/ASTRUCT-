@@ -352,19 +352,11 @@ class FootingInput {
   /// way of the frames and the columns. Null when a link is not stated, and
   /// then the equilibrium checks are NOT COMPUTED rather than passed.
   ///
-  /// WHERE THIS COMES FROM, and how it is wired when the lateral analysis
-  /// lands - recorded here because the wiring is one commit and this note is
-  /// what that commit is written from:
-  ///
-  ///  * the source is `footingLateralOf(project, model, fcuMpa:)` (commit
-  ///    af27bbfe, `results/lateral_cases.dart`): per column, the case that puts
-  ///    the most horizontal force on it, with its magnitude and its components.
-  ///    `footingsForModel` gains a `Map<String, FootingLateral>? lateral`
-  ///    parameter and the callers - results_data and the footings screen - pass
-  ///    what `footingLateralOf` returns. Null is no lateral case at all, and
-  ///    then every row stays NOT COMPUTED with its reason; it is not a zero.
-  ///
-  ///  * [horizontalKN] is that magnitude.
+  /// WHERE THIS COMES FROM: the lateral cases the caller passes, solved on the
+  /// frame, each column's base reaction read off the case that pushes it
+  /// hardest (`ColumnLateralAction`, built below from `lateralCases`). Null
+  /// when no case is passed, and then the equilibrium checks are NOT COMPUTED
+  /// rather than passed.
   ///
   ///  * [overturningMomentKNm] is NOT the reaction moment that comes back with
   ///    it. The column base in this model is pinned, so the reaction moment is
