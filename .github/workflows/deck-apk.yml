@@ -322,10 +322,21 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
           grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
 
-      - name: unsigned, and it says so
+      # A file that cannot be installed is not a build that "passed with a
+      # warning". On deck-main this fails: the artifact of that branch is the
+      # one the phones install, and an unsigned one is a night of work that
+      # reaches nobody. On any other branch it stays a warning, so a branch
+      # still gets its tests and its artifact while the key question is open.
+      - name: unsigned, and that is a failure on deck-main
         if: steps.key.outputs.present != 'true'
         run: |
-          echo "::warning::this APK is unsigned: RELEASE_KEYSTORE is not in this repository, so this artifact cannot be installed on a phone. Sign it where the key lives, then publish by hand. See README, the release section."
+          set -euo pipefail
+          MSG="this APK is unsigned: RELEASE_KEYSTORE is not in this repository, so this artifact cannot be installed on a phone."
+          if [ "${GITHUB_REF}" = "refs/heads/deck-main" ]; then
+            echo "::error::${MSG} deck-main builds the file the phones install, so this run is red rather than green with a note."
+            exit 1
+          fi
+          echo "::warning::${MSG} Sign it where the key lives, then publish by hand. See README, the release section."
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.
@@ -339,7 +350,10 @@ jobs:
       # asset of that release is replaced, so re-running the workflow fixes a
       # bad file instead of leaving two releases that claim the same build.
       - name: publish the release the update check reads
-        if: steps.key.outputs.present == 'true'
+        # The key being present is not permission to publish: a run started on a
+        # branch would overwrite the asset of the build the phones are already
+        # on, and the update check would offer it. Only deck-main publishes.
+        if: steps.key.outputs.present == 'true' && github.ref == 'refs/heads/deck-main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}

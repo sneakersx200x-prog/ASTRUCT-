@@ -30,6 +30,11 @@ class DrawingPalette {
   static const mesh = PdfColor.fromInt(0xFF2E7D32);
   static const notes = PdfColor.fromInt(0xFFEF6C00);
 
+  /// The stop red: a sheet that must not be built from. Darker than the steel's
+  /// red and used nowhere else, so a filled band in it cannot be read as a bar
+  /// mark.
+  static const stop = PdfColor.fromInt(0xFFB3261E);
+
   /// The mustard of a warning: the same 0x806400 the DXF writes as true colour,
   /// so the two sets of drawings print the same shade.
   static const warning = PdfColor.fromInt(0xFF806400);
@@ -58,6 +63,7 @@ class DrawingPalette {
     links,
     mesh,
     notes,
+    stop,
     warning,
   ];
 }

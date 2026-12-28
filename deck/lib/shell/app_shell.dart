@@ -4,10 +4,8 @@ import '../data/nav_items.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/placeholder_screen.dart';
-import '../screens/plan_editor_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/flat_slab_screen.dart';
-import '../screens/foundation/footings_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
@@ -15,6 +13,7 @@ import '../widgets/save_banner.dart';
 import 'bottom_nav.dart';
 import 'sidebar.dart';
 import 'top_bar.dart';
+import 'routes.dart';
 
 /// Responsive frame: sidebar (280) / rail (76) / bottom bar, top bar, page.
 class AppShell extends StatelessWidget {
@@ -36,21 +35,9 @@ class AppShell extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey<String>(app.navId),
-        child: app.navId == 'projects'
-            ? const ProjectsScreen()
-            : app.navId == 'dashboard'
-            ? const DashboardScreen()
-            : app.navId == 'inputs'
-            ? const InputsScreen()
-            : app.navId == 'slabs'
-            ? const SlabScreen()
-            : app.navId == 'flat_slab'
-            ? const FlatSlabScreen()
-            : app.navId == 'footings'
-            ? const FootingsScreen()
-            : app.navId == 'plan'
-            ? const PlanEditorScreen()
-            : PlaceholderScreen(item: Nav.byId(app.navId)),
+        child:
+            screenFor(app.navId) ??
+            PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
 

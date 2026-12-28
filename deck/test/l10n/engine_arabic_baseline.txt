@@ -103,6 +103,8 @@ lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
 lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
+lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (أ)', page: '6-55'),
+lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (ب)', page: '6-55'),
 lib/engine/design/column/column_engine.dart	'القوى الأفقية',
 lib/engine/design/column/column_engine.dart	'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
 lib/engine/design/column/column_engine.dart	(150.0, '150 مم'),
@@ -132,9 +134,6 @@ lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ج), 
 lib/engine/design/foundation/footing_engine.dart	FootingType.corner => 'ركني',
 lib/engine/design/foundation/footing_engine.dart	FootingType.edge => 'طرفي',
 lib/engine/design/foundation/footing_engine.dart	FootingType.interior => 'داخلي',
-lib/engine/design/foundation/pile_cap_engine.dart	'الربط ANCHORAGE',
-lib/engine/design/foundation/pile_cap_engine.dart	'تباعد الخوازيق PILE SPACING',
-lib/engine/design/foundation/pile_cap_engine.dart	name: 'الشديلة STRUT AND TIE',
 lib/engine/design/frame/beam_model.dart	if (!(s > 0)) return 'طول البحر لازم يكون أكبر من صفر.';
 lib/engine/design/frame/beam_model.dart	if (spans.isEmpty) return 'مفيش بحر. ارسم بحر واحد على الأقل.';
 lib/engine/design/frame/beam_model.dart	if (supportCount == 0) return 'مفيش ركيزة. الكمرة مش ثابتة.';
@@ -873,9 +872,9 @@ lib/engine/design/torsion/torsion_engine.dart	'only, and the item ٤ on p.4-2 is
 lib/engine/design/walls/wall_engine.dart	'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
 lib/engine/design/walls/wall_engine.dart	: 'حائط نحيف');
 lib/engine/design/walls/wall_engine.dart	? 'حائط قصير'
-lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
+lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'تقييد 1 أو 2 | REVIEW: bracing 1 or 2';
 lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
-lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.verticalTotalRequiredMm2, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	' · 6-5-2-1-2-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
 lib/engine/design/walls/walls_engine.dart	' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = 0.9 αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند 0.55 √(fcu/γc))" : ""}'
 lib/engine/design/walls/walls_engine.dart	' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'

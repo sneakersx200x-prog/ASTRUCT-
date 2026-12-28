@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../engine/design/foundation/pile_cap_engine.dart';
+import '../engine/input/project/element_fields.dart';
+import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
+import '../state/app_state.dart';
+import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
 
 /// The pile cap, on one page: what it is, what it was given, and the checks it
@@ -29,6 +33,30 @@ class PileCapScreen extends StatefulWidget {
 }
 
 class _PileCapScreenState extends State<PileCapScreen> {
+  /// The project module the cap's numbers live in.
+  static const String _module = 'pileCap';
+
+  /// True once the fields have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The numbers are the project's. In the controllers alone the cap the sheet
+    // printed was the app's starting values, not the cap he entered.
+    if (_loaded) return;
+    _loaded = true;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    for (final String key in _c.keys) {
+      final double? v = p.maybeNumber(_module, key);
+      if (v != null) {
+        _c[key]!.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+      }
+    }
+  }
+
   String _ar(String en) => translations[en] ?? en;
 
   late final Map<String, TextEditingController> _c = {
@@ -38,6 +66,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'cover': TextEditingController(text: '75'),
     'column': TextEditingController(text: '600'),
     'pu': TextEditingController(text: '6000'),
+    // The service load, empty until the engineer enters it: the allowable pile
+    // capacity is a service value, so the row waits for his number instead of
+    // dividing the ultimate one by a factor nobody printed.
+    'ps': TextEditingController(),
     'pileDia': TextEditingController(text: '600'),
     'pileCount': TextEditingController(text: '9'),
     'pileCapacity': TextEditingController(text: '1500'),
@@ -76,6 +108,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       columnXMm: _v('column') ?? 0,
       columnYMm: _v('column') ?? 0,
       puKn: _v('pu') ?? 0,
+      psKn: _v('ps'),
       pileDiameterMm: _v('pileDia') ?? 0,
       pileCount: (_v('pileCount') ?? 0).round(),
       pileCapacityKn: _v('pileCapacity') ?? 0,
@@ -109,6 +142,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                 ['length', 'width'],
                 ['thickness', 'cover'],
                 ['column', 'pu'],
+                ['ps'],
                 ['pileDia', 'pileCount'],
                 ['pileCapacity', 'bottomBar'],
                 ['fcu', 'fy'],
@@ -129,7 +163,16 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 labelText: _ar(_label(k)),
                                 isDense: true,
                               ),
-                              onChanged: (_) => setState(() {}),
+                              onChanged: (String raw) {
+                                // Written as it is typed, so the cap the sheet
+                                // prints is the cap on the page. An emptied
+                                // field is cleared, not read as zero.
+                                final double? v = double.tryParse(
+                                  raw.trim().replaceAll(',', '.'),
+                                );
+                                context.app.writeValue(_module, k, v);
+                                setState(() {});
+                              },
                             ),
                           ),
                         ),
@@ -155,8 +198,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
                         for (final s in ExposureSection.values)
                           DropdownMenuItem<double?>(
                             value: s.wMaxMm,
+                            // The field above says what these are, so the
+                            // item is the number and the width: the word
+                            // "section" on every line is what overflowed the
+                            // dropdown on a 360 phone.
                             child: Text(
-                              '${_ar('Section')} ${s.number} \u00b7 '
+                              '${s.number} \u00b7 '
                               '${s.wMaxMm.toStringAsFixed(2)} mm',
                             ),
                           ),
@@ -183,6 +230,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
             subtitle: result.overall,
             child: Column(
               children: [
+                // The order is the reader's and it is stated, not remembered:
+                // every row prints what is asked for, then what is available.
+                _header(),
                 for (final c in result.checks) _row(c),
               ],
             ),
@@ -193,6 +243,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   String _label(String k) => switch (k) {
+    // Read from the field's own declaration: the label, the unit and the guard
+    // live there, and a second copy here would drift from it.
+    'ps' => kCapServiceLoadKN.labelEn,
     'length' => 'Length L (mm)',
     'width' => 'Width B (mm)',
     'thickness' => 'Thickness (mm)',
@@ -208,41 +261,70 @@ class _PileCapScreenState extends State<PileCapScreen> {
     _ => 'Aggregate (mm)',
   };
 
+  /// The three columns' names, so the pair of numbers in a row is read in the
+  /// order it is printed and not the order the reader assumes.
+  Widget _header() {
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        // The header sits on the same three columns as the rows, so it takes the
+        // same widths: a header that does not shrink overflows the phone before
+        // the rows do.
+        final bool narrow = c.maxWidth < 420;
+        final double gap = narrow ? 8 : 16;
+        final double verdictWidth = narrow ? 76 : 104;
+        return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        children: <Widget>[
+          Expanded(flex: 6, child: Text(_ar('CHECK'), style: style)),
+          SizedBox(width: gap),
+          Expanded(
+            flex: 4,
+            child: Text(
+              _ar('REQUIRED / AVAILABLE'),
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+          SizedBox(width: gap),
+          SizedBox(
+            width: verdictWidth,
+            child: Text(
+              _ar('VERDICT'),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+        ],
+      ),
+        );
+      },
+    );
+  }
+
+  /// The page's row is [CheckRow], shared with every other screen that prints a
+  /// check: the shape is the reader's, not this page's.
   Widget _row(CapCheck c) {
     final demand = c.demand;
     final capacity = c.capacity;
-    final value = demand == null
-        ? '\u2014'
+    // A row that did not compute prints no number. The two figures it would
+    // print are the ones it could not compare, and a number beside "not
+    // computed" is read as the result: the note names the missing field, and
+    // that is the only thing the row has to say.
+    final value = c.verdict == CapVerdict.notComputed || demand == null
+        ? ''
         : '${demand.toStringAsFixed(1)}'
               '${capacity == null ? '' : ' / ${capacity.toStringAsFixed(1)}'}'
               ' ${c.unit}';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // The engine's own word: it went through tr() already, so a
-              // second lookup would be the screen translating a translation.
-              Expanded(child: Text(c.name)),
-              Text(value, style: const TextStyle(fontFeatures: [
-                FontFeature.tabularFigures(),
-              ])),
-              const SizedBox(width: 12),
-              Text(_verdict(c.verdict)),
-            ],
-          ),
-          if (c.note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                c.note!,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-        ],
-      ),
+    return CheckRow(
+      name: c.name,
+      value: value,
+      verdict: _verdict(c.verdict),
+      note: c.note,
     );
   }
 

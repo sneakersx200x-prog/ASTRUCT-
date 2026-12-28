@@ -108,6 +108,8 @@ class Check {
     this.atMost = false,
     this.qualitative = false,
     this.unit = '',
+    this.valueUnit,
+    this.limitUnit,
     this.id = '',
     this.elementId = '',
     this.fillInEn = '',
@@ -129,6 +131,27 @@ class Check {
   final double? limit;
 
   final String unit;
+
+  /// The unit of each cell, where the two are not the same one. Null means the
+  /// cell is in [unit]: a row comparing a moment with a moment says it once, and
+  /// a row comparing a shear in kN with a capacity in kNm has to say it twice or
+  /// the comparison is between two different things.
+  final String? valueUnit;
+  final String? limitUnit;
+
+  /// The unit the value is in, and the unit the limit is in.
+  String get valueUnitText => valueUnit ?? unit;
+  String get limitUnitText => limitUnit ?? unit;
+
+  /// True when both cells are stated in one unit, which is the only case in
+  /// which their ratio means anything.
+  bool get unitsAgree => valueUnitText == limitUnitText;
+
+  /// True when the row states no unit at all for a cell it fills: the row can
+  /// still be read, but a comparison in it cannot be checked against anything.
+  bool get unitsUndeclared =>
+      (value != null && valueUnitText.isEmpty) ||
+      (limit != null && limitUnitText.isEmpty);
 
   /// A stable key for this row inside its element: what a screen, a test and
   /// the spec all name the same row by, so a row can be followed when its
@@ -175,7 +198,11 @@ class Check {
   /// test - the cells are still both filled.
   final bool qualitative;
 
-  String name() => arOf(nameKey);
+  /// The row's name in the page's language. The key is the English text, so an
+  /// English page prints the key and an Arabic one the dictionary's line:
+  /// `arOf` alone printed Arabic on every page, which is the defect this one
+  /// line was.
+  String name() => currentLanguage == 'ar' ? arOf(nameKey) : nameKey;
 
   /// True when the row says what it waits on, which is what turns a not
   /// computed row from a complaint into a step.

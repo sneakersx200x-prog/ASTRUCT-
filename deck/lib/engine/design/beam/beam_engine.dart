@@ -24,7 +24,7 @@ import '../torsion/torsion_engine.dart';
 // sits on. Both are stated with their clause, and a check whose inputs are not
 // held says so instead of passing quietly.
 
-/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-37.
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-38.
 ///
 /// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
 /// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
@@ -59,7 +59,7 @@ LateralSlenderness lateralSlendernessCheck({
 }) {
   final b = webWidthMm;
   final d = effectiveDepthMm > 0 ? effectiveDepthMm : 0.0;
-  // cl. 6-3-1-7, printed p.6-37: MIN(40 b, 200 b^2/d) for a simply supported or
+  // cl. 6-3-1-7, printed p.6-38: MIN(40 b, 200 b^2/d) for a simply supported or
   // continuous beam and MIN(20 b, 80 b^2/d) for a cantilever held against side
   // sway at its support - half the span's limit on both terms, and only for
   // that cantilever. The names carry `limit` so the ledger can see the numbers.
@@ -182,6 +182,11 @@ class BeamResult {
     this.compressionStirrupLimitMm = 0,
     this.steelLimitMm2 = 0,
     this.steelProvidedMm2 = 0,
+    this.sideBarLine,
+    this.sideBarFromSpacing = 0,
+    this.sideBarFromArea = 0,
+    this.sideBarAreaRequiredMm2 = 0,
+    this.sideBarGoverns = '',
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
@@ -246,6 +251,17 @@ class BeamResult {
   /// the diameter the clause's own expression gives.
   final int sideBarsPerFace;
   final double sideBarDiaMm;
+
+  /// The two counts the clause gives for the same bars, and the sentence that
+  /// prints both: the spacing is a limit on how far apart the bars may sit, the
+  /// 8 per cent is a limit on how little steel they may be, and a row that
+  /// showed only one of them hid the other. [sideBarLine] is null when the beam
+  /// is shallow enough for neither.
+  final String? sideBarLine;
+  final int sideBarFromSpacing;
+  final int sideBarFromArea;
+  final double sideBarAreaRequiredMm2;
+  final String sideBarGoverns;
 
   /// cl 6-3-1-9 (2): the top steel across the flange, as a schedule line. It is
   /// not part of the beam's longitudinal steel and carries its own mark.
@@ -344,7 +360,7 @@ class BeamResult {
     final l = lateral;
     if (l == null) {
       return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-37)';
+          '(cl 6-3-1-7, p.6-38)';
     }
     final span = l.cantilever ? 'a cantilever' : 'a span';
     final head = l.ok ? 'PASS' : 'FAIL';
@@ -354,7 +370,7 @@ class BeamResult {
               'support the beam does not have';
     return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
         '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-37): $tail';
+        '(cl 6-3-1-7, p.6-38): $tail';
   }
 
   /// What the bearing check says, in words, including when it was not
@@ -427,7 +443,8 @@ class FlangeCondition {
   final String text;
 }
 
-/// cl 6-8-2-2-2, printed p.6-84: in a seismic beam the first link sits 50 mm
+/// cl 6-8-2-2-2, printed pp.6-83 and 6-84 (heading, (أ) and (ب) on ٦-٨٣;
+/// (ج) to (هـ) on ٦-٨٤): in a seismic beam the first link sits 50 mm
 /// from the face of the support, and the links in the critical region are no
 /// further apart than the least of h/4, 8 × the smallest longitudinal bar, 24 ×
 /// the link diameter and 200 mm; over the rest of the span, no more than the
@@ -628,14 +645,19 @@ SeismicStirrupLimits seismicStirrupLimits({
             : 'counted, as the ordinary shear check does',
         source: adequate
             ? 'cl 6-8-2-3-1 (د), p.6-86'
-            : 'cl 6-8-2-2-2 has no such item; the shear check stands',
+            : 'cl 6-8-2-2-2 (ج), p.6-84 sets the design shear from the '
+                  'probable moments at both hinges; it does not say to '
+                  'neglect the concrete, and the engine has no probable '
+                  'moments to start from',
       ),
       SeismicStirrupRow(
         requirement: 'beam width and depth',
         value: adequate
             ? 'b >= 300 mm, h >= 250 mm'
             : 'not applicable: the clause sets no minimum section',
-        source: adequate ? 'cl 6-8-2-3-1 (أ), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+        source: adequate
+            ? 'cl 6-8-2-3-1 (أ), p.6-86'
+            : 'cl 6-8-2-2-2, pp.6-83 and 6-84',
       ),
       SeismicStirrupRow(
         requirement: 'laps',
@@ -644,7 +666,9 @@ SeismicStirrupLimits seismicStirrupLimits({
                   'h/4 and 100 mm; no lap inside the beam-column connection or '
                   'the critical regions'
             : 'not applicable: the clause sets no lap rule',
-        source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
+        source: adequate
+            ? 'cl 6-8-2-3-1 (ج), p.6-86'
+            : 'cl 6-8-2-2-2, pp.6-83 and 6-84',
       ),
       // The line below is the one that keeps getting reapplied to beams. It is
       // a column rule: cl 6-8-2-2-3 (أ), p.6-84 takes s0 from half the smallest
@@ -1023,15 +1047,8 @@ BeamResult designBeam({
           ),
         ];
 
-  // cl 6-3-1-9 (5) and (6): side bars on a deep beam, at 300 mm or closer,
-  // with a diameter of at least sqrt(S_b b / f_y).
-  final bool needsSideBars = depth > 600;
-  final double sideBarSpacingMm = 300;
-  final double sideBarDiaMm = sqrtOf(sideBarSpacingMm * width / fy)
-      .ceilToDouble();
-  final int sideBarsPerFace = needsSideBars
-      ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
-      : 0;
+  // cl 6-3-1-9 (5) and (6): the side bars are counted below, where the
+  // tension steel they are 8 per cent of is known.
   final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
   double asPosFlex;
   if (xRect <= depth) {
@@ -1093,6 +1110,62 @@ BeamResult designBeam({
   final double asNegRightMm2 = doublyNegRight != null
       ? doublyNegRight.as
       : flexureAs(muNegRight, dT, fcd, fyd, b: width);
+
+  // cl 6-3-1-9 (5) and (6), printed p.6-39: a beam deeper than 600 mm gets side
+  // shrinkage bars on each face, 300 mm apart or closer, of a diameter not less
+  // than sqrt(S_b b / f_y) - and their area is not less than 8 per cent of the
+  // tension steel. The clause puts two numbers on the same bars, so both are
+  // counted here and the larger one is the count. The spacing says how far
+  // apart they may sit; the 8 per cent says how little steel they may be.
+  // Counting only the spacing, as this did, let a beam pass with side bars
+  // under the clause's own area floor, and never showed the floor at all.
+  final double sideBarSpacingMm = 300;
+  final double sideBarDiaMm = sqrtOf(sideBarSpacingMm * width / fy)
+      .ceilToDouble();
+  final double sideBarOneMm2 =
+      3.141592653589793 * sideBarDiaMm * sideBarDiaMm / 4;
+  final bool needsSideBars = depth > 600;
+  // The tension steel is the steel of the face the beam is designed for. The
+  // clause does not say which face, and the bars sit on both faces of one beam,
+  // so the largest of the two faces is the one they are held against.
+  final double tensionSteelMm2 =
+      maxOf2(asPos, maxOf2(asNegLeftMm2, asNegRightMm2));
+  final bool sideBarsComputable =
+      tensionSteelMm2.isFinite && tensionSteelMm2 > 0;
+  final int sideBarsFromSpacing = needsSideBars
+      ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
+      : 0;
+  final double sideBarAreaRequiredMm2 =
+      sideBarsComputable ? 0.08 * tensionSteelMm2 : 0;
+  final int sideBarsFromArea = needsSideBars && sideBarsComputable
+      ? (sideBarAreaRequiredMm2 / sideBarOneMm2).ceil().clamp(0, 99)
+      : 0;
+  final int sideBarsPerFace = sideBarsFromSpacing > sideBarsFromArea
+      ? sideBarsFromSpacing
+      : sideBarsFromArea;
+  final String sideBarGoverns = !needsSideBars
+      ? 'not required'
+      : !sideBarsComputable
+      ? 'not computed: the tension steel area is not available'
+      : sideBarsFromArea > sideBarsFromSpacing
+      ? 'the 8 per cent of the tension steel'
+      : sideBarsFromSpacing > sideBarsFromArea
+      ? 'the 300 mm spacing'
+      : 'both give the same count';
+  final String? sideBarLine = !needsSideBars
+      ? null
+      : !sideBarsComputable
+      ? 'side bars per face: not computed - the tension steel area this clause '
+            'takes 8 per cent of is not available in this design '
+            '(cl 6-3-1-9 (5) and (6), printed p.6-39)'
+      : 'side bars per face: $sideBarsPerFace of T'
+            '${sideBarDiaMm.toStringAsFixed(0)} at '
+            '${sideBarSpacingMm.toStringAsFixed(0)} mm or closer - '
+            '$sideBarsFromSpacing from the spacing against $sideBarsFromArea '
+            'from 8 per cent of the tension steel '
+            '(${sideBarAreaRequiredMm2.toStringAsFixed(0)} mm2 of '
+            '${tensionSteelMm2.toStringAsFixed(0)} mm2); $sideBarGoverns '
+            'governs (cl 6-3-1-9 (5) and (6), printed p.6-39)';
   final List<String> doublyParts = [
     if (doublyPos != null) 'sagging face: ${doublyPos.note}',
     if (doublyNegLeft != null) 'hogging left face: ${doublyNegLeft.note}',
@@ -1415,5 +1488,10 @@ BeamResult designBeam({
     compressionStirrupLimitMm,
     steelLimitMm2,
     steelProvidedMm2,
+    sideBarLine,
+    sideBarsFromSpacing,
+    sideBarsFromArea,
+    sideBarAreaRequiredMm2,
+    sideBarGoverns,
   );
 }

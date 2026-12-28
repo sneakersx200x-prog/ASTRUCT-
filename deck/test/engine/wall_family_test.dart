@@ -36,6 +36,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
+import 'package:astruct/engine/design/walls/walls_engine.dart'
+    show SixFiveSteel, sixFiveSteel;
 
 const _config = WallConfig(
   fcu: 25,
@@ -125,12 +127,65 @@ void main() {
     final d = designWall(_wall, _config);
     final s = d.seismic!;
     expect(s.verticalSeismicMm2, closeTo(1500, 1e-9)); // 0.25 % of Ac
-    expect(s.verticalRequiredMm2, closeTo(2400, 1e-9)); // the 6-5 row, 0.40 %
-    expect(s.verticalOk, isFalse);
-    expect(d.seismicVerticalCheck, startsWith('FAIL'));
+    // table 6-14 p.6-62, the 0.40 % total on the bending row: the row's own
+    // 0.25 is the tension face, and the printed condition is the total.
+    expect(s.verticalTotalRequiredMm2, closeTo(2400, 1e-9));
+    // The wall is not under the limit, and the old expectation measured the
+    // wrong quantity: it compared the DISTRIBUTED 1800 mm2 against the 2400 mm2
+    // total. The total is 1800 plus the concentrated 4 x 16 mm at both ends =
+    // 3408.5 mm2, over 2400, so the wall is adequate. The 0.25 per cent row is
+    // the one that measures the distributed steel, and it passes on 1800
+    // against its own 1500.
+    expect(s.verticalOk, isTrue);
+    expect(d.seismicVerticalCheck, startsWith('OK'));
     expect(d.seismicVerticalCheck, contains('6-5 governs'));
     // 12 mm at 200 mm is inside the 6-8-3-3-1 limits.
     expect(d.seismicVerticalBarCheck, startsWith('OK'));
+  });
+
+  // Table 6-14 p.6-62 carries a printed total on its bending row that the row's
+  // own number does not cover. On 28 Dec 2026 the engine took the 0.25 as a
+  // total, so a wall in bending could sit under the printed 0.40. The
+  // interpolation between 0.15 and 0.18 is printed in 6-5-2-2-1 and stays.
+  test('table 6-14: the printed total governs, and the gap takes 0.18', () {
+    SixFiveSteel at({
+      required double fcu,
+      required double fy,
+      required double n,
+      required double m,
+    }) =>
+        sixFiveSteel(
+          t: 200,
+          lw: 3000,
+          n: n,
+          m: m,
+          fcu: fcu,
+          fy: fy,
+          k: 0.5,
+          hw: 3000,
+        );
+
+    // The gap is interpolated, and the interpolation is printed: 6-5-2-2-1
+    // ص.6-61 says «تؤخذ النسبة من العلاقة الخطية» between 0.15 and 0.18, so
+    // f_cu = 35 gives 0.165, not the higher column.
+    final gap = at(fcu: 35, fy: 400, n: 0, m: 200);
+    expect(gap.caseRatio, closeTo(0.165, 1e-9));
+    expect(gap.asMinCase, closeTo(990, 1e-9));
+
+    // The bending row: 0.25 on the tension face, 0.40 as the printed total,
+    // and the larger of the two is the minimum.
+    final bending = at(fcu: 30, fy: 240, n: 0, m: 200);
+    expect(bending.caseRatio, 0.25);
+    expect(bending.asMinCase, closeTo(1500, 1e-9));
+    expect(bending.asMinTotal040Mm2, closeTo(2400, 1e-9));
+    expect(bending.asMinTotalMm2, closeTo(2400, 1e-9));
+    expect(bending.totalFloorGoverns, isTrue);
+
+    // Full compression: the row itself is a total, 0.40 for every grade.
+    final compression = at(fcu: 30, fy: 240, n: 2000, m: 1);
+    expect(compression.caseRatio, 0.40);
+    expect(compression.asMinTotal040Mm2, 0.0);
+    expect(compression.asMinTotalMm2, closeTo(2400, 1e-9));
   });
 
   test('a slender wall picks up delta, Madd and the largest of the four moments',

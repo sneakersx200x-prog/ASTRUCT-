@@ -6,6 +6,7 @@ import '../engine/design/slab/flat_slab.dart';
 import '../l10n/l10n.dart';
 import '../engine/results/check.dart';
 import '../painters/flat_slab_section_painter.dart';
+import '../engine/input/project/project.dart';
 import '../state/app_state.dart';
 import '../widgets/section_card.dart';
 
@@ -53,6 +54,39 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   };
 
   int _tab = 0;
+
+  /// The project module the twenty numbers live in.
+  static const String _module = 'flatSlab';
+
+  /// True once the fields have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The numbers are the project's, not this page's. Held in the controllers
+    // alone they were gone the moment he left the page, and every sheet that
+    // reads the project was designed on the app's suggestions instead.
+    if (_loaded) return;
+    _loaded = true;
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    for (final String key in _c.keys) {
+      final double? v = p.maybeNumber(_module, key);
+      if (v != null) {
+        _c[key]!.text = '$v';
+        _touched.add(key);
+      }
+    }
+  }
+
+  /// Writes one field into the project as it is typed. An emptied field is
+  /// cleared, not read as zero: a zero thickness is a number somebody typed.
+  void _persist(String key, String raw) {
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    context.app.writeValue(_module, key, v);
+  }
 
   /// The fields the engineer has actually written in. A field he has not touched
   /// holds a suggested default, and the screen says "default" beside it: a
@@ -280,7 +314,10 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
       unit: unit,
       hint: hint ?? tr('not stated'),
       controller: _c[key]!,
-      onChanged: (_) => setState(() => _touched.add(key)),
+      onChanged: (String raw) {
+        _persist(key, raw);
+        setState(() => _touched.add(key));
+      },
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'diagnostics/crash_log.dart';
+import 'state/app_state.dart';
 import 'update/update_gate.dart';
 
 void main() {
@@ -12,7 +13,13 @@ void main() {
   CrashLog.install();
   CrashLog.guard(() {
     WidgetsFlutterBinding.ensureInitialized();
-    runApp(const AstructApp());
+    // The language and the theme as the phone left them. The read is one small
+    // file and it is awaited: the first frame is the frame that shows the
+    // language, and a frame in English that flips to Arabic a moment later is
+    // the flicker he complained about.
+    AppState.fromDisk().then((AppState state) {
+      runApp(AstructApp(state: state));
+    });
     // The launch half of the update check. It is fired and not awaited: the
     // splash and the home screen are already there when the answer comes back,
     // and a check that cannot find out says nothing beyond a line in its log.

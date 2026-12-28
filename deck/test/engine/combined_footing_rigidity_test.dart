@@ -128,7 +128,10 @@ void main() {
       expect(r.length, 3);
       expect(r[0].verdict, CheckVerdict.pass);
       expect(r[0].source.page, '6-74');
-      expect(r[2].verdict, CheckVerdict.pass);
+      // The classification row says which model the clause puts the footing
+      // in; the comparison is r[0] and r[1] above it. It carries no limit, so
+      // it is a review and not a second pass over the same question.
+      expect(r[2].verdict, CheckVerdict.review);
       expect(r[2].noteEn, contains('rigid'));
     });
 

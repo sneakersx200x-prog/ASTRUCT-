@@ -1,0 +1,215 @@
+{
+  "engine": "section_properties",
+  "units": "mm, mm2, mm3, mm4, degrees",
+  "note": "The reference cases of the section specification §6. Each expected value was re-derived by hand before it was written here; the derivation for each is in the comment above its test in section_reference_cases_test.dart. This file is the data form so a reader can review the numbers without reading code, and so a case can be added without touching a test.",
+  "cases": [
+    {
+      "id": "rect_300x500",
+      "source": "closed form: A = b h, Ix = b h^3/12, Zx = b h^2/4",
+      "kind": "rect",
+      "params": { "widthMm": 300, "depthMm": 500, "leftMm": -150, "bottomMm": -250 },
+      "expected": {
+        "areaMm2": 150000,
+        "cxMm": 0,
+        "cyMm": 0,
+        "ixMm4": 3125000000,
+        "iyMm4": 1125000000,
+        "ixyMm4": 0,
+        "sxTopMm3": 12500000,
+        "sxBottomMm3": 12500000,
+        "zxMm3": 18750000,
+        "yPnaMm": 0
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "nothing about any shape that is not a rectangle"
+    },
+    {
+      "id": "circle_500",
+      "source": "closed form: A = pi R^2, I = pi D^4/64, Z = D^3/6",
+      "kind": "circle",
+      "params": { "diameterMm": 500 },
+      "expected": {
+        "areaMm2": 196349.540849,
+        "ixMm4": 3067961575.771,
+        "iyMm4": 3067961575.771,
+        "sxTopMm3": 12271846.303,
+        "zxMm3": 20833333.333
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that a circular section with reinforcement behaves as this section"
+    },
+    {
+      "id": "hollow_circle_500_300",
+      "source": "closed form: A = pi(R^2 - r^2), I = pi(D^4 - d^4)/64, Z = (D^3 - d^3)/6",
+      "kind": "hollowCircle",
+      "params": { "outerDiameterMm": 500, "innerDiameterMm": 300 },
+      "expected": {
+        "areaMm2": 125663.706144,
+        "ixMm4": 2670353755.551,
+        "sxTopMm3": 10681415.022,
+        "zxMm3": 16333333.333
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that the bore is concentric in a real member"
+    },
+    {
+      "id": "hollow_rect_400x600_250x400",
+      "source": "closed form: Ix = (B H^3 - b h^3)/12, Zx = (B H^2 - b h^2)/4",
+      "kind": "rectWithHole",
+      "params": {
+        "widthMm": 400,
+        "depthMm": 600,
+        "leftMm": -200,
+        "bottomMm": -300,
+        "holeWidthMm": 250,
+        "holeDepthMm": 400,
+        "holeLeftMm": -125,
+        "holeBottomMm": -200
+      },
+      "expected": {
+        "areaMm2": 140000,
+        "ixMm4": 5866666666.667,
+        "iyMm4": 2679166666.667,
+        "sxTopMm3": 19555555.556,
+        "zxMm3": 26000000
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that a hollow rectangle is a valid concrete member"
+    },
+    {
+      "id": "tee_600x150_250x500",
+      "source": "closed form: sum(A y)/sum(A) and the parallel-axis theorem",
+      "kind": "t",
+      "params": {
+        "flangeWidthMm": 600,
+        "flangeThicknessMm": 150,
+        "overallDepthMm": 650,
+        "webWidthMm": 250
+      },
+      "expected": {
+        "areaMm2": 215000,
+        "cyMm": 386.046512,
+        "cxMm": 300,
+        "ixMm4": 8299806201.55,
+        "iyMm4": 3351041666.667,
+        "sxTopMm3": 31444199.751,
+        "sxBottomMm3": 21499497.971,
+        "zxMm3": 46225000,
+        "yPnaMm": 430
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that the flange is effective at its full width in a real beam - that is a code question"
+    },
+    {
+      "id": "ell_400x400_t100",
+      "source": "closed form: two rectangles about a common centroid; Ixy = -514285714.286",
+      "kind": "l",
+      "params": {
+        "verticalDepthMm": 400,
+        "horizontalWidthMm": 400,
+        "verticalThicknessMm": 100,
+        "horizontalThicknessMm": 100,
+        "horizontalLegAtBottom": true
+      },
+      "expected": {
+        "areaMm2": 70000,
+        "cxMm": 135.714286,
+        "cyMm": 135.714286,
+        "ixMm4": 944047619.048,
+        "iyMm4": 944047619.048,
+        "ixyMm4": -514285714.286,
+        "sxTopMm3": 3572072.072,
+        "sxBottomMm3": 6956140.351,
+        "zxMm3": 3062500,
+        "yPnaMm": 87.5
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "anything about the other L orientation"
+    },
+    {
+      "id": "i_section_300_20_10_500",
+      "source": "closed form: two flanges plus the web about the centroid",
+      "kind": "i",
+      "params": {
+        "overallDepthMm": 500,
+        "flangeWidthMm": 300,
+        "flangeThicknessMm": 20,
+        "webThicknessMm": 10
+      },
+      "expected": {
+        "areaMm2": 16600,
+        "ixMm4": 772713333.333,
+        "iyMm4": 90038333.333,
+        "sxTopMm3": 3090853.333,
+        "zxMm3": 3409000
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that a thin-walled I behaves as a solid section in shear"
+    },
+    {
+      "id": "channel_300x100",
+      "source": "closed form: web 10 x 300 plus two flanges 90 x 15",
+      "kind": "channel",
+      "params": {
+        "overallDepthMm": 300,
+        "flangeWidthMm": 100,
+        "flangeThicknessMm": 15,
+        "webThicknessMm": 10
+      },
+      "expected": {
+        "areaMm2": 5700,
+        "cxMm": 28.684211,
+        "cyMm": 150,
+        "ixMm4": 77377500,
+        "iyMm4": 5400131.579,
+        "sxTopMm3": 515850,
+        "zxMm3": 609750
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that the channel does not twist"
+    },
+    {
+      "id": "triangle_300x400",
+      "source": "closed form: Ix = b h^3/36, Iy = h b^3/36, Ixy = -b^2 h^2/72",
+      "kind": "polygon",
+      "params": { "points": [[0, 0], [300, 0], [0, 400]] },
+      "expected": {
+        "areaMm2": 60000,
+        "cxMm": 100,
+        "cyMm": 133.333333,
+        "ixMm4": 533333333.333,
+        "iyMm4": 300000000,
+        "ixyMm4": -200000000,
+        "sxTopMm3": 2000000,
+        "sxBottomMm3": 4000000,
+        "zxMm3": 3715728.752,
+        "yPnaMm": 117.157288
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that a triangular concrete section is designable"
+    },
+    {
+      "id": "rect_300x500_rotated_30",
+      "source": "closed form: Ix cos^2 + Iy sin^2, Ixy = cs(Iyy - Ixx)",
+      "kind": "polygon",
+      "params": {
+        "points": [
+          [-150, -250],
+          [150, -250],
+          [150, 250],
+          [-150, 250]
+        ],
+        "rotateDeg": 30
+      },
+      "expected": {
+        "areaMm2": 150000,
+        "ixMm4": 2625000000,
+        "iyMm4": 1625000000,
+        "ixyMm4": -866025403.784,
+        "sxTopMm3": 9004949.606
+      },
+      "tolerance": 1e-6,
+      "doesNotProve": "that a rotated rectangle is a section anyone designs"
+    }
+  ]
+}

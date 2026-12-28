@@ -128,7 +128,12 @@ void main() {
         pxPerM: kPxPerM,
       );
       expect(h.point, const Offset(3.25, 0));
-      expect(h.kind, SnapKind.grid);
+      // Both snaps were applied - the free coordinate rounded to 0.25 m and the
+      // line held on the anchor's axis - and the one that is reported is the
+      // square. It used to report `grid`, so the chip said "GRID" on a wall the
+      // man had just made exactly horizontal: the fact he needs, that the wall
+      // is at 0/90, was the one fact left unsaid.
+      expect(h.kind, SnapKind.ortho);
     });
   });
 
@@ -199,7 +204,40 @@ void main() {
         pxPerM: kPxPerM,
       );
       expect(h.point, const Offset(3, 0));
-      expect(h.kind, SnapKind.grid);
+      expect(h.kind, SnapKind.ortho);
+    });
+
+    test('a wall 0.10 m short of the one opposite is close, not equal', () {
+      final NearRunMatch? near = nearEqualRun(
+        anchor: Offset.zero,
+        to: const Offset(4.9, 0),
+        runs: runs,
+      );
+      expect(near, isNotNull);
+      expect(near!.run.id, 'W2');
+      expect(near.lengthM, 5);
+      expect(near.gapM, closeTo(0.10, 1e-9));
+    });
+
+    test('a wall well short of it is not close and says nothing', () {
+      expect(
+        nearEqualRun(anchor: Offset.zero, to: const Offset(4.0, 0), runs: runs),
+        isNull,
+      );
+    });
+
+    test('a wall that matches exactly is the snap answer, not a warning', () {
+      expect(
+        nearEqualRun(anchor: Offset.zero, to: const Offset(5, 0), runs: runs),
+        isNull,
+      );
+    });
+
+    test('a wall running the other way is not compared to it', () {
+      expect(
+        nearEqualRun(anchor: Offset.zero, to: const Offset(0, 4.9), runs: runs),
+        isNull,
+      );
     });
   });
 
@@ -238,6 +276,25 @@ void main() {
       expect(segmentAngleDeg(Offset.zero, const Offset(0, 1)), 90);
       expect(segmentAngleDeg(Offset.zero, const Offset(-1, 0)), 180);
       expect(segmentAngleDeg(Offset.zero, const Offset(0, -1)), 270);
+    });
+
+    test('a chip with nothing being drawn has nothing to say', () {
+      expect(pendingIsDrawn(null, const Offset(1, 0)), isFalse);
+      expect(pendingIsDrawn(Offset.zero, null), isFalse);
+      expect(pendingIsDrawn(Offset.zero, Offset.zero), isFalse);
+      // A finger that has not left the point yet: a wall of 5 mm is not a wall.
+      expect(pendingIsDrawn(Offset.zero, const Offset(0.005, 0)), isFalse);
+      expect(pendingIsDrawn(Offset.zero, const Offset(0.02, 0)), isTrue);
+    });
+
+    test('an angle is square only when a plan would be square there', () {
+      expect(squareAngle(0), isTrue);
+      expect(squareAngle(90), isTrue);
+      expect(squareAngle(180), isTrue);
+      expect(squareAngle(270), isTrue);
+      expect(squareAngle(359.9), isTrue);
+      expect(squareAngle(37), isFalse);
+      expect(squareAngle(90.5), isFalse);
     });
 
     test('every kind has a word', () {

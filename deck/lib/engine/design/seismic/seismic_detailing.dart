@@ -138,14 +138,14 @@ const DetailingClause limitedBeamClause = DetailingClause(
       item: 'د',
       text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:490 seismicStirrupLimits',
+      where: 'beam_engine.dart:507 seismicStirrupLimits',
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
     ),
     DetailingItem(
       item: 'ه',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:490 seismicStirrupLimits',
+      where: 'beam_engine.dart:507 seismicStirrupLimits',
     ),
   ],
 );
@@ -210,7 +210,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       item: 'ه',
       text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
       state: DetailingState.partial,
-      where: 'beam_engine.dart:490 seismicStirrupLimits',
+      where: 'beam_engine.dart:507 seismicStirrupLimits',
       note:
           'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
           'الدرجة المحدودة على كمرة كافية.',
@@ -219,7 +219,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       item: 'و',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:490 seismicStirrupLimits',
+      where: 'beam_engine.dart:507 seismicStirrupLimits',
     ),
   ],
 );

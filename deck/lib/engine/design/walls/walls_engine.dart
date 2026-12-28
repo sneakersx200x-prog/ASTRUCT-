@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'package:astruct/l10n/l10n.dart';
 
 import './wall_bars.dart';
+import './wall_clauses.dart';
 
 enum StepBasis { code, assumption, arithmetic }
 
@@ -182,7 +183,7 @@ class WallSeismicMinimums {
     required this.acMm2,
     required this.verticalSeismicMm2,
     required this.vertical65Mm2,
-    required this.verticalRequiredMm2,
+    required this.verticalTotalRequiredMm2,
     required this.verticalFromSeismic,
     required this.verticalProvidedMm2,
     required this.verticalOk,
@@ -217,7 +218,12 @@ class WallSeismicMinimums {
   final double vertical65Mm2;
 
   /// The larger of the two, which is the number the wall has to meet.
-  final double verticalRequiredMm2;
+  /// The TOTAL vertical steel the wall needs: the larger of the seismic floor
+  /// and the 6-5 minimum, both of which are totals on Ac. The name says
+  /// "total" because the number is not comparable with the distributed steel:
+  /// reading a "required" of 2400 beside a distributed 1800 is a comparison of
+  /// two different quantities, and it reads as a shortfall that is not there.
+  final double verticalTotalRequiredMm2;
 
   /// True when the seismic floor is the one that governs, false when 6-5 is.
   final bool verticalFromSeismic;
@@ -277,7 +283,16 @@ WallSeismicMinimums wallSeismicMinimums({
   double? horizontalSpacingMm,
 }) {
   final verticalSeismic = WallsEngine.seismicVerticalMinPct / 100.0 * acMm2;
-  final verticalRequired = math.max(vertical65Mm2, verticalSeismic);
+  // The 6-5 minimum (6-5-2-2-1-1, p.6-61) is on the TOTAL vertical steel,
+  // distributed plus concentrated, so it belongs to the total row and not to
+  // this one: measuring the distributed steel alone against it was a unit
+  // error, not severity.
+  //
+  // Both are totals on the same area, so the wall's requirement is the larger
+  // of the two. Taking the seismic 0.25 alone printed 6-5's 2400 in the row and
+  // then judged the wall against 1500: the number showed and did not govern,
+  // which is worse than the number being absent.
+  final verticalRequired = math.max(verticalSeismic, vertical65Mm2);
   final horizontalSeismic = WallsEngine.seismicHorizontalMinPct / 100.0 * acMm2;
   final horizontal65 = horizontal65Pct / 100.0 * acMm2;
   final horizontalRequired = math.max(horizontal65, horizontalSeismic);
@@ -290,10 +305,13 @@ WallSeismicMinimums wallSeismicMinimums({
     acMm2: acMm2,
     verticalSeismicMm2: verticalSeismic,
     vertical65Mm2: vertical65Mm2,
-    verticalRequiredMm2: verticalRequired,
+    verticalTotalRequiredMm2: verticalRequired,
     verticalFromSeismic: verticalSeismic > vertical65Mm2,
     verticalProvidedMm2: verticalProvidedMm2,
-    verticalOk: verticalProvidedMm2 >= verticalRequired,
+    // The row this flag belongs to is 6-8-3-3-1 (أ), so it judges the wall
+    // against that floor and not against the larger total. [verticalTotalRequiredMm2]
+    // is the wall's requirement, and the total row carries it.
+    verticalOk: verticalProvidedMm2 >= verticalSeismic,
     verticalBarMm: verticalBarMm,
     verticalSpacingMm: verticalSpacingMm,
     verticalBarOk: verticalBarMm == null
@@ -333,6 +351,13 @@ WallSeismicMinimums wallSeismicMinimums({
 /// one face. Reading only the moment's sign put every wall on the third row,
 /// and the first row asks for 0.80 per cent against its 0.25.
 ///
+/// The bending row carries a second requirement its own number does not: the
+/// printed condition «بشرط ألا يقل المجموع عن ٠٫٤٠٪» (table 6-14, p.6-62). The
+/// row's 0.25 per cent is the tension face, the condition is the total of both
+/// faces, so they are two quantities on one row and both are held. Taking the
+/// 0.25 as a total let a wall sit under the printed total, which is steel the
+/// code asks for and the engine did not.
+///
 /// Two requirements on two different areas are kept apart, so a screen can say
 /// which one governs: the table row is a percentage of the gross wall section
 /// (Ac), and the 0.5 per cent floor of 6-5-2-2 is a percentage of A_creq, the
@@ -347,9 +372,11 @@ class SixFiveSteel {
     required this.caseName,
     required this.aCreq,
     required this.asMinCase,
+    required this.asMinTotal040Mm2,
     required this.asMinFloor,
     required this.asMinTotalMm2,
     required this.floorGoverns,
+    required this.totalFloorGoverns,
     required this.axialFactor,
   });
 
@@ -358,9 +385,19 @@ class SixFiveSteel {
   final String caseName;
   final double aCreq;
   final double asMinCase;
+
+  /// The total floor printed on the bending row of table 6-14, 0.40 per cent of
+  /// Ac, and zero on the other two rows because their own ratio is already a
+  /// total of both faces.
+  final double asMinTotal040Mm2;
+
   final double asMinFloor;
   final double asMinTotalMm2;
   final bool floorGoverns;
+
+  /// Whether the row's printed total floor, not the row's own ratio, is what
+  /// sets the minimum. A screen can say which of the three asks for the steel.
+  final bool totalFloorGoverns;
   final double axialFactor;
 }
 
@@ -383,6 +420,7 @@ SixFiveSteel sixFiveSteel({
   final sigmaTwo = sigmaAxial + sigmaBend;
   final fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
   final fullCompression = sigmaOne > 0 && sigmaTwo > 0;
+  final bentOnOneFace = !fullTension && !fullCompression;
   final double caseRatio;
   if (fullTension) {
     // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
@@ -396,6 +434,9 @@ SixFiveSteel sixFiveSteel({
   } else if (fcu >= 40.0) {
     caseRatio = 0.18;
   } else {
+    // The interpolation is printed, not invented: 6-5-2-2-1 (ص.6-61) says
+    // «تؤخذ النسبة من العلاقة الخطية للنسب السابقة في حالة 30 < f_cu < 40»,
+    // between the 0.15 of f_cu <= 30 and the 0.18 of f_cu >= 40.
     caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
   }
   final caseName = fullTension
@@ -409,16 +450,32 @@ SixFiveSteel sixFiveSteel({
       ? n * 1000.0 / (0.8 * 0.35 * fcu * axialFactor)
       : 0.0; // mm2, eq 6-56 inverted for the area
   final asMinCase = caseRatio / 100.0 * ac;
+  // Rows 1 and 2 of table 6-14 are already «إجمالي الوجهين», so their ratio is
+  // the total. Row 3's ratio is the tension face, and the 0.40 per cent on the
+  // same row is the total, so both are held and the larger one sets the minimum.
+  //
+  // The 0.40 is printed inside the case cell of that row — «القطاع معرض لعزوم
+  // انحناء (التسليح جهة الشد) بشرط ألا يقل المجموع عن ٠٫٤٠٪» — and the case
+  // cell covers the whole row, all three steel columns. So the condition is
+  // tied to the case, not to the grade: had it belonged to high-strength steel
+  // it would sit in that column, beside the 0.15 and the 0.18, the way
+  // 6-5-2-2-1 writes it. Table 6-14 p.6-62. A reader who finds this row
+  // asking for more steel than the 0.25 he expected should not have to
+  // re-derive it.
+  final asMinTotal040Mm2 = bentOnOneFace ? 0.0040 * ac : 0.0;
   final asMinFloor = 0.5 / 100.0 * aCreq;
+  final caseTotal = math.max(asMinCase, asMinTotal040Mm2);
   return SixFiveSteel(
     ac: ac,
     caseRatio: caseRatio,
     caseName: caseName,
     aCreq: aCreq,
     asMinCase: asMinCase,
+    asMinTotal040Mm2: asMinTotal040Mm2,
     asMinFloor: asMinFloor,
-    asMinTotalMm2: math.max(asMinCase, asMinFloor),
-    floorGoverns: asMinFloor >= asMinCase,
+    asMinTotalMm2: math.max(caseTotal, asMinFloor),
+    floorGoverns: asMinFloor >= caseTotal,
+    totalFloorGoverns: asMinTotal040Mm2 > asMinCase,
     axialFactor: axialFactor,
   );
 }
@@ -443,17 +500,22 @@ List<StepValue> seismicMinimumSteps(
 
   // 6-8-3-3-1 (أ) — vertical distributed steel, and the governing comparison
   // against 6-5 in the same sentence, because the wall has to meet both.
-  final vShort = m.verticalRequiredMm2 - m.verticalProvidedMm2;
+  // This row measures the seismic floor alone; the 6-5 total is the total
+  // row's, and the sentence below says where it sits. Its verdict is against
+  // what it measures, so a wall that meets 0.25 % is not called failing here
+  // for a clause this row does not carry.
+  final vOk = m.verticalProvidedMm2 >= m.verticalSeismicMm2;
+  final vShort = m.verticalSeismicMm2 - m.verticalProvidedMm2;
   out.add(
     StepValue.computed(
       'seismic_vertical',
       '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
           '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
-          ' · و6-5 طالب ${fmt(m.vertical65Mm2, 0)} مم²'
-          ' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
-          ' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
+          ' · ده الصف بحد الموزّع لوحده؛ حد ٦-٥ (${fmt(m.vertical65Mm2, 0)} مم²) '
+          'على التسليح الرأسي الكلي — موزّع + مركّز — ومكانه صف الإجمالي'
+          ' = ${fmt(m.verticalTotalRequiredMm2, 0)} مم²'
           ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
-          '${m.verticalOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
+          '${vOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
           '$scope',
       StepBasis.code,
     ),
@@ -738,7 +800,7 @@ class WallInput {
   /// stand-in for it, because a 15 m wall would then demand a 1.5 m thickness.
   final double? huMm;
 
-  /// cl 6-8-3-1(ب), printed p.6-99: whether this wall is part of the
+  /// cl 6-8-3-1(ب), printed p.6-90: whether this wall is part of the
   /// seismic-resisting system. The clause says the provisions of 6-5 may be
   /// used only within the limits of 6-8.
   /// Null is nobody having said, and it is not false: false is someone having
@@ -757,6 +819,19 @@ class WallInput {
   final double? verticalSpacingMm; // 6-8-3-3-1 (ب)
   final double? horizontalBarMm; // 6-8-3-3-2 (ب)
   final double? horizontalSpacingMm; // 6-8-3-3-2 (ب)
+
+  // The tie beam of cl 6-8-3-7, printed p.6-93 with items on p.6-94. The beam
+  // is a separate element from the wall and carries its own numbers: the clear
+  // span, the total depth, and the diagonal steel the clause details. All
+  // optional, because a blank one has to make the row ask for it - a default
+  // span or depth would answer a question about a beam nobody described.
+  final double? couplingClearSpanMm;
+  final double? couplingTotalDepthMm;
+  final int? couplingDiagonalBarsPerSet;
+  final double? couplingDiagonalSetAreaMm2;
+  final double? couplingDiagonalAngleDeg;
+  final double? couplingBeamWidthMm;
+  final double? couplingEffectiveDepthMm;
   const WallInput({
     required this.t,
     required this.hw,
@@ -784,6 +859,13 @@ class WallInput {
     this.verticalSpacingMm,
     this.horizontalBarMm,
     this.horizontalSpacingMm,
+    this.couplingClearSpanMm,
+    this.couplingTotalDepthMm,
+    this.couplingDiagonalBarsPerSet,
+    this.couplingDiagonalSetAreaMm2,
+    this.couplingDiagonalAngleDeg,
+    this.couplingBeamWidthMm,
+    this.couplingEffectiveDepthMm,
   });
 }
 
@@ -1022,6 +1104,7 @@ class WallsEngine {
     final caseName = s65.caseName;
     final aCreq = s65.aCreq;
     final asMinCase = s65.asMinCase;
+    final asMinTotal040Mm2 = s65.asMinTotal040Mm2;
     final asMinFloor = s65.asMinFloor;
     final asMinTotalMm2 = s65.asMinTotalMm2;
     final floorGoverns = s65.floorGoverns;
@@ -1056,7 +1139,13 @@ class WallsEngine {
     // disagreeing with its own detail. Where the ratio is under the clause
     // minimum the minimum is what the bars carry, which is the point: the
     // minimum is applied to the choice instead of being printed beside it.
-    final verticalRequiredMm2 = math.max(mins.verticalRequiredMm2, asProvided);
+    // The bars are the DISTRIBUTED steel, and the 6-5 minimum is on the total —
+    // distributed plus the concentrated bars at the ends — so the bars are sized
+    // on the seismic floor and the entered ratio, and the 6-5 total is checked on
+    // the sum in the steel_min row. Sizing the distributed bars on the total
+    // would count the concentrated steel twice, which is the unit error the rows
+    // were separated to avoid.
+    final verticalRequiredMm2 = math.max(mins.verticalSeismicMm2, asProvided);
     final bars = wallBarsFor(
       verticalRequiredTotalMm2PerM: wallAreaPerMetre(
         totalMm2: verticalRequiredMm2,
@@ -1209,9 +1298,14 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'vertical_steel',
-        'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول 6-14، p.6-62) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
-            ' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى 6-5-2-2 على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
-            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
+        'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر)، والحاكم من التلاتة اللي تحت.'
+            // One line per requirement, each with its own value and the area it
+            // was multiplied by. Merged into one line, a reader cannot tell
+            // which of the three failed.
+            '\n• نسبة الحالة — $caseName (جدول 6-14، ص.6-62): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+            '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.6-62): ٠٫٤٠٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
+            '\n• الأرضية العامة (6-5-2-2-1، ص.6-61): ٠٫٥٠٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+            '\n• الحاكم: ${floorGoverns ? "الأرضية العامة" : asMinTotal040Mm2 > asMinCase ? "شرط المجموع" : "نسبة الحالة"} = ${fmt(asMinTotalMm2, 0)} مم²، والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²',
         StepBasis.code,
       ),
     );
@@ -1532,6 +1626,141 @@ class WallsEngine {
         rhoPct: i.rho,
         seismicWall: i.seismicWall,
         chosenBars: bars,
+      ),
+    );
+
+    // 6-8-3-6, printed p.6-93: an element that was not taken as part of the
+    // seismic-resisting system is not exempt. The clause asks for a minimum
+    // ductility, a design for the moments and shears the lateral displacement
+    // produces, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1 so a plastic
+    // hinge can form.
+    //
+    // **It prints no number for any of the three**, so the row is a state and
+    // not a value: محقق / غير محقق / مش محدد, plus مش منطبق for a wall the
+    // clause is not about. A number here would be read as a computed check, and
+    // there is nothing to compute - which is the whole point of the state.
+    //
+    // The ties are 6-8-2-2-2 or 6-8-2-2-2-1 (the page prints (8-6-2-2-2), the
+    // 2025 print's reversed digits). Neither clause has been read here, so even
+    // the tie demand is named and not checked.
+    final nonSeismic = NonSeismicElement.of(seismicWall: i.seismicWall);
+    final demands = nonSeismic.demands.map((d) => '• $d').join(' · ');
+    out.add(
+      nonSeismic.state == ClauseState.undetermined
+          ? StepValue.notComputed(
+              'non_seismic_element',
+              '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                  'محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل ولا لأ، '
+                  'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: $demands',
+            )
+          : StepValue.computed(
+              'non_seismic_element',
+              i.seismicWall == true
+                  ? '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                        'الحائط متقال إنه جزء من النظام المقاوم للزلازل، والبند بيتكلم عن '
+                        'العناصر اللي ما اتحسبتش كجزء من النظام — فمش على الحائط ده.'
+                  : '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                        'الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، والبند بيطلب عليه: '
+                        '$demands · والتلاتة دول مش حسابات، والمحرك ده مابيتحققش منهم، '
+                        'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. '
+                        'وكانات 6-8-2-2-2 و6-8-2-2-2-1 نفسهم لسه ما اتقروش، فحتى شرط الكانة '
+                        'بيتسمّى ومش بيتفحص.',
+              StepBasis.code,
+            ),
+    );
+
+    // 6-8-3-7, printed p.6-93 with items ج and د on p.6-94: the tie beam
+    // between coupled shear walls. Clear span over total depth 4 or more
+    // follows **6-8-3-1** - the page prints 6-8-3-1, and the row that stood
+    // here said 6-8-2-3-1; at 2 or less the beam takes two crossing sets of
+    // symmetric diagonal steel about mid-span, figure 6-44; between the two the
+    // beam may take either route, item ج.
+    //
+    // The beam is not the wall, and this engine designs walls: the row answers
+    // the clause's question (which route the ratio puts the beam on) and, on
+    // the diagonal route, checks the two numbers the clause does print - the
+    // four bars in each set, and q_u of equation 6-66 - while naming the two
+    // demands that are detailing and not arithmetic (the ties of 6-8-2-2-3 and
+    // the tension development length into the wall).
+    final coupling = CouplingBeam.of(
+      clearSpanMm: i.couplingClearSpanMm,
+      totalDepthMm: i.couplingTotalDepthMm,
+      diagonalBarsPerSet: i.couplingDiagonalBarsPerSet,
+      diagonalSetAreaMm2: i.couplingDiagonalSetAreaMm2,
+      angleDeg: i.couplingDiagonalAngleDeg,
+      beamWidthMm: i.couplingBeamWidthMm,
+      effectiveDepthMm: i.couplingEffectiveDepthMm,
+      fy: i.fy,
+      fcu: i.fcu,
+      gammaC: gamC,
+    );
+    if (coupling.route == CouplingRoute.undetermined) {
+      out.add(
+        StepValue.notComputed(
+          'coupling_beams',
+          'محتاج: ${coupling.missing.join(' · ')} — 6-8-3-7 p.6-93 بيقسم الكمرات '
+              'الرابطة بنسبة البحر الخالص للسمك: 4 فأكثر → 6-8-3-1، و2 فأقل → مجموعتين '
+              'قطريتين متقاطعتين (شكل 6-44)، واللي بينهم يجوز له الاتنين (بند ج، ص.6-94). '
+              'والحائط بيتصمم لوحده، فبيانات الكمرة الرابطة مش داخلة معاه.',
+        ),
+      );
+    } else {
+      final ratio = fmt(coupling.ratio!, 2);
+      final String branch = switch (coupling.route) {
+        CouplingRoute.beams =>
+          'نسبة البحر الخالص للسمك = $ratio ≥ ٤ → الكمرة الرابطة تفي باشتراطات '
+              'البند 6-8-3-1 (بند الكمرات). والمحرك ده بيصمم الحائط، فالكمرة نفسها '
+              'مش مصممة هنا — الفرع هو اللي محسوب.',
+        CouplingRoute.either =>
+          'نسبة البحر الخالص للسمك = $ratio بين ٢ و٤ → يجوز إنها تفي بـ6-8-3-1 '
+              'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.6-94). الاختيار هندسي، '
+              'والسطر بيقول الفرعين ومش بيختار.',
+        CouplingRoute.diagonal =>
+          'نسبة البحر الخالص للسمك = $ratio ≤ ٢ → مجموعتين متقاطعتين من التسليح '
+              'القطري المتماثل حول منتصف البحر (شكل 6-44).',
+        CouplingRoute.undetermined => '',
+      };
+      final String diagonal;
+      if (coupling.route == CouplingRoute.beams) {
+        diagonal = '';
+      } else {
+        final bars = coupling.barsOk == null
+            ? 'وكل مجموعة ≥ ٤ أسياخ (د): محتاج عدد الأسياخ في المجموعة'
+            : 'وكل مجموعة ≥ ٤ أسياخ (د): ${fmt(coupling.barsPerSet!.toDouble(), 0)} '
+                  'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
+        final q = coupling.qU == null
+            ? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
+            : 'وq_u = (2A_sd / (b·d)) f_y sinα = ${fmt(coupling.qU!, 2)} ن/مم² '
+                  'مقابل الحد 0.7√(f_cu/γ_c) = ${fmt(coupling.qCap!, 2)} ن/مم² — '
+                  '${coupling.qOk! ? "مقبول" : "مرفوض"}';
+        diagonal =
+            ' · $bars · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3، والأسياخ تمتد جوه '
+            'الحائط بطول التماسك في الشد (د) — الشرطين دول تفصيل ومش حساب، فبيتسمّوا '
+            'ومش بيتفحصوا · $q';
+      }
+      out.add(
+        StepValue.computed(
+          'coupling_beams',
+          '6-8-3-7 p.6-93: $branch$diagonal',
+          StepBasis.code,
+        ),
+      );
+    }
+
+    // 6-5-3-6, printed p.6-64: the in-plane shear of a wall. The RC Design
+    // Suite `Walls` sheet records that this clause is written for unreinforced
+    // walls and that the reinforced walls in this project are designed as
+    // columns instead. That is a recorded judgment, not a verified check: the
+    // page has not been read against the 2025 print here, and the row says so
+    // rather than carrying a verdict it did not earn.
+    out.add(
+      StepValue.notComputed(
+        'in_plane_shear_6_5_3_6',
+        'cl 6-5-3-6, p.6-64 recorded judgment, not a verified check: the RC '
+            'Design Suite Walls sheet reads this clause as applying to '
+            'unreinforced walls, with the reinforced walls in this project '
+            'designed as columns. The page has not been read here against the '
+            '2025 print.',
       ),
     );
 

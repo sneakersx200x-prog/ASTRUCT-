@@ -33,9 +33,12 @@
 // is a bar at a spacing that carries it. A row that prints "As,min = 381 mm2/m"
 // and no bar leaves the reader to do the arithmetic the app was asked to do.
 //
-// Deliberately absent: the number of bars along the wall, the bar marks and the
-// lap lengths. Those belong to a schedule and a drawing, and this file is the
-// engine's answer to "which bar, at what spacing".
+// The number of bars along the wall is here too, as one function, because the
+// drawing and the schedule both print it: the S-12 plate drew 33 bars a face
+// and its own schedule said 35, and a table that counts differently from the
+// lines beside it is a table a fixer cannot check. The bar marks and the lap
+// lengths are still absent: this file is the engine's answer to "which bar, at
+// what spacing, and how many", not a schedule.
 
 import 'dart:math' as math;
 
@@ -162,13 +165,19 @@ class WallBarCall {
           '${shortfallPerFaceMm2PerM.toStringAsFixed(0)} mm2/m. The wall needs a '
           'thicker section or a smaller area';
     }
+    // A bar that lands exactly on the printed ceiling has no margin: the next
+    // millimetre of load moves it. That belongs in the row's own text, not in a
+    // chip: this sentence is what reaches the report, the DXF and the check
+    // screen, and a note that lives in one of them is missing from the other two.
+    final atCeiling = (spacingMm - maxSpacingMm).abs() < 0.5;
     return '${satisfiesDesign ? 'OK' : 'FAIL'} $call each face - '
         '${providedPerFaceMm2PerM.toStringAsFixed(0)} mm2/m a face '
         '(${providedTotalMm2PerM.toStringAsFixed(0)} both faces) against '
         '${requiredPerFaceMm2PerM.toStringAsFixed(0)} required a face; '
         'bar ${diameterMm.toStringAsFixed(0)} >= ${minBarMm.toStringAsFixed(0)} mm, '
         'spacing ${spacingMm.toStringAsFixed(0)} <= ${maxSpacingMm.toStringAsFixed(0)} mm '
-        '($maxSpacingClause) - $areaBasis';
+        '($maxSpacingClause)${atCeiling ? ' - the spacing is ON the ceiling, no margin' : ''} '
+        '- $areaBasis';
   }
 }
 
@@ -312,7 +321,12 @@ class WallBars {
 /// The bar floors, mm: 10 mm on the vertical from 6-5-2-2-1 (p.6-61) and from
 /// 6-8-3-3-1-ب; on the horizontal, 8 mm from 6-5-2-2 (p.6-62) raised to 10 mm by
 /// 6-8-3-3-2-ب, and never under a quarter of the vertical bar (6-5-2-2).
-double wallVerticalMinBar(bool? seismicWall) => 10.0;
+/// 6-5-2-2-1 (printed p.6-61) prints one floor for the vertical bar, 10 mm, and
+/// 6-8-3-3-1-ب prints the same 10 mm, so the floor does not vary with anything
+/// the engine knows. It used to take the seismic flag and ignore it; a function
+/// with an input it does not read invites the next reader to change the input
+/// and expect a change.
+double wallVerticalMinBar() => 10.0;
 
 double wallHorizontalMinBar(bool? seismicWall, double verticalBarMm) {
   final floor = seismicWall == false ? 8.0 : 10.0;
@@ -345,7 +359,7 @@ WallBars wallBarsFor({
     requiredTotalMm2PerM: verticalRequiredTotalMm2PerM,
     maxSpacingMm: vCeiling.mm,
     maxSpacingClause: vCeiling.clause,
-    minBarMm: wallVerticalMinBar(seismicWall),
+    minBarMm: wallVerticalMinBar(),
     areaBasis: verticalAreaBasis,
   );
   final hCeiling = wallHorizontalMaxSpacing(seismicWall);
@@ -369,3 +383,26 @@ double wallAreaPerMetre({
   required double totalMm2,
   required double lengthMm,
 }) => lengthMm > 0 ? totalMm2 / lengthMm * 1000 : 0;
+
+/// The first bar's offset from the face: the cover, plus half a diameter so the
+/// bar's own surface sits on the cover line and not through it.
+double wallBarEdgeMm({required double coverMm, required double diaMm}) =>
+    coverMm + diaMm / 2;
+
+/// The bars one face holds across [lengthMm] at [spacingMm].
+///
+/// Counted from the first bar a cover and a half diameter in to the last that
+/// still fits inside the same edge at the other end. The drawing plots exactly
+/// these bars and the schedule counts exactly these, so the two cannot state
+/// different numbers for one wall.
+int wallBarCount({
+  required double lengthMm,
+  required double coverMm,
+  required double diaMm,
+  required double spacingMm,
+}) {
+  final edge = wallBarEdgeMm(coverMm: coverMm, diaMm: diaMm);
+  final usable = lengthMm - 2 * edge;
+  if (spacingMm <= 0 || usable < 0) return 0;
+  return (usable / spacingMm).floor() + 1;
+}

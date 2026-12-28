@@ -1,0 +1,6 @@
+# English on the Arabic slab drawing, held here so it can only shrink.
+#
+# The drawing is checked without a plate: the slab's plate is not built yet. Its
+# labels are the ones a plate will carry when it is.
+#
+# 0 lines, 27 December 2026.

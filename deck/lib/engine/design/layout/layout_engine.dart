@@ -700,7 +700,11 @@ class LayoutColumn {
 
   /// Height of the column base relative to the highest ground point, m (0 when
   /// no slope was entered).
-  final double levelOffsetM;
+  /// How far this column's base sits below the highest one, in metres, when
+  /// the ground slope is known. Null when the slope was never entered: a level
+  /// computed on a slope nobody stated is a level about another site, and a zero
+  /// here reads as flat ground - which is a statement the engineer never made.
+  final double? levelOffsetM;
 
   /// Distance from the column to the nearest plot boundary, m.
   final double edgeDistanceM;
@@ -919,7 +923,21 @@ class LayoutSuggestion {
   final List<OrientationTrial> trials;
 
   /// Fall of the ground across the plot, m, from the slope entered (0 if none).
-  final double levelDropM;
+  /// The fall across the plot, in metres, or null when the ground slope was not
+  /// entered. Zero is flat ground and is a different answer.
+  final double? levelDropM;
+
+  /// Why the levels are unknown, or null when they are known.
+  ///
+  /// It is not a warning: a warning is about the design, and this is about the
+  /// input nobody gave. The levels themselves are null too, so a screen cannot
+  /// print a level by accident - this is only the sentence that goes with them.
+  String? get levelsIncompleteReason => levelDropM == null
+      ? 'The ground slope is not entered, so no level is stated: the columns '
+            'carry no base offset and the plot has no fall. This is not flat '
+            'ground - it is ground nobody described. Enter 0 if the ground is '
+            'level.'
+      : null;
 
   /// Candidate positions merged into a neighbour, and grid points dropped for
   /// standing too close to the boundary.
@@ -1517,7 +1535,13 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
 
   // Slope: the ground falls across the plot, so the bases step. The plan does
   // not change; the levels do.
-  final slope = input.slopePercent ?? 0.0;
+  // The slope is read as it was entered. It used to be `?? 0.0`, which turned
+  // "nobody entered a slope" into "the ground is flat" - and every level in the
+  // model was then graded on a site nobody described, with an error that grows
+  // along the building. Zero is still a real answer: it is what the engineer
+  // writes when the ground is flat, and the difference between the two is the
+  // whole point of the null.
+  final double? slope = input.slopePercent;
   final slopeDir = input.slopeDirectionDeg == null
       ? const SitePoint(1, 0)
       : SitePoint(
@@ -1530,7 +1554,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     if (s < projMin) projMin = s;
     if (s > projMax) projMax = s;
   }
-  final levelDrop = (projMax - projMin) * slope / 100;
+  final double? levelDrop =
+      slope == null ? null : (projMax - projMin) * slope / 100;
 
   final columns = <LayoutColumn>[];
   final order = List<int>.generate(frame.candidates.length, (i) => i);
@@ -1545,8 +1570,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     final idx = order[k];
     final c = frame.candidates[idx];
     final a = math.max(0.0, polygonArea(cells[idx]) - openingParts[idx]);
-    final offset = slope == 0
-        ? 0.0
+    final double? offset = slope == null
+        ? null
         : -(c.at.dot(slopeDir) - projMin) * slope / 100;
     columns.add(
       LayoutColumn(
@@ -1869,7 +1894,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       ], 'your input'),
     );
   }
-  if (slope > 0) {
+  if (slope != null && slope > 0 && levelDrop != null) {
     reasons.add(
       LayoutReason(
         'The ground falls {0} m across the plot at {1} percent. The plan does not change: the bases step to follow the '
@@ -2054,7 +2079,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       ),
     );
   }
-  if (slope > 0) {
+  if (slope != null && slope > 0 && levelDrop != null) {
     warnings.add(
       LayoutWarning(
         'Ground fall {0} m: foundation levels, retaining and steps are not part of this module.',

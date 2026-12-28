@@ -41,7 +41,7 @@ void main() {
 
   test('the bar call is printed by the detail rows and nowhere else', () {
     final steps = guide.WallsEngine.run(_wall());
-    final call = 'T10@175';
+    final call = 'T10@250';
     final printing = steps
         .where((s) => (s.value ?? s.reason ?? '').contains(call))
         .map((s) => s.key)

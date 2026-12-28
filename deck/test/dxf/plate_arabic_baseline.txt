@@ -1,0 +1,8 @@
+# English on the Arabic wall plate, held here so it can only shrink.
+#
+# The gate beside this file fails on a line that is not here, and fails on a
+# line that is here and no longer printed - so this file is a count of the debt,
+# not a list of what is allowed.
+#
+# 0 lines, 27 December 2026: the Arabic wall plate prints no English but the
+# marks, the units and the code's own name.

@@ -112,5 +112,41 @@ jobs:
             grep 'error •' analyze.txt | head -20 || true
             exit 1
           fi
+      # A golden that fails leaves its diff on the runner and nowhere else, so
+      # the only person who can say what changed in the pixels is the person who
+      # can read the log - and the log carries a percentage, not a picture.
+      # Uploading the failure images makes "what changed" an answerable question
+      # from outside the run.
+      - name: the golden failures, so a pixel diff can be looked at
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: deck/test/failures
+          if-no-files-found: ignore
+
+      - name: the sheets, as pictures a person can look at
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -d build/sheets ]; then
+            echo "::warning::no sheet PDFs were written; the render test did not run"
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          for f in build/sheets/*.pdf; do
+            n=$(basename "$f" .pdf)
+            pdftoppm -r 150 -png -singlefile "$f" "build/sheets/$n"
+          done
+          ls -la build/sheets
+
+      - name: hand the sheet pictures back
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stair-sheets
+          path: build/sheets/*.png
+          if-no-files-found: warn
+
       - name: the deck's own tests
         run: flutter test

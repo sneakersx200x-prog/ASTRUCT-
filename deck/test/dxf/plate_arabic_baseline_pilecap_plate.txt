@@ -1,0 +1,8 @@
+# English on the Arabic pile cap plate (S-05), held here so it can only shrink.
+#
+# Empty since 28 December 2026: the four lines that stood here were one
+# sentence - the reason the cap's top row carries no number - and it printed in
+# English because the engine finished it through trf, which answers in the
+# application's language while the plate has one of its own. The row now carries
+# the key and its arguments (cannotCountKey / cannotCountArgs) and the plate
+# looks the sentence up in the language it draws.

@@ -726,7 +726,12 @@ class SeismicActions {
 
   static double foundationResponseFactor({
     required double structureR,
-    bool tiedByTieBeams = true,
+    // Required, not defaulted. The default used to be true, and no call site
+    // ever passed a value: a foundation whose pads stand alone was scored as a
+    // tied foundation, which is the one answer this clause must never invent.
+    // The value comes from the tie beams themselves - `foundationsTied` in
+    // design/foundation/tie_beam_engine.dart - at the check that reads it.
+    required bool tiedByTieBeams,
   }) => SeismicElements.foundationResponseFactor(
     structureR: structureR,
     tiedByTieBeams: tiedByTieBeams,
@@ -1832,7 +1837,7 @@ extension SeismicElements on SeismicActions {
   /// inclined where plastic hinges at the caps are detailed for.
   static double foundationResponseFactor({
     required double structureR,
-    bool tiedByTieBeams = true,
+    required bool tiedByTieBeams,
   }) {
     if (!tiedByTieBeams) return 1.0;
     return math.max(0.60 * structureR, 1.0);

@@ -1,3 +1,6 @@
 .dart_tool/
 build/
 test/screens/failures/
+
+# Golden failure artifacts: written by every red run, never part of the tree.
+test/failures/

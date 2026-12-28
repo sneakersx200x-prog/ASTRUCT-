@@ -26,12 +26,29 @@
 // would drift from the guard it exists to serve.
 final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
 
-final RegExp _citationLetter = RegExp(r'\d+(?:-\d+)*-[\u0621-\u064A]');
+// A clause's item letter belongs to the clause number, whether it is written
+// `6-8-3-3-2-أ` or `6-8-3-3-2 (أ)`. The second spelling is how the printed page
+// writes it and how a SourceRef quotes it, so it is a citation and not Arabic
+// prose: translating it would break the reference, and the register's own gate
+// is the guard for references.
+final RegExp _citationLetter = RegExp(
+  r'\d+(?:-\d+)*(?:-[\u0621-\u064A]|\s*\(\s*[\u0621-\u064A]\s*\))',
+);
 
 /// True when the only Arabic on this line is a clause item's letter inside a
 /// clause number. Any other Arabic letter makes it false.
+/// An item named in words rather than in a number: 'item هـ' and '(ج)' beside a
+/// clause. Both are the clause's own letters, and the register's gate is what
+/// guards them.
+final RegExp _itemLetter = RegExp(r'\bitem\s*[\u0621-\u064A]');
+final RegExp _bareItemLetter = RegExp(r'\(\s*[\u0621-\u064A]\s*\)');
+
 bool onlyCitationArabic(String line) => !arabic.hasMatch(
-  line.replaceAll(_citationLetter, '').replaceAll('\u0640', ''),
+  line
+      .replaceAll(_citationLetter, '')
+      .replaceAll(_itemLetter, '')
+      .replaceAll(_bareItemLetter, '')
+      .replaceAll('\u0640', ''),
 );
 
 /// The lines of one file that carry Arabic this rule does not allow, as

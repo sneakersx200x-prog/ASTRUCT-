@@ -120,7 +120,10 @@ List<Check> combinedFootingRigidityChecks({
       qualitative: true,
       value: null,
       limit: null,
-      verdict: rigid ? CheckVerdict.pass : CheckVerdict.review,
+      // The comparison is the row above, on beta; this row says which model
+      // the clause then puts the footing in, and a classification is not a
+      // check that passed.
+      verdict: CheckVerdict.review,
       source: const SourceRef.code('6-7-3-3', page: '6-74'),
       noteEn: rigid
           ? 'rigid: the soil pressure is linear'

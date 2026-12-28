@@ -44,6 +44,36 @@ class SlabPanel3D extends StatelessWidget {
     // bars: the strip has no cut length, and the view shows none rather than
     // inventing a length for it.
     double cutOf(int i) => rows[i] is SlabBarRow ? (rows[i] as SlabBarRow).cutMm : 0;
+    // A panel that cannot be reinforced inside the clause's spacing has no
+    // bars at all - bars is empty by contract, not short by accident - and the
+    // four indexes below threw a RangeError on it. The panel has nothing to
+    // draw, so it says what stopped it instead of opening an empty drawing.
+    final bars = design.bars;
+    if (bars.length < 4) {
+      return Container(
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: t.border),
+        ),
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          // The refusal already carries its numbers, and they are what a reader
+          // needs: what the panel asks for, what the largest bar at the closest
+          // spacing gives, and the gap between them.
+          trf(
+            'The panel asks for {0} mm2/m. The largest bar at {1} mm spacing gives {2}, short by {3}.',
+            [
+              design.barRefusal!.requiredMm2.toStringAsFixed(0),
+              kSlabMinSpacingMm.toStringAsFixed(0),
+              design.barRefusal!.maxProvidedMm2.toStringAsFixed(0),
+              design.barRefusal!.shortfallMm2.toStringAsFixed(0),
+            ],
+          ),
+          style: TextStyle(color: t.muted),
+        ),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         color: t.surface,
@@ -64,12 +94,12 @@ class SlabPanel3D extends StatelessWidget {
                 longSpan: design.longSpan,
                 shortSpan: design.shortSpan,
                 thicknessMm: thicknessMm,
-                bottomShort: design.bars[0],
-                bottomLong: design.bars[2],
+                bottomShort: bars[0],
+                bottomLong: bars[2],
                 topShortMm: cutOf(1),
                 topLongMm: cutOf(3),
-                topShortSpacing: design.bars[1].spacingMm,
-                topLongSpacing: design.bars[3].spacingMm,
+                topShortSpacing: bars[1].spacingMm,
+                topLongSpacing: bars[3].spacingMm,
                 label: trf('{0} mm', [sym(thicknessMm.toStringAsFixed(0))]),
               ),
             ),

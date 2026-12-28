@@ -504,7 +504,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         page: 'p.2-39',
         variesWithAggregate: true,
         state: CheckState.pass,
-        text: arOf(
+        text: tr(
           siliceous
               ? 'the fire table prints the siliceous row apart: 20, 25, 30, 40 and '
                     '50 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39'
@@ -528,7 +528,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         // field is a double. The state below says review, so nothing reads it.
         columnMinLeastDimensionMm: siliceous ? 300 : 250,
         state: CheckState.pass,
-        text: arOf(
+        text: tr(
           siliceous
               ? 'the column table prints three rows; siliceous is 200, 200, 250, '
                     '300, 400 and 450 mm at 30 minutes, 1, 1.5, 2, 3 and 4 hours, so '
@@ -548,7 +548,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         page: 'p.2-41',
         variesWithAggregate: false,
         state: CheckState.pass,
-        text: arOf(
+        text: tr(
           'the wall table prints three rows by reinforcement ratio and one cover '
           'row, 30 minutes to 4 hours, p.2-41',
         ),

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/plan_editor/plan_canvas.dart';
+import 'package:astruct/plan_editor/plan_source.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -617,7 +618,9 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(PopupMenuItem<String>).at(2));
+    // By its word: the menu also carries a whole room, and a room is structure,
+    // not furniture.
+    await tester.tap(find.text(tr('Desk')));
     await tester.pumpAndSettle();
 
     final Object? raw = state.project!.modules['plan']?['items'];
@@ -797,17 +800,17 @@ void main() {
     await tester.pumpWidget(_app(state));
     await tester.pump();
 
-    // The menu is door, window, then the furniture in the library's own order:
-    // desk, chair, bed, sofa, wardrobe, table, counter, sink, wc, bathtub.
-    Future<void> addAt(int index) async {
+    // By the word the menu shows, not by its position: a piece added to the
+    // library must not silently turn this test into a test of another piece.
+    Future<void> addNamed(String key) async {
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(PopupMenuItem<String>).at(index));
+      await tester.tap(find.text(tr(key)));
       await tester.pumpAndSettle();
     }
 
-    await addAt(4); // bed
-    await addAt(10); // wc
+    await addNamed('Bed');
+    await addNamed('WC');
 
     final List<dynamic> items = state.project!.modules['plan']!['items'] as List<dynamic>;
     expect(items, hasLength(2));
@@ -843,5 +846,186 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('حيطان'), findsWidgets);
+  });
+
+  group('what the canvas calls a piece of furniture', () {
+    test('a chair is called a chair, not C1', () {
+      const PlanItem chair = PlanItem(
+        id: 'C1',
+        kind: 'chair',
+        at: Offset.zero,
+        angleDeg: 0,
+        wM: 0.5,
+        dM: 0.5,
+      );
+      expect(itemName(chair), tr('Chair'));
+      expect(itemName(chair), isNot(contains('C1')));
+      expect(RegExp('[A-Za-z]').hasMatch(itemName(chair)), isFalse);
+    });
+
+    test('every kind in the library has a word of its own, written in Arabic', () {
+      for (final String kind in kItemKindKeys.keys) {
+        final String word = tr(kindKey(kind));
+        expect(word, isNotEmpty, reason: kind);
+        expect(
+          RegExp('[\u0600-\u06FF]').hasMatch(word),
+          isTrue,
+          reason: '$kind is shown as "$word", which is not Arabic',
+        );
+      }
+    });
+  });
+
+  testWidgets('a whole room lands as four walls and a door in one of them', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('A whole room')));
+    await tester.pumpAndSettle();
+
+    final List<Map<String, dynamic>> rows = _rows(state);
+    expect(rows.length, 4);
+    final List<double> lengths = <double>[
+      for (final Map<String, dynamic> r in rows)
+        math.sqrt(
+          math.pow((r['x1'] as num) - (r['x0'] as num), 2) +
+              math.pow((r['y1'] as num) - (r['y0'] as num), 2),
+        ),
+    ]..sort();
+    // A 4.00 x 3.50 m room: two walls of each, in metres on the row.
+    expect(lengths[0], closeTo(3.5, 1e-6));
+    expect(lengths[1], closeTo(3.5, 1e-6));
+    expect(lengths[2], closeTo(4.0, 1e-6));
+    expect(lengths[3], closeTo(4.0, 1e-6));
+
+    final Object? raw = state.project!.modules['walls']?['openings'];
+    final List<Map<String, dynamic>> openings = <Map<String, dynamic>>[
+      for (final Object? o in (raw as List? ?? <Object?>[]))
+        if (o is Map) Map<String, dynamic>.from(o),
+    ];
+    expect(openings.length, 1);
+    expect(openings.first['kind'], 'door');
+    expect(openings.first['wallId'], rows.first['id']);
+  });
+
+  testWidgets('the chip is on the glass while he draws, and gone when he stops', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Rect rect = tester.getRect(find.byType(PlanCanvas));
+
+    final TestGesture g = await tester.startGesture(rect.topLeft + const Offset(120, 300));
+    await tester.pump();
+    await g.moveTo(rect.topLeft + const Offset(280, 316));
+    await tester.pump();
+    expect(
+      canvas.showingReadout,
+      isTrue,
+      reason: 'a wall is being drawn: the chip states its length and its snap',
+    );
+
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(
+      canvas.showingReadout,
+      isFalse,
+      reason: 'the wall is committed: a chip left standing would say 0.00 m and GRID',
+    );
+  });
+
+  testWidgets('the walls are the project\'s: the page opens again on the wall '
+      'it drew', (WidgetTester tester) async {
+    // The guard on the pair that keeps this page honest: the canvas writes the
+    // row, and the canvas reads the row back. If either half is edited away, the
+    // drawing opens empty on a project that has a wall in it.
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+
+    expect(_rows(state), hasLength(1));
+
+    // The page is torn down and built again from the same project.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // The wall is on the drawing because the drawing reads the project: the
+    // source the page builds from carries the row.
+    final PlanSource src = planSourceOf(state.project!);
+    expect(src.walls, hasLength(1));
+    expect(src.walls.single.id, 'W1');
+    expect(find.byType(PlanCanvas), findsOneWidget);
+  });
+
+  testWidgets('a desk is the project\'s: the page opens again on the desk it '
+      'placed', (WidgetTester tester) async {
+    // The wire, end to end: the library writes the row, and the page reads the
+    // row back. A desk that is written and not read is a desk that is gone when
+    // he comes back to the page.
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip(tr('Add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Desk')));
+    await tester.pumpAndSettle();
+
+    final List<Map<String, dynamic>> placed = itemRows(state.project!);
+    expect(placed, hasLength(1));
+    final String id = placed.single['id'] as String;
+
+    // Torn down and built again from the same project.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final PlanSource src = planSourceOf(state.project!);
+    expect(<String>[for (final PlanItem i in src.items) i.id], contains(id));
+    expect(find.byType(PlanCanvas), findsOneWidget);
   });
 }

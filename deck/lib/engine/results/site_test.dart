@@ -53,7 +53,9 @@ class SiteTest {
 
   final String noteEn, noteAr;
 
-  String name() => arOf(nameKey);
+  /// The name in the page's language: the key is the English, the dictionary
+  /// holds the Arabic. `arOf` alone printed Arabic on every page.
+  String name() => currentLanguage == 'ar' ? arOf(nameKey) : nameKey;
 
   String condition() => _t(conditionEn, conditionAr);
 

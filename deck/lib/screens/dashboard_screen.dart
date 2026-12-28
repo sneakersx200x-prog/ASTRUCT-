@@ -6,8 +6,11 @@
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
+import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
+import '../shell/routes.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -15,10 +18,14 @@ import '../widgets/section_card.dart';
 
 /// A screen and whether it is wired to an engine yet.
 class ScreenEntry {
-  const ScreenEntry(this.id, this.labelEn, this.connected);
+  const ScreenEntry(this.id, this.labelEn);
   final String id;
   final String labelEn;
-  final bool connected;
+
+  /// What the shell does with this id, asked of the one place that answers it.
+  /// The list used to carry its own bool, and the two disagreed: the counter
+  /// printed a number the app did not match.
+  bool get connected => screenFor(id) != null;
 }
 
 /// The nineteen screens of the old tree, in the workbook's order - the same
@@ -26,25 +33,26 @@ class ScreenEntry {
 /// not a number typed beside it. Connected means the screen exists here and
 /// calls an engine that returns what it prints.
 const List<ScreenEntry> kScreens = <ScreenEntry>[
-  ScreenEntry('projects', 'Projects', true),
-  ScreenEntry('inputs', 'Inputs', true),
-  ScreenEntry('slab', 'Slabs', true),
-  ScreenEntry('slabs', 'Panel table', false),
-  ScreenEntry('beams', 'Beams', false),
-  ScreenEntry('beam_line', 'Beam line', false),
-  ScreenEntry('column', 'Columns', false),
-  ScreenEntry('footing', 'Footings', false),
-  ScreenEntry('combined_footing', 'Combined footing', false),
-  ScreenEntry('pile_cap', 'Pile cap', false),
-  ScreenEntry('plan', 'Plan', false),
-  ScreenEntry('panel', 'Panels', false),
-  ScreenEntry('loads', 'Loads', false),
-  ScreenEntry('new_project', 'New project', false),
-  ScreenEntry('settings', 'Settings', false),
-  ScreenEntry('frame_loads', 'Frame loads', false),
-  ScreenEntry('frame_actions', 'Frame actions', false),
-  ScreenEntry('design_system', 'Design system', false),
-  ScreenEntry('splash', 'Splash', true),
+  ScreenEntry('projects', 'Projects'),
+  ScreenEntry('inputs', 'Inputs'),
+  ScreenEntry('slab', 'Slabs'),
+  ScreenEntry('slabs', 'Panel table'),
+  ScreenEntry('beams', 'Beams'),
+  ScreenEntry('beam_line', 'Beam line'),
+  ScreenEntry('column', 'Columns'),
+  ScreenEntry('footing', 'Footings'),
+  ScreenEntry('combined_footing', 'Combined footing'),
+  ScreenEntry('pile_cap', 'Pile cap'),
+  ScreenEntry('tie_beams', 'Tie beams'),
+  ScreenEntry('plan', 'Plan'),
+  ScreenEntry('panel', 'Panels'),
+  ScreenEntry('loads', 'Loads'),
+  ScreenEntry('new_project', 'New project'),
+  ScreenEntry('settings', 'Settings'),
+  ScreenEntry('frame_loads', 'Frame loads'),
+  ScreenEntry('frame_actions', 'Frame actions'),
+  ScreenEntry('design_system', 'Design system'),
+  ScreenEntry('splash', 'Splash'),
 ];
 
 class DashboardScreen extends StatelessWidget {
@@ -55,7 +63,12 @@ class DashboardScreen extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
     final Project? p = app.project;
-    final int connected = kScreens.where((ScreenEntry e) => e.connected).length;
+    // The counter counts what the nav offers, not how many rows this list
+    // happens to hold: the list is the old tree's twenty, and the nav is what
+    // the reader can press. A screen the build does not carry is marked as such
+    // on its own row, so the fraction never reads as "seven of twenty broken".
+    final int connected = Nav.all.where((NavItem i) => navIdRouted(i.id)).length;
+    final int absent = Nav.all.length - connected;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -78,7 +91,10 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 14),
         SectionCard(
           title: tr('Screens'),
-          subtitle: '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')}',
+          subtitle: absent == 0
+              ? '\u2066$connected / $connected\u2069 ${tr('connected')}'
+              : '\u2066$connected / $connected\u2069 ${tr('connected')} · '
+                  '$absent ${tr('Not in this build')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -89,11 +105,11 @@ class DashboardScreen extends StatelessWidget {
                     children: <Widget>[
                       Expanded(child: Text(tr(e.labelEn), style: ts(context, size: 13))),
                       Text(
-                        e.connected ? tr('Connected') : tr('Not connected'),
+                        e.connected ? tr('Connected') : tr('Not in this build'),
                         style: ts(
                           context,
                           size: 11,
-                          color: e.connected ? t.green : t.muted,
+                          color: e.connected ? t.green : t.faint,
                         ),
                       ),
                     ],

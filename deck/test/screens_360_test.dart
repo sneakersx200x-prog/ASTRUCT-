@@ -2,13 +2,12 @@
 //
 // A row whose content is wider than the phone is a class of defect that hit the
 // old frame screen at 411 against 360. Nineteen copies of this test would rot;
-// one loop over the list does not. A new screen is added to kScreens, not to a
-// new test file.
+// one loop over the list does not. A new screen is added to the nav, and this
+// loop picks it up without a new test file.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/data/models.dart';
 import 'package:astruct/data/nav_items.dart';
-import 'package:astruct/screens/dashboard_screen.dart' show kScreens, ScreenEntry;
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -20,7 +19,6 @@ List<String> _ids() {
       ids.add(i.id);
     }
   }
-  ids.addAll(kScreens.map((ScreenEntry e) => e.id));
   return ids.toList()..sort();
 }
 

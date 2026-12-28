@@ -7,6 +7,7 @@ import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
 import 'project_files.dart';
 import 'project_store.dart';
+import 'settings_store.dart';
 
 /// Single source of truth for UI state (theme, language, navigation, widgets).
 class AppState extends ChangeNotifier {
@@ -15,11 +16,63 @@ class AppState extends ChangeNotifier {
     this.themeMode = ThemeMode.dark,
     this.webFonts = true,
     ProjectStore? store,
+    this.settings,
   }) : store = store ?? ProjectStore() {
     // The engine's own words read the language from the input layer, not from
     // this object: every tr() in the app would answer in English while the
     // screen was Arabic, which is what the first render of this page showed.
     currentLanguage = isAr ? 'ar' : 'en';
+  }
+
+  /// The app as the phone left it, read once at launch.
+  ///
+  /// This is the other half of [SettingsStore]: a language and a theme that are
+  /// written on every change are worth nothing if nothing reads them back. The
+  /// read cannot fail the launch - a missing or unreadable file is the app's
+  /// own defaults - so the worst case is the app opening the way it always did.
+  static Future<AppState> fromDisk({
+    SettingsStore? settings,
+    bool webFonts = true,
+    ProjectStore? store,
+  }) async {
+    final SettingsStore s = settings ?? SettingsStore();
+    final AppSettings kept = await s.read();
+    return AppState(
+      isAr: kept.isAr,
+      themeMode: kept.dark ? ThemeMode.dark : ThemeMode.light,
+      webFonts: webFonts,
+      store: store,
+      settings: s,
+    );
+  }
+
+  /// Where the language and the theme are kept. Null in a test that does not
+  /// care, and then a change is a change in memory only.
+  final SettingsStore? settings;
+
+  Future<void>? _writing;
+
+  /// The write of the last change, for a caller that has to know it landed -
+  /// the restart test, and a screen that says "اتحفظ" once it has.
+  Future<void> get settingsWritten => _writing ?? Future<void>.value();
+
+  /// Keeps the two choices the app has to remember. Fired from the setters and
+  /// not awaited there: the screen changes on the tap, and the file follows.
+  ///
+  /// The writes are chained, not fired side by side: two changes in one tap -
+  /// the language and the theme - land in two writes to one file, and two
+  /// writes that race leave whichever finished last, which is not necessarily
+  /// the last choice. Each write reads the state when its turn comes, so the
+  /// file always ends on the newest pair.
+  Future<void> keepSettings() {
+    final SettingsStore? s = settings;
+    if (s == null) return Future<void>.value();
+    final Future<void> next = (_writing ?? Future<void>.value())
+        .then((_) => s.write(AppSettings(isAr: isAr, dark: isDark)))
+        .then((_) {})
+        .catchError((Object _) {});
+    _writing = next;
+    return next;
   }
 
   /// false in tests / offline builds: skip google_fonts.
@@ -165,6 +218,11 @@ class AppState extends ChangeNotifier {
       columnSideM: p.maybeNumber('model', 'columnSideM')!,
       beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
       slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
+      // Wired here and not in the patch that added the field: that patch edited
+      // a projectLoadModel call this tree does not have, so the slope was
+      // stored, read by nobody, and the wind refused every project. Null when
+      // the project holds no slope - a roof nobody stated is not a flat roof.
+      roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
     );
   }
 
@@ -186,6 +244,20 @@ class AppState extends ChangeNotifier {
     return gaps;
   }
 
+  /// The roof's slope, as tan(alpha), from the project's geometry.
+  ///
+  /// One input with more than one reader: the wind module's roof coefficient
+  /// reads it for C_e, and table (4-1)'s roof row reads it to know which row
+  /// applies. It lives in `model` because a slope is geometry, not a load: the
+  /// load reads it to choose a row, it does not read it to compute a load, and a
+  /// load module that owned it would have the wind reading geometry out of the
+  /// loads.
+  ///
+  /// Null when the project does not hold it. Null is not a flat roof: the slope
+  /// changes the row in both directions, so a roof nobody stated is refused by
+  /// name rather than designed as horizontal.
+  double? get roofTanSlope => _project?.maybeNumber('model', 'roofTanSlope');
+
   /// True when the project holds its own loads. The model's load model is the
   /// engine's reference one until the loads screen writes the project's own,
   /// and a design run on reference loads is a design of a building he did not
@@ -195,6 +267,7 @@ class AppState extends ChangeNotifier {
   void toggleTheme() {
     themeMode = isDark ? ThemeMode.light : ThemeMode.dark;
     notifyListeners();
+    keepSettings();
   }
 
   void setArabic(bool value) {
@@ -202,6 +275,7 @@ class AppState extends ChangeNotifier {
     isAr = value;
     currentLanguage = value ? 'ar' : 'en';
     notifyListeners();
+    keepSettings();
   }
 
   void setNav(String id) {

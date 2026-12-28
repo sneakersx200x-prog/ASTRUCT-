@@ -17,6 +17,7 @@
 
 import 'dart:math' as math;
 
+import '../../input/tools/outcome.dart';
 import '../loads/beam_loads.dart';
 import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
@@ -172,6 +173,11 @@ class ColumnsConfig {
     // loosest cell of the wrong table.
     this.topEndCase,
     this.bottomEndCase,
+    // The sheet's own route, `Inputs!C106` with `Inputs!C140` saying where it
+    // came from. Stated, it wins over the tables: the engineer's factor is his,
+    // and a factor under the table is designed on and marked rather than
+    // refused. Null leaves the pair of end cases to decide.
+    this.keManual,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
@@ -325,6 +331,9 @@ class ColumnsConfig {
   final double concreteDensity;
   final ColumnEndCase? topEndCase;
   final ColumnEndCase? bottomEndCase;
+
+  /// H0/H stated by hand, `Inputs!C106`. Null when the tables decide it.
+  final double? keManual;
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;
@@ -398,11 +407,44 @@ class ColumnsConfig {
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
   /// H0/H, from the pair of end cases, by the table the building is in.
-  EffectiveLength get effectiveLength => effectiveLengthRatio(
-    braced: isBraced,
-    top: topEndCase,
-    bottom: bottomEndCase,
-  );
+  EffectiveLength get effectiveLength {
+    final double? ke = keManual;
+    if (ke != null) {
+      return effectiveLengthManual(
+        ke: ke,
+        braced: isBraced,
+        top: topEndCase,
+        bottom: bottomEndCase,
+      );
+    }
+    return effectiveLengthRatio(
+      braced: isBraced,
+      top: topEndCase,
+      bottom: bottomEndCase,
+    );
+  }
+
+  /// The sentence a row carries when the stated factor sits below the table
+  /// this building's bracing state reads, or null when it does not.
+  ///
+  /// A mark, not a refusal: the design runs on the stated factor, and the row
+  /// says what that factor is being compared with.
+  String? get keMark {
+    final EffectiveLength e = effectiveLength;
+    final double? ke = e.ratio;
+    if (!e.belowTable || ke == null) return null;
+    final bool bracedNow = isBraced;
+    return kEffectiveLengthBelowTable
+        .replaceFirst('{0}', ke.toStringAsFixed(2))
+        .replaceFirst(
+          '{1}',
+          bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
+        )
+        .replaceFirst(
+          '{2}',
+          effectiveLengthLowest(braced: bracedNow).toStringAsFixed(2),
+        );
+  }
 
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
@@ -466,6 +508,7 @@ class ColumnsConfig {
     concreteDensity: concreteDensity,
     topEndCase: topEndCase,
     bottomEndCase: bottomEndCase,
+    keManual: keManual,
     stirrupFactor: stirrupFactor,
     stirrupMaxMm: stirrupMaxMm,
     stirrupEndMm: stirrupEndMm,
@@ -715,6 +758,8 @@ class ColumnGroupResult {
     required this.reactionKN,
     required this.storeyLoadKN,
     required this.settled,
+    this.sizeSettled = true,
+    this.sizeShortfallMm = 0,
     required this.settlePasses,
     required this.momentFactor,
     required this.mxKNm,
@@ -742,6 +787,8 @@ class ColumnGroupResult {
     required this.publishedCarriesDemand,
     required this.axialAsMm2,
     required this.asMinMm2,
+    required this.asMinFloorMm2,
+    required this.asMinStrengthMm2,
     required this.asProvidedMm2,
     required this.barCount,
     required this.barsPerFaceB,
@@ -769,9 +816,15 @@ class ColumnGroupResult {
     required this.barDiaMm,
     required this.stirrupDiaMm,
     required this.tie,
+    this.keMark,
   });
 
   final String code;
+
+  /// The mark a stated effective-length factor earns when it sits below the
+  /// table: the row is designed on the stated value and says so.
+  final String? keMark;
+
   final ColumnType type;
   final int group;
   final bool active;
@@ -784,6 +837,15 @@ class ColumnGroupResult {
   /// it ran out of passes.
   final bool settled;
 
+  /// False when the section loop ran out of passes with the demand still above
+  /// the size it stopped on. The section is then smaller than what it is sized
+  /// for, and the row says so instead of publishing it as a design.
+  final bool sizeSettled;
+
+  /// How far the demand was above the published section, mm, on the larger of
+  /// the two sides. Zero when the section met its demand.
+  final double sizeShortfallMm;
+
   /// How many passes it took. Six is the cap; a row that used all six and was
   /// still moving did not settle.
   final int settlePasses;
@@ -795,11 +857,14 @@ class ColumnGroupResult {
   /// own last change, so the load on it is short and the section is small. It is
   /// refused here rather than printed: the numbers on the row are what the loop
   /// reached, not a design.
-  String get convergenceCheck => settled
-      ? 'OK settled in $settlePasses passes'
-      : 'REVIEW: did not settle in $settlePasses passes - the section was still '
+  String get convergenceCheck => !settled
+      ? 'REVIEW: did not settle in $settlePasses passes - the section was still '
             'growing when the loop stopped, so the load on it is short by its '
-            'own last increment of self weight and this row is not a design';
+            'own last increment of self weight and this row is not a design'
+      : !sizeSettled
+      ? 'REVIEW: the section did not meet its own demand in the passes it took '
+            '(${sizeShortfallMm.toStringAsFixed(0)} mm short)'
+      : 'OK settled in $settlePasses passes';
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
@@ -856,6 +921,13 @@ class ColumnGroupResult {
   final bool publishedCarriesDemand;
   final double axialAsMm2;
   final double asMinMm2;
+
+  /// The two limbs of the minimum longitudinal steel, cl 7-4-6 (أ) on printed
+  /// p.6-55: the floor on the actual section, and the strength limb on the
+  /// factored load, which rises with the slenderness. The row says which of the
+  /// two governed, so both are kept rather than only their maximum.
+  final double asMinFloorMm2;
+  final double asMinStrengthMm2;
   final double asProvidedMm2;
   final int barCount;
   final int barsPerFaceB;
@@ -934,10 +1006,41 @@ double columnMinSteelMm2({
   required double fy,
   required double muActive,
   required double areaMm2,
+}) =>
+    columnMinSteelLimbs(
+      mu: mu,
+      pdKN: pdKN,
+      k1: k1,
+      k2: k2,
+      fcu: fcu,
+      fy: fy,
+      muActive: muActive,
+      areaMm2: areaMm2,
+    ).governingMm2;
+
+/// The same minimum, with the two limbs it is the greater of.
+///
+/// cl 7-4-6 (أ) puts the minimum at a percentage of the section required by
+/// calculation, and never less than 0.60 percent of the actual section. The row
+/// that reports it has to say which of the two governed: a maximum printed
+/// without its terms is a number the reader cannot check.
+({double strengthMm2, double floorMm2, double governingMm2}) columnMinSteelLimbs({
+  required double mu,
+  required double pdKN,
+  required double k1,
+  required double k2,
+  required double fcu,
+  required double fy,
+  required double muActive,
+  required double areaMm2,
 }) {
   final fromRatio = mu * pdKN * 1000 / (k1 * fcu + mu * (k2 * fy - k1 * fcu));
   final activeFloor = muActive * areaMm2;
-  return fromRatio > activeFloor ? fromRatio : activeFloor;
+  return (
+    strengthMm2: fromRatio,
+    floorMm2: activeFloor,
+    governingMm2: fromRatio > activeFloor ? fromRatio : activeFloor,
+  );
 }
 
 double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
@@ -990,6 +1093,31 @@ class ColumnsDesign {
 
   /// True when the column has no effective length and therefore no design.
   bool get effectiveLengthRefused => !config.effectiveLength.ok;
+
+  /// The refusal a screen prints when a group's section did not meet its own
+  /// demand: the code the outcome type already carries, with the two numbers it
+  /// needs. It is a refusal and not a review sentence because the section on the
+  /// row is smaller than what it was sized for, and nothing downstream of it is
+  /// a design.
+  Refused<ColumnGroupResult>? get sizeRefusal {
+    final List<ColumnGroupResult> short =
+        [for (final g in groups) if (!g.sizeSettled) g];
+    if (short.isEmpty) return null;
+    final ColumnGroupResult worst = short.reduce(
+      (ColumnGroupResult a, ColumnGroupResult b) =>
+          a.sizeShortfallMm >= b.sizeShortfallMm ? a : b,
+    );
+    return Refused<ColumnGroupResult>(
+      code: RefusalCode.didNotSettle,
+      numbers: <String, double>{
+        RefusalKeys.passes: worst.sizeSteps.toDouble(),
+        RefusalKeys.limit: 44,
+        RefusalKeys.shortfall: worst.sizeShortfallMm,
+      },
+      rows: short,
+      detail: 'the section loop stopped with the demand still above the size',
+    );
+  }
 
   String? get convergenceRefusal {
     final u = unsettled;
@@ -1054,6 +1182,11 @@ class ColumnsDesign {
     final clear = List<double>.filled(8, 0);
     final storeyLoad = List<double>.filled(8, 0);
     final above = List<double>.filled(8, 0);
+    // Whether each group's section meets its own demand at the size the loop
+    // stopped on, and by how much it falls short when it does not.
+    final sizeSettledBy = List<bool>.filled(8, true);
+    final sizeShortfallBMm = List<double>.filled(8, 0);
+    final sizeShortfallHMm = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
     final puBase = List<double>.filled(8, 0);
 
@@ -1161,6 +1294,10 @@ class ColumnsDesign {
       var h = h0;
       var n = 0;
       var tookCarryStep = false;
+      // The loop has two ways out: it rests because the section meets its own
+      // demand, or it runs out of passes with the demand still above it. The
+      // second is a section smaller than what it is sized for, and it used to
+      // leave no trace: the count was stored and nothing read it.
       while (n < 40) {
         final s = sizeFrom(t, factor, b, h, ex, ey, lam);
         final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, 50));
@@ -1184,6 +1321,9 @@ class ColumnsDesign {
         n++;
         up = sizeFrom(t, factor, b, h, ex, ey, lam);
       }
+      sizeSettledBy[i] = up.$1 <= b + 1e-9 && up.$2 <= h + 1e-9;
+      sizeShortfallBMm[i] = up.$1 > b + 1e-9 ? up.$1 - b : 0.0;
+      sizeShortfallHMm[i] = up.$2 > h + 1e-9 ? up.$2 - h : 0.0;
       an[i] = b;
       ao[i] = h;
       steps[i] = n;
@@ -1340,7 +1480,8 @@ class ColumnsDesign {
         c.muMin,
         slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
       );
-      final asMinTotalMm2 = columnMinSteelMm2(
+      final ({double strengthMm2, double floorMm2, double governingMm2})
+      minSteel = columnMinSteelLimbs(
         mu: mu,
         pdKN: pd,
         k1: c.k1,
@@ -1350,6 +1491,9 @@ class ColumnsDesign {
         muActive: c.muActive,
         areaMm2: area,
       );
+      final asMinStrengthMm2 = minSteel.strengthMm2;
+      final asMinFloorMm2 = minSteel.floorMm2;
+      final asMinTotalMm2 = minSteel.governingMm2;
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
@@ -1563,6 +1707,7 @@ class ColumnsDesign {
       final strain = _strainCheck['${loc.id}|${i + 1}'];
       rows.add(
         ColumnGroupResult(
+          keMark: c.keMark,
           code: 'C${loc.id}-G${i + 1}',
           type: loc.type,
           group: i + 1,
@@ -1572,6 +1717,11 @@ class ColumnsDesign {
           reactionKN: loc.reactionKN,
           storeyLoadKN: storeyLoad[i],
           settled: settled,
+          sizeSettled: sizeSettledBy[i],
+          sizeShortfallMm: math.max(
+            sizeShortfallBMm[i],
+            sizeShortfallHMm[i],
+          ),
           settlePasses: passes,
           momentFactor: factor,
           mxKNm: loc.mxKNm,
@@ -1599,6 +1749,8 @@ class ColumnsDesign {
           publishedCarriesDemand: carries,
           axialAsMm2: axialAs,
           asMinMm2: asMinTotalMm2,
+          asMinFloorMm2: asMinFloorMm2,
+          asMinStrengthMm2: asMinStrengthMm2,
           asProvidedMm2: asProv,
           barCount: bx,
           barsPerFaceB: barsB,
@@ -1666,7 +1818,71 @@ const Map<String, (double, double)> _strainCheck = {
 };
 
 /// The workbook's current state: 12 active locations, two groups each.
-ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
+/// A section the engineer chose, judged at the loads the model carries.
+///
+/// The engine designs: it grows the section until the rows pass, so a design's
+/// own rows all pass and a page of green says nothing. This is the other
+/// question, the one an engineer asks with a section already drawn: does this
+/// one hold? The section replaces the engine's on every group and the same rows
+/// are made on his numbers, so a capacity below its demand is a failure on that
+/// row and not a section the engine would have picked.
+class SectionCheck {
+  const SectionCheck({required this.design, this.refusal});
+
+  final ColumnsDesign design;
+
+  /// Set when the section cannot be built at all, and then there is nothing to
+  /// read off the rows: the cover and the bars do not fit inside it, so there
+  /// is no concrete section to compare anything against. The sentence carries
+  /// the three numbers, because "not computed" alone tells the engineer
+  /// nothing he can act on.
+  final String? refusal;
+
+  bool get buildable => refusal == null;
+
+  /// Every row of every active group, in the design's order.
+  List<ColumnGroupResult> get groups => design.groups;
+}
+
+/// The least a section can be and still hold one bar behind its cover, mm.
+double leastBuildableSectionMm(ColumnsConfig c) =>
+    2 * (c.coverMm + c.stirrupDiaMm) + c.barDiaMm;
+
+/// Judges [bMm] by [hMm] against the workbook's loads.
+///
+/// The refusal is a comparison of three numbers and not a threshold of taste:
+/// a section narrower than two covers, two stirrups and one bar has no room for
+/// a bar, so the engine's capacity at that section would be a number about
+/// concrete that is not there.
+SectionCheck checkSection({
+  required double bMm,
+  required double hMm,
+  ColumnsConfig config = const ColumnsConfig(),
+}) {
+  final double least = leastBuildableSectionMm(config);
+  if (bMm < least || hMm < least) {
+    return SectionCheck(
+      design: ColumnsDesign(config, const <ColumnLocation>[]),
+      refusal:
+          'the cover ${config.coverMm.toStringAsFixed(0)} mm and the bars need '
+          '${least.toStringAsFixed(0)} mm on each side, and the section is '
+          '${bMm.toStringAsFixed(0)} by ${hMm.toStringAsFixed(0)} mm',
+    );
+  }
+  final ColumnsDesign plain = workbookDesign(config);
+  final Map<String, double> overrides = <String, double>{};
+  for (final ColumnGroupResult g in plain.groups) {
+    if (!g.active) continue;
+    overrides['${g.code}:b'] = bMm;
+    overrides['${g.code}:h'] = hMm;
+  }
+  return SectionCheck(design: workbookDesign(config, overrides));
+}
+
+ColumnsDesign workbookDesign([
+  ColumnsConfig config = const ColumnsConfig(),
+  Map<String, double> overrides = const {},
+]) =>
     ColumnsDesign(config, [
       ColumnLocation(
         id: 1,
@@ -1764,7 +1980,7 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
         myKNm: 100.328672917,
         sourceCells: 'Calc!E151+Calc!D551',
       ),
-    ]);
+    ], overrides: overrides);
 
 /// The columns the app designs on its own, from its own model.
 ///

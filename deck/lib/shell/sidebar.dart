@@ -8,6 +8,7 @@ import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/pressable.dart';
+import 'routes.dart';
 
 /// Left navigation. [expanded] = 280 px with labels, otherwise a 76 px rail.
 class Sidebar extends StatelessWidget {
@@ -42,7 +43,10 @@ class Sidebar extends StatelessWidget {
             item: item,
             expanded: expanded,
             selected: app.navId == item.id,
-            onTap: () => app.setNav(item.id),
+            // A row whose id opens no screen is not offered: it says it is not
+            // in this build and it does not press. A row that presses and opens
+            // an empty page is the reader's evidence that the app is broken.
+            onTap: navIdRouted(item.id) ? () => app.setNav(item.id) : null,
           ),
         );
       }
@@ -179,9 +183,12 @@ class _ProjectSwitcher extends StatelessWidget {
                     style: ts(context, size: 13, weight: FontWeight.w600, height: 1.2),
                   ),
                   const SizedBox(height: 2),
+                  // With no project open the line above already says so; the
+                  // second line says what to do about it instead of repeating
+                  // the same sentence under itself.
                   Text(
                     context.app.project == null
-                        ? tr('No project open')
+                        ? tr('Open or create one')
                         : '${context.app.project!.maybeNumber('model', 'floors')?.toInt() ?? '—'} ${tr('Floors')} · '
                             '${context.app.project!.numbers('model', 'xSpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} × '
                             '${context.app.project!.numbers('model', 'ySpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} m',
@@ -212,13 +219,17 @@ class _NavTile extends StatelessWidget {
   final NavItem item;
   final bool expanded;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null when this row opens no screen: the tile is drawn, it says it is not
+  /// in this build, and it does not press.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final bool ar = context.isAr;
-    final Color fg = selected ? t.text : t.muted;
+    final bool routed = onTap != null;
+    final Color fg = selected ? t.text : (routed ? t.muted : t.faint);
     final Color bg = selected ? t.hover : Colors.transparent;
     final BoxBorder? border = selected ? Border.all(color: t.border) : Border.all(color: Colors.transparent);
 
@@ -230,7 +241,7 @@ class _NavTile extends StatelessWidget {
           radius: 11,
           color: bg,
           border: border,
-          tooltip: item.label(ar),
+          tooltip: routed ? item.label(ar) : '${item.label(ar)} · ${tr('Not in this build')}',
           child: SizedBox(
             height: 42,
             child: Center(child: Icon(item.icon, size: 19, color: fg)),
@@ -269,6 +280,11 @@ class _NavTile extends StatelessWidget {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(color: t.text, shape: BoxShape.circle),
+                )
+              else if (!routed)
+                Text(
+                  tr('Not in this build'),
+                  style: ts(context, size: 9.5, color: t.faint),
                 ),
             ],
           ),

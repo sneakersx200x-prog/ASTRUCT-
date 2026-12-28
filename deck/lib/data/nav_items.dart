@@ -22,13 +22,18 @@ class Nav {
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
       NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
+      NavItem('model3d', Icons.view_in_ar_outlined, 'Model 3D', _ar('المجسم ثلاثي الأبعاد')),
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
-      NavItem('slabs', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
+      NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
       NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
       NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
+      NavItem('tie_beams', Icons.link, 'Tie beams', _ar('Tie beams')),
+      // A written screen with no way in is a screen nobody opens: the cap
+      // page computed and printed and no id reached it.
+      NavItem('pile_cap', Icons.grid_view_outlined, 'Pile cap', _ar('Pile cap')),
       NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[

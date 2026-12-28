@@ -365,4 +365,50 @@ void main() {
     // ignore: avoid_print
     print('MEASURED: 8.00 at 11 px is ${tp.width.toStringAsFixed(1)} x ${tp.height.toStringAsFixed(1)} px');
   });
+
+  testWidgets('a wall drawn at an angle keeps its angle on the paper', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
+    // Out of square mode first: square is the default, and a square snap takes
+    // every wall to 0/90/180/270, so there is no angle to draw until it is off.
+    await tester.tap(find.byIcon(Icons.crop_square));
+    await tester.pump();
+    // Inside the room, on empty drawing: a tap on a wall's end picks that end up
+    // instead of starting a wall, which is a different job.
+    await tester.tapAt(origin + canvas.screenOf(const Offset(1, 3)));
+    await tester.pump();
+    await tester.tapAt(origin + canvas.screenOf(const Offset(4, 5)));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_angle.png'),
+    );
+  });
+
+  testWidgets('a whole room in one press: four walls, a door, and every piece named', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('A whole room')));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(PlanEditorScreen),
+      matchesGoldenFile('goldens/plan_editor_room.png'),
+    );
+  });
 }

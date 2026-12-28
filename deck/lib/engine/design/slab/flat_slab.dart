@@ -990,7 +990,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     checks.add(
       _check(
         name: 'static moment',
-        state: FlatSlabState.pass,
+        state: FlatSlabState.review,
         isCheck: false,
         value: momentX,
         limit: null,
@@ -1056,7 +1056,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
     checks.add(
       _check(
         name: 'strip moments',
-        state: FlatSlabState.pass,
+        state: FlatSlabState.review,
         isCheck: false,
         value: stripMoments.length.toDouble(),
         note: _fmt(
@@ -1237,7 +1237,7 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
   checks.add(
     _check(
       name: 'column strip',
-      state: FlatSlabState.pass,
+      state: FlatSlabState.review,
       isCheck: false,
       value: columnStripMm,
       note: 

@@ -1,5 +1,20 @@
 # Rules for this repository
 
+## A sentence is translated before it is wrapped
+
+Every writer that puts words on paper - a plate, a report, a DXF text entity -
+translates the sentence first and wraps the result. Never wrap the English and
+translate the lines.
+
+Each language wraps at a different place: an Arabic sentence cut where the English
+one wanted the cut prints a short line beside a long one, and sometimes cuts a
+word. The order is: choose the words, then the lines, then the drawing.
+
+Two defects on 27 December came from the other order: the footing's seismic
+caveat, returned by the engine already wrapped into English lines and translated
+line by line, and the plate notes, which carried a sheet's number inside an
+English sentence so no dictionary could hold it.
+
 ## A regex that counts or classifies is tested on every digit set
 
 Any regex that counts, classifies or matches a number, a clause address or a

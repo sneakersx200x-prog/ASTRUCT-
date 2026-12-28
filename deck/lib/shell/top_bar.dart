@@ -122,7 +122,9 @@ class TopBar extends StatelessWidget {
                   TextSpan(text: context.tr('Projects', 'المشاريع'), style: faint),
                   TextSpan(text: '   /   ', style: faint),
                   TextSpan(
-                    text: context.app.project?.name ?? tr('No project open'),
+                    // The breadcrumb already says there is no project; this button says what it
+          // does about it rather than repeating the state a third time.
+          text: context.app.project?.name ?? tr('Choose a project'),
                     style: ts(context, size: 13, color: t.muted),
                   ),
                   TextSpan(text: '   /   ', style: faint),

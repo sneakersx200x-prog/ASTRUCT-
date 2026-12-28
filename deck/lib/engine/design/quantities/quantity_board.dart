@@ -15,6 +15,7 @@ import 'package:astruct/l10n/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
+import '../foundation/tie_beam_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
 import 'concrete_quantities.dart';
@@ -151,6 +152,7 @@ class QuantityBoard {
     required FootingsDesign footings,
     required BarSchedule schedule,
     PileCapDesign? pileCap,
+    TieBeamDesign? tieBeams,
   }) {
     final storeys = model.floors;
     final concrete = ConcreteQuantities.of(
@@ -158,6 +160,7 @@ class QuantityBoard {
       columns: columns,
       footings: footings,
       pileCap: pileCap,
+      tieBeams: tieBeams,
     );
 
     final footingSteel = footings.totalSteelKg;
@@ -260,6 +263,27 @@ class QuantityBoard {
               : null,
         ),
         QuantityLine(
+          id: 'steel_tie_beams',
+          label: tr('Tie beams'),
+          unit: 'kg',
+          amount: tieBeams?.designed == true ? tieBeams!.steelKg : null,
+          source: tieBeams == null
+              ? 'not designed'
+              : 'the bars and links of ${tieBeams.count} ties over '
+                    '${tieBeams.lengthM.toStringAsFixed(3)} m, designed on both '
+                    'faces; the sheet\'s own estimate at '
+                    '${tieBeams.config.sheetSteelRateKgM3.toStringAsFixed(0)} '
+                    'kg/m3 would be '
+                    '${tieBeams.sheetSteelKg.toStringAsFixed(1)} kg, and the two '
+                    'are not the same number',
+          missing: tieBeams == null
+              ? 'no tie-beam design has run for this project'
+              : tieBeams.designed
+              ? null
+              : 'the tie-beam design is refused: '
+                    '${[...tieBeams.missing, ...tieBeams.refused.map((r) => r.$2)].join(', ')}',
+        ),
+        QuantityLine(
           id: 'steel_total',
           label: tr('Steel, total'),
           unit: 'kg',
@@ -269,6 +293,7 @@ class QuantityBoard {
             capSteel,
             schedule.rows.isEmpty ? null : beamSteel,
             schedule.slabMarks.isEmpty ? null : slabSteel,
+            tieBeams?.designed == true ? tieBeams!.steelKg : null,
           ]),
           source:
               'the lines above, added; laps are in no page of this set, and a '
@@ -308,6 +333,21 @@ class QuantityBoard {
               : null,
         ),
         QuantityLine(
+          id: 'formwork_tie_beams',
+          label: tr('Formwork, tie beams'),
+          unit: 'm2',
+          amount: tieBeams?.designed == true ? tieBeams!.formworkM2 : null,
+          source: tieBeams == null
+              ? 'not designed'
+              : 'the two sides and the soffit of every tie: length x '
+                    '(b + 2 h) over ${tieBeams.lengthM.toStringAsFixed(3)} m',
+          missing: tieBeams == null
+              ? 'no tie-beam design has run for this project'
+              : tieBeams.designed
+              ? null
+              : 'the tie-beam design is refused, so it has no sides to form',
+        ),
+        QuantityLine(
           id: 'formwork_total',
           label: tr('Formwork, total'),
           unit: 'm2',
@@ -319,8 +359,9 @@ class QuantityBoard {
                     (a, r) => a + r.formworkM2,
                   ),
             pileCap?.formworkM2,
+            tieBeams?.designed == true ? tieBeams!.formworkM2 : null,
           ]),
-          source: 'the two lines above, added',
+          source: 'the three lines above, added',
           isTotal: true,
         ),
       ],

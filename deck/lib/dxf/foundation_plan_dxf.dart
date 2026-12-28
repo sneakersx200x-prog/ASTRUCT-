@@ -1,0 +1,209 @@
+import 'dart:math' as math;
+
+import '../engine/design/model/building_model.dart';
+import '../engine/design/model/model_footings.dart';
+import 'dxf_document.dart';
+import 'sheet_frame.dart' show SheetLanguage;
+import 'sheet_grid.dart';
+
+// The foundation plan: where every pad stands on the building's own grid, what
+// size it is, and which row of the schedule it is.
+//
+// The plan does not carry the reinforcement. Twelve pads each with its bars
+// written on it is a sheet nobody reads; a pad with a tag and a schedule row
+// with the same tag is a sheet a man sets out and orders steel from.
+//
+// The tag is the binding. A pad whose tag is not in the schedule is a pad a
+// fixer pours from memory, and a schedule row with no pad on the plan is steel
+// ordered for a place nobody can find. Both are the same defect seen from two
+// sides, and the test reads the written file for both.
+class FoundationPlanDxf {
+  const FoundationPlanDxf({
+    required this.model,
+    required this.pads,
+    this.unplaced = const [],
+    this.projectName = '',
+    this.date,
+    this.language = SheetLanguage.english,
+    this.excavationLevelMm,
+    this.foundationLevelMm,
+  });
+
+  final BuildingModel model;
+
+  /// The pads the resolver placed, one per footing the engine designed.
+  final List<FootingNode> pads;
+
+  /// The footings the resolver could not place: designed, and with no column
+  /// where their code says they stand. They are named on the sheet, not drawn.
+  final List<UnplacedFooting> unplaced;
+
+  final String projectName;
+  final DateTime? date;
+  final SheetLanguage language;
+
+  /// The levels the engine states, or null when it states none. A level written
+  /// on a drawing is read at the excavation; a level this build does not have is
+  /// not printed and not guessed.
+  final double? excavationLevelMm;
+  final double? foundationLevelMm;
+
+  static const String _layerOutline = 'outline';
+  static const String _layerDims = 'dims';
+  static const String _layerText = 'text';
+
+  /// The axis positions in millimetres, from the model's spans.
+  List<double> get axisXmm => gridLines(model.xSpans).map((m) => m * 1000).toList();
+  List<double> get axisYmm => gridLines(model.ySpans).map((m) => m * 1000).toList();
+
+  DxfDocument build({bool sheet = false}) {
+    final doc = DxfDocument(
+      title: 'FOUNDATION PLAN',
+      paperWidthMm: 841,
+      paperHeightMm: 594,
+    );
+    final xs = axisXmm;
+    final ys = axisYmm;
+
+    // The grid first: everything else is placed against it, and a pad drawn
+    // before its axes is a pad whose axes were moved to suit it.
+    // The grid's words are set from the plan's own size, so they print at a
+    // readable height at whatever scale the plate is drawn: a plan of a 15 m
+    // building at 1:100 needs its letters a sixtieth of the plan, not a fixed
+    // 180 units that prints at 1.8 mm.
+    final span = math.max(xs.last - xs.first, ys.last - ys.first);
+    final grid = SheetGrid(
+      xs: xs,
+      ys: ys,
+      textHeightMm: math.max(180, span / 60),
+      bubbleMm: math.max(300, span / 45),
+    );
+    // The plan's own bounds: the axes and the pads, and no more. The grid runs a
+    // fixed distance past this, so a plan on a large sheet does not draw its
+    // axes across the white.
+    var minX = xs.first, maxX = xs.last, minY = ys.first, maxY = ys.last;
+    for (final p in pads) {
+      minX = math.min(minX, p.xM * 1000 - p.widthM * 500);
+      maxX = math.max(maxX, p.xM * 1000 + p.widthM * 500);
+      minY = math.min(minY, p.yM * 1000 - p.lengthM * 500);
+      maxY = math.max(maxY, p.yM * 1000 + p.lengthM * 500);
+    }
+    grid.draw(doc,
+        around: (minX: minX, maxX: maxX, minY: minY, maxY: maxY),
+        layer: _layerDims,
+        textLayer: _layerText);
+
+    // The pads, each on its own centre, at the size the engine designed.
+    for (final p in pads) {
+      final cx = p.xM * 1000;
+      final cy = p.yM * 1000;
+      final w = p.widthM * 1000;
+      final l = p.lengthM * 1000;
+      doc.rect(cx - w / 2, cy - l / 2, w, l, layer: _layerOutline);
+      // The tag names the schedule row, not the steel: a tag is read at the pad
+      // and the steel is read off the row it names. Pads of one size carry one
+      // tag, because they are one row.
+      doc.text(
+        typeOf[p.id]!,
+        x: cx + w / 2 + 120,
+        y: cy + l / 2 + 120,
+        heightMm: 180,
+        layer: _layerText,
+      );
+    }
+
+    // What the plan does not carry, said in words: a sheet that stays silent
+    // about a footing it could not place reads as a sheet that has them all.
+    if (unplaced.isNotEmpty) {
+      final note = language.say(
+        '{0} footing(s) are designed and not on this plan: their code names no '
+        'column in the model. They are in the schedule with the reason.',
+        ['${unplaced.length}'],
+      );
+      doc.text(note,
+          x: xs.first,
+          y: minY - grid.axisRoomMm * 2,
+          heightMm: 130,
+          layer: _layerText);
+    }
+
+    // The levels the engine states, and nothing else.
+    var levelY = minY - grid.axisRoomMm * 3.2;
+    for (final pair in [
+      ('EXCAVATION LEVEL', excavationLevelMm),
+      ('FOUNDATION LEVEL', foundationLevelMm),
+    ]) {
+      final v = pair.$2;
+      if (v == null) continue;
+      doc.text(
+        language.say('{0}: {1}', [language.say(pair.$1), (v / 1000).toStringAsFixed(3)]),
+        x: xs.first,
+        y: levelY,
+        heightMm: 150,
+        layer: _layerText,
+      );
+      levelY -= 320;
+    }
+
+    return doc;
+  }
+
+  /// The type code of each pad: the code of the first pad of its size.
+  ///
+  /// Twelve pads are not twelve rows. Pads of one size are one row - a man
+  /// setting out reads the same number on every pad of that size, and the
+  /// schedule carries one set of bars for them. A pad whose size no other pad
+  /// shares is a type of one.
+  Map<String, String> get typeOf {
+    final firstOf = <String, String>{};
+    for (final p in pads) {
+      final key = '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
+          'x${p.depthM.toStringAsFixed(2)}';
+      firstOf.putIfAbsent(key, () => p.id);
+    }
+    return {
+      for (final p in pads)
+        p.id: firstOf[
+            '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
+            'x${p.depthM.toStringAsFixed(2)}']!,
+    };
+  }
+
+  /// The distinct types on the plan, in the order they first appear, each with
+  /// how many pads carry it: what the schedule has to have one of each.
+  List<({String code, int count})> get types {
+    final of = typeOf;
+    final counts = <String, int>{};
+    for (final p in pads) {
+      counts[of[p.id]!] = (counts[of[p.id]!] ?? 0) + 1;
+    }
+    return [for (final e in counts.entries) (code: e.key, count: e.value)];
+  }
+
+  /// The codes the plan prints, one per pad: the type it belongs to, so a pad
+  /// and its row carry one number between them.
+  List<String> get tags => [for (final p in pads) typeOf[p.id]!];
+
+  /// The room the grid keeps outside the last axis, so a caller laying out a
+  /// dimension chain knows where the axes begin.
+  static double roomFor(SheetGrid grid) => grid.axisRoomMm;
+}
+
+/// The width and height a plan of these pads needs, in millimetres, with the
+/// grid's bubbles inside it: what the composer measures a plate against.
+({double widthMm, double heightMm}) planExtent(
+  BuildingModel model,
+  List<FootingNode> pads,
+) {
+  final xs = gridLines(model.xSpans).map((m) => m * 1000).toList();
+  final ys = gridLines(model.ySpans).map((m) => m * 1000).toList();
+  final room = const SheetGrid(xs: [0], ys: [0]).axisRoomMm * 2;
+  var minX = xs.first, maxX = xs.last, minY = ys.first, maxY = ys.last;
+  for (final p in pads) {
+    minX = math.min(minX, p.xM * 1000 - p.widthM * 500);
+    maxX = math.max(maxX, p.xM * 1000 + p.widthM * 500);
+    minY = math.min(minY, p.yM * 1000 - p.lengthM * 500);
+    maxY = math.max(maxY, p.yM * 1000 + p.lengthM * 500);
+  }
+  return (widthMm: (maxX - minX) + room * 2, heightMm: (maxY - minY) + room * 2);
+}

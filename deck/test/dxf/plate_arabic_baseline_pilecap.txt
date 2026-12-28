@@ -1,0 +1,7 @@
+# English on the Arabic pile cap drawing, held here so it can only shrink.
+#
+# The drawing is checked without a plate: S-05 stays refused until the cap's top
+# mesh has bars, and a plate that states steel it does not draw is worse than no
+# plate. The drawing is what the cap's sheet is built from when it lands.
+#
+# 0 lines, 27 December 2026.
