@@ -1,9 +1,14 @@
-// The footings page with the two equilibrium rows it cannot compute yet.
+// The footings page in its two states, each with the picture that shows it.
 //
-// The rows name what they are short of - the horizontal load with 8-7-3-2-3 and
-// 8-7-3-2-4, and the overturning moment - and one line says the state is
-// waiting for data and not an inability. This test renders the page so the
-// sentences can be read off the picture and not only off the engine.
+// The designed state: the project has its soil and its grades, the two densities
+// open on the engine's declared defaults, and the page prints its footings. The
+// rows name what the two equilibrium checks are short of - the horizontal load
+// with 8-7-3-2-3 and 8-7-3-2-4, and the overturning moment.
+//
+// The not-computed state: a density the engineer has cleared says "not known",
+// and the page designs nothing and says which input it is waiting for. The
+// default fills the field, so this state cannot be reached by leaving the
+// project empty - it is reached by saying so, which is the point.
 @Tags(<String>['golden'])
 library;
 
@@ -93,7 +98,7 @@ Project _project() => Project(
 void main() {
   setUpAll(_fonts);
 
-  testWidgets('the two equilibrium rows say what they are waiting for',
+  testWidgets('the page designs its footings, and the rows say what is missing',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(430, 1500);
     tester.view.devicePixelRatio = 1.0;
@@ -134,6 +139,62 @@ void main() {
     expect(find.textContaining('8-7-3-2-3'), findsWidgets,
         reason: 'the sliding row must name the clause that decides it');
     expect(find.textContaining('8-8-2-4'), findsWidgets);
+
+    await expectLater(
+      find.byType(FootingsScreen),
+      matchesGoldenFile('goldens/footings_designed_ar.png'),
+    );
+    clearLanguageOverride();
+  });
+
+  testWidgets('a density said to be unknown designs nothing, and names it',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(430, 1500);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    useLanguageForSession('ar');
+
+    final AppState state = AppState(webFonts: false)..isAr = true;
+    state.openProject(_project());
+    addTearDown(state.dispose);
+
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+          debugShowCheckedModeBanner: false,
+          builder: (BuildContext c, Widget? w) =>
+              Directionality(textDirection: TextDirection.rtl, child: w!),
+          home: const Scaffold(body: FootingsScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    const Map<String, String> typed = <String, String>{
+      'qAllow': '250',
+      'foundingDepth': '1.5',
+      'cover': '75',
+      'fcu': '30',
+      'fy': '400',
+      'serviceRatio': '1.4',
+    };
+    for (final MapEntry<String, String> e in typed.entries) {
+      await tester.enterText(find.byKey(ValueKey<String>(e.key)), e.value);
+      await tester.pumpAndSettle();
+    }
+    // The engineer clears the density: the field is empty, the engine is told
+    // null, and the page says what it is waiting for instead of designing on
+    // the app's default. A project that never opens the page is a different
+    // case: there the default stands, and that is the picture above.
+    for (final String key in <String>['soilDensity', 'concreteDensity']) {
+      await tester.enterText(find.byKey(ValueKey<String>(key)), '');
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.textContaining('كثافة'), findsWidgets,
+        reason: 'the page must name the density it is waiting for');
 
     await expectLater(
       find.byType(FootingsScreen),

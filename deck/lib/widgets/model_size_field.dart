@@ -71,10 +71,13 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
     if (p == null) return;
     final double? typed = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (typed == null || typed <= 0) {
-      p.modules[widget.module]?.remove(widget.keyName);
+      p.clear(widget.module, widget.keyName);
     } else {
       p.setValue(widget.module, widget.keyName, typed / widget.factor);
     }
+    // A size typed here is a building that has to be designed again: the pages
+    // that cache a design are told, so their numbers are this project's.
+    context.app.noteValueWritten();
     final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
     writer(p);
     widget.onSaved?.call();

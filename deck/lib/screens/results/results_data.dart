@@ -347,9 +347,7 @@ class ResultsData {
         cover == null ||
         fcu == null ||
         fy == null ||
-        serviceRatio == null ||
-        soilDensity == null ||
-        concreteDensity == null) {
+        serviceRatio == null) {
       return null;
     }
     return FootingsConfig(
@@ -360,6 +358,9 @@ class ResultsData {
       fcu: fcu,
       fy: fy,
       serviceRatio: serviceRatio,
+      // Unstated densities are the engine's declared defaults, not a reason to
+      // design no footings: a project that never opened the density fields
+      // still gets its pads, sized on the numbers the page would show it.
       soilDensity: soilDensity,
       concreteDensity: concreteDensity,
     );

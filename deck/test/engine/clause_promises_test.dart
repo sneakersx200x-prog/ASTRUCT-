@@ -73,7 +73,9 @@ void main() {
     // says the factor is the project's input cites 8-8-2-4, so it is a new
     // promise; the three notes the unit change orphaned are gone from the
     // inventory rather than left as debt for text that no longer exists.
-    expect(open.length, 338);
+    // 339: the sentence that says a pass outside the kern is a pass on the
+    // factor alone cites 6-7-2-1, so it is one more promise.
+    expect(open.length, 340);
   });
 }
 

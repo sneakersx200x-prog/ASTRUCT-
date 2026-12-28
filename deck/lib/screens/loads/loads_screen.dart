@@ -116,10 +116,13 @@ class _LoadsScreenState extends State<LoadsScreen> {
     if (p == null) return;
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.modules[_module]?.remove(key);
+      p.clear(_module, key);
     } else {
       p.setValue(_module, key, v);
     }
+    // A load typed here is a footing sized again: the pages that cache a design
+    // are told, so the number on them is this project's and not the last read.
+    context.app.noteValueWritten();
     final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
     writer(p);
   }
