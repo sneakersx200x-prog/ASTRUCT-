@@ -1,4 +1,5 @@
 import '../../input/tools/k_limits.dart';
+import './slab_two_way.dart' show chooseBar, kSlabMaxSpacingMm, SlabBarChoice;
 import './slab_thickness_path.dart'
     show
         kMinThicknessDynamicMm,
@@ -8,6 +9,7 @@ import './slab_thickness_path.dart'
 import '../../results/slab_thickness_verdict.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
 import '../layout/layout_engine.dart' show deflectionWaiver;
+import '../../../l10n/l10n.dart';
 
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
@@ -537,15 +539,17 @@ class SlabInputs {
         'العمق الفعال | Effective depth d',
         d.toStringAsFixed(1),
         'mm',
-        'd = t - cover - db/2',
+        // The sentence is the dictionary's: an engine returns a key and the
+        // page translates it, so a page in either language reads its own words.
+        'the effective depth is the thickness less the cover less half the bar diameter',
         Verification.definition,
         'Slabs!I17',
       ),
       Computed(
-        'العمق d1 لمعادلة الحد الأدنى | d1 for minimum steel',
+        'The depth the minimum steel is written on',
         d1.toStringAsFixed(1),
         'mm',
-        'd1 = d - db',
+        'the depth the minimum steel is written on is the effective depth less the bar diameter',
         Verification.definition,
         'Slabs!I18',
       ),
@@ -553,23 +557,25 @@ class SlabInputs {
         'الحد الأدنى للتسليح | Minimum steel As,min',
         as == null ? '—' : as.toStringAsFixed(1),
         'mm²/m',
-        'MAX(0.6·1000·t/fy, 0.0015·1000·t, sl_k·1000·t, rho_s·1000·t)',
+        'the largest of three: 0.6 over the yield stress (N/mm²) per square metre of '
+        'section, 0.15% of the section, and the ratio the sheet puts on the section',
         // The clause is cited, and the row stays REVIEW: two points of the rule
         // are not applied as written. Saying CODE-VERIFIED here would claim a
         // rule the app does not follow.
         as == null ? Verification.review : Verification.review,
         as == null
-            ? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
-            : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
-                  'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
-                  'than from the steel type, which is open until the steel-type read lands. The area is '
-                  'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
+            ? 'the fy ≤ 280 branch is not transcribed'
+            : 'from the sheet: cell Slabs!I19, its factor from Tables!C22 and the '
+                  'minimum ratio from Loads!C19. cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. '
+                  'REVIEW: the steel class is taken from fy rather than from the steel '
+                  'type, and the area is the actual concrete section less a metre square, '
+                  'as the clause states it.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
         covReq == null ? '—' : covReq.toStringAsFixed(0),
         'mm',
-        'CHOOSE(fire band, 20,25,30,40,50)',
+        'the fire resistance class of table 2-25: 20, 25, 30, 40 or 50 mm, by the fire period required',
         covReq == null ? Verification.review : Verification.codeVerified,
         covReq == null
             ? 'السلسلة لم تحل | the cover chain did not resolve'
@@ -611,6 +617,34 @@ class SlabInputs {
             ? 'حكم الغطاء موقوف: خلية الغطاء للدوام مش مقروءة، وجدول الدوام نفسه لسه مش مثبت في الشجرة | the cover verdict is held open because the durability cell is not read here yet - the durability table is not established in this tree'
             : 'Slabs!M13; the comparison is cover against the greater of the durability table and Table 2-25, cl 2-4-4-3-2-1',
       ),
+      // The bar the design calls, against the ceiling the clause prints. The
+      // engine has clamped the spacing to it since the bare 250 in chooseBar
+      // was corrected, but a clamp is not a row: the engineer could not see the
+      // number that decided his bars. The two rules beside the ceiling in the
+      // clause - a quarter of the main span and five bars a metre - are not
+      // applied here, and the row says so rather than claiming the clause.
+      Computed(
+        'Slab bar spacing ceiling',
+        _spacingCall?.line == null
+            ? '—'
+            : _spacingCall!.line!.spacingMm.toStringAsFixed(0),
+        'mm',
+        trf('the spacing does not exceed {0} mm', [kSlabMaxSpacingMm.toStringAsFixed(0)]),
+        _spacingCall?.line == null
+            ? Verification.review
+            : (_spacingCall!.line!.spacingMm <= kSlabMaxSpacingMm + 1e-9
+                  ? Verification.codeVerified
+                  : Verification.review),
+        _spacingCall?.line == null
+            ? 'no bar is chosen, so there is no spacing to compare'
+            : 'ceiling $kSlabMaxSpacingMm mm, the same constant the bar choice clamps to. '
+                  'The clause also prints a quarter of the main span and five bars a metre; '
+                  'neither is applied here, and the row claims the ceiling only.',
+      ),
     ];
   }
+
+  /// The bar the design calls for the bottom steel, when the inputs allow one.
+  SlabBarChoice? get _spacingCall =>
+      isValid ? chooseBar(asMinPerMetreMm2 ?? 0) : null;
 }

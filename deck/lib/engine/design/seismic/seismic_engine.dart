@@ -1356,8 +1356,11 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'lambda',
+        // The sign is the comparison of the two numbers on the line, not of
+        // lambda: lambda is 1.0 for a two-storey building whatever its period,
+        // and a sign read off it printed "T1 > 2Tc" over a T1 that was smaller.
         'λ = ${_n(lambda, 2)} — T₁ ${_n(t1, 4)} ث '
-            '${lambda == 0.85 ? "≤" : ">"} 2T_C = ${_n(2 * factors.tc, 3)} ث '
+            '${t1 <= 2.0 * factors.tc ? "≤" : ">"} 2T_C = ${_n(2 * factors.tc, 3)} ث '
             'وعدد الأدوار $storeyCount (8-7-3-2-2 p.137)',
         clause: '8-7-3-2-2',
         page: 'p.137',

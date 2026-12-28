@@ -142,10 +142,10 @@ void main() {
     // but the test reads the verdict by looking for it after the row's name,
     // not by counting to a fixed offset: the offset was the thing that broke
     // when the rows were reordered, and an index is a number no one maintains.
-    expect(lines[ix + 1], '0.8 / 0.7 N/mm²');
+    expect(lines[ix + 1], '0.8 > 0.7 N/mm²');
     expect(_verdictAfter(lines, ix), 'تجاوز الحد',
         reason: 'the X row is over the limit, and the page says so');
-    expect(lines[iy + 1], '0.1 / 0.7 N/mm²');
+    expect(lines[iy + 1], '0.1 ≤ 0.7 N/mm²');
     expect(_verdictAfter(lines, iy), 'داخل الحد',
         reason: 'the Y row is inside the limit, and the page says so');
 

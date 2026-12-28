@@ -995,10 +995,11 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         value: momentX,
         limit: null,
         note: _fmt(
-          'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} '
-          'kN/m2. D is the column\'s dimension along L1: the page defines L1, '
-          'L2 and W and leaves D, so that is the app\'s reading of an undefined '
-          'symbol, not a printed definition. It is a computed value, not a '
+          'The moment comes from eq 6-18 on p.6-24: the load W, at {0} kN/m2, '
+          'times L2 over eight, times the square of L1 less two thirds of the '
+          'column\'s dimension along L1. The page defines L1, L2 and W and leaves '
+          'that dimension unnamed, so it is the app\'s reading of an undefined '
+          'symbol and not a printed definition. It is a computed value, not a '
           'check: the check on it is the steel below',
           [w.toStringAsFixed(2)],
         ),

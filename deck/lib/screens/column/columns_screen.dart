@@ -38,6 +38,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/results/check_pair.dart';
 
 /// Which question the page is answering.
 enum _Mode { engine, section }
@@ -391,18 +392,17 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       );
 
   Widget _checkRow(BuildContext context, ColumnCheck row) {
-    // The order is the reader's and it is one order: what is asked for, then
-    // what is available. A ceiling row (the spacing must not exceed its limit)
-    // has the two the other way round in its fields, and the same rule puts
-    // them back: required <= available is what a pass means, on every row.
-    final bool ceiling = row.atMost;
-    final double? required = ceiling ? row.value : row.limit;
-    final double? available = ceiling ? row.limit : row.value;
+    // The pair and its relation come from one place: the order and the sign are
+    // one decision, and two places for it is how a row printed "7.1 <= 6.0"
+    // under the word فشل.
+    final CheckPair? pair = CheckPair.of(
+      value: row.value,
+      limit: row.limit,
+      atMost: row.atMost,
+    );
     final bool computed = row.verdict != CheckVerdict.notComputed;
-    final String value = !computed || required == null || available == null
-        ? ''
-        : '${required.toStringAsFixed(1)} / ${available.toStringAsFixed(1)} '
-            '${row.unit}';
+    final String value =
+        !computed || pair == null ? '' : pair.cell(row.unit);
     return CheckRow(
       name: tr(row.nameEn),
       value: value,

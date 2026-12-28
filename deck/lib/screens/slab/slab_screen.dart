@@ -378,9 +378,9 @@ class _SlabScreenState extends State<SlabScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(_arabicOnly(r.label), style: ts(context, size: 13)),
+                              Text(tr(_arabicOnly(r.label)), style: ts(context, size: 13)),
                               if (r.formula.isNotEmpty)
-                                Text(r.formula, style: ts(context, size: 10.5, color: t.faint)),
+                                Text(tr(r.formula), style: ts(context, size: 10.5, color: t.faint)),
                             ],
                           ),
                         ),
@@ -397,8 +397,13 @@ class _SlabScreenState extends State<SlabScreen> {
                               style: ts(context, size: 14, weight: FontWeight.w600),
                             ),
                             if (r.state != Verification.definition)
+                              // The badge is a verdict, and a verdict is the
+                              // reader's word: the enum's own label goes through
+                              // the dictionary like every other line on the page.
+                              // It used to print the enum's name, so the Arabic
+                              // screen carried REVIEW and CODEVERIFIED.
                               Text(
-                                r.state.name.toUpperCase(),
+                                tr(r.state.label),
                                 style: ts(context, size: 9.5, color: _stateColor(t, r.state)),
                               ),
                           ],

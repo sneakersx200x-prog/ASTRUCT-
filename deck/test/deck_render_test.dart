@@ -171,7 +171,9 @@ void main() {
       ('qAllow', '250'),
       ('foundingDepth', '1.5'),
       ('cover', '75'),
-      ('serviceRatio', '1.444969'),
+      // The field shows two decimals: a ratio at six reads as a number nobody
+      // rounded.
+      ('serviceRatio', '1.44'),
     ]) {
       await t.enterText(find.byKey(ValueKey<String>(key)), value);
       await t.pump();

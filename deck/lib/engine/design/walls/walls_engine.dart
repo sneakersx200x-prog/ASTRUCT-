@@ -1181,13 +1181,18 @@ class WallsEngine {
       seismic: i.seismicWall,
     );
     final tNeeded = thickness.gateMm;
-    final thickOk = i.t >= thickness.gateMm;
+    // One number for the thickness gate and the sign that prints it: the
+    // sentence compared t against the larger of the absolute floor and the
+    // clause's gate, while the verdict compared it against the gate alone. A
+    // wall between the two read "t < required" under "the method is allowed".
+    final requiredT = math.max(minThickness, tNeeded);
+    final thickOk = i.t >= requiredT;
     final steelOk = asProvided >= asMinTotalMm2;
     final simplifiedOk = inCore && thickOk && steelOk;
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+        'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ${i.t >= requiredT ? "≥" : "<"} ${fmt(requiredT, 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
                   ? "أ (المحصلة برّه القلب)"
                   : !thickOk
                   ? "ج (السمك)"

@@ -374,10 +374,15 @@ class ColumnsConfig {
   /// Loads!C13, the block depth factor.
   double get blockFactor => 0.8;
 
-  /// ECP 203, cl. 6-4-7-b, p.6-55: the ceiling on longitudinal steel is set by
-  /// the column's position, not one number for the whole building. 4% interior,
-  /// 5% edge, 6% corner of the concrete section; never more than 8% at a lap
-  /// splice.
+  /// ECP 203, cl. 6-4-7-(ب), printed p.6-55: the ceiling on longitudinal steel
+  /// is set by the column's position, not one number for the whole building.
+  /// 4% interior, 5% edge, 6% corner of the concrete section; never more than
+  /// 8% at a lap splice.
+  ///
+  /// The print's Arabic-Indic digits render right to left, so an extraction
+  /// that reads them left to right prints the clause as 7-4-6 - which is a
+  /// chapter 7 number on a chapter 6 page. The clause is 6-4-7; 7-4-6 is the
+  /// shape the digits take, not the number.
   ///
   /// [muMax] above stays as the interior value, because it is what the sheet
   /// carries and what every row read until now; this is what a row is actually
@@ -956,7 +961,7 @@ class ColumnGroupResult {
   final int barsPerFaceH;
   final double steelPct;
 
-  /// The ceiling this row's own position sets, from ECP 203 cl. 6-4-7-b.
+  /// The ceiling this row's own position sets, from ECP 203 cl. 6-4-7-(ب).
   final double steelMaxPct;
 
   /// The ring is over that ceiling: a section that cannot be built, whatever

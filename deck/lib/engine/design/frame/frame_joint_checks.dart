@@ -150,8 +150,14 @@ class FrameJointCheck {
     // number on the left is the computed one, and the colour carries the
     // verdict. Flipping the operator to show a result makes every row in the
     // app read as arithmetic that does not work.
+    // The operator is the clause's, and it stays the clause's: a ceiling row
+    // asks for ≤, a floor row for ≥. What the row must not do is print the two
+    // numbers as one sentence with that operator between them - '120 ≤ 75' is
+    // false arithmetic whatever colour it carries. So the requirement and the
+    // value are two cells: the clause's demand, and what the section actually
+    // has. The verdict word beside them says whether the value meets it.
     final relation = atMost ? '≤' : '≥';
-    return '$v$u $relation $l$u';
+    return '$v$u · ${tr('required')} $relation $l$u';
   }
 
   /// The same line wrapped in an isolate, for a paragraph that runs right to
