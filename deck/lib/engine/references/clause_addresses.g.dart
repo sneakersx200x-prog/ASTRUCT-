@@ -100,12 +100,12 @@ class kClauses {
   static const String c6_2_3_1 = '6-2-3-1';
   static const String c6_8_1_3_1 = '6-8-1-3-1';
   static const String c6_3_1_6 = '6-3-1-6';
-  static const String c201 7_4_2 = '201 7-4-2';
-  static const String c201 7_6_7 = '201 7-6-7';
-  static const String c201 7_6_8 = '201 7-6-8';
-  static const String c201 7_6_9 = '201 7-6-9';
-  static const String c201 7_6_10 = '201 7-6-10';
-  static const String c201 7_6_11 = '201 7-6-11';
+  static const String c7_4_2 = '7-4-2';
+  static const String c7_6_7 = '7-6-7';
+  static const String c7_6_8 = '7-6-8';
+  static const String c7_6_9 = '7-6-9';
+  static const String c7_6_10 = '7-6-10';
+  static const String c7_6_11 = '7-6-11';
   static const String c4_2_2_1_3 = '4-2-2-1-3';
   static const String c4_29 = '4-29';
   static const String c4_3_2 = '4-3-2';
@@ -129,14 +129,14 @@ class kClauses {
   static const String c6_3_1_8 = '6-3-1-8';
   static const String c8_7_3_2_3 = '8-7-3-2-3';
   static const String c4_2_5_1 = '4-2-5-1';
-  static const String c201 7_1_3 = '201 7-1-3';
-  static const String c201 7_5_3 = '201 7-5-3';
-  static const String c201 7_5_4 = '201 7-5-4';
-  static const String c201 7_5_5 = '201 7-5-5';
-  static const String c201 7_5_6 = '201 7-5-6';
-  static const String c201 7_6_5 = '201 7-6-5';
-  static const String c201 7_6_6 = '201 7-6-6';
-  static const String c201 7_1_4 = '201 7-1-4';
+  static const String c7_1_3 = '7-1-3';
+  static const String c7_5_3 = '7-5-3';
+  static const String c7_5_4 = '7-5-4';
+  static const String c7_5_5 = '7-5-5';
+  static const String c7_5_6 = '7-5-6';
+  static const String c7_6_5 = '7-6-5';
+  static const String c7_6_6 = '7-6-6';
+  static const String c7_1_4 = '7-1-4';
   static const String c6_4_2 = '6-4-2';
   static const String c7_3_3_1 = '7-3-3-1';
   static const String c6_9_5 = '6-9-5';
@@ -371,13 +371,8 @@ class kClauses {
   static const String c6_8_3_7 = '6-8-3-7';
   static const String c7_3_3 = '7-3-3';
   static const String c7_3_3_2 = '7-3-3-2';
-  static const String c201 8_4_1_1 = '201 8-4-1-1';
-  static const String c201 8_4_1_4 = '201 8-4-1-4';
-  static const String c201 8_4_2_1_3 = '201 8-4-2-1-3';
-  static const String c201 8_4_2_1_4 = '201 8-4-2-1-4';
-  static const String c201 8_7_3_5 = '201 8-7-3-5';
-  static const String c201 8_7_3_5_2 = '201 8-7-3-5-2';
-  static const String c4_2_1_2_ح = '4-2-1-2-ح';
+  static const String c8_7_3_5 = '8-7-3-5';
+  static const String c4_2_1_2_H = '4-2-1-2-ح';
   static const String c6_1_4_5 = '6-1-4-5';
   static const String c4_2_7_6 = '4-2-7-6';
   static const String c6_1_3_6 = '6-1-3-6';
@@ -509,12 +504,12 @@ const Map<String, String> kClauseDocument = <String, String>{
   '6-2-3-1': '203',
   '6-8-1-3-1': '203',
   '6-3-1-6': '203',
-  '201 7-4-2': '203',
-  '201 7-6-7': '203',
-  '201 7-6-8': '203',
-  '201 7-6-9': '203',
-  '201 7-6-10': '203',
-  '201 7-6-11': '203',
+  '7-4-2': '201',
+  '7-6-7': '201',
+  '7-6-8': '201',
+  '7-6-9': '201',
+  '7-6-10': '201',
+  '7-6-11': '201',
   '4-2-2-1-3': '203',
   '4-29': '203',
   '4-3-2': '203',
@@ -538,14 +533,14 @@ const Map<String, String> kClauseDocument = <String, String>{
   '6-3-1-8': '203',
   '8-7-3-2-3': '201',
   '4-2-5-1': '203',
-  '201 7-1-3': '203',
-  '201 7-5-3': '203',
-  '201 7-5-4': '203',
-  '201 7-5-5': '203',
-  '201 7-5-6': '203',
-  '201 7-6-5': '203',
-  '201 7-6-6': '203',
-  '201 7-1-4': '203',
+  '7-1-3': '201',
+  '7-5-3': '201',
+  '7-5-4': '201',
+  '7-5-5': '201',
+  '7-5-6': '201',
+  '7-6-5': '201',
+  '7-6-6': '201',
+  '7-1-4': '201',
   '6-4-2': '203',
   '7-3-3-1': '203',
   '6-9-5': '203',
@@ -780,12 +775,7 @@ const Map<String, String> kClauseDocument = <String, String>{
   '6-8-3-7': '203',
   '7-3-3': '203',
   '7-3-3-2': '203',
-  '201 8-4-1-1': '203',
-  '201 8-4-1-4': '203',
-  '201 8-4-2-1-3': '203',
-  '201 8-4-2-1-4': '203',
-  '201 8-7-3-5': '203',
-  '201 8-7-3-5-2': '203',
+  '8-7-3-5': '201',
   '4-2-1-2-ح': '203',
   '6-1-4-5': '203',
   '4-2-7-6': '203',
@@ -915,12 +905,12 @@ const List<String> kClauseAddresses = <String>[
   '6-2-3-1',
   '6-8-1-3-1',
   '6-3-1-6',
-  '201 7-4-2',
-  '201 7-6-7',
-  '201 7-6-8',
-  '201 7-6-9',
-  '201 7-6-10',
-  '201 7-6-11',
+  '7-4-2',
+  '7-6-7',
+  '7-6-8',
+  '7-6-9',
+  '7-6-10',
+  '7-6-11',
   '4-2-2-1-3',
   '4-29',
   '4-3-2',
@@ -944,14 +934,14 @@ const List<String> kClauseAddresses = <String>[
   '6-3-1-8',
   '8-7-3-2-3',
   '4-2-5-1',
-  '201 7-1-3',
-  '201 7-5-3',
-  '201 7-5-4',
-  '201 7-5-5',
-  '201 7-5-6',
-  '201 7-6-5',
-  '201 7-6-6',
-  '201 7-1-4',
+  '7-1-3',
+  '7-5-3',
+  '7-5-4',
+  '7-5-5',
+  '7-5-6',
+  '7-6-5',
+  '7-6-6',
+  '7-1-4',
   '6-4-2',
   '7-3-3-1',
   '6-9-5',
@@ -1186,12 +1176,7 @@ const List<String> kClauseAddresses = <String>[
   '6-8-3-7',
   '7-3-3',
   '7-3-3-2',
-  '201 8-4-1-1',
-  '201 8-4-1-4',
-  '201 8-4-2-1-3',
-  '201 8-4-2-1-4',
-  '201 8-7-3-5',
-  '201 8-7-3-5-2',
+  '8-7-3-5',
   '4-2-1-2-ح',
   '6-1-4-5',
   '4-2-7-6',

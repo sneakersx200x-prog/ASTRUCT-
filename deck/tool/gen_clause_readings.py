@@ -190,7 +190,10 @@ DOC_PRINTED_OTHER = {'1-1-2-3', '3-2-2-6', '7-4-6-أ', '7-4-6-ب', '8-6-2-2-2',
                      '6-11-3-2-2', '6-11-3-3', '6-11-3-4-2', '6-11-3-2-2-ج'}
 
 LETTER = {'أ': 'a', 'ب': 'b', 'ج': 'g', 'د': 'd', 'ه': 'h', 'و': 'w',
-          'ز': 'z', 'ي': 'y', 'ط': 't', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n'}
+          'ز': 'z', 'ي': 'y', 'ط': 't', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n',
+          # ح is not ه: 4-2-1-2-ح is its own item, and a shared code would give
+          # two addresses one Dart name, which this script refuses below.
+          'ح': 'H'}
 
 
 def citation_addresses():
@@ -202,6 +205,12 @@ def citation_addresses():
             if not s or s.startswith('#'):
                 continue
             a = s.split('|')[0].strip()
+            # A line may lead with the document it was read from: `201 7-4-2`
+            # is clause 7-4-2 of ECP 201, not an address with a space in it.
+            # The prefix is the document, and the address is what follows.
+            if a.startswith('201 '):
+                a = a[4:].strip()
+                DOC_201.add(a)
             if not a or a in seen:
                 continue
             seen.add(a)
