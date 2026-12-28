@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../engine/design/misc/water_section_engine.dart';
+import '../engine/input/project/project.dart';
 import '../engine/input/tools/concrete_strength.dart';
 import '../engine/results/check.dart';
 import '../painters/water_section_geometry.dart';
@@ -45,6 +46,38 @@ class _TankScreenState extends State<TankScreen> {
     // be printed as his.
     'rho': TextEditingController(),
   };
+
+  /// The project module the seven numbers live in. They are the tank's, not the
+  /// building's, but they are his inputs, so they are kept with the project.
+  static const String _module = 'tank';
+
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The numbers are the project's. Held in the controllers alone they were
+    // gone the moment he left the page: it opened again on the app's
+    // suggestions, and the section he had entered was not there.
+    if (_loaded) return;
+    _loaded = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    for (final String k in _c.keys) {
+      final double? v = p.maybeNumber(_module, k);
+      if (v != null) _c[k]!.text = _text(v);
+    }
+  }
+
+  static String _text(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
+  /// One field, written into the open project through the app's one store. An
+  /// emptied field is cleared, not read as zero.
+  void _persist(String key, String raw) {
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    context.app.writeValue(_module, key, v);
+  }
 
   @override
   void dispose() {
@@ -114,6 +147,7 @@ class _TankScreenState extends State<TankScreen> {
                             child: Padding(
                               padding: const EdgeInsets.only(right: 12),
                               child: TextField(
+                                key: ValueKey<String>('tank-$k'),
                                 controller: _c[k],
                                 keyboardType: const TextInputType.numberWithOptions(
                                   decimal: true,
@@ -122,7 +156,10 @@ class _TankScreenState extends State<TankScreen> {
                                   labelText: _ar(_label(k)),
                                   isDense: true,
                                 ),
-                                onChanged: (_) => setState(() {}),
+                                onChanged: (String v) {
+                                  setState(() {});
+                                  _persist(k, v);
+                                },
                               ),
                             ),
                           ),

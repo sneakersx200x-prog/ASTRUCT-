@@ -120,8 +120,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
     } else {
       p.setValue(_module, key, v);
     }
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
+    // The app's one store, so a failure lands in AppState.lastSave and the
+    // shell's banner says so.
+    (widget.save ?? context.app.saveProject)(p);
   }
 
   @override

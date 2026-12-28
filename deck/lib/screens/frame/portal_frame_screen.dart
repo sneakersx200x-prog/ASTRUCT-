@@ -4,7 +4,9 @@ import '../../engine/design/frame/frame_joint_checks.dart';
 import '../../engine/design/frame/portal_frame_engine.dart';
 import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
 import '../../engine/input/tools/number_input.dart';
+import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
 
@@ -46,6 +48,36 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     super.initState();
     _input = widget.initial ?? _defaults();
     _fill();
+  }
+
+  /// The project module the frame's numbers live in.
+  ///
+  /// They are the frame's and not the building's, which is why they are their
+  /// own module and not read from the model. That is not a reason to lose them:
+  /// held in the controllers alone they were gone the moment he left the page,
+  /// and the frame he had entered opened again on the app's suggestions.
+  static const String _module = 'portalFrame';
+
+  bool _loadedFromProject = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loadedFromProject) return;
+    _loadedFromProject = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    for (final String k in _fields.keys) {
+      final double? v = p.maybeNumber(_module, k);
+      if (v != null) _fields[k]!.text = _num(v);
+    }
+  }
+
+  /// One field, written into the open project through the app's one store. An
+  /// emptied field is cleared, not read as zero.
+  void _persist(String key, String raw) {
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    context.app.writeValue(_module, key, v);
   }
 
   /// The numbers the page opens on. Every one of them is an input on this page:
@@ -449,9 +481,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   );
 
   Widget _f(String key, String label) => TextField(
+    key: ValueKey<String>('pf-$key'),
     controller: _c(key, ''),
     decoration: InputDecoration(labelText: label),
-    onChanged: (_) => setState(() {}),
+    onChanged: (String v) {
+      setState(() {});
+      _persist(key, v);
+    },
   );
 
   Widget _row(BuildContext context, String name, String value) => Padding(

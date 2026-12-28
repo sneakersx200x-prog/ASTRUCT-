@@ -119,7 +119,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
     } else {
       p.setValue(_module, key, v);
     }
-    ProjectStore().save(p);
+    context.app.saveProject(p);
   }
 
   /// The plot the grid is clipped to: the site's own polygon with every edge's
