@@ -388,7 +388,7 @@ class SheetRegister {
     final nameW = plates
         .map((p) => widthOf(rowName(p), textHeightMm))
         .reduce(math.max);
-    final markX = titleX + nameW + textHeightMm * 8.0;
+    final markX = titleX + nameW + textHeightMm * 9.0;
     final markW = plates
         .map((p) => widthOf(stateMark(p), textHeightMm * 0.85))
         .reduce(math.max);
@@ -404,7 +404,12 @@ class SheetRegister {
     final keyW = keyLines
         .map((k) => widthOf(k, textHeightMm * 0.9))
         .reduce(math.max);
-    final ruleRight = math.max(markX + markW + textHeightMm * 0.6, keyW);
+    // The rule is the block's right edge, and the marks are set against it: a
+    // state column left-aligned inside its column left the block's ink short of
+    // the rule by the widest mark, and the block - centred on its full extent,
+    // rule and all - printed with its text 12 mm off the middle of the sheet.
+    final markRight = markX + markW;
+    final ruleRight = math.max(markRight + textHeightMm * 0.5, keyW);
 
     var y = 7000.0;
     doc.text(project, x: 0, y: y, heightMm: textHeightMm * 1.6, layer: 'title');
@@ -440,10 +445,11 @@ class SheetRegister {
       final mark = stateMark(p);
       if (mark.isNotEmpty) {
         doc.text(mark,
-            x: markX,
+            x: markRight,
             y: y,
             heightMm: textHeightMm * 0.85,
-            layer: 'text');
+            layer: 'text',
+            align: DxfAlign.right);
       }
       y -= rowMm;
     }
