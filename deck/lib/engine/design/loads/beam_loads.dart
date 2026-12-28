@@ -193,6 +193,10 @@ String? beamLineRefusal(
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';
   }
+  if (durabilityCoverFrom(inputs) == null) {
+    return 'the concrete cover is not computed: the exposure class and the fire '
+        'period are entered, and the cover tables are not connected to them yet.';
+  }
   return null;
 }
 
@@ -210,6 +214,7 @@ String? beamLineRefusalKey(
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
   if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  if (durabilityCoverFrom(model.inputs) == null) return 'beam.refusal.cover';
   return null;
 }
 
