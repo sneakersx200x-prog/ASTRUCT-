@@ -68,21 +68,21 @@ class _DoublyReinforcedCardState extends State<DoublyReinforcedCard> {
 
     final DoublyReinforcedResult? r = ready
         ? designDoublyReinforced(
-            width: b,
-            d: d,
-            dPrime: dp,
-            fcu: fcu,
-            fy: fy,
-            muKnm: mu,
+            width: b!,
+            d: d!,
+            dPrime: dp!,
+            fcu: fcu!,
+            fy: fy!,
+            muKnm: mu!,
           )
         : null;
     final bool past = ready
-        ? pastSinglyLimit(muKnm: mu, d: d, b: b, fcu: fcu, fy: fy)
+        ? pastSinglyLimit(muKnm: mu!, d: d!, b: b!, fcu: fcu!, fy: fy!)
         : false;
 
     return SectionCard(
       title: tr('Doubly reinforced section'),
-      subtitle: tr('a calculation of its own, cl 4-2-1-2-4-د'),
+      subtitle: tr('a calculation of its own, cl 4-2-1-2-4-d'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -216,21 +216,21 @@ class _CorbelCardState extends State<CorbelCard> {
 
     final CorbelGeometry? geometry = ready
         ? CorbelGeometry(
-            aMm: a,
-            dMm: d,
-            heightAtFaceMm: hf,
-            heightAtMidMm: hm,
+            aMm: a!,
+            dMm: d!,
+            heightAtFaceMm: hf!,
+            heightAtMidMm: hm!,
           )
         : null;
     final CorbelDesign? r = ready
         ? designCorbel(
             CorbelInput(
-              quN: qu * 1000,
-              nuN: nu * 1000,
+              quN: qu! * 1000,
+              nuN: nu! * 1000,
               geometry: geometry!,
-              widthMm: b,
-              fcuNPerMm2: fcu,
-              fyNPerMm2: fy,
+              widthMm: b!,
+              fcuNPerMm2: fcu!,
+              fyNPerMm2: fy!,
             ),
           )
         : null;
@@ -352,15 +352,15 @@ class _DeepBeamCardState extends State<DeepBeamCard> {
     final DeepBeamDesign? r = ready
         ? designDeepBeam(
             DeepBeamInput(
-              quN: qu * 1000,
-              muNmm: mu * 1e6,
-              widthMm: b,
-              effectiveDepthMm: d,
-              clearSpanMm: ln,
-              fcuNPerMm2: fcu,
-              gammaC: gc,
-              qcuOrdinaryNPerMm2: qcu,
-              quMaxOrdinaryNPerMm2: quMax,
+              quN: qu! * 1000,
+              muNmm: mu! * 1e6,
+              widthMm: b!,
+              effectiveDepthMm: d!,
+              clearSpanMm: ln!,
+              fcuNPerMm2: fcu!,
+              gammaC: gc!,
+              qcuOrdinaryNPerMm2: qcu!,
+              quMaxOrdinaryNPerMm2: quMax!,
             ),
           )
         : null;
@@ -457,10 +457,10 @@ class _SectionPropertiesCardState extends State<SectionPropertiesCard> {
     final SectionProperties? p = ready
         ? tSectionProperties(
             TSection(
-              flangeWidthMm: bf,
-              flangeThicknessMm: hf,
-              overallDepthMm: h,
-              webWidthMm: bw,
+              flangeWidthMm: bf!,
+              flangeThicknessMm: hf!,
+              overallDepthMm: h!,
+              webWidthMm: bw!,
             ),
           )
         : null;
@@ -514,7 +514,7 @@ class _SectionPropertiesCardState extends State<SectionPropertiesCard> {
               context,
               t,
               'Tension fibre below the centroid',
-              '${p.tensionFibreFromBottom(h).toStringAsFixed(1)} mm',
+              '${p.tensionFibreFromBottom(h!).toStringAsFixed(1)} mm',
             ),
           ],
         ],

@@ -21,6 +21,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import 'beam_extras.dart';
 
 class BeamsScreen extends StatelessWidget {
   const BeamsScreen({super.key});
@@ -144,6 +145,16 @@ class BeamsScreen extends StatelessWidget {
             ),
           ),
         ],
+        // Four calculations of their own, each with its own inputs: the model
+        // holds a rectangular beam line, not a corbel and not a deep beam.
+        const SizedBox(height: 18),
+        const DoublyReinforcedCard(),
+        const SizedBox(height: 18),
+        const CorbelCard(),
+        const SizedBox(height: 18),
+        const DeepBeamCard(),
+        const SizedBox(height: 18),
+        const SectionPropertiesCard(),
       ],
     );
   }
