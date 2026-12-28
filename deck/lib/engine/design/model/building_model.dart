@@ -14,6 +14,8 @@ import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
 import '../layout/layout_engine.dart';
 import '../../input/loads/load_model.dart';
+import '../../results/lateral_cases.dart';
+import '../misc/frame3_for_model.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -347,7 +349,7 @@ class BuildingModel {
     this.columnSectionsMm = const {},
     this.beamWidthMmPerLine = const {},
     this.foundationsDesignedForMoment = false,
-    this.beamFrameMomentKNm,
+    Map<String, double>? beamFrameMomentKNm,
     this.footings,
     this.site,
     this.openings = const [],
@@ -355,7 +357,8 @@ class BuildingModel {
     this.drawnColumns,
     this.drawnBeams,
     this.inputs = const ProjectInputs.empty(),
-  }) : xSpans = xSpans ?? const [5, 5, 5],
+  }) : _beamFrameMomentKNm = beamFrameMomentKNm,
+       xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
        loads = loads ?? LoadModel.reference(),
        // A design load handed in beside the loads is checked against them, not
@@ -477,13 +480,36 @@ class BuildingModel {
   final bool foundationsDesignedForMoment;
 
   /// The largest end moment the frame puts on each beam line, by line name, from
-  /// one solve. Null when no frame was solved - and then a consumer that designs
-  /// a beam says so instead of designing on gravity and calling it the design.
+  /// one solve. Null when no frame could be solved - and then a consumer that
+  /// designs a beam says so instead of designing on gravity and calling it the
+  /// design.
   ///
   /// One map for every consumer: the screen, the schedule and the quantities
   /// read the same numbers, so a beam cannot be one thing on a page and another
-  /// in the bill.
-  final Map<String, double>? beamFrameMomentKNm;
+  /// in the bill. Solved on first use and kept, so one model is one frame; a
+  /// caller that already holds an envelope passes it in.
+  Map<String, double>? get beamFrameMomentKNm =>
+      _beamFrameMomentKNm ?? _solvedBeamFrameMoment;
+  final Map<String, double>? _beamFrameMomentKNm;
+
+  late final Map<String, double>? _solvedBeamFrameMoment = _solveBeamFrame();
+
+  /// The frame's beam moments, from this building's own project: the grade the
+  /// columns are designed on, and the lateral cases the project states. Null
+  /// when either is missing, because a frame solved without them is a frame of
+  /// another building.
+  Map<String, double>? _solveBeamFrame() {
+    final ProjectInputs? i = inputs;
+    if (i == null) return null;
+    final double? fcu = i.project?.value<num>('slab', 'fcu')?.toDouble();
+    if (fcu == null) return null;
+    final List<LateralCase> cases = i.project == null
+        ? const <LateralCase>[]
+        : lateralCasesOf(i.project!).cases;
+    return beamMomentByLine(
+      frame3Envelope(this, fcuMpa: fcu, lateralCases: cases),
+    );
+  }
 
   /// The walls and the footings the project holds, when it holds any. Null, not
   /// empty, when the project has none: a screen draws what is here and says so
@@ -574,11 +600,10 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
-      final line_ = designBeamLineWithLoads(
-        this,
-        line,
-        frameBeamMomentKNm: beamFrameMomentKNm?[line.name],
-      );
+      // The depth, not the design: this getter is read by the frame builder,
+      // and reading the frame's own moment here would solve the frame from
+      // inside its own construction.
+      final line_ = designBeamLineWithLoads(this, line);
       if (line_ == null) continue;
       final d = line_.design;
       if (d.depthMm > 0) out[line.name] = d.depthMm;

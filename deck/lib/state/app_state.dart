@@ -217,6 +217,42 @@ class AppState extends ChangeNotifier {
   BuildingModel? get model {
     final Project? p = _project;
     if (p == null) return null;
+    // One model per content, not one per call. Every screen reads this getter,
+    // and a model rebuilt on each read is a frame solved on each read - and two
+    // screens holding two models are two answers to one question. The key is
+    // the content the model is built from, so a change in any of it makes a new
+    // model and nothing else does; there is no revision to remember to bump.
+    final String key = _modelKeyOf(p);
+    final BuildingModel? cached = _modelCache;
+    if (cached != null && _modelCacheKey == key) return cached;
+    final BuildingModel? built = _buildModel(p);
+    _modelCache = built;
+    _modelCacheKey = key;
+    return built;
+  }
+
+  BuildingModel? _modelCache;
+  String? _modelCacheKey;
+
+  /// Everything the model is built from, as one string. Values only: the
+  /// project's id is not content, and a new id on the same numbers is the same
+  /// building.
+  String _modelKeyOf(Project p) {
+    final StringBuffer b = StringBuffer();
+    final List<String> modules = p.modules.keys.toList()..sort();
+    for (final String m in modules) {
+      final Map<String, dynamic> values = p.modules[m]!;
+      final List<String> keys = values.keys.toList()..sort();
+      b.write('$m{');
+      for (final String k in keys) {
+        b.write('$k=${values[k]};');
+      }
+      b.write('}');
+    }
+    return b.toString();
+  }
+
+  BuildingModel? _buildModel(Project p) {
     // Not one of these is filled in when the project does not hold it. Each of
     // them used to have a default here (1 floor, 0.50 m column, 0.25 m beam,
     // 0.14 m slab, 3.1 m storey) and a design ran on the app's own building
