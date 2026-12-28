@@ -128,14 +128,15 @@ class ReportAction {
 
   /// A file name a man can find later: the member, then the project, cleaned of
   /// the characters a file system refuses.
-  static String fileName(String member, String project) {
+  static String fileName(String member, String project,
+      {String extension = 'pdf'}) {
     String clean(String s) => s
         .replaceAll(RegExp(r'[\\/:*?"<>|]'), '-')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     final String m = clean(member);
     final String p = clean(project);
-    if (p.isEmpty) return '$m.pdf';
-    return '$m - $p.pdf';
+    if (p.isEmpty) return '$m.$extension';
+    return '$m - $p.$extension';
   }
 }

@@ -1516,6 +1516,10 @@ const Map<String, String> docAr = {
   'Backfill': 'ردم',
   'Beam': 'كمرة',
   'Bracing': 'تدعيم',
+  'Footing': 'قاعدة',
+  'Slab': 'بلاطة',
+  'the report does not read the {0} from the project yet':
+      'التقرير مش بيقرا {0} من المشروع لسه',
   'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',
   'Case': 'حالة',
