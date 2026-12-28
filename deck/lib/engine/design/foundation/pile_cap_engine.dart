@@ -5,9 +5,15 @@ import '../../input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
-/// block, against ECP 203-2025. Every figure this engine produces is checked
-/// in `test/pile_cap_parity_test.dart` against the cell his sheet computes it
-/// in. Where his sheet leaves a value NOT COMPUTED, this engine does too.
+/// block, against ECP 203-2025. Where his sheet leaves a value NOT COMPUTED,
+/// this engine does too.
+///
+/// The parity this port rests on is not checked by a test: there is no
+/// `test/pile_cap_parity_test.dart` in the tree. The two tests that import this
+/// file, `bar_grid_test.dart` and `element_fields_test.dart`, check the bar grid
+/// and the element fields, not a figure against the cell his sheet computes it
+/// in. Until that test exists, a number here is the port's reading and not a
+/// verified cell.
 class PileCapInput {
   const PileCapInput({
     this.lengthMm = 5200,

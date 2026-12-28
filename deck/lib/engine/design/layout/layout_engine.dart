@@ -1750,8 +1750,10 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   // and the dictionary can only translate a whole sentence. Every branch below
   // is the same sentence the engine printed before, split at the slot. Each one
   // is a literal at its LayoutReason() call, so a reader that walks those calls
-  // (test/layout_reasons_arabic_render_test.dart, tool/layout_reason_keys.py)
-  // sees all four and not a variable holding one of them.
+  // would see all four and not a variable holding one of them. No such reader is
+  // in the tree: test/layout_reasons_arabic_render_test.dart and
+  // tool/layout_reason_keys.py do not exist, and test/layout_engine_test.dart
+  // does not name LayoutReason at all.
   if (frame.angle.abs() < 1e-9 && runnerUp == null) {
     reasons.add(
       LayoutReason(
