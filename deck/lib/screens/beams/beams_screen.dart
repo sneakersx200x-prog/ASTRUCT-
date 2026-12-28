@@ -668,12 +668,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
   /// The demand over the capacity, in the engine's own text where it gave one.
   String _checkValue(Check c) {
+    // Held in locals because a getter is not promoted by a null test: the
+    // analyser cannot know c.value answers the same twice.
+    final double? v = c.value;
+    final double? l = c.limit;
     final String value = c.valueText.isNotEmpty
         ? c.valueText
-        : (c.value == null ? '—' : c.value.toStringAsFixed(1));
+        : (v == null ? '—' : v.toStringAsFixed(1));
     final String limit = c.limitText.isNotEmpty
         ? c.limitText
-        : (c.limit == null ? '—' : c.limit.toStringAsFixed(1));
+        : (l == null ? '—' : l.toStringAsFixed(1));
     final String unit = c.unit.isEmpty ? '' : ' ${c.unit}';
     return '\u2066$value / $limit$unit\u2069';
   }

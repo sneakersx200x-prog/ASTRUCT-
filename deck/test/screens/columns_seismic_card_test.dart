@@ -6,6 +6,7 @@
 // the limited block, and a project that states nothing gets "not stated" - the
 // page does not decide the frame for the engineer.
 import 'package:flutter/material.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
