@@ -129,6 +129,14 @@ class SheetFrame {
   /// The scale the views are plotted at, as the drawing states it.
   final String scale;
 
+  /// What a plate states when it has no scale at all.
+  ///
+  /// The cover is an index: it is text, not a drawing at a ratio, and a block
+  /// that says 1:50 over it claims a measurement the sheet does not have. The
+  /// block prints this in the scale cell and the view's label carries no ratio,
+  /// so nothing on the plate says a scale it was not drawn at.
+  static const String noScale = 'N/A';
+
   final String? project;
   final String revision;
   final DateTime? date;

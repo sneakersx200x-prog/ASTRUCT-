@@ -73,11 +73,55 @@ void main() {
     );
     final read = readDxf(doc.toDxf());
     for (final p in SheetRegister.plates.where((p) => p.state != PlateState.done)) {
-      final row = read.texts.firstWhere((t) => t.text.startsWith(p.number));
-      expect(row.text.contains('(لسه)') || row.text.contains('(ناقصة)'), isTrue,
+      // The state is its own text in its own column, not a word inside the
+      // plate's name: a mark set inside the name reads as part of the name.
+      final mark = SheetRegister.stateMark(p.state);
+      expect(mark, isNotEmpty, reason: '${p.number} is ${p.state} and has no mark');
+      expect(read.texts.any((t) => t.text.trim() == mark), isTrue,
           reason: '${p.number} is not done and the index does not say so: a '
               'sheet that reads as finished when it is not is worse than a '
               'missing one');
+      // And the mark is not in the row's name.
+      final row = read.texts.firstWhere((t) => t.text.contains(SheetRegister.rowName(p)));
+      expect(row.text.contains(mark), isFalse,
+          reason: 'the mark is set inside the name of ${p.number}');
+    }
+    // A finished plate carries no mark at all.
+    for (final p in SheetRegister.plates.where((p) => p.state == PlateState.done)) {
+      expect(SheetRegister.stateMark(p.state), isEmpty);
+    }
+  });
+
+  // Two states, two words: a plate nobody has started, and a plate that has been
+  // started and does not carry what it promises. One word for both would leave a
+  // reader looking for a difference that is not there.
+  test('the index says what its two marks mean', () {
+    final read = readDxf(
+        SheetRegister.coverSheet(project: 'Building A', date: DateTime(2026, 12, 27))
+            .toDxf());
+    final key = read.texts.where((t) => t.text.contains('مش متعملة'));
+    expect(key, hasLength(1), reason: 'the marks have no key under the heading');
+    expect(key.first.text.contains('بدأت وما كملتش'), isTrue,
+        reason: 'the key explains one mark and not the other');
+  });
+
+  // A title is what a man reads before anything else in the set, and a wrong
+  // word in it sends him to the wrong plate or makes him doubt the whole index.
+  // 'Star' for 'Stair' was read off a cover once; a word list is what catches
+  // it, and adding a word is a decision somebody makes rather than a slip.
+  test('every word in a plate title is a word the set uses', () {
+    const vocabulary = <String>{
+      'cover', 'and', 'index', 'general', 'notes', 'foundation', 'plan',
+      'combined', 'footing', 'details', 'pile', 'cap', 'layout', 'column',
+      'beam', 'slab', 'stair', 'section', 'wall', 'bar', 'schedule',
+    };
+    for (final p in SheetRegister.plates) {
+      for (final w in p.title.split(RegExp(r'[^A-Za-z]+'))) {
+        if (w.isEmpty) continue;
+        expect(vocabulary.contains(w.toLowerCase()), isTrue,
+            reason: '"$w" in "${p.title}" is not a word this set uses: a '
+                'misspelt title sends a man to the wrong plate');
+      }
     }
   });
 
@@ -104,17 +148,21 @@ void main() {
           language: SheetLanguage.arabic,
           scheduleColumnMm: 0,
         );
-    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
+    final chosen = SheetComposer(frame: frameFor(SheetFrame.noScale)).scaleFor(view);
     expect(chosen, isNotNull);
-    final composer = SheetComposer(frame: frameFor(chosen!.label))
+    final composer = SheetComposer(frame: frameFor(SheetFrame.noScale))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
     final read = readDxf(doc.toDxf());
 
-    // The scale in the block is the one the view is drawn at, not 'as noted'.
-    expect(read.texts.any((t) => t.text.contains('Scale ${chosen.label}')), isTrue,
-        reason: 'the block states a scale the plate was not drawn at');
+    // An index is not a drawing at a ratio: the block says so, and the label
+    // under the view carries no ratio at all.
+    expect(read.texts.any((t) => t.text.trim() == 'Scale ${SheetFrame.noScale}'),
+        isTrue,
+        reason: 'the cover claims a scale it does not have');
+    expect(read.texts.where((t) => t.text.trimLeft().startsWith('SCALE')), isEmpty,
+        reason: 'a ratio is set under the cover\'s name');
 
     // No schedule heading, because the cover carries no bars.
     for (final heading in ['BAR SCHEDULE', SheetFrame.arabicOf('BAR SCHEDULE')]) {

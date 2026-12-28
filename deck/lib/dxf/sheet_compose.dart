@@ -431,14 +431,18 @@ class SheetComposer {
       // 'SCALE' under them made three, so the plan's title printed four times
       // inside 30 mm and none of it was readable. The mark survives inside the
       // Arabic label, which carries it; the scale is the plate's own.
-      doc.text(
-        arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
-        x: left + placedW / 2,
-        y: bottom - frame.u(labelMm) * 2.6,
-        heightMm: frame.u(labelMm * 0.62),
-        layer: _textLayer,
-        align: DxfAlign.centre,
-      );
+      // A plate that states no scale has none to label: the cover is an index,
+      // and a ratio set under its name is a measurement the sheet does not have.
+      if (frame.scale.trim() != SheetFrame.noScale) {
+        doc.text(
+          arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
+          x: left + placedW / 2,
+          y: bottom - frame.u(labelMm) * 2.6,
+          heightMm: frame.u(labelMm * 0.62),
+          layer: _textLayer,
+          align: DxfAlign.centre,
+        );
+      }
 
       if (left < a.left - 0.01 ||
           left + placedW > a.right + 0.01 ||
@@ -712,6 +716,9 @@ class SheetComposer {
       return;
     }
     if (stated.toLowerCase() == 'as noted') return;
+    // A plate that states no scale is not a drawing at a ratio: the cover is an
+    // index laid out on a sheet, and there is nothing on it to measure off.
+    if (stated == SheetFrame.noScale) return;
     for (final p in _placed) {
       if (p.scale.label != stated) {
         _problems.add(

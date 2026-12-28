@@ -150,12 +150,29 @@ class SheetRegister {
     return out;
   }
 
+  /// What a row calls the plate: its two names, and nothing about its state.
+  /// The state is a column of its own, because a mark set inside the name reads
+  /// as part of the name.
+  static String rowName(PlateEntry p) => '${p.titleAr}   ·   ${p.title}';
+
+  /// The mark a plate's state gets in the index, in one word, or '' when the
+  /// plate is done.
+  ///
+  /// Two words and not one, because the two states are two things: a plate
+  /// nobody has started, and a plate that has been started and does not carry
+  /// what it promises. One word for both would leave a reader looking for a
+  /// difference that is not there - and the index line says what each means.
+  static String stateMark(PlateState s) => switch (s) {
+        PlateState.done => '',
+        PlateState.partial => 'ناقصة',
+        PlateState.todo => 'لسه',
+      };
+
   /// The index as it prints on the cover: one row per plate, from this list and
   /// nothing typed by hand. A hand-kept index is wrong from the first plate that
   /// changes.
   static List<String> indexRows() => [
-        for (final p in plates)
-          '${p.number}  ${p.titleAr}  ·  ${p.title}',
+        for (final p in plates) '${p.number}  ${rowName(p)}',
       ];
 
   /// The index as a drawing: the cover's table, drawn from [plates].
@@ -170,32 +187,46 @@ class SheetRegister {
       paperWidthMm: 841,
       paperHeightMm: 594,
     );
+    // The columns: the number at the left edge, the two names after it, and the
+    // state at the right edge in a column of its own.
+    const titleX = 1700.0;
+    // The table is as wide as its widest row and a column's air after it: a rule
+    // run to 12000 left half the sheet white between a name and its mark, and a
+    // column a man has to travel to is not a column he reads across.
+    const ruleRight = 7000.0;
+    const markX = 6800.0;
+
     var y = 7000.0;
     doc.text(project, x: 0, y: y, heightMm: textHeightMm * 1.6, layer: 'title');
     y -= textHeightMm * 2.4;
     doc.text('INDEX', x: 0, y: y, heightMm: textHeightMm, layer: 'title');
-    y -= textHeightMm * 1.6;
+    // What the marks mean, under the heading: a mark nobody can look up is a
+    // word the reader has to guess at.
+    y -= textHeightMm * 1.9;
+    doc.text('لسه: مش متعملة   ·   ناقصة: بدأت وما كملتش',
+        x: 0, y: y, heightMm: textHeightMm * 0.9, layer: 'text');
+    y -= textHeightMm * 1.1;
     // A rule above the index and one under it: the block is a table, and the
     // rule under it is also the room the view's label needs - a label set on the
     // last row reads as a row.
-    doc.line(0, y, 12000, y, layer: 'title');
+    doc.line(0, y, ruleRight, y, layer: 'title');
     y -= rowMm;
     for (final p in plates) {
-      doc.text(
-        '${p.number}   ${p.titleAr}   ·   ${p.title}   '
-        '${switch (p.state) {
-          PlateState.done => '',
-          PlateState.partial => '(ناقصة)',
-          PlateState.todo => '(لسه)',
-        }}',
-        x: 0,
-        y: y,
-        heightMm: textHeightMm,
-        layer: 'text',
-      );
+      doc.text(p.number, x: 0, y: y, heightMm: textHeightMm, layer: 'text');
+      doc.text(rowName(p),
+          x: titleX, y: y, heightMm: textHeightMm, layer: 'text');
+      final mark = stateMark(p.state);
+      if (mark.isNotEmpty) {
+        doc.text(mark,
+            x: markX,
+            y: y,
+            heightMm: textHeightMm * 0.85,
+            layer: 'text',
+            align: DxfAlign.right);
+      }
       y -= rowMm;
     }
-    doc.line(0, y, 12000, y, layer: 'title');
+    doc.line(0, y, ruleRight, y, layer: 'title');
     return doc;
   }
 }
