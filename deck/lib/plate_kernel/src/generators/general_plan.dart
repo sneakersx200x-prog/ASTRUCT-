@@ -56,10 +56,15 @@ class PlanPanel {
     required this.y0Mm,
     required this.x1Mm,
     required this.y1Mm,
+    this.note = '',
   });
 
   final String mark;
   final double x0Mm, y0Mm, x1Mm, y1Mm;
+
+  /// What the panel carries besides its mark, such as its thickness and soffit
+  /// level on a formwork plan. Empty means the model does not hold it.
+  final String note;
 }
 
 /// What the general plan needs.
@@ -115,7 +120,11 @@ class GeneralPlan {
     // The dimension chain sits between the plan and the axis bubbles: a bubble
     // inside the chain is a name with a dimension line through it.
     final chain = small * 16;
-    final out = chain + small * 8;
+    // The order from the plan outwards: the chain, the overall size, then the
+    // axis bubbles. A bubble inside a dimension line is a name with a line
+    // through it.
+    final overall = chain + small * 12;
+    final out = overall + small * 12;
 
     for (final l in input.xLines) {
       final x = l.atMm - _x0;
@@ -181,6 +190,20 @@ class GeneralPlan {
         align: HAlign.center,
         valign: VAlign.middle,
       ));
+      if (p.note.isNotEmpty) {
+        ents.add(Txt(
+          id: Ids.next('ga'),
+          layer: LayerCatalog.text,
+          text: p.note,
+          at: Pt(
+            (p.x0Mm + p.x1Mm) / 2 - _x0,
+            (p.y0Mm + p.y1Mm) / 2 - _y0 - t * 2.2,
+          ),
+          heightMm: t,
+          align: HAlign.center,
+          valign: VAlign.middle,
+        ));
+      }
     }
 
     var prev = 0.0;
@@ -220,6 +243,62 @@ class GeneralPlan {
         ));
       }
       prev = y;
+    }
+
+    // The overall size, outside the chain, and a north arrow: a plan without
+    // them is a diagram.
+    if (w > 0 && h > 0) {
+      ents.add(DimE(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.dims,
+        dimKind: DimKind.aligned,
+        p1: const Pt(0, 0),
+        p2: Pt(w, 0),
+        offsetMm: -overall,
+        decimals: 0,
+        arrowMm: _model(2.0),
+        labelOutside: true,
+        labelAtFraction: 0.5,
+      ));
+      ents.add(DimE(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.dims,
+        dimKind: DimKind.aligned,
+        p1: const Pt(0, 0),
+        p2: Pt(0, h),
+        offsetMm: overall,
+        decimals: 0,
+        arrowMm: _model(2.0),
+        labelOutside: true,
+        // Off the middle: a grid line runs through the middle of the plan.
+        labelAtFraction: 0.3,
+      ));
+      final nx = w + out + bubble * 3;
+      final ny = h + out + bubble * 3;
+      ents.add(Seg(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.text,
+        a: Pt(nx, ny - bubble * 1.6),
+        b: Pt(nx, ny),
+      ));
+      ents.add(Poly(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.text,
+        points: <Pt>[
+          Pt(nx, ny),
+          Pt(nx - bubble * 0.7, ny - bubble * 1.4),
+          Pt(nx + bubble * 0.7, ny - bubble * 1.4),
+        ],
+        closed: true,
+      ));
+      ents.add(Txt(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.text,
+        text: 'N',
+        at: Pt(nx, ny + bubble * 0.2),
+        heightMm: t,
+        align: HAlign.center,
+      ));
     }
 
     return PlateView(
