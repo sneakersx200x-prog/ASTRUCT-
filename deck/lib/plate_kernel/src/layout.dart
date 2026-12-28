@@ -531,6 +531,23 @@ class LayoutEngine {
         block,
         notes,
       )!;
+      // The readability floor applies to a split sheet as much as to a whole
+      // one. It did not, and a plate asked for on too small a paper came back
+      // as two sheets whose smallest word was 2.0 mm while the composer said
+      // 2.5 - the split path was the one place the rule was not read.
+      if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) {
+        return LayoutResult(
+          sheets: const <SheetLayout>[],
+          refusals: <String>[
+            '${paper.size.code} cannot hold this plate at a legible size: its '
+                'smallest word would print at '
+                '${sheet.smallestPrintedTextMm.toStringAsFixed(2)} mm against '
+                '${readableTextMm.toStringAsFixed(1)} mm. Ask for a larger '
+                'sheet, or fewer views on this one.',
+          ],
+          minTextMm: minTextMm,
+        );
+      }
       sheets.add(sheet);
       pending.removeWhere(
         (p) => bestGroup.any((b) => b.label == p.label),
