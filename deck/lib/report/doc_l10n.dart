@@ -412,8 +412,10 @@ const Map<String, String> docAr = {
   'Steel': 'الحديد',
   'Bars': 'الحديد الطولي',
   'Ties': 'الكانات',
-  'Steel  B direction': 'الحديد اتجاه B',
-  'Steel  L direction': 'الحديد اتجاه L',
+  // The number is the area the section needs, and the call beside it is the
+  // bars that give it: the label says which of the two it is.
+  'Steel required  B direction': 'الحديد المطلوب اتجاه B',
+  'Steel required  L direction': 'الحديد المطلوب اتجاه L',
   '{} mm to the links': '{} مم للكانات',
   'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-c':
       'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',

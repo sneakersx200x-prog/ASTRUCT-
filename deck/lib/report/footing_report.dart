@@ -123,14 +123,14 @@ class FootingSheet {
           'DESIGN',
         ),
         (
-          'Steel  B direction',
+          'Steel required  B direction',
           r.asB.toStringAsFixed(0),
           'mm²',
           '${r.barsB} Ø${barDiaMm.round()} @${r.spacingB.toStringAsFixed(0)}',
           'DESIGN',
         ),
         (
-          'Steel  L direction',
+          'Steel required  L direction',
           r.asL.toStringAsFixed(0),
           'mm²',
           '${r.barsL} Ø${barDiaMm.round()} @${r.spacingL.toStringAsFixed(0)}',
@@ -220,8 +220,10 @@ class FootingSheet {
     required double barDiaMm,
   }) =>
       <String, (ScheduleShape, double, int)>{
-        'Steel  B direction': (ScheduleShape.straight, barDiaMm, r.barsB),
-        'Steel  L direction': (ScheduleShape.straight, barDiaMm, r.barsL),
+        'Steel required  B direction':
+            (ScheduleShape.straight, barDiaMm, r.barsB),
+        'Steel required  L direction':
+            (ScheduleShape.straight, barDiaMm, r.barsL),
       };
 
   static pw.Page page({
