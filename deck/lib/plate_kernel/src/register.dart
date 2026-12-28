@@ -132,7 +132,12 @@ class PlateRegister {
       title: 'Column details',
       titleAr: 'تفاصيل الأعمدة',
       state: PlateState.built,
-      measuredPaper: 'A2',
+      // Measured on the reference building, not on one column: the design
+      // reaches 24 groups on 12 columns, and they fit on A4 at 1:5 with a 19
+      // per cent fill and a 2.50 mm smallest word. The register held A2, which
+      // no measurement ever supported - it was the paper of a plate holding one
+      // column, and a column details sheet is never one column.
+      measuredPaper: 'A4',
       measuredScale: '1:5',
     ),
     PlateEntry(
@@ -146,6 +151,12 @@ class PlateRegister {
       title: 'Beam details',
       titleAr: 'تفاصيل الكمرات',
       state: PlateState.built,
+      // Measured on the reference building: 17 spans, 4 views. A3 holds them
+      // only by splitting the plate into two sheets, so the answer is A2 at
+      // 1:20 with a 13 per cent fill. This entry carried no measurement at all
+      // before, and an empty record reads as a plate nobody measured.
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
     ),
     PlateEntry(
       number: 'S-09',

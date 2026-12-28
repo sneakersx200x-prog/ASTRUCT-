@@ -1,4 +1,4 @@
-// What paper each plate actually needs, measured on its own content.
+// What paper each plate actually needs, measured on the building it draws.
 //
 // Run from `deck`: dart run tool/measure_plates.dart
 //
@@ -11,10 +11,22 @@
 // gives, so the register can be corrected from the number instead of from
 // memory.
 //
-// For every plate the kernel can build, the views are composed at every
-// standard paper size and the largest scale that holds them with no word under
-// 2.5 mm is recorded, with the fill that scale gives. The register is then a
-// measurement, not a memory of an older stack.
+// The number has to come off the building. The first version of this tool
+// measured one beam, one column, one slab and one stair, and those numbers went
+// into the register as if they were the plates' - a schedule that holds one row
+// and a schedule that holds seventeen take different paper, and only the second
+// one is the building. So the building comes first here, and the single-element
+// measurements are printed under it as samples, named as samples.
+//
+// The reference building is the one the results screen, the report and the
+// quantities run on: 15 x 12 m on a 5 m / 6 m grid, five storeys of 3.1 m,
+// 900 m2 of floor, Cairo. Its span and grid values are the ones the results
+// fixtures set on a Project (`xSpans [5, 5, 5]`, `ySpans [6, 6]`), read here as
+// the same model those screens get.
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
+import 'package:astruct/engine/design/loads/beam_loads.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
@@ -67,7 +79,21 @@ const SlabRow slab = SlabRow(
   return (input: input, detail: detail, space: space);
 }
 
-void report(String plate, List<PlateView> views, {double? askedScale}) {
+/// Bars as the section allows: the area the design chose over the area of one
+/// bar of the diameter the inputs name. The same count the beams page draws.
+int barCount(double areaMm2, double barMm) {
+  final double one = 3.141592653589793 * barMm * barMm / 4;
+  if (one <= 0) return 1;
+  final int n = (areaMm2 / one).round();
+  return n < 1 ? 1 : n;
+}
+
+/// Every plate, at every standard size, with the number the register needs.
+///
+/// A size that cannot hold the plate is printed as refused rather than skipped:
+/// the gap between "A2 is too small" and "nobody measured A2" is the difference
+/// between a record and a guess.
+void report(String plate, List<PlateView> views, {String? note}) {
   final results = <String>[];
   for (final size in <PaperSize>[PaperSize.a4, PaperSize.a3, PaperSize.a2, PaperSize.a1, PaperSize.a0]) {
     final r = const LayoutEngine().compose(
@@ -84,7 +110,7 @@ void report(String plate, List<PlateView> views, {double? askedScale}) {
         'word ${s.smallestPrintedTextMm.toStringAsFixed(2)} mm '
         '${r.sheets.length > 1 ? '(${r.sheets.length} sheets)' : ''}');
   }
-  print('$plate (${views.length} views)');
+  print('$plate (${views.length} views${note == null ? '' : ', $note'})');
   for (final r in results) {
     print('   $r');
   }
@@ -92,12 +118,174 @@ void report(String plate, List<PlateView> views, {double? askedScale}) {
 
 void main() {
   const bridge = PlateBridge();
+  final Project project = referenceProject();
+  final BuildingModel building = referenceBuilding(project);
+
+  print('REFERENCE BUILDING: 15 x 12 m, ${building.floors} storeys of '
+      '${building.storeyHeightM} m, '
+      '${(15 * 12 * building.floors).toStringAsFixed(0)} m2, '
+      '${building.beamLines.length} beam lines, '
+      '${building.columns.length} columns');
+  print('');
+
+  // The beams, from the model: one row per span, the design's own section.
+  final List<String> refusals = <String>[];
+  // The width the design gave each line, kept for the plan: a beam drawn on a
+  // plan at a width the design did not choose is a beam of the wrong size.
+  final Map<String, double> beamWidths = <String, double>{};
+  final List<BeamRow> beamRows = beamRowsFromModel(
+    building,
+    refusals: refusals,
+    reason: (BeamLine line) =>
+        beamLineRefusalKey(building, line) ?? 'the design gave no section',
+    section: (BeamLine line) {
+      final BeamLineDesign? design = designBeamLineWithLoads(building, line);
+      if (design == null) return null;
+      beamWidths[line.name] = design.design.widthMm;
+      return BeamSection(
+        widthMm: design.design.widthMm,
+        depthMm: design.design.depthMm,
+        coverMm: design.inputs.coverMm,
+        bottomBarMm: design.inputs.bottomBarMm,
+        bottomCount: barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
+        topBarMm: design.inputs.topBarMm,
+        topCount: barCount(design.design.asNegMm2, design.inputs.topBarMm),
+        stirrupMm: design.design.stirrupBarMm,
+        stirrupSpacingMm: design.design.stirrupSpacingMm,
+        stirrupLegs: design.design.stirrupLegs.toInt(),
+      );
+    },
+  );
+  print('S-08 rows from the model: ${beamRows.length} spans, '
+      '${refusals.length} refused');
+  for (final String r in refusals) {
+    print('   refused: $r');
+  }
+  if (beamRows.isNotEmpty) {
+    final BridgeResult built =
+        bridge.beamSheet(rows: beamRows, sheetNo: 'S-08');
+    if (!built.ok) {
+      print('S-08: the bridge refused the building: ${built.message}');
+    } else {
+      report('S-08 BEAM DETAILS', built.plates.first.viewsAt(20),
+          note: '${beamRows.length} rows, the building');
+    }
+  }
+
+  // The columns, designed by the app's own column design on the same model.
+  // The section on each row is the one the design reached, and the count is the
+  // steel percentage over the area of one bar - the same count the columns page
+  // prints.
+  final ColumnsConfig columnsConfig = columnsConfigOf(
+    model: building,
+    project: project,
+    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
+    fy: project.value<num>('slab', 'fy')?.toDouble(),
+  );
+  final ColumnsDesign columnDesign = modelColumnDesign(building, columnsConfig);
+  print('S-06 columns from the design: ${columnDesign.groups.length} rows, '
+      '${columnDesign.locations.length} locations, '
+      'refusal: ${columnDesign.refusal ?? 'none'}, '
+      'convergence: ${columnDesign.convergenceRefusal ?? 'settled'}');
+  final List<ColumnRow> columnRows = <ColumnRow>[
+    for (final ColumnGroupResult g in columnDesign.groups)
+      if (g.active && g.bMm > 0 && g.hMm > 0)
+        ColumnRow(
+          mark: g.code,
+          widthMm: g.bMm,
+          depthMm: g.hMm,
+          coverMm: columnsConfig.coverMm,
+          bars: <ColumnBarSet>[
+            ColumnBarSet(
+              mark: '1',
+              diameterMm: g.barDiaMm,
+              count: barCount(
+                  g.steelPct / 100 * g.bMm * g.hMm,
+                  g.barDiaMm),
+              role: 'main',
+            ),
+          ],
+          tieDiameterMm: g.stirrupDiaMm,
+          tieSpacingMm: g.stirrupMidMm,
+          tieLegs: 3,
+        ),
+  ];
+  if (columnRows.isNotEmpty) {
+    final BridgeResult built =
+        bridge.columnSheet(rows: columnRows, sheetNo: 'S-06');
+    if (!built.ok) {
+      print('S-06: the bridge refused the building: ${built.message}');
+    } else {
+      report('S-06 COLUMN DETAILS', built.plates.first.viewsAt(5),
+          note: '${columnRows.length} columns, the building');
+    }
+  }
+
+  // The sections the plan needs, from the same design. The design's own row
+  // code carries the column it belongs to ('C8-G1'), so the section is matched
+  // to the model's node by that code and never by position: a plan whose
+  // columns took their sizes from the row above them would draw the right
+  // number on the wrong column. A column with no match keeps no size, and the
+  // plan then refuses it by name instead of drawing it at a guessed section.
+  final Map<String, (double, double)> sectionsMm = <String, (double, double)>{};
+  for (final ColumnNode c in building.columns) {
+    for (final ColumnGroupResult g in columnDesign.groups) {
+      if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
+      if (!g.code.startsWith('${c.id}-')) continue;
+      sectionsMm[c.id] = (g.bMm, g.hMm);
+      break;
+    }
+  }
+  print('   sections for the plan: ${sectionsMm.length} of '
+      '${building.columns.length} columns');
+  final BuildingModel planned = referenceBuilding(
+    project,
+    columnSectionsMm: sectionsMm,
+    beamWidthMmPerLine: beamWidths,
+  );
+
+  // The general arrangement, from the model's grid and members.
+  final List<String> planRefusals = <String>[];
+  final GeneralPlanInput? plan = generalPlanFromModel(
+    planned,
+    title: 'GENERAL ARRANGEMENT',
+    refusals: planRefusals,
+  );
+  if (plan == null) {
+    print('S-07 BEAM PLAN: not measurable on this building');
+    for (final String r in planRefusals) {
+      print('   refused: $r');
+    }
+  } else {
+    // The plan's own sheet is S-07, the beam plan: the register has no
+    // general-arrangement sheet, and a plate measured under a number the
+    // register does not hold is a number for a sheet that does not exist.
+    final BridgeResult ga = bridge.generalPlanSheet(
+        plan: plan, sheetNo: 'S-07', title: 'Beam plan');
+    if (!ga.ok) {
+      print('S-07 BEAM PLAN: the bridge refused: ${ga.message}');
+    } else {
+      report('S-07 BEAM PLAN', ga.plates.first.viewsAt(20),
+          note: '${plan.columns.length} columns, ${plan.beams.length} beams, '
+              '${plan.panels.length} panels, the building');
+    }
+    for (final String r in planRefusals) {
+      print('   refused: $r');
+    }
+  }
+  print('');
+
+  // Samples: one element each. These are what the register holds today, printed
+  // beside the building so the difference is in one output rather than in a
+  // memory of an earlier run.
+  print('--- samples: one element each, not the building ---');
   final s = stair();
-  final plates = <String, List<PlateView>>{
-    'S-08 BEAM DETAILS': bridge.beamSheet(rows: <BeamRow>[beam()], sheetNo: 'S-08').plates.first.viewsAt(20),
-    'S-06 COLUMN DETAILS': bridge.columnSheet(rows: const <ColumnRow>[column], sheetNo: 'S-06').plates.first.viewsAt(5),
-    'S-09 SLAB PLAN': bridge.slabPlate(row: slab, sheetNo: 'S-09').plates.first.viewsAt(20),
-    'S-10 STAIR': StairPlate(mark: 'ST1', input: s.input, detail: s.detail, space: s.space, projectName: 'ST1').views(),
-  };
-  plates.forEach((k, v) => report(k, v));
+  report('S-08 BEAM DETAILS', bridge.beamSheet(rows: <BeamRow>[beam()], sheetNo: 'S-08').plates.first.viewsAt(20),
+      note: '1 row, a sample');
+  report('S-06 COLUMN DETAILS', bridge.columnSheet(rows: const <ColumnRow>[column], sheetNo: 'S-06').plates.first.viewsAt(5),
+      note: '1 column, a sample');
+  report('S-09 SLAB PLAN', bridge.slabPlate(row: slab, sheetNo: 'S-09').plates.first.viewsAt(20),
+      note: '1 panel, a sample');
+  report('S-10 STAIR', StairPlate(mark: 'ST1', input: s.input, detail: s.detail, space: s.space, projectName: 'ST1').views(),
+      note: '1 stair, a sample');
 }
