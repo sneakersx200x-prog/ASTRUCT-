@@ -792,6 +792,19 @@ class PileCapDesign {
   }
 
   /// [side] is +1 for piles beyond the section in +x (or +y), -1 for -x.
+  /// The pile load a section carries, from the piles that push.
+  ///
+  /// A pile in uplift is not a pile pulling the cap down: it is a pile that has
+  /// stopped working, and the cap is not resisting a smaller shear because of
+  /// it. Netting a negative reaction against the positive ones understates the
+  /// shear by as much as the eccentric moment is large - a column 1100 mm off
+  /// the group's centre took the demand to a tenth of the centred case - and
+  /// the understatement is in the unsafe direction: the cap is designed on a
+  /// load that no single combination carries.
+  ///
+  /// So the sum takes the compressive reaction and nothing below it. The
+  /// governing shear is the largest one over the combinations, not the one
+  /// combination that happens to put a pile in tension.
   double _shearAt(List<double> coords, double section, int side) {
     var q = 0.0;
     for (var k = 0; k < coords.length; k++) {
@@ -799,7 +812,7 @@ class PileCapDesign {
         0.0,
         1.0,
       );
-      q += f * pileQ[k];
+      q += f * math.max(0.0, pileQ[k]);
     }
     return q;
   }
