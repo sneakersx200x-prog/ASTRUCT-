@@ -493,12 +493,15 @@ class _SlabSection {
     // "280 c/c @ 12Ø".
     final String call = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
         '${spacingPos.toStringAsFixed(0)} c/c';
+    // The brackets stay Latin and outside the shaped word: shaped as one run,
+    // "(" and ")" come out mirrored and a bar mark that reads ")top(" is a mark
+    // a fixer can misread.
     final String markBottom =
-        '$call ${ReportShell.say(lang, docTr(lang, '(bottom)'))}';
+        '$call (${ReportShell.say(lang, docTr(lang, 'bottom'))})';
     final String callTop = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
         '${spacingNeg.toStringAsFixed(0)} c/c';
     final markTop = panel.asNeg > 0
-        ? '$callTop ${ReportShell.say(lang, docTr(lang, '(top)'))}'
+        ? '$callTop (${ReportShell.say(lang, docTr(lang, 'top'))})'
         : ReportShell.say(lang, docTr(lang, 'no top steel required'));
     return [
       // The strip's length, under its dimension line.

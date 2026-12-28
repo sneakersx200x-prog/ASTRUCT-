@@ -306,8 +306,8 @@ const Map<String, String> docAr = {
   'ARITHMETIC ONLY': 'حساب فقط',
   'no section to draw. Enter the section and print again.':
       'مفيش قطاع يترسم. أدخل القطاع واطبع تاني.',
-  '(bottom)': '(سفلي)',
-  '(top)': '(علوي)',
+  'bottom': 'سفلي',
+  'top': 'علوي',
   'Pad': 'القاعدة',
   'Code': 'كود',
   'QUANTITY': 'كميات',
