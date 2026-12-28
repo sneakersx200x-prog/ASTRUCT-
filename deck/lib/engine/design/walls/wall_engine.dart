@@ -1035,7 +1035,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     // needs, so the extra analysis stays not computed rather than plotting a
     // curve on a wall that is not there.
     if (interaction != null) {
-      mnUtilisation = interaction.demandOf(w).utilisation;
+      mnUtilisation = interaction.demandOf(w)?.utilisation;
     }
   }
 

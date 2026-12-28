@@ -2430,7 +2430,23 @@ class StairDetailer {
     // percentage comes from slabMinPct, not from a copy of it here: the copy
     // this line used to hold said 0.0015 at every grade.
     final fivePhiEight = 5 * math.pi * 8 * 8 / 4;
-    final minPct = slabMinPct(base.fcu ?? 25, base.fy ?? 400);
+    // The grade and the steel grade are the project's, and the refusal at the
+    // top of this function returns before this line when either is missing. It
+    // used to read `?? 25` and `?? 400` here, and that is the worst kind of
+    // fallback: C25 and 400 MPa look like the project's own choice and print
+    // with the same certainty as a number somebody entered. A fallback that
+    // cannot run is still read by the next person as one that can, so it is a
+    // named refusal instead.
+    final fcuGrade = base.fcu;
+    final fyGrade = base.fy;
+    if (fcuGrade == null || fyGrade == null) {
+      throw StateError(
+        'the distribution steel reached the code minimum with no grade: '
+        'missing ${base.missing.join(', ')}. The refusal at the top of this '
+        'function should have returned before this line.',
+      );
+    }
+    final minPct = slabMinPct(fcuGrade, fyGrade);
     final codeMin = minPct * 1000 * designT;
     final asDist = math.max(fivePhiEight, codeMin);
     // 8 mm distribution bars: the guide's distribution step (STAIR-13) names
@@ -2835,6 +2851,16 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
   // calculation. It needs the sustained share of the live load, which is a
   // field on the stair and not a number this row may choose.
   final share = base.liveSustainedShare;
+  // No `?? 0`: a missing grade is a refusal at the top of the detail, not a
+  // concrete of zero strength, which would make every deflection infinite and
+  // still print as a number.
+  final fcuForDeflection = base.fcu;
+  if (fcuForDeflection == null) {
+    throw StateError(
+      'the deflection reached the calculation with no concrete grade: '
+      'missing ${base.missing.join(', ')}',
+    );
+  }
   final calc = stairDeflectionCalculation(
     deadKnm2: d.deadKnm2,
     liveKnm2: base.liveKnm2,
@@ -2844,7 +2870,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     effectiveDepthMm: d.effectiveDepthMm,
     asMm2PerM: d.asProvided,
     cosTheta: math.cos(math.atan2(base.riserMm, base.goingMm)),
-    fcu: base.fcu ?? 0,
+    fcu: fcuForDeflection,
     fy: fy,
     restraint: d.restraint,
   );
