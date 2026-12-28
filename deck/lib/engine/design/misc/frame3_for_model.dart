@@ -187,7 +187,7 @@ ModelFrame3 frame3ForModel(
           inertiaY: inertia,
           inertiaZ: inertia,
           torsionJ: 0.141 * side * side * side * side,
-          label: 'C:${columns[k].id}@$l',
+          label: 'C${columns[k].id}@$l',
         ),
       );
     }
@@ -435,7 +435,6 @@ class Frame3Envelope {
   const Frame3Envelope({
     required this.moments,
     required this.beamMoments,
-    required this.columnAxialsKN,
     required this.casesSolved,
     required this.casesMissing,
   });
@@ -445,12 +444,6 @@ class Frame3Envelope {
   /// Every beam's worst end moment, by member label. Empty when the frame had
   /// no beam members; a caller that reads a beam by name gets null, not a zero.
   final List<BeamEnvelopeMoment> beamMoments;
-
-  /// Each column's largest axial at the lowest storey it stands on, by member
-  /// label, over the cases that were solved, kN. The column design's axial was
-  /// the two beam lines' reactions and nothing else; this is the frame's own,
-  /// which is what a joint balance has to compare against.
-  final Map<String, double> columnAxialsKN;
 
   /// The case names that were solved, in the order they were solved.
   final List<String> casesSolved;
@@ -758,7 +751,6 @@ Frame3Envelope frame3Envelope(
 
   final best = <String, ColumnEnvelopeMoment>{};
   final beamBest = <String, BeamEnvelopeMoment>{};
-  final columnAxial = <String, double>{};
   final solved = <String>[];
   // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
   // every case below shares them. The matrix is the same for all of them and
@@ -785,18 +777,7 @@ Frame3Envelope frame3Envelope(
     // its own ends carry, which is this.
     for (var mi = 0; mi < mf.frame.members.length; mi++) {
       final String? label = mf.frame.members[mi].label;
-      if (label == null) continue;
-      if (label.startsWith('C:')) {
-        // The base of the column: the lowest storey it stands on.
-        final double a = r.memberForces[mi].axialI.abs();
-        final double b = r.memberForces[mi].axialJ.abs();
-        final double worstAxial = a > b ? a : b;
-        final String key = label.substring(2);
-        final double? prev = columnAxial[key];
-        if (prev == null || worstAxial > prev) columnAxial[key] = worstAxial;
-        continue;
-      }
-      if (!label.startsWith('B:')) continue;
+      if (label == null || !label.startsWith('B:')) continue;
       final Frame3MemberForces f = r.memberForces[mi];
       final double worst = <double>[
         f.momentYI.abs(),
@@ -842,7 +823,6 @@ Frame3Envelope frame3Envelope(
   return Frame3Envelope(
     moments: moments,
     beamMoments: beamMoments,
-    columnAxialsKN: columnAxial,
     casesSolved: solved,
     casesMissing: {
       // A lateral family that nobody supplied is named here, so the design

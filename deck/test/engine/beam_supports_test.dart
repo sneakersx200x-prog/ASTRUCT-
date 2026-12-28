@@ -126,15 +126,11 @@ void main() {
 
     test('the design reaction sum is the one it always was', () {
       // The number the bug report quotes, halved: 8004 kN over both
-      // directions, on a plan with no opening. It was 4001.85 until a panel's
-      // four edges were made to carry the panel: the shares were 1.09 and 1.17
-      // times the panel on the panels that are not square, and with that gone
-      // the sum is 3752.04, 6.2 per cent lighter. The change is the panel's
-      // load, not the grid.
+      // directions. Nothing in the fix may move it on a plan with no opening.
       final design = modelColumnDesign(model, _columns);
       expect(design.locations, hasLength(12));
       final sum = design.locations.fold<double>(0.0, (a, l) => a + l.reactionKN);
-      expect(sum, closeTo(3752.04, 0.05));
+      expect(sum, closeTo(4001.85, 0.05));
     });
 
     test('every line carries its load to its own columns', () {
@@ -170,13 +166,10 @@ void main() {
           'X1': 450.0,
           'X2': 500.0,
           'X3': 450.0,
-          // 600 and 650: the Y lines were 650 and 700 before a panel's four
-          // edges were made to carry the panel, which took 6.3 per cent off the
-          // line loads and one step off both Y sections.
-          'Y1': 600.0,
-          'Y2': 650.0,
-          'Y3': 650.0,
-          'Y4': 600.0,
+          'Y1': 650.0,
+          'Y2': 700.0,
+          'Y3': 700.0,
+          'Y4': 650.0,
         },
       );
     });

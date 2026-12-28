@@ -135,42 +135,6 @@ SlabBeamShare slabShareOnBeam({
   return SlabBeamShare(momentKnm: moment, shearKnm: shear, fromPanels: true);
 }
 
-/// The factor that makes one panel's four edges carry the panel's own load.
-///
-/// The expressions above take a max() in each direction on its own, and on a
-/// panel that is not square the four maxima carry more than the panel: the sum
-/// is 1.0913 times the panel at 5 x 6 and 1.1684 at 4 x 6, while a square panel
-/// and a one-way panel are exactly 1. A share that is not the panel's load is a
-/// beam designed on a load nobody applied, and on a building of mixed panels it
-/// came to 7.8 per cent of the whole beam path.
-///
-/// Returns 1.0 for a panel that already closes, and 1.0 when there is nothing
-/// to scale - a panel with no load has no shares to correct.
-double slabPanelShareFactor({
-  required double wuKnm2,
-  required double panelWidthM,
-  required double panelDepthM,
-}) {
-  if (wuKnm2 <= 0 || panelWidthM <= 0 || panelDepthM <= 0) return 1.0;
-  final SlabBeamShare x = slabShareOnBeam(
-    wuKnm2: wuKnm2,
-    panelWidthM: panelWidthM,
-    panelDepthM: panelDepthM,
-    beamAlongX: true,
-  );
-  final SlabBeamShare y = slabShareOnBeam(
-    wuKnm2: wuKnm2,
-    panelWidthM: panelWidthM,
-    panelDepthM: panelDepthM,
-    beamAlongX: false,
-  );
-  final double carried =
-      (x.shearKnm ?? 0) * panelWidthM * 2 + (y.shearKnm ?? 0) * panelDepthM * 2;
-  final double panel = wuKnm2 * panelWidthM * panelDepthM;
-  if (carried <= 1e-9) return 1.0;
-  return panel / carried;
-}
-
 /// True when his Beams!Q is set by the r^4 branch on this panel's long edges,
 /// which is the case where the four edges carry more than the panel itself.
 ///
@@ -255,17 +219,10 @@ List<SlabBeamShare> beamLineShares({
         panelDepthM: p.depthM,
         beamAlongX: alongX,
       );
-      // The panel's four edges carry the panel, not more: see
-      // slabPanelShareFactor for the 1.0913 and 1.1684 this removes.
-      final double k = slabPanelShareFactor(
-        wuKnm2: wuKnm2,
-        panelWidthM: p.widthM,
-        panelDepthM: p.depthM,
-      );
       final weight =
           (length > 1e-9 ? overlap / length : 0.0) * p.loadFraction;
-      moment += (share.momentKnm ?? 0) * k * weight;
-      shear += (share.shearKnm ?? 0) * k * weight;
+      moment += (share.momentKnm ?? 0) * weight;
+      shear += (share.shearKnm ?? 0) * weight;
     }
     out.add(
       found && wuKnm2 != null

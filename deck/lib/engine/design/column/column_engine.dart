@@ -531,7 +531,6 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
-    required this.deadKN,
     required this.mxKNm,
     required this.myKNm,
     this.mxByStoreyKNm = const [],
@@ -544,19 +543,6 @@ class ColumnLocation {
   final int id;
   final ColumnType type;
   final double reactionKN;
-
-  /// The dead part of [reactionKN], kN, positive downwards. The footing's
-  /// sliding and overturning checks and the seismic tie need the dead load on
-  /// the column, and a total that mixes live with dead is not it: a footing
-  /// checked on dead plus live is checked on a load that is not always there.
-  ///
-  /// Same load, same split: `deadPartKNm` in beam_loads.dart is what the frame
-  /// carries as dead, so this and the frame's dead are one number.
-  ///
-  /// Null when the source holds one reaction and no split - the workbook's
-  /// cells do. Null is "not held", and a check that needs it says so; the
-  /// sheet's total is not the dead load and is not passed off as one.
-  final double? deadKN;
   final double mxKNm;
   final double myKNm;
 
@@ -1977,7 +1963,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 1,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B51+Calc!B401',
@@ -1986,7 +1971,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 2,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
-        deadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!B101+Calc!C401',
@@ -1995,7 +1979,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 3,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B151+Calc!D401',
@@ -2004,7 +1987,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 8,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C51+Calc!B451',
@@ -2013,7 +1995,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 9,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
-        deadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!C101+Calc!C451',
@@ -2022,7 +2003,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 10,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C151+Calc!D451',
@@ -2031,7 +2011,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 15,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D51+Calc!B501',
@@ -2040,7 +2019,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 16,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
-        deadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!D101+Calc!C501',
@@ -2049,7 +2027,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 17,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D151+Calc!D501',
@@ -2058,7 +2035,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 22,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E51+Calc!B551',
@@ -2067,7 +2043,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 23,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
-        deadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!E101+Calc!C551',
@@ -2076,7 +2051,6 @@ ColumnsDesign workbookReferenceDesign([
         id: 24,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E151+Calc!D551',
@@ -2213,7 +2187,6 @@ ColumnsDesign modelColumnDesign(
     // The reaction at the base, summed over the bands the column stands in,
     // and the storeys it is summed over.
     var baseReaction = 0.0;
-    var baseDead = 0.0;
     var complete = true;
     for (final b in model.bands) {
       if (!c.standsOn(b.$1)) continue;
@@ -2256,15 +2229,6 @@ ColumnsDesign modelColumnDesign(
       }
       final bandFloors = b.$2 - b.$1 + 1;
       baseReaction += (ex[xSupport] + ey[ySupport]) * bandFloors;
-      // The dead part of the same reactions: the line's own dead load, through
-      // the same envelope, so the two components are one method and not two.
-      final exDead =
-          reactionEnvelope(xDesign.$1, deadPartKNm(model, xDesign.$2));
-      final eyDead =
-          reactionEnvelope(yDesign.$1, deadPartKNm(model, yDesign.$2));
-      if (xSupport < exDead.length && ySupport < eyDead.length) {
-        baseDead += (exDead[xSupport] + eyDead[ySupport]) * bandFloors;
-      }
       for (var f = b.$1; f <= b.$2; f++) {
         final level = f - b.$1;
         final xRow = level < xFrame.momentByStoreyKNm.length
@@ -2329,7 +2293,6 @@ ColumnsDesign modelColumnDesign(
         // times the storeys the column stands on, and the design accumulates
         // from it with the column's own floor count.
         reactionKN: baseReaction / columnFloors,
-        deadKN: baseDead / columnFloors,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xMoments,
