@@ -443,6 +443,84 @@ class PlateBridge {
     );
   }
 
+  /// The slab plan: every panel on one plan, and the schedule of them.
+  ///
+  /// The plate draws one panel, and a building is not one panel: the plan of
+  /// six panels read on site is one drawing with six marks and a table saying
+  /// what each mark is. The table is built from the rows, so a panel the design
+  /// refused is a row that is not there rather than a line drawn at a thickness
+  /// nobody chose.
+  BridgeResult slabPlanSheet({
+    required GeneralPlanInput plan,
+    required List<SlabRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (rows.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش بلاطة مصممة، فمفيش بلان'
+            : 'No panel was designed, so there is no slab plan',
+      ]);
+    }
+    final List<String> missing = <String>[
+      for (final SlabRow r in rows)
+        if (r.missing.isNotEmpty) 'Slab ${r.mark}: no ${r.missing.join(', no ')}',
+    ];
+    if (missing.isNotEmpty) return BridgeResult(refusals: missing);
+
+    final table = <List<String>>[
+      for (final SlabRow r in rows)
+        <String>[
+          r.mark,
+          '${(r.shortSpanMm / 1000).toStringAsFixed(1)}x'
+              '${(r.longSpanMm / 1000).toStringAsFixed(1)}',
+          r.thicknessMm.round().toString(),
+          _slabBars(r, 'bottom'),
+          _slabBars(r, 'top'),
+        ],
+    ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => SlabPlanPlate(
+            plan: plan,
+            rows: table,
+            scaleDenominator: d,
+          ).viewsAt(d),
+          block: TitleBlock(
+            project: '',
+            title: 'SLAB PLAN AND SCHEDULE',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'كل بلاطة في المبنى على المسقط، وكل صف في الجدول بلاطة.'
+                : 'Every panel of the building is on the plan, and every row '
+                    'of the table is one panel.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The bars of one face, as the schedule prints them: 'B1 12@150'.
+  String _slabBars(SlabRow row, String face) {
+    final List<String> out = <String>[
+      for (final SlabBarLine b in row.bars)
+        if (b.role.contains(face))
+          '${b.mark} ${b.diameterMm.round()}\u00D8${b.spacingMm.round()}',
+    ];
+    return out.isEmpty ? '-' : out.join(' + ');
+  }
+
   /// The general arrangement, from the model's own grid and members.
   BridgeResult generalPlanSheet({
     required GeneralPlanInput plan,
