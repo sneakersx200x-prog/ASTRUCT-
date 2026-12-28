@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
+import '../report/doc_l10n.dart' show docTr, docTrf;
 import 'dxf_document.dart';
 
 /// The slab's shop drawing, as a DXF a draughtsman opens.
@@ -43,6 +44,7 @@ class SlabDxf {
     String member = 'Solid slab panel',
     String revision = 'A',
     double plotScale = 10,
+    String lang = 'en',
   }) {
     final doc = DxfDocument(
       title: '$member — ${project.name}',
@@ -145,14 +147,16 @@ class SlabDxf {
         layer: title,
       )
       ..text(
-        'ECP 203-2025 · t = $t1 mm · fcu $t2 MPa · fy $t3 MPa',
+        docTrf(lang, 'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa',
+            [t1, t2, t3]),
         x: x0,
         y: y1 + 330,
         heightMm: 55,
         layer: title,
       )
       ..text(
-        'BOTTOM Ø${bar.toStringAsFixed(0)} @ ${sPos.toStringAsFixed(0)} c/c',
+        docTrf(lang, 'BOTTOM Ø{0} @ {1} c/c',
+            [bar.toStringAsFixed(0), sPos.toStringAsFixed(0)]),
         x: x0 + 20,
         y: y1 + 200,
         heightMm: 60,
@@ -160,30 +164,37 @@ class SlabDxf {
       )
       ..text(
         panel.asNeg > 0
-            ? 'TOP Ø${bar.toStringAsFixed(0)} @ ${sNeg.toStringAsFixed(0)} c/c'
-            : 'TOP: none required',
+            ? docTrf(lang, 'TOP Ø{0} @ {1} c/c',
+                [bar.toStringAsFixed(0), sNeg.toStringAsFixed(0)])
+            : docTr(lang, 'TOP: none required'),
         x: x0 + 20,
         y: y1 + 110,
         heightMm: 60,
         layer: notes,
       )
       ..text(
-        // The cover and the minimum, beside the two areas: a man who opens the
-        // file in AutoCAD and never sees the report still has to know how much
-        // concrete stands between the bar and the air, and what the code's
-        // floor is.
-        'COVER ${cover.toStringAsFixed(0)} mm · As+ ${panel.asPos.toStringAsFixed(0)} '
-        'mm2/m · As- ${panel.asNeg.toStringAsFixed(0)} mm2/m · '
-        'As min ${panel.asMinPerMetreMm2.toStringAsFixed(0)} mm2/m',
+        docTrf(
+            lang,
+            'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m',
+            [
+              cover.toStringAsFixed(0),
+              panel.asPos.toStringAsFixed(0),
+              panel.asNeg.toStringAsFixed(0),
+            ]),
         x: x0,
         y: y0 - 380,
         heightMm: 55,
         layer: notes,
       )
       ..text(
-        'DETAIL: ${length.toStringAsFixed(0)} mm of '
-        '${spanMm.toStringAsFixed(0)} mm shown · scale 1:'
-        '${plotScale.toStringAsFixed(0)} · dimensions in mm',
+        docTrf(
+            lang,
+            'DETAIL: {0} mm of {1} mm shown · scale 1:{2} · dimensions in mm',
+            [
+              length.toStringAsFixed(0),
+              spanMm.toStringAsFixed(0),
+              plotScale.toStringAsFixed(0),
+            ]),
         x: x0,
         y: y0 - 500,
         heightMm: 50,
