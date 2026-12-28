@@ -5866,6 +5866,7 @@ String arOf(String en) => _ar[en] ?? en;
 // ---------------------------------------------------------------------------
 const Map<String, String> _system = {
   'Update available': 'فيه نسخة جديدة',
+  'Update ready': 'التحديث جاهز',
   'You have {0} · New {1}': 'عندك {0} · الجديدة {1}',
   'Install': 'تثبيت',
   'Later': 'بعدين',
