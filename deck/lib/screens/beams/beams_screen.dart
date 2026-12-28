@@ -11,6 +11,8 @@ import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project_inputs.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -35,6 +37,43 @@ class BeamsScreen extends StatefulWidget {
 
 class _BeamsScreenState extends State<BeamsScreen> {
   int _selected = 0;
+
+  /// The frame's moment on each beam line, by line name, solved once for the
+  /// model on screen.
+  ///
+  /// The beams are designed on their gravity envelope, and the frame they stand
+  /// in has a moment for every one of them: 24 of 51 beams on his building
+  /// carry a different moment once a wind case is in the solve. The frame is
+  /// solved once per model and not per build, because a space frame is seconds
+  /// of work and a screen that solves it on every scroll is a screen that hangs.
+  BuildingModel? _frameFor;
+  Map<String, double> _frameMomentKNm = const <String, double>{};
+
+  Map<String, double> _frameMoments(BuildingModel model, AppState app) {
+    if (identical(_frameFor, model)) return _frameMomentKNm;
+    _frameFor = model;
+    _frameMomentKNm = const <String, double>{};
+    final double? fcu = app.project?.value<double>('slab', 'fcu');
+    if (fcu == null) return _frameMomentKNm;
+    final Frame3Envelope e = frame3Envelope(
+      model,
+      fcuMpa: fcu,
+      lateralCases: app.project == null
+          ? const <LateralCase>[]
+          : lateralCasesOf(app.project!).cases,
+    );
+    final Map<String, double> out = <String, double>{};
+    for (final BeamEnvelopeMoment b in e.beamMoments) {
+      final String body = b.label.substring(2);
+      final int at = body.lastIndexOf('@');
+      if (at <= 0) continue;
+      final String lineName = body.substring(0, at);
+      final double? prev = out[lineName];
+      if (prev == null || b.maxMomentKNm > prev) out[lineName] = b.maxMomentKNm;
+    }
+    _frameMomentKNm = out;
+    return out;
+  }
 
   /// The bars a steel area needs, from the same area the design prints: the
   /// screen reads the number, it does not keep one of its own.
@@ -84,7 +123,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final List<BeamLine> lines = model.beamLines;
     if (_selected >= lines.length) _selected = 0;
     final BeamLine line = lines[_selected];
-    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    final Map<String, double> frameMoment = _frameMoments(model, app);
+    final BeamLineDesign? design = designBeamLineWithLoads(
+      model,
+      line,
+      frameBeamMomentKNm: frameMoment[line.name],
+    );
     final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
     final String? refusal = refusalKey == null
         ? null

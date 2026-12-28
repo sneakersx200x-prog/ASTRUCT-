@@ -84,7 +84,11 @@ void main() {
       lines++;
       gravityArea += g.design.asNegMm2 + g.design.asPosMm2;
       frameArea += f.design.asNegMm2 + f.design.asPosMm2;
-      if (f.design.depthMm != g.design.depthMm) depthChanged++;
+      if (f.design.depthMm != g.design.depthMm) {
+        depthChanged++;
+        // ignore: avoid_print
+        print('depth ${line.name}: ${g.design.depthMm} -> ${f.design.depthMm} mm');
+      }
       final double gm = g.redistributedMomentKNm.abs();
       final double fm = frameMoment[line.name] ?? 0;
       if ((f.design.asNegMm2 + f.design.asPosMm2 - g.design.asNegMm2 + g.design.asPosMm2).abs() > 0.5) moved++;

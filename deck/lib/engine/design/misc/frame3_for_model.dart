@@ -453,6 +453,7 @@ class Frame3Envelope {
     required this.casesMissing,
     this.byCase = const {},
     this.axialsByCase = const {},
+    this.beamMomentsByCase = const {},
   });
 
   /// Every case on its own, before any envelope: case name to
@@ -467,6 +468,12 @@ class Frame3Envelope {
   /// The same, for the axial: case name to `columnId@storey` to that case's
   /// largest axial, kN.
   final Map<String, Map<String, double>> axialsByCase;
+
+  /// Every beam's worst end moment in each case, by member label. The column
+  /// envelope above is the node's view; a joint balances the beams against the
+  /// columns, so a storey-level check needs the beams of one case and not the
+  /// envelope over all of them.
+  final Map<String, Map<String, double>> beamMomentsByCase;
 
   final List<ColumnEnvelopeMoment> moments;
 
@@ -789,6 +796,7 @@ Frame3Envelope frame3Envelope(
   final columnAxial = <String, double>{};
   final byCase = <String, Map<String, SpaceColumnMoment>>{};
   final axialsByCase = <String, Map<String, double>>{};
+  final beamMomentsByCase = <String, Map<String, double>>{};
   final solved = <String>[];
   // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
   // every case below shares them. The matrix is the same for all of them and
@@ -814,6 +822,7 @@ Frame3Envelope frame3Envelope(
     // above is the node's view of what arrives there; a beam is sized on what
     // its own ends carry, which is this.
     final Map<String, double> caseAxials = <String, double>{};
+    final Map<String, double> caseBeams = <String, double>{};
     for (var mi = 0; mi < mf.frame.members.length; mi++) {
       final String? label = mf.frame.members[mi].label;
       if (label == null) continue;
@@ -836,6 +845,7 @@ Frame3Envelope frame3Envelope(
         f.momentZI.abs(),
         f.momentZJ.abs(),
       ].reduce((double a, double b) => a > b ? a : b);
+      caseBeams[label] = worst;
       final BeamEnvelopeMoment? prev = beamBest[label];
       if (prev == null || worst > prev.maxMomentKNm) {
         beamBest[label] = BeamEnvelopeMoment(
@@ -876,6 +886,7 @@ Frame3Envelope frame3Envelope(
     }
     byCase[entry.name] = caseMoments;
     axialsByCase[entry.name] = caseAxials;
+    beamMomentsByCase[entry.name] = caseBeams;
   }
 
   final beamMoments = beamBest.values.toList()
@@ -894,6 +905,7 @@ Frame3Envelope frame3Envelope(
     columnAxialsKN: columnAxial,
     byCase: byCase,
     axialsByCase: axialsByCase,
+    beamMomentsByCase: beamMomentsByCase,
     casesSolved: solved,
     casesMissing: {
       // A lateral family that nobody supplied is named here, so the design
