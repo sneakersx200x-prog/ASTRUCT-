@@ -635,14 +635,29 @@ class LayoutEngine {
                 .where((v) => (v.scaleDenominator - d).abs() <= 1e-9)
                 .toList()
             : viewsAt(d).where((v) => pending.any((p) => p.label == v.label));
+        // A group goes on the sheet whole or not at all: half a footing - its
+        // section on this sheet and its plan on the next - is the one thing a
+        // reader cannot follow.
+        final units = <List<PlateView>>[];
         for (final v in atScale) {
-          if (v.smallestTextMm.isFinite &&
-              v.smallestTextMm / d < minTextMm - 1e-6) {
+          if (units.isNotEmpty &&
+              v.groupKey != null &&
+              units.last.first.groupKey == v.groupKey) {
+            units.last.add(v);
+          } else {
+            units.add(<PlateView>[v]);
+          }
+        }
+        for (final unit in units) {
+          if (unit.any((v) =>
+              v.smallestTextMm.isFinite &&
+              v.smallestTextMm / d < minTextMm - 1e-6)) {
             continue;
           }
-          if (_tryPlace(<PlateView>[...group, v], area, d, paper, block, notes) !=
+          if (_tryPlace(<PlateView>[...group, ...unit], area, d, paper, block,
+                  notes) !=
               null) {
-            group.add(v);
+            group.addAll(unit);
           }
         }
         if (group.length > bestGroup.length) {
@@ -754,36 +769,30 @@ class LayoutEngine {
     List<String> notes,
   ) {
     final placed = <PlacedView>[];
-    // Columns, filled downwards before the next one starts. A shelf that only
-    // ever runs left to right leaves the space under a short drawing empty: a
-    // 2 m pad's plan is 140 mm tall and its section 60, so the row is as tall
-    // as the plan and the section beside it leaves 80 mm of air, twice over,
-    // on a sheet that reads as 16 per cent used. A column takes the plan and
-    // then its own section under it, which is also the order a reader wants
-    // them in: the pair is one footing, not two drawings.
-    //
-    // The column is the unit, and a group is the column: views that belong
-    // together carry the same group key and are laid out as one, so a pair is
-    // never split across two columns or two sheets.
-    final List<List<PlateView>> columns = <List<PlateView>>[];
+    // Groups, not a shelf. Views that belong together - a footing's plan and
+    // the section cut through it - carry the same group key and are laid out
+    // side by side as one unit, and the units flow left to right and wrap to a
+    // new row underneath. A plain shelf put the section of one footing beside
+    // the plan of the next and left the space under both empty; a column of
+    // plan-over-section wastes the sheet's height. The unit is the element, and
+    // the element is what a reader is looking for.
+    final List<List<PlateView>> groups = <List<PlateView>>[];
     for (final PlateView v in views) {
-      if (columns.isNotEmpty &&
+      if (groups.isNotEmpty &&
           v.groupKey != null &&
-          columns.last.first.groupKey == v.groupKey) {
-        columns.last.add(v);
+          groups.last.first.groupKey == v.groupKey) {
+        groups.last.add(v);
       } else {
-        columns.add(<PlateView>[v]);
+        groups.add(<PlateView>[v]);
       }
     }
-    var colX = area.minX;
+    var rowX = area.minX;
     var rowTop = area.maxY;
-    var rowBottom = area.maxY;
-    var cursorY = area.maxY;
-    var prevColW = 0.0;
-    for (final List<PlateView> column in columns) {
-      var colW = 0.0;
-      var colH = 0.0;
-      for (final PlateView v in column) {
+    var rowHeight = 0.0;
+    for (final List<PlateView> group in groups) {
+      var groupW = 0.0;
+      var groupH = 0.0;
+      for (final PlateView v in group) {
         if (v.smallestTextMm.isFinite &&
             v.smallestTextMm / d < minTextMm - 1e-6) {
           return null;
@@ -791,29 +800,23 @@ class LayoutEngine {
         final w = v.extentW / d;
         final totalH = v.extentH / d + titleGapMm + titleHeightMm;
         if (w > area.w + 1e-9 || totalH > area.h + 1e-9) return null;
-        if (w > colW) colW = w;
-        colH += totalH + (colH == 0 ? 0 : gutterMm);
+        groupW += w + (groupW == 0 ? 0 : gutterMm);
+        if (totalH > groupH) groupH = totalH;
       }
-      if (colW > area.w + 1e-9) return null;
-      if (prevColW > 0) {
-        final double nextX = colX + prevColW + gutterMm;
-        if (nextX + colW > area.maxX + 1e-9) {
-          // a new row of columns, below the deepest column of the row above
-          rowTop = rowBottom - gutterMm;
-          colX = area.minX;
-        } else {
-          colX = nextX;
-        }
+      if (groupW > area.w + 1e-9) return null;
+      if (rowX + groupW > area.maxX + 1e-9) {
+        rowTop -= rowHeight + gutterMm;
+        rowX = area.minX;
+        rowHeight = 0;
       }
-      cursorY = rowTop;
-      if (cursorY - colH < area.minY - 1e-9) return null;
-      for (final PlateView v in column) {
+      if (rowTop - groupH < area.minY - 1e-9) return null;
+      var x = rowX;
+      for (final PlateView v in group) {
         final w = v.extentW / d;
         final h = v.extentH / d;
-        final totalH = h + titleGapMm + titleHeightMm;
-        final box = BBox(colX, cursorY - h, colX + w, cursorY);
-        final titleBox = BBox(colX, cursorY - h - titleGapMm - titleHeightMm,
-            colX + w, cursorY - h - titleGapMm);
+        final box = BBox(x, rowTop - h, x + w, rowTop);
+        final titleBox = BBox(x, rowTop - h - titleGapMm - titleHeightMm,
+            x + w, rowTop - h - titleGapMm);
         placed.add(
           PlacedView(
             view: v,
@@ -827,10 +830,10 @@ class LayoutEngine {
             titleBox: titleBox,
           ),
         );
-        cursorY -= totalH + gutterMm;
+        x += w + gutterMm;
       }
-      if (cursorY + gutterMm < rowBottom) rowBottom = cursorY + gutterMm;
-      prevColW = colW;
+      rowX += groupW + gutterMm;
+      if (groupH > rowHeight) rowHeight = groupH;
     }
 
     // The title block may not be covered by a view.
