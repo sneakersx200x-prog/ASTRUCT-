@@ -90,9 +90,9 @@ class ScreenEntry {
 const List<ScreenEntry> kScreens = <ScreenEntry>[
   // The old tree, in its own order.
   ScreenEntry('projects', 'Projects'),
-  ScreenEntry('inputs', 'Inputs', computes: true),
-  ScreenEntry('slab', 'Slabs', computes: true),
-  ScreenEntry('slabs', 'Panel table', computes: true),
+  ScreenEntry('inputs', 'Inputs', readsOpenProject: true, computes: true),
+  ScreenEntry('slab', 'Slabs', readsOpenProject: true, computes: true),
+  ScreenEntry('slabs', 'Panel table', readsOpenProject: true, computes: true),
   ScreenEntry('beams', 'Beams', readsOpenProject: true, computes: true),
   ScreenEntry('beam_line', 'Beam line'),
   ScreenEntry('column', 'Columns', readsOpenProject: true, computes: true),
