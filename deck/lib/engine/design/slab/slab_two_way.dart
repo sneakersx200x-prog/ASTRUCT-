@@ -554,7 +554,8 @@ TwoWayDesign? designTwoWaySolid({
   final bMinusLong = _coefficient(caseNumber, ratio, 4);
   final bPlusLong = _coefficient(caseNumber, ratio, 5);
   final mPosShortTable = 1.25 * bPlusShort * wuKnm2 * s * s;
-  // بند ٨ ص.٦-٦: the workbook's 0.75 on the support moments is a reduction, and
+  // 6-2-1-2-3 item 8, printed p.6-6 (PDF 197, footer +191) - بند ٨ ص.٦-٦:
+  // the workbook's 0.75 on the support moments is a reduction, and
   // a reduction needs the clause's two conditions - a live load over twice the
   // dead, and a slab cast monolithically with its beams. Before this the 0.75
   // was applied to every panel, which is less top steel than the section is

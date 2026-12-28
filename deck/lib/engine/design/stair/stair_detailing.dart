@@ -2420,6 +2420,11 @@ class StairDetailer {
     // above what the page prints - a floor that disagrees with the clause is
     // still a floor that disagrees with it. It is four now.
     //
+    // This is a reduction, and it is written down as one: the floor was five
+    // bars a metre and it is four, so distribution steel under a 134 mm waist
+    // falls by a fifth. Anyone reading this later should know which way the
+    // number moved and why, not find a four with no history.
+    //
     // The code's own minimum for the section is the percentage item 1 prints at
     // this f_cu and f_y, on t_av, and it passes four bars once t_av is over
     // 134 mm at f_cu = 30. Both are printed and the greater is used. The
