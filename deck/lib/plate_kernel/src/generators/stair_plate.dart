@@ -45,8 +45,11 @@ class FlightGeometry {
   double get riseMm => risers * riserMm;
   double get slopeDeg => radToDeg(math.atan2(riserMm, goingMm));
 
-  /// The nosing line: from the bottom nosing to the top nosing.
-  Pt get start => Pt(0, 0);
+  /// The nosing line: through the nosings, from the first one a riser above the
+  /// floor to the last one at the landing level. Its slope is the going's, which
+  /// is the angle a stair is described by - not rise over run, which is steeper
+  /// by one riser over the same run.
+  Pt get start => Pt(0, riserMm);
   Pt get end => Pt(runMm, riseMm);
 
   /// The unit vector up the slope, and the unit normal above it.
@@ -344,8 +347,8 @@ class StairPlate {
     final small = _model(smallMm);
     final landing = detail.landingMm;
 
-    final axis0 = Pt(0, 0);
-    final axis1 = Pt(f.runMm, f.riseMm);
+    final axis0 = f.start;
+    final axis1 = f.end;
     final u = axis0.unitTo(axis1);
     final n = u.perpCcw;
     final thickness = f.thicknessMm;
@@ -353,7 +356,7 @@ class StairPlate {
     // The concrete: the steps on top, the soffit under them. The soffit is the
     // nosing line offset perpendicular by the waist, so the thickness measured
     // normal to the slope is the same at both ends and in the middle.
-    final steps = <Pt>[axis0];
+    final steps = <Pt>[const Pt(0, 0)];
     for (var i = 0; i < f.goings; i++) {
       final x = i * f.goingMm;
       final y = i * f.riserMm;
@@ -377,13 +380,23 @@ class StairPlate {
       pattern: HatchPattern.concrete45,
       spacingMm: 1.2,
     ));
+    // The waist on its own as well: the band between the nosing line and the
+    // soffit is the member, and a section that leaves it white reads as two
+    // elements rather than one.
+    ents.add(HatchE(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.hatch,
+      boundary: <Pt>[axis0, axis1, soffitTop, soffitBottom],
+      pattern: HatchPattern.concrete45,
+      spacingMm: 1.2,
+    ));
 
     // The landings, at the foot and at the head of the flight.
     final footLanding = <Pt>[
       Pt(-landing, 0),
       Pt(0, 0),
       soffitBottom,
-      Pt(-landing, -thickness),
+      Pt(-landing, soffitBottom.y),
     ];
     ents.add(Poly(
       id: Ids.next('secA'),
@@ -394,7 +407,7 @@ class StairPlate {
     final headLanding = <Pt>[
       axis1,
       Pt(f.runMm + landing, f.riseMm),
-      Pt(f.runMm + landing, f.riseMm - thickness),
+      Pt(f.runMm + landing, soffitTop.y),
       soffitTop,
     ];
     ents.add(Poly(
@@ -415,8 +428,8 @@ class StairPlate {
       layer: LayerCatalog.dims,
       dimKind: DimKind.angular,
       p1: axis1,
-      p2: Pt(f.runMm, 0),
-      offsetMm: small * 16,
+      p2: Pt(f.runMm, f.riserMm),
+      offsetMm: small * 26,
       decimals: 2,
       arrowMm: _model(2.5),
       dimLinePoint: axis0,
@@ -425,7 +438,7 @@ class StairPlate {
       id: Ids.next('secA'),
       layer: LayerCatalog.dims,
       dimKind: DimKind.aligned,
-      p1: axis0,
+      p1: const Pt(0, 0),
       p2: Pt(f.runMm, 0),
       offsetMm: -small * 4,
       decimals: 0,
@@ -647,9 +660,14 @@ class StairPlate {
     final marks = detail.marks;
     final width = colW.fold<double>(0, (a, b) => a + b);
 
-    // The grid.
-    for (var i = 0; i <= marks.length + 1; i++) {
-      final y = -i * rowH;
+    // The grid, from the rows that are actually there: the header, one row per
+    // mark, and a border on all four sides. A frame counted from a constant
+    // leaves the last row outside it.
+    final rows = marks.length + 1;
+    final top = rowH;
+    final bottom = -marks.length * rowH;
+    for (var i = 0; i <= rows; i++) {
+      final y = top - i * rowH;
       ents.add(Seg(
         id: Ids.next('sched'),
         layer: LayerCatalog.outline,
@@ -662,8 +680,8 @@ class StairPlate {
       ents.add(Seg(
         id: Ids.next('sched'),
         layer: LayerCatalog.outline,
-        a: Pt(x, rowH),
-        b: Pt(x, -marks.length * rowH),
+        a: Pt(x, top),
+        b: Pt(x, bottom),
       ));
       if (c < colW.length) x += colW[c];
     }
