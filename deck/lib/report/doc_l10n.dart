@@ -1521,6 +1521,19 @@ const Map<String, String> docAr = {
   'the report does not read the {0} from the project yet':
       'التقرير مش بيقرا {0} من المشروع لسه',
   "Outside the app's scope": 'عناصر برّه نطاق التطبيق',
+  'Structural plan': 'المسقط الإنشائي',
+  'The building the numbers are for': 'المبنى اللي الأرقام بتاعته',
+  'Bays': 'البحور',
+  'Overall': 'الأبعاد الكلية',
+  'Panels': 'البانلات',
+  'Floors': 'الطبقات',
+  'Columns per floor': 'أعمدة الدور',
+  'Largest column': 'أكبر عمود',
+  'Slab thickness': 'سماكة البلاطة',
+  'ECP 203-2025 · the plan the design is read against, from the model the project holds':
+      'الكود المصري 203-2025 · المسقط اللي التصميم بيتقرأ عليه، من الموديل اللي المشروع شايله',
+  'Every figure on this page is read from the model the plan is drawn from: the picture and the numbers cannot be about two buildings. The picture is fitted to the sheet and carries no scale - the DXF set is the drawing to measure off.':
+      'كل رقم على الصفحة دي مقروء من الموديل اللي الرسمة متصممة منه: الصورة والأرقام مش ممكن يكونوا عن مبنيين. والصورة متظبطة على مقاس الورقة ومفيها مقياس — الرسومات الـDXF هي اللي تتقاس.',
   'Not designed by this app': 'مش متصممة في التطبيق ده',
   'Coupling beams between walls': 'كمرات الربط بين الحوائط',
   'The model designs one wall at a time and holds no beam between two walls, so the coupling beam is designed by hand to this clause: two crossing sets of diagonal bars, or the section designed to 6-8-3-1 where the clear span over the thickness is between 2 and 4.':

@@ -2,10 +2,13 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../engine/design/model/building_model.dart';
+import '../engine/design/model/model_from_project.dart';
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
+import 'plan_page.dart';
 import 'readiness.dart';
 import 'report_inputs.dart';
 import 'scope_page.dart';
@@ -48,6 +51,13 @@ class ReportSet {
   }) async {
     final ReportInputs read = inputs ?? ReportInputs.of(project);
     final List<SetMember> members = <SetMember>[];
+    // The plan is read from the model, and drawn before the members are built:
+    // a member's pages are made synchronously, so a picture that has to be
+    // rendered first is rendered here and handed in.
+    final BuildingModel? model = modelFor3D(project);
+    final Uint8List? plan = model == null || model.panels.isEmpty
+        ? null
+        : await PlanPage.png(model);
     if (read.slab != null && read.panel != null) {
       members.add(
         SetMember(
@@ -76,6 +86,28 @@ class ReportSet {
           absent: true,
           reason: e.value,
           pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+        ),
+      );
+    }
+    if (plan != null && model != null) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Structural plan'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            PlanPage.page(
+              f: fonts,
+              lang: lang,
+              project: project,
+              model: model,
+              drawing: plan,
+              member: 'Structural plan',
+              revision: revision,
+              date: date ?? DateTime.now(),
+              sheetNumber: firstPage,
+              sheetCount: sheetCount,
+            ),
+          ],
         ),
       );
     }
