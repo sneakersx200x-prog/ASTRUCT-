@@ -16,7 +16,43 @@ import 'package:astruct/shell/routes.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+int _count(Map<ScreenState, List<String>> byState, ScreenState s) {
+  final List<String>? bucket = byState[s];
+  return bucket == null ? 0 : bucket.length;
+}
+
 void main() {
+  test('the counter\'s four numbers, read off the list the card prints', () {
+    // The card's fraction is the list's own count, so the four numbers are read
+    // here from the same list, in the run, and printed into the CI log. A number
+    // in a note is a number nobody can check; this one comes back with the ids
+    // behind it, and a screen that changes state moves it.
+    final Map<ScreenState, List<String>> byState = <ScreenState, List<String>>{};
+    for (final ScreenState s in ScreenState.values) {
+      byState[s] = <String>[];
+    }
+    for (final ScreenEntry e in kScreens) {
+      final List<String>? bucket = byState[e.state];
+      expect(bucket, isNotNull, reason: '${e.id} has a state with no bucket');
+      if (bucket == null) {
+        continue;
+      }
+      bucket.add(e.id);
+    }
+    final int total = byState.values.fold<int>(0, (int a, List<String> b) => a + b.length);
+    expect(total, kScreens.length,
+        reason: 'a screen is in two states or in none, so the fraction is wrong');
+    debugPrint('counter: ${_count(byState, ScreenState.connected)} connected / '
+        '${_count(byState, ScreenState.opensWithoutProject)} opens without a project / '
+        '${_count(byState, ScreenState.noEngine)} no engine / '
+        '${_count(byState, ScreenState.notInThisBuild)} not in this build / '
+        '${kScreens.length} total');
+    for (final ScreenState s in ScreenState.values) {
+      final List<String>? ids = byState[s];
+      debugPrint('  ${s.name}: ${ids == null ? '' : ids.join(', ')}');
+    }
+  });
+
   test('every id the shell opens is in the counter, and opens something', () {
     final Set<String> counted = kScreens.map((ScreenEntry e) => e.id).toSet();
     final List<String> bad = <String>[];
