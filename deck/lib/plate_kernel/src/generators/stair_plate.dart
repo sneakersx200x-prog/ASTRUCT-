@@ -84,7 +84,7 @@ class StairPlate {
   /// The smallest word the plate prints. Two millimetres is under the rule:
   /// raising it to 2.5 moves the slope label onto a dimension line at 1:20,
   /// which is the fault to fix before the floor can rise.
-  static const double smallMm = 2.0;
+  static const double smallMm = 2.5;
   static const double titleMm = 3.5;
 
   double get _w => input.flightWidthM * 1000;
@@ -691,7 +691,7 @@ class StairPlate {
         layer: LayerCatalog.title,
         text: headers[c],
         at: Pt(cx + _model(1), -rowH * 0.65),
-        heightMm: _model(2.0),
+        heightMm: _model(2.5),
       ));
       cx += colW[c];
     }
@@ -716,7 +716,7 @@ class StairPlate {
           layer: LayerCatalog.text,
           text: cells[c],
           at: Pt(x2 + _model(1), y),
-          heightMm: _model(2.0),
+          heightMm: _model(2.5),
         ));
         x2 += colW[c];
       }
@@ -726,7 +726,7 @@ class StairPlate {
       layer: LayerCatalog.title,
       text: 'BAR SCHEDULE - STAIR $mark',
       at: Pt(0, rowH * 0.8),
-      heightMm: _model(2.0),
+      heightMm: _model(2.5),
     ));
 
     return PlateView(

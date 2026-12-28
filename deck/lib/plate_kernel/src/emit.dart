@@ -364,7 +364,20 @@ class Emitter {
     // the gap has to clear the text's own half height.
     final gap = isAngular ? 1.6 : (angle.abs() > 45 ? 2.4 : 2.0);
     final side = d.labelOutside ? -90.0 : 90.0;
-    final off = isAngular ? Pt(mid.x, mid.y + gap) : Pt.polar(mid, angle + side, gap);
+    // An angle is read outside its own arc: set the number past the arc on the
+    // side away from the vertex, so it clears the lines the corner is made of
+    // whatever scale the view is drawn at.
+    final Pt off;
+    if (isAngular) {
+      final c = map.toPaper(d.dimLinePoint ?? d.p1);
+      final r = c.dist(dl[0]);
+      // Straight up from the arc's top, in paper millimetres: the one
+      // direction a slope label can take that is clear of the flight and of
+      // the dimension lines that run along it, at any scale.
+      off = Pt(mid.x, c.y + r + gap);
+    } else {
+      off = Pt.polar(mid, angle + side, gap);
+    }
     out.add(Prim.text(
       layer: layer,
       text: isAngular ? '${d.label} SLOPE' : d.label,

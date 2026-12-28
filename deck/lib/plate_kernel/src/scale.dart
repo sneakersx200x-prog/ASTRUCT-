@@ -14,7 +14,6 @@ class SheetScale {
   static const List<double> denominators = <double>[
     5,
     10,
-    15,
     20,
     25,
     50,
