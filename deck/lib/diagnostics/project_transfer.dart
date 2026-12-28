@@ -214,24 +214,25 @@ class ProjectTransferState extends State<ProjectTransfer> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _busy ? null : _exportAll,
-                child: Text(uiText('Export all projects', ar: ar),
-                    style: ts(context, size: 12.5)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _busy ? null : _import,
-                child: Text(uiText('Import projects', ar: ar),
-                    style: ts(context, size: 12.5)),
-              ),
-            ),
-          ],
+        // One under the other, each the width of the sheet: side by side they
+        // broke the two labels into three lines each on a phone, and a button
+        // that reads "صدّر / كل ال / مشاريع" is a button nobody reads.
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: _busy ? null : _exportAll,
+            child: Text(uiText('Export all projects', ar: ar),
+                style: ts(context, size: 12.5)),
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: _busy ? null : _import,
+            child: Text(uiText('Import projects', ar: ar),
+                style: ts(context, size: 12.5)),
+          ),
         ),
         if (_message.isNotEmpty) ...<Widget>[
           const SizedBox(height: 8),

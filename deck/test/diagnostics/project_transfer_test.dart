@@ -7,6 +7,7 @@ import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The two buttons that decide whether his work survives a lost key.
@@ -81,6 +82,38 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+
+  testWidgets('the labels fit inside their buttons on a phone',
+      (WidgetTester tester) async {
+    // A button whose text is cut in three lines, or split inside a word, is a
+    // button nobody reads. The check is on the box the text occupies, not on
+    // the text existing: "found it on screen" was true of the broken one too.
+    tester.view.physicalSize = const Size(1080, 2340); // 360 x 780 at 3x
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+
+    for (final String label in <String>['صدّر كل المشاريع', 'استورد مشاريع']) {
+      final Finder text = find.text(label);
+      expect(text, findsOneWidget);
+      final Size textSize = tester.getSize(text);
+      final Size buttonSize = tester.getSize(
+        find.ancestor(of: text, matching: find.byType(OutlinedButton)),
+      );
+      expect(textSize.width, lessThanOrEqualTo(buttonSize.width),
+          reason: '"$label" is wider than its button');
+      expect(textSize.height, lessThan(buttonSize.height),
+          reason: '"$label" is taller than its button');
+      // One line: a wrapped label on a phone is the failure this test exists for.
+      final RenderParagraph paragraph =
+          tester.renderObject<RenderParagraph>(text);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(textSize.height, lessThan(24),
+          reason: '"$label" took more than one line');
+    }
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('every project leaves in one file, named with the day',
       (WidgetTester tester) async {

@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:astruct/diagnostics/project_transfer.dart';
-import 'package:astruct/diagnostics/version_sheet.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_export.dart';
 import 'package:astruct/state/app_state.dart';
@@ -11,7 +10,6 @@ import 'package:astruct/state/export_file.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
-import 'package:astruct/update/check_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -180,21 +178,4 @@ void main() {
     await shoot(tester, '/downloads/project_import_confirm_ar.png');
   });
 
-  testWidgets('the sheet, with the two buttons in it',
-      (WidgetTester tester) async {
-    await store.writeAsIs(_p('a', 'عمارة النيل'));
-    await open(
-      tester,
-      SizedBox(
-        height: 520,
-        child: VersionSheet(
-          lastCheck: () async => LastCheck(
-            at: DateTime(2026, 12, 28, 11, 5),
-            ok: true,
-          ),
-        ),
-      ),
-    );
-    await shoot(tester, '/downloads/version_sheet_transfer_ar.png');
-  });
 }

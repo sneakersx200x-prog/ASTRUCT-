@@ -7,7 +7,6 @@ import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../update/check_log.dart';
 import 'last_check_line.dart';
-import 'project_transfer.dart';
 import 'self_test_button.dart';
 
 /// The build on the phone, and the way into the diagnostics, until Settings
@@ -83,8 +82,6 @@ class VersionSheet extends StatelessWidget {
                 LastCheckLine(read: lastCheck ?? CheckLog.read),
                 const SizedBox(height: 14),
                 const DiagnosticsSelfTestButton(),
-                const SizedBox(height: 10),
-                const ProjectTransfer(),
                 const SizedBox(height: 14),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
