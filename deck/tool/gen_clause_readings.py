@@ -71,6 +71,7 @@ them as if it did. Chapter by chapter, each settled by the page named:
 | chapter | count | addresses | pages read |
 |---|---|---|---|
 | chapter 2 | 5 | 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 | ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤) |
+| chapter 3 | 4 | 3-2-1-1-3 · 3-3-4-3-ب · 3-5-3 · 3-5-3-10 | ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب (PDF ٩–١٠، صفحة ج و د) |
 
 Ten more addresses of chapter 2 were read and are not in the print either, and
 they are deliberately NOT on this list and not in this count: 2-1-1-1, 2-1-2,
@@ -80,6 +81,21 @@ inside 6-2-1-1-1 - or there is no hit at all, so the app never cites them as its
 own. They are named in partial-matches-ch2.tsv with the longer address each was
 found inside, because a defect count that holds addresses nobody cites is the
 same mistake as the shape-based 74.
+
+Chapter 3 is six pages. Its footers read ٣-١ to ٣-٦ (PDF ٧٥ to ٨٠), PDF ٧٤ is
+chapter 2's last page and PDF ٨١ is chapter 4's title page, so the chapter was
+read whole and the four addresses above were looked for in all of it. The
+chapter's own index ends at 3-3 «الأفعال الداخلية» ص.٣-٦: there is no 3-4 and no
+3-5, and 3-3 carries the lettered items أ shrinkage, ب temperature and ج creep
+with no numbered children, so 3-3-4-3-ب has no parent to hang from. One address
+is NOT in this table and not in the count: 3-2-2-6 is printed, as the print's
+reversed form of clause 6-2-2-3 (see ribbed_slab.dart:203). It is a
+printed-other state, not a missing clause.
+
+An earlier note in tool/citations.txt said the chapter-3 index runs to 3-4 and
+3-5-2. It does not. That note rested on a 300 dpi read of PDF ١١–١٢, which are
+chapter 4's contents pages; the chapter-3 entries are on PDF ٩–١٠ and end at
+3-3. A number read below 600 dpi is a «؟», not a page number.
 
 Of the five, three had been called clauses by shape (2-4-4-3-2-1, -2 and -4) and
 two came out of the «unknown» bucket (-3 and -5).

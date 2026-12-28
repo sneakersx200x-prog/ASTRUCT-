@@ -12,7 +12,7 @@
 //   item أ on 4-57.
 //
 // γ_s = 1.15 and γ_c = 1.50 are the printed values, read on p.3-5 (PDF 79),
-// clause 3-2-1-2-3 «معامل خفض المقاومة γ», Eq [3-15-a] for γ_c and Eq [3-15-b]
+// clause 3-2-1-2 «معامل خفض المقاومة γ», Eq [3-15-a] for γ_c and Eq [3-15-b]
 // for γ_s. The clause names «التماسك» - bond - in its list of the effects the
 // two factors apply to, which is what puts them on L_d. They used to be marked
 // unconfirmed here; the page has now been read, and with γ_c = 1.50 Eq [4-66]
@@ -79,7 +79,7 @@ double alphaFor(BarEnd end, {required bool tension}) => switch (end) {
 double etaFor(BarPosition position, {required bool tension}) =>
     tension && position == BarPosition.belowThreeHundredMm ? 1.30 : 1.00;
 
-/// γ_s. Read from the print: clause 3-2-1-2-3 «معامل خفض المقاومة γ» on
+/// γ_s. Read from the print: clause 3-2-1-2 «معامل خفض المقاومة γ» on
 /// printed p.3-5 (PDF 79), Eq [3-15-b], γ_s = 1.15.
 ///
 /// The clause names the effects these factors are taken for - axial and

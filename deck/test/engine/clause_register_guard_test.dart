@@ -50,7 +50,25 @@ void main() {
     return out;
   }
 
-  Set<String> register() {
+  /// The addresses the state file carries, whatever their state.
+///
+/// One row per address, six tab-separated columns:
+/// address, state, page, printed, pages_read, note. Lines starting with # are
+/// comments and a blank line is a separator, not a row.
+Set<String> stateAddresses() {
+  final f = File('docs/references/clause-state.tsv');
+  if (!f.existsSync()) return <String>{};
+  final out = <String>{};
+  for (final line in f.readAsLinesSync()) {
+    if (line.startsWith('#') || line.trim().isEmpty) continue;
+    final c = line.split('\t');
+    if (c.isEmpty || c.first.trim().isEmpty) continue;
+    out.add(c.first.trim());
+  }
+  return out;
+}
+
+Set<String> register() {
     return kPendingClauses.map((e) => e.split('|').first.trim()).toSet();
   }
 
@@ -106,7 +124,19 @@ void main() {
   }
 
   test('every clause the code cites is registered, read, or on the drift list', () {
-    final known = {...register(), ...readClauses(), ...kCitedNotRegistered};
+    // A recorded verdict is as good as a register row for this test: an address
+    // the print does not carry, or carries under another number, has an answer
+    // and is not drift. The drift list is what is left: cited, no row, no
+    // verdict. Adding these three sets is what let the state file replace the
+    // three overlapping lists without the guard going red on its own history.
+    final known = <String>{
+      ...register(),
+      ...readClauses(),
+      ...kCitedNotRegistered,
+      ...kCitedNotPrinted,
+      ...kPrintedOther,
+      ...stateAddresses(),
+    };
     final unknown = cited().difference(known).toList()..sort();
     expect(unknown, isEmpty,
         reason: 'a clause address is cited in lib and is neither in the register '
@@ -253,7 +283,7 @@ void main() {
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real, the same
 /// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 5;
+const int kCitedNotPrintedSize = 9;
 
 const List<String> kCitedNotPrinted = <String>[
   // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
@@ -262,13 +292,19 @@ const List<String> kCitedNotPrinted = <String>[
   '2-4-4-3-2-3',
   '2-4-4-3-2-4',
   '2-4-4-3-2-5',
+  // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
+  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.٣-٦.
+  '3-2-1-1-3',
+  '3-3-4-3-ب',
+  '3-5-3',
+  '3-5-3-10',
 ];
 
 /// Cited in `lib` on 28 Dec 2026, in neither the register nor the page reads.
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 149;
+const int kDriftSize = 147;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -293,8 +329,6 @@ const List<String> kCitedNotRegistered = <String>[
   '٦-٧-٢-٤',
   '٦-٨-٢-٢-٣',
   '٦-٨-٢-٣-٢',
-  '3-2-1',
-  '3-2-1-1',
   '3-2-4',
   '3-4-1',
   '4-2-1-2-1',
