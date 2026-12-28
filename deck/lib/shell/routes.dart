@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/beams/beams_screen.dart';
 import '../screens/column/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
@@ -8,9 +9,11 @@ import '../screens/inputs_screen.dart';
 import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
+import '../screens/project_data/project_data_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
+import '../screens/walls_clause_guide_screen.dart';
 import '../splash/splash_screen.dart';
 
 /// Which nav id opens which screen, in one place.
@@ -30,6 +33,12 @@ bool navIdRouted(String navId) => screenFor(navId) != null;
 
 Widget? screenFor(String navId) => switch (navId) {
   'dashboard' => const DashboardScreen(),
+  // The project's shared numbers: the page the branch added, opened by the
+  // 'project' row the nav now carries.
+  'project' => const ProjectDataScreen(),
+  // The beams page: written and routed, so the 'beams' row opens a page
+  // instead of the placeholder it used to open.
+  'beams' => const BeamsScreen(),
   'projects' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
@@ -46,6 +55,8 @@ Widget? screenFor(String navId) => switch (navId) {
   // sidebar calls it 'columns'. Both open it, because a reader arriving from
   // either one is asking the same question.
   'column' || 'columns' => const ColumnsScreen(),
+  // The guide the wall design stands on: the page nobody could open.
+  'walls_guide' => const WallsClauseGuideScreen(),
   // The cold-start gate is a screen like any other, and the counter lists it as
   // one: an id that opens it keeps the counter's answer true instead of
   // teaching the test an exception.

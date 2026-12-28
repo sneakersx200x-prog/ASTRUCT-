@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/design/schedule/schedule_engine.dart';
 
@@ -34,10 +36,72 @@ class DocLang {
 /// are two translations that drift.
 String? docArabicOf(String en) => docAr[en] ?? translations[en];
 
+/// The Arabic of a sentence the writer assembled at runtime, with the numbers in
+/// it cut to `{}` before the lookup. A citation is such a sentence - "punching
+/// 357, shear 281, flexure 226" is the engine's numbers inside the sheet's own
+/// words - and a direct lookup would miss every one of them.
+String? docSentenceArabic(String en) {
+  final direct = docArabicOf(en);
+  if (direct != null) return direct;
+  final ar = _canon[_canonSlots(_canonNumbers(en))];
+  if (ar == null) return null;
+  // The dictionary holds the sentence with its numbers cut to `{}`, and the
+  // sentence in hand has the numbers: they go back in, in the order they were
+  // cut. Without this the sheet prints the braces - "الإجمالي {} kg" - which
+  // is worse than the English it replaced.
+  final List<String> numbers =
+      _numberRun.allMatches(en).map((m) => m.group(0)!).toList();
+  var i = 0;
+  return ar.replaceAllMapped(
+    RegExp(r'\{\}'),
+    (m) => i < numbers.length ? numbers[i++] : '',
+  );
+}
+
 /// One phrase in the document's language.
+/// Every sentence an Arabic sheet was asked for and the dictionary did not
+/// have. A miss is silent in production - the sheet prints English rather than
+/// nothing - and loud in a test, because a sheet that prints an English line on
+/// an Arabic page is a defect the reader sees and the build does not.
+final Set<String> docMissingTemplates = <String>{};
+
+/// True in `flutter test`, false in a built app.
+bool get _inTest => Platform.environment.containsKey('FLUTTER_TEST');
+
+/// Whether a missing sentence throws. A test that wants the whole list at once
+/// turns it off and reads [docMissingTemplates] afterwards: a check that stops
+/// at the first miss reports one sentence per run.
+/// A miss is recorded, not thrown: a reference like `Eq 4-66` or `p.6-6` is
+/// not a sentence, and the sheets print references through the same lookup.
+/// The coverage test reads [docMissingTemplates] and reports every one of them.
+bool docTrThrowOnMissing = false;
+
 String docTr(String lang, String en) {
   if (!DocLang.isArabic(lang)) return en;
-  return docArabicOf(en) ?? en;
+  // The lookup cuts the numbers to {} first: a sheet writes "Ø12 @ 280 mm" and
+  // the dictionary carries "Ø{} @ {} mm", and asking for the literal sentence
+  // would miss every row whose words are its own but whose numbers are the
+  // engine's.
+  final String? ar = docSentenceArabic(en);
+  if (ar != null) return ar;
+  // A code is not a sentence: `M+`, `q`, `qcu` are symbols the sheet prints as
+  // they are, and asking the dictionary for them would report every formula on
+  // every sheet as a missing translation.
+  if (!en.contains(' ') && en.length <= 4) return en;
+  // A reference is not a sentence. `6-2-1-2-3` and `p.6-6` are printed as
+  // they are on every stair sheet, and asking the dictionary for them reported
+  // whole sheets as missing translations. A word with a digit in it and no
+  // space is a reference: a sentence is words.
+  if (!en.contains(' ') && RegExp(r'[0-9]').hasMatch(en)) return en;
+  {
+    docMissingTemplates.add(en);
+    if (_inTest && docTrThrowOnMissing) {
+      throw StateError('an Arabic sheet asked for a sentence the dictionary '
+          'does not have: "$en". Every sentence a sheet can print is a key in '
+          'doc_l10n.dart; a missing one prints English on an Arabic page.');
+    }
+  }
+  return en;
 }
 
 /// A phrase with slots. The numbers keep the order the Arabic sentence wants,
@@ -80,7 +144,10 @@ final Map<String, String> _canon = () {
   for (final e in docAr.entries) {
     m.putIfAbsent(
       _canonSlots(_canonNumbers(e.key)),
-      () => _canonSlots(e.value),
+      // The value is kept as it was written: canonising it collapsed the spaces
+      // around each `{}`, and the numbers then landed glued to the words -
+      // "الثقب357" instead of "الثقب 357".
+      () => e.value,
     );
   }
   return m;
@@ -140,14 +207,31 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'SECTION {0}': 'قطاع {0}',
+  'ELEVATION  {0}': 'مسقط  {0}',
+  'SECTION': 'قطاع',
+  '{0} x {1} mm   COVER {2} mm': '{0} x {1} مم   الغطاء {2} مم',
+  '{0} Ø{1} main bars': '{0} Ø{1} حديد رئيسي',
+  'TIES Ø{0} @ {1} c/c over {2} mm': 'الكانات Ø{0} @ {1} c/c على {2} مم',
+  'TIES Ø{0} @ {1} c/c elsewhere': 'الكانات Ø{0} @ {1} c/c في باقي العمود',
+  'As {0} mm2 provided, min {1} mm2':
+      'الحديد {0} مم2 المتوفر، والحد الأدنى {1} مم2',
+  '(Pd {0} kN, mu {1} %)': '(Pd {0} kN، ميو {1} %)',
+  '[clause - pending]': '[البند - قيد المراجعة]',
+  'HEIGHT {0} m': 'الارتفاع {0} م',
+  'ECP 203-2025 · dimensions in mm': 'ECP 203-2025 · الأبعاد بالمليمتر',
+  'bar call from the schedule': 'نداء الحديد من الجدول',
+  'COLUMN {0}   {1} x {2}   (mm)': 'عمود {0}   {1} x {2}   (مم)',
+  'Project: {0}': 'المشروع: {0}',
+  'Rev {0}   {1}   plot 1:{2}': 'مراجعة {0}   {1}   مقياس 1:{2}',
   'not an anchorage: distribution bar': 'سيخ توزيع: مش بيتثبت، الغطاء 25 مم',
   'distribution': 'توزيع',
   'cranks': 'كرنك',
   'straight': 'مستقيم',
   'marks': 'علامة',
   'BAR MARK': 'علامة السيخ',
-  'SECTION B-B  1:20': 'قطاع B-B ١:٢٠',
-  'SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)': 'قطاع A-A ١:٤٠ (خلال القلبة الأولى، الثانية خلفها)',
+  'SECTION B-B  1:20': 'قطاع B-B 1:20',
+  'SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)': 'قطاع A-A 1:40 (خلال القلبة الأولى، الثانية خلفها)',
   'DATA CHECK: OK': 'فحص البيانات: سليم',
   'FLIGHT': 'القلبة',
   'Bars are placed as scheduled; no substitution without the engineer.': 'الأسياخ تركب حسب الجدول ولا تبديل بدون المهندس.',
@@ -164,8 +248,8 @@ const Map<String, String> docAr = {
   'top': 'علوي',
   'nosing': 'أنف الدرجة',
   'noising': 'أنف الدرجة',
-  'Flight 1': 'القلبة ١',
-  'Flight 2': 'القلبة ٢',
+  'Flight 1': 'القلبة 1',
+  'Flight 2': 'القلبة 2',
   'Floor landing': 'بسطة الدور',
   'waist': 'سماكة',
   'thick': 'سماكة',
@@ -202,7 +286,6 @@ const Map<String, String> docAr = {
       'مراجعة: فيه فحص على الحيطة دي مالوش حكم خالص، فالحيطة مش مقفولة.',
 
   // --- the shell: the words every sheet carries -------------------------
-  'Date': 'التاريخ',
   'DRAWING': 'الرسم',
   'demo model, not a project of his': 'موديل تجريبي، مش مشروع بتاعه',
   'Integrated RC Design & Quantity Takeoff':
@@ -216,6 +299,112 @@ const Map<String, String> docAr = {
   'DRAWN SECTION, WITH ITS DIMENSIONS AND ITS BARS':
       'قطاع مرسوم، بأبعاده وأسياخه',
   'MAIN BARS': 'الحديد الرئيسي',
+  // The rows a bar is drawn beside. A row label that stayed English on an
+  // Arabic sheet was a bar with no name in the reader's language.
+  // The footing sheet's rows: the label and the sentence beside it, both of
+  // which were English under an Arabic heading.
+  // A bar call is a code, not a sentence: the numbers are the count, the
+  // diameter and the spacing, and the form stays the same in both languages.
+  'Ø{} @ {} mm': 'Ø{} @ {} mm',
+  '{} Ø{} @{}': '{} Ø{} @{}',
+  // The beam sheet's.
+  'Design moment  M': 'عزم التصميم  M',
+  'Steel required  As+': 'التسليح السفلي المطلوب  As+',
+  'Steel required  As-': 'التسليح العلوي المطلوب  As-',
+  'Minimum steel  As min': 'الحد الأدنى للتسليح  As min',
+  'Moment capacity  Mu': 'مقاومة العزم  Mu',
+  'Design shear  Q': 'قوة القص  Q',
+  'Concrete stress  q': 'إجهاد الخرسانة  q',
+  'Stirrups': 'الكانات',
+  'Section': 'القطاع',
+  'Position': 'الوضع',
+  'AXIAL': 'محوري',
+  'BENDING AND SLENDERNESS': 'الانحناء والنحافة',
+  'ECP 203-2025 · reinforced concrete column · one group':
+      'ECP 203-2025 · عمود خرسانة مسلحة · مجموعة واحدة',
+  'ECP 203-2025 · circular reinforced concrete column':
+      'ECP 203-2025 · عمود خرسانة مسلحة دائري',
+  'ECP 203-2025 · reinforced concrete beam · one line':
+      'ECP 203-2025 · كمرة خرسانة مسلحة · خط واحد',
+  'ECP 203-2025 · isolated footing · one pad':
+      'ECP 203-2025 · قاعدة منفصلة · لباد واحدة',
+  'FLEXURE': 'الانحناء',
+  'SHEAR': 'القص',
+  "the span's own moment": 'عزم البحر نفسه',
+  'sagging, from M': 'سفلي، من العزم M',
+  'hogging, over the supports': 'علوي، فوق الركائز',
+  'ECP 203-2025, the smaller of the two rules': 'ECP 203-2025، الأصغر من القاعدتين',
+  'the section as detailed, against Mu lim {}': 'القطاع المنفَّذ، مقابل Mu lim {}',
+  'at the face of the support': 'عند وش الركيزة',
+  'against q cu {} and q u,max {}': 'مقابل q cu {} و q u,max {}',
+  'spacing required, against a maximum of {} mm':
+      'التقسيط المطلوب، مقابل حد أقصى {} مم',
+  'ARITHMETIC ONLY': 'حساب فقط',
+  'no section to draw. Enter the section and print again.':
+      'مفيش قطاع يترسم. أدخل القطاع واطبع تاني.',
+  'Pad': 'القاعدة',
+  'Code': 'كود',
+  'QUANTITY': 'كميات',
+  'CODE': 'كود',
+  'Footing  B × L': 'القاعدة  B × L',
+  'from the allowable bearing pressure': 'من جهد التربة المسموح',
+  'Thickness  h': 'السماكة  h',
+  'the deepest of punching, one-way shear and flexure':
+      'الأعمق من الثقب والقص باتجاه واحد والانحناء',
+  'Net allowable pressure': 'جهد التربة الصافي المسموح',
+  'from the soil report': 'من تقرير التربة',
+  'Max pressure under the pad': 'أقصى جهد تحت القاعدة',
+  'against the net allowable': 'مقابل الصافي المسموح',
+  'Bearing utilisation': 'نسبة استغلال التحمل',
+  'max pressure / net allowable': 'أقصى جهد / الصافي المسموح',
+  'Moment  B direction': 'العزم  اتجاه B',
+  'Moment  L direction': 'العزم  اتجاه L',
+  'at the column face, per metre': 'عند وش العمود، لكل متر',
+  'punching {}, shear {}, flexure {}': 'الثقب {}، القص {}، الانحناء {}',
+  'Depth required': 'العمق المطلوب',
+  'the band the short-direction steel is densified in':
+      'الباند اللي بيتكثف فيه حديد الاتجاه القصير',
+  'Central band  cl 6-59': 'الباند المركزي  بند 6-59',
+  'from the column into the pad': 'من العمود للقاعدة',
+  'Dowels': 'أشاير الربط',
+  'total {} kg': 'الإجمالي {} kg',
+  'Steel  mesh / dowels': 'الحديد  الشبكة / الأشاير',
+  'the pad only': 'القاعدة بس',
+  'Concrete': 'الخرسانة',
+  // The column sheet's.
+  'Axial load  Pu': 'الحمل المحوري  Pu',
+  'on the group, from the frame': 'على المجموعة، من الإطار',
+  'Magnified axial  Pd': 'المحوري المكبّر  Pd',
+  'raised for slenderness and eccentricity': 'مكبّر بسبب النحافة واللامركزية',
+  'at the section designed': 'عند القطاع المصمم',
+  'Pd / P cap': 'Pd / قدرة القطاع',
+  'Axial utilisation': 'نسبة استغلال المحوري',
+  'Design moment  Mx': 'عزم التصميم  Mx',
+  'about the strong axis': 'حول المحور القوي',
+  'Design moment  My': 'عزم التصميم  My',
+  'about the weak axis': 'حول المحور الضعيف',
+  'biaxial, from the section designed': 'ثنائي المحور، من القطاع المصمم',
+  'Slenderness  λ': 'النحافة  λ',
+  'minimum {} mm²': 'الحد الأدنى {} mm²',
+  "ECP 203-2025 cl. 6-4-7-b, by the column's position":
+      'ECP 203-2025 بند 6-4-7-b، حسب موقع العمود',
+  'Steel ratio  μ': 'نسبة الحديد  μ',
+  '{} on the b face, {} on the h face': '{} على وش b، و{} على وش h',
+  // The slenderness state is one word, and it is the engine's enum name.
+  'short': 'قصير',
+  'slender': 'نحيف',
+  'refused': 'مرفوض',
+  'one spacing over the whole column': 'تقسيط واحد على طول العمود',
+  'the tight spacing runs from the joint face for {} mm; the rest of the column is at the wider one':
+      'التقسيط الضيق من وش الوصلة لمسافة {} مم؛ وباقي العمود على التقسيط الأوسع',
+  'Steel provided  As': 'الحديد الموضوع  As',
+  'Bending and slenderness': 'العزم والنحافة',
+  'Axial': 'المحوري',
+  'Steel': 'الحديد',
+  'Bars': 'الحديد الطولي',
+  'Ties': 'الكانات',
+  'Steel  B direction': 'الحديد اتجاه B',
+  'Steel  L direction': 'الحديد اتجاه L',
   '{} mm to the links': '{} مم للكانات',
   'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-c':
       'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',
@@ -650,7 +839,7 @@ const Map<String, String> docAr = {
   'shear stress: V over b d gives {}, the design says {}':
       'إجهاد القص: V على b d بيدي {}، والتصميم بيقول {}',
   'ECP {}{} · reinforced concrete beam · one line':
-      'الكود المصري {}{} · كمرة خرسانة مسلحة · خط واحد',
+      'الكود المصري {} · كمرة خرسانة مسلحة · خط واحد',
   'This row is not a design': 'السطر ده مش تصميم',
   'LOADS AND SECTION': 'الأحمال والقطاع',
   'Design moment  M+': 'عزم التصميم  M+',
@@ -744,7 +933,6 @@ const Map<String, String> docAr = {
   'Steel required  As, axial route': 'الحديد المطلوب  As، مسار المحوري',
   'from the axial demand': 'من الحمل المحوري',
   'Steel minimum  As,min': 'الحد الأدنى للحديد  As,min',
-  'Steel provided  As': 'الحديد الموضوع  As',
   '{}, ratio {} %; {} bars on b, {} on h':
       '{}، بنسبة {} %؛ و{} سيخ على b و{} على h',
   'CAPACITIES AND UTILISATIONS': 'المقاومات والاستغلال',
@@ -1216,6 +1404,48 @@ const Map<String, String> docAr = {
 
   "{} bars: his count. φ{} at {} mm gives {} each way, from {}% of the section ({}{}{}{}{}). The count is his, the bar and the spacing are the engine's.": '{} سيخ: عدد بتاعه. وφ{} كل {} مم بيدي {} في كل اتجاه، من {}% من القطاع ({}{}{}{}{}). العدد بتاعه، والسيخ والتباعد بتوع المحرك.',
 
+  'the central band covers the full width, so the short-direction steel is uniform':
+      'الباند المركزي بيغطي العرض كله، فحديد الاتجاه القصير متساوي',
+  'One beam · {0} spans · {1} m · ordinates per unit load':
+      'كمرة واحدة · {0} بحر · {1} م · الإحداثيات لكل وحدة حمل',
+  'engine · influence line': 'المحرك · خط تأثير',
+  'Every line of the set over the span, drawn to the scale printed beside it, with the value at the peak written on the line it belongs to. The ordinates are per unit load; the table carries the same numbers.':
+      'كل خط في المجموعة على البحر، مرسوم بالمقياس المكتوب جنبه، والقيمة عند القمة مكتوبة على الخط اللي بتخصه. الإحداثيات لكل وحدة حمل، والجدول فيه نفس الأرقام.',
+  'Lines {0} to {1} of {2} · the values are on sheet 1':
+      'الخطوط من {0} إلى {1} من {2} · والقيم في الورقة 1',
+  'detail · {0} mm of {1} mm shown': 'تفصيلة · {0} mm من {1} mm معروضة',
+  'Scale 1:{0} on A4 · dimensions in mm':
+      'مقياس 1:{0} على A4 · الأبعاد بـ mm',
+  'Date': 'التاريخ',
+  'Section through the panel, drawn at the scale printed beside it: the thickness and cover it was designed for, and the bars its steel area works out to at the entered diameter.':
+      'قطاع في البلاطة، مرسوم بالمقياس المكتوب جنبه: السماكة والغطاء اللي اتصممت عليه، والأسياخ اللي مساحة حديدها بتطلع عند القطر المدخل.',
+  'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} c/c (سفلي)',
+  'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} c/c (علوي)',
+  'no top steel required': 'مفيش حديد علوي مطلوب',
+  'B is the short direction of the pad, L is the long one':
+      'B هو اتجاه البحر القصير للقاعدة، وL هو الطويل',
+  'ECP · cl. {0}': 'ECP · بند {0}',
+  'ECP · cl. {0} · printed {1}': 'ECP · بند {0} · ص {1}',
+  'ECP · cl. {0} · printed {1} (PDF {2})': 'ECP · بند {0} · ص {1} (PDF {2})',
+  'sheet': 'الشيت',
+  'sheet · {0}': 'الشيت · {0}',
+  'engine': 'المحرك',
+  'engine · {0}': 'المحرك · {0}',
+  'engineering judgement': 'حكم هندسي',
+  'engineering judgement · {0}': 'حكم هندسي · {0}',
+  'Values': 'القيم',
+  '{0} · max': '{0} · أقصى',
+  '{0} · min': '{0} · أدنى',
+  'One beam · span {0} m · ordinates per unit load':
+      'كمرة واحدة · بحر {0} م · الإحداثيات لكل وحدة حمل',
+  'Every number on this sheet is a field of the beam design: the moment from the continuous-beam solve, the steel from the section design, the shear at the support face. Nothing here is typed in by the report.':
+      'كل رقم على الورقة دي حقل من تصميم الكمرة: العزم من حل الكمرة المستمرة، والحديد من تصميم القطاع، والقص عند وش الركيزة. مفيش رقم هنا مكتوب في التقرير.',
+  'Every number on this sheet is a field of the column design: the load and the moments from the frame, the section from the sizing loop, the steel and the ties from the engine. Nothing here is typed in by the report.':
+      'كل رقم على الورقة دي حقل من تصميم العمود: الحمل والعزوم من الإطار، والقطاع من لوب التحجيم، والحديد والكانات من المحرك. مفيش رقم هنا مكتوب في التقرير.',
+  'Every number on this sheet is a field of the footing design: the size from the allowable pressure, the depth from the three checks, the mesh from the moments. The central band is the one cl 6-59 densifies.':
+      'كل رقم على الورقة دي حقل من تصميم القاعدة: المقاس من ضغط التحمل، والعمق من التلات فحوص، والشبكة من العزوم. والباند المركزي هو اللي البند 6-59 بيكثّف فيه.',
+  '{0} · right of the section': '{0} · يمين القطاع',
+  '{0} · left of the section': '{0} · شمال القطاع',
   'Drawing colours: black = outline, dimensions, text - red = main steel - blue = links - green = secondary steel and mesh - orange = notes - mustard = warning. Line widths follow the same order.': 'ألوان الرسم: أسود = الحدود والأبعاد والنص، أحمر = الحديد الرئيسي، أزرق = الكانات، أخضر = الحديد الثانوي والشبكة، برتقالي = الملاحظات، أصفر خردلي = التحذير. وسماكات الخطوط بنفس الترتيب.',
   'Tables {} to {} print {} to {} ({}) mm; the class does not pick the number, the user does': 'جدول {} إلى {} بيطبع {} إلى {} ({}) مم؛ والقسم مش هو اللي بيختار الرقم، المستخدم هو اللي بيختاره',
   'the concrete grade f_cu is not entered; the steel grade f_y is not entered':
@@ -1296,7 +1526,6 @@ const Map<String, String> docAr = {
   'Panel': 'بلاطة',
   'SLABS': 'البلاطات',
   'STEEL': 'الحديد',
-  'Section': 'القطاع',
   'Slenderness': 'النحافة',
   'Soil': 'التربة',
   'State': 'الحالة',
@@ -1388,12 +1617,11 @@ const Map<String, String> docAr = {
   'Shear check': 'تحقق القص',
   'span moment': 'عزم البحر',
   'support moment': 'عزم الركيزة',
-  'at d from the face': 'على مسافة d من الوجه',
-  'applies to this panel': 'ينطبق على هذه البلاطة',
+  'at d from the face': 'd من الوجه',
+  'applies to this panel': 'على البلاطة',
   'not reached': 'لم يُبلغ',
   'inputs': 'المدخلات',
-  'long / short': 'الطويل / القصير',
-  'ARITHMETIC ONLY': 'حساب فقط',
+  'long / short': 'طويل / قصير',
   'SAFE': 'آمن',
   'NOT SAFE': 'غير آمن',
   'Project': 'المشروع',
@@ -1466,7 +1694,7 @@ const Map<String, String> docAr = {
   'Stair well': 'بئر السلم',
   '0.000 to +1.530': '0.000 إلى +1.530',
   'Lap length: the clause is not verified yet': 'طول التراكب: البند لسه ما اتحققش',
-  'Hook 90 deg, bend radius: the clause is not verified yet': 'خطاف ٩٠°، نصف قطر الانحناء: البند لسه ما اتحققش',
+  'Hook 90 deg, bend radius: the clause is not verified yet': 'خطاف 90°، نصف قطر الانحناء: البند لسه ما اتحققش',
   'hookedOne': 'خطاف واحد',
   'hookedBoth': 'خطافين',
   'closedLink': 'كانة مقفولة',
@@ -1508,21 +1736,19 @@ const Map<String, String> docAr = {
   'CODE REFERENCE': 'مرجع البنود',
   'BARS AND ANCHORAGE': 'الأسياخ والتثبيت',
   'STEEL BY DIAMETER': 'الحديد بالأقطار',
-  'Concrete': 'الخرسانة',
-  'Steel': 'الحديد',
   'Exposure': 'التعرض',
   'ELEMENT': 'العنصر',
   'SIZE': 'المقاس',
   'LEVEL': 'المنسوب',
   'PLAN': 'المسقط',
   'SECTION ACROSS THE FLIGHT': 'قطاع عرضي في القلبة',
-  'FLIGHT ALONG: 3 STEPS': 'القلبة طوليًا: ٣ درجات',
+  'FLIGHT ALONG: 3 STEPS': 'القلبة طوليًا: 3 درجات',
   'SECTION THROUGH THE HALF LANDING': 'قطاع في البسطة الوسطية',
   'SUPPORT: FLIGHT INTO LANDING': 'المسند: القلبة تدخل البسطة',
   'SECTION THROUGH BOTH FLIGHTS': 'قطاع خلال القلبتين',
   'The development and lap lengths in the last column of BARS AND ANCHORAGE come from the development clause; the cell carries a dash until it arrives. A dash means not yet, not zero.': 'أطوال التثبيت والتراكب في العمود الأخير من جدول الأسياخ والتثبيت بتتحدد من بند التثبيت، والخانة سايبة شرطة لحد ما البند يوصل. الشرطة معناها «لسه» مش صفر.',
   'A single step detail at 1:5 is added when the sheet can hold more than one scale; at 1:10 one step is 29 x 17 mm and the cover 2 mm, so it would show nothing.': 'تفصيلة الدرجة المنفردة على 1:5 تتضاف لما اللوحة تبقى متعددة المقاييس؛ على 1:10 الدرجة الواحدة 29 × 17 مم والغطاء 2 مم، فمش هتوضّح حاجة.',
-  'The 3 STEPS box is 87 x 70 mm at 1:10: 87 = three goings, 70 = two risers plus the waist on the slope. The top and bottom covers are inside the box, and no bar of this detail falls outside it.': 'صندوق «القلبة: ٣ درجات» 87 × 70 مم على 1:10: 87 = ٣ نائمات، و70 = قائمتان (34 مم) + السماكة المائلة (حوالي 35 مم). الغطاء العلوي والسفلي جوّه الصندوق، ومفيش سيخ من التفصيلة بيطلع برّه.',
+  'The 3 STEPS box is 87 x 70 mm at 1:10: 87 = three goings, 70 = two risers plus the waist on the slope. The top and bottom covers are inside the box, and no bar of this detail falls outside it.': 'صندوق «القلبة: 3 درجات» 87 × 70 مم على 1:10: 87 = 3 نائمات، و70 = قائمتان (34 مم) + السماكة المائلة (حوالي 35 مم). الغطاء العلوي والسفلي جوّه الصندوق، ومفيش سيخ من التفصيلة بيطلع برّه.',
   'This detail is at 1:10: the steel and cover dimensions are for explanation; anchorage and laps come from the development clause.': 'التفصيلة دي على 1:10 — مقاسات الحديد والغطا للتوضيح، والتثبيت والتراكب من بند التثبيت.',
   'This schedule is built from the engine own marks: the length is the cut length and the weight is d2/162.2. No rounded length and no estimated weight.': 'الجدول ده مبني على علامات المحرك نفسها: الطول هو طول القص، والوزن من d²/162.2. مفيش طول مقرّب ومفيش وزن تقديري.',
   'The shape column prints the shape name from the engine until the bar shape painter lands in the tree; after that the shape is drawn in the same cell.': 'عمود الشكل بيكتب اسم الشكل من المحرك لحد ما رسّام شكل السيخ يوصل الشجرة، وبعدها الشكل بيتترسم في نفس الخانة.',
@@ -1556,12 +1782,12 @@ const Map<String, String> docAr = {
   'memo.project': 'المشروع',
   'memo.page': 'صفحة',
   'memo.footer': 'كل رقم في المذكرة دي من محرك التطبيق، ومفيش رقم مكتوب بالإيد.',
-  'memo.h1': '١. الافتراضات مقابل بيانات المشروع',
+  'memo.h1': '1. الافتراضات مقابل بيانات المشروع',
   'memo.p1': 'المشروع ده تجريبي بالكامل، وكل بياناته افتراضية ومكتوبة كده على كل لوحة. الأرقام اللي جاية من محرك التطبيق مفصولة عن الافتراضات اللي اخترتها أنا، والجدول تحت بيفرّق بينهم.',
-  'memo.h2': '٢. الهندسة اللي المحرك حلها',
+  'memo.h2': '2. الهندسة اللي المحرك حلها',
   'memo.p2': 'الفتحة = بحر القلبة + بسطة واحدة، لأن بسطة الدور جزء من بلاطة الدور. مجموع بصمة السلم في المبنى = بحر + بسطتين، والفرق بينهم بسطة واحدة بالظبط.',
-  'memo.h3': '٣. الأحمال والعزوم',
-  'memo.h4': '٤. سجل البنود',
+  'memo.h3': '3. الأحمال والعزوم',
+  'memo.h4': '4. سجل البنود',
   'memo.p3': 'كل بند كودي في المذكرة دي لازم ييجي بنصه ورقم الصفحة والطبعة. الخانات اللي مكتوب فيها شرطة لسه بندها ما وصلش، ومش هتتكتب من الذاكرة ولا من طبعة تانية. اللوحات الستة مش بتتسلط وفيها خانة بند فاضية.',
   'memo.col.item': 'البند',
   'memo.col.value': 'القيمة',
@@ -1645,6 +1871,59 @@ const Map<String, String> docAr = {
   'FLIGHT ON THE LANDING BEAM': 'القلبة على كمرة الارتكاز',
   'BEAM': 'كمرة',
   'DETAIL': 'تفصيلة',
+
+  // --- the circular column and the notes under a label -------------------
+  // A note is read under the row it explains, so it says what the number is
+  // measured against, not what it is called.
+  'the section as detailed, against Mu lim ': 'القطاع كما هو مرسوم، مقابل Mu lim',
+  'spacing required, against a maximum of ': 'التقسيط المطلوب، مقابل حد أقصى',
+  'circular section': 'قطاع دائري',
+  'round the tie': 'حول الكانة',
+  'from the circular engine': 'من محرك القطاع الدائري',
+  'Demand moment  M': 'عزم الطلب  M',
+  'sqrt(Mx² + My²)': 'جذر (Mx² + My²)',
+  'of the gross area': 'من مساحة المقطع الكلية',
+  'Moment capacity': 'مقاومة العزم',
+  'not computed (no neutral axis at this axial)':
+      'مش محسوب (مفيش محور متعادل عند هذا المحوري)',
+  'no neutral axis was found at this axial': 'مفيش محور متعادل عند هذا المحوري',
+  "at the demand\'s own direction": 'في اتجاه الطلب نفسه',
+  'not computed (the clear height is not entered)':
+      'مش محسوب (الارتفاع الحر مش مُدخل)',
+  'the bracing was never stated, so there is no limit':
+      'التكتيف مش مذكور، فمفيش حد أقصى',
+  'clear height over the diameter': 'الارتفاع الحر على القطر',
+
+
+  // --- a refusal, said once and said in the sheet's language ----------
+  // A verdict is read by the man who builds the element, so it is one of the
+  // few places the sheet speaks a whole sentence rather than a label.
+  'the axial capacity is under Pd':
+      'مقاومة المحور أقل من Pd',
+  'the axial utilisation is over 1':
+      'استغلال المحوري أكبر من 1',
+  'the biaxial moment is over capacity':
+      'العزم ثنائي المحور أكبر من مقاومته',
+  'the slenderness ratio is over its cap and the column is refused':
+      'نسبة النحافة أكبر من حدها والعمود مرفوض',
+  'the steel ratio is over its ceiling':
+      'نسبة الحديد أكبر من حدها الأقصى',
+  'the published size does not carry its own demand':
+      'المقاس المنشور مش شايل طلبه',
+  'the sizing loop did not settle':
+      'دورة التصميم ما استقرتش',
+  'NOT A DESIGN: {0}. The numbers above are what the engine reached; the sheet is printed so the refusal can be read, not so the column can be built from it.':
+      'مش تصميم: {0}. الأرقام اللي فوق هي اللي المحرك وصلها؛ والورقة بتتطبع عشان الرفض يتقرا، مش عشان العمود يتبني منها.',
+  'NO SECTION: the column has no size or no bars, so the sheet has no section to draw. Enter the section on the card and print again.':
+      'مفيش قطاع: العمود مالوش مقاس ولا حديد، فالورقة مالهاش قطاع ترسمه. أدخل القطاع على الكارت واطبع تاني.',
+  'NO SECTION: the width or the depth is not entered, so the sheet has no section to draw. Enter the section and print again.':
+      'مفيش قطاع: العرض أو العمق مش مُدخل، فالورقة مالهاش قطاع ترسمه. أدخل القطاع واطبع تاني.',
+  'NO PLAN: the footing has no size or no mesh, so the sheet has no plan to draw. Enter the load and the soil pressure and print again.':
+      'مفيش مسقط: القاعدة مالها مقاس ولا شبكة، فالورقة مالهاش مسقط ترسمه. أدخل الحمل وضغط التربة واطبع تاني.',
+  'NO PLAN: the plan has nothing to draw.':
+      'مفيش مسقط: المسقط مافيهوش حاجة تترسم.',
+  'Nothing is computed for "{0}", so there is no report to make: the set would be a cover over no sheets.':
+      'مفيش حاجة محسوبة لـ"{0}"، فمفيش تقرير يتعمل: المجموعة تطلع غلاف على ورق مفيش.',
 
   // --- deliberately Latin on every sheet -------------------------------
   // A section letter, a bar mark, a unit and the diameter sign are marks

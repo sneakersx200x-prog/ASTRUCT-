@@ -25,7 +25,13 @@ ColumnsConfig _config({int cap = 6}) => ColumnsConfig(
   brace: BraceState.unbraced,
   topEndCase: ColumnEndCase.one,
   bottomEndCase: ColumnEndCase.one,
-  nFloors: 5,
+  // The fixture's building, stated: a config with no storeys and no cover is
+  // refused before the loop runs, and this test is about the loop.
+  coverMm: 25,
+  barDiaMm: 16,  nFloors: 5,
+  hGroundM: 3.5,
+  hTypicalM: 3.0,
+  beamMaxDepthMm: 700,
   // A heavy dead factor and a dense concrete: the correction the loop applies
   // to the load is large enough that the section it sized on the first pass has
   // to grow, which is what makes the second pass happen at all.

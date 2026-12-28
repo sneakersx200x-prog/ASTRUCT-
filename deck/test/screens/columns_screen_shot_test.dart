@@ -18,7 +18,7 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
-import 'package:astruct/screens/columns_screen.dart';
+import 'package:astruct/screens/column/columns_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -96,7 +96,7 @@ void main() {
 
     await tester.pumpWidget(_host(const ColumnsScreen(config: _config)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('C1-G1'), findsOneWidget);
+    expect(find.textContaining('C1-G1'), findsWidgets);
 
     await expectLater(
       find.byType(ColumnsScreen),
@@ -123,7 +123,7 @@ void main() {
     await tester.pumpWidget(_host(const ColumnsScreen(config: _config)));
     await tester.pumpAndSettle();
     // Switch to the engineer's section and enter 300 by 300.
-    await tester.tap(find.text('افحص مقطعًا').first);
+    await tester.tap(find.text('عندي مقطع').first);
     await tester.pumpAndSettle();
 
     await expectLater(

@@ -80,6 +80,10 @@ class DrawingScale {
   }) =>
       DrawingScale(px / math.max(widthMm, 1e-9));
 
+  /// A4 portrait, the page a view takes on its own.
+  static const double a4WidthMm = 210;
+  static const double a4HeightMm = 297;
+
   /// A3 landscape, the deck's sheet.
   static const double a3WidthMm = 420;
   static const double a3HeightMm = 297;

@@ -133,22 +133,25 @@ class _ClauseBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // A Wrap, not a Row: at 360 the reference and the chip together are
+          // wider than the card, and a Row has nowhere to put the difference -
+          // it overflowed by 25 px on the English page. A Wrap drops the chip
+          // to its own line instead.
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Flexible(
-                child: Text(
-                  clause.page.isEmpty
-                      ? clause.ref
-                      : '${clause.ref} · ${clause.page}',
-                  style: TextStyle(
-                    color: tokens.blue,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Text(
+                clause.page.isEmpty
+                    ? clause.ref
+                    : '${clause.ref} · ${clause.page}',
+                style: TextStyle(
+                  color: tokens.blue,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(width: 8),
               _ProvenanceChip(provenance: clause.provenance),
             ],
           ),
