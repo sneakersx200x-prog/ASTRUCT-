@@ -175,7 +175,7 @@ class ConcreteBillTable extends StatelessWidget {
       for (final line in board.sectionById('concrete')!.comparisons)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text('• ${line.label}: ${line.source}', style: style),
+          child: Text('• ${line.label}: ${tr(line.source)}', style: style),
         ),
     ];
   }
@@ -191,7 +191,7 @@ class ConcreteBillTable extends StatelessWidget {
       out.add(
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('• ${line.label}: $why', style: style),
+          child: Text('• ${line.label}: ${tr(why)}', style: style),
         ),
       );
     }
@@ -201,7 +201,7 @@ class ConcreteBillTable extends StatelessWidget {
       out.add(
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('• ${part.label}: $why', style: style),
+          child: Text('• ${part.label}: ${tr(why)}', style: style),
         ),
       );
     }

@@ -80,7 +80,7 @@ class BillLines extends StatelessWidget {
                 section: '',
                 count: '',
                 volume: '—',
-                note: part.missing,
+                note: part.missing == null ? null : tr(part.missing!),
                 strong: true,
               ),
           ],
