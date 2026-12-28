@@ -1719,6 +1719,11 @@ const Map<String, String> _ar = {
   'A row that prints no number says why where the number would be, and which of three things it is: NOT DESIGNED means the app has no design for that element yet (the row names the workbook tab where his does design it, unless neither product does); NO BAR CALL means the element is designed but its engine chooses no bar for that steel; SAMPLE INPUT means the element is designed from a sample or a default input rather than from this building. None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.': 'السطر الذي لا يطبع رقما يقول السبب مكان الرقم، ويقول أي واحد من ثلاثة هو: «غير مصمم» يعني أن التطبيق ليس عنده تصميم لهذا العنصر بعد (والسطر يسمي ورقة الشيت التي يصممها عليها هو، إلا إذا لم يكن أي من المنتجين يصممها)؛ «لا نداء حديد» يعني أن العنصر مصمم لكن محركه لا يختار حديدا لهذا التسليح؛ «مدخلات عيّنة» يعني أن العنصر مصمم من مدخل عيّنة أو مدخل افتراضي لا من هذا المبنى. ولا طول من هذه الأطوال يحمل تثبيتا أو تراكبا لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها من محرك العنصر نفسه.',
   'Reports': 'التقارير',
   'Steel': 'الحديد',
+  'Not computed: the design stopped before the bill': 'مش محسوب: التصميم وقف قبل الحصر',
+  'the bill was not built': 'الحصر ما اتبناش',
+  'not measured': 'مش مقاس',
+  'No slab panel is designed, so clause 9 asks nothing of a mesh': 'مفيش بلاطة مصممة، فبند ٩ مبيطلبش شبكة',
+
   'Thickness  t': 'السمك  t',
 
   // Frame loads
