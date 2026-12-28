@@ -116,3 +116,96 @@ List<BeamRow> beamRowsFromModel(
   }
   return rows;
 }
+
+/// The general arrangement, from the open project's own grid and members.
+///
+/// The plan used to be a fixture: six columns at the corners and beams on lines
+/// that carried none. Here every column is a column the model holds, every beam
+/// is a span between two of them, and a member whose size the model does not
+/// state is refused by name rather than drawn at a guessed size.
+GeneralPlanInput? generalPlanFromModel(
+  BuildingModel model, {
+  required String title,
+  int floor = 1,
+  List<String>? refusals,
+}) {
+  final List<double> xs = model.xLines;
+  final List<double> ys = model.yLines;
+  if (xs.length < 2 || ys.length < 2) {
+    refusals?.add('The grid has ${xs.length} line(s) in X and ${ys.length} in '
+        'Y: a plan needs two of each');
+    return null;
+  }
+
+  final columns = <PlanColumn>[];
+  final missingColumns = <String>[];
+  for (final ColumnNode c in model.columns) {
+    final (double, double)? section = model.columnSectionsMm[c.id];
+    if (section == null) {
+      missingColumns.add(c.id);
+      continue;
+    }
+    columns.add(PlanColumn(
+      mark: c.id,
+      xMm: c.xM * 1000,
+      yMm: c.yM * 1000,
+      wMm: section.$1,
+      hMm: section.$2,
+    ));
+  }
+  if (missingColumns.isNotEmpty) {
+    refusals?.add('These columns have no size in the model: '
+        '${missingColumns.join(", ")}');
+  }
+  if (columns.isEmpty) {
+    refusals?.add('The model holds no column with a size, so there is no plan');
+    return null;
+  }
+
+  final beams = <PlanBeam>[];
+  for (final BeamLine line in model.beamLines) {
+    final double widthMm = model.beamWidthMmPerLine[line.name] ??
+        model.beamWidthMmPerLine[line.lineName ?? ''] ??
+        0;
+    if (widthMm <= 0) {
+      refusals?.add('${line.name}: the model states no width for this line');
+      continue;
+    }
+    final double atM = line.alongX ? ys[line.gridIndex] : xs[line.gridIndex];
+    for (final BeamNode b in line.beams) {
+      if (b.spanM <= 0) continue;
+      beams.add(PlanBeam(
+        mark: line.name,
+        x0Mm: (line.alongX ? b.startM : atM) * 1000,
+        y0Mm: (line.alongX ? atM : b.startM) * 1000,
+        x1Mm: (line.alongX ? b.startM + b.spanM : atM) * 1000,
+        y1Mm: (line.alongX ? atM : b.startM + b.spanM) * 1000,
+        widthMm: widthMm,
+      ));
+    }
+  }
+
+  final panels = <PlanPanel>[
+    for (final PanelNode p in model.panelsOn(floor))
+      PlanPanel(
+        mark: p.id,
+        x0Mm: p.x0 * 1000,
+        y0Mm: p.y0 * 1000,
+        x1Mm: p.x1 * 1000,
+        y1Mm: p.y1 * 1000,
+      ),
+  ];
+
+  return GeneralPlanInput(
+    title: title,
+    xLines: <GridLine>[
+      for (int i = 0; i < xs.length; i++) GridLine('X${i + 1}', xs[i] * 1000),
+    ],
+    yLines: <GridLine>[
+      for (int i = 0; i < ys.length; i++) GridLine('Y${i + 1}', ys[i] * 1000),
+    ],
+    columns: columns,
+    beams: beams,
+    panels: panels,
+  );
+}
