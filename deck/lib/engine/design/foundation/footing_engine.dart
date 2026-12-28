@@ -337,6 +337,34 @@ class FootingInput {
   /// The horizontal load that arrives at this footing, from the base shear by
   /// way of the frames and the columns. Null when a link is not stated, and
   /// then the equilibrium checks are NOT COMPUTED rather than passed.
+  ///
+  /// WHERE THIS COMES FROM, and how it is wired when the lateral analysis
+  /// lands - recorded here because the wiring is one commit and this note is
+  /// what that commit is written from:
+  ///
+  ///  * the source is `footingLateralOf(project, model, fcuMpa:)` (commit
+  ///    af27bbfe, `results/lateral_cases.dart`): per column, the case that puts
+  ///    the most horizontal force on it, with its magnitude and its components.
+  ///    `footingsForModel` gains a `Map<String, FootingLateral>? lateral`
+  ///    parameter and the callers - results_data and the footings screen - pass
+  ///    what `footingLateralOf` returns. Null is no lateral case at all, and
+  ///    then every row stays NOT COMPUTED with its reason; it is not a zero.
+  ///
+  ///  * [horizontalKN] is that magnitude.
+  ///
+  ///  * [overturningMomentKNm] is NOT the reaction moment that comes back with
+  ///    it. The column base in this model is pinned, so the reaction moment is
+  ///    zero - not because the footing does not overturn, but because a pin
+  ///    carries no moment. Taking that zero would print "overturning: safe" on
+  ///    a footing that turns over, which is worse than NOT COMPUTED. It is
+  ///    computed from the force:
+  ///
+  ///        M = H x the leg from the base to where the force is applied
+  ///              + N x the eccentricity of the axial
+  ///
+  ///    with the leg and the eccentricity from the model and N the dead at the
+  ///    base ([deadKN]). If either the leg or the eccentricity is not in the
+  ///    model, the row stays NOT COMPUTED and names which one is missing.
   final double? horizontalKN;
 
   /// The overturning moment at the footing, from the same lateral analysis.
