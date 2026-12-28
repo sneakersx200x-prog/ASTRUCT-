@@ -39,7 +39,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: deck-apk-${{ github.ref }}
+  # The group is this workflow's own. It used to be deck-apk-${{ github.ref }},
+  # the same string deck-apk.yml uses, and a concurrency group is shared by
+  # every workflow that names it: with cancel-in-progress the two builds of one
+  # push cancelled each other, so deck-main's signed build was killed by the
+  # unverified one (or the reverse) and neither finished. Two workflows that
+  # build the same commit are two runs, not one superseded run.
+  group: deck-apk-unverified-${{ github.ref }}
   # A build is minutes of a shared runner, and only the newest commit's file is
   # the one anyone installs. A superseded build is cancelled rather than queued
   # behind the one that replaces it; analyze.yml is what keeps the older commits
@@ -306,21 +312,17 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
           grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
 
-      # A file that cannot be installed is not a build that "passed with a
-      # warning". On deck-main this fails: the artifact of that branch is the
-      # one the phones install, and an unsigned one is a night of work that
-      # reaches nobody. On any other branch it stays a warning, so a branch
-      # still gets its tests and its artifact while the key question is open.
-      - name: unsigned, and that is a failure on deck-main
+      # A file that cannot be installed is not a release. It is also not a
+      # failure of this workflow: this one builds and keeps the artifact, and
+      # deck-apk.yml is the one that signs and publishes, gated on the key being
+      # present. This step used to exit 1 on deck-main, which put a red cross on
+      # every push to the branch and said nothing about the tree - the same red
+      # a real regression makes. deck-apk.yml already words it this way.
+      - name: unsigned, and that is expected
         if: steps.key.outputs.present != 'true'
         run: |
           set -euo pipefail
-          MSG="this APK is unsigned: RELEASE_KEYSTORE is not in this repository, so this artifact cannot be installed on a phone."
-          if [ "${GITHUB_REF}" = "refs/heads/deck-main" ]; then
-            echo "::error::${MSG} deck-main builds the file the phones install, so this run is red rather than green with a note."
-            exit 1
-          fi
-          echo "::warning::${MSG} Sign it where the key lives, then publish by hand. See README, the release section."
+          echo "::warning::this APK is unsigned: there is no release key in this repository. It is kept as an artifact and never published from here; deck-apk.yml signs and publishes when the key is present."
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.
