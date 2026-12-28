@@ -11,25 +11,13 @@
 // not a second method.
 
 import '../../input/project/combined_footing_input.dart';
+import 'combined_footing_rigidity.dart';
 import '../../input/project/combined_footing_project.dart';
 
 export '../../input/project/combined_footing_input.dart';
 import 'dart:math' as math;
 
 
-
-/// «الجساءة النسبية K_r أكبر من أو تساوي 0.05» — 6-7-3-2-أ, ص.6-74.
-///
-/// The floor is the printed one. This engine carried 0.50 for a while, on the
-/// argument that 0.05 is lenient: a strip that is not stiff was said to be
-/// declared stiff, and a stiff strip is designed on a linear pressure
-/// distribution the clause allows for one. The argument may be right about the
-/// clause, and it is still not the engine's to act on - an app that designs to
-/// a number the code does not print leaves its user wrong in front of the
-/// reviewer, and a lenient number he can see is safer than a strict one he
-/// cannot. The leniency is a note for the review report, not a change to the
-/// arithmetic.
-const double kCombinedRigidFloor = 0.05;
 
 class CombinedFootingDesign {
   /// Private on purpose: this object runs the whole design in its constructor,
@@ -215,24 +203,41 @@ class CombinedFootingDesign {
     effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm;
 
     // Rigidity: a strip one metre long, its own I per metre, against the soil.
+    //
+    // The gate is 6-7-3-2's, and it is worked out once, in the file that reads
+    // the clause. This engine holds the numbers so a caller can print them; the
+    // arithmetic is not repeated here. The two files carried 0.50 and 0.05 of
+    // the same printed floor for a while, which is one clause with two answers,
+    // and the second one is how a number becomes folklore.
+    //
+    // The input's concrete modulus holds megapascals and its soil numbers hold
+    // kilonewtons, so both are converted to the page's newtons and metres at
+    // this one boundary.
     final tM = i.thicknessMm / 1000;
     inertiaPerM = tM * tM * tM / 12;
     final bM = widthM;
-    relativeStiffnessKr =
-        (i.ecKnm2 * 1000) * inertiaPerM / (i.eSoilKnm2 * bM * bM * bM);
-    betaPerM = math
-        .pow(i.kSoilKnm3 * bM / (4 * i.ecKnm2 * 1000 * inertiaPerM), 0.25)
-        .toDouble();
+    final double ecNPerM2 = i.ecKnm2 * 1e6;
+    final double esoilNPerM2 = i.eSoilKnm2 * 1000;
+    final double kWinklerNPerM3 = i.kSoilKnm3 * 1000;
+    relativeStiffnessKr = relativeStiffness(
+      ecNPerM2: ecNPerM2,
+      ibM4: inertiaPerM,
+      esoilNPerM2: esoilNPerM2,
+      bM: bM,
+    );
+    betaPerM = stiffnessBeta(
+      kWinklerNPerM3: kWinklerNPerM3,
+      bM: bM,
+      ecNPerM2: ecNPerM2,
+      ibM4: inertiaPerM,
+    );
     spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
     adjacentSpacingMm = i.adjacentSpacingMm;
-    // 0.05: 6-7-3-2-أ, ص.6-74. The page makes either condition enough, so the
-    // first one settles a rigid footing on its own; the second is asked only
-    // when the first fails, and it needs a spacing the project may not hold.
-    final bool firstCondition = relativeStiffnessKr >= kCombinedRigidFloor;
-    final bool? secondCondition = adjacentSpacingMm == null
-        ? null
-        : adjacentSpacingMm! < spanLimitMm;
-    rigid = firstCondition ? true : secondCondition;
+    rigid = isRigid(
+      kr: relativeStiffnessKr,
+      spacingM: adjacentSpacingMm == null ? null : adjacentSpacingMm! / 1000,
+      beta: betaPerM,
+    );
 
     totalUltimateKn = i.gammaF * totalServiceKn;
     quMaxKnm2 = i.gammaF * qMaxKnm2;
