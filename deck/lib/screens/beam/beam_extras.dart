@@ -21,7 +21,11 @@ import '../../engine/design/beam/doubly_reinforced.dart';
 import '../../engine/design/beam/panelled_beams.dart';
 import '../../engine/design/beam/section_properties.dart';
 import '../../engine/design/strut_and_tie/strut_and_tie_engine.dart';
+import '../../engine/design/torsion/torsion_engine.dart';
+import '../../engine/design/torsion/torsion_input.dart';
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/input/project/project.dart';
+import '../../state/app_state.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/text.dart';
@@ -1229,6 +1233,91 @@ class _StrutAndTieCardState extends State<StrutAndTieCard> {
               '${(r.nodeCapacityN / 1000).toStringAsFixed(1)} kN',
             ),
             for (final Check c in r.checks) engineCheckRow(context, t, c),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The torsion of one line, from the torque the project holds for it.
+///
+/// `torsion_input` is the project's own reader and writer for a line's torque,
+/// and it keeps null and zero apart: nobody entered a torque, or the torque is
+/// zero. `torsionForLine` then designs it on the section the beam page already
+/// has, so the torque the beam is designed for is the torque the schedule hears
+/// about.
+class TorsionCard extends StatelessWidget {
+  const TorsionCard({super.key, this.line, this.beams});
+
+  final BeamLineDesign? line;
+  final BeamLine? beams;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Project? project = context.app.project;
+    final BeamLineDesign? l = line;
+    final BeamLine? b = beams;
+    final BeamTorsionInput? input = (project == null || b == null)
+        ? null
+        : readBeamTorsion(project, b.plainName);
+    final TorsionDesign? design = (l == null || b == null)
+        ? null
+        : torsionForLine(lineDesign: l, line: b, input: input);
+
+    return SectionCard(
+      title: tr('Torsion on the first line'),
+      subtitle: tr('the torque the project holds, and what it designs'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          engineLine(
+            context,
+            t,
+            'The project holds a torque for this line',
+            input == null ? tr('no') : tr('yes'),
+          ),
+          if (input != null)
+            engineLine(
+              context,
+              t,
+              'The torque',
+              '${input.tKNm.toStringAsFixed(2)} kNm',
+            ),
+          if (input != null)
+            engineLine(
+              context,
+              t,
+              'Its type',
+              input.type?.name ?? tr('not stated'),
+            ),
+          if (design == null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                input == null
+                    ? tr('no torque is entered for this line, so no torsion is designed')
+                    : tr('the torsion is not computed'),
+                style: ts(context, size: 12, color: t.amber),
+              ),
+            )
+          else ...<Widget>[
+            engineLine(context, t, 'The verdict', design.verdict),
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 4),
+              child: Text(
+                tr(design.reason),
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
+            ),
+            for (final TorsionQuantity q in design.quantities)
+              engineLine(
+                context,
+                t,
+                q.name,
+                '${q.value.toStringAsFixed(q.decimals)} ${q.unit}',
+              ),
           ],
         ],
       ),

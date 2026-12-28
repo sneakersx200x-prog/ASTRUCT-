@@ -13,6 +13,7 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/design/torsion/torsion_input.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -79,12 +80,18 @@ class BeamsScreen extends StatelessWidget {
         refused.add((line.plainName, why));
         continue;
       }
+      // The torque the project holds for this line, if any. Null and zero are
+      // different answers - nobody entered a torque, or the torque is zero - and
+      // the input file is the one place that keeps them apart.
+      final BeamTorsionInput? torsion = readBeamTorsion(project, line.plainName);
       final BeamLineDesign? d = designBeamLineWithLoads(
         model,
         line,
         columnWidthM: model.columnSideM,
         fcu: grades.fcu,
         fy: grades.fy,
+        torsionKnm: torsion?.tKNm ?? 0,
+        torsionType: torsion?.type,
       );
       if (d == null) {
         refused.add((line.plainName, 'the loads are not entered'));
@@ -161,6 +168,8 @@ class BeamsScreen extends StatelessWidget {
         PanelledBeamsCard(fcu: grades.fcu, fy: grades.fy),
         const SizedBox(height: 18),
         StrutAndTieCard(fcu: grades.fcu),
+        const SizedBox(height: 18),
+        TorsionCard(line: designed.isEmpty ? null : designed.first.$2, beams: designed.isEmpty ? null : designed.first.$1),
         const SizedBox(height: 18),
         // The section, the steel and the span are the first line's design; the
         // nine numbers the project does not hold are the engineer's to type.
