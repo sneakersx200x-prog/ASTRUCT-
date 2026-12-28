@@ -70,6 +70,7 @@ void main() {
         type: ColumnType.interior,
         reactionKN: 900,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 40,
         myKNm: 30,
       ),
