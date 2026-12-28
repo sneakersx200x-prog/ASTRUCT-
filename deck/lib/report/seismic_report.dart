@@ -23,7 +23,7 @@ class SeismicSheet {
     required this.lang,
     required this.project,
     required this.report,
-    this.member = 'Seismic design sheet',
+    required this.member,
     this.revision = 'A',
     this.isDemo = false,
     this.date,
@@ -80,7 +80,11 @@ class SeismicSheet {
     int count,
   ) {
     final List<pw.Widget> flow = <pw.Widget>[
-      ReportShell.heading(f, lang, 'The answer, the chain, and every gate'),
+      ReportShell.heading(
+        f,
+        lang,
+        docTr(lang, 'The answer, the chain, and every gate'),
+      ),
       pw.SizedBox(height: 2),
       for (final SeismicRow r in rows) ...<pw.Widget>[
         ReportShell.row(f, lang, r.label, r.value, '', r.source, ''),

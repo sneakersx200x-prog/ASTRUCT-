@@ -4947,6 +4947,7 @@ const Map<String, String> _ar = {
       'θ = P_tot d_r / (V_tot h) لكل الأدوار',
   'θ is not permitted to exceed 0.30':
       'غير مسموح أن يزيد المعامل θ عن 0.30',
+  'Frames resisting in this direction': 'عدد الإطارات المقاومة في الاتجاه ده',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

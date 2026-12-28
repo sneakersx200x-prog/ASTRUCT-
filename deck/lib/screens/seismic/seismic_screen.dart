@@ -5,6 +5,7 @@ import '../../engine/design/seismic/seismic_engine.dart';
 import '../../engine/design/seismic/seismic_gates.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/seismic_project.dart';
+import '../../engine/results/seismic_base_shear.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -34,6 +35,10 @@ class _SeismicScreenState extends State<SeismicScreen> {
   final TextEditingController _place = TextEditingController();
   final TextEditingController _ag = TextEditingController();
   final TextEditingController _planL = TextEditingController();
+  /// How many frames resist lateral load in this direction. Required by the
+  /// frame, which divides the base shear by it: a count of none is no lateral
+  /// load, not one frame carrying the building.
+  final TextEditingController _frames = TextEditingController();
   final TextEditingController _planB = TextEditingController();
   final TextEditingController _analysisPeriod = TextEditingController();
   final TextEditingController _massRatio = TextEditingController();
@@ -75,6 +80,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final String? raw = p.modules[_module]?[kSeismicInputKey] as String?;
     final SeismicInput? saved = decodeSeismicInput(raw);
     if (saved != null) _apply(saved);
+    final int? frames = framesInDirectionOf(p);
+    if (frames != null) _frames.text = '$frames';
   }
 
   void _apply(SeismicInput i) {
@@ -172,6 +179,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     setState(() {});
     final AppState app = context.app;
     app.writeValue(_module, kSeismicInputKey, encodeSeismicInput(_input));
+    app.writeValue(_module, kFramesInDirectionKey, _n(_frames)?.round());
   }
 
   @override
@@ -271,6 +279,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
                     const SizedBox(width: 12),
                     Expanded(child: _field(context, tr('Plan width'), _planB)),
                   ],
+                ),
+                const SizedBox(height: 8),
+                _field(
+                  context,
+                  tr('Frames resisting in this direction'),
+                  _frames,
                 ),
                 const SizedBox(height: 8),
                 _triState(

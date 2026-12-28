@@ -174,3 +174,11 @@ SeismicInput? decodeSeismicInput(String? raw) {
     driftLimitFixedElements: _b(m['driftFixed']) ?? false,
   );
 }
+
+/// The key the number of frames in the resisting direction is stored under.
+///
+/// The key lives here, beside the input blob, because it is part of what the
+/// project file holds. The readers live in lib/engine/results/seismic_base_shear.dart:
+/// an input file may not import a design engine, and running the chapter is a
+/// design engine's job.
+const String kFramesInDirectionKey = 'framesInDirection';
