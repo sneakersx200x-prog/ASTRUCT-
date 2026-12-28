@@ -10,6 +10,7 @@ import '../painters/footing_plan_painter.dart';
 import '../theme/tokens.dart';
 import 'bar_shape.dart';
 import 'doc_digits.dart';
+import 'footing_plan_page.dart';
 import 'doc_l10n.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -33,8 +34,12 @@ sealed class FootingPlan {
 }
 
 class FootingPlanDrawn extends FootingPlan {
-  const FootingPlanDrawn(this.png, {this.bandNote});
-  final Uint8List png;
+  const FootingPlanDrawn(this.plan, {this.bandNote});
+
+  /// The plan the sheet draws, as the marks it is made of. The page takes them
+  /// as its own elements: a plan that prints at A3 is read at A3, and a picture
+  /// of it softens there.
+  final FootingPlanPainter plan;
 
   /// The line the plan carries when the central band covers the whole width:
   /// a reader looking for a densified band has to be told there is none.
@@ -169,7 +174,7 @@ class FootingSheet {
         'to draw. Enter the load and the soil pressure and print again.',
       );
     }
-    final Uint8List? png = await FootingPlanPainter.png(
+    final FootingPlanPainter plan = FootingPlanPainter(
       sizeBM: r.sizeBM * 1000,
       sizeLM: r.sizeLM * 1000,
       columnBMm: r.columnBMm,
@@ -183,7 +188,7 @@ class FootingSheet {
       bandWidthMm: r.bandWidthBMm,
       t: AppTokens.light,
     );
-    if (png == null) {
+    if (plan.isEmpty) {
       return const FootingPlanRefused('NO PLAN: the plan has nothing to draw.');
     }
     // cl 6-59's band is a width the short-direction steel is densified in. When
@@ -194,7 +199,7 @@ class FootingSheet {
         ? 'the central band covers the full width, so the short-direction steel '
             'is uniform'
         : null;
-    return FootingPlanDrawn(png, bandNote: bandNote);
+    return FootingPlanDrawn(plan, bandNote: bandNote);
   }
 
   /// The rows of [rows] that are a bar, by label: the shape, the diameter and
@@ -263,12 +268,12 @@ class FootingSheet {
                 ),
               )
             else if (plan is FootingPlanDrawn)
-              pw.Image(
-                pw.MemoryImage(plan.png),
-                height: height < _footingPlanPaperHeight
+              footingPlanWidget(
+                fonts: f,
+                plan: plan.plan,
+                heightPt: height < _footingPlanPaperHeight
                     ? height
                     : _footingPlanPaperHeight,
-                fit: pw.BoxFit.contain,
               ),
             if (plan is FootingPlanDrawn && plan.bandNote != null) ...[
               pw.SizedBox(height: 4),

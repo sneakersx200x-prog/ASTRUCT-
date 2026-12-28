@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -7,7 +6,7 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 
 import '../theme/tokens.dart';
 import 'draw_leader.dart';
-import 'text_direction.dart';
+import 'footing_plan_geometry.dart';
 
 /// A footing's plan: the pad, the column standing on it, and the bottom mesh in
 /// both directions.
@@ -84,7 +83,6 @@ class FootingPlanPainter extends CustomPainter {
     return (alongB, alongL);
   }
 
-  @override
   /// The three numbers the plan prints, from the values it was built with.
   ///
   /// One place for them, because the plan is drawn twice: as a picture for the
@@ -95,196 +93,97 @@ class FootingPlanPainter extends CustomPainter {
   String get labelL => '${sizeLM.round()}';
   String get labelColumn => '${columnBMm.round()} × ${columnHMm.round()}';
 
+  /// The plan's marks, laid out on a page of [paperW] x [paperH] millimetres.
+  ///
+  /// This is the drawing. A renderer that draws these marks is a backend, not a
+  /// second drawing: the picture for the report and the page that prints at A1
+  /// read the same list.
+  FootingPlanGeometry geometry(double paperW, double paperH) {
+    final (List<(Offset, Offset)> alongB, List<(Offset, Offset)> alongL) =
+        mesh();
+    return FootingPlanGeometry.build(
+      paperW: paperW,
+      paperH: paperH,
+      sizeBM: sizeBM,
+      sizeLM: sizeLM,
+      columnBMm: columnBMm,
+      columnHMm: columnHMm,
+      barsB: barsB,
+      barsL: barsL,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      bandWidthMm: bandWidthMm,
+      labelB: labelB,
+      labelL: labelL,
+      labelColumn: labelColumn,
+      meshB: <(double, double, double, double)>[
+        for (final (Offset a, Offset b) in alongB) (a.dx, a.dy, b.dx, b.dy),
+      ],
+      meshL: <(double, double, double, double)>[
+        for (final (Offset a, Offset b) in alongL) (a.dx, a.dy, b.dx, b.dy),
+      ],
+    );
+  }
+
+  @override
   void paint(Canvas canvas, Size size) {
     final double ppm = paperPxPerMm;
     if (isEmpty || ppm <= 0) return;
+    final FootingPlanGeometry g = geometry(size.width / ppm, size.height / ppm);
+    if (g.scale <= 0) return;
 
-    const double padMm = 3;
-    const double underMm = 8;
-    const double sideMm = 12;
-    final double boxW = size.width - 2 * padMm * ppm - sideMm * ppm;
-    final double boxH = size.height - 2 * padMm * ppm - underMm * ppm;
-    final double scale = math.min(boxW / sizeBM, boxH / sizeLM);
-    final double w = sizeBM * scale;
-    final double h = sizeLM * scale;
-    final Offset o = Offset(padMm * ppm + (boxW - w) / 2, padMm * ppm);
-
-    final Paint ink = Paint()..color = const Color(0xFF11161C);
-    final Paint line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.5 * ppm, 0.30 * ppm)
-      ..color = const Color(0xFF11161C);
-    // The palette: the mesh is green, the pad's outline black, the column grey.
-    final Paint meshInk = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.30 * ppm, 0.15 * ppm)
-      ..color = const Color(0xFF2E7D32);
-    final Paint band = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.35 * ppm, 0.18 * ppm)
-      ..color = const Color(0xFF666666);
-
-    // The pad, then the bottom mesh over it.
-    canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, w, h), line);
-    final (List<(Offset, Offset)> alongB, List<(Offset, Offset)> alongL) =
-        mesh();
-    for (final (Offset a, Offset b) in alongB) {
-      canvas.drawLine(
-          Offset(o.dx + a.dx * scale, o.dy + a.dy * scale),
-          Offset(o.dx + b.dx * scale, o.dy + b.dy * scale),
-          meshInk);
-    }
-    for (final (Offset a, Offset b) in alongL) {
-      canvas.drawLine(
-          Offset(o.dx + a.dx * scale, o.dy + a.dy * scale),
-          Offset(o.dx + b.dx * scale, o.dy + b.dy * scale),
-          meshInk);
+    for (final PlanMark m in g.marks) {
+      final Paint p = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = planWeightMm(m.ink) * ppm
+        ..color = _ink(m.ink)
+        ..strokeCap = StrokeCap.butt;
+      switch (m) {
+        case PlanLine():
+          canvas.drawLine(
+            Offset(m.x1 * ppm, m.y1 * ppm),
+            Offset(m.x2 * ppm, m.y2 * ppm),
+            p,
+          );
+        case PlanRect():
+          canvas.drawRect(
+            Rect.fromLTWH(m.x * ppm, m.y * ppm, m.w * ppm, m.h * ppm),
+            p,
+          );
+      }
     }
 
-    // The band the short-direction steel is densified in, if the engine set one.
-    if (bandWidthMm > 0 && bandWidthMm < sizeLM) {
-      final double y0 = o.dy + (sizeLM - bandWidthMm) / 2 * scale;
-      final double y1 = o.dy + (sizeLM + bandWidthMm) / 2 * scale;
-      canvas.drawLine(Offset(o.dx, y0), Offset(o.dx + w, y0), band);
-      canvas.drawLine(Offset(o.dx, y1), Offset(o.dx + w, y1), band);
-    }
-
-    // The column on the pad.
-    final double cw = columnBMm * scale;
-    final double ch = columnHMm * scale;
-    canvas.drawRect(
-      Rect.fromLTWH(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2, cw, ch),
-      line,
-    );
-    // The column is hatched so it reads as a column and not as a hole. The
-    // hatch is clipped to the column: a hatch line that runs out of its own
-    // rectangle is a line the reader takes for a bar.
-    canvas.save();
-    canvas.clipRect(
-        Rect.fromLTWH(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2, cw, ch));
-    for (double x = -ch; x < cw + ch; x += 3 * ppm) {
-      canvas.drawLine(
-        Offset(o.dx + (w - cw) / 2 + x, o.dy + (h - ch) / 2),
-        Offset(o.dx + (w - cw) / 2 + x - ch, o.dy + (h - ch) / 2 + ch),
-        Paint()
-          ..color = const Color(0xFF999999)
-          ..strokeWidth = math.max(0.2 * ppm, 0.1 * ppm),
-      );
-    }
-    canvas.restore();
-
-    // The column's own width, dimensioned on the plan: a reader who measures
-    // the drawing must find the column's size on it, not only in the table.
-    _dim(canvas, ink, dimStyle0(ppm, fontFamily),
-        from: Offset(o.dx + (w - cw) / 2, o.dy + (h - ch) / 2),
-        to: Offset(o.dx + (w + cw) / 2, o.dy + (h - ch) / 2),
-        horizontal: true,
-        text: labelColumn,
-        ppm: ppm,
-        inside: true);
-
-    // The two sizes of the pad, dimensioned.
-    final TextStyle dimStyle = TextStyle(
-      fontFamily: fontFamily,
-      fontSize: 3.0 * ppm,
-      color: const Color(0xFF000000),
-      height: 1.0,
-    );
-    _dim(canvas, ink, dimStyle,
-        from: Offset(o.dx, o.dy + h),
-        to: Offset(o.dx + w, o.dy + h),
-        horizontal: true,
-        text: labelB,
-        ppm: ppm);
-    _dim(canvas, ink, dimStyle,
-        from: Offset(o.dx + w, o.dy),
-        to: Offset(o.dx + w, o.dy + h),
-        horizontal: false,
-        text: labelL,
-        ppm: ppm);
-  }
-
-  static TextStyle dimStyle0(double ppm, String family) => TextStyle(
-        fontFamily: family,
-        fontSize: 2.6 * ppm,
+    for (final PlanLabel l in g.labels) {
+      final TextStyle style = TextStyle(
+        fontFamily: fontFamily,
+        fontSize: l.sizeMm * ppm,
         color: const Color(0xFF11161C),
         height: 1.0,
       );
-
-  void _dim(
-    Canvas canvas,
-    Paint ink,
-    TextStyle style, {
-    required Offset from,
-    required Offset to,
-    required bool horizontal,
-    required String text,
-    required double ppm,
-    bool inside = false,
-  }) {
-    if (inside) {
-      // A dimension inside the drawing: the line on the column's own top edge
-      // with a tick at each end, and the number above it.
-      canvas.drawLine(from, to, ink);
-      for (final Offset p in [from, to]) {
-        canvas.drawLine(
-            Offset(p.dx, p.dy - 1.2 * ppm), Offset(p.dx, p.dy + 1.2 * ppm), ink);
-      }
-      // The number clears the mesh behind it: a label with a green line through
-      // it reads as two numbers.
-      drawSheetText(canvas, text,
-          Offset((from.dx + to.dx) / 2, from.dy - 1.4 * ppm), style,
-          align: Alignment.bottomCenter,
-          maxWidth: to.dx - from.dx + 20 * ppm,
-          background: const Color(0xFFFFFFFF));
-      return;
-    }
-    const double gap = 1.2;
-    const double ext = 2.0;
-    final double arrow = 1.6 * ppm;
-    final double half = 0.45 * ppm;
-    if (horizontal) {
-      final double y = from.dy + gap * ppm;
-      for (final double x in [from.dx, to.dx]) {
-        canvas.drawLine(
-            Offset(x, from.dy + 0.4 * ppm), Offset(x, y + ext * ppm), ink);
-      }
-      canvas.drawLine(Offset(from.dx, y), Offset(to.dx, y), ink);
-      for (final Offset p in [Offset(from.dx, y), Offset(to.dx, y)]) {
-        final double dir = p.dx == from.dx ? 1 : -1;
-        canvas.drawPath(
-          Path()
-            ..moveTo(p.dx, p.dy)
-            ..lineTo(p.dx + dir * arrow, p.dy - half)
-            ..lineTo(p.dx + dir * arrow, p.dy + half)
-            ..close(),
-          ink,
-        );
-      }
-      drawSheetText(canvas, text, Offset((from.dx + to.dx) / 2, y + 0.8 * ppm),
-          style, align: Alignment.topCenter, maxWidth: to.dx - from.dx);
-    } else {
-      final double x = from.dx + gap * ppm;
-      for (final double y in [from.dy, to.dy]) {
-        canvas.drawLine(
-            Offset(from.dx + 0.4 * ppm, y), Offset(x + ext * ppm, y), ink);
-      }
-      canvas.drawLine(Offset(x, from.dy), Offset(x, to.dy), ink);
-      for (final Offset p in [Offset(x, from.dy), Offset(x, to.dy)]) {
-        final double dir = p.dy == from.dy ? 1 : -1;
-        canvas.drawPath(
-          Path()
-            ..moveTo(p.dx, p.dy)
-            ..lineTo(p.dx - half, p.dy + dir * arrow)
-            ..lineTo(p.dx + half, p.dy + dir * arrow)
-            ..close(),
-          ink,
-        );
-      }
-      drawSheetText(canvas, text, Offset(x + 0.8 * ppm, (from.dy + to.dy) / 2),
-          style, align: Alignment.centerLeft, maxWidth: 30 * ppm);
+      drawSheetText(
+        canvas,
+        l.text,
+        Offset(l.x * ppm, l.y * ppm),
+        style,
+        align: switch (l.align) {
+          PlanLabelAlign.bottomCentre => Alignment.bottomCenter,
+          PlanLabelAlign.topCentre => Alignment.topCenter,
+          PlanLabelAlign.centreLeft => Alignment.centerLeft,
+        },
+        maxWidth: l.maxWidthMm * ppm,
+        background: l.clearBehind ? const Color(0xFFFFFFFF) : null,
+      );
     }
   }
+
+  /// The colour of an ink. Meaning, not taste: steel is green, a spacing rule is
+  /// grey, the hatch is lighter than the outline it sits in.
+  static Color _ink(PlanInk ink) => switch (ink) {
+        PlanInk.outline => const Color(0xFF11161C),
+        PlanInk.mesh => const Color(0xFF2E7D32),
+        PlanInk.band => const Color(0xFF666666),
+        PlanInk.hatch => const Color(0xFF999999),
+      };
 
   @override
   bool shouldRepaint(FootingPlanPainter old) =>

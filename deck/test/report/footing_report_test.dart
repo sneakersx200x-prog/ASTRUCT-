@@ -129,7 +129,9 @@ void main() {
       barDiaMm: config.footingBarMm,
     );
     expect(drawn, isA<FootingPlanDrawn>());
-    expect((drawn as FootingPlanDrawn).png.length, greaterThan(1000));
+    // The plan comes back as marks, not as a picture: the page draws them
+    // itself, so a plan that prints at A3 stays sharp there.
+    expect((drawn as FootingPlanDrawn).plan.isEmpty, isFalse);
     // The band covers the whole short side on this pad, so the sheet must say
     // the mat is uniform - a reader looking for a densified band is told there
     // is none.
@@ -168,7 +170,15 @@ void main() {
       barDiaMm: config.footingBarMm,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
+    // Nothing on the sheet is a picture any more: the plan is the page's own
+    // lines and the bar beside the steel row is page elements too.
+    final String text = String.fromCharCodes(bytes);
+    expect(text.contains('/Subtype/Image'), isFalse,
+        reason: 'the sheet carries no raster at all');
+    // And the plan is drawn: the pad's own rectangle and its mesh are path
+    // operators in the page, not a picture of them.
+    expect(RegExp(r'(?<![A-Za-z])l(?![A-Za-z])').allMatches(text).length,
+        greaterThan(50));
     outputFile('footing-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }
