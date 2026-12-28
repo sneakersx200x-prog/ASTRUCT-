@@ -11,6 +11,7 @@
 library;
 
 export 'bridge/model_rows.dart';
+export 'bridge/plate_marks.dart';
 export 'bridge/plate_bridge.dart';
 export 'src/emit.dart';
 export 'src/entity.dart';
