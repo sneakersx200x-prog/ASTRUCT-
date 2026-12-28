@@ -16,12 +16,14 @@ class CombinedFootingProject {
       // Built with a footing in hand is a footing somebody chose.
       edited = input != null;
 
-  /// One instance, so the screen, the schedule and the report cannot disagree.
-  static CombinedFootingProject shared = CombinedFootingProject();
-
-  /// Back to the starter footing. Tests use it so one test's edit is not the
-  /// next test's opening state.
-  static void resetShared() => shared = CombinedFootingProject();
+  // There was a `static CombinedFootingProject shared` here, and a
+  // `resetShared()` beside it, on the theory that the screen, the schedule and
+  // the report should design one footing. Nothing in lib ever read it and no
+  // screen ever wrote it: the footing a project designs is the project's, and a
+  // static is a second place for it to live that outlives the project the
+  // reader has open. Deleted rather than wired - a page that needs this footing
+  // builds one from the project's own module, the way the cap and the tie beams
+  // do.
 
   CombinedFootingInput input;
 
