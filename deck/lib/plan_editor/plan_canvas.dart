@@ -228,6 +228,11 @@ class PlanCanvasState extends State<PlanCanvas> {
   final List<({int n, String text})> _balloons = <({int n, String text})>[];
   List<({int n, String text})> get balloons => List<({int n, String text})>.unmodifiable(_balloons);
 
+  /// Whether the chip under the finger is on the glass, by the same rule the
+  /// painter uses: there is a pending wall with a length, and a snap that caught
+  /// its point. A test asks this instead of reading a picture.
+  bool get showingReadout => _hit != null && pendingIsDrawn(_anchor, _cursor);
+
   /// The measurement as the drawing has it: the two points and the distance in
   /// metres. The number the chip prints is this one, so a test can ask for the
   /// number instead of reading a picture.
@@ -1539,7 +1544,11 @@ class PlanCanvasPainter extends CustomPainter {
     final Offset? a = anchor;
     final Offset? c = cursor;
     final SnapHit? h = hit;
+    // Nothing being drawn, nothing to say: a chip left standing after the wall
+    // is committed reads 0.00 m / 0 deg / GRID, which is a snap that is not
+    // running and a length that is not there.
     if (a == null || c == null || h == null) return;
+    if (!pendingIsDrawn(a, c)) return;
 
     final List<(String, Color)> lines = <(String, Color)>[];
     final double len = (c - a).distance;

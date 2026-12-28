@@ -339,6 +339,18 @@ SnapHit resolveSnap({
   return SnapHit(p, squared ? SnapKind.ortho : SnapKind.free);
 }
 
+/// Whether a wall is actually being drawn, which is the only time there is
+/// anything for the readout to say.
+///
+/// The chip under the finger states what the snap caught, the length and the
+/// angle. With no length there is nothing caught and nothing drawn, and a chip
+/// that reads 0.00 m / 0 deg / GRID while he stands still is a state that does
+/// not exist: the snap it names is not running, because nothing is being drawn.
+bool pendingIsDrawn(Offset? anchor, Offset? cursor, {double minM = 0.01}) {
+  if (anchor == null || cursor == null) return false;
+  return (cursor - anchor).distance >= minM;
+}
+
 /// Whether an angle is one a plan is built on: 0, 90, 180 or 270.
 ///
 /// A plan is a grid of right angles; the wall that is not on it is the one that
