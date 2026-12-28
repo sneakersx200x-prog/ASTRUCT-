@@ -78,21 +78,23 @@ void main() {
     double widthOf(String w) => labelTextWidthMm(w, size);
     final String long = 'القطاعات الخرسانية';
     final String short = 'قطاع';
+    // The anchor is the right edge now: the renderer holds it, so the engine
+    // hands the label over unshifted.
     final boxLong = labelBoxMm(
       SheetLabel(long,
-          x: anchorX - widthOf(long),
+          x: anchorX,
           y: 50,
           sizeMm: size,
-          align: SheetLabelAlign.centreLeft,
+          align: SheetLabelAlign.centreRight,
           maxWidthMm: widthOf(long)),
       paperW: 200,
     );
     final boxShort = labelBoxMm(
       SheetLabel(short,
-          x: anchorX - widthOf(short),
+          x: anchorX,
           y: 50,
           sizeMm: size,
-          align: SheetLabelAlign.centreLeft,
+          align: SheetLabelAlign.centreRight,
           maxWidthMm: widthOf(short)),
       paperW: 200,
     );
