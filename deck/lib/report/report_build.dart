@@ -76,9 +76,9 @@ class ReportBuild {
     final doc = pw.Document(
       compress: compress,
       title: '$name — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     final sheet = SeismicSheet(
       lang: lang,
