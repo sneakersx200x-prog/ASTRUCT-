@@ -2788,10 +2788,16 @@ const Map<String, String> _ar = {
   'k_j, table 6-15': 'k_j، جدول 6-15',
   'Demand over capacity': 'الطلب على القدرة',
   'THE CAGE, CONTINUOUS': 'الحديد المستمر',
-  'Beam bar L_d, eta 1.30': 'طول التطوير L_d، بمعامل 1.30',
+  // The print's own words, read on printed p.4-50 (PDF 130, chapter 4 offset
+  // +80): «٤-٢-٥-٤ طول التماسك وطول الرباط ووصل صلب التسليح» and «١-٥-٢-٤ طول
+  // التماسك — Development Length». The term is «طول التماسك», not «طول
+  // التطوير»: a development length is a translation, and a term the code does
+  // not print is a term the engineer has to translate back before he can look
+  // it up.
+  'Beam bar L_d, eta 1.30': 'طول التماسك L_d، بمعامل 1.30',
   'After A_s req / A_s prov': 'بعد نسبة الحديد المطلوب/الموجود',
   'Offered through the joint': 'المتاح في الوصلة',
-  'Column bar L_d': 'طول التطوير لسيخ العمود',
+  'Column bar L_d': 'طول التماسك لسيخ العمود',
   'Offered into the beam': 'المتاح جوه الكمرة',
   'Column depth that would work': 'عمق العمود اللي يكفي',
   'Largest bar that works': 'أكبر قطر يشتغل',
