@@ -10,11 +10,14 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/concrete_quantities.dart';
+import '../../engine/design/quantities/mix_design.dart';
+import '../../engine/input/materials/mix_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/engine_card.dart';
 import '../../widgets/section_card.dart';
 
 class QuantitiesScreen extends StatelessWidget {
@@ -122,6 +125,8 @@ class QuantitiesScreen extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+        const MixDesignCard(),
       ],
     );
   }
@@ -136,4 +141,178 @@ class QuantitiesScreen extends StatelessWidget {
           ),
         ],
       );
+}
+
+/// The concrete mix behind the volume: cement, sand, gravel and water per cubic
+/// metre, from `mix_design`.
+///
+/// The fifteen numbers are the Mix sheet's own inputs and none of them is the
+/// app's to assume: a mix computed on a default sand percentage is a mix for
+/// another aggregate. Until they are typed the card prints what it waits on.
+class MixDesignCard extends StatefulWidget {
+  const MixDesignCard({super.key, this.fcuMpa});
+
+  final double? fcuMpa;
+
+  @override
+  State<MixDesignCard> createState() => _MixDesignCardState();
+}
+
+class _MixDesignCardState extends State<MixDesignCard> {
+  late final List<EngineField> _fields = <EngineField>[
+    EngineField(
+      'mx_fcu',
+      'Characteristic cube strength f_cu',
+      'MPa',
+      widget.fcuMpa == null ? '' : widget.fcuMpa!.toStringAsFixed(0),
+    ),
+    EngineField('mx_slump', 'Slump class, 1 to 4', '', '2'),
+    EngineField('mx_agg', 'Maximum aggregate size', 'mm', '20'),
+    EngineField('mx_s', 'Standard deviation s', 'MPa'),
+    EngineField('mx_sand', 'Sand as a percentage of the aggregate', '%'),
+    EngineField('mx_cmin', 'Minimum cement content', 'kg/m3'),
+    EngineField('mx_sgc', 'Specific gravity of the cement', ''),
+    EngineField('mx_sgs', 'Specific gravity of the sand', ''),
+    EngineField('mx_sgg', 'Specific gravity of the gravel', ''),
+    EngineField('mx_bs', 'Bulk density of the sand', 'kg/m3'),
+    EngineField('mx_bg', 'Bulk density of the gravel', 'kg/m3'),
+    EngineField('mx_air', 'Entrapped air', '%'),
+    EngineField('mx_k', 'The k of f_cm = f_cu + k s', ''),
+    EngineField('mx_wc', 'Durability ceiling on w/c', ''),
+    EngineField('mx_adm', 'Admixture as a percentage of the cement', '%'),
+  ];
+
+  @override
+  void dispose() {
+    for (final EngineField f in _fields) {
+      f.c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _at(String key) =>
+      _fields.firstWhere((EngineField f) => f.key == key).value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final double? fcu = _at('mx_fcu');
+    final double? slump = _at('mx_slump');
+    final double? agg = _at('mx_agg');
+    final double? s = _at('mx_s');
+    final double? sand = _at('mx_sand');
+    final double? cmin = _at('mx_cmin');
+    final double? sgc = _at('mx_sgc');
+    final double? sgs = _at('mx_sgs');
+    final double? sgg = _at('mx_sgg');
+    final double? bs = _at('mx_bs');
+    final double? bg = _at('mx_bg');
+    final double? air = _at('mx_air');
+    final double? k = _at('mx_k');
+    final double? wc = _at('mx_wc');
+    final double? adm = _at('mx_adm');
+
+    final List<String> missing = <String>[
+      if (fcu == null) 'Characteristic cube strength f_cu',
+      if (slump == null) 'Slump class, 1 to 4',
+      if (agg == null) 'Maximum aggregate size',
+      if (s == null) 'Standard deviation s',
+      if (sand == null) 'Sand as a percentage of the aggregate',
+      if (cmin == null) 'Minimum cement content',
+      if (sgc == null) 'Specific gravity of the cement',
+      if (sgs == null) 'Specific gravity of the sand',
+      if (sgg == null) 'Specific gravity of the gravel',
+      if (bs == null) 'Bulk density of the sand',
+      if (bg == null) 'Bulk density of the gravel',
+      if (air == null) 'Entrapped air',
+      if (k == null) 'The k of f_cm = f_cu + k s',
+      if (wc == null) 'Durability ceiling on w/c',
+      if (adm == null) 'Admixture as a percentage of the cement',
+    ];
+
+    final int? slumpIndex = slump == null ? null : slump.round().clamp(1, 4) - 1;
+    final MixDesign? mix = missing.isEmpty
+        ? MixDesign.compute(
+            MixInputs(
+              fcuMpa: fcu!,
+              slump: SlumpClass.values[slumpIndex!],
+              maxAggregateMm: agg!,
+              stdDeviationMpa: s!,
+              sandPercent: sand!,
+              minCementKgM3: cmin!,
+              sgCement: sgc!,
+              sgSand: sgs!,
+              sgGravel: sgg!,
+              sandBulkKgM3: bs!,
+              gravelBulkKgM3: bg!,
+              airPercent: air!,
+              k: k!,
+              maxWaterCement: wc!,
+              admixturePercent: adm!,
+            ),
+          )
+        : null;
+
+    return SectionCard(
+      title: tr('The concrete mix'),
+      subtitle: tr('per cubic metre, from the Mix sheet'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final EngineField f in _fields)
+            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+          const SizedBox(height: 8),
+          if (mix == null)
+            Text(
+              '${tr('not computed')}: ${missing.map(tr).join(' · ')}',
+              style: ts(context, size: 12, color: t.amber),
+            )
+          else ...<Widget>[
+            engineLine(
+              context,
+              t,
+              'The mean strength',
+              '${mix.meanStrengthMpa.toStringAsFixed(1)} MPa',
+            ),
+            engineLine(
+              context,
+              t,
+              'The water to cement ratio',
+              mix.waterCementRatio.toStringAsFixed(3),
+            ),
+            engineLine(
+              context,
+              t,
+              'The water',
+              '${mix.waterKgM3.toStringAsFixed(0)} kg/m3',
+            ),
+            engineLine(
+              context,
+              t,
+              'The cement',
+              '${mix.cementKgM3.toStringAsFixed(0)} kg/m3',
+            ),
+            engineLine(
+              context,
+              t,
+              'The sand',
+              '${mix.sandKgM3.toStringAsFixed(0)} kg/m3',
+            ),
+            engineLine(
+              context,
+              t,
+              'The gravel',
+              '${mix.gravelKgM3.toStringAsFixed(0)} kg/m3',
+            ),
+            engineLine(
+              context,
+              t,
+              'The cement bags in a cubic metre',
+              mix.bagsPerM3.toStringAsFixed(2),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
