@@ -4,10 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
-import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
-import 'package:astruct/report/report_fonts.dart';
 
 import 'package:astruct/dxf/column_plan_dxf.dart';
 import 'package:astruct/dxf/dxf_document.dart';
@@ -23,12 +21,6 @@ import 'dxf_guard.dart';
 // drawing for both directions.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  // The faces first: a plate composed before they load is laid out on an
-  // estimated letter width, and the same plate composed after them is not.
-  setUpAll(() async {
-    await ReportFonts.load();
-  });
 
   BuildingModel model() => BuildingModel(
         xSpans: const [5, 5, 5],
@@ -135,9 +127,7 @@ void main() {
   test('the plan prints its own page', () async {
     final view = ColumnPlanDxf(model: m, groups: design.groups, language: SheetLanguage.arabic)
         .build(sheet: false);
-    // The paper is the register's, not this test's: a second place that names
-    // the sheet is a place that drifts from the one the cover reads.
-    final paper = SheetRegister.sheetPaperOf('S-05')!;
+    const paper = SheetPaper.a1;
     final probe = SheetComposer(
       frame: SheetFrame(
         paper: paper,
@@ -175,9 +165,5 @@ void main() {
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-05.pdf').writeAsBytesSync(bytes);
-    // ignore: avoid_print
-    print('S-05 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
-        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
-        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
   });
 }

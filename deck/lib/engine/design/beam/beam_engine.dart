@@ -886,7 +886,7 @@ BeamResult designBeam({
   double? dBottomOverride,
   double? dTopOverride,
 }) {
-  final fcd = fcdOf(fcu);
+  final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   // Read off the bars when the caller laid them out. The assumption it falls
   // back to is one row at the bottom and two at the top, and neither is what

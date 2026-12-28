@@ -38,7 +38,6 @@ import '../../../l10n/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
-import '../../input/tools/k_limits.dart';
 import '../punching/punching_engine.dart';
 import 'slab_engine.dart' show flexureAs, rhoSFor, maxOf4;
 
@@ -606,7 +605,7 @@ FlatSlabSteel flatSlabSteelFor({
   // input/tools/bar_spacing.dart). That number is the app's convention, not one
   // read off a page: no clause read so far names a bar setout grid.
   // unverified: transcribed
-  final fcd = fcdOf(fcu);
+  final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final asMin = maxOf4(
     0.6 * 1000 * thicknessMm / fy,

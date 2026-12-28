@@ -93,13 +93,6 @@ enum SlabSteelClass { mild, highStrength }
 /// 280 and 360 is not one of the code's, and a slab on it is refused with the
 /// reason rather than given the smaller floor: 0.6/320 is 0.188% and the mild
 /// floor is 0.25%, so guessing here under-designs the slab by a quarter.
-/// The concrete design strength, N/mm2: 0.67 f_cu / 1.5.
-///
-/// One function because it was written by hand in fourteen places, and a
-/// constant copied fourteen times agrees today and parts tomorrow. The 0.67 and
-/// the 1.5 are the code's, not this file's.
-double fcdOf(double fcu) => 0.67 * fcu / 1.5;
-
 SlabSteelClass? slabSteelClassForFy(double fy) {
   if (fy <= 0) return null;
   if (fy <= 280) return SlabSteelClass.mild;

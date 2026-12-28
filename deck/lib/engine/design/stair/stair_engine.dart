@@ -12,11 +12,6 @@ import '../../input/tools/crack_width.dart' show ExposureSection;
 import '../../input/covers/cover_inputs.dart';
 import '../../input/tools/bar_spacing.dart';
 
-/// The waist depth under which a stair needs no top mesh. The plate prints
-/// this number too, so it is stated once here and handed to the note as an
-/// argument: a plate carrying its own copy of it lies the day it changes.
-const double kTopMeshWaistMm = 160;
-
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
 /// number chooses the span-to-depth ratio: 30, 35, 40.
 /// How the flight is held. A cantilever is not a third kind of continuity: it
@@ -680,9 +675,7 @@ class StairEngine {
     final asPlaced = spacing <= 0
         ? 0.0
         : 1000 * (math.pi * i.barMm * i.barMm / 4) / spacing;
-    final topMesh = t > kTopMeshWaistMm
-        ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4)
-        : 0.0;
+    final topMesh = t > 160 ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4) : 0.0;
     // Distribution steel: the clause's floor is a COUNT, not an area. Item 7 of
     // 6-2-1-3 on printed 6-6 (PDF 198) says not fewer than five bars per metre;
     // this used to take four times the main bar's area, which is a different

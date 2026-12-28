@@ -172,21 +172,17 @@ class SlabDxf {
         heightMm: 60,
         layer: notes,
       )
-      // Two runs, not one: the word is Arabic and the values are symbols, and
-      // a single run holding both is reordered by the bidi pass - the line
-      // printed as '400 mm2/m · As- 400 mm2/m · + 25 mm · As الغطاء'.
       ..text(
-        docTr(lang, 'COVER'),
+        docTrf(
+            lang,
+            'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m',
+            [
+              cover.toStringAsFixed(0),
+              panel.asPos.toStringAsFixed(0),
+              panel.asNeg.toStringAsFixed(0),
+            ]),
         x: x0,
         y: y0 - 380,
-        heightMm: 55,
-        layer: notes,
-      )
-      ..text(
-        '${cover.toStringAsFixed(0)} mm · As+ ${panel.asPos.toStringAsFixed(0)} '
-        'mm2/m · As- ${panel.asNeg.toStringAsFixed(0)} mm2/m',
-        x: x0,
-        y: y0 - 470,
         heightMm: 55,
         layer: notes,
       )
@@ -200,7 +196,7 @@ class SlabDxf {
               plotScale.toStringAsFixed(0),
             ]),
         x: x0,
-        y: y0 - 560,
+        y: y0 - 500,
         heightMm: 50,
         layer: notes,
       );

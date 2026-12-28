@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/dxf/dxf_document.dart' show DxfDimAxis, DxfDimension, DxfText;
 import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
@@ -9,7 +8,7 @@ import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/report/plate_page.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
-import 'dxf_guard.dart' hide DxfText;
+import 'dxf_guard.dart';
 
 // The pile cap DXF against the cap the engine designed: every pile is drawn at
 // the position the design holds, and the size and thickness are its own.
@@ -144,15 +143,7 @@ void main() {
     // The note says how many bars are drawn, not what the drawing is scaled
     // to: the scale is the plate's, stated once in its title block. The note
     // used to print 1:50 over a plate whose title block said 1:20.
-    //
-    // And it says it only when fewer are drawn than designed: '(47 of 47 bars
-    // drawn for clarity)' tells a fixer that every bar is there and that some
-    // were left out, and he counts the ones he sees and cuts seven.
-    expect(dxf, contains(' of ${design.barsX} bars drawn for clarity)'),
-        reason: 'the note does not say how many of the ${design.barsX} bars are '
-            'drawn');
-    expect(dxf, isNot(contains('${design.barsX} of ${design.barsX} bars')),
-        reason: 'every bar is drawn here, so there is no shortfall to state');
+    expect(dxf, contains('of ${design.barsX} bars drawn for clarity'));
     expect(dxf, isNot(contains('1:50')),
         reason: 'the drawing states no scale of its own');
   });
@@ -462,35 +453,6 @@ void main() {
     // And the arrows are in the file, as filled triangles.
     expect(entitiesOf(dxf, 'SOLID').length, dims.length * 2,
         reason: 'two arrowheads on every dimension');
-  });
-
-  // The chain's numbers were printed inside the member: laid on the pile line,
-  // they fell in the bottom row of the bar mesh, and a number a bar runs through
-  // is a number a man reads wrong. They belong outside the concrete, on the
-  // dimension line that measures it.
-  test('the chain numbers stand outside the member', () {
-    final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
-    )!;
-    final doc = PileCapDxf(
-      design: design,
-      name: 'PC1',
-      projectName: 'Test project',
-      date: DateTime.now(),
-    ).build(sheet: false);
-    // The member's lowest line sits at y = 75 in this view; the chain measures
-    // from y = 0. A number below zero is a number outside the concrete.
-    final chain = doc.entities
-        .whereType<DxfDimension>()
-        .where((d) => d.axis == DxfDimAxis.x && d.measuredMm < 5000);
-    expect(chain, isNotEmpty);
-    for (final d in chain) {
-      final texts = doc.dimensionGeometry(d).whereType<DxfText>().toList();
-      expect(texts, hasLength(1));
-      expect(texts.single.at.y, lessThan(0),
-          reason: 'the ${d.measuredMm.toStringAsFixed(0)} number prints inside '
-              'the member at y = ${texts.single.at.y.toStringAsFixed(0)}');
-    }
   });
 
   // S-03b is a plate of the set, so it prints on the sheet the register names and

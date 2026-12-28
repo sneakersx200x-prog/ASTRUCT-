@@ -84,11 +84,9 @@ class PlatePage {
     ];
     for (final e in words) {
       final arabic = _isArabic(e.text);
-      final size = ink.pt(e.heightMm);
+      final size = ink.pt(e.heightMm) * 1.32;
       final text = arabic ? shapeArabic(e.text) : e.text;
-      // The raw string: the measure shapes it itself, and a shaped string
-      // shaped again is not the width the page sets.
-      final width = _width(e.text, size);
+      final width = _width(text, size, arabic);
       var left = ink.x(e.at.x);
       switch (e.align) {
         case DxfAlign.right:
@@ -113,7 +111,7 @@ class PlatePage {
                 // page set in one face draws boxes where the other's letters
                 // are. The fallback is the other face, not a box.
                 fontFallback: [arabic ? fonts.latin : fonts.arabic],
-                fontSize: size * DxfDocument.kTextScale,
+                fontSize: size,
                 color: DrawingPalette.ink,
               ),
             ),
@@ -127,14 +125,8 @@ class PlatePage {
   /// A rough width: the faces are proportional, and a word's box only has to be
   /// close enough that a centred number sits on its line. The Latin face is
   /// narrower than the Arabic one, which is why the factor is not one.
-  /// The width of a word, from the one measure the plate is laid out on.
-  ///
-  /// It stood here as a coefficient - 0.52 em for Arabic and 0.55 for Latin -
-  /// and the index guessed 1.0 for the same Arabic word: the same string was
-  /// half as wide in one file as in the other, and neither number was the
-  /// font's. See TextMeasure.
-  static double _width(String s, double size) =>
-      DxfDocument.widthOfText(s, size);
+  static double _width(String s, double size, bool arabic) =>
+      s.length * size * (arabic ? 0.52 : 0.55);
 
   static bool _isArabic(String s) {
     for (final r in s.runes) {

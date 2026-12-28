@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../engine/input/tools/bar_schedule.dart';
 import '../painters/drawing_scale.dart';
 import 'dxf_document.dart';
@@ -54,16 +52,7 @@ class SheetComposer {
     this.textMm = 3.5,
     this.labelMm = 3.5,
     this.publishWithGaps = false,
-    this.labelAbove = false,
   });
-
-  /// Whether a view's name stands above it instead of under it.
-  ///
-  /// A schedule is a table, and a table is named above it: the name under the
-  /// last row reads as the table's own last line, and the scale beside it landed
-  /// in the descenders of the Arabic. The label's band is reserved either way;
-  /// only the side it is written on changes.
-  final bool labelAbove;
 
   /// Whether a plate may be published with rows that carry no number.
   ///
@@ -259,16 +248,7 @@ class SheetComposer {
 
   /// The plate, drawn. The frame first, so nothing the views or the schedule
   /// draw is hidden under a rule.
-  /// Whether the sheet that came out of [build] was laid out on an estimated
-  /// letter width because no font measure was installed. A plate composed
-  /// before ReportFonts.load is a plate whose columns and extent are a guess,
-  /// and the plate that prints it cannot tell: the numbers are already in the
-  /// document. The caller reads this.
-  bool get measuredByEstimate => _measuredByEstimate;
-  bool _measuredByEstimate = false;
-
   DxfDocument build() {
-    _measuredByEstimate = DxfDocument.measureText == null;
     _problems.clear();
     _notes.clear();
     _placed.clear();
@@ -370,15 +350,7 @@ class SheetComposer {
 
       // Model units in one millimetre of the drawing: the sheet's own units per
       // paper millimetre, over the view's scale.
-      //
-      // A plate with no scale is not a drawing at a ratio - the cover is a
-      // table - so the ladder has nothing to snap it to, and a step of the
-      // ladder left the index filling 43% of the paper across. It is fitted to
-      // the cell instead: the largest drawing the cell holds, exactly.
-      final exact = frame.scale == SheetFrame.noScale;
-      final f = exact
-          ? math.min(availW / w, availH / h)
-          : _u / scale.denominator;
+      final f = _u / scale.denominator;
       final placedW = w * f;
       final placedH = h * f;
       final left = a.left + (availW - placedW) / 2;
@@ -458,14 +430,10 @@ class SheetComposer {
       // element's name in Arabic, and the mark's English under it. One line in
       // Latin among pairs reads as a label somebody forgot.
       final labelAr = frame.language.say(v.label);
-      // Above or under the view: the band is the same, the side is the plate's.
-      final labelY = labelAbove
-          ? bottom + placedH + frame.u(labelMm) * 2.4
-          : bottom - frame.u(labelMm) * 1.5;
       doc.text(
         labelAr,
         x: left + placedW / 2,
-        y: labelY,
+        y: bottom - frame.u(labelMm) * 1.5,
         heightMm: frame.u(labelMm),
         layer: _textLayer,
         align: DxfAlign.centre,
@@ -484,9 +452,7 @@ class SheetComposer {
           // Arabic sits lower than Latin at the same height: its descenders
           // reached into the line under it, and on an Arabic plate the scale
           // printed inside the label's own letters.
-          y: labelAbove
-              ? bottom + placedH + frame.u(labelMm) * 1.0
-              : bottom - frame.u(labelMm) * (arabicLabel ? 3.4 : 2.6),
+          y: bottom - frame.u(labelMm) * (arabicLabel ? 3.4 : 2.6),
           heightMm: frame.u(labelMm * 0.62),
           layer: _textLayer,
           align: DxfAlign.centre,

@@ -12,7 +12,6 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
-import 'package:astruct/report/report_fonts.dart';
 
 import 'dxf_guard.dart' hide DxfText;
 
@@ -22,12 +21,6 @@ import 'dxf_guard.dart' hide DxfText;
 // can set out.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  // The faces first: a plate composed before they load is laid out on an
-  // estimated letter width, and the same plate composed after them is not.
-  setUpAll(() async {
-    await ReportFonts.load();
-  });
 
   const config = ColumnsConfig(
     fcu: 30,

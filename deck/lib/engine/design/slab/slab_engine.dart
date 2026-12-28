@@ -252,7 +252,7 @@ PanelResult designOneWayPanel({
   required int continuity,
   bool dynamicLoads = false,
 }) {
-  final fcd = fcdOf(fcu);
+  final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final d = thickness - cover - barDiameter / 2;
   // The minimum-steel floor is a ratio of the gross concrete section, 1000 t
@@ -351,13 +351,8 @@ double rhoSFor(double fy, double fcu) => _rhoS(fy, fcu);
 
 double _rhoS(double fy, double fcu) {
   final base = 0.6 / fy;
-  // The mild floor is 0.25 % of Ac, and it is not the same as 0.6/fy: the two
-  // meet at fy = 240 and part above it. This returned the ratio alone for
-  // fy <= 280, so a 280 grade slab took 0.214 % where the clause asks 0.25 % -
-  // a floor that looked right at one grade and was short at every other.
-  final v = slabSteelClassForFy(fy) == SlabSteelClass.mild
-      ? 0.0025
-      : 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
+  if (fy <= 280) return base;
+  final v = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
   return base > v ? base : v;
 }
 
@@ -497,20 +492,30 @@ class SlabInputs {
     return fire > durab ? fire : durab;
   }
 
-  /// The minimum steel of the slab, from the one function the three slab
-  /// engines share.
-  ///
-  /// This engine used to carry its own copy of the clause, and its copy
-  /// returned null for fy <= 280 because one of its four terms was not
-  /// transcribed: a mild-steel slab - which is what most of Egypt builds - got
-  /// no minimum at all and a REVIEW on the screen. The shared function has the
-  /// mild floor (0.25 % of Ac) and the high-strength one, so the copy is gone.
-  double? get asMinPerMetreMm2 => minimumSlabSteelPerMeterMm2(
-        thicknessMm: thickness,
-        fy: fy,
-        fcu: fcu,
-        steelClass: slabSteelClassForFy(fy),
-      );
+  /// The sheet's rho_s (Loads!C19), the fourth term of the minimum-steel MAX.
+  /// The fy <= 280 branch uses sl_pm, which is not transcribed, so that branch
+  /// returns null and the screen says REVIEW.
+  double? get rhoS {
+    const slPh = 0.0015;
+    final base = 0.6 / fy;
+    if (fy <= 280) return null;
+    final variable = slPh + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
+    return base > variable ? base : variable;
+  }
+
+  double? get asMinPerMetreMm2 {
+    final rho = rhoS;
+    if (rho == null) return null;
+    const slK = 0.6;
+    // Gross section, not d1: 6-2-1-2-3 states the ratios against Ac.
+    final terms = <double>[
+      0.6 * 1000 * thickness / fy,
+      0.0015 * 1000 * thickness,
+      slK * 1000 * thickness / fy,
+      rho * 1000 * thickness,
+    ];
+    return terms.reduce((a, b) => a > b ? a : b);
+  }
 
   List<Computed> get results {
     if (!isValid) {

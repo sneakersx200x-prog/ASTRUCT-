@@ -277,7 +277,7 @@ class SheetFrame {
     // The heading is two lines on a plate that carries both languages, and the
     // band it needs grows with it: a heading counted as one line put NOTES on
     // top of note 1.
-    final heading = _bothLanguages ? 7.6 : 0.0;
+    final heading = _bothLanguages ? 6.0 : 0.0;
     return u(10 + heading + lines.length * _noteLineMm + 4);
   }
 
@@ -292,10 +292,7 @@ class SheetFrame {
     // The paper's edge, and the frame inside it. Two lines, because a sheet is
     // trimmed to the outer one and read to the inner one.
     doc.rect(0, 0, w, h, layer: frameLayer);
-    // The inner frame is inset by the margin on all four sides: written as
-    // w - _m it ran from the margin to the paper's edge, so its top and right
-    // sides sat on the trim line and the sheet read as framed on two sides.
-    doc.rect(_m, _m, w - 2 * _m, h - 2 * _m, layer: frameLayer);
+    doc.rect(_m, _m, w - _m, h - _m, layer: frameLayer);
 
     _titleBlock(doc);
     _notes(doc);
@@ -330,10 +327,7 @@ class SheetFrame {
 
     // The title in a band across the top of the block: what a man reads from
     // across the table before he reads anything else.
-    // Nineteen, not sixteen: at 5.2 mm on a 16 mm band the Arabic title's own
-    // descenders crossed the rule under it, and a title with a line through its
-    // tail reads as a mistake.
-    final titleRule = top - u(19);
+    final titleRule = top - u(16);
     doc.line(left, titleRule, left + blockW, titleRule, layer: frameLayer);
     final titleAr = arabicOf(title);
     if (_bothLanguages && titleAr != null) {
@@ -341,19 +335,9 @@ class SheetFrame {
       // Arabic's own top crossed the block's edge, so the pair is 5.2 over 3.0
       // with a millimetre of air between them.
       doc.text(titleAr,
-          x: left + u(3), y: titleRule + u(12.6), heightMm: u(5.2), layer: textLayer);
+          x: left + u(3), y: titleRule + u(10.4), heightMm: u(5.2), layer: textLayer);
       doc.text(title,
-          x: left + u(3), y: titleRule + u(4.6), heightMm: u(3.0), layer: textLayer);
-    } else if (title.runes.any((r) => r >= 0x0600 && r <= 0x06FF)) {
-      // An Arabic title handed in already translated: it needs the Arabic
-      // baseline, not the Latin one. Set on the Latin line its descenders went
-      // through the rule under it, which is what a title with a line through its
-      // tail looked like on the cover.
-      doc.text(title,
-          x: left + u(3),
-          y: titleRule + u(12.6),
-          heightMm: u(5.2),
-          layer: textLayer);
+          x: left + u(3), y: titleRule + u(4.2), heightMm: u(3.0), layer: textLayer);
     } else {
       doc.text(title,
           x: left + u(3), y: titleRule + u(5), heightMm: u(6), layer: textLayer);
@@ -422,18 +406,13 @@ class SheetFrame {
     final sheetAr = _bothLanguages ? arabicOf('Sheet') : null;
     if (sheetAr != null) {
       final rowMm = rowH / u(1);
-      // The label on the right of the cell and the number on its left: an
-      // Arabic cell is read from the right, and the label written first was
-      // printed on the left with the value after it, so the reader met S-00
-      // before the word that says it is the sheet number.
       doc.text(sheetAr,
-          x: mid - u(3),
+          x: left + u(3),
           y: rowsTop - rowH * 2 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
-          layer: textLayer,
-          align: DxfAlign.right);
+          layer: textLayer);
       doc.text(number,
-          x: left + u(3),
+          x: left + u(22),
           y: rowsTop - rowH * 2 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
@@ -460,13 +439,12 @@ class SheetFrame {
     if (dateAr != null) {
       final rowMm = rowH / u(1);
       doc.text(dateAr,
-          x: left + blockW - u(3),
+          x: mid + u(3),
           y: rowsTop - rowH * 3 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
-          layer: textLayer,
-          align: DxfAlign.right);
+          layer: textLayer);
       doc.text(_dateOnly(),
-          x: mid + u(3),
+          x: mid + u(24),
           y: rowsTop - rowH * 3 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
@@ -532,66 +510,20 @@ class SheetFrame {
 
   void _notes(DxfDocument doc) {
     if (notes.isEmpty) return;
-    // The notes stand on the right of an Arabic sheet: the eye lands there
-    // first, the title and the project are above them, and a block set against
-    // the left margin of an Arabic plate reads as something that was left
-    // behind. An English sheet keeps them at the left, where its own reading
-    // starts.
-    final left = _bothLanguages ? widthUnits - _m - u(4) : _m + u(4);
+    final left = _m + u(4);
     final top = _m + u(_blockMm) + notesHeightMm;
     final notesAr = _bothLanguages ? arabicOf('NOTES') : null;
     if (notesAr != null) {
-      doc.text(notesAr,
-          x: left,
-          y: top - u(5),
-          heightMm: u(4),
-          layer: textLayer,
-          align: DxfAlign.right);
-      // Below the Arabic's descenders, not below its insertion point: the
-      // tails of ملاحظات hang further down than the line's box, and the English
-      // heading set 4.4 mm under the anchor printed through them.
+      doc.text(notesAr, x: left, y: top - u(5), heightMm: u(4), layer: textLayer);
       doc.text('NOTES',
-          x: left,
-          y: top - u(11.6),
-          heightMm: u(2.4),
-          layer: textLayer,
-          align: DxfAlign.right);
+          x: left, y: top - u(9.4), heightMm: u(2.4), layer: textLayer);
     } else {
       doc.text('NOTES',
           x: left, y: top - u(4), heightMm: u(4), layer: textLayer);
     }
     var at = top - u(4) - u(_bothLanguages ? 6 : 0) - u(_noteLineMm) - u(1);
     for (final line in _noteLines()) {
-      // The number stands at the head of the line, and the head of an Arabic
-      // line is its right end. Written inside the string it was carried to the
-      // left end by the bidi - 'كل الأبعاد ... ذلك. 1' - so the number is its
-      // own entity, placed first in the reading order and drawn rightmost.
-      final head = _bothLanguages
-          ? RegExp(r'^(\d+)\.\s').firstMatch(line)
-          : null;
-      if (head != null) {
-        final num = '${head.group(1)}.';
-        doc.text(num,
-            x: left,
-            y: at,
-            heightMm: u(3.2),
-            layer: textLayer,
-            align: DxfAlign.right);
-        final numW = DxfDocument.widthOfText(num, u(3.2));
-        doc.text(line.substring(head.end),
-            x: left - numW - u(1.6),
-            y: at,
-            heightMm: u(3.2),
-            layer: textLayer,
-            align: DxfAlign.right);
-      } else {
-        doc.text(line,
-            x: left,
-            y: at,
-            heightMm: u(3.2),
-            layer: textLayer,
-            align: _bothLanguages ? DxfAlign.right : DxfAlign.left);
-      }
+      doc.text(line, x: left, y: at, heightMm: u(3.2), layer: textLayer);
       at -= u(_noteLineMm);
     }
   }

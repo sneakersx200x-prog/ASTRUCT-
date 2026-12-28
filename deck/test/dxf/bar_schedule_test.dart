@@ -11,7 +11,6 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
-import 'package:astruct/report/report_fonts.dart';
 
 import 'dxf_guard.dart';
 
@@ -20,12 +19,6 @@ import 'dxf_guard.dart';
 // plate with no row is steel guessed at the site.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  // The faces first: a plate composed before they load is laid out on an
-  // estimated letter width, and the same plate composed after them is not.
-  setUpAll(() async {
-    await ReportFonts.load();
-  });
 
   const config = ColumnsConfig(
     fcu: 30,
@@ -98,7 +91,7 @@ void main() {
     expect(chosen!.label, entry.scale,
         reason: 'the plate prints at ${chosen.label} and the register says '
             '${entry.scale}');
-    final composer = SheetComposer(frame: frameFor(chosen!.label), labelAbove: true)
+    final composer = SheetComposer(frame: frameFor(chosen!.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));

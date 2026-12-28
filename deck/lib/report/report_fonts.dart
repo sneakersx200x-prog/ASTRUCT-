@@ -4,8 +4,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import 'text_measure.dart';
-
 /// The two faces the app bundles, loaded once for the document writer.
 ///
 /// Every style names both: Manrope for the Latin and the figures, Noto Arabic
@@ -13,13 +11,7 @@ import 'text_measure.dart';
 /// missing glyph is a box on a page he signs, so the fallback is part of the
 /// style and not a hope.
 class ReportFonts {
-  ReportFonts._(
-    this.latin,
-    this.arabic,
-    this.latinBytes,
-    this.arabicBytes, [
-    pw.Font? boldFace,
-  ])
+  ReportFonts._(this.latin, this.arabic, this.latinBytes, [pw.Font? boldFace])
     : bold = boldFace ?? latin;
 
   final pw.Font latin;
@@ -32,10 +24,6 @@ class ReportFonts {
   /// The Latin face's own bytes, for a drawing that sets its numbers on a
   /// canvas rather than in a widget and needs a font bound to its document.
   final ByteData latinBytes;
-
-  /// The Arabic face's own bytes, for the text measure: the same face the page
-  /// sets, so the width a layout is given is the width that prints.
-  final ByteData arabicBytes;
 
   /// The regular face. It is a static file, not the variable one: the variable
   /// font carries every weight in one file and the PDF writer printed all of
@@ -60,12 +48,10 @@ class ReportFonts {
     final man = await rootBundle.load(latinAsset);
     final ar = await rootBundle.load(arabicAsset);
     final boldBytes = await rootBundle.load(boldAsset);
-    await TextMeasure.install(man, ar);
     _cached = ReportFonts._(
       pw.Font.ttf(man),
       pw.Font.ttf(ar),
       man,
-      ar,
       pw.Font.ttf(boldBytes),
     );
     return _cached!;
@@ -79,7 +65,6 @@ class ReportFonts {
       pw.Font.ttf(man),
       pw.Font.ttf(ar),
       man,
-      ar,
       boldBytes == null ? null : pw.Font.ttf(boldBytes),
     );
   }
