@@ -17,35 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:astruct/report/report_fonts.dart';
-
-/// The non-letter characters the report sets, measured: each one below was
-/// rendered into a PDF and read back out. The three that did not come back are
-/// in the forbidden list, and CheckVerdict.mark's check and cross are two of
-/// them - which is why the quantities page prints its verdicts in words.
-const List<String> kReportSymbols = <String>[
-  '\u00B7', // middle dot: the separator the rows use
-  '\u00D7', // multiplication: 15.00 × 12.00
-  '\u00B2', // superscript two: m²
-  '\u00B3', // superscript three: m³
-  '\u00D8', // capital O with stroke: the bar diameter, Ø16
-  '\u2192', // arrow: from here to there
-  '\u2265', // greater or equal
-  '\u2264', // less or equal
-  '\u00B0', // degree
-  '\u0394', // delta: a difference
-  '\u2014', // em dash: nothing was computed
-  '\u2212', // minus sign, as the dictionary writes a negative
-  '\u221A', // square root: the dictionary's own arithmetic
-  '\u2205', // empty set: the code is silent
-];
-
-/// Characters the report must never print, because the fonts have no glyph for
-/// them and the column would read as empty rather than as missing.
-const List<String> kForbiddenSymbols = <String>[
-  '\u2713', // check
-  '\u2715', // cross
-  '\u2298', // circled slash
-];
+import 'package:astruct/report/report_symbols.dart';
 
 String? _textOf(List<int> bytes, String name) {
   final File tmp = File('${Directory.systemTemp.path}/$name.pdf')
@@ -67,14 +39,14 @@ void main() {
     doc.addPage(pw.Page(
       build: (pw.Context ctx) => pw.Column(
         children: <pw.Widget>[
-          for (final String s in kReportSymbols)
+          for (final String s in reportSymbols)
             pw.Text('X$s X', style: f.t(14)),
         ],
       ),
     ));
     final String? said = _textOf(await doc.save(), 'glyphs-allowed');
     if (said == null) return;
-    for (final String s in kReportSymbols) {
+    for (final String s in reportSymbols) {
       expect(said, contains(s),
           reason: 'the font has no glyph for "$s", so the report may not print it');
     }
@@ -88,14 +60,14 @@ void main() {
     doc.addPage(pw.Page(
       build: (pw.Context ctx) => pw.Column(
         children: <pw.Widget>[
-          for (final String s in kForbiddenSymbols)
+          for (final String s in reportForbiddenSymbols)
             pw.Text('X$s X', style: f.t(14)),
         ],
       ),
     ));
     final String? said = _textOf(await doc.save(), 'glyphs-forbidden');
     if (said == null) return;
-    for (final String s in kForbiddenSymbols) {
+    for (final String s in reportForbiddenSymbols) {
       expect(said.contains(s), isFalse,
           reason: '"$s" draws now: the report may use it, and this list is stale');
     }
@@ -115,7 +87,7 @@ void main() {
       final String s = e.readAsStringSync();
       for (final RegExpMatch m in exotic.allMatches(s)) {
         final String ch = m.group(0)!;
-        if (kReportSymbols.contains(ch) || kForbiddenSymbols.contains(ch)) {
+        if (reportSymbols.contains(ch) || reportForbiddenSymbols.contains(ch)) {
           continue;
         }
         offenders.add('${e.path}: $ch');
@@ -123,5 +95,16 @@ void main() {
     }
     expect(offenders.toSet(), isEmpty,
         reason: 'symbols nobody checked:\n${offenders.toSet().join('\n')}');
+  });
+
+  test('the table in docs/report-symbols.md lists every symbol in both lists', () {
+    // The lists are the code's; the table is the answer to "what may I use".
+    // Two places, one fact: this is what keeps them one.
+    final String doc = File('docs/report-symbols.md').readAsStringSync();
+    for (final String s in <String>[...reportSymbols, ...reportForbiddenSymbols]) {
+      final String code =
+          'U+${s.runes.first.toRadixString(16).toUpperCase().padLeft(4, '0')}';
+      expect(doc, contains(code), reason: '$code is missing from the table');
+    }
   });
 }
