@@ -110,41 +110,51 @@ const Map<int, double> kNotoArabicWidths = <int, double>{
 };
 
 
-/// The printed width of [text] at [sizeMm], in millimetres: the widest of the
-/// faces the app prints in, so the placement holds whichever backend draws it.
+/// The printed width of [text] at [sizeMm], in millimetres.
 ///
-/// Arabic is measured on its shaped forms, which is what the report prints: the
-/// isolated letters are 1.2 to 1.7 times as wide (سفلي is 5.79 mm shaped
-/// against 9.12 isolated at 2.5 mm), and a box reserved for the isolated word
-/// would be a box the drawing did not need.
+/// Measured run by run, in the face that draws each run: a word with Arabic in
+/// it is not one script, and a number beside an Arabic label is printed in
+/// Manrope while the label is printed in Noto. The decision comes from the
+/// characters, not from a setting: any character Noto covers starts or extends
+/// an Arabic run, anything else a Latin one.
+///
+/// Arabic is measured on its shaped forms, which is what the report prints -
+/// the isolated letters are 1.2 to 1.7 times as wide - and a Latin run is
+/// measured in the wider of Helvetica (the kernel's face) and Manrope (the
+/// report's).
 double labelTextWidthMm(String text, double sizeMm) {
-  var manrope = 0.0;
-  var hasArabic = false;
-  for (final int rune in text.runes) {
-    if (kManropeWidths.containsKey(rune)) {
-      manrope += kManropeWidths[rune]!;
-    } else if (kNotoArabicWidths.containsKey(rune)) {
-      hasArabic = true;
+  var total = 0.0;
+  var run = StringBuffer();
+  bool? runIsArabic;
+
+  void flush() {
+    if (run.isEmpty) return;
+    final String part = run.toString();
+    if (runIsArabic ?? false) {
+      var units = 0.0;
+      for (final int r in shapeArabic(part).runes) {
+        units += kNotoArabicWidths[r] ?? 620;
+      }
+      total += units / 1000 * sizeMm;
     } else {
-      // An unknown glyph is taken as wide as the widest known Latin one rather
-      // than as a guess at its shape.
-      manrope += 620;
+      var manrope = 0.0;
+      for (final int r in part.runes) {
+        manrope += kManropeWidths[r] ?? 620;
+      }
+      total += math.max(
+        TextMetrics.widthMm(part, sizeMm),
+        manrope / 1000 * sizeMm,
+      );
     }
+    run = StringBuffer();
   }
-  var arabic = 0.0;
-  if (hasArabic) {
-    for (final int rune in shapeArabic(text).runes) {
-      arabic += kNotoArabicWidths[rune] ?? 620;
-    }
+
+  for (final int rune in text.runes) {
+    final bool isArabic = kNotoArabicWidths.containsKey(rune);
+    if (runIsArabic != null && isArabic != runIsArabic) flush();
+    runIsArabic = isArabic;
+    run.writeCharCode(rune);
   }
-  // A word with Arabic in it is printed in Noto and in no other face: taking
-  // the largest of the three reserved a box for a face that never draws it, and
-  // Helvetica's per-rune default made an Arabic word look a quarter wider than
-  // it prints (القطاعات الخرسانية measured 24.33 mm that way against 20.34 mm
-  // shaped).
-  if (hasArabic) return arabic / 1000 * sizeMm;
-  return math.max(
-    TextMetrics.widthMm(text, sizeMm),
-    manrope / 1000 * sizeMm,
-  );
+  flush();
+  return total;
 }
