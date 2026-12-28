@@ -1528,6 +1528,7 @@ const Map<String, String> docAr = {
   'Plaster': 'محارة',
   'Masonry': 'مباني',
   'The cement, by use': 'الأسمنت حسب الاستخدام',
+  'The bill, part by part': 'الحصر، بند بند',
   'The design checks': 'فحوص التصميم',
   'CODE SILENT': 'الكود ساكت',
   'NOT CHECKED BY THE ENGINE': 'المحرك مابيفحصه',

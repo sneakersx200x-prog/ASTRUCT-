@@ -158,6 +158,34 @@ class QuantityPage {
     return out;
   }
 
+  /// The bill by part: one row per part of the concrete, steel, formwork and
+  /// earthwork, with the amount it carries or the reason it carries none.
+  ///
+  /// The parts are the board's own, so the table is the bill and not a second
+  /// summary of it: a part the engine could not count prints its missing input
+  /// in the place its number would be.
+  static List<({String label, String value, String unit, String missing})> bill(
+      ProjectReading reading) {
+    final QuantityBoard? board = reading.board;
+    if (board == null) {
+      return const <({String label, String value, String unit, String missing})>[];
+    }
+    final List<({String label, String value, String unit, String missing})> out =
+        <({String label, String value, String unit, String missing})>[];
+    for (final QuantitySection section in board.sections) {
+      for (final QuantityLine line in section.lines) {
+        if (line.isTotal) continue;
+        out.add((
+          label: line.label,
+          value: line.amount == null ? '' : line.amount!.toStringAsFixed(1),
+          unit: line.unit,
+          missing: line.missing ?? '',
+        ));
+      }
+    }
+    return out;
+  }
+
   static pw.Page page({
     required ReportFonts f,
     required String lang,
@@ -208,6 +236,22 @@ class QuantityPage {
             '',
             '',
             latinAfter: '· ${(u.share * 100).toStringAsFixed(0)}%',
+          ),
+      ],
+      if (bill(reading).isNotEmpty) ...<pw.Widget>[
+        pw.SizedBox(height: 6),
+        ReportShell.heading(f, lang, docTr(lang, 'The bill, part by part')),
+        pw.SizedBox(height: 2),
+        for (final ({String label, String value, String unit, String missing}) b
+          in bill(reading).take(18))
+          ReportShell.row(
+            f,
+            lang,
+            docTr(lang, b.label),
+            b.value,
+            b.unit,
+            b.missing,
+            '',
           ),
       ],
       pw.SizedBox(height: 6),
