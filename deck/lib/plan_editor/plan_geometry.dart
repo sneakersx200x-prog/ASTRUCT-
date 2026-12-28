@@ -319,19 +319,81 @@ SnapHit resolveSnap({
   }
 
   // 7. The grid, on the coordinate that is still free.
+  //
+  // A point that is square and also on the grid reports the square. Both were
+  // applied, but only one of them is the thing he asked the drawing to keep: the
+  // angle. "Grid" said the free coordinate had landed on 0.25 m, which is a fact
+  // about the paper, and left the one fact he needs - that the wall is at 0/90 -
+  // unsaid. The length on the chip already carries the grid's rounding.
   if (settings.grid) {
     if (squared && anchor != null) {
       final Offset d = raw - anchor;
       p = d.dx.abs() >= d.dy.abs()
           ? Offset(snapToStep(raw.dx, settings.gridStepM), anchor.dy)
           : Offset(anchor.dx, snapToStep(raw.dy, settings.gridStepM));
-    } else {
-      p = snapToGrid(raw, settings.gridStepM);
+      return SnapHit(p, SnapKind.ortho);
     }
-    return SnapHit(p, SnapKind.grid);
+    return SnapHit(snapToGrid(raw, settings.gridStepM), SnapKind.grid);
   }
 
   return SnapHit(p, squared ? SnapKind.ortho : SnapKind.free);
+}
+
+/// Whether an angle is one a plan is built on: 0, 90, 180 or 270.
+///
+/// A plan is a grid of right angles; the wall that is not on it is the one that
+/// has to be told, and the drawing leaves the square ones unlabelled so the one
+/// that is not stands out.
+bool squareAngle(double deg) {
+  final double m = deg % 90;
+  return m < 0.5 || m > 89.5;
+}
+
+/// A wall being drawn that came close to the length of a wall already drawn,
+/// without landing on it.
+///
+/// [resolveSnap] catches the match inside a finger's width and makes it exact.
+/// This answers the other question: the wall he is drawing is 4.90 m and the one
+/// opposite it is 5.00 m, so the room is not the square he thinks it is. Nothing
+/// is changed here - the wall keeps the length he gave it and the drawing says
+/// how far out it is. A drawing that quietly stretched the wall to 5.00 would be
+/// the app correcting a number he never asked it to correct.
+class NearRunMatch {
+  const NearRunMatch({required this.run, required this.gapM, required this.lengthM});
+
+  /// The wall that supplies the length.
+  final PlanRunM run;
+
+  /// How far the wall being drawn is from that length, in metres.
+  final double gapM;
+
+  /// That wall's length, in metres.
+  final double lengthM;
+}
+
+NearRunMatch? nearEqualRun({
+  required Offset anchor,
+  required Offset to,
+  List<PlanRunM> runs = const <PlanRunM>[],
+  double withinFraction = 0.05,
+}) {
+  final Offset d = to - anchor;
+  final double len = d.distance;
+  if (len < 1e-9) return null;
+  final Offset unit = d / len;
+  NearRunMatch? best;
+  for (final PlanRunM r in runs) {
+    if (!_parallel(r.b - r.a, unit)) continue;
+    final double gap = (r.lengthM - len).abs();
+    // Exactly equal is the snap's answer, not a warning: it is already exact and
+    // the chip already says so.
+    if (gap <= 1e-6) continue;
+    if (gap > r.lengthM * withinFraction) continue;
+    if (best == null || gap < best.gapM) {
+      best = NearRunMatch(run: r, gapM: gap, lengthM: r.lengthM);
+    }
+  }
+  return best;
 }
 
 /// A length as a drawing writes it: two decimals, always, because a dimension

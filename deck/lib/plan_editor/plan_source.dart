@@ -29,6 +29,31 @@ const String kOpeningRowsKey = 'openings';
 const String kPlanModule = 'plan';
 const String kItemRowsKey = 'items';
 
+/// The dictionary key of a piece of furniture: `wc` is not a word anybody should
+/// read, and `bathtub` belongs to the drawing's own vocabulary, not to the
+/// language the man is reading the plan in.
+///
+/// The drawing prints the word, never the row's id. `B1`, `C1`, `K1` are names a
+/// table uses to point at a row, and on a plan they read as structural marks: a
+/// `C1` beside a column is the column's name, and a chair labelled `C1` is a
+/// chair pretending to be one.
+const Map<String, String> kItemKindKeys = <String, String>{
+  'desk': 'Desk',
+  'chair': 'Chair',
+  'bed': 'Bed',
+  'sofa': 'Sofa',
+  'wardrobe': 'Wardrobe',
+  'table': 'Dining table',
+  'counter': 'Kitchen counter',
+  'sink': 'Sink',
+  'wc': 'WC',
+  'bathtub': 'Bathtub',
+};
+
+/// The word for a kind, as a dictionary key the screen and the canvas both
+/// translate. An unknown kind is its own name rather than nothing.
+String kindKey(String kind) => kItemKindKeys[kind] ?? kind;
+
 /// A wall as the drawing needs it: where it runs, how thick, how high, and
 /// whether anybody has designed it.
 class PlanWall {
