@@ -5,6 +5,7 @@ import '../engine/design/foundation/pile_cap_engine.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/design/model/model_footings.dart';
 import '../engine/design/model/model_from_project.dart';
+import '../engine/design/loads/beam_loads.dart';
 import '../engine/design/schedule/bar_schedules.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/results/project_reading.dart';
@@ -17,6 +18,7 @@ import '../report/readiness.dart';
 import '../report/report_action.dart' show ReportAction;
 import '../report/report_inputs.dart';
 import 'bar_schedule_dxf.dart';
+import 'beam_dxf.dart';
 import 'column_details_dxf.dart';
 import 'column_plan_dxf.dart';
 import 'combined_footing_dxf.dart';
@@ -188,9 +190,32 @@ class DxfSet {
         reading = null;
       }
     }
+    // The beams: one design per line, from the same call the column design
+    // makes for every line it frames, and one plate each.
+    final List<(String, BeamLineDesign)> beams = <(String, BeamLineDesign)>[];
+    if (model != null && reading?.columns != null) {
+      final ColumnsDesign columns = reading!.columns!;
+      for (final BeamLine line in model.beamLines) {
+        final BeamLineDesign? d = designBeamLineWithLoads(
+          model,
+          line,
+          fcu: columns.config.fcu,
+          fy: columns.config.fy,
+        );
+        if (d != null) beams.add((line.name, d));
+      }
+    }
+    final List<PlateEntry> beamPlates = SheetRegister.beamDetails(
+      <String>[for (final (String name, _) in beams) name],
+    );
+
     final List<DxfSheet> sheets = <DxfSheet>[];
     final List<ClosedPlate> closed = <ClosedPlate>[];
     for (final PlateEntry entry in SheetRegister.plates) {
+      // The one "Beam details" plate the register carries is replaced by the
+      // one plate per line: a plate that says "beam details" over seven beams
+      // is a sheet the other six have no page in.
+      if (entry.number == 'S-08' && beamPlates.isNotEmpty) continue;
       final DxfSheet? sheet = composePlate(
         entry,
         project: project,
@@ -219,6 +244,50 @@ class DxfSet {
         );
       }
     }
+    // The beam plates, one per line, each naming its line on the sheet.
+    for (int i = 0; i < beams.length; i++) {
+      final (String name, BeamLineDesign d) = beams[i];
+      final double spanM =
+          d.result.spans.isEmpty ? 0 : d.result.spans.first.lengthM;
+      final BeamBarLayout bottom = beamBarLayout(
+        requiredMm2: d.design.asPosMm2,
+        widthMm: d.inputs.widthMm,
+        coverMm: d.inputs.coverMm,
+        sheetMm: <double>[d.inputs.bottomBarMm],
+        stirrupMm: d.inputs.stirrupMm,
+      );
+      final BeamBarLayout top = beamBarLayout(
+        requiredMm2: d.design.asNegMm2,
+        widthMm: d.inputs.widthMm,
+        coverMm: d.inputs.coverMm,
+        sheetMm: <double>[d.inputs.topBarMm],
+        stirrupMm: d.inputs.stirrupMm,
+      );
+      sheets.add(
+        DxfSheet(
+          member: 'beams',
+          title: docTr(lang, beamPlates[i].title),
+          projectName: project.name,
+          document: BeamDxf.document(
+            project: project,
+            lang: lang,
+            name: name,
+            spanM: spanM,
+            widthMm: d.inputs.widthMm,
+            depthMm: d.design.depthMm,
+            coverMm: d.inputs.coverMm,
+            stirrupMm: d.inputs.stirrupMm,
+            stirrupSpacingMm: d.design.stirrupSpacingMm,
+            asPosMm2: d.design.asPosMm2,
+            asNegMm2: d.design.asNegMm2,
+            asMinMm2: d.design.asMinMm2,
+            bottom: bottom,
+            top: top,
+            revision: revision,
+          ),
+        ),
+      );
+    }
     return PlateSetResult(sheets: sheets, closed: closed);
   }
 
@@ -239,8 +308,7 @@ class DxfSet {
       return docTr(
         lang,
         'no combined footing is designed in this set: the project holds no '
-        'combined-footing inputs (the two dead loads, the allowable pressure '
-        'and the soil modulus)',
+        'combined-footing inputs, because nothing in the app writes them yet',
       );
     }
     if (entry.number == 'S-03b') {

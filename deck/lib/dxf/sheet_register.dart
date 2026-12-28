@@ -261,6 +261,28 @@ class SheetRegister {
         PlateState.todo => 'لسه',
       };
 
+  /// One plate per designed beam line: S-08a, S-08b, ... in the order the
+  /// lines are designed.
+  ///
+  /// The register holds one "Beam details" plate, and a building has one line
+  /// per axis per band: a single plate carrying the governing line leaves the
+  /// other six with no sheet, and a cutter works from the sheet that is there.
+  /// The suffix keeps the register's own numbering - S-08 is still beam details,
+  /// and the letter is which line.
+  static List<PlateEntry> beamDetails(List<String> lineNames) => <PlateEntry>[
+        for (int i = 0; i < lineNames.length; i++)
+          PlateEntry(
+            number: 'S-08${String.fromCharCode(0x61 + i)}',
+            title: 'Beam details — ${lineNames[i]}',
+            titleAr: 'تفاصيل الكمرات — ${lineNames[i]}',
+            state: PlateState.done,
+            drawnBy: 'lib/dxf/beam_dxf.dart',
+            paper: 'A3',
+            scale: '1:20',
+            composed: false,
+          ),
+      ];
+
   /// The index as it prints on the cover: one row per plate, from this list and
   /// nothing typed by hand. A hand-kept index is wrong from the first plate that
   /// changes.

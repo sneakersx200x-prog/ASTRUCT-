@@ -55,15 +55,40 @@ void main() {
   test('every plate in the register is a file or a named reason', () {
     final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
     // The set cannot be quietly short: the register is the count, and each of
-    // its plates ends up in one list or the other.
-    expect(set.accounted, SheetRegister.plates.length);
-    expect(set.sheets.length + set.closed.length, SheetRegister.plates.length);
+    // its plates ends up in one list or the other. The one "Beam details" plate
+    // the register holds is replaced by one plate per line, so the count is the
+    // register less that plate plus the lines.
+    final int beams = set.sheets.where((DxfSheet s) => s.member == 'beams').length;
+    expect(beams, greaterThan(0));
+    expect(set.accounted, SheetRegister.plates.length - 1 + beams);
+    expect(set.sheets.length + set.closed.length, set.accounted);
     // And no plate is in both.
     final Set<String> built = <String>{
       for (final DxfSheet s in set.sheets) s.title,
     };
     for (final ClosedPlate c in set.closed) {
       expect(built, isNot(contains(c.title)));
+    }
+  });
+
+  test('one beam plate per designed line, and each names its line', () {
+    final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
+    final List<DxfSheet> beamSheets = <DxfSheet>[
+      for (final DxfSheet s in set.sheets)
+        if (s.member == 'beams') s,
+    ];
+    // The model's three X lines and four Y lines: seven plates, not one.
+    expect(beamSheets.length, 7);
+    final List<String> names = <String>[
+      for (final DxfSheet s in beamSheets)
+        s.title.replaceFirst('Beam details — ', ''),
+    ];
+    expect(names, <String>['X1', 'X2', 'X3', 'Y1', 'Y2', 'Y3', 'Y4']);
+    // The line's name is on the sheet itself, not only in the file name.
+    for (final DxfSheet s in beamSheets) {
+      final String line = s.title.replaceFirst('Beam details — ', '');
+      expect(s.dxf.contains(line), isTrue, reason: 'no $line on the sheet');
+      expect(s.problems, isEmpty, reason: '${s.title}: ${s.problems}');
     }
   });
 
@@ -99,14 +124,15 @@ void main() {
     // this list changing is a plate nobody decided to add.
     expect(
       <String>[for (final DxfSheet s in set.sheets) s.member],
-      <String>['cover', 'footings', 'columns', 'columns', 'slab', 'schedule'],
+      <String>['cover', 'footings', 'columns', 'columns', 'slab', 'schedule',
+        'beams', 'beams', 'beams', 'beams', 'beams', 'beams', 'beams'],
     );
     final List<String> closedNumbers = <String>[
       for (final ClosedPlate c in set.closed) c.number,
     ];
     expect(
       closedNumbers,
-      <String>['S-01', 'S-03a', 'S-03b', 'S-04', 'S-07', 'S-08', 'S-10', 'S-11'],
+      <String>['S-01', 'S-03a', 'S-03b', 'S-04', 'S-07', 'S-10', 'S-11'],
     );
     // The four that close because the project holds no such design say so: a
     // stair, a wall, a combined footing and a pile cap are not "not built yet",
