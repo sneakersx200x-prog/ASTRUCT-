@@ -377,12 +377,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ('Pu', 3),
               ('Mx', 3),
               ('My', 3),
-              ('Size', 4),
+              ('Size', 5),
               ('q max', 3),
               ('Uti', 2),
-              ('Ns', 3),
-              ('Eq', 2),
-              ('B', 2),
+              ('Ns', 2),
+              ('Eq', 1),
+              ('B', 1),
             ])
               Expanded(
                 flex: flex,
@@ -435,7 +435,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 (f.momentsEntered ? n(f.myKNm) : '—', 3),
                 (
                   '${r.sizeBM.toStringAsFixed(2)}×${r.sizeLM.toStringAsFixed(2)}',
-                  4,
+                  5,
                 ),
                 (
                   r.momentsNotComputed != null || r.maxGrossPressure == null
@@ -449,13 +449,18 @@ class _FootingsScreenState extends State<FootingsScreen> {
                       : '—',
                   2,
                 ),
-                (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 3),
+                (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 2),
                 (eqCell, 2),
                 (r.bearing.verdict == CheckVerdict.fail ? '✗' : '✓', 2),
               ])
                 Expanded(
                   flex: flex,
-                  child: Text(text, style: ts(context, size: 12)),
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(context, size: 11),
+                  ),
                 ),
             ],
           ),
@@ -474,7 +479,10 @@ class _FootingsScreenState extends State<FootingsScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  '${tr(c.nameKey)}: ${tr(c.noteEn)}',
+                  // The check carries its sentence in both languages and picks
+                  // by the page's language: an English note on the Arabic page
+                  // is the same defect as an Arabic note on the English sheet.
+                  '${tr(c.nameKey)}: ${c.note()}',
                   style: ts(context, size: 10.5, color: t.rose),
                 ),
               ),
