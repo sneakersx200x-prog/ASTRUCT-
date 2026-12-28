@@ -279,6 +279,14 @@ const List<double> kMinThicknessDivisor = [35, 40, 45];
 /// vibration or traffic, and it is not inferred from a residential live load.
 const double kAbsoluteMinThicknessMm = 80;
 
+/// The minimum thickness printed with Eq 4-82, cl. 4-3-1-5-2 on p.4-66 (PDF
+/// 146): "with t not less than 100 mm". It sits on the same page as the
+/// equation, so a panel sized on that route is held to it, and it is larger
+/// than the 80 mm of cl. 6-2-1-2-1 item 3 that a panel off that route keeps.
+/// Read at 900 dpi and recorded in tool/citations.txt; the beams path already
+/// applies the same 100 mm as panelledSlabFloorMm.
+const double kEq482MinThicknessMm = 100;
+
 /// The longest cantilever table (4-10) covers, cl. 4-3-1-3 para (c): 2 m. A
 /// longer one is outside the table and its deflection is calculated.
 const double kCodeCantileverLimitM = 2.0;
@@ -477,12 +485,18 @@ panelThickness({
   final twoWayPanel = b / a < kTwoWayRatioLimit;
   final divisorList = twoWayPanel ? kSpanDepthDivisor : kOneWaySpanDepthDivisor;
   final ratio = a * 1000 / divisorList[shortContinuity.clamp(0, 2)];
-  final floor = dynamicOrMovingLoads
-      ? kAbsoluteMinThicknessLiveMm
-      : kAbsoluteMinThicknessMm;
   // Eq 4-82 covers panels with spans under 6 m. At 6.00 m it does not, and the
   // panel needs a deflection calculation rather than a clause that stopped.
   final eq482Applicable = a < kCodeSpanLimitM && b < kCodeSpanLimitM;
+  // Which floor applies follows the route the panel is on: cl. 4-3-1-5-2 on
+  // p.4-66 is the two-way case and prints 100 mm under its equation, while
+  // cl. 6-2-1-2-1 item 3 prints 80 mm for a solid slab cast in place. A one-way
+  // panel is not on that clause, so it keeps the 80. The live-load branch stays
+  // 120 on both routes.
+  final onEquationRoute = twoWayPanel && eq482Applicable;
+  final floor = dynamicOrMovingLoads
+      ? kAbsoluteMinThicknessLiveMm
+      : (onEquationRoute ? kEq482MinThicknessMm : kAbsoluteMinThicknessMm);
   final eqUsed = eq482Applicable ? eq : 0.0;
   final required = math.max(floor, math.max(eqUsed, ratio));
   final governedBy = required == floor
