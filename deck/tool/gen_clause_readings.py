@@ -52,8 +52,13 @@ def tsv_rows(path):
             note = c[6].strip() if len(c) > 6 else ''
             m = re.search(r'بيطبع\s*[«"]?([0-9\u0660-\u0669]+(?:-[0-9\u0660-\u0669]+)*(?:-[أ-ي])?)', note)
             printed = m.group(1) if m else '—'
+            ar = c[9].strip() if len(c) > 9 else ''
+            if ar and ar != '؟':
+                printed = (printed + ' / ' + ar) if printed != '—' else ar
+            kind = c[8].strip() if len(c) > 8 else ''
+            note_out = src + ((' [kind=%s]' % kind) if kind and kind != '؟' else '')
             out.append('| %s | ص.%s | %s | %s | %s | contents-ch6.tsv |'
-                       % (clause, page, printed, title or '—', src))
+                       % (clause, page, printed, title or '—', note_out))
     return out
 
 
@@ -76,9 +81,17 @@ def main():
     hand = hand_written(MD)
     body = HEADER + '\n'.join(gen) + '\n\n' + MARK + '\n\n' + '\n'.join(hand) + '\n'
     if '--check' in sys.argv:
+        # Generates in memory and compares: CI measures, it does not repair. A
+        # check that writes first erases the difference it is looking for.
         cur = open(MD, encoding='utf-8').read() if os.path.exists(MD) else ''
-        print('generated would be %d rows, file has %d' % (len(gen), len(ROW.findall(cur))))
-        return 0 if cur == body else 1
+        if cur != body:
+            print('gen_clause_readings: the committed copy differs from what the register '
+                  'produces: run python3 tool/gen_clause_readings.py and commit the result',
+                  file=sys.stderr)
+            return 1
+        print('gen_clause_readings: %d generated + %d hand-written, committed copy matches'
+              % (len(gen), len(hand)))
+        return 0
     open(MD, 'w', encoding='utf-8').write(body)
     print('wrote %d generated rows + %d hand-written rows' % (len(gen), len(hand)))
     return 0
