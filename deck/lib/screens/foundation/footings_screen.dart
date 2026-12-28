@@ -19,6 +19,7 @@ import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/input/project/columns_from_project.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -130,6 +131,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // The cover he types is the cover: it is taken over the table, and the
       // screen is where he sees it.
       coverOverrideMm: _value(2),
+      // The columns above the pads, on the cover the tables produced for them.
+      columnCoverMm: columnCoverFrom(ProjectInputs(project: context.app.project)),
       correctedCover: true,
       fcu: _value(3),
       fy: _value(4),

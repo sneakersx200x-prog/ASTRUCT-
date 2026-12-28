@@ -280,6 +280,14 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         _card(context, t, tr('Review'), tr(c.keMark!)),
         const SizedBox(height: 14),
       ],
+      // What the config is missing, in the engine's own sentences: a grade, or
+      // a cover the tables have not produced. A page that shows a section
+      // without saying which number it did not have designs on a guess.
+      if (c.missing.isNotEmpty) ...<Widget>[
+        _card(context, t, tr('Not computed'),
+            '${tr('the design did not run')}: ${c.missing.map(tr).join(' · ')}'),
+        const SizedBox(height: 14),
+      ],
       if (d.effectiveLengthRefused) ...<Widget>[
         _card(context, t, tr('Not computed'),
             tr(c.effectiveLength.refusalKey ?? kEffectiveLengthUnstated)),

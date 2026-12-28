@@ -79,6 +79,10 @@ class FootingsConfig {
     this.concreteDensity = 25,
     this.exposureClass = 2,
     this.coverOverrideMm,
+    // The column's cover, for the column design the pads stand under. Null when
+    // the tables have not produced one: the column design is refused and the
+    // pads say why, rather than being sized under a column nobody designed.
+    this.columnCoverMm,
     this.correctedCover = false,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
@@ -144,6 +148,10 @@ class FootingsConfig {
   /// A cover typed over the table. Null means the table governs, which is the
   /// normal case.
   final double? coverOverrideMm;
+
+  /// The cover the columns above the pads are designed on, or null when the
+  /// cover tables have not produced one.
+  final double? columnCoverMm;
 
   /// Which of the two rules sets the cover and the depth to the steel.
   ///
@@ -281,6 +289,7 @@ class FootingsConfig {
     concreteDensity: concreteDensity,
     exposureClass: exposureClass,
     coverOverrideMm: coverOverrideMm,
+    columnCoverMm: columnCoverMm,
     correctedCover: correctedCover,
     columnBarMm: columnBarMm,
     footingBarMm: footingBarMm,
@@ -1390,6 +1399,9 @@ double _punchDepth(
 /// parity sample's, and it says so.
 const FootingsConfig sampleFootingsConfig = FootingsConfig(
   qAllow: 250,
+  // A sample states the cover it is designed on: it is a test's input, and a
+  // sample that left it out would be refused like any project without one.
+  columnCoverMm: 25,
   // The sheet's own founding depth, named here as the sample's: the parity
   // numbers (F1 at 714) are computed at it, and it is not a default the app
   // falls back to.
@@ -1546,6 +1558,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
 /// to exercise are the numbers it still produces.
 const FootingsConfig bandFootingsConfig = FootingsConfig(
   qAllow: 200,
+  columnCoverMm: 25,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
@@ -1753,6 +1766,10 @@ FootingsDesign footingsForModel(
     ColumnsConfig(
       fcu: config.fcu,
       fy: config.fy,
+      // The column's cover, not the pad's: the pads are sized under a column,
+      // and a column designed on the pad's 50 mm is a column for another
+      // building.
+      coverMm: config.columnCoverMm,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
       topEndCase: topEndCase,
       bottomEndCase: bottomEndCase,
