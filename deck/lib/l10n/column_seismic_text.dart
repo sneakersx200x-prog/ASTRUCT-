@@ -42,6 +42,13 @@ const Map<String, String> _en = <String, String>{
   'column_seismic.m_not_stated_beam_bar': 'not stated: the largest beam bar through this joint is not on this screen',
   'column_seismic.m_not_computed_joint_moments': 'not computed: the moments either side of the joint are not on this screen',
   'column_seismic.m_not_triggered': 'not triggered: the axial compression is below the clause\'s threshold, so the joint is not held to it',
+  'column_seismic.gov_8db': 'the tie spacing is set by 8 d_b',
+  'column_seismic.gov_6db': 'the tie spacing is set by 6 d_b',
+  'column_seismic.gov_24ds': 'the tie spacing is set by 24 d_s',
+  'column_seismic.gov_half_side': 'the tie spacing is set by half the smaller side',
+  'column_seismic.gov_150': 'the tie spacing is set by the 150 mm term',
+  'column_seismic.gov_other': 'the tie spacing is set by the term the clause names',
+  'column_seismic.n_fy_500_6db': 'f_y is 500 N/mm2 or above, so the 6 d_b term applies, not 8 d_b',
 };
 
 const Map<String, String> _ar = <String, String>{
@@ -75,4 +82,11 @@ const Map<String, String> _ar = <String, String>{
   'column_seismic.m_not_stated_beam_bar': 'مش متحدد: أكبر سيخ كمرة بيدخل الوصلة مش على الشاشة دي',
   'column_seismic.m_not_computed_joint_moments': 'مش محسوب: العزوم على جنبي الوصلة مش على الشاشة دي',
   'column_seismic.m_not_triggered': 'مش متحقّق: الضغط المحوري أقل من حد البند، فالوصلة مش محاسب عليها',
+  'column_seismic.gov_8db': 'تباعد الكانات محدَّد بـ 8 d_b',
+  'column_seismic.gov_6db': 'تباعد الكانات محدَّد بـ 6 d_b',
+  'column_seismic.gov_24ds': 'تباعد الكانات محدَّد بـ 24 d_s',
+  'column_seismic.gov_half_side': 'تباعد الكانات محدَّد بنص أصغر بُعد',
+  'column_seismic.gov_150': 'تباعد الكانات محدَّد بحد الـ١٥٠ مم',
+  'column_seismic.gov_other': 'تباعد الكانات محدَّد بالحاكم اللي البند بيسمّيه',
+  'column_seismic.n_fy_500_6db': 'f_y بـ٥٠٠ نيوتن/مم² أو أكتر، فبيتطبق حد 6 d_b مش 8 d_b',
 };

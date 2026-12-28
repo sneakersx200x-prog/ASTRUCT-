@@ -155,16 +155,19 @@ String _mm(double v) =>
 
 String _kN(double v) => v.toStringAsFixed(0);
 
-/// The clause's own name for the term that set s0, in this file's words. The
-/// engine returns the governor in the language of the card; a row that mixes
-/// the two reads as two rules.
-String _governorInEnglish(String governedBy) => switch (governedBy) {
-  '8 d_b' => '8 d_b',
-  '6 d_b' => '6 d_b',
-  '24 d_s' => '24 d_s',
-  'نصف أصغر بعد' => 'half the smaller side',
-  '150 مم' => '150 mm',
-  _ => governedBy,
+/// The term that set s0, as a key.
+///
+/// The governor is not decoration: it is the reason the spacing is what it is,
+/// and a reader who is told only the number cannot check the rule. It is a key
+/// because the words are the page's - the clause's own terms are symbols and
+/// stay as they are, but the sentence around them is translated.
+String _governorKey(String governedBy) => switch (governedBy) {
+  '8 d_b' => 'column_seismic.gov_8db',
+  '6 d_b' => 'column_seismic.gov_6db',
+  '24 d_s' => 'column_seismic.gov_24ds',
+  'نصف أصغر بعد' => 'column_seismic.gov_half_side',
+  '150 مم' => 'column_seismic.gov_150',
+  _ => 'column_seismic.gov_other',
 };
 
 /// The requirements that hold every element of a seismic system: cl 6-8-1-3,
@@ -289,16 +292,16 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.tie_spacing_s0',
-        measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, set by '
-            '${_governorInEnglish(s0.governedBy)}; the row carries '
-            '${_mm(tieEndMm)} mm',
+        measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, '
+            '${_mm(tieEndMm)} mm on the row',
+        measuredStateKey: _governorKey(s0.governedBy),
         source: 'cl 6-8-2-2-3 (أ), p.6-84',
         verdict: tieEndMm <= s0.s0Mm + 0.5
             ? ColumnSeismicVerdict.pass
             : ColumnSeismicVerdict.fail,
-        note: fyMpa >= 500
-            ? 'f_y is ${_mm(fyMpa)} N/mm2, so the 6 d_b term applies, not 8'
-            : '',
+        // The note is a sentence about the number, so it is a key like any
+        // other state; the grade itself is on the row above it.
+        noteKey: fyMpa >= 500 ? 'column_seismic.n_fy_500_6db' : '',
       ),
     );
     rows.add(
@@ -456,9 +459,9 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.adequate_tie_spacing',
-        measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, set by '
-            '${_governorInEnglish(s0.governedBy)}, reached from cl 6-8-2-3-2 '
-            '(و); the row carries ${_mm(tieEndMm)} mm',
+        measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, '
+            '${_mm(tieEndMm)} mm on the row',
+        measuredStateKey: _governorKey(s0.governedBy),
         source:
             'cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87',
         verdict: tieEndMm <= s0.s0Mm + 0.5
