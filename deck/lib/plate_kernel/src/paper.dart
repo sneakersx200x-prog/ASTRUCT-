@@ -63,6 +63,11 @@ class TitleBlock {
   /// did not give is present and empty, and prints as a ruled line to be filled
   /// in: an invented project name prints, is sent, and is read as fact, while
   /// an empty one is visibly missing.
+  /// The height the block needs to print every field at a readable size: a
+  /// block that squeezes eleven fields into forty millimetres shrinks the words
+  /// that are read most on the sheet.
+  double get requiredHeightMm => fields.length * 5.2 + 4;
+
   Map<String, String> get fields => <String, String>{
     'PROJECT': project,
     'TITLE': title,

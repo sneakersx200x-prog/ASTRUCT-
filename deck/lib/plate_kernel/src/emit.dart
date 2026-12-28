@@ -433,7 +433,7 @@ class Emitter {
         layer: LayerCatalog.text,
         text: 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
         at: Pt(b.minX, b.minY + b.h * 0.08),
-        heightMm: 2.2,
+        heightMm: 2.5,
       ),
       Prim.line(
         layer: LayerCatalog.title,
@@ -463,7 +463,7 @@ class Emitter {
         layer: LayerCatalog.title,
         text: rows[i].key,
         at: Pt(tb.minX + 3, y),
-        heightMm: 2.2,
+        heightMm: 2.5,
         valign: VAlign.middle,
       ));
       if (rows[i].value.isEmpty) {
@@ -481,8 +481,8 @@ class Emitter {
         out.add(Prim.text(
           layer: LayerCatalog.title,
           text: rows[i].value,
-          at: Pt(tb.minX + 32, y),
-          heightMm: 3.0,
+          at: Pt(tb.minX + 34, y),
+          heightMm: 3.2,
           valign: VAlign.middle,
         ));
       }

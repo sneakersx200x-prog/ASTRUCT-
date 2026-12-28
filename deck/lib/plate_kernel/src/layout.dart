@@ -10,6 +10,8 @@
 ///    into another sheet, and when that fails too it refuses by name.
 library;
 
+import 'dart:math' as math;
+
 import 'geom.dart';
 import 'paper.dart';
 import 'plate_view.dart';
@@ -170,7 +172,8 @@ class LayoutEngine {
           size: size,
           landscape: landscape,
           titleBlockWidthMm: paper.titleBlockWidthMm,
-          titleBlockHeightMm: paper.titleBlockHeightMm,
+          titleBlockHeightMm:
+              math.max(paper.titleBlockHeightMm, block.requiredHeightMm),
         );
         for (final d in SheetScale.denominators) {
           final sheet = _tryPlace(views, p.drawingBox, d, p, block, notes);
