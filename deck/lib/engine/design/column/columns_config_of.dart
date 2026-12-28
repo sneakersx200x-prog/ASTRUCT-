@@ -49,11 +49,16 @@ ColumnsConfig columnsConfigOf({
     nFloors: model?.floors ?? 5,
     hGroundM: heights != null && heights.isNotEmpty ? heights.first : 3.5,
     hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,
+    // The depths are the model's own, already in mm - the field is named in mm
+    // and the column engine divides by 1000 itself. Multiplying here fed the
+    // engine 700 000 mm, the clear height came out negative, and every column
+    // was designed as short because a negative slenderness ratio is under every
+    // cap. Passed as it is.
     beamMaxDepthMm: model == null || model.beamDepthPerLine.isEmpty
         ? 0
-        : model.beamDepthPerLine.values
-                .reduce((double a, double b) => a > b ? a : b) *
-            1000,
+        : model.beamDepthPerLine.values.reduce(
+            (double a, double b) => a > b ? a : b,
+          ),
     // The ends are the project's, and only the project's: a column whose ends
     // nobody stated is refused, not designed on a guessed slenderness.
     topEndCase: endCase,
